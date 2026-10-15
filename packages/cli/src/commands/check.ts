@@ -13,7 +13,11 @@ import {
   toOxlintTargets,
   toStylelintTargets,
 } from "../linter-args";
-import { assertBunCanLint, spawnBun } from "../linters/bun";
+import {
+  assertBunCanLint,
+  bunFileSelectionArgs,
+  spawnBun,
+} from "../linters/bun";
 import { runVitePlusCheck } from "../linters/vite-plus-runner";
 import {
   exitOnCommandFailure,
@@ -209,7 +213,8 @@ export const check = (
     case "bun": {
       assertBunCanLint();
       runSteps([
-        () => runBunFmtCheck(normalizedFiles, []),
+        () =>
+          runBunFmtCheck(normalizedFiles, bunFileSelectionArgs(passthrough)),
         () => runBunLintCheck(normalizedFiles, passthrough),
       ]);
       break;
