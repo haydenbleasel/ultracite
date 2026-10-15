@@ -19,7 +19,11 @@ import {
   toStylelintTargets,
 } from "../linter-args";
 import type { FixAgent } from "../linter-args";
-import { assertBunCanLint, spawnBun } from "../linters/bun";
+import {
+  assertBunCanLint,
+  bunFileSelectionArgs,
+  spawnBun,
+} from "../linters/bun";
 import { runVitePlusCheck } from "../linters/vite-plus-runner";
 import {
   exitOnCommandFailure,
@@ -479,7 +483,7 @@ const runLinterFixes = (
       assertBunCanLint();
       runSteps([
         () => runBunLintFix(files, passthrough, io),
-        () => runBunFmtFix(files, [], io),
+        () => runBunFmtFix(files, bunFileSelectionArgs(passthrough), io),
       ]);
       break;
     }
