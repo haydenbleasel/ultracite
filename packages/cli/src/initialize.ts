@@ -101,12 +101,6 @@ type Linter = (typeof options.linters)[number];
 
 type InitLinter = (typeof options.initLinters)[number];
 
-// Bun's linter and formatter are in the linter question ahead of their
-// support (pull request #850), as a choice that can't be picked.
-const BUN_LINTER = "bun";
-
-type LinterChoice = InitLinter | typeof BUN_LINTER;
-
 type Frameworks = (typeof options.frameworks)[number];
 
 type AgentSelection = (typeof options.agents)[number] | "universal";
@@ -179,15 +173,19 @@ interface RawInitializeFlags {
   pm?: string;
 }
 
-// Only Oxlint runs JS plugins, on its own or inside Vite+, so on any other
-// linter --js-plugins would be left out without a word.
+// Oxlint and Bun both run the Oxlint config, and so the JS plugins it loads.
+const runsOxlintConfig = (linter: string): boolean =>
+  linter === "oxlint" || linter === "bun";
+
+// Vite+ runs Oxlint's JS plugins too. On any other linter --js-plugins would
+// be left out without a word.
 const assertJsPluginsMatchLinter = (
   linter: string | undefined,
   jsPlugins: readonly string[] | undefined
 ): void => {
   if (
     linter === undefined ||
-    linter === "oxlint" ||
+    runsOxlintConfig(linter) ||
     linter === VITE_PLUS_LINTER ||
     !jsPlugins?.length
   ) {
@@ -195,7 +193,7 @@ const assertJsPluginsMatchLinter = (
   }
 
   throw new UltraciteSetupError(
-    `--js-plugins only works with Oxlint, but the linter is "${linter}". Pass --linter oxlint to use JS plugins.`
+    `--js-plugins only works with Oxlint or Bun, but the linter is "${linter}". Pass --linter oxlint or --linter bun to use JS plugins.`
   );
 };
 
@@ -289,7 +287,9 @@ const buildInitDevDependencies = (
   typeAware: boolean,
   frameworks: Frameworks[],
   jsPlugins: OxlintJsPlugin[],
-  vitePlus: boolean
+  vitePlus: boolean,
+  /** Editors are being set up, whose extensions run oxlint and oxfmt. */
+  withEditors: boolean
 ) => {
   const devDependencies = asDependencyVersionMap({
     ultracite: ultraciteVersion,
@@ -303,9 +303,13 @@ const buildInitDevDependencies = (
     Object.assign(devDependencies, buildEslintDevDependencies(frameworks));
   }
 
-  if (linter === "oxlint") {
-    // Vite+ bundles Oxlint, oxfmt and a type-aware engine of its own.
-    if (!vitePlus) {
+  if (runsOxlintConfig(linter)) {
+    // Vite+ bundles Oxlint, oxfmt and a type-aware engine of its own. Bun
+    // runs the configs itself, so it needs the three only for the editor
+    // extensions.
+    const installsOxlint = linter === "bun" ? withEditors : !vitePlus;
+
+    if (installsOxlint) {
       devDependencies.oxlint = OXLINT_TOOLCHAIN_DEV_DEPENDENCIES.oxlint;
       // Oxlint is only a linter, so we need oxfmt for formatting
       devDependencies.oxfmt = OXLINT_TOOLCHAIN_DEV_DEPENDENCIES.oxfmt;
@@ -317,17 +321,22 @@ const buildInitDevDependencies = (
       }
     }
 
+    // Bun loads the JS plugins from node_modules, as Oxlint does.
     for (const jsPlugin of jsPlugins) {
       if (isOxlintNpmJsPlugin(jsPlugin)) {
         devDependencies[jsPlugin] = OXLINT_JS_PLUGIN_DEV_DEPENDENCIES[jsPlugin];
       }
     }
 
-    // What oxfmt needs to format the frameworks' files, such as .astro
-    Object.assign(
-      devDependencies,
-      buildOxfmtFrameworkDevDependencies(frameworks)
-    );
+    // What oxfmt needs to format the frameworks' files, such as .astro. `bun
+    // fmt` doesn't format them, so a Bun config leaves them off (see
+    // setupLinting) and needs none of these.
+    if (linter === "oxlint") {
+      Object.assign(
+        devDependencies,
+        buildOxfmtFrameworkDevDependencies(frameworks)
+      );
+    }
   }
 
   return devDependencies;
@@ -444,7 +453,9 @@ const staleLinterConfigFiles = (linter: Linter): string[] => {
     );
   }
 
-  if (linter !== "oxlint") {
+  // Bun reads the Oxlint and oxfmt configs, so switching between the two
+  // keeps them; init rewrites their defineConfig import.
+  if (!runsOxlintConfig(linter)) {
     candidates.push(...oxlintConfigNames, ...oxfmtConfigNames);
   }
 
@@ -545,7 +556,8 @@ export const installDependencies = async (
   typeAware = false,
   frameworks: Frameworks[] = ["react"],
   jsPlugins: OxlintJsPlugin[] = [],
-  vitePlus = false
+  vitePlus = false,
+  withEditors = false
 ) => {
   const s = spinner();
 
@@ -558,7 +570,8 @@ export const installDependencies = async (
     typeAware,
     frameworks,
     jsPlugins,
-    vitePlus
+    vitePlus,
+    withEditors
   );
 
   const packages = Object.entries(devDependencies).map(
@@ -647,6 +660,7 @@ const additionalVscodeExtensions: Partial<Record<Linter, string[]>> = {
 
 const zedExtensionHints: Partial<Record<Linter, string>> = {
   biome: "Biome extension: https://biomejs.dev/reference/zed/",
+  bun: "Oxc extension: https://zed.dev/extensions/oxc",
   oxlint: "Oxc extension: https://zed.dev/extensions/oxc",
 };
 
@@ -831,7 +845,8 @@ export const upsertOxlintConfig = async (
   frameworks?: (typeof options.frameworks)[number][],
   quiet = false,
   jsPlugins: OxlintJsPlugin[] = [],
-  typeAware = false
+  typeAware = false,
+  bun = false
 ) => {
   const s = spinner();
 
@@ -845,7 +860,12 @@ export const upsertOxlintConfig = async (
     }
 
     // update warns why when it leaves the config unchanged.
-    const updated = await oxlint.update({ frameworks, jsPlugins, typeAware });
+    const updated = await oxlint.update({
+      bun,
+      frameworks,
+      jsPlugins,
+      typeAware,
+    });
 
     if (!quiet) {
       s.stop(
@@ -862,7 +882,7 @@ export const upsertOxlintConfig = async (
     s.message("Oxlint configuration not found, creating...");
   }
 
-  await oxlint.create({ frameworks, jsPlugins, typeAware });
+  await oxlint.create({ bun, frameworks, jsPlugins, typeAware });
 
   if (!quiet) {
     s.stop("Oxlint configuration created.");
@@ -904,13 +924,26 @@ export const upsertPrettierConfig = async (
   }
 };
 
-const workspaceConfigWriters = { biome, eslint, oxlint } satisfies Record<
+const workspaceConfigWriters = {
+  biome,
+  bun: {
+    createWorkspace: (workspace: WorkspaceFrameworks) =>
+      oxlint.createWorkspace(workspace, { bun: true }),
+    findWorkspaceConfig: oxlint.findWorkspaceConfig,
+  },
+  eslint,
+  oxlint,
+} satisfies Record<
   Linter,
   {
     createWorkspace: (workspace: WorkspaceFrameworks) => Promise<string>;
     findWorkspaceConfig: (dir: string) => string | null;
   }
 >;
+
+// The presets a linter's configs extend: Bun uses Oxlint's.
+const presetLinter = (linter: Linter): Exclude<Linter, "bun"> =>
+  linter === "bun" ? "oxlint" : linter;
 
 // Nested configs for workspaces with frameworks of their own. Each extends
 // the root config and adds the workspace's presets, so the editor extensions
@@ -927,12 +960,20 @@ export const upsertWorkspaceConfigs = async (
       const existing = writer.findWorkspaceConfig(workspace.dir);
 
       if (existing) {
+        // Oxlint and Bun share config files, so a workspace config kept on a
+        // switch between them still gets the new provider's defineConfig.
+        const retargeted =
+          runsOxlintConfig(linter) &&
+          (await oxlint.retargetWorkspaceConfig(existing, {
+            bun: linter === "bun",
+          }));
+
         const presets = workspace.frameworks.map(
-          (framework) => `ultracite/${linter}/${framework}`
+          (framework) => `ultracite/${presetLinter(linter)}/${framework}`
         );
 
         log.warn(
-          `${existing} already exists, so it was left unchanged. Add ${presets.join(", ")} to it yourself.`
+          `${existing} already exists, so ${retargeted ? "only its defineConfig import was updated" : "it was left unchanged"}. Add ${presets.join(", ")} to it yourself.`
         );
 
         return;
@@ -987,7 +1028,8 @@ export const upsertStylelintConfig = async (quiet = false) => {
 
 export const upsertOxfmtConfig = async (
   frameworks?: (typeof options.frameworks)[number][],
-  quiet = false
+  quiet = false,
+  bun = false
 ) => {
   const s = spinner();
 
@@ -1004,7 +1046,7 @@ export const upsertOxfmtConfig = async (
       s.message("oxfmt configuration found, updating...");
     }
 
-    await oxfmt.update({ astroMajorVersions, frameworks });
+    await oxfmt.update({ astroMajorVersions, bun, frameworks });
 
     if (!quiet) {
       s.stop("oxfmt configuration updated.");
@@ -1017,7 +1059,7 @@ export const upsertOxfmtConfig = async (
     s.message("oxfmt configuration not found, creating...");
   }
 
-  await oxfmt.create({ astroMajorVersions, frameworks });
+  await oxfmt.create({ astroMajorVersions, bun, frameworks });
 
   if (!quiet) {
     s.stop("oxfmt configuration created.");
@@ -1401,9 +1443,9 @@ const selectLinter = async (
     ? VITE_PLUS_LINTER
     : (detectToolchain().linter ?? "oxlint");
 
-  // Only Oxlint runs JS plugins, so --js-plugins settles the question. On a
-  // project that uses another linter it's a mistake to report, not a reason
-  // to migrate the project.
+  // Only Oxlint and Bun run JS plugins, so --js-plugins settles the
+  // question. On a project that uses another linter it's a mistake to
+  // report, not a reason to migrate the project.
   if (opts["js-plugins"] !== undefined) {
     assertJsPluginsMatchLinter(defaultLinter, opts["js-plugins"]);
 
@@ -1420,7 +1462,7 @@ const selectLinter = async (
   const vitePlusHint =
     defaultLinter === VITE_PLUS_LINTER ? undefined : missingForVitePlus();
 
-  const choices: Option<LinterChoice>[] = [
+  const choices: Option<InitLinter>[] = [
     { label: "Oxlint + Oxfmt (Recommended)", value: "oxlint" },
     { label: "Biome", value: "biome" },
     { label: "ESLint + Prettier + Stylelint", value: "eslint" },
@@ -1435,10 +1477,14 @@ const selectLinter = async (
           label: "Vite+",
           value: VITE_PLUS_LINTER,
         },
-    { disabled: true, hint: "coming soon", label: "Bun", value: BUN_LINTER },
+    {
+      hint: "bun lint and bun fmt, on the Oxlint presets",
+      label: "Bun",
+      value: "bun",
+    },
   ];
 
-  const linter = await select<LinterChoice>({
+  const linter = await select<InitLinter>({
     initialValue: defaultLinter,
     message: "Which linter do you want to use?",
     options: choices,
@@ -1446,13 +1492,6 @@ const selectLinter = async (
 
   if (isCancelled(linter)) {
     throw cancelInitialize();
-  }
-
-  // The prompt never answers with a disabled choice.
-  if (linter === BUN_LINTER) {
-    throw new UltraciteSetupError(
-      "Ultracite doesn't support Bun's linter and formatter yet."
-    );
   }
 
   return linter;
@@ -1516,7 +1555,7 @@ const selectJsPlugins = async (
 ): Promise<OxlintJsPlugin[]> => {
   // A --js-plugins list on another linter was already rejected, by
   // validateInitializeFlags or selectLinter.
-  if (linter !== "oxlint") {
+  if (!runsOxlintConfig(linter)) {
     return [];
   }
 
@@ -1997,7 +2036,9 @@ const setupLinting = async ({
     typeAware,
     allFrameworks,
     jsPlugins,
-    vitePlus
+    vitePlus,
+    selections.editorConfig.length > 0 ||
+      selections.selectedEditorFiles.length > 0
   );
 
   await upsertTsConfig(changes.tsconfigUpdates, quiet);
@@ -2032,6 +2073,21 @@ const setupLinting = async ({
     await upsertOxlintConfig(frameworks, quiet, jsPlugins, typeAware);
     // Oxlint is only a linter, so we need oxfmt for formatting
     await upsertOxfmtConfig(allFrameworks, quiet);
+  }
+
+  if (linter === "bun") {
+    // `bun lint` and `bun fmt` read the Oxlint and oxfmt configs, written
+    // to import defineConfig from ultracite/bun instead.
+    await upsertOxlintConfig(frameworks, quiet, jsPlugins, typeAware, true);
+    // `bun fmt` skips .astro files, so the config doesn't turn on oxfmt's
+    // Astro formatting, which the editor extension would otherwise run.
+    await upsertOxfmtConfig(undefined, quiet, true);
+
+    if (allFrameworks.includes("vue")) {
+      log.warn(
+        "Bun has no Vue rules, so the Vue preset's rules don't run under `bun lint`."
+      );
+    }
   }
 
   await upsertWorkspaceConfigs(linter, workspaces, quiet);
