@@ -173,6 +173,19 @@ const collectProjectDependencyNames = async (
   ]);
 };
 
+/** Pins the packages the project already has, leaving the rest out. */
+const pinInstalled = (
+  packages: Map<string, string>,
+  candidates: Iterable<[string, string]>,
+  projectDependencies: ReadonlySet<string>
+): void => {
+  for (const [name, version] of candidates) {
+    if (projectDependencies.has(name)) {
+      packages.set(name, version);
+    }
+  }
+};
+
 /**
  * The `name@version` specs to (re)install for a toolchain: everything the
  * preset requires — including packages newer presets added — plus the
@@ -238,16 +251,33 @@ export const getToolchainPackages = (
         }
       }
 
-      for (const [name, version] of [
-        ...Object.entries(OXLINT_JS_PLUGIN_DEV_DEPENDENCIES),
-        ...Object.values(oxfmtFrameworkDevDependencies).flatMap(
-          (dependencies) => Object.entries(dependencies ?? {})
-        ),
-      ]) {
-        if (projectDependencies.has(name)) {
-          packages.set(name, version);
-        }
-      }
+      pinInstalled(
+        packages,
+        [
+          ...Object.entries(OXLINT_JS_PLUGIN_DEV_DEPENDENCIES),
+          ...Object.values(oxfmtFrameworkDevDependencies).flatMap(
+            (dependencies) => Object.entries(dependencies ?? {})
+          ),
+        ],
+        projectDependencies
+      );
+
+      break;
+    }
+
+    case "bun": {
+      // Bun itself isn't an npm dependency. oxlint and oxfmt are there only
+      // for the editor extensions, so they're refreshed when the project
+      // has them, like the JS plugins Bun runs.
+      pinInstalled(
+        packages,
+        Object.entries({
+          oxfmt: OXLINT_TOOLCHAIN_DEV_DEPENDENCIES.oxfmt,
+          oxlint: OXLINT_TOOLCHAIN_DEV_DEPENDENCIES.oxlint,
+          ...OXLINT_JS_PLUGIN_DEV_DEPENDENCIES,
+        }),
+        projectDependencies
+      );
 
       break;
     }
@@ -426,6 +456,11 @@ const syncToolchain = async (
   }
 
   await overrideEslintPeers(packageManager, packages);
+
+  // A Bun project may have no toolchain packages at all.
+  if (packages.length === 0) {
+    return;
+  }
 
   const s = spinner();
   s.start(

@@ -20,7 +20,7 @@ import {
   vitePlusRunFor,
 } from "../../lib/benchmarks";
 import { providerLogos } from "../../lib/logos";
-import type { ProviderId, ToolchainId } from "../../lib/providers";
+import type { ToolchainId } from "../../lib/providers";
 
 const lastModified = "2026-12-05";
 
@@ -31,16 +31,19 @@ const breadcrumbs: Crumb[] = [{ href: "/providers", name: "Providers" }];
 // Oxlint's set to "error", Biome's from `biome rage --linter`, and ESLint's
 // from `eslint --print-config` on a TypeScript file. Biome's recounted
 // 2026-11-26 from main at 86f79644 with noJsxPropsBind turned off (#888), on
-// Biome 2.6.8 and 2.6.9. Rules that read types: Oxlint's type-aware rules in
-// core (recounted 2026-12-05 from main at 4784f864, on Oxlint 1.95.0, which
-// added one); Biome's type-aware preset; for ESLint, the 102 rules
-// ultracite/eslint/type-aware adds plus the 32 SonarJS rules in core that use
-// types when there are some.
-// Times are from lib/benchmarks, re-run on 2026-11-18 with Ultracite 8.3.1
-// packed from main at 09156707, before it was published (the versions the
-// note under the table names). At 420 files Biome came out 13 ms ahead of
-// Oxlint, where the 2026-11-11 session had them 1 ms apart, so the FAQ says
-// "close" rather than "level".
+// Biome 2.6.8 and 2.6.9. Bun's are Oxlint's core as ultracite/bun's
+// defineConfig passes it on, set to "error" (Ultracite 8.0.1 with the Bun
+// provider: the 19 jsdoc rules left out, and the same 455 that
+// `bun lint --print-config` reports). Rules that read types: Oxlint's
+// type-aware rules in core (recounted 2026-12-05 from main at 4784f864, on
+// Oxlint 1.95.0, which added one), which Bun runs too; Biome's type-aware
+// preset; for ESLint, the 102 rules ultracite/eslint/type-aware adds plus the
+// 32 SonarJS rules in core that use types when there are some.
+// Times are from lib/benchmarks (Bun's from an older session; see there),
+// re-run on 2026-11-18 with Ultracite 8.3.1 packed from main at 09156707,
+// before it was published (the versions the note under the table names). At
+// 420 files Biome came out 13 ms ahead of Oxlint, where the 2026-11-11
+// session had them 1 ms apart, so the FAQ says "close" rather than "level".
 // Vite+ runs the Oxlint presets as they are, so its rule counts are Oxlint's
 // (recounted on 2026-12-05 from this tree: 475 in core). Its times are from a
 // session of their own on 2026-12-05 (lib/benchmarks), which timed Oxlint and
@@ -50,23 +53,18 @@ const large = runFor(420);
 const vitePlusSmall = vitePlusRunFor(42);
 const vitePlusLarge = vitePlusRunFor(420);
 
-// Where the Bun provider is being built. Its card links here until it ships.
-const BUN_PULL_REQUEST = "https://github.com/haydenbleasel/ultracite/pull/850";
-
 interface Toolchain {
-  /** "Recommended", or "Coming soon" for one that hasn't shipped. */
+  /** "Recommended", on the default pick. */
   badge?: string;
   cta: string;
   facts: [ToolchainFact, ToolchainFact];
-  /** The top row: the default pick, and the one on the way. */
+  /** The top row, whose two cards are wider. */
   featured: boolean;
   href: string;
   id: ToolchainId;
   name: string;
   /** The name in the table's header. */
   shortName: string;
-  /** Not shipped yet, so it has a card and no column in the table. */
-  soon: boolean;
   summary: string;
 }
 
@@ -85,36 +83,19 @@ const toolchains: Toolchain[] = [
     id: "oxlint",
     name: "Oxlint + Oxfmt",
     shortName: "Oxlint",
-    soon: false,
     summary:
       "The Oxc project’s Rust linter and formatter, with ESLint’s rule names and an API for ESLint plugins.",
   },
-  // The Bun provider (#850) waits on a stable Bun with `bun lint` and
-  // `bun fmt`. When it lands, this card takes figures and a page like the
-  // others, and Bun takes a column in the table below.
   {
-    badge: "Coming soon",
-    cta: "Follow pull request #850",
-    facts: [
-      {
-        label: "Oxlint’s rules, built into Bun",
-        mono: true,
-        value: "bun lint",
-      },
-      {
-        label: "Oxfmt’s formatting, built into Bun",
-        mono: true,
-        value: "bun fmt",
-      },
-    ],
+    cta: "Ultracite for Bun",
+    facts: figures(455, large.ms.bun),
     featured: true,
-    href: BUN_PULL_REQUEST,
+    href: "/providers/bun",
     id: "bun",
     name: "Bun",
     shortName: "Bun",
-    soon: true,
     summary:
-      "The linter and formatter built into Bun, which run Oxlint’s rules and Oxfmt’s formatting natively. Support is in a pull request, waiting on the first stable Bun that ships them.",
+      "The linter and formatter built into Bun, which run Oxlint’s rules and Oxfmt’s formatting natively.",
   },
   {
     cta: "Ultracite for ESLint",
@@ -124,7 +105,6 @@ const toolchains: Toolchain[] = [
     id: "eslint",
     name: "ESLint + Prettier + Stylelint",
     shortName: "ESLint",
-    soon: false,
     summary:
       "The JavaScript toolchain most projects started on, with every plugin ever written for it.",
   },
@@ -136,7 +116,6 @@ const toolchains: Toolchain[] = [
     id: "biome",
     name: "Biome",
     shortName: "Biome",
-    soon: false,
     summary:
       "One Rust binary that lints and formats from a single config file, with its own rule set.",
   },
@@ -148,7 +127,6 @@ const toolchains: Toolchain[] = [
     id: "vite-plus",
     name: "Vite+",
     shortName: "Vite+",
-    soon: false,
     summary:
       "VoidZero’s unified toolchain, which runs Oxlint and Oxfmt itself from the `lint` and `fmt` blocks of `vite.config.ts`.",
   },
@@ -157,20 +135,14 @@ const toolchains: Toolchain[] = [
 const featured = toolchains.filter((toolchain) => toolchain.featured);
 const others = toolchains.filter((toolchain) => !toolchain.featured);
 
-// The table compares what you can install today, in the cards' order.
-type ColumnId = ProviderId | "vite-plus";
-
-const isColumn = (
-  toolchain: Toolchain
-): toolchain is Toolchain & { id: ColumnId } => !toolchain.soon;
-
-const columns = toolchains.filter(isColumn);
-
-const rows: { label: string; values: Record<ColumnId, string> }[] = [
+// The table's rows are keyed by toolchain, and its columns follow the cards'
+// order.
+const rows: { label: string; values: Record<ToolchainId, string> }[] = [
   {
     label: "Runs on",
     values: {
       biome: "One native Rust binary",
+      bun: "Bun 1.4.4 or later, with nothing else to install",
       eslint: "Node.js",
       oxlint: "Native Rust binaries",
       "vite-plus": `Vite+ ${vitePlus.minVersion} or later, which bundles Oxlint and Oxfmt`,
@@ -180,6 +152,7 @@ const rows: { label: string; values: Record<ColumnId, string> }[] = [
     label: "Rules on in the core preset",
     values: {
       biome: "349",
+      bun: "455",
       eslint: "913",
       oxlint: "475",
       "vite-plus": "Oxlint’s 475",
@@ -189,6 +162,7 @@ const rows: { label: string; values: Record<ColumnId, string> }[] = [
     label: "`ultracite check`, 42 files",
     values: {
       biome: formatMs(small.ms.biome),
+      bun: formatMs(small.ms.bun),
       eslint: formatMs(small.ms.eslint),
       oxlint: formatMs(small.ms.oxlint),
       "vite-plus": formatMs(vitePlusSmall.ms.vitePlus),
@@ -198,6 +172,7 @@ const rows: { label: string; values: Record<ColumnId, string> }[] = [
     label: "`ultracite check`, 420 files",
     values: {
       biome: formatMs(large.ms.biome),
+      bun: formatMs(large.ms.bun),
       eslint: formatMs(large.ms.eslint),
       oxlint: formatMs(large.ms.oxlint),
       "vite-plus": formatMs(vitePlusLarge.ms.vitePlus),
@@ -207,6 +182,7 @@ const rows: { label: string; values: Record<ColumnId, string> }[] = [
     label: "Rules that read types",
     values: {
       biome: "5 project-wide rules, opt-in at setup",
+      bun: "Oxlint’s 56, opt-in at setup, with types from `bun check`",
       eslint: "134, opt-in at setup",
       oxlint: "58, opt-in at setup",
       "vite-plus": "Oxlint’s, opt-in at setup, on the engine Vite+ bundles",
@@ -216,6 +192,7 @@ const rows: { label: string; values: Record<ColumnId, string> }[] = [
     label: "ESLint plugins",
     values: {
       biome: "No",
+      bun: "Opt-in, through the same JS plugins",
       eslint: "Any of them",
       oxlint: "Opt-in, through JS plugins",
       "vite-plus": "Opt-in, through the same JS plugins",
@@ -225,15 +202,27 @@ const rows: { label: string; values: Record<ColumnId, string> }[] = [
     label: "Formatter",
     values: {
       biome: "Biome",
+      bun: "`bun fmt`, which prints what Oxfmt prints",
       eslint: "Prettier, with its plugins",
       oxlint: "Oxfmt",
       "vite-plus": "Oxfmt, run by `vp fmt`",
     },
   },
   {
+    label: "Editor support",
+    values: {
+      biome: "Biome extension",
+      bun: "Oxc extension, running Oxlint and Oxfmt on the same configs",
+      eslint: "ESLint, Prettier and Stylelint extensions",
+      oxlint: "Oxc extension",
+      "vite-plus": "Oxc extension",
+    },
+  },
+  {
     label: "Files `init` writes",
     values: {
       biome: "`biome.jsonc`",
+      bun: "`oxlint.config.ts`, `oxfmt.config.ts`",
       eslint:
         "`eslint.config.mjs`, `prettier.config.mjs`, `stylelint.config.mjs`",
       oxlint: "`oxlint.config.ts`, `oxfmt.config.ts`",
@@ -244,6 +233,7 @@ const rows: { label: string; values: Record<ColumnId, string> }[] = [
     label: "Pick it for",
     values: {
       biome: "One tool and one config file that lints, formats and sorts",
+      bun: "Projects on Bun that want Oxlint’s rules without the Oxc packages",
       eslint:
         "Template linting in Vue and Svelte, Prettier plugins, niche ESLint plugins",
       oxlint: "Speed and breadth together: the default for new projects",
@@ -256,17 +246,17 @@ const rows: { label: string; values: Record<ColumnId, string> }[] = [
 const faqs: FaqItem[] = [
   {
     answer:
-      "Start with Oxlint. It’s what `init` recommends: native speed, 475 rules in the core preset, ESLint’s rule names and type-aware rules on typescript-go. Pick Biome if you want one tool and one config file that lints, formats and sorts. Pick ESLint if you depend on an ESLint or Prettier plugin, or need Vue and Svelte templates linted. Pick Vite+ if your project already runs on it: you get Oxlint’s rules from the `vite.config.ts` you have, with nothing more to install.",
+      "Start with Oxlint. It’s what `init` recommends: native speed, 475 rules in the core preset, ESLint’s rule names and type-aware rules on typescript-go. Pick Biome if you want one tool and one config file that lints, formats and sorts. Pick ESLint if you depend on an ESLint or Prettier plugin, or need Vue and Svelte templates linted. Pick Bun if your project runs on a Bun that has `bun lint` and `bun fmt` and you’d rather not install the Oxc packages: it runs the same configs as Oxlint. Pick Vite+ if your project already runs on it: you get Oxlint’s rules from the `vite.config.ts` you have, with nothing more to install.",
     question: "Which toolchain should I pick?",
   },
   {
     answer:
-      "Yes. Run `npx ultracite init --linter biome` (or `oxlint`, or `eslint`). `init` removes the packages and config files it installed for the old toolchain, writes the new one’s config, and merges into your `.vscode/settings.json` instead of replacing it. `--linter vite-plus` works the other way round: it adds the presets to the `vite.config.ts` of a project that already has Vite+, and stops if a Biome or ESLint config is still beside it.",
+      "Yes. Run `npx ultracite init --linter biome` (or `oxlint`, `eslint` or `bun`). `init` removes the packages and config files it installed for the old toolchain, writes the new one’s config, and merges into your `.vscode/settings.json` instead of replacing it. Oxlint and Bun share their config files, so moving between those two only changes where `defineConfig` is imported from. `--linter vite-plus` works the other way round: it adds the presets to the `vite.config.ts` of a project that already has Vite+, and stops if a Biome or ESLint config is still beside it.",
     question: "Can I switch later?",
   },
   {
     answer:
-      "They aim at the same standard: type safety, React and hooks, accessibility, async code and imports. Names differ by engine (`noExplicitAny` in Biome, `no-explicit-any` in Oxlint and ESLint), and ESLint turns on the most rules because the most plugins exist for it. Vite+ is the exception: it runs Oxlint itself, so it takes Ultracite’s Oxlint presets as they are.",
+      "They aim at the same standard: type safety, React and hooks, accessibility, async code and imports. Names differ by engine (`noExplicitAny` in Biome, `no-explicit-any` in Oxlint and ESLint), and ESLint turns on the most rules because the most plugins exist for it. Vite+ and Bun are the exceptions: Vite+ runs Oxlint itself, so it takes Ultracite’s Oxlint presets as they are, and Bun runs the same presets minus the `jsdoc/*` and `vue/*` rules it doesn’t implement.",
     question: "Do they all enforce the same rules?",
   },
   {
@@ -277,33 +267,28 @@ const faqs: FaqItem[] = [
     answer: `Not quite: it adds about a quarter of a second to a run. \`vp check\` loads your \`vite.config.ts\` and then runs the same Oxfmt and Oxlint, so a check that took ${formatMs(vitePlusLarge.ms.oxlint)} on the standalone setup took ${formatMs(vitePlusLarge.ms.vitePlus)} through Vite+ on 420 files, and ${formatMs(vitePlusSmall.ms.vitePlus)} on 42. The gap is the same at both sizes, and both setups reported the same ${vitePlus.parity.lintProblems} problems.`,
     question: "Is Vite+ as fast as Oxlint on its own?",
   },
-  {
-    answer:
-      "Bun is getting a linter and a formatter of its own, `bun lint` and `bun fmt`, which run Oxlint’s rules and Oxfmt’s formatting natively. Ultracite’s provider for them is in a pull request, waiting on the first stable Bun release that ships both. Until then, a project on Bun uses the Oxlint provider.",
-    question: "When is Bun coming?",
-  },
 ];
 ---
 
 <LandingLayout
   breadcrumbs={breadcrumbs}
-  description="Ultracite configures Oxlint + Oxfmt, Biome, ESLint + Prettier + Stylelint or Vite+ with the same strict standard. Compare their rules, speed and tradeoffs."
+  description="Ultracite configures Oxlint + Oxfmt, Biome, ESLint + Prettier + Stylelint, Bun or Vite+ with the same strict standard. Compare their rules, speed and tradeoffs."
   faqs={faqs}
   lastModified={lastModified}
-  title="Ultracite Providers — Oxlint, Biome, ESLint and Vite+ Compared"
+  title="Ultracite Providers — Oxlint, Biome, ESLint, Bun and Vite+ Compared"
 >
   <section class="border-border border-y">
     <div class="hp-frame border-border mx-auto max-w-7xl border-x">
       <div class="px-4 pt-10 pb-12 sm:px-6 sm:pt-14 lg:px-10 lg:pt-16 lg:pb-14">
         <p class="text-muted-foreground font-mono text-xs/5">Providers</p>
         <h1 class="mt-10 max-w-[16ch] text-5xl font-medium tracking-[-0.045em] text-balance sm:text-6xl lg:mt-12 lg:text-7xl">
-          One standard, four toolchains
+          One standard, five toolchains
         </h1>
         <div class="mt-10 grid gap-8 lg:mt-12 lg:grid-cols-12 lg:items-end lg:gap-10">
           <p class="text-muted-foreground max-w-[48ch] text-lg/8 text-pretty lg:col-span-6">
             Ultracite is a preset, not a linter. It sets up the toolchain you
             pick with the same strict rules, editor settings and agent
-            instructions, and you can switch with one command. Bun is next.
+            instructions, and you can switch with one command.
           </p>
           <div class="flex flex-col gap-3 lg:col-span-6 lg:items-end">
             <Installer />
@@ -323,7 +308,6 @@ const faqs: FaqItem[] = [
                   href={toolchain.href}
                   logo={providerLogos[toolchain.id]}
                   name={toolchain.name}
-                  soon={toolchain.soon}
                   summary={toolchain.summary}
                 />
               </li>
@@ -339,7 +323,6 @@ const faqs: FaqItem[] = [
                   href={toolchain.href}
                   logo={providerLogos[toolchain.id]}
                   name={toolchain.name}
-                  soon={toolchain.soon}
                   summary={toolchain.summary}
                 />
               </li>
@@ -357,7 +340,7 @@ const faqs: FaqItem[] = [
         core preset.
       </SectionHeading>
       <div class="border-border overflow-x-auto border-t">
-        <table class="w-full min-w-[68rem] border-collapse text-left text-[15px]/6">
+        <table class="w-full min-w-[76rem] border-collapse text-left text-[15px]/6">
           <thead>
             <tr class="border-border border-b">
               <th
@@ -366,8 +349,8 @@ const faqs: FaqItem[] = [
               >
                 <span class="sr-only">Property</span>
               </th>
-              {columns.map((column) => (
-                <th class="w-[20.5%] px-4 py-4 font-medium sm:px-6" scope="col">
+              {toolchains.map((column) => (
+                <th class="w-[16.4%] px-4 py-4 font-medium sm:px-6" scope="col">
                   <a
                     class="hover:text-accent flex items-center gap-2.5 whitespace-nowrap"
                     href={column.href}
@@ -394,7 +377,7 @@ const faqs: FaqItem[] = [
                 >
                   <RichText text={row.label} />
                 </th>
-                {columns.map((column) => (
+                {toolchains.map((column) => (
                   <td class="px-4 py-4 align-top text-pretty tabular-nums sm:px-6">
                     <RichText text={row.values[column.id]} />
                   </td>
@@ -405,15 +388,17 @@ const faqs: FaqItem[] = [
         </table>
       </div>
       <p class="border-border text-muted-foreground border-t px-4 py-5 text-sm/6 text-pretty sm:px-6 lg:px-10">
-        Ultracite 8.3.1. Times are medians of five runs of{" "}
+        Ultracite 8.3.1, and 8.0.1 with the Bun provider for Bun’s times. Times
+        are medians of five runs of{" "}
         <code class="font-mono text-[13px]">ultracite check</code> on{" "}
         {benchmarkMachine} over the repo’s benchmark fixture, with{" "}
-        {toolchainVersions.oxlint}; {toolchainVersions.biome}; and{" "}
-        {toolchainVersions.eslint}. They include starting Node and the CLI.
-        Vite+ was timed the same way in a later session, with Ultracite’s Vite+
-        support ahead of its release and {vitePlus.versions}. The same two
-        versions installed on their own took {formatMs(vitePlusSmall.ms.oxlint)}{" "}
-        and {formatMs(vitePlusLarge.ms.oxlint)} in that session, so read Vite+’s
+        {toolchainVersions.oxlint}; {toolchainVersions.biome};{" "}
+        {toolchainVersions.eslint}; and {toolchainVersions.bun}. They include
+        starting Node and the CLI. Vite+ was timed the same way in a later
+        session, with Ultracite’s Vite+ support ahead of its release and{" "}
+        {vitePlus.versions}. The same two versions installed on their own took{" "}
+        {formatMs(vitePlusSmall.ms.oxlint)} and{" "}
+        {formatMs(vitePlusLarge.ms.oxlint)} in that session, so read Vite+’s
         times against those.
       </p>
     </div>
