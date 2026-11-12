@@ -436,7 +436,7 @@ const syncToolchain = async (
     vitePlus ? path.join(vitePlus.dir, "package.json") : undefined
   );
 
-  if (linter === "oxlint") {
+  if (linter === "oxlint" || linter === "bun") {
     for (const plugin of vitePlus
       ? getConfiguredOxlintJsPlugins(vitePlus)
       : getConfiguredOxlintJsPlugins()) {
