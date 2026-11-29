@@ -1,0 +1,2139 @@
+{
+  "generated": "2026-11-29T20:05:58.662Z",
+  "paths": {
+    "oxlint": {
+      "byConsequence": {
+        "source:match/exec → test on a g/y literal (a new object each time)": 1
+      },
+      "byType": {
+        "source:uses replace → replaceAll": 248,
+        "source:removed": 214,
+        "source:removed → string replaceAll": 192,
+        "tests:removed": 38,
+        "tests:removed → string replaceAll": 35,
+        "tests:uses replace → replaceAll": 54,
+        "source:hex escape → \\u": 7,
+        "source:uses match → test": 38,
+        "source:removed → endsWith": 7,
+        "tests:uses match → test": 1,
+        "tests:removed → other": 2,
+        "source:escape case": 3,
+        "source:removed → other": 9,
+        "source:uses replace,replace → replaceAll,replaceAll": 12,
+        "tests:removed → startsWith": 1,
+        "source:removed → startsWith": 6,
+        "source:uses exec → test": 2
+      },
+      "classes": {
+        "source:unchanged": 10
+      },
+      "examples": {
+        "regex removed": [
+          {
+            "before": "/-/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v3/types.ts#L705",
+            "replacedBy": "const base64Regex ="
+          },
+          {
+            "before": "/_/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v3/types.ts#L706",
+            "replacedBy": "/^([0-9a-zA-Z+/]{4})*(([0-9a-zA-Z+/]{2}==)|([0-9a-zA-Z+/]{3}=))?$/;"
+          },
+          {
+            "before": "/~1/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/classic/from-json-schema.ts#L129",
+            "replacedBy": "return segment.replaceAll(\"~1\", \"/\").replaceAll(\"~0\", \"~\");"
+          },
+          {
+            "before": "/~0/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/classic/from-json-schema.ts#L129",
+            "replacedBy": "return segment.replaceAll(\"~1\", \"/\").replaceAll(\"~0\", \"~\");"
+          },
+          {
+            "before": "/~/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/to-json-schema.ts#L298",
+            "replacedBy": "}"
+          },
+          {
+            "before": "/\\//g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/to-json-schema.ts#L298",
+            "replacedBy": "}"
+          },
+          {
+            "before": "/-/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/util.ts#L1092",
+            "replacedBy": "const newShape: Writeable<schemas.$ZodShape> = {};"
+          },
+          {
+            "before": "/_/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/util.ts#L1092",
+            "replacedBy": "const newShape: Writeable<schemas.$ZodShape> = {};"
+          },
+          {
+            "before": "/\\+/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/util.ts#L1098",
+            "replacedBy": "return clone(schema, mergeDefs(schema._zod.def, { shape: newShape })) as any;"
+          },
+          {
+            "before": "/\\//g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/util.ts#L1098",
+            "replacedBy": "return clone(schema, mergeDefs(schema._zod.def, { shape: newShape })) as any;"
+          },
+          {
+            "before": "/=/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/util.ts#L1098",
+            "replacedBy": "return clone(schema, mergeDefs(schema._zod.def, { shape: newShape })) as any;"
+          },
+          {
+            "before": "/\\+/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/classic/tests/hash.test.ts#L10",
+            "replacedBy": "const toB64Url = (b64: string) =>"
+          }
+        ],
+        "match/exec → test on a g/y literal (a new object each time)": [
+          {
+            "after": "/select\\s+[a-zA-Z0-9_]+\\.[a-zA-Z0-9_]+\\s*\\(\\)/g",
+            "before": "/select\\s+[a-zA-Z0-9_]+\\.[a-zA-Z0-9_]+\\s*\\(\\)/g",
+            "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Integrations/CronJobs/CronJobs.utils.tsx#L222",
+            "test": false
+          }
+        ]
+      },
+      "files": 1172,
+      "filesChanged": 1170,
+      "filesWithRegexChanges": 314,
+      "regexChanges": 615,
+      "repos": {
+        "zod": {
+          "files": 102,
+          "filesChanged": 101,
+          "filesWithRegexChanges": 7,
+          "regexChanges": 23
+        },
+        "hono": {
+          "files": 87,
+          "filesChanged": 87,
+          "filesWithRegexChanges": 34,
+          "regexChanges": 69
+        },
+        "trpc": {
+          "files": 30,
+          "filesChanged": 30,
+          "filesWithRegexChanges": 12,
+          "regexChanges": 13
+        },
+        "vite": {
+          "files": 72,
+          "filesChanged": 72,
+          "filesWithRegexChanges": 23,
+          "regexChanges": 44
+        },
+        "astro": {
+          "files": 290,
+          "filesChanged": 290,
+          "filesWithRegexChanges": 50,
+          "regexChanges": 104
+        },
+        "excalidraw": {
+          "files": 51,
+          "filesChanged": 50,
+          "filesWithRegexChanges": 19,
+          "regexChanges": 39
+        },
+        "next.js": {
+          "files": 248,
+          "filesChanged": 248,
+          "filesWithRegexChanges": 86,
+          "regexChanges": 166
+        },
+        "vscode": {
+          "files": 30,
+          "filesChanged": 30,
+          "filesWithRegexChanges": 13,
+          "regexChanges": 21
+        },
+        "shadcn": {
+          "files": 1,
+          "filesChanged": 1,
+          "filesWithRegexChanges": 1,
+          "regexChanges": 1
+        },
+        "radix": {
+          "files": 11,
+          "filesChanged": 11,
+          "filesWithRegexChanges": 3,
+          "regexChanges": 5
+        },
+        "react-aria": {
+          "files": 15,
+          "filesChanged": 15,
+          "filesWithRegexChanges": 5,
+          "regexChanges": 8
+        },
+        "supabase": {
+          "files": 235,
+          "filesChanged": 235,
+          "filesWithRegexChanges": 61,
+          "regexChanges": 122
+        },
+        "ultracite": {
+          "files": 40,
+          "filesChanged": 0,
+          "filesWithRegexChanges": 0,
+          "regexChanges": 0
+        }
+      }
+    },
+    "oxlint --unsafe": {
+      "byConsequence": {
+        "source:file no longer parses": 4,
+        "source:match/exec → test on a g/y literal (a new object each time)": 1
+      },
+      "byType": {
+        "source:uses replace → replaceAll": 248,
+        "source:undefined": 4,
+        "source:escape removed": 35,
+        "source:removed": 202,
+        "source:removed → string replaceAll": 181,
+        "tests:removed": 38,
+        "tests:removed → string replaceAll": 35,
+        "tests:= → [=] (div-regex)": 2,
+        "tests:uses replace → replaceAll": 54,
+        "tests:escape removed": 2,
+        "source:hex escape → \\u": 7,
+        "source:uses match → test": 38,
+        "source:removed → endsWith": 7,
+        "tests:uses match → test": 1,
+        "tests:removed → other": 2,
+        "source:escape case": 3,
+        "source:= → [=] (div-regex)": 5,
+        "source:removed → other": 8,
+        "source:uses replace,replace → replaceAll,replaceAll": 12,
+        "tests:removed → startsWith": 1,
+        "source:removed → startsWith": 6,
+        "source:uses exec → test": 2,
+        "source:pattern rewritten": 1,
+        "source:uses exec,.lastIndex → exec,lastIndex write": 1
+      },
+      "classes": {
+        "source:unchanged": 51,
+        "tests:unchanged": 4
+      },
+      "examples": {
+        "regex removed": [
+          {
+            "before": "/~/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/to-json-schema.ts#L298",
+            "replacedBy": "if (!processor) {"
+          },
+          {
+            "before": "/\\//g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/to-json-schema.ts#L298",
+            "replacedBy": "if (!processor) {"
+          },
+          {
+            "before": "/-/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/util.ts#L1092",
+            "replacedBy": "const selected = mask ? new Set(maskedKeys(schema, mask)) : undefined;"
+          },
+          {
+            "before": "/_/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/util.ts#L1092",
+            "replacedBy": "const selected = mask ? new Set(maskedKeys(schema, mask)) : undefined;"
+          },
+          {
+            "before": "/\\+/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/util.ts#L1098",
+            "replacedBy": "return clone(schema, mergeDefs(schema._zod.def, { shape: newShape })) as any;"
+          },
+          {
+            "before": "/\\//g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/util.ts#L1098",
+            "replacedBy": "return clone(schema, mergeDefs(schema._zod.def, { shape: newShape })) as any;"
+          },
+          {
+            "before": "/=/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/util.ts#L1098",
+            "replacedBy": "return clone(schema, mergeDefs(schema._zod.def, { shape: newShape })) as any;"
+          },
+          {
+            "before": "/\\+/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/classic/tests/hash.test.ts#L10",
+            "replacedBy": "const toB64Url = (b64: string) =>"
+          },
+          {
+            "before": "/\\//g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/classic/tests/hash.test.ts#L10",
+            "replacedBy": "const toB64Url = (b64: string) =>"
+          },
+          {
+            "before": "/\\n/g",
+            "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/helper/ssg/plugins.ts#L35",
+            "replacedBy": "return content.toString().replaceAll(\"\\n\", \"\");"
+          },
+          {
+            "before": "/\\\\/g",
+            "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/helper/ssg/utils.ts#L21",
+            "replacedBy": "const uncRoot = path.replaceAll(\"\\\\\", \"/\").match(/^\\/\\/([^/]+)\\/([^/]+)/);"
+          },
+          {
+            "before": "/\\\\/g",
+            "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/helper/ssg/utils.ts#L85",
+            "replacedBy": "const normalizedPath = path.replaceAll(\"\\\\\", \"/\");"
+          }
+        ],
+        "match/exec → test on a g/y literal (a new object each time)": [
+          {
+            "after": "/select\\s+[a-zA-Z0-9_]+\\.[a-zA-Z0-9_]+\\s*\\(\\)/g",
+            "before": "/select\\s+[a-zA-Z0-9_]+\\.[a-zA-Z0-9_]+\\s*\\(\\)/g",
+            "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Integrations/CronJobs/CronJobs.utils.tsx#L222",
+            "test": false
+          }
+        ]
+      },
+      "files": 1172,
+      "filesChanged": 1171,
+      "filesWithRegexChanges": 326,
+      "regexChanges": 647,
+      "repos": {
+        "zod": {
+          "files": 102,
+          "filesChanged": 101,
+          "filesWithRegexChanges": 7,
+          "regexChanges": 24
+        },
+        "hono": {
+          "files": 87,
+          "filesChanged": 87,
+          "filesWithRegexChanges": 41,
+          "regexChanges": 87
+        },
+        "trpc": {
+          "files": 30,
+          "filesChanged": 30,
+          "filesWithRegexChanges": 13,
+          "regexChanges": 14
+        },
+        "vite": {
+          "files": 72,
+          "filesChanged": 72,
+          "filesWithRegexChanges": 23,
+          "regexChanges": 46
+        },
+        "astro": {
+          "files": 290,
+          "filesChanged": 290,
+          "filesWithRegexChanges": 50,
+          "regexChanges": 104
+        },
+        "excalidraw": {
+          "files": 51,
+          "filesChanged": 51,
+          "filesWithRegexChanges": 20,
+          "regexChanges": 41
+        },
+        "next.js": {
+          "files": 248,
+          "filesChanged": 248,
+          "filesWithRegexChanges": 85,
+          "regexChanges": 161
+        },
+        "vscode": {
+          "files": 30,
+          "filesChanged": 30,
+          "filesWithRegexChanges": 14,
+          "regexChanges": 25
+        },
+        "shadcn": {
+          "files": 1,
+          "filesChanged": 1,
+          "filesWithRegexChanges": 1,
+          "regexChanges": 1
+        },
+        "radix": {
+          "files": 11,
+          "filesChanged": 11,
+          "filesWithRegexChanges": 3,
+          "regexChanges": 5
+        },
+        "react-aria": {
+          "files": 15,
+          "filesChanged": 15,
+          "filesWithRegexChanges": 5,
+          "regexChanges": 8
+        },
+        "supabase": {
+          "files": 235,
+          "filesChanged": 235,
+          "filesWithRegexChanges": 64,
+          "regexChanges": 131
+        },
+        "ultracite": {
+          "files": 40,
+          "filesChanged": 0,
+          "filesWithRegexChanges": 0,
+          "regexChanges": 0
+        }
+      }
+    },
+    "eslint": {
+      "byConsequence": {},
+      "byType": {
+        "source:uses replace → replaceAll": 213,
+        "source:removed": 219,
+        "source:removed → string replaceAll": 193,
+        "source:removed → other": 20,
+        "source:uses returned → ConditionalExpression": 1,
+        "source:added": 3,
+        "tests:removed": 41,
+        "tests:removed → string replaceAll": 35,
+        "tests:= → [=] (div-regex)": 2,
+        "tests:uses replace → replaceAll": 51,
+        "source:uses match → test": 37,
+        "source:uses match → exec": 35,
+        "source:escape case": 8,
+        "tests:uses match → exec": 2,
+        "tests:uses match → test": 1,
+        "tests:removed → other": 4,
+        "source:= → [=] (div-regex)": 5,
+        "source:uses replace,replace → replaceAll,replaceAll": 12,
+        "tests:removed → startsWith": 2,
+        "source:removed → startsWith": 4,
+        "source:pattern rewritten": 1,
+        "source:code point escape": 1,
+        "source:uses test,match → test,exec": 2,
+        "source:uses exec → test": 2,
+        "source:uses ConditionalExpression → -": 2,
+        "source:uses test → ConditionalExpression": 2,
+        "source:uses match,match → match": 1,
+        "source:removed → endsWith": 2,
+        "tests:uses Property,Property → Property": 2
+      },
+      "classes": {
+        "tests:unchanged": 2,
+        "source:unchanged": 15
+      },
+      "examples": {
+        "regex removed": [
+          {
+            "before": "/-/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v3/types.ts#L705",
+            "replacedBy": "const base64Regex ="
+          },
+          {
+            "before": "/_/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v3/types.ts#L706",
+            "replacedBy": "/^([0-9a-zA-Z+/]{4})*(([0-9a-zA-Z+/]{2}==)|([0-9a-zA-Z+/]{3}=))?$/;"
+          },
+          {
+            "before": "/~1/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/classic/from-json-schema.ts#L129",
+            "replacedBy": "return segment.replaceAll(\"~1\", \"/\").replaceAll(\"~0\", \"~\");"
+          },
+          {
+            "before": "/~0/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/classic/from-json-schema.ts#L129",
+            "replacedBy": "return segment.replaceAll(\"~1\", \"/\").replaceAll(\"~0\", \"~\");"
+          },
+          {
+            "before": "/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/regexes.ts#L34",
+            "replacedBy": ": /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/;"
+          },
+          {
+            "before": "/~/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/to-json-schema.ts#L298",
+            "replacedBy": "return seen.schema;"
+          },
+          {
+            "before": "/\\//g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/to-json-schema.ts#L298",
+            "replacedBy": "return seen.schema;"
+          },
+          {
+            "before": "/[.*+?^${}()|[\\]\\\\]/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/util.ts#L641",
+            "replacedBy": "return o;"
+          },
+          {
+            "before": "/-/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/util.ts#L1092",
+            "replacedBy": "const newShape: Writeable<schemas.$ZodShape> = {};"
+          },
+          {
+            "before": "/_/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/util.ts#L1092",
+            "replacedBy": "const newShape: Writeable<schemas.$ZodShape> = {};"
+          },
+          {
+            "before": "/\\+/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/util.ts#L1098",
+            "replacedBy": "return true;"
+          },
+          {
+            "before": "/\\//g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/util.ts#L1098",
+            "replacedBy": "return true;"
+          }
+        ]
+      },
+      "files": 1142,
+      "filesChanged": 1141,
+      "filesWithRegexChanges": 318,
+      "regexChanges": 639,
+      "repos": {
+        "zod": {
+          "files": 102,
+          "filesChanged": 101,
+          "filesWithRegexChanges": 8,
+          "regexChanges": 26
+        },
+        "hono": {
+          "files": 87,
+          "filesChanged": 87,
+          "filesWithRegexChanges": 35,
+          "regexChanges": 72
+        },
+        "trpc": {
+          "files": 30,
+          "filesChanged": 30,
+          "filesWithRegexChanges": 12,
+          "regexChanges": 13
+        },
+        "vite": {
+          "files": 72,
+          "filesChanged": 72,
+          "filesWithRegexChanges": 23,
+          "regexChanges": 44
+        },
+        "astro": {
+          "files": 290,
+          "filesChanged": 290,
+          "filesWithRegexChanges": 51,
+          "regexChanges": 110
+        },
+        "excalidraw": {
+          "files": 51,
+          "filesChanged": 51,
+          "filesWithRegexChanges": 22,
+          "regexChanges": 53
+        },
+        "next.js": {
+          "eslintRulesOff": [
+            "promise/no-multiple-resolved"
+          ],
+          "files": 248,
+          "filesChanged": 248,
+          "filesWithRegexChanges": 90,
+          "regexChanges": 173
+        },
+        "shadcn": {
+          "files": 1,
+          "filesChanged": 1,
+          "filesWithRegexChanges": 1,
+          "regexChanges": 1
+        },
+        "radix": {
+          "files": 11,
+          "filesChanged": 11,
+          "filesWithRegexChanges": 3,
+          "regexChanges": 5
+        },
+        "react-aria": {
+          "files": 15,
+          "filesChanged": 15,
+          "filesWithRegexChanges": 5,
+          "regexChanges": 8
+        },
+        "supabase": {
+          "files": 235,
+          "filesChanged": 235,
+          "filesWithRegexChanges": 68,
+          "regexChanges": 134
+        },
+        "ultracite": {
+          "files": 40,
+          "filesChanged": 38,
+          "filesWithRegexChanges": 1,
+          "regexChanges": 2
+        }
+      }
+    },
+    "biome": {
+      "byConsequence": {},
+      "byType": {
+        "source:flags +u": 2023,
+        "source:escape removed": 38,
+        "source:= → [=] (div-regex)": 9,
+        "tests:flags +u": 1419,
+        "tests:= → [=] (div-regex)": 12,
+        "tests:escape removed": 2,
+        "source:new → literal": 3,
+        "source:pattern rewritten": 2
+      },
+      "classes": {
+        "source:unchanged": 1795,
+        "source:changes only on exotic input": 233,
+        "tests:unchanged": 1350,
+        "tests:changes only on exotic input": 69
+      },
+      "examples": {
+        "matches differently: changes only on exotic input": [
+          {
+            "after": "/^(?!\\.)(?!.*\\.\\.)([A-Z0-9_'+\\-.]*)[A-Z0-9_+-]@([A-Z0-9][A-Z0-9-]*\\.)+[A-Z]{2,}$/iu",
+            "before": "/^(?!\\.)(?!.*\\.\\.)([A-Z0-9_'+\\-\\.]*)[A-Z0-9_+-]@([A-Z0-9][A-Z0-9\\-]*\\.)+[A-Z]{2,}$/i",
+            "example": {
+              "a": "[null,[],[\"+U@BV.n.vHK\"]]",
+              "b": "[[0,\"+U@BV.n.vHK\",\"+\",\"n.\",null],[[0,\"+U@BV.n.vHK\"]],[\"\",\"+\",\"n.\",\"\"]]",
+              "input": "+U@BV.n.vHK",
+              "set": "edge"
+            },
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v3/types.ts#L617",
+            "test": false,
+            "types": [
+              "flags +u",
+              "escape removed"
+            ]
+          },
+          {
+            "after": "/[^\\w$]/u",
+            "before": "/[^\\w$]/",
+            "example": {
+              "a": "[[0,\"\\ud83d\",null],[[0,\"\\ud83d\"],[1,\"\\ude00\"]],[\"\",\"\",\"\"]]",
+              "b": "[[0,\"😀\",null],[[0,\"😀\"]],[\"\",\"\"]]",
+              "input": "😀",
+              "set": "edge"
+            },
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/errors.ts#L520",
+            "test": false,
+            "types": [
+              "flags +u"
+            ]
+          },
+          {
+            "after": "/^(?:true|false)$/iu",
+            "before": "/^(?:true|false)$/i",
+            "example": {
+              "a": "[null,[],[\"falſe\"]]",
+              "b": "[[0,\"falſe\",null],[[0,\"falſe\"]],[\"\",\"\"]]",
+              "input": "falſe",
+              "set": "edge"
+            },
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/regexes.ts#L168",
+            "test": false,
+            "types": [
+              "flags +u"
+            ]
+          },
+          {
+            "after": "/^https?:\\/\\//iu",
+            "before": "/^https?:\\/\\//i",
+            "example": {
+              "a": "[null,[],[\"httpſ://\"]]",
+              "b": "[[0,\"httpſ://\",null],[[0,\"httpſ://\"]],[\"\",\"\"]]",
+              "input": "httpſ://",
+              "set": "edge"
+            },
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/schemas.ts#L554",
+            "test": false,
+            "types": [
+              "flags +u"
+            ]
+          },
+          {
+            "after": "/[^\\w\\s-]/gu",
+            "before": "/[^\\w\\s-]/g",
+            "example": {
+              "a": "[[0,\"\\ud83d\",null],[[0,\"\\ud83d\"],[1,\"\\ude00\"]],[\"\",\"\",\"\"]]",
+              "b": "[[0,\"😀\",null],[[0,\"😀\"]],[\"\",\"\"]]",
+              "input": "😀",
+              "set": "edge"
+            },
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/util.ts#L504",
+            "test": false,
+            "types": [
+              "flags +u"
+            ]
+          },
+          {
+            "after": "/[^\\x00-\\x7F]/u",
+            "before": "/[^\\x00-\\x7F]/",
+            "example": {
+              "a": "[[0,\"\\ud83d\",null],[[0,\"\\ud83d\"],[1,\"\\ude00\"]],[\"\",\"\",\"\"]]",
+              "b": "[[0,\"😀\",null],[[0,\"😀\"]],[\"\",\"\"]]",
+              "input": "😀",
+              "set": "edge"
+            },
+            "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/adapter/aws-lambda/handler.ts#L17",
+            "test": false,
+            "types": [
+              "flags +u"
+            ]
+          },
+          {
+            "after": "/^text\\/(?:plain|html|css|javascript|csv)|(?:\\/|\\+)(?:json|xml)\\s*(?:;|$)/iu",
+            "before": "/^text\\/(?:plain|html|css|javascript|csv)|(?:\\/|\\+)(?:json|xml)\\s*(?:;|$)/i",
+            "example": {
+              "a": "[null,[],[\"text/cſs\"]]",
+              "b": "[[0,\"text/cſs\",null],[[0,\"text/cſs\"]],[\"\",\"\"]]",
+              "input": "text/cſs",
+              "set": "edge"
+            },
+            "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/adapter/aws-lambda/handler.ts#L716",
+            "test": false,
+            "types": [
+              "flags +u"
+            ]
+          },
+          {
+            "after": "/^text\\/(?:plain|html|css|javascript|csv)|(?:\\/|\\+)(?:json|xml)\\s*(?:;|$)/iu",
+            "before": "/^text\\/(?:plain|html|css|javascript|csv)|(?:\\/|\\+)(?:json|xml)\\s*(?:;|$)/i",
+            "example": {
+              "a": "[null,[],[\"text/cſs\"]]",
+              "b": "[[0,\"text/cſs\",null],[[0,\"text/cſs\"]],[\"\",\"\"]]",
+              "input": "text/cſs",
+              "set": "edge"
+            },
+            "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/adapter/lambda-edge/handler.ts#L260",
+            "test": false,
+            "types": [
+              "flags +u"
+            ]
+          },
+          {
+            "after": "/[^\\x00-\\xFF]/u",
+            "before": "/[^\\x00-\\xFF]/",
+            "example": {
+              "a": "[[0,\"\\ud83d\",null],[[0,\"\\ud83d\"],[1,\"\\ude00\"]],[\"\",\"\",\"\"]]",
+              "b": "[[0,\"😀\",null],[[0,\"😀\"]],[\"\",\"\"]]",
+              "input": "😀",
+              "set": "edge"
+            },
+            "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/context.ts#L776",
+            "test": false,
+            "types": [
+              "flags +u"
+            ]
+          },
+          {
+            "after": "/^(?:al|basel|clip(?:Path|Rule)$|co|do|fill|fl|fo|gl|let|lig|i|marker[EMS]|o|pai|pointe|sh|st[or]|text[^L]|tr|u|ve|w)/u",
+            "before": "/^(?:al|basel|clip(?:Path|Rule)$|co|do|fill|fl|fo|gl|let|lig|i|marker[EMS]|o|pai|pointe|sh|st[or]|text[^L]|tr|u|ve|w)/",
+            "example": {
+              "a": "[[0,\"text\\ud83d\",null],[[0,\"text\\ud83d\"]],[\"\",\"\\ude00\"]]",
+              "b": "[[0,\"text😀\",null],[[0,\"text😀\"]],[\"\",\"\"]]",
+              "input": "text😀",
+              "set": "edge"
+            },
+            "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/jsx/base.ts#L63",
+            "test": false,
+            "types": [
+              "flags +u"
+            ]
+          },
+          {
+            "after": "/^(?:a|border-im|column(?:-c|s)|flex(?:$|-[^b])|grid-(?!.*gap)(?:ar|[^a])|font-w|li|or|sca|st|ta|wido|z)|ty$/u",
+            "before": "/^(?:a|border-im|column(?:-c|s)|flex(?:$|-[^b])|grid-(?!.*gap)(?:ar|[^a])|font-w|li|or|sca|st|ta|wido|z)|ty$/",
+            "example": {
+              "a": "[[0,\"grid-\\ud83d\",null],[[0,\"grid-\\ud83d\"]],[\"\",\"\\ude00r\"]]",
+              "b": "[[0,\"grid-😀\",null],[[0,\"grid-😀\"]],[\"\",\"r\"]]",
+              "input": "grid-😀r",
+              "set": "edge"
+            },
+            "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/jsx/utils.ts#L188",
+            "test": false,
+            "types": [
+              "flags +u"
+            ]
+          },
+          {
+            "after": "/(?:^|,\\s*)(?:private|no-(?:store|cache))(?:\\s*(?:=|,|$))/iu",
+            "before": "/(?:^|,\\s*)(?:private|no-(?:store|cache))(?:\\s*(?:=|,|$))/i",
+            "example": {
+              "a": "[null,[],[\"no-ſtore\"]]",
+              "b": "[[0,\"no-ſtore\",null],[[0,\"no-ſtore\"]],[\"\",\"\"]]",
+              "input": "no-ſtore",
+              "set": "edge"
+            },
+            "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/middleware/cache/index.ts#L40",
+            "test": false,
+            "types": [
+              "flags +u"
+            ]
+          }
+        ]
+      },
+      "files": 1172,
+      "filesChanged": 1150,
+      "filesWithRegexChanges": 1082,
+      "regexChanges": 3447,
+      "repos": {
+        "zod": {
+          "files": 102,
+          "filesChanged": 102,
+          "filesWithRegexChanges": 100,
+          "regexChanges": 259
+        },
+        "hono": {
+          "files": 87,
+          "filesChanged": 87,
+          "filesWithRegexChanges": 85,
+          "regexChanges": 248
+        },
+        "trpc": {
+          "files": 30,
+          "filesChanged": 8,
+          "filesWithRegexChanges": 8,
+          "regexChanges": 20
+        },
+        "vite": {
+          "files": 72,
+          "filesChanged": 72,
+          "filesWithRegexChanges": 68,
+          "regexChanges": 303
+        },
+        "astro": {
+          "files": 290,
+          "filesChanged": 290,
+          "filesWithRegexChanges": 254,
+          "regexChanges": 894
+        },
+        "excalidraw": {
+          "files": 51,
+          "filesChanged": 51,
+          "filesWithRegexChanges": 50,
+          "regexChanges": 194
+        },
+        "next.js": {
+          "files": 248,
+          "filesChanged": 248,
+          "filesWithRegexChanges": 230,
+          "regexChanges": 703
+        },
+        "vscode": {
+          "files": 30,
+          "filesChanged": 30,
+          "filesWithRegexChanges": 27,
+          "regexChanges": 61
+        },
+        "shadcn": {
+          "files": 1,
+          "filesChanged": 1,
+          "filesWithRegexChanges": 1,
+          "regexChanges": 1
+        },
+        "radix": {
+          "files": 11,
+          "filesChanged": 11,
+          "filesWithRegexChanges": 11,
+          "regexChanges": 28
+        },
+        "react-aria": {
+          "files": 15,
+          "filesChanged": 15,
+          "filesWithRegexChanges": 15,
+          "regexChanges": 20
+        },
+        "supabase": {
+          "files": 235,
+          "filesChanged": 235,
+          "filesWithRegexChanges": 233,
+          "regexChanges": 716
+        },
+        "ultracite": {
+          "files": 40,
+          "filesChanged": 23,
+          "filesWithRegexChanges": 0,
+          "regexChanges": 0
+        }
+      }
+    },
+    "biome --unsafe": {
+      "byConsequence": {
+        "source:file no longer parses": 1,
+        "tests:file no longer parses": 2
+      },
+      "byType": {
+        "source:flags +u": 2007,
+        "source:undefined": 1,
+        "source:escape removed": 37,
+        "source:= → [=] (div-regex)": 9,
+        "tests:flags +u": 1415,
+        "tests:= → [=] (div-regex)": 12,
+        "tests:escape removed": 2,
+        "source:uses match → test": 35,
+        "source:removed": 2,
+        "source:removed → other": 2,
+        "source:added": 2,
+        "tests:undefined": 2,
+        "tests:uses match → test": 1,
+        "source:new → literal": 3,
+        "source:pattern rewritten": 2
+      },
+      "classes": {
+        "source:unchanged": 1780,
+        "source:changes only on exotic input": 232,
+        "tests:unchanged": 1346,
+        "tests:changes only on exotic input": 69
+      },
+      "examples": {
+        "matches differently: changes only on exotic input": [
+          {
+            "after": "/[^\\w$]/u",
+            "before": "/[^\\w$]/",
+            "example": {
+              "a": "[[0,\"\\ud83d\",null],[[0,\"\\ud83d\"],[1,\"\\ude00\"]],[\"\",\"\",\"\"]]",
+              "b": "[[0,\"😀\",null],[[0,\"😀\"]],[\"\",\"\"]]",
+              "input": "😀",
+              "set": "edge"
+            },
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/errors.ts#L520",
+            "test": false,
+            "types": [
+              "flags +u"
+            ]
+          },
+          {
+            "after": "/^(?:true|false)$/iu",
+            "before": "/^(?:true|false)$/i",
+            "example": {
+              "a": "[null,[],[\"falſe\"]]",
+              "b": "[[0,\"falſe\",null],[[0,\"falſe\"]],[\"\",\"\"]]",
+              "input": "falſe",
+              "set": "edge"
+            },
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/regexes.ts#L168",
+            "test": false,
+            "types": [
+              "flags +u"
+            ]
+          },
+          {
+            "after": "/^https?:\\/\\//iu",
+            "before": "/^https?:\\/\\//i",
+            "example": {
+              "a": "[null,[],[\"httpſ://\"]]",
+              "b": "[[0,\"httpſ://\",null],[[0,\"httpſ://\"]],[\"\",\"\"]]",
+              "input": "httpſ://",
+              "set": "edge"
+            },
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/schemas.ts#L554",
+            "test": false,
+            "types": [
+              "flags +u"
+            ]
+          },
+          {
+            "after": "/[^\\w\\s-]/gu",
+            "before": "/[^\\w\\s-]/g",
+            "example": {
+              "a": "[[0,\"\\ud83d\",null],[[0,\"\\ud83d\"],[1,\"\\ude00\"]],[\"\",\"\",\"\"]]",
+              "b": "[[0,\"😀\",null],[[0,\"😀\"]],[\"\",\"\"]]",
+              "input": "😀",
+              "set": "edge"
+            },
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/util.ts#L504",
+            "test": false,
+            "types": [
+              "flags +u"
+            ]
+          },
+          {
+            "after": "/[^\\x00-\\x7F]/u",
+            "before": "/[^\\x00-\\x7F]/",
+            "example": {
+              "a": "[[0,\"\\ud83d\",null],[[0,\"\\ud83d\"],[1,\"\\ude00\"]],[\"\",\"\",\"\"]]",
+              "b": "[[0,\"😀\",null],[[0,\"😀\"]],[\"\",\"\"]]",
+              "input": "😀",
+              "set": "edge"
+            },
+            "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/adapter/aws-lambda/handler.ts#L17",
+            "test": false,
+            "types": [
+              "flags +u"
+            ]
+          },
+          {
+            "after": "/^text\\/(?:plain|html|css|javascript|csv)|(?:\\/|\\+)(?:json|xml)\\s*(?:;|$)/iu",
+            "before": "/^text\\/(?:plain|html|css|javascript|csv)|(?:\\/|\\+)(?:json|xml)\\s*(?:;|$)/i",
+            "example": {
+              "a": "[null,[],[\"text/cſs\"]]",
+              "b": "[[0,\"text/cſs\",null],[[0,\"text/cſs\"]],[\"\",\"\"]]",
+              "input": "text/cſs",
+              "set": "edge"
+            },
+            "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/adapter/aws-lambda/handler.ts#L716",
+            "test": false,
+            "types": [
+              "flags +u"
+            ]
+          },
+          {
+            "after": "/^text\\/(?:plain|html|css|javascript|csv)|(?:\\/|\\+)(?:json|xml)\\s*(?:;|$)/iu",
+            "before": "/^text\\/(?:plain|html|css|javascript|csv)|(?:\\/|\\+)(?:json|xml)\\s*(?:;|$)/i",
+            "example": {
+              "a": "[null,[],[\"text/cſs\"]]",
+              "b": "[[0,\"text/cſs\",null],[[0,\"text/cſs\"]],[\"\",\"\"]]",
+              "input": "text/cſs",
+              "set": "edge"
+            },
+            "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/adapter/lambda-edge/handler.ts#L260",
+            "test": false,
+            "types": [
+              "flags +u"
+            ]
+          },
+          {
+            "after": "/[^\\x00-\\xFF]/u",
+            "before": "/[^\\x00-\\xFF]/",
+            "example": {
+              "a": "[[0,\"\\ud83d\",null],[[0,\"\\ud83d\"],[1,\"\\ude00\"]],[\"\",\"\",\"\"]]",
+              "b": "[[0,\"😀\",null],[[0,\"😀\"]],[\"\",\"\"]]",
+              "input": "😀",
+              "set": "edge"
+            },
+            "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/context.ts#L776",
+            "test": false,
+            "types": [
+              "flags +u"
+            ]
+          },
+          {
+            "after": "/^(?:al|basel|clip(?:Path|Rule)$|co|do|fill|fl|fo|gl|let|lig|i|marker[EMS]|o|pai|pointe|sh|st[or]|text[^L]|tr|u|ve|w)/u",
+            "before": "/^(?:al|basel|clip(?:Path|Rule)$|co|do|fill|fl|fo|gl|let|lig|i|marker[EMS]|o|pai|pointe|sh|st[or]|text[^L]|tr|u|ve|w)/",
+            "example": {
+              "a": "[[0,\"text\\ud83d\",null],[[0,\"text\\ud83d\"]],[\"\",\"\\ude00\"]]",
+              "b": "[[0,\"text😀\",null],[[0,\"text😀\"]],[\"\",\"\"]]",
+              "input": "text😀",
+              "set": "edge"
+            },
+            "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/jsx/base.ts#L63",
+            "test": false,
+            "types": [
+              "flags +u",
+              "uses match → test"
+            ]
+          },
+          {
+            "after": "/^(?:a|border-im|column(?:-c|s)|flex(?:$|-[^b])|grid-(?!.*gap)(?:ar|[^a])|font-w|li|or|sca|st|ta|wido|z)|ty$/u",
+            "before": "/^(?:a|border-im|column(?:-c|s)|flex(?:$|-[^b])|grid-(?!.*gap)(?:ar|[^a])|font-w|li|or|sca|st|ta|wido|z)|ty$/",
+            "example": {
+              "a": "[[0,\"grid-\\ud83d\",null],[[0,\"grid-\\ud83d\"]],[\"\",\"\\ude00r\"]]",
+              "b": "[[0,\"grid-😀\",null],[[0,\"grid-😀\"]],[\"\",\"r\"]]",
+              "input": "grid-😀r",
+              "set": "edge"
+            },
+            "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/jsx/utils.ts#L188",
+            "test": false,
+            "types": [
+              "flags +u",
+              "uses match → test"
+            ]
+          },
+          {
+            "after": "/(?:^|,\\s*)(?:private|no-(?:store|cache))(?:\\s*(?:=|,|$))/iu",
+            "before": "/(?:^|,\\s*)(?:private|no-(?:store|cache))(?:\\s*(?:=|,|$))/i",
+            "example": {
+              "a": "[null,[],[\"no-ſtore\"]]",
+              "b": "[[0,\"no-ſtore\",null],[[0,\"no-ſtore\"]],[\"\",\"\"]]",
+              "input": "no-ſtore",
+              "set": "edge"
+            },
+            "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/middleware/cache/index.ts#L40",
+            "test": false,
+            "types": [
+              "flags +u"
+            ]
+          },
+          {
+            "after": "/(?:^|,)\\s*?no-transform\\s*?(?:,|$)/iu",
+            "before": "/(?:^|,)\\s*?no-transform\\s*?(?:,|$)/i",
+            "example": {
+              "a": "[null,[],[\"no-tranſform \\u000b,\"]]",
+              "b": "[[0,\"no-tranſform \\u000b,\",null],[[0,\"no-tranſform \\u000b,\"]],[\"\",\"\"]]",
+              "input": "no-tranſform \u000b,",
+              "set": "edge"
+            },
+            "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/middleware/compress/index.ts#L14",
+            "test": false,
+            "types": [
+              "flags +u"
+            ]
+          }
+        ],
+        "regex removed": [
+          {
+            "before": "RegExp(`(<template id=\"E:${index}\"></template>)(.*?)(<!--E:${index}-->)`, 's')",
+            "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/jsx/components.ts#L129",
+            "replacedBy": "`(<template id=\"E:${index}\"></template>)(.*?)(<!--E:${index}-->)`,"
+          },
+          {
+            "before": "RegExp('^' + baseWithSlash)",
+            "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/preview/util.ts#L18",
+            "replacedBy": "return path.replace(new RegExp(`^${baseWithSlash}`), \"/\");"
+          }
+        ]
+      },
+      "files": 1172,
+      "filesChanged": 1150,
+      "filesWithRegexChanges": 1081,
+      "regexChanges": 3435,
+      "repos": {
+        "zod": {
+          "files": 102,
+          "filesChanged": 102,
+          "filesWithRegexChanges": 99,
+          "regexChanges": 244
+        },
+        "hono": {
+          "files": 87,
+          "filesChanged": 87,
+          "filesWithRegexChanges": 84,
+          "regexChanges": 249
+        },
+        "trpc": {
+          "files": 30,
+          "filesChanged": 8,
+          "filesWithRegexChanges": 8,
+          "regexChanges": 20
+        },
+        "vite": {
+          "files": 72,
+          "filesChanged": 72,
+          "filesWithRegexChanges": 68,
+          "regexChanges": 303
+        },
+        "astro": {
+          "files": 290,
+          "filesChanged": 290,
+          "filesWithRegexChanges": 255,
+          "regexChanges": 896
+        },
+        "excalidraw": {
+          "files": 51,
+          "filesChanged": 51,
+          "filesWithRegexChanges": 50,
+          "regexChanges": 194
+        },
+        "next.js": {
+          "files": 248,
+          "filesChanged": 248,
+          "filesWithRegexChanges": 230,
+          "regexChanges": 703
+        },
+        "vscode": {
+          "files": 30,
+          "filesChanged": 30,
+          "filesWithRegexChanges": 27,
+          "regexChanges": 61
+        },
+        "shadcn": {
+          "files": 1,
+          "filesChanged": 1,
+          "filesWithRegexChanges": 1,
+          "regexChanges": 1
+        },
+        "radix": {
+          "files": 11,
+          "filesChanged": 11,
+          "filesWithRegexChanges": 11,
+          "regexChanges": 28
+        },
+        "react-aria": {
+          "files": 15,
+          "filesChanged": 15,
+          "filesWithRegexChanges": 15,
+          "regexChanges": 20
+        },
+        "supabase": {
+          "files": 235,
+          "filesChanged": 235,
+          "filesWithRegexChanges": 233,
+          "regexChanges": 716
+        },
+        "ultracite": {
+          "files": 40,
+          "filesChanged": 23,
+          "filesWithRegexChanges": 0,
+          "regexChanges": 0
+        }
+      }
+    },
+    "oxlint suggestions": {
+      "byConsequence": {},
+      "byType": {
+        "source:escape removed": 38,
+        "source:= → [=] (div-regex)": 9,
+        "tests:= → [=] (div-regex)": 12,
+        "tests:escape removed": 2,
+        "source:pattern rewritten": 1
+      },
+      "classes": {
+        "source:unchanged": 48,
+        "tests:unchanged": 14
+      },
+      "examples": {},
+      "files": 1172,
+      "filesChanged": 51,
+      "filesWithRegexChanges": 41,
+      "regexChanges": 62,
+      "repos": {
+        "zod": {
+          "files": 102,
+          "filesChanged": 7,
+          "filesWithRegexChanges": 5,
+          "regexChanges": 7
+        },
+        "hono": {
+          "files": 87,
+          "filesChanged": 17,
+          "filesWithRegexChanges": 17,
+          "regexChanges": 31
+        },
+        "trpc": {
+          "files": 30,
+          "filesChanged": 1,
+          "filesWithRegexChanges": 1,
+          "regexChanges": 1
+        },
+        "vite": {
+          "files": 72,
+          "filesChanged": 1,
+          "filesWithRegexChanges": 1,
+          "regexChanges": 1
+        },
+        "astro": {
+          "files": 290,
+          "filesChanged": 3,
+          "filesWithRegexChanges": 0,
+          "regexChanges": 0
+        },
+        "excalidraw": {
+          "files": 51,
+          "filesChanged": 3,
+          "filesWithRegexChanges": 1,
+          "regexChanges": 2
+        },
+        "next.js": {
+          "files": 248,
+          "filesChanged": 4,
+          "filesWithRegexChanges": 2,
+          "regexChanges": 2
+        },
+        "vscode": {
+          "files": 30,
+          "filesChanged": 5,
+          "filesWithRegexChanges": 4,
+          "regexChanges": 4
+        },
+        "shadcn": {
+          "files": 1,
+          "filesChanged": 0,
+          "filesWithRegexChanges": 0,
+          "regexChanges": 0
+        },
+        "radix": {
+          "files": 11,
+          "filesChanged": 0,
+          "filesWithRegexChanges": 0,
+          "regexChanges": 0
+        },
+        "react-aria": {
+          "files": 15,
+          "filesChanged": 0,
+          "filesWithRegexChanges": 0,
+          "regexChanges": 0
+        },
+        "supabase": {
+          "files": 235,
+          "filesChanged": 10,
+          "filesWithRegexChanges": 10,
+          "regexChanges": 14
+        },
+        "ultracite": {
+          "files": 40,
+          "filesChanged": 0,
+          "filesWithRegexChanges": 0,
+          "regexChanges": 0
+        }
+      }
+    },
+    "oxlint suggestions+dangerous": {
+      "byConsequence": {
+        "source:match/exec → test on a g/y literal (a new object each time)": 1
+      },
+      "byType": {
+        "source:uses replace → replaceAll": 251,
+        "source:escape removed": 34,
+        "source:removed": 218,
+        "source:removed → string replaceAll": 203,
+        "tests:removed": 38,
+        "tests:removed → string replaceAll": 37,
+        "tests:= → [=] (div-regex)": 2,
+        "tests:uses replace → replaceAll": 54,
+        "tests:escape removed": 2,
+        "source:hex escape → \\u": 4,
+        "source:uses match → test": 39,
+        "source:escape case": 8,
+        "source:removed → endsWith": 7,
+        "tests:uses match → test": 1,
+        "source:= → [=] (div-regex)": 5,
+        "source:uses replace,replace → replaceAll,replaceAll": 12,
+        "tests:removed → startsWith": 1,
+        "source:removed → startsWith": 6,
+        "source:removed → other": 2,
+        "source:uses exec → test": 2,
+        "source:pattern rewritten": 1
+      },
+      "classes": {
+        "source:unchanged": 52,
+        "tests:unchanged": 4
+      },
+      "examples": {
+        "regex removed": [
+          {
+            "before": "/-/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v3/types.ts#L705",
+            "replacedBy": ".replaceAll('-', \"+\")"
+          },
+          {
+            "before": "/_/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v3/types.ts#L706",
+            "replacedBy": ".replaceAll('_', \"/\")"
+          },
+          {
+            "before": "/~1/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/classic/from-json-schema.ts#L129",
+            "replacedBy": "return segment.replaceAll('~1', \"/\").replaceAll('~0', \"~\");"
+          },
+          {
+            "before": "/~0/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/classic/from-json-schema.ts#L129",
+            "replacedBy": "return segment.replaceAll('~1', \"/\").replaceAll('~0', \"~\");"
+          },
+          {
+            "before": "/~/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/to-json-schema.ts#L298",
+            "replacedBy": "return segment.replaceAll('~', \"~0\").replaceAll('/', \"~1\");"
+          },
+          {
+            "before": "/\\//g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/to-json-schema.ts#L298",
+            "replacedBy": "return segment.replaceAll('~', \"~0\").replaceAll('/', \"~1\");"
+          },
+          {
+            "before": "/-/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/util.ts#L1092",
+            "replacedBy": "const base64 = base64url.replaceAll('-', \"+\").replaceAll('_', \"/\");"
+          },
+          {
+            "before": "/_/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/util.ts#L1092",
+            "replacedBy": "const base64 = base64url.replaceAll('-', \"+\").replaceAll('_', \"/\");"
+          },
+          {
+            "before": "/\\+/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/util.ts#L1098",
+            "replacedBy": "return uint8ArrayToBase64(bytes).replaceAll('+', \"-\").replaceAll('/', \"_\").replaceAll('=', \"\");"
+          },
+          {
+            "before": "/\\//g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/util.ts#L1098",
+            "replacedBy": "return uint8ArrayToBase64(bytes).replaceAll('+', \"-\").replaceAll('/', \"_\").replaceAll('=', \"\");"
+          },
+          {
+            "before": "/=/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/util.ts#L1098",
+            "replacedBy": "return uint8ArrayToBase64(bytes).replaceAll('+', \"-\").replaceAll('/', \"_\").replaceAll('=', \"\");"
+          },
+          {
+            "before": "/\\+/g",
+            "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/classic/tests/hash.test.ts#L10",
+            "replacedBy": "const toB64Url = (b64: string) => b64.replaceAll('+', \"-\").replaceAll('/', \"_\").replaceAll(/[=]+$/g, \"\");"
+          }
+        ],
+        "match/exec → test on a g/y literal (a new object each time)": [
+          {
+            "after": "/select\\s+[a-zA-Z0-9_]+\\.[a-zA-Z0-9_]+\\s*\\(\\)/g",
+            "before": "/select\\s+[a-zA-Z0-9_]+\\.[a-zA-Z0-9_]+\\s*\\(\\)/g",
+            "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Integrations/CronJobs/CronJobs.utils.tsx#L222",
+            "test": false
+          }
+        ]
+      },
+      "files": 1172,
+      "filesChanged": 346,
+      "filesWithRegexChanges": 333,
+      "regexChanges": 665,
+      "repos": {
+        "zod": {
+          "files": 102,
+          "filesChanged": 11,
+          "filesWithRegexChanges": 9,
+          "regexChanges": 27
+        },
+        "hono": {
+          "files": 87,
+          "filesChanged": 42,
+          "filesWithRegexChanges": 41,
+          "regexChanges": 87
+        },
+        "trpc": {
+          "files": 30,
+          "filesChanged": 13,
+          "filesWithRegexChanges": 13,
+          "regexChanges": 14
+        },
+        "vite": {
+          "files": 72,
+          "filesChanged": 25,
+          "filesWithRegexChanges": 23,
+          "regexChanges": 45
+        },
+        "astro": {
+          "files": 290,
+          "filesChanged": 55,
+          "filesWithRegexChanges": 51,
+          "regexChanges": 109
+        },
+        "excalidraw": {
+          "files": 51,
+          "filesChanged": 21,
+          "filesWithRegexChanges": 20,
+          "regexChanges": 41
+        },
+        "next.js": {
+          "files": 248,
+          "filesChanged": 90,
+          "filesWithRegexChanges": 88,
+          "regexChanges": 172
+        },
+        "vscode": {
+          "files": 30,
+          "filesChanged": 15,
+          "filesWithRegexChanges": 14,
+          "regexChanges": 25
+        },
+        "shadcn": {
+          "files": 1,
+          "filesChanged": 1,
+          "filesWithRegexChanges": 1,
+          "regexChanges": 1
+        },
+        "radix": {
+          "files": 11,
+          "filesChanged": 3,
+          "filesWithRegexChanges": 3,
+          "regexChanges": 5
+        },
+        "react-aria": {
+          "files": 15,
+          "filesChanged": 5,
+          "filesWithRegexChanges": 5,
+          "regexChanges": 8
+        },
+        "supabase": {
+          "files": 235,
+          "filesChanged": 65,
+          "filesWithRegexChanges": 65,
+          "regexChanges": 131
+        },
+        "ultracite": {
+          "files": 40,
+          "filesChanged": 0,
+          "filesWithRegexChanges": 0,
+          "regexChanges": 0
+        }
+      }
+    }
+  },
+  "suggestions": {
+    "byRule": {
+      "prefer-named-capture-group | Add name to capture group.": {
+        "classes": {},
+        "consequences": {
+          "source:numbering kept": 675,
+          "source:numbering kept; some reads not followed": 185,
+          "tests:numbering kept; some reads not followed": 34,
+          "tests:numbering kept": 71
+        },
+        "n": 965,
+        "source": 860,
+        "tests": 105
+      },
+      "prefer-named-capture-group | Convert group to non-capturing.": {
+        "classes": {},
+        "consequences": {
+          "source:the de-captured group is read": 318,
+          "source:no read affected": 322,
+          "source:reads not followed": 185,
+          "tests:reads not followed": 34,
+          "tests:no read affected": 26,
+          "tests:the de-captured group is read": 55,
+          "source:a later group's index shifts": 102,
+          "source:replace callback parameters shift": 27,
+          "source:split output loses the capture": 17,
+          "tests:a later group's index shifts": 2
+        },
+        "n": 965,
+        "source": 860,
+        "tests": 105
+      },
+      "require-unicode-regexp | Add the 'u' flag.": {
+        "classes": {
+          "source:unchanged": 1864,
+          "source:changes only on exotic input": 238,
+          "tests:unchanged": 1421,
+          "tests:changes only on exotic input": 69
+        },
+        "consequences": {},
+        "n": 3592,
+        "source": 2102,
+        "tests": 1490
+      },
+      "variant/require-unicode-regexp-v | Add the 'v' flag.": {
+        "classes": {
+          "source:unchanged": 1605,
+          "source:changes only on exotic input": 188,
+          "tests:unchanged": 1365,
+          "tests:changes only on exotic input": 60
+        },
+        "consequences": {},
+        "n": 3218,
+        "source": 1793,
+        "tests": 1425
+      },
+      "no-useless-escape | Remove the `\\`. This maintains the current functionality.": {
+        "classes": {
+          "source:unchanged": 70,
+          "tests:unchanged": 4
+        },
+        "consequences": {},
+        "n": 74,
+        "source": 70,
+        "tests": 4
+      },
+      "no-useless-escape | Replace the `\\` with `\\\\` to include the actual backslash character.": {
+        "classes": {
+          "source:unchanged": 51,
+          "tests:unchanged": 2,
+          "source:changes on generated plain input": 16,
+          "source:changes on realistic input": 3,
+          "tests:changes on generated plain input": 2
+        },
+        "consequences": {},
+        "n": 74,
+        "source": 70,
+        "tests": 4
+      },
+      "unicorn/prefer-unicode-code-point-escapes | Use Unicode code point escapes and add the `u` flag.": {
+        "classes": {
+          "source:changes only on exotic input": 7,
+          "source:unchanged": 13,
+          "tests:unchanged": 3
+        },
+        "consequences": {},
+        "n": 23,
+        "source": 20,
+        "tests": 3
+      },
+      "unicorn/prefer-regexp-test | Switch to `RegExp#test(…)`.": {
+        "classes": {},
+        "consequences": {
+          "source:edits the call (stateful: false)": 2
+        },
+        "n": 2,
+        "source": 2,
+        "tests": 0
+      },
+      "prefer-regex-literals | Replace with an equivalent regular expression literal.": {
+        "classes": {
+          "source:unchanged": 2
+        },
+        "consequences": {},
+        "n": 2,
+        "source": 2,
+        "tests": 0
+      }
+    },
+    "examples": {
+      "prefer-named-capture-group | Convert group to non-capturing.": [
+        {
+          "after": "/\"(?:[^\"]+)\":/g",
+          "class": null,
+          "consequences": [
+            "the de-captured group is read"
+          ],
+          "example": null,
+          "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v3/ZodError.ts#L177"
+        },
+        {
+          "after": "/^P(?:(?:\\d+W)|(?!.*W)(?=\\d|T\\d)(\\d+Y)?(\\d+M)?(\\d+D)?(T(?=\\d)(\\d+H)?(\\d+M)?(\\d+([.,]\\d+)?S)?)?)$/",
+          "class": null,
+          "consequences": [
+            "reads not followed"
+          ],
+          "example": null,
+          "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/regexes.ts#L20"
+        },
+        {
+          "after": "/^P(?:(\\d+W)|(?!.*W)(?=\\d|T\\d)(?:\\d+Y)?(\\d+M)?(\\d+D)?(T(?=\\d)(\\d+H)?(\\d+M)?(\\d+([.,]\\d+)?S)?)?)$/",
+          "class": null,
+          "consequences": [
+            "reads not followed"
+          ],
+          "example": null,
+          "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/regexes.ts#L20"
+        },
+        {
+          "after": "/^P(?:(\\d+W)|(?!.*W)(?=\\d|T\\d)(\\d+Y)?(?:\\d+M)?(\\d+D)?(T(?=\\d)(\\d+H)?(\\d+M)?(\\d+([.,]\\d+)?S)?)?)$/",
+          "class": null,
+          "consequences": [
+            "reads not followed"
+          ],
+          "example": null,
+          "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/regexes.ts#L20"
+        },
+        {
+          "after": "/^P(?:(\\d+W)|(?!.*W)(?=\\d|T\\d)(\\d+Y)?(\\d+M)?(?:\\d+D)?(T(?=\\d)(\\d+H)?(\\d+M)?(\\d+([.,]\\d+)?S)?)?)$/",
+          "class": null,
+          "consequences": [
+            "reads not followed"
+          ],
+          "example": null,
+          "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/regexes.ts#L20"
+        },
+        {
+          "after": "/^P(?:(\\d+W)|(?!.*W)(?=\\d|T\\d)(\\d+Y)?(\\d+M)?(\\d+D)?(?:T(?=\\d)(\\d+H)?(\\d+M)?(\\d+([.,]\\d+)?S)?)?)$/",
+          "class": null,
+          "consequences": [
+            "reads not followed"
+          ],
+          "example": null,
+          "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/regexes.ts#L20"
+        },
+        {
+          "after": "/^P(?:(\\d+W)|(?!.*W)(?=\\d|T\\d)(\\d+Y)?(\\d+M)?(\\d+D)?(T(?=\\d)(?:\\d+H)?(\\d+M)?(\\d+([.,]\\d+)?S)?)?)$/",
+          "class": null,
+          "consequences": [
+            "reads not followed"
+          ],
+          "example": null,
+          "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/regexes.ts#L20"
+        },
+        {
+          "after": "/^P(?:(\\d+W)|(?!.*W)(?=\\d|T\\d)(\\d+Y)?(\\d+M)?(\\d+D)?(T(?=\\d)(\\d+H)?(?:\\d+M)?(\\d+([.,]\\d+)?S)?)?)$/",
+          "class": null,
+          "consequences": [
+            "reads not followed"
+          ],
+          "example": null,
+          "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/regexes.ts#L20"
+        },
+        {
+          "after": "/^P(?:(\\d+W)|(?!.*W)(?=\\d|T\\d)(\\d+Y)?(\\d+M)?(\\d+D)?(T(?=\\d)(\\d+H)?(\\d+M)?(?:\\d+([.,]\\d+)?S)?)?)$/",
+          "class": null,
+          "consequences": [
+            "reads not followed"
+          ],
+          "example": null,
+          "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/regexes.ts#L20"
+        },
+        {
+          "after": "/^P(?:(\\d+W)|(?!.*W)(?=\\d|T\\d)(\\d+Y)?(\\d+M)?(\\d+D)?(T(?=\\d)(\\d+H)?(\\d+M)?(\\d+(?:[.,]\\d+)?S)?)?)$/",
+          "class": null,
+          "consequences": [
+            "reads not followed"
+          ],
+          "example": null,
+          "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/regexes.ts#L20"
+        }
+      ],
+      "require-unicode-regexp | Add the 'u' flag.": [
+        {
+          "after": "/^(?!\\.)(?!.*\\.\\.)([A-Z0-9_'+\\-\\.]*)[A-Z0-9_+-]@([A-Z0-9][A-Z0-9\\-]*\\.)+[A-Z]{2,}$/iu",
+          "class": "changes only on exotic input",
+          "consequences": [],
+          "example": {
+            "a": "[null,[],[\"+U@BV.n.vHK\"]]",
+            "b": "[[0,\"+U@BV.n.vHK\",\"+\",\"n.\",null],[[0,\"+U@BV.n.vHK\"]],[\"\",\"+\",\"n.\",\"\"]]",
+            "input": "+U@BV.n.vHK",
+            "set": "edge"
+          },
+          "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v3/types.ts#L617"
+        },
+        {
+          "after": "/[^\\w$]/u",
+          "class": "changes only on exotic input",
+          "consequences": [],
+          "example": {
+            "a": "[[0,\"\\ud83d\",null],[[0,\"\\ud83d\"],[1,\"\\ude00\"]],[\"\",\"\",\"\"]]",
+            "b": "[[0,\"😀\",null],[[0,\"😀\"]],[\"\",\"\"]]",
+            "input": "😀",
+            "set": "edge"
+          },
+          "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/errors.ts#L520"
+        },
+        {
+          "after": "/^(?:true|false)$/iu",
+          "class": "changes only on exotic input",
+          "consequences": [],
+          "example": {
+            "a": "[null,[],[\"falſe\"]]",
+            "b": "[[0,\"falſe\",null],[[0,\"falſe\"]],[\"\",\"\"]]",
+            "input": "falſe",
+            "set": "edge"
+          },
+          "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/regexes.ts#L168"
+        },
+        {
+          "after": "/^https?:\\/\\//iu",
+          "class": "changes only on exotic input",
+          "consequences": [],
+          "example": {
+            "a": "[null,[],[\"httpſ://\"]]",
+            "b": "[[0,\"httpſ://\",null],[[0,\"httpſ://\"]],[\"\",\"\"]]",
+            "input": "httpſ://",
+            "set": "edge"
+          },
+          "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/schemas.ts#L554"
+        },
+        {
+          "after": "/[^\\w\\s-]/gu",
+          "class": "changes only on exotic input",
+          "consequences": [],
+          "example": {
+            "a": "[[0,\"\\ud83d\",null],[[0,\"\\ud83d\"],[1,\"\\ude00\"]],[\"\",\"\",\"\"]]",
+            "b": "[[0,\"😀\",null],[[0,\"😀\"]],[\"\",\"\"]]",
+            "input": "😀",
+            "set": "edge"
+          },
+          "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/util.ts#L504"
+        },
+        {
+          "after": "/[\\uD800-\\uDBFF]/u",
+          "class": "changes only on exotic input",
+          "consequences": [],
+          "example": {
+            "a": "[[0,\"\\ud83d\",null],[[0,\"\\ud83d\"]],[\"\",\"\\ude00\"]]",
+            "b": "[null,[],[\"😀\"]]",
+            "input": "😀",
+            "set": "edge"
+          },
+          "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/util.ts#L1002"
+        },
+        {
+          "after": "/[^\\x00-\\x7F]/u",
+          "class": "changes only on exotic input",
+          "consequences": [],
+          "example": {
+            "a": "[[0,\"\\ud83d\",null],[[0,\"\\ud83d\"],[1,\"\\ude00\"]],[\"\",\"\",\"\"]]",
+            "b": "[[0,\"😀\",null],[[0,\"😀\"]],[\"\",\"\"]]",
+            "input": "😀",
+            "set": "edge"
+          },
+          "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/adapter/aws-lambda/handler.ts#L17"
+        },
+        {
+          "after": "/^text\\/(?:plain|html|css|javascript|csv)|(?:\\/|\\+)(?:json|xml)\\s*(?:;|$)/iu",
+          "class": "changes only on exotic input",
+          "consequences": [],
+          "example": {
+            "a": "[null,[],[\"text/cſs\"]]",
+            "b": "[[0,\"text/cſs\",null],[[0,\"text/cſs\"]],[\"\",\"\"]]",
+            "input": "text/cſs",
+            "set": "edge"
+          },
+          "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/adapter/aws-lambda/handler.ts#L716"
+        },
+        {
+          "after": "/^text\\/(?:plain|html|css|javascript|csv)|(?:\\/|\\+)(?:json|xml)\\s*(?:;|$)/iu",
+          "class": "changes only on exotic input",
+          "consequences": [],
+          "example": {
+            "a": "[null,[],[\"text/cſs\"]]",
+            "b": "[[0,\"text/cſs\",null],[[0,\"text/cſs\"]],[\"\",\"\"]]",
+            "input": "text/cſs",
+            "set": "edge"
+          },
+          "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/adapter/lambda-edge/handler.ts#L260"
+        },
+        {
+          "after": "/[^\\x00-\\xFF]/u",
+          "class": "changes only on exotic input",
+          "consequences": [],
+          "example": {
+            "a": "[[0,\"\\ud83d\",null],[[0,\"\\ud83d\"],[1,\"\\ude00\"]],[\"\",\"\",\"\"]]",
+            "b": "[[0,\"😀\",null],[[0,\"😀\"]],[\"\",\"\"]]",
+            "input": "😀",
+            "set": "edge"
+          },
+          "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/context.ts#L776"
+        }
+      ],
+      "variant/require-unicode-regexp-v | Add the 'v' flag.": [
+        {
+          "after": "/[^\\w$]/v",
+          "class": "changes only on exotic input",
+          "consequences": [],
+          "example": {
+            "a": "[[0,\"\\ud83d\",null],[[0,\"\\ud83d\"],[1,\"\\ude00\"]],[\"\",\"\",\"\"]]",
+            "b": "[[0,\"😀\",null],[[0,\"😀\"]],[\"\",\"\"]]",
+            "input": "😀",
+            "set": "edge"
+          },
+          "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/errors.ts#L520"
+        },
+        {
+          "after": "/^(?:true|false)$/iv",
+          "class": "changes only on exotic input",
+          "consequences": [],
+          "example": {
+            "a": "[null,[],[\"falſe\"]]",
+            "b": "[[0,\"falſe\",null],[[0,\"falſe\"]],[\"\",\"\"]]",
+            "input": "falſe",
+            "set": "edge"
+          },
+          "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/regexes.ts#L168"
+        },
+        {
+          "after": "/^https?:\\/\\//iv",
+          "class": "changes only on exotic input",
+          "consequences": [],
+          "example": {
+            "a": "[null,[],[\"httpſ://\"]]",
+            "b": "[[0,\"httpſ://\",null],[[0,\"httpſ://\"]],[\"\",\"\"]]",
+            "input": "httpſ://",
+            "set": "edge"
+          },
+          "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/schemas.ts#L554"
+        },
+        {
+          "after": "/[\\uD800-\\uDBFF]/v",
+          "class": "changes only on exotic input",
+          "consequences": [],
+          "example": {
+            "a": "[[0,\"\\ud83d\",null],[[0,\"\\ud83d\"]],[\"\",\"\\ude00\"]]",
+            "b": "[null,[],[\"😀\"]]",
+            "input": "😀",
+            "set": "edge"
+          },
+          "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/util.ts#L1002"
+        },
+        {
+          "after": "/[^\\x00-\\x7F]/v",
+          "class": "changes only on exotic input",
+          "consequences": [],
+          "example": {
+            "a": "[[0,\"\\ud83d\",null],[[0,\"\\ud83d\"],[1,\"\\ude00\"]],[\"\",\"\",\"\"]]",
+            "b": "[[0,\"😀\",null],[[0,\"😀\"]],[\"\",\"\"]]",
+            "input": "😀",
+            "set": "edge"
+          },
+          "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/adapter/aws-lambda/handler.ts#L17"
+        },
+        {
+          "after": "/^text\\/(?:plain|html|css|javascript|csv)|(?:\\/|\\+)(?:json|xml)\\s*(?:;|$)/iv",
+          "class": "changes only on exotic input",
+          "consequences": [],
+          "example": {
+            "a": "[null,[],[\"text/cſs\"]]",
+            "b": "[[0,\"text/cſs\",null],[[0,\"text/cſs\"]],[\"\",\"\"]]",
+            "input": "text/cſs",
+            "set": "edge"
+          },
+          "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/adapter/aws-lambda/handler.ts#L716"
+        },
+        {
+          "after": "/^text\\/(?:plain|html|css|javascript|csv)|(?:\\/|\\+)(?:json|xml)\\s*(?:;|$)/iv",
+          "class": "changes only on exotic input",
+          "consequences": [],
+          "example": {
+            "a": "[null,[],[\"text/cſs\"]]",
+            "b": "[[0,\"text/cſs\",null],[[0,\"text/cſs\"]],[\"\",\"\"]]",
+            "input": "text/cſs",
+            "set": "edge"
+          },
+          "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/adapter/lambda-edge/handler.ts#L260"
+        },
+        {
+          "after": "/[^\\x00-\\xFF]/v",
+          "class": "changes only on exotic input",
+          "consequences": [],
+          "example": {
+            "a": "[[0,\"\\ud83d\",null],[[0,\"\\ud83d\"],[1,\"\\ude00\"]],[\"\",\"\",\"\"]]",
+            "b": "[[0,\"😀\",null],[[0,\"😀\"]],[\"\",\"\"]]",
+            "input": "😀",
+            "set": "edge"
+          },
+          "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/context.ts#L776"
+        },
+        {
+          "after": "/^(?:al|basel|clip(?:Path|Rule)$|co|do|fill|fl|fo|gl|let|lig|i|marker[EMS]|o|pai|pointe|sh|st[or]|text[^L]|tr|u|ve|w)/v",
+          "class": "changes only on exotic input",
+          "consequences": [],
+          "example": {
+            "a": "[[0,\"text\\ud83d\",null],[[0,\"text\\ud83d\"]],[\"\",\"\\ude00\"]]",
+            "b": "[[0,\"text😀\",null],[[0,\"text😀\"]],[\"\",\"\"]]",
+            "input": "text😀",
+            "set": "edge"
+          },
+          "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/jsx/base.ts#L63"
+        },
+        {
+          "after": "/^(?:a|border-im|column(?:-c|s)|flex(?:$|-[^b])|grid-(?!.*gap)(?:ar|[^a])|font-w|li|or|sca|st|ta|wido|z)|ty$/v",
+          "class": "changes only on exotic input",
+          "consequences": [],
+          "example": {
+            "a": "[[0,\"grid-\\ud83d\",null],[[0,\"grid-\\ud83d\"]],[\"\",\"\\ude00r\"]]",
+            "b": "[[0,\"grid-😀\",null],[[0,\"grid-😀\"]],[\"\",\"r\"]]",
+            "input": "grid-😀r",
+            "set": "edge"
+          },
+          "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/jsx/utils.ts#L188"
+        }
+      ],
+      "unicorn/prefer-unicode-code-point-escapes | Use Unicode code point escapes and add the `u` flag.": [
+        {
+          "after": "/[^\\u{0}-\\u{7F}]/u",
+          "class": "changes only on exotic input",
+          "consequences": [],
+          "example": {
+            "a": "[[0,\"\\ud83d\",null],[[0,\"\\ud83d\"],[1,\"\\ude00\"]],[\"\",\"\",\"\"]]",
+            "b": "[[0,\"😀\",null],[[0,\"😀\"]],[\"\",\"\"]]",
+            "input": "😀",
+            "set": "edge"
+          },
+          "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/adapter/aws-lambda/handler.ts#L17"
+        },
+        {
+          "after": "/[^\\u{0}-\\u{FF}]/u",
+          "class": "changes only on exotic input",
+          "consequences": [],
+          "example": {
+            "a": "[[0,\"\\ud83d\",null],[[0,\"\\ud83d\"],[1,\"\\ude00\"]],[\"\",\"\",\"\"]]",
+            "b": "[[0,\"😀\",null],[[0,\"😀\"]],[\"\",\"\"]]",
+            "input": "😀",
+            "set": "edge"
+          },
+          "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/context.ts#L776"
+        },
+        {
+          "after": "/(?<!@import\\s+)(?<=^|[^\\w\\-\\u{80}-\\u{FFFF}])url\\((\\s*('[^']+'|\"[^\"]+\")\\s*|(?:\\\\.|[^'\")\\\\])+)\\)/u",
+          "class": "changes only on exotic input",
+          "consequences": [],
+          "example": {
+            "a": "[null,[],[\"😀url(\\\\&\\\\N\\\\d)\"]]",
+            "b": "[[2,\"url(\\\\&\\\\N\\\\d)\",\"\\\\&\\\\N\\\\d\",null,null],[[2,\"url(\\\\&\\\\N\\\\d)\"]],[\"😀\",\"\\\\&\\\\N\\\\d\",null,\"\"]]",
+            "input": "😀url(\\&\\N\\d)",
+            "set": "edge"
+          },
+          "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/css.ts#L2088"
+        },
+        {
+          "after": "/(?<=^|[^\\w\\-\\u{80}-\\u{FFFF}])data-uri\\((\\s*('[^']+'|\"[^\"]+\")\\s*|[^'\")]+)\\)/u",
+          "class": "changes only on exotic input",
+          "consequences": [],
+          "example": {
+            "a": "[null,[],[\"😀data-uri(f\\r)\"]]",
+            "b": "[[2,\"data-uri(f\\r)\",\"f\\r\",null,null],[[2,\"data-uri(f\\r)\"]],[\"😀\",\"f\\r\",null,\"\"]]",
+            "input": "😀data-uri(f\r)",
+            "set": "edge"
+          },
+          "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/css.ts#L2090"
+        },
+        {
+          "after": "/(?<!@import\\s+)(?<=^|[^\\w\\-\\u{80}-\\u{FFFF}])url\\((\\s*('[^']+'|\"[^\"]+\")\\s*|(?:\\\\.|[^'\")\\\\])+)\\)/gu",
+          "class": "changes only on exotic input",
+          "consequences": [],
+          "example": {
+            "a": "[null,[],[\"😀url(\\\\H)\"]]",
+            "b": "[[2,\"url(\\\\H)\",\"\\\\H\",null,null],[[2,\"url(\\\\H)\"]],[\"😀\",\"\\\\H\",null,\"\"]]",
+            "input": "😀url(\\H)",
+            "set": "edge"
+          },
+          "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/compile/style.ts#L62"
+        },
+        {
+          "after": "/^[\\u{0}-\\u{1F} ]*j[\\r\\n\\t]*a[\\r\\n\\t]*v[\\r\\n\\t]*a[\\r\\n\\t]*s[\\r\\n\\t]*c[\\r\\n\\t]*r[\\r\\n\\t]*i[\\r\\n\\t]*p[\\r\\n\\t]*t[\\r\\n\\t]*:/iu",
+          "class": "changes only on exotic input",
+          "consequences": [],
+          "example": {
+            "a": "[null,[],[\"j\\rav\\ra\\nſ\\nc\\rrip\\n\\tt\\n\\t:\"]]",
+            "b": "[[0,\"j\\rav\\ra\\nſ\\nc\\rrip\\n\\tt\\n\\t:\",null],[[0,\"j\\rav\\ra\\nſ\\nc\\rrip\\n\\tt\\n\\t:\"]],[\"\",\"\"]]",
+            "input": "j\rav\ra\nſ\nc\rrip\n\tt\n\t:",
+            "set": "edge"
+          },
+          "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/client/lib/javascript-url.ts#L14"
+        },
+        {
+          "after": "/[^\\t\\u{20}-\\u{7E}]/u",
+          "class": "changes only on exotic input",
+          "consequences": [],
+          "example": {
+            "a": "[[0,\"\\ud83d\",null],[[0,\"\\ud83d\"],[1,\"\\ude00\"]],[\"\",\"\",\"\"]]",
+            "b": "[[0,\"😀\",null],[[0,\"😀\"]],[\"\",\"\"]]",
+            "input": "😀",
+            "set": "edge"
+          },
+          "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/server/lib/encode-header-safe.ts#L29"
+        }
+      ],
+      "no-useless-escape | Replace the `\\` with `\\\\` to include the actual backslash character.": [
+        {
+          "after": "/^https?:\\/\\/[^\\\\/]+?\\/index(?=\\?|$)/",
+          "class": "changes on generated plain input",
+          "consequences": [],
+          "example": {
+            "a": "[[0,\"https://\\\\7/index\",null],[[0,\"https://\\\\7/index\"]],[\"\",\"\"]]",
+            "b": "[null,[],[\"https://\\\\7/index\"]]",
+            "input": "https://\\7/index",
+            "set": "plain"
+          },
+          "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/client/utils.ts#L59"
+        },
+        {
+          "after": "/[^\\\\/]+/",
+          "class": "changes on generated plain input",
+          "consequences": [],
+          "example": {
+            "a": "[[0,\"[\\\\\",null],[[0,\"[\\\\\"]],[\"\",\"\"]]",
+            "b": "[[0,\"[\",null],[[0,\"[\"]],[\"\",\"\\\\\"]]",
+            "input": "[\\",
+            "set": "plain"
+          },
+          "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/helper/route/index.ts#L127"
+        },
+        {
+          "after": "/^\\\\:([^\\{\\}]+)(?:\\{(.+)\\})?$/",
+          "class": "changes on generated plain input",
+          "consequences": [],
+          "example": {
+            "a": "[[0,\":TM{жA}\",\"TM\",\"жA\",null],[[0,\":TM{жA}\"]],[\"\",\"TM\",\"жA\",\"\"]]",
+            "b": "[null,[],[\":TM{жA}\"]]",
+            "input": ":TM{жA}",
+            "set": "plain"
+          },
+          "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/router/reg-exp-router/node.ts#L73"
+        },
+        {
+          "after": "/^\\\\:([^\\{\\}]+)(?:\\{(.+)\\})?$/",
+          "class": "changes on realistic input",
+          "consequences": [],
+          "example": {
+            "a": "[[0,\":id\",\"id\",null,null],[[0,\":id\"]],[\"\",\"id\",null,\"\"]]",
+            "b": "[null,[],[\":id\"]]",
+            "input": ":id",
+            "set": "repo"
+          },
+          "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/utils/url.ts#L60"
+        },
+        {
+          "after": "/\\\\:/",
+          "class": "changes on realistic input",
+          "consequences": [],
+          "example": {
+            "a": "[[13,\":\",null],[[13,\":\"]],[\"/api/animals/\",\"type?\"]]",
+            "b": "[null,[],[\"/api/animals/:type?\"]]",
+            "input": "/api/animals/:type?",
+            "set": "repo"
+          },
+          "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/utils/url.ts#L200"
+        },
+        {
+          "after": "/\\\\:/",
+          "class": "changes on realistic input",
+          "consequences": [],
+          "example": {
+            "a": "[[13,\":\",null],[[13,\":\"]],[\"/api/animals/\",\"type?\"]]",
+            "b": "[null,[],[\"/api/animals/:type?\"]]",
+            "input": "/api/animals/:type?",
+            "set": "repo"
+          },
+          "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/utils/url.ts#L202"
+        },
+        {
+          "after": "/^application\\/([a-z-\\.]+\\+)?json(;\\s*[a-zA-Z0-9\\-]+\\\\=([^;]+))*$/i",
+          "class": "changes on generated plain input",
+          "consequences": [],
+          "example": {
+            "a": "[[0,\"application/x+json;zh=Ga\\\\\",\"x+\",\";zh=Ga\\\\\",\"Ga\\\\\",null],[[0,\"application/x+json;zh=Ga\\\\\"]],[\"\",\"x+\",\";zh=Ga\\\\\",\"Ga\\\\\",\"\"]]",
+            "b": "[null,[],[\"application/x+json;zh=Ga\\\\\"]]",
+            "input": "application/x+json;zh=Ga\\",
+            "set": "plain"
+          },
+          "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/validator/validator.ts#L24"
+        },
+        {
+          "after": "/^application\\/x-www-form-urlencoded(;\\s*[a-zA-Z0-9\\-]+\\\\=([^;]+))*$/i",
+          "class": "changes on generated plain input",
+          "consequences": [],
+          "example": {
+            "a": "[[0,\"application/x-www-form-urlencoded;\\f wa=T\",\";\\f wa=T\",\"T\",null],[[0,\"application/x-www-form-urlencoded;\\f wa=T\"]],[\"\",\";\\f wa=T\",\"T\",\"\"]]",
+            "b": "[null,[],[\"application/x-www-form-urlencoded;\\f wa=T\"]]",
+            "input": "application/x-www-form-urlencoded;\f wa=T",
+            "set": "plain"
+          },
+          "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/validator/validator.ts#L26"
+        },
+        {
+          "after": "/[^A-Za-z0-9_\\\\/!\\-.*'() &$@=;:+,?]/",
+          "class": "changes on generated plain input",
+          "consequences": [],
+          "example": {
+            "a": "[[0,\"\\\\\",null],[[0,\"\\\\\"]],[\"\",\"\"]]",
+            "b": "[null,[],[\"\\\\\"]]",
+            "input": "\\",
+            "set": "plain"
+          },
+          "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Storage/Storage.utils.ts#L280"
+        },
+        {
+          "after": "/^\\\\\".*?\\\"$/",
+          "class": "changes on generated plain input",
+          "consequences": [],
+          "example": {
+            "a": "[[0,\"\\\"\\\"\",null],[[0,\"\\\"\\\"\"]],[\"\",\"\"]]",
+            "b": "[null,[],[\"\\\"\\\"\"]]",
+            "input": "\"\"",
+            "set": "plain"
+          },
+          "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/ui/CodeEditor/Providers/PgSQLCompletionProvider.ts#L116"
+        }
+      ]
+    }
+  },
+  "tools": {
+    "node": "v24.14.1",
+    "oxlint": "1.95.0",
+    "oxlint-tsgolint": "7.0.2008",
+    "eslint": "10.15.0",
+    "@eslint/js": "10.0.1",
+    "@typescript-eslint/eslint-plugin": "8.73.0",
+    "@typescript-eslint/typescript-estree": "8.73.0",
+    "eslint-plugin-sonarjs (ESLint)": "4.2.2",
+    "eslint-plugin-sonarjs (Oxlint JS plugin)": "4.2.2",
+    "eslint-plugin-unicorn": "80.0.0",
+    "eslint-plugin-unused-imports": "4.4.1",
+    "eslint-plugin-import-x": "4.18.1",
+    "@biomejs/biome": "2.6.9",
+    "typescript": "6.0.3",
+    "@typescript-eslint/typescript-estree (inventory parser)": "8.73.0",
+    "git": "2.54.0 (Apple Git-157)",
+    "eslint-plugin-sonarjs (ESLint, packages/cli)": "4.2.2",
+    "oxfmt": "0.80.0",
+    "prettier": "3.10.1",
+    "esbuild (Bun store)": "0.28.1",
+    "rolldown (Bun store; its Oxc transformer)": "1.2.13",
+    "sucrase (Bun store)": "3.35.1",
+    "bun": "1.4.5",
+    "node type stripping": "strip",
+    "@eslint-community/regexpp": "4.12.2",
+    "@eslint-community/eslint-utils": "4.10.1",
+    "eslint-plugin-react-doctor": "0.9.23",
+    "regexp-ast-analysis": "0.7.1",
+    "scslre": "0.3.0",
+    "node unicode": "17.0",
+    "node icu": "78.2",
+    "v8": "13.6.233.17-node.44"
+  }
+}

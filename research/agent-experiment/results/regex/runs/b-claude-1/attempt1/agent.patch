@@ -1,0 +1,20 @@
+--- a/utils/url.ts
++++ b/utils/url.ts
+@@ -57,7 +57,7 @@
+ ): { groups: [string, string][]; path: string } => {
+   const groups: [string, string][] = [];
+ 
+-  path = path.replaceAll(/\{[^}]+\}/g, (match, index) => {
++  path = path.replaceAll(/\{[^}]+\}/gu, (match, index) => {
+     const mark = `@${index}`;
+     groups.push([mark, match]);
+     return mark;
+@@ -94,7 +94,7 @@
+     return "*";
+   }
+ 
+-  const match = label.match(/^\:([^\{\}]+)(?:\{(.+)\})?$/);
++  const match = label.match(/^:(?<name>[^{}]+)(?:\{(?<pattern>.+)\})?$/u);
+   if (match) {
+     const cacheKey = `${label}#${next}`;
+     if (!patternCache[cacheKey]) {

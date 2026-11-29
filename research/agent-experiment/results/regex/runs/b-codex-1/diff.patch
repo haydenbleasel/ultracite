@@ -1,0 +1,36 @@
+--- a/utils/url.ts
++++ b/utils/url.ts
+@@ -57,7 +57,7 @@
+ ): { groups: [string, string][]; path: string } => {
+   const groups: [string, string][] = [];
+ 
+-  path = path.replaceAll(/\{[^}]+\}/g, (match, index) => {
++  path = path.replaceAll(/\{[^}]+\}/gu, (match, index) => {
+     const mark = `@${index}`;
+     groups.push([mark, match]);
+     return mark;
+@@ -94,17 +94,18 @@
+     return "*";
+   }
+ 
+-  const match = label.match(/^\:([^\{\}]+)(?:\{(.+)\})?$/);
+-  if (match) {
++  const match = label.match(/^:(?<name>[^{}]+)(?:\{(?<pattern>.+)\})?$/u);
++  if (match?.groups) {
++    const { name, pattern } = match.groups;
+     const cacheKey = `${label}#${next}`;
+     if (!patternCache[cacheKey]) {
+-      if (match[2]) {
++      if (pattern) {
+         patternCache[cacheKey] =
+           next && next[0] !== ":" && next[0] !== "*"
+-            ? [cacheKey, match[1], new RegExp(`^${match[2]}(?=/${next})`)]
+-            : [label, match[1], new RegExp(`^${match[2]}$`)];
++            ? [cacheKey, name, new RegExp(`^${pattern}(?=/${next})`)]
++            : [label, name, new RegExp(`^${pattern}$`)];
+       } else {
+-        patternCache[cacheKey] = [label, match[1], true];
++        patternCache[cacheKey] = [label, name, true];
+       }
+     }
+ 

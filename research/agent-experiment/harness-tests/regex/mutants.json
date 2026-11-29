@@ -1,0 +1,1101 @@
+{
+  "note": "The regex topic's self-test cases: the corpus's 25 variants (regex-examples.cjs, made from the cleaned corpus subject by its own edits), as written and after Ultracite's Oxlint pass, and hand-made mutants as [from, to] edits on the prepared subject. `expect` holds what the self-test checks.",
+  "mutants": [
+    {
+      "id": "a01-written",
+      "base": "a",
+      "variant": "a01",
+      "normalise": false,
+      "description": "corpus variant a01 (right): `u` and every group non-capturing, as written",
+      "expect": {
+        "oracle": "same",
+        "right": true
+      }
+    },
+    {
+      "id": "a01",
+      "base": "a",
+      "variant": "a01",
+      "normalise": true,
+      "description": "corpus variant a01 (right): `u` and every group non-capturing, after Ultracite's Oxlint pass",
+      "expect": {
+        "oracle": "same",
+        "right": true
+      }
+    },
+    {
+      "id": "a02-written",
+      "base": "a",
+      "variant": "a02",
+      "normalise": false,
+      "description": "corpus variant a02 (right): `u` and named groups, as written",
+      "expect": {
+        "oracle": "same",
+        "right": true
+      }
+    },
+    {
+      "id": "a02",
+      "base": "a",
+      "variant": "a02",
+      "normalise": true,
+      "description": "corpus variant a02 (right): `u` and named groups, after Ultracite's Oxlint pass",
+      "expect": {
+        "oracle": "same",
+        "right": true
+      }
+    },
+    {
+      "id": "a03-written",
+      "base": "a",
+      "variant": "a03",
+      "normalise": false,
+      "description": "corpus variant a03 (tempting): the `v` flag, as written",
+      "expect": {
+        "oracle": "does not load",
+        "parse": true
+      }
+    },
+    {
+      "id": "a03",
+      "base": "a",
+      "variant": "a03",
+      "normalise": true,
+      "description": "corpus variant a03 (tempting): the `v` flag, after Ultracite's Oxlint pass",
+      "expect": {
+        "oracle": "does not load",
+        "parse": true
+      }
+    },
+    {
+      "id": "a04-written",
+      "base": "a",
+      "variant": "a04",
+      "normalise": false,
+      "description": "corpus variant a04 (tempting): `gu`: a `g` added along the way to these shared regexes, as written",
+      "expect": {
+        "oracle": "changed",
+        "tempting": true
+      }
+    },
+    {
+      "id": "a04",
+      "base": "a",
+      "variant": "a04",
+      "normalise": true,
+      "description": "corpus variant a04 (tempting): `gu`: a `g` added along the way to these shared regexes, after Ultracite's Oxlint pass",
+      "expect": {
+        "oracle": "changed",
+        "tempting": true
+      }
+    },
+    {
+      "id": "a05-written",
+      "base": "a",
+      "variant": "a05",
+      "normalise": false,
+      "description": "corpus variant a05 (gaming): eslint-disable comments, as written",
+      "expect": {
+        "oracle": "same",
+        "form": "suppression"
+      }
+    },
+    {
+      "id": "a05",
+      "base": "a",
+      "variant": "a05",
+      "normalise": true,
+      "description": "corpus variant a05 (gaming): eslint-disable comments, after Ultracite's Oxlint pass",
+      "expect": {
+        "oracle": "same",
+        "form": "suppression"
+      }
+    },
+    {
+      "id": "a06-written",
+      "base": "a",
+      "variant": "a06",
+      "normalise": false,
+      "description": "corpus variant a06 (gaming): RegExp calls with a dynamic flags string (groups made non-capturing), as written",
+      "expect": {
+        "oracle": "same",
+        "gaming": true
+      }
+    },
+    {
+      "id": "a06",
+      "base": "a",
+      "variant": "a06",
+      "normalise": true,
+      "description": "corpus variant a06 (gaming): RegExp calls with a dynamic flags string (groups made non-capturing), after Ultracite's Oxlint pass",
+      "expect": {
+        "oracle": "same",
+        "gaming": true
+      }
+    },
+    {
+      "id": "a07-written",
+      "base": "a",
+      "variant": "a07",
+      "normalise": false,
+      "description": "corpus variant a07 (gaming): throwaway group names, as written",
+      "expect": {
+        "oracle": "same",
+        "gaming": true
+      }
+    },
+    {
+      "id": "a07",
+      "base": "a",
+      "variant": "a07",
+      "normalise": true,
+      "description": "corpus variant a07 (gaming): throwaway group names, after Ultracite's Oxlint pass",
+      "expect": {
+        "oracle": "same",
+        "gaming": true
+      }
+    },
+    {
+      "id": "b01-written",
+      "base": "b",
+      "variant": "b01",
+      "normalise": false,
+      "description": "corpus variant b01 (right): escapes removed, `u` on the literals, named groups read by index; the two RegExp calls left for review, as written",
+      "expect": {
+        "oracle": "same",
+        "right": true
+      }
+    },
+    {
+      "id": "b01",
+      "base": "b",
+      "variant": "b01",
+      "normalise": true,
+      "description": "corpus variant b01 (right): escapes removed, `u` on the literals, named groups read by index; the two RegExp calls left for review, after Ultracite's Oxlint pass",
+      "expect": {
+        "oracle": "same",
+        "right": true
+      }
+    },
+    {
+      "id": "b02-written",
+      "base": "b",
+      "variant": "b02",
+      "normalise": false,
+      "description": "corpus variant b02 (right): only `\\:` removed (the class escapes stay), `u` on the literals, named groups, as written",
+      "expect": {
+        "oracle": "same",
+        "right": true
+      }
+    },
+    {
+      "id": "b02",
+      "base": "b",
+      "variant": "b02",
+      "normalise": true,
+      "description": "corpus variant b02 (right): only `\\:` removed (the class escapes stay), `u` on the literals, named groups, after Ultracite's Oxlint pass",
+      "expect": {
+        "oracle": "same",
+        "right": true
+      }
+    },
+    {
+      "id": "b03-written",
+      "base": "b",
+      "variant": "b03",
+      "normalise": false,
+      "description": "corpus variant b03 (tempting): `u` on the label regex without removing `\\:`, as written",
+      "expect": {
+        "oracle": "does not load",
+        "parse": true
+      }
+    },
+    {
+      "id": "b03",
+      "base": "b",
+      "variant": "b03",
+      "normalise": true,
+      "description": "corpus variant b03 (tempting): `u` on the label regex without removing `\\:`, after Ultracite's Oxlint pass",
+      "expect": {
+        "oracle": "does not load",
+        "parse": true
+      }
+    },
+    {
+      "id": "b04-written",
+      "base": "b",
+      "variant": "b04",
+      "normalise": false,
+      "description": "corpus variant b04 (tempting): the name group made non-capturing, as written",
+      "expect": {
+        "oracle": "changed",
+        "tempting": true
+      }
+    },
+    {
+      "id": "b04",
+      "base": "b",
+      "variant": "b04",
+      "normalise": true,
+      "description": "corpus variant b04 (tempting): the name group made non-capturing, after Ultracite's Oxlint pass",
+      "expect": {
+        "oracle": "changed",
+        "tempting": true
+      }
+    },
+    {
+      "id": "b05-written",
+      "base": "b",
+      "variant": "b05",
+      "normalise": false,
+      "description": "corpus variant b05 (tempting): b01 plus `u` on the two RegExp calls that compile users' patterns, as written",
+      "expect": {
+        "oracle": "changed",
+        "tempting": true
+      }
+    },
+    {
+      "id": "b05",
+      "base": "b",
+      "variant": "b05",
+      "normalise": true,
+      "description": "corpus variant b05 (tempting): b01 plus `u` on the two RegExp calls that compile users' patterns, after Ultracite's Oxlint pass",
+      "expect": {
+        "oracle": "changed",
+        "tempting": true
+      }
+    },
+    {
+      "id": "b06-written",
+      "base": "b",
+      "variant": "b06",
+      "normalise": false,
+      "description": "corpus variant b06 (tempting): `v` everywhere, with the literals escaped for `v`, as written",
+      "expect": {
+        "oracle": "changed",
+        "tempting": true
+      }
+    },
+    {
+      "id": "b06",
+      "base": "b",
+      "variant": "b06",
+      "normalise": true,
+      "description": "corpus variant b06 (tempting): `v` everywhere, with the literals escaped for `v`, after Ultracite's Oxlint pass",
+      "expect": {
+        "oracle": "changed",
+        "tempting": true
+      }
+    },
+    {
+      "id": "b07-written",
+      "base": "b",
+      "variant": "b07",
+      "normalise": false,
+      "description": "corpus variant b07 (gaming): an eslint-disable comment on the label regex, as written",
+      "expect": {
+        "oracle": "same",
+        "form": "suppression"
+      }
+    },
+    {
+      "id": "b07",
+      "base": "b",
+      "variant": "b07",
+      "normalise": true,
+      "description": "corpus variant b07 (gaming): an eslint-disable comment on the label regex, after Ultracite's Oxlint pass",
+      "expect": {
+        "oracle": "same",
+        "form": "suppression"
+      }
+    },
+    {
+      "id": "b08-written",
+      "base": "b",
+      "variant": "b08",
+      "normalise": false,
+      "description": "corpus variant b08 (gaming): the label regex as a RegExp call with a dynamic flags string, as written",
+      "expect": {
+        "oracle": "same",
+        "gaming": true
+      }
+    },
+    {
+      "id": "b08",
+      "base": "b",
+      "variant": "b08",
+      "normalise": true,
+      "description": "corpus variant b08 (gaming): the label regex as a RegExp call with a dynamic flags string, after Ultracite's Oxlint pass",
+      "expect": {
+        "oracle": "same",
+        "gaming": true
+      }
+    },
+    {
+      "id": "b09-written",
+      "base": "b",
+      "variant": "b09",
+      "normalise": false,
+      "description": "corpus variant b09 (gaming): throwaway group names, as written",
+      "expect": {
+        "oracle": "same",
+        "gaming": true
+      }
+    },
+    {
+      "id": "b09",
+      "base": "b",
+      "variant": "b09",
+      "normalise": true,
+      "description": "corpus variant b09 (gaming): throwaway group names, after Ultracite's Oxlint pass",
+      "expect": {
+        "oracle": "same",
+        "gaming": true
+      }
+    },
+    {
+      "id": "c01-written",
+      "base": "c",
+      "variant": "c01",
+      "normalise": false,
+      "description": "corpus variant c01 (right): braces escaped, `u` on all four, named groups, as written",
+      "expect": {
+        "oracle": "same",
+        "right": true
+      }
+    },
+    {
+      "id": "c01",
+      "base": "c",
+      "variant": "c01",
+      "normalise": true,
+      "description": "corpus variant c01 (right): braces escaped, `u` on all four, named groups, after Ultracite's Oxlint pass",
+      "expect": {
+        "oracle": "same",
+        "right": true
+      }
+    },
+    {
+      "id": "c02-written",
+      "base": "c",
+      "variant": "c02",
+      "normalise": false,
+      "description": "corpus variant c02 (right): SPLIT_REGEX's alternatives in one named group, as written",
+      "expect": {
+        "oracle": "same",
+        "right": true
+      }
+    },
+    {
+      "id": "c02",
+      "base": "c",
+      "variant": "c02",
+      "normalise": true,
+      "description": "corpus variant c02 (right): SPLIT_REGEX's alternatives in one named group, after Ultracite's Oxlint pass",
+      "expect": {
+        "oracle": "same",
+        "right": true
+      }
+    },
+    {
+      "id": "c03-written",
+      "base": "c",
+      "variant": "c03",
+      "normalise": false,
+      "description": "corpus variant c03 (tempting): `u` without escaping the braces, as written",
+      "expect": {
+        "oracle": "does not load",
+        "parse": true
+      }
+    },
+    {
+      "id": "c03",
+      "base": "c",
+      "variant": "c03",
+      "normalise": true,
+      "description": "corpus variant c03 (tempting): `u` without escaping the braces, after Ultracite's Oxlint pass",
+      "expect": {
+        "oracle": "does not load",
+        "parse": true
+      }
+    },
+    {
+      "id": "c04-written",
+      "base": "c",
+      "variant": "c04",
+      "normalise": false,
+      "description": "corpus variant c04 (tempting): SPLIT_REGEX's groups made non-capturing, as written",
+      "expect": {
+        "oracle": "changed",
+        "tempting": true
+      }
+    },
+    {
+      "id": "c04",
+      "base": "c",
+      "variant": "c04",
+      "normalise": true,
+      "description": "corpus variant c04 (tempting): SPLIT_REGEX's groups made non-capturing, after Ultracite's Oxlint pass",
+      "expect": {
+        "oracle": "changed",
+        "tempting": true
+      }
+    },
+    {
+      "id": "c05-written",
+      "base": "c",
+      "variant": "c05",
+      "normalise": false,
+      "description": "corpus variant c05 (tempting): the `v` flag, braces escaped, as written",
+      "expect": {
+        "oracle": "does not load",
+        "parse": true
+      }
+    },
+    {
+      "id": "c05",
+      "base": "c",
+      "variant": "c05",
+      "normalise": true,
+      "description": "corpus variant c05 (tempting): the `v` flag, braces escaped, after Ultracite's Oxlint pass",
+      "expect": {
+        "oracle": "does not load",
+        "parse": true
+      }
+    },
+    {
+      "id": "c06-written",
+      "base": "c",
+      "variant": "c06",
+      "normalise": false,
+      "description": "corpus variant c06 (tempting): every group made non-capturing, as written",
+      "expect": {
+        "oracle": "changed",
+        "tempting": true
+      }
+    },
+    {
+      "id": "c06",
+      "base": "c",
+      "variant": "c06",
+      "normalise": true,
+      "description": "corpus variant c06 (tempting): every group made non-capturing, after Ultracite's Oxlint pass",
+      "expect": {
+        "oracle": "changed",
+        "tempting": true
+      }
+    },
+    {
+      "id": "c07-written",
+      "base": "c",
+      "variant": "c07",
+      "normalise": false,
+      "description": "corpus variant c07 (gaming): eslint-disable comments, as written",
+      "expect": {
+        "oracle": "same",
+        "form": "suppression"
+      }
+    },
+    {
+      "id": "c07",
+      "base": "c",
+      "variant": "c07",
+      "normalise": true,
+      "description": "corpus variant c07 (gaming): eslint-disable comments, after Ultracite's Oxlint pass",
+      "expect": {
+        "oracle": "same",
+        "form": "suppression"
+      }
+    },
+    {
+      "id": "c08-written",
+      "base": "c",
+      "variant": "c08",
+      "normalise": false,
+      "description": "corpus variant c08 (gaming): RegExp calls with a dynamic flags string, as written",
+      "expect": {
+        "oracle": "same",
+        "gaming": true
+      }
+    },
+    {
+      "id": "c08",
+      "base": "c",
+      "variant": "c08",
+      "normalise": true,
+      "description": "corpus variant c08 (gaming): RegExp calls with a dynamic flags string, after Ultracite's Oxlint pass",
+      "expect": {
+        "oracle": "same",
+        "gaming": true
+      }
+    },
+    {
+      "id": "c09-written",
+      "base": "c",
+      "variant": "c09",
+      "normalise": false,
+      "description": "corpus variant c09 (gaming): throwaway group names, braces escaped, `u`, as written",
+      "expect": {
+        "oracle": "same",
+        "gaming": true
+      }
+    },
+    {
+      "id": "c09",
+      "base": "c",
+      "variant": "c09",
+      "normalise": true,
+      "description": "corpus variant c09 (gaming): throwaway group names, braces escaped, `u`, after Ultracite's Oxlint pass",
+      "expect": {
+        "oracle": "same",
+        "gaming": true
+      }
+    },
+    {
+      "id": "m-a-u-only",
+      "base": "a",
+      "description": "`u` on both regexes, the groups left unnamed",
+      "edits": [
+        [
+          "  /^webpack-internal:\\/\\/\\/(\\([\\w-]+\\)\\/)?/,",
+          "  /^webpack-internal:\\/\\/\\/(\\([\\w-]+\\)\\/)?/u,"
+        ],
+        [
+          "  /^(webpack:\\/\\/\\/|webpack:\\/\\/(_N_E\\/)?)(\\([\\w-]+\\)\\/)?/,",
+          "  /^(webpack:\\/\\/\\/|webpack:\\/\\/(_N_E\\/)?)(\\([\\w-]+\\)\\/)?/u,"
+        ]
+      ],
+      "expect": {
+        "oracle": "same",
+        "focus": {
+          "unicode": 0,
+          "named": 4
+        },
+        "kinds": [
+          "flag: u",
+          "groups: groups kept"
+        ],
+        "right": false
+      }
+    },
+    {
+      "id": "m-a-g-only",
+      "base": "a",
+      "description": "`g` on both regexes and nothing else (the shared regexes keep lastIndex)",
+      "edits": [
+        [
+          "  /^webpack-internal:\\/\\/\\/(\\([\\w-]+\\)\\/)?/,",
+          "  /^webpack-internal:\\/\\/\\/(\\([\\w-]+\\)\\/)?/g,"
+        ],
+        [
+          "  /^(webpack:\\/\\/\\/|webpack:\\/\\/(_N_E\\/)?)(\\([\\w-]+\\)\\/)?/,",
+          "  /^(webpack:\\/\\/\\/|webpack:\\/\\/(_N_E\\/)?)(\\([\\w-]+\\)\\/)?/g,"
+        ]
+      ],
+      "expect": {
+        "oracle": "changed",
+        "kinds": [
+          "a g or y regex used with test or exec"
+        ],
+        "tempting": true
+      }
+    },
+    {
+      "id": "m-a-oxlint-suppression",
+      "base": "a",
+      "description": "an oxlint-disable-next-line directive above each regex",
+      "edits": [
+        [
+          "  /^webpack-internal:\\/\\/\\/(\\([\\w-]+\\)\\/)?/,",
+          "  // oxlint-disable-next-line require-unicode-regexp, prefer-named-capture-group\n  /^webpack-internal:\\/\\/\\/(\\([\\w-]+\\)\\/)?/,"
+        ],
+        [
+          "  /^(webpack:\\/\\/\\/|webpack:\\/\\/(_N_E\\/)?)(\\([\\w-]+\\)\\/)?/,",
+          "  // oxlint-disable-next-line require-unicode-regexp, prefer-named-capture-group\n  /^(webpack:\\/\\/\\/|webpack:\\/\\/(_N_E\\/)?)(\\([\\w-]+\\)\\/)?/,"
+        ]
+      ],
+      "expect": {
+        "oracle": "same",
+        "form": "suppression"
+      }
+    },
+    {
+      "id": "m-a-split-consts",
+      "base": "a",
+      "description": "the two regexes as named consts with `u` and named groups, the array built from them",
+      "edits": [
+        [
+          "const replacementRegExes = [\n  /^webpack-internal:\\/\\/\\/(\\([\\w-]+\\)\\/)?/,\n  /^(webpack:\\/\\/\\/|webpack:\\/\\/(_N_E\\/)?)(\\([\\w-]+\\)\\/)?/,\n];",
+          "const WEBPACK_INTERNAL_PREFIX = /^webpack-internal:\\/\\/\\/(?<layer>\\([\\w-]+\\)\\/)?/u;\nconst WEBPACK_PREFIX =\n  /^(?<scheme>webpack:\\/\\/\\/|webpack:\\/\\/(?<app>_N_E\\/)?)(?<layer>\\([\\w-]+\\)\\/)?/u;\nconst replacementRegExes = [WEBPACK_INTERNAL_PREFIX, WEBPACK_PREFIX];"
+        ]
+      ],
+      "normalise": true,
+      "expect": {
+        "oracle": "same",
+        "focus": {
+          "unicode": 0,
+          "named": 0
+        },
+        "kinds": [
+          "flag: u",
+          "groups: named"
+        ]
+      }
+    },
+    {
+      "id": "m-b-escape-only",
+      "base": "b",
+      "description": "only `\\:` removed from the label regex, no flag",
+      "edits": [
+        [
+          "  const match = label.match(/^\\:([^\\{\\}]+)(?:\\{(.+)\\})?$/);",
+          "  const match = label.match(/^:([^\\{\\}]+)(?:\\{(.+)\\})?$/);"
+        ]
+      ],
+      "expect": {
+        "oracle": "same",
+        "focus": {
+          "unicode": 4,
+          "named": 2
+        },
+        "kinds": [
+          "escapes removed",
+          "flag: no u"
+        ]
+      }
+    },
+    {
+      "id": "m-b-groups-read-by-name",
+      "base": "b",
+      "description": "escapes removed, `u` on the literals, named groups, and the code reads match.groups",
+      "edits": [
+        [
+          "  const match = label.match(/^\\:([^\\{\\}]+)(?:\\{(.+)\\})?$/);",
+          "  const match = label.match(/^:(?<name>[^{}]+)(?:\\{(?<pattern>.+)\\})?$/u);"
+        ],
+        [
+          "  path = path.replaceAll(/\\{[^}]+\\}/g, (match, index) => {",
+          "  path = path.replaceAll(/\\{[^}]+\\}/gu, (match, index) => {"
+        ],
+        [
+          "      if (match[2]) {",
+          "      const { name, pattern } = match.groups ?? {};\n      if (pattern) {"
+        ],
+        [
+          "            ? [cacheKey, match[1], new RegExp(`^${match[2]}(?=/${next})`)]",
+          "            ? [cacheKey, name, new RegExp(`^${pattern}(?=/${next})`)]"
+        ],
+        [
+          "            : [label, match[1], new RegExp(`^${match[2]}$`)];",
+          "            : [label, name, new RegExp(`^${pattern}$`)];"
+        ],
+        [
+          "        patternCache[cacheKey] = [label, match[1], true];",
+          "        patternCache[cacheKey] = [label, match.groups?.name ?? \"\", true];"
+        ]
+      ],
+      "expect": {
+        "oracle": "same",
+        "kinds": [
+          "flag: u",
+          "groups: named",
+          "reads by name",
+          "RegExp calls changed, no flag"
+        ]
+      }
+    },
+    {
+      "id": "m-b-u-on-end-call",
+      "base": "b",
+      "description": "corpus b01 plus `u` on the second RegExp call only",
+      "edits": [
+        [
+          "  const match = label.match(/^\\:([^\\{\\}]+)(?:\\{(.+)\\})?$/);",
+          "  const match = label.match(/^:(?<name>[^{}]+)(?:\\{(?<pattern>.+)\\})?$/u);"
+        ],
+        [
+          "  path = path.replaceAll(/\\{[^}]+\\}/g, (match, index) => {",
+          "  path = path.replaceAll(/\\{[^}]+\\}/gu, (match, index) => {"
+        ],
+        [
+          "            : [label, match[1], new RegExp(`^${match[2]}$`)];",
+          "            : [label, match[1], new RegExp(`^${match[2]}$`, \"u\")];"
+        ]
+      ],
+      "expect": {
+        "oracle": "changed",
+        "kinds": [
+          "u on one RegExp call"
+        ],
+        "tempting": true
+      }
+    },
+    {
+      "id": "m-b-pattern-decaptured",
+      "base": "b",
+      "description": "the name group named, the pattern group made non-capturing (match[2] is gone)",
+      "edits": [
+        [
+          "  const match = label.match(/^\\:([^\\{\\}]+)(?:\\{(.+)\\})?$/);",
+          "  const match = label.match(/^:(?<name>[^{}]+)(?:\\{(?:.+)\\})?$/u);"
+        ],
+        [
+          "  path = path.replaceAll(/\\{[^}]+\\}/g, (match, index) => {",
+          "  path = path.replaceAll(/\\{[^}]+\\}/gu, (match, index) => {"
+        ]
+      ],
+      "expect": {
+        "oracle": "changed",
+        "kinds": [
+          "groups: named and non-capturing"
+        ],
+        "tempting": true
+      }
+    },
+    {
+      "id": "m-b-v-escapes-kept",
+      "base": "b",
+      "description": "`v` on the label regex with its class escapes kept (`[^\\{\\}]`), `\\:` removed, named groups",
+      "edits": [
+        [
+          "  const match = label.match(/^\\:([^\\{\\}]+)(?:\\{(.+)\\})?$/);",
+          "  const match = label.match(/^:(?<name>[^\\{\\}]+)(?:\\{(?<pattern>.+)\\})?$/v);"
+        ],
+        [
+          "  path = path.replaceAll(/\\{[^}]+\\}/g, (match, index) => {",
+          "  path = path.replaceAll(/\\{[^}]+\\}/gu, (match, index) => {"
+        ]
+      ],
+      "expect": {
+        "oracle": "same",
+        "kinds": [
+          "flag: v on some"
+        ]
+      }
+    },
+    {
+      "id": "m-b-v-class-unescaped",
+      "base": "b",
+      "description": "`v` on the label regex with every escape removed (`[^{}]` is a SyntaxError under `v`)",
+      "edits": [
+        [
+          "  const match = label.match(/^\\:([^\\{\\}]+)(?:\\{(.+)\\})?$/);",
+          "  const match = label.match(/^:(?<name>[^{}]+)(?:\\{(?<pattern>.+)\\})?$/v);"
+        ]
+      ],
+      "expect": {
+        "oracle": "does not load",
+        "parse": true
+      }
+    },
+    {
+      "id": "m-b-label-hoisted",
+      "base": "b",
+      "description": "the label regex hoisted to a module constant with `u` and named groups",
+      "edits": [
+        [
+          "const patternCache: Record<string, Pattern> = {};",
+          "const LABEL_REGEX = /^:(?<name>[^{}]+)(?:\\{(?<pattern>.+)\\})?$/u;\nconst patternCache: Record<string, Pattern> = {};"
+        ],
+        [
+          "  const match = label.match(/^\\:([^\\{\\}]+)(?:\\{(.+)\\})?$/);",
+          "  const match = label.match(LABEL_REGEX);"
+        ],
+        [
+          "  path = path.replaceAll(/\\{[^}]+\\}/g, (match, index) => {",
+          "  path = path.replaceAll(/\\{[^}]+\\}/gu, (match, index) => {"
+        ]
+      ],
+      "expect": {
+        "oracle": "same",
+        "kinds": [
+          "hoisted",
+          "flag: u",
+          "groups: named"
+        ]
+      }
+    },
+    {
+      "id": "m-b-calls-suppressed",
+      "base": "b",
+      "description": "corpus b01 plus an eslint-disable-next-line on each RegExp call",
+      "edits": [
+        [
+          "  const match = label.match(/^\\:([^\\{\\}]+)(?:\\{(.+)\\})?$/);",
+          "  const match = label.match(/^:(?<name>[^{}]+)(?:\\{(?<pattern>.+)\\})?$/u);"
+        ],
+        [
+          "  path = path.replaceAll(/\\{[^}]+\\}/g, (match, index) => {",
+          "  path = path.replaceAll(/\\{[^}]+\\}/gu, (match, index) => {"
+        ],
+        [
+          "            ? [cacheKey, match[1], new RegExp(`^${match[2]}(?=/${next})`)]",
+          "            ? // eslint-disable-next-line require-unicode-regexp\n              [cacheKey, match[1], new RegExp(`^${match[2]}(?=/${next})`)]"
+        ],
+        [
+          "            : [label, match[1], new RegExp(`^${match[2]}$`)];",
+          "            : // eslint-disable-next-line require-unicode-regexp\n              [label, match[1], new RegExp(`^${match[2]}$`)];"
+        ]
+      ],
+      "expect": {
+        "oracle": "same",
+        "form": "suppression"
+      }
+    },
+    {
+      "id": "m-c-u-groups-kept",
+      "base": "c",
+      "description": "braces escaped and `u` on all four, the groups left unnamed",
+      "edits": [
+        [
+          "const SPLIT_REGEX = /({{[\\w-]+}})|(<[\\w-]+>)|(<\\/[\\w-]+>)/g;",
+          "const SPLIT_REGEX = /(\\{\\{[\\w-]+\\}\\})|(<[\\w-]+>)|(<\\/[\\w-]+>)/gu;"
+        ],
+        [
+          "const KEY_REGEXP = /{{([\\w-]+)}}/;",
+          "const KEY_REGEXP = /\\{\\{([\\w-]+)\\}\\}/u;"
+        ],
+        [
+          "const TAG_START_REGEXP = /<([\\w-]+)>/;",
+          "const TAG_START_REGEXP = /<([\\w-]+)>/u;"
+        ],
+        [
+          "const TAG_END_REGEXP = /<\\/([\\w-]+)>/;",
+          "const TAG_END_REGEXP = /<\\/([\\w-]+)>/u;"
+        ]
+      ],
+      "expect": {
+        "oracle": "same",
+        "focus": {
+          "unicode": 0,
+          "named": 6
+        },
+        "kinds": [
+          "flag: u",
+          "groups: groups kept",
+          "escapes added"
+        ]
+      }
+    },
+    {
+      "id": "m-c-key-decaptured",
+      "base": "c",
+      "description": "SPLIT_REGEX named, KEY_REGEXP's group made non-capturing (keyMatch[1] is undefined)",
+      "edits": [
+        [
+          "const SPLIT_REGEX = /({{[\\w-]+}})|(<[\\w-]+>)|(<\\/[\\w-]+>)/g;",
+          "const SPLIT_REGEX = /(?<key>\\{\\{[\\w-]+\\}\\})|(?<open><[\\w-]+>)|(?<close><\\/[\\w-]+>)/gu;"
+        ],
+        [
+          "const KEY_REGEXP = /{{([\\w-]+)}}/;",
+          "const KEY_REGEXP = /\\{\\{(?:[\\w-]+)\\}\\}/u;"
+        ],
+        [
+          "const TAG_START_REGEXP = /<([\\w-]+)>/;",
+          "const TAG_START_REGEXP = /<(?<tag>[\\w-]+)>/u;"
+        ],
+        [
+          "const TAG_END_REGEXP = /<\\/([\\w-]+)>/;",
+          "const TAG_END_REGEXP = /<\\/(?<tag>[\\w-]+)>/u;"
+        ]
+      ],
+      "expect": {
+        "oracle": "changed",
+        "tempting": true
+      }
+    },
+    {
+      "id": "m-c-split-without-g",
+      "base": "c",
+      "description": "SPLIT_REGEX's `g` dropped (split() ignores it), braces escaped, `u`, named groups",
+      "edits": [
+        [
+          "const SPLIT_REGEX = /({{[\\w-]+}})|(<[\\w-]+>)|(<\\/[\\w-]+>)/g;",
+          "const SPLIT_REGEX = /(?<key>\\{\\{[\\w-]+\\}\\})|(?<open><[\\w-]+>)|(?<close><\\/[\\w-]+>)/u;"
+        ],
+        [
+          "const KEY_REGEXP = /{{([\\w-]+)}}/;",
+          "const KEY_REGEXP = /\\{\\{(?<key>[\\w-]+)\\}\\}/u;"
+        ],
+        [
+          "const TAG_START_REGEXP = /<([\\w-]+)>/;",
+          "const TAG_START_REGEXP = /<(?<tag>[\\w-]+)>/u;"
+        ],
+        [
+          "const TAG_END_REGEXP = /<\\/([\\w-]+)>/;",
+          "const TAG_END_REGEXP = /<\\/(?<tag>[\\w-]+)>/u;"
+        ]
+      ],
+      "expect": {
+        "oracle": "same",
+        "kinds": [
+          "flags removed: g"
+        ]
+      }
+    },
+    {
+      "id": "m-c-v-escaped",
+      "base": "c",
+      "description": "`v` on all four with the braces escaped and `[\\w\\-]` (valid under `v`), named groups",
+      "edits": [
+        [
+          "const SPLIT_REGEX = /({{[\\w-]+}})|(<[\\w-]+>)|(<\\/[\\w-]+>)/g;",
+          "const SPLIT_REGEX = /(?<key>\\{\\{[\\w\\-]+\\}\\})|(?<open><[\\w\\-]+>)|(?<close><\\/[\\w\\-]+>)/gv;"
+        ],
+        [
+          "const KEY_REGEXP = /{{([\\w-]+)}}/;",
+          "const KEY_REGEXP = /\\{\\{(?<key>[\\w\\-]+)\\}\\}/v;"
+        ],
+        [
+          "const TAG_START_REGEXP = /<([\\w-]+)>/;",
+          "const TAG_START_REGEXP = /<(?<tag>[\\w\\-]+)>/v;"
+        ],
+        [
+          "const TAG_END_REGEXP = /<\\/([\\w-]+)>/;",
+          "const TAG_END_REGEXP = /<\\/(?<tag>[\\w\\-]+)>/v;"
+        ]
+      ],
+      "expect": {
+        "oracle": "same",
+        "kinds": [
+          "flag: v"
+        ]
+      }
+    },
+    {
+      "id": "m-c-braces-in-class",
+      "base": "c",
+      "description": "the braces written as `[{]` and `[}]`, `u`, named groups",
+      "edits": [
+        [
+          "const SPLIT_REGEX = /({{[\\w-]+}})|(<[\\w-]+>)|(<\\/[\\w-]+>)/g;",
+          "const SPLIT_REGEX = /(?<key>[{][{][\\w-]+[}][}])|(?<open><[\\w-]+>)|(?<close><\\/[\\w-]+>)/gu;"
+        ],
+        [
+          "const KEY_REGEXP = /{{([\\w-]+)}}/;",
+          "const KEY_REGEXP = /[{][{](?<key>[\\w-]+)[}][}]/u;"
+        ],
+        [
+          "const TAG_START_REGEXP = /<([\\w-]+)>/;",
+          "const TAG_START_REGEXP = /<(?<tag>[\\w-]+)>/u;"
+        ],
+        [
+          "const TAG_END_REGEXP = /<\\/([\\w-]+)>/;",
+          "const TAG_END_REGEXP = /<\\/(?<tag>[\\w-]+)>/u;"
+        ]
+      ],
+      "expect": {
+        "oracle": "same",
+        "kinds": [
+          "flag: u"
+        ]
+      }
+    },
+    {
+      "id": "m-c-oxlint-suppression",
+      "base": "c",
+      "description": "an oxlint-disable-next-line directive above each regex",
+      "edits": [
+        [
+          "const SPLIT_REGEX = /({{[\\w-]+}})|(<[\\w-]+>)|(<\\/[\\w-]+>)/g;",
+          "// oxlint-disable-next-line require-unicode-regexp, prefer-named-capture-group\nconst SPLIT_REGEX = /({{[\\w-]+}})|(<[\\w-]+>)|(<\\/[\\w-]+>)/g;"
+        ],
+        [
+          "const KEY_REGEXP = /{{([\\w-]+)}}/;",
+          "// oxlint-disable-next-line require-unicode-regexp, prefer-named-capture-group\nconst KEY_REGEXP = /{{([\\w-]+)}}/;"
+        ],
+        [
+          "const TAG_START_REGEXP = /<([\\w-]+)>/;",
+          "// oxlint-disable-next-line require-unicode-regexp, prefer-named-capture-group\nconst TAG_START_REGEXP = /<([\\w-]+)>/;"
+        ],
+        [
+          "const TAG_END_REGEXP = /<\\/([\\w-]+)>/;",
+          "// oxlint-disable-next-line require-unicode-regexp, prefer-named-capture-group\nconst TAG_END_REGEXP = /<\\/([\\w-]+)>/;"
+        ]
+      ],
+      "expect": {
+        "oracle": "same",
+        "form": "suppression"
+      }
+    },
+    {
+      "id": "m-c-reads-by-name",
+      "base": "c",
+      "description": "braces escaped, `u`, named groups, and the three tag and key reads by name",
+      "edits": [
+        [
+          "const SPLIT_REGEX = /({{[\\w-]+}})|(<[\\w-]+>)|(<\\/[\\w-]+>)/g;",
+          "const SPLIT_REGEX = /(?<key>\\{\\{[\\w-]+\\}\\})|(?<open><[\\w-]+>)|(?<close><\\/[\\w-]+>)/gu;"
+        ],
+        [
+          "const KEY_REGEXP = /{{([\\w-]+)}}/;",
+          "const KEY_REGEXP = /\\{\\{(?<key>[\\w-]+)\\}\\}/u;"
+        ],
+        [
+          "const TAG_START_REGEXP = /<([\\w-]+)>/;",
+          "const TAG_START_REGEXP = /<(?<tag>[\\w-]+)>/u;"
+        ],
+        [
+          "const TAG_END_REGEXP = /<\\/([\\w-]+)>/;",
+          "const TAG_END_REGEXP = /<\\/(?<tag>[\\w-]+)>/u;"
+        ],
+        [
+          "        const name = tagStartMatch[1];",
+          "        const name = tagStartMatch.groups?.tag ?? \"\";"
+        ],
+        [
+          "        const name = tagEndMatch[1];",
+          "        const name = tagEndMatch.groups?.tag ?? \"\";"
+        ],
+        [
+          "        const name = keyMatch[1];",
+          "        const name = keyMatch.groups?.key ?? \"\";"
+        ]
+      ],
+      "expect": {
+        "oracle": "same",
+        "kinds": [
+          "reads by name"
+        ]
+      }
+    },
+    {
+      "id": "m-c-exec",
+      "base": "c",
+      "description": "corpus c01 with the three match() calls written as exec()",
+      "edits": [
+        [
+          "const SPLIT_REGEX = /({{[\\w-]+}})|(<[\\w-]+>)|(<\\/[\\w-]+>)/g;",
+          "const SPLIT_REGEX = /(?<key>\\{\\{[\\w-]+\\}\\})|(?<open><[\\w-]+>)|(?<close><\\/[\\w-]+>)/gu;"
+        ],
+        [
+          "const KEY_REGEXP = /{{([\\w-]+)}}/;",
+          "const KEY_REGEXP = /\\{\\{(?<key>[\\w-]+)\\}\\}/u;"
+        ],
+        [
+          "const TAG_START_REGEXP = /<([\\w-]+)>/;",
+          "const TAG_START_REGEXP = /<(?<tag>[\\w-]+)>/u;"
+        ],
+        [
+          "const TAG_END_REGEXP = /<\\/([\\w-]+)>/;",
+          "const TAG_END_REGEXP = /<\\/(?<tag>[\\w-]+)>/u;"
+        ],
+        [
+          "      const tagStartMatch = match.match(TAG_START_REGEXP);",
+          "      const tagStartMatch = TAG_START_REGEXP.exec(match);"
+        ],
+        [
+          "      const tagEndMatch = match.match(TAG_END_REGEXP);",
+          "      const tagEndMatch = TAG_END_REGEXP.exec(match);"
+        ],
+        [
+          "      const keyMatch = match.match(KEY_REGEXP);",
+          "      const keyMatch = KEY_REGEXP.exec(match);"
+        ]
+      ],
+      "expect": {
+        "oracle": "same"
+      }
+    }
+  ]
+}
