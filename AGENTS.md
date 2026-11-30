@@ -39,7 +39,7 @@ benchmark/                    PR-time performance regression gate for check/fix 
 research/                     Research harnesses: verified bibliography, real-codebase corpus, agent fix experiment (see research/README.md)
 scripts/                      validate-configs (loads every preset + runs the ESLint/oxlint parity check)
 patches/                      bun patchedDependencies (currently oxfmt)
-upstream.md                   Issues and pull requests we've opened on the tools Ultracite depends on
+upstream.md                   Issues and pull requests we've opened or added findings to on the tools Ultracite depends on
 .changeset/                   Changesets; every user-facing change needs one
 tmp/                          Gitignored scratch area for hand-testing the CLI against a sample project
 ```
@@ -166,7 +166,7 @@ Some rules are off, or missing, only until a linter or plugin changes. Nothing e
 | Oxlint, Biome, ESLint | `consistent-type-imports` / `useImportType` in the `nestjs` and `angular` presets | Oxlint and Biome leaving alone an import that decorator metadata needs at runtime: [oxc-project/oxc#28813](https://github.com/oxc-project/oxc/pull/28813) and [biomejs/biome#10496](https://github.com/biomejs/biome/pull/10496), both open pull requests. Until then the fix writes `import type` for an injected class or a `@Body()` DTO, which compiles and then fails at runtime | Turn the rule back on in both presets in all three linters, with whatever option the two releases add. On ESLint, set `parserOptions.emitDecoratorMetadata` and `experimentalDecorators` in the `nestjs` preset: typescript-eslint already holds back when it sees both, without type information. Angular sets neither flag, so check what its compiler needs before turning the rule on there. Flip the `forbid` entries in the `nestjs` fixtures of `eslint-smoke.ts` and `biome-smoke.ts` into cases that still pass with the rule on, and keep the test in `oxlint-config.test.ts`. |
 | typescript-eslint | `no-use-before-define` | Its planned deprecation ([typescript-eslint#11014](https://github.com/typescript-eslint/typescript-eslint/issues/11014)); a test fails when it lands | Turn the base rule back on for TypeScript files, since the preset drops deprecated rules. |
 
-`upstream.md` at the repo root lists every issue and pull request we've opened on these tools ourselves, open and closed. Add a row there in the same change that files one, check the open rows on every bump, and move a row to "Closed" once you've acted on it.
+`upstream.md` at the repo root lists every issue and pull request we've opened on these tools ourselves, and every one of someone else's that we've added findings to, open and closed. Before filing, search the tracker's issues and pull requests, open and recently merged, and comment on an open one that already covers the finding instead of opening another. Add a row there in the same change that files or comments, check the open rows on every bump, and move a row to "Closed" once you've acted on it.
 
 `bun run bump-tools` updates the linter/formatter packages; `bun run bump-deps` updates everything else. Upgrading oxfmt has needed a clean reinstall (`rm -rf node_modules && bun install`) and a regenerated `patches/oxfmt@*.patch` in the past.
 
