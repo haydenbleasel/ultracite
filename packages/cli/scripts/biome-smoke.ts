@@ -8,7 +8,14 @@
  * fails here instead. Each fixture names diagnostics that must report and ones
  * that must not, which proves the preset's settings apply.
  */
-import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
@@ -535,6 +542,51 @@ const checkPreset = async (
   return failures;
 };
 
+const regexSource = "export const kelvin = /k/i;\n";
+const regexWithUnicodeFlag = "export const kelvin = /k/iu;\n";
+
+/**
+ * What `biome check --write` does to a regex on core. Adding `u` changes what
+ * a regex matches, so core marks `useUnicodeRegex`'s fix unsafe: a plain write
+ * must leave the regex as written, and `--unsafe` must still add the flag.
+ */
+const checkRegexFix = async (tempRoot: string): Promise<string[]> => {
+  const failures: string[] = [];
+
+  const runs = [
+    { expected: regexSource, flags: ["--write"], name: "regex-safe" },
+    {
+      expected: regexWithUnicodeFlag,
+      flags: ["--write", "--unsafe"],
+      name: "regex-unsafe",
+    },
+  ];
+
+  for (const run of runs) {
+    const root = path.join(tempRoot, run.name);
+    // oxlint-disable-next-line no-await-in-loop -- one Biome process at a time, as in main
+    await mkdir(root, { recursive: true });
+    Bun.spawnSync(["git", "init", "-q"], { cwd: root, env: cleanEnv });
+    // oxlint-disable-next-line no-await-in-loop -- one Biome process at a time, as in main
+    await writeFixture(root, {
+      files: { "src/regex.ts": { content: regexSource, expect: [] } },
+      presets: [],
+    });
+    Bun.spawnSync([biomeBin, "check", ...run.flags, "."], { cwd: root });
+
+    // oxlint-disable-next-line no-await-in-loop -- one Biome process at a time, as in main
+    const written = await readFile(path.join(root, "src/regex.ts"), "utf-8");
+
+    if (written !== run.expected) {
+      failures.push(
+        `core: \`biome check ${run.flags.join(" ")}\` should leave ${JSON.stringify(run.expected)}; it wrote ${JSON.stringify(written)}`
+      );
+    }
+  }
+
+  return failures;
+};
+
 const main = async (): Promise<void> => {
   const entries = await readdir(configDir);
   const presetDirs = entries.filter((dir) => !dir.startsWith("."));
@@ -559,6 +611,10 @@ const main = async (): Promise<void> => {
       console.log(`${presetFailures.length === 0 ? "✓" : "✗"} biome/${name}`);
       failures.push(...presetFailures);
     }
+
+    const regexFailures = await checkRegexFix(tempRoot);
+    console.log(`${regexFailures.length === 0 ? "✓" : "✗"} biome/core fixes`);
+    failures.push(...regexFailures);
   } finally {
     await rm(tempRoot, { force: true, recursive: true });
   }
