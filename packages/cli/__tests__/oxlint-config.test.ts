@@ -876,6 +876,21 @@ describe("oxlint js-plugins config", () => {
     expect(exitCode).toBe(0);
   });
 
+  // sonarjs/no-regex-spaces throws on a two-space pattern held in a constant.
+  // Oxlint then prints "Error running JS plugin" and drops every JS plugin
+  // report for the file, so the rule is off.
+  test("js-plugins keep reporting on a regex pattern held in a constant", () => {
+    const { flaggedBy, output } = lintFixture(
+      "js-plugins-load",
+      "regex-pattern.ts"
+    );
+
+    expect(output).not.toContain("Error running JS plugin");
+    expect(flaggedBy("sonarjs(duplicates-in-character-class)")).toEqual([
+      "regex-pattern.ts",
+    ]);
+  });
+
   test("enforces public TSDoc without requiring duplicated TS types", () => {
     const { flaggedBy, output } = lintFixture("jsdoc-load", "sample.ts");
 

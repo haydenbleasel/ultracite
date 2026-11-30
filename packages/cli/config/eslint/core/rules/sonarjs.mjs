@@ -18,6 +18,13 @@ const overrideRules = {
   // The same number as Biome's noExcessiveCognitiveComplexity limit, but the
   // two score functions differently, so the limits aren't equivalent.
   "sonarjs/cognitive-complexity": ["error", 20],
+  // Reports comments that match a `regularExpression` option, and nothing
+  // without one.
+  "sonarjs/comment-regex": "off",
+  // Its message says to replace `[\w\W]` and `[\d\D]` with `.`, which stops
+  // matching line breaks unless the regex has the `s` flag. The rest of its
+  // advice (`[0-9]` to `\d`, `{1,}` to `+`) is style only.
+  "sonarjs/concise-regex": "off",
   // Duplicate of the core complexity rule.
   "sonarjs/cyclomatic-complexity": "off",
   "sonarjs/elseif-without-else": "off",
@@ -44,6 +51,12 @@ const overrideRules = {
   // flags builtin (bun:test) and workspace imports as missing dependencies.
   // Off in both linters to keep parity.
   "sonarjs/no-implicit-dependencies": "off",
+  // Duplicate of the core no-invalid-regexp, which reports everything this
+  // rule does and an invalid pair of flags as well. The other SonarJS copies
+  // of core regex rules (no-control-regex, no-empty-character-class,
+  // no-misleading-character-class) stay on: they also check a pattern held
+  // in a constant, which a core rule misses in ESLint, oxlint or both.
+  "sonarjs/no-invalid-regexp": "off",
   // Off: it reports the nesting that the core `no-nested-ternary` already
   // reports, a second time. It also sees a ternary nested through a template
   // literal or a call argument, which `no-nested-ternary` doesn't; that part
@@ -51,6 +64,12 @@ const overrideRules = {
   "sonarjs/no-nested-conditional": "off",
   // sonarjs 4.2.1 raised the default threshold to 5; keep the stricter 4.
   "sonarjs/no-nested-functions": ["error", { threshold: 4 }],
+  // Throws "Expected regexp or string literal" on a pattern with two spaces
+  // that isn't written in the call itself (`const p = "a  b"` and then
+  // `new RegExp(p)`, or a concatenation). That stops the whole ESLint run,
+  // and in oxlint it drops every JS plugin report for the file. The core
+  // no-regex-spaces reports regex literals and string arguments.
+  "sonarjs/no-regex-spaces": "off",
   // Duplicates no-unused-vars and has no options, so it reports the
   // underscore-prefixed names that rule's convention allows.
   "sonarjs/no-unused-vars": "off",
