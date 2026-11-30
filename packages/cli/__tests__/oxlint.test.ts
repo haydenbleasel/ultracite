@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
 
+import { format } from "oxfmt";
+
+import oxfmtPreset from "../config/oxfmt/index.mjs";
+import { frameworks } from "../src/data/options";
+import { oxlintJsPlugins } from "../src/dependencies";
 import {
   addMissingOxlintEnv,
   findLoadedJsPlugins,
@@ -1071,9 +1076,13 @@ export default defineConfig({
       const [, content] = writeCall;
       // The preset's plugins and react-doctor's settings survive the new
       // selection instead of being replaced by it.
-      expect(content).toContain(
-        'selectJsPlugins(["github", "sonarjs", "react-doctor", "tsdoc", "jsdoc-js"])'
-      );
+      expect(content).toContain(`const jsPlugins = selectJsPlugins([
+  "github",
+  "sonarjs",
+  "react-doctor",
+  "tsdoc",
+  "jsdoc-js",
+]);`);
       expect(content).toContain("settings: jsPluginSettings,");
     });
 
@@ -2804,5 +2813,117 @@ export default defineConfig({ extends: [core, mine, { rules }] });
         coreConfigWith('import antiSlop from "ultracite/oxlint/anti-slop";')
       )
     ).toEqual([]);
+  });
+});
+
+// A config as `ultracite fix` would leave it: formatted for real with the
+// Oxfmt preset init sets up. A config that comes back unchanged passes
+// `ultracite check` as written.
+const formatConfig = async (content: string): Promise<string> => {
+  const { code } = await format("oxlint.config.ts", content, oxfmtPreset);
+
+  return code;
+};
+
+type CreateOptions = NonNullable<Parameters<typeof oxlint.create>[0]>;
+
+const everyFramework = [...frameworks];
+const everyJsPlugin = [...oxlintJsPlugins];
+
+const formattedCases: [string, CreateOptions][] = [
+  ["core alone", {}],
+  ...everyFramework.map((framework): [string, CreateOptions] => [
+    framework,
+    { frameworks: [framework] },
+  ]),
+  ["every framework", { frameworks: everyFramework }],
+  ...everyJsPlugin.map((jsPlugin): [string, CreateOptions] => [
+    jsPlugin,
+    { jsPlugins: [jsPlugin] },
+  ]),
+  ["every JS plugin", { jsPlugins: everyJsPlugin }],
+  [
+    "everything at once",
+    { frameworks: everyFramework, jsPlugins: everyJsPlugin, typeAware: true },
+  ],
+];
+
+describe("oxlint generated config formatting", () => {
+  test.each(formattedCases)(
+    "writes a formatted config for %s",
+    async (_name, createOptions) => {
+      const project = mockProject({});
+
+      await oxlint.create(createOptions);
+
+      const [[, content]] = project.writeFile.mock.calls;
+      expect(await formatConfig(content)).toBe(content);
+    }
+  );
+
+  test("writes a formatted workspace config", async () => {
+    const created = mockProject({});
+
+    await oxlint.create({
+      frameworks: everyFramework,
+      jsPlugins: ["oxlint-plugin-react-doctor"],
+    });
+
+    const [[rootPath, rootContent]] = created.writeFile.mock.calls;
+    const project = mockProject({ [rootPath]: rootContent });
+
+    await oxlint.createWorkspace({
+      dir: "apps/web",
+      frameworks: everyFramework,
+    });
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toContain("nextJsPlugins");
+    expect(await formatConfig(content)).toBe(content);
+  });
+
+  test("leaves a formatted config formatted when upgrade adds env", async () => {
+    // As an older init wrote it, once `ultracite fix` had sorted its imports.
+    const config = `import { defineConfig } from "oxlint";
+import antiSlop from "ultracite/oxlint/anti-slop";
+import astro from "ultracite/oxlint/astro";
+import core from "ultracite/oxlint/core";
+import react from "ultracite/oxlint/react";
+
+export default defineConfig({
+  extends: [core, react, astro, antiSlop],
+  ignorePatterns: core.ignorePatterns,
+});
+`;
+
+    const project = mockProject({ "./oxlint.config.ts": config });
+
+    await expect(addMissingOxlintEnv()).resolves.toBe("oxlint.config.ts");
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toBe(
+      config.replace("  extends:", "  env: core.env,\n  extends:")
+    );
+    expect(await formatConfig(content)).toBe(content);
+  });
+
+  test("reads back a selection it wrote one name per line", async () => {
+    const created = mockProject({});
+
+    await oxlint.create({
+      jsPlugins: everyJsPlugin.filter((jsPlugin) =>
+        jsPlugin.includes("-plugin-")
+      ),
+    });
+
+    const [[configPath, content]] = created.writeFile.mock.calls;
+    expect(content).toContain('selectJsPlugins([\n  "github",\n');
+
+    const project = mockProject({ [configPath]: content });
+
+    await oxlint.update();
+
+    const [[, updated]] = project.writeFile.mock.calls;
+    expect(updated).toBe(content);
   });
 });

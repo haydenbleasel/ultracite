@@ -217,6 +217,20 @@ const resolvePresets = (
 // line beyond this so the file is emitted already formatted.
 const generatedLineWidth = 80;
 
+// The order oxfmt's `sortImports` puts two imports of one group in: by
+// source, ignoring case. Preset imports are written in it, whatever order
+// the presets are extended in, so a config passes `ultracite check` as
+// written.
+const compareImportSources = (left: string, right: string): number => {
+  const [leftSource, rightSource] = [left.toLowerCase(), right.toLowerCase()];
+
+  if (leftSource === rightSource) {
+    return 0;
+  }
+
+  return leftSource < rightSource ? -1 : 1;
+};
+
 // The properties Ultracite writes on the root config that a user may have
 // customised; a customised one is kept as written instead of regenerated.
 type OverridableProperty = "env" | "ignorePatterns" | "jsPlugins" | "settings";
@@ -487,31 +501,48 @@ const generateConfigContent = (
       ? [renderImport(jsPluginsPath, jsPluginsNamed, jsPluginsDefault)]
       : [];
 
+  // The name each preset is imported under: the ones the config extends,
+  // and the ones the project imports without extending. The js-plugins
+  // import is built above, since it can carry named helpers too.
+  const defaultImports = new Map([
+    ...importedOnly,
+    ...resolvedExtends.map((preset) => [preset, identifierOf(preset)] as const),
+  ]);
+
+  defaultImports.delete(jsPluginsPath);
+
+  const presetImports = [
+    ...[...defaultImports].map(([preset, identifier]) => ({
+      source: preset,
+      text: `import ${identifier} from "${preset}";`,
+    })),
+    ...jsPluginsImport.map((text) => ({ source: jsPluginsPath, text })),
+  ].toSorted((left, right) => compareImportSources(left.source, right.source));
+
   const imports = [
     renderImport("oxlint", ["defineConfig", ...extras.oxlintSpecifiers]),
-    ...resolvedExtends.flatMap((preset) =>
-      preset === jsPluginsPath
-        ? jsPluginsImport
-        : [`import ${identifierOf(preset)} from "${preset}";`]
-    ),
-    ...[...importedOnly].flatMap(([preset, identifier]) =>
-      resolvedExtends.includes(preset) || preset === jsPluginsPath
-        ? []
-        : [`import ${identifier} from "${preset}";`]
-    ),
-    ...(resolvedExtends.includes(jsPluginsPath) ? [] : jsPluginsImport),
+    ...presetImports.map(({ text }) => text),
     ...extras.imports,
   ].join("\n");
 
-  const pluginNames = npmJsPlugins
-    .map((jsPlugin) => `"${oxlintJsPluginConfig[jsPlugin].name}"`)
-    .join(", ");
+  const pluginNames = npmJsPlugins.map(
+    (jsPlugin) => `"${oxlintJsPluginConfig[jsPlugin].name}"`
+  );
+
+  const selectionStart = `const ${identifierOf(jsPluginsPath)} = selectJsPlugins([`;
+  const singleLineSelection = `${selectionStart}${pluginNames.join(", ")}]);`;
+
+  // One name per line once the declaration is wider than oxfmt prints.
+  const selection =
+    singleLineSelection.length <= generatedLineWidth
+      ? singleLineSelection
+      : `${selectionStart}\n${renderEntries(
+          pluginNames.map((text) => ({ comment: null, text }))
+        )}\n]);`;
 
   // The selection is bound to a const so it can be both extended and
   // hoisted onto the root config below.
-  const selectionBlock = hasJsPlugins
-    ? `\nconst ${identifierOf(jsPluginsPath)} = selectJsPlugins([${pluginNames}]);\n`
-    : "";
+  const selectionBlock = hasJsPlugins ? `\n${selection}\n` : "";
 
   const extendsEntries = resolvedExtends.map(identifierOf);
   const userExtends = extras.extendsEntries;
@@ -1611,10 +1642,12 @@ const generateWorkspaceConfigContent = (
 
   const imports = [
     renderImport("oxlint", ["defineConfig"]),
-    ...presets.map(
-      (preset) =>
-        `import ${getOxlintConfigIdentifier(preset)} from "${preset}";`
-    ),
+    ...presets
+      .toSorted(compareImportSources)
+      .map(
+        (preset) =>
+          `import ${getOxlintConfigIdentifier(preset)} from "${preset}";`
+      ),
   ].join("\n");
 
   const extendsEntries = [
