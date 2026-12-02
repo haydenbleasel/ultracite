@@ -743,6 +743,46 @@ export const parseProgram = (source: string): ASTNode | null => {
   }
 };
 
+/**
+ * Every string a config module's code holds: its string literals, import
+ * sources and the text of its template literals. A comment isn't code, so a
+ * name one mentions isn't among them. Null when the source doesn't parse as a
+ * module, as an `.oxlintrc.json` doesn't.
+ */
+export const readModuleStrings = (source: string): string[] | null => {
+  const program = parseProgram(source);
+
+  if (!program) {
+    return null;
+  }
+
+  const strings: string[] = [];
+
+  const visit = (node: ASTNode): void => {
+    if (node.type === "StringLiteral" || node.type === "DirectiveLiteral") {
+      strings.push(node.value);
+    } else if (node.type === "TemplateElement") {
+      strings.push(node.value.cooked ?? node.value.raw);
+    }
+
+    for (const [key, value] of Object.entries(node)) {
+      if (nonCodeKeys.has(key)) {
+        continue;
+      }
+
+      for (const child of Array.isArray(value) ? value : [value]) {
+        if (isNode(child)) {
+          visit(child);
+        }
+      }
+    }
+  };
+
+  visit(program);
+
+  return strings;
+};
+
 export const parseConfigModule = (source: string): ParsedConfigModule => {
   const program = parseProgram(source);
 

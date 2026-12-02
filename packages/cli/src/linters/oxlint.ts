@@ -1,6 +1,7 @@
 import { readFile, rm } from "node:fs/promises";
 
 import { log } from "@clack/prompts";
+import { stripComments } from "jsonc-parser";
 import { z } from "zod";
 
 import { options } from "../data/options";
@@ -18,6 +19,7 @@ import {
   arrayEntries,
   identifierName,
   parseConfigModule,
+  readModuleStrings,
   renderEntries,
   renderImport,
   renderJsonProperty,
@@ -1143,10 +1145,32 @@ const readLoadedPresets = (contents: string): LoadedPresets => {
   };
 };
 
+// The strings a config's code holds. A module's are read from its parsed
+// code and an .oxlintrc.json's from its text once the comments are out, so
+// nothing a comment says is among them. A file that parses as neither gives
+// every quoted run of its text, comments included.
+const readConfigStrings = (contents: string): string[] => {
+  const strings = readModuleStrings(contents);
+
+  if (strings) {
+    return strings;
+  }
+
+  const text =
+    parseJsoncStrict(contents, z.json()) === undefined
+      ? contents
+      : stripComments(contents);
+
+  return [...text.matchAll(QUOTED_STRING_RE)].map(
+    (match) => match.groups?.name ?? ""
+  );
+};
+
 /**
  * The npm JS plugins a config loads: a selectJsPlugins selection, the full
  * js-plugins preset, the React Doctor framework add-ons, the shadcn or
- * landmines preset, or a plugin package the config names itself. anti-slop is vendored inside
+ * landmines preset, or a plugin package the config names itself in a string.
+ * A package only a comment names isn't loaded. anti-slop is vendored inside
  * Ultracite, so it never appears here.
  */
 export const findLoadedJsPlugins = (
@@ -1154,6 +1178,7 @@ export const findLoadedJsPlugins = (
 ): Exclude<OxlintJsPlugin, typeof antiSlopPreset>[] => {
   const { jsPlugins: selection, presets } = readLoadedPresets(contents);
   const loaded = new Set<OxlintJsPlugin>(selection);
+  const strings = readConfigStrings(contents);
 
   if (
     selection.length === 0 &&
@@ -1176,17 +1201,19 @@ export const findLoadedJsPlugins = (
     loaded.add(shadcnPlugin);
   }
 
-  // A config that registers landmines itself names an entry point, such as
-  // "@interfere/landmines/testing", never the bare package.
+  // A config that registers landmines itself names the package, which the
+  // loop below finds, or a path inside it: one of its configs, such as
+  // "@interfere/landmines/configs/recommended.json", or a 0.1 entry point,
+  // such as "@interfere/landmines/testing".
   if (
     presets.includes(landminesPath) ||
-    contents.includes(`${landminesPlugin}/`)
+    strings.some((text) => text.includes(`${landminesPlugin}/`))
   ) {
     loaded.add(landminesPlugin);
   }
 
   for (const plugin of oxlintJsPluginNames) {
-    if (contents.includes(`"${plugin}"`) || contents.includes(`'${plugin}'`)) {
+    if (strings.includes(plugin)) {
       loaded.add(plugin);
     }
   }
