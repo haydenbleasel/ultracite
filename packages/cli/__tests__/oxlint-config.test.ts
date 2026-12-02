@@ -10,6 +10,7 @@ import { describe, expect, setDefaultTimeout, test } from "bun:test";
  * (not jest, vitest, react, etc.) to prevent cross-plugin conflicts when
  * framework configs activate their plugins (#660).
  */
+import { randomUUID } from "node:crypto";
 import { readdirSync, readFileSync as _readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -65,7 +66,8 @@ const fixtureRuns = new Map<string, { exitCode: number; output: string }>();
 // Runs oxlint over a committed fixture using the fixture's entry config.
 // oxlint resolves any JS plugin specifiers relative to the entry config's
 // directory, which walks up to the repo's node_modules. Fixtures don't change
-// during a run, so each fixture and target is linted once.
+// during a run, so each fixture and target is linted once. An absolute target
+// is linted where it is, with the fixture's config.
 const runFixture = (fixture: string, target: string) => {
   const key = `${fixture}/${target}`;
   const cached = fixtureRuns.get(key);
@@ -84,7 +86,7 @@ const runFixture = (fixture: string, target: string) => {
       "-c",
       path.join(fixtureDir, "entry.mjs"),
       "--format=unix",
-      path.join(fixtureDir, target),
+      path.resolve(fixtureDir, target),
     ],
     { cwd: cliDir, timeout: SUBPROCESS_TIMEOUT_MS }
   );
@@ -1256,18 +1258,37 @@ describe("oxlint anti-slop config", () => {
 });
 
 describe("oxlint landmines config", () => {
+  // The rules the preset turns on. Every other rule the plugin registers is
+  // listed "off" in the preset, with its reason beside it.
   const LANDMINES_RULES = [
     "landmines/colocated-tests",
+    "landmines/no-clipboard-read-text",
+    "landmines/no-cold-import-in-test",
+    "landmines/no-cold-start-in-test",
     "landmines/no-comments",
+    "landmines/no-conditional-expect",
+    "landmines/no-elapsed-time-bound",
     "landmines/no-explicit-return-types",
     "landmines/no-fixed-sleep",
     "landmines/no-flake-masking",
+    "landmines/no-imported-mutation",
+    "landmines/no-parameter-branch",
+    "landmines/no-self-container-query",
+    "landmines/no-shared-signal",
+    "landmines/no-silent-catch",
+    "landmines/no-stale-render-assertion",
+    "landmines/no-styling-class-assertion",
     "landmines/no-test-doubles",
     "landmines/no-unsignaled-poll",
     "landmines/package-exports",
     "landmines/strict-msw",
     "landmines/test-file-names",
   ];
+
+  // no-silent-catch skips test files, and takes any file below a directory
+  // named `test`, `tests`, `__tests__` or `e2e` for one. Every committed
+  // fixture sits below `__tests__`, so it is checked from a copy instead.
+  const SKIPS_FIXTURES = "landmines/no-silent-catch";
 
   test("declares the @interfere/landmines package as one JS plugin", async () => {
     const config = await readOxlintConfig("landmines");
@@ -1286,10 +1307,9 @@ describe("oxlint landmines config", () => {
     expect(entryPoints).toEqual(["."]);
   });
 
-  // The ten rules 0.1 shipped are on; every rule added after 0.1 is listed
-  // "off" until it's decided on. A rule upstream adds later fails this test
-  // until the preset lists it.
-  test("lists every rule the plugin registers and enables the 0.1 rules", async () => {
+  // A rule upstream adds later fails this test until the preset lists it,
+  // on or off.
+  test("lists every rule the plugin registers, on or off", async () => {
     const config = await readOxlintConfig("landmines");
     const { default: plugin } = await import("@interfere/landmines");
 
@@ -1319,7 +1339,9 @@ describe("oxlint landmines config", () => {
     expect(output).not.toContain("Failed to load JS plugin");
 
     for (const rule of LANDMINES_RULES) {
-      expect(flaggedBy(rule.replace("/", "("))).not.toEqual([]);
+      if (rule !== SKIPS_FIXTURES) {
+        expect(flaggedBy(rule.replace("/", "("))).not.toEqual([]);
+      }
     }
 
     expect(flaggedBy("landmines(colocated-tests)")).toEqual([
@@ -1329,6 +1351,34 @@ describe("oxlint landmines config", () => {
       "math.spec.ts",
       "nested.test.ts",
     ]);
+  });
+
+  // settings.ts discards a promise behind an empty rejection handler. Linted
+  // from the system temp directory, where no parent directory looks like a
+  // test directory, the rule reports it. If the first assertion fails, the
+  // rule has stopped reading the whole path: drop SKIPS_FIXTURES and this
+  // test, since the loop above then covers it.
+  test("no-silent-catch reports a file outside a test directory", async () => {
+    const fixtureDir = path.join(
+      import.meta.dirname,
+      "fixtures/landmines-load"
+    );
+
+    const copy = path.join(
+      os.tmpdir(),
+      `ultracite-landmines-${randomUUID()}.ts`
+    );
+
+    await Bun.write(copy, Bun.file(path.join(fixtureDir, "src/settings.ts")));
+
+    const { output } = lintFixture("landmines-load", copy);
+
+    await Bun.file(copy).delete();
+
+    expect(lintFixture("landmines-load", ".").output).not.toContain(
+      "landmines(no-silent-catch)"
+    );
+    expect(output).toContain("landmines(no-silent-catch)");
   });
 
   test("directives and TSDoc on exports are not prose comments", () => {

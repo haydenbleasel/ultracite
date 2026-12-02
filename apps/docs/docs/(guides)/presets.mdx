@@ -217,7 +217,7 @@ npx ultracite init --linter oxlint --js-plugins @interfere/landmines
 Or add it to your config manually:
 
 ```package-install
-npm install -D @interfere/landmines@^0.4.0
+npm install -D @interfere/landmines
 ```
 
 ```ts title="oxlint.config.ts"
@@ -233,7 +233,7 @@ export default defineConfig({
 });
 ```
 
-The preset needs `@interfere/landmines` 0.4.0 or later, which registers every rule under one `landmines` plugin; `ultracite upgrade` installs it. It enables these ten rules at the `error` level:
+The preset needs `@interfere/landmines` 0.4.0 or later, which registers every rule under one `landmines` plugin; `ultracite upgrade` installs it. It enables 22 of the plugin's 34 rules at the `error` level:
 
 | Rule | What it stops |
 | --- | --- |
@@ -242,6 +242,18 @@ The preset needs `@interfere/landmines` 0.4.0 or later, which registers every ru
 | `landmines/no-fixed-sleep` | Awaiting a fixed real-time delay in a test, hook or Storybook `play` function, directly or through a helper in the same file, including `Bun.sleepSync`. Playwright's `waitForTimeout` and `networkidle` waits are reported anywhere. |
 | `landmines/no-unsignaled-poll` | `expect.poll`, `vi.waitFor` and `vi.waitUntil` on request recorders and spy state, and loops in test files that wait until a clock deadline. |
 | `landmines/no-flake-masking` | Test retries and raised timeouts: per test, in Vitest and Playwright config, through `jest.retryTimes`, and through Playwright's `describe.configure`, `setTimeout` and `slow`. |
+| `landmines/no-conditional-expect` | An `expect` inside an `if`, a `switch`, a ternary, the right side of `&&` or `\|\|`, or a `catch` in a test, which passes when the branch never runs. |
+| `landmines/no-parameter-branch` | Branching on a `test.each` parameter inside an assertion to pick the expected value. Put the expected value in the case table. |
+| `landmines/no-imported-mutation` | Assigning to, defining or deleting a property of an imported object in a test, fixture or test-utils file, including through `Object.assign` and `Reflect`. |
+| `landmines/no-elapsed-time-bound` | An upper bound on elapsed wall-clock time, such as `expect(Date.now() - start).toBeLessThan(100)`, which fails on a busy runner. |
+| `landmines/no-shared-signal` | An `AbortSignal.timeout()` stored at module or `describe` scope of a test file, which starts counting at import, and one `AbortController` shared by a file's tests. |
+| `landmines/no-cold-start-in-test` | Starting a process, a browser, or a Miniflare or Wrangler runtime inside a test body, directly or through a helper in the same file. Start it in `beforeAll`. |
+| `landmines/no-cold-import-in-test` | A dynamic `import()` inside a test or a hook, of a module the file doesn't also import at module scope or in a `describe`. |
+| `landmines/no-stale-render-assertion` | In `*.browser.test.*` files, reading a rendered hook's `result.current` straight after polling some other state. Poll the value itself. |
+| `landmines/no-styling-class-assertion` | In `*.browser.test.ts` and `.tsx` files, `toHaveClass` on a Tailwind colour or visibility class, such as `opacity-50`, `hidden` or `sr-only`. Assert the accessible state it stands for. |
+| `landmines/no-clipboard-read-text` | In `*.browser.test.*` files, `navigator.clipboard.readText()`, which reads a clipboard that parallel test files share. |
+| `landmines/no-silent-catch` | A discarded promise with an empty rejection handler, such as `void save().catch(() => {})`, outside test files. |
+| `landmines/no-self-container-query` | A Tailwind container-query variant such as `@md:` on the element that declares the `@container`, where it never matches. |
 | `landmines/no-comments` | Prose comments. Directives (`oxlint-disable`, `@ts-expect-error`), single-line `// WARNING:` and `// SAFETY:` comments and TSDoc on exported API are allowed. |
 | `landmines/colocated-tests` | A test that lives away from the implementation it imports. Tests go beside their subject or in its local `test/` directory. |
 | `landmines/test-file-names` | `.spec.ts`, `.tests.ts`, `.helpers.ts`, `.mocks.ts` and `__tests__` directories. It wants `.test.ts`, `.fixture.ts` and `.test-utils.ts`. |
@@ -254,6 +266,9 @@ Some of these reach well beyond tests, so check them against your codebase befor
 - **`no-comments` and anti-slop.** `anti-slop/require-safety-comment-for-type-assertion` requires a `SAFETY:` comment on every type assertion. The preset sets the rule's `allow` option to `["WARNING", "SAFETY"]` so that comment passes and you can extend both presets.
 - **`test-file-names` and `.spec.ts`.** Playwright, Cypress, Angular and NestJS projects usually name tests `.spec.ts`. Turn the rule off if you keep that convention.
 - **`no-explicit-return-types` and `no-comments` and your agent rules.** The rules file `init` writes tells agents to annotate return types where it helps and to comment complex logic. Edit those lines if you enable this preset.
+- **`no-conditional-expect` and the Vitest and Jest presets.** Those presets already report a conditional `expect`, as `vitest/no-conditional-expect` and `jest/no-conditional-expect`. If you extend one of them, each one is reported twice, so turn `landmines/no-conditional-expect` off.
+- **`no-self-container-query` and nested containers.** It also reports a child variant such as `*:@md:grid`, and an unnamed `@container` that queries an unnamed container around it, both of which work ([landmines#59](https://github.com/interfere-inc/landmines/issues/59)). Naming the containers (`@container/card`, `@md/page:grid`) avoids the second.
+- **`no-cold-import-in-test` and methods named like hooks.** It finds hooks by name, in every file, so a dynamic `import()` in a callback passed to a method with a hook's name, such as `beforeEach`, `afterEach` or `extend`, is reported outside tests too. A Vue Router `router.beforeEach` guard that loads a module is one.
 
 ```ts title="oxlint.config.ts"
 export default defineConfig({
@@ -267,9 +282,20 @@ export default defineConfig({
 });
 ```
 
-`no-fixed-sleep`, `strict-msw`, `no-flake-masking` and `no-unsignaled-poll` take an `allow` map of file path to exact violation count, so you can adopt them in an existing codebase and ratchet down. See the [landmines documentation](https://github.com/interfere-inc/landmines#rules) for the options.
+`no-fixed-sleep`, `strict-msw`, `no-flake-masking`, `no-unsignaled-poll` and most of the other test rules take an `allow` map of file path to exact violation count, so you can adopt them in an existing codebase and ratchet down. See the [landmines documentation](https://github.com/interfere-inc/landmines#rules) for the options.
 
-The plugin's other 24 rules, added after 0.1, are listed as `off` in the preset. Turn any of them on in your own `rules`; the landmines documentation describes each one.
+The plugin's other twelve rules are listed as `off` in the preset. Turn any of them on in your own `rules`; the landmines documentation describes each one.
+
+| Rule | Why it's off |
+| --- | --- |
+| `landmines/max-file-lines`, `landmines/max-exports-per-module`, `landmines/max-files-per-directory` | Size limits, which Ultracite [leaves off everywhere](/research/length-limits). |
+| `landmines/padding-between-statements` | Formatting: a blank line between nearly every pair of statements, so its fix touches most files. The fix is stable under Oxfmt and alongside `anti-slop/require-readable-spacing`, so turn it on if you want the style. |
+| `landmines/no-scripts-directory`, `landmines/no-github-scripts`, `landmines/no-prefix-cluster` | Repository layout policy: no code in a folder named `scripts`, no scripts under `.github`, and a folder for any three sibling modules that share a name prefix. |
+| `landmines/package-scripts` | Limits `package.json` scripts to a fixed list of names, which leaves out the `check` and `fix` scripts `ultracite init` writes. |
+| `landmines/test-dir-only-cross-functional` | Reports a unit test in a `test/` directory, including the local `test/` directory `colocated-tests` accepts. |
+| `landmines/declared-test-inputs` | For Turbo monorepos, where it makes a package's tests declare the files they read outside the package. It runs in any workspace. |
+| `landmines/no-inline-hex-encoding` | Reports the shared hex helper its own message recommends. |
+| `landmines/no-project-max-workers` | Tells you to delete `maxWorkers` from a named Vitest project as ignored, which Vitest's documentation contradicts ([landmines#59](https://github.com/interfere-inc/landmines/issues/59)). |
 
 ## Authorization Proofs with gdp-ts
 
