@@ -3,6 +3,7 @@ import { describe, expect, test } from "bun:test";
 import {
   arrayEntries,
   parseConfigModule,
+  readModuleStrings,
   renderEntries,
   renderImport,
   renderJsonProperty,
@@ -184,6 +185,104 @@ export default defineConfig({
         (entry) => entry.sources
       )
     ).toEqual([["b"], ["jp.default"], ["c"], []]);
+  });
+});
+
+// What a formatter set to Windows line endings, or to tabs, makes of a text.
+const withWindowsLineEndings = (text: string) => text.replaceAll("\n", "\r\n");
+
+const withTabs = (text: string) => text.replaceAll("\n  ", "\n\t");
+
+const readModule = (text: string) => {
+  const parsed = parseConfigModule(text);
+
+  return parsed.kind === "module" ? parsed.module : null;
+};
+
+describe("positions in the source", () => {
+  // The parser counts positions through its own copy of the text, where a
+  // line break is one character and a tab is several spaces.
+  test.each([
+    ["Windows line endings", withWindowsLineEndings],
+    ["tabs", withTabs],
+    [
+      "tabs and Windows line endings",
+      (text: string) => withWindowsLineEndings(withTabs(text)),
+    ],
+    ["a byte order mark", (text: string) => `\uFEFF${text}`],
+  ])("reads the same text from a file with %s", (_name, convert) => {
+    const multiLine = source.replace(
+      'rules: { "no-console": "off" }, // noisy',
+      'rules: {\n    "no-console": "off", // noisy\n  },'
+    );
+
+    const expected = readModule(multiLine);
+    const module = readModule(convert(multiLine));
+
+    const converted = (text: string) => convert(text).replace("\uFEFF", "");
+
+    expect(expected).not.toBeNull();
+    expect(module?.imports.map(({ text }) => text)).toEqual(
+      expected?.imports.map(({ text }) => converted(text))
+    );
+    expect(module?.statements.map(({ text }) => text)).toEqual(
+      expected?.statements.map(({ text }) => converted(text))
+    );
+    expect(module?.entries.map(({ text }) => text)).toEqual(
+      expected?.entries.map(({ text }) => converted(text))
+    );
+    expect(module?.entries.map(({ comment }) => comment)).toEqual(
+      expected?.entries.map(({ comment }) => comment)
+    );
+    expect(module?.danglingComments).toEqual(expected?.danglingComments);
+  });
+});
+
+describe("readModuleStrings", () => {
+  test("reads the strings code holds and none a comment mentions", () => {
+    expect(
+      readModuleStrings(`// "top"
+import core from "ultracite/oxlint/core"; // "trailing"
+
+/** "docs" */
+export default {
+  extends: [core /* "inner" */],
+  // jsPlugins: ["commented-out"],
+  jsPlugins: ['single', \`template\`],
+  rules: { "no-console": "off" },
+};
+/* "closing" */`)
+    ).toEqual([
+      "ultracite/oxlint/core",
+      "single",
+      "template",
+      "no-console",
+      "off",
+    ]);
+  });
+
+  test("keeps a string that only looks like a comment", () => {
+    expect(
+      readModuleStrings(
+        'export default ["https://example.com/* not a comment */"];'
+      )
+    ).toEqual(["https://example.com/* not a comment */"]);
+  });
+
+  // The strings are the values the parsed code holds, not slices of the
+  // text, so how the file is formatted doesn't change them.
+  test("reads the same strings whatever the line endings and indentation", () => {
+    const strings = readModuleStrings(source);
+
+    expect(strings).toContain("@effect/tsgo/oxlint");
+    expect(strings).not.toContain("plugins: []");
+    expect(readModuleStrings(withWindowsLineEndings(source))).toEqual(strings);
+    expect(readModuleStrings(withTabs(source))).toEqual(strings);
+  });
+
+  test("returns null for a source that isn't a module", () => {
+    expect(readModuleStrings("export default {")).toBeNull();
+    expect(readModuleStrings('{ "extends": ["core"] }')).toBeNull();
   });
 });
 

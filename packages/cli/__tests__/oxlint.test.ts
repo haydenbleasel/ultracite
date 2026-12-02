@@ -380,9 +380,8 @@ describe("oxlint linter", () => {
         'import landmines from "ultracite/oxlint/landmines";'
       );
       expect(content).toContain("extends: [core, landmines],");
-      // The preset declares the @interfere/landmines entry points itself, so
-      // they are re-declared on the root config for dependency analyzers
-      // (#784).
+      // The preset declares the @interfere/landmines plugin itself, so it is
+      // re-declared on the root config for dependency analyzers (#784).
       expect(content).toContain("jsPlugins: landmines.jsPlugins,");
       expect(content).not.toContain("selectJsPlugins");
       expect(content).not.toContain('"ultracite/oxlint/js-plugins"');
@@ -1308,7 +1307,54 @@ const createCombinedJsPluginsConfig = async () => {
   return { [configPath]: content };
 };
 
+// What update writes for an oxlint.config.ts when it adds the vitest preset.
+const updateWithVitest = async (config: string) => {
+  const project = mockProject({ "./oxlint.config.ts": config });
+
+  await oxlint.update({ frameworks: ["vitest"] });
+
+  const [[, written]] = project.writeFile.mock.calls;
+
+  return written;
+};
+
 describe("oxlint update keeps user content", () => {
+  // The parser's positions used to be read as positions in the file, which
+  // they aren't once it has Windows line endings or tabs: update wrote back
+  // text cut from the wrong places.
+  test("carries a config over intact whatever its line endings and indentation", async () => {
+    const config = `import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+import react from "ultracite/oxlint/react";
+import effect from "@effect/tsgo/oxlint"; // Effect diagnostics
+
+const localRules = { "no-console": "off" };
+
+export default defineConfig({
+  extends: [core, react, effect],
+  // generated code lives in generated/
+  ignorePatterns: [...core.ignorePatterns, "generated/**"],
+  rules: {
+    ...localRules,
+    "eqeqeq": "off",
+  },
+});
+`;
+
+    const expected = await updateWithVitest(config);
+    const windows = await updateWithVitest(config.replaceAll("\n", "\r\n"));
+
+    const tabs = await updateWithVitest(
+      config.replaceAll("\n    ", "\n\t\t").replaceAll("\n  ", "\n\t")
+    );
+
+    expect(expected).toContain('    "eqeqeq": "off",\n  },\n});\n');
+    expect(windows).toContain("rules: {\r\n    ...localRules,\r\n");
+    expect(windows.replaceAll("\r", "")).toBe(expected);
+    expect(tabs).toContain("rules: {\n\t\t...localRules,\n");
+    expect(tabs.replaceAll("\t", "  ")).toBe(expected);
+  });
+
   test("carries over custom rules, extends, imports and comments", async () => {
     const project = mockProject({
       "./oxlint.config.ts": `import { defineConfig } from "oxlint";
@@ -2705,6 +2751,24 @@ describe("findLoadedJsPlugins", () => {
       findLoadedJsPlugins(
         coreConfigWith(
           "export default {",
+          '  jsPlugins: [{ name: "landmines", specifier: "@interfere/landmines" }],',
+          "};"
+        )
+      )
+    ).toEqual(["@interfere/landmines"]);
+    expect(
+      findLoadedJsPlugins(
+        coreConfigWith(
+          "export default {",
+          '  extends: ["./node_modules/@interfere/landmines/configs/recommended.json"],',
+          "};"
+        )
+      )
+    ).toEqual(["@interfere/landmines"]);
+    expect(
+      findLoadedJsPlugins(
+        coreConfigWith(
+          "export default {",
           '  jsPlugins: [{ name: "landmines-testing", specifier: "@interfere/landmines/testing" }],',
           "};"
         )
@@ -2722,6 +2786,70 @@ describe("findLoadedJsPlugins", () => {
         )
       )
     ).toEqual(["eslint-plugin-sonarjs"]);
+  });
+
+  test("doesn't count a plugin only a comment names", () => {
+    expect(
+      findLoadedJsPlugins(`// See @interfere/landmines/configs/recommended.json for upstream's set.
+import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core"; // not "eslint-plugin-github"
+
+export default defineConfig({
+  extends: [core],
+  // jsPlugins: [{ name: "landmines", specifier: "@interfere/landmines" }],
+  jsPlugins: [
+    /* "eslint-plugin-sonarjs", */
+  ],
+});
+// "@shadcn/lint"
+`)
+    ).toEqual([]);
+  });
+
+  // With Windows line endings and tabs too, where the parser's positions
+  // don't line up with the text.
+  test("counts a plugin named beside a comment, whatever the formatting", () => {
+    const config = `import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+
+const docs = "https://github.com/interfere-inc/landmines"; // "eslint-plugin-github"
+
+export default defineConfig({
+  extends: [core],
+  // jsPlugins: ["eslint-plugin-tsdoc"],
+  jsPlugins: [{ name: "landmines", specifier: "@interfere/landmines" } /* 0.4 */],
+});
+`;
+
+    expect(findLoadedJsPlugins(config)).toEqual(["@interfere/landmines"]);
+    expect(findLoadedJsPlugins(config.replaceAll("\n", "\r\n"))).toEqual([
+      "@interfere/landmines",
+    ]);
+    expect(findLoadedJsPlugins(config.replaceAll("\n  ", "\n\t"))).toEqual([
+      "@interfere/landmines",
+    ]);
+  });
+
+  test("reads an .oxlintrc.jsonc without its comments", () => {
+    expect(
+      findLoadedJsPlugins(`{
+  // "extends": ["./node_modules/@interfere/landmines/configs/recommended.json"],
+  "jsPlugins": ["eslint-plugin-sonarjs"] /* "eslint-plugin-github" */
+}`)
+    ).toEqual(["eslint-plugin-sonarjs"]);
+    expect(
+      findLoadedJsPlugins(`{
+  "extends": ["./node_modules/@interfere/landmines/configs/recommended.json"]
+}`)
+    ).toEqual(["@interfere/landmines"]);
+  });
+
+  // Nothing says which of its quoted names are in comments.
+  test("counts every quoted name in a config that doesn't parse", () => {
+    expect(
+      findLoadedJsPlugins(`// "@interfere/landmines"
+export default {`)
+    ).toEqual(["@interfere/landmines"]);
   });
 
   test("ignores a selectJsPlugins of the project's own", () => {
