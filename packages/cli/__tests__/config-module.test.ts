@@ -3,6 +3,7 @@ import { describe, expect, test } from "bun:test";
 import {
   arrayEntries,
   parseConfigModule,
+  readModuleStrings,
   renderEntries,
   renderImport,
   renderJsonProperty,
@@ -184,6 +185,57 @@ export default defineConfig({
         (entry) => entry.sources
       )
     ).toEqual([["b"], ["jp.default"], ["c"], []]);
+  });
+});
+
+describe("readModuleStrings", () => {
+  test("reads the strings code holds and none a comment mentions", () => {
+    expect(
+      readModuleStrings(`// "top"
+import core from "ultracite/oxlint/core"; // "trailing"
+
+/** "docs" */
+export default {
+  extends: [core /* "inner" */],
+  // jsPlugins: ["commented-out"],
+  jsPlugins: ['single', \`template\`],
+  rules: { "no-console": "off" },
+};
+/* "closing" */`)
+    ).toEqual([
+      "ultracite/oxlint/core",
+      "single",
+      "template",
+      "no-console",
+      "off",
+    ]);
+  });
+
+  test("keeps a string that only looks like a comment", () => {
+    expect(
+      readModuleStrings(
+        'export default ["https://example.com/* not a comment */"];'
+      )
+    ).toEqual(["https://example.com/* not a comment */"]);
+  });
+
+  // The parser reports positions in its own copy of the source, with other
+  // line endings and indentation, so the strings come from the parsed code
+  // and not from slices of the text.
+  test("reads the same strings whatever the line endings and indentation", () => {
+    const strings = readModuleStrings(source);
+
+    expect(strings).toContain("@effect/tsgo/oxlint");
+    expect(strings).not.toContain("plugins: []");
+    expect(readModuleStrings(source.replaceAll("\n", "\r\n"))).toEqual(strings);
+    expect(readModuleStrings(source.replaceAll("\n  ", "\n\t"))).toEqual(
+      strings
+    );
+  });
+
+  test("returns null for a source that isn't a module", () => {
+    expect(readModuleStrings("export default {")).toBeNull();
+    expect(readModuleStrings('{ "extends": ["core"] }')).toBeNull();
   });
 });
 
