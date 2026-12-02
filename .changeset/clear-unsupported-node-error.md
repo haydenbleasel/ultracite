@@ -2,4 +2,4 @@
 "ultracite": patch
 ---
 
-The CLI now checks the package `engines.node` range (`^22.22.2 || >=24.15.0`) before loading the rest of the command surface. On an unsupported Node.js version it exits with a clear upgrade message instead of crashing inside a dependency with `TypeError: TEXT_ENCODINGS.union is not a function` (seen on Node.js 20 with execa 10).
+On a Node.js too old to load it, such as Node.js 20, the CLI now prints the versions it supports and exits with code 1, instead of crashing inside a dependency with `TypeError: TEXT_ENCODINGS.union is not a function`. The check runs before anything else loads, and only refuses a major below the lowest one in `engines.node`: a newer Node.js outside that range still runs as it did before, and so does Bun.
