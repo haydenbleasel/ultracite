@@ -1308,7 +1308,54 @@ const createCombinedJsPluginsConfig = async () => {
   return { [configPath]: content };
 };
 
+// What update writes for an oxlint.config.ts when it adds the vitest preset.
+const updateWithVitest = async (config: string) => {
+  const project = mockProject({ "./oxlint.config.ts": config });
+
+  await oxlint.update({ frameworks: ["vitest"] });
+
+  const [[, written]] = project.writeFile.mock.calls;
+
+  return written;
+};
+
 describe("oxlint update keeps user content", () => {
+  // The parser's positions used to be read as positions in the file, which
+  // they aren't once it has Windows line endings or tabs: update wrote back
+  // text cut from the wrong places.
+  test("carries a config over intact whatever its line endings and indentation", async () => {
+    const config = `import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+import react from "ultracite/oxlint/react";
+import effect from "@effect/tsgo/oxlint"; // Effect diagnostics
+
+const localRules = { "no-console": "off" };
+
+export default defineConfig({
+  extends: [core, react, effect],
+  // generated code lives in generated/
+  ignorePatterns: [...core.ignorePatterns, "generated/**"],
+  rules: {
+    ...localRules,
+    "eqeqeq": "off",
+  },
+});
+`;
+
+    const expected = await updateWithVitest(config);
+    const windows = await updateWithVitest(config.replaceAll("\n", "\r\n"));
+
+    const tabs = await updateWithVitest(
+      config.replaceAll("\n    ", "\n\t\t").replaceAll("\n  ", "\n\t")
+    );
+
+    expect(expected).toContain('    "eqeqeq": "off",\n  },\n});\n');
+    expect(windows).toContain("rules: {\r\n    ...localRules,\r\n");
+    expect(windows.replaceAll("\r", "")).toBe(expected);
+    expect(tabs).toContain("rules: {\n\t\t...localRules,\n");
+    expect(tabs.replaceAll("\t", "  ")).toBe(expected);
+  });
+
   test("carries over custom rules, extends, imports and comments", async () => {
     const project = mockProject({
       "./oxlint.config.ts": `import { defineConfig } from "oxlint";

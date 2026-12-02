@@ -10,6 +10,7 @@ import type { PackageManager, PackageManagerName } from "nypm";
 import YAML from "yaml";
 
 import type { JsonObject, JsonValue } from "../data/types";
+import { parseProgram } from "../linters/config-module";
 import { getRootInstallOptions } from "../package-manager";
 import { parsePackageJson } from "../schemas";
 import { editPackageJson, exists, writeProjectFile } from "../utils";
@@ -500,15 +501,9 @@ const TRAILING_COMMA_RE = /^\s*,/u;
 
 // The object literal a CommonJS config assigns to `module.exports`.
 const findCjsExportsObject = (content: string): ASTNode | null => {
-  let program: ASTNode;
+  const program = parseProgram(content);
 
-  try {
-    program = parseModule(content).$ast;
-  } catch {
-    return null;
-  }
-
-  if (program.type !== "Program") {
+  if (program?.type !== "Program") {
     return null;
   }
 

@@ -704,9 +704,40 @@ const readStatement = (
   };
 };
 
-const parseProgram = (source: string): ASTNode | null => {
+// A line's indentation. `^` starts a line after each of the line breaks the
+// parser splits the source on.
+const INDENT_RE = /^[^\S\n\r\u2028\u2029]+/gmu;
+
+// The indentation characters the parser doesn't count as one column.
+const RESIZED_INDENT_RE = /[\t\v\f\uFEFF]/gu;
+
+/**
+ * A copy of the source in which every position the parser reports is also a
+ * position in the source. recast, which magicast parses with, re-renders the
+ * text before Babel reads it: it joins the lines with "\n", and writes each
+ * line's indentation as spaces, a tab as up to four of them. A node's `start`
+ * and `end` count through that text, so in a file with Windows line endings
+ * or tabs they point somewhere else in the source.
+ *
+ * The copy keeps every other character where it is. A "\r\n" becomes "\n"
+ * and a space, so the line still ends where it did and a `//` comment on it
+ * doesn't take the "\r" in. Each indentation character recast would resize
+ * becomes one space, which it leaves alone.
+ */
+const alignPositions = (source: string): string =>
+  source
+    .replaceAll("\r\n", "\n ")
+    .replaceAll(INDENT_RE, (indent) =>
+      indent.replaceAll(RESIZED_INDENT_RE, " ")
+    );
+
+/**
+ * A module's parsed code, or null when it doesn't parse. `start` and `end` on
+ * its nodes and comments are positions in `source`.
+ */
+export const parseProgram = (source: string): ASTNode | null => {
   try {
-    return parseModule(source).$ast;
+    return parseModule(alignPositions(source)).$ast;
   } catch {
     return null;
   }

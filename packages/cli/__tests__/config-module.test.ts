@@ -187,6 +187,56 @@ export default defineConfig({
   });
 });
 
+// What a formatter set to Windows line endings, or to tabs, makes of a text.
+const withWindowsLineEndings = (text: string) => text.replaceAll("\n", "\r\n");
+
+const withTabs = (text: string) => text.replaceAll("\n  ", "\n\t");
+
+const readModule = (text: string) => {
+  const parsed = parseConfigModule(text);
+
+  return parsed.kind === "module" ? parsed.module : null;
+};
+
+describe("positions in the source", () => {
+  // The parser counts positions through its own copy of the text, where a
+  // line break is one character and a tab is several spaces.
+  test.each([
+    ["Windows line endings", withWindowsLineEndings],
+    ["tabs", withTabs],
+    [
+      "tabs and Windows line endings",
+      (text: string) => withWindowsLineEndings(withTabs(text)),
+    ],
+    ["a byte order mark", (text: string) => `\uFEFF${text}`],
+  ])("reads the same text from a file with %s", (_name, convert) => {
+    const multiLine = source.replace(
+      'rules: { "no-console": "off" }, // noisy',
+      'rules: {\n    "no-console": "off", // noisy\n  },'
+    );
+
+    const expected = readModule(multiLine);
+    const module = readModule(convert(multiLine));
+
+    const converted = (text: string) => convert(text).replace("\uFEFF", "");
+
+    expect(expected).not.toBeNull();
+    expect(module?.imports.map(({ text }) => text)).toEqual(
+      expected?.imports.map(({ text }) => converted(text))
+    );
+    expect(module?.statements.map(({ text }) => text)).toEqual(
+      expected?.statements.map(({ text }) => converted(text))
+    );
+    expect(module?.entries.map(({ text }) => text)).toEqual(
+      expected?.entries.map(({ text }) => converted(text))
+    );
+    expect(module?.entries.map(({ comment }) => comment)).toEqual(
+      expected?.entries.map(({ comment }) => comment)
+    );
+    expect(module?.danglingComments).toEqual(expected?.danglingComments);
+  });
+});
+
 describe("rendering", () => {
   test("renders entries with their comments", () => {
     expect(

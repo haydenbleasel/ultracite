@@ -1576,6 +1576,52 @@ module.exports = {
 `);
     });
 
+    test("adds its entry in the right place whatever the line endings and indentation", async () => {
+      const config = `// Keep the typecheck first.
+const isCI = Boolean(process.env.CI);
+
+module.exports = {
+  // strict in CI only
+  "*.ts": [\`eslint --max-warnings \${isCI ? 0 : 10}\`],
+  "*.md": "markdownlint" // docs
+};
+`;
+
+      const expected = `// Keep the typecheck first.
+const isCI = Boolean(process.env.CI);
+
+module.exports = {
+  // strict in CI only
+  "*.ts": [\`eslint --max-warnings \${isCI ? 0 : 10}\`],
+  "*.md": "markdownlint", // docs
+  "${PATTERN}": ["npx ultracite fix"],
+};
+`;
+
+      const windows = mockProject({
+        "./lint-staged.config.cjs": config.replaceAll("\n", "\r\n"),
+      });
+
+      await lintStaged.update("npm");
+      restoreFileSystemMock();
+
+      // The line it adds ends as update writes it; the rest is as it was.
+      expect(
+        windows.get("./lint-staged.config.cjs")?.replaceAll("\r", "")
+      ).toBe(expected);
+
+      const tabs = mockProject({
+        "./lint-staged.config.cjs": config.replaceAll("\n  ", "\n\t"),
+      });
+
+      await lintStaged.update("npm");
+      restoreFileSystemMock();
+
+      expect(tabs.get("./lint-staged.config.cjs")).toBe(
+        expected.replaceAll("\n  ", "\n\t")
+      );
+    });
+
     test("adds its entry to one-line and empty CommonJS configs", async () => {
       const oneLine = mockProject({
         "./.lintstagedrc.cjs": 'module.exports = { "*.md": "markdownlint" };\n',
