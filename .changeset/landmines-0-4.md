@@ -1,5 +1,5 @@
 ---
-"ultracite": minor
+"ultracite": patch
 ---
 
 Update the `landmines` Oxlint preset to [`@interfere/landmines` 0.4.0](https://github.com/interfere-inc/landmines/releases/tag/%40interfere/landmines%400.4.0) ([#892](https://github.com/haydenbleasel/ultracite/issues/892)). Since [0.2.0](https://github.com/interfere-inc/landmines/releases/tag/%40interfere/landmines%400.2.0) the package ships one `landmines` plugin instead of the `landmines-testing`, `landmines-style`, `landmines-structure` and `landmines-types` plugins and their `@interfere/landmines/testing`, `/style`, `/structure` and `/types` entry points, so the preset failed to load against it with "Failed to load JS plugin: @interfere/landmines/structure". The preset now registers `{ name: "landmines", specifier: "@interfere/landmines" }` and enables the same ten rules at `error`, with `no-comments` still allowing `// WARNING:` and `// SAFETY:` comments.
