@@ -170,7 +170,7 @@ describe("ultracite/bun defineConfig", () => {
     );
 
     expect(dropped).toEqual({
-      core: ["jsdoc/*"],
+      core: ["jsdoc/*", "typescript/no-unsafe-class-instance-assignment"],
       vue: ["vue/*"],
     });
   });
