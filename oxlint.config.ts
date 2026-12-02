@@ -71,10 +71,11 @@ export default defineConfig({
     // `require` with `typeof import()`, so the test can assert which of the
     // two consistent-type-imports reports.
     "packages/cli/__tests__/fixtures/type-imports",
-    // Deliberately returns `any` from untyped JavaScript and from TypeScript
-    // so the test can assert the type-aware rules only report the TypeScript
-    // and the one JavaScript file the fixture's config opts in.
+    // Deliberately untyped JavaScript, floating promises and `any` returns,
+    // so the tests can assert which type-aware rules report in JavaScript,
+    // with and without the typed-javascript preset.
     "packages/cli/__tests__/fixtures/type-aware-javascript",
+    "packages/cli/__tests__/fixtures/type-aware-typed-javascript",
     // Blog research harnesses (see research/README.md). The fixtures are
     // third-party code, deliberately complex cases and agent output, and the
     // results are generated. The scripts aren't shipped, and lint autofixes

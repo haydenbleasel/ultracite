@@ -32,75 +32,30 @@ export default defineConfig({
       },
     },
     {
-      // Plain JavaScript declares no types, so a `require()` result or an
-      // untyped parameter is `any`, and with `options.typeAware` the
-      // no-unsafe-* rules report nearly every line (#890). This turns off
-      // every rule below that needs type information, including the ones
-      // that are off there, as the ESLint type-aware preset only applies to
-      // TypeScript files. Oxlint applies it after a config's own `rules`, so
-      // a project that wants one of them on JavaScript turns it back on in
-      // its own `overrides`.
+      // Plain JavaScript can't pass these type-aware rules (#890). An untyped
+      // parameter or `require()` result is `any`, and the first group
+      // reports the value for that: as unsafe, or as not known to be a
+      // boolean, an Error or a function. The only fix for the second group is
+      // a type annotation. Every other type-aware rule works from the types
+      // TypeScript infers, so it stays on for JavaScript, and the base
+      // no-implied-eval and prefer-promise-reject-errors still cover literals
+      // there. Oxlint applies this after a config's own `rules`, so a project
+      // whose JavaScript does declare types (JSDoc with `checkJs`) extends
+      // ultracite/oxlint/typed-javascript after core to turn them back on.
       files: ["**/*.{js,jsx,cjs,mjs}"],
       rules: {
-        "typescript/await-thenable": "off",
-        "typescript/consistent-return": "off",
-        "typescript/consistent-type-exports": "off",
-        "typescript/dot-notation": "off",
-        "typescript/no-array-delete": "off",
-        "typescript/no-base-to-string": "off",
-        "typescript/no-confusing-void-expression": "off",
-        "typescript/no-deprecated": "off",
-        "typescript/no-duplicate-type-constituents": "off",
-        "typescript/no-floating-promises": "off",
-        "typescript/no-for-in-array": "off",
-        "typescript/no-generated-empty-object-type": "off",
+        // Reports a value for being untyped.
         "typescript/no-implied-eval": "off",
-        "typescript/no-meaningless-void-operator": "off",
-        "typescript/no-misused-promises": "off",
-        "typescript/no-misused-spread": "off",
-        "typescript/no-mixed-enums": "off",
-        "typescript/no-redundant-type-constituents": "off",
-        "typescript/no-unnecessary-boolean-literal-compare": "off",
-        "typescript/no-unnecessary-qualifier": "off",
-        "typescript/no-unnecessary-template-expression": "off",
-        "typescript/no-unnecessary-type-arguments": "off",
-        "typescript/no-unnecessary-type-assertion": "off",
-        "typescript/no-unnecessary-type-conversion": "off",
-        "typescript/no-unnecessary-type-parameters": "off",
         "typescript/no-unsafe-argument": "off",
         "typescript/no-unsafe-assignment": "off",
         "typescript/no-unsafe-call": "off",
-        "typescript/no-unsafe-class-instance-assignment": "off",
-        "typescript/no-unsafe-enum-assignment": "off",
-        "typescript/no-unsafe-enum-comparison": "off",
         "typescript/no-unsafe-member-access": "off",
         "typescript/no-unsafe-return": "off",
-        "typescript/no-unsafe-type-assertion": "off",
-        "typescript/no-unsafe-unary-minus": "off",
-        "typescript/no-useless-default-assignment": "off",
-        "typescript/non-nullable-type-assertion-style": "off",
-        "typescript/only-throw-error": "off",
-        "typescript/prefer-find": "off",
-        "typescript/prefer-includes": "off",
-        "typescript/prefer-nullish-coalescing": "off",
         "typescript/prefer-promise-reject-errors": "off",
+        "typescript/strict-boolean-expressions": "off",
+        // Fixed with `readonly`, a readonly parameter type or `: unknown`.
         "typescript/prefer-readonly": "off",
         "typescript/prefer-readonly-parameter-types": "off",
-        "typescript/prefer-reduce-type-parameter": "off",
-        "typescript/prefer-regexp-exec": "off",
-        "typescript/prefer-return-this-type": "off",
-        "typescript/prefer-string-starts-ends-with": "off",
-        "typescript/promise-function-async": "off",
-        "typescript/related-getter-setter-pairs": "off",
-        "typescript/require-array-sort-compare": "off",
-        "typescript/require-await": "off",
-        "typescript/restrict-plus-operands": "off",
-        "typescript/restrict-template-expressions": "off",
-        "typescript/return-await": "off",
-        "typescript/strict-boolean-expressions": "off",
-        "typescript/strict-void-return": "off",
-        "typescript/switch-exhaustiveness-check": "off",
-        "typescript/unbound-method": "off",
         "typescript/use-unknown-in-catch-callback-variable": "off",
       },
     },
@@ -515,6 +470,12 @@ export default defineConfig({
     "typescript/no-floating-promises": "error",
     "typescript/no-for-in-array": "error",
     "typescript/no-generated-empty-object-type": "error",
+    // On alongside the base no-implied-eval, as only-throw-error is alongside
+    // no-throw-literal and prefer-promise-reject-errors alongside its base
+    // rule. The base rules cover projects without type-aware linting, and
+    // these also catch a value whose type is the problem (`setTimeout(text)`,
+    // `throw response`), so neither half can go. With type-aware linting on,
+    // a literal is reported by both.
     "typescript/no-implied-eval": "error",
     "typescript/no-import-type-side-effects": "error",
     "typescript/no-inferrable-types": "error",
@@ -558,6 +519,7 @@ export default defineConfig({
     "typescript/no-var-requires": "off",
     "typescript/no-wrapper-object-types": "error",
     "typescript/non-nullable-type-assertion-style": "error",
+    // Reports a literal alongside no-throw-literal: see no-implied-eval above.
     "typescript/only-throw-error": "error",
     "typescript/parameter-properties": "error",
     "typescript/prefer-as-const": "error",
@@ -569,6 +531,7 @@ export default defineConfig({
     "typescript/prefer-literal-enum-member": "error",
     "typescript/prefer-namespace-keyword": "error",
     "typescript/prefer-nullish-coalescing": "error",
+    // Reports a literal alongside the base rule: see no-implied-eval above.
     "typescript/prefer-promise-reject-errors": "error",
     "typescript/prefer-readonly": "error",
     "typescript/prefer-readonly-parameter-types": "off",

@@ -70,25 +70,48 @@ The `type-aware` preset enables project-graph and type-aware rules: `noPrivateIm
 
 Oxlint runs the type-aware rules `core` lists, such as `typescript/no-floating-promises`, through `oxlint-tsgolint`. `init --type-aware` installs it and sets `typeAware` in the config's `options`.
 
-Like the ESLint preset, these rules leave plain JavaScript alone. JavaScript declares no types, so a `require()` result or an untyped parameter is `any`, and rules such as `typescript/no-unsafe-assignment` would report nearly every line. `core` turns them off for `.js`, `.jsx`, `.cjs` and `.mjs` files in an `overrides` entry, which Oxlint applies after your config's own `rules`. To run one on JavaScript, such as in a project that checks its JavaScript with `checkJs`, turn it back on in your own `overrides`:
+Most of these rules work from the types TypeScript infers, so they run on JavaScript files too: a promise nobody awaits is reported in a `.mjs` file as it is in a `.ts` file. A few can't pass on code with no type annotations, so `core` turns them off for `.js`, `.jsx`, `.cjs` and `.mjs` files:
+
+| Rules | On untyped JavaScript |
+| --- | --- |
+| `typescript/no-unsafe-argument`, `typescript/no-unsafe-assignment`, `typescript/no-unsafe-call`, `typescript/no-unsafe-member-access`, `typescript/no-unsafe-return` | An untyped parameter or `require()` result is `any`, so they report nearly every line. |
+| `typescript/strict-boolean-expressions`, `typescript/no-implied-eval`, `typescript/prefer-promise-reject-errors` | They report an `any` value because it isn't known to be a boolean, a function or an `Error`. The base `no-implied-eval` and `prefer-promise-reject-errors` rules still check JavaScript. |
+| `typescript/prefer-readonly`, `typescript/use-unknown-in-catch-callback-variable` | Their only fix is a type annotation. |
+
+`typescript/prefer-readonly-parameter-types`, which `core` leaves off, stays off JavaScript the same way if you turn it on.
+
+If your JavaScript declares its types, with JSDoc and `checkJs`, extend the opt-in `typed-javascript` preset after `core` to run these rules there again:
 
 ```ts title="oxlint.config.ts"
 import { defineConfig } from "oxlint";
 import core from "ultracite/oxlint/core";
+import typedJavascript from "ultracite/oxlint/typed-javascript";
 
 export default defineConfig({
   env: core.env,
-  extends: [core],
+  extends: [core, typedJavascript],
   ignorePatterns: core.ignorePatterns,
   options: { typeAware: true },
-  overrides: [
-    {
-      files: ["**/*.{js,jsx,cjs,mjs}"],
-      rules: { "typescript/no-floating-promises": "error" },
-    },
-  ],
 });
 ```
+
+Oxlint applies a preset's `overrides` after your config's own `rules`, so a setting for one of these rules in `rules` doesn't reach JavaScript files. To set one there without the preset, use your own `overrides`, and write the rule's options again, since an override replaces the whole setting:
+
+```ts title="oxlint.config.ts"
+overrides: [
+  {
+    files: ["**/*.{js,jsx,cjs,mjs}"],
+    rules: {
+      "typescript/strict-boolean-expressions": [
+        "error",
+        { allowNullableString: true },
+      ],
+    },
+  },
+],
+```
+
+With type-aware linting on, a string passed to `setTimeout`, a thrown literal and a promise rejected with a literal are each reported twice: by the base rule (`no-implied-eval`, `no-throw-literal`, `prefer-promise-reject-errors`) and by its type-aware version. Both stay on, because the base rule covers projects without type-aware linting and the type-aware one also catches values that aren't literals, such as `throw response`.
 
 ## Safe Fixes (Biome)
 

@@ -304,6 +304,103 @@ const getTypeAwareOxlintRules = (): Set<string> => {
   return rules;
 };
 
+// The files core's JavaScript override and the typed-javascript preset cover.
+const JAVASCRIPT_FILES = ["**/*.{js,jsx,cjs,mjs}"];
+
+const findJavaScriptOverride = (config: OxlintConfig) =>
+  config.overrides?.find((override) =>
+    override.files.includes(JAVASCRIPT_FILES[0] ?? "")
+  );
+
+/**
+ * The type-aware rules core leaves on for JavaScript files: they work from
+ * the types TypeScript infers, so untyped code can pass them. A type-aware
+ * rule new to core goes here, or in core's JavaScript override and the
+ * typed-javascript preset if it reports a value for being `any` or its only
+ * fix is a type annotation. To tell which, run it over
+ * fixtures/type-aware-javascript/src.
+ */
+const TYPE_AWARE_RULES_ON_JAVASCRIPT = [
+  "typescript/await-thenable",
+  "typescript/consistent-return",
+  "typescript/consistent-type-exports",
+  "typescript/dot-notation",
+  "typescript/no-array-delete",
+  "typescript/no-base-to-string",
+  "typescript/no-confusing-void-expression",
+  "typescript/no-deprecated",
+  "typescript/no-duplicate-type-constituents",
+  "typescript/no-floating-promises",
+  "typescript/no-for-in-array",
+  "typescript/no-generated-empty-object-type",
+  "typescript/no-meaningless-void-operator",
+  "typescript/no-misused-promises",
+  "typescript/no-misused-spread",
+  "typescript/no-mixed-enums",
+  "typescript/no-redundant-type-constituents",
+  "typescript/no-unnecessary-boolean-literal-compare",
+  "typescript/no-unnecessary-qualifier",
+  "typescript/no-unnecessary-template-expression",
+  "typescript/no-unnecessary-type-arguments",
+  "typescript/no-unnecessary-type-assertion",
+  "typescript/no-unnecessary-type-conversion",
+  "typescript/no-unnecessary-type-parameters",
+  "typescript/no-unsafe-class-instance-assignment",
+  "typescript/no-unsafe-enum-assignment",
+  "typescript/no-unsafe-enum-comparison",
+  "typescript/no-unsafe-type-assertion",
+  "typescript/no-unsafe-unary-minus",
+  "typescript/no-useless-default-assignment",
+  "typescript/non-nullable-type-assertion-style",
+  "typescript/only-throw-error",
+  "typescript/prefer-find",
+  "typescript/prefer-includes",
+  "typescript/prefer-nullish-coalescing",
+  "typescript/prefer-reduce-type-parameter",
+  "typescript/prefer-regexp-exec",
+  "typescript/prefer-return-this-type",
+  "typescript/prefer-string-starts-ends-with",
+  "typescript/promise-function-async",
+  "typescript/related-getter-setter-pairs",
+  "typescript/require-array-sort-compare",
+  "typescript/require-await",
+  "typescript/restrict-plus-operands",
+  "typescript/restrict-template-expressions",
+  "typescript/return-await",
+  "typescript/strict-void-return",
+  "typescript/switch-exhaustiveness-check",
+  "typescript/unbound-method",
+];
+
+const FIXTURE_REPORT_RE =
+  /^(?<file>.+):\d+:\d+: .*\[(?:Error|Warning)\/(?<plugin>[a-z_-]+)\((?<rule>[a-z-]+)\)\]$/u;
+
+/**
+ * The type-aware rules a fixture run reported, by the basename of the file
+ * each was reported in. Files with no type-aware report are left out.
+ */
+const typeAwareReports = (output: string): Record<string, string[]> => {
+  const typeAwareRules = getTypeAwareOxlintRules();
+  const reports = new Map<string, Set<string>>();
+
+  for (const line of output.split("\n")) {
+    const { file, plugin, rule } = FIXTURE_REPORT_RE.exec(line)?.groups ?? {};
+    const name = `${plugin?.replaceAll("_", "-")}/${rule}`;
+
+    if (file !== undefined && typeAwareRules.has(name)) {
+      const basename = path.basename(file);
+
+      reports.set(basename, (reports.get(basename) ?? new Set()).add(name));
+    }
+  }
+
+  return Object.fromEntries(
+    [...reports]
+      .map(([file, rules]) => [file, [...rules].toSorted()] as const)
+      .toSorted(([left], [right]) => left.localeCompare(right))
+  );
+};
+
 describe("oxlint package exports", () => {
   test("publishes typed oxlint subpath exports", () => {
     expect(packageJson.exports["./oxlint/*"]).toEqual({
@@ -617,17 +714,44 @@ describe("oxlint core config", () => {
     ]);
   });
 
-  // #890: plain JavaScript declares no types, so a `require()` result or an
-  // untyped parameter is `any`, and with type-aware linting on the
-  // no-unsafe-* rules reported nearly every line. Like the ESLint type-aware
-  // preset, which only applies to TypeScript files, core turns its type-aware
-  // rules off for JavaScript files, including the ones it leaves off, so a
-  // config that turns one on doesn't reach JavaScript either.
-  test("turns off every type-aware rule it lists for JavaScript files", async () => {
+  // #890: an untyped parameter or `require()` result is `any`, so with
+  // type-aware linting on the no-unsafe-* rules reported nearly every line
+  // of plain JavaScript. Core turns off, for JavaScript files, the type-aware
+  // rules untyped code can't pass, and leaves on the ones that work from
+  // inferred types. Every type-aware rule core lists has to be on one side:
+  // in core's JavaScript override or in TYPE_AWARE_RULES_ON_JAVASCRIPT.
+  test("sorts every type-aware rule it lists into off or on for JavaScript", async () => {
     // SAFETY: readOxlintConfig returns an untyped module default, which is an
     // OxlintConfig for every preset in config/oxlint.
     const config = (await readOxlintConfig("core")) as OxlintConfig;
     const typeAwareRules = getTypeAwareOxlintRules();
+
+    const listed = Object.keys(config.rules ?? {}).filter((rule) =>
+      typeAwareRules.has(rule)
+    );
+
+    const offForJavaScript = Object.keys(
+      findJavaScriptOverride(config)?.rules ?? {}
+    );
+
+    expect(offForJavaScript).toContain("typescript/no-unsafe-assignment");
+    expect(TYPE_AWARE_RULES_ON_JAVASCRIPT).toContain(
+      "typescript/no-floating-promises"
+    );
+    expect(
+      [...offForJavaScript, ...TYPE_AWARE_RULES_ON_JAVASCRIPT].toSorted()
+    ).toEqual(listed.toSorted());
+  });
+
+  test("turns those rules off for JavaScript files only", async () => {
+    // SAFETY: readOxlintConfig returns an untyped module default, which is an
+    // OxlintConfig for every preset in config/oxlint.
+    const config = (await readOxlintConfig("core")) as OxlintConfig;
+
+    const rules = [
+      ...Object.keys(findJavaScriptOverride(config)?.rules ?? {}),
+      ...TYPE_AWARE_RULES_ON_JAVASCRIPT,
+    ];
 
     // Overrides apply in order, so the last one that matches and sets the
     // rule wins.
@@ -648,15 +772,19 @@ describe("oxlint core config", () => {
       return severityOf(setting);
     };
 
-    const listed = Object.keys(config.rules ?? {}).filter((rule) =>
-      typeAwareRules.has(rule)
+    const severities = (file: string) =>
+      Object.fromEntries(rules.map((rule) => [rule, severityFor(file, rule)]));
+
+    const topLevel = Object.fromEntries(
+      rules.map((rule) => [rule, severityOf(config.rules?.[rule])])
     );
 
-    expect(listed).toContain("typescript/no-unsafe-assignment");
-    expect(listed).toContain("typescript/require-await");
-
-    const severities = (file: string) =>
-      Object.fromEntries(listed.map((rule) => [rule, severityFor(file, rule)]));
+    const onJavaScript = Object.fromEntries(
+      rules.map((rule) => [
+        rule,
+        TYPE_AWARE_RULES_ON_JAVASCRIPT.includes(rule) ? topLevel[rule] : "off",
+      ])
+    );
 
     for (const file of [
       "load-config.cjs",
@@ -665,9 +793,7 @@ describe("oxlint core config", () => {
       "scripts/build.mjs",
       "src/index.test.js",
     ]) {
-      expect(severities(file), file).toEqual(
-        Object.fromEntries(listed.map((rule) => [rule, "off"]))
-      );
+      expect(severities(file), file).toEqual(onJavaScript);
     }
 
     for (const file of [
@@ -677,34 +803,66 @@ describe("oxlint core config", () => {
       "load-config.cts",
       "src/index.test.ts",
     ]) {
-      expect(severities(file), file).toEqual(
-        Object.fromEntries(
-          listed.map((rule) => [rule, severityOf(config.rules?.[rule])])
-        )
-      );
+      expect(severities(file), file).toEqual(topLevel);
     }
-
-    // The JavaScript override lists every type-aware rule core lists, the
-    // ones that are off too, and nothing that runs without type information.
-    const javascriptOverride = config.overrides?.find((override) =>
-      override.files.includes("**/*.{js,jsx,cjs,mjs}")
-    );
-
-    expect(Object.keys(javascriptOverride?.rules ?? {}).toSorted()).toEqual(
-      listed.toSorted()
-    );
   });
 
-  // The fixture's own config turns no-unsafe-return back on for
-  // opted-in.mjs, so the run shows that tsgolint type-checks its JavaScript
-  // and that a project's overrides still win over core's.
-  test("reports type-aware rules on TypeScript but not JavaScript", () => {
-    const { flaggedBy } = lintFixture("type-aware-javascript");
+  // load-config.cjs is the file from #890, and untyped.mjs trips the rest of
+  // the rules core turns off. inferred.mjs shows tsgolint type-checks the
+  // fixture's JavaScript and that the other type-aware rules still report
+  // there. The fixture's own config turns no-unsafe-return back on for
+  // opted-in.mjs, so a project's overrides still win over core's.
+  test("reports type-aware rules on JavaScript only where the types are inferred", () => {
+    const { output } = lintFixture("type-aware-javascript");
 
-    expect([...new Set(flaggedBy("typescript(no-unsafe-"))]).toEqual([
-      "opted-in.mjs",
-      "parse.ts",
+    expect(typeAwareReports(output)).toEqual({
+      "inferred.mjs": [
+        "typescript/consistent-return",
+        "typescript/dot-notation",
+        "typescript/no-floating-promises",
+        "typescript/no-misused-promises",
+      ],
+      "opted-in.mjs": ["typescript/no-unsafe-return"],
+      "parse.ts": ["typescript/no-unsafe-return"],
+    });
+  });
+});
+
+describe("oxlint typed-javascript config", () => {
+  test("gives the rules core turns off for JavaScript core's settings again", async () => {
+    // SAFETY: readOxlintConfig returns an untyped module default, which is an
+    // OxlintConfig for every preset in config/oxlint.
+    const core = (await readOxlintConfig("core")) as OxlintConfig;
+
+    // SAFETY: as above.
+    const typedJavascript = (await readOxlintConfig(
+      "typed-javascript"
+    )) as OxlintConfig;
+
+    // A rule core leaves off everywhere has no setting to give back.
+    const expected = Object.fromEntries(
+      Object.keys(findJavaScriptOverride(core)?.rules ?? {})
+        .map((rule) => [rule, core.rules?.[rule]] as const)
+        .filter(([, setting]) => severityOf(setting) !== "off")
+    );
+
+    expect(Object.keys(expected)).toContain("typescript/no-unsafe-assignment");
+    expect(typedJavascript.overrides).toEqual([
+      { files: JAVASCRIPT_FILES, rules: expected },
     ]);
+  });
+
+  // The fixture's JavaScript declares its types with JSDoc. With the preset
+  // extended after core, the rules core turns off report there again.
+  test("reports the rules core turns off on typed JavaScript", () => {
+    const { output } = lintFixture("type-aware-typed-javascript");
+
+    expect(typeAwareReports(output)).toEqual({
+      "config.mjs": [
+        "typescript/no-unsafe-return",
+        "typescript/strict-boolean-expressions",
+      ],
+    });
   });
 });
 
