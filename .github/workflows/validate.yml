@@ -22,8 +22,10 @@ jobs:
         # node-22 and node-24 run each line's latest release. The -floor
         # entries run the lowest versions the engines field in
         # packages/cli/package.json allows; dependencies.test.ts keeps them
-        # in step with it.
-        runtime: [node-22, node-24, node-22-floor, node-24-floor, bun]
+        # in step with it. node-too-old is a major below all of them, which
+        # can't load the CLI and has to be told so.
+        runtime:
+          [node-22, node-24, node-22-floor, node-24-floor, node-too-old, bun]
         include:
           - runtime: node-22
             node-version: 22.x
@@ -33,6 +35,8 @@ jobs:
             node-version: 22.22.2
           - runtime: node-24-floor
             node-version: 24.15.0
+          - runtime: node-too-old
+            node-version: 20.x
 
     steps:
       - name: Checkout
@@ -60,7 +64,22 @@ jobs:
       # The tests run on Bun whatever the runtime, so start the built CLI on
       # the runtime itself to catch a dependency it can't load.
       - name: Run the built CLI
+        if: matrix.runtime != 'node-too-old'
         run: ${{ matrix.runtime == 'bun' && 'bun' || 'node' }} packages/cli/dist/index.js --version
+
+      # A Node.js too old to load the CLI has to get the upgrade message and
+      # exit code 1, not a crash from inside a dependency. Nothing else runs
+      # the bin's version check on a runtime it refuses; the output goes
+      # through a pipe, where an early exit could drop it.
+      - name: Check the built CLI explains an unsupported Node.js
+        if: matrix.runtime == 'node-too-old'
+        run: |
+          status=0
+          output=$(node packages/cli/dist/index.js --version 2>&1) || status=$?
+          echo "$output"
+          test "$status" -eq 1
+          grep -q "Ultracite requires Node.js" <<< "$output"
+          if grep -q "TypeError" <<< "$output"; then exit 1; fi
 
   test:
     needs: build

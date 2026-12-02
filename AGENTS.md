@@ -16,7 +16,9 @@ The docs site at https://www.ultracite.ai lives in this repo too.
 
 ```
 packages/cli/                 The published `ultracite` package
-  src/index.ts                Commander entry; every subcommand is registered here
+  src/index.ts                Bin entry: checks the Node.js version, then loads cli.ts
+  src/cli.ts                  Commander entry; every subcommand is registered here
+  src/ensure-node-engine.ts   The version check: an upgrade message on a Node.js too old to load the CLI
   src/commands/               check, fix, doctor, upgrade
   src/initialize.ts           `ultracite init` orchestration (prompts + flags)
   src/linters/                One adapter per tool: biome, eslint, oxlint, oxfmt, prettier, stylelint
@@ -27,7 +29,7 @@ packages/cli/                 The published `ultracite` package
   config/                     The presets (see "Presets" below)
   __tests__/                  bun:test suite, one file per source module, plus lint-for-real fixtures
   scripts/                    generate-dts, copy-skill, compare-rule-parity, vendor-anti-slop, and the Biome, ESLint and Stylelint smoke tests
-  build.ts                    Bun.build -> dist/index.js (single minified ESM file, deps external)
+  build.ts                    Bun.build -> dist/ (index.js is the bin; it loads cli.js and a shared chunk. Minified ESM, deps external)
 apps/docs/                    Docs + marketing site (blume on Astro, deployed to Cloudflare Workers)
   docs/**/*.mdx               Documentation content; meta.ts files order the sidebar
   blog/*.mdx                  Research posts (served at /research), each with a page in pages/research (see "Research posts" below)
@@ -50,7 +52,7 @@ tmp/                          Gitignored scratch area for hand-testing the CLI a
 - **Turbo** fans out `build`, `test`, `types`, `dev` across workspaces.
 - **TypeScript** type checks run through `bun check` (Bun's built-in checker, 1.4.3+), not `tsc`. It reports what `tsc` from the TypeScript 7 version bundled with Bun reports (`bun -p process.versions.typescript`), so upgrading Bun can change the checker version. `bun run types` at the root.
 - **The repo lints itself with Oxlint + Oxfmt** via `oxlint.config.ts` and `oxfmt.config.ts` at the root, which extend the shipped core, react, astro and anti-slop presets. Do not run Biome, ESLint or Prettier on repo source; those tools are dev dependencies only so the presets can be validated.
-- The published CLI must run on **Node 22.22.2+, Node 24.15+ and Bun**, on Linux and Windows (`engines` in `packages/cli/package.json`). That floor is what `eslint-plugin-jsdoc`, which every ESLint setup installs, declares; 22.18 is the first Node 22 that loads the `oxlint.config.ts` init writes. Check a new runtime dependency's `engines` against the floor. `dependencies.test.ts` checks the `engines` of every package `init` installs (with an allowlist for framework plugins that declare more), and CI starts the built CLI on each runtime, including the floor versions. It spawns the linters rather than bundling them, so keep new runtime dependencies to a minimum and avoid Bun-only APIs in `src/`. (Scripts, tests and `build.ts` may use Bun APIs.)
+- The published CLI must run on **Node 22.22.2+, Node 24.15+ and Bun**, on Linux and Windows (`engines` in `packages/cli/package.json`). That floor is what `eslint-plugin-jsdoc`, which every ESLint setup installs, declares; 22.18 is the first Node 22 that loads the `oxlint.config.ts` init writes. Check a new runtime dependency's `engines` against the floor. `dependencies.test.ts` checks the `engines` of every package `init` installs (with an allowlist for framework plugins that declare more), and CI starts the built CLI on each runtime, including the floor versions. On a Node major below the lowest one in `engines`, where the CLI's dependencies stop loading, the bin prints an upgrade message and exits 1 before it imports anything else (`src/ensure-node-engine.ts`; CI checks it on Node 20). Every other runtime is let through, including releases outside `engines` and any Bun, which reports a Node version of its own, so don't widen the check to the whole range. Keep `index.ts` and `ensure-node-engine.ts` free of imports that need a newer Node. It spawns the linters rather than bundling them, so keep new runtime dependencies to a minimum and avoid Bun-only APIs in `src/`. (Scripts, tests and `build.ts` may use Bun APIs.)
 
 ## Commands
 
@@ -129,7 +131,7 @@ Presets: `core` plus framework variants (`angular`, `astro`, `cypress`, `drizzle
 
 ## The CLI (`packages/cli/src`)
 
-- `index.ts` registers commands with Commander. `check` and `fix` pass unknown flags straight through to the underlying linter via `linter-args.ts`; keep that behaviour when adding options.
+- `index.ts` is the bin: it runs the Node.js version check and then imports `cli.ts`, which registers commands with Commander. `check` and `fix` pass unknown flags straight through to the underlying linter via `linter-args.ts`; keep that behaviour when adding options.
 - Each `linters/*.ts` adapter exposes the same shape (`exists`, `create`, `update`, `check`, `fix`, ...) and is the only place that knows a tool's config filename and CLI flags. `utils.ts` holds the config-name tables and `detectLinter`.
 - `config-resolution.ts` finds the active linter and config; throw `UltraciteSetupError` for user-facing setup problems and `LinterExitError` to propagate a linter's exit code (`run-command.ts`).
 - Spawn processes through `spawn-sync.ts`, never `node:child_process` directly. It normalises Windows `.cmd` shims and is what tests mock.
@@ -175,7 +177,7 @@ Some rules are off, or missing, only until a linter or plugin changes. Nothing e
 
 - Runner is `bun:test`. Files live in `packages/cli/__tests__/<module>.test.ts`, one per source module. Root `bunfig.toml` preloads `packages/cli/__tests__/preload.ts`, so `bun test` works from the root or from `packages/cli`.
 - The preload globally mocks `node:fs`, `fast-glob` and `find-workspaces`. `mock.module` in Bun is global and does not restore, so use `mockFileSystem` / `restoreFileSystemMock` from `__tests__/mock-fs.ts` and restore at the end of the test. Real implementations are stashed on `globalThis.__realReadFileSync`, `__realReaddirSync`, `__realSpawnSync`.
-- `ULTRACITE_TEST=true` stops `index.ts` from parsing argv on import.
+- `ULTRACITE_TEST=true` stops `cli.ts` from parsing argv on import.
 - `__tests__/fixtures/*` are small projects that get linted **for real** with the workspace `oxlint` binary (see `lintFixture` in `oxlint-config.test.ts`). Use this pattern when a change must prove a plugin loads or a rule fires. Fixtures are excluded from repo linting in `oxlint.config.ts`; add new ones there with a comment.
 - Tests that touch paths must pass on Windows (CI runs the suite there). Use `path.join` and compare against `path.sep`-aware expectations.
 - Assertions belong inside `test()`/`it()`. No `.only`, no `.skip`, no done callbacks. Prefer flat `describe` blocks.
