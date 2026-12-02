@@ -60,6 +60,9 @@ const readOxlintConfig = async (name: string) => {
 
 type OxlintRuleSeverity = "error" | "warn" | "off";
 
+// A rule's entry in a config: a severity, or a severity and its options.
+type OxlintRuleSetting = NonNullable<OxlintConfig["rules"]>[string];
+
 const fixtureRuns = new Map<string, { exitCode: number; output: string }>();
 
 // Runs oxlint over a committed fixture using the fixture's entry config.
@@ -119,6 +122,10 @@ const lintFixture = (fixture: string, target = "src") => {
 
   return { exitCode, flaggedBy, output };
 };
+
+// The severity of a rule's entry, with or without options.
+const severityOf = (setting: OxlintRuleSetting | undefined) =>
+  Array.isArray(setting) ? setting[0] : setting;
 
 const isEnabled = (rule: OxlintRuleSeverity | undefined) =>
   rule === "error" || rule === "warn";
@@ -204,14 +211,20 @@ console.log(JSON.stringify(Object.fromEntries(Object.entries(plugin.rules).map((
 const DOCUMENTATION_DIAGNOSTIC_RE =
   /\[(?:Error|Warning)\/(?:jsdoc|jsdoc-js|tsdoc)\(/u;
 
+interface OxlintRuleCatalogEntry {
+  category: string;
+  scope: string;
+  type_aware: boolean;
+  value: string;
+}
+
 /**
- * Parse `oxlint --rules --format=json` output to extract non-nursery rules
- * for specific plugins. Returns rule names in the format used by config
- * files (e.g. "no-eval", "typescript/no-explicit-any"). The plain markdown
- * output of `--rules` is empty as of oxlint 1.72, which made the previous
- * text-parsing version of this helper silently return nothing.
+ * Parse `oxlint --rules --format=json`, the rule catalog of the installed
+ * oxlint. The plain markdown output of `--rules` is empty as of oxlint 1.72,
+ * which made the previous text-parsing version of this helper silently
+ * return nothing.
  */
-const getOxlintRulesForPlugins = (plugins: string[]): string[] => {
+const readOxlintRuleCatalog = (): OxlintRuleCatalogEntry[] => {
   // Bun.spawnSync rather than the ../src/spawn-sync adapter — several test
   // files install module-level mocks of that adapter which leak across files
   // when the suite runs without --isolate.
@@ -233,27 +246,32 @@ const getOxlintRulesForPlugins = (plugins: string[]): string[] => {
   const output = result.stdout.toString();
 
   // SAFETY: decoding oxlint's own `--rules --format=json` output, whose
-  // entries carry scope/value/category strings.
-  const entries = JSON.parse(output) as {
-    scope: string;
-    value: string;
-    category: string;
-  }[];
+  // entries carry scope/value/category strings and a type_aware flag.
+  return JSON.parse(output) as OxlintRuleCatalogEntry[];
+};
 
+// A rule's name in config files: "no-eval", "typescript/no-explicit-any".
+// JSON scopes use underscores (react_perf); config prefixes use hyphens.
+const configRuleName = (entry: OxlintRuleCatalogEntry) => {
+  const plugin = entry.scope.replaceAll("_", "-");
+
+  return plugin === "eslint" ? entry.value : `${plugin}/${entry.value}`;
+};
+
+/**
+ * The non-nursery rules oxlint implements for specific plugins, by their
+ * names in config files.
+ */
+const getOxlintRulesForPlugins = (plugins: string[]): string[] => {
   const rules: string[] = [];
 
-  for (const entry of entries) {
+  for (const entry of readOxlintRuleCatalog()) {
     if (entry.category === "nursery") {
       continue;
     }
 
-    // JSON scopes use underscores (react_perf); config prefixes use hyphens.
-    const plugin = entry.scope.replaceAll("_", "-");
-
-    if (plugins.includes(plugin)) {
-      rules.push(
-        plugin === "eslint" ? entry.value : `${plugin}/${entry.value}`
-      );
+    if (plugins.includes(entry.scope.replaceAll("_", "-"))) {
+      rules.push(configRuleName(entry));
     }
   }
 
@@ -264,6 +282,24 @@ const getOxlintRulesForPlugins = (plugins: string[]): string[] => {
   }
 
   return rules.toSorted();
+};
+
+/**
+ * The rules that need type information, which oxlint only runs with
+ * `options.typeAware` and oxlint-tsgolint.
+ */
+const getTypeAwareOxlintRules = (): Set<string> => {
+  const rules = new Set(
+    readOxlintRuleCatalog()
+      .filter((entry) => entry.type_aware)
+      .map(configRuleName)
+  );
+
+  if (rules.size === 0) {
+    throw new Error("oxlint --rules returned no type-aware rules");
+  }
+
+  return rules;
 };
 
 describe("oxlint package exports", () => {
@@ -576,6 +612,96 @@ describe("oxlint core config", () => {
 
     expect(flaggedBy("typescript(consistent-type-imports)")).toEqual([
       "type-only.ts",
+    ]);
+  });
+
+  // #890: plain JavaScript declares no types, so a `require()` result or an
+  // untyped parameter is `any`, and with type-aware linting on the
+  // no-unsafe-* rules reported nearly every line. Like the ESLint type-aware
+  // preset, which only applies to TypeScript files, core turns its type-aware
+  // rules off for JavaScript files, including the ones it leaves off, so a
+  // config that turns one on doesn't reach JavaScript either.
+  test("turns off every type-aware rule it lists for JavaScript files", async () => {
+    // SAFETY: readOxlintConfig returns an untyped module default, which is an
+    // OxlintConfig for every preset in config/oxlint.
+    const config = (await readOxlintConfig("core")) as OxlintConfig;
+    const typeAwareRules = getTypeAwareOxlintRules();
+
+    // Overrides apply in order, so the last one that matches and sets the
+    // rule wins.
+    const severityFor = (file: string, rule: string) => {
+      let setting = config.rules?.[rule];
+
+      for (const override of config.overrides ?? []) {
+        const overrideSetting = override.rules?.[rule];
+
+        if (
+          overrideSetting !== undefined &&
+          override.files.some((glob) => new Bun.Glob(glob).match(file))
+        ) {
+          setting = overrideSetting;
+        }
+      }
+
+      return severityOf(setting);
+    };
+
+    const listed = Object.keys(config.rules ?? {}).filter((rule) =>
+      typeAwareRules.has(rule)
+    );
+
+    expect(listed).toContain("typescript/no-unsafe-assignment");
+    expect(listed).toContain("typescript/require-await");
+
+    const severities = (file: string) =>
+      Object.fromEntries(listed.map((rule) => [rule, severityFor(file, rule)]));
+
+    for (const file of [
+      "load-config.cjs",
+      "src/index.js",
+      "src/app.jsx",
+      "scripts/build.mjs",
+      "src/index.test.js",
+    ]) {
+      expect(severities(file), file).toEqual(
+        Object.fromEntries(listed.map((rule) => [rule, "off"]))
+      );
+    }
+
+    for (const file of [
+      "src/index.ts",
+      "src/app.tsx",
+      "scripts/build.mts",
+      "load-config.cts",
+      "src/index.test.ts",
+    ]) {
+      expect(severities(file), file).toEqual(
+        Object.fromEntries(
+          listed.map((rule) => [rule, severityOf(config.rules?.[rule])])
+        )
+      );
+    }
+
+    // The JavaScript override lists every type-aware rule core lists, the
+    // ones that are off too, and nothing that runs without type information.
+    const javascriptOverride = config.overrides?.find((override) =>
+      override.files.includes("**/*.{js,jsx,cjs,mjs}")
+    );
+
+    expect(Object.keys(javascriptOverride?.rules ?? {}).toSorted()).toEqual(
+      listed.toSorted()
+    );
+  });
+
+  // The fixture's own config turns no-unsafe-return back on for
+  // opted-in.mjs, so the run shows that tsgolint type-checks its JavaScript
+  // and that a project's overrides still win over core's.
+  test("reports type-aware rules on TypeScript but not JavaScript", () => {
+    const { flaggedBy } = lintFixture("type-aware-javascript");
+
+    expect([...new Set(flaggedBy("typescript(no-unsafe-"))]).toEqual([
+      "opted-in.mjs",
+      "parse.ts",
     ]);
   });
 });

@@ -70,6 +70,26 @@ The `type-aware` preset enables project-graph and type-aware rules: `noPrivateIm
 
 Oxlint runs the type-aware rules `core` lists, such as `typescript/no-floating-promises`, through `oxlint-tsgolint`. `init --type-aware` installs it and sets `typeAware` in the config's `options`.
 
+Like the ESLint preset, these rules leave plain JavaScript alone. JavaScript declares no types, so a `require()` result or an untyped parameter is `any`, and rules such as `typescript/no-unsafe-assignment` would report nearly every line. `core` turns them off for `.js`, `.jsx`, `.cjs` and `.mjs` files in an `overrides` entry, which Oxlint applies after your config's own `rules`. To run one on JavaScript, such as in a project that checks its JavaScript with `checkJs`, turn it back on in your own `overrides`:
+
+```ts title="oxlint.config.ts"
+import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+
+export default defineConfig({
+  env: core.env,
+  extends: [core],
+  ignorePatterns: core.ignorePatterns,
+  options: { typeAware: true },
+  overrides: [
+    {
+      files: ["**/*.{js,jsx,cjs,mjs}"],
+      rules: { "typescript/no-floating-promises": "error" },
+    },
+  ],
+});
+```
+
 ## Safe Fixes (Biome)
 
 With Biome, `ultracite fix` runs `biome check --write`, which applies every rule's safe fixes. Fixes that Biome marks as unsafe, because they can change behavior, only run with `ultracite fix --unsafe`. The Biome preset sets `"fix": "safe"` on a few rules whose fixes Biome marks unsafe by default, so plain `ultracite fix` applies them too. These fixes are non-breaking in practice:
