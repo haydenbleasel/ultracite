@@ -1256,70 +1256,61 @@ describe("oxlint anti-slop config", () => {
 });
 
 describe("oxlint landmines config", () => {
-  const LANDMINES_PLUGINS = ["structure", "style", "testing", "types"];
-
   const LANDMINES_RULES = [
-    "landmines-structure/colocated-tests",
-    "landmines-structure/package-exports",
-    "landmines-structure/test-file-names",
-    "landmines-style/no-comments",
-    "landmines-testing/no-fixed-sleep",
-    "landmines-testing/no-flake-masking",
-    "landmines-testing/no-test-doubles",
-    "landmines-testing/no-unsignaled-poll",
-    "landmines-testing/strict-msw",
-    "landmines-types/no-explicit-return-types",
+    "landmines/colocated-tests",
+    "landmines/no-comments",
+    "landmines/no-explicit-return-types",
+    "landmines/no-fixed-sleep",
+    "landmines/no-flake-masking",
+    "landmines/no-test-doubles",
+    "landmines/no-unsignaled-poll",
+    "landmines/package-exports",
+    "landmines/strict-msw",
+    "landmines/test-file-names",
   ];
 
-  test("declares every @interfere/landmines entry point as a JS plugin", async () => {
+  test("declares the @interfere/landmines package as one JS plugin", async () => {
     const config = await readOxlintConfig("landmines");
 
-    expect(config.jsPlugins).toEqual(
-      LANDMINES_PLUGINS.map((plugin) => ({
-        name: `landmines-${plugin}`,
-        specifier: `@interfere/landmines/${plugin}`,
-      }))
-    );
+    expect(config.jsPlugins).toEqual([
+      { name: "landmines", specifier: "@interfere/landmines" },
+    ]);
 
     // A new entry point upstream means a plugin this preset does not load.
     const landminesPackage = await import("@interfere/landmines/package.json");
 
-    const entryPoints = Object.keys(landminesPackage.default.exports)
-      .filter((entry) => !entry.endsWith(".json"))
-      .map((entry) => entry.replace("./", ""))
-      .toSorted();
+    const entryPoints = Object.keys(landminesPackage.default.exports).filter(
+      (entry) => !entry.endsWith(".json")
+    );
 
-    expect(entryPoints).toEqual(LANDMINES_PLUGINS);
+    expect(entryPoints).toEqual(["."]);
   });
 
-  test("enables every rule the plugins register at error", async () => {
+  // The ten rules 0.1 shipped are on; every rule added after 0.1 is listed
+  // "off" until it's decided on. A rule upstream adds later fails this test
+  // until the preset lists it.
+  test("lists every rule the plugin registers and enables the 0.1 rules", async () => {
     const config = await readOxlintConfig("landmines");
+    const { default: plugin } = await import("@interfere/landmines");
 
-    const plugins = await Promise.all([
-      import("@interfere/landmines/structure"),
-      import("@interfere/landmines/style"),
-      import("@interfere/landmines/testing"),
-      import("@interfere/landmines/types"),
-    ]);
-
-    const registered = plugins
-      .flatMap(({ default: plugin }) =>
-        Object.keys(plugin.rules).map((rule) => `${plugin.meta?.name}/${rule}`)
-      )
+    const registered = Object.keys(plugin.rules)
+      .map((rule) => `${plugin.meta?.name}/${rule}`)
       .toSorted();
 
-    expect(registered).toEqual(LANDMINES_RULES);
+    expect(registered).toEqual(expect.arrayContaining(LANDMINES_RULES));
     expect(config.rules).toEqual({
-      ...Object.fromEntries(LANDMINES_RULES.map((rule) => [rule, "error"])),
-      "landmines-style/no-comments": [
-        "error",
-        { allow: ["WARNING", "SAFETY"] },
-      ],
+      ...Object.fromEntries(
+        registered.map((rule) => [
+          rule,
+          LANDMINES_RULES.includes(rule) ? "error" : "off",
+        ])
+      ),
+      "landmines/no-comments": ["error", { allow: ["WARNING", "SAFETY"] }],
     });
   });
 
   // Run oxlint for real with core + landmines loaded via a committed fixture
-  // and assert the plugins' diagnostics actually fire — a config that loads
+  // and assert the plugin's diagnostics actually fire — a config that loads
   // but silently registers nothing would pass the static checks.
   test("landmines loads through oxlint and reports violations", () => {
     const { flaggedBy, output } = lintFixture("landmines-load", ".");
@@ -1331,10 +1322,10 @@ describe("oxlint landmines config", () => {
       expect(flaggedBy(rule.replace("/", "("))).not.toEqual([]);
     }
 
-    expect(flaggedBy("landmines-structure(colocated-tests)")).toEqual([
+    expect(flaggedBy("landmines(colocated-tests)")).toEqual([
       "detached.test.ts",
     ]);
-    expect(flaggedBy("landmines-structure(test-file-names)")).toEqual([
+    expect(flaggedBy("landmines(test-file-names)")).toEqual([
       "math.spec.ts",
       "nested.test.ts",
     ]);
@@ -1343,10 +1334,10 @@ describe("oxlint landmines config", () => {
   test("directives and TSDoc on exports are not prose comments", () => {
     const { flaggedBy } = lintFixture("landmines-load", ".");
 
-    expect(flaggedBy("landmines-style(no-comments)")).not.toContain("clean.ts");
-    expect(
-      flaggedBy("landmines-types(no-explicit-return-types)")
-    ).not.toContain("clean.ts");
+    expect(flaggedBy("landmines(no-comments)")).not.toContain("clean.ts");
+    expect(flaggedBy("landmines(no-explicit-return-types)")).not.toContain(
+      "clean.ts"
+    );
   });
 });
 
@@ -1362,7 +1353,7 @@ describe("oxlint landmines and anti-slop together", () => {
     expect(output).not.toContain("Failed to parse oxlint configuration");
     expect(output).not.toContain("Failed to load JS plugin");
     expect(flaggedBy(safetyRule)).toEqual(["unchecked.ts"]);
-    expect(flaggedBy("landmines-style(no-comments)")).toEqual(["prose.ts"]);
+    expect(flaggedBy("landmines(no-comments)")).toEqual(["prose.ts"]);
   });
 });
 

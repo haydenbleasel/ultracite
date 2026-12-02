@@ -217,7 +217,7 @@ npx ultracite init --linter oxlint --js-plugins @interfere/landmines
 Or add it to your config manually:
 
 ```package-install
-npm install -D @interfere/landmines
+npm install -D @interfere/landmines@^0.4.0
 ```
 
 ```ts title="oxlint.config.ts"
@@ -233,25 +233,25 @@ export default defineConfig({
 });
 ```
 
-All ten rules are enabled at the `error` level, following the upstream recommended configuration:
+The preset needs `@interfere/landmines` 0.4.0 or later, which registers every rule under one `landmines` plugin; `ultracite upgrade` installs it. It enables these ten rules at the `error` level:
 
 | Rule | What it stops |
 | --- | --- |
-| `landmines-testing/no-test-doubles` | Replacing a dependency's behaviour in a test: module mocks, `vi.fn(impl)`, stubbed globals, patched prototypes and fake responses. Spies that only observe are allowed. |
-| `landmines-testing/strict-msw` | Starting MSW without `onUnhandledRequest: "error"`, which lets unmocked requests reach the network. |
-| `landmines-testing/no-fixed-sleep` | Awaiting a fixed real-time delay in a test or hook. |
-| `landmines-testing/no-unsignaled-poll` | `expect.poll` and `vi.waitFor` on request recorders and spy state. |
-| `landmines-testing/no-flake-masking` | Test retries and raised timeouts. |
-| `landmines-style/no-comments` | Prose comments. Directives (`oxlint-disable`, `@ts-expect-error`), single-line `// WARNING:` and `// SAFETY:` comments and TSDoc on exported API are allowed. |
-| `landmines-structure/colocated-tests` | A test that lives away from the implementation it imports. |
-| `landmines-structure/test-file-names` | `.spec.ts`, `.tests.ts`, `.helpers.ts`, `.mocks.ts` and `__tests__` directories. It wants `.test.ts`, `.fixture.ts` and `.test-utils.ts`. |
-| `landmines-structure/package-exports` | A `package.json` that exports its whole source tree, such as `"./*": "./src/*.ts"`. |
-| `landmines-types/no-explicit-return-types` | An annotated return type on a function with a body, other than a type predicate or `never`. |
+| `landmines/no-test-doubles` | Replacing a dependency's behaviour in a test: module mocks, `vi.fn(impl)`, stubbed globals, patched prototypes, hand-written bindings and fake responses. Spies that only observe are allowed. |
+| `landmines/strict-msw` | Starting MSW without `onUnhandledFrame: "error"` (msw 3) or `onUnhandledRequest: "error"` (msw 2), or with either option lenient, which lets unmocked requests reach the network. |
+| `landmines/no-fixed-sleep` | Awaiting a fixed real-time delay in a test, hook or Storybook `play` function, directly or through a helper in the same file, including `Bun.sleepSync`. Playwright's `waitForTimeout` and `networkidle` waits are reported anywhere. |
+| `landmines/no-unsignaled-poll` | `expect.poll`, `vi.waitFor` and `vi.waitUntil` on request recorders and spy state, and loops in test files that wait until a clock deadline. |
+| `landmines/no-flake-masking` | Test retries and raised timeouts: per test, in Vitest and Playwright config, through `jest.retryTimes`, and through Playwright's `describe.configure`, `setTimeout` and `slow`. |
+| `landmines/no-comments` | Prose comments. Directives (`oxlint-disable`, `@ts-expect-error`), single-line `// WARNING:` and `// SAFETY:` comments and TSDoc on exported API are allowed. |
+| `landmines/colocated-tests` | A test that lives away from the implementation it imports. Tests go beside their subject or in its local `test/` directory. |
+| `landmines/test-file-names` | `.spec.ts`, `.tests.ts`, `.helpers.ts`, `.mocks.ts` and `__tests__` directories. It wants `.test.ts`, `.fixture.ts` and `.test-utils.ts`. |
+| `landmines/package-exports` | A `package.json` that exports its whole source tree, such as `"./*": "./src/*.ts"`. |
+| `landmines/no-explicit-return-types` | An annotated return type on a function with a body, other than a type predicate, `never`, or one TypeScript needs on a self-recursive function or a no-argument thunk passed to `lazy` or `suspend`, such as Zod's `z.lazy`. |
 
 Some of these reach well beyond tests, so check them against your codebase before turning the preset on:
 
 - **`no-comments` and core.** Core's `no-empty` and `no-fallthrough` accept a comment as the way to mark an empty block or a fallthrough as deliberate. With `no-comments` on, restructure the code instead.
-- **`no-comments` and anti-slop.** `anti-slop/require-safety-comment-for-type-assertion` requires a `SAFETY:` comment on every type assertion. The preset sets the rule's `allow` option to `["WARNING", "SAFETY"]` so that comment passes and you can extend both presets. The option needs `@interfere/landmines` 0.1.1 or later; `ultracite upgrade` installs it.
+- **`no-comments` and anti-slop.** `anti-slop/require-safety-comment-for-type-assertion` requires a `SAFETY:` comment on every type assertion. The preset sets the rule's `allow` option to `["WARNING", "SAFETY"]` so that comment passes and you can extend both presets.
 - **`test-file-names` and `.spec.ts`.** Playwright, Cypress, Angular and NestJS projects usually name tests `.spec.ts`. Turn the rule off if you keep that convention.
 - **`no-explicit-return-types` and `no-comments` and your agent rules.** The rules file `init` writes tells agents to annotate return types where it helps and to comment complex logic. Edit those lines if you enable this preset.
 
@@ -262,12 +262,14 @@ export default defineConfig({
   ignorePatterns: core.ignorePatterns,
   jsPlugins: landmines.jsPlugins,
   rules: {
-    "landmines-structure/test-file-names": "off",
+    "landmines/test-file-names": "off",
   },
 });
 ```
 
-`no-fixed-sleep`, `strict-msw` and `no-flake-masking` take an `allow` map of file path to exact violation count, so you can adopt them in an existing codebase and ratchet down. See the [landmines documentation](https://github.com/interfere-inc/landmines#rules) for the options.
+`no-fixed-sleep`, `strict-msw`, `no-flake-masking` and `no-unsignaled-poll` take an `allow` map of file path to exact violation count, so you can adopt them in an existing codebase and ratchet down. See the [landmines documentation](https://github.com/interfere-inc/landmines#rules) for the options.
+
+The plugin's other 24 rules, added after 0.1, are listed as `off` in the preset. Turn any of them on in your own `rules`; the landmines documentation describes each one.
 
 ## Authorization Proofs with gdp-ts
 

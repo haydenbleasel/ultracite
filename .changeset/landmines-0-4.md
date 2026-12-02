@@ -1,0 +1,11 @@
+---
+"ultracite": minor
+---
+
+Update the `landmines` Oxlint preset to [`@interfere/landmines` 0.4.0](https://github.com/interfere-inc/landmines/releases/tag/%40interfere/landmines%400.4.0) ([#892](https://github.com/haydenbleasel/ultracite/issues/892)). Since [0.2.0](https://github.com/interfere-inc/landmines/releases/tag/%40interfere/landmines%400.2.0) the package ships one `landmines` plugin instead of the `landmines-testing`, `landmines-style`, `landmines-structure` and `landmines-types` plugins and their `@interfere/landmines/testing`, `/style`, `/structure` and `/types` entry points, so the preset failed to load against it with "Failed to load JS plugin: @interfere/landmines/structure". The preset now registers `{ name: "landmines", specifier: "@interfere/landmines" }` and enables the same ten rules at `error`, with `no-comments` still allowing `// WARNING:` and `// SAFETY:` comments.
+
+Every rule id changes from `landmines-<group>/<rule>` to `landmines/<rule>`, such as `landmines-structure/test-file-names` to `landmines/test-file-names`. Oxlint stops with "Plugin 'landmines-structure' not found" on a rule whose plugin isn't loaded, so if your config turns a landmines rule off or changes its options, rename it there. `ultracite upgrade` doesn't rename them for you.
+
+Requires `@interfere/landmines` >= 0.4.0. `ultracite upgrade` installs it, and `ultracite doctor` reports an older version.
+
+The 24 rules added in 0.2.0 to 0.4.0, such as `no-conditional-expect` and `no-silent-catch`, are listed as `off` in the preset; turn any of them on in your own `rules`. Several of the ten rules report more than they did in 0.1.1, so a project on the preset may see new errors after upgrading: `no-fixed-sleep` reports same-file sleep helpers, `Bun.sleepSync` and Playwright's `waitForTimeout` and `networkidle` waits, `no-flake-masking` reports Playwright and Jest retries and Playwright's raised timeouts, `no-unsignaled-poll` reports `vi.waitUntil` and test loops that await a clock deadline, and `strict-msw` requires every unhandled-request option to be strict. `colocated-tests` now points at a local `test/` directory, the one `test-file-names` accepts. `no-explicit-return-types` allows the return types TypeScript requires on self-recursive functions and lazy thunks.

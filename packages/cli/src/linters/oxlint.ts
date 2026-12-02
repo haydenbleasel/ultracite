@@ -1176,8 +1176,10 @@ export const findLoadedJsPlugins = (
     loaded.add(shadcnPlugin);
   }
 
-  // A config that registers landmines itself names an entry point, such as
-  // "@interfere/landmines/testing", never the bare package.
+  // A config that registers landmines itself names the package, which the
+  // loop below finds, or a path inside it: one of its configs, such as
+  // "@interfere/landmines/configs/recommended.json", or a 0.1 entry point,
+  // such as "@interfere/landmines/testing".
   if (
     presets.includes(landminesPath) ||
     contents.includes(`${landminesPlugin}/`)

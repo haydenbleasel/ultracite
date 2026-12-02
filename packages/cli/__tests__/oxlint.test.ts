@@ -380,9 +380,8 @@ describe("oxlint linter", () => {
         'import landmines from "ultracite/oxlint/landmines";'
       );
       expect(content).toContain("extends: [core, landmines],");
-      // The preset declares the @interfere/landmines entry points itself, so
-      // they are re-declared on the root config for dependency analyzers
-      // (#784).
+      // The preset declares the @interfere/landmines plugin itself, so it is
+      // re-declared on the root config for dependency analyzers (#784).
       expect(content).toContain("jsPlugins: landmines.jsPlugins,");
       expect(content).not.toContain("selectJsPlugins");
       expect(content).not.toContain('"ultracite/oxlint/js-plugins"');
@@ -2699,6 +2698,24 @@ describe("findLoadedJsPlugins", () => {
     expect(
       findLoadedJsPlugins(
         coreConfigWith('import landmines from "ultracite/oxlint/landmines";')
+      )
+    ).toEqual(["@interfere/landmines"]);
+    expect(
+      findLoadedJsPlugins(
+        coreConfigWith(
+          "export default {",
+          '  jsPlugins: [{ name: "landmines", specifier: "@interfere/landmines" }],',
+          "};"
+        )
+      )
+    ).toEqual(["@interfere/landmines"]);
+    expect(
+      findLoadedJsPlugins(
+        coreConfigWith(
+          "export default {",
+          '  extends: ["./node_modules/@interfere/landmines/configs/recommended.json"],',
+          "};"
+        )
       )
     ).toEqual(["@interfere/landmines"]);
     expect(
