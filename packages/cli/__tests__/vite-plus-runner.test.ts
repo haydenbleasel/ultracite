@@ -5,6 +5,50 @@ import process from "node:process";
 import { runVitePlusCheck } from "../src/linters/vite-plus-runner";
 import * as spawnSyncModule from "../src/spawn-sync";
 
+test("loads Vite+ check settings through a Bun subprocess", () => {
+  const runner = path.resolve(
+    import.meta.dir,
+    "../src/linters/vite-plus-runner.ts"
+  );
+
+  const result = globalThis.__realSpawnSync(
+    process.execPath,
+    [
+      "--eval",
+      `
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const { readVitePlusCheckSettings } = await import(pathToFileURL(process.argv.at(-1)).href);
+const dir = mkdtempSync(join(tmpdir(), "ultracite vite plus "));
+
+try {
+  const pkg = join(dir, "node_modules", "vite-plus");
+  const configPath = join(dir, "vite.config.mjs");
+  mkdirSync(pkg, { recursive: true });
+  writeFileSync(join(pkg, "package.json"), '{"exports":"./index.mjs"}');
+  writeFileSync(join(pkg, "index.mjs"),
+    'import { pathToFileURL } from "node:url"; export const resolveConfigFromFile = async (file) => (await import(pathToFileURL(file).href)).default;');
+  writeFileSync(configPath, 'export default { check: { fmt: false }, lint: { options: { typeCheck: true } } };');
+  console.log(JSON.stringify(readVitePlusCheckSettings({ configPath, dir })));
+} finally {
+  rmSync(dir, { recursive: true, force: true });
+}
+`,
+      "--",
+      runner,
+    ],
+    { stdio: "pipe" }
+  );
+
+  expect(result).toMatchObject({
+    status: 0,
+    stdout: JSON.stringify({ fmt: false, lint: true, typeCheck: true }),
+  });
+});
+
 describe("Vite+ check execution", () => {
   const dir = process.cwd();
   const configPath = path.join(dir, "vite.config.ts");
