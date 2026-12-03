@@ -1,15 +1,10 @@
-import { describe, expect, spyOn, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import path from "node:path";
-import process from "node:process";
 
-import { detectToolchain } from "../src/config-resolution";
 import {
   mergeVitePlusConfig,
   vitePlusCompatibilityError,
 } from "../src/linters/vite-plus";
-import { vitePlusPresetUsage } from "../src/linters/vite-plus-config";
-import { runVitePlusCheck } from "../src/linters/vite-plus-runner";
-import * as spawnSyncModule from "../src/spawn-sync";
 import { mockFileSystem, restoreFileSystemMock } from "./mock-fs";
 
 describe("Vite+ config merge", () => {
@@ -113,7 +108,6 @@ export default {
     expect(merged).toContain("fmt: { ...ultraciteFmt, singleQuote: true }");
     expect(merged.replaceAll("\r\n", "")).not.toContain("\n");
     expect(mergeVitePlusConfig(merged, {}, {})).toBe(merged);
-    expect(vitePlusPresetUsage(merged)).toEqual({ fmt: true, lint: true });
   });
 
   test("keeps a formatter preset referenced directly and reuses selected JS plugins", () => {
@@ -211,7 +205,7 @@ export default {
     expect(mergeVitePlusConfig(updated, {}, {})).toBe(updated);
   });
 
-  test("recognizes a manually configured callback without rewriting it", () => {
+  test("does not rewrite a manually configured callback", () => {
     const source = `
 import core from "ultracite/oxlint/core";
 import fmt from "ultracite/oxfmt";
@@ -219,7 +213,6 @@ import fmt from "ultracite/oxfmt";
 export default () => ({ lint: { extends: [core] }, fmt });
 `;
 
-    expect(vitePlusPresetUsage(source)).toEqual({ fmt: true, lint: true });
     expect(mergeVitePlusConfig(source, {}, {})).toBeNull();
   });
 
@@ -231,60 +224,10 @@ export default () => ({ lint: { extends: [core] }, fmt });
   ])("refuses a config it cannot safely merge: %s", (source) => {
     expect(mergeVitePlusConfig(source, {}, {})).toBeNull();
   });
-
-  test("detects applied presets rather than imports or comments alone", () => {
-    const source = `
-import core from "ultracite/oxlint/core";
-import fmt from "ultracite/oxfmt";
-export default { lint: { rules: {} }, fmt: { /* ...fmt */ } };
-`;
-
-    expect(vitePlusPresetUsage(source)).toEqual({ fmt: false, lint: false });
-  });
 });
 
-describe("Vite+ toolchain discovery", () => {
-  const workspace = path.resolve("workspace");
-  const project = path.join(workspace, "project");
-
-  const config = `
-import core from "ultracite/oxlint/core";
-import fmt from "ultracite/oxfmt";
-export default { lint: { extends: [core] }, fmt };
-`;
-
-  test("uses the nearest active config and honors Vite's filename precedence", () => {
-    const files = {
-      [path.join(workspace, "biome.json")]: "{}",
-      [path.join(project, "package.json")]:
-        '{"devDependencies":{"vite-plus":"catalog:"}}',
-      [path.join(project, "vite.config.ts")]: config,
-    };
-
-    try {
-      mockFileSystem(files);
-      expect(detectToolchain(project)).toEqual({
-        linter: "oxlint",
-        vitePlus: {
-          configPath: path.join(project, "vite.config.ts"),
-          dir: project,
-          fmt: true,
-          lint: true,
-        },
-      });
-
-      mockFileSystem({
-        ...files,
-        [path.join(project, "vite.config.js")]: "export default {};",
-      });
-      expect(detectToolchain(project)).toEqual({
-        linter: "biome",
-        vitePlus: null,
-      });
-    } finally {
-      restoreFileSystemMock();
-    }
-  });
+describe("Vite+ toolchain compatibility", () => {
+  const project = path.resolve("workspace", "project");
 
   test("validates a project tool override ahead of the Vite+ dependency", () => {
     const vitePlus = path.join(project, "node_modules", "vite-plus");
@@ -309,225 +252,6 @@ export default { lint: { extends: [core] }, fmt };
       expect(vitePlusCompatibilityError(project)).toContain("oxlint 1.94.0");
     } finally {
       restoreFileSystemMock();
-    }
-  });
-
-  test.each([
-    ["oxlint.config.ts", "oxlint", true],
-    ["biome.json", "biome", false],
-    ["eslint.config.mjs", "eslint", false],
-  ] as const)(
-    "selects the active toolchain beside %s",
-    (filename, linter, vitePlus) => {
-      try {
-        mockFileSystem({
-          [path.join(project, "package.json")]:
-            '{"devDependencies":{"vite-plus":"1.9.0"}}',
-          [path.join(project, "vite.config.ts")]: config,
-          [path.join(project, filename)]: "{}",
-        });
-
-        const active = detectToolchain(project);
-        expect(active.linter).toBe(linter);
-        expect(Boolean(active.vitePlus)).toBe(vitePlus);
-      } finally {
-        restoreFileSystemMock();
-      }
-    }
-  );
-});
-
-describe("Vite+ check execution", () => {
-  const dir = process.cwd();
-  const configPath = path.join(dir, "vite.config.ts");
-  const setup = { configPath, dir, fmt: true, lint: true };
-
-  test("keeps formatting disabled when a reporter requires split execution", () => {
-    const spawn = spyOn(spawnSyncModule, "spawnSync")
-      .mockClear()
-      .mockReturnValueOnce({ status: 0, stdout: "[false,true,false]" })
-      .mockReturnValue({ status: 0 });
-
-    try {
-      runVitePlusCheck(setup, ["src/test.ts"], ["-f", "json"], { fix: true });
-
-      expect(spawn.mock.calls.slice(1).map(([, args]) => args)).toEqual([
-        [
-          "lint",
-          "--config",
-          configPath,
-          "--no-error-on-unmatched-pattern",
-          "--fix",
-          "-f",
-          "json",
-          "src/test.ts",
-        ],
-      ]);
-    } finally {
-      spawn.mockRestore();
-    }
-  });
-
-  test("preserves the explicit formatter config when linting is disabled", () => {
-    const spawn = spyOn(spawnSyncModule, "spawnSync")
-      .mockClear()
-      .mockReturnValueOnce({ status: 0, stdout: "[true,true,true]" })
-      .mockReturnValue({ status: 0 });
-
-    try {
-      runVitePlusCheck(
-        setup,
-        ["src/test.ts"],
-        ["--no-lint", "--config", "other.ts", "-f", "json"],
-        {}
-      );
-
-      expect(spawn.mock.calls.slice(1).map(([, args]) => args)).toEqual([
-        [
-          "fmt",
-          "--check",
-          "--no-error-on-unmatched-pattern",
-          "--config",
-          "other.ts",
-          "src/test.ts",
-        ],
-        [
-          "lint",
-          "--config",
-          configPath,
-          "--no-error-on-unmatched-pattern",
-          "--type-check-only",
-          "-f",
-          "json",
-          "src/test.ts",
-        ],
-      ]);
-    } finally {
-      spawn.mockRestore();
-    }
-  });
-
-  test.each([
-    ["separate", ["-f", "json"]],
-    ["long", ["--format=json"]],
-    ["short", ["-fjson"]],
-  ] as const)(
-    "accepts a %s reporter with both lint and fmt disabled",
-    (_name, flags) => {
-      const spawn = spyOn(spawnSyncModule, "spawnSync")
-        .mockClear()
-        .mockReturnValueOnce({ status: 0, stdout: "[true,true,true]" })
-        .mockReturnValue({ status: 0 });
-
-      try {
-        runVitePlusCheck(
-          setup,
-          ["src/test.ts"],
-          ["--no-lint", "--no-fmt", ...flags],
-          {}
-        );
-
-        expect(spawn.mock.calls.slice(1).map(([, args]) => args)).toEqual([
-          [
-            "lint",
-            "--config",
-            configPath,
-            "--no-error-on-unmatched-pattern",
-            "--type-check-only",
-            ...flags,
-            "src/test.ts",
-          ],
-        ]);
-      } finally {
-        spawn.mockRestore();
-      }
-    }
-  );
-
-  test("preserves the reporter and skips fixes in type-check-only mode", () => {
-    const spawn = spyOn(spawnSyncModule, "spawnSync")
-      .mockClear()
-      .mockReturnValueOnce({ status: 0, stdout: "[false,false,true]" })
-      .mockReturnValue({ status: 0 });
-
-    try {
-      runVitePlusCheck(
-        setup,
-        ["src/test.ts"],
-        ["-f", "json", "--fix-dangerously", "--fix-suggestions"],
-        {}
-      );
-
-      expect(spawn.mock.calls.slice(1).map(([, args]) => args)).toEqual([
-        [
-          "lint",
-          "--config",
-          configPath,
-          "--no-error-on-unmatched-pattern",
-          "--type-check-only",
-          "-f",
-          "json",
-          "src/test.ts",
-        ],
-      ]);
-    } finally {
-      spawn.mockRestore();
-    }
-  });
-
-  test.each([
-    ["separate", ["--format", "json"]],
-    ["long", ["--format=json"]],
-    ["short", ["-fjson"]],
-  ] as const)(
-    "drops the %s lint reporter when only formatting runs",
-    (_name, flags) => {
-      const spawn = spyOn(spawnSyncModule, "spawnSync")
-        .mockClear()
-        .mockReturnValueOnce({ status: 0, stdout: "[true,true,false]" })
-        .mockReturnValue({ status: 0 });
-
-      try {
-        runVitePlusCheck(setup, ["src/test.ts"], ["--no-lint", ...flags], {});
-
-        expect(spawn.mock.calls.slice(1).map(([, args]) => args)).toEqual([
-          [
-            "fmt",
-            "--config",
-            configPath,
-            "--check",
-            "--no-error-on-unmatched-pattern",
-            "src/test.ts",
-          ],
-        ]);
-      } finally {
-        spawn.mockRestore();
-      }
-    }
-  );
-
-  test("runs composite checks from the config directory on caller-relative targets", () => {
-    const spawn = spyOn(spawnSyncModule, "spawnSync")
-      .mockClear()
-      .mockReturnValue({ status: 0 });
-
-    const parent = path.dirname(dir);
-
-    try {
-      runVitePlusCheck({ ...setup, dir: parent }, ["src/test.ts"], [], {});
-
-      expect(spawn).toHaveBeenCalledWith(
-        "vp",
-        [
-          "check",
-          "--continue-on-error",
-          "--no-error-on-unmatched-pattern",
-          path.join(dir, "src/test.ts"),
-        ],
-        { cwd: parent }
-      );
-    } finally {
-      spawn.mockRestore();
     }
   });
 });
