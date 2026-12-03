@@ -93,6 +93,36 @@ describe("agent-fix linter adapters", () => {
     mock.restore();
   });
 
+  test("reuses Vite+ check settings in each agent verification", () => {
+    const spawn = mock((cmd: string, _args: string[]) => ({
+      status: 0,
+      stdout: cmd === "vp" ? oxlintJson : "[true,true,false]",
+    }));
+
+    mock.module("../src/spawn-sync", () => ({ spawnSync: spawn }));
+
+    const dir = process.cwd();
+
+    const adapter = getLinterAdapter("oxlint", {
+      configPath: path.join(dir, "vite.config.ts"),
+      dir,
+      fmt: true,
+      lint: true,
+    });
+
+    adapter.fixAndCollect(["src/bad.ts"], ["--no-fmt"]);
+    adapter.verify("src/bad.ts", []);
+
+    expect(spawn.mock.calls.map(([, args]) => args[0])).toEqual([
+      "--input-type=module",
+      "lint",
+      "lint",
+      "lint",
+      "fmt",
+      "lint",
+    ]);
+  });
+
   test.each([0, 1])(
     "Vite+ agent fix preserves format-only exit status %i",
     (status) => {

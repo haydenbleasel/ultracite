@@ -102,7 +102,7 @@ const noLintStepFlags = (flags: string[], typeCheck: boolean) => {
   return { formatFlags, lintFlags };
 };
 
-export const vitePlusSteps = (setup: VitePlusSetup, flags: string[]) => {
+export const readVitePlusCheckSettings = (setup: VitePlusSetup) => {
   const result = spawnSync(
     process.execPath,
     [
@@ -133,6 +133,14 @@ export const vitePlusSteps = (setup: VitePlusSetup, flags: string[]) => {
   }
 
   const [fmt, lint, typeCheck] = settings.data;
+
+  return { fmt, lint, typeCheck };
+};
+
+export const vitePlusSteps = (
+  { fmt, lint, typeCheck }: ReturnType<typeof readVitePlusCheckSettings>,
+  flags: string[]
+) => {
   const noLint = flags.includes("--no-lint");
   const format = fmt && !flags.includes("--no-fmt");
 
@@ -218,7 +226,7 @@ export const runVitePlusCheck = (
     return;
   }
 
-  const steps = vitePlusSteps(setup, flags);
+  const steps = vitePlusSteps(readVitePlusCheckSettings(setup), flags);
   const commands: (() => void)[] = [];
 
   if (steps.lint) {

@@ -10,6 +10,7 @@ import {
 import { eslintIgnoredFileArgs, toStylelintTargets } from "../linter-args";
 import type { VitePlusSetup } from "../linters/vite-plus-config";
 import {
+  readVitePlusCheckSettings,
   vitePlusFormatArgs,
   vitePlusLintArgs,
   vitePlusSteps,
@@ -313,6 +314,32 @@ const parseOxlintDiagnostics = (
   return diagnostics;
 };
 
+const runVitePlusFormatter = (
+  setup: VitePlusSetup,
+  files: string[],
+  flags: string[]
+): void => {
+  const result = spawnSync(
+    "vp",
+    vitePlusFormatArgs(setup, files, true, flags),
+    {
+      maxBuffer: PIPED_MAX_BUFFER,
+    }
+  );
+
+  if (result.status === 0) {
+    return;
+  }
+
+  const output = [result.stderr, result.stdout].filter(Boolean).join("\n");
+
+  if (output) {
+    process.stderr.write(`${output}\n`);
+  }
+
+  exitOnCommandFailure("vp fmt", result);
+};
+
 // Lint fixes first, then the formatter, matching the plain `fix` path: a
 // fixer can insert unformatted code and oxfmt is not a diagnostic source, so
 // a formatter-first pass would report "no issues" on a file that still fails
@@ -327,20 +354,26 @@ const parseOxlintDiagnostics = (
 const runOxlintPass = (
   files: string[],
   passthrough: string[],
-  vitePlus?: VitePlusSetup
+  vitePlus?: {
+    setup: VitePlusSetup;
+    settings: ReturnType<typeof readVitePlusCheckSettings>;
+  }
 ): Diagnostic[] => {
   const hasUnsafe = passthrough.includes("--unsafe");
   const filteredPassthrough = passthrough.filter((arg) => arg !== "--unsafe");
-  const steps = vitePlus ? vitePlusSteps(vitePlus, filteredPassthrough) : null;
+
+  const steps = vitePlus
+    ? vitePlusSteps(vitePlus.settings, filteredPassthrough)
+    : null;
+
+  const setup = vitePlus?.setup;
   const lintFlags = steps?.lintFlags ?? filteredPassthrough;
   const targets = toTargets(files, ".");
 
-  const lint = vitePlus ? "vp" : "oxlint";
+  const lint = setup ? "vp" : "oxlint";
 
   const argsForLint = (flags: string[]) =>
-    vitePlus
-      ? vitePlusLintArgs(vitePlus, flags, targets)
-      : [...flags, ...targets];
+    setup ? vitePlusLintArgs(setup, flags, targets) : [...flags, ...targets];
 
   if (!steps || steps.lint) {
     const fixArgs = argsForLint([
@@ -353,23 +386,9 @@ const runOxlintPass = (
     }
   }
 
-  if (vitePlus && steps?.format) {
-    const result = spawnSync(
-      "vp",
-      vitePlusFormatArgs(vitePlus, targets, true, steps.formatFlags),
-      { maxBuffer: PIPED_MAX_BUFFER }
-    );
-
-    if (result.status !== 0) {
-      const output = [result.stderr, result.stdout].filter(Boolean).join("\n");
-
-      if (output) {
-        process.stderr.write(`${output}\n`);
-      }
-
-      exitOnCommandFailure("vp fmt", result);
-    }
-  } else if (!vitePlus) {
+  if (setup && steps?.format) {
+    runVitePlusFormatter(setup, targets, steps.formatFlags);
+  } else if (!setup) {
     runPiped("oxfmt", ["--write", ...targets]);
   }
 
@@ -681,12 +700,21 @@ const linterAdapters = {
   oxlint: oxlintAdapter,
 } satisfies Record<Linter, LinterAdapter>;
 
-const vitePlusAdapter = (setup: VitePlusSetup): LinterAdapter => ({
-  fixAndCollect: (files, passthrough) =>
-    runOxlintPass(files, passthrough, setup),
-  name: "Vite+",
-  verify: (file, passthrough) => runOxlintPass([file], passthrough, setup),
-});
+const vitePlusAdapter = (setup: VitePlusSetup): LinterAdapter => {
+  let settings: ReturnType<typeof readVitePlusCheckSettings> | undefined;
+
+  const run = (files: string[], passthrough: string[]) => {
+    settings ??= readVitePlusCheckSettings(setup);
+
+    return runOxlintPass(files, passthrough, { settings, setup });
+  };
+
+  return {
+    fixAndCollect: run,
+    name: "Vite+",
+    verify: (file, passthrough) => run([file], passthrough),
+  };
+};
 
 export const getLinterAdapter = (
   linter: Linter,
