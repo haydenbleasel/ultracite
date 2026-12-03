@@ -371,7 +371,7 @@ describe("Vite+ check execution", () => {
   test("preserves the explicit formatter config when linting is disabled", () => {
     const spawn = spyOn(spawnSyncModule, "spawnSync")
       .mockClear()
-      .mockReturnValueOnce({ status: 0, stdout: "[true,true,false]" })
+      .mockReturnValueOnce({ status: 0, stdout: "[true,true,true]" })
       .mockReturnValue({ status: 0 });
 
     try {
@@ -389,6 +389,45 @@ describe("Vite+ check execution", () => {
           "--no-error-on-unmatched-pattern",
           "--config",
           "other.ts",
+          "src/test.ts",
+        ],
+        [
+          "lint",
+          "--config",
+          configPath,
+          "--no-error-on-unmatched-pattern",
+          "--type-check-only",
+          "src/test.ts",
+        ],
+      ]);
+    } finally {
+      spawn.mockRestore();
+    }
+  });
+
+  test("preserves the reporter and skips fixes in type-check-only mode", () => {
+    const spawn = spyOn(spawnSyncModule, "spawnSync")
+      .mockClear()
+      .mockReturnValueOnce({ status: 0, stdout: "[false,false,true]" })
+      .mockReturnValue({ status: 0 });
+
+    try {
+      runVitePlusCheck(
+        setup,
+        ["src/test.ts"],
+        ["-f", "json", "--fix-dangerously", "--fix-suggestions"],
+        {}
+      );
+
+      expect(spawn.mock.calls.slice(1).map(([, args]) => args)).toEqual([
+        [
+          "lint",
+          "--config",
+          configPath,
+          "--no-error-on-unmatched-pattern",
+          "--type-check-only",
+          "-f",
+          "json",
           "src/test.ts",
         ],
       ]);

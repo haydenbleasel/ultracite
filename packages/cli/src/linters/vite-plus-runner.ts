@@ -114,16 +114,17 @@ export const vitePlusSteps = (setup: VitePlusSetup, flags: string[]) => {
     );
   }
 
+  const lintFlags = noLint
+    ? flags.filter((flag) => flag === "--quiet" || flag === "--deny-warnings")
+    : flags.filter(
+        (flag) => flag !== "--no-fmt" && flag !== "--continue-on-error"
+      );
+
   return {
     format,
     formatFlags,
     lint: lint && !noLint,
-    lintFlags: flags.filter(
-      (flag) =>
-        flag !== "--no-fmt" &&
-        flag !== "--no-lint" &&
-        flag !== "--continue-on-error"
-    ),
+    lintFlags,
     typeCheck,
   };
 };
@@ -194,8 +195,12 @@ export const runVitePlusCheck = (
       run(vitePlusLintArgs(setup, [...mode, ...steps.lintFlags], files))
     );
   } else if (steps.typeCheck) {
+    const reportFlags = steps.lintFlags.filter(
+      (flag) => flag !== "--fix-suggestions"
+    );
+
     commands.push(() =>
-      run(vitePlusLintArgs(setup, ["--type-check-only"], files))
+      run(vitePlusLintArgs(setup, ["--type-check-only", ...reportFlags], files))
     );
   }
 
