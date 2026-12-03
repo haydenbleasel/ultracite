@@ -17,6 +17,7 @@ import {
 } from "../linters/vite-plus-runner";
 import { exitOnCommandFailure } from "../run-command";
 import { spawnSync } from "../spawn-sync";
+import type { SpawnSyncResult } from "../spawn-sync";
 import { findNearestFile, oxlintConfigNames } from "../utils";
 import type { Linter } from "../utils";
 import type { Diagnostic, LinterAdapter } from "./types";
@@ -314,20 +315,15 @@ const parseOxlintDiagnostics = (
   return diagnostics;
 };
 
-const runVitePlusFormatter = (
-  setup: VitePlusSetup,
-  files: string[],
-  flags: string[]
+const checkVitePlusFormatter = (
+  result: SpawnSyncResult | undefined,
+  diagnostics: Diagnostic[]
 ): void => {
-  const result = spawnSync(
-    "vp",
-    vitePlusFormatArgs(setup, files, true, flags),
-    {
-      maxBuffer: PIPED_MAX_BUFFER,
-    }
-  );
+  if (!result || result.status === 0) {
+    return;
+  }
 
-  if (result.status === 0) {
+  if (result.status !== null && diagnostics.some(({ fatal }) => fatal)) {
     return;
   }
 
@@ -386,13 +382,24 @@ const runOxlintPass = (
     }
   }
 
-  if (setup && steps?.format) {
-    runVitePlusFormatter(setup, targets, steps.formatFlags);
-  } else if (!setup) {
+  const formatResult =
+    setup && steps?.format
+      ? spawnSync(
+          "vp",
+          vitePlusFormatArgs(setup, targets, true, steps.formatFlags),
+          {
+            maxBuffer: PIPED_MAX_BUFFER,
+          }
+        )
+      : undefined;
+
+  if (!setup) {
     runPiped("oxfmt", ["--write", ...targets]);
   }
 
   if (steps && !steps.lint && !steps.typeCheck) {
+    checkVitePlusFormatter(formatResult, []);
+
     return [];
   }
 
@@ -407,7 +414,10 @@ const runOxlintPass = (
     ])
   );
 
-  return parseOxlintDiagnostics(stdout, lintFlags);
+  const diagnostics = parseOxlintDiagnostics(stdout, lintFlags);
+  checkVitePlusFormatter(formatResult, diagnostics);
+
+  return diagnostics;
 };
 
 const oxlintAdapter: LinterAdapter = {

@@ -93,6 +93,43 @@ describe("agent-fix linter adapters", () => {
     mock.restore();
   });
 
+  test("Vite+ agent fix reports a parse error after formatting fails", () => {
+    const spawn = mock((cmd: string, args: string[]) => {
+      if (cmd !== "vp") {
+        return { status: 0, stdout: "[true,true,false]" };
+      }
+
+      if (args[0] === "fmt") {
+        return { status: 2 };
+      }
+
+      return {
+        status: 1,
+        stdout:
+          '{"diagnostics":[{"filename":"src/bad.ts","message":"Unexpected token"}]}',
+      };
+    });
+
+    mock.module("../src/spawn-sync", () => ({ spawnSync: spawn }));
+
+    const dir = process.cwd();
+
+    const adapter = getLinterAdapter("oxlint", {
+      configPath: path.join(dir, "vite.config.ts"),
+      dir,
+      fmt: true,
+      lint: true,
+    });
+
+    expect(adapter.fixAndCollect(["src/bad.ts"], [])).toEqual([
+      expect.objectContaining({
+        fatal: true,
+        file: "src/bad.ts",
+        message: "Unexpected token",
+      }),
+    ]);
+  });
+
   test("reuses Vite+ check settings in each agent verification", () => {
     const spawn = mock((cmd: string, _args: string[]) => ({
       status: 0,
