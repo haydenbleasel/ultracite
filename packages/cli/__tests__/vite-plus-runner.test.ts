@@ -5,17 +5,25 @@ import process from "node:process";
 import { runVitePlusCheck } from "../src/linters/vite-plus-runner";
 import * as spawnSyncModule from "../src/spawn-sync";
 
-test("loads Vite+ check settings through a Bun subprocess", () => {
-  const runner = path.resolve(
-    import.meta.dir,
-    "../src/linters/vite-plus-runner.ts"
-  );
+test.each([
+  [{ typeAware: true, typeCheck: true }, true],
+  [{ typeAware: false, typeCheck: true }, false],
+  [{ typeCheck: true }, false],
+] as const)(
+  "loads Vite+ check settings for %j through Bun",
+  (options, typeCheck) => {
+    const runner = path.resolve(
+      import.meta.dir,
+      "../src/linters/vite-plus-runner.ts"
+    );
 
-  const result = globalThis.__realSpawnSync(
-    process.execPath,
-    [
-      "--eval",
-      `
+    const config = { check: { fmt: false }, lint: { options } };
+
+    const result = globalThis.__realSpawnSync(
+      process.execPath,
+      [
+        "--eval",
+        `
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -31,23 +39,24 @@ try {
   writeFileSync(join(pkg, "package.json"), '{"exports":"./index.mjs"}');
   writeFileSync(join(pkg, "index.mjs"),
     'import { pathToFileURL } from "node:url"; export const resolveConfigFromFile = async (file) => (await import(pathToFileURL(file).href)).default;');
-  writeFileSync(configPath, 'export default { check: { fmt: false }, lint: { options: { typeCheck: true } } };');
+  writeFileSync(configPath, 'export default ${JSON.stringify(config)};');
   console.log(JSON.stringify(readVitePlusCheckSettings({ configPath, dir })));
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }
 `,
-      "--",
-      runner,
-    ],
-    { stdio: "pipe" }
-  );
+        "--",
+        runner,
+      ],
+      { stdio: "pipe" }
+    );
 
-  expect(result).toMatchObject({
-    status: 0,
-    stdout: JSON.stringify({ fmt: false, lint: true, typeCheck: true }),
-  });
-});
+    expect(result).toMatchObject({
+      status: 0,
+      stdout: JSON.stringify({ fmt: false, lint: true, typeCheck }),
+    });
+  }
+);
 
 describe("Vite+ check execution", () => {
   const dir = process.cwd();

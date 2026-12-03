@@ -64,10 +64,11 @@ const checkSettings = z.tuple([z.boolean(), z.boolean(), z.boolean()]);
 const loadCheckSettings = `
 import { resolveConfigFromFile } from "vite-plus";
 const config = await resolveConfigFromFile(process.argv.at(-1));
+const options = config.lint?.options;
 console.log(JSON.stringify([
   config.check?.fmt !== false,
   config.check?.lint !== false,
-  config.lint?.options?.typeCheck === true,
+  options?.typeAware === true && options?.typeCheck === true,
 ]));
 `;
 
