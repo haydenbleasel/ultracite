@@ -70,6 +70,38 @@ console.log(JSON.stringify([
 ]));
 `;
 
+const noLintStepFlags = (flags: string[], typeCheck: boolean) => {
+  const formatFlags: string[] = [];
+  const lintFlags: string[] = [];
+  let reporterValue = false;
+
+  for (const flag of flags) {
+    if (reporterValue && !flag.startsWith("-")) {
+      lintFlags.push(flag);
+      reporterValue = false;
+      continue;
+    }
+
+    reporterValue = false;
+
+    if (flag === "--quiet" || flag === "--deny-warnings") {
+      lintFlags.push(flag);
+    } else if (
+      typeCheck &&
+      (flag === "--format" ||
+        flag.startsWith("--format=") ||
+        flag.startsWith("-f"))
+    ) {
+      lintFlags.push(flag);
+      reporterValue = flag === "--format" || flag === "-f";
+    } else if (!checkFlags.has(flag)) {
+      formatFlags.push(flag);
+    }
+  }
+
+  return { formatFlags, lintFlags };
+};
+
 export const vitePlusSteps = (setup: VitePlusSetup, flags: string[]) => {
   const result = spawnSync(
     process.execPath,
@@ -104,21 +136,20 @@ export const vitePlusSteps = (setup: VitePlusSetup, flags: string[]) => {
   const noLint = flags.includes("--no-lint");
   const format = fmt && !flags.includes("--no-fmt");
 
-  const formatFlags = noLint
-    ? flags.filter((flag) => !checkFlags.has(flag))
-    : [];
+  const { formatFlags, lintFlags } = noLint
+    ? noLintStepFlags(flags, typeCheck)
+    : {
+        formatFlags: [],
+        lintFlags: flags.filter(
+          (flag) => flag !== "--no-fmt" && flag !== "--continue-on-error"
+        ),
+      };
 
   if (!format && formatFlags.length > 0) {
     throw new UltraciteSetupError(
       `Cannot pass formatter arguments with formatting disabled: ${formatFlags.join(" ")}`
     );
   }
-
-  const lintFlags = noLint
-    ? flags.filter((flag) => flag === "--quiet" || flag === "--deny-warnings")
-    : flags.filter(
-        (flag) => flag !== "--no-fmt" && flag !== "--continue-on-error"
-      );
 
   return {
     format,
