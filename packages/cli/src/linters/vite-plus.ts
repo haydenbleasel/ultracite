@@ -12,6 +12,7 @@ import {
 import { toolchainPeerRanges } from "../dependencies";
 import {
   assertWritableProjectPath,
+  findStandaloneLinterConfig,
   VITE_CONFIG,
   writeProjectFile,
 } from "../utils";
@@ -614,11 +615,12 @@ export const vitePlusCompatibilityError = (dir: string): string | null => {
       .version;
 
     const range = toolchainPeerRanges[tool];
+    const source = direct ? "the project" : "Vite+";
 
     return version && satisfies(version, range)
       ? []
       : [
-          `${tool} ${version ?? "(missing)"} (requires ${range})${direct ? " from the project" : " from Vite+"}`,
+          `${tool} ${version ?? "(missing)"} (requires ${range}) from ${source}`,
         ];
   });
 
@@ -648,6 +650,14 @@ export const planVitePlusConfig = (lint: OxlintOptions, fmt: OxfmtOptions) => {
   if (effective && path.basename(effective) !== VITE_CONFIG) {
     throw new UltraciteSetupError(
       `Vite+ loads ${path.basename(effective)}. Init --vite-plus requires ${VITE_CONFIG} to be the active Vite config.`
+    );
+  }
+
+  const standalone = findStandaloneLinterConfig(dir);
+
+  if (standalone?.dir === dir && standalone.linter !== "oxlint") {
+    throw new UltraciteSetupError(
+      `${standalone.fileName} takes precedence over Vite+ for ultracite check and fix. Move or remove it before running init --vite-plus.`
     );
   }
 

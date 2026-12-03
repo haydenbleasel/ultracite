@@ -55,6 +55,8 @@ An interactive Oxlint setup offers the same choice when the project or workspace
 
 Use `vp check` and `vp check --fix` directly or through `ultracite check` and `ultracite fix`. In the same directory, Ultracite prefers the Vite+ config over standalone Oxlint configs, and prefers Biome or ESLint configs over Vite+. `ultracite doctor` checks the versions Vite+ resolves, including project-installed tools. Use `lint.overrides` for workspace-specific rules.
 
+If a Biome or ESLint config already exists in the project root, `init --vite-plus` reports the conflict before editing your Vite config.
+
 If `vp create` set up a pre-commit hook, it already runs `vp staged` and applies the merged config. To enable that hook in a new Git repository, run `git init` and `vp config` from the project root.
 
 ### Programmatic Usage

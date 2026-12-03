@@ -1,11 +1,35 @@
 import { describe, expect, test } from "bun:test";
 import path from "node:path";
+import process from "node:process";
 
 import {
   mergeVitePlusConfig,
+  planVitePlusConfig,
   vitePlusCompatibilityError,
 } from "../src/linters/vite-plus";
 import { mockFileSystem, restoreFileSystemMock } from "./mock-fs";
+
+test.each(["biome.json", "eslint.config.mjs"])(
+  "Vite+ init reports a root %s before merging presets",
+  (file) => {
+    const dir = process.cwd();
+
+    try {
+      mockFileSystem({
+        [path.join(dir, "package.json")]:
+          '{"devDependencies":{"vite-plus":"1.9.0"}}',
+        [path.join(dir, "vite.config.ts")]: "export default {};",
+        [path.join(dir, file)]: "{}",
+      });
+
+      expect(() => planVitePlusConfig({}, {})).toThrow(
+        `${file} takes precedence over Vite+`
+      );
+    } finally {
+      restoreFileSystemMock();
+    }
+  }
+);
 
 describe("Vite+ config merge", () => {
   test.each(["sharedOptions", "{ ...sharedOptions }"])(
