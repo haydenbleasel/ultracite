@@ -520,18 +520,20 @@ export const runAgentFix = async ({
     rmSync(tempDir, { force: true, recursive: true });
   }
 
-  if (diagnostics.some(({ fatal }) => fatal)) {
-    linterAdapter.retryFormatting?.(files, passthrough);
-  }
-
   // The command still fails on these: they're reported until a person fixes
   // or suppresses them. The count says the agent chose to leave them.
   const leftNote =
     totals.left > 0 ? ` ${totals.left} left for you to decide.` : "";
 
-  outro(
-    `Fixed ${totals.fixed} of ${diagnostics.length} issue${diagnostics.length === 1 ? "" : "s"} with ${agentAdapter.label}.${leftNote}`
-  );
+  try {
+    if (diagnostics.some(({ fatal }) => fatal)) {
+      linterAdapter.retryFormatting?.(files, passthrough);
+    }
+  } finally {
+    outro(
+      `Fixed ${totals.fixed} of ${diagnostics.length} issue${diagnostics.length === 1 ? "" : "s"} with ${agentAdapter.label}.${leftNote}`
+    );
+  }
 
   if (totals.remaining > 0) {
     throw new LinterExitError(linterAdapter.name, 1);
