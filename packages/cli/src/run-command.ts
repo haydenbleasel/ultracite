@@ -1,6 +1,5 @@
 import { UltraciteSetupError } from "./config-resolution";
-import { spawnSync } from "./spawn-sync";
-import type { SpawnSyncOptions, SpawnSyncResult } from "./spawn-sync";
+import type { SpawnSyncResult } from "./spawn-sync";
 
 export const NO_LINTER_CONFIG_MESSAGE =
   "No linter configuration found. Run `ultracite init` to set up a linter.";
@@ -75,31 +74,4 @@ export const runSteps = (steps: (() => void)[]): void => {
   if (firstFailure) {
     throw firstFailure;
   }
-};
-
-export const runVitePlusCheck = (
-  files: string[],
-  passthrough: string[],
-  options: SpawnSyncOptions,
-  fix = false
-) => {
-  const args = [
-    "check",
-    "--continue-on-error",
-    "--no-error-on-unmatched-pattern",
-  ];
-
-  if (fix) {
-    args.push(passthrough.includes("--unsafe") ? "--fix-dangerously" : "--fix");
-  }
-
-  return spawnSync(
-    "vp",
-    [
-      ...args,
-      ...passthrough.filter((arg) => !fix || arg !== "--unsafe"),
-      ...files,
-    ],
-    options
-  );
 };

@@ -4,6 +4,7 @@ import {
   buildUnresolvableBiomeConfigMessage,
   findUnresolvableBiomeConfig,
   UltraciteSetupError,
+  detectToolchain,
 } from "../config-resolution";
 import {
   eslintIgnoredFileArgs,
@@ -12,12 +13,11 @@ import {
   toOxlintTargets,
   toStylelintTargets,
 } from "../linter-args";
-import { detectToolchain } from "../linters/vite-plus-config";
+import { runVitePlusCheck } from "../linters/vite-plus-runner";
 import {
   exitOnCommandFailure,
   NO_LINTER_CONFIG_MESSAGE,
   runSteps,
-  runVitePlusCheck,
   STYLELINT_MISSING_MESSAGE,
 } from "../run-command";
 import { spawnSync } from "../spawn-sync";
@@ -147,10 +147,9 @@ export const check = (
   );
 
   if (vitePlus) {
-    exitOnCommandFailure(
-      "Vite+",
-      runVitePlusCheck(normalizedFiles, passthrough, { stdio: "inherit" })
-    );
+    runVitePlusCheck(vitePlus, normalizedFiles, passthrough, {
+      stdio: "inherit",
+    });
 
     return;
   }

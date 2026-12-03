@@ -8,6 +8,7 @@ import {
   buildUnresolvableBiomeConfigMessage,
   findUnresolvableBiomeConfig,
   UltraciteSetupError,
+  detectToolchain,
 } from "../config-resolution";
 import type { HookReport } from "../hook-input";
 import {
@@ -18,13 +19,12 @@ import {
   toStylelintTargets,
 } from "../linter-args";
 import type { FixAgent } from "../linter-args";
-import { detectToolchain } from "../linters/vite-plus-config";
+import { runVitePlusCheck } from "../linters/vite-plus-runner";
 import {
   exitOnCommandFailure,
   LinterExitError,
   NO_LINTER_CONFIG_MESSAGE,
   runSteps,
-  runVitePlusCheck,
   STYLELINT_MISSING_MESSAGE,
 } from "../run-command";
 import { spawnSync } from "../spawn-sync";
@@ -472,20 +472,18 @@ export const fix = (
   if (agent) {
     const options = { agent, files: normalizedFiles, linter, passthrough };
 
-    return runAgentFix(vitePlus ? { ...options, vitePlus: true } : options);
+    return runAgentFix(vitePlus ? { ...options, vitePlus } : options);
   }
 
   const runFixes = (io: FixIo): void => {
     if (vitePlus) {
-      const result = runVitePlusCheck(
-        normalizedFiles,
-        passthrough,
-        { stdio: io.stdio },
-        true
-      );
-
-      io.collected?.push(...[result.stdout, result.stderr].filter(printed));
-      exitOnCommandFailure("Vite+", result);
+      runVitePlusCheck(vitePlus, normalizedFiles, passthrough, {
+        fix: true,
+        stdio: io.stdio,
+        onResult: (result) => {
+          io.collected?.push(...[result.stdout, result.stderr].filter(printed));
+        },
+      });
     } else {
       runLinterFixes(linter, normalizedFiles, passthrough, io);
     }

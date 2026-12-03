@@ -6,7 +6,6 @@ import { any as findUpAny } from "empathic/find";
 import { findWorkspacesRoot } from "find-workspaces";
 
 import { readPackageJsonSync } from "../schemas";
-import { detectLinter } from "../utils";
 import {
   arrayEntries,
   identifierName,
@@ -17,6 +16,19 @@ import {
 import type { ConfigEntry, ConfigModule, ConfigObject } from "./config-module";
 
 export const VITE_CONFIG = "vite.config.ts";
+
+const viteConfigNames = [
+  "vite.config.js",
+  "vite.config.mjs",
+  VITE_CONFIG,
+  "vite.config.cjs",
+  "vite.config.mts",
+  "vite.config.cts",
+];
+
+export const viteConfigFile = (dir: string): string | null =>
+  findUpAny(viteConfigNames, { cwd: dir, last: dir }) ?? null;
+
 export const VITE_PLUS = "vite-plus";
 export const OXFMT_PRESET = "ultracite/oxfmt";
 export const OXLINT_CORE_PRESET = "ultracite/oxlint/core";
@@ -56,8 +68,11 @@ interface StaticViteConfig {
   object: ConfigObject;
 }
 
-export const readViteConfig = (source: string): StaticViteConfig | null => {
-  const parsed = parseConfigModule(source);
+export const readViteConfig = (
+  source: string,
+  readCallbacks = false
+): StaticViteConfig | null => {
+  const parsed = parseConfigModule(source, { readCallbacks });
 
   if (parsed.kind !== "module" || !parsed.module.object) {
     return null;
@@ -89,8 +104,17 @@ export const readViteConfig = (source: string): StaticViteConfig | null => {
   return { fmt, lint, module, object: parsed.module.object };
 };
 
+export const vitePlusLintConfig = (source: string): ConfigModule | null => {
+  const config = readViteConfig(source, true);
+  const lint = objectExpression(config?.lint?.value ?? null);
+
+  return config && lint
+    ? { ...config.module, ...objectEntries(source, lint) }
+    : null;
+};
+
 export const vitePlusPresetUsage = (source: string) => {
-  const config = readViteConfig(source);
+  const config = readViteConfig(source, true);
 
   if (!config) {
     return null;
@@ -128,6 +152,7 @@ export const vitePlusPresetUsage = (source: string) => {
 };
 
 export interface VitePlusSetup {
+  configPath: string;
   dir: string;
   fmt: boolean;
   lint: boolean;
@@ -136,36 +161,32 @@ export interface VitePlusSetup {
 export const detectVitePlus = (
   startDir = process.cwd()
 ): VitePlusSetup | null => {
-  const config = findUpAny([VITE_CONFIG], { cwd: startDir });
+  const nearest = findUpAny(viteConfigNames, { cwd: startDir });
 
-  if (!config) {
+  if (!nearest) {
     return null;
   }
 
-  const dir = vitePlusWorkspaceRoot(startDir) ?? path.dirname(config);
+  const workspace = vitePlusWorkspaceRoot(startDir);
+  const configPath = workspace ? viteConfigFile(workspace) : nearest;
+
+  if (!configPath) {
+    return null;
+  }
+
+  const dir = path.dirname(configPath);
 
   if (!declaresVitePlus(dir)) {
     return null;
   }
 
   try {
-    const presets = vitePlusPresetUsage(
-      readFileSync(path.join(dir, VITE_CONFIG), "utf-8")
-    );
+    const presets = vitePlusPresetUsage(readFileSync(configPath, "utf-8"));
 
     return presets && (presets.lint || presets.fmt)
-      ? { dir, ...presets }
+      ? { configPath, dir, ...presets }
       : null;
   } catch {
     return null;
   }
-};
-
-export const detectToolchain = () => {
-  const standalone = detectLinter();
-
-  const vitePlus =
-    standalone === null || standalone === "oxlint" ? detectVitePlus() : null;
-
-  return { linter: vitePlus ? ("oxlint" as const) : standalone, vitePlus };
 };

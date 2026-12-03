@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import path from "node:path";
 import process from "node:process";
 
 import { satisfies } from "semver";
@@ -20,7 +21,7 @@ import {
 } from "./config-module";
 import type { ConfigEntry, ConfigModule, ConfigObject } from "./config-module";
 import { getOxfmtFrameworkEntries } from "./oxfmt";
-import { renderEmbeddedOxlint } from "./oxlint";
+import { oxlintSelectionStatements, renderEmbeddedOxlint } from "./oxlint";
 import {
   declaresVitePlus,
   OXFMT_PRESET,
@@ -28,6 +29,7 @@ import {
   readViteConfig,
   VITE_CONFIG,
   VITE_PLUS,
+  viteConfigFile,
   vitePlusWorkspaceRoot,
 } from "./vite-plus-config";
 
@@ -130,11 +132,110 @@ const objectText = (properties: string[]): string =>
     "    "
   )}\n  }`;
 
+const jsPluginsPreset = "ultracite/oxlint/js-plugins";
+
+const importsPluginHelper = (module: ConfigModule, name: string): boolean =>
+  module.imports.some(
+    ({ source, namedSpecifiers, typeOnly }) =>
+      source === jsPluginsPreset &&
+      !typeOnly &&
+      namedSpecifiers.some(
+        ({ imported, local }) => imported === name && local === name
+      )
+  );
+
+const removeEntry = (source: string, entry: ConfigEntry): Edit => {
+  const comma = /^[\t ]*,/u.exec(source.slice(entry.end));
+
+  return {
+    start: entry.start,
+    end: entry.end + (comma?.[0].length ?? 0),
+    text: "",
+  };
+};
+
+const managedPluginList = (
+  entry: ConfigEntry,
+  module: ConfigModule
+): boolean => {
+  const code = entry.valueText?.replaceAll(/\s/gu, "") ?? "";
+
+  if (!/^(?:\w+\.jsPlugins|\[(?:\.\.\.\w+\.jsPlugins,?)+\])$/u.test(code)) {
+    return false;
+  }
+
+  const managedNames = new Set([
+    ...oxlintSelectionStatements(module).flatMap(
+      ({ declaredNames }) => declaredNames
+    ),
+    ...module.imports.flatMap(({ source, defaultLocal, typeOnly }) =>
+      !typeOnly &&
+      defaultLocal &&
+      [
+        jsPluginsPreset,
+        "ultracite/oxlint/shadcn",
+        "ultracite/oxlint/landmines",
+      ].includes(source)
+        ? [defaultLocal]
+        : []
+    ),
+  ]);
+
+  return [...code.matchAll(/(?<name>\w+)\.jsPlugins/gu)].every(
+    ({ groups }) => groups?.name !== undefined && managedNames.has(groups.name)
+  );
+};
+
+const settingsEdits = (
+  source: string,
+  settings: ConfigEntry | undefined,
+  module: ConfigModule,
+  addSettings: boolean
+): Edit[] => {
+  if (
+    !settings?.value ||
+    (settings.valueText === "jsPluginSettings" && addSettings)
+  ) {
+    return [];
+  }
+
+  const object = objectExpression(settings.value);
+  const helper = importsPluginHelper(module, "jsPluginSettings");
+
+  const spread =
+    object &&
+    objectEntries(source, object).entries.find(
+      ({ spreadOf }) => helper && spreadOf === "jsPluginSettings"
+    );
+
+  if (addSettings) {
+    if (spread) {
+      return [];
+    }
+
+    return object
+      ? prepend(source, object, ["...jsPluginSettings"])
+      : [
+          replace(
+            settings.value,
+            `{ ...jsPluginSettings, ...(${settings.valueText}) }`
+          ),
+        ];
+  }
+
+  if (helper && settings.valueText === "jsPluginSettings") {
+    return [removeEntry(source, settings)];
+  }
+
+  return spread ? [removeEntry(source, spread)] : [];
+};
+
 const lintEdits = (
   source: string,
   object: ConfigObject,
   entries: ConfigEntry[],
-  { defaults, extendsEntries, userJsPlugins }: RenderedLint,
+  { defaults, extendsEntries }: RenderedLint,
+  module: ConfigModule,
   typeAware?: boolean
 ): Edit[] => {
   const byKey = new Map(entries.map((entry) => [entry.key, entry]));
@@ -159,14 +260,18 @@ const lintEdits = (
 
   const jsPlugins = byKey.get("jsPlugins");
 
-  if (
-    !userJsPlugins &&
-    defaults.jsPlugins &&
-    jsPlugins?.value &&
-    jsPlugins.valueText !== defaults.jsPlugins
-  ) {
-    edits.push(replace(jsPlugins.value, defaults.jsPlugins));
+  if (jsPlugins && managedPluginList(jsPlugins, module)) {
+    edits.push(removeEntry(source, jsPlugins));
   }
+
+  edits.push(
+    ...settingsEdits(
+      source,
+      byKey.get("settings"),
+      module,
+      defaults.settings !== null
+    )
+  );
 
   const options = objectExpression(byKey.get("options")?.value ?? null);
 
@@ -319,6 +424,82 @@ const moduleEdits = (
   return edits;
 };
 
+const withoutUnusedPluginHelpers = (source: string): string | null => {
+  const parsed = readViteConfig(source);
+
+  if (!parsed) {
+    return null;
+  }
+
+  const { module } = parsed;
+
+  const referenced = new Set([
+    ...module.entries.flatMap(({ names }) => names),
+    ...module.statements.flatMap(({ names }) => names),
+  ]);
+
+  const unusedSelections = new Set(
+    oxlintSelectionStatements(module).filter(
+      ({ declaredNames }) => !declaredNames.some((name) => referenced.has(name))
+    )
+  );
+
+  const keptNames = new Set([
+    ...module.entries.flatMap(({ names }) => names),
+    ...module.statements.flatMap((statement) =>
+      unusedSelections.has(statement) ? [] : statement.names
+    ),
+  ]);
+
+  const edits = [...unusedSelections].map((statement) =>
+    replace(statement, "")
+  );
+
+  for (const item of module.imports) {
+    if (item.source !== jsPluginsPreset || item.typeOnly) {
+      continue;
+    }
+
+    const named = item.namedSpecifiers.filter(
+      ({ imported, local }) =>
+        imported !== local ||
+        (imported !== "selectJsPlugins" && imported !== "jsPluginSettings") ||
+        keptNames.has(local)
+    );
+
+    if (named.length !== item.namedSpecifiers.length) {
+      edits.push(
+        replace(
+          { start: item.start, end: item.declarationEnd },
+          named.length > 0 || item.defaultLocal
+            ? renderImport(
+                item.source,
+                named.map(({ text }) => text),
+                item.defaultLocal
+              )
+            : ""
+        )
+      );
+    }
+  }
+
+  return applyEdits(source, edits);
+};
+
+const applyEdits = (source: string, edits: Edit[]): string => {
+  const eol = source.includes("\r\n") ? "\r\n" : "\n";
+
+  return edits
+    .toSorted((left, right) => right.start - left.start)
+    .reduce(
+      (text, { start, end, text: replacement }) =>
+        text.slice(0, start) +
+        replacement.replaceAll(/\r?\n/gu, eol) +
+        text.slice(end),
+      source
+    );
+};
+
 export const mergeVitePlusConfig = (
   source: string,
   lintOptions: OxlintOptions,
@@ -383,25 +564,14 @@ export const mergeVitePlusConfig = (
           lintObject,
           lintEntries.entries,
           rendered,
+          module,
           lintOptions.typeAware
         )
       : []),
     ...format.edits,
   ];
 
-  const eol = source.includes("\r\n") ? "\r\n" : "\n";
-
-  const updated = edits
-    .toSorted((left, right) => right.start - left.start)
-    .reduce(
-      (text, { start, end, text: replacement }) =>
-        text.slice(0, start) +
-        replacement.replaceAll(/\r?\n/gu, eol) +
-        text.slice(end),
-      source
-    );
-
-  return readViteConfig(updated) ? updated : null;
+  return withoutUnusedPluginHelpers(applyEdits(source, edits));
 };
 
 export const vitePlusCompatibilityError = (dir: string): string | null => {
@@ -412,16 +582,22 @@ export const vitePlusCompatibilityError = (dir: string): string | null => {
   }
 
   const incompatible = (["oxlint", "oxfmt"] as const).flatMap((tool) => {
-    const version = findPackageDependency(tool, installed)?.manifest.version;
+    const direct = findInstalledPackage(tool, dir);
+
+    const version = (direct ?? findPackageDependency(tool, installed))?.manifest
+      .version;
+
     const range = toolchainPeerRanges[tool];
 
     return version && satisfies(version, range)
       ? []
-      : [`${tool} ${version ?? "(missing)"} (requires ${range})`];
+      : [
+          `${tool} ${version ?? "(missing)"} (requires ${range})${direct ? " from the project" : " from Vite+"}`,
+        ];
   });
 
   return incompatible.length > 0
-    ? `Vite+ bundles incompatible tools: ${incompatible.join(", ")}. Upgrade Vite+ to use these Ultracite presets.`
+    ? `Vite+ resolves incompatible tools: ${incompatible.join(", ")}. Update the project dependency or Vite+ and retry.`
     : null;
 };
 
@@ -438,6 +614,14 @@ export const planVitePlusConfig = (lint: OxlintOptions, fmt: OxfmtOptions) => {
   if (!declaresVitePlus(dir)) {
     throw new UltraciteSetupError(
       "Declare vite-plus in your project or workspace before running init --vite-plus."
+    );
+  }
+
+  const effective = viteConfigFile(dir);
+
+  if (effective && path.basename(effective) !== VITE_CONFIG) {
+    throw new UltraciteSetupError(
+      `Vite+ loads ${path.basename(effective)}. Init --vite-plus requires ${VITE_CONFIG} to be the active Vite config.`
     );
   }
 

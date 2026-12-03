@@ -5,6 +5,7 @@ import path from "node:path";
 import { intro, outro, spinner } from "@clack/prompts";
 
 import type { FixAgent } from "../linter-args";
+import type { VitePlusSetup } from "../linters/vite-plus-config";
 import { LinterExitError } from "../run-command";
 import type { Linter } from "../utils";
 import { agentAdapters, assertAgentAvailable } from "./agents";
@@ -39,7 +40,7 @@ export interface AgentFixOptions {
   files: string[];
   linter: Linter;
   passthrough: string[];
-  vitePlus?: boolean;
+  vitePlus?: VitePlusSetup;
 }
 
 const groupByFile = (diagnostics: Diagnostic[]): FileGroup[] => {
@@ -426,7 +427,7 @@ export const runAgentFix = async ({
   files,
   linter,
   passthrough,
-  vitePlus = false,
+  vitePlus,
 }: AgentFixOptions): Promise<void> => {
   const agentAdapter = agentAdapters[agent];
   const linterAdapter = getLinterAdapter(linter, vitePlus);

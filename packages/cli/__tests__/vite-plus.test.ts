@@ -1,7 +1,13 @@
 import { describe, expect, test } from "bun:test";
+import path from "node:path";
 
-import { mergeVitePlusConfig } from "../src/linters/vite-plus";
+import { detectToolchain } from "../src/config-resolution";
+import {
+  mergeVitePlusConfig,
+  vitePlusCompatibilityError,
+} from "../src/linters/vite-plus";
 import { vitePlusPresetUsage } from "../src/linters/vite-plus-config";
+import { mockFileSystem, restoreFileSystemMock } from "./mock-fs";
 
 describe("Vite+ config merge", () => {
   test("preserves Vite settings, project overrides and preset aliases on reruns", () => {
@@ -95,6 +101,73 @@ export default defineConfig({
     expect(mergeVitePlusConfig(merged, {}, {})).toBe(merged);
   });
 
+  test("preserves project JS plugins and adds settings for React Doctor", () => {
+    const source = `
+import localLint from "./lint.local";
+
+export default {
+  lint: {
+    jsPlugins: localLint.jsPlugins,
+    settings: { react: { version: "19" } },
+  },
+};
+`;
+
+    const merged = mergeVitePlusConfig(
+      source,
+      {
+        jsPlugins: ["oxlint-plugin-react-doctor"],
+      },
+      {}
+    );
+
+    expect(merged).toContain("jsPlugins: localLint.jsPlugins");
+    expect(merged).toContain(
+      'settings: { ...jsPluginSettings, react: { version: "19" } }'
+    );
+  });
+
+  test("a plain rerun does not recover a superseded generated plugin selection", () => {
+    const first = mergeVitePlusConfig(
+      "export default {};",
+      {
+        jsPlugins: ["oxlint-plugin-react-doctor"],
+      },
+      {}
+    );
+
+    if (!first) {
+      throw new Error("expected a config with React Doctor");
+    }
+
+    const updated = mergeVitePlusConfig(
+      first,
+      { jsPlugins: ["anti-slop"] },
+      {}
+    );
+
+    if (!updated) {
+      throw new Error("expected a config with anti-slop");
+    }
+
+    expect(updated).not.toContain("selectJsPlugins");
+    expect(updated).not.toContain("jsPluginSettings");
+    expect(updated).toContain("extends: [core, antiSlop]");
+    expect(mergeVitePlusConfig(updated, {}, {})).toBe(updated);
+  });
+
+  test("recognizes a manually configured callback without rewriting it", () => {
+    const source = `
+import core from "ultracite/oxlint/core";
+import fmt from "ultracite/oxfmt";
+
+export default () => ({ lint: { extends: [core] }, fmt });
+`;
+
+    expect(vitePlusPresetUsage(source)).toEqual({ fmt: true, lint: true });
+    expect(mergeVitePlusConfig(source, {}, {})).toBeNull();
+  });
+
   test.each([
     "export default defineConfig(() => ({ lint: {} }));",
     "export default { ...shared, lint: {} };",
@@ -112,5 +185,75 @@ export default { lint: { rules: {} }, fmt: { /* ...fmt */ } };
 `;
 
     expect(vitePlusPresetUsage(source)).toEqual({ fmt: false, lint: false });
+  });
+});
+
+describe("Vite+ toolchain discovery", () => {
+  const workspace = path.resolve("workspace");
+  const project = path.join(workspace, "project");
+
+  const config = `
+import core from "ultracite/oxlint/core";
+import fmt from "ultracite/oxfmt";
+export default { lint: { extends: [core] }, fmt };
+`;
+
+  test("uses the nearest active config and honors Vite's filename precedence", () => {
+    const files = {
+      [path.join(workspace, "biome.json")]: "{}",
+      [path.join(project, "package.json")]:
+        '{"devDependencies":{"vite-plus":"catalog:"}}',
+      [path.join(project, "vite.config.ts")]: config,
+    };
+
+    try {
+      mockFileSystem(files);
+      expect(detectToolchain(project)).toEqual({
+        linter: "oxlint",
+        vitePlus: {
+          configPath: path.join(project, "vite.config.ts"),
+          dir: project,
+          fmt: true,
+          lint: true,
+        },
+      });
+
+      mockFileSystem({
+        ...files,
+        [path.join(project, "vite.config.js")]: "export default {};",
+      });
+      expect(detectToolchain(project)).toEqual({
+        linter: "biome",
+        vitePlus: null,
+      });
+    } finally {
+      restoreFileSystemMock();
+    }
+  });
+
+  test("validates a project tool override ahead of the Vite+ dependency", () => {
+    const vitePlus = path.join(project, "node_modules", "vite-plus");
+
+    const files = {
+      [path.join(vitePlus, "package.json")]: '{"version":"1.9.0"}',
+      [path.join(vitePlus, "node_modules", "oxfmt", "package.json")]:
+        '{"version":"0.81.0"}',
+      [path.join(vitePlus, "node_modules", "oxlint", "package.json")]:
+        '{"version":"1.96.0"}',
+    };
+
+    try {
+      mockFileSystem(files);
+      expect(vitePlusCompatibilityError(project)).toBeNull();
+
+      mockFileSystem({
+        ...files,
+        [path.join(project, "node_modules", "oxlint", "package.json")]:
+          '{"version":"1.94.0"}',
+      });
+      expect(vitePlusCompatibilityError(project)).toContain("oxlint 1.94.0");
+    } finally {
+      restoreFileSystemMock();
+    }
   });
 });

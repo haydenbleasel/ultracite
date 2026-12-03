@@ -8,6 +8,11 @@ import {
   UltraciteSetupError,
 } from "../config-resolution";
 import { eslintIgnoredFileArgs, toStylelintTargets } from "../linter-args";
+import type { VitePlusSetup } from "../linters/vite-plus-config";
+import {
+  vitePlusFormatArgs,
+  vitePlusLintArgs,
+} from "../linters/vite-plus-runner";
 import { spawnSync } from "../spawn-sync";
 import { findNearestFile, oxlintConfigNames } from "../utils";
 import type { Linter } from "../utils";
@@ -320,7 +325,7 @@ const parseOxlintDiagnostics = (
 const runOxlintPass = (
   files: string[],
   passthrough: string[],
-  vitePlus = false
+  vitePlus?: VitePlusSetup
 ): Diagnostic[] => {
   const hasUnsafe = passthrough.includes("--unsafe");
   const filteredPassthrough = passthrough.filter((arg) => arg !== "--unsafe");
@@ -328,41 +333,32 @@ const runOxlintPass = (
 
   const lint = vitePlus ? "vp" : "oxlint";
 
-  const lintPrefix = vitePlus
-    ? ["lint", "--no-error-on-unmatched-pattern"]
-    : [];
+  const argsForLint = (flags: string[]) =>
+    vitePlus
+      ? vitePlusLintArgs(vitePlus, flags, targets)
+      : [...flags, ...targets];
 
-  const fixArgs = [
-    ...lintPrefix,
+  const fixArgs = argsForLint([
     hasUnsafe ? "--fix-dangerously" : "--fix",
     ...filteredPassthrough,
-    ...targets,
-  ];
+  ]);
 
   if (runPipedCommand(lint, fixArgs).status !== 0) {
     runPiped(lint, fixArgs);
   }
 
   if (vitePlus) {
-    runPiped("vp", [
-      "fmt",
-      "--write",
-      "--no-error-on-unmatched-pattern",
-      ...targets,
-    ]);
+    runPiped("vp", vitePlusFormatArgs(vitePlus, targets, true));
   } else {
     runPiped("oxfmt", ["--write", ...targets]);
   }
 
   // The JSON reporter goes after the passthrough so a user-supplied format
   // flag can't override it and break the parser.
-  const stdout = runPiped(lint, [
-    ...lintPrefix,
-    ...filteredPassthrough,
-    "-f",
-    "json",
-    ...targets,
-  ]);
+  const stdout = runPiped(
+    lint,
+    argsForLint([...filteredPassthrough, "-f", "json"])
+  );
 
   return parseOxlintDiagnostics(stdout, filteredPassthrough);
 };
@@ -657,14 +653,15 @@ const linterAdapters = {
   oxlint: oxlintAdapter,
 } satisfies Record<Linter, LinterAdapter>;
 
-const vitePlusAdapter: LinterAdapter = {
+const vitePlusAdapter = (setup: VitePlusSetup): LinterAdapter => ({
   fixAndCollect: (files, passthrough) =>
-    runOxlintPass(files, passthrough, true),
+    runOxlintPass(files, passthrough, setup),
   name: "Vite+",
-  verify: (file, passthrough) => runOxlintPass([file], passthrough, true),
-};
+  verify: (file, passthrough) => runOxlintPass([file], passthrough, setup),
+});
 
 export const getLinterAdapter = (
   linter: Linter,
-  vitePlus = false
-): LinterAdapter => (vitePlus ? vitePlusAdapter : linterAdapters[linter]);
+  vitePlus?: VitePlusSetup
+): LinterAdapter =>
+  vitePlus ? vitePlusAdapter(vitePlus) : linterAdapters[linter];

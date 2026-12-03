@@ -17,7 +17,7 @@ import type { PackageManager, PackageManagerName } from "nypm";
 import packageJson from "../package.json" with { type: "json" };
 import { AGENTS_FILE, getAgentChoices, writeAgentFiles } from "./agents";
 import { detectAstroMajorVersions } from "./astro-version";
-import { UltraciteSetupError } from "./config-resolution";
+import { detectToolchain, UltraciteSetupError } from "./config-resolution";
 import { agents as agentTable } from "./data/agents";
 import { editors } from "./data/editors";
 import { hooks as hookIntegrations } from "./data/hooks";
@@ -76,7 +76,6 @@ import {
   addEslintPeerOverrides,
   biomeConfigNames,
   detectFrameworks,
-  detectLinter,
   eslintConfigNames,
   editPackageJson,
   exists,
@@ -1370,7 +1369,7 @@ const selectLinter = async (
 
   // A project that already has a linter keeps it, so re-running init to add
   // agents or editors doesn't migrate the project to another linter.
-  const defaultLinter = detectLinter() ?? "oxlint";
+  const defaultLinter = detectToolchain().linter ?? "oxlint";
 
   // Only Oxlint runs JS plugins, so --js-plugins settles the question. On a
   // project that uses another linter it's a mistake to report, not a reason
@@ -1853,10 +1852,11 @@ const confirmTsConfigUpdates = async (
 };
 
 const confirmProjectChanges = async (
-  { linter, typeAware }: InitializeSelections,
+  { linter, typeAware, vitePlus }: InitializeSelections,
   interactive: boolean
 ): Promise<ProjectChanges> => ({
-  removeStaleSetup: await confirmStaleSetupRemoval(linter, interactive),
+  removeStaleSetup:
+    !vitePlus && (await confirmStaleSetupRemoval(linter, interactive)),
   tsconfigUpdates: await confirmTsConfigUpdates(typeAware, interactive),
 });
 
@@ -2004,7 +2004,7 @@ const setupLinting = async ({
 
   // check and fix run the linter whose config is nearest, Biome before
   // ESLint before Oxlint in one folder, so a kept config can win.
-  const active = changes.removeStaleSetup ? linter : detectLinter();
+  const active = changes.removeStaleSetup ? linter : detectToolchain().linter;
 
   if (active && active !== linter) {
     log.warn(

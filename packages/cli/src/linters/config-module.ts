@@ -21,6 +21,8 @@ export interface ImportSpecifierText {
 }
 
 export interface ModuleImport {
+  start: number;
+  declarationEnd: number;
   end: number;
   defaultLocal: string | null;
   namedSpecifiers: ImportSpecifierText[];
@@ -45,6 +47,8 @@ export interface ModuleStatement {
 }
 
 export interface ConfigEntry {
+  start: number;
+  end: number;
   leading: string;
   comment: string | null;
   identifier: string | null;
@@ -515,6 +519,8 @@ const readEntry = (
   const start = leadingStart(node, afterLine);
 
   return {
+    start: node.start ?? start,
+    end: node.end ?? start,
     leading: source.slice(start, node.start ?? start),
     comment: sameLineComment(source, node, next),
     identifier: unwrapped.type === "Identifier" ? unwrapped.name : null,
@@ -582,11 +588,35 @@ type ConfigExport = Pick<
   "callee" | "container" | "danglingComments" | "entries" | "object"
 >;
 
+const returnedExpression = (node: ASTNode): ASTNode => {
+  if (
+    node.type !== "ArrowFunctionExpression" &&
+    node.type !== "FunctionExpression" &&
+    node.type !== "FunctionDeclaration"
+  ) {
+    return node;
+  }
+
+  if (node.body.type !== "BlockStatement") {
+    return unwrapExpression(node.body);
+  }
+
+  const [statement] = node.body.body;
+
+  return node.body.body.length === 1 &&
+    statement?.type === "ReturnStatement" &&
+    statement.argument
+    ? unwrapExpression(statement.argument)
+    : node;
+};
+
 const readConfigExport = (
   source: string,
-  declaration: ASTNode
+  declaration: ASTNode,
+  readCallbacks: boolean
 ): ConfigExport | null => {
-  const node = unwrapExpression(declaration);
+  const expression = unwrapExpression(declaration);
+  const node = readCallbacks ? returnedExpression(expression) : expression;
 
   if (node.type === "ObjectExpression" || node.type === "ArrayExpression") {
     return {
@@ -604,10 +634,12 @@ const readConfigExport = (
   const callee = textOf(source, node.callee);
   const [onlyArgument] = node.arguments;
 
-  const argument =
+  const input =
     node.arguments.length === 1 && onlyArgument
       ? unwrapExpression(onlyArgument)
       : null;
+
+  const argument = input && readCallbacks ? returnedExpression(input) : input;
 
   if (
     argument?.type === "ObjectExpression" ||
@@ -672,6 +704,8 @@ const readImport = (
 
   return {
     defaultLocal,
+    start: node.start ?? 0,
+    declarationEnd: node.end ?? 0,
     end: findSameLineComment(node, next)?.end ?? node.end ?? 0,
     namedSpecifiers,
     namespaceLocal,
@@ -797,7 +831,10 @@ export const readModuleStrings = (source: string): string[] | null => {
   return strings;
 };
 
-export const parseConfigModule = (source: string): ParsedConfigModule => {
+export const parseConfigModule = (
+  source: string,
+  { readCallbacks = false } = {}
+): ParsedConfigModule => {
   const program = parseProgram(source);
 
   if (program?.type !== "Program") {
@@ -816,7 +853,7 @@ export const parseConfigModule = (source: string): ParsedConfigModule => {
     if (node.type === "ImportDeclaration") {
       imports.push(readImport(source, node, afterLine, next));
     } else if (node.type === "ExportDefaultDeclaration") {
-      configExport = readConfigExport(source, node.declaration);
+      configExport = readConfigExport(source, node.declaration, readCallbacks);
       exportStart = node.start ?? 0;
     } else {
       statements.push(readStatement(source, node, afterLine, next));
@@ -835,7 +872,6 @@ export const parseConfigModule = (source: string): ParsedConfigModule => {
   };
 };
 
-// The text of a node that is an identifier, or null.
 export const objectExpression = (node: ASTNode | null): ConfigObject | null => {
   const unwrapped = node ? unwrapExpression(node) : null;
 

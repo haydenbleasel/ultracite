@@ -11,6 +11,7 @@ import { agentAdapters, assertAgentAvailable } from "../agent-fix/agents";
 import {
   findInstalledPackage,
   UltraciteSetupError,
+  detectToolchain,
 } from "../config-resolution";
 import type { InstalledPackage } from "../config-resolution";
 import {
@@ -29,7 +30,7 @@ import {
 import type { FixAgent } from "../linter-args";
 import { addMissingBiomeJsxRuntime } from "../linters/biome";
 import { addMissingOxlintEnv } from "../linters/oxlint";
-import { detectToolchain } from "../linters/vite-plus-config";
+import type { VitePlusSetup } from "../linters/vite-plus-config";
 import {
   getRootInstallOptions,
   installFailedError,
@@ -180,7 +181,8 @@ const collectProjectDependencyNames = async (): Promise<Set<string>> => {
 export const getToolchainPackages = (
   linter: Linter,
   projectDependencies: ReadonlySet<string>,
-  configuredFrameworks: ReadonlySet<string> = new Set()
+  configuredFrameworks: ReadonlySet<string> = new Set(),
+  vitePlus = false
 ): string[] => {
   const packages = new Map<string, string>();
 
@@ -220,15 +222,16 @@ export const getToolchainPackages = (
     }
 
     case "oxlint": {
-      // Mirrors init: the ranges this release was verified against.
-      packages.set("oxlint", OXLINT_TOOLCHAIN_DEV_DEPENDENCIES.oxlint);
-      packages.set("oxfmt", OXLINT_TOOLCHAIN_DEV_DEPENDENCIES.oxfmt);
+      if (!vitePlus) {
+        packages.set("oxlint", OXLINT_TOOLCHAIN_DEV_DEPENDENCIES.oxlint);
+        packages.set("oxfmt", OXLINT_TOOLCHAIN_DEV_DEPENDENCIES.oxfmt);
 
-      if (projectDependencies.has("oxlint-tsgolint")) {
-        packages.set(
-          "oxlint-tsgolint",
-          OXLINT_TOOLCHAIN_DEV_DEPENDENCIES["oxlint-tsgolint"]
-        );
+        if (projectDependencies.has("oxlint-tsgolint")) {
+          packages.set(
+            "oxlint-tsgolint",
+            OXLINT_TOOLCHAIN_DEV_DEPENDENCIES["oxlint-tsgolint"]
+          );
+        }
       }
 
       for (const [name, version] of [
@@ -387,7 +390,8 @@ const overrideEslintPeers = async (
 const syncToolchain = async (
   linter: Linter,
   installOptions: InstallOptions,
-  packageManager: PackageManager
+  packageManager: PackageManager,
+  vitePlus?: VitePlusSetup
 ): Promise<void> => {
   // A JS plugin the Oxlint config loads counts as used even when package.json
   // doesn't list it (another package or a monorepo root brought it in), so
@@ -395,7 +399,9 @@ const syncToolchain = async (
   const projectDependencies = await collectProjectDependencyNames();
 
   if (linter === "oxlint") {
-    for (const plugin of getConfiguredOxlintJsPlugins()) {
+    for (const plugin of vitePlus
+      ? getConfiguredOxlintJsPlugins(vitePlus)
+      : getConfiguredOxlintJsPlugins()) {
       projectDependencies.add(plugin);
     }
   }
@@ -403,8 +409,13 @@ const syncToolchain = async (
   const packages = getToolchainPackages(
     linter,
     projectDependencies,
-    linter === "eslint" ? getConfiguredEslintFrameworks() : new Set()
+    linter === "eslint" ? getConfiguredEslintFrameworks() : new Set(),
+    Boolean(vitePlus)
   );
+
+  if (packages.length === 0) {
+    return;
+  }
 
   await overrideEslintPeers(packageManager, packages);
 
@@ -475,13 +486,7 @@ const updateConfiguration = async (
   return true;
 };
 
-const syncStandaloneConfig = async (
-  linter: Linter,
-  installOptions: InstallOptions,
-  packageManager: PackageManager
-): Promise<void> => {
-  await syncToolchain(linter, installOptions, packageManager);
-
+const syncStandaloneConfig = async (linter: Linter): Promise<void> => {
   // Configs init wrote before it declared `env` lint without the globals two
   // security rules depend on, and nothing fails to say so.
   const envConfig = linter === "oxlint" ? await addMissingOxlintEnv() : null;
@@ -563,8 +568,15 @@ export const upgrade = async (
     }
   }
 
+  await syncToolchain(
+    linter,
+    installOptions,
+    packageManager,
+    vitePlus ?? undefined
+  );
+
   if (!vitePlus) {
-    await syncStandaloneConfig(linter, installOptions, packageManager);
+    await syncStandaloneConfig(linter);
   }
 
   const configurationUpdated = await updateConfiguration(linter, options.agent);

@@ -7,8 +7,14 @@ import { exports as resolvePackageExports } from "resolve.exports";
 import type { Package } from "resolve.exports";
 import { z } from "zod";
 
+import { detectVitePlus } from "./linters/vite-plus-config";
 import { biomeConfigSchema } from "./schemas";
-import { biomeConfigNames, exists } from "./utils";
+import {
+  biomeConfigNames,
+  detectLinter,
+  exists,
+  findStandaloneLinterConfig,
+} from "./utils";
 import type { Linter } from "./utils";
 
 const PACKAGE_NAME = "ultracite";
@@ -333,3 +339,17 @@ export const buildUnresolvableBiomeConfigMessage = (
     "Biome loads that config from your project's node_modules, so Ultracite has to be installed there — running the CLI through npx/bunx doesn't install it.",
     "Add it as a dev dependency (e.g. `npm install --save-dev ultracite`) and try again.",
   ].join(" ");
+
+export const detectToolchain = (startDir = process.cwd()) => {
+  const vitePlus = detectVitePlus(startDir);
+
+  if (vitePlus) {
+    const standalone = findStandaloneLinterConfig(startDir);
+
+    if (!standalone || standalone.dir.length <= vitePlus.dir.length) {
+      return { linter: "oxlint" as const, vitePlus };
+    }
+  }
+
+  return { linter: detectLinter(startDir), vitePlus: null };
+};

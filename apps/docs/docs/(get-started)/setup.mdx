@@ -53,7 +53,7 @@ npx ultracite init --vite-plus --yes
 
 An interactive Oxlint setup offers the same choice when the project or workspace declares `vite-plus`. Init checks the installed Vite+ toolchain, adds your selected presets under `lint` and `fmt`, and keeps existing project settings. Rerunning init recognizes the integrated setup. For a config that exports a function or computes its lint or format settings, add the presets manually.
 
-Use `vp check` and `vp check --fix` directly or through `ultracite check` and `ultracite fix`. `ultracite doctor` checks the versions bundled by Vite+. Use `lint.overrides` for workspace-specific rules.
+Use `vp check` and `vp check --fix` directly or through `ultracite check` and `ultracite fix`. Ultracite prefers the integrated Vite+ config when another linter config is in the same directory. `ultracite doctor` checks the versions Vite+ resolves, including project-installed tools. Use `lint.overrides` for workspace-specific rules.
 
 If `vp create` set up a pre-commit hook, it already runs `vp staged` and applies the merged config. To enable that hook in a new Git repository, run `git init` and `vp config` from the project root.
 

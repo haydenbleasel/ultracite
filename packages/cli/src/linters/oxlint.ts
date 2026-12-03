@@ -646,7 +646,6 @@ ${renderEntries(properties, extras.danglingComments)}`,
     extendsEntries: allExtends,
     presetImports,
     selection: pluginSelection,
-    userJsPlugins: extras.overrides.jsPlugins !== undefined,
   };
 };
 
@@ -1180,19 +1179,22 @@ interface LoadedPresets {
 // init can read the file (otherwise from its imports), including the presets
 // its own entries extend through a const or an `import * as`, and with a
 // `selectJsPlugins` of the project's own not counted as a selection.
-const readLoadedPresets = (contents: string): LoadedPresets => {
+const readLoadedPresets = (
+  contents: string,
+  embedded?: ConfigModule
+): LoadedPresets => {
   const parsed = parseConfigModule(contents);
 
-  const existing =
-    parsed.kind === "module"
-      ? readExistingConfig(contents, parsed.module)
-      : null;
+  const config = embedded ?? (parsed.kind === "module" ? parsed.module : null);
+  const existing = config ? readExistingConfig(contents, config) : null;
 
   return {
-    jsPlugins: parseExistingJsPlugins(
-      contents,
-      existing?.extras.reservedIdentifiers.has("selectJsPlugins")
-    ),
+    jsPlugins: embedded
+      ? readActiveOxlintSelection(contents, embedded)
+      : parseExistingJsPlugins(
+          contents,
+          existing?.extras.reservedIdentifiers.has("selectJsPlugins")
+        ),
     presets: existing
       ? [...existing.presets, ...existing.reached]
       : findPresetReferences(contents),
@@ -1228,9 +1230,14 @@ const readConfigStrings = (contents: string): string[] => {
  * Ultracite, so it never appears here.
  */
 export const findLoadedJsPlugins = (
-  contents: string
+  contents: string,
+  embedded?: ConfigModule
 ): Exclude<OxlintJsPlugin, typeof antiSlopPreset>[] => {
-  const { jsPlugins: selection, presets } = readLoadedPresets(contents);
+  const { jsPlugins: selection, presets } = readLoadedPresets(
+    contents,
+    embedded
+  );
+
   const loaded = new Set<OxlintJsPlugin>(selection);
   const strings = readConfigStrings(contents);
 
@@ -1579,6 +1586,43 @@ const planUpdate = (
   };
 };
 
+export const oxlintSelectionStatements = (config: ConfigModule) => {
+  const importsSelection = config.imports.some(
+    ({ source, namedSpecifiers, typeOnly }) =>
+      source === jsPluginsPath &&
+      !typeOnly &&
+      namedSpecifiers.some(
+        ({ imported, local }) =>
+          imported === "selectJsPlugins" && local === imported
+      )
+  );
+
+  return importsSelection
+    ? config.statements.filter(
+        ({ initCallee, declaredNames }) =>
+          initCallee === "selectJsPlugins" &&
+          declaredNames.length === 1 &&
+          GENERATED_SELECTION_RE.test(declaredNames[0] ?? "")
+      )
+    : [];
+};
+
+const readActiveOxlintSelection = (source: string, config: ConfigModule) => {
+  const extendsNode = config.entries.find(
+    ({ key }) => key === "extends"
+  )?.value;
+
+  const active = new Set(
+    arrayEntries(source, extendsNode ?? null)?.flatMap(({ names }) => names)
+  );
+
+  return oxlintSelectionStatements(config).flatMap(({ declaredNames, text }) =>
+    declaredNames.some((name) => active.has(name))
+      ? parseExistingJsPlugins(text)
+      : []
+  );
+};
+
 export const renderEmbeddedOxlint = (
   source: string,
   config: ConfigModule,
@@ -1597,10 +1641,7 @@ export const renderEmbeddedOxlint = (
   const plan = planUpdate(
     {
       existing,
-      jsPlugins: parseExistingJsPlugins(
-        source,
-        existing.extras.reservedIdentifiers.has("selectJsPlugins")
-      ),
+      jsPlugins: readActiveOxlintSelection(source, config),
       kind: "config",
       replaced: false,
     },
@@ -1613,13 +1654,15 @@ export const renderEmbeddedOxlint = (
     return null;
   }
 
-  return renderOxlintConfig(
+  const rendered = renderOxlintConfig(
     plan.newExtends,
     plan.jsPlugins,
     existing.extras,
     plan.addTypeAware,
     plan.bindings
   );
+
+  return { ...rendered, defaults: { ...rendered.defaults, jsPlugins: null } };
 };
 
 // What update warns when it leaves a config unchanged.
