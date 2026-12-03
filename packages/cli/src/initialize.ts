@@ -52,7 +52,10 @@ import { oxlint } from "./linters/oxlint";
 import { prettier } from "./linters/prettier";
 import { stylelint } from "./linters/stylelint";
 import { planVitePlusConfig, writeVitePlusConfig } from "./linters/vite-plus";
-import { declaresVitePlus, VITE_CONFIG } from "./linters/vite-plus-config";
+import {
+  declaresVitePlus,
+  hasVitePlusPreCommit,
+} from "./linters/vite-plus-config";
 import {
   getRootInstallOptions,
   installFailedError,
@@ -82,6 +85,7 @@ import {
   prettierConfigNames,
   stylelintConfigNames,
   updatePackageJson,
+  VITE_CONFIG,
 } from "./utils";
 import { parseWorkspaceFrameworks } from "./workspace-frameworks";
 import type { WorkspaceFrameworks } from "./workspace-frameworks";
@@ -1694,7 +1698,7 @@ const selectIntegrations = async (
     return opts.integrations;
   }
 
-  if (!interactive || (vitePlus && exists(".vite-hooks/pre-commit"))) {
+  if (!interactive || (vitePlus && hasVitePlusPreCommit())) {
     return [];
   }
 

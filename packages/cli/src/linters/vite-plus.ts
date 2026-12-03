@@ -10,7 +10,11 @@ import {
   UltraciteSetupError,
 } from "../config-resolution";
 import { toolchainPeerRanges } from "../dependencies";
-import { assertWritableProjectPath, writeProjectFile } from "../utils";
+import {
+  assertWritableProjectPath,
+  VITE_CONFIG,
+  writeProjectFile,
+} from "../utils";
 import {
   arrayEntries,
   identifierName,
@@ -27,7 +31,6 @@ import {
   OXFMT_PRESET,
   presetAliases,
   readViteConfig,
-  VITE_CONFIG,
   VITE_PLUS,
   viteConfigFile,
   vitePlusWorkspaceRoot,

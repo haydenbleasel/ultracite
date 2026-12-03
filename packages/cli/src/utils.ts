@@ -442,6 +442,17 @@ export const oxfmtConfigNames = [
   ".oxfmtrc.jsonc",
 ] as const;
 
+export const VITE_CONFIG = "vite.config.ts";
+
+export const viteConfigNames = [
+  "vite.config.js",
+  "vite.config.mjs",
+  VITE_CONFIG,
+  "vite.config.cjs",
+  "vite.config.mts",
+  "vite.config.cts",
+];
+
 export interface EsmConfigPaths {
   // Both forms exist, which the tools refuse to load; nothing can be written.
   conflict: boolean;

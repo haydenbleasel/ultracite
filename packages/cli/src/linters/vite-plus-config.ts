@@ -6,6 +6,7 @@ import { any as findUpAny } from "empathic/find";
 import { findWorkspacesRoot } from "find-workspaces";
 
 import { readPackageJsonSync } from "../schemas";
+import { exists, viteConfigNames } from "../utils";
 import {
   arrayEntries,
   identifierName,
@@ -15,19 +16,11 @@ import {
 } from "./config-module";
 import type { ConfigEntry, ConfigModule, ConfigObject } from "./config-module";
 
-export const VITE_CONFIG = "vite.config.ts";
-
-const viteConfigNames = [
-  "vite.config.js",
-  "vite.config.mjs",
-  VITE_CONFIG,
-  "vite.config.cjs",
-  "vite.config.mts",
-  "vite.config.cts",
-];
-
 export const viteConfigFile = (dir: string): string | null =>
   findUpAny(viteConfigNames, { cwd: dir, last: dir }) ?? null;
+
+export const hasVitePlusPreCommit = (): boolean =>
+  exists(".vite-hooks/pre-commit");
 
 export const VITE_PLUS = "vite-plus";
 export const OXFMT_PRESET = "ultracite/oxfmt";
