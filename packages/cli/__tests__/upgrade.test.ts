@@ -250,6 +250,22 @@ const hasStorybook = (packages: string[]): boolean =>
   packages.some((pkg) => pkg.startsWith("storybook@"));
 
 describe("getToolchainPackages", () => {
+  test("Vite+ upgrades only Oxc tools declared by the project", async () => {
+    const { getToolchainPackages } = await loadUpgrade();
+
+    expect(
+      getToolchainPackages("oxlint", new Set(["vite-plus"]), new Set(), true)
+    ).toEqual([]);
+    expect(
+      getToolchainPackages(
+        "oxlint",
+        new Set(["vite-plus", "oxlint"]),
+        new Set(),
+        true
+      )
+    ).toEqual([`oxlint@${OXLINT_TOOLCHAIN_DEV_DEPENDENCIES.oxlint}`]);
+  });
+
   test("biome installs the pinned Biome release", async () => {
     const { getToolchainPackages } = await loadUpgrade();
 

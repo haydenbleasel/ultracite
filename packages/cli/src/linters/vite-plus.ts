@@ -101,9 +101,8 @@ const prepend = (
       ? leadingSpace(source.slice(lineStart))
       : outerIndent + (outerIndent.includes("\t") ? "\t" : "  ");
 
-  const suffix = /^\r?\n/u.test(content)
-    ? ""
-    : `\n${content ? indent : outerIndent}`;
+  const nextIndent = content ? indent : outerIndent;
+  const suffix = /^\r?\n/u.test(content) ? "" : `\n${nextIndent}`;
 
   return [
     {
@@ -146,12 +145,19 @@ const importsPluginHelper = (module: ConfigModule, name: string): boolean =>
 
 const removeEntry = (source: string, entry: ConfigEntry): Edit => {
   const comma = /^[\t ]*,/u.exec(source.slice(entry.end));
+  const end = entry.end + (comma?.[0].length ?? 0);
+  const start = entry.start - entry.leading.length;
+  const lineStart = source.lastIndexOf("\n", start - 1) + 1;
 
-  return {
-    start: entry.start,
-    end: entry.end + (comma?.[0].length ?? 0),
-    text: "",
-  };
+  const lineEnd = /^[\t ]*(?:\/\/[^\r\n]*)?(?:\r?\n|$)/u.exec(
+    source.slice(end)
+  );
+
+  if (lineEnd && source.slice(lineStart, start).trim() === "") {
+    return { start: lineStart, end: end + lineEnd[0].length, text: "" };
+  }
+
+  return { start, end, text: "" };
 };
 
 const managedPluginList = (
@@ -273,15 +279,32 @@ const lintEdits = (
     )
   );
 
-  const options = objectExpression(byKey.get("options")?.value ?? null);
+  const optionsEntry = byKey.get("options");
 
-  if (typeAware && options) {
+  if (typeAware && optionsEntry) {
+    const options = objectExpression(optionsEntry.value);
+
+    const error =
+      "Cannot enable type-aware linting in vite.config.ts: lint.options must be an object literal with static keys. Set lint.options.typeAware to true manually.";
+
+    if (!options) {
+      throw new UltraciteSetupError(error);
+    }
+
     const { entries: optionsEntries } = objectEntries(source, options);
+    const existing = optionsEntries.findLast(({ key }) => key === "typeAware");
 
-    if (
-      staticKeys(optionsEntries) &&
-      !optionsEntries.some(({ key }) => key === "typeAware")
-    ) {
+    if (existing?.valueText === "true" && optionsEntries.at(-1) === existing) {
+      return edits;
+    }
+
+    if (!staticKeys(optionsEntries)) {
+      throw new UltraciteSetupError(error);
+    }
+
+    if (existing?.value && existing.valueText !== "true") {
+      edits.push(replace(existing.value, "true"));
+    } else if (!existing) {
       edits.push(...prepend(source, options, ["typeAware: true"]));
     }
   }
@@ -424,6 +447,20 @@ const moduleEdits = (
   return edits;
 };
 
+const applyEdits = (source: string, edits: Edit[]): string => {
+  const eol = source.includes("\r\n") ? "\r\n" : "\n";
+
+  return edits
+    .toSorted((left, right) => right.start - left.start)
+    .reduce(
+      (text, { start, end, text: replacement }) =>
+        text.slice(0, start) +
+        replacement.replaceAll(/\r?\n/gu, eol) +
+        text.slice(end),
+      source
+    );
+};
+
 const withoutUnusedPluginHelpers = (source: string): string | null => {
   const parsed = readViteConfig(source);
 
@@ -484,20 +521,6 @@ const withoutUnusedPluginHelpers = (source: string): string | null => {
   }
 
   return applyEdits(source, edits);
-};
-
-const applyEdits = (source: string, edits: Edit[]): string => {
-  const eol = source.includes("\r\n") ? "\r\n" : "\n";
-
-  return edits
-    .toSorted((left, right) => right.start - left.start)
-    .reduce(
-      (text, { start, end, text: replacement }) =>
-        text.slice(0, start) +
-        replacement.replaceAll(/\r?\n/gu, eol) +
-        text.slice(end),
-      source
-    );
 };
 
 export const mergeVitePlusConfig = (

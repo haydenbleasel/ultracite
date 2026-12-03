@@ -1,3 +1,10 @@
+import path from "node:path";
+import process from "node:process";
+
+import { parse } from "jsonc-parser";
+import { z } from "zod";
+
+import { UltraciteSetupError } from "../config-resolution";
 import { exitOnCommandFailure, runSteps } from "../run-command";
 import { spawnSync } from "../spawn-sync";
 import type { SpawnSyncOptions, SpawnSyncResult } from "../spawn-sync";
@@ -40,15 +47,86 @@ export const vitePlusLintArgs = (
 export const vitePlusFormatArgs = (
   setup: VitePlusSetup,
   files: string[],
-  fix: boolean
+  fix: boolean,
+  flags: string[] = []
 ): string[] => [
   "fmt",
-  "--config",
-  setup.configPath,
+  ...(hasConfigFlag(flags) ? [] : ["--config", setup.configPath]),
   fix ? "--write" : "--check",
   unmatched,
+  ...flags,
   ...files,
 ];
+
+const checkSettings = z.tuple([z.boolean(), z.boolean(), z.boolean()]);
+
+const loadCheckSettings = `
+import { resolveConfigFromFile } from "vite-plus";
+const config = await resolveConfigFromFile(process.argv.at(-1));
+console.log(JSON.stringify([
+  config.check?.fmt !== false,
+  config.check?.lint !== false,
+  config.lint?.options?.typeCheck === true,
+]));
+`;
+
+export const vitePlusSteps = (setup: VitePlusSetup, flags: string[]) => {
+  const result = spawnSync(
+    process.execPath,
+    [
+      "--input-type=module",
+      "--eval",
+      loadCheckSettings,
+      "--",
+      setup.configPath,
+    ],
+    { cwd: setup.dir, stdio: "pipe" }
+  );
+
+  if (result.status !== 0) {
+    const detail =
+      result.stderr || result.error?.message || "Config loading failed.";
+
+    throw new UltraciteSetupError(
+      `Could not read Vite+ check settings: ${detail}`
+    );
+  }
+
+  const settings = checkSettings.safeParse(
+    parse(result.stdout?.trimEnd().split("\n").at(-1) ?? "")
+  );
+
+  if (!settings.success) {
+    throw new UltraciteSetupError("Vite+ returned invalid check settings.");
+  }
+
+  const [fmt, lint, typeCheck] = settings.data;
+  const noLint = flags.includes("--no-lint");
+  const format = fmt && !flags.includes("--no-fmt");
+
+  const formatFlags = noLint
+    ? flags.filter((flag) => !checkFlags.has(flag))
+    : [];
+
+  if (!format && formatFlags.length > 0) {
+    throw new UltraciteSetupError(
+      `Cannot pass formatter arguments with formatting disabled: ${formatFlags.join(" ")}`
+    );
+  }
+
+  return {
+    format,
+    formatFlags,
+    lint: lint && !noLint,
+    lintFlags: flags.filter(
+      (flag) =>
+        flag !== "--no-fmt" &&
+        flag !== "--no-lint" &&
+        flag !== "--continue-on-error"
+    ),
+    typeCheck,
+  };
+};
 
 interface VitePlusRunOptions extends SpawnSyncOptions {
   fix?: boolean;
@@ -79,46 +157,57 @@ export const runVitePlusCheck = (
       !(applyFix && flag === "--unsafe")
   );
 
-  const run = (args: string[]): void => {
-    const result = spawnSync("vp", args, options);
+  const run = (args: string[], cwd?: string): void => {
+    const result = spawnSync("vp", args, cwd ? { ...options, cwd } : options);
     onResult?.(result);
     exitOnCommandFailure("Vite+", result);
   };
 
-  if (
-    flags.every((flag) => checkFlags.has(flag)) ||
-    flags.includes("--no-lint")
-  ) {
-    run([
-      "check",
-      "--continue-on-error",
-      unmatched,
-      ...mode,
-      ...flags.filter(
-        (flag) =>
-          checkFlags.has(flag) &&
-          flag !== "--continue-on-error" &&
-          flag !== unmatched
-      ),
-      ...files,
-    ]);
+  if (flags.every((flag) => checkFlags.has(flag))) {
+    const targets =
+      process.cwd() === setup.dir
+        ? files
+        : (files.length > 0 ? files : ["."]).map((file) => path.resolve(file));
+
+    run(
+      [
+        "check",
+        "--continue-on-error",
+        unmatched,
+        ...mode,
+        ...flags.filter(
+          (flag) => flag !== "--continue-on-error" && flag !== unmatched
+        ),
+        ...targets,
+      ],
+      setup.dir
+    );
 
     return;
   }
 
-  const lintFlags = flags.filter(
-    (flag) => flag !== "--no-fmt" && flag !== "--continue-on-error"
-  );
+  const steps = vitePlusSteps(setup, flags);
+  const commands: (() => void)[] = [];
 
-  const lint = () =>
-    run(vitePlusLintArgs(setup, [...mode, ...lintFlags], files));
-
-  if (flags.includes("--no-fmt")) {
-    lint();
-
-    return;
+  if (steps.lint) {
+    commands.push(() =>
+      run(vitePlusLintArgs(setup, [...mode, ...steps.lintFlags], files))
+    );
+  } else if (steps.typeCheck) {
+    commands.push(() =>
+      run(vitePlusLintArgs(setup, ["--type-check-only"], files))
+    );
   }
 
-  const format = () => run(vitePlusFormatArgs(setup, files, applyFix));
-  runSteps(applyFix ? [lint, format] : [format, lint]);
+  if (steps.format) {
+    commands.push(() =>
+      run(vitePlusFormatArgs(setup, files, applyFix, steps.formatFlags))
+    );
+  }
+
+  if (commands.length === 0) {
+    throw new UltraciteSetupError("No Vite+ checks are enabled.");
+  }
+
+  runSteps(applyFix ? commands : commands.toReversed());
 };

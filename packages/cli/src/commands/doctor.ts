@@ -984,8 +984,10 @@ const getChecksForLinter = (linter: Linter): CheckEntry[] => {
 // ---------------------------------------------------------------------------
 
 const checkVitePlus = (setup: VitePlusSetup): DiagnosticCheck[] => {
-  const compatibility = vitePlusCompatibilityError(process.cwd());
+  const compatibility = vitePlusCompatibilityError(setup.dir);
   const configName = path.basename(setup.configPath);
+  const complete = setup.lint && setup.fmt;
+  const missing = setup.lint ? "fmt" : "lint";
 
   return [
     checkToolInstallation("vp", true),
@@ -997,12 +999,11 @@ const checkVitePlus = (setup: VitePlusSetup): DiagnosticCheck[] => {
       status: compatibility ? "fail" : "pass",
     },
     {
-      message:
-        setup.lint && setup.fmt
-          ? `${configName} applies the Ultracite lint and fmt presets.`
-          : `${configName} is missing the Ultracite ${setup.lint ? "fmt" : "lint"} preset. Run ultracite init --vite-plus.`,
+      message: complete
+        ? `${configName} applies the Ultracite lint and fmt presets.`
+        : `${configName} is missing the Ultracite ${missing} preset. Run ultracite init --vite-plus.`,
       name: "Vite+ configuration",
-      status: setup.lint && setup.fmt ? "pass" : "fail",
+      status: complete ? "pass" : "fail",
     },
     checkUltraciteDependency("oxlint", setup.dir),
     ...(checkPluginVersions("oxlint", setup) ?? []),

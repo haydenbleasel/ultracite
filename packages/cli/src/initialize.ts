@@ -52,11 +52,7 @@ import { oxlint } from "./linters/oxlint";
 import { prettier } from "./linters/prettier";
 import { stylelint } from "./linters/stylelint";
 import { planVitePlusConfig, writeVitePlusConfig } from "./linters/vite-plus";
-import {
-  detectVitePlus,
-  declaresVitePlus,
-  VITE_CONFIG,
-} from "./linters/vite-plus-config";
+import { declaresVitePlus, VITE_CONFIG } from "./linters/vite-plus-config";
 import {
   getRootInstallOptions,
   installFailedError,
@@ -1729,7 +1725,7 @@ const selectVitePlus = async (
     return false;
   }
 
-  if (opts.vitePlus || detectVitePlus()) {
+  if (opts.vitePlus || detectToolchain().vitePlus?.dir === process.cwd()) {
     return true;
   }
 
@@ -2004,7 +2000,7 @@ const setupLinting = async ({
 
   // check and fix run the linter whose config is nearest, Biome before
   // ESLint before Oxlint in one folder, so a kept config can win.
-  const active = changes.removeStaleSetup ? linter : detectToolchain().linter;
+  const { linter: active } = detectToolchain();
 
   if (active && active !== linter) {
     log.warn(

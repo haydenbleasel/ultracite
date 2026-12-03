@@ -12,6 +12,7 @@ import type { VitePlusSetup } from "../linters/vite-plus-config";
 import {
   vitePlusFormatArgs,
   vitePlusLintArgs,
+  vitePlusSteps,
 } from "../linters/vite-plus-runner";
 import { spawnSync } from "../spawn-sync";
 import { findNearestFile, oxlintConfigNames } from "../utils";
@@ -329,6 +330,8 @@ const runOxlintPass = (
 ): Diagnostic[] => {
   const hasUnsafe = passthrough.includes("--unsafe");
   const filteredPassthrough = passthrough.filter((arg) => arg !== "--unsafe");
+  const steps = vitePlus ? vitePlusSteps(vitePlus, filteredPassthrough) : null;
+  const lintFlags = steps?.lintFlags ?? filteredPassthrough;
   const targets = toTargets(files, ".");
 
   const lint = vitePlus ? "vp" : "oxlint";
@@ -338,29 +341,42 @@ const runOxlintPass = (
       ? vitePlusLintArgs(vitePlus, flags, targets)
       : [...flags, ...targets];
 
-  const fixArgs = argsForLint([
-    hasUnsafe ? "--fix-dangerously" : "--fix",
-    ...filteredPassthrough,
-  ]);
+  if (!steps || steps.lint) {
+    const fixArgs = argsForLint([
+      hasUnsafe ? "--fix-dangerously" : "--fix",
+      ...lintFlags,
+    ]);
 
-  if (runPipedCommand(lint, fixArgs).status !== 0) {
-    runPiped(lint, fixArgs);
+    if (runPipedCommand(lint, fixArgs).status !== 0) {
+      runPiped(lint, fixArgs);
+    }
   }
 
-  if (vitePlus) {
-    runPiped("vp", vitePlusFormatArgs(vitePlus, targets, true));
-  } else {
+  if (vitePlus && steps?.format) {
+    runPiped(
+      "vp",
+      vitePlusFormatArgs(vitePlus, targets, true, steps.formatFlags)
+    );
+  } else if (!vitePlus) {
     runPiped("oxfmt", ["--write", ...targets]);
+  }
+
+  if (steps && !steps.lint && !steps.typeCheck) {
+    return [];
   }
 
   // The JSON reporter goes after the passthrough so a user-supplied format
   // flag can't override it and break the parser.
   const stdout = runPiped(
     lint,
-    argsForLint([...filteredPassthrough, "-f", "json"])
+    argsForLint([
+      ...(steps && !steps.lint ? ["--type-check-only"] : lintFlags),
+      "-f",
+      "json",
+    ])
   );
 
-  return parseOxlintDiagnostics(stdout, filteredPassthrough);
+  return parseOxlintDiagnostics(stdout, lintFlags);
 };
 
 const oxlintAdapter: LinterAdapter = {

@@ -600,29 +600,26 @@ export const findNearestFile = (
   };
 };
 
-export const findStandaloneLinterConfig = (startDir = process.cwd()) =>
-  findNearestFile(
+export const findStandaloneLinterConfig = (startDir = process.cwd()) => {
+  const found = findNearestFile(
     [...biomeConfigNames, ...eslintConfigNames, ...oxlintConfigNames],
     startDir
   );
-
-export const detectLinter = (startDir = process.cwd()): Linter | null => {
-  // Precedence is per-directory: the nearest directory wins, and within a
-  // directory Biome beats ESLint beats Oxlint — the concatenated name list
-  // preserves that order at every level of the walk.
-  const found = findStandaloneLinterConfig(startDir);
 
   if (!found) {
     return null;
   }
 
   if (biomeConfigNames.some((name) => name === found.fileName)) {
-    return "biome";
+    return { ...found, linter: "biome" as const };
   }
 
   if (eslintConfigNames.some((name) => name === found.fileName)) {
-    return "eslint";
+    return { ...found, linter: "eslint" as const };
   }
 
-  return "oxlint";
+  return { ...found, linter: "oxlint" as const };
 };
+
+export const detectLinter = (startDir = process.cwd()): Linter | null =>
+  findStandaloneLinterConfig(startDir)?.linter ?? null;

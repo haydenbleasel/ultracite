@@ -162,8 +162,10 @@ const resolvePackageManager = async (
   return normalizePackageManager(detected);
 };
 
-const collectProjectDependencyNames = async (): Promise<Set<string>> => {
-  const pkg = await readPackageJson();
+const collectProjectDependencyNames = async (
+  manifest?: string
+): Promise<Set<string>> => {
+  const pkg = await readPackageJson(manifest);
 
   return new Set([
     ...Object.keys(pkg?.dependencies ?? {}),
@@ -222,15 +224,14 @@ export const getToolchainPackages = (
     }
 
     case "oxlint": {
-      if (!vitePlus) {
-        packages.set("oxlint", OXLINT_TOOLCHAIN_DEV_DEPENDENCIES.oxlint);
-        packages.set("oxfmt", OXLINT_TOOLCHAIN_DEV_DEPENDENCIES.oxfmt);
-
-        if (projectDependencies.has("oxlint-tsgolint")) {
-          packages.set(
-            "oxlint-tsgolint",
-            OXLINT_TOOLCHAIN_DEV_DEPENDENCIES["oxlint-tsgolint"]
-          );
+      for (const [name, version] of Object.entries(
+        OXLINT_TOOLCHAIN_DEV_DEPENDENCIES
+      )) {
+        if (
+          projectDependencies.has(name) ||
+          (!vitePlus && name !== "oxlint-tsgolint")
+        ) {
+          packages.set(name, version);
         }
       }
 
@@ -396,7 +397,9 @@ const syncToolchain = async (
   // A JS plugin the Oxlint config loads counts as used even when package.json
   // doesn't list it (another package or a monorepo root brought it in), so
   // upgrade reinstalls every plugin doctor checks.
-  const projectDependencies = await collectProjectDependencyNames();
+  const projectDependencies = await collectProjectDependencyNames(
+    vitePlus ? path.join(vitePlus.dir, "package.json") : undefined
+  );
 
   if (linter === "oxlint") {
     for (const plugin of vitePlus
@@ -423,7 +426,12 @@ const syncToolchain = async (
   s.start(
     `Syncing the ${linter} toolchain with Ultracite ${packageJson.version}...`
   );
-  await installPackages(packages, installOptions, packageManager, s);
+  await installPackages(
+    packages,
+    vitePlus ? { ...installOptions, cwd: vitePlus.dir } : installOptions,
+    packageManager,
+    s
+  );
   s.stop(`Installed ${packages.join(", ")}`);
 };
 

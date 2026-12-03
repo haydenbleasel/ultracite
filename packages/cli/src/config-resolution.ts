@@ -346,9 +346,15 @@ export const detectToolchain = (startDir = process.cwd()) => {
   if (vitePlus) {
     const standalone = findStandaloneLinterConfig(startDir);
 
-    if (!standalone || standalone.dir.length <= vitePlus.dir.length) {
+    if (
+      !standalone ||
+      standalone.dir.length < vitePlus.dir.length ||
+      (standalone.dir === vitePlus.dir && standalone.linter === "oxlint")
+    ) {
       return { linter: "oxlint" as const, vitePlus };
     }
+
+    return { linter: standalone.linter, vitePlus: null };
   }
 
   return { linter: detectLinter(startDir), vitePlus: null };

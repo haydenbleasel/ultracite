@@ -146,6 +146,33 @@ describe("getConfiguredPlugins", () => {
     expect(getConfiguredPlugins("biome").size).toBe(0);
   });
 
+  test("finds the active Vite+ plugin selection through aliases", () => {
+    const dir = process.cwd();
+    const configPath = path.join(dir, "vite.config.ts");
+
+    const plugins = withConfig(
+      "vite.config.ts",
+      `
+import core from "ultracite/oxlint/core";
+import { selectJsPlugins } from "ultracite/oxlint/js-plugins";
+const jsPlugins = selectJsPlugins(["github"]);
+const jsPlugins2 = selectJsPlugins(["sonarjs"]);
+const alias = jsPlugins;
+const active = alias;
+export default { lint: { extends: [core, active] } };
+`,
+      () =>
+        getConfiguredPlugins("oxlint", {
+          configPath,
+          dir,
+          fmt: false,
+          lint: true,
+        })
+    );
+
+    expect([...plugins.keys()]).toEqual(["eslint-plugin-github"]);
+  });
+
   // Doctor fails a configured plugin that's missing, so it must only check
   // plugins the preset really loads.
   test.each(["core", ...Object.keys(eslintFrameworkDevDependencies)])(

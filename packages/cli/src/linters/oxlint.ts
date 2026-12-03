@@ -1190,7 +1190,7 @@ const readLoadedPresets = (
 
   return {
     jsPlugins: embedded
-      ? readActiveOxlintSelection(contents, embedded)
+      ? readActiveOxlintSelection(contents, embedded, true)
       : parseExistingJsPlugins(
           contents,
           existing?.extras.reservedIdentifiers.has("selectJsPlugins")
@@ -1607,14 +1607,33 @@ export const oxlintSelectionStatements = (config: ConfigModule) => {
     : [];
 };
 
-const readActiveOxlintSelection = (source: string, config: ConfigModule) => {
+const readActiveOxlintSelection = (
+  source: string,
+  config: ConfigModule,
+  followAliases = false
+) => {
   const extendsNode = config.entries.find(
     ({ key }) => key === "extends"
   )?.value;
 
-  const active = new Set(
-    arrayEntries(source, extendsNode ?? null)?.flatMap(({ names }) => names)
-  );
+  const pending =
+    arrayEntries(source, extendsNode ?? null)?.flatMap(
+      (entry) => entry.sources
+    ) ?? [];
+
+  const active = new Set(pending);
+
+  if (followAliases) {
+    const sources = new Map(
+      config.statements.flatMap((statement) => [...statement.sources])
+    );
+
+    for (const name of active) {
+      for (const value of sources.get(name) ?? []) {
+        active.add(value);
+      }
+    }
+  }
 
   return oxlintSelectionStatements(config).flatMap(({ declaredNames, text }) =>
     declaredNames.some((name) => active.has(name))
