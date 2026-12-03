@@ -282,7 +282,8 @@ const updateSelf = async (
   packageManager: PackageManager,
   version: string
 ): Promise<InstalledPackage | null> => {
-  const previous = findInstalledPackage(PACKAGE_NAME)?.manifest.version;
+  const cwd = installOptions?.cwd;
+  const previous = findInstalledPackage(PACKAGE_NAME, cwd)?.manifest.version;
 
   const s = spinner();
   s.start(
@@ -297,7 +298,7 @@ const updateSelf = async (
     s
   );
 
-  const installed = findInstalledPackage(PACKAGE_NAME);
+  const installed = findInstalledPackage(PACKAGE_NAME, cwd);
   const current = installed?.manifest.version;
 
   if (!current) {
@@ -328,7 +329,8 @@ const updateSelf = async (
 const handOffToInstalled = (
   installed: InstalledPackage,
   requestedPackageManager: string | undefined,
-  agent: FixAgent | undefined
+  agent: FixAgent | undefined,
+  cwd?: string
 ): number | null => {
   const bin = resolveInstalledBin(installed);
 
@@ -363,7 +365,7 @@ const handOffToInstalled = (
       ...(requestedPackageManager ? ["--pm", requestedPackageManager] : []),
       ...(agent ? [`--${agent}`] : []),
     ],
-    { stdio: "inherit" }
+    cwd ? { cwd, stdio: "inherit" } : { stdio: "inherit" }
   );
 
   if (result.error) {
@@ -426,12 +428,7 @@ const syncToolchain = async (
   s.start(
     `Syncing the ${linter} toolchain with Ultracite ${packageJson.version}...`
   );
-  await installPackages(
-    packages,
-    vitePlus ? { ...installOptions, cwd: vitePlus.dir } : installOptions,
-    packageManager,
-    s
-  );
+  await installPackages(packages, installOptions, packageManager, s);
   s.stop(`Installed ${packages.join(", ")}`);
 };
 
@@ -551,6 +548,10 @@ export const upgrade = async (
     ...getRootInstallOptions(packageManager),
   };
 
+  if (vitePlus) {
+    installOptions.cwd = vitePlus.dir;
+  }
+
   if (linter === "eslint") {
     await overrideEslintPeers(
       packageManager,
@@ -562,7 +563,7 @@ export const upgrade = async (
     const newer = await updateSelf(installOptions, packageManager, version);
 
     const handOffStatus = newer
-      ? handOffToInstalled(newer, options.pm, options.agent)
+      ? handOffToInstalled(newer, options.pm, options.agent, installOptions.cwd)
       : null;
 
     if (handOffStatus !== null) {
