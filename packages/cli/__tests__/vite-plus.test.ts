@@ -475,6 +475,37 @@ describe("Vite+ check execution", () => {
     }
   });
 
+  test.each([
+    ["separate", ["--format", "json"]],
+    ["long", ["--format=json"]],
+    ["short", ["-fjson"]],
+  ] as const)(
+    "drops the %s lint reporter when only formatting runs",
+    (_name, flags) => {
+      const spawn = spyOn(spawnSyncModule, "spawnSync")
+        .mockClear()
+        .mockReturnValueOnce({ status: 0, stdout: "[true,true,false]" })
+        .mockReturnValue({ status: 0 });
+
+      try {
+        runVitePlusCheck(setup, ["src/test.ts"], ["--no-lint", ...flags], {});
+
+        expect(spawn.mock.calls.slice(1).map(([, args]) => args)).toEqual([
+          [
+            "fmt",
+            "--config",
+            configPath,
+            "--check",
+            "--no-error-on-unmatched-pattern",
+            "src/test.ts",
+          ],
+        ]);
+      } finally {
+        spawn.mockRestore();
+      }
+    }
+  );
+
   test("runs composite checks from the config directory on caller-relative targets", () => {
     const spawn = spyOn(spawnSyncModule, "spawnSync")
       .mockClear()

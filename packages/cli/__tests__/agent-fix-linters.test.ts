@@ -130,6 +130,43 @@ describe("agent-fix linter adapters", () => {
     ]);
   });
 
+  test("Vite+ agent type checks keep the config override and force a single JSON reporter", () => {
+    const spawn = mock((cmd: string, _args: string[]) => ({
+      status: 0,
+      stdout: cmd === "vp" ? oxlintJson : "[false,false,true]",
+    }));
+
+    mock.module("../src/spawn-sync", () => ({ spawnSync: spawn }));
+
+    const dir = process.cwd();
+
+    const adapter = getLinterAdapter("oxlint", {
+      configPath: path.join(dir, "vite.config.ts"),
+      dir,
+      fmt: true,
+      lint: true,
+    });
+
+    expect(
+      adapter.fixAndCollect(
+        ["src/bad.ts"],
+        ["--config", "other.ts", "--format", "stylish", "--fix-dangerously"]
+      )
+    ).toHaveLength(1);
+    expect(spawn.mock.calls.slice(1).map(([, args]) => args)).toEqual([
+      [
+        "lint",
+        "--no-error-on-unmatched-pattern",
+        "--type-check-only",
+        "--config",
+        "other.ts",
+        "-f",
+        "json",
+        "src/bad.ts",
+      ],
+    ]);
+  });
+
   test("reuses Vite+ check settings in each agent verification", () => {
     const spawn = mock((cmd: string, _args: string[]) => ({
       status: 0,

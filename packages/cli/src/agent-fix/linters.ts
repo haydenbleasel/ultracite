@@ -7,13 +7,18 @@ import {
   findUnresolvableBiomeConfig,
   UltraciteSetupError,
 } from "../config-resolution";
-import { eslintIgnoredFileArgs, toStylelintTargets } from "../linter-args";
+import {
+  eslintIgnoredFileArgs,
+  isOxlintReporterArg,
+  toStylelintTargets,
+} from "../linter-args";
 import type { VitePlusSetup } from "../linters/vite-plus-config";
 import {
   readVitePlusCheckSettings,
   vitePlusFormatArgs,
   vitePlusLintArgs,
   vitePlusSteps,
+  vitePlusTypeCheckFlags,
 } from "../linters/vite-plus-runner";
 import { exitOnCommandFailure } from "../run-command";
 import { spawnSync } from "../spawn-sync";
@@ -403,12 +408,16 @@ const runOxlintPass = (
     return [];
   }
 
-  // The JSON reporter goes after the passthrough so a user-supplied format
-  // flag can't override it and break the parser.
+  const reportFlags = lintFlags.filter(
+    (flag, index) => !isOxlintReporterArg(flag, lintFlags[index - 1])
+  );
+
   const stdout = runPiped(
     lint,
     argsForLint([
-      ...(steps && !steps.lint ? ["--type-check-only"] : lintFlags),
+      ...(steps && !steps.lint
+        ? vitePlusTypeCheckFlags(reportFlags)
+        : reportFlags),
       "-f",
       "json",
     ])

@@ -5,6 +5,7 @@ import { parse } from "jsonc-parser";
 import { z } from "zod";
 
 import { UltraciteSetupError } from "../config-resolution";
+import { isOxlintReporterArg } from "../linter-args";
 import { exitOnCommandFailure, runSteps } from "../run-command";
 import { spawnSync } from "../spawn-sync";
 import type { SpawnSyncOptions, SpawnSyncResult } from "../spawn-sync";
@@ -70,30 +71,17 @@ console.log(JSON.stringify([
 ]));
 `;
 
-const noLintStepFlags = (flags: string[], typeCheck: boolean) => {
+const noLintStepFlags = (flags: string[]) => {
   const formatFlags: string[] = [];
   const lintFlags: string[] = [];
-  let reporterValue = false;
 
-  for (const flag of flags) {
-    if (reporterValue && !flag.startsWith("-")) {
-      lintFlags.push(flag);
-      reporterValue = false;
-      continue;
-    }
-
-    reporterValue = false;
-
-    if (flag === "--quiet" || flag === "--deny-warnings") {
-      lintFlags.push(flag);
-    } else if (
-      typeCheck &&
-      (flag === "--format" ||
-        flag.startsWith("--format=") ||
-        flag.startsWith("-f"))
+  for (const [index, flag] of flags.entries()) {
+    if (
+      flag === "--quiet" ||
+      flag === "--deny-warnings" ||
+      isOxlintReporterArg(flag, flags[index - 1])
     ) {
       lintFlags.push(flag);
-      reporterValue = flag === "--format" || flag === "-f";
     } else if (!checkFlags.has(flag)) {
       formatFlags.push(flag);
     }
@@ -101,6 +89,18 @@ const noLintStepFlags = (flags: string[], typeCheck: boolean) => {
 
   return { formatFlags, lintFlags };
 };
+
+const lintFixFlags = new Set([
+  "--fix",
+  "--fix-dangerously",
+  "--fix-suggestions",
+  "--unsafe",
+]);
+
+export const vitePlusTypeCheckFlags = (flags: string[]): string[] => [
+  "--type-check-only",
+  ...flags.filter((flag) => !lintFixFlags.has(flag)),
+];
 
 export const readVitePlusCheckSettings = (setup: VitePlusSetup) => {
   const result = spawnSync(
@@ -145,7 +145,7 @@ export const vitePlusSteps = (
   const format = fmt && !flags.includes("--no-fmt");
 
   const { formatFlags, lintFlags } = noLint
-    ? noLintStepFlags(flags, typeCheck)
+    ? noLintStepFlags(flags)
     : {
         formatFlags: [],
         lintFlags: flags.filter(
@@ -234,12 +234,10 @@ export const runVitePlusCheck = (
       run(vitePlusLintArgs(setup, [...mode, ...steps.lintFlags], files))
     );
   } else if (steps.typeCheck) {
-    const reportFlags = steps.lintFlags.filter(
-      (flag) => flag !== "--fix-suggestions"
-    );
-
     commands.push(() =>
-      run(vitePlusLintArgs(setup, ["--type-check-only", ...reportFlags], files))
+      run(
+        vitePlusLintArgs(setup, vitePlusTypeCheckFlags(steps.lintFlags), files)
+      )
     );
   }
 
