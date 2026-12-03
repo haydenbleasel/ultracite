@@ -93,6 +93,39 @@ describe("agent-fix linter adapters", () => {
     mock.restore();
   });
 
+  test.each([0, 1])(
+    "Vite+ agent fix preserves format-only exit status %i",
+    (status) => {
+      const spawn = mock((cmd: string, _args: string[]) =>
+        cmd === "vp" ? { status } : { status: 0, stdout: "[true,false,false]" }
+      );
+
+      mock.module("../src/spawn-sync", () => ({ spawnSync: spawn }));
+
+      const dir = process.cwd();
+
+      const adapter = getLinterAdapter("oxlint", {
+        configPath: path.join(dir, "vite.config.ts"),
+        dir,
+        fmt: true,
+        lint: true,
+      });
+
+      const run = () => adapter.fixAndCollect(["src/test.ts"], []);
+
+      if (status === 0) {
+        expect(run()).toEqual([]);
+      } else {
+        expect(run).toThrow("vp fmt exited with code 1");
+      }
+
+      expect(spawn.mock.calls.map(([, args]) => args[0])).toEqual([
+        "--input-type=module",
+        "fmt",
+      ]);
+    }
+  );
+
   test.each([
     ["[true,true,false]", ["--no-fmt"]],
     ["[false,true,false]", []],

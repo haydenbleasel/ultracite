@@ -14,6 +14,7 @@ import {
   vitePlusLintArgs,
   vitePlusSteps,
 } from "../linters/vite-plus-runner";
+import { exitOnCommandFailure } from "../run-command";
 import { spawnSync } from "../spawn-sync";
 import { findNearestFile, oxlintConfigNames } from "../utils";
 import type { Linter } from "../utils";
@@ -353,10 +354,21 @@ const runOxlintPass = (
   }
 
   if (vitePlus && steps?.format) {
-    runPiped(
+    const result = spawnSync(
       "vp",
-      vitePlusFormatArgs(vitePlus, targets, true, steps.formatFlags)
+      vitePlusFormatArgs(vitePlus, targets, true, steps.formatFlags),
+      { maxBuffer: PIPED_MAX_BUFFER }
     );
+
+    if (result.status !== 0) {
+      const output = [result.stderr, result.stdout].filter(Boolean).join("\n");
+
+      if (output) {
+        process.stderr.write(`${output}\n`);
+      }
+
+      exitOnCommandFailure("vp fmt", result);
+    }
   } else if (!vitePlus) {
     runPiped("oxfmt", ["--write", ...targets]);
   }
