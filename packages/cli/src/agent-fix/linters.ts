@@ -341,6 +341,15 @@ const checkVitePlusFormatter = (
   exitOnCommandFailure("vp fmt", result);
 };
 
+const formatVitePlusTargets = (
+  setup: VitePlusSetup,
+  targets: string[],
+  flags: string[]
+): SpawnSyncResult =>
+  spawnSync("vp", vitePlusFormatArgs(setup, targets, true, flags), {
+    maxBuffer: PIPED_MAX_BUFFER,
+  });
+
 // Lint fixes first, then the formatter, matching the plain `fix` path: a
 // fixer can insert unformatted code and oxfmt is not a diagnostic source, so
 // a formatter-first pass would report "no issues" on a file that still fails
@@ -389,13 +398,7 @@ const runOxlintPass = (
 
   const formatResult =
     setup && steps?.format
-      ? spawnSync(
-          "vp",
-          vitePlusFormatArgs(setup, targets, true, steps.formatFlags),
-          {
-            maxBuffer: PIPED_MAX_BUFFER,
-          }
-        )
+      ? formatVitePlusTargets(setup, targets, steps.formatFlags)
       : undefined;
 
   if (!setup) {
@@ -721,16 +724,27 @@ const linterAdapters = {
 
 const vitePlusAdapter = (setup: VitePlusSetup): LinterAdapter => {
   let settings: ReturnType<typeof readVitePlusCheckSettings> | undefined;
+  const getSettings = () => (settings ??= readVitePlusCheckSettings(setup));
 
-  const run = (files: string[], passthrough: string[]) => {
-    settings ??= readVitePlusCheckSettings(setup);
-
-    return runOxlintPass(files, passthrough, { settings, setup });
-  };
+  const run = (files: string[], passthrough: string[]) =>
+    runOxlintPass(files, passthrough, { settings: getSettings(), setup });
 
   return {
     fixAndCollect: run,
     name: "Vite+",
+    retryFormatting: (files, passthrough) => {
+      const { format, formatFlags } = vitePlusSteps(
+        getSettings(),
+        passthrough.filter((flag) => flag !== "--unsafe")
+      );
+
+      if (format) {
+        checkVitePlusFormatter(
+          formatVitePlusTargets(setup, toTargets(files, "."), formatFlags),
+          []
+        );
+      }
+    },
     verify: (file, passthrough) => run([file], passthrough),
   };
 };

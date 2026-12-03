@@ -520,6 +520,10 @@ export const runAgentFix = async ({
     rmSync(tempDir, { force: true, recursive: true });
   }
 
+  if (diagnostics.some(({ fatal }) => fatal)) {
+    linterAdapter.retryFormatting?.(files, passthrough);
+  }
+
   // The command still fails on these: they're reported until a person fixes
   // or suppresses them. The count says the agent chose to leave them.
   const leftNote =

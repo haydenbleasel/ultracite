@@ -93,7 +93,7 @@ describe("agent-fix linter adapters", () => {
     mock.restore();
   });
 
-  test("Vite+ agent fix reports a parse error after formatting fails", () => {
+  test("Vite+ agent fix reports parse errors and retries formatting every original target", () => {
     const spawn = mock((cmd: string, args: string[]) => {
       if (cmd !== "vp") {
         return { status: 0, stdout: "[true,true,false]" };
@@ -121,13 +121,23 @@ describe("agent-fix linter adapters", () => {
       lint: true,
     });
 
-    expect(adapter.fixAndCollect(["src/bad.ts"], [])).toEqual([
+    const files = ["src/bad.ts", "format-error.json"];
+
+    expect(adapter.fixAndCollect(files, [])).toEqual([
       expect.objectContaining({
         fatal: true,
         file: "src/bad.ts",
         message: "Unexpected token",
       }),
     ]);
+    expect(() => adapter.retryFormatting?.(files, [])).toThrow(
+      "vp fmt exited with code 2"
+    );
+    expect(
+      spawn.mock.calls
+        .filter(([, args]) => args[0] === "fmt")
+        .map(([, args]) => args.slice(-2))
+    ).toEqual([files, files]);
   });
 
   test("Vite+ agent type checks keep the config override and force a single JSON reporter", () => {
