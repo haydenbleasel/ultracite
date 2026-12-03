@@ -319,27 +319,45 @@ const parseOxlintDiagnostics = (
 // before oxfmt, so the formatter is the last to touch the file.
 const runOxlintPass = (
   files: string[],
-  passthrough: string[]
+  passthrough: string[],
+  vitePlus = false
 ): Diagnostic[] => {
   const hasUnsafe = passthrough.includes("--unsafe");
   const filteredPassthrough = passthrough.filter((arg) => arg !== "--unsafe");
   const targets = toTargets(files, ".");
 
+  const lint = vitePlus ? "vp" : "oxlint";
+
+  const lintPrefix = vitePlus
+    ? ["lint", "--no-error-on-unmatched-pattern"]
+    : [];
+
   const fixArgs = [
+    ...lintPrefix,
     hasUnsafe ? "--fix-dangerously" : "--fix",
     ...filteredPassthrough,
     ...targets,
   ];
 
-  if (runPipedCommand("oxlint", fixArgs).status !== 0) {
-    runPiped("oxlint", fixArgs);
+  if (runPipedCommand(lint, fixArgs).status !== 0) {
+    runPiped(lint, fixArgs);
   }
 
-  runPiped("oxfmt", ["--write", ...targets]);
+  if (vitePlus) {
+    runPiped("vp", [
+      "fmt",
+      "--write",
+      "--no-error-on-unmatched-pattern",
+      ...targets,
+    ]);
+  } else {
+    runPiped("oxfmt", ["--write", ...targets]);
+  }
 
   // The JSON reporter goes after the passthrough so a user-supplied format
   // flag can't override it and break the parser.
-  const stdout = runPiped("oxlint", [
+  const stdout = runPiped(lint, [
+    ...lintPrefix,
     ...filteredPassthrough,
     "-f",
     "json",
@@ -639,5 +657,14 @@ const linterAdapters = {
   oxlint: oxlintAdapter,
 } satisfies Record<Linter, LinterAdapter>;
 
-export const getLinterAdapter = (linter: Linter): LinterAdapter =>
-  linterAdapters[linter];
+const vitePlusAdapter: LinterAdapter = {
+  fixAndCollect: (files, passthrough) =>
+    runOxlintPass(files, passthrough, true),
+  name: "Vite+",
+  verify: (file, passthrough) => runOxlintPass([file], passthrough, true),
+};
+
+export const getLinterAdapter = (
+  linter: Linter,
+  vitePlus = false
+): LinterAdapter => (vitePlus ? vitePlusAdapter : linterAdapters[linter]);

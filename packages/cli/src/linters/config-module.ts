@@ -12,6 +12,8 @@ import type { JsonValue } from "../data/types";
 
 type NodeOfType<T extends ASTNode["type"]> = Extract<ASTNode, { type: T }>;
 
+export type ConfigObject = NodeOfType<"ObjectExpression">;
+
 export interface ImportSpecifierText {
   imported: string;
   local: string;
@@ -19,6 +21,7 @@ export interface ImportSpecifierText {
 }
 
 export interface ModuleImport {
+  end: number;
   defaultLocal: string | null;
   namedSpecifiers: ImportSpecifierText[];
   // The local name of an `import * as name` binding.
@@ -29,6 +32,8 @@ export interface ModuleImport {
 }
 
 export interface ModuleStatement {
+  start: number;
+  end: number;
   declaredNames: string[];
   initCallee: string | null;
   // The names its code reads (see readNames).
@@ -40,6 +45,7 @@ export interface ModuleStatement {
 }
 
 export interface ConfigEntry {
+  leading: string;
   comment: string | null;
   identifier: string | null;
   key: string | null;
@@ -59,6 +65,8 @@ interface EntryList {
 }
 
 export interface ConfigModule {
+  object: ConfigObject | null;
+  exportStart: number;
   callee: string | null;
   danglingComments: string[];
   entries: ConfigEntry[];
@@ -504,8 +512,10 @@ const readEntry = (
 ): ConfigEntry => {
   const unwrapped = unwrapExpression(node);
   const value = node.type === "ObjectProperty" ? node.value : null;
+  const start = leadingStart(node, afterLine);
 
   return {
+    leading: source.slice(start, node.start ?? start),
     comment: sameLineComment(source, node, next),
     identifier: unwrapped.type === "Identifier" ? unwrapped.name : null,
     key: propertyKey(node),
@@ -515,7 +525,7 @@ const readEntry = (
       node.type === "SpreadElement" && node.argument.type === "Identifier"
         ? node.argument.name
         : null,
-    text: source.slice(leadingStart(node, afterLine), node.end ?? 0),
+    text: source.slice(start, node.end ?? 0),
     value,
     valueText: value ? textOf(source, value) : null,
   };
@@ -569,7 +579,7 @@ const readContainer = (source: string, container: ContainerNode): EntryList => {
 
 type ConfigExport = Pick<
   ConfigModule,
-  "callee" | "container" | "danglingComments" | "entries"
+  "callee" | "container" | "danglingComments" | "entries" | "object"
 >;
 
 const readConfigExport = (
@@ -581,6 +591,7 @@ const readConfigExport = (
   if (node.type === "ObjectExpression" || node.type === "ArrayExpression") {
     return {
       callee: null,
+      object: node.type === "ObjectExpression" ? node : null,
       container: node.type === "ObjectExpression" ? "object" : "array",
       ...readContainer(source, node),
     };
@@ -604,6 +615,7 @@ const readConfigExport = (
   ) {
     return {
       callee,
+      object: argument.type === "ObjectExpression" ? argument : null,
       container: argument.type === "ObjectExpression" ? "object" : "array",
       ...readContainer(source, argument),
     };
@@ -611,6 +623,7 @@ const readConfigExport = (
 
   return {
     callee,
+    object: null,
     container: "arguments",
     ...readEntries(source, node.arguments, startLine(node)),
   };
@@ -659,6 +672,7 @@ const readImport = (
 
   return {
     defaultLocal,
+    end: findSameLineComment(node, next)?.end ?? node.end ?? 0,
     namedSpecifiers,
     namespaceLocal,
     source: node.source.value,
@@ -683,9 +697,9 @@ const readStatement = (
   const init = first?.init ? unwrapExpression(first.init) : null;
 
   return {
-    declaredNames: declarations.flatMap((declarator) =>
-      declarator.id.type === "Identifier" ? [declarator.id.name] : []
-    ),
+    declaredNames: declaredIn([node]),
+    start: node.start ?? 0,
+    end: node.end ?? 0,
     initCallee:
       declarations.length === 1 &&
       init?.type === "CallExpression" &&
@@ -793,6 +807,7 @@ export const parseConfigModule = (source: string): ParsedConfigModule => {
   const imports: ModuleImport[] = [];
   const statements: ModuleStatement[] = [];
   let configExport: ConfigExport | null = null;
+  let exportStart = 0;
   let afterLine = 0;
 
   for (const [index, node] of program.body.entries()) {
@@ -802,6 +817,7 @@ export const parseConfigModule = (source: string): ParsedConfigModule => {
       imports.push(readImport(source, node, afterLine, next));
     } else if (node.type === "ExportDefaultDeclaration") {
       configExport = readConfigExport(source, node.declaration);
+      exportStart = node.start ?? 0;
     } else {
       statements.push(readStatement(source, node, afterLine, next));
     }
@@ -815,11 +831,20 @@ export const parseConfigModule = (source: string): ParsedConfigModule => {
 
   return {
     kind: "module",
-    module: { ...configExport, imports, statements },
+    module: { ...configExport, exportStart, imports, statements },
   };
 };
 
 // The text of a node that is an identifier, or null.
+export const objectExpression = (node: ASTNode | null): ConfigObject | null => {
+  const unwrapped = node ? unwrapExpression(node) : null;
+
+  return unwrapped?.type === "ObjectExpression" ? unwrapped : null;
+};
+
+export const objectEntries = (source: string, node: ConfigObject): EntryList =>
+  readContainer(source, node);
+
 export const identifierName = (node: ASTNode | null): string | null => {
   const unwrapped = node ? unwrapExpression(node) : null;
 

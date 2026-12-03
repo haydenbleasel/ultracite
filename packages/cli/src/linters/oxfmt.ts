@@ -88,6 +88,16 @@ const emptyExtras = (): OxfmtExtras => ({
   ultraciteLocal: "ultracite",
 });
 
+export const getOxfmtFrameworkEntries = (
+  opts: OxfmtOptions,
+  existingKeys: ReadonlySet<string | null>
+) =>
+  (opts.frameworks ?? []).flatMap((framework) => {
+    const property = frameworkProperties[framework]?.(opts);
+
+    return property && !existingKeys.has(property.key) ? [property] : [];
+  });
+
 const generateConfigContent = (
   extras: OxfmtExtras = emptyExtras(),
   opts: OxfmtOptions = {}
@@ -100,16 +110,10 @@ const generateConfigContent = (
 
   const statements = extras.statements.join("\n\n");
 
-  // A value the project already sets for one of these, such as
-  // `astro: false`, is kept instead.
-  const frameworkEntries = (opts.frameworks ?? []).flatMap((framework) => {
-    const property = frameworkProperties[framework]?.(opts);
-
-    return property &&
-      !extras.properties.some(({ key }) => key === property.key)
-      ? [property]
-      : [];
-  });
+  const frameworkEntries = getOxfmtFrameworkEntries(
+    opts,
+    new Set(extras.properties.map(({ key }) => key))
+  );
 
   const entries = renderEntries(
     [

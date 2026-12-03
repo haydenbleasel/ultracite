@@ -29,6 +29,7 @@ import {
 import type { FixAgent } from "../linter-args";
 import { addMissingBiomeJsxRuntime } from "../linters/biome";
 import { addMissingOxlintEnv } from "../linters/oxlint";
+import { detectToolchain } from "../linters/vite-plus-config";
 import {
   getRootInstallOptions,
   installFailedError,
@@ -40,7 +41,7 @@ import { spawnSync } from "../spawn-sync";
 import { migrateWithAgent } from "../upgrade-agent";
 import { findPendingGuides } from "../upgrade-guides";
 import type { UpgradeGuide } from "../upgrade-guides";
-import { addEslintPeerOverrides, detectLinter, exists } from "../utils";
+import { addEslintPeerOverrides, exists } from "../utils";
 import type { Linter } from "../utils";
 import { DOCTOR_FAILED, reportDiagnostics, runDiagnostics } from "./doctor";
 
@@ -474,6 +475,35 @@ const updateConfiguration = async (
   return true;
 };
 
+const syncStandaloneConfig = async (
+  linter: Linter,
+  installOptions: InstallOptions,
+  packageManager: PackageManager
+): Promise<void> => {
+  await syncToolchain(linter, installOptions, packageManager);
+
+  // Configs init wrote before it declared `env` lint without the globals two
+  // security rules depend on, and nothing fails to say so.
+  const envConfig = linter === "oxlint" ? await addMissingOxlintEnv() : null;
+
+  if (envConfig) {
+    log.info(
+      `Added \`env\` to ${envConfig}. Oxlint doesn't inherit it through \`extends\`, so \`no-implied-eval\` and \`no-eval\` were missing string timers and \`window.eval\`.`
+    );
+  }
+
+  // Likewise a Biome config init wrote before it read the tsconfig's `jsx`:
+  // under the classic runtime, `fix` deletes the React import JSX needs.
+  const jsxRuntimeConfig =
+    linter === "biome" ? await addMissingBiomeJsxRuntime() : null;
+
+  if (jsxRuntimeConfig) {
+    log.info(
+      `Set \`javascript.jsxRuntime\` to \`reactClassic\` in ${jsxRuntimeConfig}. The tsconfig compiles JSX with the classic runtime (\`"jsx": "react"\`), and without it \`ultracite fix\` removes the React import that JSX needs.`
+    );
+  }
+};
+
 /** Runs the upgrade and resolves with the process exit code to use. */
 export const upgrade = async (
   options: UpgradeOptions = {}
@@ -485,7 +515,7 @@ export const upgrade = async (
   assertUpgradeSupported(version);
   assertAgentUpgradeSupported(version, options.agent);
 
-  const linter = detectLinter();
+  const { linter, vitePlus } = detectToolchain();
 
   if (!linter) {
     throw new UltraciteSetupError(
@@ -493,7 +523,7 @@ export const upgrade = async (
     );
   }
 
-  log.info(`Detected linter: ${linter}`);
+  log.info(`Detected linter: ${vitePlus ? "Vite+ (Oxlint + Oxfmt)" : linter}`);
 
   // Fail before installing anything rather than after.
   if (options.agent) {
@@ -533,32 +563,15 @@ export const upgrade = async (
     }
   }
 
-  await syncToolchain(linter, installOptions, packageManager);
-
-  // Configs init wrote before it declared `env` lint without the globals two
-  // security rules depend on, and nothing fails to say so.
-  const envConfig = linter === "oxlint" ? await addMissingOxlintEnv() : null;
-
-  if (envConfig) {
-    log.info(
-      `Added \`env\` to ${envConfig}. Oxlint doesn't inherit it through \`extends\`, so \`no-implied-eval\` and \`no-eval\` were missing string timers and \`window.eval\`.`
-    );
-  }
-
-  // Likewise a Biome config init wrote before it read the tsconfig's `jsx`:
-  // under the classic runtime, `fix` deletes the React import JSX needs.
-  const jsxRuntimeConfig =
-    linter === "biome" ? await addMissingBiomeJsxRuntime() : null;
-
-  if (jsxRuntimeConfig) {
-    log.info(
-      `Set \`javascript.jsxRuntime\` to \`reactClassic\` in ${jsxRuntimeConfig}. The tsconfig compiles JSX with the classic runtime (\`"jsx": "react"\`), and without it \`ultracite fix\` removes the React import that JSX needs.`
-    );
+  if (!vitePlus) {
+    await syncStandaloneConfig(linter, installOptions, packageManager);
   }
 
   const configurationUpdated = await updateConfiguration(linter, options.agent);
 
-  const { failCount } = reportDiagnostics(runDiagnostics(linter));
+  const { failCount } = reportDiagnostics(
+    vitePlus ? runDiagnostics(linter, vitePlus) : runDiagnostics(linter)
+  );
 
   if (failCount > 0) {
     log.error("Some checks still fail. Run `ultracite doctor` for details.");

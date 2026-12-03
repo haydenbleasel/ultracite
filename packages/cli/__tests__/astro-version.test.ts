@@ -26,6 +26,7 @@ const mockProject = (
   }));
   mockFileSystem(files);
   mock.module("find-workspaces", () => ({
+    findWorkspacesRoot: mock(() => null),
     findWorkspaces: mock(() =>
       Object.entries(workspaces).map(([location, pkg]) => ({
         location,
@@ -44,7 +45,10 @@ const installed = (dir: string, version: string) => ({
 
 afterAll(() => {
   restoreFileSystemMock();
-  mock.module("find-workspaces", () => ({ findWorkspaces: mock(() => []) }));
+  mock.module("find-workspaces", () => ({
+    findWorkspaces: mock(() => []),
+    findWorkspacesRoot: mock(() => null),
+  }));
 });
 
 describe("detectAstroMajorVersions", () => {

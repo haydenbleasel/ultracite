@@ -39,6 +39,7 @@ export interface AgentFixOptions {
   files: string[];
   linter: Linter;
   passthrough: string[];
+  vitePlus?: boolean;
 }
 
 const groupByFile = (diagnostics: Diagnostic[]): FileGroup[] => {
@@ -425,9 +426,10 @@ export const runAgentFix = async ({
   files,
   linter,
   passthrough,
+  vitePlus = false,
 }: AgentFixOptions): Promise<void> => {
   const agentAdapter = agentAdapters[agent];
-  const linterAdapter = getLinterAdapter(linter);
+  const linterAdapter = getLinterAdapter(linter, vitePlus);
 
   assertAgentAvailable(agentAdapter);
 

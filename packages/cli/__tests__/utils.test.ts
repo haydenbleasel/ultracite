@@ -68,6 +68,7 @@ const mockDetectFrameworkFs = (
   // helper maps the given package.json paths onto the library's Workspace
   // shape instead of mocking the filesystem it scans.
   mock.module("find-workspaces", () => ({
+    findWorkspacesRoot: mock(() => null),
     findWorkspaces: mock(() =>
       workspacePackageJsonPaths.map((pkgPath) => ({
         location: pkgPath.replace(/\/package\.json$/u, ""),

@@ -51,6 +51,12 @@ import { oxfmt } from "./linters/oxfmt";
 import { oxlint } from "./linters/oxlint";
 import { prettier } from "./linters/prettier";
 import { stylelint } from "./linters/stylelint";
+import { planVitePlusConfig, writeVitePlusConfig } from "./linters/vite-plus";
+import {
+  detectVitePlus,
+  declaresVitePlus,
+  VITE_CONFIG,
+} from "./linters/vite-plus-config";
 import {
   getRootInstallOptions,
   installFailedError,
@@ -112,6 +118,7 @@ interface InitializeFlags {
   quiet?: boolean;
   skipInstall?: boolean;
   "type-aware"?: boolean;
+  vitePlus?: boolean;
   "workspace-framework"?: string[];
   /** Take the default for every question no flag answers, without asking. */
   yes?: boolean;
@@ -163,6 +170,7 @@ interface RawInitializeFlags {
   "js-plugins"?: readonly string[];
   linter?: string;
   pm?: string;
+  vitePlus?: boolean;
 }
 
 // Only Oxlint runs JS plugins, so on any other linter --js-plugins would be
@@ -254,6 +262,10 @@ export const validateInitializeFlags = (flags: RawInitializeFlags): void => {
   );
   assertAllowedValues("--js-plugins", flags["js-plugins"], oxlintJsPlugins);
   assertJsPluginsMatchLinter(flags.linter, flags["js-plugins"]);
+
+  if (flags.vitePlus && flags.linter && flags.linter !== "oxlint") {
+    throw new UltraciteSetupError("--vite-plus requires --linter oxlint.");
+  }
 };
 
 // Prompt hints for the JS plugins that need a word of explanation.
@@ -265,11 +277,12 @@ const oxlintJsPluginHints: Partial<Record<OxlintJsPlugin, string>> = {
   "eslint-plugin-tsdoc": "validate TSDoc syntax in TypeScript comments",
 };
 
-const buildNoInstallDevDependencies = (
+const buildInitDevDependencies = (
   linter: Linter,
   typeAware: boolean,
   frameworks: Frameworks[],
-  jsPlugins: OxlintJsPlugin[] = []
+  jsPlugins: OxlintJsPlugin[],
+  vitePlus: boolean
 ) => {
   const devDependencies = asDependencyVersionMap({
     ultracite: ultraciteVersion,
@@ -284,12 +297,14 @@ const buildNoInstallDevDependencies = (
   }
 
   if (linter === "oxlint") {
-    devDependencies.oxlint = OXLINT_TOOLCHAIN_DEV_DEPENDENCIES.oxlint;
-    devDependencies.oxfmt = OXLINT_TOOLCHAIN_DEV_DEPENDENCIES.oxfmt;
+    if (!vitePlus) {
+      devDependencies.oxlint = OXLINT_TOOLCHAIN_DEV_DEPENDENCIES.oxlint;
+      devDependencies.oxfmt = OXLINT_TOOLCHAIN_DEV_DEPENDENCIES.oxfmt;
 
-    if (typeAware) {
-      devDependencies["oxlint-tsgolint"] =
-        OXLINT_TOOLCHAIN_DEV_DEPENDENCIES["oxlint-tsgolint"];
+      if (typeAware) {
+        devDependencies["oxlint-tsgolint"] =
+          OXLINT_TOOLCHAIN_DEV_DEPENDENCIES["oxlint-tsgolint"];
+      }
     }
 
     for (const jsPlugin of jsPlugins) {
@@ -518,7 +533,8 @@ export const installDependencies = async (
   quiet = false,
   typeAware = false,
   frameworks: Frameworks[] = ["react"],
-  jsPlugins: OxlintJsPlugin[] = []
+  jsPlugins: OxlintJsPlugin[] = [],
+  vitePlus = false
 ) => {
   const s = spinner();
 
@@ -526,49 +542,19 @@ export const installDependencies = async (
     s.start("Installing dependencies...");
   }
 
-  const packages: string[] = [`ultracite@${ultraciteVersion}`];
+  const devDependencies = buildInitDevDependencies(
+    linter,
+    typeAware,
+    frameworks,
+    jsPlugins,
+    vitePlus
+  );
 
-  // Add linter-specific dependencies
-  if (linter === "biome") {
-    packages.push(`@biomejs/biome@${biomeVersion}`);
-  }
+  const packages = Object.entries(devDependencies).map(
+    ([name, version]) => `${name}@${version}`
+  );
 
-  if (linter === "eslint") {
-    packages.push(
-      ...Object.entries(buildEslintDevDependencies(frameworks)).map(
-        ([name, version]) => `${name}@${version}`
-      )
-    );
-  }
-
-  if (linter === "oxlint") {
-    packages.push(
-      `oxlint@${OXLINT_TOOLCHAIN_DEV_DEPENDENCIES.oxlint}`,
-      // Oxlint is only a linter, so we need oxfmt for formatting
-      `oxfmt@${OXLINT_TOOLCHAIN_DEV_DEPENDENCIES.oxfmt}`
-    );
-
-    // Type-aware linting requires oxlint-tsgolint
-    if (typeAware) {
-      packages.push(
-        `oxlint-tsgolint@${OXLINT_TOOLCHAIN_DEV_DEPENDENCIES["oxlint-tsgolint"]}`
-      );
-    }
-
-    packages.push(
-      ...jsPlugins.flatMap((jsPlugin) =>
-        isOxlintNpmJsPlugin(jsPlugin)
-          ? [`${jsPlugin}@${OXLINT_JS_PLUGIN_DEV_DEPENDENCIES[jsPlugin]}`]
-          : []
-      ),
-      // What oxfmt needs to format the frameworks' files, such as .astro
-      ...Object.entries(buildOxfmtFrameworkDevDependencies(frameworks)).map(
-        ([name, version]) => `${name}@${version}`
-      )
-    );
-  }
-
-  const scripts = await getScriptsToAdd();
+  const scripts = vitePlus ? undefined : await getScriptsToAdd();
 
   // npm rejects plugins whose peer range hasn't caught up with ESLint 10,
   // now and on every later install, so the project overrides their peer.
@@ -600,13 +586,6 @@ export const installDependencies = async (
       await updatePackageJson({ scripts });
     }
   } else {
-    const devDependencies = buildNoInstallDevDependencies(
-      linter,
-      typeAware,
-      frameworks,
-      jsPlugins
-    );
-
     // Batch devDependencies and scripts into a single read/write
     await updatePackageJson({ devDependencies, scripts });
   }
@@ -1311,6 +1290,7 @@ interface InitializeSelections extends EditorSelections, AgentSelections {
   jsPlugins: OxlintJsPlugin[];
   linter: Linter;
   typeAware: boolean;
+  vitePlus: boolean;
 }
 
 // Changes to files init doesn't own, settled before anything is written.
@@ -1380,6 +1360,10 @@ const selectLinter = async (
   opts: InitializeFlags,
   interactive: boolean
 ): Promise<Linter> => {
+  if (opts.vitePlus) {
+    return "oxlint";
+  }
+
   if (opts.linter !== undefined) {
     return opts.linter;
   }
@@ -1518,7 +1502,14 @@ const readFirstConfig = (names: readonly string[]): string => {
 
 // Whether the project already runs the type-aware rules, so re-running init
 // keeps them without --type-aware.
-const hasTypeAwareSetup = async (linter: Linter): Promise<boolean> => {
+const hasTypeAwareSetup = async (
+  linter: Linter,
+  vitePlus: boolean
+): Promise<boolean> => {
+  if (vitePlus) {
+    return TYPE_AWARE_OPTION_RE.test(readFirstConfig([VITE_CONFIG]));
+  }
+
   if (linter === "biome") {
     return readFirstConfig(biomeConfigNames).includes(
       "ultracite/biome/type-aware"
@@ -1542,7 +1533,8 @@ const hasTypeAwareSetup = async (linter: Linter): Promise<boolean> => {
 const selectTypeAware = async (
   opts: InitializeFlags,
   linter: Linter,
-  interactive: boolean
+  interactive: boolean,
+  vitePlus: boolean
 ): Promise<boolean> => {
   if (opts["type-aware"] !== undefined) {
     return opts["type-aware"];
@@ -1550,7 +1542,7 @@ const selectTypeAware = async (
 
   // A project that already runs the type-aware rules keeps them, so there's
   // nothing to ask: init has no way to take them out again.
-  if (await hasTypeAwareSetup(linter)) {
+  if (await hasTypeAwareSetup(linter, vitePlus)) {
     return true;
   }
 
@@ -1700,13 +1692,14 @@ const selectHooks = async (
 
 const selectIntegrations = async (
   opts: InitializeFlags,
-  interactive: boolean
+  interactive: boolean,
+  vitePlus: boolean
 ): Promise<(typeof options.integrations)[number][]> => {
   if (opts.integrations !== undefined) {
     return opts.integrations;
   }
 
-  if (!interactive) {
+  if (!interactive || (vitePlus && exists(".vite-hooks/pre-commit"))) {
     return [];
   }
 
@@ -1728,18 +1721,52 @@ const selectIntegrations = async (
   return integrations;
 };
 
+const selectVitePlus = async (
+  opts: InitializeFlags,
+  linter: Linter,
+  interactive: boolean
+): Promise<boolean> => {
+  if (linter !== "oxlint") {
+    return false;
+  }
+
+  if (opts.vitePlus || detectVitePlus()) {
+    return true;
+  }
+
+  if (
+    !interactive ||
+    !exists(VITE_CONFIG) ||
+    !declaresVitePlus(process.cwd())
+  ) {
+    return false;
+  }
+
+  const selected = await confirm({
+    initialValue: false,
+    message: `Add the Ultracite presets to your Vite+ config (${VITE_CONFIG})?`,
+  });
+
+  if (isCancelled(selected)) {
+    throw cancelInitialize();
+  }
+
+  return selected;
+};
+
 const selectInitializeOptions = async (
   opts: InitializeFlags,
   interactive: boolean
 ): Promise<InitializeSelections> => {
   const linter = await selectLinter(opts, interactive);
+  const vitePlus = await selectVitePlus(opts, linter, interactive);
   const frameworks = await selectFrameworks(opts, interactive);
   const jsPlugins = await selectJsPlugins(opts, linter, interactive);
-  const typeAware = await selectTypeAware(opts, linter, interactive);
+  const typeAware = await selectTypeAware(opts, linter, interactive, vitePlus);
   const editorSelections = await selectEditors(opts, interactive);
   const agentSelections = await selectAgents(opts, interactive);
   const hooks = await selectHooks(opts, interactive);
-  const integrations = await selectIntegrations(opts, interactive);
+  const integrations = await selectIntegrations(opts, interactive, vitePlus);
 
   return {
     ...editorSelections,
@@ -1750,6 +1777,7 @@ const selectInitializeOptions = async (
     jsPlugins,
     linter,
     typeAware,
+    vitePlus,
   };
 };
 
@@ -1894,7 +1922,25 @@ const setupLinting = async ({
   selections,
   workspaces,
 }: InitializeContext): Promise<void> => {
-  const { frameworks, jsPlugins, linter, typeAware } = selections;
+  const { frameworks, jsPlugins, linter, typeAware, vitePlus } = selections;
+
+  if (vitePlus && workspaces.length > 0) {
+    throw new UltraciteSetupError(
+      "--workspace-framework writes nested configs. Vite+ uses the root config for checks. Use lint.overrides in vite.config.ts for per-workspace rules."
+    );
+  }
+
+  const viteConfig = vitePlus
+    ? planVitePlusConfig(
+        { frameworks, jsPlugins, typeAware },
+        {
+          astroMajorVersions: frameworks.includes("astro")
+            ? await detectAstroMajorVersions()
+            : [],
+          frameworks,
+        }
+      )
+    : null;
 
   // Workspace frameworks need their plugins installed (and, for Prettier,
   // configured) at the root, though their rules only apply in the
@@ -1916,7 +1962,8 @@ const setupLinting = async ({
     quiet,
     typeAware,
     allFrameworks,
-    jsPlugins
+    jsPlugins,
+    vitePlus
   );
 
   await upsertTsConfig(changes.tsconfigUpdates, quiet);
@@ -1937,7 +1984,13 @@ const setupLinting = async ({
     await upsertStylelintConfig(quiet);
   }
 
-  if (linter === "oxlint") {
+  if (viteConfig) {
+    const updated = await writeVitePlusConfig(viteConfig);
+
+    if (updated && !quiet) {
+      log.success(`Updated ${VITE_CONFIG} with the Ultracite presets.`);
+    }
+  } else if (linter === "oxlint") {
     // The Oxlint and oxfmt configs use ES module syntax. Init never changes
     // package.json's "type" to make them load, since that changes how
     // every .js file is loaded; outside an ES module package the configs

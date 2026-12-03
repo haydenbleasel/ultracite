@@ -22,6 +22,7 @@ You can optionally pass the following flags to the `init` command:
 | Flag | Description | Options |
 | --- | --- | --- |
 | `--linter` | The linting toolchain to use. When omitted and prompts are skipped, init keeps the linter the project already uses, or picks `oxlint` for a project without one. | `oxlint`, `biome`, `eslint` |
+| `--vite-plus` | Merge the Oxlint and Oxfmt presets into an existing Vite+ config. | (no value needed) |
 | `--pm` | The package manager to use. | `pnpm`, `bun`, `yarn`, `npm`, `deno`, `nub`, `aube` |
 | `--frameworks` | The frameworks to configure. | Space-separated: `react`, `next`, `solid`, `vue`, `svelte`, `qwik`, `remix`, `tanstack`, `angular`, `astro`, `nestjs`, `jest`, `vitest`, `cypress`, `storybook`, `playwright`, `react-native`, `drizzle` |
 | `--workspace-framework` | Frameworks for one workspace of a monorepo, as `<path>=<framework>`. Writes a config in that workspace that extends the root config. See [Monorepos](/docs/monorepos#different-frameworks-per-workspace). | Space-separated: `apps/web=react`, `apps/docs=astro` |
@@ -41,6 +42,20 @@ Every prompt, including the skill one, is skipped when you pass `--yes` or any o
 `init` asks every question before it changes anything. When you pick a different linter, an interactive run lists the other linters' config files and packages and asks before removing them; if you keep them, `ultracite check` may still find and run the old linter. When type-aware linting is on, it also lists the tsconfig files that don't have `strictNullChecks` yet and asks before turning it on. `--yes` does both without asking. An ESLint setup keeps legacy `.eslintrc` files, which ESLint 10 doesn't read.
 
 `init` checks every flag value before it changes anything. An unknown value (for example, `--linter eslnt`) stops it with a list of the valid values, and `--js-plugins` with `--linter biome` or `--linter eslint` stops it too. `--agents` is the exception: an agent ID `init` doesn't know gets `AGENTS.md`, which most agents read, and a warning. The old IDs of renamed agents and editors (`amazon-q-cli`, `mux`, `kimi-cli`, `snowflake-cortex` and `windsurf`) still work, with a note to switch to the new one.
+
+### Vite+
+
+Run init from the directory containing your existing static `vite.config.ts`:
+
+```bash title="Terminal"
+npx ultracite init --vite-plus --yes
+```
+
+An interactive Oxlint setup offers the same choice when the project or workspace declares `vite-plus`. Init checks the installed Vite+ toolchain, adds your selected presets under `lint` and `fmt`, and keeps existing project settings. Rerunning init recognizes the integrated setup. For a config that exports a function or computes its lint or format settings, add the presets manually.
+
+Use `vp check` and `vp check --fix` directly or through `ultracite check` and `ultracite fix`. `ultracite doctor` checks the versions bundled by Vite+. Use `lint.overrides` for workspace-specific rules.
+
+If `vp create` set up a pre-commit hook, it already runs `vp staged` and applies the merged config. To enable that hook in a new Git repository, run `git init` and `vp config` from the project root.
 
 ### Programmatic Usage
 
