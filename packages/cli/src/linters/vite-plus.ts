@@ -455,7 +455,7 @@ const applyEdits = (source: string, edits: Edit[]): string => {
   const eol = source.includes("\r\n") ? "\r\n" : "\n";
 
   return edits
-    .toSorted((left, right) => right.start - left.start)
+    .toSorted((left, right) => right.start - left.start || right.end - left.end)
     .reduce(
       (text, { start, end, text: replacement }) =>
         text.slice(0, start) +

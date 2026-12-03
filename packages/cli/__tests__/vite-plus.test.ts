@@ -84,6 +84,24 @@ export default {
     );
   });
 
+  test("adds defaults when removing the first property in a compact lint object", () => {
+    const source = `
+import jsPlugins from "ultracite/oxlint/js-plugins";
+export default { lint: {jsPlugins: jsPlugins.jsPlugins, rules: { "no-console": "off" }} };
+`;
+
+    const merged = mergeVitePlusConfig(source, {}, {});
+
+    if (!merged) {
+      throw new Error("expected an updated config");
+    }
+
+    expect(merged).toContain("extends: [core]");
+    expect(merged).not.toContain("jsPlugins:");
+    expect(merged).toContain('rules: { "no-console": "off" }');
+    expect(mergeVitePlusConfig(merged, {}, {})).toBe(merged);
+  });
+
   test("preserves Vite settings, project overrides and preset aliases on reruns", () => {
     const source = [
       'import { defineConfig as config } from "vite-plus";',
