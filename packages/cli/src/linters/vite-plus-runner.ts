@@ -159,6 +159,12 @@ export const vitePlusSteps = (
     );
   }
 
+  if (!noLint && !lint && !typeCheck && lintFlags.length > 0) {
+    throw new UltraciteSetupError(
+      `Cannot pass lint arguments with linting and type checking disabled: ${lintFlags.join(" ")}`
+    );
+  }
+
   return {
     format,
     formatFlags,
@@ -204,10 +210,12 @@ export const runVitePlusCheck = (
   };
 
   if (flags.every((flag) => checkFlags.has(flag))) {
+    const callerTargets = files.length > 0 ? files : ["."];
+
     const targets =
       process.cwd() === setup.dir
         ? files
-        : (files.length > 0 ? files : ["."]).map((file) => path.resolve(file));
+        : callerTargets.map((file) => path.resolve(file));
 
     run(
       [

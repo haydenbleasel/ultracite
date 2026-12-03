@@ -54,6 +54,25 @@ describe("Vite+ check execution", () => {
   const configPath = path.join(dir, "vite.config.ts");
   const setup = { configPath, dir, fmt: true, lint: true };
 
+  test("rejects lint arguments when the config disables lint and type checks", () => {
+    const spawn = spyOn(spawnSyncModule, "spawnSync")
+      .mockClear()
+      .mockReturnValueOnce({ status: 0, stdout: "[true,false,false]" });
+
+    try {
+      expect(() =>
+        runVitePlusCheck(setup, ["src/test.ts"], ["--type-aware"], {
+          fix: true,
+        })
+      ).toThrow(
+        "Cannot pass lint arguments with linting and type checking disabled: --type-aware"
+      );
+      expect(spawn).toHaveBeenCalledTimes(1);
+    } finally {
+      spawn.mockRestore();
+    }
+  });
+
   test("keeps formatting disabled when a reporter requires split execution", () => {
     const spawn = spyOn(spawnSyncModule, "spawnSync")
       .mockClear()
