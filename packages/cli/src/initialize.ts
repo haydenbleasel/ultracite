@@ -2004,7 +2004,7 @@ const setupLinting = async ({
 
   // check and fix run the linter whose config is nearest, Biome before
   // ESLint before Oxlint in one folder, so a kept config can win.
-  const { linter: active } = detectToolchain();
+  const active = changes.removeStaleSetup ? linter : detectToolchain().linter;
 
   if (active && active !== linter) {
     log.warn(

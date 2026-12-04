@@ -411,9 +411,11 @@ const runOxlintPass = (
     return [];
   }
 
-  const reportFlags = lintFlags.filter(
-    (flag, index) => !isOxlintReporterArg(flag, lintFlags[index - 1])
-  );
+  const reportFlags = steps
+    ? lintFlags.filter(
+        (flag, index) => !isOxlintReporterArg(flag, lintFlags[index - 1])
+      )
+    : lintFlags;
 
   const stdout = runPiped(
     lint,
