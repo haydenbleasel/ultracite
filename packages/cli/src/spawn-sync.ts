@@ -10,6 +10,7 @@ import { whichCommandSync } from "which-command";
 export type StdoutToStderr = readonly ["inherit", 2, "inherit"];
 
 export interface SpawnSyncOptions {
+  cwd?: string;
   maxBuffer?: number;
   stdio?: "ignore" | "inherit" | "pipe" | StdoutToStderr;
   /** Milliseconds before the command is killed; it then has no exit code. */
@@ -55,9 +56,10 @@ const getWindowsEnvValue = (
  * NODEFAULTCURRENTDIRECTORYINEXEPATH is set, and PATHEXT supplies the
  * extension. Mirrors execa's lib/arguments/command-file.js.
  */
-const resolveWindowsCommand = (command: string): string | undefined => {
-  const cwd = process.cwd();
-
+const resolveWindowsCommand = (
+  command: string,
+  cwd: string
+): string | undefined => {
   const env = npmRunPathEnv({
     addExecPath: false,
     cwd,
@@ -126,7 +128,7 @@ export const spawnSync = (
   // Resolve it first so a missing tool is reported as missing, as on POSIX.
   if (
     process.platform === "win32" &&
-    resolveWindowsCommand(command) === undefined
+    resolveWindowsCommand(command, options.cwd ?? process.cwd()) === undefined
   ) {
     return {
       error: new Error(`Command failed with ENOENT: ${command}`),

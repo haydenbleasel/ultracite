@@ -5,6 +5,7 @@ import path from "node:path";
 import { intro, outro, spinner } from "@clack/prompts";
 
 import type { FixAgent } from "../linter-args";
+import type { VitePlusSetup } from "../linters/vite-plus-config";
 import { LinterExitError } from "../run-command";
 import type { Linter } from "../utils";
 import { agentAdapters, assertAgentAvailable } from "./agents";
@@ -39,6 +40,7 @@ export interface AgentFixOptions {
   files: string[];
   linter: Linter;
   passthrough: string[];
+  vitePlus?: VitePlusSetup;
 }
 
 const groupByFile = (diagnostics: Diagnostic[]): FileGroup[] => {
@@ -425,9 +427,10 @@ export const runAgentFix = async ({
   files,
   linter,
   passthrough,
+  vitePlus,
 }: AgentFixOptions): Promise<void> => {
   const agentAdapter = agentAdapters[agent];
-  const linterAdapter = getLinterAdapter(linter);
+  const linterAdapter = getLinterAdapter(linter, vitePlus);
 
   assertAgentAvailable(agentAdapter);
 
@@ -522,9 +525,15 @@ export const runAgentFix = async ({
   const leftNote =
     totals.left > 0 ? ` ${totals.left} left for you to decide.` : "";
 
-  outro(
-    `Fixed ${totals.fixed} of ${diagnostics.length} issue${diagnostics.length === 1 ? "" : "s"} with ${agentAdapter.label}.${leftNote}`
-  );
+  try {
+    if (diagnostics.some(({ fatal }) => fatal)) {
+      linterAdapter.retryFormatting?.(files, passthrough);
+    }
+  } finally {
+    outro(
+      `Fixed ${totals.fixed} of ${diagnostics.length} issue${diagnostics.length === 1 ? "" : "s"} with ${agentAdapter.label}.${leftNote}`
+    );
+  }
 
   if (totals.remaining > 0) {
     throw new LinterExitError(linterAdapter.name, 1);

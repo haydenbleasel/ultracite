@@ -51,12 +51,18 @@ describe("parseConfigModule", () => {
     expect(module.imports[2]?.text).toBe(
       'import effect from "@effect/tsgo/oxlint"; // Effect diagnostics'
     );
-    expect(module.statements).toEqual([
+    expect(
+      module.statements.map(({ start, end, ...statement }) => ({
+        ...statement,
+        source: source.slice(start, end),
+      }))
+    ).toEqual([
       {
         declaredNames: ["jsPlugins"],
         initCallee: "selectJsPlugins",
         names: ["selectJsPlugins"],
         sources: new Map([["jsPlugins", []]]),
+        source: 'const jsPlugins = selectJsPlugins(["github"]);',
         text: 'const jsPlugins = selectJsPlugins(["github"]);',
       },
     ]);

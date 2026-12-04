@@ -6,6 +6,8 @@ import {
   OXLINT_JS_PLUGIN_DEV_DEPENDENCIES,
 } from "./dependencies";
 import { findLoadedJsPlugins } from "./linters/oxlint";
+import { vitePlusLintConfig } from "./linters/vite-plus-config";
+import type { VitePlusSetup } from "./linters/vite-plus-config";
 import { eslintConfigNames, findNearestFile, oxlintConfigNames } from "./utils";
 import type { Linter } from "./utils";
 
@@ -47,9 +49,16 @@ export const getConfiguredEslintFrameworks = (): Set<string> =>
   );
 
 /** The npm JS plugins the project's Oxlint config loads. */
-export const getConfiguredOxlintJsPlugins = (): Set<
-  keyof typeof OXLINT_JS_PLUGIN_DEV_DEPENDENCIES
-> => {
+export const getConfiguredOxlintJsPlugins = (
+  vitePlus?: VitePlusSetup
+): Set<keyof typeof OXLINT_JS_PLUGIN_DEV_DEPENDENCIES> => {
+  if (vitePlus) {
+    const source = readFileSync(vitePlus.configPath, "utf-8");
+    const lint = vitePlusLintConfig(source);
+
+    return new Set(lint ? findLoadedJsPlugins(source, lint) : []);
+  }
+
   const contents = readNearestConfig(oxlintConfigNames);
 
   return new Set(contents ? findLoadedJsPlugins(contents) : []);
@@ -70,7 +79,10 @@ const VERSIONED_WITH_PLUGIN = new Set(["@angular-eslint/template-parser"]);
  * than that range can be missing some, and the linter then refuses to load
  * the config.
  */
-export const getConfiguredPlugins = (linter: Linter): Map<string, string> => {
+export const getConfiguredPlugins = (
+  linter: Linter,
+  vitePlus?: VitePlusSetup
+): Map<string, string> => {
   const plugins = new Map<string, string>();
 
   if (linter === "eslint") {
@@ -94,7 +106,7 @@ export const getConfiguredPlugins = (linter: Linter): Map<string, string> => {
   }
 
   if (linter === "oxlint") {
-    for (const name of getConfiguredOxlintJsPlugins()) {
+    for (const name of getConfiguredOxlintJsPlugins(vitePlus)) {
       plugins.set(name, OXLINT_JS_PLUGIN_DEV_DEPENDENCIES[name]);
     }
   }

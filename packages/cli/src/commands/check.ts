@@ -4,6 +4,7 @@ import {
   buildUnresolvableBiomeConfigMessage,
   findUnresolvableBiomeConfig,
   UltraciteSetupError,
+  detectToolchain,
 } from "../config-resolution";
 import {
   eslintIgnoredFileArgs,
@@ -12,6 +13,7 @@ import {
   toOxlintTargets,
   toStylelintTargets,
 } from "../linter-args";
+import { runVitePlusCheck } from "../linters/vite-plus-runner";
 import {
   exitOnCommandFailure,
   NO_LINTER_CONFIG_MESSAGE,
@@ -19,7 +21,6 @@ import {
   STYLELINT_MISSING_MESSAGE,
 } from "../run-command";
 import { spawnSync } from "../spawn-sync";
-import { detectLinter } from "../utils";
 
 const runBiomeCheck = (files: string[], passthrough: string[]): void => {
   const unresolvableConfig = findUnresolvableBiomeConfig();
@@ -137,13 +138,21 @@ export const check = (
   files: string[] = [],
   passthrough: string[] = []
 ): void => {
-  const linter = detectLinter();
+  const { linter, vitePlus } = detectToolchain();
 
   // ESLint and Prettier expand globs themselves, and toStylelintTargets
   // expands the ones Stylelint cannot take as they are.
   const normalizedFiles = normalizeFileArgs(
     linter === "eslint" ? files : expandGlobTargets(files)
   );
+
+  if (vitePlus) {
+    runVitePlusCheck(vitePlus, normalizedFiles, passthrough, {
+      stdio: "inherit",
+    });
+
+    return;
+  }
 
   if (!linter) {
     throw new UltraciteSetupError(NO_LINTER_CONFIG_MESSAGE);

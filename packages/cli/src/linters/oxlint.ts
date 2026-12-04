@@ -257,6 +257,7 @@ type PropertyOverride =
 interface UserExtends {
   after: Map<string, RenderedEntry[]>;
   leading: RenderedEntry[];
+  presetComments: Map<string, Pick<ConfigEntry, "comment" | "leading">>;
   trailing: RenderedEntry[];
 }
 
@@ -293,7 +294,12 @@ interface OxlintExtras {
 
 const emptyExtras = (): OxlintExtras => ({
   danglingComments: [],
-  extendsEntries: { after: new Map(), leading: [], trailing: [] },
+  extendsEntries: {
+    after: new Map(),
+    leading: [],
+    presetComments: new Map(),
+    trailing: [],
+  },
   imports: [],
   overrides: {},
   oxlintSpecifiers: [],
@@ -462,7 +468,7 @@ const renderHoistedJsPlugins = (identifiers: string[]): string | null => {
   return `[\n${spreads.map((spread) => `    ${spread},`).join("\n")}\n  ]`;
 };
 
-const generateConfigContent = (
+const renderOxlintConfig = (
   extendsList: string[],
   jsPlugins: OxlintJsPlugin[] = [],
   extras: OxlintExtras = emptyExtras(),
@@ -498,14 +504,6 @@ const generateConfigContent = (
       ? identifierOf(jsPluginsPath)
       : (importedOnly.get(jsPluginsPath) ?? null);
 
-  const jsPluginsImport =
-    jsPluginsDefault || jsPluginsNamed.length > 0
-      ? [renderImport(jsPluginsPath, jsPluginsNamed, jsPluginsDefault)]
-      : [];
-
-  // The name each preset is imported under: the ones the config extends,
-  // and the ones the project imports without extending. The js-plugins
-  // import is built above, since it can carry named helpers too.
   const defaultImports = new Map([
     ...importedOnly,
     ...resolvedExtends.map((preset) => [preset, identifierOf(preset)] as const),
@@ -514,18 +512,21 @@ const generateConfigContent = (
   defaultImports.delete(jsPluginsPath);
 
   const presetImports = [
-    ...[...defaultImports].map(([preset, identifier]) => ({
-      source: preset,
-      text: `import ${identifier} from "${preset}";`,
+    ...[...defaultImports].map(([source, defaultLocal]) => ({
+      defaultLocal,
+      named: [],
+      source,
     })),
-    ...jsPluginsImport.map((text) => ({ source: jsPluginsPath, text })),
+    ...(jsPluginsDefault || jsPluginsNamed.length > 0
+      ? [
+          {
+            defaultLocal: jsPluginsDefault,
+            named: jsPluginsNamed,
+            source: jsPluginsPath,
+          },
+        ]
+      : []),
   ].toSorted((left, right) => compareImportSources(left.source, right.source));
-
-  const imports = [
-    renderImport("oxlint", ["defineConfig", ...extras.oxlintSpecifiers]),
-    ...presetImports.map(({ text }) => text),
-    ...extras.imports,
-  ].join("\n");
 
   const pluginNames = npmJsPlugins.map(
     (jsPlugin) => `"${oxlintJsPluginConfig[jsPlugin].name}"`
@@ -544,7 +545,9 @@ const generateConfigContent = (
 
   // The selection is bound to a const so it can be both extended and
   // hoisted onto the root config below.
-  const selectionBlock = hasJsPlugins ? `\n${selection}\n` : "";
+  const pluginSelection = hasJsPlugins
+    ? { name: identifierOf(jsPluginsPath), text: selection }
+    : null;
 
   const extendsEntries = resolvedExtends.map(identifierOf);
   const userExtends = extras.extendsEntries;
@@ -557,10 +560,17 @@ const generateConfigContent = (
 
   const allExtends: RenderedEntry[] = [
     ...userExtends.leading,
-    ...resolvedExtends.flatMap((preset) => [
-      { comment: null, text: identifierOf(preset) },
-      ...(userExtends.after.get(preset) ?? []),
-    ]),
+    ...resolvedExtends.flatMap((preset) => {
+      const comments = userExtends.presetComments.get(preset);
+
+      return [
+        {
+          comment: comments?.comment ?? null,
+          text: (comments?.leading ?? "") + identifierOf(preset),
+        },
+        ...(userExtends.after.get(preset) ?? []),
+      ];
+    }),
     ...orphanedExtends,
     ...userExtends.trailing,
   ];
@@ -582,13 +592,14 @@ const generateConfigContent = (
 
   const jsPluginsValue = renderHoistedJsPlugins(hoistedJsPluginIdentifiers);
 
-  const singleLineExtends = `  extends: [${extendsEntries.join(", ")}],`;
+  const inlineExtends = `[${extendsEntries.join(", ")}]`;
 
-  const extendsBlock =
-    singleLineExtends.length <= generatedLineWidth &&
-    allExtends.length === extendsEntries.length
-      ? singleLineExtends
-      : `  extends: [\n${renderEntries(allExtends, [], "    ")}\n  ],`;
+  const extendsValue =
+    inlineExtends.length + "  extends: ,".length <= generatedLineWidth &&
+    allExtends.length === extendsEntries.length &&
+    userExtends.presetComments.size === 0
+      ? inlineExtends
+      : `[\n${renderEntries(allExtends, [], "    ")}\n  ]`;
 
   const coreIdentifier = identifierOf(corePath);
 
@@ -611,29 +622,66 @@ const generateConfigContent = (
   // before `extends` to keep the keys sorted.
   const envProperty = generatedProperty("env", `${coreIdentifier}.env`);
 
+  const defaults = {
+    env: `${coreIdentifier}.env`,
+    extends: extendsValue,
+    ignorePatterns: `${coreIdentifier}.ignorePatterns`,
+    jsPlugins: jsPluginsValue,
+    options: typeAware ? typeAwareOptions : null,
+    settings: hasJsPluginSettings ? "jsPluginSettings" : null,
+  };
+
   const properties = [
-    generatedProperty("ignorePatterns", `${coreIdentifier}.ignorePatterns`),
-    generatedProperty("jsPlugins", jsPluginsValue),
+    generatedProperty("ignorePatterns", defaults.ignorePatterns),
+    generatedProperty("jsPlugins", defaults.jsPlugins),
     typeAware ? { comment: null, text: `options: ${typeAwareOptions}` } : null,
-    generatedProperty(
-      "settings",
-      hasJsPluginSettings ? "jsPluginSettings" : null
-    ),
+    generatedProperty("settings", defaults.settings),
     ...extras.properties,
   ].filter((property) => property !== null);
+
+  return {
+    body: `${envProperty ? `${renderEntries([envProperty])}\n` : ""}  extends: ${extendsValue},
+${renderEntries(properties, extras.danglingComments)}`,
+    defaults,
+    extendsEntries: allExtends,
+    presetImports,
+    selection: pluginSelection,
+  };
+};
+
+const generateConfigContent = (
+  extendsList: string[],
+  jsPlugins: OxlintJsPlugin[] = [],
+  extras: OxlintExtras = emptyExtras(),
+  typeAware = false,
+  bindings?: PresetBindings
+) => {
+  const { body, selection, presetImports } = renderOxlintConfig(
+    extendsList,
+    jsPlugins,
+    extras,
+    typeAware,
+    bindings
+  );
+
+  const imports = [
+    renderImport("oxlint", ["defineConfig", ...extras.oxlintSpecifiers]),
+    ...presetImports.map(({ defaultLocal, named, source }) =>
+      renderImport(source, named, defaultLocal)
+    ),
+    ...extras.imports,
+  ].join("\n");
 
   const statements = extras.statements.join("\n\n");
 
   return `${imports}
-${selectionBlock}${statements ? `\n${statements}\n` : ""}
+${selection ? `\n${selection.text}\n` : ""}${statements ? `\n${statements}\n` : ""}
 export default defineConfig({
-${envProperty ? `${renderEntries([envProperty])}\n` : ""}${extendsBlock}
-${renderEntries(properties, extras.danglingComments)}
+${body}
 });
 `;
 };
 
-// A string literal in whichever quotes the project's formatter writes.
 const QUOTED_STRING_RE = /(?<quote>["'`])(?<name>[^"'`]+)\k<quote>/gu;
 
 // Current generated form: const jsPlugins = selectJsPlugins(["github", ...])
@@ -750,6 +798,7 @@ const readExtends = (
   const userExtends: UserExtends = {
     after: new Map(),
     leading: [],
+    presetComments: new Map(),
     trailing: [],
   };
 
@@ -760,8 +809,12 @@ const readExtends = (
 
   // The entries since the previous preset belong after it (or before every
   // preset, when there was none).
-  const settle = (next: string) => {
+  const settle = (next: string, { comment, leading }: ConfigEntry) => {
     order.push(next);
+
+    if (comment || leading.trim()) {
+      userExtends.presetComments.set(next, { comment, leading });
+    }
 
     if (anchor === null) {
       userExtends.leading.push(...pending);
@@ -785,12 +838,12 @@ const readExtends = (
 
     if (preset) {
       presets.push(preset);
-      settle(preset);
+      settle(preset, element);
     } else if (
       element.identifier &&
       selectionIdentifiers.has(element.identifier)
     ) {
-      settle(jsPluginsPath);
+      settle(jsPluginsPath, element);
     } else {
       pending.push(toRendered(element));
       own.push(element);
@@ -1126,19 +1179,22 @@ interface LoadedPresets {
 // init can read the file (otherwise from its imports), including the presets
 // its own entries extend through a const or an `import * as`, and with a
 // `selectJsPlugins` of the project's own not counted as a selection.
-const readLoadedPresets = (contents: string): LoadedPresets => {
+const readLoadedPresets = (
+  contents: string,
+  embedded?: ConfigModule
+): LoadedPresets => {
   const parsed = parseConfigModule(contents);
 
-  const existing =
-    parsed.kind === "module"
-      ? readExistingConfig(contents, parsed.module)
-      : null;
+  const config = embedded ?? (parsed.kind === "module" ? parsed.module : null);
+  const existing = config ? readExistingConfig(contents, config) : null;
 
   return {
-    jsPlugins: parseExistingJsPlugins(
-      contents,
-      existing?.extras.reservedIdentifiers.has("selectJsPlugins")
-    ),
+    jsPlugins: embedded
+      ? readActiveOxlintSelection(contents, embedded, true)
+      : parseExistingJsPlugins(
+          contents,
+          existing?.extras.reservedIdentifiers.has("selectJsPlugins")
+        ),
     presets: existing
       ? [...existing.presets, ...existing.reached]
       : findPresetReferences(contents),
@@ -1174,9 +1230,14 @@ const readConfigStrings = (contents: string): string[] => {
  * Ultracite, so it never appears here.
  */
 export const findLoadedJsPlugins = (
-  contents: string
+  contents: string,
+  embedded?: ConfigModule
 ): Exclude<OxlintJsPlugin, typeof antiSlopPreset>[] => {
-  const { jsPlugins: selection, presets } = readLoadedPresets(contents);
+  const { jsPlugins: selection, presets } = readLoadedPresets(
+    contents,
+    embedded
+  );
+
   const loaded = new Set<OxlintJsPlugin>(selection);
   const strings = readConfigStrings(contents);
 
@@ -1453,7 +1514,8 @@ interface UpdatePlan {
 const planUpdate = (
   { existing, jsPlugins: currentJsPlugins, replaced }: CarriedConfig,
   rc: JsonObject | null,
-  opts?: OxlintOptions
+  opts?: OxlintOptions,
+  embedded = false
 ): UpdatePlan | Extract<UpdateRefusal, { kind: "clash" }> => {
   const unmigrated = rc ? mergeRcConfig(rc, existing) : [];
   // generateConfigContent adds core and puts the presets in presetOrder.
@@ -1501,8 +1563,10 @@ const planUpdate = (
 
   // The generated config declares these itself, so a binding of the
   // project's own with the same name would be declared twice.
-  const clash = generatedHelpers(bindings.presets, jsPlugins).find((name) =>
-    existing.extras.reservedIdentifiers.has(name)
+  const clash = generatedHelpers(bindings.presets, jsPlugins).find(
+    (name) =>
+      (!embedded || name !== "defineConfig") &&
+      existing.extras.reservedIdentifiers.has(name)
   );
 
   if (clash) {
@@ -1520,6 +1584,104 @@ const planUpdate = (
     replaced,
     unmigrated,
   };
+};
+
+export const oxlintSelectionStatements = (config: ConfigModule) => {
+  const importsSelection = config.imports.some(
+    ({ source, namedSpecifiers, typeOnly }) =>
+      source === jsPluginsPath &&
+      !typeOnly &&
+      namedSpecifiers.some(
+        ({ imported, local }) =>
+          imported === "selectJsPlugins" && local === imported
+      )
+  );
+
+  return importsSelection
+    ? config.statements.filter(
+        ({ initCallee, declaredNames }) =>
+          initCallee === "selectJsPlugins" &&
+          declaredNames.length === 1 &&
+          GENERATED_SELECTION_RE.test(declaredNames[0] ?? "")
+      )
+    : [];
+};
+
+const readActiveOxlintSelection = (
+  source: string,
+  config: ConfigModule,
+  followAliases = false
+) => {
+  const extendsNode = config.entries.find(
+    ({ key }) => key === "extends"
+  )?.value;
+
+  const pending =
+    arrayEntries(source, extendsNode ?? null)?.flatMap(
+      (entry) => entry.sources
+    ) ?? [];
+
+  const active = new Set(pending);
+
+  if (followAliases) {
+    const sources = new Map(
+      config.statements.flatMap((statement) => [...statement.sources])
+    );
+
+    for (const name of active) {
+      for (const value of sources.get(name) ?? []) {
+        active.add(value);
+      }
+    }
+  }
+
+  return oxlintSelectionStatements(config).flatMap(({ declaredNames, text }) =>
+    declaredNames.some((name) => active.has(name))
+      ? parseExistingJsPlugins(text)
+      : []
+  );
+};
+
+export const renderEmbeddedOxlint = (
+  source: string,
+  config: ConfigModule,
+  opts: OxlintOptions
+) => {
+  if (findNamespacePresetImport(config)) {
+    return null;
+  }
+
+  const existing = readExistingConfig(source, config);
+
+  if (!existing) {
+    return null;
+  }
+
+  const plan = planUpdate(
+    {
+      existing,
+      jsPlugins: readActiveOxlintSelection(source, config),
+      kind: "config",
+      replaced: false,
+    },
+    null,
+    opts,
+    true
+  );
+
+  if (plan.kind !== "plan") {
+    return null;
+  }
+
+  const rendered = renderOxlintConfig(
+    plan.newExtends,
+    plan.jsPlugins,
+    existing.extras,
+    plan.addTypeAware,
+    plan.bindings
+  );
+
+  return { ...rendered, defaults: { ...rendered.defaults, jsPlugins: null } };
 };
 
 // What update warns when it leaves a config unchanged.

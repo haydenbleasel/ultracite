@@ -13,6 +13,7 @@ import {
   findInstalledPackage,
   findPackageDependency,
   isYarnPnp,
+  detectToolchain,
 } from "../config-resolution";
 import type { InstalledPackage } from "../config-resolution";
 import { getConfiguredPlugins, pluginRuleSources } from "../configured-plugins";
@@ -20,12 +21,13 @@ import { toolchainPeerRanges } from "../dependencies";
 import type { ToolchainPackageName } from "../dependencies";
 import { readCoreEnv } from "../linters/oxlint";
 import type { CoreEnv, EnvBlocker } from "../linters/oxlint";
+import { vitePlusCompatibilityError } from "../linters/vite-plus";
+import type { VitePlusSetup } from "../linters/vite-plus-config";
 import { biomeConfigSchema, readPackageJsonSync } from "../schemas";
 import { spawnSync } from "../spawn-sync";
 import { usesClassicJsxRuntime } from "../tsconfig";
 import {
   biomeConfigNames,
-  detectLinter,
   eslintConfigNames,
   findNearestFile,
   legacyEslintConfigNames,
@@ -195,8 +197,13 @@ const checkPluginRuleSource = (
  * can't load the config without it. `ultracite upgrade` reinstalls each of
  * these, so it fixes whatever fails here.
  */
-const checkPluginVersions = (linter: Linter): DiagnosticCheck[] | null => {
-  const plugins = getConfiguredPlugins(linter);
+const checkPluginVersions = (
+  linter: Linter,
+  vitePlus?: VitePlusSetup
+): DiagnosticCheck[] | null => {
+  const plugins = vitePlus
+    ? getConfiguredPlugins(linter, vitePlus)
+    : getConfiguredPlugins(linter);
 
   if (plugins.size === 0) {
     return null;
@@ -207,11 +214,11 @@ const checkPluginVersions = (linter: Linter): DiagnosticCheck[] | null => {
   let passed = 0;
 
   for (const [packageName, range] of plugins) {
-    const installed = findInstalledPackage(packageName);
+    const installed = findInstalledPackage(packageName, vitePlus?.dir);
     const version = installed?.manifest.version;
 
     if (!(installed && version)) {
-      if (isYarnPnp()) {
+      if (isYarnPnp(vitePlus?.dir)) {
         unverifiable.push(`${packageName} (${range})`);
       } else {
         problems.push({
@@ -753,8 +760,11 @@ const checkOxfmtConfig = (): DiagnosticCheck =>
 // Shared checks
 // ---------------------------------------------------------------------------
 
-const checkUltraciteDependency = (linter: Linter): DiagnosticCheck => {
-  const packageJsonPath = path.join(process.cwd(), "package.json");
+const checkUltraciteDependency = (
+  linter: Linter,
+  dir = process.cwd()
+): DiagnosticCheck => {
+  const packageJsonPath = path.join(dir, "package.json");
 
   if (!existsSync(packageJsonPath)) {
     return {
@@ -782,10 +792,10 @@ const checkUltraciteDependency = (linter: Linter): DiagnosticCheck => {
   // Being listed in package.json isn't enough: the generated configs are
   // resolved out of the project's node_modules by Biome/ESLint/Oxlint
   // themselves, so an uninstalled dependency fails there with an opaque error.
-  if (!canResolveUltracite(linter)) {
+  if (!canResolveUltracite(linter, dir)) {
     // Plug'n'Play resolves packages without node_modules, so an Ultracite
     // listed in package.json may well be installed.
-    if (version && isYarnPnp()) {
+    if (version && isYarnPnp(dir)) {
       return {
         message: `Ultracite is in package.json (${version}), but this project uses Yarn Plug'n'Play, so doctor can't confirm it's installed`,
         name: ULTRACITE_DEP_CHECK,
@@ -973,12 +983,46 @@ const getChecksForLinter = (linter: Linter): CheckEntry[] => {
 // Main doctor function
 // ---------------------------------------------------------------------------
 
+const checkVitePlus = (setup: VitePlusSetup): DiagnosticCheck[] => {
+  const compatibility = vitePlusCompatibilityError(setup.dir);
+  const configName = path.basename(setup.configPath);
+  const complete = setup.lint && setup.fmt;
+  const missing = setup.lint ? "fmt" : "lint";
+
+  return [
+    checkToolInstallation("vp", true),
+    {
+      message:
+        compatibility ??
+        "Vite+ resolves compatible versions of Oxlint and Oxfmt.",
+      name: "Vite+ toolchain",
+      status: compatibility ? "fail" : "pass",
+    },
+    {
+      message: complete
+        ? `${configName} applies the Ultracite lint and fmt presets.`
+        : `${configName} is missing the Ultracite ${missing} preset. Run ultracite init --vite-plus.`,
+      name: "Vite+ configuration",
+      status: complete ? "pass" : "fail",
+    },
+    checkUltraciteDependency("oxlint", setup.dir),
+    ...(checkPluginVersions("oxlint", setup) ?? []),
+  ];
+};
+
 /**
  * Run every diagnostic that applies to the detected toolchain. Shared with
  * `ultracite upgrade`, which verifies the project the same way once the
  * dependencies are synced.
  */
-export const runDiagnostics = (linter: Linter): DiagnosticCheck[] => {
+export const runDiagnostics = (
+  linter: Linter,
+  vitePlus?: VitePlusSetup
+): DiagnosticCheck[] => {
+  if (vitePlus) {
+    return checkVitePlus(vitePlus);
+  }
+
   const checks: DiagnosticCheck[] = [];
 
   for (const { fn } of getChecksForLinter(linter)) {
@@ -1026,7 +1070,7 @@ export const reportDiagnostics = (
 export const doctor = (): void => {
   intro(`Ultracite v${packageJson.version} Doctor`);
 
-  const linter = detectLinter();
+  const { linter, vitePlus } = detectToolchain();
 
   if (!linter) {
     log.error(
@@ -1036,12 +1080,14 @@ export const doctor = (): void => {
     throw new Error(DOCTOR_FAILED);
   }
 
-  log.info(`Detected linter: ${linter}`);
+  log.info(`Detected linter: ${vitePlus ? "Vite+ (Oxlint + Oxfmt)" : linter}`);
 
   const s = spinner();
   s.start("Running diagnostics...");
 
-  const checks = runDiagnostics(linter);
+  const checks = vitePlus
+    ? runDiagnostics(linter, vitePlus)
+    : runDiagnostics(linter);
 
   s.stop("Diagnostics complete.");
 

@@ -11,6 +11,7 @@ import { agentAdapters, assertAgentAvailable } from "../agent-fix/agents";
 import {
   findInstalledPackage,
   UltraciteSetupError,
+  detectToolchain,
 } from "../config-resolution";
 import type { InstalledPackage } from "../config-resolution";
 import {
@@ -29,6 +30,7 @@ import {
 import type { FixAgent } from "../linter-args";
 import { addMissingBiomeJsxRuntime } from "../linters/biome";
 import { addMissingOxlintEnv } from "../linters/oxlint";
+import type { VitePlusSetup } from "../linters/vite-plus-config";
 import {
   getRootInstallOptions,
   installFailedError,
@@ -40,7 +42,7 @@ import { spawnSync } from "../spawn-sync";
 import { migrateWithAgent } from "../upgrade-agent";
 import { findPendingGuides } from "../upgrade-guides";
 import type { UpgradeGuide } from "../upgrade-guides";
-import { addEslintPeerOverrides, detectLinter, exists } from "../utils";
+import { addEslintPeerOverrides, exists } from "../utils";
 import type { Linter } from "../utils";
 import { DOCTOR_FAILED, reportDiagnostics, runDiagnostics } from "./doctor";
 
@@ -160,8 +162,10 @@ const resolvePackageManager = async (
   return normalizePackageManager(detected);
 };
 
-const collectProjectDependencyNames = async (): Promise<Set<string>> => {
-  const pkg = await readPackageJson();
+const collectProjectDependencyNames = async (
+  manifest?: string
+): Promise<Set<string>> => {
+  const pkg = await readPackageJson(manifest);
 
   return new Set([
     ...Object.keys(pkg?.dependencies ?? {}),
@@ -179,7 +183,8 @@ const collectProjectDependencyNames = async (): Promise<Set<string>> => {
 export const getToolchainPackages = (
   linter: Linter,
   projectDependencies: ReadonlySet<string>,
-  configuredFrameworks: ReadonlySet<string> = new Set()
+  configuredFrameworks: ReadonlySet<string> = new Set(),
+  vitePlus = false
 ): string[] => {
   const packages = new Map<string, string>();
 
@@ -219,15 +224,15 @@ export const getToolchainPackages = (
     }
 
     case "oxlint": {
-      // Mirrors init: the ranges this release was verified against.
-      packages.set("oxlint", OXLINT_TOOLCHAIN_DEV_DEPENDENCIES.oxlint);
-      packages.set("oxfmt", OXLINT_TOOLCHAIN_DEV_DEPENDENCIES.oxfmt);
-
-      if (projectDependencies.has("oxlint-tsgolint")) {
-        packages.set(
-          "oxlint-tsgolint",
-          OXLINT_TOOLCHAIN_DEV_DEPENDENCIES["oxlint-tsgolint"]
-        );
+      for (const [name, version] of Object.entries(
+        OXLINT_TOOLCHAIN_DEV_DEPENDENCIES
+      )) {
+        if (
+          projectDependencies.has(name) ||
+          (!vitePlus && name !== "oxlint-tsgolint")
+        ) {
+          packages.set(name, version);
+        }
       }
 
       for (const [name, version] of [
@@ -277,7 +282,8 @@ const updateSelf = async (
   packageManager: PackageManager,
   version: string
 ): Promise<InstalledPackage | null> => {
-  const previous = findInstalledPackage(PACKAGE_NAME)?.manifest.version;
+  const cwd = installOptions?.cwd;
+  const previous = findInstalledPackage(PACKAGE_NAME, cwd)?.manifest.version;
 
   const s = spinner();
   s.start(
@@ -292,7 +298,7 @@ const updateSelf = async (
     s
   );
 
-  const installed = findInstalledPackage(PACKAGE_NAME);
+  const installed = findInstalledPackage(PACKAGE_NAME, cwd);
   const current = installed?.manifest.version;
 
   if (!current) {
@@ -323,7 +329,8 @@ const updateSelf = async (
 const handOffToInstalled = (
   installed: InstalledPackage,
   requestedPackageManager: string | undefined,
-  agent: FixAgent | undefined
+  agent: FixAgent | undefined,
+  cwd?: string
 ): number | null => {
   const bin = resolveInstalledBin(installed);
 
@@ -358,7 +365,7 @@ const handOffToInstalled = (
       ...(requestedPackageManager ? ["--pm", requestedPackageManager] : []),
       ...(agent ? [`--${agent}`] : []),
     ],
-    { stdio: "inherit" }
+    cwd ? { cwd, stdio: "inherit" } : { stdio: "inherit" }
   );
 
   if (result.error) {
@@ -386,15 +393,20 @@ const overrideEslintPeers = async (
 const syncToolchain = async (
   linter: Linter,
   installOptions: InstallOptions,
-  packageManager: PackageManager
+  packageManager: PackageManager,
+  vitePlus?: VitePlusSetup
 ): Promise<void> => {
   // A JS plugin the Oxlint config loads counts as used even when package.json
   // doesn't list it (another package or a monorepo root brought it in), so
   // upgrade reinstalls every plugin doctor checks.
-  const projectDependencies = await collectProjectDependencyNames();
+  const projectDependencies = await collectProjectDependencyNames(
+    vitePlus ? path.join(vitePlus.dir, "package.json") : undefined
+  );
 
   if (linter === "oxlint") {
-    for (const plugin of getConfiguredOxlintJsPlugins()) {
+    for (const plugin of vitePlus
+      ? getConfiguredOxlintJsPlugins(vitePlus)
+      : getConfiguredOxlintJsPlugins()) {
       projectDependencies.add(plugin);
     }
   }
@@ -402,8 +414,13 @@ const syncToolchain = async (
   const packages = getToolchainPackages(
     linter,
     projectDependencies,
-    linter === "eslint" ? getConfiguredEslintFrameworks() : new Set()
+    linter === "eslint" ? getConfiguredEslintFrameworks() : new Set(),
+    Boolean(vitePlus)
   );
+
+  if (packages.length === 0) {
+    return;
+  }
 
   await overrideEslintPeers(packageManager, packages);
 
@@ -474,67 +491,7 @@ const updateConfiguration = async (
   return true;
 };
 
-/** Runs the upgrade and resolves with the process exit code to use. */
-export const upgrade = async (
-  options: UpgradeOptions = {}
-): Promise<number> => {
-  intro(`Ultracite v${packageJson.version} Upgrade`);
-
-  const version = options.version ?? "latest";
-  assertVersionSpec(version);
-  assertUpgradeSupported(version);
-  assertAgentUpgradeSupported(version, options.agent);
-
-  const linter = detectLinter();
-
-  if (!linter) {
-    throw new UltraciteSetupError(
-      "No linter configuration found. Run `ultracite init` to set up a linter before upgrading."
-    );
-  }
-
-  log.info(`Detected linter: ${linter}`);
-
-  // Fail before installing anything rather than after.
-  if (options.agent) {
-    assertAgentAvailable(agentAdapters[options.agent]);
-  }
-
-  const packageManager = await resolvePackageManager(options.pm);
-
-  const installOptions: InstallOptions = {
-    corepack: false,
-    silent: true,
-    ...getRootInstallOptions(packageManager),
-  };
-
-  if (linter === "eslint") {
-    await overrideEslintPeers(
-      packageManager,
-      await collectProjectDependencyNames()
-    );
-  }
-
-  if (!options.skipSelf) {
-    const newer = await updateSelf(installOptions, packageManager, version);
-
-    const handOffStatus = newer
-      ? handOffToInstalled(newer, options.pm, options.agent)
-      : null;
-
-    if (handOffStatus !== null) {
-      return handOffStatus;
-    }
-
-    if (newer) {
-      log.warn(
-        `Could not locate the installed Ultracite CLI; syncing with the pins from ${packageJson.version} instead. Re-run \`ultracite upgrade\` to finish.`
-      );
-    }
-  }
-
-  await syncToolchain(linter, installOptions, packageManager);
-
+const syncStandaloneConfig = async (linter: Linter): Promise<void> => {
   // Configs init wrote before it declared `env` lint without the globals two
   // security rules depend on, and nothing fails to say so.
   const envConfig = linter === "oxlint" ? await addMissingOxlintEnv() : null;
@@ -555,10 +512,87 @@ export const upgrade = async (
       `Set \`javascript.jsxRuntime\` to \`reactClassic\` in ${jsxRuntimeConfig}. The tsconfig compiles JSX with the classic runtime (\`"jsx": "react"\`), and without it \`ultracite fix\` removes the React import that JSX needs.`
     );
   }
+};
+
+/** Runs the upgrade and resolves with the process exit code to use. */
+export const upgrade = async (
+  options: UpgradeOptions = {}
+): Promise<number> => {
+  intro(`Ultracite v${packageJson.version} Upgrade`);
+
+  const version = options.version ?? "latest";
+  assertVersionSpec(version);
+  assertUpgradeSupported(version);
+  assertAgentUpgradeSupported(version, options.agent);
+
+  const { linter, vitePlus } = detectToolchain();
+
+  if (!linter) {
+    throw new UltraciteSetupError(
+      "No linter configuration found. Run `ultracite init` to set up a linter before upgrading."
+    );
+  }
+
+  log.info(`Detected linter: ${vitePlus ? "Vite+ (Oxlint + Oxfmt)" : linter}`);
+
+  // Fail before installing anything rather than after.
+  if (options.agent) {
+    assertAgentAvailable(agentAdapters[options.agent]);
+  }
+
+  const packageManager = await resolvePackageManager(options.pm);
+
+  const installOptions: InstallOptions = {
+    corepack: false,
+    silent: true,
+    ...getRootInstallOptions(packageManager),
+  };
+
+  if (vitePlus) {
+    installOptions.cwd = vitePlus.dir;
+  }
+
+  if (linter === "eslint") {
+    await overrideEslintPeers(
+      packageManager,
+      await collectProjectDependencyNames()
+    );
+  }
+
+  if (!options.skipSelf) {
+    const newer = await updateSelf(installOptions, packageManager, version);
+
+    const handOffStatus = newer
+      ? handOffToInstalled(newer, options.pm, options.agent, installOptions.cwd)
+      : null;
+
+    if (handOffStatus !== null) {
+      return handOffStatus;
+    }
+
+    if (newer) {
+      log.warn(
+        `Could not locate the installed Ultracite CLI; syncing with the pins from ${packageJson.version} instead. Re-run \`ultracite upgrade\` to finish.`
+      );
+    }
+  }
+
+  await syncToolchain(
+    linter,
+    installOptions,
+    packageManager,
+    vitePlus ?? undefined
+  );
+
+  if (!vitePlus) {
+    await syncStandaloneConfig(linter);
+  }
 
   const configurationUpdated = await updateConfiguration(linter, options.agent);
 
-  const { failCount } = reportDiagnostics(runDiagnostics(linter));
+  const { failCount } = reportDiagnostics(
+    vitePlus ? runDiagnostics(linter, vitePlus) : runDiagnostics(linter)
+  );
 
   if (failCount > 0) {
     log.error("Some checks still fail. Run `ultracite doctor` for details.");
