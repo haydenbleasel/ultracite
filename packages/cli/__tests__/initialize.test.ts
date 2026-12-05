@@ -3679,6 +3679,59 @@ describe("helper functions", () => {
       expect(messages.join("\n")).not.toContain("lefthook.yml");
     });
 
+    test("says the lefthook config was left unchanged when nothing was written", async () => {
+      const messages: string[] = [];
+
+      const record = (message: string) => {
+        messages.push(message);
+      };
+
+      // A job another hook shares: init warns and writes nothing.
+      const config =
+        "pre-commit: &hook\n  jobs:\n    - run: npx ultracite fix\npre-push: *hook\n";
+
+      const writeFile = mock((_path: string, _content: string) =>
+        Promise.resolve()
+      );
+
+      mock.module("node:fs/promises", () => ({
+        mkdir: mock(() => Promise.resolve()),
+        readFile: mock((filePath: string) =>
+          Promise.resolve(
+            String(filePath).includes("package.json")
+              ? '{"name": "app"}'
+              : config
+          )
+        ),
+        writeFile,
+      }));
+      mock.module("@clack/prompts", () => ({
+        log: { info: mock(noop), warn: mock(record) },
+        spinner: mock(() => ({
+          message: mock(record),
+          start: mock(noop),
+          stop: mock(record),
+        })),
+      }));
+      mockFileSystem({ "./lefthook.yml": config });
+
+      try {
+        await initializeLefthook(npmPm, false);
+      } finally {
+        restoreFileSystemMock();
+      }
+
+      const writtenPaths = writeFile.mock.calls.map(([path]) => String(path));
+      expect(writtenPaths.some((path) => path.includes("lefthook"))).toBe(
+        false
+      );
+      expect(messages).toContain("lefthook.yml left unchanged.");
+      expect(messages).not.toContain("lefthook.yml updated.");
+      expect(messages.join("\n")).toContain(
+        "Could not update the Ultracite job in ./lefthook.yml"
+      );
+    });
+
     test("creates lefthook config", async () => {
       const mockWriteFile = mock((_path: string, _content: string) =>
         Promise.resolve()
