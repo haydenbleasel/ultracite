@@ -1,3 +1,89 @@
+## 8.4.0
+
+### Minor Changes
+
+- bf481a0: Add an opt-in `ultracite/oxlint/typed-javascript` preset, for projects whose JavaScript declares its types with JSDoc and `checkJs`.
+  
+  With type-aware linting on, `ultracite/oxlint/core` turns off, for `.js`, `.jsx`, `.cjs` and `.mjs` files, the type-aware rules that untyped code can't pass, such as `typescript/no-unsafe-assignment` and `typescript/strict-boolean-expressions`. This preset turns back on for those files, with core's settings, the ones that report a value for being `any`: the `typescript/no-unsafe-*` rules, `typescript/strict-boolean-expressions`, `typescript/no-implied-eval` and `typescript/prefer-promise-reject-errors`. Extend it after `core`:
+  
+  ```ts
+  import { defineConfig } from "oxlint";
+  import core from "ultracite/oxlint/core";
+  import typedJavascript from "ultracite/oxlint/typed-javascript";
+  
+  export default defineConfig({
+    env: core.env,
+    extends: [core, typedJavascript],
+    ignorePatterns: core.ignorePatterns,
+    options: { typeAware: true },
+  });
+  ```
+  
+  `typescript/prefer-readonly` and `typescript/use-unknown-in-catch-callback-variable` stay off for JavaScript files, because Oxlint's fixes for them write TypeScript syntax (`readonly`, `: unknown`) into the file.
+  
+  `core` has to reach the config through `extends` only. In a config that spreads `...core` or lists `core.overrides` in its own `overrides`, add `...typedJavascript.overrides` after core's overrides instead of extending the preset.
+  
+  `ultracite init` doesn't add it.
+- e5bff75: Add a `turborepo` framework preset ([#883](https://github.com/haydenbleasel/ultracite/issues/883)). It reports code that reads an environment variable `turbo.json` doesn't declare, which Turborepo leaves out of its caching, so a change to it can give a wrong cache hit. `ultracite init` offers it, and pre-selects it when the project has a `turbo.json` or `turbo.jsonc` and depends on a `turbo` above 2.0.0, the range `eslint-plugin-turbo` asks for (npm won't install the plugin next to an older `turbo`).
+  
+  - `ultracite/biome/turborepo` turns on Biome's [`noUndeclaredEnvVars`](https://biomejs.dev/linter/rules/no-undeclared-env-vars/), the rule in Biome's Turborepo domain. Core still turns it off, so projects without the preset see no change.
+  - `ultracite/eslint/turborepo` turns on `turbo/no-undeclared-env-vars` from [`eslint-plugin-turbo`](https://turborepo.dev/docs/reference/eslint-plugin-turbo), which `init` installs. It checks JavaScript and TypeScript files only, so a variable read in a `.vue`, `.svelte` or `.astro` file isn't reported on ESLint. In a project without a `turbo.json`, it reports every variable, so add the preset only to a Turborepo project.
+  - `ultracite/oxlint/turborepo` adds no rules, because Oxlint has no Turborepo plugin. It keeps the framework selectable with every linter, as the Drizzle preset does.
+  
+  The two rules don't report the same things, so expect more errors on ESLint. Biome allows `NODE_ENV`, `CI`, `VERCEL_*` and framework prefixes such as `NEXT_PUBLIC_` without a declaration. ESLint reports `NODE_ENV`, `CI` and `VERCEL_URL` until `turbo.json` declares them, and allows a framework's prefix only in a package that depends on that framework. The [monorepos guide](https://www.ultracite.ai/docs/monorepos#environment-variables-in-turbojson) lists the differences.
+  
+  To allow a variable that `turbo.json` doesn't declare, set the rule's `allowedEnvVars` option on Biome, or its `allowList` option on ESLint, in your own config.
+- eaaacd3: Add [Vite+](https://viteplus.dev/guide) as a toolchain. `ultracite init --linter vite-plus` merges the selected Oxlint and Oxfmt presets into the `lint` and `fmt` blocks of an existing static `vite.config.ts` instead of writing `oxlint.config.ts` and `oxfmt.config.ts`, and `ultracite check`, `fix`, `doctor` and `upgrade` then work through `vp`. An `ignorePatterns` or `env` the config already has is kept, with Ultracite's added ahead of it, so installed packages stay ignored. Vite+ bundles Oxlint and Oxfmt, so init installs neither, and `--type-aware` runs the rules on the type-aware engine Vite+ bundles instead of `oxlint-tsgolint`.
+  
+  The linter question of an interactive `init` now lists every toolchain. Vite+ is greyed out, with what is missing beside it, in a project that has no `vite-plus` or no `vite.config.ts`, and Bun is listed as coming soon.
+  
+  Requires vite-plus >= 1.9.0, the first release that bundles an Oxlint this version supports.
+
+### Patch Changes
+
+- 167fcbc: The Biome core preset turns `performance/noJsxPropsBind` off, matching the Oxlint and ESLint React presets, which already turn off `react-perf/jsx-no-new-function-as-prop` and `react/jsx-no-bind` ([#888](https://github.com/haydenbleasel/ultracite/issues/888)). Inline arrow functions and `.bind()` in JSX props, such as `onClick={() => setOpen(true)}`, are no longer reported. Because the rule was on in core, it also reported Solid and Qwik projects' inline `onClick` and `onClick$` handlers, the usual style in both frameworks, though a Solid component runs once and never recreates them. To keep the rule, set `"performance": { "noJsxPropsBind": "error" }` under `linter.rules` in your `biome.jsonc`.
+- c60f7b4: On a Node.js too old to load it, such as Node.js 20, the CLI now prints the versions it supports and exits with code 1, instead of crashing inside a dependency with `TypeError: TEXT_ENCODINGS.union is not a function`. The check runs before anything else loads, and only refuses a major below the lowest one in `engines.node`: a newer Node.js outside that range still runs as it did before, and so does Bun.
+- f20c746: `ultracite doctor` and `ultracite upgrade` no longer count an Oxlint JS plugin that a config only names in a comment. A commented-out `jsPlugins` entry, or a comment that mentions a package such as `@interfere/landmines/configs/recommended.json`, used to make `doctor` fail with "isn't installed, but the config loads it" and `upgrade` install the plugin. Both now read the names from the config's code, in `oxlint.config.ts` and in `.oxlintrc.jsonc`.
+- c68a9ff: Generate a single brace glob for Lefthook pre-commit jobs. Running `ultracite init` again converts previously generated glob lists and respects the configured matcher.
+  
+  `init` now reads YAML anchors, aliases and merge keys (`<<: *defaults`) in a Lefthook config the way Lefthook does. It finds an Ultracite job that comes from an anchor and no longer adds a second one, and it checks a glob that a merge key or an alias brings in.
+  
+  `init` doesn't edit what an anchor shares with another hook or job, since the edit would change that one too. That covers the hook, its jobs list or commands, the Ultracite job, and its command or glob, both when updating the job and when adding it. It updates what it can and prints what to copy and the values to set. An anchor that nothing aliases shares nothing, so it no longer blocks an update.
+  
+  A job whose outdated command is shared keeps its file types until the command is replaced, and only gets its matcher fixed. The old command fixes the whole project, so widening its glob would run that for more commits.
+  
+  The job `init` prints for a config it can't edit (JSON, TOML, or YAML it can't parse) is now the whole job, with its `glob` and `stage_fixed`, and not just the command. `init` also says the config was left unchanged when it wrote nothing.
+- 76089db: `ultracite init` and `ultracite upgrade` no longer corrupt a config file that has Windows line endings (CRLF) or tab indentation. When either command rewrote an existing `oxlint.config.ts`, it cut the parts it carries over, such as your own rules, imports and comments, from the wrong places in such a file, and wrote back a config with truncated lines that no longer parsed. The entry `init` adds to a CommonJS lint-staged config landed in the wrong place for the same reason. The other config modules `init` updates (`oxfmt.config.ts`, `eslint.config.mjs` and a Prettier config module) are read the same way and get the same fix. Files with Unix line endings and space indentation, which is what `ultracite fix` writes by default, were not affected.
+- f20c746: Update the `landmines` Oxlint preset to [`@interfere/landmines` 0.4.0](https://github.com/interfere-inc/landmines/releases/tag/%40interfere/landmines%400.4.0) ([#892](https://github.com/haydenbleasel/ultracite/issues/892)). Since [0.2.0](https://github.com/interfere-inc/landmines/releases/tag/%40interfere/landmines%400.2.0) the package ships one `landmines` plugin instead of the `landmines-testing`, `landmines-style`, `landmines-structure` and `landmines-types` plugins and their `@interfere/landmines/testing`, `/style`, `/structure` and `/types` entry points, so the preset failed to load against it with "Failed to load JS plugin: @interfere/landmines/structure". The preset now registers `{ name: "landmines", specifier: "@interfere/landmines" }` and enables the same ten rules at `error`, with `no-comments` still allowing `// WARNING:` and `// SAFETY:` comments.
+  
+  Every rule id changes from `landmines-<group>/<rule>` to `landmines/<rule>`, such as `landmines-structure/test-file-names` to `landmines/test-file-names`. Oxlint stops with "Plugin 'landmines-structure' not found" on a rule whose plugin isn't loaded, so if your config turns a landmines rule off or changes its options, rename it there. `ultracite upgrade` doesn't rename them for you.
+  
+  Requires `@interfere/landmines` >= 0.4.0. `ultracite upgrade` installs it, and `ultracite doctor` reports an older version.
+  
+  The preset also turns on twelve of the rules added in 0.2.0 to 0.4.0, all at `error`, so a project on the preset will see new errors after upgrading: `no-conditional-expect`, `no-parameter-branch`, `no-imported-mutation`, `no-elapsed-time-bound`, `no-shared-signal`, `no-cold-start-in-test`, `no-cold-import-in-test`, `no-stale-render-assertion`, `no-styling-class-assertion` and `no-clipboard-read-text` for tests, plus `no-silent-catch` and `no-self-container-query`. They are the correctness and suspicious rules upstream's recommended config enables, except `no-project-max-workers`. `no-conditional-expect` reports what `vitest/no-conditional-expect` and `jest/no-conditional-expect` already do, so turn it off if you extend the `vitest` or `jest` preset. The other twelve new rules are listed as `off` in the preset, each with its reason, such as the size limits Ultracite leaves off everywhere and `package-scripts`, which rejects the `check` and `fix` scripts `init` writes; turn any of them on in your own `rules`. The [presets guide](https://www.ultracite.ai/docs/presets#agent-shortcut-rules-with-landmines) lists all 34.
+  
+  Several of the ten original rules report more than they did in 0.1.1 too: `no-fixed-sleep` reports same-file sleep helpers, `Bun.sleepSync` and Playwright's `waitForTimeout` and `networkidle` waits, `no-flake-masking` reports Playwright and Jest retries and Playwright's raised timeouts, `no-unsignaled-poll` reports `vi.waitUntil` and test loops that await a clock deadline, and `strict-msw` requires every unhandled-request option to be strict. `colocated-tests` now points at a local `test/` directory, the one `test-file-names` accepts. `no-explicit-return-types` allows the return types TypeScript requires on self-recursive functions and lazy thunks.
+- 2380b9b: Write the preset imports of `oxlint.config.ts` in the order `ultracite fix` sorts them.
+  
+  `init` and `upgrade` wrote the imports in the order the presets are extended in, with `core` first, while the Oxfmt preset sorts imports by source. A config with a preset that sorts before another it's extended after (`angular`, `astro` or `anti-slop` next to `core`, or `react` next to `next`) failed `ultracite check` until `ultracite fix` re-sorted it. `ultracite upgrade` did this to a config that was already sorted when it added `env`. The imports are now written sorted, in root and workspace configs, and the order of `extends` is unchanged.
+  
+  A `selectJsPlugins([...])` selection longer than 80 columns is also written one name per line, the way Oxfmt formats it.
+- bf481a0: Stop reporting untyped values in plain JavaScript files when Oxlint's type-aware linting is on.
+  
+  With `options: { typeAware: true }`, `ultracite/oxlint/core` ran every type-aware `typescript/*` rule on `.js`, `.jsx`, `.cjs` and `.mjs` files. In JavaScript with no type annotations, a `require()` result or an untyped parameter is `any`, so `typescript/no-unsafe-assignment`, `typescript/no-unsafe-call`, `typescript/no-unsafe-member-access` and the other `no-unsafe-*` rules reported nearly every line.
+  
+  Core now turns off, for JavaScript files, the type-aware rules that untyped code can't pass:
+  
+  - `typescript/no-unsafe-argument`, `typescript/no-unsafe-assignment`, `typescript/no-unsafe-call`, `typescript/no-unsafe-member-access` and `typescript/no-unsafe-return`, which report every `any` value.
+  - `typescript/strict-boolean-expressions`, `typescript/no-implied-eval` and `typescript/prefer-promise-reject-errors`, which report an `any` value because it isn't known to be a boolean, a function or an `Error`. The base `no-implied-eval` and `prefer-promise-reject-errors` rules still run on JavaScript.
+  - `typescript/prefer-readonly`, `typescript/prefer-readonly-parameter-types` and `typescript/use-unknown-in-catch-callback-variable`, whose only fix is a type annotation.
+  
+  The other type-aware rules, such as `typescript/no-floating-promises` and `typescript/no-misused-promises`, work from the types TypeScript infers and still run on JavaScript. TypeScript files are unchanged.
+  
+  Remove any `oxlint-disable` or `eslint-disable` comment for these rules from your JavaScript files. It no longer suppresses anything, so Oxlint reports it as unused in editors and with `--report-unused-disable-directives`.
+  
+  Oxlint applies a preset's `overrides` after your config's own `rules`, so a setting for one of these rules in `rules` no longer reaches JavaScript files. To run one there, set the rule in your own `overrides` for those files, or extend the new `ultracite/oxlint/typed-javascript` preset, which turns the first two groups back on.
+
 ## 8.3.2
 
 ### Patch Changes
