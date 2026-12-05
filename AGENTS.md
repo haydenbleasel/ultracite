@@ -6,7 +6,7 @@ Guide for coding agents working in this repository. The generated code standards
 
 Ultracite is a zero-config linting and formatting preset for JS/TS projects, published to npm as `ultracite`. It ships:
 
-- **Presets** for three linter backends: Oxlint + Oxfmt (recommended), Biome, and ESLint + Prettier + Stylelint, each with core and per-framework variants.
+- **Presets** for three linter backends: Oxlint + Oxfmt (recommended), Biome, and ESLint + Prettier + Stylelint, each with core and per-framework variants. A fourth provider, Bun, runs the Oxlint and Oxfmt presets with `bun lint` and `bun fmt`.
 - **A CLI** (`ultracite init | check | fix | doctor | upgrade`) that installs the toolchain, writes config files, wires editors, git hooks, and AI agent rules, and shells out to the chosen linter.
 - **An agent skill** (`skills/ultracite`) that ships inside the npm package.
 
@@ -21,14 +21,14 @@ packages/cli/                 The published `ultracite` package
   src/ensure-node-engine.ts   The version check: an upgrade message on a Node.js too old to load the CLI
   src/commands/               check, fix, doctor, upgrade
   src/initialize.ts           `ultracite init` orchestration (prompts + flags)
-  src/linters/                One adapter per tool: biome, eslint, oxlint, oxfmt, prettier, stylelint, plus Vite+ (vite-plus*.ts)
+  src/linters/                One adapter per tool: biome, eslint, oxlint, oxfmt, prettier, stylelint, plus Vite+ (vite-plus*.ts); bun.ts spawns `bun lint`/`bun fmt`
   src/integrations/           husky, lefthook, lint-staged, pre-commit
   src/agent-fix/              `fix --claude` / `fix --codex`: hand remaining diagnostics to an agent CLI
   src/data/                   Static tables: agents, editors, hooks, options, providers, rules (AGENTS.md template)
   src/dependencies.ts         Toolchain versions + peer ranges read from package.json; what `init` installs
   config/                     The presets (see "Presets" below)
   __tests__/                  bun:test suite, one file per source module, plus lint-for-real fixtures
-  scripts/                    generate-dts, copy-skill, compare-rule-parity, vendor-anti-slop, and the Biome, ESLint, Stylelint and Vite+ smoke tests
+  scripts/                    generate-dts, copy-skill, compare-rule-parity, vendor-anti-slop, sync-bun-rules, and the Biome, ESLint, Stylelint and Vite+ smoke tests
   build.ts                    Bun.build -> dist/ (index.js is the bin; it loads cli.js and a shared chunk. Minified ESM, deps external)
 apps/docs/                    Docs + marketing site (blume on Astro, deployed to Cloudflare Workers)
   docs/**/*.mdx               Documentation content; meta.ts files order the sidebar
@@ -97,10 +97,15 @@ config/biome/<preset>/biome.jsonc     ->  "extends": ["ultracite/biome/<preset>"
 config/oxfmt/index.mjs                ->  "ultracite/oxfmt"
 config/prettier/prettier.config.mjs   ->  "ultracite/prettier"
 config/stylelint/stylelint.config.mjs ->  "ultracite/stylelint"
+config/bun/index.mjs                  ->  "ultracite/bun" (the Bun provider's defineConfig)
 config/shared/ignores.mjs             ->  canonical ignore list for every tool
 ```
 
 Presets: `core` plus framework variants (`angular`, `astro`, `cypress`, `drizzle`, `jest`, `nestjs`, `next`, `playwright`, `qwik`, `react`, `react-native`, `remix`, `solid`, `storybook`, `svelte`, `tanstack`, `turborepo`, `vitest`, `vue`; `cypress` and `storybook` only have rules on ESLint, and `drizzle`, `playwright`, `react-native` and `turborepo` only on ESLint and Biome), for oxlint and eslint also `gdp` (opt-in, never added by init), for oxlint also `js-plugins`, `next/js-plugins`, `anti-slop`, `shadcn`, `landmines` and `typed-javascript` (opt-in, never added by init), and for eslint and biome `type-aware`, plus `<framework>/type-aware` add-ons on eslint for frameworks whose plugins have type-aware rules.
+
+### The Bun provider
+
+`bun lint` and `bun fmt` reimplement oxlint and oxfmt and read their configs, so Bun has no presets of its own. Its configs are the Oxlint provider's, with `defineConfig` imported from `ultracite/bun`, which is also how `detectLinter` tells the two apart. That `defineConfig` drops the rules Bun doesn't implement from extended presets, using the rule list in `config/bun/rules.mjs`. Bun's rules are a fixed snapshot of oxlint's, so a toolchain bump that enables a rule Bun lacks shows up in the dropped-rules snapshot in `__tests__/bun-config.test.ts`; re-run `bun run packages/cli/scripts/sync-bun-rules.ts [path-to-bun]` after a Bun upgrade. `bun lint`/`bun fmt` run a package.json `lint`/`fmt` script instead when there is one, unless they're passed `--no-script`, so spawn them through `spawnBun` in `src/linters/bun.ts`, which adds it, never `spawnSync("bun", ...)`. Both tools take `--staged` and `--changed`, which `check` and `fix` forward to `bun fmt` as well as `bun lint` (`bunFileSelectionArgs`); the Husky integration's hook for a Bun project is just `ultracite fix --staged`.
 
 ### Rules for changing rules
 
@@ -117,6 +122,7 @@ Presets: `core` plus framework variants (`angular`, `astro`, `cypress`, `drizzle
 
 - `config/oxlint/**/index.d.mts` and `config/oxfmt/index.d.mts`: gitignored, and written by `packages/cli/scripts/generate-dts.ts` on `bun install` (the root `prepare` script) and on every build (`prebuild`). They ship in the npm package through `files`. Run `bun run generate` after changing a preset if you need fresh types without a build; the tests and `bun run types` read them. Each default export is declared with the type TypeScript infers for the preset's `defineConfig()` call, so the build fails if that call doesn't type-check (a plain shared object spread into it needs a JSDoc `@satisfies`, as `react/jsx-a11y.mjs` has). The script uses the `typescript` package's JS API, so check that it still exists before moving that devDependency to TypeScript 7.
 - `config/biome/core/biome.jsonc` -> `files.includes`: synced from `shared/ignores.mjs` by the same script.
+- `config/bun/rules.mjs` and `rules.d.mts`: every rule name `bun lint` knows, written by `packages/cli/scripts/sync-bun-rules.ts`.
 - `config/oxlint/anti-slop/plugin.mjs` and `plugin.d.mts`: a vendored bundle of https://github.com/dmmulroy/anti-slop. Re-vendor with `bun run packages/cli/scripts/vendor-anti-slop.ts [ref]` and bump `PINNED_REF`; then update the rule list in `anti-slop/index.mjs`.
 - `packages/cli/skills/`: gitignored copy of `skills/ultracite`, refreshed by `prepack`. Edit `skills/ultracite` at the repo root.
 
