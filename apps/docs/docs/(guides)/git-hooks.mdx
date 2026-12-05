@@ -92,7 +92,11 @@ pre-commit:
 
 Lefthook replaces `{staged_files}` with the staged files that match the glob, so only those are fixed, and `stage_fixed` re-stages them. The glob covers every file type Biome, Oxlint and Oxfmt, or ESLint, Prettier and Stylelint lint or format. With Lefthook's default glob matcher, `*.{js,ts}` matches files in every directory, including the project root. If your config sets `glob_matcher: doublestar`, Ultracite writes the glob with a `**/` prefix.
 
-If you already have a Lefthook config, Ultracite edits the one Lefthook actually loads (`lefthook.yml`, `.lefthook.yml`, `.config/lefthook.yml`, or their `.yaml` variants) and adds the job first in `pre-commit`, keeping your comments and formatting. JSON and TOML configs aren't edited: Ultracite prints the job to add instead. A job, command or glob that a YAML anchor or alias shares with other hooks or jobs isn't edited either, since the edit would change them too: Ultracite prints the values to give the pre-commit job instead. Ultracite also appends `lefthook install` to your `prepare` script, keeping any existing command.
+If you already have a Lefthook config, Ultracite edits the one Lefthook actually loads (`lefthook.yml`, `.lefthook.yml`, `.config/lefthook.yml`, or their `.yaml` variants) and adds the job first in `pre-commit`, keeping your comments and formatting. JSON and TOML configs aren't edited: Ultracite prints the job to add instead. Ultracite also appends `lefthook install` to your `prepare` script, keeping any existing command.
+
+Ultracite reads YAML anchors, aliases and merge keys (`<<: *defaults`) the way Lefthook does, so it finds a job that comes from an anchor and doesn't add a second one. It never edits what an anchor shares with another hook or job, since the edit would change that one too. This covers the hook, its `jobs` list or `commands`, the job, and a command or glob that an alias or a merge key brings in. Ultracite prints what to copy and the values to set instead. An anchor that nothing aliases shares nothing, so it's edited as usual.
+
+When an outdated command is shared this way, the job keeps the file types it had until you replace the command: its old glob only gets the matcher fixed. The values Ultracite prints include the full glob to go with the new command.
 
 ### lint-staged
 

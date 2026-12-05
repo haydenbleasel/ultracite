@@ -1124,10 +1124,13 @@ export const initializeLefthook = async (
       s.message(`${configFile} found, updating...`);
     }
 
-    await lefthook.update(packageManager.name);
+    // update warns when it leaves something for the user to change by hand.
+    const updated = await lefthook.update(packageManager.name);
 
     if (!quiet) {
-      s.stop(`${configFile} updated.`);
+      s.stop(
+        updated ? `${configFile} updated.` : `${configFile} left unchanged.`
+      );
     }
 
     return;
