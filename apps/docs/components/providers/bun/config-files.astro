@@ -3,8 +3,8 @@
 // Next.js app (rendered by lib/providers.ts, as on the homepage), with the
 // rule count each preset brings as `bun lint` runs it: rules set to "error"
 // in packages/cli/config/oxlint/<preset> once ultracite/bun's defineConfig
-// has passed it on (core loses its 19 jsdoc rules), the Ultracite 8.2.0
-// presets with the Bun provider.
+// has passed it on (core loses its 19 jsdoc rules and one rule newer than
+// Bun's Oxlint), recounted 2026-12-05 from main at e5bff751.
 import { MIN_BUN_VERSION } from "../../../../../packages/cli/src/dependencies";
 import { providers } from "../../../lib/providers";
 import AnnotatedCode from "../../landing/annotated-code.astro";
@@ -33,7 +33,7 @@ const formatCode = formatFile?.code(PRESETS) ?? "";
 const lintNotes = new Map(
   lintCode.split("\n").flatMap((line, index): [number, string][] => {
     if (line.includes('"ultracite/bun"')) {
-      return [[index, "skips jsdoc, vue"]];
+      return [[index, "skips rules Bun lacks"]];
     }
 
     const preset = PRESETS.find((name) =>
