@@ -504,6 +504,9 @@ const renderOxlintConfig = (
       ? identifierOf(jsPluginsPath)
       : (importedOnly.get(jsPluginsPath) ?? null);
 
+  // The name each preset is imported under: the ones the config extends,
+  // and the ones the project imports without extending. The js-plugins
+  // import is added below, since it can carry named helpers too.
   const defaultImports = new Map([
     ...importedOnly,
     ...resolvedExtends.map((preset) => [preset, identifierOf(preset)] as const),
@@ -682,6 +685,7 @@ ${body}
 `;
 };
 
+// A string literal in whichever quotes the project's formatter writes.
 const QUOTED_STRING_RE = /(?<quote>["'`])(?<name>[^"'`]+)\k<quote>/gu;
 
 // Current generated form: const jsPlugins = selectJsPlugins(["github", ...])

@@ -65,10 +65,9 @@ program
     "--pm <pm>",
     `Package manager to use (${supportedPackageManagers.join(", ")})`
   )
-  .option("--linter <linter>", `Linter to use (${options.linters.join(", ")})`)
   .option(
-    "--vite-plus",
-    "Add the Oxlint and Oxfmt presets to an existing Vite+ config"
+    "--linter <linter>",
+    `Linter to use (${options.initLinters.join(", ")}; vite-plus adds the Oxlint and Oxfmt presets to an existing Vite+ config)`
   )
   .option(
     "--editors <editors...>",
@@ -123,7 +122,6 @@ program
       quiet: opts.quiet,
       skipInstall: opts.skipInstall,
       "type-aware": opts.typeAware,
-      vitePlus: opts.vitePlus,
       "workspace-framework": opts.workspaceFramework,
       // Nobody can answer a prompt in CI or without a terminal, so init
       // takes the defaults there instead of waiting for input.

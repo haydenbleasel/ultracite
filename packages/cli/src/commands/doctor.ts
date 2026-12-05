@@ -22,6 +22,7 @@ import type { ToolchainPackageName } from "../dependencies";
 import { readCoreEnv } from "../linters/oxlint";
 import type { CoreEnv, EnvBlocker } from "../linters/oxlint";
 import { vitePlusCompatibilityError } from "../linters/vite-plus";
+import { vitePlusLintConfig } from "../linters/vite-plus-config";
 import type { VitePlusSetup } from "../linters/vite-plus-config";
 import { biomeConfigSchema, readPackageJsonSync } from "../schemas";
 import { spawnSync } from "../spawn-sync";
@@ -70,8 +71,11 @@ const checkToolInstallation = (
   const result = spawnSync(tool, ["--version"]);
 
   if (result.status === 0 && result.stdout) {
+    // `vp --version` goes on to list every tool Vite+ bundles.
+    const [version] = String(result.stdout).trim().split(/\r?\n/u);
+
     return {
-      message: `${tool} is installed (${String(result.stdout).trim()})`,
+      message: `${tool} is installed (${version})`,
       name: `${tool} installation`,
       status: "pass",
     };
@@ -827,15 +831,16 @@ const checkUltraciteDependency = (
   };
 };
 
-const checkConflictingTools = (linter: Linter): DiagnosticCheck => {
+const checkConflictingTools = (
+  linter: Linter,
+  dir = process.cwd()
+): DiagnosticCheck => {
   const conflicts: string[] = [];
 
   // Only warn about Prettier if NOT using ESLint (ESLint setup includes Prettier)
   if (
     linter !== "eslint" &&
-    prettierConfigNames.some((file) =>
-      existsSync(path.join(process.cwd(), file))
-    )
+    prettierConfigNames.some((file) => existsSync(path.join(dir, file)))
   ) {
     conflicts.push("Prettier");
   }
@@ -845,9 +850,7 @@ const checkConflictingTools = (linter: Linter): DiagnosticCheck => {
   // as leftovers when the project has moved to another linter.
   if (
     linter !== "eslint" &&
-    legacyEslintConfigNames.some((file) =>
-      existsSync(path.join(process.cwd(), file))
-    )
+    legacyEslintConfigNames.some((file) => existsSync(path.join(dir, file)))
   ) {
     conflicts.push("ESLint (legacy config)");
   }
@@ -983,11 +986,60 @@ const getChecksForLinter = (linter: Linter): CheckEntry[] => {
 // Main doctor function
 // ---------------------------------------------------------------------------
 
+/**
+ * The `lint` block of a Vite+ config is an Oxlint config, so it has to
+ * declare `env` for the reason a standalone one does (see checkOxlintEnv).
+ * init adds it when it merges the presets, but a block merged by hand, the
+ * way doctor also accepts, may not have one. Skipped when the block doesn't
+ * extend core or can't be read.
+ */
+const checkVitePlusEnv = (setup: VitePlusSetup): DiagnosticCheck | null => {
+  if (!setup.lint) {
+    return null;
+  }
+
+  try {
+    const lint = vitePlusLintConfig(readFileSync(setup.configPath, "utf-8"));
+
+    if (!lint) {
+      return null;
+    }
+
+    const configName = path.basename(setup.configPath);
+
+    if (lint.entries.some(({ key }) => key === "env")) {
+      return {
+        message: `${configName} declares the environments the core preset needs`,
+        name: OXLINT_ENV_CHECK,
+        status: "pass",
+      };
+    }
+
+    // init only merges into the config in the directory it runs in, and
+    // leaves a block with a spread or computed key alone.
+    const configDir = path.relative(process.cwd(), setup.dir);
+    const from = configDir ? ` from ${configDir}` : "";
+
+    const advice = lint.entries.some(({ key }) => key === null)
+      ? "Doctor can't tell whether an object it spreads in, or a computed key, sets one. Add an `env` to the block, such as the core preset's own `env`"
+      : `Run \`ultracite init --linter vite-plus\`${from} to add it`;
+
+    return {
+      message: `The \`lint\` block in ${configName} extends the core preset but sets no \`env\` of its own, which Oxlint doesn't inherit through \`extends\`. Without it \`no-implied-eval\` misses \`setTimeout("code")\` and \`no-eval\` misses \`window.eval\`. ${advice}`,
+      name: OXLINT_ENV_CHECK,
+      status: "warn",
+    };
+  } catch {
+    return null;
+  }
+};
+
 const checkVitePlus = (setup: VitePlusSetup): DiagnosticCheck[] => {
   const compatibility = vitePlusCompatibilityError(setup.dir);
   const configName = path.basename(setup.configPath);
   const complete = setup.lint && setup.fmt;
   const missing = setup.lint ? "fmt" : "lint";
+  const env = checkVitePlusEnv(setup);
 
   return [
     checkToolInstallation("vp", true),
@@ -1001,12 +1053,14 @@ const checkVitePlus = (setup: VitePlusSetup): DiagnosticCheck[] => {
     {
       message: complete
         ? `${configName} applies the Ultracite lint and fmt presets.`
-        : `${configName} is missing the Ultracite ${missing} preset. Run ultracite init --vite-plus.`,
+        : `${configName} is missing the Ultracite ${missing} preset. Run ultracite init --linter vite-plus.`,
       name: "Vite+ configuration",
       status: complete ? "pass" : "fail",
     },
+    ...(env ? [env] : []),
     checkUltraciteDependency("oxlint", setup.dir),
     ...(checkPluginVersions("oxlint", setup) ?? []),
+    checkConflictingTools("oxlint", setup.dir),
   ];
 };
 

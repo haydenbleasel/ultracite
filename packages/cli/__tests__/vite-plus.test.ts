@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import path from "node:path";
 import process from "node:process";
 
+import { ignorePatterns as coreIgnorePatterns } from "../config/shared/ignores.mjs";
 import {
   mergeVitePlusConfig,
   planVitePlusConfig,
@@ -51,6 +52,76 @@ export default { lint: { options: ${options} } };`;
     expect(mergeVitePlusConfig(source, { typeAware: true }, {})).toContain(
       "options: { typeAware: true, typeCheck: true }"
     );
+  });
+
+  // Oxlint only skips node_modules through a .gitignore, so losing core's
+  // ignore list to the project's own makes `fix` rewrite installed packages
+  // in a project without one (issue #737).
+  test("keeps **/node_modules ignored when the project has its own ignore lists", () => {
+    const source = `import { defineConfig } from "vite-plus";
+
+export default defineConfig({
+  fmt: { ignorePatterns: ["CHANGELOG.md"], printWidth: 100 },
+  lint: { env: { node: true }, ignorePatterns: ["dist/**"] },
+});
+`;
+
+    const merged = mergeVitePlusConfig(source, {}, {});
+
+    if (!merged) {
+      throw new Error("expected an updated config");
+    }
+
+    expect(coreIgnorePatterns).toContain("**/node_modules");
+    expect(merged).toContain(
+      'ignorePatterns: [...core.ignorePatterns, "dist/**"]'
+    );
+    expect(merged).toContain("env: { ...core.env, node: true }");
+    expect(merged).toContain(
+      'fmt: { ...ultraciteFmt, ignorePatterns: [...ultraciteFmt.ignorePatterns, "CHANGELOG.md"], printWidth: 100 }'
+    );
+    expect(mergeVitePlusConfig(merged, {}, {})).toBe(merged);
+  });
+
+  test("adds Ultracite's ignore list to a multi-line or computed one", () => {
+    const source = `import shared from "./shared";
+
+export default {
+  lint: {
+    env: shared.env,
+    ignorePatterns: [
+      "dist/**",
+      "coverage/**",
+    ],
+  },
+  fmt: {
+    ignorePatterns: shared.ignores,
+  },
+};
+`;
+
+    const merged = mergeVitePlusConfig(source, {}, {});
+
+    expect(merged).toContain("env: { ...core.env, ...(shared.env) }");
+    expect(merged).toContain(
+      'ignorePatterns: [\n      ...core.ignorePatterns,\n      "dist/**",\n      "coverage/**",\n    ]'
+    );
+    expect(merged).toContain(
+      "ignorePatterns: [...ultraciteFmt.ignorePatterns, ...(shared.ignores)]"
+    );
+  });
+
+  test("leaves an ignore list as written once the presets are applied", () => {
+    const source = `import core from "ultracite/oxlint/core";
+import ultraciteFmt from "ultracite/oxfmt";
+
+export default {
+  fmt: { ...ultraciteFmt, ignorePatterns: ["CHANGELOG.md"] },
+  lint: { env: { node: true }, extends: [core], ignorePatterns: ["dist/**"] },
+};
+`;
+
+    expect(mergeVitePlusConfig(source, {}, {})).toBe(source);
   });
 
   test("removes comments attached to replaced plugin properties", () => {

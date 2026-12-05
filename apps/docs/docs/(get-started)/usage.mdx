@@ -115,6 +115,8 @@ For Oxlint, `--type-aware` installs `oxlint-tsgolint` and sets `options: { typeA
 npx ultracite init --linter oxlint --type-aware
 ```
 
+In a [Vite+ setup](/docs/setup#vite), the same flag sets `lint.options.typeAware` in `vite.config.ts` and installs nothing: Vite+ bundles its own type-aware engine, and the rules run on that instead of `oxlint-tsgolint`.
+
 You can also enable TypeScript compiler diagnostics (experimental) at runtime:
 
 ```bash title="Terminal"

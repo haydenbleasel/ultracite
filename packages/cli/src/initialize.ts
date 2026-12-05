@@ -21,7 +21,7 @@ import { detectToolchain, UltraciteSetupError } from "./config-resolution";
 import { agents as agentTable } from "./data/agents";
 import { editors } from "./data/editors";
 import { hooks as hookIntegrations } from "./data/hooks";
-import { options } from "./data/options";
+import { options, VITE_PLUS_LINTER } from "./data/options";
 import { providers } from "./data/providers";
 import {
   asDependencyVersionMap,
@@ -98,6 +98,8 @@ const LINT_STAGED = "lint-staged";
 
 type Linter = (typeof options.linters)[number];
 
+type InitLinter = (typeof options.initLinters)[number];
+
 type Frameworks = (typeof options.frameworks)[number];
 
 type AgentSelection = (typeof options.agents)[number] | "universal";
@@ -112,12 +114,11 @@ interface InitializeFlags {
   integrations?: (typeof options.integrations)[number][];
   installSkill?: boolean;
   "js-plugins"?: OxlintJsPlugin[];
-  linter?: Linter;
+  linter?: InitLinter;
   pm?: string;
   quiet?: boolean;
   skipInstall?: boolean;
   "type-aware"?: boolean;
-  vitePlus?: boolean;
   "workspace-framework"?: string[];
   /** Take the default for every question no flag answers, without asking. */
   yes?: boolean;
@@ -169,16 +170,20 @@ interface RawInitializeFlags {
   "js-plugins"?: readonly string[];
   linter?: string;
   pm?: string;
-  vitePlus?: boolean;
 }
 
-// Only Oxlint runs JS plugins, so on any other linter --js-plugins would be
-// left out without a word.
+// Only Oxlint runs JS plugins, on its own or inside Vite+, so on any other
+// linter --js-plugins would be left out without a word.
 const assertJsPluginsMatchLinter = (
   linter: string | undefined,
   jsPlugins: readonly string[] | undefined
 ): void => {
-  if (linter === undefined || linter === "oxlint" || !jsPlugins?.length) {
+  if (
+    linter === undefined ||
+    linter === "oxlint" ||
+    linter === VITE_PLUS_LINTER ||
+    !jsPlugins?.length
+  ) {
     return;
   }
 
@@ -245,7 +250,7 @@ export const normalizeInitializeFlags = (
 });
 
 export const validateInitializeFlags = (flags: RawInitializeFlags): void => {
-  assertAllowedValues("--linter", flags.linter, options.linters);
+  assertAllowedValues("--linter", flags.linter, options.initLinters);
   assertAllowedValues("--pm", flags.pm, supportedPackageManagers);
   assertAllowedValues("--frameworks", flags.frameworks, options.frameworks);
   assertAllowedValues("--editors", flags.editors, [
@@ -261,10 +266,6 @@ export const validateInitializeFlags = (flags: RawInitializeFlags): void => {
   );
   assertAllowedValues("--js-plugins", flags["js-plugins"], oxlintJsPlugins);
   assertJsPluginsMatchLinter(flags.linter, flags["js-plugins"]);
-
-  if (flags.vitePlus && flags.linter && flags.linter !== "oxlint") {
-    throw new UltraciteSetupError("--vite-plus requires --linter oxlint.");
-  }
 };
 
 // Prompt hints for the JS plugins that need a word of explanation.
@@ -296,10 +297,13 @@ const buildInitDevDependencies = (
   }
 
   if (linter === "oxlint") {
+    // Vite+ bundles Oxlint, oxfmt and a type-aware engine of its own.
     if (!vitePlus) {
       devDependencies.oxlint = OXLINT_TOOLCHAIN_DEV_DEPENDENCIES.oxlint;
+      // Oxlint is only a linter, so we need oxfmt for formatting
       devDependencies.oxfmt = OXLINT_TOOLCHAIN_DEV_DEPENDENCIES.oxfmt;
 
+      // Type-aware linting requires oxlint-tsgolint
       if (typeAware) {
         devDependencies["oxlint-tsgolint"] =
           OXLINT_TOOLCHAIN_DEV_DEPENDENCIES["oxlint-tsgolint"];
@@ -312,6 +316,7 @@ const buildInitDevDependencies = (
       }
     }
 
+    // What oxfmt needs to format the frameworks' files, such as .astro
     Object.assign(
       devDependencies,
       buildOxfmtFrameworkDevDependencies(frameworks)
@@ -1355,21 +1360,23 @@ const resolvePackageManager = async (
   return normalizePackageManager(detected);
 };
 
+// Whether the presets are already in the vite.config.ts of this directory.
+const usesVitePlus = (): boolean =>
+  detectToolchain().vitePlus?.dir === process.cwd();
+
 const selectLinter = async (
   opts: InitializeFlags,
   interactive: boolean
-): Promise<Linter> => {
-  if (opts.vitePlus) {
-    return "oxlint";
-  }
-
+): Promise<InitLinter> => {
   if (opts.linter !== undefined) {
     return opts.linter;
   }
 
   // A project that already has a linter keeps it, so re-running init to add
   // agents or editors doesn't migrate the project to another linter.
-  const defaultLinter = detectToolchain().linter ?? "oxlint";
+  const defaultLinter: InitLinter = usesVitePlus()
+    ? VITE_PLUS_LINTER
+    : (detectToolchain().linter ?? "oxlint");
 
   // Only Oxlint runs JS plugins, so --js-plugins settles the question. On a
   // project that uses another linter it's a mistake to report, not a reason
@@ -1384,14 +1391,29 @@ const selectLinter = async (
     return defaultLinter;
   }
 
-  const linter = await select<Linter>({
+  // Vite+ is only a choice in a project that has it: init merges into the
+  // vite.config.ts that is there, and doesn't install Vite+.
+  const offersVitePlus =
+    defaultLinter === VITE_PLUS_LINTER ||
+    (exists(VITE_CONFIG) && declaresVitePlus(process.cwd()));
+
+  const choices: { label: string; value: InitLinter }[] = [
+    { label: "Oxlint + Oxfmt (Recommended)", value: "oxlint" },
+    { label: "Biome", value: "biome" },
+    { label: "ESLint + Prettier + Stylelint", value: "eslint" },
+  ];
+
+  if (offersVitePlus) {
+    choices.push({
+      label: `Vite+ (Oxlint + Oxfmt, set up in ${VITE_CONFIG})`,
+      value: VITE_PLUS_LINTER,
+    });
+  }
+
+  const linter = await select<InitLinter>({
     initialValue: defaultLinter,
     message: "Which linter do you want to use?",
-    options: [
-      { label: "Oxlint + Oxfmt (Recommended)", value: "oxlint" },
-      { label: "Biome", value: "biome" },
-      { label: "ESLint + Prettier + Stylelint", value: "eslint" },
-    ],
+    options: choices,
   });
 
   if (isCancelled(linter)) {
@@ -1720,45 +1742,21 @@ const selectIntegrations = async (
   return integrations;
 };
 
-const selectVitePlus = async (
-  opts: InitializeFlags,
-  linter: Linter,
-  interactive: boolean
-): Promise<boolean> => {
-  if (linter !== "oxlint") {
-    return false;
-  }
-
-  if (opts.vitePlus || detectToolchain().vitePlus?.dir === process.cwd()) {
-    return true;
-  }
-
-  if (
-    !interactive ||
-    !exists(VITE_CONFIG) ||
-    !declaresVitePlus(process.cwd())
-  ) {
-    return false;
-  }
-
-  const selected = await confirm({
-    initialValue: false,
-    message: `Add the Ultracite presets to your Vite+ config (${VITE_CONFIG})?`,
-  });
-
-  if (isCancelled(selected)) {
-    throw cancelInitialize();
-  }
-
-  return selected;
-};
-
 const selectInitializeOptions = async (
   opts: InitializeFlags,
   interactive: boolean
 ): Promise<InitializeSelections> => {
-  const linter = await selectLinter(opts, interactive);
-  const vitePlus = await selectVitePlus(opts, linter, interactive);
+  const choice = await selectLinter(opts, interactive);
+
+  // Vite+ runs Oxlint and Oxfmt, so from here on it is Oxlint with the
+  // presets in vite.config.ts. A project that already has them there stays
+  // on Vite+ when asked for Oxlint, because `check` and `fix` read the Vite+
+  // config ahead of an oxlint.config.ts beside it.
+  const linter = choice === VITE_PLUS_LINTER ? "oxlint" : choice;
+
+  const vitePlus =
+    choice === VITE_PLUS_LINTER || (linter === "oxlint" && usesVitePlus());
+
   const frameworks = await selectFrameworks(opts, interactive);
   const jsPlugins = await selectJsPlugins(opts, linter, interactive);
   const typeAware = await selectTypeAware(opts, linter, interactive, vitePlus);

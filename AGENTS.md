@@ -21,14 +21,14 @@ packages/cli/                 The published `ultracite` package
   src/ensure-node-engine.ts   The version check: an upgrade message on a Node.js too old to load the CLI
   src/commands/               check, fix, doctor, upgrade
   src/initialize.ts           `ultracite init` orchestration (prompts + flags)
-  src/linters/                One adapter per tool: biome, eslint, oxlint, oxfmt, prettier, stylelint
+  src/linters/                One adapter per tool: biome, eslint, oxlint, oxfmt, prettier, stylelint, plus Vite+ (vite-plus*.ts)
   src/integrations/           husky, lefthook, lint-staged, pre-commit
   src/agent-fix/              `fix --claude` / `fix --codex`: hand remaining diagnostics to an agent CLI
   src/data/                   Static tables: agents, editors, hooks, options, providers, rules (AGENTS.md template)
   src/dependencies.ts         Toolchain versions + peer ranges read from package.json; what `init` installs
   config/                     The presets (see "Presets" below)
   __tests__/                  bun:test suite, one file per source module, plus lint-for-real fixtures
-  scripts/                    generate-dts, copy-skill, compare-rule-parity, vendor-anti-slop, and the Biome, ESLint and Stylelint smoke tests
+  scripts/                    generate-dts, copy-skill, compare-rule-parity, vendor-anti-slop, and the Biome, ESLint, Stylelint and Vite+ smoke tests
   build.ts                    Bun.build -> dist/ (index.js is the bin; it loads cli.js and a shared chunk. Minified ESM, deps external)
 apps/docs/                    Docs + marketing site (blume on Astro, deployed to Cloudflare Workers)
   docs/**/*.mdx               Documentation content; meta.ts files order the sidebar
@@ -70,6 +70,7 @@ Run from the repo root unless noted.
 | Auto-fix lint + format | `bun run fix` |
 | Type check | `bun run types` |
 | Validate every preset + rule parity | `bun run validate:configs` |
+| Run the CLI against a real Vite+ (needs the network) | `bun run smoke:vite-plus` |
 | Docs dev server | `bun run dev --filter docs` (or `cd apps/docs && bun dev`) |
 | Benchmark a packed build | See `benchmark/README.md` |
 | Add a changeset | `bun changeset` |
@@ -82,7 +83,8 @@ Run from the repo root unless noted.
 2. `bun run types`
 3. `bun test`
 4. `bun run validate:configs` if you touched anything under `packages/cli/config`.
-5. Add a changeset if the published package's behaviour changed (see Releasing).
+5. `bun run smoke:vite-plus` if you touched the Vite+ modules, or `check`, `fix`, `doctor` or `init` where they branch on Vite+.
+6. Add a changeset if the published package's behaviour changed (see Releasing).
 
 ## Presets (`packages/cli/config`)
 
@@ -140,12 +142,23 @@ Presets: `core` plus framework variants (`angular`, `astro`, `cypress`, `drizzle
 - `dependencies.ts` derives everything `init` and `upgrade` install from `packages/cli/package.json`. Do not hardcode versions elsewhere.
 - No `catalog:` references in the published package; changesets cannot resolve them.
 
+### Vite+
+
+`init --linter vite-plus` is Oxlint and Oxfmt run by [Vite+](https://viteplus.dev/guide) instead of installed on their own. `vite-plus` is a value of init's `--linter` flag and nothing more (`options.initLinters`, not `options.linters`): past the flag it isn't a `Linter` value, so the linter stays `oxlint`, and `detectToolchain` in `config-resolution.ts` returns the Vite+ setup beside it, which `check`, `fix`, `doctor`, `upgrade` and `fix --claude` branch on.
+
+- `linters/vite-plus.ts` merges the presets into the project's `vite.config.ts` with text edits, so the user's formatting and comments survive, and refuses a config it can't edit safely (a function export, a spread, computed `lint` or `fmt`). The first merge spreads Ultracite's `ignorePatterns` and `env` ahead of the project's own, the way migrating an `.oxlintrc.json` does; once the presets are applied the values are the project's and stay as written. `linters/vite-plus-config.ts` reads a config and detects a merged one, and `linters/vite-plus-runner.ts` runs `vp`.
+- `check` and `fix` run one `vp check` when every flag is one it takes. For any other flag (a reporter, say) the run is split into `vp lint` and `vp fmt`, which leans on things Vite+ accepts but doesn't document: `--config` on both, `--type-check-only` on `vp lint`, and the `resolveConfigFromFile` export of `vite-plus`.
+- The unit tests mock `vp`. `bun run smoke:vite-plus` (`packages/cli/scripts/vite-plus-smoke.ts`) installs the Vite+ release pinned in `VITE_PLUS_VERSION` into a temporary project and runs init, check, a split run, fix and doctor against it, and CI runs it in the `validate-configs` job. It isn't part of `validate:configs` because the install needs the network and the pre-commit hook runs that.
+- Don't add `vite-plus` to this repo's devDependencies. It puts `tsrs-lint` in `node_modules/.bin`, which Oxlint prefers to `oxlint-tsgolint`, so the repo's own type-aware rules would change engine. For the same reason a Vite+ project's type-aware rules run on the engine Vite+ bundles, and init installs no `oxlint-tsgolint` there.
+
 ### Toolchain version bumps
 
 `peerDependencies` in `packages/cli/package.json` are what `ultracite doctor` checks and what package managers warn about. When a bump enables rules or options older tool releases do not know:
 
 1. Raise the matching peer range to the new minimum.
 2. State the new minimum on its own line in the changeset (e.g. `Requires oxlint >= 1.82.0`).
+
+Vite+ pins exact versions of Oxlint and oxfmt, and `init --linter vite-plus` and `doctor` refuse a Vite+ whose pins are below the peer ranges. So before raising the `oxlint` or `oxfmt` floor, check what the latest Vite+ pins (`bun info vite-plus dependencies`). A floor above it locks Vite+ projects out until Vite+ catches up: hold the bump if you can, and otherwise say so in the changeset. Then set `VITE_PLUS_VERSION` in `packages/cli/scripts/vite-plus-smoke.ts` to a release that meets the floor, run `bun run smoke:vite-plus`, and put the new minimum in the changeset (`Requires vite-plus >= 1.9.0`). Run the smoke test against each new Vite+ release too, since it is what notices a flag from the list under "Vite+" going away.
 
 Lint plugins have no peer ranges. `doctor` checks each plugin the project's config loads against its devDependency range (the one `init` and `upgrade` install), so bumping a plugin raises the floor doctor enforces. `src/configured-plugins.ts` decides which plugins a config loads, and `upgrade` reinstalls the same set, so anything doctor flags is something upgrade can fix. Keep the two reading from it.
 

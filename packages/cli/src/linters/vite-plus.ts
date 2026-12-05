@@ -18,6 +18,7 @@ import {
 } from "../utils";
 import {
   arrayEntries,
+  arrayExpression,
   identifierName,
   objectEntries,
   objectExpression,
@@ -34,6 +35,7 @@ import {
   readViteConfig,
   VITE_PLUS,
   viteConfigFile,
+  vitePlusPresetUsage,
   vitePlusWorkspaceRoot,
 } from "./vite-plus-config";
 
@@ -66,17 +68,28 @@ const insert = (start: number, text: string): Edit => ({
 
 const leadingSpace = (text: string): string => /^[\t ]*/u.exec(text)?.[0] ?? "";
 
-const prepend = (
+interface Span {
+  end?: number | null;
+  start?: number | null;
+}
+
+// Writes entries ahead of what an object or array literal already holds, the
+// way it is written: on its one line, or one per line at the indentation of
+// its first entry. `pad` is the space inside the brackets of a one-line
+// literal, which an object has and an array doesn't.
+const prependEntries = (
   source: string,
-  object: ConfigObject,
-  properties: string[]
+  container: Span,
+  firstEntry: Span | undefined,
+  properties: string[],
+  pad: string
 ): Edit[] => {
   if (properties.length === 0) {
     return [];
   }
 
-  const start = (object.start ?? 0) + 1;
-  const existing = source.slice(start, (object.end ?? start) - 1);
+  const start = (container.start ?? 0) + 1;
+  const existing = source.slice(start, (container.end ?? start) - 1);
   const space = leadingSpace(existing).length;
   const content = existing.slice(space);
 
@@ -88,7 +101,7 @@ const prepend = (
       {
         start,
         end: start + space,
-        text: ` ${properties.join(", ")}${content ? ", " : " "}`,
+        text: `${pad}${properties.join(", ")}${content ? ", " : pad}`,
       },
     ];
   }
@@ -97,7 +110,7 @@ const prepend = (
     source.slice(source.lastIndexOf("\n", start) + 1)
   );
 
-  const first = object.properties[0]?.start ?? start;
+  const first = firstEntry?.start ?? start;
   const lineStart = source.lastIndexOf("\n", first) + 1;
 
   const indent =
@@ -114,6 +127,61 @@ const prepend = (
       end: start + space,
       text: `\n${indent}${properties.join(`,\n${indent}`)},${suffix}`,
     },
+  ];
+};
+
+const prepend = (
+  source: string,
+  object: ConfigObject,
+  properties: string[]
+): Edit[] =>
+  prependEntries(source, object, object.properties[0], properties, " ");
+
+type LiteralKind = "array" | "object";
+
+// Puts a spread of Ultracite's value ahead of the list or object the project
+// already wrote for the same key, so the project's entries are added to
+// Ultracite's and still win, as init does when it migrates an .oxlintrc.json
+// or .oxfmtrc.json. Without it the project's `ignorePatterns` would replace
+// the preset's, `**/node_modules` included (issue #737).
+const spreadAhead = (
+  source: string,
+  entry: ConfigEntry | undefined,
+  generated: string,
+  kind: LiteralKind
+): Edit[] => {
+  const spread = `...${generated}`;
+  const code = entry?.valueText?.replaceAll(/\s/gu, "") ?? "";
+
+  if (!entry?.value || code === generated || code.includes(spread)) {
+    return [];
+  }
+
+  const array = arrayExpression(entry.value);
+
+  if (array) {
+    return prependEntries(
+      source,
+      array,
+      array.elements[0] ?? undefined,
+      [spread],
+      ""
+    );
+  }
+
+  const object = objectExpression(entry.value);
+
+  if (object) {
+    return prepend(source, object, [spread]);
+  }
+
+  const rest = `...(${entry.valueText})`;
+
+  return [
+    replace(
+      entry.value,
+      kind === "array" ? `[${spread}, ${rest}]` : `{ ${spread}, ${rest} }`
+    ),
   ];
 };
 
@@ -240,13 +308,36 @@ const settingsEdits = (
   return spread ? [removeEntry(source, spread)] : [];
 };
 
+// Oxlint doesn't carry `env` or `ignorePatterns` through `extends`, so the
+// block's own are the only ones that apply. On the first merge the project
+// wrote them without Ultracite in mind, and core's go in ahead of them. Once
+// the presets are applied, what is there is the project's choice and stays
+// as written, as it does in an oxlint.config.ts.
+const coreValueEdits = (
+  source: string,
+  byKey: ReadonlyMap<string | null, ConfigEntry>,
+  defaults: RenderedLint["defaults"],
+  applied: boolean
+): Edit[] =>
+  applied
+    ? []
+    : [
+        ...spreadAhead(source, byKey.get("env"), defaults.env, "object"),
+        ...spreadAhead(
+          source,
+          byKey.get("ignorePatterns"),
+          defaults.ignorePatterns,
+          "array"
+        ),
+      ];
+
 const lintEdits = (
   source: string,
   object: ConfigObject,
   entries: ConfigEntry[],
   { defaults, extendsEntries }: RenderedLint,
   module: ConfigModule,
-  typeAware?: boolean
+  { applied, typeAware }: { applied: boolean; typeAware?: boolean }
 ): Edit[] => {
   const byKey = new Map(entries.map((entry) => [entry.key, entry]));
 
@@ -254,7 +345,11 @@ const lintEdits = (
     value === null || byKey.has(key) ? [] : [`${key}: ${value}`]
   );
 
-  const edits = prepend(source, object, missing);
+  const edits = [
+    ...prepend(source, object, missing),
+    ...coreValueEdits(source, byKey, defaults, applied),
+  ];
+
   const extendsNode = byKey.get("extends")?.value;
   const previous = arrayEntries(source, extendsNode ?? null);
 
@@ -393,12 +488,27 @@ const formatPlan = (
   ).map(({ text }) => text);
 
   if (object) {
-    const spread = entries.some(({ spreadOf }) => spreadOf === name)
+    const applied = entries.some(({ spreadOf }) => spreadOf === name);
+
+    // The project's `ignorePatterns` comes after the spread and replaces the
+    // preset's, so on the first merge the preset's go into the list too.
+    const ignores = applied
       ? []
-      : [`...${name}`];
+      : spreadAhead(
+          source,
+          entries.find(({ key }) => key === "ignorePatterns"),
+          `${name}.ignorePatterns`,
+          "array"
+        );
 
     return {
-      edits: prepend(source, object, [...spread, ...fields]),
+      edits: [
+        ...prepend(source, object, [
+          ...(applied ? [] : [`...${name}`]),
+          ...fields,
+        ]),
+        ...ignores,
+      ],
       imported,
       property: null,
     };
@@ -586,14 +696,10 @@ export const mergeVitePlusConfig = (
     ...moduleEdits(source, module, imports, rendered.selection),
     ...prepend(source, object, properties),
     ...(lintObject
-      ? lintEdits(
-          source,
-          lintObject,
-          lintEntries.entries,
-          rendered,
-          module,
-          lintOptions.typeAware
-        )
+      ? lintEdits(source, lintObject, lintEntries.entries, rendered, module, {
+          applied: vitePlusPresetUsage(source)?.lint ?? false,
+          typeAware: lintOptions.typeAware,
+        })
       : []),
     ...format.edits,
   ];
@@ -635,13 +741,13 @@ export const planVitePlusConfig = (lint: OxlintOptions, fmt: OxfmtOptions) => {
 
   if (workspace && workspace !== dir) {
     throw new UltraciteSetupError(
-      `Run init --vite-plus from the workspace root: ${workspace}`
+      `Run init --linter vite-plus from the workspace root: ${workspace}`
     );
   }
 
   if (!declaresVitePlus(dir)) {
     throw new UltraciteSetupError(
-      "Declare vite-plus in your project or workspace before running init --vite-plus."
+      "Declare vite-plus in your project or workspace before running init --linter vite-plus."
     );
   }
 
@@ -649,7 +755,7 @@ export const planVitePlusConfig = (lint: OxlintOptions, fmt: OxfmtOptions) => {
 
   if (effective && path.basename(effective) !== VITE_CONFIG) {
     throw new UltraciteSetupError(
-      `Vite+ loads ${path.basename(effective)}. Init --vite-plus requires ${VITE_CONFIG} to be the active Vite config.`
+      `Vite+ loads ${path.basename(effective)}, and init --linter vite-plus needs ${VITE_CONFIG} to be the active Vite config.`
     );
   }
 
@@ -657,7 +763,7 @@ export const planVitePlusConfig = (lint: OxlintOptions, fmt: OxfmtOptions) => {
 
   if (standalone?.dir === dir && standalone.linter !== "oxlint") {
     throw new UltraciteSetupError(
-      `${standalone.fileName} takes precedence over Vite+ for ultracite check and fix. Move or remove it before running init --vite-plus.`
+      `${standalone.fileName} takes precedence over Vite+ for ultracite check and fix. Move or remove it before running init --linter vite-plus.`
     );
   }
 
@@ -667,7 +773,7 @@ export const planVitePlusConfig = (lint: OxlintOptions, fmt: OxfmtOptions) => {
     source = readFileSync(VITE_CONFIG, "utf-8");
   } catch {
     throw new UltraciteSetupError(
-      `Run init --vite-plus in the directory with your existing ${VITE_CONFIG}.`
+      `Run init --linter vite-plus in the directory with your existing ${VITE_CONFIG}.`
     );
   }
 

@@ -10,6 +10,7 @@ import type { DiagnosticCheck } from "../src/commands/doctor";
 import {
   eslintCoreDevDependencies,
   eslintFrameworkDevDependencies,
+  toolchainPeerRanges,
 } from "../src/dependencies";
 import type { SpawnSyncOptions } from "../src/spawn-sync";
 import { mockFileSystem, restoreFileSystemMock } from "./mock-fs";
@@ -1879,5 +1880,128 @@ export default defineConfig({
         "tsconfig.json": classicTsConfig,
       })
     ).toBeUndefined();
+  });
+});
+
+const viteConfig = (lint: string) => `
+import core from "ultracite/oxlint/core";
+import fmt from "ultracite/oxfmt";
+
+export default { fmt, lint: { ${lint} } };
+`;
+
+describe("doctor on a Vite+ setup", () => {
+  const project = nodePath.resolve("workspace", "project");
+  const configPath = nodePath.join(project, "vite.config.ts");
+  const setup = { configPath, dir: project, fmt: true, lint: true };
+  const modules = nodePath.join(project, "node_modules");
+  const vitePlus = nodePath.join(modules, "vite-plus");
+
+  // Vite+ bundling the lowest Oxlint and oxfmt this release supports.
+  const projectFiles = (lint = "env: core.env, extends: [core]") => ({
+    [configPath]: viteConfig(lint),
+    [nodePath.join(project, "package.json")]:
+      '{"devDependencies":{"ultracite":"1.0.0","vite-plus":"1.9.0"}}',
+    [nodePath.join(vitePlus, "package.json")]: '{"version":"1.9.0"}',
+    ...Object.fromEntries(
+      (["oxfmt", "oxlint"] as const).map((tool) => [
+        nodePath.join(vitePlus, "node_modules", tool, "package.json"),
+        JSON.stringify({
+          version: minVersion(toolchainPeerRanges[tool])?.version,
+        }),
+      ])
+    ),
+    [nodePath.join(modules, "ultracite", "package.json")]:
+      ULTRACITE_PACKAGE_JSON,
+    [nodePath.join(
+      modules,
+      "ultracite",
+      "config",
+      "oxlint",
+      "core",
+      "index.mjs"
+    )]: "",
+  });
+
+  const diagnose = (files: Record<string, string>) => {
+    mockFileSystem(files);
+
+    try {
+      return runDiagnostics("oxlint", setup);
+    } finally {
+      restoreFileSystemMock();
+    }
+  };
+
+  test("checks the Vite+ toolchain, config, env, dependency and leftover tools", () => {
+    mock.module("../src/spawn-sync", () => ({
+      spawnSync: mock(() => ({
+        status: 0,
+        stdout: "vp v1.9.0\n\nLocal vite-plus:\n  vite-plus  v1.9.0\n",
+      })),
+    }));
+
+    const checks = diagnose(projectFiles());
+
+    expect(checks.map(({ name, status }) => [name, status])).toEqual([
+      ["vp installation", "pass"],
+      ["Vite+ toolchain", "pass"],
+      ["Vite+ configuration", "pass"],
+      ["Oxlint environment", "pass"],
+      ["Ultracite dependency", "pass"],
+      ["Conflicting tools", "pass"],
+    ]);
+    // `vp --version` lists every bundled tool after its own version.
+    expect(findCheck(checks, "vp installation")?.message).toBe(
+      "vp is installed (vp v1.9.0)"
+    );
+  });
+
+  test("warns when the lint block extends core without an env", () => {
+    const missing = findCheck(
+      diagnose(projectFiles("extends: [core]")),
+      "Oxlint environment"
+    );
+
+    expect(missing).toMatchObject({ status: "warn" });
+    expect(missing?.message).toContain("The `lint` block in vite.config.ts");
+    // init has to run where the config is, which isn't the directory here.
+    expect(missing?.message).toContain(
+      `Run \`ultracite init --linter vite-plus\` from ${nodePath.join("workspace", "project")} to add it`
+    );
+
+    // init refuses a block with a spread, so it isn't the advice there.
+    const spread = findCheck(
+      diagnose(projectFiles("...shared, extends: [core]")),
+      "Oxlint environment"
+    );
+
+    expect(spread?.message).toContain("Add an `env` to the block");
+    expect(spread?.message).not.toContain("ultracite init");
+  });
+
+  test("warns about a Prettier config left beside the Vite+ config", () => {
+    const checks = diagnose({
+      ...projectFiles(),
+      [nodePath.join(project, ".prettierrc")]: "{}",
+    });
+
+    expect(findCheck(checks, "Conflicting tools")).toMatchObject({
+      message: "Found potentially conflicting tools: Prettier",
+      status: "warn",
+    });
+  });
+
+  test("fails when Vite+ bundles an Oxlint older than this release supports", () => {
+    const checks = diagnose({
+      ...projectFiles(),
+      [nodePath.join(vitePlus, "node_modules", "oxlint", "package.json")]:
+        '{"version":"1.0.0"}',
+    });
+
+    const toolchain = findCheck(checks, "Vite+ toolchain");
+
+    expect(toolchain).toMatchObject({ status: "fail" });
+    expect(toolchain?.message).toContain("oxlint 1.0.0");
   });
 });

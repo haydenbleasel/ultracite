@@ -14,6 +14,8 @@ type NodeOfType<T extends ASTNode["type"]> = Extract<ASTNode, { type: T }>;
 
 export type ConfigObject = NodeOfType<"ObjectExpression">;
 
+export type ConfigArray = NodeOfType<"ArrayExpression">;
+
 export interface ImportSpecifierText {
   imported: string;
   local: string;
@@ -881,6 +883,14 @@ export const objectExpression = (node: ASTNode | null): ConfigObject | null => {
 export const objectEntries = (source: string, node: ConfigObject): EntryList =>
   readContainer(source, node);
 
+// The node of a value that is an array literal, or null.
+export const arrayExpression = (node: ASTNode | null): ConfigArray | null => {
+  const unwrapped = node ? unwrapExpression(node) : null;
+
+  return unwrapped?.type === "ArrayExpression" ? unwrapped : null;
+};
+
+// The text of a node that is an identifier, or null.
 export const identifierName = (node: ASTNode | null): string | null => {
   const unwrapped = node ? unwrapExpression(node) : null;
 

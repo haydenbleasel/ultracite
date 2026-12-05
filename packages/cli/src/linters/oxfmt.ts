@@ -88,6 +88,8 @@ const emptyExtras = (): OxfmtExtras => ({
   ultraciteLocal: "ultracite",
 });
 
+// The options the selected frameworks need. A value the project already sets
+// for one of these, such as `astro: false`, is kept instead.
 export const getOxfmtFrameworkEntries = (
   opts: OxfmtOptions,
   existingKeys: ReadonlySet<string | null>

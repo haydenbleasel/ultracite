@@ -1,11 +1,15 @@
 import { afterAll, describe, expect, mock, test } from "bun:test";
+import nodePath from "node:path";
+import process from "node:process";
 
 import type { PackageManager } from "nypm";
+import { minVersion } from "semver";
 
 import { UltraciteSetupError } from "../src/config-resolution";
 import {
   OXLINT_TOOLCHAIN_DEV_DEPENDENCIES,
   oxfmtFrameworkDevDependencies,
+  toolchainPeerRanges,
 } from "../src/dependencies";
 import {
   initialize,
@@ -4072,7 +4076,7 @@ describe("init flag validation", () => {
 
     await expect(result).rejects.toBeInstanceOf(UltraciteSetupError);
     await expect(result).rejects.toThrow(
-      'Unknown --linter value "Biome". Valid values: biome, eslint, oxlint.'
+      'Unknown --linter value "Biome". Valid values: biome, eslint, oxlint, vite-plus.'
     );
     expect(mockAddDep).not.toHaveBeenCalled();
     expect(mockRm).not.toHaveBeenCalled();
@@ -4373,13 +4377,15 @@ describe("package.json module type", () => {
 });
 
 // Prompts that answer every question with nothing, recording the calls.
-const recordingPrompts = (confirmAnswer = false) => {
+const recordingPrompts = (confirmAnswer = false, linterAnswer = "oxlint") => {
   const calls = {
     confirm: mock((_prompt: { message: string }) =>
       Promise.resolve(confirmAnswer)
     ),
     multiselect: mock(() => Promise.resolve([])),
-    select: mock(() => Promise.resolve("oxlint")),
+    select: mock((_prompt: { options?: { value: string }[] }) =>
+      Promise.resolve(linterAnswer)
+    ),
     warn: mock((_message: string) => {}),
   };
 
@@ -4826,6 +4832,228 @@ describe("init questions", () => {
         .filter(([, args]) => args[0] === "--install-extension")
         .map(([command]) => command)
     ).toEqual(["trae", "code"]);
+  });
+});
+
+const runInit = async (
+  files: Record<string, string>,
+  flags: Parameters<typeof initialize>[0]
+) => {
+  recordingPrompts();
+
+  const { written } = mockProject(files);
+
+  try {
+    await initialize({ skipInstall: true, yes: true, ...flags });
+  } finally {
+    restoreProject();
+  }
+
+  return written;
+};
+
+const standaloneConfigs = (written: Map<string, string>) =>
+  [...written.keys()].filter((file) =>
+    /ox(?:lint|fmt)\.config|\.ox(?:lint|fmt)rc/u.test(file)
+  );
+
+// The choices of the linter question a bare `init` asks in a project.
+const offeredLinters = async (files: Record<string, string>) => {
+  const prompts = recordingPrompts();
+
+  mockProject(files);
+
+  try {
+    await initialize({ skipInstall: true });
+  } finally {
+    restoreProject();
+  }
+
+  const [[question]] = prompts.select.mock.calls;
+
+  return question?.options?.map(({ value }) => value);
+};
+
+// `init --linter vite-plus` merges the presets into the project's
+// vite.config.ts and leaves Oxlint and oxfmt to Vite+, which bundles them.
+describe("init on a Vite+ project", () => {
+  const cwd = process.cwd();
+  const vitePlusDir = nodePath.join(cwd, "node_modules", "vite-plus");
+
+  const emptyConfig = `import { defineConfig } from "vite-plus";
+
+export default defineConfig({});
+`;
+
+  // Vite+ bundling the lowest Oxlint and oxfmt this release supports. The
+  // config and manifest are read through both a relative and an absolute path.
+  const vitePlusManifest =
+    '{"name":"app","devDependencies":{"vite-plus":"1.9.0"}}';
+
+  const vitePlusProject = (
+    viteConfig: string,
+    manifest = vitePlusManifest
+  ) => ({
+    "package.json": manifest,
+    "vite.config.ts": viteConfig,
+    [nodePath.join(cwd, "package.json")]: manifest,
+    [nodePath.join(cwd, "vite.config.ts")]: viteConfig,
+    [nodePath.join(vitePlusDir, "package.json")]: '{"version":"1.9.0"}',
+    ...Object.fromEntries(
+      (["oxfmt", "oxlint"] as const).map((tool) => [
+        nodePath.join(vitePlusDir, "node_modules", tool, "package.json"),
+        JSON.stringify({
+          version: minVersion(toolchainPeerRanges[tool])?.version,
+        }),
+      ])
+    ),
+  });
+
+  test("merges the presets into vite.config.ts and writes no Oxlint or oxfmt config", async () => {
+    const written = await runInit(vitePlusProject(emptyConfig), {
+      linter: "vite-plus",
+    });
+
+    const config = written.get("vite.config.ts") ?? "";
+
+    expect(config).toContain('import core from "ultracite/oxlint/core";');
+    expect(config).toContain('import ultraciteFmt from "ultracite/oxfmt";');
+    expect(config).toContain("extends: [core]");
+    expect(config).toContain("ignorePatterns: core.ignorePatterns");
+    expect(config).toContain("...ultraciteFmt,");
+    expect(standaloneConfigs(written)).toEqual([]);
+  });
+
+  test("leaves Oxlint, oxfmt, the type-aware engine and the scripts to Vite+", async () => {
+    const written = await runInit(vitePlusProject(emptyConfig), {
+      linter: "vite-plus",
+      "type-aware": true,
+    });
+
+    const manifest = JSON.parse(written.get("package.json") ?? "{}");
+
+    expect(Object.keys(manifest.devDependencies).toSorted()).toEqual([
+      "ultracite",
+      "vite-plus",
+    ]);
+    expect(manifest.scripts).toBeUndefined();
+    expect(written.get("vite.config.ts")).toContain("typeAware: true");
+  });
+
+  // Vite+'s config wins over an oxlint.config.ts beside it, so writing one
+  // for `--linter oxlint` would set up a linter that never runs.
+  test.each([[undefined], ["oxlint"]] as const)(
+    "stays on Vite+ on a rerun with --linter %s once the presets are in vite.config.ts",
+    async (linter) => {
+      const merged = await runInit(vitePlusProject(emptyConfig), {
+        linter: "vite-plus",
+      });
+
+      const written = await runInit(
+        vitePlusProject(merged.get("vite.config.ts") ?? ""),
+        { linter }
+      );
+
+      expect(written.has("vite.config.ts")).toBe(false);
+      expect(standaloneConfigs(written)).toEqual([]);
+    }
+  );
+
+  test.each([[undefined], ["oxlint"]] as const)(
+    "writes Oxlint and oxfmt configs with --linter %s when the project hasn't taken up Vite+",
+    async (linter) => {
+      const written = await runInit(vitePlusProject(emptyConfig), { linter });
+
+      expect(written.has("vite.config.ts")).toBe(false);
+      expect(standaloneConfigs(written).toSorted()).toEqual([
+        "./oxfmt.config.mts",
+        "./oxlint.config.mts",
+      ]);
+    }
+  );
+
+  test.each([
+    [
+      "a project that doesn't declare vite-plus",
+      vitePlusProject(emptyConfig, '{"name":"app"}'),
+      "Declare vite-plus in your project or workspace",
+    ],
+    [
+      "a config it can't merge",
+      vitePlusProject("export default defineConfig(() => ({ lint: {} }));"),
+      "could not safely merge into vite.config.ts",
+    ],
+    [
+      "a Biome config beside the Vite+ config",
+      {
+        ...vitePlusProject(emptyConfig),
+        [nodePath.join(cwd, "biome.json")]: "{}",
+      },
+      "biome.json takes precedence over Vite+",
+    ],
+  ])(
+    "refuses %s before changing the project",
+    async (_name, files, message) => {
+      recordingPrompts();
+
+      const { written } = mockProject(files);
+
+      try {
+        const result = initialize({
+          linter: "vite-plus",
+          skipInstall: true,
+          yes: true,
+        });
+
+        await expect(result).rejects.toBeInstanceOf(UltraciteSetupError);
+        await expect(result).rejects.toThrow(message);
+      } finally {
+        restoreProject();
+      }
+
+      expect([...written.keys()]).toEqual([]);
+    }
+  );
+
+  test("offers Vite+ in the linter question only in a project that has it", async () => {
+    expect(await offeredLinters(vitePlusProject(emptyConfig))).toEqual([
+      "oxlint",
+      "biome",
+      "eslint",
+      "vite-plus",
+    ]);
+    expect(await offeredLinters({ "package.json": '{"name":"app"}' })).toEqual([
+      "oxlint",
+      "biome",
+      "eslint",
+    ]);
+  });
+
+  test("merges the presets when Vite+ is the answer to the linter question", async () => {
+    recordingPrompts(false, "vite-plus");
+
+    const { written } = mockProject(vitePlusProject(emptyConfig));
+
+    try {
+      await initialize({ skipInstall: true });
+    } finally {
+      restoreProject();
+    }
+
+    expect(written.get("vite.config.ts")).toContain("extends: [core]");
+    expect(standaloneConfigs(written)).toEqual([]);
+  });
+
+  test("takes vite-plus as a --linter value, with JS plugins", () => {
+    expect(() =>
+      validateInitializeFlags({
+        "js-plugins": ["anti-slop"],
+        linter: "vite-plus",
+      })
+    ).not.toThrow();
+    expect(() => validateInitializeFlags({ linter: "viteplus" })).toThrow(
+      'Unknown --linter value "viteplus". Valid values: biome, eslint, oxlint, vite-plus.'
+    );
   });
 });
 

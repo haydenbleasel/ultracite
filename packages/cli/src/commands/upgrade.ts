@@ -224,6 +224,9 @@ export const getToolchainPackages = (
     }
 
     case "oxlint": {
+      // Mirrors init: the ranges this release was verified against. Vite+
+      // bundles Oxlint and oxfmt, so there only the ones the project declares
+      // itself are kept in step.
       for (const [name, version] of Object.entries(
         OXLINT_TOOLCHAIN_DEV_DEPENDENCIES
       )) {

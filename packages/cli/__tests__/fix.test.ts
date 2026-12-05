@@ -1871,3 +1871,114 @@ describe("fix reporting to Devin", () => {
     write.mockRestore();
   });
 });
+
+const mockVp = (status: number) => {
+  const mockSpawn = mock(
+    (_cmd: string, _args: string[], _opts: SpawnSyncOptions) => ({
+      status,
+      stderr: "",
+      stdout: status === 0 ? "" : "src/a.ts:3:7 no-var\n",
+    })
+  );
+
+  mock.module("../src/spawn-sync", () => ({ spawnSync: mockSpawn }));
+
+  return mockSpawn;
+};
+
+// A Vite+ project with Ultracite's presets in vite.config.ts: `vp check
+// --fix` lints and formats, so Oxlint and oxfmt aren't spawned themselves.
+describe("fix on a Vite+ setup", () => {
+  afterEach(() => {
+    mock.restore();
+  });
+
+  const vitePlusProject = {
+    [path.join(process.cwd(), "package.json")]:
+      '{"devDependencies":{"vite-plus":"1.9.0"}}',
+    [path.join(process.cwd(), "vite.config.ts")]: `
+import core from "ultracite/oxlint/core";
+import fmt from "ultracite/oxfmt";
+
+export default { fmt, lint: { env: core.env, extends: [core] } };
+`,
+  };
+
+  test("runs vp check --fix once, from the directory of the Vite+ config", () => {
+    const mockSpawn = mockVp(0);
+
+    mockFileSystem(vitePlusProject);
+
+    try {
+      fix(["src/a.ts"]);
+    } finally {
+      restoreFileSystemMock();
+    }
+
+    expect(mockSpawn.mock.calls).toEqual([
+      [
+        "vp",
+        [
+          "check",
+          "--continue-on-error",
+          "--no-error-on-unmatched-pattern",
+          "--fix",
+          "src/a.ts",
+        ],
+        expect.objectContaining({ cwd: process.cwd(), stdio: "inherit" }),
+      ],
+    ]);
+  });
+
+  test("turns --unsafe into vp's --fix-dangerously", () => {
+    const mockSpawn = mockVp(0);
+
+    mockFileSystem(vitePlusProject);
+
+    try {
+      fix([], ["--unsafe"]);
+    } finally {
+      restoreFileSystemMock();
+    }
+
+    const [[, args]] = mockSpawn.mock.calls;
+
+    expect(args).toEqual([
+      "check",
+      "--continue-on-error",
+      "--no-error-on-unmatched-pattern",
+      "--fix-dangerously",
+    ]);
+  });
+
+  test("fails with vp's exit code when it leaves something to fix", () => {
+    mockVp(1);
+    mockFileSystem(vitePlusProject);
+
+    try {
+      expect(() => fix(["src/a.ts"])).toThrow(LinterExitError);
+    } finally {
+      restoreFileSystemMock();
+    }
+  });
+
+  test("hands what vp left to the agent as the hook's additionalContext", () => {
+    mockVp(1);
+    mockFileSystem(vitePlusProject);
+
+    const write = spyOn(process.stdout, "write").mockImplementation(() => true);
+
+    try {
+      fix(["src/a.ts"], [], { report: "context" });
+
+      const [[printed]] = write.mock.calls;
+
+      expect(
+        JSON.parse(String(printed)).hookSpecificOutput.additionalContext
+      ).toContain("src/a.ts:3:7 no-var");
+    } finally {
+      write.mockRestore();
+      restoreFileSystemMock();
+    }
+  });
+});

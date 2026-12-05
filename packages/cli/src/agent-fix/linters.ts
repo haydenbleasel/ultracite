@@ -417,6 +417,8 @@ const runOxlintPass = (
       )
     : lintFlags;
 
+  // The JSON reporter goes after the passthrough so a user-supplied format
+  // flag can't override it and break the parser.
   const stdout = runPiped(
     lint,
     argsForLint([

@@ -612,6 +612,9 @@ export const findNearestFile = (
 };
 
 export const findStandaloneLinterConfig = (startDir = process.cwd()) => {
+  // Precedence is per-directory: the nearest directory wins, and within a
+  // directory Biome beats ESLint beats Oxlint — the concatenated name list
+  // preserves that order at every level of the walk.
   const found = findNearestFile(
     [...biomeConfigNames, ...eslintConfigNames, ...oxlintConfigNames],
     startDir
