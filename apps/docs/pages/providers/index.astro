@@ -32,7 +32,8 @@ const breadcrumbs: Crumb[] = [{ href: "/providers", name: "Providers" }];
 // from `eslint --print-config` on a TypeScript file. Biome's recounted
 // 2026-11-26 from main at 86f79644 with noJsxPropsBind turned off (#888), on
 // Biome 2.6.8 and 2.6.9. Rules that read types: Oxlint's type-aware rules in
-// core; Biome's type-aware preset; for ESLint, the 102 rules
+// core (recounted 2026-12-05 from main at 4784f864, on Oxlint 1.95.0, which
+// added one); Biome's type-aware preset; for ESLint, the 102 rules
 // ultracite/eslint/type-aware adds plus the 32 SonarJS rules in core that use
 // types when there are some.
 // Times are from lib/benchmarks, re-run on 2026-11-18 with Ultracite 8.3.1
@@ -207,7 +208,7 @@ const rows: { label: string; values: Record<ColumnId, string> }[] = [
     values: {
       biome: "5 project-wide rules, opt-in at setup",
       eslint: "134, opt-in at setup",
-      oxlint: "57, opt-in at setup",
+      oxlint: "58, opt-in at setup",
       "vite-plus": "Oxlint’s, opt-in at setup, on the engine Vite+ bundles",
     },
   },

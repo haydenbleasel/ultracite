@@ -33,7 +33,10 @@ import { providerLogos } from "../../lib/logos";
 // tool versions and Ultracite 8.3.1 packed from main at 09156707, before it
 // was published. On 2026-11-26 the FAQ took Biome's core count down to 349,
 // after noJsxPropsBind was turned off (#888). On 2026-12-05 the FAQ's list of
-// frameworks with no native plugin gained Turborepo (#901).
+// frameworks with no native plugin gained Turborepo (#901). The rule counts
+// were recounted the same day for Oxlint 1.95.0 and Ultracite 8.4.0, from
+// main at 4784f864, before it was published. The Oxfmt example, the agent
+// output and the timings are still the 2026-11-18 ones, on Oxlint 1.94.0.
 const lastModified = "2026-12-05";
 const small = runFor(42);
 const large = runFor(420);
@@ -47,7 +50,7 @@ const breadcrumbs: Crumb[] = [
 const faqs: FaqItem[] = [
   {
     answer:
-      "For most projects, yes. Oxlint implements 872 rules ported from ESLint, typescript-eslint, Unicorn, React, jsx-a11y, Next.js and other plugins under their original names, and loads ESLint v9-style plugins through its JS plugin API, which is still in alpha. It doesn’t support custom parsers, so in `.vue`, `.svelte` and `.astro` files only the script blocks are linted. If you need template linting, Ultracite’s ESLint provider has it.",
+      "For most projects, yes. Oxlint implements 873 rules ported from ESLint, typescript-eslint, Unicorn, React, jsx-a11y, Next.js and other plugins under their original names, and loads ESLint v9-style plugins through its JS plugin API, which is still in alpha. It doesn’t support custom parsers, so in `.vue`, `.svelte` and `.astro` files only the script blocks are linted. If you need template linting, Ultracite’s ESLint provider has it.",
     question: "Is Oxlint a drop-in replacement for ESLint?",
   },
   {
@@ -103,7 +106,7 @@ const nextSteps: NextStep[] = [
   },
   {
     description:
-      "Run the 57 rules that read your types, and `tsc` diagnostics.",
+      "Run the 58 rules that read your types, and `tsc` diagnostics.",
     href: "/docs/usage#type-aware-linting",
     label: "Guide",
     title: "Type-aware linting",
@@ -120,7 +123,7 @@ const nextSteps: NextStep[] = [
 
 <LandingLayout
   breadcrumbs={breadcrumbs}
-  description={`Ultracite turns on 475 of Oxlint’s 872 rules (the default is 111), sets up Oxfmt, VS Code, Zed and your coding agents, and checks 420 files in ${formatMs(large.ms.oxlint)}.`}
+  description={`Ultracite turns on 475 of Oxlint’s 873 rules (the default is 111), sets up Oxfmt, VS Code, Zed and your coding agents, and checks 420 files in ${formatMs(large.ms.oxlint)}.`}
   faqs={faqs}
   lastModified={lastModified}
   title="Ultracite for Oxlint — Strict Oxlint and Oxfmt Config"
@@ -132,7 +135,7 @@ const nextSteps: NextStep[] = [
     name="Oxlint"
     title="The strict Oxlint config, set up in one command"
   >
-    Oxlint ships 872 rules and turns on 111. Ultracite turns on 475 across eight
+    Oxlint ships 873 rules and turns on 111. Ultracite turns on 475 across eight
     plugins, sets up Oxfmt to match, and wires both into your editor and coding
     agents. Nothing to maintain but one line of{" "}
     <code class="text-foreground font-mono text-base">extends</code>.

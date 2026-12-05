@@ -4,7 +4,7 @@ import { NEW_TAB_HINT_ID } from "blume/core/new-tab.ts";
 import SectionHeading from "../../home/section-heading.astro";
 
 // Rules set to "error" per preset (packages/cli/config/oxlint), Ultracite
-// 8.3.1 (recounted 2026-11-18 from main at 71744dd4, before it was published; jest and vitest set theirs in test-file overrides, and the override in solid that turns a core rule off isn't counted). Native presets run in Oxlint's Rust engine; the rest load ESLint
+// 8.4.0 (recounted 2026-12-05 from main at 4784f864, before it was published; jest and vitest set theirs in test-file overrides, and the override in solid that turns a core rule off isn't counted). Native presets run in Oxlint's Rust engine; the rest load ESLint
 // plugins through Oxlint's JS plugin API.
 const native = [
   {
@@ -22,7 +22,7 @@ const native = [
 ];
 
 const jsPlugins = [
-  { count: 231, description: "eslint-plugin-sonarjs", name: "js-plugins" },
+  { count: 226, description: "eslint-plugin-sonarjs", name: "js-plugins" },
   { count: 411, description: "oxlint-plugin-react-doctor", name: "js-plugins" },
   { count: 20, description: "eslint-plugin-github", name: "js-plugins" },
   {
