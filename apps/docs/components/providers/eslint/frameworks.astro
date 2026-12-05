@@ -4,11 +4,12 @@ import AnnotatedCode from "../../landing/annotated-code.astro";
 import Terminal from "../../landing/terminal.astro";
 
 // Rules each ultracite/eslint/<framework> preset turns on (Ultracite 8.3.1,
-// recounted 2026-11-18 from main at 71744dd4, before it was published;
-// counted by importing each preset; for Vue, Svelte, Astro and Angular, only
-// their plugins' rules, as those presets also run core's rules on component
-// scripts (Angular: on the inline scripts of HTML files), and for Playwright
-// only its plugin's, not the no-empty-pattern option it sets). `typeAware`
+// recounted 2026-11-18 from main at 71744dd4, before it was published, and
+// turborepo from main at 94e14261 when it was added; counted by importing each
+// preset; for Vue, Svelte, Astro and Angular, only their plugins' rules, as
+// those presets also run core's rules on component scripts (Angular: on the
+// inline scripts of HTML files), and for Playwright only its plugin's, not the
+// no-empty-pattern option it sets). `typeAware`
 // counts the rules in the preset's ultracite/eslint/<framework>/type-aware
 // add-on. Vue, Svelte, Astro and Angular register their plugin's template
 // parser, so ESLint reads the markup as well as the script.
@@ -84,6 +85,7 @@ const presets: {
   },
   { count: 2, name: "drizzle", plugins: "eslint-plugin-drizzle" },
   { count: 2, name: "remix", plugins: "eslint-plugin-remix" },
+  { count: 1, name: "turborepo", plugins: "eslint-plugin-turbo" },
 ];
 
 const scale = Math.max(...presets.map((preset) => preset.count));
@@ -130,7 +132,7 @@ const problems = [
   <div class="hp-frame border-border mx-auto max-w-7xl border-x">
     <SectionHeading
       id="es-frameworks"
-      title="Eighteen framework presets, templates included"
+      title="Nineteen framework presets, templates included"
     >
       Each preset sets up the framework’s own ESLint plugin. For Vue, Svelte,
       Astro and Angular that includes its parser, so ESLint checks the markup,

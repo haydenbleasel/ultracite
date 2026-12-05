@@ -231,6 +231,9 @@ export const eslintFrameworkDevDependencies = {
     "eslint-plugin-react-doctor":
       packageJson.devDependencies["eslint-plugin-react-doctor"],
   },
+  turborepo: {
+    "eslint-plugin-turbo": packageJson.devDependencies["eslint-plugin-turbo"],
+  },
   vitest: {
     "@vitest/eslint-plugin":
       packageJson.devDependencies["@vitest/eslint-plugin"],
@@ -285,6 +288,14 @@ export const eslintPeerOverridePackages: readonly string[] = [
   "eslint-plugin-react",
   "eslint-plugin-react-native",
 ];
+
+/**
+ * eslint-plugin-turbo's `turbo` peer range. npm refuses to install the plugin
+ * next to an older turbo (ERESOLVE), so init only pre-selects the Turborepo
+ * preset for a project whose `turbo` range reaches it. A test checks it
+ * against the installed plugin's peer range.
+ */
+export const eslintPluginTurboPeerRange = ">2.0.0";
 
 /** The package name of a `name@version` spec. */
 const specName = (spec: string): string => {

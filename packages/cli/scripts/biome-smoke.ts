@@ -447,6 +447,29 @@ export const Toggle = () => {
     },
     presets: ["react", "tanstack"],
   },
+  turborepo: {
+    files: {
+      "src/client.ts": {
+        content: "export const apiUrl = process.env.API_URL;\n",
+        expect: [],
+        forbid: ["lint/suspicious/noUndeclaredEnvVars"],
+      },
+      "src/server.ts": {
+        content: "export const apiSecret = process.env.API_SECRET;\n",
+        expect: ["lint/suspicious/noUndeclaredEnvVars"],
+      },
+      // Declares API_URL for the build task, and not API_SECRET.
+      "turbo.json": {
+        content: `${JSON.stringify(
+          { tasks: { build: { env: ["API_URL"] } } },
+          null,
+          2
+        )}\n`,
+        expect: [],
+      },
+    },
+    presets: ["turborepo"],
+  },
   "type-aware": {
     files: {
       "src/a.ts": {

@@ -518,6 +518,26 @@ describe("oxlint linter", () => {
       expect(content).toContain(getOxlintConfigPath("vitest"));
       expect(content).not.toContain(getOxlintConfigPath("jest"));
     });
+
+    test("creates oxlint config with the turborepo preset", async () => {
+      const mockWriteFile = mock((_path: string, _content: string) =>
+        Promise.resolve()
+      );
+
+      mock.module("node:fs/promises", () => ({
+        access: mock(() => Promise.reject(new Error("ENOENT"))),
+        readFile: mock(() => Promise.resolve("")),
+        writeFile: mockWriteFile,
+      }));
+
+      await oxlint.create({ frameworks: ["turborepo"] });
+
+      const [[, content]] = mockWriteFile.mock.calls;
+      expect(content).toContain(
+        'import turborepo from "ultracite/oxlint/turborepo";'
+      );
+      expect(content).toContain("extends: [core, turborepo],");
+    });
   });
 
   describe("update", () => {
