@@ -37,12 +37,21 @@ export const integrations = [
 
 export type Integration = (typeof integrations)[number];
 
+/**
+ * The `init --linter` value for Vite+. It isn't one of the linters: Vite+
+ * runs Oxlint and Oxfmt itself, from the `lint` and `fmt` blocks of
+ * vite.config.ts, so past init's flags the linter is `oxlint`.
+ */
+export const VITE_PLUS_LINTER = "vite-plus";
+
 /** All CLI options consolidated */
 export const options = {
   agents: agents.map((agent) => agent.id),
   editorConfigs: editors.map((editor) => editor.id),
   frameworks,
   hooks: hooks.map((hook) => hook.id),
+  /** What `init --linter` takes: the linters, and Vite+. */
+  initLinters: [...providers.map((provider) => provider.id), VITE_PLUS_LINTER],
   integrations,
   linters: providers.map((provider) => provider.id),
 } as const;

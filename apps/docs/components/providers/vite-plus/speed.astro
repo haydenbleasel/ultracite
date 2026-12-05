@@ -1,0 +1,82 @@
+---
+// Vite+ against Oxlint and Oxfmt installed on their own, at the versions
+// Vite+ bundles, from one session (lib/benchmarks). The figures under the
+// chart time the tools without Ultracite around them.
+import {
+  benchmarkMachine,
+  formatMs,
+  vitePlus,
+  vitePlusRunFor,
+} from "../../../lib/benchmarks";
+import SpeedChart from "../speed-chart.astro";
+import type { SpeedGroup } from "../speed-chart.astro";
+
+const large = vitePlusRunFor(420);
+
+const bars = (ms: { oxlint: number; vitePlus: number }): SpeedGroup["bars"] => [
+  { highlight: true, ms: ms.vitePlus, name: "Vite+" },
+  { highlight: false, ms: ms.oxlint, name: "Oxlint + Oxfmt" },
+];
+
+const groups: SpeedGroup[] = [
+  ...vitePlus.runs.map((run) => ({
+    bars: bars(run.ms),
+    label: `${run.files} files`,
+  })),
+  { bars: bars(vitePlus.typeAware.ms), label: "420 files, type-aware" },
+];
+
+// A difference of the rounded times shown, so the figures add up on the page.
+const overhead = Math.round(large.ms.vitePlus) - Math.round(large.ms.oxlint);
+
+const direct = Math.round(
+  vitePlus.toolOnlyMs.oxlint + vitePlus.toolOnlyMs.oxfmt
+);
+---
+
+<SpeedChart
+  groups={groups}
+  id="vp-speed"
+  stats={[
+    {
+      label: "Added by going through Vite+ on a 420-file check",
+      unit: "ms",
+      value: `+${overhead}`,
+    },
+    {
+      label: "For vp check alone on the 420 files, without Ultracite",
+      unit: "ms",
+      value: String(Math.round(vitePlus.toolOnlyMs.vpCheck)),
+    },
+    {
+      label: "For Oxlint and Oxfmt run directly on the same files",
+      unit: "ms",
+      value: String(direct),
+    },
+  ]}
+  title="The same engines, a slower start"
+>
+  On Vite+, <code class="font-mono text-base">ultracite check</code> runs one{" "}
+  <code class="font-mono text-base">vp check</code>, which loads your config and
+  then runs the Oxfmt and Oxlint that Vite+ bundles. They report what the
+  standalone tools report. Getting to them takes about a quarter of a second
+  longer, and that cost doesn’t grow with the project.
+  <Fragment slot="caption">
+    Medians of five runs of{" "}
+    <code class="font-mono text-[13px]">ultracite check</code> on{" "}
+    {benchmarkMachine}, through the core preset: {vitePlus.versions}, against
+    the same two versions installed on their own, on the repo’s benchmark
+    fixture copied to 42 and 420 files. Times include starting Node and the CLI,
+    which took {formatMs(vitePlus.toolOnlyMs.cliStartup)} alone. The type-aware
+    runs set <code class="font-mono text-[13px]">typeAware</code>, with{" "}
+    <code class="font-mono text-[13px]">oxlint-tsgolint</code> beside the
+    standalone Oxlint. In each pair, both setups reported the same problems.{" "}
+    <a
+      class="hover:text-foreground underline underline-offset-2"
+      href="/providers"
+    >
+      How Biome and ESLint compare
+    </a>
+    .
+  </Fragment>
+</SpeedChart>

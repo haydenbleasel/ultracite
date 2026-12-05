@@ -442,6 +442,17 @@ export const oxfmtConfigNames = [
   ".oxfmtrc.jsonc",
 ] as const;
 
+export const VITE_CONFIG = "vite.config.ts";
+
+export const viteConfigNames = [
+  "vite.config.js",
+  "vite.config.mjs",
+  VITE_CONFIG,
+  "vite.config.cjs",
+  "vite.config.mts",
+  "vite.config.cts",
+];
+
 export interface EsmConfigPaths {
   // Both forms exist, which the tools refuse to load; nothing can be written.
   conflict: boolean;
@@ -600,7 +611,7 @@ export const findNearestFile = (
   };
 };
 
-export const detectLinter = (startDir = process.cwd()): Linter | null => {
+export const findStandaloneLinterConfig = (startDir = process.cwd()) => {
   // Precedence is per-directory: the nearest directory wins, and within a
   // directory Biome beats ESLint beats Oxlint — the concatenated name list
   // preserves that order at every level of the walk.
@@ -614,12 +625,15 @@ export const detectLinter = (startDir = process.cwd()): Linter | null => {
   }
 
   if (biomeConfigNames.some((name) => name === found.fileName)) {
-    return "biome";
+    return { ...found, linter: "biome" as const };
   }
 
   if (eslintConfigNames.some((name) => name === found.fileName)) {
-    return "eslint";
+    return { ...found, linter: "eslint" as const };
   }
 
-  return "oxlint";
+  return { ...found, linter: "oxlint" as const };
 };
+
+export const detectLinter = (startDir = process.cwd()): Linter | null =>
+  findStandaloneLinterConfig(startDir)?.linter ?? null;

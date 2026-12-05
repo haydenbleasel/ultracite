@@ -32,6 +32,48 @@ export const benchmarkRuns: BenchmarkRun[] = [
 export const eslintSingleFileMs = 2058.8;
 export const eslintTypeAwareMs = 15_113.2;
 
+// Vite+ against the standalone Oxlint and Oxfmt setup, from a session of
+// their own on 2026-12-05 on the same machine, with the 1-minute load average
+// under 3: Ultracite 8.3.2 with Vite+ support added (packed from the pull
+// request's branch at c7035a6d plus the fixes on top, ahead of its release),
+// Vite+ 1.9.0, and the Oxlint 1.96.0 and Oxfmt 0.81.0 it pins installed on
+// their own for the other project, so both ran the same tools. The harness
+// has no Vite+ path (its gate compares a base build from before Vite+
+// support), so a script that copies its method timed the two projects: the
+// same fixture, `node node_modules/ultracite/dist/index.js check src` with
+// node_modules/.bin on PATH, one warmup and five runs, interleaved. The
+// Oxlint times here are higher than in benchmarkRuns, which is a different
+// session and an older Oxlint, so compare Vite+ with the Oxlint beside it.
+// Ranges, 42 files: Vite+ 613.1 to 620.1, Oxlint 338.0 to 349.2. 420 files:
+// Vite+ 614.7 to 634.1, Oxlint 354.0 to 367.6. Type-aware, 420 files: Vite+
+// 722.4 to 757.9, Oxlint with oxlint-tsgolint 7.0.2008 526.5 to 552.9. A
+// second pass twenty minutes later had wider ranges and medians inside or
+// just above them: 623.2 and 356.9 at 42 files, 639.2 and 359.0 at 420, 769.5
+// and 572.0 type-aware.
+export const vitePlus = {
+  /** The first Vite+ whose bundled Oxlint is one Ultracite supports. */
+  minVersion: "1.9.0",
+  /** What both projects reported on the 420 files, rule for rule. */
+  parity: { lintProblems: 480, unformattedFiles: 240 },
+  runs: [
+    { files: 42, ms: { oxlint: 344.8, vitePlus: 615.4 } },
+    { files: 420, ms: { oxlint: 356.1, vitePlus: 618.5 } },
+  ],
+  // The tools on their own on the 420 files, without Ultracite around them:
+  // `vp check --continue-on-error src`, which is what `ultracite check src`
+  // runs, `oxlint src` and `oxfmt --check src`, and starting Node and the CLI
+  // alone (`ultracite --version`). Medians of five after one warmup, from the
+  // second pass: the first timed `vp check` without `--continue-on-error`,
+  // which stops once the formatter finds a file to format. Ranges: 411.7 to
+  // 446.7, 82.6 to 91.6, 76.1 to 83.1 and 191.5 to 213.8.
+  toolOnlyMs: { cliStartup: 205, oxfmt: 80.7, oxlint: 85.3, vpCheck: 422.9 },
+  // The 420-file project with `typeAware` on, as `init --type-aware` writes
+  // it: Vite+ on the engine it bundles against Oxlint with oxlint-tsgolint.
+  // Both reported the same problems, rule for rule.
+  typeAware: { ms: { oxlint: 539.9, vitePlus: 733.8 }, problems: 2460 },
+  versions: "Vite+ 1.9.0, which bundles Oxlint 1.96.0 and Oxfmt 0.81.0",
+};
+
 export const benchmarkMachine = "an Apple M1 Pro";
 
 export const toolchainVersions: Record<ProviderId, string> = {
@@ -63,6 +105,19 @@ export const runFor = (files: number): BenchmarkRun => {
 
   if (!run) {
     throw new Error(`No benchmark run for ${files} files`);
+  }
+
+  return run;
+};
+
+/** A run of the Vite+ session by its file count. */
+export const vitePlusRunFor = (
+  files: number
+): (typeof vitePlus.runs)[number] => {
+  const run = vitePlus.runs.find((candidate) => candidate.files === files);
+
+  if (!run) {
+    throw new Error(`No Vite+ run for ${files} files`);
   }
 
   return run;

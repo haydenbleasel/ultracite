@@ -8,6 +8,7 @@ import {
   buildUnresolvableBiomeConfigMessage,
   findUnresolvableBiomeConfig,
   UltraciteSetupError,
+  detectToolchain,
 } from "../config-resolution";
 import type { HookReport } from "../hook-input";
 import {
@@ -18,6 +19,7 @@ import {
   toStylelintTargets,
 } from "../linter-args";
 import type { FixAgent } from "../linter-args";
+import { runVitePlusCheck } from "../linters/vite-plus-runner";
 import {
   exitOnCommandFailure,
   LinterExitError,
@@ -31,7 +33,6 @@ import type {
   SpawnSyncResult,
   StdoutToStderr,
 } from "../spawn-sync";
-import { detectLinter } from "../utils";
 
 const UNSAFE_FLAG = "--unsafe";
 
@@ -381,7 +382,7 @@ const hookContextOutput = (collected: string[]): string =>
   })}\n`;
 
 const runLinterFixes = (
-  linter: NonNullable<ReturnType<typeof detectLinter>>,
+  linter: NonNullable<ReturnType<typeof detectToolchain>["linter"]>,
   files: string[],
   passthrough: string[],
   io: FixIo
@@ -451,7 +452,7 @@ export const fix = (
   linterArgs: string[] = [],
   { agent, hook = false, report = "none" }: FixOptions = {}
 ): Promise<void> | void => {
-  const linter = detectLinter();
+  const { linter, vitePlus } = detectToolchain();
 
   // ESLint and Prettier expand globs themselves, and toStylelintTargets
   // expands the ones Stylelint cannot take as they are.
@@ -469,16 +470,27 @@ export const fix = (
       : linterArgs;
 
   if (agent) {
-    return runAgentFix({
-      agent,
-      files: normalizedFiles,
-      linter,
-      passthrough,
-    });
+    const options = { agent, files: normalizedFiles, linter, passthrough };
+
+    return runAgentFix(vitePlus ? { ...options, vitePlus } : options);
   }
 
+  const runFixes = (io: FixIo): void => {
+    if (vitePlus) {
+      runVitePlusCheck(vitePlus, normalizedFiles, passthrough, {
+        fix: true,
+        stdio: io.stdio,
+        onResult: (result) => {
+          io.collected?.push(...[result.stdout, result.stderr].filter(printed));
+        },
+      });
+    } else {
+      runLinterFixes(linter, normalizedFiles, passthrough, io);
+    }
+  };
+
   if (report === "none") {
-    runLinterFixes(linter, normalizedFiles, passthrough, { stdio: "inherit" });
+    runFixes({ stdio: "inherit" });
 
     return;
   }
@@ -487,7 +499,7 @@ export const fix = (
     const collected: string[] = [];
 
     try {
-      runLinterFixes(linter, normalizedFiles, passthrough, {
+      runFixes({
         collected,
         stdio: "pipe",
       });
@@ -503,7 +515,7 @@ export const fix = (
   }
 
   try {
-    runLinterFixes(linter, normalizedFiles, passthrough, {
+    runFixes({
       stdio: STDOUT_TO_STDERR,
     });
   } catch (error) {

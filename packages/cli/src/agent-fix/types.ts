@@ -20,6 +20,7 @@ export interface LinterAdapter {
    */
   fixAndCollect: (files: string[], passthrough: string[]) => Diagnostic[];
   name: string;
+  retryFormatting?: (files: string[], passthrough: string[]) => void;
   /** Re-run the fix pass on a single file and return what still remains. */
   verify: (file: string, passthrough: string[]) => Diagnostic[];
 }

@@ -15,6 +15,7 @@ import {
 } from "../src/dependencies";
 import * as biomeLinter from "../src/linters/biome";
 import * as oxlintLinter from "../src/linters/oxlint";
+import type { VitePlusSetup } from "../src/linters/vite-plus-config";
 import * as schemas from "../src/schemas";
 import * as upgradeAgent from "../src/upgrade-agent";
 import * as upgradeGuides from "../src/upgrade-guides";
@@ -138,6 +139,7 @@ interface SetupOptions {
   pending?: UpgradeGuide[];
   projectDependencies?: Record<string, string>;
   versions?: (InstalledPackage | null)[];
+  vitePlus?: VitePlusSetup;
 }
 
 const setup = (options: SetupOptions = {}): Harness => {
@@ -151,6 +153,7 @@ const setup = (options: SetupOptions = {}): Harness => {
     pending = [],
     projectDependencies = {},
     versions = [],
+    vitePlus,
   } = options;
 
   warn.mockClear();
@@ -204,6 +207,9 @@ const setup = (options: SetupOptions = {}): Harness => {
   }));
   mock.module("../src/config-resolution", () => ({
     ...realConfigResolution,
+    detectToolchain: vitePlus
+      ? () => ({ linter: "oxlint", vitePlus })
+      : realConfigResolution.detectToolchain,
     findInstalledPackage,
   }));
   mock.module("../src/schemas", () => ({
@@ -250,6 +256,22 @@ const hasStorybook = (packages: string[]): boolean =>
   packages.some((pkg) => pkg.startsWith("storybook@"));
 
 describe("getToolchainPackages", () => {
+  test("Vite+ upgrades only Oxc tools declared by the project", async () => {
+    const { getToolchainPackages } = await loadUpgrade();
+
+    expect(
+      getToolchainPackages("oxlint", new Set(["vite-plus"]), new Set(), true)
+    ).toEqual([]);
+    expect(
+      getToolchainPackages(
+        "oxlint",
+        new Set(["vite-plus", "oxlint"]),
+        new Set(),
+        true
+      )
+    ).toEqual([`oxlint@${OXLINT_TOOLCHAIN_DEV_DEPENDENCIES.oxlint}`]);
+  });
+
   test("biome installs the pinned Biome release", async () => {
     const { getToolchainPackages } = await loadUpgrade();
 
@@ -614,6 +636,38 @@ describe("upgrade", () => {
       "npm",
     ]);
     expect(options).toEqual({ stdio: "inherit" });
+  });
+
+  test("installs, resolves and runs the upgraded CLI from the Vite+ root", async () => {
+    const dir = path.resolve("workspace");
+
+    const harness = setup({
+      versions: [installed("8.3.1"), installed("99.0.0")],
+      vitePlus: {
+        configPath: path.join(dir, "vite.config.ts"),
+        dir,
+        fmt: true,
+        lint: true,
+      },
+    });
+
+    const { upgrade } = await loadUpgrade();
+
+    await expect(upgrade({ pm: "npm" })).resolves.toBe(0);
+
+    expect(harness.addDevDependency).toHaveBeenCalledWith(
+      ["ultracite@latest"],
+      expect.objectContaining({ cwd: dir })
+    );
+    expect(harness.findInstalledPackage.mock.calls).toEqual([
+      ["ultracite", dir],
+      ["ultracite", dir],
+    ]);
+    expect(harness.spawnSync).toHaveBeenCalledWith(
+      process.execPath,
+      expect.arrayContaining(["upgrade", "--skip-self"]),
+      { cwd: dir, stdio: "inherit" }
+    );
   });
 
   test("lets the handed-off CLI detect the package manager when --pm wasn't passed", async () => {

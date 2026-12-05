@@ -753,3 +753,81 @@ describe("check", () => {
     }
   });
 });
+
+const vitePlusProject = (extra: Record<string, string> = {}) => ({
+  [path.join(process.cwd(), "package.json")]:
+    '{"devDependencies":{"vite-plus":"1.9.0"}}',
+  [path.join(process.cwd(), "vite.config.ts")]: `
+import core from "ultracite/oxlint/core";
+import fmt from "ultracite/oxfmt";
+
+export default { fmt, lint: { env: core.env, extends: [core] } };
+`,
+  ...extra,
+});
+
+const runCheck = (
+  files: Record<string, string>,
+  targets: string[],
+  passthrough: string[]
+) => {
+  const mockSpawn = mock(
+    (_cmd: string, _args: string[], _opts: SpawnSyncOptions) => ({
+      status: 0,
+    })
+  );
+
+  mock.module("../src/spawn-sync", () => ({ spawnSync: mockSpawn }));
+  mockFileSystem(files);
+
+  try {
+    check(targets, passthrough);
+  } finally {
+    restoreFileSystemMock();
+  }
+
+  return mockSpawn.mock.calls;
+};
+
+// A Vite+ project with Ultracite's presets in vite.config.ts: `vp` runs the
+// config's lint and fmt blocks, so Oxlint and oxfmt aren't spawned themselves.
+describe("check on a Vite+ setup", () => {
+  test("runs vp check once, from the directory of the Vite+ config", () => {
+    expect(runCheck(vitePlusProject(), ["src/index.ts"], ["--quiet"])).toEqual([
+      [
+        "vp",
+        [
+          "check",
+          "--continue-on-error",
+          "--no-error-on-unmatched-pattern",
+          "--quiet",
+          "src/index.ts",
+        ],
+        { cwd: process.cwd(), stdio: "inherit" },
+      ],
+    ]);
+  });
+
+  test("leaves the files to vp when none are named", () => {
+    const [[command, args]] = runCheck(vitePlusProject(), [], []);
+
+    expect(command).toBe("vp");
+    expect(args).toEqual([
+      "check",
+      "--continue-on-error",
+      "--no-error-on-unmatched-pattern",
+    ]);
+  });
+
+  // Vite+ only reads the lint block when no Biome or ESLint config sits
+  // beside it, and init refuses to merge the presets next to one.
+  test("runs Biome, not vp, for a Biome config beside the Vite+ config", () => {
+    const calls = runCheck(
+      vitePlusProject({ [path.join(process.cwd(), "biome.json")]: "{}" }),
+      [],
+      []
+    );
+
+    expect(calls.map(([command]) => command)).toEqual(["biome"]);
+  });
+});

@@ -65,7 +65,10 @@ program
     "--pm <pm>",
     `Package manager to use (${supportedPackageManagers.join(", ")})`
   )
-  .option("--linter <linter>", `Linter to use (${options.linters.join(", ")})`)
+  .option(
+    "--linter <linter>",
+    `Linter to use (${options.initLinters.join(", ")}; vite-plus adds the Oxlint and Oxfmt presets to an existing Vite+ config)`
+  )
   .option(
     "--editors <editors...>",
     "Editors to configure (use universal for .vscode/settings.json)"

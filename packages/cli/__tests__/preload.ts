@@ -44,6 +44,7 @@ mock.module("fast-glob", () => ({
 // Mock find-workspaces (used by detectFrameworks) so tests never scan the real
 // filesystem for monorepo members; utils.test.ts overrides this per test.
 mock.module("find-workspaces", () => ({
+  findWorkspacesRoot: mock(() => null),
   findWorkspaces: mock(() => []),
 }));
 

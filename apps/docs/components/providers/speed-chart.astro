@@ -1,0 +1,142 @@
+---
+// Timings as bars: one group per fixture size and one bar per toolchain,
+// drawn to one scale, with three figures below. speed.astro feeds it the
+// engines' times from lib/benchmarks, and a page whose timings come from a
+// session of their own passes them in. The intro goes in the default slot and
+// the caption in the "caption" slot.
+import { formatMs, MS_PER_SECOND } from "../../lib/benchmarks";
+import SectionHeading from "../home/section-heading.astro";
+
+export interface SpeedStat {
+  label: string;
+  /** Shown smaller beside the value, such as "ms". */
+  unit?: string;
+  value: string;
+}
+
+export interface SpeedGroup {
+  bars: {
+    /** Drawn in signal orange. */
+    highlight: boolean;
+    ms: number;
+    name: string;
+  }[];
+  /** Above the group, such as "42 files". */
+  label: string;
+}
+
+interface Props {
+  groups: SpeedGroup[];
+  id: string;
+  stats: SpeedStat[];
+  title: string;
+}
+
+const { groups, id, stats, title } = Astro.props;
+
+// An axis in whole steps of 1, 2 or 5 times a power of ten, about six ticks
+// long, that the longest bar fits on.
+const TARGET_TICKS = 6;
+
+const longest = Math.max(
+  ...groups.flatMap((group) => group.bars.map((bar) => bar.ms))
+);
+
+const magnitude = 10 ** Math.floor(Math.log10(longest / TARGET_TICKS));
+
+const step =
+  [1, 2, 5, 10]
+    .map((multiple) => multiple * magnitude)
+    .find((candidate) => longest / candidate <= TARGET_TICKS) ?? magnitude * 10;
+
+const axisMax = Math.ceil(longest / step) * step;
+
+const ticks = Array.from(
+  { length: axisMax / step + 1 },
+  (_, index) => index * step
+);
+
+const tickLabel = (ms: number): string =>
+  axisMax >= MS_PER_SECOND ? `${ms / MS_PER_SECOND}s` : `${ms}ms`;
+
+const width = (ms: number): string => `${(ms / axisMax) * 100}%`;
+---
+
+<section aria-labelledby={id} class="border-border border-b">
+  <div class="hp-frame border-border mx-auto max-w-7xl border-x">
+    <SectionHeading id={id} title={title}>
+      <slot />
+    </SectionHeading>
+    <figure class="border-border m-0 border-t">
+      <div class="px-4 pt-10 pb-8 sm:px-6 lg:px-10 lg:pt-14">
+        <div class="flex flex-col gap-8">
+          {groups.map((group) => (
+            <div class="flex flex-col gap-3">
+              <p class="text-muted-foreground font-mono text-xs/5 tracking-wider uppercase">
+                {group.label}
+              </p>
+              {group.bars.map((bar) => (
+                <div class="grid items-center gap-x-6 gap-y-1.5 md:grid-cols-[15rem_1fr]">
+                  <p class="text-[15px]/6">{bar.name}</p>
+                  <div class="flex items-center gap-3">
+                    <div class="relative h-8 flex-1">
+                      <span
+                        class:list={[
+                          "absolute inset-y-0 left-0 rounded-r-[3px]",
+                          bar.highlight ? "bg-signal" : "bg-foreground/35",
+                        ]}
+                        style={{ width: width(bar.ms) }}
+                      />
+                    </div>
+                    <span class="w-16 shrink-0 text-right font-mono text-sm/6 tabular-nums">
+                      {formatMs(bar.ms)}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ))}
+          <div
+            aria-hidden="true"
+            class="grid gap-x-6 max-md:hidden md:grid-cols-[15rem_1fr]"
+          >
+            <span></span>
+            <div class="flex items-center gap-3">
+              <div class="border-foreground/20 relative h-5 flex-1 border-t">
+                {ticks.map((tick) => (
+                  <span
+                    class="text-muted-foreground absolute top-1.5 -translate-x-1/2 font-mono text-[11px]/4 tabular-nums first:translate-x-0"
+                    style={{ left: width(tick) }}
+                  >
+                    {tickLabel(tick)}
+                  </span>
+                ))}
+              </div>
+              <span class="w-16 shrink-0"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <dl class="border-border bg-border grid gap-px border-t bg-clip-padding sm:grid-cols-3">
+        {stats.map((stat) => (
+          <div class="bg-background flex flex-col gap-3 px-4 py-8 sm:px-6 lg:px-10">
+            <dt class="text-muted-foreground text-[15px]/6 text-pretty">
+              {stat.label}
+            </dt>
+            <dd class="order-first text-5xl font-medium tracking-[-0.04em] tabular-nums">
+              {stat.value}
+              {stat.unit && (
+                <span class="text-muted-foreground ml-1 text-2xl tracking-normal">
+                  {stat.unit}
+                </span>
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <figcaption class="border-border text-muted-foreground border-t px-4 py-5 text-sm/6 text-pretty sm:px-6 lg:px-10">
+        <slot name="caption" />
+      </figcaption>
+    </figure>
+  </div>
+</section>

@@ -1,0 +1,131 @@
+---
+// One toolchain on /providers: its mark, a line on what it is, two figures
+// and a link to its page. A toolchain that hasn't shipped yet takes two facts
+// in place of the figures and links to where the work is happening.
+import Icon from "../home/icon.astro";
+import RichText from "../landing/rich-text.astro";
+
+export interface ToolchainFact {
+  label: string;
+  /** Set in monospace when it is a command rather than a figure. */
+  mono?: boolean;
+  value: string;
+}
+
+interface Props {
+  /** "Recommended", or "Coming soon" for one that hasn't shipped. */
+  badge?: string;
+  cta: string;
+  facts: [ToolchainFact, ToolchainFact];
+  /** The top row's cards, which are wider and set a size larger. */
+  featured?: boolean;
+  href: string;
+  logo: string;
+  name: string;
+  /** Not shipped yet: the link leaves the site, for the pull request. */
+  soon?: boolean;
+  /** Copy with `backticks` for inline code. */
+  summary: string;
+}
+
+const {
+  badge,
+  cta,
+  facts,
+  featured = false,
+  href,
+  logo,
+  name,
+  soon = false,
+  summary,
+} = Astro.props;
+
+const external = soon ? { rel: "noopener noreferrer", target: "_blank" } : {};
+---
+
+<a
+  class:list={[
+    "group rounded-blume border-border bg-code hover:border-foreground/30 flex w-full flex-col gap-6 border p-6 sm:p-8",
+    featured && "lg:gap-8 lg:p-10",
+  ]}
+  href={href}
+  {...external}
+>
+  <span class="flex items-center justify-between gap-4">
+    <img
+      alt=""
+      class:list={["rounded-md", featured ? "size-9 lg:size-11" : "size-9"]}
+      height="44"
+      src={logo}
+      width="44"
+    />
+    {badge && (
+      <span
+        class:list={[
+          "rounded-sm px-1.5 py-0.5 font-mono text-xs/5",
+          soon
+            ? "border-foreground/25 text-muted-foreground border border-dashed"
+            : "bg-foreground text-background",
+        ]}
+      >
+        {badge}
+      </span>
+    )}
+  </span>
+  <span class="flex flex-col gap-2">
+    <span
+      class:list={[
+        "font-medium tracking-[-0.02em]",
+        featured ? "text-2xl lg:text-3xl" : "text-2xl",
+      ]}
+    >
+      {name}
+    </span>
+    <span
+      class:list={[
+        "text-muted-foreground text-pretty",
+        featured
+          ? "max-w-[46ch] text-[15px]/6 lg:text-base/7"
+          : "text-[15px]/6",
+      ]}
+    >
+      <RichText text={summary} />
+    </span>
+  </span>
+  <span
+    class:list={[
+      "border-border mt-auto grid grid-cols-2 gap-4 border-t pt-5",
+      soon && "border-dashed",
+    ]}
+  >
+    {facts.map((fact) => (
+      <span class="flex min-w-0 flex-col gap-1">
+        <span
+          class:list={[
+            "tabular-nums",
+            fact.mono
+              ? "font-mono text-lg/8 tracking-[-0.01em]"
+              : "text-2xl font-medium tracking-[-0.02em]",
+          ]}
+        >
+          {fact.value}
+        </span>
+        <span class="text-muted-foreground text-sm/5 text-pretty">
+          {fact.label}
+        </span>
+      </span>
+    ))}
+  </span>
+  <span class="flex items-center gap-2 text-[15px]/6 font-medium">
+    {cta}
+    <Icon
+      class:list={[
+        "size-4 transition-transform",
+        soon
+          ? "group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          : "group-hover:translate-x-0.5",
+      ]}
+      name={soon ? "arrow-up-right" : "arrow-right"}
+    />
+  </span>
+</a>

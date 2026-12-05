@@ -53,7 +53,7 @@ bunx ultracite init \
 **Flags:**
 
 - `--pm` — `npm` | `yarn` | `pnpm` | `bun` | `deno` | `nub` | `aube`
-- `--linter` — `oxlint` (recommended) | `biome` | `eslint`
+- `--linter` — `oxlint` (recommended) | `biome` | `eslint` | `vite-plus`. `vite-plus` is for a Vite+ project (`vite-plus` declared, static `vite.config.ts`): it merges the Oxlint and Oxfmt presets into the config's `lint` and `fmt` blocks instead of writing `oxlint.config.ts` and `oxfmt.config.ts`. Vite+ bundles both tools, so none is installed, and `check`/`fix` run `vp check`
 - `--editors` — `universal` (writes `.vscode/settings.json` for every VS Code-based editor) | `vscode` | `cursor` | `devin` | `codebuddy` | `antigravity` | `bob` | `kiro` | `trae` | `void` | `zed`
 - `--agents` — every choice writes the rules to `AGENTS.md`. `universal` writes only that; `claude`, `gemini`, `aider` and `replit` also add the import, settings or copy that agent needs to read them; IDs like `codex`, `copilot`, `cline`, `amp` and `cursor-cli` (40 agents supported) need nothing more
 - `--frameworks` — `react` | `next` | `solid` | `vue` | `svelte` | `qwik` | `remix` | `tanstack` | `angular` | `astro` | `nestjs` | `jest` | `vitest` | `cypress` | `storybook` | `playwright` | `react-native` | `drizzle`

@@ -1,0 +1,94 @@
+---
+// A Vite+ config written for the example, with settings of its own in both
+// blocks, and what `ultracite init --linter vite-plus --frameworks react
+// --type-aware` made of it (run for real on 2026-12-05 with Vite+ 1.9.0; the
+// second block is the file as init left it). Running init again on the result
+// changed nothing.
+import BeforeAfter from "../before-after.astro";
+
+const before = `import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite-plus";
+
+export default defineConfig({
+  plugins: [react()],
+  lint: {
+    // The API client is generated.
+    ignorePatterns: ["src/generated/**"],
+    rules: {
+      "no-console": "off",
+    },
+  },
+  fmt: {
+    printWidth: 100,
+  },
+  test: {
+    environment: "jsdom",
+  },
+});`;
+
+const after = `import react from "@vitejs/plugin-react";
+import ultraciteFmt from "ultracite/oxfmt";
+import core from "ultracite/oxlint/core";
+import ultraciteReact from "ultracite/oxlint/react";
+import { defineConfig } from "vite-plus";
+
+export default defineConfig({
+  plugins: [react()],
+  lint: {
+    env: core.env,
+    extends: [core, ultraciteReact],
+    options: { typeAware: true },
+    // The API client is generated.
+    ignorePatterns: [...core.ignorePatterns, "src/generated/**"],
+    rules: {
+      "no-console": "off",
+    },
+  },
+  fmt: {
+    ...ultraciteFmt,
+    printWidth: 100,
+  },
+  test: {
+    environment: "jsdom",
+  },
+});`;
+---
+
+<BeforeAfter
+  after={after}
+  afterLabel="After ultracite init"
+  before={before}
+  id="vp-merge"
+  items={[
+    {
+      description:
+        "The presets go in `lint.extends`. Oxlint applies them first and your own `rules` after, so `no-console` stays off.",
+      name: "extends",
+    },
+    {
+      description:
+        "Ultracite’s list goes ahead of yours, so `node_modules` and build output stay ignored along with your generated code.",
+      name: "ignorePatterns",
+    },
+    {
+      description:
+        "Ultracite’s Oxfmt settings are spread first. A setting of your own, like `printWidth`, comes after and wins.",
+      name: "fmt",
+    },
+    {
+      description:
+        "The presets are imported where the formatter sorts them, under another name when theirs is taken, like `react`. The rest of the file stays as you wrote it.",
+      name: "everything else",
+    },
+  ]}
+  lang="typescript"
+  path="vite.config.ts"
+  title="It edits the config you have"
+>
+  Vite+ reads its linter and formatter settings from the{" "}
+  <code class="font-mono text-base">lint</code> and{" "}
+  <code class="font-mono text-base">fmt</code> blocks of{" "}
+  <code class="font-mono text-base">vite.config.ts</code>, so that’s where
+  Ultracite puts its presets. <code class="font-mono text-base">init</code>{" "}
+  edits the file in place, adds what’s missing and keeps what’s yours.
+</BeforeAfter>

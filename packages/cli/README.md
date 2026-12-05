@@ -36,7 +36,7 @@ Common `init` flags for non-interactive / CI use:
 
 | Flag | Description |
 | --- | --- |
-| `--linter <linter>` | Toolchain to configure (Biome, ESLint, or Oxlint). |
+| `--linter <linter>` | Toolchain to configure (`oxlint`, `biome` or `eslint`), or `vite-plus` to add the Oxlint and Oxfmt presets to an existing Vite+ `vite.config.ts`. |
 | `--pm <pm>` | Package manager to use. |
 | `--editors <editors...>` | Editors to configure (use `universal` for `.vscode/settings.json`). |
 | `--agents <agents...>` | AI agents to enable (use `universal` for `AGENTS.md`). |

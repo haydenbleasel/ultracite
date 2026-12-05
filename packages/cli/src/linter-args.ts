@@ -219,6 +219,12 @@ export const toOxlintTargets = (files: string[]): string[] => {
   );
 };
 
+export const isOxlintReporterArg = (flag: string, previous?: string): boolean =>
+  flag.startsWith("-f") ||
+  flag === "--format" ||
+  flag.startsWith("--format=") ||
+  ((previous === "-f" || previous === "--format") && !flag.startsWith("-"));
+
 /**
  * ESLint warns about every explicit file no config covers (a README, a
  * package.json), which a pre-commit hook passing all staged files hits on

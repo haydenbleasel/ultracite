@@ -93,6 +93,199 @@ describe("agent-fix linter adapters", () => {
     mock.restore();
   });
 
+  test("Vite+ agent fix reports parse errors and retries formatting every original target", () => {
+    const spawn = mock((cmd: string, args: string[]) => {
+      if (cmd !== "vp") {
+        return { status: 0, stdout: "[true,true,false]" };
+      }
+
+      if (args[0] === "fmt") {
+        return { status: 2 };
+      }
+
+      return {
+        status: 1,
+        stdout:
+          '{"diagnostics":[{"filename":"src/bad.ts","message":"Unexpected token"}]}',
+      };
+    });
+
+    mock.module("../src/spawn-sync", () => ({ spawnSync: spawn }));
+
+    const dir = process.cwd();
+
+    const adapter = getLinterAdapter("oxlint", {
+      configPath: path.join(dir, "vite.config.ts"),
+      dir,
+      fmt: true,
+      lint: true,
+    });
+
+    const files = ["src/bad.ts", "format-error.json"];
+
+    expect(adapter.fixAndCollect(files, [])).toEqual([
+      expect.objectContaining({
+        fatal: true,
+        file: "src/bad.ts",
+        message: "Unexpected token",
+      }),
+    ]);
+    expect(() => adapter.retryFormatting?.(files, [])).toThrow(
+      "vp fmt exited with code 2"
+    );
+    expect(
+      spawn.mock.calls
+        .filter(([, args]) => args[0] === "fmt")
+        .map(([, args]) => args.slice(-2))
+    ).toEqual([files, files]);
+  });
+
+  test("Vite+ agent type checks keep the config override and force a single JSON reporter", () => {
+    const spawn = mock((cmd: string, _args: string[]) => ({
+      status: 0,
+      stdout: cmd === "vp" ? oxlintJson : "[false,false,true]",
+    }));
+
+    mock.module("../src/spawn-sync", () => ({ spawnSync: spawn }));
+
+    const dir = process.cwd();
+
+    const adapter = getLinterAdapter("oxlint", {
+      configPath: path.join(dir, "vite.config.ts"),
+      dir,
+      fmt: true,
+      lint: true,
+    });
+
+    expect(
+      adapter.fixAndCollect(
+        ["src/bad.ts"],
+        ["--config", "other.ts", "--format", "stylish", "--fix-dangerously"]
+      )
+    ).toHaveLength(1);
+    expect(spawn.mock.calls.slice(1).map(([, args]) => args)).toEqual([
+      [
+        "lint",
+        "--no-error-on-unmatched-pattern",
+        "--type-check-only",
+        "--config",
+        "other.ts",
+        "-f",
+        "json",
+        "src/bad.ts",
+      ],
+    ]);
+  });
+
+  test("reuses Vite+ check settings in each agent verification", () => {
+    const spawn = mock((cmd: string, _args: string[]) => ({
+      status: 0,
+      stdout: cmd === "vp" ? oxlintJson : "[true,true,false]",
+    }));
+
+    mock.module("../src/spawn-sync", () => ({ spawnSync: spawn }));
+
+    const dir = process.cwd();
+
+    const adapter = getLinterAdapter("oxlint", {
+      configPath: path.join(dir, "vite.config.ts"),
+      dir,
+      fmt: true,
+      lint: true,
+    });
+
+    adapter.fixAndCollect(["src/bad.ts"], ["--no-fmt"]);
+    adapter.verify("src/bad.ts", []);
+
+    expect(spawn.mock.calls.map(([, args]) => args[0])).toEqual([
+      "--input-type=module",
+      "lint",
+      "lint",
+      "lint",
+      "fmt",
+      "lint",
+    ]);
+  });
+
+  test.each([0, 1])(
+    "Vite+ agent fix preserves format-only exit status %i",
+    (status) => {
+      const spawn = mock((cmd: string, _args: string[]) =>
+        cmd === "vp" ? { status } : { status: 0, stdout: "[true,false,false]" }
+      );
+
+      mock.module("../src/spawn-sync", () => ({ spawnSync: spawn }));
+
+      const dir = process.cwd();
+
+      const adapter = getLinterAdapter("oxlint", {
+        configPath: path.join(dir, "vite.config.ts"),
+        dir,
+        fmt: true,
+        lint: true,
+      });
+
+      const run = () => adapter.fixAndCollect(["src/test.ts"], []);
+
+      if (status === 0) {
+        expect(run()).toEqual([]);
+      } else {
+        expect(run).toThrow("vp fmt exited with code 1");
+      }
+
+      expect(spawn.mock.calls.map(([, args]) => args[0])).toEqual([
+        "--input-type=module",
+        "fmt",
+      ]);
+    }
+  );
+
+  test.each([
+    ["[true,true,false]", ["--no-fmt"]],
+    ["[false,true,false]", []],
+  ] as const)(
+    "Vite+ agent fix honors disabled formatting (%s, %j)",
+    (settings, flags) => {
+      const spawn = mock((cmd: string, _args: string[]) => ({
+        status: 0,
+        stdout: cmd === "vp" ? oxlintJson : settings,
+      }));
+
+      mock.module("../src/spawn-sync", () => ({ spawnSync: spawn }));
+
+      const dir = process.cwd();
+      const configPath = path.join(dir, "vite.config.ts");
+
+      const adapter = getLinterAdapter("oxlint", {
+        configPath,
+        dir,
+        fmt: true,
+        lint: true,
+      });
+
+      expect(adapter.fixAndCollect(["src/bad.ts"], [...flags])).toHaveLength(1);
+      expect(spawn.mock.calls.slice(1).map(([, args]) => args)).toEqual([
+        [
+          "lint",
+          "--config",
+          configPath,
+          "--no-error-on-unmatched-pattern",
+          "--fix",
+          "src/bad.ts",
+        ],
+        [
+          "lint",
+          "--config",
+          configPath,
+          "--no-error-on-unmatched-pattern",
+          "-f",
+          "json",
+          "src/bad.ts",
+        ],
+      ]);
+    }
+  );
+
   test("oxlint adapter runs oxlint --fix, oxfmt, then a report-only oxlint pass and parses its diagnostics", () => {
     const mockSpawn = mock((cmd: string, args: string[]) => ({
       // The fix pass has nothing left to report; the report pass does.
