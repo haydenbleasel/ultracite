@@ -4383,8 +4383,10 @@ const recordingPrompts = (confirmAnswer = false, linterAnswer = "oxlint") => {
       Promise.resolve(confirmAnswer)
     ),
     multiselect: mock(() => Promise.resolve([])),
-    select: mock((_prompt: { options?: { value: string }[] }) =>
-      Promise.resolve(linterAnswer)
+    select: mock(
+      (_prompt: {
+        options?: { disabled?: boolean; hint?: string; value: string }[];
+      }) => Promise.resolve(linterAnswer)
     ),
     warn: mock((_message: string) => {}),
   };
@@ -4857,7 +4859,8 @@ const standaloneConfigs = (written: Map<string, string>) =>
     /ox(?:lint|fmt)\.config|\.ox(?:lint|fmt)rc/u.test(file)
   );
 
-// The choices of the linter question a bare `init` asks in a project.
+// The choices of the linter question a bare `init` asks in a project: each
+// one's value, and for one that can't be picked the hint that says why.
 const offeredLinters = async (files: Record<string, string>) => {
   const prompts = recordingPrompts();
 
@@ -4871,7 +4874,9 @@ const offeredLinters = async (files: Record<string, string>) => {
 
   const [[question]] = prompts.select.mock.calls;
 
-  return question?.options?.map(({ value }) => value);
+  return question?.options?.map(({ disabled, hint, value }) =>
+    disabled ? `${value}: ${hint}` : value
+  );
 };
 
 // `init --linter vite-plus` merges the presets into the project's
@@ -5015,18 +5020,59 @@ export default defineConfig({});
     }
   );
 
-  test("offers Vite+ in the linter question only in a project that has it", async () => {
+  test("lists every toolchain in the linter question, with Bun as coming soon", async () => {
     expect(await offeredLinters(vitePlusProject(emptyConfig))).toEqual([
       "oxlint",
       "biome",
       "eslint",
       "vite-plus",
+      "bun: coming soon",
     ]);
-    expect(await offeredLinters({ "package.json": '{"name":"app"}' })).toEqual([
-      "oxlint",
-      "biome",
-      "eslint",
-    ]);
+  });
+
+  test.each([
+    [
+      "doesn't declare vite-plus",
+      vitePlusProject(emptyConfig, '{"name":"app"}'),
+      "needs vite-plus in package.json",
+    ],
+    [
+      "has no vite.config.ts",
+      {
+        "package.json": vitePlusManifest,
+        [nodePath.join(cwd, "package.json")]: vitePlusManifest,
+      },
+      "needs a vite.config.ts in this directory",
+    ],
+  ])(
+    "lists Vite+ as a choice that can't be picked in a project that %s",
+    async (_name, files, hint) => {
+      expect(await offeredLinters(files)).toEqual([
+        "oxlint",
+        "biome",
+        "eslint",
+        `vite-plus: ${hint}`,
+        "bun: coming soon",
+      ]);
+    }
+  );
+
+  test("refuses Bun as the answer to the linter question", async () => {
+    recordingPrompts(false, "bun");
+
+    const { written } = mockProject({ "package.json": '{"name":"app"}' });
+    const result = initialize({ skipInstall: true });
+
+    try {
+      await expect(result).rejects.toBeInstanceOf(UltraciteSetupError);
+      await expect(result).rejects.toThrow(
+        "Ultracite doesn't support Bun's linter and formatter yet."
+      );
+    } finally {
+      restoreProject();
+    }
+
+    expect([...written.keys()]).toEqual([]);
   });
 
   test("merges the presets when Vite+ is the answer to the linter question", async () => {

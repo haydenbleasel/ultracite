@@ -11,6 +11,7 @@ import {
   select,
   spinner,
 } from "@clack/prompts";
+import type { Option } from "@clack/prompts";
 import { addDevDependency, detectPackageManager } from "nypm";
 import type { PackageManager, PackageManagerName } from "nypm";
 
@@ -99,6 +100,12 @@ const LINT_STAGED = "lint-staged";
 type Linter = (typeof options.linters)[number];
 
 type InitLinter = (typeof options.initLinters)[number];
+
+// Bun's linter and formatter are in the linter question ahead of their
+// support (pull request #850), as a choice that can't be picked.
+const BUN_LINTER = "bun";
+
+type LinterChoice = InitLinter | typeof BUN_LINTER;
 
 type Frameworks = (typeof options.frameworks)[number];
 
@@ -1364,6 +1371,19 @@ const resolvePackageManager = async (
 const usesVitePlus = (): boolean =>
   detectToolchain().vitePlus?.dir === process.cwd();
 
+// What this directory lacks for init to set up Vite+ in it, as the hint of
+// the linter question. Init merges into the vite.config.ts that is there, and
+// doesn't install Vite+.
+const missingForVitePlus = (): string | undefined => {
+  if (!declaresVitePlus(process.cwd())) {
+    return "needs vite-plus in package.json";
+  }
+
+  return exists(VITE_CONFIG)
+    ? undefined
+    : `needs a ${VITE_CONFIG} in this directory`;
+};
+
 const selectLinter = async (
   opts: InitializeFlags,
   interactive: boolean
@@ -1391,26 +1411,31 @@ const selectLinter = async (
     return defaultLinter;
   }
 
-  // Vite+ is only a choice in a project that has it: init merges into the
-  // vite.config.ts that is there, and doesn't install Vite+.
-  const offersVitePlus =
-    defaultLinter === VITE_PLUS_LINTER ||
-    (exists(VITE_CONFIG) && declaresVitePlus(process.cwd()));
+  // Every toolchain is listed, so a project that can't use one still sees
+  // that Ultracite has it. Vite+ can only be picked in a project that has it,
+  // and says what is missing anywhere else.
+  const vitePlusHint =
+    defaultLinter === VITE_PLUS_LINTER ? undefined : missingForVitePlus();
 
-  const choices: { label: string; value: InitLinter }[] = [
+  const choices: Option<LinterChoice>[] = [
     { label: "Oxlint + Oxfmt (Recommended)", value: "oxlint" },
     { label: "Biome", value: "biome" },
     { label: "ESLint + Prettier + Stylelint", value: "eslint" },
+    vitePlusHint === undefined
+      ? {
+          label: `Vite+ (Oxlint + Oxfmt, set up in ${VITE_CONFIG})`,
+          value: VITE_PLUS_LINTER,
+        }
+      : {
+          disabled: true,
+          hint: vitePlusHint,
+          label: "Vite+",
+          value: VITE_PLUS_LINTER,
+        },
+    { disabled: true, hint: "coming soon", label: "Bun", value: BUN_LINTER },
   ];
 
-  if (offersVitePlus) {
-    choices.push({
-      label: `Vite+ (Oxlint + Oxfmt, set up in ${VITE_CONFIG})`,
-      value: VITE_PLUS_LINTER,
-    });
-  }
-
-  const linter = await select<InitLinter>({
+  const linter = await select<LinterChoice>({
     initialValue: defaultLinter,
     message: "Which linter do you want to use?",
     options: choices,
@@ -1418,6 +1443,13 @@ const selectLinter = async (
 
   if (isCancelled(linter)) {
     throw cancelInitialize();
+  }
+
+  // The prompt never answers with a disabled choice.
+  if (linter === BUN_LINTER) {
+    throw new UltraciteSetupError(
+      "Ultracite doesn't support Bun's linter and formatter yet."
+    );
   }
 
   return linter;

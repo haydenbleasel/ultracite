@@ -50,7 +50,7 @@ Every prompt, including the skill one, is skipped when you pass `--yes` or any o
 npx ultracite init --linter vite-plus --yes
 ```
 
-An interactive run lists Vite+ with the other linters when the directory has a `vite.config.ts` and the project or workspace declares `vite-plus`. Running init again recognizes a config it has already merged and stays on Vite+, with or without the flag.
+An interactive run lists Vite+ with the other linters. You can pick it when the directory has a `vite.config.ts` and the project or workspace declares `vite-plus`; anywhere else it is greyed out, with what is missing beside it. Running init again recognizes a config it has already merged and stays on Vite+, with or without the flag.
 
 Init edits the config in place and keeps what you wrote. Your rules, overrides and options stay. If a block already has an `ignorePatterns` or an `env`, Ultracite's are added ahead of yours, so installed packages and build output stay ignored. Init only edits a config that exports an object with static `lint` and `fmt` blocks. For one that exports a function, or computes those blocks, it stops without changing the file, and you add the presets by hand.
 
