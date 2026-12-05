@@ -32,13 +32,15 @@ const breadcrumbs: Crumb[] = [{ href: "/providers", name: "Providers" }];
 // from `eslint --print-config` on a TypeScript file. Biome's recounted
 // 2026-11-26 from main at 86f79644 with noJsxPropsBind turned off (#888), on
 // Biome 2.6.8 and 2.6.9. Bun's are Oxlint's core as ultracite/bun's
-// defineConfig passes it on, set to "error" (Ultracite 8.0.1 with the Bun
-// provider: the 19 jsdoc rules left out, and the same 455 that
-// `bun lint --print-config` reports). Rules that read types: Oxlint's
-// type-aware rules in core (recounted 2026-12-05 from main at 4784f864, on
-// Oxlint 1.95.0, which added one), which Bun runs too; Biome's type-aware
-// preset; for ESLint, the 102 rules ultracite/eslint/type-aware adds plus the
-// 32 SonarJS rules in core that use types when there are some.
+// defineConfig passes it on, set to "error" (recounted 2026-12-05 from main
+// at e5bff751: the 19 jsdoc rules and
+// typescript/no-unsafe-class-instance-assignment left out, which gives the
+// 455 that `bun lint --print-config` reported on 2026-11-11, before core
+// had that rule). Rules that read types: Oxlint's type-aware rules in core
+// (recounted 2026-12-05 from main at 4784f864, on Oxlint 1.95.0, which added
+// one), of which Bun runs all but that one; Biome's type-aware preset;
+// for ESLint, the 102 rules ultracite/eslint/type-aware adds plus the 32
+// SonarJS rules in core that use types when there are some.
 // Times are from lib/benchmarks (Bun's from an older session; see there),
 // re-run on 2026-11-18 with Ultracite 8.3.1 packed from main at 09156707,
 // before it was published (the versions the note under the table names). At
@@ -182,7 +184,7 @@ const rows: { label: string; values: Record<ToolchainId, string> }[] = [
     label: "Rules that read types",
     values: {
       biome: "5 project-wide rules, opt-in at setup",
-      bun: "Oxlint’s 57, opt-in at setup, with types from `bun check`",
+      bun: "57 of Oxlint’s, opt-in at setup, with types from `bun check`",
       eslint: "134, opt-in at setup",
       oxlint: "58, opt-in at setup",
       "vite-plus": "Oxlint’s, opt-in at setup, on the engine Vite+ bundles",
@@ -256,7 +258,7 @@ const faqs: FaqItem[] = [
   },
   {
     answer:
-      "They aim at the same standard: type safety, React and hooks, accessibility, async code and imports. Names differ by engine (`noExplicitAny` in Biome, `no-explicit-any` in Oxlint and ESLint), and ESLint turns on the most rules because the most plugins exist for it. Vite+ and Bun are the exceptions: Vite+ runs Oxlint itself, so it takes Ultracite’s Oxlint presets as they are, and Bun runs the same presets minus the `jsdoc/*` and `vue/*` rules it doesn’t implement.",
+      "They aim at the same standard: type safety, React and hooks, accessibility, async code and imports. Names differ by engine (`noExplicitAny` in Biome, `no-explicit-any` in Oxlint and ESLint), and ESLint turns on the most rules because the most plugins exist for it. Vite+ and Bun are the exceptions: Vite+ runs Oxlint itself, so it takes Ultracite’s Oxlint presets as they are, and Bun runs the same presets minus the rules it doesn’t implement: the `jsdoc/*` and `vue/*` ones, and any newer than the Oxlint release it follows.",
     question: "Do they all enforce the same rules?",
   },
   {
