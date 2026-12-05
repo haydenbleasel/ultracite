@@ -125,6 +125,76 @@ const lintFixture = (fixture: string, target = "src") => {
   return { exitCode, flaggedBy, output };
 };
 
+// Every flag that makes oxlint write a fix: what `ultracite fix` passes, what
+// `fix --unsafe` passes, and the one for suggestions.
+const OXLINT_FIX_FLAGS = ["--fix", "--fix-dangerously", "--fix-suggestions"];
+
+// Applies every kind of fix oxlint has to a copy of a fixture, and returns
+// oxlint's output with what each file in `src` holds afterwards, by basename.
+// The copy goes in the system temp directory with the fixture's tsconfig, so
+// the type-aware rules run on it, and is linted with the fixture's entry
+// config.
+const fixFixtureCopy = async (fixture: string) => {
+  const cliDir = path.join(import.meta.dirname, "..");
+  const oxlintBin = path.join(cliDir, "node_modules/.bin/oxlint");
+  const fixtureDir = path.join(import.meta.dirname, "fixtures", fixture);
+
+  const copyDir = path.join(
+    os.tmpdir(),
+    `ultracite-${fixture}-${randomUUID()}`
+  );
+
+  const sources = [...new Bun.Glob("src/**/*").scanSync({ cwd: fixtureDir })];
+
+  try {
+    await Promise.all(
+      ["tsconfig.json", ...sources].map((file) =>
+        Bun.write(
+          path.join(copyDir, file),
+          Bun.file(path.join(fixtureDir, file))
+        )
+      )
+    );
+
+    const result = Bun.spawnSync(
+      [
+        oxlintBin,
+        "-c",
+        path.join(fixtureDir, "entry.mjs"),
+        ...OXLINT_FIX_FLAGS,
+        "--format=unix",
+        path.join(copyDir, "src"),
+      ],
+      { cwd: cliDir, timeout: SUBPROCESS_TIMEOUT_MS }
+    );
+
+    if (result.exitedDueToTimeout) {
+      throw new Error(
+        `oxlint did not finish fixing a copy of fixtures/${fixture} within ${SUBPROCESS_TIMEOUT_MS}ms`
+      );
+    }
+
+    const fixed = Object.fromEntries(
+      await Promise.all(
+        sources.map(
+          async (file) =>
+            [
+              path.basename(file),
+              await Bun.file(path.join(copyDir, file)).text(),
+            ] as const
+        )
+      )
+    );
+
+    return {
+      fixed,
+      output: result.stdout.toString() + result.stderr.toString(),
+    };
+  } finally {
+    await Bun.$`rm -rf ${copyDir}`.quiet();
+  }
+};
+
 // The severity of a rule's entry, with or without options.
 const severityOf = (setting: OxlintRuleSetting | undefined) =>
   Array.isArray(setting) ? setting[0] : setting;
@@ -315,10 +385,10 @@ const findJavaScriptOverride = (config: OxlintConfig) =>
 /**
  * The type-aware rules core leaves on for JavaScript files: they work from
  * the types TypeScript infers, so untyped code can pass them. A type-aware
- * rule new to core goes here, or in core's JavaScript override and the
- * typed-javascript preset if it reports a value for being `any` or its only
- * fix is a type annotation. To tell which, run it over
- * fixtures/type-aware-javascript/src.
+ * rule new to core goes here, or in core's JavaScript override if it reports
+ * a value for being `any` or its only fix is a type annotation. One that
+ * reports `any` values goes in the typed-javascript preset too. To tell
+ * which, run it over fixtures/type-aware-javascript/src.
  */
 const TYPE_AWARE_RULES_ON_JAVASCRIPT = [
   "typescript/await-thenable",
@@ -370,6 +440,16 @@ const TYPE_AWARE_RULES_ON_JAVASCRIPT = [
   "typescript/strict-void-return",
   "typescript/switch-exhaustiveness-check",
   "typescript/unbound-method",
+];
+
+/**
+ * The rules in core's JavaScript override that the typed-javascript preset
+ * leaves off. JSDoc can satisfy them, but oxlint's fixes for them write
+ * TypeScript syntax (`readonly`, `: unknown`) into the JavaScript file.
+ */
+const TYPESCRIPT_SYNTAX_FIX_RULES = [
+  "typescript/prefer-readonly",
+  "typescript/use-unknown-in-catch-callback-variable",
 ];
 
 const FIXTURE_REPORT_RE =
@@ -829,7 +909,7 @@ describe("oxlint core config", () => {
 });
 
 describe("oxlint typed-javascript config", () => {
-  test("gives the rules core turns off for JavaScript core's settings again", async () => {
+  test("gives core's settings back to the rules core turns off for untyped values", async () => {
     // SAFETY: readOxlintConfig returns an untyped module default, which is an
     // OxlintConfig for every preset in config/oxlint.
     const core = (await readOxlintConfig("core")) as OxlintConfig;
@@ -839,13 +919,22 @@ describe("oxlint typed-javascript config", () => {
       "typed-javascript"
     )) as OxlintConfig;
 
-    // A rule core leaves off everywhere has no setting to give back.
+    const offForJavaScript = Object.keys(
+      findJavaScriptOverride(core)?.rules ?? {}
+    );
+
+    // A rule core leaves off everywhere has no setting to give back, and one
+    // whose fix writes TypeScript syntax stays off for JavaScript.
     const expected = Object.fromEntries(
-      Object.keys(findJavaScriptOverride(core)?.rules ?? {})
+      offForJavaScript
+        .filter((rule) => !TYPESCRIPT_SYNTAX_FIX_RULES.includes(rule))
         .map((rule) => [rule, core.rules?.[rule]] as const)
         .filter(([, setting]) => severityOf(setting) !== "off")
     );
 
+    expect(offForJavaScript).toEqual(
+      expect.arrayContaining(TYPESCRIPT_SYNTAX_FIX_RULES)
+    );
     expect(Object.keys(expected)).toContain("typescript/no-unsafe-assignment");
     expect(typedJavascript.overrides).toEqual([
       { files: JAVASCRIPT_FILES, rules: expected },
@@ -853,7 +942,9 @@ describe("oxlint typed-javascript config", () => {
   });
 
   // The fixture's JavaScript declares its types with JSDoc. With the preset
-  // extended after core, the rules core turns off report there again.
+  // extended after core, the rules core turns off for untyped values report
+  // there again. annotations.mjs trips prefer-readonly and
+  // use-unknown-in-catch-callback-variable, which the preset leaves off.
   test("reports the rules core turns off on typed JavaScript", () => {
     const { output } = lintFixture("type-aware-typed-javascript");
 
@@ -863,6 +954,31 @@ describe("oxlint typed-javascript config", () => {
         "typescript/strict-boolean-expressions",
       ],
     });
+  });
+
+  // With prefer-readonly and use-unknown-in-catch-callback-variable on,
+  // `ultracite fix` writes `readonly #step` into annotations.mjs and
+  // `fix --unsafe` writes `(error: unknown)`, and the file no longer parses.
+  // Every kind of fix runs over a copy of the fixture here, and each file
+  // has to still be JavaScript afterwards. A rule added to the preset is
+  // held to that once the fixture has code that trips it.
+  test("leaves JavaScript files as JavaScript when its rules are fixed", async () => {
+    const { fixed, output } = await fixFixtureCopy(
+      "type-aware-typed-javascript"
+    );
+
+    const transpiler = new Bun.Transpiler({ loader: "js" });
+
+    // The type-aware rules ran on the copy, with the preset on.
+    expect(output).toContain("typescript(no-unsafe-return)");
+    expect(Object.keys(fixed).toSorted()).toEqual([
+      "annotations.mjs",
+      "config.mjs",
+    ]);
+
+    for (const [file, source] of Object.entries(fixed)) {
+      expect(() => transpiler.transformSync(source), file).not.toThrow();
+    }
   });
 });
 

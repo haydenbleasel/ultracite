@@ -343,7 +343,7 @@ It matches the Oxlint preset: upstream's strict mode stops proofs being forged w
 
 ## Type-Aware Rules on Typed JavaScript
 
-With [type-aware linting](/docs/configuration#type-aware-rules) on, the Oxlint `core` preset turns a few type-aware rules off for JavaScript files, such as `typescript/no-unsafe-assignment`, because code with no type annotations can't pass them. The opt-in `typed-javascript` preset turns them back on, for projects whose JavaScript declares its types with JSDoc and `checkJs`. It adds no plugin and nothing to install. Add it after core:
+With [type-aware linting](/docs/configuration#type-aware-rules) on, the Oxlint `core` preset turns a few type-aware rules off for JavaScript files, such as `typescript/no-unsafe-assignment`, because code with no type annotations can't pass them. The opt-in `typed-javascript` preset turns back on the ones that report a value for being `any`, for projects whose JavaScript declares its types with JSDoc and `checkJs`. It adds no plugin and nothing to install. Add it after core:
 
 ```ts title="oxlint.config.ts"
 import { defineConfig } from "oxlint";
@@ -358,4 +358,18 @@ export default defineConfig({
 });
 ```
 
-The [configuration guide](/docs/configuration#type-aware-rules) lists the rules it covers. This preset is for Oxlint only: the ESLint `type-aware` preset applies to TypeScript files and has no JavaScript counterpart.
+The [configuration guide](/docs/configuration#type-aware-rules) lists the rules it covers, and the two it leaves off because their fixes write TypeScript syntax. This preset is for Oxlint only: the ESLint `type-aware` preset applies to TypeScript files and has no JavaScript counterpart.
+
+Oxlint applies your config's `rules` first, then the `overrides` of each preset in the order you extend them, then your config's own `overrides`. Two things follow from that order:
+
+- **`core` has to reach your config through `extends` only.** If your config spreads core (`...core`) or lists `core.overrides` in its own `overrides`, core's JavaScript override applies after the preset's, and the preset does nothing. Add the preset's override after core's there instead of extending it:
+
+  ```ts title="oxlint.config.ts"
+  export default defineConfig({
+    ...core,
+    options: { typeAware: true },
+    overrides: [...core.overrides, ...typedJavascript.overrides],
+  });
+  ```
+
+- **The preset's settings replace yours for JavaScript files.** With the preset extended, `"typescript/strict-boolean-expressions": "off"` in your `rules` turns the rule off for TypeScript files only, and options you set there stop at TypeScript files too. To change one of the preset's rules for JavaScript files, set it in your own `overrides`, as the [configuration guide](/docs/configuration#type-aware-rules) shows.

@@ -33,18 +33,23 @@ export default defineConfig({
     },
     {
       // Plain JavaScript can't pass these type-aware rules (#890). An untyped
-      // parameter or `require()` result is `any`, and the first group
-      // reports the value for that: as unsafe, or as not known to be a
-      // boolean, an Error or a function. The only fix for the second group is
-      // a type annotation. Every other type-aware rule works from the types
-      // TypeScript infers, so it stays on for JavaScript, and the base
-      // no-implied-eval and prefer-promise-reject-errors still cover literals
-      // there. Oxlint applies this after a config's own `rules`, so a project
-      // whose JavaScript does declare types (JSDoc with `checkJs`) extends
-      // ultracite/oxlint/typed-javascript after core to turn them back on.
+      // parameter or `require()` result is `any`, and eight of them report
+      // the value for that: the no-unsafe-* rules as unsafe, and
+      // strict-boolean-expressions, prefer-promise-reject-errors and
+      // no-implied-eval as not known to be a boolean, an Error or a function.
+      // The only fix for the other three is a type annotation: `readonly` for
+      // prefer-readonly, a readonly parameter type for
+      // prefer-readonly-parameter-types and `: unknown` for
+      // use-unknown-in-catch-callback-variable. Every other type-aware rule
+      // works from the types TypeScript infers, so it stays on for
+      // JavaScript, and the base no-implied-eval and
+      // prefer-promise-reject-errors still cover literals there. Oxlint
+      // applies this after a config's own `rules`, so a project whose
+      // JavaScript does declare types (JSDoc with `checkJs`) extends
+      // ultracite/oxlint/typed-javascript after core to turn the eight back
+      // on.
       files: ["**/*.{js,jsx,cjs,mjs}"],
       rules: {
-        // Reports a value for being untyped.
         "typescript/no-implied-eval": "off",
         "typescript/no-unsafe-argument": "off",
         "typescript/no-unsafe-assignment": "off",
@@ -52,10 +57,9 @@ export default defineConfig({
         "typescript/no-unsafe-member-access": "off",
         "typescript/no-unsafe-return": "off",
         "typescript/prefer-promise-reject-errors": "off",
-        "typescript/strict-boolean-expressions": "off",
-        // Fixed with `readonly`, a readonly parameter type or `: unknown`.
         "typescript/prefer-readonly": "off",
         "typescript/prefer-readonly-parameter-types": "off",
+        "typescript/strict-boolean-expressions": "off",
         "typescript/use-unknown-in-catch-callback-variable": "off",
       },
     },
@@ -475,7 +479,9 @@ export default defineConfig({
     // rule. The base rules cover projects without type-aware linting, and
     // these also catch a value whose type is the problem (`setTimeout(text)`,
     // `throw response`), so neither half can go. With type-aware linting on,
-    // a literal is reported by both.
+    // a literal in a TypeScript file is reported by both. In a JavaScript
+    // file only a thrown literal is, since the JavaScript override above
+    // turns this rule and prefer-promise-reject-errors off there.
     "typescript/no-implied-eval": "error",
     "typescript/no-import-type-side-effects": "error",
     "typescript/no-inferrable-types": "error",

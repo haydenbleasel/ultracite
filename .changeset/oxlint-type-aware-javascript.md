@@ -16,4 +16,4 @@ The other type-aware rules, such as `typescript/no-floating-promises` and `types
 
 Remove any `oxlint-disable` or `eslint-disable` comment for these rules from your JavaScript files. It no longer suppresses anything, so Oxlint reports it as unused in editors and with `--report-unused-disable-directives`.
 
-Oxlint applies a preset's `overrides` after your config's own `rules`, so a setting for one of these rules in `rules` no longer reaches JavaScript files. To run them there, extend the new `ultracite/oxlint/typed-javascript` preset, or set the rule in your own `overrides` for those files.
+Oxlint applies a preset's `overrides` after your config's own `rules`, so a setting for one of these rules in `rules` no longer reaches JavaScript files. To run one there, set the rule in your own `overrides` for those files, or extend the new `ultracite/oxlint/typed-javascript` preset, which turns the first two groups back on.
