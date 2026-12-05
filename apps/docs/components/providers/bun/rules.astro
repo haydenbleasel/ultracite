@@ -7,9 +7,9 @@ import SectionHeading from "../../home/section-heading.astro";
 // the same count once ultracite/bun's defineConfig has passed the preset on.
 // Recounted 2026-12-05 from the presets on main at e5bff751. The rule core
 // loses beside jsdoc's is typescript/no-unsafe-class-instance-assignment,
-// which Oxlint 1.95.0 added and Bun doesn't have. On 2026-11-11, before core
-// had that rule, `bun lint --print-config` (Bun 1.4.4-canary.1+f33631841) on
-// a TypeScript file under core alone reported the same 455.
+// which Oxlint 1.95.0 added and Bun doesn't have. `bun lint --print-config`
+// (Bun 1.4.6-canary.1+67ca0d85b, the same day) on a TypeScript file under
+// core alone reports the same 455.
 const native = [
   {
     bun: 455,
@@ -42,12 +42,13 @@ const jsPlugins = [
   { count: 6, description: "@shadcn/lint", name: "shadcn" },
 ];
 
-// `bun lint --rules -f json` (1,021 rules, 31 of them deprecated; 29 in the
-// `bun` scope and 65 in `bun:test` are Bun's own), and
+// `bun lint --rules -f json` (1,048 rules, 31 of them deprecated; 29 in the
+// `bun` scope and 65 in `bun:test` are Bun's own; the count was 1,021 before
+// Bun added its `json` and `markdown` rules), and
 // `bun lint --print-config` on a TypeScript file in a project with no config:
 // 75 rules on, 51 of them warnings.
 const stats = [
-  { label: "Rules in bun lint, 94 of them Bun’s own", value: "1,021" },
+  { label: "Rules in bun lint, 94 of them Bun’s own", value: "1,048" },
   {
     label:
       "On with no config, for a TypeScript file. 51 are warnings, which don’t fail a run",

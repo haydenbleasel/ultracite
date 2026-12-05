@@ -11,7 +11,7 @@
 // files: Oxlint 335.0 to 339.3, Biome 318.8 to 328.3, ESLint 10,227.7 to
 // 10,384.3.
 //
-// The Bun numbers (`bun` below, and typeAware, bunParity and toolOnlyMs) are
+// The Bun numbers (`bun` below, and typeAware and toolOnlyMs) are
 // older: Ultracite 8.0.1 packed from main at 367d9085 with the Bun provider
 // added, on Bun 1.4.4-canary.1, from one session on the evening of
 // 2026-10-14 (machine load average about 4 from other apps) with TMPDIR
@@ -99,9 +99,11 @@ export const typeAware = {
 };
 
 // Oxlint and Oxfmt against `bun lint` and `bun fmt` through the same configs
-// on the 420-file project, Bun session: the lint problems matched line for
-// line, and the format checks flagged the same files.
-export const bunParity = { lintProblems: 540, unformattedFiles: 240 };
+// on the 420-file project: the lint problems matched line for line, and the
+// format checks flagged the same files. Recounted on 2026-12-05 with Bun
+// 1.4.6-canary.1+67ca0d85b, Oxlint 1.96.0 and Oxfmt 0.80.0, on a packed
+// build of the Bun provider's branch (the Bun session had 540 and 240).
+export const bunParity = { lintProblems: 480, unformattedFiles: 242 };
 
 // The linters and formatters on their own on the 420-file project, without
 // Node or the CLI around them (median of ten runs after two warmups), and

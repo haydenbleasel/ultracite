@@ -35,12 +35,12 @@ const breadcrumbs: Crumb[] = [{ href: "/providers", name: "Providers" }];
 // defineConfig passes it on, set to "error" (recounted 2026-12-05 from main
 // at e5bff751: the 19 jsdoc rules and
 // typescript/no-unsafe-class-instance-assignment left out, which gives the
-// 455 that `bun lint --print-config` reported on 2026-11-11, before core
-// had that rule). Rules that read types: Oxlint's type-aware rules in core
-// (recounted 2026-12-05 from main at 4784f864, on Oxlint 1.95.0, which added
-// one), of which Bun runs all but that one; Biome's type-aware preset;
-// for ESLint, the 102 rules ultracite/eslint/type-aware adds plus the 32
-// SonarJS rules in core that use types when there are some.
+// 455 that `bun lint --print-config` reports on Bun
+// 1.4.6-canary.1+67ca0d85b). Rules that read types: Oxlint's type-aware
+// rules in core (recounted 2026-12-05 from main at 4784f864, on Oxlint
+// 1.95.0, which added one), of which Bun runs all but that one; Biome's
+// type-aware preset; for ESLint, the 102 rules ultracite/eslint/type-aware
+// adds plus the 32 SonarJS rules in core that use types when there are some.
 // Times are from lib/benchmarks (Bun's from an older session; see there),
 // re-run on 2026-11-18 with Ultracite 8.3.1 packed from main at 09156707,
 // before it was published (the versions the note under the table names). At

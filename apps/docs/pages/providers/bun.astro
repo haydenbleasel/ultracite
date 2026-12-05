@@ -25,9 +25,12 @@ import { providerLogos } from "../../lib/logos";
 // of its release, on this date. Bun's linter and formatter aren't in a stable
 // Bun release yet: recheck the rule counts, the version floor and the
 // limitations when they are. The rule counts were recounted on this date
-// from the presets on main at e5bff751, as ultracite/bun passes them on. The
-// last check against a Bun binary was on 2026-11-11, for the Ultracite 8.2.0
-// presets on Bun 1.4.4-canary.1+f33631841.
+// from the presets on main at e5bff751, as ultracite/bun passes them on, and
+// checked the same day on Bun 1.4.6-canary.1+67ca0d85b with a packed build
+// of this branch: `bun lint --print-config`, the rule catalog, the
+// limitations' output, the formatter and type-aware examples, and Oxlint
+// 1.96.0 and Oxfmt 0.80.0 against Bun on the benchmark's 420 files. The
+// timings are older (lib/benchmarks).
 const lastModified = "2026-12-05";
 const large = runFor(420);
 const command = "bunx ultracite@latest init --linter bun";

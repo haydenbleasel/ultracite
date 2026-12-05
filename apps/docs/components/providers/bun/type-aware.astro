@@ -8,7 +8,8 @@ import Terminal from "../../landing/terminal.astro";
 // on Bun 1.4.4-canary.1, with ultracite/oxlint/core and
 // `options: { typeAware: true }`, in a project with no `typescript` or
 // `oxlint-tsgolint` installed (run for real; the format check's lines left
-// out). Timings are from lib/benchmarks.
+// out). Rerun on 2026-12-05 on Bun 1.4.6-canary.1+67ca0d85b, which printed
+// the same. Timings are from lib/benchmarks.
 const code = `const save = async (draft: string): Promise<void> => {
   await fetch("/api/drafts", { body: draft, method: "POST" });
 };
