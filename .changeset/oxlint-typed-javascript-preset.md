@@ -1,5 +1,5 @@
 ---
-"ultracite": minor
+"ultracite": patch
 ---
 
 Add an opt-in `ultracite/oxlint/typed-javascript` preset, for projects whose JavaScript declares its types with JSDoc and `checkJs`.
