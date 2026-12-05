@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
 
+import { format } from "oxfmt";
+
+import oxfmtPreset from "../config/oxfmt/index.mjs";
+import { frameworks } from "../src/data/options";
+import { oxlintJsPlugins } from "../src/dependencies";
 import {
   addMissingOxlintEnv,
   findLoadedJsPlugins,
@@ -375,9 +380,8 @@ describe("oxlint linter", () => {
         'import landmines from "ultracite/oxlint/landmines";'
       );
       expect(content).toContain("extends: [core, landmines],");
-      // The preset declares the @interfere/landmines entry points itself, so
-      // they are re-declared on the root config for dependency analyzers
-      // (#784).
+      // The preset declares the @interfere/landmines plugin itself, so it is
+      // re-declared on the root config for dependency analyzers (#784).
       expect(content).toContain("jsPlugins: landmines.jsPlugins,");
       expect(content).not.toContain("selectJsPlugins");
       expect(content).not.toContain('"ultracite/oxlint/js-plugins"');
@@ -1071,9 +1075,13 @@ export default defineConfig({
       const [, content] = writeCall;
       // The preset's plugins and react-doctor's settings survive the new
       // selection instead of being replaced by it.
-      expect(content).toContain(
-        'selectJsPlugins(["github", "sonarjs", "react-doctor", "tsdoc", "jsdoc-js"])'
-      );
+      expect(content).toContain(`const jsPlugins = selectJsPlugins([
+  "github",
+  "sonarjs",
+  "react-doctor",
+  "tsdoc",
+  "jsdoc-js",
+]);`);
       expect(content).toContain("settings: jsPluginSettings,");
     });
 
@@ -1299,7 +1307,54 @@ const createCombinedJsPluginsConfig = async () => {
   return { [configPath]: content };
 };
 
+// What update writes for an oxlint.config.ts when it adds the vitest preset.
+const updateWithVitest = async (config: string) => {
+  const project = mockProject({ "./oxlint.config.ts": config });
+
+  await oxlint.update({ frameworks: ["vitest"] });
+
+  const [[, written]] = project.writeFile.mock.calls;
+
+  return written;
+};
+
 describe("oxlint update keeps user content", () => {
+  // The parser's positions used to be read as positions in the file, which
+  // they aren't once it has Windows line endings or tabs: update wrote back
+  // text cut from the wrong places.
+  test("carries a config over intact whatever its line endings and indentation", async () => {
+    const config = `import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+import react from "ultracite/oxlint/react";
+import effect from "@effect/tsgo/oxlint"; // Effect diagnostics
+
+const localRules = { "no-console": "off" };
+
+export default defineConfig({
+  extends: [core, react, effect],
+  // generated code lives in generated/
+  ignorePatterns: [...core.ignorePatterns, "generated/**"],
+  rules: {
+    ...localRules,
+    "eqeqeq": "off",
+  },
+});
+`;
+
+    const expected = await updateWithVitest(config);
+    const windows = await updateWithVitest(config.replaceAll("\n", "\r\n"));
+
+    const tabs = await updateWithVitest(
+      config.replaceAll("\n    ", "\n\t\t").replaceAll("\n  ", "\n\t")
+    );
+
+    expect(expected).toContain('    "eqeqeq": "off",\n  },\n});\n');
+    expect(windows).toContain("rules: {\r\n    ...localRules,\r\n");
+    expect(windows.replaceAll("\r", "")).toBe(expected);
+    expect(tabs).toContain("rules: {\n\t\t...localRules,\n");
+    expect(tabs.replaceAll("\t", "  ")).toBe(expected);
+  });
+
   test("carries over custom rules, extends, imports and comments", async () => {
     const project = mockProject({
       "./oxlint.config.ts": `import { defineConfig } from "oxlint";
@@ -2696,6 +2751,24 @@ describe("findLoadedJsPlugins", () => {
       findLoadedJsPlugins(
         coreConfigWith(
           "export default {",
+          '  jsPlugins: [{ name: "landmines", specifier: "@interfere/landmines" }],',
+          "};"
+        )
+      )
+    ).toEqual(["@interfere/landmines"]);
+    expect(
+      findLoadedJsPlugins(
+        coreConfigWith(
+          "export default {",
+          '  extends: ["./node_modules/@interfere/landmines/configs/recommended.json"],',
+          "};"
+        )
+      )
+    ).toEqual(["@interfere/landmines"]);
+    expect(
+      findLoadedJsPlugins(
+        coreConfigWith(
+          "export default {",
           '  jsPlugins: [{ name: "landmines-testing", specifier: "@interfere/landmines/testing" }],',
           "};"
         )
@@ -2713,6 +2786,70 @@ describe("findLoadedJsPlugins", () => {
         )
       )
     ).toEqual(["eslint-plugin-sonarjs"]);
+  });
+
+  test("doesn't count a plugin only a comment names", () => {
+    expect(
+      findLoadedJsPlugins(`// See @interfere/landmines/configs/recommended.json for upstream's set.
+import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core"; // not "eslint-plugin-github"
+
+export default defineConfig({
+  extends: [core],
+  // jsPlugins: [{ name: "landmines", specifier: "@interfere/landmines" }],
+  jsPlugins: [
+    /* "eslint-plugin-sonarjs", */
+  ],
+});
+// "@shadcn/lint"
+`)
+    ).toEqual([]);
+  });
+
+  // With Windows line endings and tabs too, where the parser's positions
+  // don't line up with the text.
+  test("counts a plugin named beside a comment, whatever the formatting", () => {
+    const config = `import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+
+const docs = "https://github.com/interfere-inc/landmines"; // "eslint-plugin-github"
+
+export default defineConfig({
+  extends: [core],
+  // jsPlugins: ["eslint-plugin-tsdoc"],
+  jsPlugins: [{ name: "landmines", specifier: "@interfere/landmines" } /* 0.4 */],
+});
+`;
+
+    expect(findLoadedJsPlugins(config)).toEqual(["@interfere/landmines"]);
+    expect(findLoadedJsPlugins(config.replaceAll("\n", "\r\n"))).toEqual([
+      "@interfere/landmines",
+    ]);
+    expect(findLoadedJsPlugins(config.replaceAll("\n  ", "\n\t"))).toEqual([
+      "@interfere/landmines",
+    ]);
+  });
+
+  test("reads an .oxlintrc.jsonc without its comments", () => {
+    expect(
+      findLoadedJsPlugins(`{
+  // "extends": ["./node_modules/@interfere/landmines/configs/recommended.json"],
+  "jsPlugins": ["eslint-plugin-sonarjs"] /* "eslint-plugin-github" */
+}`)
+    ).toEqual(["eslint-plugin-sonarjs"]);
+    expect(
+      findLoadedJsPlugins(`{
+  "extends": ["./node_modules/@interfere/landmines/configs/recommended.json"]
+}`)
+    ).toEqual(["@interfere/landmines"]);
+  });
+
+  // Nothing says which of its quoted names are in comments.
+  test("counts every quoted name in a config that doesn't parse", () => {
+    expect(
+      findLoadedJsPlugins(`// "@interfere/landmines"
+export default {`)
+    ).toEqual(["@interfere/landmines"]);
   });
 
   test("ignores a selectJsPlugins of the project's own", () => {
@@ -2804,5 +2941,117 @@ export default defineConfig({ extends: [core, mine, { rules }] });
         coreConfigWith('import antiSlop from "ultracite/oxlint/anti-slop";')
       )
     ).toEqual([]);
+  });
+});
+
+// A config as `ultracite fix` would leave it: formatted for real with the
+// Oxfmt preset init sets up. A config that comes back unchanged passes
+// `ultracite check` as written.
+const formatConfig = async (content: string): Promise<string> => {
+  const { code } = await format("oxlint.config.ts", content, oxfmtPreset);
+
+  return code;
+};
+
+type CreateOptions = NonNullable<Parameters<typeof oxlint.create>[0]>;
+
+const everyFramework = [...frameworks];
+const everyJsPlugin = [...oxlintJsPlugins];
+
+const formattedCases: [string, CreateOptions][] = [
+  ["core alone", {}],
+  ...everyFramework.map((framework): [string, CreateOptions] => [
+    framework,
+    { frameworks: [framework] },
+  ]),
+  ["every framework", { frameworks: everyFramework }],
+  ...everyJsPlugin.map((jsPlugin): [string, CreateOptions] => [
+    jsPlugin,
+    { jsPlugins: [jsPlugin] },
+  ]),
+  ["every JS plugin", { jsPlugins: everyJsPlugin }],
+  [
+    "everything at once",
+    { frameworks: everyFramework, jsPlugins: everyJsPlugin, typeAware: true },
+  ],
+];
+
+describe("oxlint generated config formatting", () => {
+  test.each(formattedCases)(
+    "writes a formatted config for %s",
+    async (_name, createOptions) => {
+      const project = mockProject({});
+
+      await oxlint.create(createOptions);
+
+      const [[, content]] = project.writeFile.mock.calls;
+      expect(await formatConfig(content)).toBe(content);
+    }
+  );
+
+  test("writes a formatted workspace config", async () => {
+    const created = mockProject({});
+
+    await oxlint.create({
+      frameworks: everyFramework,
+      jsPlugins: ["oxlint-plugin-react-doctor"],
+    });
+
+    const [[rootPath, rootContent]] = created.writeFile.mock.calls;
+    const project = mockProject({ [rootPath]: rootContent });
+
+    await oxlint.createWorkspace({
+      dir: "apps/web",
+      frameworks: everyFramework,
+    });
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toContain("nextJsPlugins");
+    expect(await formatConfig(content)).toBe(content);
+  });
+
+  test("leaves a formatted config formatted when upgrade adds env", async () => {
+    // As an older init wrote it, once `ultracite fix` had sorted its imports.
+    const config = `import { defineConfig } from "oxlint";
+import antiSlop from "ultracite/oxlint/anti-slop";
+import astro from "ultracite/oxlint/astro";
+import core from "ultracite/oxlint/core";
+import react from "ultracite/oxlint/react";
+
+export default defineConfig({
+  extends: [core, react, astro, antiSlop],
+  ignorePatterns: core.ignorePatterns,
+});
+`;
+
+    const project = mockProject({ "./oxlint.config.ts": config });
+
+    await expect(addMissingOxlintEnv()).resolves.toBe("oxlint.config.ts");
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toBe(
+      config.replace("  extends:", "  env: core.env,\n  extends:")
+    );
+    expect(await formatConfig(content)).toBe(content);
+  });
+
+  test("reads back a selection it wrote one name per line", async () => {
+    const created = mockProject({});
+
+    await oxlint.create({
+      jsPlugins: everyJsPlugin.filter((jsPlugin) =>
+        jsPlugin.includes("-plugin-")
+      ),
+    });
+
+    const [[configPath, content]] = created.writeFile.mock.calls;
+    expect(content).toContain('selectJsPlugins([\n  "github",\n');
+
+    const project = mockProject({ [configPath]: content });
+
+    await oxlint.update();
+
+    const [[, updated]] = project.writeFile.mock.calls;
+    expect(updated).toBe(content);
   });
 });

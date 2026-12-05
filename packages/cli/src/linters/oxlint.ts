@@ -1,6 +1,7 @@
 import { readFile, rm } from "node:fs/promises";
 
 import { log } from "@clack/prompts";
+import { stripComments } from "jsonc-parser";
 import { z } from "zod";
 
 import { options } from "../data/options";
@@ -18,6 +19,7 @@ import {
   arrayEntries,
   identifierName,
   parseConfigModule,
+  readModuleStrings,
   renderEntries,
   renderImport,
   renderJsonProperty,
@@ -216,6 +218,20 @@ const resolvePresets = (
 // oxfmt's print width; the generated extends array switches to one entry per
 // line beyond this so the file is emitted already formatted.
 const generatedLineWidth = 80;
+
+// The order oxfmt's `sortImports` puts two imports of one group in: by
+// source, ignoring case. Preset imports are written in it, whatever order
+// the presets are extended in, so a config passes `ultracite check` as
+// written.
+const compareImportSources = (left: string, right: string): number => {
+  const [leftSource, rightSource] = [left.toLowerCase(), right.toLowerCase()];
+
+  if (leftSource === rightSource) {
+    return 0;
+  }
+
+  return leftSource < rightSource ? -1 : 1;
+};
 
 // The properties Ultracite writes on the root config that a user may have
 // customised; a customised one is kept as written instead of regenerated.
@@ -487,31 +503,48 @@ const generateConfigContent = (
       ? [renderImport(jsPluginsPath, jsPluginsNamed, jsPluginsDefault)]
       : [];
 
+  // The name each preset is imported under: the ones the config extends,
+  // and the ones the project imports without extending. The js-plugins
+  // import is built above, since it can carry named helpers too.
+  const defaultImports = new Map([
+    ...importedOnly,
+    ...resolvedExtends.map((preset) => [preset, identifierOf(preset)] as const),
+  ]);
+
+  defaultImports.delete(jsPluginsPath);
+
+  const presetImports = [
+    ...[...defaultImports].map(([preset, identifier]) => ({
+      source: preset,
+      text: `import ${identifier} from "${preset}";`,
+    })),
+    ...jsPluginsImport.map((text) => ({ source: jsPluginsPath, text })),
+  ].toSorted((left, right) => compareImportSources(left.source, right.source));
+
   const imports = [
     renderImport("oxlint", ["defineConfig", ...extras.oxlintSpecifiers]),
-    ...resolvedExtends.flatMap((preset) =>
-      preset === jsPluginsPath
-        ? jsPluginsImport
-        : [`import ${identifierOf(preset)} from "${preset}";`]
-    ),
-    ...[...importedOnly].flatMap(([preset, identifier]) =>
-      resolvedExtends.includes(preset) || preset === jsPluginsPath
-        ? []
-        : [`import ${identifier} from "${preset}";`]
-    ),
-    ...(resolvedExtends.includes(jsPluginsPath) ? [] : jsPluginsImport),
+    ...presetImports.map(({ text }) => text),
     ...extras.imports,
   ].join("\n");
 
-  const pluginNames = npmJsPlugins
-    .map((jsPlugin) => `"${oxlintJsPluginConfig[jsPlugin].name}"`)
-    .join(", ");
+  const pluginNames = npmJsPlugins.map(
+    (jsPlugin) => `"${oxlintJsPluginConfig[jsPlugin].name}"`
+  );
+
+  const selectionStart = `const ${identifierOf(jsPluginsPath)} = selectJsPlugins([`;
+  const singleLineSelection = `${selectionStart}${pluginNames.join(", ")}]);`;
+
+  // One name per line once the declaration is wider than oxfmt prints.
+  const selection =
+    singleLineSelection.length <= generatedLineWidth
+      ? singleLineSelection
+      : `${selectionStart}\n${renderEntries(
+          pluginNames.map((text) => ({ comment: null, text }))
+        )}\n]);`;
 
   // The selection is bound to a const so it can be both extended and
   // hoisted onto the root config below.
-  const selectionBlock = hasJsPlugins
-    ? `\nconst ${identifierOf(jsPluginsPath)} = selectJsPlugins([${pluginNames}]);\n`
-    : "";
+  const selectionBlock = hasJsPlugins ? `\n${selection}\n` : "";
 
   const extendsEntries = resolvedExtends.map(identifierOf);
   const userExtends = extras.extendsEntries;
@@ -1112,10 +1145,32 @@ const readLoadedPresets = (contents: string): LoadedPresets => {
   };
 };
 
+// The strings a config's code holds. A module's are read from its parsed
+// code and an .oxlintrc.json's from its text once the comments are out, so
+// nothing a comment says is among them. A file that parses as neither gives
+// every quoted run of its text, comments included.
+const readConfigStrings = (contents: string): string[] => {
+  const strings = readModuleStrings(contents);
+
+  if (strings) {
+    return strings;
+  }
+
+  const text =
+    parseJsoncStrict(contents, z.json()) === undefined
+      ? contents
+      : stripComments(contents);
+
+  return [...text.matchAll(QUOTED_STRING_RE)].map(
+    (match) => match.groups?.name ?? ""
+  );
+};
+
 /**
  * The npm JS plugins a config loads: a selectJsPlugins selection, the full
  * js-plugins preset, the React Doctor framework add-ons, the shadcn or
- * landmines preset, or a plugin package the config names itself. anti-slop is vendored inside
+ * landmines preset, or a plugin package the config names itself in a string.
+ * A package only a comment names isn't loaded. anti-slop is vendored inside
  * Ultracite, so it never appears here.
  */
 export const findLoadedJsPlugins = (
@@ -1123,6 +1178,7 @@ export const findLoadedJsPlugins = (
 ): Exclude<OxlintJsPlugin, typeof antiSlopPreset>[] => {
   const { jsPlugins: selection, presets } = readLoadedPresets(contents);
   const loaded = new Set<OxlintJsPlugin>(selection);
+  const strings = readConfigStrings(contents);
 
   if (
     selection.length === 0 &&
@@ -1145,17 +1201,19 @@ export const findLoadedJsPlugins = (
     loaded.add(shadcnPlugin);
   }
 
-  // A config that registers landmines itself names an entry point, such as
-  // "@interfere/landmines/testing", never the bare package.
+  // A config that registers landmines itself names the package, which the
+  // loop below finds, or a path inside it: one of its configs, such as
+  // "@interfere/landmines/configs/recommended.json", or a 0.1 entry point,
+  // such as "@interfere/landmines/testing".
   if (
     presets.includes(landminesPath) ||
-    contents.includes(`${landminesPlugin}/`)
+    strings.some((text) => text.includes(`${landminesPlugin}/`))
   ) {
     loaded.add(landminesPlugin);
   }
 
   for (const plugin of oxlintJsPluginNames) {
-    if (contents.includes(`"${plugin}"`) || contents.includes(`'${plugin}'`)) {
+    if (strings.includes(plugin)) {
       loaded.add(plugin);
     }
   }
@@ -1611,10 +1669,12 @@ const generateWorkspaceConfigContent = (
 
   const imports = [
     renderImport("oxlint", ["defineConfig"]),
-    ...presets.map(
-      (preset) =>
-        `import ${getOxlintConfigIdentifier(preset)} from "${preset}";`
-    ),
+    ...presets
+      .toSorted(compareImportSources)
+      .map(
+        (preset) =>
+          `import ${getOxlintConfigIdentifier(preset)} from "${preset}";`
+      ),
   ].join("\n");
 
   const extendsEntries = [

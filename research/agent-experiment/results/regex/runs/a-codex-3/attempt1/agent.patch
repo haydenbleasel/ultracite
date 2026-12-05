@@ -1,0 +1,13 @@
+--- a/webpack-module-path.ts
++++ b/webpack-module-path.ts
+@@ -32,8 +32,8 @@
+  * SOFTWARE.
+  */
+ const replacementRegExes = [
+-  /^webpack-internal:\/\/\/(\([\w-]+\)\/)?/,
+-  /^(webpack:\/\/\/|webpack:\/\/(_N_E\/)?)(\([\w-]+\)\/)?/,
++  /^webpack-internal:\/\/\/(?<layer>\([\w-]+\)\/)?/u,
++  /^(?<prefix>webpack:\/\/\/|webpack:\/\/(?<namespace>_N_E\/)?)(?<layer>\([\w-]+\)\/)?/u,
+ ];
+ 
+ export function isWebpackInternalResource(file: string) {

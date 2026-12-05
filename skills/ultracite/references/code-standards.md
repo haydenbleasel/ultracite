@@ -76,7 +76,7 @@ Write code that is **accessible, performant, type-safe, and maintainable**. Focu
 ## Performance
 
 - Avoid spread syntax in accumulators within loops
-- Use top-level regex literals instead of creating them in loops
+- Use top-level regex literals instead of creating them in loops, unless the regex has the `g` or `y` flag (a shared one keeps its position between calls)
 - Avoid barrel files (index files that only re-export other modules) inside an app; a package's entry point is fine
 - Use proper image components (e.g., Next.js `<Image>`) over `<img>` tags
 

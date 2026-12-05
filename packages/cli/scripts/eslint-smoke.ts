@@ -385,6 +385,18 @@ if (title === "") {
         expect: [],
         forbid: ["github/filenames-match-regex"],
       },
+      "src/regex-pattern.ts": {
+        // sonarjs/no-regex-spaces throws on a two-space pattern held in a
+        // constant, which stops the whole run, so the rule is off. The second
+        // regex shows the other SonarJS regex rules still report.
+        content: `const twoSpaces = "a  b";
+
+export const spaced = new RegExp(twoSpaces, "u");
+export const doubled = /[aa]/u;
+`,
+        expect: ["sonarjs/duplicates-in-character-class"],
+        forbid: ["sonarjs/no-regex-spaces"],
+      },
       "src/routes/+page.ts": {
         content: "export const load = () => ({});\n",
         expect: [],

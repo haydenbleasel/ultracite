@@ -1,0 +1,4700 @@
+{
+  "codebook": {
+    "kinds": {
+      "anchoring": "a missing or misplaced ^, $, boundary or lookahead let the regex match inside a longer string",
+      "engine compatibility": "a feature some JavaScript engines didn't support (lookbehind in Safari)",
+      "escaping": "a metacharacter that should have been escaped (or a dynamic string interpolated without escaping), or an escape that changed the meaning",
+      "flags": "a missing or wrong flag (g, i, s) other than a lastIndex problem",
+      "groups": "code read a capture group that didn't exist or had moved",
+      "lastindex": "a g or y regex kept lastIndex between calls",
+      "matching": "the regex accepted or rejected the wrong strings for another reason (a missing alternative, a quantifier, greediness)",
+      "redos": "super-linear backtracking, a hang or a stack overflow on large input",
+      "unicode": "non-ASCII, emoji or surrogate handling"
+    },
+    "verdicts": {
+      "bug": "the diff or message shows the regex itself behaved wrongly and the commit changes it",
+      "not a bug": "a refactor, lint-driven conversion, performance change without a reported failure, feature, test or release",
+      "other bug": "a bug fix whose regex lines are part of the fix, but the bug wasn't in a regex",
+      "unclear": "the change alters behaviour but neither the message nor the diff says it was wrong"
+    }
+  },
+  "labels": [
+    {
+      "author": "Colin McDonnell",
+      "date": "2026-09-12",
+      "evidence": "Adds z.currencyCode() and its regex.",
+      "kind": "feature",
+      "permalink": "https://github.com/colinhacks/zod/commit/d6bc1e30ac35fe8d2dfcb2c929dc76c87b274e94",
+      "prs": [
+        6595
+      ],
+      "repo": "zod",
+      "sha": "d6bc1e30ac35fe8d2dfcb2c929dc76c87b274e94",
+      "source": "keyword",
+      "subject": "feat: add z.currencyCode() over a vendored ISO 4217 list, refreshed weekly by CI (#6595)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Colin McDonnell",
+      "date": "2026-09-09",
+      "evidence": "Discriminated-union handling; the regex lines are test assertions.",
+      "kind": "other",
+      "permalink": "https://github.com/colinhacks/zod/commit/b12aa523e7e2617c4296cccf9b24d6558ed23e95",
+      "prs": [
+        6582
+      ],
+      "repo": "zod",
+      "sha": "b12aa523e7e2617c4296cccf9b24d6558ed23e95",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: preserve unique tags with defaulted discriminators (#6582)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Colin McDonnell",
+      "date": "2026-09-09",
+      "evidence": "Rewrites the email regex without lookaheads; the message says it accepts exactly the same language, so no behaviour was wrong.",
+      "kind": "performance",
+      "permalink": "https://github.com/colinhacks/zod/commit/f7fd5548063f55a74847b2711630c9b3f8ea00d4",
+      "prs": [
+        6573
+      ],
+      "repo": "zod",
+      "sha": "f7fd5548063f55a74847b2711630c9b3f8ea00d4",
+      "source": "keyword",
+      "subject": "perf(v4): drop the lookaheads from the email regex (#6573)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Colin McDonnell",
+      "date": "2026-09-09",
+      "evidence": "Adds z.iban() and its regex.",
+      "kind": "feature",
+      "permalink": "https://github.com/colinhacks/zod/commit/22bed613281143efa3815fe26ab666c6c56586af",
+      "prs": [
+        6571
+      ],
+      "repo": "zod",
+      "sha": "22bed613281143efa3815fe26ab666c6c56586af",
+      "source": "keyword",
+      "subject": "feat(v4): add z.iban() string format with mod-97 checksum (#6571)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Colin McDonnell",
+      "date": "2026-09-07",
+      "evidence": "The fix is in the JSON Schema converter; the regex lines are tests.",
+      "kind": "other",
+      "permalink": "https://github.com/colinhacks/zod/commit/6f0483671e622d5d01a1e17f69af0825137c7830",
+      "prs": [
+        6554
+      ],
+      "repo": "zod",
+      "sha": "6f0483671e622d5d01a1e17f69af0825137c7830",
+      "source": "keyword",
+      "subject": "fix(v4): derive JSON Schema constraints by folding checks in the converter (#6554)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Colin McDonnell",
+      "date": "2026-08-31",
+      "evidence": "The message says the quantified base64 regexes threw a RangeError (stack overflow) on long input; the fix swaps them for linear charset regexes.",
+      "kind": "redos",
+      "permalink": "https://github.com/colinhacks/zod/commit/07c43e2a08f67082bd35c158d528d571a36094e0",
+      "prs": [
+        6534
+      ],
+      "repo": "zod",
+      "sha": "07c43e2a08f67082bd35c158d528d571a36094e0",
+      "source": "keyword",
+      "subject": "Keep the runtime base64 regexes linear so composed parse paths cannot overflow (#6534)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Colin McDonnell",
+      "date": "2026-08-31",
+      "evidence": "Builds literal and enum pattern regexes lazily.",
+      "kind": "performance",
+      "permalink": "https://github.com/colinhacks/zod/commit/84dd3b0fc6cb5a24f773cb6db66bc934338b44ea",
+      "prs": [
+        6531
+      ],
+      "repo": "zod",
+      "sha": "84dd3b0fc6cb5a24f773cb6db66bc934338b44ea",
+      "source": "keyword",
+      "subject": "perf: build literal and enum pattern regexes lazily (#6531)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Colin McDonnell",
+      "date": "2026-08-31",
+      "evidence": "The message says def.pattern held a charset-only regex that accepted lengths z.base64url() rejects; the fix makes the pattern length-aware.",
+      "kind": "matching",
+      "permalink": "https://github.com/colinhacks/zod/commit/319f47f44f40755773a9aa83b6fdaaad1ff01d77",
+      "prs": [
+        6527
+      ],
+      "repo": "zod",
+      "sha": "319f47f44f40755773a9aa83b6fdaaad1ff01d77",
+      "source": "keyword",
+      "subject": "Emit a length-aware base64url pattern in toJSONSchema (#6527)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Yuki Fushinuki",
+      "date": "2026-08-25",
+      "evidence": "Lets z.nanoid() take a custom length (a dynamic RegExp).",
+      "kind": "feature",
+      "permalink": "https://github.com/colinhacks/zod/commit/21a6f0cbd3bef24d47e488a48cc9cb4d0bf97743",
+      "prs": [
+        4004
+      ],
+      "repo": "zod",
+      "sha": "21a6f0cbd3bef24d47e488a48cc9cb4d0bf97743",
+      "source": "keyword",
+      "subject": "feat(v4): let z.nanoid() take a custom length (#4004)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "JSap0914",
+      "date": "2026-08-25",
+      "evidence": "The ULID regex accepted a first character above 7; the fix restricts it to [0-7].",
+      "kind": "matching",
+      "permalink": "https://github.com/colinhacks/zod/commit/9d5b20ef6c9dbff29a0fa272de4203201b23aa50",
+      "prs": [
+        6095
+      ],
+      "repo": "zod",
+      "sha": "9d5b20ef6c9dbff29a0fa272de4203201b23aa50",
+      "source": "keyword",
+      "subject": "fix(v4): restrict the first ULID character to [0-7] (#6095)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Frank Johnston",
+      "date": "2026-08-24",
+      "evidence": "The includes(position) pattern used {N}, pinning the match to the offset; the fix uses {N,}.",
+      "kind": "matching",
+      "permalink": "https://github.com/colinhacks/zod/commit/51a1368ad449ba0a4dc6e2822dfcbb5ec891700c",
+      "prs": [
+        6024
+      ],
+      "repo": "zod",
+      "sha": "51a1368ad449ba0a4dc6e2822dfcbb5ec891700c",
+      "source": "keyword",
+      "subject": "fix(v4): let the includes(position) pattern match at or after the offset (#6024)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Colin McDonnell",
+      "date": "2026-08-24",
+      "evidence": "The bug is a format mapping in fromJSONSchema; the new regex is part of the fix, not the buggy code.",
+      "kind": "other",
+      "permalink": "https://github.com/colinhacks/zod/commit/d4108872383318e67c372eb7316244154ccda19b",
+      "prs": [
+        6452
+      ],
+      "repo": "zod",
+      "sha": "d4108872383318e67c372eb7316244154ccda19b",
+      "source": "keyword",
+      "subject": "fix(v4): correct the date/time format keywords in both JSON Schema directions (#6452)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Colin McDonnell",
+      "date": "2026-08-19",
+      "evidence": "Lengths counted UTF-16 code units; the fix adds a surrogate regex, but the bug wasn't in a regex.",
+      "kind": "unicode",
+      "permalink": "https://github.com/colinhacks/zod/commit/28e1ebd89d26147bacb164af988da6ed6de738d4",
+      "prs": [
+        6441
+      ],
+      "repo": "zod",
+      "sha": "28e1ebd89d26147bacb164af988da6ed6de738d4",
+      "source": "keyword",
+      "subject": "fix(v4): measure string length in Unicode code points (#6441)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Colin McDonnell",
+      "date": "2026-08-14",
+      "evidence": "Record key handling; the regex lines are tests.",
+      "kind": "other",
+      "permalink": "https://github.com/colinhacks/zod/commit/4e1720c80e65a6f2c8d1f9fc9da0ba3a1a4c9d86",
+      "prs": [
+        6412
+      ],
+      "repo": "zod",
+      "sha": "4e1720c80e65a6f2c8d1f9fc9da0ba3a1a4c9d86",
+      "source": "keyword",
+      "subject": "fix(v4): align record keys and intersection strictness with TypeScript (#6412)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Kimaswa Emmanuel Yusufu",
+      "date": "2026-08-13",
+      "evidence": "The domain regex didn't enforce RFC 1035's total and TLD length limits.",
+      "kind": "matching",
+      "permalink": "https://github.com/colinhacks/zod/commit/2a5164f5e753650c0dca74801c6cde38ca7be7d8",
+      "prs": [
+        6035
+      ],
+      "repo": "zod",
+      "sha": "2a5164f5e753650c0dca74801c6cde38ca7be7d8",
+      "source": "keyword",
+      "subject": "fix(v4): enforce RFC 1035 length limits in regexes.domain (#6035)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Alessandro Colace",
+      "date": "2026-08-13",
+      "evidence": "Adds z.creditCard().",
+      "kind": "feature",
+      "permalink": "https://github.com/colinhacks/zod/commit/0a76f3d7ba299084e505b55fe7adf65262e86c79",
+      "prs": [
+        5931
+      ],
+      "repo": "zod",
+      "sha": "0a76f3d7ba299084e505b55fe7adf65262e86c79",
+      "source": "keyword",
+      "subject": "feat(v4): add z.creditCard() string format (#5931)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Colin McDonnell",
+      "date": "2026-08-12",
+      "evidence": "Makes the date regex tree-shakeable.",
+      "kind": "performance",
+      "permalink": "https://github.com/colinhacks/zod/commit/e25b68e192778436f5e75de87ca4114b0b15dd48",
+      "prs": [
+        6381
+      ],
+      "repo": "zod",
+      "sha": "e25b68e192778436f5e75de87ca4114b0b15dd48",
+      "source": "keyword",
+      "subject": "perf(v4): let three dead declarations tree-shake under esbuild (#6381)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Colin McDonnell",
+      "date": "2026-05-04",
+      "evidence": "Test tooling change.",
+      "kind": "other",
+      "permalink": "https://github.com/colinhacks/zod/commit/e75ca0fc693f6b48386ccfa355aca91e3c1142fc",
+      "prs": [],
+      "repo": "zod",
+      "sha": "e75ca0fc693f6b48386ccfa355aca91e3c1142fc",
+      "source": "keyword",
+      "subject": "Use existing madge check:circular for cycle regression",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Colin McDonnell",
+      "date": "2026-04-29",
+      "evidence": "The cuid regex accepted any non-space body; the fix restricts it to base36.",
+      "kind": "matching",
+      "permalink": "https://github.com/colinhacks/zod/commit/476ae243e86344af08d6c396deed082e83d7d7e1",
+      "prs": [
+        5880
+      ],
+      "repo": "zod",
+      "sha": "476ae243e86344af08d6c396deed082e83d7d7e1",
+      "source": "keyword",
+      "subject": "Tighten cuid() regex and deprecate CUID v1 (#5880)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Colin McDonnell",
+      "date": "2026-04-28",
+      "evidence": "The base64 bypass came from atob() stripping whitespace; the fix adds a /\\s/ check, the buggy code wasn't a regex.",
+      "kind": "other",
+      "permalink": "https://github.com/colinhacks/zod/commit/584b1089e1fc7bfcc97797576eff8da85bcdf031",
+      "prs": [
+        5888
+      ],
+      "repo": "zod",
+      "sha": "584b1089e1fc7bfcc97797576eff8da85bcdf031",
+      "source": "keyword",
+      "subject": "fix(v4): reject whitespace in z.base64() to close atob bypass (#5888)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Colin McDonnell",
+      "date": "2026-04-28",
+      "evidence": "The same fix as 584b1089e1 on the branch.",
+      "kind": "other",
+      "permalink": "https://github.com/colinhacks/zod/commit/91a7d0d1e0d3c8338e9fd92cf819cded87e8973f",
+      "prs": [],
+      "repo": "zod",
+      "sha": "91a7d0d1e0d3c8338e9fd92cf819cded87e8973f",
+      "source": "keyword",
+      "subject": "fix(v4): reject whitespace in z.base64() to close atob bypass",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Sailesh Dahal",
+      "date": "2026-04-28",
+      "evidence": "Adds a locale.",
+      "kind": "feature",
+      "permalink": "https://github.com/colinhacks/zod/commit/888e52bb1762f8a8b881af48d9f1bdc353372af8",
+      "prs": [
+        5840
+      ],
+      "repo": "zod",
+      "sha": "888e52bb1762f8a8b881af48d9f1bdc353372af8",
+      "source": "keyword",
+      "subject": "feat(locales): add Greek (el) locale (#5840)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Colin McDonnell",
+      "date": "2026-04-28",
+      "evidence": "Locale behaviour and tests.",
+      "kind": "feature",
+      "permalink": "https://github.com/colinhacks/zod/commit/3c1f32bd280c01b836d4790981fd769cf9041d29",
+      "prs": [],
+      "repo": "zod",
+      "sha": "3c1f32bd280c01b836d4790981fd769cf9041d29",
+      "source": "keyword",
+      "subject": "feat(locales/en): handle instanceof and add comprehensive locale tests",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Sharan",
+      "date": "2026-02-08",
+      "evidence": "httpUrl() lacked a protocol check; the fix adds a regex test.",
+      "kind": "other",
+      "permalink": "https://github.com/colinhacks/zod/commit/3cd45ebcbcf06a3f16e702a010074dfceca3ea50",
+      "prs": [
+        5672
+      ],
+      "repo": "zod",
+      "sha": "3cd45ebcbcf06a3f16e702a010074dfceca3ea50",
+      "source": "keyword",
+      "subject": "fix (v4) : adds strict validation to httpUrl()  (#5672)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Abhishek Sharma",
+      "date": "2026-02-08",
+      "evidence": "The message says /\\d?e-\\d?/ only matched single-digit exponents, so multipleOf failed for steps like 1e-10.",
+      "kind": "matching",
+      "permalink": "https://github.com/colinhacks/zod/commit/3a818de145dc2fa9b5753bc8bf97b0b8484cfbaf",
+      "prs": [
+        5687
+      ],
+      "repo": "zod",
+      "sha": "3a818de145dc2fa9b5753bc8bf97b0b8484cfbaf",
+      "source": "keyword",
+      "subject": "fix(v4): handle multi-digit exponents in floatSafeRemainder (#5687)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Colin McDonnell",
+      "date": "2025-12-30",
+      "evidence": "The number regex lacked a $ anchor; the fix anchors it while adding numeric record keys.",
+      "kind": "anchoring",
+      "permalink": "https://github.com/colinhacks/zod/commit/bc17ac9b330eef18d5ffa14652f40cc803f7a60f",
+      "prs": [
+        5585
+      ],
+      "repo": "zod",
+      "sha": "bc17ac9b330eef18d5ffa14652f40cc803f7a60f",
+      "source": "keyword",
+      "subject": "Improve numeric keys in `z.record()` (#5585)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Prakhar Chhalotre",
+      "date": "2025-12-16",
+      "evidence": "The E.164 regex allowed a leading zero and the wrong digit count.",
+      "kind": "matching",
+      "permalink": "https://github.com/colinhacks/zod/commit/2b564dc90853eecb6a21957740a1dd03b33ba35a",
+      "prs": [
+        5524
+      ],
+      "repo": "zod",
+      "sha": "2b564dc90853eecb6a21957740a1dd03b33ba35a",
+      "source": "keyword",
+      "subject": "Tighten E.164 regex in regexes.ts to require a non-zero leading digit and 7–15 digits total (#5524)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Colin McDonnell",
+      "date": "2025-11-18",
+      "evidence": "Cleans up the MAC regex and drops backreferences.",
+      "kind": "refactor",
+      "permalink": "https://github.com/colinhacks/zod/commit/603dbe8dba6253c702ca8cf10b5299910dba3c88",
+      "prs": [],
+      "repo": "zod",
+      "sha": "603dbe8dba6253c702ca8cf10b5299910dba3c88",
+      "source": "keyword",
+      "subject": "Clean up regex, drop backreferences",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Alessandro di Martino",
+      "date": "2025-09-11",
+      "evidence": "The message says it improves precision and removes duplicates; the removed boolean and null regexes were unanchored (/true|false/i, /null/i).",
+      "kind": "matching",
+      "permalink": "https://github.com/colinhacks/zod/commit/27f13d62b98cf5c501b828ba8837ff73cd6263d2",
+      "prs": [
+        5181
+      ],
+      "repo": "zod",
+      "sha": "27f13d62b98cf5c501b828ba8837ff73cd6263d2",
+      "source": "keyword",
+      "subject": "Improve regex precision and eliminate duplicates in regexes.ts (#5181)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Colin McDonnell",
+      "date": "2025-08-23",
+      "evidence": "A release merge with many changes; the regex edits aren't attributable to one bug.",
+      "kind": "release",
+      "permalink": "https://github.com/colinhacks/zod/commit/019c370f7b19814ac2d89db57cac1d56a2afa87c",
+      "prs": [
+        5130
+      ],
+      "repo": "zod",
+      "sha": "019c370f7b19814ac2d89db57cac1d56a2afa87c",
+      "source": "keyword",
+      "subject": "Zod 4.1 (#5130)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Colin McDonnell",
+      "date": "2025-07-29",
+      "evidence": "A release merge with many changes.",
+      "kind": "release",
+      "permalink": "https://github.com/colinhacks/zod/commit/9a34a3a60d92c44f695b08e4c665209aa7160e24",
+      "prs": [
+        4981
+      ],
+      "repo": "zod",
+      "sha": "9a34a3a60d92c44f695b08e4c665209aa7160e24",
+      "source": "keyword",
+      "subject": "Zod 4.0.11 (#4981)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Sam Chung",
+      "date": "2025-06-02",
+      "evidence": "Adds the includes position pattern.",
+      "kind": "feature",
+      "permalink": "https://github.com/colinhacks/zod/commit/9a81173ba28d70d856d8db2e5fe6daedc9241fa4",
+      "prs": [
+        4602
+      ],
+      "repo": "zod",
+      "sha": "9a81173ba28d70d856d8db2e5fe6daedc9241fa4",
+      "source": "keyword",
+      "subject": "Add includes position regex (#4602)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Colin McDonnell",
+      "date": "2025-05-19",
+      "evidence": "The Zod 4 merge.",
+      "kind": "release",
+      "permalink": "https://github.com/colinhacks/zod/commit/85928549a7c2aff851d8625588ed7aa2e394831f",
+      "prs": [
+        4074
+      ],
+      "repo": "zod",
+      "sha": "85928549a7c2aff851d8625588ed7aa2e394831f",
+      "source": "keyword",
+      "subject": "Zod 4 (#4074)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Álvaro de la Vega Olmedilla",
+      "date": "2024-10-16",
+      "evidence": "The ipv6 regex rejected valid addresses and is replaced with a fuller one.",
+      "kind": "matching",
+      "permalink": "https://github.com/colinhacks/zod/commit/8e74db34cd0c673d21fe3b8b62c9de4c785e3de2",
+      "prs": [
+        3513
+      ],
+      "repo": "zod",
+      "sha": "8e74db34cd0c673d21fe3b8b62c9de4c785e3de2",
+      "source": "keyword",
+      "subject": "fix: ipv6 regex validation (#3513)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Mohamed Azdoud",
+      "date": "2024-06-29",
+      "evidence": "Issue #3582: ULIDs are case-insensitive but the regex only matched upper case; the fix adds the i flag.",
+      "kind": "flags",
+      "permalink": "https://github.com/colinhacks/zod/commit/c6bc80de5091c634a371cc81877df816a269e965",
+      "prs": [
+        3582,
+        3593
+      ],
+      "repo": "zod",
+      "sha": "c6bc80de5091c634a371cc81877df816a269e965",
+      "source": "keyword",
+      "subject": "Fix issue #3582 : ULID should be case insensitive (#3593)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Colin McDonnell",
+      "date": "2024-04-18",
+      "evidence": "Benchmarks and a faster ipv4 regex.",
+      "kind": "performance",
+      "permalink": "https://github.com/colinhacks/zod/commit/27daef75eed66ca97d7d1079040a064a09e13b27",
+      "prs": [
+        3413
+      ],
+      "repo": "zod",
+      "sha": "27daef75eed66ca97d7d1079040a064a09e13b27",
+      "source": "keyword",
+      "subject": "Faster ipv4 parsing (#3413)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Matt R. Wilson",
+      "date": "2024-04-17",
+      "evidence": "Adds ISO 8601 durations.",
+      "kind": "feature",
+      "permalink": "https://github.com/colinhacks/zod/commit/0ca48b285942edbf044d7fbdc9527d618e6eeef4",
+      "prs": [
+        3265
+      ],
+      "repo": "zod",
+      "sha": "0ca48b285942edbf044d7fbdc9527d618e6eeef4",
+      "source": "keyword",
+      "subject": "feat: Add support for ISO-8601 Durations (#3265)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "GamerZero",
+      "date": "2024-04-16",
+      "evidence": "The cuid2 regex required a leading letter, which the cuid2 library doesn't.",
+      "kind": "matching",
+      "permalink": "https://github.com/colinhacks/zod/commit/907e5f2e4bbe93e1cb5720b9f6e2f829f237e7f0",
+      "prs": [
+        2961
+      ],
+      "repo": "zod",
+      "sha": "907e5f2e4bbe93e1cb5720b9f6e2f829f237e7f0",
+      "source": "keyword",
+      "subject": "Fix regex in cuid2 validation to be what cuid2 library expects (#2961)",
+      "verdict": "bug"
+    },
+    {
+      "author": "mokemoko",
+      "date": "2024-04-16",
+      "evidence": "An unescaped hyphen in [A-Z0-9_'+-\\.] made a range from + to . (admitting a comma); the fix escapes it.",
+      "kind": "escaping",
+      "permalink": "https://github.com/colinhacks/zod/commit/9894ce3140440bc7d2c53b213d016c751f08c6ec",
+      "prs": [
+        3286
+      ],
+      "repo": "zod",
+      "sha": "9894ce3140440bc7d2c53b213d016c751f08c6ec",
+      "source": "keyword",
+      "subject": "fix: escape hyphen in regex (#3286)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Mansehej Singh",
+      "date": "2024-04-16",
+      "evidence": "The email regex's local-part class lacked the single quote, so valid addresses with ' were rejected.",
+      "kind": "matching",
+      "permalink": "https://github.com/colinhacks/zod/commit/bfdfe5ce6a2376e5794ac3156c74f2234f48ba9f",
+      "prs": [
+        2889
+      ],
+      "repo": "zod",
+      "sha": "bfdfe5ce6a2376e5794ac3156c74f2234f48ba9f",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: emails with single quotes not being validated (#2889)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Ivo Ilić",
+      "date": "2024-04-09",
+      "evidence": "Adds nanoid support.",
+      "kind": "feature",
+      "permalink": "https://github.com/colinhacks/zod/commit/69eee9c7c1514869abaca7a3696f45c57eb03d4f",
+      "prs": [
+        2364
+      ],
+      "repo": "zod",
+      "sha": "69eee9c7c1514869abaca7a3696f45c57eb03d4f",
+      "source": "keyword",
+      "subject": "Adds support for Nano ID (#2364)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Igal Klebanov",
+      "date": "2024-04-07",
+      "evidence": "Adds date() and time().",
+      "kind": "feature",
+      "permalink": "https://github.com/colinhacks/zod/commit/565ba1a0aa4e883e84a9a642ff8691a22e3bbbbe",
+      "prs": [
+        1766
+      ],
+      "repo": "zod",
+      "sha": "565ba1a0aa4e883e84a9a642ff8691a22e3bbbbe",
+      "source": "keyword",
+      "subject": "add `ZodString.date()` & `ZodString.time()`. (#1766)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Romain Charbit",
+      "date": "2023-10-04",
+      "evidence": "The ULID regex had no ^ or $, so any string containing 26 valid characters passed.",
+      "kind": "anchoring",
+      "permalink": "https://github.com/colinhacks/zod/commit/cd7991e04a550868bfcb5b5d46e5eb5bc7edf5f3",
+      "prs": [
+        2225
+      ],
+      "repo": "zod",
+      "sha": "cd7991e04a550868bfcb5b5d46e5eb5bc7edf5f3",
+      "source": "keyword",
+      "subject": "fix ulid regex (#2225)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Macs Dickinson",
+      "date": "2023-10-03",
+      "evidence": "The message names a ReDoS in the email regex (GHSA-m95q-7qp3-xv42); the nested quantifier ([A-Z0-9_+-]+\\.?)* is replaced.",
+      "kind": "redos",
+      "permalink": "https://github.com/colinhacks/zod/commit/2ba00fe2377f4d53947a84b8cdb314a63bbd6dd4",
+      "prs": [
+        2824
+      ],
+      "repo": "zod",
+      "sha": "2ba00fe2377f4d53947a84b8cdb314a63bbd6dd4",
+      "source": "advisory fix (GHSA-m95q-7qp3-xv42)",
+      "subject": "[2609] fix ReDoS vulnerability in email regex (#2824)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Colin McDonnell",
+      "date": "2023-05-21",
+      "evidence": "Replaces the email regex with a simpler one (the one 2ba00fe237 later fixed for ReDoS).",
+      "kind": "refactor",
+      "permalink": "https://github.com/colinhacks/zod/commit/36fef58410f4b2c9e79edabae2fc567a4aee13a7",
+      "prs": [
+        2157
+      ],
+      "repo": "zod",
+      "sha": "36fef58410f4b2c9e79edabae2fc567a4aee13a7",
+      "source": "keyword",
+      "subject": "Make email regex reasonable (#2157)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Joseph Lozano",
+      "date": "2023-02-26",
+      "evidence": "The emoji regex was a non-u pattern of surrogate ranges run character by character; the fix uses \\p{Extended_Pictographic} with u on the whole input.",
+      "kind": "unicode",
+      "permalink": "https://github.com/colinhacks/zod/commit/8de36eb17d9477ada75cea2164d6b47079dd0444",
+      "prs": [
+        2090
+      ],
+      "repo": "zod",
+      "sha": "8de36eb17d9477ada75cea2164d6b47079dd0444",
+      "source": "keyword",
+      "subject": "FIX: emoji regex and tests (#2090)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Anatole Lucet",
+      "date": "2022-12-24",
+      "evidence": "Issue #1668: the email regex's lookbehind wasn't supported in Safari; the fix removes it.",
+      "kind": "engine compatibility",
+      "permalink": "https://github.com/colinhacks/zod/commit/827cb5d47af510a6704d7bfb111c19a6c71a6b81",
+      "prs": [
+        1668,
+        1683
+      ],
+      "repo": "zod",
+      "sha": "827cb5d47af510a6704d7bfb111c19a6c71a6b81",
+      "source": "keyword",
+      "subject": "fix: #1668 email regex safari compat (#1683)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Colin McDonnell",
+      "date": "2022-12-12",
+      "evidence": "Reverts the same-day email regex change (dabd5ac563, which added a lookbehind); the message gives no reason. Issue #1668, fixed in 827cb5d47a, reports the lookbehind failing in Safari.",
+      "kind": "engine compatibility",
+      "permalink": "https://github.com/colinhacks/zod/commit/0b62f8c0c1722a15bd8afbc003e78fe7a177b2a2",
+      "prs": [],
+      "repo": "zod",
+      "sha": "0b62f8c0c1722a15bd8afbc003e78fe7a177b2a2",
+      "source": "keyword",
+      "subject": "Revert email regex changes",
+      "verdict": "unclear"
+    },
+    {
+      "author": "非凡少年",
+      "date": "2022-12-12",
+      "evidence": "Issue #1638: email domains starting or ending with a hyphen were accepted; the fix adds (?!-) and (?<!-) and removes redundant escapes.",
+      "kind": "matching",
+      "permalink": "https://github.com/colinhacks/zod/commit/dabd5ac5634a63f2940aaed0ed86106ed22f0c07",
+      "prs": [
+        1638,
+        1648
+      ],
+      "repo": "zod",
+      "sha": "dabd5ac5634a63f2940aaed0ed86106ed22f0c07",
+      "source": "keyword",
+      "subject": "fix: #1638 and Redundant character escape '\\' in RegExp (#1648)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Colin McDonnell",
+      "date": "2021-04-25",
+      "evidence": "The UUID regex was unanchored and didn't check the version digit.",
+      "kind": "anchoring",
+      "permalink": "https://github.com/colinhacks/zod/commit/cc253b82fbef320f83d2c644aa1bedbd749ef3d7",
+      "prs": [],
+      "repo": "zod",
+      "sha": "cc253b82fbef320f83d2c644aa1bedbd749ef3d7",
+      "source": "keyword",
+      "subject": "Fixed UUID regex",
+      "verdict": "bug"
+    },
+    {
+      "author": "Colin McDonnell",
+      "date": "2020-07-17",
+      "evidence": "The module-level uuidRegex had the g flag and was used with .test(), so lastIndex carried over between calls; the fix swaps g for i.",
+      "kind": "lastindex",
+      "permalink": "https://github.com/colinhacks/zod/commit/72f23438a70e7e608a01a6ff8556d1369a76a202",
+      "prs": [],
+      "repo": "zod",
+      "sha": "72f23438a70e7e608a01a6ff8556d1369a76a202",
+      "source": "keyword",
+      "subject": "Fixed regex bug",
+      "verdict": "bug"
+    },
+    {
+      "author": "Rup Sarmah",
+      "date": "2026-09-30",
+      "evidence": "The unitless-CSS-property regex matched grid-*gap, so numeric gaps got no px; the fix excludes them with a lookahead.",
+      "kind": "matching",
+      "permalink": "https://github.com/honojs/hono/commit/e5bb2062a3ddd645e3a16d1300bd76d6c9af33a5",
+      "prs": [
+        5487
+      ],
+      "repo": "hono",
+      "sha": "e5bb2062a3ddd645e3a16d1300bd76d6c9af33a5",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(jsx): add px to numeric gridGap, gridRowGap and gridColumnGap (#5487)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Yusuke Wada",
+      "date": "2026-09-21",
+      "evidence": "The binary-content check treated +xml archive types as text and was case-sensitive; the fix adds a case and the i flag.",
+      "kind": "matching",
+      "permalink": "https://github.com/honojs/hono/commit/0d86899d28e146da0c8760201b2d08ddae732eaa",
+      "prs": [
+        5424
+      ],
+      "repo": "hono",
+      "sha": "0d86899d28e146da0c8760201b2d08ddae732eaa",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(aws-lambda): treat binary +xml archive media types as binary (#5424)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Neil Daquioag",
+      "date": "2026-09-20",
+      "evidence": "The Suspense and ErrorBoundary replacement regexes used .*? without the s flag, so content spanning newlines wasn't replaced; the fix adds s.",
+      "kind": "flags",
+      "permalink": "https://github.com/honojs/hono/commit/cb5bea3614e6591e8ab933ef9a38ce7addf1d09a",
+      "prs": [
+        5380
+      ],
+      "repo": "hono",
+      "sha": "cb5bea3614e6591e8ab933ef9a38ce7addf1d09a",
+      "source": "keyword",
+      "subject": "fix(jsx): replace Suspense and ErrorBoundary content across newlines (#5380)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Jawad Ali",
+      "date": "2026-08-22",
+      "evidence": "The message says split(/,\\s*/) only consumed whitespace after a comma, so a tag followed by \" ,\" kept trailing whitespace and didn't match.",
+      "kind": "matching",
+      "permalink": "https://github.com/honojs/hono/commit/f8b7847d755d98009feb2d7d1e6dff0921f8c500",
+      "prs": [
+        5222
+      ],
+      "repo": "hono",
+      "sha": "f8b7847d755d98009feb2d7d1e6dff0921f8c500",
+      "source": "keyword",
+      "subject": "fix(etag): match If-None-Match tags with optional whitespace before the comma (#5222)",
+      "verdict": "bug"
+    },
+    {
+      "author": "ADITYA KUMAR JHA",
+      "date": "2026-08-18",
+      "evidence": "Supports +json content types.",
+      "kind": "feature",
+      "permalink": "https://github.com/honojs/hono/commit/5ad469a888f3944ae3e5d993621612d799f1e96c",
+      "prs": [
+        5226
+      ],
+      "repo": "hono",
+      "sha": "5ad469a888f3944ae3e5d993621612d799f1e96c",
+      "source": "keyword",
+      "subject": "feat(pretty-json): support structured JSON content-types (+json) (#5226)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "John Emerson Requizo",
+      "date": "2026-08-17",
+      "evidence": "The safe-method regex ^(GET|HEAD)$ left OPTIONS subject to CSRF validation.",
+      "kind": "matching",
+      "permalink": "https://github.com/honojs/hono/commit/eea9735fe308e6549509c312d80e13cd9e18898b",
+      "prs": [
+        5250
+      ],
+      "repo": "hono",
+      "sha": "eea9735fe308e6549509c312d80e13cd9e18898b",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(csrf): exempt OPTIONS request from CSRF validation (#5250)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Nanasi",
+      "date": "2026-08-13",
+      "evidence": "/\\?/.test(segment) treated a ? inside a regex quantifier as an optional-parameter marker; the fix checks only a trailing ?.",
+      "kind": "matching",
+      "permalink": "https://github.com/honojs/hono/commit/d982f637ebab758715f7e68ff35a7c4844450023",
+      "prs": [
+        5209
+      ],
+      "repo": "hono",
+      "sha": "d982f637ebab758715f7e68ff35a7c4844450023",
+      "source": "keyword",
+      "subject": "fix(url): strip trailing question mark correctly for optional params with regex quantifiers (#5209)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Jayesh Bhade",
+      "date": "2026-08-05",
+      "evidence": "m[0].match(/\\//)?.length without g is the match array's length, always 1, not the number of slashes; the fix adds g.",
+      "kind": "flags",
+      "permalink": "https://github.com/honojs/hono/commit/569b4191a291ef7a4116881e521c3a0179407332",
+      "prs": [
+        5189
+      ],
+      "repo": "hono",
+      "sha": "569b4191a291ef7a4116881e521c3a0179407332",
+      "source": "keyword",
+      "subject": "fix(trie-router): count every slash a pattern consumes (#5189)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Yusuke Wada",
+      "date": "2026-08-03",
+      "evidence": "The CORS middleware split Access-Control-Request-Headers with /\\s*,\\s*/, which backtracks polynomially (GHSA-8j4g-w8fx-2239); the fix splits on ',' and trims.",
+      "kind": "redos",
+      "permalink": "https://github.com/honojs/hono/commit/93fc250d8b4df58ea542cb945171de8013d5e6d5",
+      "prs": [],
+      "repo": "hono",
+      "sha": "93fc250d8b4df58ea542cb945171de8013d5e6d5",
+      "source": "advisory fix (GHSA-8j4g-w8fx-2239)",
+      "subject": "Merge commit from fork",
+      "verdict": "bug"
+    },
+    {
+      "author": "Ishaan Samantray",
+      "date": "2026-07-12",
+      "evidence": "The message says the built regex had no boundary after the param name, so :id matched inside :idType; the fix adds (?=/|$).",
+      "kind": "anchoring",
+      "permalink": "https://github.com/honojs/hono/commit/653025e5c3a5eaf3b0e50d338250f601d7a5e56a",
+      "prs": [
+        5096
+      ],
+      "repo": "hono",
+      "sha": "653025e5c3a5eaf3b0e50d338250f601d7a5e56a",
+      "source": "keyword",
+      "subject": "fix(client): replaceUrlParam should not match a param that prefixes another (#5096)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Yusuke Wada",
+      "date": "2026-07-01",
+      "evidence": "Content-Type matching was case-sensitive; the fix adds the i flag to three regexes.",
+      "kind": "flags",
+      "permalink": "https://github.com/honojs/hono/commit/b20d4225c9aa9e615717ca74e437852cc9fd5b94",
+      "prs": [
+        5067
+      ],
+      "repo": "hono",
+      "sha": "b20d4225c9aa9e615717ca74e437852cc9fd5b94",
+      "source": "keyword",
+      "subject": "fix(utils/body,validator): normalize Content-Type media type for case-insensitive matching (#5067)",
+      "verdict": "bug"
+    },
+    {
+      "author": "francisjohnjohnston-web",
+      "date": "2026-05-24",
+      "evidence": "replace(/\\\\/, '/') replaced only the first backslash; the fix adds g.",
+      "kind": "flags",
+      "permalink": "https://github.com/honojs/hono/commit/82dad6297c90c33c41bf48b4530509a21588ad06",
+      "prs": [
+        4962
+      ],
+      "repo": "hono",
+      "sha": "82dad6297c90c33c41bf48b4530509a21588ad06",
+      "source": "keyword",
+      "subject": "fix(serve-static): normalize all backslashes in file paths, not just the first (#4962)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Hiển Đào Vinh",
+      "date": "2026-04-23",
+      "evidence": "-+(BEGIN|END).* was greedy, so on a single-line PEM key it removed the key itself; the fix stops at the closing dashes.",
+      "kind": "matching",
+      "permalink": "https://github.com/honojs/hono/commit/18fe604c8cefc2628240651b1af219692e1918c1",
+      "prs": [
+        4889
+      ],
+      "repo": "hono",
+      "sha": "18fe604c8cefc2628240651b1af219692e1918c1",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(jwt): support single-line PEM keys (#4889)",
+      "verdict": "bug"
+    },
+    {
+      "author": "otoneko.",
+      "date": "2026-03-13",
+      "evidence": "The bearer-auth prefix option was interpolated into a RegExp without escaping its metacharacters.",
+      "kind": "escaping",
+      "permalink": "https://github.com/honojs/hono/commit/0c0bf8d789949d69d4e5bea244c468d2c7d9986b",
+      "prs": [
+        4750
+      ],
+      "repo": "hono",
+      "sha": "0c0bf8d789949d69d4e5bea244c468d2c7d9986b",
+      "source": "keyword",
+      "subject": "fix(bearer-auth): escape regex metacharacters in bearer auth prefix option (#4750)",
+      "verdict": "bug"
+    },
+    {
+      "author": "EdamAmex",
+      "date": "2026-03-06",
+      "evidence": "The message says the regex split in parseAccept was replaced to mitigate ReDoS; the old regex had a lookahead over (?:[^\"]*\"){2})*.",
+      "kind": "redos",
+      "permalink": "https://github.com/honojs/hono/commit/50869562980628b2984f73e064bb80691e5286bc",
+      "prs": [
+        4758
+      ],
+      "repo": "hono",
+      "sha": "50869562980628b2984f73e064bb80691e5286bc",
+      "source": "keyword",
+      "subject": "fix(accept): replace regex split to mitigate ReDoS (#4758)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Yusuke Wada",
+      "date": "2026-01-27",
+      "evidence": "IPV4_REGEX accepted octets above 255 ([0-9]{0,3}); the fix validates the octet range (an advisory fix merged from a fork).",
+      "kind": "matching",
+      "permalink": "https://github.com/honojs/hono/commit/edbf6eea8e6c26a3937518d4ed91d8666edeec37",
+      "prs": [],
+      "repo": "hono",
+      "sha": "edbf6eea8e6c26a3937518d4ed91d8666edeec37",
+      "source": "keyword",
+      "subject": "Merge commit from fork",
+      "verdict": "bug"
+    },
+    {
+      "author": "Simon Köck",
+      "date": "2026-01-27",
+      "evidence": "Private responses were cached; the fix adds a Cache-Control regex check, the bug wasn't in a regex.",
+      "kind": "other",
+      "permalink": "https://github.com/honojs/hono/commit/12c511745b3f1e7a3f863a23ce5f921c7fa805d1",
+      "prs": [],
+      "repo": "hono",
+      "sha": "12c511745b3f1e7a3f863a23ce5f921c7fa805d1",
+      "source": "keyword",
+      "subject": "Merge commit from fork",
+      "verdict": "other bug"
+    },
+    {
+      "author": "ryu",
+      "date": "2025-10-24",
+      "evidence": "The request-id validation regex rejected =.",
+      "kind": "matching",
+      "permalink": "https://github.com/honojs/hono/commit/52161170e83298fc3d13312bfceba3992916bfa2",
+      "prs": [
+        4478
+      ],
+      "repo": "hono",
+      "sha": "52161170e83298fc3d13312bfceba3992916bfa2",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(request-id): validation accepts `=` (#4478)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Matthias Feist",
+      "date": "2025-10-23",
+      "evidence": "The binary-content regex treated Microsoft Office types (which contain xml) as text.",
+      "kind": "matching",
+      "permalink": "https://github.com/honojs/hono/commit/253ec2857a083595e52a446694923645084e9ecd",
+      "prs": [
+        4469
+      ],
+      "repo": "hono",
+      "sha": "253ec2857a083595e52a446694923645084e9ecd",
+      "source": "keyword",
+      "subject": "fix(aws-lambda): serve microsoft office files as binary in lambda handler (#4469)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Taku Amano",
+      "date": "2025-10-13",
+      "evidence": "Refactors PreparedRegExpRouter.",
+      "kind": "refactor",
+      "permalink": "https://github.com/honojs/hono/commit/ff715fca4bd50d6bf16ee8149f79a7394543604d",
+      "prs": [
+        4456
+      ],
+      "repo": "hono",
+      "sha": "ff715fca4bd50d6bf16ee8149f79a7394543604d",
+      "source": "keyword",
+      "subject": "refactor:  internal structure of `PreparedRegExpRouter` for optimization and added tests (#4456)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Yusuke Wada",
+      "date": "2025-08-15",
+      "evidence": "/\\/index$/ didn't match a URL with a query string; the fix uses a lookahead for ? or the end.",
+      "kind": "anchoring",
+      "permalink": "https://github.com/honojs/hono/commit/6b19b5e365979eb085809a57d32476bfb813d4ac",
+      "prs": [
+        4352
+      ],
+      "repo": "hono",
+      "sha": "6b19b5e365979eb085809a57d32476bfb813d4ac",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(client): handle query parameters in `removeIndexString` (#4352)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Chris Sainty",
+      "date": "2025-03-05",
+      "evidence": "Short-circuits a regex.",
+      "kind": "performance",
+      "permalink": "https://github.com/honojs/hono/commit/7d27d74e7c5af512b01c972e3f9002725da0e7d3",
+      "prs": [
+        3974
+      ],
+      "repo": "hono",
+      "sha": "7d27d74e7c5af512b01c972e3f9002725da0e7d3",
+      "source": "keyword",
+      "subject": "perf(utils/url): Short circuit the regex in checkOptionalParameter (#3974)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Moritz Eck",
+      "date": "2024-11-24",
+      "evidence": "Adds a CSP nonce to the style regex.",
+      "kind": "feature",
+      "permalink": "https://github.com/honojs/hono/commit/bfc190f72573379565f6fab3f290e657f5778044",
+      "prs": [
+        3685
+      ],
+      "repo": "hono",
+      "sha": "bfc190f72573379565f6fab3f290e657f5778044",
+      "source": "keyword",
+      "subject": "feat(css): add CSP nonce to hono/css related style and script tags (#3685)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Ernest Badu",
+      "date": "2024-08-17",
+      "evidence": "The multipart regex required a space before boundary=.",
+      "kind": "matching",
+      "permalink": "https://github.com/honojs/hono/commit/81a1f07d4bd0c7115f7cdbe74f1c731bfd3e5788",
+      "prs": [
+        3286
+      ],
+      "repo": "hono",
+      "sha": "81a1f07d4bd0c7115f7cdbe74f1c731bfd3e5788",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(validator): support multipart headers without a space separating boundary (#3286)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Yusuke Wada",
+      "date": "2024-07-28",
+      "evidence": "The JSON content-type regex ended at json$, so application/json with a charset parameter was rejected.",
+      "kind": "anchoring",
+      "permalink": "https://github.com/honojs/hono/commit/cdd48f4fd45633bf9e04a474c3c0d696c365e592",
+      "prs": [
+        3199
+      ],
+      "repo": "hono",
+      "sha": "cdd48f4fd45633bf9e04a474c3c0d696c365e592",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(validator): support `application/json` with a charset (#3199)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Gaspard Wierzbinski",
+      "date": "2024-07-28",
+      "evidence": "The multipart boundary regex rejected boundaries with double quotes.",
+      "kind": "matching",
+      "permalink": "https://github.com/honojs/hono/commit/0417830fe9f82430b53073a443930a4e9e052398",
+      "prs": [
+        3195
+      ],
+      "repo": "hono",
+      "sha": "0417830fe9f82430b53073a443930a4e9e052398",
+      "source": "keyword",
+      "subject": "fix(validator): Add double quotation marks to multipart checker regex (#3195)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Yusuke Wada",
+      "date": "2024-06-06",
+      "evidence": "The extension regex rejected suffixes with - and _.",
+      "kind": "matching",
+      "permalink": "https://github.com/honojs/hono/commit/cb55866ab8ca633ffb0ca00cb863e8aee951f7ae",
+      "prs": [
+        2910
+      ],
+      "repo": "hono",
+      "sha": "cb55866ab8ca633ffb0ca00cb863e8aee951f7ae",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(filepath): allow suffix includes `-` and `_` (#2910)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Balint Orosz",
+      "date": "2024-05-29",
+      "evidence": "The JSON subtype class lacked ., so application/vnd.api+json wasn't treated as JSON.",
+      "kind": "matching",
+      "permalink": "https://github.com/honojs/hono/commit/bc39c3b8977863136065c4a29fe6dbe41d113cae",
+      "prs": [
+        2855
+      ],
+      "repo": "hono",
+      "sha": "bc39c3b8977863136065c4a29fe6dbe41d113cae",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(validator): support json api header (#2855)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Moritz Rebbert",
+      "date": "2024-05-09",
+      "evidence": "Accepts JSON subtypes.",
+      "kind": "feature",
+      "permalink": "https://github.com/honojs/hono/commit/aebaa2846228eea30a1787cde01a3d2e25fc803f",
+      "prs": [
+        2634
+      ],
+      "repo": "hono",
+      "sha": "aebaa2846228eea30a1787cde01a3d2e25fc803f",
+      "source": "keyword",
+      "subject": "feat(validator): check for json subtypes in validator (#2634)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Taku Amano",
+      "date": "2024-04-18",
+      "evidence": "The event-name regex's lookbehind wasn't supported by iOS Safari 16.3; the fix rewrites it without one.",
+      "kind": "engine compatibility",
+      "permalink": "https://github.com/honojs/hono/commit/68cabdef27e4369118b1283694f41be0dda8602a",
+      "prs": [
+        2524
+      ],
+      "repo": "hono",
+      "sha": "68cabdef27e4369118b1283694f41be0dda8602a",
+      "source": "keyword",
+      "subject": "fix(jsx/dom): remove lookbehind assertion in event regexp (#2524)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Yusuke Wada",
+      "date": "2024-02-14",
+      "evidence": "The path-splitting regexes broke on a {n,m} quantifier inside a param's regex.",
+      "kind": "matching",
+      "permalink": "https://github.com/honojs/hono/commit/fd32be10c6cabc5143322c1cac5d296d055c74fa",
+      "prs": [
+        2209
+      ],
+      "repo": "hono",
+      "sha": "fd32be10c6cabc5143322c1cac5d296d055c74fa",
+      "source": "keyword",
+      "subject": "fix(router): LinearRouter and PatternRouter support regexp quantifiers (#2209)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Fukui",
+      "date": "2024-02-13",
+      "evidence": "replaceUrlParam's regex didn't handle a length-limit quantifier in the param pattern.",
+      "kind": "matching",
+      "permalink": "https://github.com/honojs/hono/commit/13b58556c5bbc872de554df816fed9771ad0b861",
+      "prs": [
+        2193
+      ],
+      "repo": "hono",
+      "sha": "13b58556c5bbc872de554df816fed9771ad0b861",
+      "source": "keyword",
+      "subject": "fix(client): Fix regex pattern with length limit at replaceUrlParam (#2193)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Elias Brange",
+      "date": "2023-12-06",
+      "evidence": "The svg content-type alternative lacked .*, so image/svg+xml with parameters wasn't treated as text.",
+      "kind": "matching",
+      "permalink": "https://github.com/honojs/hono/commit/521db649b2fcc724270c2f747ff81f72ae7ccc74",
+      "prs": [
+        1788
+      ],
+      "repo": "hono",
+      "sha": "521db649b2fcc724270c2f747ff81f72ae7ccc74",
+      "source": "keyword",
+      "subject": "fix: add missing tail to svg regex (#1788)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Yusuke Wada",
+      "date": "2023-11-03",
+      "evidence": "The path regexes only handled forward slashes; the fix adds backslashes (and a replace without g, fixed later by 82dad6297c).",
+      "kind": "matching",
+      "permalink": "https://github.com/honojs/hono/commit/48dc87dfd542b9b8f1a442c2d0abab5d13ed4a3b",
+      "prs": [
+        1642
+      ],
+      "repo": "hono",
+      "sha": "48dc87dfd542b9b8f1a442c2d0abab5d13ed4a3b",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(utils/filepath): filepath supports Windows (#1642)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Yusuke Wada",
+      "date": "2023-07-29",
+      "evidence": "Uses a regex instead of indexOf.",
+      "kind": "performance",
+      "permalink": "https://github.com/honojs/hono/commit/e851e9bd82428819c9e0344fb1a2d9cde6cb01b9",
+      "prs": [
+        1276
+      ],
+      "repo": "hono",
+      "sha": "e851e9bd82428819c9e0344fb1a2d9cde6cb01b9",
+      "source": "keyword",
+      "subject": "perf(utils/url): use regexp instead of `indexOf()` (#1276)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Codinak",
+      "date": "2023-07-26",
+      "evidence": "The HTML escape regex [&<>\"] didn't include the single quote (a vulnerability fix).",
+      "kind": "matching",
+      "permalink": "https://github.com/honojs/hono/commit/1495f8b41b4a8f750186a17d56c61f13de91fb3b",
+      "prs": [
+        1266
+      ],
+      "repo": "hono",
+      "sha": "1495f8b41b4a8f750186a17d56c61f13de91fb3b",
+      "source": "keyword",
+      "subject": "fix(jsx): escapeToBuffer vulnerability (#1266)",
+      "verdict": "bug"
+    },
+    {
+      "author": "flow",
+      "date": "2023-07-02",
+      "evidence": "replaceUrlParam's regex didn't skip a param's {regex} part.",
+      "kind": "matching",
+      "permalink": "https://github.com/honojs/hono/commit/d6f4d1a501e6aa72bcd0d249ef9e7452e1be9336",
+      "prs": [
+        1214
+      ],
+      "repo": "hono",
+      "sha": "d6f4d1a501e6aa72bcd0d249ef9e7452e1be9336",
+      "source": "keyword",
+      "subject": "Fix replaceUrlParam to ignore regexp in path (#1214)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Yusuke Wada",
+      "date": "2023-03-13",
+      "evidence": "(^.+) required a non-empty base, so a root-level optional parameter didn't match.",
+      "kind": "matching",
+      "permalink": "https://github.com/honojs/hono/commit/948ca6a3b51adc2ef10b680d37619ebf2b569fb1",
+      "prs": [
+        975
+      ],
+      "repo": "hono",
+      "sha": "948ca6a3b51adc2ef10b680d37619ebf2b569fb1",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(route): support a root-level optional parameter (#975)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Taku Amano",
+      "date": "2022-06-02",
+      "evidence": "Performance tuning.",
+      "kind": "performance",
+      "permalink": "https://github.com/honojs/hono/commit/9da10ac44ba01b1c9f058a9deae6c94f56bbaf12",
+      "prs": [
+        292
+      ],
+      "repo": "hono",
+      "sha": "9da10ac44ba01b1c9f058a9deae6c94f56bbaf12",
+      "source": "keyword",
+      "subject": "perf: Various performance tuning (#292)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Yusuke Wada",
+      "date": "2022-05-30",
+      "evidence": "Caches a regex result.",
+      "kind": "performance",
+      "permalink": "https://github.com/honojs/hono/commit/eaef358debad34125be0dacf2692c859a4f84dcd",
+      "prs": [
+        284
+      ],
+      "repo": "hono",
+      "sha": "eaef358debad34125be0dacf2692c859a4f84dcd",
+      "source": "keyword",
+      "subject": "perf(util): cache regex result for URL path(s) (#284)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Taku Amano",
+      "date": "2022-02-18",
+      "evidence": "Caches compiled RegExp objects.",
+      "kind": "performance",
+      "permalink": "https://github.com/honojs/hono/commit/e53873f0a1a4f1c563819de5a72b43b3262ff226",
+      "prs": [
+        108
+      ],
+      "repo": "hono",
+      "sha": "e53873f0a1a4f1c563819de5a72b43b3262ff226",
+      "source": "keyword",
+      "subject": "perf: Optimize router (#108)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "btea",
+      "date": "2026-09-22",
+      "evidence": "(?!\\s+type) also skipped imports whose binding merely starts with type (typeorm); the fix adds \\b.",
+      "kind": "anchoring",
+      "permalink": "https://github.com/vitejs/vite/commit/39330f489a0ae08923557f0ce10a307d6662a3f5",
+      "prs": [
+        23540
+      ],
+      "repo": "vite",
+      "sha": "39330f489a0ae08923557f0ce10a307d6662a3f5",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(optimizer): don't skip imports whose binding starts with type (#23540)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Ngo Quoc Viet",
+      "date": "2026-09-01",
+      "evidence": "The srcset descriptor group required a word character first, so densities like .5x weren't parsed.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/b50e1b4a3d66128a4076e19769b2e29657985516",
+      "prs": [
+        23346
+      ],
+      "repo": "vite",
+      "sha": "b50e1b4a3d66128a4076e19769b2e29657985516",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(utils): handle dot in srcset density descriptor (#23346)",
+      "verdict": "bug"
+    },
+    {
+      "author": "btea",
+      "date": "2026-08-17",
+      "evidence": "Moves inline regex literals into named constants.",
+      "kind": "refactor",
+      "permalink": "https://github.com/vitejs/vite/commit/5c1c6c609718303202832f706884192e1f1e9223",
+      "prs": [
+        22964
+      ],
+      "repo": "vite",
+      "sha": "5c1c6c609718303202832f706884192e1f1e9223",
+      "source": "keyword",
+      "subject": "refactor: use named regex constants over inline literals (#22964)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Jawad Ali",
+      "date": "2026-08-13",
+      "evidence": "escapedDotRE was /(?<!\\\\)\\\\./ with an unescaped dot, so it matched a backslash before any character; the fix escapes the dot.",
+      "kind": "escaping",
+      "permalink": "https://github.com/vitejs/vite/commit/dcf88bd2ad2b1a8845f9029587cc8c825e382d42",
+      "prs": [
+        23249
+      ],
+      "repo": "vite",
+      "sha": "dcf88bd2ad2b1a8845f9029587cc8c825e382d42",
+      "source": "keyword",
+      "subject": "fix(define): fix match escaped dots to support $-prefixed define keys (#23249)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Dunqing",
+      "date": "2026-07-14",
+      "evidence": "The block-node regex lacked SwitchStatement, so switch-case declarations were scoped to the function.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/b59a73f76f5557492d83d097bb33b3dd02f27d51",
+      "prs": [
+        22893
+      ],
+      "repo": "vite",
+      "sha": "b59a73f76f5557492d83d097bb33b3dd02f27d51",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(ssr): scope switch-case declarations to the switch, not the function (#22893)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Alexander Lichter",
+      "date": "2026-07-03",
+      "evidence": "#22848 resolves #22844: the anchored import-only regex backtracked; it's replaced by a sticky tokenizer regex.",
+      "kind": "redos",
+      "permalink": "https://github.com/vitejs/vite/commit/b5868c01a124d345664450aaebd677bfba964c05",
+      "prs": [
+        22848
+      ],
+      "repo": "vite",
+      "sha": "b5868c01a124d345664450aaebd677bfba964c05",
+      "source": "keyword",
+      "subject": "fix(html): avoid backtracking in import-only check (#22848)",
+      "verdict": "bug"
+    },
+    {
+      "author": "翠",
+      "date": "2026-06-10",
+      "evidence": "The modulepreload regex required a self-closing />.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/e399c89a7decff73ff42a4a01679ecc235ce6845",
+      "prs": [
+        21409
+      ],
+      "repo": "vite",
+      "sha": "e399c89a7decff73ff42a4a01679ecc235ce6845",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(html): insert import map before modulepreload that is not self-close tag (#21409)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Lucas Garron",
+      "date": "2026-05-11",
+      "evidence": "Message wording; the regex lines are test assertions.",
+      "kind": "other",
+      "permalink": "https://github.com/vitejs/vite/commit/b675c7b6697423275ad9dd521d3ce7c8679761a0",
+      "prs": [
+        22400
+      ],
+      "repo": "vite",
+      "sha": "b675c7b6697423275ad9dd521d3ce7c8679761a0",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: refer to `rolldownOptions` instead of deprecated `rollupOptions` in messages (#22400)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Il Harper",
+      "date": "2026-03-19",
+      "evidence": "esRE only matched four-digit years, so build.target es6 failed.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/5fcce46a609bc3e3c600810918626b5fc8f16448",
+      "prs": [
+        21933
+      ],
+      "repo": "vite",
+      "sha": "5fcce46a609bc3e3c600810918626b5fc8f16448",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(css): lightningcss minify failed when `build.target: 'es6'` (#21933)",
+      "verdict": "bug"
+    },
+    {
+      "author": "o-m12a",
+      "date": "2026-03-16",
+      "evidence": "#21800 fixes #21696: filter regexes with .+ and the s flag were slow on large files; the fix uses precise regexes.",
+      "kind": "redos",
+      "permalink": "https://github.com/vitejs/vite/commit/dbe41bddb9db3563c21ae9ce0ebc310e8b8878c9",
+      "prs": [
+        21800
+      ],
+      "repo": "vite",
+      "sha": "dbe41bddb9db3563c21ae9ce0ebc310e8b8878c9",
+      "source": "keyword",
+      "subject": "fix: use precise regexes for transform filter to avoid backtracking (#21800)",
+      "verdict": "bug"
+    },
+    {
+      "author": "翠",
+      "date": "2026-02-10",
+      "evidence": "The IIFE helper regex didn't match a nested name assignment.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/5003de6253ffdb23d1a52b1b5e06281d34f3a6ec",
+      "prs": [
+        21606
+      ],
+      "repo": "vite",
+      "sha": "5003de6253ffdb23d1a52b1b5e06281d34f3a6ec",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(lib): CSS injection point error with nested name IIFE output (#21606)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Copilot",
+      "date": "2025-12-22",
+      "evidence": "The worker regex didn't allow a trailing comma inside new URL(...).",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/4a472418c02a0821900678778752c2d361bae3bd",
+      "prs": [
+        21325
+      ],
+      "repo": "vite",
+      "sha": "4a472418c02a0821900678778752c2d361bae3bd",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(worker): handle `new Worker(..., new URL(import.meta.url))` with trailing comma (#21325)",
+      "verdict": "bug"
+    },
+    {
+      "author": "翠",
+      "date": "2025-10-14",
+      "evidence": "The helper-injection regex didn't match esbuild 0.25.9's parenthesised function.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/446eb386329ef682d614c77958a542f2dc222880",
+      "prs": [
+        20906
+      ],
+      "repo": "vite",
+      "sha": "446eb386329ef682d614c77958a542f2dc222880",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(esbuild): inject esbuild helpers correctly for esbuild 0.25.9+ (#20906)",
+      "verdict": "bug"
+    },
+    {
+      "author": "ia",
+      "date": "2025-10-02",
+      "evidence": "The css url() regex didn't handle backslash escapes inside unquoted urls.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/24a61a3f5404279e91f7ceebf7449a5e874f9d56",
+      "prs": [
+        20847
+      ],
+      "repo": "vite",
+      "sha": "24a61a3f5404279e91f7ceebf7449a5e874f9d56",
+      "source": "keyword",
+      "subject": "fix(css): improve url escape characters handling (#20847)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Copilot",
+      "date": "2025-08-19",
+      "evidence": "The new URL(..., import.meta.url) filter used . without the s flag, so multiline expressions weren't matched.",
+      "kind": "flags",
+      "permalink": "https://github.com/vitejs/vite/commit/9ccf142764d48292aa33e5ca6f020a7d55b97f61",
+      "prs": [
+        20644
+      ],
+      "repo": "vite",
+      "sha": "9ccf142764d48292aa33e5ca6f020a7d55b97f61",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: support multiline new URL(..., import.meta.url) expressions (#20644)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Vladimir",
+      "date": "2025-07-22",
+      "evidence": "The file:// regex removed only one slash, which broke Windows paths.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/1c9cb493f0467c463113d301b00ce07cbe4b6f58",
+      "prs": [
+        20449
+      ],
+      "repo": "vite",
+      "sha": "1c9cb493f0467c463113d301b00ce07cbe4b6f58",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(module-runner): normalize file:// on windows (#20449)",
+      "verdict": "bug"
+    },
+    {
+      "author": "翠",
+      "date": "2025-06-06",
+      "evidence": "The dynamic import regex mishandled .then(m => m.a).",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/7b7410abab7c95880d943e46bd1a16dcb1a893fc",
+      "prs": [
+        20117
+      ],
+      "repo": "vite",
+      "sha": "7b7410abab7c95880d943e46bd1a16dcb1a893fc",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: handle dynamic import with `.then(m => m.a)` (#20117)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Max Patiiuk",
+      "date": "2025-04-04",
+      "evidence": "Issue #19213: query regexes required ? and missed &commonjs-proxy and &html-proxy.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/f530a72246ec8e73b1f2ba767f6c108e9ac9712a",
+      "prs": [
+        19213,
+        19767
+      ],
+      "repo": "vite",
+      "sha": "f530a72246ec8e73b1f2ba767f6c108e9ac9712a",
+      "source": "keyword",
+      "subject": "fix(dev): make query selector regexes more inclusive (fix #19213) (#19767)",
+      "verdict": "bug"
+    },
+    {
+      "author": "翠 / green",
+      "date": "2025-03-18",
+      "evidence": "The image-set regex required whitespace after a comma.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/d0d4c66bd539a5232005ac7ad63ec19f0794f2a5",
+      "prs": [
+        19661
+      ],
+      "repo": "vite",
+      "sha": "d0d4c66bd539a5232005ac7ad63ec19f0794f2a5",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(css): parse image-set without space after comma correctly (#19661)",
+      "verdict": "bug"
+    },
+    {
+      "author": "翠 / green",
+      "date": "2025-02-03",
+      "evidence": "A warning message; the regex is a test assertion.",
+      "kind": "other",
+      "permalink": "https://github.com/vitejs/vite/commit/b7aba0bc925f6d672bbb6a1e6c8c5c123a3bef55",
+      "prs": [
+        19312
+      ],
+      "repo": "vite",
+      "sha": "b7aba0bc925f6d672bbb6a1e6c8c5c123a3bef55",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(resolve): warn if node-like builtin was imported when `resolve.builtin` is empty (#19312)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Adam Skoufis",
+      "date": "2025-01-24",
+      "evidence": "structuredClone of RegExp config values; the fix clones with new RegExp, not a pattern bug.",
+      "kind": "other",
+      "permalink": "https://github.com/vitejs/vite/commit/56ad2bef0353a4d00cd18789de7f4e7e5329d663",
+      "prs": [
+        19245,
+        18875,
+        19247
+      ],
+      "repo": "vite",
+      "sha": "56ad2bef0353a4d00cd18789de7f4e7e5329d663",
+      "source": "keyword",
+      "subject": "fix(utils): clone `RegExp` values with `new RegExp` instead of `structuredClone` (fix #19245, fix #18875) (#19247)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Yuri",
+      "date": "2025-01-23",
+      "evidence": "Adds wasm to the compressible assets regex.",
+      "kind": "feature",
+      "permalink": "https://github.com/vitejs/vite/commit/ce84142110584eadfccbd6ce9319573358af31a6",
+      "prs": [
+        19085
+      ],
+      "repo": "vite",
+      "sha": "ce84142110584eadfccbd6ce9319573358af31a6",
+      "source": "keyword",
+      "subject": "feat(reporter): add `wasm` to the compressible assets regex (#19085)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "翠 / green",
+      "date": "2024-12-05",
+      "evidence": "The bundle filter didn't exclude # (imports field) specifiers.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/2b5926a0e79ce47d22536d38eed2629d326caca0",
+      "prs": [
+        18887
+      ],
+      "repo": "vite",
+      "sha": "2b5926a0e79ce47d22536d38eed2629d326caca0",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(config): bundle files referenced with imports field (#18887)",
+      "verdict": "bug"
+    },
+    {
+      "author": "翠 / green",
+      "date": "2024-11-06",
+      "evidence": "Updates a test's filename regex.",
+      "kind": "test",
+      "permalink": "https://github.com/vitejs/vite/commit/dd25c1ab5d5510b955fa24830bc223cacc855560",
+      "prs": [
+        18593
+      ],
+      "repo": "vite",
+      "sha": "dd25c1ab5d5510b955fa24830bc223cacc855560",
+      "source": "keyword",
+      "subject": "test: update filename regex (#18593)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "smeng9",
+      "date": "2024-10-30",
+      "evidence": "The url() regex rebased @import url(...) in Less.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/aec5fdd72e3aeb2aa26796001b98f3f330be86d1",
+      "prs": [
+        17857
+      ],
+      "repo": "vite",
+      "sha": "aec5fdd72e3aeb2aa26796001b98f3f330be86d1",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(less): prevent rebasing `@import url(...)` (#17857)",
+      "verdict": "bug"
+    },
+    {
+      "author": "asivery",
+      "date": "2024-10-29",
+      "evidence": "externalRE only treated http and https URLs as external.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/a0336bd5197bb4427251be4c975e30fb596c658f",
+      "prs": [
+        17369
+      ],
+      "repo": "vite",
+      "sha": "a0336bd5197bb4427251be4c975e30fb596c658f",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: consider URLs with any protocol to be external (#17369)",
+      "verdict": "bug"
+    },
+    {
+      "author": "翠 / green",
+      "date": "2024-10-21",
+      "evidence": "The function-call regex didn't allow a namespace dot.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/dbb260499f894d495bcff3dcdf5635d015a2f563",
+      "prs": [
+        18414
+      ],
+      "repo": "vite",
+      "sha": "dbb260499f894d495bcff3dcdf5635d015a2f563",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(css): don't transform sass function calls with namespace (#18414)",
+      "verdict": "bug"
+    },
+    {
+      "author": "btea",
+      "date": "2024-09-09",
+      "evidence": "Removes unnecessary escapes.",
+      "kind": "lint",
+      "permalink": "https://github.com/vitejs/vite/commit/8062d36773cafaec98196965d33d79887e58f437",
+      "prs": [
+        18044
+      ],
+      "repo": "vite",
+      "sha": "8062d36773cafaec98196965d33d79887e58f437",
+      "source": "keyword",
+      "subject": "refactor: remove unnecessary escape (#18044)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Bjorn Lu",
+      "date": "2024-07-29",
+      "evidence": "Removes unneeded capture groups and a g flag for performance.",
+      "kind": "performance",
+      "permalink": "https://github.com/vitejs/vite/commit/952bae3efcbd871fc3df5b1947060de7ebdafa36",
+      "prs": [
+        17789
+      ],
+      "repo": "vite",
+      "sha": "952bae3efcbd871fc3df5b1947060de7ebdafa36",
+      "source": "keyword",
+      "subject": "perf: improve regex performance (#17789)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Bjorn Lu",
+      "date": "2024-07-15",
+      "evidence": "The preload tree-shaking regex didn't handle nested braces.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/4be96b48bca30a692eb528b0b43a27bdc440e811",
+      "prs": [
+        17687
+      ],
+      "repo": "vite",
+      "sha": "4be96b48bca30a692eb528b0b43a27bdc440e811",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(build): skip preload treeshaking for nested braces (#17687)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Bjorn Lu",
+      "date": "2024-06-14",
+      "evidence": "The preload tree-shaking regex matched destructuring with =.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/6ced135c6fc9367f8d4f8207666e208f90547af5",
+      "prs": [
+        17480
+      ],
+      "repo": "vite",
+      "sha": "6ced135c6fc9367f8d4f8207666e208f90547af5",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(build): preload treeshaking ignore equal (#17480)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Bjorn Lu",
+      "date": "2024-06-14",
+      "evidence": "The preload tree-shaking regex mishandled braces in .then callbacks.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/d355568e8d2dbc30b94b7d7680943f7db713ddc4",
+      "prs": [
+        17479
+      ],
+      "repo": "vite",
+      "sha": "d355568e8d2dbc30b94b7d7680943f7db713ddc4",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(build): handle preload treeshaking for braces (#17479)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Bjorn Lu",
+      "date": "2024-06-14",
+      "evidence": "The preload tree-shaking regex mishandled commas; the rewrite de-captures groups, and the code reading the match moves from match[5] to match[4].",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/3e2707122033a5be074d88dbeb244526dee85bb9",
+      "prs": [
+        17472
+      ],
+      "repo": "vite",
+      "sha": "3e2707122033a5be074d88dbeb244526dee85bb9",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(build): handle preload treeshaking for commas (#17472)",
+      "verdict": "bug"
+    },
+    {
+      "author": "MattPeng",
+      "date": "2024-05-13",
+      "evidence": "The greedy .* in SystemJSWrapRE matched past the first wrapper; the fix makes it lazy.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/6583ad25a1333b80bfeb6829e6034266ab9bfc91",
+      "prs": [
+        16633
+      ],
+      "repo": "vite",
+      "sha": "6583ad25a1333b80bfeb6829e6034266ab9bfc91",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(build): make SystemJSWrapRE match lazy (#16633)",
+      "verdict": "bug"
+    },
+    {
+      "author": "이채준 - CJ Lee",
+      "date": "2024-05-08",
+      "evidence": "Log truncation; the split regex is exported and gains a g flag, which split ignores.",
+      "kind": "other",
+      "permalink": "https://github.com/vitejs/vite/commit/b0b839accc88d8b3326733a94f76cb7c527fdb06",
+      "prs": [
+        16581
+      ],
+      "repo": "vite",
+      "sha": "b0b839accc88d8b3326733a94f76cb7c527fdb06",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(logger): truncate log over 5000 characters long (#16581)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Casey Carroll",
+      "date": "2024-03-17",
+      "evidence": "srcset splitting broke on commas inside query parameters.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/50caf673f635f5a77f4cd72297c40fb4d77ead9b",
+      "prs": [
+        16081
+      ],
+      "repo": "vite",
+      "sha": "50caf673f635f5a77f4cd72297c40fb4d77ead9b",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(assets): avoid splitting `,` inside query parameter of image URI in srcset property (#16081)",
+      "verdict": "bug"
+    },
+    {
+      "author": "MAJED",
+      "date": "2024-02-21",
+      "evidence": "Removes an unnecessary s flag.",
+      "kind": "performance",
+      "permalink": "https://github.com/vitejs/vite/commit/8dc1b731463bfa5c2cb0c159b98050b55377581c",
+      "prs": [
+        15766
+      ],
+      "repo": "vite",
+      "sha": "8dc1b731463bfa5c2cb0c159b98050b55377581c",
+      "source": "keyword",
+      "subject": "perf: remove unnecessary regex s modifier (#15766)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "patak",
+      "date": "2024-01-16",
+      "evidence": "Simplifies a regex.",
+      "kind": "performance",
+      "permalink": "https://github.com/vitejs/vite/commit/644d120248bbde6ed594b798092a7b5f6d7e58c5",
+      "prs": [
+        15590
+      ],
+      "repo": "vite",
+      "sha": "644d120248bbde6ed594b798092a7b5f6d7e58c5",
+      "source": "keyword",
+      "subject": "perf: simplify isHtmlProxy regex (#15590)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "이채준 - CJ Lee",
+      "date": "2023-12-30",
+      "evidence": "srcset splitting broke on commas inside base64 data URIs.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/8de7bd2b68db27b83d9484cc8d4e26436615168e",
+      "prs": [
+        15422
+      ],
+      "repo": "vite",
+      "sha": "8de7bd2b68db27b83d9484cc8d4e26436615168e",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(assets): avoid splitting `,` inside base64 value of `srcset` attribute (#15422)",
+      "verdict": "bug"
+    },
+    {
+      "author": "翠 / green",
+      "date": "2023-12-03",
+      "evidence": "Uses dedicated regex methods and the d flag.",
+      "kind": "refactor",
+      "permalink": "https://github.com/vitejs/vite/commit/0348137a2315fc288f0e915169c36947f69bba63",
+      "prs": [
+        15228
+      ],
+      "repo": "vite",
+      "sha": "0348137a2315fc288f0e915169c36947f69bba63",
+      "source": "keyword",
+      "subject": "refactor: use dedicated regex methods (#15228)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Bjorn Lu",
+      "date": "2023-11-14",
+      "evidence": "The overlay codeframe regex required whitespace before the line number.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/0b325bbd25c93c8e14fff157fc83ff39b3eb3dae",
+      "prs": [
+        14979
+      ],
+      "repo": "vite",
+      "sha": "0b325bbd25c93c8e14fff157fc83ff39b3eb3dae",
+      "source": "keyword",
+      "subject": "fix: relax overlay frame regex (#14979)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Bjorn Lu",
+      "date": "2023-10-31",
+      "evidence": "Builds a simpler regex for define checks.",
+      "kind": "performance",
+      "permalink": "https://github.com/vitejs/vite/commit/bd1553769b826f2bcd3100f2b603a2de7058ea26",
+      "prs": [
+        14788
+      ],
+      "repo": "vite",
+      "sha": "bd1553769b826f2bcd3100f2b603a2de7058ea26",
+      "source": "keyword",
+      "subject": "perf(define): create simple regex for checks (#14788)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Bjorn Lu",
+      "date": "2023-10-27",
+      "evidence": "External urls were rewritten in index.html; the word-character regex is renamed and loses its ^ as part of the fix.",
+      "kind": "other",
+      "permalink": "https://github.com/vitejs/vite/commit/d6d1ef156a33812f0723b8c3089ccbc3d316a3ab",
+      "prs": [
+        14774
+      ],
+      "repo": "vite",
+      "sha": "d6d1ef156a33812f0723b8c3089ccbc3d316a3ab",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(html): ignore rewrite external urls (#14774)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "翠 / green",
+      "date": "2023-10-09",
+      "evidence": "The helper-injection regex didn't match functions with parameters (named exports).",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/5004d004e7c86363a778b584ca3b94eb0b18950f",
+      "prs": [
+        14539
+      ],
+      "repo": "vite",
+      "sha": "5004d004e7c86363a778b584ca3b94eb0b18950f",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(lib): esbuild helper functions injection not working with named exports (#14539)",
+      "verdict": "bug"
+    },
+    {
+      "author": "宋铄运 (Alan Song)",
+      "date": "2023-08-25",
+      "evidence": "#14094 fixes #14065 (lib mode hanging on UMD builds): the helper-injection regexes are replaced by string manipulation.",
+      "kind": "redos",
+      "permalink": "https://github.com/vitejs/vite/commit/91a18c2f7da796ff8217417a4bf189ddda719895",
+      "prs": [
+        14094
+      ],
+      "repo": "vite",
+      "sha": "91a18c2f7da796ff8217417a4bf189ddda719895",
+      "source": "keyword",
+      "subject": "fix: use string manipulation instead of regex to inject esbuild helpers (#14094)",
+      "verdict": "bug"
+    },
+    {
+      "author": "patak",
+      "date": "2023-07-21",
+      "evidence": ".*? before \"use strict\" let the IIFE helper match too far.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/c89f6775fc058af3938e47d95d6e6e4c0f18ab34",
+      "prs": [
+        13909
+      ],
+      "repo": "vite",
+      "sha": "c89f6775fc058af3938e47d95d6e6e4c0f18ab34",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: constrain inject helpers for iife (#13909)",
+      "verdict": "bug"
+    },
+    {
+      "author": "sun0day",
+      "date": "2023-04-30",
+      "evidence": "The define placeholder regex mis-ended raw expression values; the fix requires a following , or }.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/8f4cf0752abd1bd51af6726f24ceeca47f6d5ba6",
+      "prs": [
+        13003
+      ],
+      "repo": "vite",
+      "sha": "8f4cf0752abd1bd51af6726f24ceeca47f6d5ba6",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(define): incorrect raw expression value type in build (#13003)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Stephen Randall",
+      "date": "2023-04-22",
+      "evidence": "Issue #12948: the net use regex required a status column.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/f781fc64b7c2d9569c91c51915b2623b601e8df1",
+      "prs": [
+        12948,
+        12949
+      ],
+      "repo": "vite",
+      "sha": "f781fc64b7c2d9569c91c51915b2623b601e8df1",
+      "source": "keyword",
+      "subject": "fix: status optional in windows network drive regex (fix: #12948) (#12949)",
+      "verdict": "bug"
+    },
+    {
+      "author": "patak",
+      "date": "2023-03-22",
+      "evidence": "Replaces regexes with startsWith and slice.",
+      "kind": "performance",
+      "permalink": "https://github.com/vitejs/vite/commit/debc6e2eaafedbf737e79d03023a5f4b9f307cc5",
+      "prs": [
+        12532
+      ],
+      "repo": "vite",
+      "sha": "debc6e2eaafedbf737e79d03023a5f4b9f307cc5",
+      "source": "keyword",
+      "subject": "perf: regex to startsWith/slice in utils (#12532)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "patak",
+      "date": "2023-03-22",
+      "evidence": "Regex performance changes.",
+      "kind": "performance",
+      "permalink": "https://github.com/vitejs/vite/commit/abf536f920c32db1b96f6b4cabb510281e5170f5",
+      "prs": [
+        12520
+      ],
+      "repo": "vite",
+      "sha": "abf536f920c32db1b96f6b4cabb510281e5170f5",
+      "source": "keyword",
+      "subject": "perf: more regex improvements (#12520)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "patak",
+      "date": "2023-03-22",
+      "evidence": "Removes a regex.",
+      "kind": "performance",
+      "permalink": "https://github.com/vitejs/vite/commit/10300499011af9165f9e6b02c1841835dc0b4fbc",
+      "prs": [
+        12502
+      ],
+      "repo": "vite",
+      "sha": "10300499011af9165f9e6b02c1841835dc0b4fbc",
+      "source": "keyword",
+      "subject": "perf: remove regex in ImportMetaURL plugins (#12502)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "patak",
+      "date": "2023-03-21",
+      "evidence": "Hoists regex literals to module constants for reuse.",
+      "kind": "performance",
+      "permalink": "https://github.com/vitejs/vite/commit/da4393671f7bc54e4957571641d1bded4a70fbd8",
+      "prs": [
+        12518
+      ],
+      "repo": "vite",
+      "sha": "da4393671f7bc54e4957571641d1bded4a70fbd8",
+      "source": "keyword",
+      "subject": "perf: reuse regex in plugins (#12518)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "patak",
+      "date": "2023-03-21",
+      "evidence": "Hoists a regex.",
+      "kind": "performance",
+      "permalink": "https://github.com/vitejs/vite/commit/137e63d8ec469fabfb2e626e53c0939d32a95809",
+      "prs": [
+        12500
+      ],
+      "repo": "vite",
+      "sha": "137e63d8ec469fabfb2e626e53c0939d32a95809",
+      "source": "keyword",
+      "subject": "perf: extract regex and use Map in data-uri plugin (#12500)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Anthony Fu",
+      "date": "2023-03-16",
+      "evidence": "The virtual-source regex didn't include virtual:.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/c4aa28fbcc479b2f18879a3f09a37a5d5f3a6c13",
+      "prs": [
+        12444
+      ],
+      "repo": "vite",
+      "sha": "c4aa28fbcc479b2f18879a3f09a37a5d5f3a6c13",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: add `virtual:` to virtual module source map ignore (#12444)",
+      "verdict": "bug"
+    },
+    {
+      "author": "sun0day",
+      "date": "2023-02-17",
+      "evidence": "Greedy .+ around amd put the UMD helper in the wrong place.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/86bc243f7e309e255a073d26b438bacaa59e1948",
+      "prs": [
+        11988
+      ],
+      "repo": "vite",
+      "sha": "86bc243f7e309e255a073d26b438bacaa59e1948",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(esbuild): umd helper insert into wrong position in lib mode (#11988)",
+      "verdict": "bug"
+    },
+    {
+      "author": "sun0day",
+      "date": "2023-02-01",
+      "evidence": "The helper regexes assumed minified output without whitespace.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/c895379862264ad40558341a5fc7cf9eb42578c4",
+      "prs": [
+        11882
+      ],
+      "repo": "vite",
+      "sha": "c895379862264ad40558341a5fc7cf9eb42578c4",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(esbuild): avoid polluting global namespace while minify is false (#11882)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Bjorn Lu",
+      "date": "2022-12-07",
+      "evidence": "The css lang regex had ($|\\\\?), an optional backslash, where \\? (a literal question mark) was meant.",
+      "kind": "escaping",
+      "permalink": "https://github.com/vitejs/vite/commit/a55d0b34400e3360c4100d05e422ae9cf10fa07b",
+      "prs": [
+        11237
+      ],
+      "repo": "vite",
+      "sha": "a55d0b34400e3360c4100d05e422ae9cf10fa07b",
+      "source": "keyword",
+      "subject": "fix(css): fix css lang regex (#11237)",
+      "verdict": "bug"
+    },
+    {
+      "author": "翠 / green",
+      "date": "2022-11-14",
+      "evidence": "Fixes #10900 (the UMD helper regex made vite build take about 12 minutes), together with many stylistic regex edits.",
+      "kind": "redos",
+      "permalink": "https://github.com/vitejs/vite/commit/fc007dfba2e0392bd29f7e6e2663ca910ed18a6b",
+      "prs": [
+        10905
+      ],
+      "repo": "vite",
+      "sha": "fc007dfba2e0392bd29f7e6e2663ca910ed18a6b",
+      "source": "keyword",
+      "subject": "perf: regexp perf issues, refactor regexp stylistic issues (#10905)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Mark Ladyshau",
+      "date": "2022-11-03",
+      "evidence": "Fixes #10689 (Maximum call stack size exceeded in the css plugin): (.|[\\r\\n])*? is replaced with an unrolled comment regex.",
+      "kind": "redos",
+      "permalink": "https://github.com/vitejs/vite/commit/51ed05915ae1fcebacd5bcebca76559a2b8e4473",
+      "prs": [
+        10689,
+        10751
+      ],
+      "repo": "vite",
+      "sha": "51ed05915ae1fcebacd5bcebca76559a2b8e4473",
+      "source": "keyword",
+      "subject": "perf: improve `multilineCommentsRE` regex (fix #10689) (#10751)",
+      "verdict": "bug"
+    },
+    {
+      "author": "patak",
+      "date": "2022-09-14",
+      "evidence": "The attribute-value regex drops its quote alternative; the message ('no quote on attrs') doesn't say what was wrong.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/f5412397524db100d07c68dad19f13eabe365b9a",
+      "prs": [
+        10117
+      ],
+      "repo": "vite",
+      "sha": "f5412397524db100d07c68dad19f13eabe365b9a",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: no quote on attrs (#10117)",
+      "verdict": "unclear"
+    },
+    {
+      "author": "Tal500",
+      "date": "2022-08-25",
+      "evidence": "Issue #9807: SystemJSWrapRE didn't match function ().",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/1ee0364c769daf069dcef829b1957714b99a0ef6",
+      "prs": [
+        9807,
+        9821
+      ],
+      "repo": "vite",
+      "sha": "1ee0364c769daf069dcef829b1957714b99a0ef6",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: `completeSystemWrapPlugin` captures `function ()` (fixes #9807) (#9821)",
+      "verdict": "bug"
+    },
+    {
+      "author": "翠 / green",
+      "date": "2022-08-10",
+      "evidence": "Issue #9521: skipRE required the extension at the end, so .json?import wasn't skipped.",
+      "kind": "anchoring",
+      "permalink": "https://github.com/vitejs/vite/commit/e45d95f864c76a00408b5f7d7e49a7503d78400f",
+      "prs": [
+        9521,
+        9610
+      ],
+      "repo": "vite",
+      "sha": "e45d95f864c76a00408b5f7d7e49a7503d78400f",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: json HMR (fixes #9521) (#9610)",
+      "verdict": "bug"
+    },
+    {
+      "author": "翠 / green",
+      "date": "2022-07-20",
+      "evidence": "The scanner filter lacked wasm.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/c616077fb8d969714dcbec5ed5ff803759d6a2f6",
+      "prs": [
+        9257
+      ],
+      "repo": "vite",
+      "sha": "c616077fb8d969714dcbec5ed5ff803759d6a2f6",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: scanner and optimizer should skip wasm (#9257)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Ben Holmes",
+      "date": "2022-06-29",
+      "evidence": "OPTIMIZABLE_ENTRY_RE lacked .cjs.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/cd8d63bcdef521f82d097ea3db6bdacbb848603c",
+      "prs": [
+        8860
+      ],
+      "repo": "vite",
+      "sha": "cd8d63bcdef521f82d097ea3db6bdacbb848603c",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: avoid optimizing non-optimizable external deps (#8860)",
+      "verdict": "bug"
+    },
+    {
+      "author": "翠 / green",
+      "date": "2022-06-23",
+      "evidence": "#8741 improves the helper inject regex's speed (a benchmark, no reported failure).",
+      "kind": "performance",
+      "permalink": "https://github.com/vitejs/vite/commit/19fc7e5fc480b061c154b06a5a83a552b3fbd883",
+      "prs": [
+        8741
+      ],
+      "repo": "vite",
+      "sha": "19fc7e5fc480b061c154b06a5a83a552b3fbd883",
+      "source": "keyword",
+      "subject": "perf(lib): improve helper inject regex (#8741)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "stygian-desolator",
+      "date": "2022-06-09",
+      "evidence": "The id encoding mapped _ and . to the same output, so ids collided.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/9065b3758f00fe1fdeeddbfc6baae38122ceeadd",
+      "prs": [
+        8508
+      ],
+      "repo": "vite",
+      "sha": "9065b3758f00fe1fdeeddbfc6baae38122ceeadd",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(optimizer): encode `_` and `.` in different way (#8508)",
+      "verdict": "bug"
+    },
+    {
+      "author": "moyinzi",
+      "date": "2022-06-01",
+      "evidence": "The helper-injection regexes used . without the s flag, so they didn't match across newlines.",
+      "kind": "flags",
+      "permalink": "https://github.com/vitejs/vite/commit/5a57626fcb4bd86f05d01e2aaca486d22d04f51b",
+      "prs": [
+        8414
+      ],
+      "repo": "vite",
+      "sha": "5a57626fcb4bd86f05d01e2aaca486d22d04f51b",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: not match \\n when injecting esbuild helpers (#8414)",
+      "verdict": "bug"
+    },
+    {
+      "author": "翠 / green",
+      "date": "2022-05-11",
+      "evidence": "#8110 fixes #8099: the helper-injection regex backtracked heavily; .* inside the function signature is replaced.",
+      "kind": "redos",
+      "permalink": "https://github.com/vitejs/vite/commit/b993c5f940b0cb69f34bff4c4b4cd6e546575ee0",
+      "prs": [
+        8110
+      ],
+      "repo": "vite",
+      "sha": "b993c5f940b0cb69f34bff4c4b4cd6e546575ee0",
+      "source": "keyword",
+      "subject": "perf(lib): reduce backtrack when injecting esbuild helpers (#8110)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Anthony Fu",
+      "date": "2022-05-06",
+      "evidence": "cleanString didn't skip regex literals in source; the fix adds a regex for them.",
+      "kind": "other",
+      "permalink": "https://github.com/vitejs/vite/commit/63cd53d2480e40db717aff78966240eb6482aba4",
+      "prs": [
+        8040
+      ],
+      "repo": "vite",
+      "sha": "63cd53d2480e40db717aff78966240eb6482aba4",
+      "source": "keyword",
+      "subject": "fix: use Vitest for unit testing, clean regex bug (#8040)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "yoho",
+      "date": "2022-05-01",
+      "evidence": "The inline CSS hash regex ([^_]+) broke on hashes with underscores.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/f6ae60db74e0fcdb8ecf47df5c8b6df86d2c3ad6",
+      "prs": [
+        7974
+      ],
+      "repo": "vite",
+      "sha": "f6ae60db74e0fcdb8ecf47df5c8b6df86d2c3ad6",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: inline css hash (#7974)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Bjorn Lu",
+      "date": "2022-04-27",
+      "evidence": "Comments weren't cleaned before hoisting at-rules; the regexes are reorganised.",
+      "kind": "other",
+      "permalink": "https://github.com/vitejs/vite/commit/e48827f58bac0af2a564cacd8213195a9015f8a3",
+      "prs": [
+        7924
+      ],
+      "repo": "vite",
+      "sha": "e48827f58bac0af2a564cacd8213195a9015f8a3",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(css): clean comments before hoist at rules (#7924)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "yoho",
+      "date": "2022-04-24",
+      "evidence": "The string-cleaning regex let strings span lines.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/ecc78bca4a15a25764375b2a7166cf06401e9ffd",
+      "prs": [
+        7871
+      ],
+      "repo": "vite",
+      "sha": "ecc78bca4a15a25764375b2a7166cf06401e9ffd",
+      "source": "keyword",
+      "subject": "fix: clean string regexp (#7871)",
+      "verdict": "bug"
+    },
+    {
+      "author": "yoho",
+      "date": "2022-04-20",
+      "evidence": "Issue #7834: the string regexes didn't allow escaped quotes inside strings.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/1d468c8e6f02b0d0e362aa2d6542af1e1f55ab45",
+      "prs": [
+        7834
+      ],
+      "repo": "vite",
+      "sha": "1d468c8e6f02b0d0e362aa2d6542af1e1f55ab45",
+      "source": "keyword",
+      "subject": "fix: escape character in string regexp match (#7834)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Hugo ATTAL",
+      "date": "2022-04-13",
+      "evidence": "Issue #7717: the @import regex stopped at a semicolon inside url().",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/a5c2a7803eeed55e023bec464f6b193ed5ddac79",
+      "prs": [
+        7717,
+        7718
+      ],
+      "repo": "vite",
+      "sha": "a5c2a7803eeed55e023bec464f6b193ed5ddac79",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: handle url imports with semicolon (fix #7717) (#7718)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Bjorn Lu",
+      "date": "2022-04-12",
+      "evidence": "Hoists @import and @charset with regexes.",
+      "kind": "feature",
+      "permalink": "https://github.com/vitejs/vite/commit/88581807cce75bbb104ef4c1cb3dd483b748d3fd",
+      "prs": [
+        7691
+      ],
+      "repo": "vite",
+      "sha": "88581807cce75bbb104ef4c1cb3dd483b748d3fd",
+      "source": "keyword",
+      "subject": "perf(css): hoist at rules with regex (#7691)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "yoho",
+      "date": "2022-04-11",
+      "evidence": "Nested comments and strings; new cleaning utilities.",
+      "kind": "other",
+      "permalink": "https://github.com/vitejs/vite/commit/93900f06c06ea484a07c824eab32eb2cefb39751",
+      "prs": [
+        7650
+      ],
+      "repo": "vite",
+      "sha": "93900f06c06ea484a07c824eab32eb2cefb39751",
+      "source": "keyword",
+      "subject": "fix: nested comments and strings, new regexp utils (#7650)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Juan Martín Seery",
+      "date": "2022-02-26",
+      "evidence": "The html-proxy regex rejected a trailing = added by some servers (its [&inline\\-css]* is a character class where a group was meant, before and after).",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/5818ac927861783ea2b05450761fed30f40e7399",
+      "prs": [
+        7093
+      ],
+      "repo": "vite",
+      "sha": "5818ac927861783ea2b05450761fed30f40e7399",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: ?html-proxy with trailing = added by some servers (#7093)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Jeff Yang",
+      "date": "2022-02-22",
+      "evidence": "The import.meta.url regex didn't allow a trailing comma.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/2debb9f4cbb6003e7d24444cf049b45582d82ff1",
+      "prs": [
+        6983
+      ],
+      "repo": "vite",
+      "sha": "2debb9f4cbb6003e7d24444cf049b45582d82ff1",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: allow optional trailing comma in asset `import.meta.url` (#6983)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Bjorn Lu",
+      "date": "2022-02-20",
+      "evidence": "The id encoding didn't replace colons.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/2136f2bb960d1a81ac3b3ca04d9ebd89dba44661",
+      "prs": [
+        7006
+      ],
+      "repo": "vite",
+      "sha": "2136f2bb960d1a81ac3b3ca04d9ebd89dba44661",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: prebundle dep with colon (#7006)",
+      "verdict": "bug"
+    },
+    {
+      "author": "ygj6",
+      "date": "2021-12-13",
+      "evidence": "The CommonJS detection regex missed Object.defineProperty(exports...).",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/03734417cde10807ab2dd0d71b08c26081aac0b7",
+      "prs": [
+        6053
+      ],
+      "repo": "vite",
+      "sha": "03734417cde10807ab2dd0d71b08c26081aac0b7",
+      "source": "keyword",
+      "subject": "fix(ssr): robust regexp to check cjs content (#6053)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Bjorn Lu",
+      "date": "2021-11-17",
+      "evidence": "virtualModuleRE lacked ^, so it matched anywhere in an id.",
+      "kind": "anchoring",
+      "permalink": "https://github.com/vitejs/vite/commit/01f9b16a8bdfa182890924ac00207fe54496b99f",
+      "prs": [
+        5711
+      ],
+      "repo": "vite",
+      "sha": "01f9b16a8bdfa182890924ac00207fe54496b99f",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(scan): correctly resolve virtual modules (#5711)",
+      "verdict": "bug"
+    },
+    {
+      "author": "David Jackson",
+      "date": "2021-11-15",
+      "evidence": "Issue #5671: the .js-to-.ts regex required the end of the string, which a query broke, leading to infinite recursion.",
+      "kind": "anchoring",
+      "permalink": "https://github.com/vitejs/vite/commit/bce4e56cb12b3c76f48bf2ddc37423025e79a0d2",
+      "prs": [
+        5671,
+        5674
+      ],
+      "repo": "vite",
+      "sha": "bce4e56cb12b3c76f48bf2ddc37423025e79a0d2",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(dev): Fix infinite recursion on query imports (#5671) (#5674)",
+      "verdict": "bug"
+    },
+    {
+      "author": "patak",
+      "date": "2021-10-27",
+      "evidence": "The head-inject regexes were case-sensitive, so <HEAD> wasn't found.",
+      "kind": "flags",
+      "permalink": "https://github.com/vitejs/vite/commit/3c44ac80bbe652c4f0a9cd0561322d223f966435",
+      "prs": [
+        5339
+      ],
+      "repo": "vite",
+      "sha": "3c44ac80bbe652c4f0a9cd0561322d223f966435",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: missing tags inject fallback (#5339)",
+      "verdict": "bug"
+    },
+    {
+      "author": "patak",
+      "date": "2021-10-17",
+      "evidence": "The doctype regex has no capture group, but the shared replace callback read p1 as the indent; the fix gives the doctype its own replacement.",
+      "kind": "groups",
+      "permalink": "https://github.com/vitejs/vite/commit/256b2bbd20a31b4a363cb1cf3b6c7e797b0ee5f2",
+      "prs": [
+        5315
+      ],
+      "repo": "vite",
+      "sha": "256b2bbd20a31b4a363cb1cf3b6c7e797b0ee5f2",
+      "source": "keyword",
+      "subject": "fix(html): tags prepend doctype regex (#5315)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Lil-C0der",
+      "date": "2021-10-15",
+      "evidence": "Issue #5285: the <head> regex didn't match a head tag with attributes.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/3ac08cc78432e3640e3d2925ca854247493b4903",
+      "prs": [
+        5285,
+        5311
+      ],
+      "repo": "vite",
+      "sha": "3ac08cc78432e3640e3d2925ca854247493b4903",
+      "source": "keyword",
+      "subject": "fix: regEx for <head> tag, fix #5285 (#5311)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Josh Field",
+      "date": "2021-09-23",
+      "evidence": "The JSON regex didn't exclude ?commonjs-external.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/fe25567828e7a5cadc6c009ae674a59670e14a49",
+      "prs": [
+        4867
+      ],
+      "repo": "vite",
+      "sha": "fe25567828e7a5cadc6c009ae674a59670e14a49",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: exclude ?commonjs-external when building in JSON plugin (#4867)",
+      "verdict": "bug"
+    },
+    {
+      "author": "patak",
+      "date": "2021-08-02",
+      "evidence": "The import scan regex mishandled multiline comments.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/76dbef62741d4a53be1e6e8a0e04d3727759cc93",
+      "prs": [
+        4088
+      ],
+      "repo": "vite",
+      "sha": "76dbef62741d4a53be1e6e8a0e04d3727759cc93",
+      "source": "keyword",
+      "subject": "fix(scan): improve import regex and allow multiline comments (#4088)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Sociosarbis",
+      "date": "2021-07-07",
+      "evidence": "Issue #3761: queryRE and hashRE used . without the s flag, so a newline in a query cut it short.",
+      "kind": "flags",
+      "permalink": "https://github.com/vitejs/vite/commit/b9cdfbeedcd74d33c30cab9d38b1a9ca6d1cd8c2",
+      "prs": [
+        3761,
+        3780
+      ],
+      "repo": "vite",
+      "sha": "b9cdfbeedcd74d33c30cab9d38b1a9ca6d1cd8c2",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(utils): add dot-all flag to match all characters, fix #3761 (#3780)",
+      "verdict": "bug"
+    },
+    {
+      "author": "krystal",
+      "date": "2021-07-01",
+      "evidence": "The import regex matched inside multiline imports and broke esbuild.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/eb2e41b098fb3d5f367c1f4fdfcad12f7538ac16",
+      "prs": [
+        4054
+      ],
+      "repo": "vite",
+      "sha": "eb2e41b098fb3d5f367c1f4fdfcad12f7538ac16",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: fix esbuild break when importRe matches multiline import (#4054)",
+      "verdict": "bug"
+    },
+    {
+      "author": "ikeq",
+      "date": "2021-06-29",
+      "evidence": "The css url regex consumed the preceding comma.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/7d0bc2691f0291c3a9b0df992554f18bf85c8892",
+      "prs": [
+        4004
+      ],
+      "repo": "vite",
+      "sha": "7d0bc2691f0291c3a9b0df992554f18bf85c8892",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(css): skip comma when matching css url (#4004)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Evan You",
+      "date": "2021-06-21",
+      "evidence": "De-captures scriptRE's inner group; every destructuring of scriptRE.exec in the tests drops a hole ([, tag, , content] to [, tag, content]) because the later group's index shifted.",
+      "kind": "refactor",
+      "permalink": "https://github.com/vitejs/vite/commit/122272709f9b145c99968e20fdd3beb8b36176bb",
+      "prs": [],
+      "repo": "vite",
+      "sha": "122272709f9b145c99968e20fdd3beb8b36176bb",
+      "source": "keyword",
+      "subject": "refactor: remove useless capture group",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Theo Browne",
+      "date": "2021-06-16",
+      "evidence": "The import query regexes rejected a trailing = added by some servers.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/460d1cda317e4c4d03434f2b3d8de9152620005b",
+      "prs": [
+        3805
+      ],
+      "repo": "vite",
+      "sha": "460d1cda317e4c4d03434f2b3d8de9152620005b",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: ?import with trailing = added by some servers (#3805)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Vben",
+      "date": "2021-04-27",
+      "evidence": "Issue #2942: (<script\\b[^>]*>) also matched tags whose name continues past script after a non-word character; the fix requires whitespace or > after the name.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/1e785d1af54ae5e305dd1bef9af513f2c3a91ad3",
+      "prs": [
+        2942,
+        2961
+      ],
+      "repo": "vite",
+      "sha": "1e785d1af54ae5e305dd1bef9af513f2c3a91ad3",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(scan): improve script regular matching (fixes #2942) (#2961)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Azat S",
+      "date": "2021-04-25",
+      "evidence": "The scanner filter lacked .pcss.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/6d602a0a4d2c1e77ded1344d59733eb93d4009c3",
+      "prs": [
+        3130
+      ],
+      "repo": "vite",
+      "sha": "6d602a0a4d2c1e77ded1344d59733eb93d4009c3",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: support postcss .pcss extension (#3130)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Dominik G",
+      "date": "2021-04-24",
+      "evidence": "knownJsSrcRE lacked .svelte.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/0f09eaff374065a866c0f23db1217704eeb637a6",
+      "prs": [
+        3128
+      ],
+      "repo": "vite",
+      "sha": "0f09eaff374065a866c0f23db1217704eeb637a6",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: add .svelte to list of known js src files (#3128)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Han（ハン）",
+      "date": "2021-04-09",
+      "evidence": "The import scan regex crawled type-only imports.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/daf783866b744c09e2b10234ced853c6f9a84dff",
+      "prs": [
+        2810
+      ],
+      "repo": "vite",
+      "sha": "daf783866b744c09e2b10234ced853c6f9a84dff",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(scan): avoid crawling type only import (#2810)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Evan You",
+      "date": "2021-03-16",
+      "evidence": "Issue #2528: replacing \\bawait\\s with 'void ' dropped the original whitespace character.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/cbfc3e9dbabc4b4863a7f659b59d2e5115a81481",
+      "prs": [],
+      "repo": "vite",
+      "sha": "cbfc3e9dbabc4b4863a7f659b59d2e5115a81481",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(scan): handle await replacement edge case",
+      "verdict": "bug"
+    },
+    {
+      "author": "Evan You",
+      "date": "2021-02-24",
+      "evidence": "Issue #2210: \\bawait\\b also replaced await inside import specifiers.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/94e5b9a06f764d576eeeb7f35cae6bdc03b878be",
+      "prs": [],
+      "repo": "vite",
+      "sha": "94e5b9a06f764d576eeeb7f35cae6bdc03b878be",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(scan): avoid replacing await in import specifiers",
+      "verdict": "bug"
+    },
+    {
+      "author": "Evan You",
+      "date": "2021-02-22",
+      "evidence": "Issue #2107: deps with jsx entries were optimized; the fix adds OPTIMIZABLE_ENTRY_RE and de-captures two groups.",
+      "kind": "other",
+      "permalink": "https://github.com/vitejs/vite/commit/1857652f6153f1cfd7d171e75d567dd05731c711",
+      "prs": [],
+      "repo": "vite",
+      "sha": "1857652f6153f1cfd7d171e75d567dd05731c711",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(optimizer): do not optimize deps w/ jsx entrypoints",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Evan You",
+      "date": "2021-02-11",
+      "evidence": "Issue #1975: the lazy (.*?) between markers matched across two asset urls on one line.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/1d805a6beb212f1812b1b13460c910c848ca3772",
+      "prs": [],
+      "repo": "vite",
+      "sha": "1d805a6beb212f1812b1b13460c910c848ca3772",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(css/assets): properly replace multiple css asset urls on the same line",
+      "verdict": "bug"
+    },
+    {
+      "author": "Evan You",
+      "date": "2021-02-08",
+      "evidence": "Issue #1902: /^'([^']+)'|\"([^\"]+)\"$/ anchors only one alternative each, so the literal-id check matched non-literals; the fix groups the alternation.",
+      "kind": "anchoring",
+      "permalink": "https://github.com/vitejs/vite/commit/6a6508edb9b31a4ea8bbc54b841f5227ba2b562a",
+      "prs": [],
+      "repo": "vite",
+      "sha": "6a6508edb9b31a4ea8bbc54b841f5227ba2b562a",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(import-analysis): fix literal dynamic id false positive",
+      "verdict": "bug"
+    },
+    {
+      "author": "Evan You",
+      "date": "2021-01-28",
+      "evidence": "The loader filter didn't include .mjs.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/0f2c2ce4875c3ed87264c4904b047f06ee1c5d2d",
+      "prs": [],
+      "repo": "vite",
+      "sha": "0f2c2ce4875c3ed87264c4904b047f06ee1c5d2d",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(optimizer): use js loader for resolved mjs files in esbuild",
+      "verdict": "bug"
+    },
+    {
+      "author": "Evan You",
+      "date": "2021-01-27",
+      "evidence": "Issue #1746: the bare-import filter also matched node: builtins.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/74b55b854200c3847cf13e7e036c0dc299820c64",
+      "prs": [],
+      "repo": "vite",
+      "sha": "74b55b854200c3847cf13e7e036c0dc299820c64",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(optimizer): attempt resolve node builtin first before externalizing",
+      "verdict": "bug"
+    },
+    {
+      "author": "HChange",
+      "date": "2021-01-26",
+      "evidence": "/[\\d]/ captured only the first digit of the line number.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/35e1f520c99581248f8241b82a1d568518e72d3f",
+      "prs": [
+        1719
+      ],
+      "repo": "vite",
+      "sha": "35e1f520c99581248f8241b82a1d568518e72d3f",
+      "source": "keyword",
+      "subject": "fix: json plugin error report line regex (#1719)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Evan You",
+      "date": "2021-01-24",
+      "evidence": "Issue #1686: the preload placeholder regex also removed a preceding comma.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/5ca43ef6e91e41f09e06d92adef79953a3df9782",
+      "prs": [],
+      "repo": "vite",
+      "sha": "5ca43ef6e91e41f09e06d92adef79953a3df9782",
+      "source": "keyword",
+      "subject": "fix: fix incorrect preload placeholder regex",
+      "verdict": "bug"
+    },
+    {
+      "author": "Evan You",
+      "date": "2021-01-21",
+      "evidence": "Labelled a refactor, but the bare import regex now excludes URLs, a behaviour change.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/2a179672564d3fe54a4c50717b127af6cd67fd8c",
+      "prs": [],
+      "repo": "vite",
+      "sha": "2a179672564d3fe54a4c50717b127af6cd67fd8c",
+      "source": "keyword",
+      "subject": "refactor: improve bare import regex",
+      "verdict": "unclear"
+    },
+    {
+      "author": "Evan You",
+      "date": "2021-01-20",
+      "evidence": "Issue #1602: the asset url regex was too loose.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/e6c8478dd765e63f56e2c4559daf03f976f60b4c",
+      "prs": [],
+      "repo": "vite",
+      "sha": "e6c8478dd765e63f56e2c4559daf03f976f60b4c",
+      "source": "keyword",
+      "subject": "fix(asset): use stricter asset url marker and regex",
+      "verdict": "bug"
+    },
+    {
+      "author": "Timo Zander",
+      "date": "2021-01-13",
+      "evidence": "Supports RegExp strings as proxy keys.",
+      "kind": "feature",
+      "permalink": "https://github.com/vitejs/vite/commit/f39a2aafd35a70effc298d53b0b7539fbac79e89",
+      "prs": [
+        1510
+      ],
+      "repo": "vite",
+      "sha": "f39a2aafd35a70effc298d53b0b7539fbac79e89",
+      "source": "keyword",
+      "subject": "feat(vite): support RegExp strings as server.proxy keys (#1510)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Evan You",
+      "date": "2021-01-08",
+      "evidence": "Issue #1433 (raw fetch requests were transformed); the same commit rewrites the literal-id regex as /^'([^']+)'|\"([^\"]+)\"$/, which anchors each alternative separately, the bug 6a6508edb9 fixed a month later.",
+      "kind": "other",
+      "permalink": "https://github.com/vitejs/vite/commit/0356c3c5193a5aeb8586e5588c8c873df7a1a427",
+      "prs": [],
+      "repo": "vite",
+      "sha": "0356c3c5193a5aeb8586e5588c8c873df7a1a427",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: raw fetch requests should not be transformed",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Evan You",
+      "date": "2021-01-07",
+      "evidence": "Issue #1399: the asset url regex only matched the quoted marker, so the quotes ended up in CSS urls; the fix adds an unquoted regex.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/1437129541b36c0453fcecb1f1d44b574cc3326f",
+      "prs": [],
+      "repo": "vite",
+      "sha": "1437129541b36c0453fcecb1f1d44b574cc3326f",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: avoid excessive quote in css public urls",
+      "verdict": "bug"
+    },
+    {
+      "author": "Evan You",
+      "date": "2021-01-07",
+      "evidence": "The include regex drops ($|\\?) for $; the message says the transform should filter ids with and without a query, and the query handling moved elsewhere.",
+      "kind": "anchoring",
+      "permalink": "https://github.com/vitejs/vite/commit/4cda5beb9f62c766dc8a8ab5d7b17704355348fc",
+      "prs": [],
+      "repo": "vite",
+      "sha": "4cda5beb9f62c766dc8a8ab5d7b17704355348fc",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: esbuild transform should filter id with and wihtout query",
+      "verdict": "unclear"
+    },
+    {
+      "author": "Evan You",
+      "date": "2021-01-05",
+      "evidence": "The dep version query was appended for unknown types; the include regex change is part of the fix.",
+      "kind": "other",
+      "permalink": "https://github.com/vitejs/vite/commit/42cd8b217de6afb53163eef69e96514c75de4443",
+      "prs": [],
+      "repo": "vite",
+      "sha": "42cd8b217de6afb53163eef69e96514c75de4443",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: only append dep version query for known types",
+      "verdict": "other bug"
+    },
+    {
+      "author": "underfin",
+      "date": "2020-11-02",
+      "evidence": "Issue #998: comments inside a dynamic import weren't removed before the literal check.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/4ccff7a109c4c339d3a688bc5d091defe274e927",
+      "prs": [
+        1001
+      ],
+      "repo": "vite",
+      "sha": "4ccff7a109c4c339d3a688bc5d091defe274e927",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(dev): remove comment for dynamic import inside server rewrite (#1001)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Evan You",
+      "date": "2020-10-23",
+      "evidence": "Issue #917: the error-message regex lacked the ESM error text, so type: \"module\" threw.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/8acd49ee931e315b9b506e816972beb7e4786b59",
+      "prs": [],
+      "repo": "vite",
+      "sha": "8acd49ee931e315b9b506e816972beb7e4786b59",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(config): do not throw when user speicifies type: \"module\" in package.json",
+      "verdict": "bug"
+    },
+    {
+      "author": "SegaraRai",
+      "date": "2020-09-19",
+      "evidence": "Drops leading (.+) captures for performance.",
+      "kind": "performance",
+      "permalink": "https://github.com/vitejs/vite/commit/96531fc859c2f83a5ef66d36fc18f67528e600a6",
+      "prs": [
+        834
+      ],
+      "repo": "vite",
+      "sha": "96531fc859c2f83a5ef66d36fc18f67528e600a6",
+      "source": "keyword",
+      "subject": "perf: improve regex performance (#834)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "underfin",
+      "date": "2020-08-28",
+      "evidence": "Issue #663: \\b\\.git\\b didn't match .git (no word boundary before a dot at the start).",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/c9a27643f4ca612c8280c4485a6feadbc973c1ca",
+      "prs": [
+        664
+      ],
+      "repo": "vite",
+      "sha": "c9a27643f4ca612c8280c4485a6feadbc973c1ca",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(dev): ignore .git file with hmr (#664)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Evan You",
+      "date": "2020-06-24",
+      "evidence": "Issue #447: the css url regex stopped at a parenthesis inside the url.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/601a13dcaf1e97010926408db2819463edd593f0",
+      "prs": [],
+      "repo": "vite",
+      "sha": "601a13dcaf1e97010926408db2819463edd593f0",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: fix css url rewriting for url containing parens",
+      "verdict": "bug"
+    },
+    {
+      "author": "Evan You",
+      "date": "2020-06-05",
+      "evidence": "Issue #354: the preprocessor regex lacked postcss.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/5b1e25d710a6f7e56d4d364a78c332ce7840cb63",
+      "prs": [],
+      "repo": "vite",
+      "sha": "5b1e25d710a6f7e56d4d364a78c332ce7840cb63",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: proper handling of custom postcss config for build",
+      "verdict": "bug"
+    },
+    {
+      "author": "遊真uZ",
+      "date": "2020-05-30",
+      "evidence": "The module id regex didn't handle scoped packages.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/29e36ab02fa39d397a2ffb3b6fcccdbcde44ab67",
+      "prs": [
+        310
+      ],
+      "repo": "vite",
+      "sha": "29e36ab02fa39d397a2ffb3b6fcccdbcde44ab67",
+      "source": "keyword",
+      "subject": "fix: better module id regex for builtin bail message (#310)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Sharvilak",
+      "date": "2020-05-28",
+      "evidence": "Removes an unnecessary escape.",
+      "kind": "lint",
+      "permalink": "https://github.com/vitejs/vite/commit/8e41db2fdcc1942f0ed532d630e4626726287d60",
+      "prs": [
+        292
+      ],
+      "repo": "vite",
+      "sha": "8e41db2fdcc1942f0ed532d630e4626726287d60",
+      "source": "keyword",
+      "subject": "refactor: regex for cleanUrl (#292)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Evan You",
+      "date": "2020-05-27",
+      "evidence": "defaultExportRE required a newline or ; before export default, so it missed one at the start of a file.",
+      "kind": "anchoring",
+      "permalink": "https://github.com/vitejs/vite/commit/3045112780a8eeb5b8f455b82939cb00da1eef7d",
+      "prs": [],
+      "repo": "vite",
+      "sha": "3045112780a8eeb5b8f455b82939cb00da1eef7d",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: fix export default rewrite when at beginning of file",
+      "verdict": "bug"
+    },
+    {
+      "author": "Evan You",
+      "date": "2020-05-20",
+      "evidence": "The external url check missed protocol-less // urls.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/91f829dc1bfb5c1ed8411751b31f17c2322ed0a7",
+      "prs": [],
+      "repo": "vite",
+      "sha": "91f829dc1bfb5c1ed8411751b31f17c2322ed0a7",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: fix external url check for protocol-less urls",
+      "verdict": "bug"
+    },
+    {
+      "author": "Evan You",
+      "date": "2020-05-07",
+      "evidence": "Issue #74: /\\.\\w+/ matched a dot anywhere in the path; the fix anchors it to the end.",
+      "kind": "anchoring",
+      "permalink": "https://github.com/vitejs/vite/commit/904266bc726e672926da3b01a8990dccd16d4e8b",
+      "prs": [
+        74
+      ],
+      "repo": "vite",
+      "sha": "904266bc726e672926da3b01a8990dccd16d4e8b",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: support directory index resolving (close #74)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Evan You",
+      "date": "2020-05-04",
+      "evidence": "Issue #45: absolute asset urls were rewritten as local ones.",
+      "kind": "matching",
+      "permalink": "https://github.com/vitejs/vite/commit/5ca0ec4abc183a3942ef169b39034ff403dd9eae",
+      "prs": [],
+      "repo": "vite",
+      "sha": "5ca0ec4abc183a3942ef169b39034ff403dd9eae",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: properly handle absolute asset urls",
+      "verdict": "bug"
+    },
+    {
+      "author": "Evan You",
+      "date": "2020-04-30",
+      "evidence": "/\\.\\w+/ matched a dot anywhere in the id; the fix anchors it to the end.",
+      "kind": "anchoring",
+      "permalink": "https://github.com/vitejs/vite/commit/7b126af193459da777fa0ca581e8f31d163541fa",
+      "prs": [],
+      "repo": "vite",
+      "sha": "7b126af193459da777fa0ca581e8f31d163541fa",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: fix resolver ensurejs check",
+      "verdict": "bug"
+    },
+    {
+      "author": "astro-factory[bot]",
+      "date": "2026-08-31",
+      "evidence": "The message says Rolldown's minifier writes string literals with backticks, which the placeholder regexes' ['\"] classes didn't match; the fix adds the backtick.",
+      "kind": "matching",
+      "permalink": "https://github.com/withastro/astro/commit/10c7e636cd14232473ae856d7e22e886f5c65689",
+      "prs": [
+        17874
+      ],
+      "repo": "astro",
+      "sha": "10c7e636cd14232473ae856d7e22e886f5c65689",
+      "source": "keyword",
+      "subject": "fix(build): replace manifest placeholder when SSR output is minified (#17874)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Houston (Bot)",
+      "date": "2026-06-23",
+      "evidence": "CSS url() aliases weren't resolved; the fix adds a regex, the bug wasn't in one.",
+      "kind": "other",
+      "permalink": "https://github.com/withastro/astro/commit/4766f3716d1e8ee47902bfdf87963a215c462cbe",
+      "prs": [
+        17090,
+        17156,
+        17157
+      ],
+      "repo": "astro",
+      "sha": "4766f3716d1e8ee47902bfdf87963a215c462cbe",
+      "source": "keyword",
+      "subject": "fix(config-alias): resolve tsconfig aliases in CSS url() references\\n\\nThe astro:tsconfig-alias-css transform plugin only handled @import\\naliases but not url() references. In Vite 8, CSS url() resolution\\ndoesn't go through user resolveId hooks, so aliases like\\nurl('@assets/ok.png') were left unresolved.\\n\\nAdded cssUrlRE regex to also rewrite url() alias references in the\\npre-transform hook, matching the behavior that was previously handled\\nby vite.resolve.alias entries (removed in #17090).\\n\\nFixes #17156 (#17157)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Aral Roca Gomez",
+      "date": "2026-04-13",
+      "evidence": "HMR full reloads for style modules; the fix adds an extension regex.",
+      "kind": "other",
+      "permalink": "https://github.com/withastro/astro/commit/bb4586a73e32659e6cd4f610799799b634cfc658",
+      "prs": [
+        14924
+      ],
+      "repo": "astro",
+      "sha": "bb4586a73e32659e6cd4f610799799b634cfc658",
+      "source": "keyword",
+      "subject": "fix: avoid full-reload in scss modules (#14924)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Rafael ヤスヒデ 須藤",
+      "date": "2026-02-17",
+      "evidence": "The boolean-attribute regex included hidden, so hidden=\"until-found\" lost its value.",
+      "kind": "matching",
+      "permalink": "https://github.com/withastro/astro/commit/97604040b73ec1d029f5d5a489aa744aaecfd173",
+      "prs": [
+        15542
+      ],
+      "repo": "astro",
+      "sha": "97604040b73ec1d029f5d5a489aa744aaecfd173",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(runtime): preserve `hidden=\"until-found\"` value in attribues (#15542)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Rahul Dogra",
+      "date": "2026-01-20",
+      "evidence": "Issue #15068: the markdown link regex used a greedy (.*) for the URL and swallowed the rest of the line; the fix uses [^)]*.",
+      "kind": "matching",
+      "permalink": "https://github.com/withastro/astro/commit/3da62721f02e7cbf1344ae9766ca73cae71b23c8",
+      "prs": [
+        15230
+      ],
+      "repo": "astro",
+      "sha": "3da62721f02e7cbf1344ae9766ca73cae71b23c8",
+      "source": "keyword",
+      "subject": "Fix greedy regex in error message markdown rendering (#15230)",
+      "verdict": "bug"
+    },
+    {
+      "author": "andy",
+      "date": "2026-01-15",
+      "evidence": "CSS url() rewriting in dev; the fix adds a regex.",
+      "kind": "other",
+      "permalink": "https://github.com/withastro/astro/commit/9b35c62cb38d3507f426b872d972b1b4d7b20bc8",
+      "prs": [
+        14622
+      ],
+      "repo": "astro",
+      "sha": "9b35c62cb38d3507f426b872d972b1b4d7b20bc8",
+      "source": "keyword",
+      "subject": "fix(css): rewrite absolute URLs with base path in dev mode (#14622)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Matthew Phillips",
+      "date": "2025-11-10",
+      "evidence": "X-Forwarded header validation (a security fix); the fix adds regex checks.",
+      "kind": "other",
+      "permalink": "https://github.com/withastro/astro/commit/dafbb1ba29912099c4faff1440033edc768af8b4",
+      "prs": [
+        14743
+      ],
+      "repo": "astro",
+      "sha": "dafbb1ba29912099c4faff1440033edc768af8b4",
+      "source": "keyword",
+      "subject": "Prevent cache poisoning in x-forwarded headers (#14743)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Ewelina Bierć",
+      "date": "2025-10-17",
+      "evidence": "The boolean-attribute regex lacked muted.",
+      "kind": "matching",
+      "permalink": "https://github.com/withastro/astro/commit/722bba0a57984b6b1c4585627cafa22af64e4251",
+      "prs": [
+        14562
+      ],
+      "repo": "astro",
+      "sha": "722bba0a57984b6b1c4585627cafa22af64e4251",
+      "source": "bug-fix commit editing a regex",
+      "subject": "Fix: add muted to html boolean attributes (#14562)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Matthew Justice",
+      "date": "2025-09-05",
+      "evidence": "The dynamic route split regex's lazy alternatives mis-split route segments; the fix uses negated classes.",
+      "kind": "matching",
+      "permalink": "https://github.com/withastro/astro/commit/218e07054f4fe7a16e13479861dc162f6d886edc",
+      "prs": [
+        14108
+      ],
+      "repo": "astro",
+      "sha": "218e07054f4fe7a16e13479861dc162f6d886edc",
+      "source": "keyword",
+      "subject": "Fix: Dynamic route split regex (#14108)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Louis Escher",
+      "date": "2024-10-09",
+      "evidence": "The config regex didn't include .mts and .cts.",
+      "kind": "matching",
+      "permalink": "https://github.com/withastro/astro/commit/c6fd1df695d0f2a24bb49e6954064f92664ccf67",
+      "prs": [
+        12160
+      ],
+      "repo": "astro",
+      "sha": "c6fd1df695d0f2a24bb49e6954064f92664ccf67",
+      "source": "keyword",
+      "subject": "Fix mts reloads (#12160)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Uwe Jäger",
+      "date": "2024-09-19",
+      "evidence": "Removes the path-to-regexp dependency.",
+      "kind": "refactor",
+      "permalink": "https://github.com/withastro/astro/commit/9be3e1bba789af96d8b21d9c8eca8542cfb4ff77",
+      "prs": [
+        12001
+      ],
+      "repo": "astro",
+      "sha": "9be3e1bba789af96d8b21d9c8eca8542cfb4ff77",
+      "source": "keyword",
+      "subject": "Remove dependency on path-to-regexp (#12001)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Matthew Phillips",
+      "date": "2024-09-13",
+      "evidence": "Reverts a dependency removal that caused a getStaticPaths regression.",
+      "kind": "other",
+      "permalink": "https://github.com/withastro/astro/commit/ffba5d716edcdfc42899afaa4188b7a4cd0c91eb",
+      "prs": [
+        11993
+      ],
+      "repo": "astro",
+      "sha": "ffba5d716edcdfc42899afaa4188b7a4cd0c91eb",
+      "source": "keyword",
+      "subject": "Fix getStaticPaths regression (#11993)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Uwe Jäger",
+      "date": "2024-09-13",
+      "evidence": "Replaces path-to-regexp; the regex lines are moved, not fixed.",
+      "kind": "other",
+      "permalink": "https://github.com/withastro/astro/commit/633eeaa9d8a8a35bba638fde06fd8f52cc1c2ce3",
+      "prs": [
+        11983
+      ],
+      "repo": "astro",
+      "sha": "633eeaa9d8a8a35bba638fde06fd8f52cc1c2ce3",
+      "source": "keyword",
+      "subject": "Remove dependency on path-to-regexp (#11983)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Emanuele Stoppa",
+      "date": "2024-08-13",
+      "evidence": "The prerender detection split on [;\\n] and missed \\r.",
+      "kind": "matching",
+      "permalink": "https://github.com/withastro/astro/commit/34da907f3b4fb411024e6d28fdb291fa78116950",
+      "prs": [
+        11678
+      ],
+      "repo": "astro",
+      "sha": "34da907f3b4fb411024e6d28fdb291fa78116950",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: make semicolon optional when detecting `prerender` option (#11678)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Bjorn Lu",
+      "date": "2024-08-07",
+      "evidence": "Converts String#match to RegExp#exec and removes an escape, as lint rules ask.",
+      "kind": "lint",
+      "permalink": "https://github.com/withastro/astro/commit/ea82b03cd6d40c6bd541046f2f9aedfed058ff4f",
+      "prs": [
+        11635
+      ],
+      "repo": "astro",
+      "sha": "ea82b03cd6d40c6bd541046f2f9aedfed058ff4f",
+      "source": "keyword",
+      "subject": "Improve regex performance (#11635)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Bryce Russell",
+      "date": "2024-05-09",
+      "evidence": "(?:index)?\\.html$ also stripped index from names like myindex.html.",
+      "kind": "matching",
+      "permalink": "https://github.com/withastro/astro/commit/6fa89e84c917f487be9f62875d85c61974e71590",
+      "prs": [
+        10979
+      ],
+      "repo": "astro",
+      "sha": "6fa89e84c917f487be9f62875d85c61974e71590",
+      "source": "bug-fix commit editing a regex",
+      "subject": "Fix loading of non-index routes that end with `index.html` (#10979)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Bjorn Lu",
+      "date": "2024-02-07",
+      "evidence": "Adopts eslint-plugin-regexp and applies its fixes across 32 regexes.",
+      "kind": "lint",
+      "permalink": "https://github.com/withastro/astro/commit/436841e97e0ecbf6e5e1658b2c1e272d7856cdc9",
+      "prs": [
+        9993
+      ],
+      "repo": "astro",
+      "sha": "436841e97e0ecbf6e5e1658b2c1e272d7856cdc9",
+      "source": "keyword",
+      "subject": "Use eslint-plugin-regexp (#9993)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "liruifengv",
+      "date": "2024-01-26",
+      "evidence": "Issue #9822: transition names were sanitised with an ASCII-only class [^a-zA-Z0-9\\-\\_], so non-ASCII names were all replaced by underscores.",
+      "kind": "unicode",
+      "permalink": "https://github.com/withastro/astro/commit/bd880e8437ea2df16f322f604865c1148a9fd4cf",
+      "prs": [
+        9822
+      ],
+      "repo": "astro",
+      "sha": "bd880e8437ea2df16f322f604865c1148a9fd4cf",
+      "source": "keyword",
+      "subject": "fix: fix `transition:name` can be unicode (#9822)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Steven Benner",
+      "date": "2024-01-23",
+      "evidence": "The message says the generated RegExp concatenated a file path unescaped, so file names with special characters broke the build; the fix escapes it.",
+      "kind": "escaping",
+      "permalink": "https://github.com/withastro/astro/commit/ccc05d54014e24c492ca5fddd4862f318aac8172",
+      "prs": [
+        9781
+      ],
+      "repo": "astro",
+      "sha": "ccc05d54014e24c492ca5fddd4862f318aac8172",
+      "source": "keyword",
+      "subject": "Fix build failure when image file name includes special characters (#9781)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Anders Kaseorg",
+      "date": "2023-07-21",
+      "evidence": "The message says the greedy (.+) gave incorrect results with other markup on the line; the fix uses [^\"]+.",
+      "kind": "matching",
+      "permalink": "https://github.com/withastro/astro/commit/e528526289dd9fba98e254743ded47a5c6d418a8",
+      "prs": [
+        7742
+      ],
+      "repo": "astro",
+      "sha": "e528526289dd9fba98e254743ded47a5c6d418a8",
+      "source": "keyword",
+      "subject": "Fix parsing image assets from a Markdown line along with other markup (#7742)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Ben Holmes",
+      "date": "2023-06-08",
+      "evidence": "A better error message for invalid route params.",
+      "kind": "feature",
+      "permalink": "https://github.com/withastro/astro/commit/e3271f8c167288dc60b94242d01d459c162ec06d",
+      "prs": [
+        7339
+      ],
+      "repo": "astro",
+      "sha": "e3271f8c167288dc60b94242d01d459c162ec06d",
+      "source": "keyword",
+      "subject": "Better dynamic route regex error (#7339)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Ben Holmes",
+      "date": "2023-05-22",
+      "evidence": "Markdoc asset propagation; the head-inject regex is extended as part of a feature.",
+      "kind": "other",
+      "permalink": "https://github.com/withastro/astro/commit/f558a9e2056fc8f2e2d5814e74f199e398159fc4",
+      "prs": [
+        6758
+      ],
+      "repo": "astro",
+      "sha": "f558a9e2056fc8f2e2d5814e74f199e398159fc4",
+      "source": "keyword",
+      "subject": "[Markdoc] Fix global asset bleed (#6758)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Chell",
+      "date": "2023-05-01",
+      "evidence": "The slot-cleaning regex <\\/?astro-slot\\> didn't match slot tags with attributes.",
+      "kind": "matching",
+      "permalink": "https://github.com/withastro/astro/commit/50975f2ea3a59f9e023cc631a9372c0c7986eec9",
+      "prs": [
+        6948
+      ],
+      "repo": "astro",
+      "sha": "50975f2ea3a59f9e023cc631a9372c0c7986eec9",
+      "source": "keyword",
+      "subject": "Fix slot tags uncleaned in HTML String (#6948)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Bjorn Lu",
+      "date": "2023-04-27",
+      "evidence": "The alias regex matched \".\" and \"..\" imports.",
+      "kind": "matching",
+      "permalink": "https://github.com/withastro/astro/commit/b89042553ec45d5f6bc71747e0f3470ba969e679",
+      "prs": [
+        6920
+      ],
+      "repo": "astro",
+      "sha": "b89042553ec45d5f6bc71747e0f3470ba969e679",
+      "source": "bug-fix commit editing a regex",
+      "subject": "Fix tsconfig alias baseUrl handling for \".\" and \"..\" imports (#6920)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Ben Holmes",
+      "date": "2023-01-03",
+      "evidence": "Slugs with spaces and capitals; the regex lines are new code.",
+      "kind": "other",
+      "permalink": "https://github.com/withastro/astro/commit/bf210f7841711439f7db6c2b1f369e54a70b03d3",
+      "prs": [
+        5666
+      ],
+      "repo": "astro",
+      "sha": "bf210f7841711439f7db6c2b1f369e54a70b03d3",
+      "source": "keyword",
+      "subject": "[content collections] Handle file name spaces and capitalization (#5666)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Happydev",
+      "date": "2022-10-28",
+      "evidence": "The extension regex lacked the newer markdown extensions.",
+      "kind": "matching",
+      "permalink": "https://github.com/withastro/astro/commit/26ff429058c6244767276b9fa20ef58987be13ee",
+      "prs": [
+        5238
+      ],
+      "repo": "astro",
+      "sha": "26ff429058c6244767276b9fa20ef58987be13ee",
+      "source": "keyword",
+      "subject": "fix not omitted extension in `url` metadata for newly added markdown files in development (#5238)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Mohammed Elhaouari",
+      "date": "2022-09-20",
+      "evidence": "The integration-name regex didn't strip a leading slash before astro.",
+      "kind": "matching",
+      "permalink": "https://github.com/withastro/astro/commit/a49bc2f02e8fa6c3e26e73d28a1c9c0e40da082a",
+      "prs": [
+        4817
+      ],
+      "repo": "astro",
+      "sha": "a49bc2f02e8fa6c3e26e73d28a1c9c0e40da082a",
+      "source": "bug-fix commit editing a regex",
+      "subject": "Fix extra slash when adding integrations that ends with `/astro` (#4817)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Ben Holmes",
+      "date": "2022-09-09",
+      "evidence": "Windows script reloads; a dead regex is removed.",
+      "kind": "other",
+      "permalink": "https://github.com/withastro/astro/commit/f27ca6ab3edbf0ef55e213ffd09aac454ce07995",
+      "prs": [
+        4645
+      ],
+      "repo": "astro",
+      "sha": "f27ca6ab3edbf0ef55e213ffd09aac454ce07995",
+      "source": "keyword",
+      "subject": "Fix: Windows client-side script reloads on dev server (#4645)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "hippotastic",
+      "date": "2022-06-22",
+      "evidence": "The import.meta.env replacement required a trailing dot.",
+      "kind": "matching",
+      "permalink": "https://github.com/withastro/astro/commit/ef6282d5d99a428f7084f7174c9290cb5ad0fa31",
+      "prs": [
+        3675
+      ],
+      "repo": "astro",
+      "sha": "ef6282d5d99a428f7084f7174c9290cb5ad0fa31",
+      "source": "bug-fix commit editing a regex",
+      "subject": "Fix `import.meta.env` also without trailing dot (#3675)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Ben Holmes",
+      "date": "2022-05-24",
+      "evidence": "The error hint regex lacked css.",
+      "kind": "matching",
+      "permalink": "https://github.com/withastro/astro/commit/946630a112dca39d6afc32ef02edceda94a604cb",
+      "prs": [
+        3426
+      ],
+      "repo": "astro",
+      "sha": "946630a112dca39d6afc32ef02edceda94a604cb",
+      "source": "bug-fix commit editing a regex",
+      "subject": "Fix: add \"CSS\" to noExternal hint (#3426)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Tony Sullivan",
+      "date": "2022-05-18",
+      "evidence": "Supports .html requests in dev.",
+      "kind": "other",
+      "permalink": "https://github.com/withastro/astro/commit/0d3c673dd9d9431bf6e6a88c448e324033f7f2f7",
+      "prs": [
+        3401
+      ],
+      "repo": "astro",
+      "sha": "0d3c673dd9d9431bf6e6a88c448e324033f7f2f7",
+      "source": "keyword",
+      "subject": "Fix: Support .html requests in dev (#3401)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Juan Martín Seery",
+      "date": "2022-04-25",
+      "evidence": "The greedy ^.*\\/pages\\/ matched the last pages directory in a path.",
+      "kind": "matching",
+      "permalink": "https://github.com/withastro/astro/commit/1a86e77c37109f6a6006d6acb00eb52b4a54683c",
+      "prs": [
+        3198
+      ],
+      "repo": "astro",
+      "sha": "1a86e77c37109f6a6006d6acb00eb52b4a54683c",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(markdown): file.url fixes (#3198)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Fred K. Schott",
+      "date": "2022-02-03",
+      "evidence": "Simplifies status code regexes.",
+      "kind": "refactor",
+      "permalink": "https://github.com/withastro/astro/commit/069e497a74ffbba644916980b1873ebbf01bfbd5",
+      "prs": [],
+      "repo": "astro",
+      "sha": "069e497a74ffbba644916980b1873ebbf01bfbd5",
+      "source": "keyword",
+      "subject": "simplify status code regex",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Nate Moore",
+      "date": "2022-01-21",
+      "evidence": "RSS URL handling; the regex lines move.",
+      "kind": "other",
+      "permalink": "https://github.com/withastro/astro/commit/ed0b46f96faf144fe0946bce1528f4d605a4a42c",
+      "prs": [
+        2443
+      ],
+      "repo": "astro",
+      "sha": "ed0b46f96faf144fe0946bce1528f4d605a4a42c",
+      "source": "keyword",
+      "subject": "Fix pre-generated RSS URLs (#2443)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Drew Powers",
+      "date": "2021-10-29",
+      "evidence": "The Astro 0.21 rewrite.",
+      "kind": "release",
+      "permalink": "https://github.com/withastro/astro/commit/d84bfe719a546ad855640338d5ed49ad3aa4ccb4",
+      "prs": [
+        1406
+      ],
+      "repo": "astro",
+      "sha": "d84bfe719a546ad855640338d5ed49ad3aa4ccb4",
+      "source": "keyword",
+      "subject": "🚀 Astro Next (0.21.0) (#1406)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Fred K. Schott",
+      "date": "2021-08-18",
+      "evidence": "The relative-link regex flagged # anchors.",
+      "kind": "matching",
+      "permalink": "https://github.com/withastro/astro/commit/c4e9ce3b14e403518ced74a16b9c7ba0f29c50e8",
+      "prs": [
+        1149
+      ],
+      "repo": "astro",
+      "sha": "c4e9ce3b14e403518ced74a16b9c7ba0f29c50e8",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix too strict \"relative link\" errors in docs website (#1149)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Tony @ Navillus",
+      "date": "2021-06-28",
+      "evidence": "Issue #532: the collection route regex matched any path with the collection as a prefix; the fix requires a slash or the end.",
+      "kind": "anchoring",
+      "permalink": "https://github.com/withastro/astro/commit/aa8605761b0758a9ca0a0963393b92c74eb39466",
+      "prs": [
+        557
+      ],
+      "repo": "astro",
+      "sha": "aa8605761b0758a9ca0a0963393b92c74eb39466",
+      "source": "keyword",
+      "subject": "Fix collections regex (#557)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Fred K. Schott",
+      "date": "2021-03-24",
+      "evidence": "Adds a regex to the parser.",
+      "kind": "feature",
+      "permalink": "https://github.com/withastro/astro/commit/222e8e19c950b9e03074f2ac546fd844e87d44a0",
+      "prs": [],
+      "repo": "astro",
+      "sha": "222e8e19c950b9e03074f2ac546fd844e87d44a0",
+      "source": "keyword",
+      "subject": "import regex",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Alexandre Kohler",
+      "date": "2026-09-27",
+      "evidence": "The YouTube embed regex lacked live/ links.",
+      "kind": "matching",
+      "permalink": "https://github.com/excalidraw/excalidraw/commit/974f054bafad6787e7eb1c781e12df4b93372405",
+      "prs": [
+        12178
+      ],
+      "repo": "excalidraw",
+      "sha": "974f054bafad6787e7eb1c781e12df4b93372405",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix(editor): embed YouTube live links (#12178)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Omar Brikaa",
+      "date": "2025-10-20",
+      "evidence": "Changes keyboard-shortcut hints.",
+      "kind": "feature",
+      "permalink": "https://github.com/excalidraw/excalidraw/commit/8013eb5e1628293ee671e431c52184dc576fe293",
+      "prs": [
+        10057
+      ],
+      "repo": "excalidraw",
+      "sha": "8013eb5e1628293ee671e431c52184dc576fe293",
+      "source": "keyword",
+      "subject": "feat: More prominent keyboard shortcuts in hints (#10057)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Marcel Mraz",
+      "date": "2024-10-30",
+      "evidence": "Simplifies line-break regexes.",
+      "kind": "refactor",
+      "permalink": "https://github.com/excalidraw/excalidraw/commit/2734e646ca8460b1343393416184fa615530abce",
+      "prs": [
+        8715
+      ],
+      "repo": "excalidraw",
+      "sha": "2734e646ca8460b1343393416184fa615530abce",
+      "source": "keyword",
+      "subject": "chore: simplify line-break regexes, separate text wrapping (#8715)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "David Luzar",
+      "date": "2024-05-08",
+      "evidence": "In [<>-_| ] the unescaped - made a range from > to _, which also matched ?, @, [, \\, ], ^ and every capital letter; the fix moves - to the end.",
+      "kind": "escaping",
+      "permalink": "https://github.com/excalidraw/excalidraw/commit/ed5ce8d3ded0c4797ce729cc857c7eaab5c5b74a",
+      "prs": [
+        7981
+      ],
+      "repo": "excalidraw",
+      "sha": "ed5ce8d3ded0c4797ce729cc857c7eaab5c5b74a",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: command palette filter (#7981)",
+      "verdict": "bug"
+    },
+    {
+      "author": "David Luzar",
+      "date": "2024-04-12",
+      "evidence": "The Gist embed regexes weren't anchored or strict enough (a security fix).",
+      "kind": "matching",
+      "permalink": "https://github.com/excalidraw/excalidraw/commit/afcde542f9e991b4b671df191aa155e1ebee6006",
+      "prs": [
+        7884
+      ],
+      "repo": "excalidraw",
+      "sha": "afcde542f9e991b4b671df191aa155e1ebee6006",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: parse embeddable srcdoc urls strictly (#7884)",
+      "verdict": "bug"
+    },
+    {
+      "author": "David Luzar",
+      "date": "2024-04-12",
+      "evidence": "Unescaped dots in the vimeo, twitter and gist regexes (gist.github.com, (?:w){3}.) matched any character (a security fix).",
+      "kind": "escaping",
+      "permalink": "https://github.com/excalidraw/excalidraw/commit/0ae9b383d61d8489fa6903284fb45cc0b0b72c25",
+      "prs": [
+        7883
+      ],
+      "repo": "excalidraw",
+      "sha": "0ae9b383d61d8489fa6903284fb45cc0b0b72c25",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: Gist embed allowing unsafe html (#7883)",
+      "verdict": "bug"
+    },
+    {
+      "author": "zsviczian",
+      "date": "2023-08-05",
+      "evidence": "The webpack exclude regex used / only, so it failed on Windows paths.",
+      "kind": "matching",
+      "permalink": "https://github.com/excalidraw/excalidraw/commit/e7983bc493ee1cb4604b9665443de56e7a73d029",
+      "prs": [
+        6857
+      ],
+      "repo": "excalidraw",
+      "sha": "e7983bc493ee1cb4604b9665443de56e7a73d029",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: webpack config exclude statement to system agnostic (#6857)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Aakansha Doshi",
+      "date": "2023-07-27",
+      "evidence": "The Vite migration.",
+      "kind": "other",
+      "permalink": "https://github.com/excalidraw/excalidraw/commit/48924688c75aada554674b5a2bc3c752d33d3444",
+      "prs": [
+        6818
+      ],
+      "repo": "excalidraw",
+      "sha": "48924688c75aada554674b5a2bc3c752d33d3444",
+      "source": "keyword",
+      "subject": "build: migrate to Vite 🚀 (#6818)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Aakansha Doshi",
+      "date": "2023-07-26",
+      "evidence": "The Vite migration (an earlier merge of the same change).",
+      "kind": "other",
+      "permalink": "https://github.com/excalidraw/excalidraw/commit/e93bbc577613a6de6bb43c40c3b57286b4994ca5",
+      "prs": [
+        6713
+      ],
+      "repo": "excalidraw",
+      "sha": "e93bbc577613a6de6bb43c40c3b57286b4994ca5",
+      "source": "keyword",
+      "subject": "build: Migrate to Vite 🚀 (#6713)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Achille Lacoin",
+      "date": "2022-04-20",
+      "evidence": "SVG metadata extraction failed on payloads with surrounding whitespace and newlines; the fix allows \\s* around the payload.",
+      "kind": "matching",
+      "permalink": "https://github.com/excalidraw/excalidraw/commit/b5a46dd67119fe86f467bdfae878b8d2a596fd77",
+      "prs": [
+        5074
+      ],
+      "repo": "excalidraw",
+      "sha": "b5a46dd67119fe86f467bdfae878b8d2a596fd77",
+      "source": "keyword",
+      "subject": "fix: SVG metadata extraction regex on multiline elements (#5074)",
+      "verdict": "bug"
+    },
+    {
+      "author": "David Luzar",
+      "date": "2020-05-10",
+      "evidence": "Stops using Unicode symbols in shortcut help and makes the replacement case-insensitive.",
+      "kind": "feature",
+      "permalink": "https://github.com/excalidraw/excalidraw/commit/a90ca5eb84e6c2e9b49fb80177d7a7372cc2a20d",
+      "prs": [
+        1565
+      ],
+      "repo": "excalidraw",
+      "sha": "a90ca5eb84e6c2e9b49fb80177d7a7372cc2a20d",
+      "source": "keyword",
+      "subject": "don't use unicode characters for shortcut help (#1565)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Warren Seine",
+      "date": "2020-04-24",
+      "evidence": "Color normalization; the regex lines are part of a refactor.",
+      "kind": "other",
+      "permalink": "https://github.com/excalidraw/excalidraw/commit/71e7f130bc6ff2fa06ad9bf9702d4cbe353a2e7f",
+      "prs": [
+        1479,
+        1483
+      ],
+      "repo": "excalidraw",
+      "sha": "71e7f130bc6ff2fa06ad9bf9702d4cbe353a2e7f",
+      "source": "keyword",
+      "subject": "Generalize color normalization (#1479) (#1483)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Hendrik Liebau",
+      "date": "2026-09-15",
+      "evidence": "Query parameters in adapter deployments; the regex lines move into a new helper.",
+      "kind": "other",
+      "permalink": "https://github.com/vercel/next.js/commit/bfcf687f5ab6f1e0577573eb209476cef802f5d7",
+      "prs": [
+        98584
+      ],
+      "repo": "next.js",
+      "sha": "bfcf687f5ab6f1e0577573eb209476cef802f5d7",
+      "source": "keyword",
+      "subject": "Fix unexpected query parameters in adapter deployments (#98584)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "dan",
+      "date": "2026-07-15",
+      "evidence": "Supports metadata routes in --debug-build-paths.",
+      "kind": "feature",
+      "permalink": "https://github.com/vercel/next.js/commit/e773813002f2f64406ed17819db210ef301ed2a0",
+      "prs": [
+        95788
+      ],
+      "repo": "next.js",
+      "sha": "e773813002f2f64406ed17819db210ef301ed2a0",
+      "source": "keyword",
+      "subject": "Support metadata routes in --debug-build-paths (#95788)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Partha Shankar",
+      "date": "2026-07-02",
+      "evidence": "The message says /[a-z-]/ only checked that a key contained one allowed character; the fix anchors ^[a-z-]+$.",
+      "kind": "anchoring",
+      "permalink": "https://github.com/vercel/next.js/commit/8688f98b1e7064a24e6d604c115e52de2165c1d2",
+      "prs": [
+        95358
+      ],
+      "repo": "next.js",
+      "sha": "8688f98b1e7064a24e6d604c115e52de2165c1d2",
+      "source": "keyword",
+      "subject": "fix(config): correctly validate cacheHandlers names (#95358)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Aurora Scharff",
+      "date": "2026-06-03",
+      "evidence": "Updates a docs URL regex for renamed pages.",
+      "kind": "other",
+      "permalink": "https://github.com/vercel/next.js/commit/83c375edb1e6d3932b21c08cc69e3d7d9cc1f872",
+      "prs": [
+        94017
+      ],
+      "repo": "next.js",
+      "sha": "83c375edb1e6d3932b21c08cc69e3d7d9cc1f872",
+      "source": "bug-fix commit editing a regex",
+      "subject": "instant: prompts on all fix cards, [group]-tagged CLI bullets, new docs slugs (#94017)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Luke Sandberg",
+      "date": "2026-05-11",
+      "evidence": "The font telemetry regexes had target.css?.+ with an unescaped dot and ?, so the s was optional and any character matched; the fix escapes both.",
+      "kind": "escaping",
+      "permalink": "https://github.com/vercel/next.js/commit/e8f8f498e842c04c260723efbb5ff99352c93cf9",
+      "prs": [
+        93100
+      ],
+      "repo": "next.js",
+      "sha": "e8f8f498e842c04c260723efbb5ff99352c93cf9",
+      "source": "bug-fix commit editing a regex",
+      "subject": "[turbopack] fix feature usage telemetry (#93100)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Tim Neutkens",
+      "date": "2026-04-17",
+      "evidence": "Simplifies static metadata handling.",
+      "kind": "performance",
+      "permalink": "https://github.com/vercel/next.js/commit/7873aeaa51cb445bc345986941934c295c63e6f1",
+      "prs": [
+        92630
+      ],
+      "repo": "next.js",
+      "sha": "7873aeaa51cb445bc345986941934c295c63e6f1",
+      "source": "keyword",
+      "subject": "Perf: Simplify static metadata handling (#92630)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Tim Neutkens",
+      "date": "2026-04-09",
+      "evidence": "Caches a RegExp built from config.",
+      "kind": "performance",
+      "permalink": "https://github.com/vercel/next.js/commit/151a9bb4cd4139abc849f80c774cbcbe4f5b1e55",
+      "prs": [
+        91388
+      ],
+      "repo": "next.js",
+      "sha": "151a9bb4cd4139abc849f80c774cbcbe4f5b1e55",
+      "source": "keyword",
+      "subject": "Perf: Cache regex in shouldServeStreamingMetadata (#91388)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Tim Neutkens",
+      "date": "2026-04-09",
+      "evidence": "Replaces a regex with charCodeAt.",
+      "kind": "performance",
+      "permalink": "https://github.com/vercel/next.js/commit/5a2f2e826b4a49aa59e1bbd48952031847837f87",
+      "prs": [
+        91384
+      ],
+      "repo": "next.js",
+      "sha": "5a2f2e826b4a49aa59e1bbd48952031847837f87",
+      "source": "keyword",
+      "subject": "Perf: Use charCodeAt in removeTrailingSlash (#91384)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Zack Tanner",
+      "date": "2026-02-18",
+      "evidence": "The loopback regex wasn't anchored to the hostname, so 127.x or localhost elsewhere in a URL was rewritten; the fix anchors it.",
+      "kind": "anchoring",
+      "permalink": "https://github.com/vercel/next.js/commit/da445e89cd5455e21f688d5f510b47e8a1e22cf7",
+      "prs": [
+        90158
+      ],
+      "repo": "next.js",
+      "sha": "da445e89cd5455e21f688d5f510b47e8a1e22cf7",
+      "source": "keyword",
+      "subject": "fix: normalize loopback only in hostname (#90158)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Ben Gubler",
+      "date": "2026-02-06",
+      "evidence": "Extracts route discovery.",
+      "kind": "refactor",
+      "permalink": "https://github.com/vercel/next.js/commit/7429f7ce86accf790414553d4b8c066fbf41e6e6",
+      "prs": [
+        88971
+      ],
+      "repo": "next.js",
+      "sha": "7429f7ce86accf790414553d4b8c066fbf41e6e6",
+      "source": "keyword",
+      "subject": "refactor: extract route discovery into unified `discoverRoutes()` API (#88971)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "JJ Kasper",
+      "date": "2025-10-21",
+      "evidence": "Adds route generation for build-complete.",
+      "kind": "feature",
+      "permalink": "https://github.com/vercel/next.js/commit/7a8019599e22cd0967310ef1a0938b0525341b2c",
+      "prs": [
+        85017
+      ],
+      "repo": "next.js",
+      "sha": "7a8019599e22cd0967310ef1a0938b0525341b2c",
+      "source": "keyword",
+      "subject": "Update routes generation for build-complete (#85017)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Tobias Koppers",
+      "date": "2025-10-19",
+      "evidence": "The message says it fixes the telemetry regex to support module names followed by ( as well as [.",
+      "kind": "matching",
+      "permalink": "https://github.com/vercel/next.js/commit/43fd4bc19b73e5f4fb62d07f67318b7168b6e7e9",
+      "prs": [
+        85039
+      ],
+      "repo": "next.js",
+      "sha": "43fd4bc19b73e5f4fb62d07f67318b7168b6e7e9",
+      "source": "keyword",
+      "subject": "Turbopack: Remove unneeded warning for telemetry (#85039)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Jiwon Choi",
+      "date": "2025-10-17",
+      "evidence": "Invalid proxy exports; the detection regex gains middleware and proxy.",
+      "kind": "other",
+      "permalink": "https://github.com/vercel/next.js/commit/a5a47b2a6e189c6537717e9abecbc25aee0aba14",
+      "prs": [
+        84886
+      ],
+      "repo": "next.js",
+      "sha": "a5a47b2a6e189c6537717e9abecbc25aee0aba14",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: throw error during build when invalid export for Proxy (#84886)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Wyatt Johnson",
+      "date": "2025-10-16",
+      "evidence": "Interception route regex generation; the regex lines build route regexes.",
+      "kind": "other",
+      "permalink": "https://github.com/vercel/next.js/commit/dc61d29e49ab328e9b36d3993f02b2762bc69f6c",
+      "prs": [
+        84898
+      ],
+      "repo": "next.js",
+      "sha": "dc61d29e49ab328e9b36d3993f02b2762bc69f6c",
+      "source": "keyword",
+      "subject": "Interception routes match from nested route navigation (#84898)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Wyatt Johnson",
+      "date": "2025-10-09",
+      "evidence": "A route marker leaked into URLs; the fix adds a replace.",
+      "kind": "other",
+      "permalink": "https://github.com/vercel/next.js/commit/6ec80654fd96adea8f63d8d705683ad35570228f",
+      "prs": [
+        84430
+      ],
+      "repo": "next.js",
+      "sha": "6ec80654fd96adea8f63d8d705683ad35570228f",
+      "source": "keyword",
+      "subject": "fix: strip _NEXTSEP_ from interpolated pathnames (#84430)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Wyatt Johnson",
+      "date": "2025-10-09",
+      "evidence": "Interception rewrites for nested dynamic routes; the regex lines are tests.",
+      "kind": "other",
+      "permalink": "https://github.com/vercel/next.js/commit/30c64ba0e25985b26fc00cdfb1cfdd80dabfc1a3",
+      "prs": [
+        84413
+      ],
+      "repo": "next.js",
+      "sha": "30c64ba0e25985b26fc00cdfb1cfdd80dabfc1a3",
+      "source": "keyword",
+      "subject": "Fix interception route rewrites for nested dynamic routes (#84413)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Cong-Cong Pan",
+      "date": "2025-09-15",
+      "evidence": "The Rspack splitChunks regex /(?!polyfills|main|pages\\/_app)/ matches every name (an empty match at another position); the fix anchors it.",
+      "kind": "matching",
+      "permalink": "https://github.com/vercel/next.js/commit/fcd1809fb47102af730c7e42a92b652f83942d54",
+      "prs": [
+        83670
+      ],
+      "repo": "next.js",
+      "sha": "fcd1809fb47102af730c7e42a92b652f83942d54",
+      "source": "keyword",
+      "subject": "fix: Rspack splitChunks.chunks regex (#83670)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Wyatt Johnson",
+      "date": "2025-08-26",
+      "evidence": "Adds clientParamParsingOrigins.",
+      "kind": "feature",
+      "permalink": "https://github.com/vercel/next.js/commit/d023213c7dd80b50df276f8193641ce9b2c71ade",
+      "prs": [
+        82849
+      ],
+      "repo": "next.js",
+      "sha": "d023213c7dd80b50df276f8193641ce9b2c71ade",
+      "source": "keyword",
+      "subject": "feat(app-router): add clientParamParsingOrigins config for cross-origin rewrite header control (#82849)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Tobias Koppers",
+      "date": "2025-08-15",
+      "evidence": "Adds a source regex for the React compiler.",
+      "kind": "feature",
+      "permalink": "https://github.com/vercel/next.js/commit/6016558bbc485f61a93e35b03854c97c0d0da769",
+      "prs": [
+        82631
+      ],
+      "repo": "next.js",
+      "sha": "6016558bbc485f61a93e35b03854c97c0d0da769",
+      "source": "keyword",
+      "subject": "Turbopack: use a source content regexp for the react compiler (#82631)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Andrew Clark",
+      "date": "2025-07-29",
+      "evidence": "Moves a regex to a shared module.",
+      "kind": "refactor",
+      "permalink": "https://github.com/vercel/next.js/commit/8d937e712bccf79fe25a7c7aad05d39bf81b3c45",
+      "prs": [
+        82137
+      ],
+      "repo": "next.js",
+      "sha": "8d937e712bccf79fe25a7c7aad05d39bf81b3c45",
+      "source": "keyword",
+      "subject": "Extract getDynamicParam to a shared module (#82137)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Jiachi Liu",
+      "date": "2025-07-22",
+      "evidence": "Port logging; the output parsing changes.",
+      "kind": "other",
+      "permalink": "https://github.com/vercel/next.js/commit/0fb4a6d4a749723fd644829b92ad750228737d41",
+      "prs": [
+        81903
+      ],
+      "repo": "next.js",
+      "sha": "0fb4a6d4a749723fd644829b92ad750228737d41",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: logging the correct process for listened port (#81903)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Zack Tanner",
+      "date": "2025-07-15",
+      "evidence": "Upgrades path-to-regexp for CVE-2024-45296; the new regexes preprocess routes, the vulnerable regex is in the dependency.",
+      "kind": "other",
+      "permalink": "https://github.com/vercel/next.js/commit/7bcef6872d4ee6afb396050184f93d5902d2f969",
+      "prs": [
+        80123
+      ],
+      "repo": "next.js",
+      "sha": "7bcef6872d4ee6afb396050184f93d5902d2f969",
+      "source": "keyword",
+      "subject": "upgrade to path-to-regexp@6.3.0 (#80123)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Joseph",
+      "date": "2025-06-18",
+      "evidence": "The bot regex lacked Chrome-Lighthouse.",
+      "kind": "matching",
+      "permalink": "https://github.com/vercel/next.js/commit/6e1372ecc6eb535af28ff37888ab62c02df08cb5",
+      "prs": [
+        80656
+      ],
+      "repo": "next.js",
+      "sha": "6e1372ecc6eb535af28ff37888ab62c02df08cb5",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: Add Chrome-ligthouse to htmlLimitedBots (#80656)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Janka Uryga",
+      "date": "2025-04-28",
+      "evidence": "The message says a regex that decided which files get the transform lacked use cache, so webpack skipped it in node_modules.",
+      "kind": "matching",
+      "permalink": "https://github.com/vercel/next.js/commit/a598b5ba3825569da92af6704ed52014fd056267",
+      "prs": [
+        78606
+      ],
+      "repo": "next.js",
+      "sha": "a598b5ba3825569da92af6704ed52014fd056267",
+      "source": "keyword",
+      "subject": "fix: make webpack handle \"use cache\" in node_modules  (#78606)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Niklas Mischkulnig",
+      "date": "2025-04-08",
+      "evidence": "The externals regex lacked new next/* entrypoints.",
+      "kind": "matching",
+      "permalink": "https://github.com/vercel/next.js/commit/46fe103ded7b8540e9c0ff3c5400391cb90926e7",
+      "prs": [
+        77844
+      ],
+      "repo": "next.js",
+      "sha": "46fe103ded7b8540e9c0ff3c5400391cb90926e7",
+      "source": "keyword",
+      "subject": "Don't externalize various new `next/*` entrypoints (#77844)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Jiachi Liu",
+      "date": "2025-03-20",
+      "evidence": "Metadata route handling; regex lines are refactored.",
+      "kind": "other",
+      "permalink": "https://github.com/vercel/next.js/commit/f5198b48373cf7694934957833bbbdeca149fd94",
+      "prs": [
+        77264
+      ],
+      "repo": "next.js",
+      "sha": "f5198b48373cf7694934957833bbbdeca149fd94",
+      "source": "keyword",
+      "subject": "[metadata] fix the metadata route like pages and refactor utils (#77264)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Wyatt Johnson",
+      "date": "2025-02-04",
+      "evidence": "Adds prefetch segments; the dynamic-route test regex changes with it.",
+      "kind": "feature",
+      "permalink": "https://github.com/vercel/next.js/commit/06eb067a02ba16ea897f727734c09cbfacf01c60",
+      "prs": [
+        75202
+      ],
+      "repo": "next.js",
+      "sha": "06eb067a02ba16ea897f727734c09cbfacf01c60",
+      "source": "keyword",
+      "subject": "feat: added support for prefetch segments when deployed (#75202)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Wyatt Johnson",
+      "date": "2025-01-17",
+      "evidence": "Tightens PARAMETER_PATTERN while adding an option.",
+      "kind": "refactor",
+      "permalink": "https://github.com/vercel/next.js/commit/59f53fc8b06bf427e5ebdbdd14d0fb9f0de8e307",
+      "prs": [
+        75015
+      ],
+      "repo": "next.js",
+      "sha": "59f53fc8b06bf427e5ebdbdd14d0fb9f0de8e307",
+      "source": "keyword",
+      "subject": "refactor: include new option for including prefixes (#75015)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Wyatt Johnson",
+      "date": "2025-01-16",
+      "evidence": "Simplifies route regex handling.",
+      "kind": "refactor",
+      "permalink": "https://github.com/vercel/next.js/commit/84710d24091a42f7541777df1df299fb4ff9e56c",
+      "prs": [
+        74996
+      ],
+      "repo": "next.js",
+      "sha": "84710d24091a42f7541777df1df299fb4ff9e56c",
+      "source": "keyword",
+      "subject": "refactor: updated route regexp handling to simplify (#74996)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Jiachi Liu",
+      "date": "2025-01-10",
+      "evidence": "Makes the bot UA regex configurable.",
+      "kind": "feature",
+      "permalink": "https://github.com/vercel/next.js/commit/d483dfac1e9407b1c40bf7d5e589a45c26bf192f",
+      "prs": [
+        74594
+      ],
+      "repo": "next.js",
+      "sha": "d483dfac1e9407b1c40bf7d5e589a45c26bf192f",
+      "source": "keyword",
+      "subject": "[metadata] add option of configuring ua of async metadata (#74594)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Zack Tanner",
+      "date": "2024-12-10",
+      "evidence": "The dynamic-segment test /^\\[.*\\]$/ missed segments with an interception prefix; the fix drops ^.",
+      "kind": "anchoring",
+      "permalink": "https://github.com/vercel/next.js/commit/92b3dd2de809dfa90bdb6c1c05c3493f475293c8",
+      "prs": [
+        73358
+      ],
+      "repo": "next.js",
+      "sha": "92b3dd2de809dfa90bdb6c1c05c3493f475293c8",
+      "source": "keyword",
+      "subject": "fix: empty generateStaticParams should still create an ISR route (#73358)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Hendrik Liebau",
+      "date": "2024-12-04",
+      "evidence": "The SWC options regex matched next/dist/client anywhere in third-party file names.",
+      "kind": "matching",
+      "permalink": "https://github.com/vercel/next.js/commit/b0801dcd265ff70a20c21abab795de65fb13b8dc",
+      "prs": [
+        73485
+      ],
+      "repo": "next.js",
+      "sha": "b0801dcd265ff70a20c21abab795de65fb13b8dc",
+      "source": "keyword",
+      "subject": "Fix: Importing an ESM file from *next/dist/client/*.js fails (#73485)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Jude Gao",
+      "date": "2024-10-30",
+      "evidence": "Middleware matcher generation; the regex is a test.",
+      "kind": "other",
+      "permalink": "https://github.com/vercel/next.js/commit/35583121b6a4287325142f29ba959da8f0a4070b",
+      "prs": [
+        72056
+      ],
+      "repo": "next.js",
+      "sha": "35583121b6a4287325142f29ba959da8f0a4070b",
+      "source": "keyword",
+      "subject": "Fix: Middleware does not match when use :path (#72056)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Jiachi Liu",
+      "date": "2024-10-11",
+      "evidence": "Custom metadata routes; the regex lines are part of the fix.",
+      "kind": "other",
+      "permalink": "https://github.com/vercel/next.js/commit/d8c0539b08d595f733dd20dcf694a453737962d4",
+      "prs": [
+        71153
+      ],
+      "repo": "next.js",
+      "sha": "d8c0539b08d595f733dd20dcf694a453737962d4",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: allow custom app routes for metadata conventions (#71153)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "hrmny",
+      "date": "2024-09-20",
+      "evidence": "Removes an unnecessary escape of ] while fixing path encoding elsewhere.",
+      "kind": "lint",
+      "permalink": "https://github.com/vercel/next.js/commit/1bfac3310defd8cdf87ac9c2fb17224bf19849d4",
+      "prs": [
+        70256
+      ],
+      "repo": "next.js",
+      "sha": "1bfac3310defd8cdf87ac9c2fb17224bf19849d4",
+      "source": "keyword",
+      "subject": "fix: match file path url escaping during build and serve (#70256)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Jan Nicklas",
+      "date": "2024-08-21",
+      "evidence": "Removes a module check from the lightningcss loader.",
+      "kind": "feature",
+      "permalink": "https://github.com/vercel/next.js/commit/6ac4fd6ef84c4b0367ebfd122d88d4af3cd146fb",
+      "prs": [
+        64551
+      ],
+      "repo": "next.js",
+      "sha": "6ac4fd6ef84c4b0367ebfd122d88d4af3cd146fb",
+      "source": "keyword",
+      "subject": "add support for css-in-js ressource mapping in experimental lightningcss-loader (#64551)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Luke Deen Taylor",
+      "date": "2024-07-17",
+      "evidence": "typedRoutes with pageExtensions; the hard-coded extension regex is replaced by one built from config.",
+      "kind": "other",
+      "permalink": "https://github.com/vercel/next.js/commit/e1034776487ce4c274593306a45e26ddad07444c",
+      "prs": [
+        67824
+      ],
+      "repo": "next.js",
+      "sha": "e1034776487ce4c274593306a45e26ddad07444c",
+      "source": "keyword",
+      "subject": "Fix for `typedRoutes` when setting `pageExtensions` - for typedRoutes MDX support (#67824)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Wyatt Johnson",
+      "date": "2024-04-25",
+      "evidence": "Reworks NODE_OPTIONS parsing.",
+      "kind": "refactor",
+      "permalink": "https://github.com/vercel/next.js/commit/ab86fcf5e6c77d0885ab5597d0bcf75fb7ded503",
+      "prs": [
+        65006
+      ],
+      "repo": "next.js",
+      "sha": "ab86fcf5e6c77d0885ab5597d0bcf75fb7ded503",
+      "source": "keyword",
+      "subject": "NODE_OPTIONS updates (#65006)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Zack Tanner",
+      "date": "2024-04-20",
+      "evidence": "The interception route code didn't handle hyphenated segments; the fix replaces \\W+ in parameter names.",
+      "kind": "matching",
+      "permalink": "https://github.com/vercel/next.js/commit/b914ad81927f592fa60ab7de8838652b542e8829",
+      "prs": [
+        64805
+      ],
+      "repo": "next.js",
+      "sha": "b914ad81927f592fa60ab7de8838652b542e8829",
+      "source": "keyword",
+      "subject": "fix interception route rewrite regex not supporting hyphenated segments (#64805)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Steven",
+      "date": "2024-02-08",
+      "evidence": "Babel transformed process/browser; the fix adds a regex to exclude it.",
+      "kind": "other",
+      "permalink": "https://github.com/vercel/next.js/commit/698fcbb8d1ecc847d4d4af38e10f12f002ec89d2",
+      "prs": [
+        61835
+      ],
+      "repo": "next.js",
+      "sha": "698fcbb8d1ecc847d4d4af38e10f12f002ec89d2",
+      "source": "bug-fix commit editing a regex",
+      "subject": "fix: babel usage with next/image (#61835)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Zack Tanner",
+      "date": "2023-12-05",
+      "evidence": "Interception routes with dynamic segments; the regexes are tests.",
+      "kind": "other",
+      "permalink": "https://github.com/vercel/next.js/commit/78a2eb0b9b031f49eed4867dbbcffe369be98baf",
+      "prs": [
+        59273
+      ],
+      "repo": "next.js",
+      "sha": "78a2eb0b9b031f49eed4867dbbcffe369be98baf",
+      "source": "keyword",
+      "subject": "fix interception routes with dynamic segments (#59273)",
+      "verdict": "other bug"
+    },
+    {
+      "author": "Dmitriy Vasyura",
+      "date": "2025-12-25",
+      "evidence": "The color regexes didn't accept CSS 4 syntax (space-separated components, a slash before alpha).",
+      "kind": "matching",
+      "permalink": "https://github.com/microsoft/vscode/commit/83f180cca394337d21374b4a4544fb6504bcf88e",
+      "prs": [
+        284423
+      ],
+      "repo": "vscode",
+      "sha": "83f180cca394337d21374b4a4544fb6504bcf88e",
+      "source": "keyword",
+      "subject": "Merge pull request #284423 from microsoft/dev/dmitriv/hsla-colors-regex",
+      "verdict": "bug"
+    },
+    {
+      "author": "Igor",
+      "date": "2025-12-16",
+      "evidence": "Issue #180436: the hsl saturation group didn't accept 100.0.",
+      "kind": "matching",
+      "permalink": "https://github.com/microsoft/vscode/commit/a8f4b34cfe00be0875b6f51f3fed718f72cf0c0e",
+      "prs": [
+        266720
+      ],
+      "repo": "vscode",
+      "sha": "a8f4b34cfe00be0875b6f51f3fed718f72cf0c0e",
+      "source": "bug-fix commit editing a regex",
+      "subject": "Fix color detection in hsl saturation (#266720)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Aiday Marlen Kyzy",
+      "date": "2025-07-11",
+      "evidence": "The hsl regexes rejected decimals and space separators.",
+      "kind": "matching",
+      "permalink": "https://github.com/microsoft/vscode/commit/2072458f50a1d354f309ad99f37eb754eeb652d8",
+      "prs": [
+        255349
+      ],
+      "repo": "vscode",
+      "sha": "2072458f50a1d354f309ad99f37eb754eeb652d8",
+      "source": "keyword",
+      "subject": "standalone color picker: changing the HSL regex to account for decimals and no commas (#255349)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Copilot",
+      "date": "2025-06-16",
+      "evidence": "\\s+(#) missed hex colors directly after a quote; the fix uses (?<=['\"\\s]).",
+      "kind": "matching",
+      "permalink": "https://github.com/microsoft/vscode/commit/24c0ff16c250f2b39eea8cebd661be2375f61ba5",
+      "prs": [
+        251589
+      ],
+      "repo": "vscode",
+      "sha": "24c0ff16c250f2b39eea8cebd661be2375f61ba5",
+      "source": "bug-fix commit editing a regex",
+      "subject": "Fix hex color detection in strings by adding lookbehind patterns (#251589)",
+      "verdict": "bug"
+    },
+    {
+      "author": "Alex Ross",
+      "date": "2025-05-23",
+      "evidence": "A tree-sitter refactor that adds a bracket regex.",
+      "kind": "refactor",
+      "permalink": "https://github.com/microsoft/vscode/commit/ba42f2d6e776411a27156034c2a5ea68bd8b8078",
+      "prs": [
+        249608
+      ],
+      "repo": "vscode",
+      "sha": "ba42f2d6e776411a27156034c2a5ea68bd8b8078",
+      "source": "keyword",
+      "subject": "Treesitter-refactoring (#249608)",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Alexandru Dima",
+      "date": "2025-02-19",
+      "evidence": "Makes the section-header regex configurable.",
+      "kind": "feature",
+      "permalink": "https://github.com/microsoft/vscode/commit/a87baa41605c7447d710ea5b46a12074335bbb8a",
+      "prs": [
+        210271
+      ],
+      "repo": "vscode",
+      "sha": "a87baa41605c7447d710ea5b46a12074335bbb8a",
+      "source": "keyword",
+      "subject": "Merge pull request #210271 from pouyakary/pouya/custom-section-header-marks",
+      "verdict": "not a bug"
+    },
+    {
+      "author": "Aiday Marlen Kyzy",
+      "date": "2024-05-27",
+      "evidence": "Brackets in comments and strings affected indentation; the regex lines move.",
+      "kind": "other",
+      "permalink": "https://github.com/microsoft/vscode/commit/d309e11579e3bfe877014834384e9f502e4996ad",
+      "prs": [
+        210641
+      ],
+      "repo": "vscode",
+      "sha": "d309e11579e3bfe877014834384e9f502e4996ad",
+      "source": "keyword",
+      "subject": "Remove brackets from comments, strings and regexes before evaluating the indentation (#210641)",
+      "verdict": "other bug"
+    }
+  ],
+  "method": "One rater (a fork of the measuring session, a Claude model) read each candidate's message and the regex lines of its diff in out/regex/history-worksheet.md, and for unclear cases the full diff with git show or the linked issue's title with gh (read-only). People are named as git records them.",
+  "rater": "one (no second rater)"
+}

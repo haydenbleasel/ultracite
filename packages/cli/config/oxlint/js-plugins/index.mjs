@@ -184,6 +184,18 @@ const config = defineConfig({
       },
     },
     {
+      // sonarjs 4.2.3 removed the rule's internal test-file check, so it
+      // would otherwise report every non-test source file (#885). This glob
+      // is the one sonarjs 4.2.2 checked: helpers and fixtures under
+      // `__tests__` hold no test cases by design, and type-test files
+      // (`.test-d.ts`) can be top-level `expectTypeOf` calls, which the rule
+      // doesn't count as tests.
+      files: ["**/*.{test,spec,cy}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"],
+      rules: {
+        "sonarjs/no-empty-test-file": "error",
+      },
+    },
+    {
       files: [ROUTE_FILE_GLOB],
       rules: {
         // File-based routers (TanStack Router, React Router, SvelteKit)
@@ -292,9 +304,14 @@ const config = defineConfig({
     // two score functions differently, so the limits aren't equivalent.
     "sonarjs/cognitive-complexity": ["error", 20],
     "sonarjs/comma-or-logical-or-case": "error",
-    "sonarjs/comment-regex": "error",
+    // Reports comments that match a `regularExpression` option, and nothing
+    // without one.
+    "sonarjs/comment-regex": "off",
     "sonarjs/composite-assertions": "error",
-    "sonarjs/concise-regex": "error",
+    // Its message says to replace `[\w\W]` and `[\d\D]` with `.`, which stops
+    // matching line breaks unless the regex has the `s` flag. The rest of its
+    // advice (`[0-9]` to `\d`, `{1,}` to `+`) is style only.
+    "sonarjs/concise-regex": "off",
     "sonarjs/constructor-for-side-effects": "error",
     "sonarjs/content-length": "error",
     "sonarjs/content-security-policy": "error",
@@ -380,7 +397,9 @@ const config = defineConfig({
     "sonarjs/no-empty-collection": "error",
     "sonarjs/no-empty-group": "error",
     "sonarjs/no-empty-parameterized-test-dataset": "error",
-    "sonarjs/no-empty-test-file": "error",
+    // Scoped to test files in the override above: sonarjs >= 4.2.3 relies on
+    // the analyzer to select test files, which the standalone plugin lacks.
+    "sonarjs/no-empty-test-file": "off",
     "sonarjs/no-empty-test-title": "error",
     "sonarjs/no-equals-in-for-termination": "error",
     "sonarjs/no-exclusive-tests": "error",
@@ -409,7 +428,12 @@ const config = defineConfig({
     "sonarjs/no-inconsistent-returns": "error",
     "sonarjs/no-internal-api-use": "error",
     "sonarjs/no-interpolation-in-inline-snapshots": "error",
-    "sonarjs/no-invalid-regexp": "error",
+    // Duplicate of the core no-invalid-regexp, which reports everything this
+    // rule does and an invalid pair of flags as well. The other SonarJS
+    // copies of core regex rules (no-control-regex, no-empty-character-class,
+    // no-misleading-character-class) stay on: they also check a pattern held
+    // in a constant, which a core rule misses in ESLint, oxlint or both.
+    "sonarjs/no-invalid-regexp": "off",
     "sonarjs/no-invariant-returns": "error",
     "sonarjs/no-inverted-boolean-check": "error",
     "sonarjs/no-labels": "error",
@@ -440,7 +464,12 @@ const config = defineConfig({
     // The jsPlugins bridge provides no globals, so every identifier is flagged.
     "sonarjs/no-reference-error": "off",
     "sonarjs/no-referrer-policy": "error",
-    "sonarjs/no-regex-spaces": "error",
+    // Throws "Expected regexp or string literal" on a pattern with two spaces
+    // that isn't written in the call itself (`const p = "a  b"` and then
+    // `new RegExp(p)`, or a concatenation). That stops the whole ESLint run,
+    // and in oxlint it drops every JS plugin report for the file. The core
+    // no-regex-spaces reports regex literals and string arguments.
+    "sonarjs/no-regex-spaces": "off",
     "sonarjs/no-require-or-define": "error",
     "sonarjs/no-same-argument-assert": "error",
     "sonarjs/no-same-line-conditional": "error",

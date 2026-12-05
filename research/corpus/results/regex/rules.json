@@ -1,0 +1,1734 @@
+{
+  "generated": "2026-11-29T18:34:40.003Z",
+  "tools": {
+    "node": "v24.14.1",
+    "oxlint": "1.95.0",
+    "oxlint-tsgolint": "7.0.2008",
+    "eslint": "10.15.0",
+    "@eslint/js": "10.0.1",
+    "@typescript-eslint/eslint-plugin": "8.73.0",
+    "@typescript-eslint/typescript-estree": "8.73.0",
+    "eslint-plugin-sonarjs (ESLint)": "4.2.2",
+    "eslint-plugin-sonarjs (Oxlint JS plugin)": "4.2.2",
+    "eslint-plugin-unicorn": "80.0.0",
+    "eslint-plugin-unused-imports": "4.4.1",
+    "eslint-plugin-import-x": "4.18.1",
+    "@biomejs/biome": "2.6.9",
+    "typescript": "6.0.3",
+    "@typescript-eslint/typescript-estree (inventory parser)": "8.73.0",
+    "git": "2.54.0 (Apple Git-157)",
+    "eslint-plugin-sonarjs (ESLint, packages/cli)": "4.2.2",
+    "oxfmt": "0.80.0",
+    "prettier": "3.10.1",
+    "esbuild (Bun store)": "0.28.1",
+    "rolldown (Bun store; its Oxc transformer)": "1.2.13",
+    "sucrase (Bun store)": "3.35.1",
+    "bun": "1.4.5",
+    "node type stripping": "strip",
+    "@eslint-community/regexpp": "4.12.2",
+    "@eslint-community/eslint-utils": "4.10.1",
+    "eslint-plugin-react-doctor": "0.9.23",
+    "regexp-ast-analysis": "0.7.1",
+    "scslre": "0.3.0",
+    "node unicode": "17.0",
+    "node icu": "78.2",
+    "v8": "13.6.233.17-node.44"
+  },
+  "oxlint": {
+    "core": {
+      "require-unicode-regexp": "error",
+      "prefer-named-capture-group": "error",
+      "no-useless-escape": "error",
+      "no-misleading-character-class": "error",
+      "no-control-regex": "error",
+      "no-invalid-regexp": "error",
+      "no-empty-character-class": "error",
+      "no-regex-spaces": "error",
+      "no-useless-backreference": "error",
+      "no-div-regex": "error",
+      "prefer-regex-literals": "error",
+      "unicorn/prefer-regexp-test": "error",
+      "unicorn/prefer-string-replace-all": "error",
+      "unicorn/prefer-string-starts-ends-with": "error",
+      "unicorn/escape-case": "error",
+      "unicorn/no-hex-escape": "error",
+      "oxc/bad-match-all-arg": "error",
+      "oxc/bad-replace-all-arg": "error",
+      "typescript/prefer-regexp-exec": "error",
+      "typescript/prefer-string-starts-ends-with": "error",
+      "unicorn/prefer-string-raw": "off"
+    },
+    "js-plugins": {
+      "sonarjs/anchor-precedence": "error",
+      "sonarjs/concise-regex": "error",
+      "sonarjs/duplicates-in-character-class": "error",
+      "sonarjs/empty-string-repetition": "error",
+      "sonarjs/no-control-regex": "error",
+      "sonarjs/no-empty-after-reluctant": "error",
+      "sonarjs/no-empty-alternatives": "error",
+      "sonarjs/no-empty-character-class": "error",
+      "sonarjs/no-empty-group": "error",
+      "sonarjs/no-invalid-regexp": "error",
+      "sonarjs/no-misleading-character-class": "error",
+      "sonarjs/no-regex-spaces": "error",
+      "sonarjs/regex-complexity": "error",
+      "sonarjs/single-char-in-character-classes": "error",
+      "sonarjs/single-character-alternation": "error",
+      "sonarjs/slow-regex": "error",
+      "sonarjs/stateful-regex": "error",
+      "sonarjs/super-linear-regex": "error",
+      "sonarjs/unicode-aware-regex": "error",
+      "react-doctor/js-hoist-regexp": "error",
+      "react-doctor/no-unescaped-dynamic-string-in-regexp": "error"
+    }
+  },
+  "oxlintComments": {
+    "js-plugins: sonarjs/anchor-precedence": "── sonarjs ──────────────────────────────────────────────────────── Every non-deprecated sonarjs rule that runs without type information, which the JS plugin bridge doesn't provide: the unmarked rules, plus the ones marked `requiresTypeChecking` that also check the syntax tree (the ESLint core preset's worksWithoutTypes list). The rest stay in the ESLint type-aware preset."
+  },
+  "oxlintRules": [
+    {
+      "category": "correctness",
+      "default": true,
+      "fix": "none",
+      "rule": "no-control-regex",
+      "typeAware": false
+    },
+    {
+      "category": "restriction",
+      "default": false,
+      "fix": "fixable_suggestion",
+      "rule": "no-div-regex",
+      "typeAware": false
+    },
+    {
+      "category": "correctness",
+      "default": true,
+      "fix": "none",
+      "rule": "no-empty-character-class",
+      "typeAware": false
+    },
+    {
+      "category": "correctness",
+      "default": true,
+      "fix": "none",
+      "rule": "no-invalid-regexp",
+      "typeAware": false
+    },
+    {
+      "category": "correctness",
+      "default": true,
+      "fix": "fixable_suggestion",
+      "rule": "no-misleading-character-class",
+      "typeAware": false
+    },
+    {
+      "category": "restriction",
+      "default": false,
+      "fix": "fixable_suggestion",
+      "rule": "no-regex-spaces",
+      "typeAware": false
+    },
+    {
+      "category": "correctness",
+      "default": true,
+      "fix": "none",
+      "rule": "no-useless-backreference",
+      "typeAware": false
+    },
+    {
+      "category": "correctness",
+      "default": true,
+      "fix": "fixable_dangerous_suggestion",
+      "rule": "no-useless-escape",
+      "typeAware": false
+    },
+    {
+      "category": "style",
+      "default": false,
+      "fix": "pending",
+      "rule": "prefer-named-capture-group",
+      "typeAware": false
+    },
+    {
+      "category": "style",
+      "default": false,
+      "fix": "pending",
+      "rule": "prefer-regex-literals",
+      "typeAware": false
+    },
+    {
+      "category": "pedantic",
+      "default": false,
+      "fix": "pending",
+      "rule": "require-unicode-regexp",
+      "typeAware": false
+    },
+    {
+      "category": "correctness",
+      "default": true,
+      "fix": "none",
+      "rule": "oxc/bad-match-all-arg",
+      "typeAware": false
+    },
+    {
+      "category": "correctness",
+      "default": true,
+      "fix": "none",
+      "rule": "oxc/bad-replace-all-arg",
+      "typeAware": false
+    },
+    {
+      "category": "style",
+      "default": false,
+      "fix": "none",
+      "rule": "typescript/prefer-regexp-exec",
+      "typeAware": true
+    },
+    {
+      "category": "style",
+      "default": false,
+      "fix": "conditional_fix",
+      "rule": "typescript/prefer-string-starts-ends-with",
+      "typeAware": true
+    },
+    {
+      "category": "pedantic",
+      "default": false,
+      "fix": "fixable_fix",
+      "rule": "unicorn/escape-case",
+      "typeAware": false
+    },
+    {
+      "category": "pedantic",
+      "default": false,
+      "fix": "fixable_fix",
+      "rule": "unicorn/no-hex-escape",
+      "typeAware": false
+    },
+    {
+      "category": "pedantic",
+      "default": false,
+      "fix": "fixable_safe_fix_or_suggestion",
+      "rule": "unicorn/prefer-regexp-test",
+      "typeAware": false
+    },
+    {
+      "category": "style",
+      "default": false,
+      "fix": "fixable_fix",
+      "rule": "unicorn/prefer-string-raw",
+      "typeAware": false
+    },
+    {
+      "category": "pedantic",
+      "default": false,
+      "fix": "fixable_fix",
+      "rule": "unicorn/prefer-string-replace-all",
+      "typeAware": false
+    },
+    {
+      "category": "correctness",
+      "default": true,
+      "fix": "fixable_fix",
+      "rule": "unicorn/prefer-string-starts-ends-with",
+      "typeAware": false
+    }
+  ],
+  "eslint": {
+    "core: src/example.ts": {
+      "no-control-regex": [
+        2
+      ],
+      "no-div-regex": [
+        2
+      ],
+      "no-empty-character-class": [
+        2
+      ],
+      "no-invalid-regexp": [
+        2,
+        {}
+      ],
+      "no-misleading-character-class": [
+        2,
+        {
+          "allowEscape": false
+        }
+      ],
+      "no-regex-spaces": [
+        2
+      ],
+      "no-useless-backreference": [
+        2
+      ],
+      "no-useless-escape": [
+        2,
+        {
+          "allowRegexCharacters": []
+        }
+      ],
+      "prefer-named-capture-group": [
+        2
+      ],
+      "prefer-regex-literals": [
+        2,
+        {
+          "disallowRedundantWrapping": false
+        }
+      ],
+      "require-unicode-regexp": [
+        2,
+        {}
+      ],
+      "unicorn/escape-case": [
+        2,
+        "uppercase"
+      ],
+      "unicorn/prefer-regexp-escape": [
+        2
+      ],
+      "unicorn/prefer-regexp-exec": [
+        2
+      ],
+      "unicorn/prefer-regexp-test": [
+        2
+      ],
+      "unicorn/prefer-short-escape-sequences": [
+        2
+      ],
+      "unicorn/prefer-string-match-all": [
+        2
+      ],
+      "unicorn/prefer-string-replace-all": [
+        2
+      ],
+      "unicorn/prefer-string-starts-ends-with": [
+        2
+      ],
+      "unicorn/prefer-unicode-code-point-escapes": [
+        2
+      ],
+      "sonarjs/anchor-precedence": [
+        2
+      ],
+      "sonarjs/concise-regex": [
+        2
+      ],
+      "sonarjs/duplicates-in-character-class": [
+        2
+      ],
+      "sonarjs/empty-string-repetition": [
+        2
+      ],
+      "sonarjs/no-control-regex": [
+        2
+      ],
+      "sonarjs/no-empty-after-reluctant": [
+        2
+      ],
+      "sonarjs/no-empty-alternatives": [
+        2
+      ],
+      "sonarjs/no-empty-character-class": [
+        2
+      ],
+      "sonarjs/no-empty-group": [
+        2
+      ],
+      "sonarjs/no-invalid-regexp": [
+        2
+      ],
+      "sonarjs/no-misleading-character-class": [
+        2
+      ],
+      "sonarjs/no-regex-spaces": [
+        2
+      ],
+      "sonarjs/regex-complexity": [
+        2,
+        {
+          "threshold": 20
+        }
+      ],
+      "sonarjs/single-char-in-character-classes": [
+        2
+      ],
+      "sonarjs/single-character-alternation": [
+        2
+      ],
+      "sonarjs/slow-regex": [
+        2
+      ],
+      "sonarjs/stateful-regex": [
+        2
+      ],
+      "sonarjs/super-linear-regex": [
+        2
+      ],
+      "sonarjs/unicode-aware-regex": [
+        2
+      ],
+      "react-doctor/js-hoist-regexp": "(not configured)",
+      "react-doctor/no-unescaped-dynamic-string-in-regexp": "(not configured)",
+      "@typescript-eslint/prefer-regexp-exec": "(not configured)",
+      "@typescript-eslint/prefer-string-starts-ends-with": "(not configured)",
+      "sonarjs/existing-groups": "(not configured)",
+      "sonarjs/unused-named-groups": "(not configured)",
+      "sonarjs/prefer-regexp-exec": "(not configured)",
+      "unicorn/better-regex": "(not configured)",
+      "unicorn/prefer-string-raw": [
+        0
+      ],
+      "unicorn/no-hex-escape": "(not configured)"
+    },
+    "core: src/example.js": {
+      "no-control-regex": [
+        2
+      ],
+      "no-div-regex": [
+        2
+      ],
+      "no-empty-character-class": [
+        2
+      ],
+      "no-invalid-regexp": [
+        2,
+        {}
+      ],
+      "no-misleading-character-class": [
+        2,
+        {
+          "allowEscape": false
+        }
+      ],
+      "no-regex-spaces": [
+        2
+      ],
+      "no-useless-backreference": [
+        2
+      ],
+      "no-useless-escape": [
+        2,
+        {
+          "allowRegexCharacters": []
+        }
+      ],
+      "prefer-named-capture-group": [
+        2
+      ],
+      "prefer-regex-literals": [
+        2,
+        {
+          "disallowRedundantWrapping": false
+        }
+      ],
+      "require-unicode-regexp": [
+        2,
+        {}
+      ],
+      "unicorn/escape-case": [
+        2,
+        "uppercase"
+      ],
+      "unicorn/prefer-regexp-escape": [
+        2
+      ],
+      "unicorn/prefer-regexp-exec": [
+        2
+      ],
+      "unicorn/prefer-regexp-test": [
+        2
+      ],
+      "unicorn/prefer-short-escape-sequences": [
+        2
+      ],
+      "unicorn/prefer-string-match-all": [
+        2
+      ],
+      "unicorn/prefer-string-replace-all": [
+        2
+      ],
+      "unicorn/prefer-string-starts-ends-with": [
+        2
+      ],
+      "unicorn/prefer-unicode-code-point-escapes": [
+        2
+      ],
+      "sonarjs/anchor-precedence": [
+        2
+      ],
+      "sonarjs/concise-regex": [
+        2
+      ],
+      "sonarjs/duplicates-in-character-class": [
+        2
+      ],
+      "sonarjs/empty-string-repetition": [
+        2
+      ],
+      "sonarjs/no-control-regex": [
+        2
+      ],
+      "sonarjs/no-empty-after-reluctant": [
+        2
+      ],
+      "sonarjs/no-empty-alternatives": [
+        2
+      ],
+      "sonarjs/no-empty-character-class": [
+        2
+      ],
+      "sonarjs/no-empty-group": [
+        2
+      ],
+      "sonarjs/no-invalid-regexp": [
+        2
+      ],
+      "sonarjs/no-misleading-character-class": [
+        2
+      ],
+      "sonarjs/no-regex-spaces": [
+        2
+      ],
+      "sonarjs/regex-complexity": [
+        2,
+        {
+          "threshold": 20
+        }
+      ],
+      "sonarjs/single-char-in-character-classes": [
+        2
+      ],
+      "sonarjs/single-character-alternation": [
+        2
+      ],
+      "sonarjs/slow-regex": [
+        2
+      ],
+      "sonarjs/stateful-regex": [
+        2
+      ],
+      "sonarjs/super-linear-regex": [
+        2
+      ],
+      "sonarjs/unicode-aware-regex": [
+        2
+      ],
+      "react-doctor/js-hoist-regexp": "(not configured)",
+      "react-doctor/no-unescaped-dynamic-string-in-regexp": "(not configured)",
+      "@typescript-eslint/prefer-regexp-exec": "(not configured)",
+      "@typescript-eslint/prefer-string-starts-ends-with": "(not configured)",
+      "sonarjs/existing-groups": "(not configured)",
+      "sonarjs/unused-named-groups": "(not configured)",
+      "sonarjs/prefer-regexp-exec": "(not configured)",
+      "unicorn/better-regex": "(not configured)",
+      "unicorn/prefer-string-raw": [
+        0
+      ],
+      "unicorn/no-hex-escape": "(not configured)"
+    },
+    "core: src/example.test.ts": {
+      "no-control-regex": [
+        2
+      ],
+      "no-div-regex": [
+        2
+      ],
+      "no-empty-character-class": [
+        2
+      ],
+      "no-invalid-regexp": [
+        2,
+        {}
+      ],
+      "no-misleading-character-class": [
+        2,
+        {
+          "allowEscape": false
+        }
+      ],
+      "no-regex-spaces": [
+        2
+      ],
+      "no-useless-backreference": [
+        2
+      ],
+      "no-useless-escape": [
+        2,
+        {
+          "allowRegexCharacters": []
+        }
+      ],
+      "prefer-named-capture-group": [
+        2
+      ],
+      "prefer-regex-literals": [
+        2,
+        {
+          "disallowRedundantWrapping": false
+        }
+      ],
+      "require-unicode-regexp": [
+        2,
+        {}
+      ],
+      "unicorn/escape-case": [
+        2,
+        "uppercase"
+      ],
+      "unicorn/prefer-regexp-escape": [
+        2
+      ],
+      "unicorn/prefer-regexp-exec": [
+        2
+      ],
+      "unicorn/prefer-regexp-test": [
+        2
+      ],
+      "unicorn/prefer-short-escape-sequences": [
+        2
+      ],
+      "unicorn/prefer-string-match-all": [
+        2
+      ],
+      "unicorn/prefer-string-replace-all": [
+        2
+      ],
+      "unicorn/prefer-string-starts-ends-with": [
+        2
+      ],
+      "unicorn/prefer-unicode-code-point-escapes": [
+        2
+      ],
+      "sonarjs/anchor-precedence": [
+        2
+      ],
+      "sonarjs/concise-regex": [
+        2
+      ],
+      "sonarjs/duplicates-in-character-class": [
+        2
+      ],
+      "sonarjs/empty-string-repetition": [
+        2
+      ],
+      "sonarjs/no-control-regex": [
+        2
+      ],
+      "sonarjs/no-empty-after-reluctant": [
+        2
+      ],
+      "sonarjs/no-empty-alternatives": [
+        2
+      ],
+      "sonarjs/no-empty-character-class": [
+        2
+      ],
+      "sonarjs/no-empty-group": [
+        2
+      ],
+      "sonarjs/no-invalid-regexp": [
+        2
+      ],
+      "sonarjs/no-misleading-character-class": [
+        2
+      ],
+      "sonarjs/no-regex-spaces": [
+        2
+      ],
+      "sonarjs/regex-complexity": [
+        2,
+        {
+          "threshold": 20
+        }
+      ],
+      "sonarjs/single-char-in-character-classes": [
+        2
+      ],
+      "sonarjs/single-character-alternation": [
+        2
+      ],
+      "sonarjs/slow-regex": [
+        2
+      ],
+      "sonarjs/stateful-regex": [
+        2
+      ],
+      "sonarjs/super-linear-regex": [
+        2
+      ],
+      "sonarjs/unicode-aware-regex": [
+        2
+      ],
+      "react-doctor/js-hoist-regexp": "(not configured)",
+      "react-doctor/no-unescaped-dynamic-string-in-regexp": "(not configured)",
+      "@typescript-eslint/prefer-regexp-exec": "(not configured)",
+      "@typescript-eslint/prefer-string-starts-ends-with": "(not configured)",
+      "sonarjs/existing-groups": "(not configured)",
+      "sonarjs/unused-named-groups": "(not configured)",
+      "sonarjs/prefer-regexp-exec": "(not configured)",
+      "unicorn/better-regex": "(not configured)",
+      "unicorn/prefer-string-raw": [
+        0
+      ],
+      "unicorn/no-hex-escape": "(not configured)"
+    },
+    "core+react: src/example.tsx": {
+      "no-control-regex": [
+        2
+      ],
+      "no-div-regex": [
+        2
+      ],
+      "no-empty-character-class": [
+        2
+      ],
+      "no-invalid-regexp": [
+        2,
+        {}
+      ],
+      "no-misleading-character-class": [
+        2,
+        {
+          "allowEscape": false
+        }
+      ],
+      "no-regex-spaces": [
+        2
+      ],
+      "no-useless-backreference": [
+        2
+      ],
+      "no-useless-escape": [
+        2,
+        {
+          "allowRegexCharacters": []
+        }
+      ],
+      "prefer-named-capture-group": [
+        2
+      ],
+      "prefer-regex-literals": [
+        2,
+        {
+          "disallowRedundantWrapping": false
+        }
+      ],
+      "require-unicode-regexp": [
+        2,
+        {}
+      ],
+      "unicorn/escape-case": [
+        2,
+        "uppercase"
+      ],
+      "unicorn/prefer-regexp-escape": [
+        2
+      ],
+      "unicorn/prefer-regexp-exec": [
+        2
+      ],
+      "unicorn/prefer-regexp-test": [
+        2
+      ],
+      "unicorn/prefer-short-escape-sequences": [
+        2
+      ],
+      "unicorn/prefer-string-match-all": [
+        2
+      ],
+      "unicorn/prefer-string-replace-all": [
+        2
+      ],
+      "unicorn/prefer-string-starts-ends-with": [
+        2
+      ],
+      "unicorn/prefer-unicode-code-point-escapes": [
+        2
+      ],
+      "sonarjs/anchor-precedence": [
+        2
+      ],
+      "sonarjs/concise-regex": [
+        2
+      ],
+      "sonarjs/duplicates-in-character-class": [
+        2
+      ],
+      "sonarjs/empty-string-repetition": [
+        2
+      ],
+      "sonarjs/no-control-regex": [
+        2
+      ],
+      "sonarjs/no-empty-after-reluctant": [
+        2
+      ],
+      "sonarjs/no-empty-alternatives": [
+        2
+      ],
+      "sonarjs/no-empty-character-class": [
+        2
+      ],
+      "sonarjs/no-empty-group": [
+        2
+      ],
+      "sonarjs/no-invalid-regexp": [
+        2
+      ],
+      "sonarjs/no-misleading-character-class": [
+        2
+      ],
+      "sonarjs/no-regex-spaces": [
+        2
+      ],
+      "sonarjs/regex-complexity": [
+        2,
+        {
+          "threshold": 20
+        }
+      ],
+      "sonarjs/single-char-in-character-classes": [
+        2
+      ],
+      "sonarjs/single-character-alternation": [
+        2
+      ],
+      "sonarjs/slow-regex": [
+        2
+      ],
+      "sonarjs/stateful-regex": [
+        2
+      ],
+      "sonarjs/super-linear-regex": [
+        2
+      ],
+      "sonarjs/unicode-aware-regex": [
+        2
+      ],
+      "react-doctor/js-hoist-regexp": [
+        2
+      ],
+      "react-doctor/no-unescaped-dynamic-string-in-regexp": [
+        2
+      ],
+      "@typescript-eslint/prefer-regexp-exec": "(not configured)",
+      "@typescript-eslint/prefer-string-starts-ends-with": "(not configured)",
+      "sonarjs/existing-groups": "(not configured)",
+      "sonarjs/unused-named-groups": "(not configured)",
+      "sonarjs/prefer-regexp-exec": "(not configured)",
+      "unicorn/better-regex": "(not configured)",
+      "unicorn/prefer-string-raw": [
+        0
+      ],
+      "unicorn/no-hex-escape": "(not configured)"
+    },
+    "core+type-aware: src/example.ts": {
+      "no-control-regex": [
+        2
+      ],
+      "no-div-regex": [
+        2
+      ],
+      "no-empty-character-class": [
+        2
+      ],
+      "no-invalid-regexp": [
+        2,
+        {}
+      ],
+      "no-misleading-character-class": [
+        2,
+        {
+          "allowEscape": false
+        }
+      ],
+      "no-regex-spaces": [
+        2
+      ],
+      "no-useless-backreference": [
+        2
+      ],
+      "no-useless-escape": [
+        2,
+        {
+          "allowRegexCharacters": []
+        }
+      ],
+      "prefer-named-capture-group": [
+        2
+      ],
+      "prefer-regex-literals": [
+        2,
+        {
+          "disallowRedundantWrapping": false
+        }
+      ],
+      "require-unicode-regexp": [
+        2,
+        {}
+      ],
+      "unicorn/escape-case": [
+        2,
+        "uppercase"
+      ],
+      "unicorn/prefer-regexp-escape": [
+        2
+      ],
+      "unicorn/prefer-regexp-exec": [
+        2
+      ],
+      "unicorn/prefer-regexp-test": [
+        2
+      ],
+      "unicorn/prefer-short-escape-sequences": [
+        2
+      ],
+      "unicorn/prefer-string-match-all": [
+        2
+      ],
+      "unicorn/prefer-string-replace-all": [
+        2
+      ],
+      "unicorn/prefer-string-starts-ends-with": [
+        2
+      ],
+      "unicorn/prefer-unicode-code-point-escapes": [
+        2
+      ],
+      "sonarjs/anchor-precedence": [
+        2
+      ],
+      "sonarjs/concise-regex": [
+        2
+      ],
+      "sonarjs/duplicates-in-character-class": [
+        2
+      ],
+      "sonarjs/empty-string-repetition": [
+        2
+      ],
+      "sonarjs/no-control-regex": [
+        2
+      ],
+      "sonarjs/no-empty-after-reluctant": [
+        2
+      ],
+      "sonarjs/no-empty-alternatives": [
+        2
+      ],
+      "sonarjs/no-empty-character-class": [
+        2
+      ],
+      "sonarjs/no-empty-group": [
+        2
+      ],
+      "sonarjs/no-invalid-regexp": [
+        2
+      ],
+      "sonarjs/no-misleading-character-class": [
+        2
+      ],
+      "sonarjs/no-regex-spaces": [
+        2
+      ],
+      "sonarjs/regex-complexity": [
+        2,
+        {
+          "threshold": 20
+        }
+      ],
+      "sonarjs/single-char-in-character-classes": [
+        2
+      ],
+      "sonarjs/single-character-alternation": [
+        2
+      ],
+      "sonarjs/slow-regex": [
+        2
+      ],
+      "sonarjs/stateful-regex": [
+        2
+      ],
+      "sonarjs/super-linear-regex": [
+        2
+      ],
+      "sonarjs/unicode-aware-regex": [
+        2
+      ],
+      "react-doctor/js-hoist-regexp": "(not configured)",
+      "react-doctor/no-unescaped-dynamic-string-in-regexp": "(not configured)",
+      "@typescript-eslint/prefer-regexp-exec": [
+        2
+      ],
+      "@typescript-eslint/prefer-string-starts-ends-with": [
+        2
+      ],
+      "sonarjs/existing-groups": [
+        2
+      ],
+      "sonarjs/unused-named-groups": [
+        2
+      ],
+      "sonarjs/prefer-regexp-exec": [
+        2
+      ],
+      "unicorn/better-regex": "(not configured)",
+      "unicorn/prefer-string-raw": [
+        0
+      ],
+      "unicorn/no-hex-escape": "(not configured)"
+    }
+  },
+  "eslintMeta": {
+    "no-control-regex": {
+      "defaultOptions": null,
+      "deprecated": false,
+      "description": "Disallow control characters in regular expressions",
+      "fixable": null,
+      "hasSuggestions": false,
+      "messages": {
+        "unexpected": "Unexpected control character(s) in regular expression: {{controlChars}}."
+      },
+      "requiresTypeChecking": false
+    },
+    "no-div-regex": {
+      "defaultOptions": null,
+      "deprecated": false,
+      "description": "Disallow equal signs explicitly at the beginning of regular expressions",
+      "fixable": "code",
+      "hasSuggestions": false,
+      "messages": {
+        "unexpected": "A regular expression literal can be confused with '/='."
+      },
+      "requiresTypeChecking": false
+    },
+    "no-empty-character-class": {
+      "defaultOptions": null,
+      "deprecated": false,
+      "description": "Disallow empty character classes in regular expressions",
+      "fixable": null,
+      "hasSuggestions": false,
+      "messages": {
+        "unexpected": "Empty class."
+      },
+      "requiresTypeChecking": false
+    },
+    "no-invalid-regexp": {
+      "defaultOptions": [
+        {}
+      ],
+      "deprecated": false,
+      "description": "Disallow invalid regular expression strings in `RegExp` constructors",
+      "fixable": null,
+      "hasSuggestions": false,
+      "messages": {
+        "regexMessage": "{{message}}."
+      },
+      "requiresTypeChecking": false
+    },
+    "no-misleading-character-class": {
+      "defaultOptions": [
+        {
+          "allowEscape": false
+        }
+      ],
+      "deprecated": false,
+      "description": "Disallow characters which are made with multiple code points in character class syntax",
+      "fixable": null,
+      "hasSuggestions": true,
+      "messages": {
+        "surrogatePairWithoutUFlag": "Unexpected surrogate pair in character class. Use 'u' flag.",
+        "surrogatePair": "Unexpected surrogate pair in character class.",
+        "combiningClass": "Unexpected combined character in character class.",
+        "emojiModifier": "Unexpected modified Emoji in character class.",
+        "regionalIndicatorSymbol": "Unexpected national flag in character class.",
+        "zwj": "Unexpected joined character sequence in character class.",
+        "suggestUnicodeFlag": "Add unicode 'u' flag to regex."
+      },
+      "requiresTypeChecking": false
+    },
+    "no-regex-spaces": {
+      "defaultOptions": null,
+      "deprecated": false,
+      "description": "Disallow multiple spaces in regular expressions",
+      "fixable": "code",
+      "hasSuggestions": false,
+      "messages": {
+        "multipleSpaces": "Spaces are hard to count. Use {{{length}}}."
+      },
+      "requiresTypeChecking": false
+    },
+    "no-useless-backreference": {
+      "defaultOptions": null,
+      "deprecated": false,
+      "description": "Disallow useless backreferences in regular expressions",
+      "fixable": null,
+      "hasSuggestions": false,
+      "messages": {
+        "nested": "Backreference '{{ bref }}' will be ignored. It references group '{{ group }}'{{ otherGroups }} from within that group.",
+        "forward": "Backreference '{{ bref }}' will be ignored. It references group '{{ group }}'{{ otherGroups }} which appears later in the pattern.",
+        "backward": "Backreference '{{ bref }}' will be ignored. It references group '{{ group }}'{{ otherGroups }} which appears before in the same lookbehind.",
+        "disjunctive": "Backreference '{{ bref }}' will be ignored. It references group '{{ group }}'{{ otherGroups }} which is in another alternative.",
+        "intoNegativeLookaround": "Backreference '{{ bref }}' will be ignored. It references group '{{ group }}'{{ otherGroups }} which is in a negative lookaround."
+      },
+      "requiresTypeChecking": false
+    },
+    "no-useless-escape": {
+      "defaultOptions": [
+        {
+          "allowRegexCharacters": []
+        }
+      ],
+      "deprecated": false,
+      "description": "Disallow unnecessary escape characters",
+      "fixable": null,
+      "hasSuggestions": true,
+      "messages": {
+        "unnecessaryEscape": "Unnecessary escape character: \\{{character}}.",
+        "removeEscape": "Remove the `\\`. This maintains the current functionality.",
+        "removeEscapeDoNotKeepSemantics": "Remove the `\\` if it was inserted by mistake.",
+        "escapeBackslash": "Replace the `\\` with `\\\\` to include the actual backslash character."
+      },
+      "requiresTypeChecking": false
+    },
+    "prefer-named-capture-group": {
+      "defaultOptions": null,
+      "deprecated": false,
+      "description": "Enforce using named capture group in regular expression",
+      "fixable": null,
+      "hasSuggestions": true,
+      "messages": {
+        "addGroupName": "Add name to capture group.",
+        "addNonCapture": "Convert group to non-capturing.",
+        "required": "Capture group '{{group}}' should be converted to a named or non-capturing group."
+      },
+      "requiresTypeChecking": false
+    },
+    "prefer-regex-literals": {
+      "defaultOptions": [
+        {
+          "disallowRedundantWrapping": false
+        }
+      ],
+      "deprecated": false,
+      "description": "Disallow use of the `RegExp` constructor in favor of regular expression literals",
+      "fixable": null,
+      "hasSuggestions": true,
+      "messages": {
+        "unexpectedRegExp": "Use a regular expression literal instead of the 'RegExp' constructor.",
+        "replaceWithLiteral": "Replace with an equivalent regular expression literal.",
+        "replaceWithLiteralAndFlags": "Replace with an equivalent regular expression literal with flags '{{ flags }}'.",
+        "replaceWithIntendedLiteralAndFlags": "Replace with a regular expression literal with flags '{{ flags }}'.",
+        "unexpectedRedundantRegExp": "Regular expression literal is unnecessarily wrapped within a 'RegExp' constructor.",
+        "unexpectedRedundantRegExpWithFlags": "Use regular expression literal with flags instead of the 'RegExp' constructor."
+      },
+      "requiresTypeChecking": false
+    },
+    "require-unicode-regexp": {
+      "defaultOptions": [
+        {}
+      ],
+      "deprecated": false,
+      "description": "Enforce the use of `u` or `v` flag on regular expressions",
+      "fixable": null,
+      "hasSuggestions": true,
+      "messages": {
+        "addUFlag": "Add the 'u' flag.",
+        "addVFlag": "Add the 'v' flag.",
+        "requireUFlag": "Use the 'u' flag.",
+        "requireVFlag": "Use the 'v' flag."
+      },
+      "requiresTypeChecking": false
+    },
+    "unicorn/escape-case": {
+      "defaultOptions": [
+        "uppercase"
+      ],
+      "deprecated": false,
+      "description": "Require escape sequences to use uppercase or lowercase values.",
+      "fixable": "code",
+      "hasSuggestions": false,
+      "messages": {
+        "escape-uppercase": "Use uppercase characters for the value of the escape sequence.",
+        "escape-lowercase": "Use lowercase characters for the value of the escape sequence."
+      },
+      "requiresTypeChecking": false
+    },
+    "unicorn/prefer-regexp-escape": {
+      "defaultOptions": null,
+      "deprecated": false,
+      "description": "Prefer `RegExp.escape()` for escaping strings to use in regular expressions.",
+      "fixable": "code",
+      "hasSuggestions": true,
+      "messages": {
+        "prefer-regexp-escape": "Prefer `RegExp.escape()` for escaping strings to use in regular expressions.",
+        "replaceWithRegExpEscape": "Replace with `RegExp.escape()`."
+      },
+      "requiresTypeChecking": false
+    },
+    "unicorn/prefer-regexp-exec": {
+      "defaultOptions": null,
+      "deprecated": false,
+      "description": "Prefer `RegExp#exec()` over `String#match()` for non-global regular expressions.",
+      "fixable": "code",
+      "hasSuggestions": false,
+      "messages": {
+        "prefer-regexp-exec": "Prefer `RegExp#exec()` over `String#match()`."
+      },
+      "requiresTypeChecking": false
+    },
+    "unicorn/prefer-regexp-test": {
+      "defaultOptions": null,
+      "deprecated": false,
+      "description": "Prefer `RegExp#test()` over `String#match()`, `String#search()`, and `RegExp#exec()`.",
+      "fixable": "code",
+      "hasSuggestions": true,
+      "messages": {
+        "regexp-exec": "Prefer `.test(…)` over `.exec(…)`.",
+        "string-match": "Prefer `RegExp#test(…)` over `String#match(…)`.",
+        "string-search": "Prefer `RegExp#test(…)` over `String#search(…)` when checking for existence.",
+        "suggestion": "Switch to `RegExp#test(…)`."
+      },
+      "requiresTypeChecking": false
+    },
+    "unicorn/prefer-short-escape-sequences": {
+      "defaultOptions": null,
+      "deprecated": false,
+      "description": "Prefer shorter alternatives to Unicode escape sequences.",
+      "fixable": "code",
+      "hasSuggestions": false,
+      "messages": {
+        "prefer-short-escape-sequences": "Prefer shorter alternatives to Unicode escape sequences."
+      },
+      "requiresTypeChecking": false
+    },
+    "unicorn/prefer-string-match-all": {
+      "defaultOptions": null,
+      "deprecated": false,
+      "description": "Prefer `String#matchAll()` over `RegExp#exec()` loops.",
+      "fixable": "code",
+      "hasSuggestions": false,
+      "messages": {
+        "prefer-string-match-all": "Prefer `String#matchAll()` over a `RegExp#exec()` loop."
+      },
+      "requiresTypeChecking": false
+    },
+    "unicorn/prefer-string-replace-all": {
+      "defaultOptions": null,
+      "deprecated": false,
+      "description": "Prefer `String#replaceAll()` over regex searches with the global flag and `String#split().join()`.",
+      "fixable": "code",
+      "hasSuggestions": false,
+      "messages": {
+        "method": "Prefer `String#replaceAll()` over `String#replace()`.",
+        "pattern": "This pattern can be replaced with {{replacement}}.",
+        "split-join": "Prefer `String#replaceAll()` over `String#split().join()`."
+      },
+      "requiresTypeChecking": false
+    },
+    "unicorn/prefer-string-starts-ends-with": {
+      "defaultOptions": null,
+      "deprecated": false,
+      "description": "Prefer `String#startsWith()` & `String#endsWith()` over regexes, `String#indexOf() === 0`, and slice checks.",
+      "fixable": "code",
+      "hasSuggestions": true,
+      "messages": {
+        "prefer-starts-with": "Prefer `String#startsWith()` over a regex with `^`.",
+        "prefer-ends-with": "Prefer `String#endsWith()` over a regex with `$`.",
+        "prefer-starts-with-indexOf": "Prefer `String#startsWith()` over `String#indexOf() === 0`.",
+        "prefer-starts-with-slice": "Prefer `String#startsWith()` over comparing a string slice.",
+        "prefer-ends-with-slice": "Prefer `String#endsWith()` over comparing a string slice.",
+        "prefer-string-starts-ends-with/slice-suggestion": "Replace with `String#{{method}}()`.",
+        "useStringCasting": "Convert to string `String(…).{{method}}()`.",
+        "useOptionalChaining": "Use optional chaining `…?.{{method}}()`.",
+        "useNullishCoalescing": "Use nullish coalescing `(… ?? '').{{method}}()`."
+      },
+      "requiresTypeChecking": false
+    },
+    "unicorn/prefer-unicode-code-point-escapes": {
+      "defaultOptions": null,
+      "deprecated": false,
+      "description": "Prefer Unicode code point escapes over legacy escape sequences.",
+      "fixable": "code",
+      "hasSuggestions": true,
+      "messages": {
+        "prefer-unicode-code-point-escapes": "Prefer Unicode code point escapes.",
+        "prefer-unicode-code-point-escapes/add-unicode-flag": "Use Unicode code point escapes and add the `u` flag."
+      },
+      "requiresTypeChecking": false
+    },
+    "sonarjs/anchor-precedence": {
+      "defaultOptions": [],
+      "deprecated": false,
+      "description": "Alternatives in regular expressions should be grouped when used with anchors",
+      "fixable": null,
+      "hasSuggestions": false,
+      "messages": {},
+      "requiresTypeChecking": true
+    },
+    "sonarjs/concise-regex": {
+      "defaultOptions": [],
+      "deprecated": false,
+      "description": "Regular expression quantifiers and character classes should be used concisely",
+      "fixable": null,
+      "hasSuggestions": false,
+      "messages": {},
+      "requiresTypeChecking": true
+    },
+    "sonarjs/duplicates-in-character-class": {
+      "defaultOptions": [],
+      "deprecated": false,
+      "description": "Character classes in regular expressions should not contain the same character twice",
+      "fixable": null,
+      "hasSuggestions": false,
+      "messages": {
+        "sonarRuntime": "{{sonarRuntimeData}}"
+      },
+      "requiresTypeChecking": true
+    },
+    "sonarjs/empty-string-repetition": {
+      "defaultOptions": [],
+      "deprecated": false,
+      "description": "Repeated patterns in regular expressions should not match the empty string",
+      "fixable": null,
+      "hasSuggestions": false,
+      "messages": {},
+      "requiresTypeChecking": true
+    },
+    "sonarjs/no-control-regex": {
+      "defaultOptions": [],
+      "deprecated": false,
+      "description": "Regular expressions should not contain control characters",
+      "fixable": null,
+      "hasSuggestions": false,
+      "messages": {},
+      "requiresTypeChecking": true
+    },
+    "sonarjs/no-empty-after-reluctant": {
+      "defaultOptions": [],
+      "deprecated": false,
+      "description": "Reluctant quantifiers in regular expressions should be followed by an expression that can't match the empty string",
+      "fixable": null,
+      "hasSuggestions": false,
+      "messages": {},
+      "requiresTypeChecking": true
+    },
+    "sonarjs/no-empty-alternatives": {
+      "defaultOptions": [],
+      "deprecated": false,
+      "description": "Alternation in regular expressions should not contain empty alternatives",
+      "fixable": null,
+      "hasSuggestions": false,
+      "messages": {},
+      "requiresTypeChecking": true
+    },
+    "sonarjs/no-empty-character-class": {
+      "defaultOptions": [],
+      "deprecated": false,
+      "description": "Empty character classes should not be used",
+      "fixable": null,
+      "hasSuggestions": false,
+      "messages": {
+        "issue": "Rework this empty character class that doesn't match anything."
+      },
+      "requiresTypeChecking": true
+    },
+    "sonarjs/no-empty-group": {
+      "defaultOptions": [],
+      "deprecated": false,
+      "description": "Regular expressions should not contain empty groups",
+      "fixable": null,
+      "hasSuggestions": false,
+      "messages": {},
+      "requiresTypeChecking": true
+    },
+    "sonarjs/no-invalid-regexp": {
+      "defaultOptions": [],
+      "deprecated": false,
+      "description": "Regular expressions should be syntactically valid",
+      "fixable": null,
+      "hasSuggestions": false,
+      "messages": {},
+      "requiresTypeChecking": true
+    },
+    "sonarjs/no-misleading-character-class": {
+      "defaultOptions": [],
+      "deprecated": false,
+      "description": "Unicode Grapheme Clusters should be avoided inside regex character classes",
+      "fixable": null,
+      "hasSuggestions": true,
+      "messages": {},
+      "requiresTypeChecking": true
+    },
+    "sonarjs/no-regex-spaces": {
+      "defaultOptions": [],
+      "deprecated": false,
+      "description": "Regular expressions should not contain multiple spaces",
+      "fixable": null,
+      "hasSuggestions": true,
+      "messages": {},
+      "requiresTypeChecking": true
+    },
+    "sonarjs/regex-complexity": {
+      "defaultOptions": [
+        {
+          "threshold": 20
+        }
+      ],
+      "deprecated": false,
+      "description": "Regular expressions should not be too complicated",
+      "fixable": null,
+      "hasSuggestions": false,
+      "messages": {
+        "sonarRuntime": "{{sonarRuntimeData}}"
+      },
+      "requiresTypeChecking": true
+    },
+    "sonarjs/single-char-in-character-classes": {
+      "defaultOptions": [],
+      "deprecated": false,
+      "description": "Character classes in regular expressions should not contain only one character",
+      "fixable": null,
+      "hasSuggestions": false,
+      "messages": {
+        "issue": "Replace this character class by the character itself."
+      },
+      "requiresTypeChecking": true
+    },
+    "sonarjs/single-character-alternation": {
+      "defaultOptions": [],
+      "deprecated": false,
+      "description": "Single-character alternations in regular expressions should be replaced with character classes",
+      "fixable": null,
+      "hasSuggestions": false,
+      "messages": {},
+      "requiresTypeChecking": true
+    },
+    "sonarjs/slow-regex": {
+      "defaultOptions": [],
+      "deprecated": false,
+      "description": "Regular expressions should not cause catastrophic backtracking",
+      "fixable": null,
+      "hasSuggestions": false,
+      "messages": {},
+      "requiresTypeChecking": true
+    },
+    "sonarjs/stateful-regex": {
+      "defaultOptions": [],
+      "deprecated": false,
+      "description": "Regular expressions with the global flag should be used with caution",
+      "fixable": null,
+      "hasSuggestions": false,
+      "messages": {
+        "sonarRuntime": "{{sonarRuntimeData}}"
+      },
+      "requiresTypeChecking": false
+    },
+    "sonarjs/super-linear-regex": {
+      "defaultOptions": [],
+      "deprecated": false,
+      "description": "Regular expressions should not cause non-linear backtracking",
+      "fixable": null,
+      "hasSuggestions": false,
+      "messages": {},
+      "requiresTypeChecking": false
+    },
+    "sonarjs/unicode-aware-regex": {
+      "defaultOptions": [],
+      "deprecated": false,
+      "description": "Regular expressions using Unicode character classes or property escapes should enable the unicode flag",
+      "fixable": null,
+      "hasSuggestions": false,
+      "messages": {
+        "sonarRuntime": "{{sonarRuntimeData}}"
+      },
+      "requiresTypeChecking": true
+    },
+    "react-doctor/js-hoist-regexp": {
+      "defaultOptions": null,
+      "deprecated": false,
+      "description": "RegExp built inside a loop",
+      "fixable": null,
+      "hasSuggestions": false,
+      "messages": null,
+      "requiresTypeChecking": false
+    },
+    "react-doctor/no-unescaped-dynamic-string-in-regexp": {
+      "defaultOptions": null,
+      "deprecated": false,
+      "description": "Unescaped dynamic string in RegExp constructor",
+      "fixable": null,
+      "hasSuggestions": false,
+      "messages": null,
+      "requiresTypeChecking": false
+    },
+    "@typescript-eslint/prefer-regexp-exec": {
+      "defaultOptions": null,
+      "deprecated": false,
+      "description": "Enforce `RegExp#exec` over `String#match` if no global flag is provided",
+      "fixable": "code",
+      "hasSuggestions": false,
+      "messages": {
+        "regExpExecOverStringMatch": "Use the `RegExp#exec()` method instead."
+      },
+      "requiresTypeChecking": true
+    },
+    "@typescript-eslint/prefer-string-starts-ends-with": {
+      "defaultOptions": null,
+      "deprecated": false,
+      "description": "Enforce using `String#startsWith` and `String#endsWith` over other equivalent methods of checking substrings",
+      "fixable": "code",
+      "hasSuggestions": false,
+      "messages": {
+        "preferEndsWith": "Use the 'String#endsWith' method instead.",
+        "preferStartsWith": "Use 'String#startsWith' method instead."
+      },
+      "requiresTypeChecking": true
+    },
+    "sonarjs/existing-groups": {
+      "defaultOptions": [],
+      "deprecated": false,
+      "description": "Replacement strings should reference existing regular expression groups",
+      "fixable": null,
+      "hasSuggestions": false,
+      "messages": {
+        "nonExistingGroup": "Referencing non-existing group{{groups}}."
+      },
+      "requiresTypeChecking": true
+    },
+    "sonarjs/unused-named-groups": {
+      "defaultOptions": [],
+      "deprecated": false,
+      "description": "Names of regular expressions named groups should be used",
+      "fixable": null,
+      "hasSuggestions": false,
+      "messages": {
+        "sonarRuntime": "{{sonarRuntimeData}}"
+      },
+      "requiresTypeChecking": true
+    },
+    "sonarjs/prefer-regexp-exec": {
+      "defaultOptions": [],
+      "deprecated": false,
+      "description": "\"RegExp.exec()\" should be preferred over \"String.match()\"",
+      "fixable": null,
+      "hasSuggestions": true,
+      "messages": {
+        "useExec": "Use the \"RegExp.exec()\" method instead.",
+        "suggestExec": "Replace with \"RegExp.exec()\""
+      },
+      "requiresTypeChecking": true
+    },
+    "unicorn/better-regex": {
+      "defaultOptions": null,
+      "deprecated": true,
+      "description": "Removed. Prefer `eslint-plugin-regexp`",
+      "fixable": null,
+      "hasSuggestions": false,
+      "messages": null,
+      "requiresTypeChecking": false
+    },
+    "unicorn/prefer-string-raw": {
+      "defaultOptions": null,
+      "deprecated": false,
+      "description": "Prefer using the `String.raw` tag to avoid escaping `\\`.",
+      "fixable": "code",
+      "hasSuggestions": true,
+      "messages": {
+        "prefer-string-raw": "`String.raw` should be used to avoid escaping `\\`.",
+        "prefer-string-raw/suggestion": "Use `String.raw`. This may widen the string literal type to `string`.",
+        "unnecessary-string-raw": "Using `String.raw` is unnecessary as the string does not contain any `\\`."
+      },
+      "requiresTypeChecking": false
+    },
+    "unicorn/no-hex-escape": {
+      "defaultOptions": null,
+      "deprecated": true,
+      "description": "Replaced by `unicorn/prefer-literal-ascii` and `unicorn/prefer-unicode-code-point-escapes`, which cover more cases.",
+      "fixable": null,
+      "hasSuggestions": false,
+      "messages": null,
+      "requiresTypeChecking": false
+    }
+  },
+  "eslintComments": {},
+  "biome": {
+    "core": {
+      "complexity/noAdjacentSpacesInRegex": "error",
+      "complexity/noDivRegex": "error",
+      "complexity/noUselessEscapeInRegex": "error",
+      "complexity/useRegexLiterals": "error",
+      "complexity/useRegexpTest": "error",
+      "correctness/noEmptyCharacterClassInRegex": "error",
+      "performance/useTopLevelRegex": "error",
+      "style/useNamedCaptureGroup": "error",
+      "style/useUnicodeRegex": "error",
+      "suspicious/noControlCharactersInRegex": "error",
+      "suspicious/noMisleadingCharacterClass": "error",
+      "suspicious/noUselessRegexBackrefs": "error"
+    }
+  },
+  "biomeComments": {},
+  "biomeExplain": {
+    "noAdjacentSpacesInRegex": {
+      "category": "lint/complexity/noAdjacentSpacesInRegex",
+      "defaultSeverity": "warn",
+      "domains": null,
+      "fix": "safe",
+      "recommended": true,
+      "since": "1.0.0",
+      "summary": "Disallow unclear usage of consecutive space characters in regular expression literals",
+      "syntaxNote": null
+    },
+    "noDivRegex": {
+      "category": "lint/complexity/noDivRegex",
+      "defaultSeverity": "info",
+      "domains": null,
+      "fix": "safe",
+      "recommended": false,
+      "since": "2.3.12",
+      "summary": "Disallow equal signs explicitly at the beginning of regular expressions.",
+      "syntaxNote": null
+    },
+    "noUselessEscapeInRegex": {
+      "category": "lint/complexity/noUselessEscapeInRegex",
+      "defaultSeverity": "info",
+      "domains": null,
+      "fix": "safe",
+      "recommended": true,
+      "since": "1.9.0",
+      "summary": "Disallow unnecessary escape sequence in regular expression literals.",
+      "syntaxNote": null
+    },
+    "useRegexLiterals": {
+      "category": "lint/complexity/useRegexLiterals",
+      "defaultSeverity": "warn",
+      "domains": null,
+      "fix": "safe",
+      "recommended": true,
+      "since": "1.3.0",
+      "summary": "Enforce the use of the regular expression literals instead of the RegExp constructor if possible.",
+      "syntaxNote": null
+    },
+    "useRegexpTest": {
+      "category": "lint/complexity/useRegexpTest",
+      "defaultSeverity": "info",
+      "domains": null,
+      "fix": "unsafe",
+      "recommended": false,
+      "since": "2.4.13",
+      "summary": "Enforce the use of `RegExp.prototype.test()` over `String.prototype.match()` and `RegExp.prototype.exec()` in boolean contexts.",
+      "syntaxNote": null
+    },
+    "noEmptyCharacterClassInRegex": {
+      "category": "lint/correctness/noEmptyCharacterClassInRegex",
+      "defaultSeverity": "error",
+      "domains": null,
+      "fix": "none",
+      "recommended": true,
+      "since": "1.3.0",
+      "summary": "Disallow empty character classes in regular expression literals.",
+      "syntaxNote": null
+    },
+    "useTopLevelRegex": {
+      "category": "lint/performance/useTopLevelRegex",
+      "defaultSeverity": "warn",
+      "domains": null,
+      "fix": "none",
+      "recommended": false,
+      "since": "1.8.0",
+      "summary": "Require regex literals to be declared at the top level.",
+      "syntaxNote": null
+    },
+    "useNamedCaptureGroup": {
+      "category": "lint/style/useNamedCaptureGroup",
+      "defaultSeverity": "info",
+      "domains": null,
+      "fix": "none",
+      "recommended": false,
+      "since": "2.4.5",
+      "summary": "Enforce using named capture groups in regular expression.",
+      "syntaxNote": null
+    },
+    "useUnicodeRegex": {
+      "category": "lint/style/useUnicodeRegex",
+      "defaultSeverity": "info",
+      "domains": null,
+      "fix": "safe",
+      "recommended": false,
+      "since": "2.4.5",
+      "summary": "Enforce the use of the `u` or `v` flag for regular expressions.",
+      "syntaxNote": "become a syntax error in Unicode mode, for example `/{/` or `/\\-/`. The rule still reports them, but no fix is offered because adding the `u` flag would break the code."
+    },
+    "noControlCharactersInRegex": {
+      "category": "lint/suspicious/noControlCharactersInRegex",
+      "defaultSeverity": "error",
+      "domains": null,
+      "fix": "none",
+      "recommended": true,
+      "since": "1.0.0",
+      "summary": "Prevents from having control characters and some escape sequences that match control characters in regular expression literals.",
+      "syntaxNote": null
+    },
+    "noMisleadingCharacterClass": {
+      "category": "lint/suspicious/noMisleadingCharacterClass",
+      "defaultSeverity": "error",
+      "domains": null,
+      "fix": "safe",
+      "recommended": true,
+      "since": "1.5.0",
+      "summary": "Disallow characters made with multiple code points in character class syntax.",
+      "syntaxNote": null
+    },
+    "noUselessRegexBackrefs": {
+      "category": "lint/suspicious/noUselessRegexBackrefs",
+      "defaultSeverity": "warn",
+      "domains": null,
+      "fix": "none",
+      "recommended": true,
+      "since": "2.0.0",
+      "summary": "Disallow useless backreferences in regular expression literals that always match an empty string.",
+      "syntaxNote": null
+    },
+    "useRegexpExec": {
+      "category": "lint/nursery/useRegexpExec",
+      "defaultSeverity": "info",
+      "domains": "types",
+      "fix": "none",
+      "recommended": false,
+      "since": "2.3.9",
+      "summary": "Enforce `RegExp#exec` over `String#match` if no global flag is provided.",
+      "syntaxNote": null
+    }
+  },
+  "prompt": [
+    "`Full diagnostics (JSON, including rule help text, documentation URLs, and source spans) are at: ${jsonPath}`,",
+    "- Edit only the file above. Do not create, delete, or modify any other file. If the proper fix needs changes outside this file (an import cycle, a barrel file), don't work around it here: leave the issue for review and say what the fix is.",
+    "- Make the minimal change that resolves each issue. For a style rule, keep runtime behavior the same. When a rule reports a bug (a lost rejection, a missing `await`), fixing that behavior is the point. If a fix would change behavior and it isn't clear that's intended, leave the issue for review and say why.",
+    "- Fix the underlying problem. Writing the code in the form the rule asks for is the fix (a nested ternary as early returns, a declaration as an arrow function). Disguising the code so the rule stops matching (rewording a comment, re-spelling a name, splitting a string) is not a fix, even if the linter goes quiet. If that's the only way to clear an issue, leave it for review.",
+    "- The JSON file has each rule's help text, which describes the usual fix. When that fix doesn't fit this code (a TODO that's still true, key or declaration order the code depends on), leaving the issue for review is a valid result: the minimal change can be no change.",
+    "- Do not add suppression comments (// oxlint-disable, // eslint-disable, // biome-ignore) or change lint configuration."
+  ],
+  "agentRulesTemplate": [
+    "- Use top-level regex literals instead of creating them in loops"
+  ],
+  "skillStandards": [
+    "- Use top-level regex literals instead of creating them in loops"
+  ],
+  "optionDrift": [],
+  "gaps": {
+    "eslintOnly": [
+      "unicorn/prefer-regexp-escape",
+      "unicorn/prefer-regexp-exec",
+      "unicorn/prefer-short-escape-sequences",
+      "unicorn/prefer-string-match-all",
+      "unicorn/prefer-unicode-code-point-escapes"
+    ],
+    "oxlintCoreButEslint": [
+      "unicorn/no-hex-escape",
+      "oxc/bad-match-all-arg",
+      "oxc/bad-replace-all-arg"
+    ]
+  }
+}

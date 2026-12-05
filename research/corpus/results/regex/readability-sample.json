@@ -1,0 +1,60 @@
+{
+  "note": "Hand input: four regexes from the corpus whose groups are read by position, written next to a version with named groups (names chosen by hand, read through match.groups). For the readability question in the hand classification (classifications.json, stratum GI) and the post. The code on the left is verbatim from the pinned commit; the right side is ours and hasn't been run against the projects' tests.",
+  "items": [
+    {
+      "id": "vite:packages/vite/src/module-runner/sourcemap/interceptor.ts:7777",
+      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/module-runner/sourcemap/interceptor.ts#L242",
+      "indexed": [
+        "let match = /^eval at ([^(]+) \\((.+):(\\d+):(\\d+)\\)$/.exec(origin)",
+        "source: match[2], line: +match[3], column: +match[4] - 1,",
+        "return `eval at ${match[1]} (${position.source}:${position.line}:${position.column + 1})`"
+      ],
+      "named": [
+        "let match = /^eval at (?<fn>[^(]+) \\((?<source>.+):(?<line>\\d+):(?<column>\\d+)\\)$/u.exec(origin)",
+        "const { fn, source, line, column } = match.groups",
+        "source, line: +line, column: +column - 1,",
+        "return `eval at ${fn} (${position.source}:${position.line}:${position.column + 1})`"
+      ],
+      "comment": "Four groups read by number, two of them several lines from the regex; the names say which number is the line and which the column."
+    },
+    {
+      "id": "excalidraw:packages/element/src/embeddable.ts:2619",
+      "permalink": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/element/src/embeddable.ts#L79",
+      "indexed": [
+        "const timeMatch = timeParam.match(/^(?:(\\d+)h)?(?:(\\d+)m)?(?:(\\d+)s)?$/);",
+        "const [, hours = \"0\", minutes = \"0\", seconds = \"0\"] = timeMatch;"
+      ],
+      "named": [
+        "const timeMatch = timeParam.match(/^(?:(?<hours>\\d+)h)?(?:(?<minutes>\\d+)m)?(?:(?<seconds>\\d+)s)?$/u);",
+        "const { hours = \"0\", minutes = \"0\", seconds = \"0\" } = timeMatch.groups ?? {};"
+      ],
+      "comment": "The destructuring on the next line already names each group, so names in the pattern repeat it."
+    },
+    {
+      "id": "next.js:packages/next/src/build/webpack/plugins/wellknown-errors-plugin/parseScss.ts:229",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/build/webpack/plugins/wellknown-errors-plugin/parseScss.ts#L6",
+      "indexed": [
+        "const regexScssError =\n  /SassError: (.+)\\n\\s+on line (\\d+) [\\s\\S]*?>> (.+)\\n\\s*(-+)\\^$/m",
+        "const [, reason, _lineNumer, backupFrame, columnString] = res"
+      ],
+      "named": [
+        "const regexScssError =\n  /SassError: (?<reason>.+)\\n\\s+on line (?<line>\\d+) [\\s\\S]*?>> (?<frame>.+)\\n\\s*(?<caret>-+)\\^$/mu",
+        "const { reason, line: _lineNumer, frame: backupFrame, caret: columnString } = res.groups"
+      ],
+      "comment": "The regex and its destructuring are thirteen lines apart; the destructuring names the groups, but only by their order."
+    },
+    {
+      "id": "hono:src/utils/basic-auth.ts:150",
+      "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/utils/basic-auth.ts#L4",
+      "indexed": [
+        "const USER_PASS_REGEXP = /^([^:]*):(.*)$/",
+        "return { username: userPass[1], password: userPass[2] }"
+      ],
+      "named": [
+        "const USER_PASS_REGEXP = /^(?<username>[^:]*):(?<password>.*)$/u",
+        "return { username: userPass.groups.username, password: userPass.groups.password }"
+      ],
+      "comment": "The object it returns already names both fields; the names move into the pattern and the read gets longer."
+    }
+  ]
+}

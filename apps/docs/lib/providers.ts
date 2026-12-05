@@ -91,7 +91,10 @@ export default { ...config };`,
     configFiles: [
       {
         code: (presets: string[]) => `import { defineConfig } from "oxlint";
-${presets.map((preset) => `import ${preset} from "ultracite/oxlint/${preset}";`).join("\n")}
+${presets
+  .toSorted()
+  .map((preset) => `import ${preset} from "ultracite/oxlint/${preset}";`)
+  .join("\n")}
 
 export default defineConfig({
   env: core.env,

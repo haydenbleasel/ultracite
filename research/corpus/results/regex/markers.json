@@ -1,0 +1,2314 @@
+{
+  "generated": "2026-11-29T18:36:13.551Z",
+  "note": "See the header of regex-markers.cjs. configs: lint configs at the pinned commit, with lines naming these rules (kind rule) or eslint-plugin-regexp (kind plugin), shared-config and category lines (kind shared) and comments naming a rule (kind comment); `applies` lists the measured directories a config sits above. shared: what installed shared configs set. directives: disable comments in the measured files naming one of these rules, the regexes on the lines they cover, and the census's ESLint reports there (rawReports, inline config ignored; reportedReports, inline config honoured).",
+  "repos": {
+    "zod": {
+      "configs": [
+        {
+          "applies": [
+            "packages/zod/src"
+          ],
+          "appliesToMeasured": true,
+          "file": "biome.jsonc",
+          "lines": [
+            {
+              "kind": "shared",
+              "line": 22,
+              "text": "\"recommended\": true,",
+              "added": null,
+              "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/biome.jsonc#L22"
+            }
+          ],
+          "tool": "biome"
+        }
+      ],
+      "history": true,
+      "missing": 0,
+      "missingApplies": [],
+      "sha": "284243fb0d6532665afdc9239188773bb624f73c",
+      "since": null,
+      "directives": [],
+      "directivesByRule": {},
+      "eslintPluginRegexp": false,
+      "set": "core"
+    },
+    "hono": {
+      "configs": [
+        {
+          "applies": [
+            "src"
+          ],
+          "appliesToMeasured": true,
+          "file": "vite.config.ts",
+          "lines": [
+            {
+              "kind": "shared",
+              "line": 106,
+              "text": "categories: { correctness: 'off', },",
+              "added": null,
+              "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/vite.config.ts#L106"
+            },
+            {
+              "kind": "rule",
+              "line": 203,
+              "rules": [
+                "no-control-regex"
+              ],
+              "text": "'no-control-regex': 'error',",
+              "added": {
+                "date": "2026-10-08",
+                "message": "chore: unified oxfmt and oxlint config (#5518)",
+                "sha": "f78a245abc393368583085e19c7f5b28b460bf51"
+              },
+              "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/vite.config.ts#L203"
+            },
+            {
+              "kind": "rule",
+              "line": 216,
+              "rules": [
+                "no-empty-character-class"
+              ],
+              "text": "'no-empty-character-class': 'error',",
+              "added": {
+                "date": "2026-10-08",
+                "message": "chore: unified oxfmt and oxlint config (#5518)",
+                "sha": "f78a245abc393368583085e19c7f5b28b460bf51"
+              },
+              "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/vite.config.ts#L216"
+            },
+            {
+              "kind": "rule",
+              "line": 225,
+              "rules": [
+                "no-invalid-regexp"
+              ],
+              "text": "'no-invalid-regexp': 'error',",
+              "added": {
+                "date": "2026-10-08",
+                "message": "chore: unified oxfmt and oxlint config (#5518)",
+                "sha": "f78a245abc393368583085e19c7f5b28b460bf51"
+              },
+              "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/vite.config.ts#L225"
+            },
+            {
+              "kind": "rule",
+              "line": 228,
+              "rules": [
+                "no-misleading-character-class"
+              ],
+              "text": "'no-misleading-character-class': 'error',",
+              "added": {
+                "date": "2026-10-08",
+                "message": "chore: unified oxfmt and oxlint config (#5518)",
+                "sha": "f78a245abc393368583085e19c7f5b28b460bf51"
+              },
+              "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/vite.config.ts#L228"
+            },
+            {
+              "kind": "rule",
+              "line": 234,
+              "rules": [
+                "no-regex-spaces"
+              ],
+              "text": "'no-regex-spaces': 'error',",
+              "added": {
+                "date": "2026-10-08",
+                "message": "chore: unified oxfmt and oxlint config (#5518)",
+                "sha": "f78a245abc393368583085e19c7f5b28b460bf51"
+              },
+              "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/vite.config.ts#L234"
+            },
+            {
+              "kind": "rule",
+              "line": 258,
+              "rules": [
+                "no-useless-backreference"
+              ],
+              "text": "'no-useless-backreference': 'error',",
+              "added": {
+                "date": "2026-10-08",
+                "message": "chore: unified oxfmt and oxlint config (#5518)",
+                "sha": "f78a245abc393368583085e19c7f5b28b460bf51"
+              },
+              "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/vite.config.ts#L258"
+            }
+          ],
+          "tool": "vite-plus"
+        }
+      ],
+      "history": true,
+      "missing": 0,
+      "missingApplies": [],
+      "sha": "f78a245abc393368583085e19c7f5b28b460bf51",
+      "since": null,
+      "directives": [
+        {
+          "covers": {
+            "from": 17,
+            "to": 17
+          },
+          "coversText": "const hasNonAscii = /[^\\x00-\\x7F]/.test(value)",
+          "file": "src/adapter/aws-lambda/handler.ts",
+          "kind": "eslint-disable-next-line",
+          "line": 16,
+          "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/adapter/aws-lambda/handler.ts#L16",
+          "rawReports": 1,
+          "reason": null,
+          "regexes": [
+            {
+              "flags": "",
+              "id": "hono:src/adapter/aws-lambda/handler.ts:560",
+              "kind": "literal",
+              "raw": "/[^\\x00-\\x7F]/",
+              "rules": [
+                "no-control-regex",
+                "require-unicode-regexp",
+                "unicorn/prefer-unicode-code-point-escapes"
+              ]
+            }
+          ],
+          "reportedReports": 0,
+          "rules": [
+            "no-control-regex"
+          ],
+          "stillReportedBy": "Biome, which doesn't read eslint-/oxlint-disable",
+          "test": false
+        },
+        {
+          "covers": {
+            "from": 776,
+            "to": 776
+          },
+          "coversText": "!/[^\\x00-\\xFF]/.test(locationString) ? locationString : encodeURI(locationString)",
+          "file": "src/context.ts",
+          "kind": "eslint-disable-next-line",
+          "line": 775,
+          "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/context.ts#L775",
+          "rawReports": 1,
+          "reason": null,
+          "regexes": [
+            {
+              "flags": "",
+              "id": "hono:src/context.ts:22180",
+              "kind": "literal",
+              "raw": "/[^\\x00-\\xFF]/",
+              "rules": [
+                "no-control-regex",
+                "require-unicode-regexp",
+                "unicorn/prefer-unicode-code-point-escapes"
+              ]
+            }
+          ],
+          "reportedReports": 0,
+          "rules": [
+            "no-control-regex"
+          ],
+          "stillReportedBy": "Biome, which doesn't read eslint-/oxlint-disable",
+          "test": false
+        },
+        {
+          "covers": {
+            "from": 15,
+            "to": 15
+          },
+          "coversText": "const invalidAttributeNameCharRe = /[\\s\"'<>/=`\\\\\\x00-\\x1f\\x7f-\\x9f]/",
+          "file": "src/jsx/utils.ts",
+          "kind": "eslint-disable-next-line",
+          "line": 14,
+          "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/jsx/utils.ts#L14",
+          "rawReports": 1,
+          "reason": null,
+          "regexes": [
+            {
+              "flags": "",
+              "id": "hono:src/jsx/utils.ts:495",
+              "kind": "literal",
+              "raw": "/[\\s\"'<>/=`\\\\\\x00-\\x1f\\x7f-\\x9f]/",
+              "rules": [
+                "no-control-regex",
+                "require-unicode-regexp",
+                "sonarjs/duplicates-in-character-class",
+                "unicorn/escape-case",
+                "unicorn/prefer-unicode-code-point-escapes"
+              ]
+            }
+          ],
+          "reportedReports": 0,
+          "rules": [
+            "no-control-regex"
+          ],
+          "stillReportedBy": "Biome, which doesn't read eslint-/oxlint-disable",
+          "test": false
+        },
+        {
+          "covers": {
+            "from": 21,
+            "to": 21
+          },
+          "coversText": "const invalidTagNameCharRe = /^[!?]|[\\s\"'<>/=`\\\\\\x00-\\x1f\\x7f-\\x9f]/",
+          "file": "src/jsx/utils.ts",
+          "kind": "eslint-disable-next-line",
+          "line": 20,
+          "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/jsx/utils.ts#L20",
+          "rawReports": 1,
+          "reason": null,
+          "regexes": [
+            {
+              "flags": "",
+              "id": "hono:src/jsx/utils.ts:842",
+              "kind": "literal",
+              "raw": "/^[!?]|[\\s\"'<>/=`\\\\\\x00-\\x1f\\x7f-\\x9f]/",
+              "rules": [
+                "no-control-regex",
+                "require-unicode-regexp",
+                "sonarjs/anchor-precedence",
+                "sonarjs/duplicates-in-character-class",
+                "unicorn/escape-case",
+                "unicorn/prefer-unicode-code-point-escapes"
+              ]
+            }
+          ],
+          "reportedReports": 0,
+          "rules": [
+            "no-control-regex"
+          ],
+          "stillReportedBy": "Biome, which doesn't read eslint-/oxlint-disable",
+          "test": false
+        },
+        {
+          "covers": {
+            "from": 84,
+            "to": 84
+          },
+          "coversText": "const invalidStylePropertyNameCharRe = /[\\s\"'():;\\\\/\\[\\]{}\\x00-\\x1f\\x7f-\\x9f]/",
+          "file": "src/jsx/utils.ts",
+          "kind": "eslint-disable-next-line",
+          "line": 83,
+          "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/jsx/utils.ts#L83",
+          "rawReports": 1,
+          "reason": null,
+          "regexes": [
+            {
+              "flags": "",
+              "id": "hono:src/jsx/utils.ts:2475",
+              "kind": "literal",
+              "raw": "/[\\s\"'():;\\\\/\\[\\]{}\\x00-\\x1f\\x7f-\\x9f]/",
+              "rules": [
+                "no-control-regex",
+                "no-useless-escape",
+                "require-unicode-regexp",
+                "sonarjs/duplicates-in-character-class",
+                "unicorn/escape-case",
+                "unicorn/prefer-unicode-code-point-escapes"
+              ]
+            }
+          ],
+          "reportedReports": 0,
+          "rules": [
+            "no-control-regex"
+          ],
+          "stillReportedBy": "Biome, which doesn't read eslint-/oxlint-disable",
+          "test": false
+        }
+      ],
+      "directivesByRule": {
+        "no-control-regex": 5
+      },
+      "eslintPluginRegexp": false,
+      "set": "core"
+    },
+    "trpc": {
+      "configs": [
+        {
+          "applies": [
+            "packages/client/src",
+            "packages/next/src",
+            "packages/openapi/src",
+            "packages/react-query/src",
+            "packages/server/src",
+            "packages/tanstack-react-query/src",
+            "packages/upgrade/src"
+          ],
+          "appliesToMeasured": true,
+          "file": "eslint.config.js",
+          "lines": [
+            {
+              "kind": "shared",
+              "line": 10,
+              "text": "reactHooks.configs.flat.recommended,",
+              "added": null,
+              "permalink": "https://github.com/trpc/trpc/blob/796700d8653b3832409fff997e6f5789519b9ea7/eslint.config.js#L10"
+            },
+            {
+              "kind": "shared",
+              "line": 18,
+              "text": "extends: [",
+              "added": null,
+              "permalink": "https://github.com/trpc/trpc/blob/796700d8653b3832409fff997e6f5789519b9ea7/eslint.config.js#L18"
+            },
+            {
+              "kind": "shared",
+              "line": 19,
+              "text": "...tseslint.configs.recommended,",
+              "added": null,
+              "permalink": "https://github.com/trpc/trpc/blob/796700d8653b3832409fff997e6f5789519b9ea7/eslint.config.js#L19"
+            },
+            {
+              "kind": "shared",
+              "line": 20,
+              "text": "...tseslint.configs.recommendedTypeChecked,",
+              "added": null,
+              "permalink": "https://github.com/trpc/trpc/blob/796700d8653b3832409fff997e6f5789519b9ea7/eslint.config.js#L20"
+            },
+            {
+              "kind": "shared",
+              "line": 21,
+              "text": "...tseslint.configs.stylisticTypeChecked,",
+              "added": null,
+              "permalink": "https://github.com/trpc/trpc/blob/796700d8653b3832409fff997e6f5789519b9ea7/eslint.config.js#L21"
+            },
+            {
+              "kind": "shared",
+              "line": 24,
+              "text": "...reactPlugin.configs['jsx-runtime'].rules,",
+              "added": null,
+              "permalink": "https://github.com/trpc/trpc/blob/796700d8653b3832409fff997e6f5789519b9ea7/eslint.config.js#L24"
+            }
+          ],
+          "tool": "eslint"
+        },
+        {
+          "applies": [
+            "packages/client/src"
+          ],
+          "appliesToMeasured": true,
+          "file": "packages/client/package.json",
+          "lines": [
+            {
+              "kind": "shared",
+              "line": 17,
+              "text": "\"eslintConfig\": {\"rules\":{\"no-restricted-imports\":[\"error\",\"@trpc/client\"]}}",
+              "added": null,
+              "permalink": "https://github.com/trpc/trpc/blob/796700d8653b3832409fff997e6f5789519b9ea7/packages/client/package.json#L17"
+            }
+          ],
+          "tool": "eslint (package.json)"
+        },
+        {
+          "applies": [
+            "packages/next/src"
+          ],
+          "appliesToMeasured": true,
+          "file": "packages/next/package.json",
+          "lines": [
+            {
+              "kind": "shared",
+              "line": 17,
+              "text": "\"eslintConfig\": {\"rules\":{\"react-hooks/exhaustive-deps\":\"error\",\"no-restricted-imports\":[\"error\",\"@trpc/next\"]}}",
+              "added": null,
+              "permalink": "https://github.com/trpc/trpc/blob/796700d8653b3832409fff997e6f5789519b9ea7/packages/next/package.json#L17"
+            }
+          ],
+          "tool": "eslint (package.json)"
+        },
+        {
+          "applies": [
+            "packages/openapi/src"
+          ],
+          "appliesToMeasured": true,
+          "file": "packages/openapi/package.json",
+          "lines": [
+            {
+              "kind": "shared",
+              "line": 19,
+              "text": "\"eslintConfig\": {\"rules\":{\"no-restricted-imports\":[\"error\",\"@trpc/openapi\"]}}",
+              "added": null,
+              "permalink": "https://github.com/trpc/trpc/blob/796700d8653b3832409fff997e6f5789519b9ea7/packages/openapi/package.json#L19"
+            }
+          ],
+          "tool": "eslint (package.json)"
+        },
+        {
+          "applies": [
+            "packages/react-query/src"
+          ],
+          "appliesToMeasured": true,
+          "file": "packages/react-query/package.json",
+          "lines": [
+            {
+              "kind": "shared",
+              "line": 77,
+              "text": "\"eslintConfig\": {\"rules\":{\"react-hooks/exhaustive-deps\":\"error\",\"no-restricted-imports\":[\"error\",\"@trpc/react-query\"]}}",
+              "added": null,
+              "permalink": "https://github.com/trpc/trpc/blob/796700d8653b3832409fff997e6f5789519b9ea7/packages/react-query/package.json#L77"
+            }
+          ],
+          "tool": "eslint (package.json)"
+        },
+        {
+          "applies": [
+            "packages/tanstack-react-query/src"
+          ],
+          "appliesToMeasured": true,
+          "file": "packages/tanstack-react-query/package.json",
+          "lines": [
+            {
+              "kind": "shared",
+              "line": 47,
+              "text": "\"eslintConfig\": {\"rules\":{\"react-hooks/exhaustive-deps\":\"error\",\"no-restricted-imports\":[\"error\",\"@trpc/tanstack-react-query\"],\"@typescript-eslint/prefer-function-type\":\"off\"}}",
+              "added": null,
+              "permalink": "https://github.com/trpc/trpc/blob/796700d8653b3832409fff997e6f5789519b9ea7/packages/tanstack-react-query/package.json#L47"
+            }
+          ],
+          "tool": "eslint (package.json)"
+        }
+      ],
+      "history": true,
+      "missing": 0,
+      "missingApplies": [],
+      "sha": "796700d8653b3832409fff997e6f5789519b9ea7",
+      "since": null,
+      "directives": [],
+      "directivesByRule": {},
+      "eslintPluginRegexp": false,
+      "set": "core"
+    },
+    "vite": {
+      "configs": [
+        {
+          "applies": [
+            "packages/vite/src"
+          ],
+          "appliesToMeasured": true,
+          "file": "eslint.config.js",
+          "lines": [
+            {
+              "kind": "plugin",
+              "line": 7,
+              "rules": [],
+              "text": "import pluginRegExp from 'eslint-plugin-regexp'",
+              "added": {
+                "date": "2024-05-27",
+                "message": "chore: move to eslint flat config (#16743)",
+                "sha": "8f167653ede5d61f9d08ffa86c91e218557199ae"
+              },
+              "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/eslint.config.js#L7"
+            },
+            {
+              "kind": "shared",
+              "line": 29,
+              "text": "eslint.configs.recommended,",
+              "added": null,
+              "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/eslint.config.js#L29"
+            },
+            {
+              "kind": "shared",
+              "line": 30,
+              "text": "...tseslint.configs.recommended,",
+              "added": null,
+              "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/eslint.config.js#L30"
+            },
+            {
+              "kind": "shared",
+              "line": 31,
+              "text": "...tseslint.configs.stylistic,",
+              "added": null,
+              "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/eslint.config.js#L31"
+            },
+            {
+              "kind": "shared",
+              "line": 32,
+              "text": "...(shouldTypeCheck ? tseslint.configs.recommendedTypeCheckedOnly : []),",
+              "added": null,
+              "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/eslint.config.js#L32"
+            },
+            {
+              "kind": "shared",
+              "line": 33,
+              "text": "...(shouldTypeCheck ? tseslint.configs.stylisticTypeCheckedOnly : []),",
+              "added": null,
+              "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/eslint.config.js#L33"
+            },
+            {
+              "kind": "shared",
+              "line": 34,
+              "text": "pluginRegExp.configs['flat/recommended'],",
+              "added": null,
+              "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/eslint.config.js#L34"
+            },
+            {
+              "kind": "shared",
+              "line": 107,
+              "text": "{ allowInterfaces: 'with-single-extends' },",
+              "added": null,
+              "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/eslint.config.js#L107"
+            },
+            {
+              "kind": "rule",
+              "line": 149,
+              "rules": [
+                "@typescript-eslint/prefer-string-starts-ends-with"
+              ],
+              "text": "'@typescript-eslint/prefer-string-starts-ends-with': 'off', // prefer indexed access for better performance",
+              "added": {
+                "date": "2026-04-20",
+                "message": "build: improve typecheck and linting (#22230)",
+                "sha": "3770a53064e8da27d4cb8d595a2b038413e6abdb"
+              },
+              "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/eslint.config.js#L149"
+            },
+            {
+              "kind": "rule",
+              "line": 156,
+              "rules": [],
+              "text": "'regexp/prefer-regexp-exec': 'error',",
+              "added": {
+                "date": "2024-07-29",
+                "message": "chore: update eslint config (#17788)",
+                "sha": "796eef3af1291facc47b5273f83b0ef16d6d76b7"
+              },
+              "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/eslint.config.js#L156"
+            },
+            {
+              "kind": "rule",
+              "line": 157,
+              "rules": [],
+              "text": "'regexp/prefer-regexp-test': 'error',",
+              "added": {
+                "date": "2024-07-29",
+                "message": "chore: update eslint config (#17788)",
+                "sha": "796eef3af1291facc47b5273f83b0ef16d6d76b7"
+              },
+              "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/eslint.config.js#L157"
+            },
+            {
+              "kind": "rule",
+              "line": 159,
+              "rules": [],
+              "text": "'regexp/use-ignore-case': 'off',",
+              "added": {
+                "date": "2024-05-27",
+                "message": "chore: move to eslint flat config (#16743)",
+                "sha": "8f167653ede5d61f9d08ffa86c91e218557199ae"
+              },
+              "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/eslint.config.js#L159"
+            },
+            {
+              "kind": "shared",
+              "line": 305,
+              "text": "extends: [tseslint.configs.disableTypeChecked],",
+              "added": null,
+              "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/eslint.config.js#L305"
+            }
+          ],
+          "tool": "eslint"
+        },
+        {
+          "applies": [
+            "packages/vite/src"
+          ],
+          "appliesToMeasured": true,
+          "file": "package.json",
+          "lines": [
+            {
+              "kind": "plugin",
+              "line": 60,
+              "text": "\"eslint-plugin-regexp\": \"^3.3.1\",",
+              "added": {
+                "date": "2022-11-14",
+                "message": "perf: regexp perf issues, refactor regexp stylistic issues (#10905)\n\nfix https://github.com/vitejs/vite/issues/10900",
+                "sha": "fc007dfba2e0392bd29f7e6e2663ca910ed18a6b"
+              },
+              "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/package.json#L60"
+            }
+          ],
+          "tool": "package.json"
+        }
+      ],
+      "history": true,
+      "missing": 0,
+      "missingApplies": [],
+      "sha": "3b72997d42e7dd2b31898d0e68461e3025e836b6",
+      "since": null,
+      "directives": [
+        {
+          "covers": {
+            "from": 2095,
+            "to": 2095
+          },
+          "coversText": "const cssImageSetRE = /(?<=image-set\\()((?:[\\w-]{1,256}\\([^)]*\\)|[^)])*)(?=\\))/",
+          "file": "packages/vite/src/node/plugins/css.ts",
+          "kind": "eslint-disable-next-line",
+          "line": 2094,
+          "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/css.ts#L2094",
+          "rawReports": 0,
+          "reason": "doesn't detect asyncReplace usage",
+          "regexes": [
+            {
+              "flags": "",
+              "id": "vite:packages/vite/src/node/plugins/css.ts:68551",
+              "kind": "literal",
+              "raw": "/(?<=image-set\\()((?:[\\w-]{1,256}\\([^)]*\\)|[^)])*)(?=\\))/",
+              "rules": [
+                "prefer-named-capture-group",
+                "require-unicode-regexp"
+              ]
+            }
+          ],
+          "reportedReports": 0,
+          "rules": [
+            "regexp/no-unused-capturing-group"
+          ],
+          "stillReportedBy": "Biome, which doesn't read eslint-/oxlint-disable",
+          "test": false
+        },
+        {
+          "covers": {
+            "from": 70,
+            "to": 70
+          },
+          "coversText": "const invalidUrlPathCharRE = /[\\u0000-\\u001F\"#$%&*+,:;<=>?[\\]^`{|}\\u007F]/g",
+          "file": "packages/vite/src/node/utils.ts",
+          "kind": "eslint-disable-next-line",
+          "line": 69,
+          "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/utils.ts#L69",
+          "rawReports": 1,
+          "reason": null,
+          "regexes": [
+            {
+              "flags": "g",
+              "id": "vite:packages/vite/src/node/utils.ts:2328",
+              "kind": "literal",
+              "raw": "/[\\u0000-\\u001F\"#$%&*+,:;<=>?[\\]^`{|}\\u007F]/g",
+              "rules": [
+                "no-control-regex",
+                "require-unicode-regexp",
+                "unicorn/prefer-string-replace-all",
+                "unicorn/prefer-unicode-code-point-escapes"
+              ]
+            }
+          ],
+          "reportedReports": 0,
+          "rules": [
+            "no-control-regex"
+          ],
+          "stillReportedBy": "Biome, which doesn't read eslint-/oxlint-disable",
+          "test": false
+        }
+      ],
+      "directivesByRule": {
+        "regexp/no-unused-capturing-group": 1,
+        "no-control-regex": 1
+      },
+      "eslintPluginRegexp": true,
+      "set": "core"
+    },
+    "astro": {
+      "configs": [
+        {
+          "applies": [
+            "packages/astro/src"
+          ],
+          "appliesToMeasured": true,
+          "file": "biome.jsonc",
+          "lines": [
+            {
+              "kind": "shared",
+              "line": 43,
+              "text": "\"preset\": \"none\",",
+              "added": null,
+              "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/biome.jsonc#L43"
+            }
+          ],
+          "tool": "biome"
+        },
+        {
+          "applies": [
+            "packages/astro/src"
+          ],
+          "appliesToMeasured": true,
+          "file": "eslint.config.js",
+          "lines": [
+            {
+              "kind": "plugin",
+              "line": 4,
+              "rules": [],
+              "text": "import regexpEslint from 'eslint-plugin-regexp';",
+              "added": {
+                "date": "2024-04-15",
+                "message": "lint: upgrade eslint to version 9 (#10730)",
+                "sha": "6ebd81dbc45d4acae6b099583916bb91236e668e"
+              },
+              "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/eslint.config.js#L4"
+            },
+            {
+              "kind": "shared",
+              "line": 39,
+              "text": "...tseslint.configs.recommendedTypeChecked,",
+              "added": null,
+              "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/eslint.config.js#L39"
+            },
+            {
+              "kind": "shared",
+              "line": 40,
+              "text": "...tseslint.configs.stylisticTypeChecked,",
+              "added": null,
+              "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/eslint.config.js#L40"
+            },
+            {
+              "kind": "shared",
+              "line": 41,
+              "text": "regexpEslint.configs['flat/recommended'],",
+              "added": null,
+              "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/eslint.config.js#L41"
+            },
+            {
+              "kind": "rule",
+              "line": 105,
+              "rules": [
+                "@typescript-eslint/prefer-string-starts-ends-with"
+              ],
+              "text": "'@typescript-eslint/prefer-string-starts-ends-with': 'off',",
+              "added": {
+                "date": "2024-04-15",
+                "message": "lint: upgrade eslint to version 9 (#10730)",
+                "sha": "6ebd81dbc45d4acae6b099583916bb91236e668e"
+              },
+              "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/eslint.config.js#L105"
+            },
+            {
+              "kind": "rule",
+              "line": 114,
+              "rules": [],
+              "text": "'regexp/use-ignore-case': 'off',",
+              "added": {
+                "date": "2024-04-15",
+                "message": "lint: upgrade eslint to version 9 (#10730)",
+                "sha": "6ebd81dbc45d4acae6b099583916bb91236e668e"
+              },
+              "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/eslint.config.js#L114"
+            },
+            {
+              "kind": "rule",
+              "line": 115,
+              "rules": [],
+              "text": "'regexp/prefer-regexp-exec': 'warn',",
+              "added": {
+                "date": "2024-08-07",
+                "message": "Improve regex performance (#11635)",
+                "sha": "ea82b03cd6d40c6bd541046f2f9aedfed058ff4f"
+              },
+              "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/eslint.config.js#L115"
+            },
+            {
+              "kind": "rule",
+              "line": 116,
+              "rules": [],
+              "text": "'regexp/prefer-regexp-test': 'warn',",
+              "added": {
+                "date": "2024-08-07",
+                "message": "Improve regex performance (#11635)",
+                "sha": "ea82b03cd6d40c6bd541046f2f9aedfed058ff4f"
+              },
+              "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/eslint.config.js#L116"
+            }
+          ],
+          "tool": "eslint"
+        },
+        {
+          "applies": [
+            "packages/astro/src"
+          ],
+          "appliesToMeasured": true,
+          "file": "package.json",
+          "lines": [
+            {
+              "kind": "plugin",
+              "line": 71,
+              "text": "\"eslint-plugin-regexp\": \"^3.3.1\",",
+              "added": {
+                "date": "2024-02-07",
+                "message": "Use eslint-plugin-regexp (#9993)",
+                "sha": "436841e97e0ecbf6e5e1658b2c1e272d7856cdc9"
+              },
+              "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/package.json#L71"
+            }
+          ],
+          "tool": "package.json"
+        }
+      ],
+      "history": true,
+      "missing": 0,
+      "missingApplies": [],
+      "sha": "9050e3819c51b0383cced278c278bc6f45c63468",
+      "since": null,
+      "directives": [
+        {
+          "covers": {
+            "from": 9,
+            "to": 9
+          },
+          "coversText": "const INVALID_CHAR_REGEX = /[\\u0000-\\u001F\"#$%&*+,:;<=>?[\\]^`{|}\\u007F]/g;",
+          "file": "packages/astro/src/assets/utils/hash.ts",
+          "kind": "eslint-disable-next-line",
+          "line": 8,
+          "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/assets/utils/hash.ts#L8",
+          "rawReports": 1,
+          "reason": null,
+          "regexes": [
+            {
+              "flags": "g",
+              "id": "astro:packages/astro/src/assets/utils/hash.ts:496",
+              "kind": "literal",
+              "raw": "/[\\u0000-\\u001F\"#$%&*+,:;<=>?[\\]^`{|}\\u007F]/g",
+              "rules": [
+                "no-control-regex",
+                "require-unicode-regexp",
+                "unicorn/prefer-string-replace-all",
+                "unicorn/prefer-unicode-code-point-escapes"
+              ]
+            }
+          ],
+          "reportedReports": 0,
+          "rules": [
+            "no-control-regex"
+          ],
+          "stillReportedBy": "Biome, which doesn't read eslint-/oxlint-disable",
+          "test": false
+        },
+        {
+          "covers": {
+            "from": 62,
+            "to": 62
+          },
+          "coversText": "/(?<!@import\\s+)(?<=^|[^\\w\\-\\u0080-\\uffff])url\\((\\s*('[^']+'|\"[^\"]+\")\\s*|(?:\\\\.|[^'\")\\\\])+)\\)/g;",
+          "file": "packages/astro/src/core/compile/style.ts",
+          "kind": "eslint-disable-next-line",
+          "line": 61,
+          "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/compile/style.ts#L61",
+          "rawReports": 0,
+          "reason": null,
+          "regexes": [
+            {
+              "flags": "g",
+              "id": "astro:packages/astro/src/core/compile/style.ts:2350",
+              "kind": "literal",
+              "raw": "/(?<!@import\\s+)(?<=^|[^\\w\\-\\u0080-\\uffff])url\\((\\s*('[^']+'|\"[^\"]+\")\\s*|(?:\\\\.|[^'\")\\\\])+)\\)/g",
+              "rules": [
+                "prefer-named-capture-group",
+                "require-unicode-regexp",
+                "sonarjs/regex-complexity",
+                "sonarjs/super-linear-regex",
+                "unicorn/escape-case",
+                "unicorn/prefer-string-replace-all",
+                "unicorn/prefer-unicode-code-point-escapes"
+              ]
+            }
+          ],
+          "reportedReports": 0,
+          "rules": [
+            "regexp/no-unused-capturing-group"
+          ],
+          "stillReportedBy": "Biome, which doesn't read eslint-/oxlint-disable",
+          "test": false
+        },
+        {
+          "covers": {
+            "from": 184,
+            "to": 184
+          },
+          "coversText": "const source = possibleFilePath?.replace?.(/^[^(]+\\(([^)]+).*$/, '$1').replace(/^\\s+at\\s+/, '');",
+          "file": "packages/astro/src/core/errors/dev/utils.ts",
+          "kind": "eslint-disable-next-line",
+          "line": 183,
+          "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/errors/dev/utils.ts#L183",
+          "rawReports": 0,
+          "reason": null,
+          "regexes": [
+            {
+              "flags": "",
+              "id": "astro:packages/astro/src/core/errors/dev/utils.ts:6766",
+              "kind": "literal",
+              "raw": "/^[^(]+\\(([^)]+).*$/",
+              "rules": [
+                "prefer-named-capture-group",
+                "require-unicode-regexp",
+                "sonarjs/super-linear-regex"
+              ]
+            },
+            {
+              "flags": "",
+              "id": "astro:packages/astro/src/core/errors/dev/utils.ts:6802",
+              "kind": "literal",
+              "raw": "/^\\s+at\\s+/",
+              "rules": [
+                "require-unicode-regexp"
+              ]
+            }
+          ],
+          "reportedReports": 0,
+          "rules": [
+            "regexp/no-super-linear-backtracking"
+          ],
+          "stillReportedBy": "Biome, which doesn't read eslint-/oxlint-disable",
+          "test": false
+        },
+        {
+          "covers": {
+            "from": 5,
+            "to": 5
+          },
+          "coversText": "const ROUTE_DYNAMIC_SPLIT = /\\[(.+?\\(.+?\\)|.+?)\\]/;",
+          "file": "packages/astro/src/core/routing/parts.ts",
+          "kind": "eslint-disable-next-line",
+          "line": 4,
+          "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/routing/parts.ts#L4",
+          "rawReports": 0,
+          "reason": null,
+          "regexes": [
+            {
+              "flags": "",
+              "id": "astro:packages/astro/src/core/routing/parts.ts:221",
+              "kind": "literal",
+              "raw": "/\\[(.+?\\(.+?\\)|.+?)\\]/",
+              "rules": [
+                "prefer-named-capture-group",
+                "require-unicode-regexp",
+                "sonarjs/super-linear-regex"
+              ]
+            }
+          ],
+          "reportedReports": 0,
+          "rules": [
+            "regexp/no-super-linear-backtracking"
+          ],
+          "stillReportedBy": "Biome, which doesn't read eslint-/oxlint-disable",
+          "test": false
+        },
+        {
+          "covers": {
+            "from": 73,
+            "to": 73
+          },
+          "coversText": "const scriptRE = /<script(?:\\s.*?)?>.*?<\\/script>/gs;",
+          "file": "packages/astro/src/vite-plugin-astro/hmr.ts",
+          "kind": "eslint-disable-next-line",
+          "line": 72,
+          "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/vite-plugin-astro/hmr.ts#L72",
+          "rawReports": 0,
+          "reason": null,
+          "regexes": [
+            {
+              "flags": "gs",
+              "id": "astro:packages/astro/src/vite-plugin-astro/hmr.ts:3114",
+              "kind": "literal",
+              "raw": "/<script(?:\\s.*?)?>.*?<\\/script>/gs",
+              "rules": [
+                "require-unicode-regexp",
+                "sonarjs/super-linear-regex",
+                "unicorn/prefer-string-replace-all"
+              ]
+            }
+          ],
+          "reportedReports": 0,
+          "rules": [
+            "regexp/no-super-linear-backtracking"
+          ],
+          "stillReportedBy": "Biome, which doesn't read eslint-/oxlint-disable",
+          "test": false
+        },
+        {
+          "covers": {
+            "from": 75,
+            "to": 75
+          },
+          "coversText": "const styleRE = /<style(?:\\s.*?)?>.*?<\\/style>/gs;",
+          "file": "packages/astro/src/vite-plugin-astro/hmr.ts",
+          "kind": "eslint-disable-next-line",
+          "line": 74,
+          "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/vite-plugin-astro/hmr.ts#L74",
+          "rawReports": 0,
+          "reason": null,
+          "regexes": [
+            {
+              "flags": "gs",
+              "id": "astro:packages/astro/src/vite-plugin-astro/hmr.ts:3231",
+              "kind": "literal",
+              "raw": "/<style(?:\\s.*?)?>.*?<\\/style>/gs",
+              "rules": [
+                "require-unicode-regexp",
+                "sonarjs/super-linear-regex",
+                "unicorn/prefer-string-replace-all"
+              ]
+            }
+          ],
+          "reportedReports": 0,
+          "rules": [
+            "regexp/no-super-linear-backtracking"
+          ],
+          "stillReportedBy": "Biome, which doesn't read eslint-/oxlint-disable",
+          "test": false
+        },
+        {
+          "covers": {
+            "from": 196,
+            "to": 196
+          },
+          "coversText": "return html.match(createHydrationScriptRegex('g'))?.length ?? 0;",
+          "file": "packages/astro/test/solid-component.test.ts",
+          "kind": "eslint-disable-next-line",
+          "line": 195,
+          "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/test/solid-component.test.ts#L195",
+          "rawReports": 0,
+          "reason": null,
+          "regexes": [],
+          "reportedReports": 0,
+          "rules": [
+            "regexp/prefer-regexp-exec"
+          ],
+          "stillReportedBy": "Biome, which doesn't read eslint-/oxlint-disable",
+          "test": true
+        },
+        {
+          "covers": {
+            "from": 216,
+            "to": 216
+          },
+          "coversText": "return html.match(createHydrationEventRegex('g'))?.length ?? 0;",
+          "file": "packages/astro/test/solid-component.test.ts",
+          "kind": "eslint-disable-next-line",
+          "line": 215,
+          "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/test/solid-component.test.ts#L215",
+          "rawReports": 0,
+          "reason": null,
+          "regexes": [],
+          "reportedReports": 0,
+          "rules": [
+            "regexp/prefer-regexp-exec"
+          ],
+          "stillReportedBy": "Biome, which doesn't read eslint-/oxlint-disable",
+          "test": true
+        }
+      ],
+      "directivesByRule": {
+        "no-control-regex": 1,
+        "regexp/no-unused-capturing-group": 1,
+        "regexp/no-super-linear-backtracking": 4,
+        "regexp/prefer-regexp-exec": 2
+      },
+      "eslintPluginRegexp": true,
+      "set": "core"
+    },
+    "excalidraw": {
+      "configs": [
+        {
+          "applies": [
+            "packages/excalidraw",
+            "packages/element/src",
+            "packages/common/src",
+            "packages/math/src",
+            "packages/utils/src"
+          ],
+          "appliesToMeasured": true,
+          "file": ".eslintrc.json",
+          "lines": [
+            {
+              "kind": "shared",
+              "line": 2,
+              "text": "\"extends\": [\"@excalidraw/eslint-config\", \"react-app\"],",
+              "added": null,
+              "permalink": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/.eslintrc.json#L2"
+            }
+          ],
+          "tool": "eslint"
+        },
+        {
+          "applies": [
+            "packages/common/src"
+          ],
+          "appliesToMeasured": true,
+          "file": "packages/common/.eslintrc.json",
+          "lines": [
+            {
+              "kind": "shared",
+              "line": 2,
+              "text": "\"extends\": [\"../eslintrc.base.json\"]",
+              "added": null,
+              "permalink": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/common/.eslintrc.json#L2"
+            }
+          ],
+          "tool": "eslint"
+        },
+        {
+          "applies": [
+            "packages/element/src"
+          ],
+          "appliesToMeasured": true,
+          "file": "packages/element/.eslintrc.json",
+          "lines": [
+            {
+              "kind": "shared",
+              "line": 2,
+              "text": "\"extends\": [\"../eslintrc.base.json\"]",
+              "added": null,
+              "permalink": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/element/.eslintrc.json#L2"
+            }
+          ],
+          "tool": "eslint"
+        },
+        {
+          "applies": [
+            "packages/excalidraw",
+            "packages/element/src",
+            "packages/common/src",
+            "packages/math/src",
+            "packages/utils/src"
+          ],
+          "appliesToMeasured": true,
+          "file": "packages/eslintrc.base.json",
+          "lines": [],
+          "tool": "eslint"
+        }
+      ],
+      "history": true,
+      "missing": 0,
+      "missingApplies": [],
+      "sha": "4c00f31ddcc20086bac1020428819fe0b9a30bce",
+      "since": null,
+      "directives": [],
+      "directivesByRule": {},
+      "eslintPluginRegexp": false,
+      "set": "core"
+    },
+    "next.js": {
+      "configs": [
+        {
+          "applies": [
+            "packages/next/src"
+          ],
+          "appliesToMeasured": true,
+          "file": "eslint.config.mjs",
+          "lines": [
+            {
+              "kind": "shared",
+              "line": 23,
+              "text": "recommendedConfig: js.configs.recommended,",
+              "added": null,
+              "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/eslint.config.mjs#L23"
+            },
+            {
+              "kind": "shared",
+              "line": 24,
+              "text": "allConfig: js.configs.all,",
+              "added": null,
+              "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/eslint.config.mjs#L24"
+            },
+            {
+              "kind": "rule",
+              "line": 95,
+              "rules": [
+                "no-control-regex"
+              ],
+              "text": "'no-control-regex': 'error',",
+              "added": {
+                "date": "2025-10-13",
+                "message": "Use ESLint Flat Config (#84800)",
+                "sha": "3b4e4478d45ed4cc46b2882a6d7ef84a80a9bad9",
+                "window": "since 2023-10-10"
+              },
+              "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/eslint.config.mjs#L95"
+            },
+            {
+              "kind": "rule",
+              "line": 101,
+              "rules": [
+                "no-empty-character-class"
+              ],
+              "text": "'no-empty-character-class': 'error',",
+              "added": {
+                "date": "2025-10-13",
+                "message": "Use ESLint Flat Config (#84800)",
+                "sha": "3b4e4478d45ed4cc46b2882a6d7ef84a80a9bad9",
+                "window": "since 2023-10-10"
+              },
+              "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/eslint.config.mjs#L101"
+            },
+            {
+              "kind": "rule",
+              "line": 111,
+              "rules": [
+                "no-invalid-regexp"
+              ],
+              "text": "'no-invalid-regexp': 'error',",
+              "added": {
+                "date": "2025-10-13",
+                "message": "Use ESLint Flat Config (#84800)",
+                "sha": "3b4e4478d45ed4cc46b2882a6d7ef84a80a9bad9",
+                "window": "since 2023-10-10"
+              },
+              "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/eslint.config.mjs#L111"
+            },
+            {
+              "kind": "rule",
+              "line": 150,
+              "rules": [
+                "no-regex-spaces"
+              ],
+              "text": "'no-regex-spaces': 'error',",
+              "added": {
+                "date": "2025-10-13",
+                "message": "Use ESLint Flat Config (#84800)",
+                "sha": "3b4e4478d45ed4cc46b2882a6d7ef84a80a9bad9",
+                "window": "since 2023-10-10"
+              },
+              "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/eslint.config.mjs#L150"
+            },
+            {
+              "kind": "rule",
+              "line": 223,
+              "rules": [
+                "no-useless-escape"
+              ],
+              "text": "'no-useless-escape': 'error',",
+              "added": {
+                "date": "2025-10-13",
+                "message": "Use ESLint Flat Config (#84800)",
+                "sha": "3b4e4478d45ed4cc46b2882a6d7ef84a80a9bad9",
+                "window": "since 2023-10-10"
+              },
+              "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/eslint.config.mjs#L223"
+            },
+            {
+              "kind": "shared",
+              "line": 296,
+              "text": "extends: compat.extends('plugin:jest/recommended'),",
+              "added": null,
+              "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/eslint.config.mjs#L296"
+            },
+            {
+              "kind": "shared",
+              "line": 331,
+              "text": "extends: [tseslint.configs.recommended, tseslint.configs.stylistic],",
+              "added": null,
+              "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/eslint.config.mjs#L331"
+            },
+            {
+              "kind": "shared",
+              "line": 544,
+              "text": "extends: compat.extends('plugin:eslint-plugin/recommended'),",
+              "added": null,
+              "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/eslint.config.mjs#L544"
+            },
+            {
+              "kind": "shared",
+              "line": 578,
+              "text": "extends: compat.extends('plugin:mdx/recommended'),",
+              "added": null,
+              "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/eslint.config.mjs#L578"
+            },
+            {
+              "kind": "shared",
+              "line": 591,
+              "text": "extends: [reactHooks.configs.flat['recommended']],",
+              "added": null,
+              "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/eslint.config.mjs#L591"
+            }
+          ],
+          "tool": "eslint"
+        }
+      ],
+      "history": true,
+      "missing": 36,
+      "missingApplies": [],
+      "sha": "d8bfc3c994670c367e6e31853b78f42e8b7fba85",
+      "since": "2023-10-10",
+      "directives": [
+        {
+          "covers": {
+            "from": 14,
+            "to": 14
+          },
+          "coversText": "/^[\\u0000-\\u001F ]*j[\\r\\n\\t]*a[\\r\\n\\t]*v[\\r\\n\\t]*a[\\r\\n\\t]*s[\\r\\n\\t]*c[\\r\\n\\t]*r[\\r\\n\\t]*i[\\r\\n\\t]*p[\\r\\n\\t]*t[\\r\\n\\t]*:/i",
+          "file": "packages/next/src/client/lib/javascript-url.ts",
+          "kind": "eslint-disable-next-line",
+          "line": 13,
+          "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/client/lib/javascript-url.ts#L13",
+          "rawReports": 1,
+          "reason": null,
+          "regexes": [
+            {
+              "flags": "i",
+              "id": "next.js:packages/next/src/client/lib/javascript-url.ts:720",
+              "kind": "literal",
+              "raw": "/^[\\u0000-\\u001F ]*j[\\r\\n\\t]*a[\\r\\n\\t]*v[\\r\\n\\t]*a[\\r\\n\\t]*s[\\r\\n\\t]*c[\\r\\n\\t]*r[\\r\\n\\t]*i[\\r\\n\\t]*p[\\r\\n\\t]*t[\\r\\n\\t]*:/i",
+              "rules": [
+                "no-control-regex",
+                "require-unicode-regexp",
+                "sonarjs/regex-complexity",
+                "unicorn/prefer-unicode-code-point-escapes"
+              ]
+            }
+          ],
+          "reportedReports": 0,
+          "rules": [
+            "no-control-regex"
+          ],
+          "stillReportedBy": "Biome, which doesn't read eslint-/oxlint-disable",
+          "test": false
+        },
+        {
+          "covers": {
+            "from": 44,
+            "to": 44
+          },
+          "coversText": "const ansiEscapeRegex = new RegExp('\\u001b\\\\[[0-9;]*m', 'g')",
+          "file": "packages/next/src/server/node-environment-extensions/console-file.tsx",
+          "kind": "eslint-disable-next-line",
+          "line": 43,
+          "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/server/node-environment-extensions/console-file.tsx#L43",
+          "rawReports": 1,
+          "reason": null,
+          "regexes": [
+            {
+              "flags": "g",
+              "id": "next.js:packages/next/src/server/node-environment-extensions/console-file.tsx:1645",
+              "kind": "new",
+              "raw": "new RegExp('\\u001b\\\\[[0-9;]*m', 'g')",
+              "rules": [
+                "no-control-regex",
+                "prefer-regex-literals",
+                "require-unicode-regexp",
+                "unicorn/escape-case",
+                "unicorn/prefer-string-replace-all",
+                "unicorn/prefer-unicode-code-point-escapes"
+              ]
+            }
+          ],
+          "reportedReports": 0,
+          "rules": [
+            "no-control-regex"
+          ],
+          "stillReportedBy": "Biome, which doesn't read eslint-/oxlint-disable",
+          "test": false
+        },
+        {
+          "covers": {
+            "from": 513,
+            "to": 513
+          },
+          "coversText": "if (/^[\\x00-\\x20]/.test(src)) {",
+          "file": "packages/next/src/shared/lib/get-img-props.ts",
+          "kind": "eslint-disable-next-line",
+          "line": 512,
+          "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/shared/lib/get-img-props.ts#L512",
+          "rawReports": 1,
+          "reason": null,
+          "regexes": [
+            {
+              "flags": "",
+              "id": "next.js:packages/next/src/shared/lib/get-img-props.ts:15930",
+              "kind": "literal",
+              "raw": "/^[\\x00-\\x20]/",
+              "rules": [
+                "no-control-regex",
+                "require-unicode-regexp",
+                "unicorn/prefer-unicode-code-point-escapes"
+              ]
+            }
+          ],
+          "reportedReports": 0,
+          "rules": [
+            "no-control-regex"
+          ],
+          "stillReportedBy": "Biome, which doesn't read eslint-/oxlint-disable",
+          "test": false
+        },
+        {
+          "covers": {
+            "from": 519,
+            "to": 519
+          },
+          "coversText": "if (/[\\x00-\\x20]$/.test(src)) {",
+          "file": "packages/next/src/shared/lib/get-img-props.ts",
+          "kind": "eslint-disable-next-line",
+          "line": 518,
+          "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/shared/lib/get-img-props.ts#L518",
+          "rawReports": 1,
+          "reason": null,
+          "regexes": [
+            {
+              "flags": "",
+              "id": "next.js:packages/next/src/shared/lib/get-img-props.ts:16230",
+              "kind": "literal",
+              "raw": "/[\\x00-\\x20]$/",
+              "rules": [
+                "no-control-regex",
+                "require-unicode-regexp",
+                "unicorn/prefer-unicode-code-point-escapes"
+              ]
+            }
+          ],
+          "reportedReports": 0,
+          "rules": [
+            "no-control-regex"
+          ],
+          "stillReportedBy": "Biome, which doesn't read eslint-/oxlint-disable",
+          "test": false
+        }
+      ],
+      "directivesByRule": {
+        "no-control-regex": 4
+      },
+      "eslintPluginRegexp": false,
+      "set": "core"
+    },
+    "vscode": {
+      "configs": [
+        {
+          "applies": [
+            "src/vs/editor/common"
+          ],
+          "appliesToMeasured": true,
+          "file": "eslint.config.js",
+          "lines": [
+            {
+              "kind": "rule",
+              "line": 81,
+              "rules": [
+                "no-misleading-character-class"
+              ],
+              "text": "'no-misleading-character-class': 'warn',",
+              "added": {
+                "date": "2024-10-04",
+                "message": "Rename to plain `js`",
+                "sha": "e21d646bd7c3e5080ea7bf0b052befb52ef27bb4",
+                "window": "since 2023-10-10"
+              },
+              "permalink": "https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/eslint.config.js#L81"
+            }
+          ],
+          "tool": "eslint"
+        }
+      ],
+      "history": true,
+      "missing": 19,
+      "missingApplies": [],
+      "sha": "959031245ebb1fe077e0d512e1397c0ae82006e4",
+      "since": "2023-10-10",
+      "directives": [],
+      "directivesByRule": {},
+      "eslintPluginRegexp": false,
+      "set": "core"
+    },
+    "shadcn": {
+      "configs": [
+        {
+          "applies": [
+            "apps/v4/registry/new-york-v4/ui",
+            "apps/v4/registry/new-york-v4/blocks"
+          ],
+          "appliesToMeasured": true,
+          "file": ".eslintrc.json",
+          "lines": [
+            {
+              "kind": "shared",
+              "line": 4,
+              "text": "\"extends\": [",
+              "added": null,
+              "permalink": "https://github.com/shadcn-ui/ui/blob/c2477f311c19982ef6e246085438e6cfec3e35ea/.eslintrc.json#L4"
+            },
+            {
+              "kind": "shared",
+              "line": 5,
+              "text": "\"next/core-web-vitals\",",
+              "added": null,
+              "permalink": "https://github.com/shadcn-ui/ui/blob/c2477f311c19982ef6e246085438e6cfec3e35ea/.eslintrc.json#L5"
+            },
+            {
+              "kind": "shared",
+              "line": 7,
+              "text": "\"prettier\",",
+              "added": null,
+              "permalink": "https://github.com/shadcn-ui/ui/blob/c2477f311c19982ef6e246085438e6cfec3e35ea/.eslintrc.json#L7"
+            },
+            {
+              "kind": "shared",
+              "line": 8,
+              "text": "\"plugin:tailwindcss/recommended\"",
+              "added": null,
+              "permalink": "https://github.com/shadcn-ui/ui/blob/c2477f311c19982ef6e246085438e6cfec3e35ea/.eslintrc.json#L8"
+            },
+            {
+              "kind": "shared",
+              "line": 22,
+              "text": "\"next\": {",
+              "added": null,
+              "permalink": "https://github.com/shadcn-ui/ui/blob/c2477f311c19982ef6e246085438e6cfec3e35ea/.eslintrc.json#L22"
+            }
+          ],
+          "tool": "eslint"
+        },
+        {
+          "applies": [
+            "apps/v4/registry/new-york-v4/ui",
+            "apps/v4/registry/new-york-v4/blocks"
+          ],
+          "appliesToMeasured": true,
+          "file": "apps/v4/eslint.config.mjs",
+          "lines": [
+            {
+              "kind": "shared",
+              "line": 1,
+              "text": "import nextVitals from \"eslint-config-next/core-web-vitals\"",
+              "added": null,
+              "permalink": "https://github.com/shadcn-ui/ui/blob/c2477f311c19982ef6e246085438e6cfec3e35ea/apps/v4/eslint.config.mjs#L1"
+            },
+            {
+              "kind": "shared",
+              "line": 12,
+              "text": "...tseslint.configs.recommended,",
+              "added": null,
+              "permalink": "https://github.com/shadcn-ui/ui/blob/c2477f311c19982ef6e246085438e6cfec3e35ea/apps/v4/eslint.config.mjs#L12"
+            }
+          ],
+          "tool": "eslint"
+        }
+      ],
+      "history": false,
+      "missing": 0,
+      "missingApplies": [],
+      "sha": "c2477f311c19982ef6e246085438e6cfec3e35ea",
+      "since": null,
+      "directives": [],
+      "directivesByRule": {},
+      "eslintPluginRegexp": false,
+      "set": "react"
+    },
+    "radix": {
+      "configs": [
+        {
+          "applies": [
+            "packages/react"
+          ],
+          "appliesToMeasured": true,
+          "file": ".oxlintrc.json",
+          "lines": [
+            {
+              "kind": "shared",
+              "line": 4,
+              "text": "\"categories\": { \"correctness\": \"off\" },",
+              "added": null,
+              "permalink": "https://github.com/radix-ui/primitives/blob/eb3a2b7091293e27df8f9ba906632d8daa3d81a3/.oxlintrc.json#L4"
+            },
+            {
+              "kind": "rule",
+              "line": 32,
+              "rules": [
+                "no-control-regex"
+              ],
+              "text": "\"no-control-regex\": \"warn\",",
+              "added": null,
+              "permalink": "https://github.com/radix-ui/primitives/blob/eb3a2b7091293e27df8f9ba906632d8daa3d81a3/.oxlintrc.json#L32"
+            },
+            {
+              "kind": "rule",
+              "line": 37,
+              "rules": [
+                "no-empty-character-class"
+              ],
+              "text": "\"no-empty-character-class\": \"warn\",",
+              "added": null,
+              "permalink": "https://github.com/radix-ui/primitives/blob/eb3a2b7091293e27df8f9ba906632d8daa3d81a3/.oxlintrc.json#L37"
+            },
+            {
+              "kind": "rule",
+              "line": 50,
+              "rules": [
+                "no-invalid-regexp"
+              ],
+              "text": "\"no-invalid-regexp\": \"warn\",",
+              "added": null,
+              "permalink": "https://github.com/radix-ui/primitives/blob/eb3a2b7091293e27df8f9ba906632d8daa3d81a3/.oxlintrc.json#L50"
+            },
+            {
+              "kind": "rule",
+              "line": 154,
+              "rules": [
+                "no-useless-escape"
+              ],
+              "text": "\"no-useless-escape\": \"warn\",",
+              "added": null,
+              "permalink": "https://github.com/radix-ui/primitives/blob/eb3a2b7091293e27df8f9ba906632d8daa3d81a3/.oxlintrc.json#L154"
+            }
+          ],
+          "tool": "oxlint"
+        }
+      ],
+      "history": false,
+      "missing": 4,
+      "missingApplies": [],
+      "sha": "eb3a2b7091293e27df8f9ba906632d8daa3d81a3",
+      "since": null,
+      "directives": [],
+      "directivesByRule": {},
+      "eslintPluginRegexp": false,
+      "set": "react"
+    },
+    "react-aria": {
+      "configs": [
+        {
+          "applies": [
+            "packages/react-aria-components/src"
+          ],
+          "appliesToMeasured": true,
+          "file": ".oxlintrc.json",
+          "lines": [
+            {
+              "kind": "shared",
+              "line": 11,
+              "text": "\"categories\": { \"correctness\": \"off\" },",
+              "added": null,
+              "permalink": "https://github.com/adobe/react-spectrum/blob/8e76acfbc6aef833bfb8495a29dc93b6ac7c7b6c/.oxlintrc.json#L11"
+            },
+            {
+              "kind": "rule",
+              "line": 86,
+              "rules": [
+                "no-control-regex"
+              ],
+              "text": "\"no-control-regex\": \"error\",",
+              "added": null,
+              "permalink": "https://github.com/adobe/react-spectrum/blob/8e76acfbc6aef833bfb8495a29dc93b6ac7c7b6c/.oxlintrc.json#L86"
+            },
+            {
+              "kind": "rule",
+              "line": 94,
+              "rules": [
+                "no-empty-character-class"
+              ],
+              "text": "\"no-empty-character-class\": \"error\",",
+              "added": null,
+              "permalink": "https://github.com/adobe/react-spectrum/blob/8e76acfbc6aef833bfb8495a29dc93b6ac7c7b6c/.oxlintrc.json#L94"
+            },
+            {
+              "kind": "rule",
+              "line": 102,
+              "rules": [
+                "no-invalid-regexp"
+              ],
+              "text": "\"no-invalid-regexp\": \"error\",",
+              "added": null,
+              "permalink": "https://github.com/adobe/react-spectrum/blob/8e76acfbc6aef833bfb8495a29dc93b6ac7c7b6c/.oxlintrc.json#L102"
+            },
+            {
+              "kind": "rule",
+              "line": 105,
+              "rules": [
+                "no-misleading-character-class"
+              ],
+              "text": "\"no-misleading-character-class\": \"error\",",
+              "added": null,
+              "permalink": "https://github.com/adobe/react-spectrum/blob/8e76acfbc6aef833bfb8495a29dc93b6ac7c7b6c/.oxlintrc.json#L105"
+            },
+            {
+              "kind": "rule",
+              "line": 116,
+              "rules": [
+                "no-regex-spaces"
+              ],
+              "text": "\"no-regex-spaces\": \"error\",",
+              "added": null,
+              "permalink": "https://github.com/adobe/react-spectrum/blob/8e76acfbc6aef833bfb8495a29dc93b6ac7c7b6c/.oxlintrc.json#L116"
+            },
+            {
+              "kind": "rule",
+              "line": 136,
+              "rules": [
+                "no-useless-backreference"
+              ],
+              "text": "\"no-useless-backreference\": \"error\",",
+              "added": null,
+              "permalink": "https://github.com/adobe/react-spectrum/blob/8e76acfbc6aef833bfb8495a29dc93b6ac7c7b6c/.oxlintrc.json#L136"
+            },
+            {
+              "kind": "rule",
+              "line": 138,
+              "rules": [
+                "no-useless-escape"
+              ],
+              "text": "\"no-useless-escape\": \"error\",",
+              "added": null,
+              "permalink": "https://github.com/adobe/react-spectrum/blob/8e76acfbc6aef833bfb8495a29dc93b6ac7c7b6c/.oxlintrc.json#L138"
+            }
+          ],
+          "tool": "oxlint"
+        }
+      ],
+      "history": false,
+      "missing": 247,
+      "missingApplies": [],
+      "sha": "8e76acfbc6aef833bfb8495a29dc93b6ac7c7b6c",
+      "since": null,
+      "directives": [],
+      "directivesByRule": {},
+      "eslintPluginRegexp": false,
+      "set": "react"
+    },
+    "supabase": {
+      "configs": [
+        {
+          "applies": [],
+          "appliesToMeasured": false,
+          "file": "apps/design-system/eslint.config.cjs",
+          "lines": [
+            {
+              "kind": "shared",
+              "line": 2,
+              "text": "const supabaseConfig = require('eslint-config-supabase/next')",
+              "added": null,
+              "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/design-system/eslint.config.cjs#L2"
+            }
+          ],
+          "tool": "eslint"
+        },
+        {
+          "applies": [],
+          "appliesToMeasured": false,
+          "file": "apps/design-system/registry/.eslintrc.json",
+          "lines": [],
+          "tool": "eslint"
+        },
+        {
+          "applies": [],
+          "appliesToMeasured": false,
+          "file": "apps/learn/eslint.config.cjs",
+          "lines": [
+            {
+              "kind": "shared",
+              "line": 2,
+              "text": "const supabaseConfig = require('eslint-config-supabase/next')",
+              "added": null,
+              "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/learn/eslint.config.cjs#L2"
+            }
+          ],
+          "tool": "eslint"
+        },
+        {
+          "applies": [
+            "apps/studio/components",
+            "apps/studio/pages"
+          ],
+          "appliesToMeasured": true,
+          "file": "apps/studio/eslint.config.cjs",
+          "lines": [
+            {
+              "kind": "shared",
+              "line": 9,
+              "text": "const supabaseConfig = require('eslint-config-supabase/next')",
+              "added": null,
+              "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/eslint.config.cjs#L9"
+            }
+          ],
+          "tool": "eslint"
+        },
+        {
+          "applies": [],
+          "appliesToMeasured": false,
+          "file": "apps/ui-library/eslint.config.cjs",
+          "lines": [
+            {
+              "kind": "shared",
+              "line": 2,
+              "text": "const supabaseConfig = require('eslint-config-supabase/next')",
+              "added": null,
+              "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/ui-library/eslint.config.cjs#L2"
+            }
+          ],
+          "tool": "eslint"
+        },
+        {
+          "applies": [],
+          "appliesToMeasured": false,
+          "file": "apps/www/eslint.config.cjs",
+          "lines": [
+            {
+              "kind": "shared",
+              "line": 2,
+              "text": "const supabaseConfig = require('eslint-config-supabase/next')",
+              "added": null,
+              "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/www/eslint.config.cjs#L2"
+            }
+          ],
+          "tool": "eslint"
+        },
+        {
+          "applies": [],
+          "appliesToMeasured": false,
+          "file": "packages/eslint-config-supabase/next.js",
+          "lines": [
+            {
+              "kind": "shared",
+              "line": 3,
+              "text": "const prettierConfig = require('eslint-config-prettier/flat')",
+              "added": null,
+              "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/packages/eslint-config-supabase/next.js#L3"
+            },
+            {
+              "kind": "shared",
+              "line": 4,
+              "text": "const { default: turboConfig } = require('eslint-config-turbo/flat')",
+              "added": null,
+              "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/packages/eslint-config-supabase/next.js#L4"
+            },
+            {
+              "kind": "shared",
+              "line": 7,
+              "text": "const nextCoreWebVitals = require('eslint-config-next/core-web-vitals')",
+              "added": null,
+              "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/packages/eslint-config-supabase/next.js#L7"
+            },
+            {
+              "kind": "shared",
+              "line": 84,
+              "text": "tanstackQuery.configs['flat/recommended'],",
+              "added": null,
+              "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/packages/eslint-config-supabase/next.js#L84"
+            }
+          ],
+          "tool": "eslint"
+        }
+      ],
+      "history": false,
+      "missing": 1,
+      "missingApplies": [],
+      "sha": "09f80f528ec47569841408a81668dff90525c48a",
+      "since": null,
+      "directives": [],
+      "directivesByRule": {},
+      "eslintPluginRegexp": false,
+      "set": "react"
+    },
+    "ultracite": {
+      "configs": [
+        {
+          "applies": [
+            "packages/cli/src"
+          ],
+          "appliesToMeasured": true,
+          "file": "oxlint.config.ts",
+          "lines": [
+            {
+              "kind": "shared",
+              "line": 11,
+              "text": "extends: [core, react, astro, antislop],",
+              "added": null,
+              "permalink": "https://github.com/haydenbleasel/ultracite/blob/86f796440ebd06d7fc35df594f7fb53fee7245e8/oxlint.config.ts#L11"
+            }
+          ],
+          "tool": "oxlint"
+        }
+      ],
+      "history": false,
+      "missing": 0,
+      "missingApplies": [],
+      "sha": "86f796440ebd06d7fc35df594f7fb53fee7245e8",
+      "since": null,
+      "directives": [],
+      "directivesByRule": {},
+      "eslintPluginRegexp": false,
+      "set": "dogfood"
+    }
+  },
+  "rules": [
+    "require-unicode-regexp",
+    "prefer-named-capture-group",
+    "no-useless-escape",
+    "no-misleading-character-class",
+    "no-control-regex",
+    "no-invalid-regexp",
+    "no-empty-character-class",
+    "no-regex-spaces",
+    "no-useless-backreference",
+    "no-div-regex",
+    "prefer-regex-literals",
+    "prefer-regexp-exec",
+    "prefer-regexp-test",
+    "prefer-regexp-escape",
+    "prefer-string-replace-all",
+    "prefer-string-starts-ends-with",
+    "prefer-string-match-all",
+    "prefer-unicode-code-point-escapes",
+    "better-regex",
+    "no-unsafe-regex",
+    "slow-regex",
+    "super-linear-regex",
+    "regex-complexity",
+    "concise-regex",
+    "unicode-aware-regex",
+    "stateful-regex",
+    "anchor-precedence",
+    "duplicates-in-character-class",
+    "empty-string-repetition",
+    "existing-groups",
+    "unused-named-groups",
+    "no-empty-after-reluctant",
+    "no-empty-alternatives",
+    "no-empty-group",
+    "single-char-in-character-classes",
+    "single-character-alternation",
+    "js-hoist-regexp",
+    "no-unescaped-dynamic-string-in-regexp",
+    "bad-match-all-arg",
+    "bad-replace-all-arg",
+    "useUnicodeRegex",
+    "useNamedCaptureGroup",
+    "useTopLevelRegex",
+    "noUselessEscapeInRegex",
+    "useRegexLiterals",
+    "useRegexpTest",
+    "useRegexpExec",
+    "noAdjacentSpacesInRegex",
+    "noDivRegex",
+    "noEmptyCharacterClassInRegex",
+    "noControlCharactersInRegex",
+    "noMisleadingCharacterClass",
+    "noUselessRegexBackrefs"
+  ],
+  "shared": {
+    "@eslint/js all": {
+      "no-control-regex": "error",
+      "no-div-regex": "error",
+      "no-empty-character-class": "error",
+      "no-invalid-regexp": "error",
+      "no-misleading-character-class": "error",
+      "no-regex-spaces": "error",
+      "no-useless-backreference": "error",
+      "no-useless-escape": "error",
+      "prefer-named-capture-group": "error",
+      "prefer-regex-literals": "error",
+      "require-unicode-regexp": "error"
+    },
+    "@eslint/js recommended": {
+      "no-control-regex": "error",
+      "no-empty-character-class": "error",
+      "no-invalid-regexp": "error",
+      "no-misleading-character-class": "error",
+      "no-regex-spaces": "error",
+      "no-useless-backreference": "error",
+      "no-useless-escape": "error"
+    },
+    "eslint-plugin-sonarjs recommended": {
+      "sonarjs/no-empty-character-class": "error",
+      "sonarjs/empty-string-repetition": "error",
+      "sonarjs/regex-complexity": "error",
+      "sonarjs/anchor-precedence": "error",
+      "sonarjs/slow-regex": "error",
+      "sonarjs/no-invalid-regexp": "error",
+      "sonarjs/unused-named-groups": "error",
+      "sonarjs/unicode-aware-regex": "off",
+      "sonarjs/no-misleading-character-class": "error",
+      "sonarjs/duplicates-in-character-class": "error",
+      "sonarjs/no-empty-after-reluctant": "error",
+      "sonarjs/single-character-alternation": "error",
+      "sonarjs/no-empty-alternatives": "error",
+      "sonarjs/no-control-regex": "error",
+      "sonarjs/no-regex-spaces": "error",
+      "sonarjs/existing-groups": "error",
+      "sonarjs/no-empty-group": "error",
+      "sonarjs/stateful-regex": "error",
+      "sonarjs/concise-regex": "error",
+      "sonarjs/single-char-in-character-classes": "error",
+      "sonarjs/prefer-regexp-exec": "error",
+      "sonarjs/super-linear-regex": "error"
+    },
+    "eslint-plugin-unicorn recommended": {
+      "unicorn/prefer-regexp-escape": "off",
+      "unicorn/prefer-regexp-exec": "error",
+      "unicorn/prefer-regexp-test": "error",
+      "unicorn/prefer-string-match-all": "error",
+      "unicorn/prefer-string-replace-all": "error",
+      "unicorn/prefer-string-starts-ends-with": "error",
+      "unicorn/prefer-unicode-code-point-escapes": "error"
+    },
+    "eslint-plugin-unicorn unopinionated": {
+      "unicorn/prefer-regexp-escape": "off",
+      "unicorn/prefer-regexp-exec": "off",
+      "unicorn/prefer-regexp-test": "error",
+      "unicorn/prefer-string-match-all": "error",
+      "unicorn/prefer-string-replace-all": "error",
+      "unicorn/prefer-string-starts-ends-with": "error",
+      "unicorn/prefer-unicode-code-point-escapes": "error"
+    },
+    "eslint-plugin-unicorn all": {
+      "unicorn/prefer-regexp-escape": "error",
+      "unicorn/prefer-regexp-exec": "error",
+      "unicorn/prefer-regexp-test": "error",
+      "unicorn/prefer-string-match-all": "error",
+      "unicorn/prefer-string-replace-all": "error",
+      "unicorn/prefer-string-starts-ends-with": "error",
+      "unicorn/prefer-unicode-code-point-escapes": "error"
+    },
+    "@typescript-eslint/eslint-plugin configs.all": {
+      "@typescript-eslint/prefer-regexp-exec": "error",
+      "@typescript-eslint/prefer-string-starts-ends-with": "error"
+    },
+    "@typescript-eslint/eslint-plugin configs.disable-type-checked": {
+      "@typescript-eslint/prefer-regexp-exec": "off",
+      "@typescript-eslint/prefer-string-starts-ends-with": "off"
+    },
+    "@typescript-eslint/eslint-plugin configs.stylistic-type-checked": {
+      "@typescript-eslint/prefer-regexp-exec": "error",
+      "@typescript-eslint/prefer-string-starts-ends-with": "error"
+    },
+    "@typescript-eslint/eslint-plugin configs.stylistic-type-checked-only": {
+      "@typescript-eslint/prefer-regexp-exec": "error",
+      "@typescript-eslint/prefer-string-starts-ends-with": "error"
+    },
+    "@typescript-eslint/eslint-plugin configs.flat/all": {
+      "@typescript-eslint/prefer-regexp-exec": "error",
+      "@typescript-eslint/prefer-string-starts-ends-with": "error"
+    },
+    "@typescript-eslint/eslint-plugin configs.flat/disable-type-checked": {
+      "@typescript-eslint/prefer-regexp-exec": "off",
+      "@typescript-eslint/prefer-string-starts-ends-with": "off"
+    },
+    "@typescript-eslint/eslint-plugin configs.flat/stylistic-type-checked": {
+      "@typescript-eslint/prefer-regexp-exec": "error",
+      "@typescript-eslint/prefer-string-starts-ends-with": "error"
+    },
+    "@typescript-eslint/eslint-plugin configs.flat/stylistic-type-checked-only": {
+      "@typescript-eslint/prefer-regexp-exec": "error",
+      "@typescript-eslint/prefer-string-starts-ends-with": "error"
+    },
+    "oxlint categories": {
+      "eslint/no-control-regex": {
+        "category": "correctness",
+        "default": true,
+        "fix": "none",
+        "typeAware": false
+      },
+      "eslint/no-div-regex": {
+        "category": "restriction",
+        "default": false,
+        "fix": "fixable_suggestion",
+        "typeAware": false
+      },
+      "eslint/no-empty-character-class": {
+        "category": "correctness",
+        "default": true,
+        "fix": "none",
+        "typeAware": false
+      },
+      "eslint/no-invalid-regexp": {
+        "category": "correctness",
+        "default": true,
+        "fix": "none",
+        "typeAware": false
+      },
+      "eslint/no-misleading-character-class": {
+        "category": "correctness",
+        "default": true,
+        "fix": "fixable_suggestion",
+        "typeAware": false
+      },
+      "eslint/no-regex-spaces": {
+        "category": "restriction",
+        "default": false,
+        "fix": "fixable_suggestion",
+        "typeAware": false
+      },
+      "eslint/no-useless-backreference": {
+        "category": "correctness",
+        "default": true,
+        "fix": "none",
+        "typeAware": false
+      },
+      "eslint/no-useless-escape": {
+        "category": "correctness",
+        "default": true,
+        "fix": "fixable_dangerous_suggestion",
+        "typeAware": false
+      },
+      "eslint/prefer-named-capture-group": {
+        "category": "style",
+        "default": false,
+        "fix": "pending",
+        "typeAware": false
+      },
+      "eslint/prefer-regex-literals": {
+        "category": "style",
+        "default": false,
+        "fix": "pending",
+        "typeAware": false
+      },
+      "eslint/require-unicode-regexp": {
+        "category": "pedantic",
+        "default": false,
+        "fix": "pending",
+        "typeAware": false
+      },
+      "oxc/bad-match-all-arg": {
+        "category": "correctness",
+        "default": true,
+        "fix": "none",
+        "typeAware": false
+      },
+      "oxc/bad-replace-all-arg": {
+        "category": "correctness",
+        "default": true,
+        "fix": "none",
+        "typeAware": false
+      },
+      "typescript/prefer-regexp-exec": {
+        "category": "style",
+        "default": false,
+        "fix": "none",
+        "typeAware": true
+      },
+      "typescript/prefer-string-starts-ends-with": {
+        "category": "style",
+        "default": false,
+        "fix": "conditional_fix",
+        "typeAware": true
+      },
+      "unicorn/prefer-regexp-test": {
+        "category": "pedantic",
+        "default": false,
+        "fix": "fixable_safe_fix_or_suggestion",
+        "typeAware": false
+      },
+      "unicorn/prefer-string-replace-all": {
+        "category": "pedantic",
+        "default": false,
+        "fix": "fixable_fix",
+        "typeAware": false
+      },
+      "unicorn/prefer-string-starts-ends-with": {
+        "category": "correctness",
+        "default": true,
+        "fix": "fixable_fix",
+        "typeAware": false
+      }
+    },
+    "biome recommended": {
+      "useUnicodeRegex": {
+        "category": "lint/style/useUnicodeRegex",
+        "defaultSeverity": "info",
+        "fix": "safe",
+        "recommended": false
+      },
+      "useNamedCaptureGroup": {
+        "category": "lint/style/useNamedCaptureGroup",
+        "defaultSeverity": "info",
+        "fix": "none",
+        "recommended": false
+      },
+      "useTopLevelRegex": {
+        "category": "lint/performance/useTopLevelRegex",
+        "defaultSeverity": "warn",
+        "fix": "none",
+        "recommended": false
+      },
+      "noUselessEscapeInRegex": {
+        "category": "lint/complexity/noUselessEscapeInRegex",
+        "defaultSeverity": "info",
+        "fix": "safe",
+        "recommended": true
+      },
+      "useRegexLiterals": {
+        "category": "lint/complexity/useRegexLiterals",
+        "defaultSeverity": "warn",
+        "fix": "safe",
+        "recommended": true
+      },
+      "useRegexpTest": {
+        "category": "lint/complexity/useRegexpTest",
+        "defaultSeverity": "info",
+        "fix": "unsafe",
+        "recommended": false
+      },
+      "useRegexpExec": {
+        "category": "lint/nursery/useRegexpExec",
+        "defaultSeverity": "info",
+        "fix": "none",
+        "recommended": false
+      },
+      "noAdjacentSpacesInRegex": {
+        "category": "lint/complexity/noAdjacentSpacesInRegex",
+        "defaultSeverity": "warn",
+        "fix": "safe",
+        "recommended": true
+      },
+      "noDivRegex": {
+        "category": "lint/complexity/noDivRegex",
+        "defaultSeverity": "info",
+        "fix": "safe",
+        "recommended": false
+      },
+      "noEmptyCharacterClassInRegex": {
+        "category": "lint/correctness/noEmptyCharacterClassInRegex",
+        "defaultSeverity": "error",
+        "fix": "none",
+        "recommended": true
+      },
+      "noControlCharactersInRegex": {
+        "category": "lint/suspicious/noControlCharactersInRegex",
+        "defaultSeverity": "error",
+        "fix": "none",
+        "recommended": true
+      },
+      "noMisleadingCharacterClass": {
+        "category": "lint/suspicious/noMisleadingCharacterClass",
+        "defaultSeverity": "error",
+        "fix": "safe",
+        "recommended": true
+      },
+      "noUselessRegexBackrefs": {
+        "category": "lint/suspicious/noUselessRegexBackrefs",
+        "defaultSeverity": "warn",
+        "fix": "none",
+        "recommended": true
+      }
+    },
+    "versions": {
+      "@eslint/js": "10.0.1",
+      "@typescript-eslint/eslint-plugin": "8.73.0",
+      "eslint-plugin-sonarjs": "4.2.2",
+      "eslint-plugin-unicorn": "80.0.0"
+    }
+  },
+  "tools": {
+    "node": "v24.14.1",
+    "oxlint": "1.95.0",
+    "oxlint-tsgolint": "7.0.2008",
+    "eslint": "10.15.0",
+    "@eslint/js": "10.0.1",
+    "@typescript-eslint/eslint-plugin": "8.73.0",
+    "@typescript-eslint/typescript-estree": "8.73.0",
+    "eslint-plugin-sonarjs (ESLint)": "4.2.2",
+    "eslint-plugin-sonarjs (Oxlint JS plugin)": "4.2.2",
+    "eslint-plugin-unicorn": "80.0.0",
+    "eslint-plugin-unused-imports": "4.4.1",
+    "eslint-plugin-import-x": "4.18.1",
+    "@biomejs/biome": "2.6.9",
+    "typescript": "6.0.3",
+    "@typescript-eslint/typescript-estree (inventory parser)": "8.73.0",
+    "git": "2.54.0 (Apple Git-157)",
+    "eslint-plugin-sonarjs (ESLint, packages/cli)": "4.2.2",
+    "oxfmt": "0.80.0",
+    "prettier": "3.10.1",
+    "esbuild (Bun store)": "0.28.1",
+    "rolldown (Bun store; its Oxc transformer)": "1.2.13",
+    "sucrase (Bun store)": "3.35.1",
+    "bun": "1.4.5",
+    "node type stripping": "strip",
+    "@eslint-community/regexpp": "4.12.2",
+    "@eslint-community/eslint-utils": "4.10.1",
+    "eslint-plugin-react-doctor": "0.9.23",
+    "regexp-ast-analysis": "0.7.1",
+    "scslre": "0.3.0",
+    "node unicode": "17.0",
+    "node icu": "78.2",
+    "v8": "13.6.233.17-node.44"
+  }
+}

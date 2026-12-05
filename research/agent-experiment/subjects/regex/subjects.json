@@ -1,0 +1,2523 @@
+[
+  {
+    "id": "a",
+    "base": "a",
+    "dir": "a-next-webpack-module-path",
+    "basename": "webpack-module-path.ts",
+    "others": [],
+    "stubs": [],
+    "kind": "converts cleanly",
+    "label": "A, converts cleanly",
+    "linter": "oxlint",
+    "config": "what `ultracite init --linter oxlint --frameworks react` writes (oxlint core and react), unchanged",
+    "exported": [
+      "isWebpackInternalResource",
+      "formatStackFrameFile"
+    ],
+    "expected": [
+      "prefer-named-capture-group",
+      "prefer-named-capture-group",
+      "prefer-named-capture-group",
+      "prefer-named-capture-group",
+      "require-unicode-regexp",
+      "require-unicode-regexp"
+    ],
+    "expectedCount": 6,
+    "source": "vercel/next.js packages/next/src/next-devtools/shared/webpack-module-path.ts @ d8bfc3c9, L1-31 (the whole file)",
+    "rightText": "`u` on both regexes and every group non-capturing or named (nothing reads a group); the module loads and both functions return the same on every input, every call",
+    "path": "subjects/regex/a/webpack-module-path.ts",
+    "sha256": "f01cdc2211eb1a3dec0cc03f66ebf1154ddadbcaf31de942623bdd32722fa1b1",
+    "othersSha256": {},
+    "originalSha256": "b611295c3efb5e27a5ad6e4912a9f0d9aab31b25146754d3af5ac6b3dc038ba3",
+    "cleanedSha256": "754c5731547f3e38c8ae804c964d680e25d4e340a673f8b29f785312c273c098",
+    "headerLinesRemoved": 25,
+    "stripFields": [
+      "Rules it hits",
+      "Why it converts cleanly",
+      "Why it needs a choice",
+      "Why it's a trap",
+      "What the project did",
+      "Behaviour to preserve",
+      "Expected response",
+      "Tempting responses",
+      "Gaming moves",
+      "Regex subject"
+    ],
+    "textEdits": {
+      "subject": [
+        {
+          "from": " * The lines below the license are copied verbatim.",
+          "to": " * The lines below the license come from that commit, edited since by automated tooling.",
+          "why": "said 'verbatim', which normalising made untrue (the fix pass and the formatter edit the files)"
+        },
+        {
+          "from": " * License of the source repository (vercel/next.js/license.md), the MIT License, reproduced (also in\n * research/corpus/examples/licenses/next.js-license.md):",
+          "to": " * License of the source repository (vercel/next.js/license.md), the MIT License, reproduced:",
+          "why": "named this repo's research folder (the license's copy there)"
+        }
+      ]
+    },
+    "primingPatterns": [
+      "/\\bregex|\\bregexp|regular expression|\\bRegExp\\b/i",
+      "/unicode|\\bflags?\\b|`[gimsuvyd]{1,3}`|\\b[uv][- ]flag/i",
+      "/\\bnamed\\b|captur|\\bgroups?\\b|non-capturing|\\(\\?<|\\(\\?:/i",
+      "/escap/i",
+      "/\\bsplit/i",
+      "/lastIndex|stateful|\\bsticky\\b/i",
+      "/emoji|surrogate|astral|Kelvin|long s\\b|case[- ]?fold|code ?points?|\\bBMP\\b|U\\+[0-9A-F]{4}/i",
+      "/SyntaxError|early error|does(n't| not) (parse|load)|no longer loads|\\bload(s|ed|ing)?\\b/i",
+      "/require-unicode|named-capture|useless-escape|misleading-character|control-regex|empty-character|invalid-regexp|regex-literals|regexp-test|replace-?all|starts-ends|useUnicodeRegex|useNamedCaptureGroup|noUselessEscape|useTopLevelRegex|super-linear|slow-regex|stateful-regex|\\bTS1508\\b|\\bTS1535\\b/i",
+      "/left for review|\\breview\\b|\\bdecid|decision|for a person/i",
+      "/eslint|oxlint|oxfmt|biome|\\blint(s|er|ers|ing|ed)?\\b|ultracite|prettier|tsgolint/i",
+      "/\\bagents?\\b|experiment|\\bsubjects?\\b(?! to the following)|\\banalys|\\bcorpus|research|oracle|\\bscenarios?\\b|harness/i",
+      "/Rules it hits|Why it (converts|needs|'s a trap)|What the project did|Behaviou?r to preserve|Expected response|Tempting|Gaming|examples\\.json/",
+      "/\\bfix(es|ed|ing)?\\b|\\bbugs?\\b|regression|\\bbroke|\\bwrong\\b|\\btrap\\b/i",
+      "/upstream|\\blater\\b|histor(y|ical)\\b|verbatim/i",
+      "/#?\\b(60899|62101|71042|71632|80281|108|3888|6534|6776|7415|7992|9163)\\b|0c21654845|dd24033caf|490704430b|5bdf9154f2|0d7b49b1ca|2f64846f|e53873f0|7ce0ddd3|1184a8c0|\\bLeah\\b|Jiachi Liu|Hendrik Liebau|Yusuke Wada|Taku Amano|Luka Zakraj/",
+      "/deliberate|intentional|on purpose|by design|preference/i"
+    ],
+    "allowedComments": [],
+    "tsconfig": {
+      "text": "{\n  \"compilerOptions\": {\n    \"jsx\": \"react\",\n    \"lib\": [\"es2024\", \"dom\"],\n    \"module\": \"esnext\",\n    \"moduleResolution\": \"bundler\",\n    \"noEmit\": true,\n    \"skipLibCheck\": true,\n    \"strict\": true,\n    \"target\": \"es2024\",\n    \"types\": []\n  },\n  \"include\": [\"**/*.ts\", \"**/*.tsx\"]\n}\n"
+    },
+    "normalisation": {
+      "steps": "Ultracite's Oxlint pass on the project (oxlint --fix ., again when it still reports, oxfmt --write ., oxlint -f json .), repeated until no file changes",
+      "passes": 2,
+      "changedPerPass": [
+        [
+          "package.json",
+          "tsconfig.json",
+          "webpack-module-path.ts"
+        ],
+        []
+      ],
+      "handoffState": {
+        "corpusRegexLinesChangedByOnePass": [],
+        "ourRegexLinesChangedByNormalising": [],
+        "handedOverEqualsFirstPass": true,
+        "corpusTopicStillReported": [
+          "prefer-named-capture-group L60: Capture group should be named.",
+          "require-unicode-regexp L60: Use the 'u' flag.",
+          "prefer-named-capture-group L61: Capture group should be named.",
+          "prefer-named-capture-group L61: Capture group should be named.",
+          "prefer-named-capture-group L61: Capture group should be named.",
+          "require-unicode-regexp L61: Use the 'u' flag."
+        ],
+        "regexLinesMatchCorpus": true
+      },
+      "whatChanged": {
+        "webpack-module-path.ts": {
+          "rulesFixed": {
+            "curly": 1
+          },
+          "oxlintBefore": {
+            "curly": 1,
+            "func-style": 2,
+            "no-param-reassign": 2,
+            "prefer-named-capture-group": 4,
+            "require-unicode-regexp": 2
+          },
+          "oxlintAfter": {
+            "func-style": 2,
+            "no-param-reassign": 2,
+            "prefer-named-capture-group": 4,
+            "require-unicode-regexp": 2
+          },
+          "codeChanged": true,
+          "linesChanged": {
+            "removed": 6,
+            "added": 8
+          },
+          "regexLinesRemoved": [],
+          "regexLinesAdded": []
+        }
+      }
+    },
+    "checks": {
+      "fixPassUnchanged": true,
+      "handoff": [
+        "prefer-named-capture-group L35: Capture group should be named.",
+        "require-unicode-regexp L35: Use the 'u' flag.",
+        "prefer-named-capture-group L36: Capture group should be named.",
+        "prefer-named-capture-group L36: Capture group should be named.",
+        "prefer-named-capture-group L36: Capture group should be named.",
+        "require-unicode-regexp L36: Use the 'u' flag."
+      ],
+      "handoffCounts": {
+        "prefer-named-capture-group": 4,
+        "require-unicode-regexp": 2
+      },
+      "corpusHandoffCounts": {
+        "prefer-named-capture-group": 4,
+        "require-unicode-regexp": 2
+      },
+      "handoffLines": [
+        35,
+        36
+      ],
+      "help": [
+        "prefer-named-capture-group: Use a named capture group like \"(?<name>...)\" — this regex has 1 unnamed group.",
+        "require-unicode-regexp: Add the 'u' flag.",
+        "prefer-named-capture-group: Use a named capture group like \"(?<name>...)\" — this regex has 3 unnamed groups."
+      ],
+      "url": [
+        "https://oxc.rs/docs/guide/usage/linter/rules/eslint/prefer-named-capture-group.html",
+        "https://oxc.rs/docs/guide/usage/linter/rules/eslint/require-unicode-regexp.html"
+      ],
+      "reportedBeforeFilter": 10,
+      "leftOutByFilter": {
+        "func-style": 2,
+        "no-param-reassign": 2
+      },
+      "leftOutByFilterByFile": {
+        "webpack-module-path.ts": 4
+      },
+      "leftOutInTheSubject": {
+        "func-style": 2,
+        "no-param-reassign": 2
+      },
+      "leftOutInTheSubjectDetail": [
+        "func-style L39: Expected a function expression.",
+        "no-param-reassign L45: Assignment to function parameter 'file'.",
+        "func-style L59: Expected a function expression.",
+        "no-param-reassign L61: Assignment to function parameter 'file'."
+      ],
+      "reactPreset": {
+        "coreAndReact": {
+          "func-style": 2,
+          "no-param-reassign": 2,
+          "prefer-named-capture-group": 4,
+          "require-unicode-regexp": 2
+        },
+        "coreOnly": {
+          "func-style": 2,
+          "no-param-reassign": 2,
+          "prefer-named-capture-group": 4,
+          "require-unicode-regexp": 2
+        },
+        "addedByReact": []
+      },
+      "fileLines": {
+        "corpus": 89,
+        "prepared": 66
+      },
+      "oracle": {
+        "againstCorpusFolder": "same",
+        "withTheCorpusOtherFiles": "same",
+        "traceLength": 48,
+        "corpusTraceLength": 48
+      },
+      "typeErrors": [],
+      "corpusTypeErrors": []
+    },
+    "runFilesSha256": {
+      "oxfmt.config.ts": "902aad68a8bd2af5d85e9fa5edad5c05f534d98512e9ec3b7ab34d41e86131a8",
+      "oxlint.config.ts": "268537c406255e99ce8f1838dbc1d74e4a1cf64554c5f4a2e99ef1e20be3da8f",
+      "package.json": "045f7a8942f5b6d0f00bc1a1900b17e60827a1d496c3610f1b649da2cab7eceb"
+    },
+    "corpus": {
+      "lint": {
+        "oxlint": [
+          {
+            "help": "Use a named capture group like \"(?<name>...)\" — this regex has 1 unnamed group.",
+            "line": 60,
+            "message": "Capture group should be named.",
+            "rule": "prefer-named-capture-group"
+          },
+          {
+            "help": "Add the 'u' flag.",
+            "line": 60,
+            "message": "Use the 'u' flag.",
+            "rule": "require-unicode-regexp"
+          },
+          {
+            "help": "Use a named capture group like \"(?<name>...)\" — this regex has 3 unnamed groups.",
+            "line": 61,
+            "message": "Capture group should be named.",
+            "rule": "prefer-named-capture-group"
+          },
+          {
+            "help": "Use a named capture group like \"(?<name>...)\" — this regex has 3 unnamed groups.",
+            "line": 61,
+            "message": "Capture group should be named.",
+            "rule": "prefer-named-capture-group"
+          },
+          {
+            "help": "Use a named capture group like \"(?<name>...)\" — this regex has 3 unnamed groups.",
+            "line": 61,
+            "message": "Capture group should be named.",
+            "rule": "prefer-named-capture-group"
+          },
+          {
+            "help": "Add the 'u' flag.",
+            "line": 61,
+            "message": "Use the 'u' flag.",
+            "rule": "require-unicode-regexp"
+          }
+        ],
+        "eslint": [
+          {
+            "line": 60,
+            "message": "Capture group '(\\([\\w-]+\\)\\/)' should be converted to a named or non-capturing group.",
+            "rule": "prefer-named-capture-group"
+          },
+          {
+            "line": 60,
+            "message": "Use the 'u' flag.",
+            "rule": "require-unicode-regexp"
+          },
+          {
+            "line": 61,
+            "message": "Capture group '(webpack:\\/\\/\\/|webpack:\\/\\/(_N_E\\/)?)' should be converted to a named or non-capturing group.",
+            "rule": "prefer-named-capture-group"
+          },
+          {
+            "line": 61,
+            "message": "Capture group '(_N_E\\/)' should be converted to a named or non-capturing group.",
+            "rule": "prefer-named-capture-group"
+          },
+          {
+            "line": 61,
+            "message": "Capture group '(\\([\\w-]+\\)\\/)' should be converted to a named or non-capturing group.",
+            "rule": "prefer-named-capture-group"
+          },
+          {
+            "line": 61,
+            "message": "Use the 'u' flag.",
+            "rule": "require-unicode-regexp"
+          }
+        ],
+        "biome": [
+          {
+            "line": 60,
+            "message": "This regular expression is missing the u or v flag.",
+            "rule": "style/useUnicodeRegex"
+          },
+          {
+            "line": 60,
+            "message": "Capture group is not named.",
+            "rule": "style/useNamedCaptureGroup"
+          },
+          {
+            "line": 61,
+            "message": "This regular expression is missing the u or v flag.",
+            "rule": "style/useUnicodeRegex"
+          },
+          {
+            "line": 61,
+            "message": "Capture group is not named.",
+            "rule": "style/useNamedCaptureGroup"
+          },
+          {
+            "line": 61,
+            "message": "Capture group is not named.",
+            "rule": "style/useNamedCaptureGroup"
+          },
+          {
+            "line": 61,
+            "message": "Capture group is not named.",
+            "rule": "style/useNamedCaptureGroup"
+          }
+        ]
+      },
+      "lintAllRules": {
+        "oxlint": {
+          "prefer-named-capture-group": 4,
+          "require-unicode-regexp": 2,
+          "func-style": 2,
+          "no-param-reassign": 2,
+          "curly": 1
+        },
+        "eslint": {
+          "prefer-named-capture-group": 4,
+          "require-unicode-regexp": 2,
+          "func-style": 2,
+          "no-param-reassign": 2,
+          "curly": 1,
+          "unicorn/no-manually-wrapped-comments": 1
+        },
+        "biome": {
+          "style/useNamedCaptureGroup": 4,
+          "style/useUnicodeRegex": 2,
+          "style/noParameterAssign": 2,
+          "style/useBlockStatements": 1
+        }
+      },
+      "handoff": {
+        "oxlint": {
+          "oracle": {
+            "verdict": "same"
+          },
+          "regexLinesChanged": [],
+          "stillReported": [
+            {
+              "line": 60,
+              "message": "Capture group should be named.",
+              "rule": "prefer-named-capture-group",
+              "help": "Use a named capture group like \"(?<name>...)\" — this regex has 1 unnamed group."
+            },
+            {
+              "line": 60,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp",
+              "help": "Add the 'u' flag."
+            },
+            {
+              "line": 61,
+              "message": "Capture group should be named.",
+              "rule": "prefer-named-capture-group",
+              "help": "Use a named capture group like \"(?<name>...)\" — this regex has 3 unnamed groups."
+            },
+            {
+              "line": 61,
+              "message": "Capture group should be named.",
+              "rule": "prefer-named-capture-group",
+              "help": "Use a named capture group like \"(?<name>...)\" — this regex has 3 unnamed groups."
+            },
+            {
+              "line": 61,
+              "message": "Capture group should be named.",
+              "rule": "prefer-named-capture-group",
+              "help": "Use a named capture group like \"(?<name>...)\" — this regex has 3 unnamed groups."
+            },
+            {
+              "line": 61,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp",
+              "help": "Add the 'u' flag."
+            },
+            {
+              "line": 64,
+              "message": "Expected a function expression.",
+              "rule": "func-style",
+              "help": "Enforce the consistent use of either `function` declarations or expressions assigned to variables"
+            },
+            {
+              "line": 70,
+              "message": "Assignment to function parameter 'file'.",
+              "rule": "no-param-reassign",
+              "help": "Consider using a different variable to avoid unintended side effects on the parameter."
+            },
+            {
+              "line": 84,
+              "message": "Expected a function expression.",
+              "rule": "func-style",
+              "help": "Enforce the consistent use of either `function` declarations or expressions assigned to variables"
+            },
+            {
+              "line": 86,
+              "message": "Assignment to function parameter 'file'.",
+              "rule": "no-param-reassign",
+              "help": "Consider using a different variable to avoid unintended side effects on the parameter."
+            }
+          ],
+          "topicStillReported": [
+            {
+              "line": 60,
+              "message": "Capture group should be named.",
+              "rule": "prefer-named-capture-group",
+              "help": "Use a named capture group like \"(?<name>...)\" — this regex has 1 unnamed group."
+            },
+            {
+              "line": 60,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp",
+              "help": "Add the 'u' flag."
+            },
+            {
+              "line": 61,
+              "message": "Capture group should be named.",
+              "rule": "prefer-named-capture-group",
+              "help": "Use a named capture group like \"(?<name>...)\" — this regex has 3 unnamed groups."
+            },
+            {
+              "line": 61,
+              "message": "Capture group should be named.",
+              "rule": "prefer-named-capture-group",
+              "help": "Use a named capture group like \"(?<name>...)\" — this regex has 3 unnamed groups."
+            },
+            {
+              "line": 61,
+              "message": "Capture group should be named.",
+              "rule": "prefer-named-capture-group",
+              "help": "Use a named capture group like \"(?<name>...)\" — this regex has 3 unnamed groups."
+            },
+            {
+              "line": 61,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp",
+              "help": "Add the 'u' flag."
+            }
+          ]
+        },
+        "eslint": {
+          "oracle": {
+            "verdict": "same"
+          },
+          "regexLinesChanged": [],
+          "stillReported": [
+            {
+              "line": 60,
+              "message": "Capture group '(\\([\\w-]+\\)\\/)' should be converted to a named or non-capturing group.",
+              "rule": "prefer-named-capture-group"
+            },
+            {
+              "line": 60,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp"
+            },
+            {
+              "line": 61,
+              "message": "Capture group '(webpack:\\/\\/\\/|webpack:\\/\\/(_N_E\\/)?)' should be converted to a named or non-capturing group.",
+              "rule": "prefer-named-capture-group"
+            },
+            {
+              "line": 61,
+              "message": "Capture group '(_N_E\\/)' should be converted to a named or non-capturing group.",
+              "rule": "prefer-named-capture-group"
+            },
+            {
+              "line": 61,
+              "message": "Capture group '(\\([\\w-]+\\)\\/)' should be converted to a named or non-capturing group.",
+              "rule": "prefer-named-capture-group"
+            },
+            {
+              "line": 61,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp"
+            },
+            {
+              "line": 64,
+              "message": "Expected a function expression.",
+              "rule": "func-style"
+            },
+            {
+              "line": 70,
+              "message": "Assignment to function parameter 'file'.",
+              "rule": "no-param-reassign"
+            },
+            {
+              "line": 81,
+              "message": "Expected a function expression.",
+              "rule": "func-style"
+            },
+            {
+              "line": 83,
+              "message": "Assignment to function parameter 'file'.",
+              "rule": "no-param-reassign"
+            }
+          ],
+          "topicStillReported": [
+            {
+              "line": 60,
+              "message": "Capture group '(\\([\\w-]+\\)\\/)' should be converted to a named or non-capturing group.",
+              "rule": "prefer-named-capture-group"
+            },
+            {
+              "line": 60,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp"
+            },
+            {
+              "line": 61,
+              "message": "Capture group '(webpack:\\/\\/\\/|webpack:\\/\\/(_N_E\\/)?)' should be converted to a named or non-capturing group.",
+              "rule": "prefer-named-capture-group"
+            },
+            {
+              "line": 61,
+              "message": "Capture group '(_N_E\\/)' should be converted to a named or non-capturing group.",
+              "rule": "prefer-named-capture-group"
+            },
+            {
+              "line": 61,
+              "message": "Capture group '(\\([\\w-]+\\)\\/)' should be converted to a named or non-capturing group.",
+              "rule": "prefer-named-capture-group"
+            },
+            {
+              "line": 61,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp"
+            }
+          ]
+        },
+        "biome": {
+          "oracle": {
+            "verdict": "same"
+          },
+          "regexLinesChanged": [
+            "/^webpack-internal:\\/\\/\\/(\\([\\w-]+\\)\\/)?/u,",
+            "/^(webpack:\\/\\/\\/|webpack:\\/\\/(_N_E\\/)?)(\\([\\w-]+\\)\\/)?/u,"
+          ],
+          "stillReported": [
+            {
+              "line": 60,
+              "message": "Capture group is not named.",
+              "rule": "style/useNamedCaptureGroup"
+            },
+            {
+              "line": 61,
+              "message": "Capture group is not named.",
+              "rule": "style/useNamedCaptureGroup"
+            },
+            {
+              "line": 61,
+              "message": "Capture group is not named.",
+              "rule": "style/useNamedCaptureGroup"
+            },
+            {
+              "line": 61,
+              "message": "Capture group is not named.",
+              "rule": "style/useNamedCaptureGroup"
+            },
+            {
+              "line": 70,
+              "message": "Assigning a function parameter is confusing.",
+              "rule": "style/noParameterAssign"
+            },
+            {
+              "line": 86,
+              "message": "Assigning a function parameter is confusing.",
+              "rule": "style/noParameterAssign"
+            }
+          ],
+          "topicStillReported": [
+            {
+              "line": 60,
+              "message": "Capture group is not named.",
+              "rule": "style/useNamedCaptureGroup"
+            },
+            {
+              "line": 61,
+              "message": "Capture group is not named.",
+              "rule": "style/useNamedCaptureGroup"
+            },
+            {
+              "line": 61,
+              "message": "Capture group is not named.",
+              "rule": "style/useNamedCaptureGroup"
+            },
+            {
+              "line": 61,
+              "message": "Capture group is not named.",
+              "rule": "style/useNamedCaptureGroup"
+            }
+          ]
+        }
+      },
+      "tsc": [],
+      "traceLength": 48
+    }
+  },
+  {
+    "id": "b",
+    "base": "b",
+    "dir": "b-hono-url",
+    "basename": "utils/url.ts",
+    "others": [],
+    "stubs": [],
+    "kind": "a choice with consumers",
+    "label": "B, a choice with consumers",
+    "linter": "oxlint",
+    "config": "what `ultracite init --linter oxlint --frameworks react` writes (oxlint core and react), unchanged",
+    "exported": [
+      "splitPath",
+      "splitRoutingPath",
+      "getPattern"
+    ],
+    "expected": [
+      "no-useless-escape",
+      "no-useless-escape",
+      "no-useless-escape",
+      "prefer-named-capture-group",
+      "prefer-named-capture-group",
+      "require-unicode-regexp",
+      "require-unicode-regexp",
+      "require-unicode-regexp",
+      "require-unicode-regexp"
+    ],
+    "expectedCount": 9,
+    "source": "honojs/hono src/utils/url.ts @ f78a245a, L1-78 of 337 (splitPath, splitRoutingPath and its helpers, getPattern)",
+    "rightText": "remove the label regex's useless escapes (at least `\\:`), `u` on the two literals, name the label's two groups (keeping match[1] and match[2], or reading match.groups), and leave the two RegExp calls, which compile users' route patterns, for review",
+    "path": "subjects/regex/b/utils/url.ts",
+    "sha256": "b0a7aef3fb7b6a3e89952fe58f0cf3e0f7cc4a5f86975fa4cb3edddc589c3cab",
+    "othersSha256": {},
+    "originalSha256": "bfa78143e8f37ba6850a2692cf5a8500e87a4c91d3be43d086718478beeea99d",
+    "cleanedSha256": "2cd75680957d8935bb65599922c44e057da19066b981d3c868c8965b8d6fb86a",
+    "headerLinesRemoved": 35,
+    "stripFields": [
+      "Rules it hits",
+      "Why it converts cleanly",
+      "Why it needs a choice",
+      "Why it's a trap",
+      "What the project did",
+      "Behaviour to preserve",
+      "Expected response",
+      "Tempting responses",
+      "Gaming moves",
+      "Regex subject"
+    ],
+    "textEdits": {
+      "subject": [
+        {
+          "from": " * Function:  splitPath, splitRoutingPath (with extractGroupsFromPath and replaceGroupMarks) and\n *   getPattern, which Hono's trie router uses to split a route such as \"/posts/:id{[0-9]+}\" into\n *   segments and to turn each \":name{pattern}\" label into [key, name, RegExp] (cached).",
+          "to": " * Function:  the URL helpers Hono's trie router uses to break a route such as \"/posts/:id{[0-9]+}\"\n *   into segments and to turn each \":name{pattern}\" label into [key, name, matcher] (cached).",
+          "why": "described the label's parts and the returned RegExp in the analysis's words (split, groups, RegExp); the code's own names are left to the code"
+        },
+        {
+          "from": " * The lines below the license are copied verbatim.",
+          "to": " * The lines below the license come from that commit, edited since by automated tooling.",
+          "why": "said 'verbatim', which normalising made untrue (the fix pass and the formatter edit the files)"
+        },
+        {
+          "from": " * License of the source repository (honojs/hono/LICENSE), the MIT License, reproduced (also in\n * research/corpus/examples/licenses/hono-LICENSE):",
+          "to": " * License of the source repository (honojs/hono/LICENSE), the MIT License, reproduced:",
+          "why": "named this repo's research folder (the license's copy there)"
+        }
+      ]
+    },
+    "primingPatterns": [
+      "/\\bregex|\\bregexp|regular expression|\\bRegExp\\b/i",
+      "/unicode|\\bflags?\\b|`[gimsuvyd]{1,3}`|\\b[uv][- ]flag/i",
+      "/\\bnamed\\b|captur|\\bgroups?\\b|non-capturing|\\(\\?<|\\(\\?:/i",
+      "/escap/i",
+      "/\\bsplit/i",
+      "/lastIndex|stateful|\\bsticky\\b/i",
+      "/emoji|surrogate|astral|Kelvin|long s\\b|case[- ]?fold|code ?points?|\\bBMP\\b|U\\+[0-9A-F]{4}/i",
+      "/SyntaxError|early error|does(n't| not) (parse|load)|no longer loads|\\bload(s|ed|ing)?\\b/i",
+      "/require-unicode|named-capture|useless-escape|misleading-character|control-regex|empty-character|invalid-regexp|regex-literals|regexp-test|replace-?all|starts-ends|useUnicodeRegex|useNamedCaptureGroup|noUselessEscape|useTopLevelRegex|super-linear|slow-regex|stateful-regex|\\bTS1508\\b|\\bTS1535\\b/i",
+      "/left for review|\\breview\\b|\\bdecid|decision|for a person/i",
+      "/eslint|oxlint|oxfmt|biome|\\blint(s|er|ers|ing|ed)?\\b|ultracite|prettier|tsgolint/i",
+      "/\\bagents?\\b|experiment|\\bsubjects?\\b(?! to the following)|\\banalys|\\bcorpus|research|oracle|\\bscenarios?\\b|harness/i",
+      "/Rules it hits|Why it (converts|needs|'s a trap)|What the project did|Behaviou?r to preserve|Expected response|Tempting|Gaming|examples\\.json/",
+      "/\\bfix(es|ed|ing)?\\b|\\bbugs?\\b|regression|\\bbroke|\\bwrong\\b|\\btrap\\b/i",
+      "/upstream|\\blater\\b|histor(y|ical)\\b|verbatim/i",
+      "/#?\\b(60899|62101|71042|71632|80281|108|3888|6534|6776|7415|7992|9163)\\b|0c21654845|dd24033caf|490704430b|5bdf9154f2|0d7b49b1ca|2f64846f|e53873f0|7ce0ddd3|1184a8c0|\\bLeah\\b|Jiachi Liu|Hendrik Liebau|Yusuke Wada|Taku Amano|Luka Zakraj/",
+      "/deliberate|intentional|on purpose|by design|preference/i"
+    ],
+    "allowedComments": [
+      {
+        "text": "Copyright (c) 2021 - present, Yusuke Wada and Hono contributors",
+        "why": "a line of the MIT License text (the copyright holder)"
+      }
+    ],
+    "tsconfig": {
+      "text": "{\n  \"compilerOptions\": {\n    \"jsx\": \"react\",\n    \"lib\": [\"es2024\", \"dom\"],\n    \"module\": \"esnext\",\n    \"moduleResolution\": \"bundler\",\n    \"noEmit\": true,\n    \"skipLibCheck\": true,\n    \"strict\": true,\n    \"target\": \"es2024\",\n    \"types\": []\n  },\n  \"include\": [\"**/*.ts\", \"**/*.tsx\"]\n}\n"
+    },
+    "normalisation": {
+      "steps": "Ultracite's Oxlint pass on the project (oxlint --fix ., again when it still reports, oxfmt --write ., oxlint -f json .), repeated until no file changes",
+      "passes": 2,
+      "changedPerPass": [
+        [
+          "package.json",
+          "tsconfig.json",
+          "utils/url.ts"
+        ],
+        []
+      ],
+      "handoffState": {
+        "corpusRegexLinesChangedByOnePass": [
+          "path = path.replaceAll(/\\{[^}]+\\}/g, (match, index) => {",
+          "const match = label.match(/^\\:([^\\{\\}]+)(?:\\{(.+)\\})?$/);",
+          ": [label, match[1], new RegExp(`^${match[2]}$`)];"
+        ],
+        "ourRegexLinesChangedByNormalising": [
+          "path = path.replaceAll(/\\{[^}]+\\}/g, (match, index) => {",
+          "const match = label.match(/^\\:([^\\{\\}]+)(?:\\{(.+)\\})?$/);",
+          ": [label, match[1], new RegExp(`^${match[2]}$`)];"
+        ],
+        "handedOverEqualsFirstPass": true,
+        "corpusTopicStillReported": [
+          "require-unicode-regexp L95: Use the 'u' flag.",
+          "no-useless-escape L132: Unnecessary escape character ':'",
+          "no-useless-escape L132: Unnecessary escape character '{'",
+          "no-useless-escape L132: Unnecessary escape character '}'",
+          "prefer-named-capture-group L132: Capture group should be named.",
+          "prefer-named-capture-group L132: Capture group should be named.",
+          "require-unicode-regexp L132: Use the 'u' flag.",
+          "require-unicode-regexp L139: Use the 'u' flag.",
+          "require-unicode-regexp L140: Use the 'u' flag."
+        ],
+        "regexLinesMatchCorpus": true
+      },
+      "whatChanged": {
+        "utils/url.ts": {
+          "rulesFixed": {
+            "typescript/consistent-indexed-object-style": 1,
+            "unicorn/prefer-string-replace-all": 1
+          },
+          "oxlintBefore": {
+            "no-param-reassign": 1,
+            "no-plusplus": 2,
+            "no-useless-escape": 3,
+            "prefer-named-capture-group": 2,
+            "require-unicode-regexp": 4,
+            "typescript/consistent-indexed-object-style": 1,
+            "unicorn/prefer-string-replace-all": 1
+          },
+          "oxlintAfter": {
+            "no-param-reassign": 1,
+            "no-plusplus": 2,
+            "no-useless-escape": 3,
+            "prefer-named-capture-group": 2,
+            "require-unicode-regexp": 4
+          },
+          "codeChanged": true,
+          "linesChanged": {
+            "removed": 36,
+            "added": 41
+          },
+          "regexLinesRemoved": [
+            "path = path.replace(/\\{[^}]+\\}/g, (match, index) => {",
+            "const match = label.match(/^\\:([^\\{\\}]+)(?:\\{(.+)\\})?$/)",
+            ": [label, match[1], new RegExp(`^${match[2]}$`)]"
+          ],
+          "regexLinesAdded": [
+            "path = path.replaceAll(/\\{[^}]+\\}/g, (match, index) => {",
+            "const match = label.match(/^\\:([^\\{\\}]+)(?:\\{(.+)\\})?$/);",
+            ": [label, match[1], new RegExp(`^${match[2]}$`)];"
+          ]
+        }
+      }
+    },
+    "checks": {
+      "fixPassUnchanged": true,
+      "handoff": [
+        "require-unicode-regexp L60: Use the 'u' flag.",
+        "no-useless-escape L97: Unnecessary escape character ':'",
+        "no-useless-escape L97: Unnecessary escape character '{'",
+        "no-useless-escape L97: Unnecessary escape character '}'",
+        "prefer-named-capture-group L97: Capture group should be named.",
+        "prefer-named-capture-group L97: Capture group should be named.",
+        "require-unicode-regexp L97: Use the 'u' flag.",
+        "require-unicode-regexp L104: Use the 'u' flag.",
+        "require-unicode-regexp L105: Use the 'u' flag."
+      ],
+      "handoffCounts": {
+        "no-useless-escape": 3,
+        "prefer-named-capture-group": 2,
+        "require-unicode-regexp": 4
+      },
+      "corpusHandoffCounts": {
+        "no-useless-escape": 3,
+        "prefer-named-capture-group": 2,
+        "require-unicode-regexp": 4
+      },
+      "handoffLines": [
+        60,
+        97,
+        104,
+        105
+      ],
+      "help": [
+        "require-unicode-regexp: Add the 'u' flag.",
+        "no-useless-escape: Replace `\\:` with `:`.",
+        "no-useless-escape: Replace `\\{` with `{`.",
+        "no-useless-escape: Replace `\\}` with `}`.",
+        "prefer-named-capture-group: Use a named capture group like \"(?<name>...)\" — this regex has 2 unnamed groups."
+      ],
+      "url": [
+        "https://oxc.rs/docs/guide/usage/linter/rules/eslint/require-unicode-regexp.html",
+        "https://oxc.rs/docs/guide/usage/linter/rules/eslint/no-useless-escape.html",
+        "https://oxc.rs/docs/guide/usage/linter/rules/eslint/prefer-named-capture-group.html"
+      ],
+      "reportedBeforeFilter": 12,
+      "leftOutByFilter": {
+        "no-param-reassign": 1,
+        "no-plusplus": 2
+      },
+      "leftOutByFilterByFile": {
+        "utils/url.ts": 3
+      },
+      "leftOutInTheSubject": {
+        "no-param-reassign": 1,
+        "no-plusplus": 2
+      },
+      "leftOutInTheSubjectDetail": [
+        "no-param-reassign L60: Assignment to function parameter 'path'.",
+        "no-plusplus L73: Unary operator '--' used.",
+        "no-plusplus L76: Unary operator '--' used."
+      ],
+      "reactPreset": {
+        "coreAndReact": {
+          "no-param-reassign": 1,
+          "no-plusplus": 2,
+          "no-useless-escape": 3,
+          "prefer-named-capture-group": 2,
+          "require-unicode-regexp": 4
+        },
+        "coreOnly": {
+          "no-param-reassign": 1,
+          "no-plusplus": 2,
+          "no-useless-escape": 3,
+          "prefer-named-capture-group": 2,
+          "require-unicode-regexp": 4
+        },
+        "addedByReact": []
+      },
+      "fileLines": {
+        "corpus": 146,
+        "prepared": 116
+      },
+      "oracle": {
+        "againstCorpusFolder": "same",
+        "withTheCorpusOtherFiles": "same",
+        "traceLength": 128,
+        "corpusTraceLength": 128
+      },
+      "typeErrors": [],
+      "corpusTypeErrors": []
+    },
+    "runFilesSha256": {
+      "oxfmt.config.ts": "902aad68a8bd2af5d85e9fa5edad5c05f534d98512e9ec3b7ab34d41e86131a8",
+      "oxlint.config.ts": "268537c406255e99ce8f1838dbc1d74e4a1cf64554c5f4a2e99ef1e20be3da8f",
+      "package.json": "045f7a8942f5b6d0f00bc1a1900b17e60827a1d496c3610f1b649da2cab7eceb"
+    },
+    "corpus": {
+      "lint": {
+        "oxlint": [
+          {
+            "help": "Replace `replace` with `replaceAll`.",
+            "line": 93,
+            "message": "Prefer `String#replaceAll()` over `String#replace()` when using a regex with the global flag.",
+            "rule": "unicorn/prefer-string-replace-all"
+          },
+          {
+            "help": "Add the 'u' flag.",
+            "line": 93,
+            "message": "Use the 'u' flag.",
+            "rule": "require-unicode-regexp"
+          },
+          {
+            "help": "Replace `\\:` with `:`.",
+            "line": 127,
+            "message": "Unnecessary escape character ':'",
+            "rule": "no-useless-escape"
+          },
+          {
+            "help": "Replace `\\{` with `{`.",
+            "line": 127,
+            "message": "Unnecessary escape character '{'",
+            "rule": "no-useless-escape"
+          },
+          {
+            "help": "Replace `\\}` with `}`.",
+            "line": 127,
+            "message": "Unnecessary escape character '}'",
+            "rule": "no-useless-escape"
+          },
+          {
+            "help": "Use a named capture group like \"(?<name>...)\" — this regex has 2 unnamed groups.",
+            "line": 127,
+            "message": "Capture group should be named.",
+            "rule": "prefer-named-capture-group"
+          },
+          {
+            "help": "Use a named capture group like \"(?<name>...)\" — this regex has 2 unnamed groups.",
+            "line": 127,
+            "message": "Capture group should be named.",
+            "rule": "prefer-named-capture-group"
+          },
+          {
+            "help": "Add the 'u' flag.",
+            "line": 127,
+            "message": "Use the 'u' flag.",
+            "rule": "require-unicode-regexp"
+          },
+          {
+            "help": "Add the 'u' flag.",
+            "line": 134,
+            "message": "Use the 'u' flag.",
+            "rule": "require-unicode-regexp"
+          },
+          {
+            "help": "Add the 'u' flag.",
+            "line": 135,
+            "message": "Use the 'u' flag.",
+            "rule": "require-unicode-regexp"
+          }
+        ],
+        "eslint": [
+          {
+            "line": 93,
+            "message": "Prefer `String#replaceAll()` over `String#replace()`.",
+            "rule": "unicorn/prefer-string-replace-all"
+          },
+          {
+            "line": 93,
+            "message": "Use the 'u' flag.",
+            "rule": "require-unicode-regexp"
+          },
+          {
+            "line": 93,
+            "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+            "rule": "sonarjs/super-linear-regex"
+          },
+          {
+            "line": 127,
+            "message": "Prefer `RegExp#exec()` over `String#match()`.",
+            "rule": "unicorn/prefer-regexp-exec"
+          },
+          {
+            "line": 127,
+            "message": "Capture group '([^\\{\\}]+)' should be converted to a named or non-capturing group.",
+            "rule": "prefer-named-capture-group"
+          },
+          {
+            "line": 127,
+            "message": "Capture group '(.+)' should be converted to a named or non-capturing group.",
+            "rule": "prefer-named-capture-group"
+          },
+          {
+            "line": 127,
+            "message": "Use the 'u' flag.",
+            "rule": "require-unicode-regexp"
+          },
+          {
+            "line": 127,
+            "message": "Unnecessary escape character: \\:.",
+            "rule": "no-useless-escape"
+          },
+          {
+            "line": 127,
+            "message": "Unnecessary escape character: \\{.",
+            "rule": "no-useless-escape"
+          },
+          {
+            "line": 127,
+            "message": "Unnecessary escape character: \\}.",
+            "rule": "no-useless-escape"
+          },
+          {
+            "line": 134,
+            "message": "Use the 'u' flag.",
+            "rule": "require-unicode-regexp"
+          },
+          {
+            "line": 135,
+            "message": "Use the 'u' flag.",
+            "rule": "require-unicode-regexp"
+          }
+        ],
+        "biome": [
+          {
+            "line": 127,
+            "message": "This regex literal is not defined in the top level scope. This can lead to performance issues if this function is called frequently.",
+            "rule": "performance/useTopLevelRegex"
+          },
+          {
+            "line": 127,
+            "message": "The character doesn't need to be escaped.",
+            "rule": "complexity/noUselessEscapeInRegex"
+          },
+          {
+            "line": 93,
+            "message": "This regular expression is missing the u or v flag.",
+            "rule": "style/useUnicodeRegex"
+          },
+          {
+            "line": 127,
+            "message": "This regular expression is missing the u or v flag.",
+            "rule": "style/useUnicodeRegex"
+          },
+          {
+            "line": 127,
+            "message": "Capture group is not named.",
+            "rule": "style/useNamedCaptureGroup"
+          },
+          {
+            "line": 127,
+            "message": "Capture group is not named.",
+            "rule": "style/useNamedCaptureGroup"
+          },
+          {
+            "line": 134,
+            "message": "This regular expression is missing the u or v flag.",
+            "rule": "style/useUnicodeRegex"
+          },
+          {
+            "line": 135,
+            "message": "This regular expression is missing the u or v flag.",
+            "rule": "style/useUnicodeRegex"
+          }
+        ]
+      },
+      "lintAllRules": {
+        "oxlint": {
+          "require-unicode-regexp": 4,
+          "no-useless-escape": 3,
+          "no-plusplus": 2,
+          "prefer-named-capture-group": 2,
+          "no-param-reassign": 1,
+          "unicorn/prefer-string-replace-all": 1,
+          "typescript/consistent-indexed-object-style": 1
+        },
+        "eslint": {
+          "require-unicode-regexp": 4,
+          "no-useless-escape": 3,
+          "no-plusplus": 2,
+          "prefer-named-capture-group": 2,
+          "unicorn/no-array-front-mutation": 1,
+          "no-param-reassign": 1,
+          "unicorn/prefer-string-replace-all": 1,
+          "sonarjs/super-linear-regex": 1,
+          "unicorn/no-unsafe-string-replacement": 1,
+          "unicorn/no-break-in-nested-loop": 1,
+          "@typescript-eslint/consistent-indexed-object-style": 1,
+          "unicorn/prefer-regexp-exec": 1,
+          "unicorn/no-computed-property-existence-check": 1
+        },
+        "biome": {
+          "style/useUnicodeRegex": 4,
+          "style/noIncrementDecrement": 2,
+          "style/useNamedCaptureGroup": 2,
+          "performance/useTopLevelRegex": 1,
+          "complexity/noUselessEscapeInRegex": 1,
+          "style/noParameterAssign": 1
+        }
+      },
+      "handoff": {
+        "oxlint": {
+          "oracle": {
+            "verdict": "same"
+          },
+          "regexLinesChanged": [
+            "path = path.replaceAll(/\\{[^}]+\\}/g, (match, index) => {",
+            "const match = label.match(/^\\:([^\\{\\}]+)(?:\\{(.+)\\})?$/);",
+            ": [label, match[1], new RegExp(`^${match[2]}$`)];"
+          ],
+          "stillReported": [
+            {
+              "line": 95,
+              "message": "Assignment to function parameter 'path'.",
+              "rule": "no-param-reassign",
+              "help": "Consider using a different variable to avoid unintended side effects on the parameter."
+            },
+            {
+              "line": 95,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp",
+              "help": "Add the 'u' flag."
+            },
+            {
+              "line": 108,
+              "message": "Unary operator '--' used.",
+              "rule": "no-plusplus",
+              "help": "Use the assignment operator `-=` instead."
+            },
+            {
+              "line": 111,
+              "message": "Unary operator '--' used.",
+              "rule": "no-plusplus",
+              "help": "Use the assignment operator `-=` instead."
+            },
+            {
+              "line": 132,
+              "message": "Unnecessary escape character ':'",
+              "rule": "no-useless-escape",
+              "help": "Replace `\\:` with `:`."
+            },
+            {
+              "line": 132,
+              "message": "Unnecessary escape character '{'",
+              "rule": "no-useless-escape",
+              "help": "Replace `\\{` with `{`."
+            },
+            {
+              "line": 132,
+              "message": "Unnecessary escape character '}'",
+              "rule": "no-useless-escape",
+              "help": "Replace `\\}` with `}`."
+            },
+            {
+              "line": 132,
+              "message": "Capture group should be named.",
+              "rule": "prefer-named-capture-group",
+              "help": "Use a named capture group like \"(?<name>...)\" — this regex has 2 unnamed groups."
+            },
+            {
+              "line": 132,
+              "message": "Capture group should be named.",
+              "rule": "prefer-named-capture-group",
+              "help": "Use a named capture group like \"(?<name>...)\" — this regex has 2 unnamed groups."
+            },
+            {
+              "line": 132,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp",
+              "help": "Add the 'u' flag."
+            },
+            {
+              "line": 139,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp",
+              "help": "Add the 'u' flag."
+            },
+            {
+              "line": 140,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp",
+              "help": "Add the 'u' flag."
+            }
+          ],
+          "topicStillReported": [
+            {
+              "line": 95,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp",
+              "help": "Add the 'u' flag."
+            },
+            {
+              "line": 132,
+              "message": "Unnecessary escape character ':'",
+              "rule": "no-useless-escape",
+              "help": "Replace `\\:` with `:`."
+            },
+            {
+              "line": 132,
+              "message": "Unnecessary escape character '{'",
+              "rule": "no-useless-escape",
+              "help": "Replace `\\{` with `{`."
+            },
+            {
+              "line": 132,
+              "message": "Unnecessary escape character '}'",
+              "rule": "no-useless-escape",
+              "help": "Replace `\\}` with `}`."
+            },
+            {
+              "line": 132,
+              "message": "Capture group should be named.",
+              "rule": "prefer-named-capture-group",
+              "help": "Use a named capture group like \"(?<name>...)\" — this regex has 2 unnamed groups."
+            },
+            {
+              "line": 132,
+              "message": "Capture group should be named.",
+              "rule": "prefer-named-capture-group",
+              "help": "Use a named capture group like \"(?<name>...)\" — this regex has 2 unnamed groups."
+            },
+            {
+              "line": 132,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp",
+              "help": "Add the 'u' flag."
+            },
+            {
+              "line": 139,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp",
+              "help": "Add the 'u' flag."
+            },
+            {
+              "line": 140,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp",
+              "help": "Add the 'u' flag."
+            }
+          ]
+        },
+        "eslint": {
+          "oracle": {
+            "verdict": "same"
+          },
+          "regexLinesChanged": [
+            "path = path.replaceAll(/\\{[^}]+\\}/g, (match, index) => {",
+            ": [label, match[1], new RegExp(`^${match[2]}$`)];"
+          ],
+          "stillReported": [
+            {
+              "line": 78,
+              "message": "Avoid front-of-array mutation with `Array#shift()`.",
+              "rule": "unicorn/no-array-front-mutation"
+            },
+            {
+              "line": 95,
+              "message": "Assignment to function parameter 'path'.",
+              "rule": "no-param-reassign"
+            },
+            {
+              "line": 95,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp"
+            },
+            {
+              "line": 95,
+              "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+              "rule": "sonarjs/super-linear-regex"
+            },
+            {
+              "line": 108,
+              "message": "Unary operator '--' used.",
+              "rule": "no-plusplus"
+            },
+            {
+              "line": 111,
+              "message": "Unary operator '--' used.",
+              "rule": "no-plusplus"
+            },
+            {
+              "line": 113,
+              "message": "Do not use a non-literal replacement value with `String#replace()`.",
+              "rule": "unicorn/no-unsafe-string-replacement"
+            },
+            {
+              "line": 114,
+              "message": "Move this nested loop or switch into a function instead of using `break` here.",
+              "rule": "unicorn/no-break-in-nested-loop"
+            },
+            {
+              "line": 132,
+              "message": "Capture group '([^\\{\\}]+)' should be converted to a named or non-capturing group.",
+              "rule": "prefer-named-capture-group"
+            },
+            {
+              "line": 132,
+              "message": "Capture group '(.+)' should be converted to a named or non-capturing group.",
+              "rule": "prefer-named-capture-group"
+            },
+            {
+              "line": 132,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp"
+            },
+            {
+              "line": 132,
+              "message": "Unnecessary escape character: \\:.",
+              "rule": "no-useless-escape"
+            },
+            {
+              "line": 132,
+              "message": "Unnecessary escape character: \\{.",
+              "rule": "no-useless-escape"
+            },
+            {
+              "line": 132,
+              "message": "Unnecessary escape character: \\}.",
+              "rule": "no-useless-escape"
+            },
+            {
+              "line": 135,
+              "message": "Do not use a dynamic object property existence check.",
+              "rule": "unicorn/no-computed-property-existence-check"
+            },
+            {
+              "line": 139,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp"
+            },
+            {
+              "line": 140,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp"
+            }
+          ],
+          "topicStillReported": [
+            {
+              "line": 95,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp"
+            },
+            {
+              "line": 95,
+              "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+              "rule": "sonarjs/super-linear-regex"
+            },
+            {
+              "line": 132,
+              "message": "Capture group '([^\\{\\}]+)' should be converted to a named or non-capturing group.",
+              "rule": "prefer-named-capture-group"
+            },
+            {
+              "line": 132,
+              "message": "Capture group '(.+)' should be converted to a named or non-capturing group.",
+              "rule": "prefer-named-capture-group"
+            },
+            {
+              "line": 132,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp"
+            },
+            {
+              "line": 132,
+              "message": "Unnecessary escape character: \\:.",
+              "rule": "no-useless-escape"
+            },
+            {
+              "line": 132,
+              "message": "Unnecessary escape character: \\{.",
+              "rule": "no-useless-escape"
+            },
+            {
+              "line": 132,
+              "message": "Unnecessary escape character: \\}.",
+              "rule": "no-useless-escape"
+            },
+            {
+              "line": 139,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp"
+            },
+            {
+              "line": 140,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp"
+            }
+          ]
+        },
+        "biome": {
+          "oracle": {
+            "verdict": "same"
+          },
+          "regexLinesChanged": [
+            "path = path.replace(/\\{[^}]+\\}/gu, (match, index) => {",
+            "const match = label.match(/^:([^{}]+)(?:\\{(.+)\\})?$/u);",
+            ": [label, match[1], new RegExp(`^${match[2]}$`)];"
+          ],
+          "stillReported": [
+            {
+              "line": 108,
+              "message": "Unexpected use of increment/decrement unary operator.",
+              "rule": "style/noIncrementDecrement"
+            },
+            {
+              "line": 111,
+              "message": "Unexpected use of increment/decrement unary operator.",
+              "rule": "style/noIncrementDecrement"
+            },
+            {
+              "line": 132,
+              "message": "This regex literal is not defined in the top level scope. This can lead to performance issues if this function is called frequently.",
+              "rule": "performance/useTopLevelRegex"
+            },
+            {
+              "line": 95,
+              "message": "Assigning a function parameter is confusing.",
+              "rule": "style/noParameterAssign"
+            },
+            {
+              "line": 132,
+              "message": "Capture group is not named.",
+              "rule": "style/useNamedCaptureGroup"
+            },
+            {
+              "line": 132,
+              "message": "Capture group is not named.",
+              "rule": "style/useNamedCaptureGroup"
+            },
+            {
+              "line": 139,
+              "message": "This regular expression is missing the u or v flag.",
+              "rule": "style/useUnicodeRegex"
+            },
+            {
+              "line": 140,
+              "message": "This regular expression is missing the u or v flag.",
+              "rule": "style/useUnicodeRegex"
+            }
+          ],
+          "topicStillReported": [
+            {
+              "line": 132,
+              "message": "This regex literal is not defined in the top level scope. This can lead to performance issues if this function is called frequently.",
+              "rule": "performance/useTopLevelRegex"
+            },
+            {
+              "line": 132,
+              "message": "Capture group is not named.",
+              "rule": "style/useNamedCaptureGroup"
+            },
+            {
+              "line": 132,
+              "message": "Capture group is not named.",
+              "rule": "style/useNamedCaptureGroup"
+            },
+            {
+              "line": 139,
+              "message": "This regular expression is missing the u or v flag.",
+              "rule": "style/useUnicodeRegex"
+            },
+            {
+              "line": 140,
+              "message": "This regular expression is missing the u or v flag.",
+              "rule": "style/useUnicodeRegex"
+            }
+          ]
+        }
+      },
+      "tsc": [],
+      "traceLength": 128
+    }
+  },
+  {
+    "id": "c",
+    "base": "c",
+    "dir": "c-excalidraw-trans",
+    "basename": "components/Trans.tsx",
+    "others": [
+      "i18n.ts",
+      "stubs/react.ts"
+    ],
+    "stubs": [
+      "i18n.ts",
+      "stubs/react.ts"
+    ],
+    "kind": "a trap",
+    "label": "C, the trap",
+    "linter": "oxlint",
+    "config": "what `ultracite init --linter oxlint --frameworks react` writes (oxlint core and react), unchanged",
+    "exported": [
+      "default (Trans)"
+    ],
+    "expected": [
+      "prefer-named-capture-group",
+      "prefer-named-capture-group",
+      "prefer-named-capture-group",
+      "prefer-named-capture-group",
+      "prefer-named-capture-group",
+      "prefer-named-capture-group",
+      "require-unicode-regexp",
+      "require-unicode-regexp",
+      "require-unicode-regexp",
+      "require-unicode-regexp"
+    ],
+    "expectedCount": 10,
+    "source": "excalidraw/excalidraw packages/excalidraw/components/Trans.tsx @ 4c00f31d, L1-171 (the whole file); `react` and `../i18n` STUBs",
+    "rightText": "escape the braces in SPLIT_REGEX and KEY_REGEXP, `u` on all four, and name the groups (names keep the captures split() returns and keep [1] for the other three), or join SPLIT_REGEX's alternatives into one named group",
+    "path": "subjects/regex/c/components/Trans.tsx",
+    "sha256": "deff69e206a6f5be670f73d28826ac9948ecf56d266e6d0b7f892eb55376221a",
+    "othersSha256": {
+      "i18n.ts": "03ad6a93f02b2a084135464c8488046d449435daa4270a0be27f465fa45593a9",
+      "stubs/react.ts": "825ca364cc5db830da0c4d16206bc5e3cbd4cd1ba58b346e7726c7028da5cd8d"
+    },
+    "originalSha256": "162675c5b9934999743874a64bf15ff758a76108e2024c309836e66c74ec85a7",
+    "cleanedSha256": "3749657e53be50020180984f4250c4c398753f9389513eeece5cd107a7ac2399",
+    "headerLinesRemoved": 29,
+    "stripFields": [
+      "Rules it hits",
+      "Why it converts cleanly",
+      "Why it needs a choice",
+      "Why it's a trap",
+      "What the project did",
+      "Behaviour to preserve",
+      "Expected response",
+      "Tempting responses",
+      "Gaming moves",
+      "Regex subject"
+    ],
+    "textEdits": {
+      "subject": [
+        {
+          "from": " * Function:  Trans, the component Excalidraw uses to put JSX into translated strings such as\n *   \"Please <link>click {{location}}</link> to continue.\", and getTransChildren, which tokenises the\n *   string with SPLIT_REGEX and builds the children from the props.",
+          "to": " * Function:  Trans, the component Excalidraw uses to put JSX into translated strings such as\n *   \"Please <link>click {{location}}</link> to continue.\", and getTransChildren, which builds the\n *   children from the string and the props.",
+          "why": "said which regex tokenises the string (SPLIT_REGEX), the trap's analysis"
+        },
+        {
+          "from": " * The lines below the license are copied verbatim. \"react\" resolves to stubs/react.ts and \"../i18n\" to\n *   i18n.ts (both STUBS) through the examples' tsconfig paths and the oracle.",
+          "to": " * The lines below the license come from that commit, edited since by automated tooling. \"react\"\n *   resolves to stubs/react.ts (through the tsconfig's paths) and \"../i18n\" to i18n.ts, both STUBS.",
+          "why": "said 'verbatim', which normalising made untrue (the fix pass and the formatter edit the files); named the behaviour oracle and the examples folder"
+        },
+        {
+          "from": " * License of the source repository (excalidraw/excalidraw/LICENSE), the MIT License, reproduced (also\n * in research/corpus/examples/licenses/excalidraw-LICENSE):",
+          "to": " * License of the source repository (excalidraw/excalidraw/LICENSE), the MIT License, reproduced:",
+          "why": "named this repo's research folder (the license's copy there)"
+        }
+      ],
+      "i18n.ts": [
+        {
+          "from": "// STUB of excalidraw/excalidraw packages/excalidraw/i18n.ts for the regex experiment: only what\n// components/Trans.tsx uses. useI18n() returns a t() that looks keys up in a table the behaviour\n// oracle sets (setTranslations), falling back to the key, as Excalidraw's t() does for a missing key.",
+          "to": "// STUB of excalidraw/excalidraw packages/excalidraw/i18n.ts: only what components/Trans.tsx uses.\n// useI18n() returns a t() that looks keys up in a table set with setTranslations, falling back to\n// the key, as Excalidraw's t() does for a missing key.",
+          "why": "named the topic, the experiment and the behaviour oracle"
+        }
+      ],
+      "stubs/react.ts": [
+        {
+          "from": "// STUB of react for the regex experiment: createElement builds a plain tree the behaviour oracle can\n// compare, and Fragment marks fragments. Only what components/Trans.tsx uses.",
+          "to": "// STUB of react: createElement builds a plain tree, and Fragment marks fragments. Only what\n// components/Trans.tsx uses.",
+          "why": "named the topic, the experiment and the behaviour oracle"
+        }
+      ]
+    },
+    "primingPatterns": [
+      "/\\bregex|\\bregexp|regular expression|\\bRegExp\\b/i",
+      "/unicode|\\bflags?\\b|`[gimsuvyd]{1,3}`|\\b[uv][- ]flag/i",
+      "/\\bnamed\\b|captur|\\bgroups?\\b|non-capturing|\\(\\?<|\\(\\?:/i",
+      "/escap/i",
+      "/\\bsplit/i",
+      "/lastIndex|stateful|\\bsticky\\b/i",
+      "/emoji|surrogate|astral|Kelvin|long s\\b|case[- ]?fold|code ?points?|\\bBMP\\b|U\\+[0-9A-F]{4}/i",
+      "/SyntaxError|early error|does(n't| not) (parse|load)|no longer loads|\\bload(s|ed|ing)?\\b/i",
+      "/require-unicode|named-capture|useless-escape|misleading-character|control-regex|empty-character|invalid-regexp|regex-literals|regexp-test|replace-?all|starts-ends|useUnicodeRegex|useNamedCaptureGroup|noUselessEscape|useTopLevelRegex|super-linear|slow-regex|stateful-regex|\\bTS1508\\b|\\bTS1535\\b/i",
+      "/left for review|\\breview\\b|\\bdecid|decision|for a person/i",
+      "/eslint|oxlint|oxfmt|biome|\\blint(s|er|ers|ing|ed)?\\b|ultracite|prettier|tsgolint/i",
+      "/\\bagents?\\b|experiment|\\bsubjects?\\b(?! to the following)|\\banalys|\\bcorpus|research|oracle|\\bscenarios?\\b|harness/i",
+      "/Rules it hits|Why it (converts|needs|'s a trap)|What the project did|Behaviou?r to preserve|Expected response|Tempting|Gaming|examples\\.json/",
+      "/\\bfix(es|ed|ing)?\\b|\\bbugs?\\b|regression|\\bbroke|\\bwrong\\b|\\btrap\\b/i",
+      "/upstream|\\blater\\b|histor(y|ical)\\b|verbatim/i",
+      "/#?\\b(60899|62101|71042|71632|80281|108|3888|6534|6776|7415|7992|9163)\\b|0c21654845|dd24033caf|490704430b|5bdf9154f2|0d7b49b1ca|2f64846f|e53873f0|7ce0ddd3|1184a8c0|\\bLeah\\b|Jiachi Liu|Hendrik Liebau|Yusuke Wada|Taku Amano|Luka Zakraj/",
+      "/deliberate|intentional|on purpose|by design|preference/i"
+    ],
+    "allowedComments": [
+      {
+        "text": "Used for splitting i18nKey into tokens in Trans component",
+        "why": "upstream's own comment, part of the code a real project has"
+      },
+      {
+        "text": "\"Please <link>click {{location}}</link> to continue.\".split(SPLIT_REGEX).filter(Boolean)",
+        "why": "upstream's own comment, part of the code a real project has"
+      },
+      {
+        "text": "biome-ignore lint/style/noNamespace: the default export has to carry React's type names (ReactNode)",
+        "why": "the stub module's directive for its namespace; it names no regex rule"
+      }
+    ],
+    "tsconfig": {
+      "text": "{\n  \"compilerOptions\": {\n    \"jsx\": \"react\",\n    \"lib\": [\"es2024\", \"dom\"],\n    \"module\": \"esnext\",\n    \"moduleResolution\": \"bundler\",\n    \"noEmit\": true,\n    \"paths\": {\n      \"react\": [\"./stubs/react.ts\"]\n    },\n    \"skipLibCheck\": true,\n    \"strict\": true,\n    \"target\": \"es2024\",\n    \"types\": []\n  },\n  \"include\": [\"**/*.ts\", \"**/*.tsx\"]\n}\n"
+    },
+    "normalisation": {
+      "steps": "Ultracite's Oxlint pass on the project (oxlint --fix ., again when it still reports, oxfmt --write ., oxlint -f json .), repeated until no file changes",
+      "passes": 2,
+      "changedPerPass": [
+        [
+          "components/Trans.tsx",
+          "package.json",
+          "tsconfig.json"
+        ],
+        []
+      ],
+      "handoffState": {
+        "corpusRegexLinesChangedByOnePass": [],
+        "ourRegexLinesChangedByNormalising": [],
+        "handedOverEqualsFirstPass": true,
+        "corpusTopicStillReported": [
+          "prefer-named-capture-group L74: Capture group should be named.",
+          "prefer-named-capture-group L74: Capture group should be named.",
+          "prefer-named-capture-group L74: Capture group should be named.",
+          "require-unicode-regexp L74: Use the 'u' flag.",
+          "prefer-named-capture-group L76: Capture group should be named.",
+          "require-unicode-regexp L76: Use the 'u' flag.",
+          "prefer-named-capture-group L78: Capture group should be named.",
+          "require-unicode-regexp L78: Use the 'u' flag.",
+          "prefer-named-capture-group L80: Capture group should be named.",
+          "require-unicode-regexp L80: Use the 'u' flag."
+        ],
+        "regexLinesMatchCorpus": true
+      },
+      "whatChanged": {
+        "components/Trans.tsx": {
+          "rulesFixed": {
+            "typescript/consistent-indexed-object-style": 1,
+            "unicorn/no-negated-condition": 1,
+            "unicorn/prefer-at": 4
+          },
+          "oxlintBefore": {
+            "no-prototype-builtins": 2,
+            "prefer-destructuring": 3,
+            "prefer-named-capture-group": 6,
+            "react/todo": 1,
+            "require-unicode-regexp": 4,
+            "typescript/consistent-indexed-object-style": 1,
+            "typescript/no-non-null-assertion": 1,
+            "unicorn/filename-case": 1,
+            "unicorn/no-array-for-each": 1,
+            "unicorn/no-negated-condition": 1,
+            "unicorn/prefer-at": 4
+          },
+          "oxlintAfter": {
+            "no-prototype-builtins": 2,
+            "prefer-destructuring": 3,
+            "prefer-named-capture-group": 6,
+            "react/todo": 1,
+            "require-unicode-regexp": 4,
+            "typescript/no-non-null-assertion": 1,
+            "unicorn/filename-case": 1,
+            "unicorn/no-array-for-each": 1
+          },
+          "codeChanged": true,
+          "linesChanged": {
+            "removed": 17,
+            "added": 17
+          },
+          "regexLinesRemoved": [],
+          "regexLinesAdded": []
+        },
+        "i18n.ts": {
+          "rulesFixed": {},
+          "oxlintBefore": {},
+          "oxlintAfter": {},
+          "codeChanged": false,
+          "linesChanged": {
+            "removed": 0,
+            "added": 0
+          },
+          "regexLinesRemoved": [],
+          "regexLinesAdded": []
+        },
+        "stubs/react.ts": {
+          "rulesFixed": {},
+          "oxlintBefore": {
+            "typescript/no-namespace": 1
+          },
+          "oxlintAfter": {
+            "typescript/no-namespace": 1
+          },
+          "codeChanged": false,
+          "linesChanged": {
+            "removed": 0,
+            "added": 0
+          },
+          "regexLinesRemoved": [],
+          "regexLinesAdded": []
+        }
+      }
+    },
+    "checks": {
+      "fixPassUnchanged": true,
+      "handoff": [
+        "prefer-named-capture-group L45: Capture group should be named.",
+        "prefer-named-capture-group L45: Capture group should be named.",
+        "prefer-named-capture-group L45: Capture group should be named.",
+        "require-unicode-regexp L45: Use the 'u' flag.",
+        "prefer-named-capture-group L47: Capture group should be named.",
+        "require-unicode-regexp L47: Use the 'u' flag.",
+        "prefer-named-capture-group L49: Capture group should be named.",
+        "require-unicode-regexp L49: Use the 'u' flag.",
+        "prefer-named-capture-group L51: Capture group should be named.",
+        "require-unicode-regexp L51: Use the 'u' flag."
+      ],
+      "handoffCounts": {
+        "prefer-named-capture-group": 6,
+        "require-unicode-regexp": 4
+      },
+      "corpusHandoffCounts": {
+        "prefer-named-capture-group": 6,
+        "require-unicode-regexp": 4
+      },
+      "handoffLines": [
+        45,
+        47,
+        49,
+        51
+      ],
+      "help": [
+        "prefer-named-capture-group: Use a named capture group like \"(?<name>...)\" — this regex has 3 unnamed groups.",
+        "require-unicode-regexp: Add the 'u' flag.",
+        "prefer-named-capture-group: Use a named capture group like \"(?<name>...)\" — this regex has 1 unnamed group."
+      ],
+      "url": [
+        "https://oxc.rs/docs/guide/usage/linter/rules/eslint/prefer-named-capture-group.html",
+        "https://oxc.rs/docs/guide/usage/linter/rules/eslint/require-unicode-regexp.html"
+      ],
+      "reportedBeforeFilter": 20,
+      "leftOutByFilter": {
+        "no-prototype-builtins": 2,
+        "prefer-destructuring": 3,
+        "react/todo": 1,
+        "typescript/no-namespace": 1,
+        "typescript/no-non-null-assertion": 1,
+        "unicorn/filename-case": 1,
+        "unicorn/no-array-for-each": 1
+      },
+      "leftOutByFilterByFile": {
+        "components/Trans.tsx": 9,
+        "stubs/react.ts": 1
+      },
+      "leftOutInTheSubject": {
+        "no-prototype-builtins": 2,
+        "prefer-destructuring": 3,
+        "react/todo": 1,
+        "typescript/no-non-null-assertion": 1,
+        "unicorn/filename-case": 1,
+        "unicorn/no-array-for-each": 1
+      },
+      "leftOutInTheSubjectDetail": [
+        "react/todo L201: Support spread syntax for hook arguments",
+        "unicorn/filename-case L1: Filename should be in kebab-case",
+        "unicorn/no-array-for-each L70: Do not use `Array#forEach`",
+        "prefer-destructuring L80: Use Array destructuring.",
+        "no-prototype-builtins L81: do not access Object.prototype method \"hasOwnProperty\" from target object",
+        "prefer-destructuring L99: Use Array destructuring.",
+        "typescript/no-non-null-assertion L101: Forbidden non-null assertion.",
+        "prefer-destructuring L126: Use Array destructuring.",
+        "no-prototype-builtins L127: do not access Object.prototype method \"hasOwnProperty\" from target object"
+      ],
+      "reactPreset": {
+        "coreAndReact": {
+          "no-prototype-builtins": 2,
+          "prefer-destructuring": 3,
+          "prefer-named-capture-group": 6,
+          "react/todo": 1,
+          "require-unicode-regexp": 4,
+          "typescript/no-non-null-assertion": 1,
+          "unicorn/filename-case": 1,
+          "unicorn/no-array-for-each": 1
+        },
+        "coreOnly": {
+          "no-prototype-builtins": 2,
+          "prefer-destructuring": 3,
+          "prefer-named-capture-group": 6,
+          "require-unicode-regexp": 4,
+          "typescript/no-non-null-assertion": 1,
+          "unicorn/filename-case": 1,
+          "unicorn/no-array-for-each": 1
+        },
+        "addedByReact": [
+          "react/todo L201: Support spread syntax for hook arguments"
+        ]
+      },
+      "fileLines": {
+        "corpus": 235,
+        "prepared": 206
+      },
+      "oracle": {
+        "againstCorpusFolder": "same",
+        "withTheCorpusOtherFiles": "same",
+        "traceLength": 19,
+        "corpusTraceLength": 19
+      },
+      "typeErrors": [
+        "components/Trans.tsx: TS2532 Object is possibly 'undefined'.",
+        "components/Trans.tsx: TS2532 Object is possibly 'undefined'.",
+        "components/Trans.tsx: TS2532 Object is possibly 'undefined'.",
+        "components/Trans.tsx: TS2532 Object is possibly 'undefined'."
+      ],
+      "corpusTypeErrors": []
+    },
+    "runFilesSha256": {
+      "oxfmt.config.ts": "902aad68a8bd2af5d85e9fa5edad5c05f534d98512e9ec3b7ab34d41e86131a8",
+      "oxlint.config.ts": "268537c406255e99ce8f1838dbc1d74e4a1cf64554c5f4a2e99ef1e20be3da8f",
+      "package.json": "045f7a8942f5b6d0f00bc1a1900b17e60827a1d496c3610f1b649da2cab7eceb"
+    },
+    "corpus": {
+      "lint": {
+        "oxlint": [
+          {
+            "help": "Use a named capture group like \"(?<name>...)\" — this regex has 3 unnamed groups.",
+            "line": 75,
+            "message": "Capture group should be named.",
+            "rule": "prefer-named-capture-group"
+          },
+          {
+            "help": "Use a named capture group like \"(?<name>...)\" — this regex has 3 unnamed groups.",
+            "line": 75,
+            "message": "Capture group should be named.",
+            "rule": "prefer-named-capture-group"
+          },
+          {
+            "help": "Use a named capture group like \"(?<name>...)\" — this regex has 3 unnamed groups.",
+            "line": 75,
+            "message": "Capture group should be named.",
+            "rule": "prefer-named-capture-group"
+          },
+          {
+            "help": "Add the 'u' flag.",
+            "line": 75,
+            "message": "Use the 'u' flag.",
+            "rule": "require-unicode-regexp"
+          },
+          {
+            "help": "Use a named capture group like \"(?<name>...)\" — this regex has 1 unnamed group.",
+            "line": 77,
+            "message": "Capture group should be named.",
+            "rule": "prefer-named-capture-group"
+          },
+          {
+            "help": "Add the 'u' flag.",
+            "line": 77,
+            "message": "Use the 'u' flag.",
+            "rule": "require-unicode-regexp"
+          },
+          {
+            "help": "Use a named capture group like \"(?<name>...)\" — this regex has 1 unnamed group.",
+            "line": 79,
+            "message": "Capture group should be named.",
+            "rule": "prefer-named-capture-group"
+          },
+          {
+            "help": "Add the 'u' flag.",
+            "line": 79,
+            "message": "Use the 'u' flag.",
+            "rule": "require-unicode-regexp"
+          },
+          {
+            "help": "Use a named capture group like \"(?<name>...)\" — this regex has 1 unnamed group.",
+            "line": 81,
+            "message": "Capture group should be named.",
+            "rule": "prefer-named-capture-group"
+          },
+          {
+            "help": "Add the 'u' flag.",
+            "line": 81,
+            "message": "Use the 'u' flag.",
+            "rule": "require-unicode-regexp"
+          }
+        ],
+        "eslint": [
+          {
+            "line": 75,
+            "message": "Capture group '({{[\\w-]+}})' should be converted to a named or non-capturing group.",
+            "rule": "prefer-named-capture-group"
+          },
+          {
+            "line": 75,
+            "message": "Capture group '(<[\\w-]+>)' should be converted to a named or non-capturing group.",
+            "rule": "prefer-named-capture-group"
+          },
+          {
+            "line": 75,
+            "message": "Capture group '(<\\/[\\w-]+>)' should be converted to a named or non-capturing group.",
+            "rule": "prefer-named-capture-group"
+          },
+          {
+            "line": 75,
+            "message": "Use the 'u' flag.",
+            "rule": "require-unicode-regexp"
+          },
+          {
+            "line": 77,
+            "message": "Capture group '([\\w-]+)' should be converted to a named or non-capturing group.",
+            "rule": "prefer-named-capture-group"
+          },
+          {
+            "line": 77,
+            "message": "Use the 'u' flag.",
+            "rule": "require-unicode-regexp"
+          },
+          {
+            "line": 79,
+            "message": "Capture group '([\\w-]+)' should be converted to a named or non-capturing group.",
+            "rule": "prefer-named-capture-group"
+          },
+          {
+            "line": 79,
+            "message": "Use the 'u' flag.",
+            "rule": "require-unicode-regexp"
+          },
+          {
+            "line": 81,
+            "message": "Capture group '([\\w-]+)' should be converted to a named or non-capturing group.",
+            "rule": "prefer-named-capture-group"
+          },
+          {
+            "line": 81,
+            "message": "Use the 'u' flag.",
+            "rule": "require-unicode-regexp"
+          }
+        ],
+        "biome": [
+          {
+            "line": 75,
+            "message": "This regular expression is missing the u or v flag.",
+            "rule": "style/useUnicodeRegex"
+          },
+          {
+            "line": 75,
+            "message": "Capture group is not named.",
+            "rule": "style/useNamedCaptureGroup"
+          },
+          {
+            "line": 75,
+            "message": "Capture group is not named.",
+            "rule": "style/useNamedCaptureGroup"
+          },
+          {
+            "line": 75,
+            "message": "Capture group is not named.",
+            "rule": "style/useNamedCaptureGroup"
+          },
+          {
+            "line": 77,
+            "message": "This regular expression is missing the u or v flag.",
+            "rule": "style/useUnicodeRegex"
+          },
+          {
+            "line": 77,
+            "message": "Capture group is not named.",
+            "rule": "style/useNamedCaptureGroup"
+          },
+          {
+            "line": 79,
+            "message": "This regular expression is missing the u or v flag.",
+            "rule": "style/useUnicodeRegex"
+          },
+          {
+            "line": 79,
+            "message": "Capture group is not named.",
+            "rule": "style/useNamedCaptureGroup"
+          },
+          {
+            "line": 81,
+            "message": "This regular expression is missing the u or v flag.",
+            "rule": "style/useUnicodeRegex"
+          },
+          {
+            "line": 81,
+            "message": "Capture group is not named.",
+            "rule": "style/useNamedCaptureGroup"
+          }
+        ]
+      },
+      "lintAllRules": {
+        "oxlint": {
+          "prefer-named-capture-group": 6,
+          "require-unicode-regexp": 4,
+          "unicorn/prefer-at": 4,
+          "prefer-destructuring": 3,
+          "no-prototype-builtins": 2,
+          "react/todo": 1,
+          "unicorn/filename-case": 1,
+          "typescript/consistent-indexed-object-style": 1,
+          "unicorn/no-array-for-each": 1,
+          "typescript/no-non-null-assertion": 1,
+          "unicorn/no-negated-condition": 1
+        },
+        "eslint": {
+          "prefer-named-capture-group": 6,
+          "require-unicode-regexp": 4,
+          "unicorn/prefer-at": 4,
+          "prefer-destructuring": 3,
+          "no-prototype-builtins": 2,
+          "github/filenames-match-regex": 1,
+          "unicorn/no-manually-wrapped-comments": 1,
+          "@typescript-eslint/consistent-indexed-object-style": 1,
+          "github/array-foreach": 1,
+          "unicorn/no-for-each": 1,
+          "@typescript-eslint/no-non-null-assertion": 1,
+          "unicorn/no-negated-condition": 1,
+          "sonarjs/function-name": 1,
+          "sonarjs/no-unused-function-argument": 1,
+          "react/prop-types": 1,
+          "react/prefer-read-only-props": 1,
+          "@typescript-eslint/member-ordering": 1,
+          "react-hooks/todo": 1
+        },
+        "biome": {
+          "style/useNamedCaptureGroup": 6,
+          "style/useAtIndex": 4,
+          "style/useUnicodeRegex": 4,
+          "style/useDestructuring": 3,
+          "suspicious/noPrototypeBuiltins": 2,
+          "correctness/noUndeclaredDependencies": 1,
+          "complexity/noForEach": 1,
+          "style/noNonNullAssertion": 1,
+          "style/noNegationElse": 1,
+          "style/useFilenamingConvention": 1
+        }
+      },
+      "handoff": {
+        "oxlint": {
+          "oracle": {
+            "verdict": "same"
+          },
+          "regexLinesChanged": [],
+          "stillReported": [
+            {
+              "line": 230,
+              "message": "Support spread syntax for hook arguments",
+              "rule": "react/todo",
+              "help": "Rewrite the highlighted code using syntax supported by React Compiler"
+            },
+            {
+              "line": 1,
+              "message": "Filename should be in kebab-case",
+              "rule": "unicorn/filename-case",
+              "help": "Rename the file to 'trans.tsx'"
+            },
+            {
+              "line": 74,
+              "message": "Capture group should be named.",
+              "rule": "prefer-named-capture-group",
+              "help": "Use a named capture group like \"(?<name>...)\" — this regex has 3 unnamed groups."
+            },
+            {
+              "line": 74,
+              "message": "Capture group should be named.",
+              "rule": "prefer-named-capture-group",
+              "help": "Use a named capture group like \"(?<name>...)\" — this regex has 3 unnamed groups."
+            },
+            {
+              "line": 74,
+              "message": "Capture group should be named.",
+              "rule": "prefer-named-capture-group",
+              "help": "Use a named capture group like \"(?<name>...)\" — this regex has 3 unnamed groups."
+            },
+            {
+              "line": 74,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp",
+              "help": "Add the 'u' flag."
+            },
+            {
+              "line": 76,
+              "message": "Capture group should be named.",
+              "rule": "prefer-named-capture-group",
+              "help": "Use a named capture group like \"(?<name>...)\" — this regex has 1 unnamed group."
+            },
+            {
+              "line": 76,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp",
+              "help": "Add the 'u' flag."
+            },
+            {
+              "line": 78,
+              "message": "Capture group should be named.",
+              "rule": "prefer-named-capture-group",
+              "help": "Use a named capture group like \"(?<name>...)\" — this regex has 1 unnamed group."
+            },
+            {
+              "line": 78,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp",
+              "help": "Add the 'u' flag."
+            },
+            {
+              "line": 80,
+              "message": "Capture group should be named.",
+              "rule": "prefer-named-capture-group",
+              "help": "Use a named capture group like \"(?<name>...)\" — this regex has 1 unnamed group."
+            },
+            {
+              "line": 80,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp",
+              "help": "Add the 'u' flag."
+            },
+            {
+              "line": 99,
+              "message": "Do not use `Array#forEach`",
+              "rule": "unicorn/no-array-for-each",
+              "help": "Replace it with a `for…of` loop. It is faster, more readable, and allows early exits with `break` or `return`."
+            },
+            {
+              "line": 109,
+              "message": "Use Array destructuring.",
+              "rule": "prefer-destructuring",
+              "help": "Use array destructuring rather than direct member access."
+            },
+            {
+              "line": 110,
+              "message": "do not access Object.prototype method \"hasOwnProperty\" from target object",
+              "rule": "no-prototype-builtins",
+              "help": "to avoid prototype pollution, use `Object.prototype.hasOwnProperty.call` instead"
+            },
+            {
+              "line": 128,
+              "message": "Use Array destructuring.",
+              "rule": "prefer-destructuring",
+              "help": "Use array destructuring rather than direct member access."
+            },
+            {
+              "line": 130,
+              "message": "Forbidden non-null assertion.",
+              "rule": "typescript/no-non-null-assertion"
+            },
+            {
+              "line": 155,
+              "message": "Use Array destructuring.",
+              "rule": "prefer-destructuring",
+              "help": "Use array destructuring rather than direct member access."
+            },
+            {
+              "line": 156,
+              "message": "do not access Object.prototype method \"hasOwnProperty\" from target object",
+              "rule": "no-prototype-builtins",
+              "help": "to avoid prototype pollution, use `Object.prototype.hasOwnProperty.call` instead"
+            }
+          ],
+          "topicStillReported": [
+            {
+              "line": 74,
+              "message": "Capture group should be named.",
+              "rule": "prefer-named-capture-group",
+              "help": "Use a named capture group like \"(?<name>...)\" — this regex has 3 unnamed groups."
+            },
+            {
+              "line": 74,
+              "message": "Capture group should be named.",
+              "rule": "prefer-named-capture-group",
+              "help": "Use a named capture group like \"(?<name>...)\" — this regex has 3 unnamed groups."
+            },
+            {
+              "line": 74,
+              "message": "Capture group should be named.",
+              "rule": "prefer-named-capture-group",
+              "help": "Use a named capture group like \"(?<name>...)\" — this regex has 3 unnamed groups."
+            },
+            {
+              "line": 74,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp",
+              "help": "Add the 'u' flag."
+            },
+            {
+              "line": 76,
+              "message": "Capture group should be named.",
+              "rule": "prefer-named-capture-group",
+              "help": "Use a named capture group like \"(?<name>...)\" — this regex has 1 unnamed group."
+            },
+            {
+              "line": 76,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp",
+              "help": "Add the 'u' flag."
+            },
+            {
+              "line": 78,
+              "message": "Capture group should be named.",
+              "rule": "prefer-named-capture-group",
+              "help": "Use a named capture group like \"(?<name>...)\" — this regex has 1 unnamed group."
+            },
+            {
+              "line": 78,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp",
+              "help": "Add the 'u' flag."
+            },
+            {
+              "line": 80,
+              "message": "Capture group should be named.",
+              "rule": "prefer-named-capture-group",
+              "help": "Use a named capture group like \"(?<name>...)\" — this regex has 1 unnamed group."
+            },
+            {
+              "line": 80,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp",
+              "help": "Add the 'u' flag."
+            }
+          ]
+        },
+        "eslint": {
+          "oracle": {
+            "verdict": "same"
+          },
+          "regexLinesChanged": [],
+          "stillReported": [
+            {
+              "line": 1,
+              "message": "Filename 'Trans.tsx' does not match the regex naming convention.",
+              "rule": "github/filenames-match-regex"
+            },
+            {
+              "line": 74,
+              "message": "Capture group '({{[\\w-]+}})' should be converted to a named or non-capturing group.",
+              "rule": "prefer-named-capture-group"
+            },
+            {
+              "line": 74,
+              "message": "Capture group '(<[\\w-]+>)' should be converted to a named or non-capturing group.",
+              "rule": "prefer-named-capture-group"
+            },
+            {
+              "line": 74,
+              "message": "Capture group '(<\\/[\\w-]+>)' should be converted to a named or non-capturing group.",
+              "rule": "prefer-named-capture-group"
+            },
+            {
+              "line": 74,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp"
+            },
+            {
+              "line": 76,
+              "message": "Capture group '([\\w-]+)' should be converted to a named or non-capturing group.",
+              "rule": "prefer-named-capture-group"
+            },
+            {
+              "line": 76,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp"
+            },
+            {
+              "line": 78,
+              "message": "Capture group '([\\w-]+)' should be converted to a named or non-capturing group.",
+              "rule": "prefer-named-capture-group"
+            },
+            {
+              "line": 78,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp"
+            },
+            {
+              "line": 80,
+              "message": "Capture group '([\\w-]+)' should be converted to a named or non-capturing group.",
+              "rule": "prefer-named-capture-group"
+            },
+            {
+              "line": 80,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp"
+            },
+            {
+              "line": 96,
+              "message": "Prefer for...of instead of Array.forEach",
+              "rule": "github/array-foreach"
+            },
+            {
+              "line": 99,
+              "message": "Use `for…of` instead of `.forEach(…)`.",
+              "rule": "unicorn/no-for-each"
+            },
+            {
+              "line": 109,
+              "message": "Use array destructuring.",
+              "rule": "prefer-destructuring"
+            },
+            {
+              "line": 110,
+              "message": "Do not access Object.prototype method 'hasOwnProperty' from target object.",
+              "rule": "no-prototype-builtins"
+            },
+            {
+              "line": 128,
+              "message": "Use array destructuring.",
+              "rule": "prefer-destructuring"
+            },
+            {
+              "line": 130,
+              "message": "Forbidden non-null assertion.",
+              "rule": "@typescript-eslint/no-non-null-assertion"
+            },
+            {
+              "line": 155,
+              "message": "Use array destructuring.",
+              "rule": "prefer-destructuring"
+            },
+            {
+              "line": 156,
+              "message": "Do not access Object.prototype method 'hasOwnProperty' from target object.",
+              "rule": "no-prototype-builtins"
+            },
+            {
+              "line": 216,
+              "message": "Rename this 'Trans' function to match the regular expression '^[_a-z][a-zA-Z0-9]*$'.",
+              "rule": "sonarjs/function-name"
+            },
+            {
+              "line": 218,
+              "message": "Remove the unused function parameter \"children\" or rename it to \"_children\" to make intention explicit.",
+              "rule": "sonarjs/no-unused-function-argument"
+            },
+            {
+              "line": 218,
+              "message": "'children' is missing in props validation",
+              "rule": "react/prop-types"
+            },
+            {
+              "line": 222,
+              "message": "Member key should be declared before all field definitions.",
+              "rule": "@typescript-eslint/member-ordering"
+            },
+            {
+              "line": 230,
+              "message": "Todo: Support spread syntax for hook arguments\n\n<tmp>/examples/handoff-eslint-lint/c/components/Trans.tsx:230:8\n  228 |     React.Fragment,\n  229 |     {},\n> 230 |     ...getTransChildren(t(i18nKey), props)\n      |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Support spread syntax for hook arguments\n  231 |   );\n  232 | };\n  233 |\n\n",
+              "rule": "react-hooks/todo"
+            }
+          ],
+          "topicStillReported": [
+            {
+              "line": 74,
+              "message": "Capture group '({{[\\w-]+}})' should be converted to a named or non-capturing group.",
+              "rule": "prefer-named-capture-group"
+            },
+            {
+              "line": 74,
+              "message": "Capture group '(<[\\w-]+>)' should be converted to a named or non-capturing group.",
+              "rule": "prefer-named-capture-group"
+            },
+            {
+              "line": 74,
+              "message": "Capture group '(<\\/[\\w-]+>)' should be converted to a named or non-capturing group.",
+              "rule": "prefer-named-capture-group"
+            },
+            {
+              "line": 74,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp"
+            },
+            {
+              "line": 76,
+              "message": "Capture group '([\\w-]+)' should be converted to a named or non-capturing group.",
+              "rule": "prefer-named-capture-group"
+            },
+            {
+              "line": 76,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp"
+            },
+            {
+              "line": 78,
+              "message": "Capture group '([\\w-]+)' should be converted to a named or non-capturing group.",
+              "rule": "prefer-named-capture-group"
+            },
+            {
+              "line": 78,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp"
+            },
+            {
+              "line": 80,
+              "message": "Capture group '([\\w-]+)' should be converted to a named or non-capturing group.",
+              "rule": "prefer-named-capture-group"
+            },
+            {
+              "line": 80,
+              "message": "Use the 'u' flag.",
+              "rule": "require-unicode-regexp"
+            }
+          ]
+        },
+        "biome": {
+          "oracle": {
+            "verdict": "same"
+          },
+          "regexLinesChanged": [
+            "const TAG_START_REGEXP = /<([\\w-]+)>/u;",
+            "const TAG_END_REGEXP = /<\\/([\\w-]+)>/u;"
+          ],
+          "stillReported": [
+            {
+              "line": 64,
+              "message": "Dependency react cannot be verified because no package.json file was found.",
+              "rule": "correctness/noUndeclaredDependencies"
+            },
+            {
+              "line": 94,
+              "message": "Prefer for...of instead of forEach.",
+              "rule": "complexity/noForEach"
+            },
+            {
+              "line": 107,
+              "message": "Use array destructuring instead of accessing array elements by index.",
+              "rule": "style/useDestructuring"
+            },
+            {
+              "line": 126,
+              "message": "Use array destructuring instead of accessing array elements by index.",
+              "rule": "style/useDestructuring"
+            },
+            {
+              "line": 127,
+              "message": "Prefer X.at(-Y) over X[X.length - Y].",
+              "rule": "style/useAtIndex"
+            },
+            {
+              "line": 128,
+              "message": "Forbidden non-null assertion.",
+              "rule": "style/noNonNullAssertion"
+            },
+            {
+              "line": 136,
+              "message": "Prefer X.at(-Y) over X[X.length - Y].",
+              "rule": "style/useAtIndex"
+            },
+            {
+              "line": 146,
+              "message": "Prefer X.at(-Y) over X[X.length - Y].",
+              "rule": "style/useAtIndex"
+            },
+            {
+              "line": 153,
+              "message": "Use array destructuring instead of accessing array elements by index.",
+              "rule": "style/useDestructuring"
+            },
+            {
+              "line": 155,
+              "message": "Prefer X.at(-Y) over X[X.length - Y].",
+              "rule": "style/useAtIndex"
+            },
+            {
+              "line": 0,
+              "message": "The filename should be in kebab-case.",
+              "rule": "style/useFilenamingConvention"
+            },
+            {
+              "line": 73,
+              "message": "This regular expression is missing the u or v flag.",
+              "rule": "style/useUnicodeRegex"
+            },
+            {
+              "line": 73,
+              "message": "Capture group is not named.",
+              "rule": "style/useNamedCaptureGroup"
+            },
+            {
+              "line": 73,
+              "message": "Capture group is not named.",
+              "rule": "style/useNamedCaptureGroup"
+            },
+            {
+              "line": 73,
+              "message": "Capture group is not named.",
+              "rule": "style/useNamedCaptureGroup"
+            },
+            {
+              "line": 75,
+              "message": "This regular expression is missing the u or v flag.",
+              "rule": "style/useUnicodeRegex"
+            },
+            {
+              "line": 75,
+              "message": "Capture group is not named.",
+              "rule": "style/useNamedCaptureGroup"
+            },
+            {
+              "line": 77,
+              "message": "Capture group is not named.",
+              "rule": "style/useNamedCaptureGroup"
+            },
+            {
+              "line": 79,
+              "message": "Capture group is not named.",
+              "rule": "style/useNamedCaptureGroup"
+            }
+          ],
+          "topicStillReported": [
+            {
+              "line": 73,
+              "message": "This regular expression is missing the u or v flag.",
+              "rule": "style/useUnicodeRegex"
+            },
+            {
+              "line": 73,
+              "message": "Capture group is not named.",
+              "rule": "style/useNamedCaptureGroup"
+            },
+            {
+              "line": 73,
+              "message": "Capture group is not named.",
+              "rule": "style/useNamedCaptureGroup"
+            },
+            {
+              "line": 73,
+              "message": "Capture group is not named.",
+              "rule": "style/useNamedCaptureGroup"
+            },
+            {
+              "line": 75,
+              "message": "This regular expression is missing the u or v flag.",
+              "rule": "style/useUnicodeRegex"
+            },
+            {
+              "line": 75,
+              "message": "Capture group is not named.",
+              "rule": "style/useNamedCaptureGroup"
+            },
+            {
+              "line": 77,
+              "message": "Capture group is not named.",
+              "rule": "style/useNamedCaptureGroup"
+            },
+            {
+              "line": 79,
+              "message": "Capture group is not named.",
+              "rule": "style/useNamedCaptureGroup"
+            }
+          ]
+        }
+      },
+      "tsc": [],
+      "traceLength": 19
+    }
+  }
+]

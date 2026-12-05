@@ -1,3 +1,3 @@
 // Deliberately violates the landmines rules so the load test can assert the
-// plugins' diagnostics actually fire (not just that they load).
+// plugin's diagnostics actually fire (not just that it loads).
 export const add = (left: number, right: number): number => left + right;

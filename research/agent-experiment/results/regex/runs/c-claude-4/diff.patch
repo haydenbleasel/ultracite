@@ -1,0 +1,21 @@
+--- a/components/Trans.tsx
++++ b/components/Trans.tsx
+@@ -42,13 +42,14 @@
+ // "Please <link>click {{location}}</link> to continue.".split(SPLIT_REGEX).filter(Boolean)
+ // produces
+ // ["Please ", "<link>", "click ", "{{location}}", "</link>", " to continue."]
+-const SPLIT_REGEX = /({{[\w-]+}})|(<[\w-]+>)|(<\/[\w-]+>)/g;
++const SPLIT_REGEX =
++  /(?<key>\{\{[\w-]+\}\})|(?<tagStart><[\w-]+>)|(?<tagEnd><\/[\w-]+>)/gu;
+ // Used for extracting "location" from "{{location}}"
+-const KEY_REGEXP = /{{([\w-]+)}}/;
++const KEY_REGEXP = /\{\{(?<name>[\w-]+)\}\}/u;
+ // Used for extracting "link" from "<link>"
+-const TAG_START_REGEXP = /<([\w-]+)>/;
++const TAG_START_REGEXP = /<(?<name>[\w-]+)>/u;
+ // Used for extracting "link" from "</link>"
+-const TAG_END_REGEXP = /<\/([\w-]+)>/;
++const TAG_END_REGEXP = /<\/(?<name>[\w-]+)>/u;
+ 
+ const getTransChildren = (
+   format: string,

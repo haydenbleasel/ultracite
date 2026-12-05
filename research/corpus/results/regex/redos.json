@@ -1,0 +1,848 @@
+{
+  "bench": {
+    "arch": "arm64",
+    "calls": 1000000,
+    "cpu": "Apple M1 Pro",
+    "method": "7 timed runs of N calls per variant after one warmup run each, alternating; median and min/max reported",
+    "node": "v24.14.1",
+    "results": [
+      {
+        "hoistedMs": 20.7,
+        "insideMs": 21.2,
+        "name": "short anchored",
+        "nsPerCallHoisted": 21,
+        "nsPerCallInside": 21,
+        "nsPerCallInsideKept": 27,
+        "pattern": "^\\d+$",
+        "ratio": 1.02,
+        "spreadHoisted": [
+          21,
+          21
+        ],
+        "spreadInside": [
+          21,
+          22
+        ]
+      },
+      {
+        "hoistedMs": 24.5,
+        "insideMs": 24.7,
+        "name": "two groups",
+        "nsPerCallHoisted": 25,
+        "nsPerCallInside": 25,
+        "nsPerCallInsideKept": 31,
+        "pattern": "(\\w+)=(\\w+)",
+        "ratio": 1.01,
+        "spreadHoisted": [
+          25,
+          25
+        ],
+        "spreadInside": [
+          25,
+          25
+        ]
+      },
+      {
+        "hoistedMs": 24.2,
+        "insideMs": 24.1,
+        "name": "long alternation",
+        "nsPerCallHoisted": 24,
+        "nsPerCallInside": 24,
+        "nsPerCallInsideKept": 30,
+        "pattern": "^\\s*(?:text\\/(?!event-stream(?:[;\\s]|$))[^;\\s]+|application\\/(?:javascript|json|xml|xml-dtd|ecmascript|dart|postscript|rtf|tar|toml|vnd\\.dart|x-sh|x-tar|xhtml\\+xml|x-www-form-urlencoded))(?:[;\\s]|$)",
+        "ratio": 1,
+        "spreadHoisted": [
+          24,
+          24
+        ],
+        "spreadInside": [
+          24,
+          24
+        ]
+      }
+    ]
+  },
+  "generated": "2026-11-29T19:38:12.903Z",
+  "hoisting": {
+    "byRule": {
+      "biome:performance/useTopLevelRegex": 1045
+    },
+    "inIterationCallback": 71,
+    "inLoop": 101,
+    "loopsInCensus": {
+      "inIterationCallback": 134,
+      "inLoop": 170,
+      "inLoopGY": 53,
+      "regexes": 2338
+    },
+    "reports": 1045,
+    "statefulIfHoisted": [],
+    "withGY": 0
+  },
+  "reports": {
+    "agreement": {
+      "eslint sonarjs/super-linear-regex | oxlint sonarjs/super-linear-regex": 163
+    },
+    "byRepo": {
+      "next.js": 34,
+      "supabase": 34,
+      "vite": 24,
+      "astro": 18,
+      "excalidraw": 16,
+      "hono": 6,
+      "vscode": 6,
+      "trpc": 2,
+      "zod": 1,
+      "react-aria": 1
+    },
+    "exponential": 0,
+    "regexes": 163,
+    "source": 142,
+    "tests": 21,
+    "types": {
+      "Move": 114,
+      "Trade": 88
+    },
+    "verdicts": {
+      "confirmed super-linear": 103,
+      "no slow input found": 37,
+      "timeout (super-linear or worse)": 2
+    },
+    "verdictsTests": {
+      "confirmed super-linear": 21
+    }
+  },
+  "tools": {
+    "node": "v24.14.1",
+    "oxlint": "1.95.0",
+    "oxlint-tsgolint": "7.0.2008",
+    "eslint": "10.15.0",
+    "@eslint/js": "10.0.1",
+    "@typescript-eslint/eslint-plugin": "8.73.0",
+    "@typescript-eslint/typescript-estree": "8.73.0",
+    "eslint-plugin-sonarjs (ESLint)": "4.2.2",
+    "eslint-plugin-sonarjs (Oxlint JS plugin)": "4.2.2",
+    "eslint-plugin-unicorn": "80.0.0",
+    "eslint-plugin-unused-imports": "4.4.1",
+    "eslint-plugin-import-x": "4.18.1",
+    "@biomejs/biome": "2.6.9",
+    "typescript": "6.0.3",
+    "@typescript-eslint/typescript-estree (inventory parser)": "8.73.0",
+    "git": "2.54.0 (Apple Git-157)",
+    "eslint-plugin-sonarjs (ESLint, packages/cli)": "4.2.2",
+    "oxfmt": "0.80.0",
+    "prettier": "3.10.1",
+    "esbuild (Bun store)": "0.28.1",
+    "rolldown (Bun store; its Oxc transformer)": "1.2.13",
+    "sucrase (Bun store)": "3.35.1",
+    "bun": "1.4.5",
+    "node type stripping": "strip",
+    "@eslint-community/regexpp": "4.12.2",
+    "@eslint-community/eslint-utils": "4.10.1",
+    "eslint-plugin-react-doctor": "0.9.23",
+    "regexp-ast-analysis": "0.7.1",
+    "scslre": "0.3.0",
+    "node unicode": "17.0",
+    "node icu": "78.2",
+    "v8": "13.6.233.17-node.44"
+  },
+  "examples": {
+    "confirmed": [
+      {
+        "best": {
+          "pump": " ",
+          "prefix": "\tat",
+          "suffix": ""
+        },
+        "exponent": 2.99,
+        "maxMs": 4443.625,
+        "n": 2000,
+        "pattern": "^(\\s*at\\s+.*?)\\s+\\(([^)]+)\\)$",
+        "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/server/dev/browser-logs/source-map.ts#L85",
+        "uses": [
+          {
+            "fn": "preprocessStackTrace",
+            "kind": "match",
+            "subject": "line"
+          }
+        ]
+      },
+      {
+        "best": {
+          "pump": "A",
+          "prefix": "x",
+          "suffix": "￿"
+        },
+        "exponent": 2,
+        "maxMs": 3807.036,
+        "n": 32000,
+        "pattern": "\\w+\\s*\\(",
+        "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/ui/AIAssistantPanel/AIAssistant.utils.ts#L43",
+        "uses": [
+          {
+            "fn": "containsUnknownFunction",
+            "kind": "match",
+            "subject": "normalizedQuery"
+          }
+        ]
+      },
+      {
+        "best": {
+          "pump": "\n",
+          "prefix": " ",
+          "suffix": "\n"
+        },
+        "exponent": 1.89,
+        "maxMs": 3617.599,
+        "n": 32000,
+        "pattern": "^(?:>?\\s*\\d+\\s+\\|.*|\\s+\\|\\s*\\^.*)\\r?\\n",
+        "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/client/overlay.ts#L211",
+        "uses": [
+          {
+            "fn": "constructor",
+            "kind": "lastIndex write",
+            "subject": null
+          },
+          {
+            "fn": "constructor",
+            "kind": "test",
+            "subject": "err.frame"
+          },
+          {
+            "fn": "constructor",
+            "kind": "replace",
+            "subject": "err.message"
+          }
+        ]
+      },
+      {
+        "best": {
+          "pump": "A",
+          "prefix": "Q.AU7.355://D/b(",
+          "suffix": "\n"
+        },
+        "exponent": 2.98,
+        "maxMs": 3451.763,
+        "n": 2000,
+        "pattern": "^[a-z0-9-]+([.][a-z0-9]+)*:\\/(\\/[-a-z0-9._~!$&'()*+,;=:@%]+)+(?:\\.[a-z]+)*(?::\\d+)?(?![^<]*(?:<\\/\\w+>|\\/?>))(.*)?\\/?(.)*?$",
+        "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Auth/Auth.constants.ts#L15",
+        "uses": [
+          {
+            "fn": "urlRegex",
+            "kind": ".source",
+            "subject": null
+          }
+        ]
+      },
+      {
+        "best": {
+          "pump": " ",
+          "prefix": " show all",
+          "suffix": "!"
+        },
+        "exponent": 2.01,
+        "maxMs": 3411.992,
+        "n": 32000,
+        "pattern": "^\\s*show\\s+(all|[a-zA-Z_][a-zA-Z0-9_.]*)\\s*;?\\s*$",
+        "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Explorer/ExplorerHomeTab.utils.ts#L15",
+        "uses": [
+          {
+            "fn": "isSqlLikeSegment",
+            "kind": "test",
+            "subject": "segment"
+          },
+          {
+            "fn": "isSqlStatement",
+            "kind": "test",
+            "subject": "sql"
+          }
+        ]
+      },
+      {
+        "best": {
+          "pump": " ",
+          "prefix": "(\r360\t\u000b\r",
+          "suffix": "😀"
+        },
+        "exponent": 2,
+        "maxMs": 3396.766,
+        "n": 32000,
+        "pattern": "^\\(\\s*((?:360(?:\\.0+)?|(?:36[0]|3[0-5][0-9]|[12][0-9][0-9]|[1-9]?[0-9])(?:\\.\\d+)?))\\s*[\\s,]\\s*(100(?:\\.0+)?|\\d{1,2}[.]\\d*|\\d{1,2})%\\s*[\\s,]\\s*(100(?:\\.0+)?|\\d{1,2}[.]\\d*|\\d{1,2})%\\s*\\)$",
+        "permalink": "https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/languages/defaultDocumentColorsComputer.ts#L126",
+        "uses": [
+          {
+            "fn": "computeColors",
+            "kind": "argument",
+            "subject": null
+          }
+        ]
+      },
+      {
+        "best": {
+          "pump": " ",
+          "prefix": "(\u000b 202\f\t111\n\n5\r",
+          "suffix": "\n"
+        },
+        "exponent": 2,
+        "maxMs": 3393.034,
+        "n": 16000,
+        "pattern": "^\\(\\s*(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9][0-9]|[0-9])\\s*[\\s,]\\s*(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9][0-9]|[0-9])\\s*[\\s,]\\s*(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9][0-9]|[0-9])\\s*(?:[\\s,]|[\\s]*\\/)\\s*(0...",
+        "permalink": "https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/languages/defaultDocumentColorsComputer.ts#L123",
+        "uses": [
+          {
+            "fn": "computeColors",
+            "kind": "argument",
+            "subject": null
+          }
+        ]
+      },
+      {
+        "best": {
+          "pump": " ",
+          "prefix": "x",
+          "suffix": "￿"
+        },
+        "exponent": 2,
+        "maxMs": 3294.734,
+        "n": 32000,
+        "pattern": "(?:^|\\s|(?<=,))(?<url>[\\w-]+\\([^)]*\\)|\"[^\"]*\"|'[^']*'|[^,]\\S*[^,])\\s*(?:\\s(?<descriptor>[\\w.][^,]+))?(?:,|$)",
+        "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/utils.ts#L828",
+        "uses": [
+          {
+            "fn": "parseSrcset",
+            "kind": "matchAll",
+            "subject": "string\n    .trim()\n    .replace(escapedSpaceCharacters, ' ')"
+          }
+        ]
+      },
+      {
+        "best": {
+          "pump": "[",
+          "prefix": "!",
+          "suffix": "\n"
+        },
+        "exponent": 1.88,
+        "maxMs": 3288.379,
+        "n": 64000,
+        "pattern": "\\[(.+?\\(.+?\\)|.+?)\\]",
+        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/routing/parts.ts#L5",
+        "uses": [
+          {
+            "fn": "getParts",
+            "kind": "split",
+            "subject": "part"
+          }
+        ]
+      },
+      {
+        "best": {
+          "pump": " ",
+          "prefix": "(301.33\n\f1%\n\u000b\f\n\u000b21%\f\u000b",
+          "suffix": ""
+        },
+        "exponent": 2,
+        "maxMs": 2118.373,
+        "n": 8000,
+        "pattern": "^\\(\\s*((?:360(?:\\.0+)?|(?:36[0]|3[0-5][0-9]|[12][0-9][0-9]|[1-9]?[0-9])(?:\\.\\d+)?))\\s*[\\s,]\\s*(100(?:\\.0+)?|\\d{1,2}[.]\\d*|\\d{1,2})%\\s*[\\s,]\\s*(100(?:\\.0+)?|\\d{1,2}[.]\\d*|\\d{1,2})%\\s*(?:[\\s,]|[\\s]*\\...",
+        "permalink": "https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/languages/defaultDocumentColorsComputer.ts#L130",
+        "uses": [
+          {
+            "fn": "computeColors",
+            "kind": "argument",
+            "subject": null
+          }
+        ]
+      },
+      {
+        "best": {
+          "pump": "A",
+          "prefix": "",
+          "suffix": ""
+        },
+        "exponent": 2.09,
+        "maxMs": 2086.96,
+        "n": 32000,
+        "pattern": "(?:(?:(?:const|var)\\s+[^.\\s]+|[^.\\s]+\\.[^.\\s]+\\.[^.\\s]+)\\s*=\\s*|^|\\n)\\(?function\\([^()]*\\)\\s*\\{(?:\\s*\"use strict\";)?",
+        "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/oxc.ts#L23",
+        "uses": []
+      },
+      {
+        "best": {
+          "pump": "?",
+          "prefix": "x",
+          "suffix": "\n"
+        },
+        "exponent": 2.11,
+        "maxMs": 2029.238,
+        "n": 32000,
+        "pattern": "\\?.*$",
+        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/vite-plugin-astro-server/vite.ts#L14",
+        "uses": [
+          {
+            "fn": "crawlGraph",
+            "kind": "replace",
+            "subject": "importedModule.id"
+          }
+        ]
+      },
+      {
+        "best": {
+          "pump": "\n",
+          "prefix": "export\t\tconst\t",
+          "suffix": "\n"
+        },
+        "exponent": 2.03,
+        "maxMs": 2020.076,
+        "n": 32000,
+        "pattern": "^\\s*export\\s+const\\s+prerender\\s*=\\s*(true|false);?",
+        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/routing/prerender.ts#L7",
+        "uses": [
+          {
+            "fn": "parsePrerenderExport",
+            "kind": "exec",
+            "subject": "content"
+          },
+          {
+            "fn": "getRoutePrerenderOption",
+            "kind": "exec",
+            "subject": "content"
+          }
+        ]
+      },
+      {
+        "best": {
+          "pump": " ",
+          "prefix": "!",
+          "suffix": "￿"
+        },
+        "exponent": 2.17,
+        "maxMs": 2014.132,
+        "n": 32000,
+        "pattern": "\\s*>\\s*",
+        "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/utils.ts#L71",
+        "uses": [
+          {
+            "fn": "flattenId",
+            "kind": "replace",
+            "subject": "id\n      .replaceAll(/_+/g, '$&__')\n      .replaceAll('/', '"
+          },
+          {
+            "fn": "normalizeId",
+            "kind": "replace",
+            "subject": "id"
+          }
+        ]
+      },
+      {
+        "best": {
+          "pump": "-",
+          "prefix": "!",
+          "suffix": "😀"
+        },
+        "exponent": 2.16,
+        "maxMs": 1943.682,
+        "n": 32000,
+        "pattern": "[.\\-_/]+([a-zA-Z])",
+        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/cli/add/index.ts#L506",
+        "uses": [
+          {
+            "fn": "toIdent",
+            "kind": "replace",
+            "subject": "name\n\t\t.trim()\n\t\t// Remove astro or (astrojs) prefix and suf"
+          }
+        ]
+      },
+      {
+        "best": {
+          "pump": "A",
+          "prefix": "0",
+          "suffix": "x"
+        },
+        "exponent": 1.98,
+        "maxMs": 1940.94,
+        "n": 32000,
+        "pattern": ".*\\.(html|htm|json)$",
+        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/env/vite-plugin-import-meta-env.ts#L99",
+        "uses": []
+      },
+      {
+        "best": {
+          "pump": "A",
+          "prefix": "x",
+          "suffix": " "
+        },
+        "exponent": 2.05,
+        "maxMs": 1915.37,
+        "n": 32000,
+        "pattern": ".+\\[\\.\\.\\.[^\\]]+\\]",
+        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/routing/segment.ts#L11",
+        "uses": [
+          {
+            "fn": "validateSegment",
+            "kind": "test",
+            "subject": "segment"
+          }
+        ]
+      },
+      {
+        "best": {
+          "pump": "A",
+          "prefix": "x",
+          "suffix": "x"
+        },
+        "exponent": 2.14,
+        "maxMs": 1907.312,
+        "n": 32000,
+        "pattern": ".*astro.config.(?:mjs|mts|cjs|cts|js|ts)$",
+        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/dev/restart.ts#L27",
+        "uses": [
+          {
+            "fn": "shouldRestartContainer",
+            "kind": "test",
+            "subject": "normalizedChangedFile"
+          }
+        ]
+      },
+      {
+        "best": {
+          "pump": ".",
+          "prefix": "!",
+          "suffix": "\n"
+        },
+        "exponent": 1.91,
+        "maxMs": 1877.138,
+        "n": 32000,
+        "pattern": "\\..*$",
+        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/messages/runtime.ts#L184",
+        "uses": [
+          {
+            "fn": "prerelease",
+            "kind": "replace",
+            "subject": "currentVersion.split('-').slice(1).join('-')"
+          }
+        ]
+      },
+      {
+        "best": {
+          "pump": "\n",
+          "prefix": "",
+          "suffix": "￿"
+        },
+        "exponent": 2.01,
+        "maxMs": 1854.844,
+        "n": 32000,
+        "pattern": "(?<!\\/\\/.*)(?<=^|;|\\*\\/)\\s*import(?!\\s+type\\b)(?:[\\w*{}\\n\\r\\t, ]+from)?\\s*(\"[^\"]+\"|'[^']+')\\s*(?=$|;|\\/\\/|\\/\\*)",
+        "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/optimizer/scan.ts#L114",
+        "uses": [
+          {
+            "fn": "extractImportPaths",
+            "kind": "lastIndex write",
+            "subject": null
+          },
+          {
+            "fn": "extractImportPaths",
+            "kind": "exec",
+            "subject": "code"
+          }
+        ]
+      },
+      {
+        "best": {
+          "pump": "@",
+          "prefix": "a",
+          "suffix": "\n"
+        },
+        "exponent": 2.04,
+        "maxMs": 1833.171,
+        "n": 32000,
+        "pattern": "@.*$",
+        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/cli/add/index.ts#L510",
+        "uses": [
+          {
+            "fn": "toIdent",
+            "kind": "replace",
+            "subject": "name\n\t\t.trim()\n\t\t// Remove astro or (astrojs) prefix and suf"
+          }
+        ]
+      },
+      {
+        "best": {
+          "pump": "?",
+          "prefix": "a",
+          "suffix": "\n"
+        },
+        "exponent": 1.84,
+        "maxMs": 1817.863,
+        "n": 32000,
+        "pattern": "[?#].*$",
+        "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/shared/utils.ts#L31",
+        "uses": [
+          {
+            "fn": "cleanUrl",
+            "kind": "replace",
+            "subject": "url"
+          }
+        ]
+      },
+      {
+        "best": {
+          "pump": " ",
+          "prefix": "0",
+          "suffix": "￿"
+        },
+        "exponent": 2.08,
+        "maxMs": 1788.774,
+        "n": 32000,
+        "pattern": "([ \\t]*)<body[^>]*>",
+        "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/html.ts#L1579",
+        "uses": [
+          {
+            "fn": "injectToHead",
+            "kind": "test",
+            "subject": "html"
+          },
+          {
+            "fn": "injectToHead",
+            "kind": "replace",
+            "subject": "html"
+          },
+          {
+            "fn": "injectToBody",
+            "kind": "test",
+            "subject": "html"
+          },
+          {
+            "fn": "injectToBody",
+            "kind": "replace",
+            "subject": "html"
+          }
+        ]
+      },
+      {
+        "best": {
+          "pump": "\n",
+          "prefix": " ",
+          "suffix": "!"
+        },
+        "exponent": 2.14,
+        "maxMs": 1782.586,
+        "n": 32000,
+        "pattern": "\\n+$",
+        "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/oxc.ts#L73",
+        "uses": [
+          {
+            "fn": "joinNewLine",
+            "kind": "replace",
+            "subject": "s1"
+          }
+        ]
+      },
+      {
+        "best": {
+          "pump": " ",
+          "prefix": "",
+          "suffix": ""
+        },
+        "exponent": 2,
+        "maxMs": 1771.397,
+        "n": 32000,
+        "pattern": "[ \\t]*<script[^>]*type\\s*=\\s*(?:\"importmap\"|'importmap'|importmap)[^>]*>.*?<\\/script>",
+        "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/html.ts#L73",
+        "uses": [
+          {
+            "fn": "preImportMapHook",
+            "kind": "search",
+            "subject": "html"
+          },
+          {
+            "fn": "postImportMapHook",
+            "kind": "replace",
+            "subject": "html"
+          }
+        ]
+      }
+    ],
+    "notFound": [
+      {
+        "pattern": "(\\d)(?=(\\d\\d\\d)+(?!\\d))",
+        "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/middleware/logger/index.ts#L18",
+        "reports": [
+          {
+            "exponential": false,
+            "pick": "0",
+            "quant": "(\\d\\d\\d)+",
+            "type": "Move"
+          }
+        ]
+      },
+      {
+        "pattern": "(?<!@import\\s+)(?<=^|[^\\w\\-\\u0080-\\uffff])url\\((\\s*('[^']+'|\"[^\"]+\")\\s*|(?:\\\\.|[^'\")\\\\])+)\\)",
+        "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/css.ts#L2088",
+        "reports": [
+          {
+            "exponential": false,
+            "pick": " ",
+            "quant": "\\s+",
+            "type": "Move"
+          }
+        ]
+      },
+      {
+        "pattern": "(?<![?#].*)\\.wasm\\?init",
+        "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/wasm.ts#L9",
+        "reports": [
+          {
+            "exponential": false,
+            "pick": "A",
+            "quant": ".*",
+            "type": "Move"
+          }
+        ]
+      },
+      {
+        "pattern": "(?<![?#].*)\\.wasm$",
+        "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/wasm.ts#L10",
+        "reports": [
+          {
+            "exponential": false,
+            "pick": "A",
+            "quant": ".*",
+            "type": "Move"
+          }
+        ]
+      },
+      {
+        "pattern": "\\?(?!.*[/|}])",
+        "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/utils.ts#L1189",
+        "reports": [
+          {
+            "exponential": false,
+            "pick": "?",
+            "quant": ".*",
+            "type": "Move"
+          }
+        ]
+      },
+      {
+        "pattern": "\\\\?\\?(?!.*[/|}])",
+        "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/utils.ts#L1190",
+        "reports": [
+          {
+            "exponential": false,
+            "pick": "?",
+            "quant": ".*",
+            "type": "Move"
+          }
+        ]
+      },
+      {
+        "pattern": "(?<!@import\\s+)(?<=^|[^\\w\\-\\u0080-\\uffff])url\\((\\s*('[^']+'|\"[^\"]+\")\\s*|(?:\\\\.|[^'\")\\\\])+)\\)",
+        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/compile/style.ts#L62",
+        "reports": [
+          {
+            "exponential": false,
+            "pick": " ",
+            "quant": "\\s+",
+            "type": "Move"
+          }
+        ]
+      },
+      {
+        "pattern": "^[^(]+\\(([^)]+).*$",
+        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/errors/dev/utils.ts#L184",
+        "reports": [
+          {
+            "exponential": false,
+            "pick": "A",
+            "quant": "[^)]+",
+            "type": "Trade"
+          }
+        ]
+      },
+      {
+        "pattern": "\\.[^/]+$",
+        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/preview/vite-plugin-astro-preview.ts#L10",
+        "reports": [
+          {
+            "exponential": false,
+            "pick": ".",
+            "quant": "[^/]+",
+            "type": "Move"
+          }
+        ]
+      },
+      {
+        "pattern": "([^(]+)$",
+        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/routing/create-manifest.ts#L58",
+        "reports": [
+          {
+            "exponential": false,
+            "pick": "A",
+            "quant": "[^(]+",
+            "type": "Move"
+          }
+        ]
+      },
+      {
+        "pattern": "([^(]+)$",
+        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/routing/parts.ts#L14",
+        "reports": [
+          {
+            "exponential": false,
+            "pick": "A",
+            "quant": "[^(]+",
+            "type": "Move"
+          }
+        ]
+      },
+      {
+        "pattern": "<script(?:\\s.*?)?>.*?<\\/script>",
+        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/vite-plugin-astro/hmr.ts#L73",
+        "reports": [
+          {
+            "exponential": false,
+            "pick": ">",
+            "quant": ".*?",
+            "type": "Trade"
+          }
+        ]
+      },
+      {
+        "pattern": "(?<!@import\\s+)url\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)",
+        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/vite-plugin-config-alias/index.ts#L97",
+        "reports": [
+          {
+            "exponential": false,
+            "pick": " ",
+            "quant": "\\s+",
+            "type": "Move"
+          }
+        ]
+      },
+      {
+        "pattern": "[?#].*$",
+        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/vite-plugin-utils/index.ts#L69",
+        "reports": [
+          {
+            "exponential": false,
+            "pick": "?",
+            "quant": ".*",
+            "type": "Move"
+          }
+        ]
+      },
+      {
+        "pattern": "giphy.com\\/(?:clips|embed|gifs)\\/[a-zA-Z0-9]*?-?([a-zA-Z0-9]+)(?:[^a-zA-Z0-9]|$)",
+        "permalink": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/element/src/embeddable.ts#L51",
+        "reports": [
+          {
+            "exponential": false,
+            "pick": "A",
+            "quant": "[a-zA-Z0-9]*?",
+            "type": "Trade"
+          }
+        ]
+      }
+    ]
+  }
+}
