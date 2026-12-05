@@ -405,6 +405,24 @@ export default [
 `);
   });
 
+  test("adds the turborepo preset without a type-aware add-on", async () => {
+    const project = mockProject({});
+
+    await eslint.create({ frameworks: ["turborepo"], typeAware: true });
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toBe(`import core from "ultracite/eslint/core";
+import typeAware from "ultracite/eslint/type-aware";
+import turborepo from "ultracite/eslint/turborepo";
+
+export default [
+  ...core,
+  ...typeAware,
+  ...turborepo,
+];
+`);
+  });
+
   test("leaves type-aware presets out by default", async () => {
     const project = mockProject({});
 

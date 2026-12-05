@@ -13,6 +13,7 @@ import {
   eslintFrameworkDevDependencies,
   eslintPeerOverridePackages,
   eslintPeerOverridesFor,
+  eslintPluginTurboPeerRange,
   OXLINT_JS_PLUGIN_DEV_DEPENDENCIES,
   OXLINT_TOOLCHAIN_DEV_DEPENDENCIES,
   oxfmtFrameworkDevDependencies,
@@ -214,6 +215,12 @@ describe("eslintPeerOverridePackages", () => {
     expect(behind.toSorted()).toEqual(
       [...eslintPeerOverridePackages].toSorted()
     );
+  });
+
+  test("eslintPluginTurboPeerRange matches eslint-plugin-turbo's turbo peer", () => {
+    expect(
+      installedManifest("eslint-plugin-turbo").peerDependencies?.turbo
+    ).toBe(eslintPluginTurboPeerRange);
   });
 
   test("picks the listed packages out of name@version specs", () => {

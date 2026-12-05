@@ -32,6 +32,8 @@ interface Preset {
   files: Record<string, FixtureFile>;
   /** ESLint presets combined with core, in order. */
   presets: string[];
+  /** Files the project needs that ESLint doesn't lint, such as turbo.json. */
+  projectFiles?: Record<string, string>;
   /**
    * Also lint the preset with the type-aware preset and its own type-aware
    * add-on (ultracite/eslint/<name>/type-aware), adding these files.
@@ -981,6 +983,24 @@ export const Route = createFileRoute("/posts/$postId")({
     presets: ["react", "tanstack"],
     typeAware: {},
   },
+  turborepo: {
+    files: {
+      "src/client.ts": {
+        content: "export const apiUrl = process.env.API_URL;\n",
+        expect: [],
+        forbid: ["turbo/no-undeclared-env-vars"],
+      },
+      "src/server.ts": {
+        content: "export const apiSecret = process.env.API_SECRET;\n",
+        expect: ["turbo/no-undeclared-env-vars"],
+      },
+    },
+    presets: ["turborepo"],
+    // Declares API_URL for the build task, and not API_SECRET.
+    projectFiles: {
+      "turbo.json": JSON.stringify({ tasks: { build: { env: ["API_URL"] } } }),
+    },
+  },
   "type-aware": {
     files: {
       "src/fallback.ts": {
@@ -1199,13 +1219,19 @@ const matches = (ruleId: string | null, expected: string): boolean =>
 
 const writeFixture = async (
   root: string,
-  { files, withoutTsconfig = false }: Preset
+  { files, projectFiles = {}, withoutTsconfig = false }: Preset
 ): Promise<void> => {
   await writeFile(path.join(root, "package.json"), packageJson);
 
   if (!withoutTsconfig) {
     await writeFile(path.join(root, "tsconfig.json"), tsconfig);
   }
+
+  await Promise.all(
+    Object.entries(projectFiles).map(([relative, content]) =>
+      writeFile(path.join(root, relative), content)
+    )
+  );
 
   await Promise.all(
     Object.entries(files).map(async ([relative, file]) => {

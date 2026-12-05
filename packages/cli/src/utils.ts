@@ -5,10 +5,12 @@ import process from "node:process";
 
 import { any as findUpAny } from "empathic/find";
 import { findWorkspaces } from "find-workspaces";
+import { intersects, validRange } from "semver";
 import { z } from "zod";
 
 import type { Framework } from "./data/options";
 import type { JsonObject, JsonValue } from "./data/types";
+import { eslintPluginTurboPeerRange } from "./dependencies";
 import {
   detectJsonFormatting,
   packageJsonSchema,
@@ -540,6 +542,32 @@ const collectDeps = (pkg: DependencyFields | undefined): string[] => {
   ];
 };
 
+const declaredTurboRange = (
+  pkg: DependencyFields | undefined
+): string | undefined =>
+  pkg?.dependencies?.turbo ??
+  pkg?.devDependencies?.turbo ??
+  pkg?.peerDependencies?.turbo;
+
+// Turborepo comes from a `turbo` dependency, but only with a turbo.json or
+// turbo.jsonc in the project, as without one the ESLint preset's rule reports
+// every variable. And only when every `turbo` range reaches
+// eslint-plugin-turbo's peer, since npm won't install the plugin next to an
+// older turbo. A range semver can't read (`catalog:`, `workspace:*`) counts.
+const usesTurborepo = (turboRanges: (string | undefined)[]): boolean => {
+  const declared = turboRanges.filter((range) => range !== undefined);
+
+  return (
+    declared.length > 0 &&
+    declared.every(
+      (range) =>
+        validRange(range) === null ||
+        intersects(range, eslintPluginTurboPeerRange)
+    ) &&
+    ["turbo.json", "turbo.jsonc"].some((name) => exists(name))
+  );
+};
+
 /**
  * Scan the project's package.json (and workspace package.jsons in monorepos)
  * for known framework dependencies. Returns the framework IDs to pre-select
@@ -551,6 +579,7 @@ export const detectFrameworks = async (): Promise<Framework[]> => {
   try {
     const rootPkg = await readPackageJson();
     const deps = new Set(collectDeps(rootPkg));
+    const turboRanges = [declaredTurboRange(rootPkg)];
 
     // find-workspaces resolves npm/yarn/pnpm/lerna workspace declarations
     // (including negated globs) to the member packages of a monorepo.
@@ -558,6 +587,8 @@ export const detectFrameworks = async (): Promise<Framework[]> => {
       for (const dep of collectDeps(workspace.package)) {
         deps.add(dep);
       }
+
+      turboRanges.push(declaredTurboRange(workspace.package));
     }
 
     for (const dep of deps) {
@@ -568,6 +599,10 @@ export const detectFrameworks = async (): Promise<Framework[]> => {
           detected.add(framework);
         }
       }
+    }
+
+    if (usesTurborepo(turboRanges)) {
+      detected.add("turborepo");
     }
   } catch {
     // best-effort — fall through with whatever we collected

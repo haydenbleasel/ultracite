@@ -23,6 +23,7 @@ export const frameworks = [
   "playwright",
   "react-native",
   "drizzle",
+  "turborepo",
 ] as const;
 
 export type Framework = (typeof frameworks)[number];

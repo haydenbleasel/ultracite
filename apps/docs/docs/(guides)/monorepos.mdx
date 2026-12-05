@@ -17,6 +17,10 @@ my-turborepo/
 └── oxlint.config.ts + oxfmt.config.ts (or .mts, biome.jsonc, eslint.config.mjs, etc.)
 ```
 
+## Environment variables in turbo.json
+
+The `turborepo` preset reports code that reads an environment variable `turbo.json` doesn't declare, which Turborepo leaves out of its caching. `init` pre-selects it when your repository has a `turbo.json` or `turbo.jsonc` and depends on Turborepo 2 or later, or pass `--frameworks turborepo`. On Biome it turns on [`noUndeclaredEnvVars`](https://biomejs.dev/linter/rules/no-undeclared-env-vars/), and on ESLint `turbo/no-undeclared-env-vars` from [`eslint-plugin-turbo`](https://turborepo.dev/docs/reference/eslint-plugin-turbo), which checks JavaScript and TypeScript files but not `.vue`, `.svelte` or `.astro` files. Oxlint has no Turborepo rules, so on Oxlint the preset adds none.
+
 ## Different frameworks per workspace
 
 When workspaces use different frameworks, scope each framework's rules to its workspace so, for example, React rules don't run on an Astro docs site. Pass `--workspace-framework <path>=<framework>` to `init` for each workspace and framework:

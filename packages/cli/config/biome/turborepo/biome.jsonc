@@ -1,0 +1,14 @@
+{
+	"root": false,
+	"$schema": "../../../node_modules/@biomejs/biome/configuration_schema.json",
+	"linter": {
+		"rules": {
+			"suspicious": {
+				// Reports an environment variable a file reads that turbo.json
+				// doesn't declare, so Turborepo's cache can't miss a change to it.
+				// Core turns it off for projects without Turborepo.
+				"noUndeclaredEnvVars": "error"
+			}
+		}
+	}
+}

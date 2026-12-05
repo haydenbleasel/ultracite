@@ -1460,6 +1460,7 @@ const selectFrameworks = async (
       { label: "Playwright", value: "playwright" },
       { label: "React Native", value: "react-native" },
       { label: "Drizzle", value: "drizzle" },
+      { label: "Turborepo", value: "turborepo" },
     ],
     required: false,
   });

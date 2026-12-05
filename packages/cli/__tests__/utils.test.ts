@@ -717,6 +717,58 @@ describe("detectFrameworks", () => {
     );
   });
 
+  test("detects Turborepo from turbo and a turbo.json", async () => {
+    mockDetectFrameworkFs({
+      "package.json": JSON.stringify({
+        devDependencies: { turbo: "^2.11.0" },
+      }),
+      "turbo.json": '{ "tasks": {} }',
+    });
+
+    const result = await detectFrameworks();
+    expect(result).toEqual(["turborepo"]);
+  });
+
+  test("detects Turborepo from a workspace's turbo and a turbo.jsonc", async () => {
+    mockDetectFrameworkFs(
+      {
+        "package.json": JSON.stringify({ workspaces: ["tooling/*"] }),
+        "tooling/scripts/package.json": JSON.stringify({
+          devDependencies: { turbo: "catalog:" },
+        }),
+        "turbo.jsonc": '{ "tasks": {} }',
+      },
+      ["tooling/scripts/package.json"]
+    );
+
+    const result = await detectFrameworks();
+    expect(result).toEqual(["turborepo"]);
+  });
+
+  test("leaves Turborepo out without a turbo.json", async () => {
+    mockDetectFrameworkFs({
+      "package.json": JSON.stringify({
+        devDependencies: { turbo: "^2.11.0" },
+      }),
+    });
+
+    const result = await detectFrameworks();
+    expect(result).toEqual([]);
+  });
+
+  test("leaves Turborepo out for a turbo eslint-plugin-turbo's peer range excludes", async () => {
+    for (const turbo of ["^1.13.0", "2.0.0"]) {
+      mockDetectFrameworkFs({
+        "package.json": JSON.stringify({ devDependencies: { turbo } }),
+        "turbo.json": '{ "tasks": {} }',
+      });
+
+      // oxlint-disable-next-line no-await-in-loop -- each range needs its own mocked project
+      const result = await detectFrameworks();
+      expect({ result, turbo }).toEqual({ result: [], turbo });
+    }
+  });
+
   test("expands meta-framework deps to implied frameworks", async () => {
     mockDetectFrameworkFs({
       "package.json": JSON.stringify({
