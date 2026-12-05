@@ -86,14 +86,6 @@ const runCommand = (project: PreparedProject, command: Command): RunOutcome => {
   };
 };
 
-const assertProjectRunnable = (
-  project: PreparedProject,
-  command: Command
-): void => {
-  const outcome = runCommand(project, command);
-  assertRunnable(outcome, `${project.buildLabel}/${project.provider}`, command);
-};
-
 interface Sample {
   provider: Provider;
   command: Command;
@@ -137,7 +129,8 @@ const collectSamples = (
     return outcome.durationMs;
   };
 
-  // Warmup — untimed, per build.
+  // Warmup — untimed, per build. The first run is also the check that the
+  // project can lint at all: runOnce throws on a run that couldn't.
   for (const { project } of builds) {
     for (let warm = 0; warm < WARMUP_RUNS; warm += 1) {
       runOnce(project);
@@ -326,12 +319,6 @@ const main = (): void => {
       : undefined;
 
     for (const command of ACTIVE_COMMANDS) {
-      assertProjectRunnable(head, command);
-
-      if (base) {
-        assertProjectRunnable(base, command);
-      }
-
       console.log(`  benchmarking ${provider} ${command}...`);
       samples.push(collectSamples({ base, head }, provider, command));
     }

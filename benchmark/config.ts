@@ -33,10 +33,14 @@ const floatFromEnv = (name: string, fallback: number): number => {
 };
 
 /** Runs discarded before measurement to warm caches and JIT. */
-export const WARMUP_RUNS = intFromEnv("BENCH_WARMUP", 2);
+export const WARMUP_RUNS = intFromEnv("BENCH_WARMUP", 1);
 
-/** Measured runs per (build, provider, command). More runs = more statistical power. */
-export const SAMPLE_RUNS = intFromEnv("BENCH_SAMPLES", 10);
+/**
+ * Measured runs per (build, provider, command). More runs = more statistical
+ * power and a slower job: an ESLint run takes several seconds. Five per build
+ * still lets the U test clear BENCH_ALPHA (its lowest p-value is about 0.006).
+ */
+export const SAMPLE_RUNS = intFromEnv("BENCH_SAMPLES", 5);
 
 /**
  * How many times the fixture tree is copied into each project so rule
