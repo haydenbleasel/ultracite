@@ -318,6 +318,82 @@ export default {
     expect(mergeVitePlusConfig(updated, {}, {})).toBe(updated);
   });
 
+  // Ultracite's Oxfmt preset sorts imports by source, so a merged config
+  // whose preset imports sit after `vite-plus` fails `ultracite check` until
+  // `ultracite fix` moves them.
+  test("writes the preset imports where the formatter sorts them", () => {
+    const source = `import path from "node:path";
+
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite-plus";
+
+import { shared } from "./shared";
+
+export default defineConfig({ plugins: [react()], resolve: shared });
+`;
+
+    const merged = mergeVitePlusConfig(
+      source,
+      { frameworks: ["react", "next"] },
+      {}
+    );
+
+    expect(merged?.slice(0, merged.indexOf("export default"))).toBe(
+      `import path from "node:path";
+
+import react from "@vitejs/plugin-react";
+import ultraciteFmt from "ultracite/oxfmt";
+import core from "ultracite/oxlint/core";
+import next from "ultracite/oxlint/next";
+import ultraciteReact from "ultracite/oxlint/react";
+import { defineConfig } from "vite-plus";
+
+import { shared } from "./shared";
+
+`
+    );
+  });
+
+  test("writes a preset import that sorts last after the last package import", () => {
+    const source = `import react from "@vitejs/plugin-react";
+
+import { shared } from "./shared";
+
+export default { plugins: [react()], resolve: shared };
+`;
+
+    expect(mergeVitePlusConfig(source, {}, {})).toStartWith(
+      `import react from "@vitejs/plugin-react";
+import ultraciteFmt from "ultracite/oxfmt";
+import core from "ultracite/oxlint/core";
+
+import { shared } from "./shared";
+`
+    );
+  });
+
+  test.each([
+    [
+      "imports that are out of order",
+      'import { defineConfig } from "vite-plus";\nimport react from "@vitejs/plugin-react";',
+    ],
+    [
+      "a comment above the import they sort before",
+      '/// <reference types="vitest/config" />\nimport { defineConfig } from "vite-plus";',
+    ],
+    ["no package import", 'import { shared } from "./shared";'],
+  ])("adds the preset imports after the last import with %s", (_, imports) => {
+    const source = `${imports}\n\nexport default { server: {} };\n`;
+
+    expect(mergeVitePlusConfig(source, {}, {})).toStartWith(
+      `${imports}
+import ultraciteFmt from "ultracite/oxfmt";
+import core from "ultracite/oxlint/core";
+
+export default {`
+    );
+  });
+
   test("does not rewrite a manually configured callback", () => {
     const source = `
 import core from "ultracite/oxlint/core";

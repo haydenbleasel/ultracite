@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { isBuiltin } from "node:module";
 import path from "node:path";
 import process from "node:process";
 
@@ -25,9 +26,18 @@ import {
   renderEntries,
   renderImport,
 } from "./config-module";
-import type { ConfigEntry, ConfigModule, ConfigObject } from "./config-module";
+import type {
+  ConfigEntry,
+  ConfigModule,
+  ConfigObject,
+  ModuleImport,
+} from "./config-module";
 import { getOxfmtFrameworkEntries } from "./oxfmt";
-import { oxlintSelectionStatements, renderEmbeddedOxlint } from "./oxlint";
+import {
+  compareImportSources,
+  oxlintSelectionStatements,
+  renderEmbeddedOxlint,
+} from "./oxlint";
 import {
   declaresVitePlus,
   OXFMT_PRESET,
@@ -411,10 +421,16 @@ const lintEdits = (
   return edits;
 };
 
+// An import the merge adds.
+interface AddedImport {
+  source: string;
+  text: string;
+}
+
 const lintImports = (
   module: ConfigModule,
   presets: RenderedLint["presetImports"]
-): string[] =>
+): AddedImport[] =>
   presets.flatMap(({ defaultLocal, named, source }) => {
     const existing = module.imports.filter(
       (entry) => entry.source === source && !entry.typeOnly
@@ -434,8 +450,85 @@ const lintImports = (
         )
     );
 
-    return name || specs.length > 0 ? [renderImport(source, specs, name)] : [];
+    return name || specs.length > 0
+      ? [{ source, text: renderImport(source, specs, name) }]
+      : [];
   });
+
+// A package, as opposed to a relative path, an alias or a builtin, which
+// Oxfmt sorts into groups of their own.
+const PACKAGE_SOURCE_RE = /^(?:@[\w-][\w.-]*\/)?[a-z\d][\w.-]*(?:\/|$)/iu;
+
+const importsPackage = ({ source }: ModuleImport): boolean =>
+  PACKAGE_SOURCE_RE.test(source) && !isBuiltin(source);
+
+const inImportOrder = (imports: ModuleImport[]): boolean =>
+  imports.every((entry, index) => {
+    const previous = imports[index - 1];
+
+    return (
+      !previous || compareImportSources(previous.source, entry.source) <= 0
+    );
+  });
+
+// Where the imports the merge adds go. Ultracite's Oxfmt preset sorts a
+// file's package imports by source, so each one goes where it sorts among the
+// config's own, and `ultracite check` doesn't report the config init has just
+// written for the order of its imports. That takes package imports that are
+// in order already, and no comment above an import a new one goes in front
+// of: it can be a file header, or a `/// <reference>` that has to stay first.
+// Any other config gets them together after its last import, for `ultracite
+// fix` to sort.
+const importEdits = (module: ConfigModule, added: AddedImport[]): Edit[] => {
+  const imports = added.toSorted((left, right) =>
+    compareImportSources(left.source, right.source)
+  );
+
+  const lines = (items: AddedImport[]): string =>
+    items.map(({ text }) => text).join("\n");
+
+  const last = module.imports.at(-1);
+
+  if (!last) {
+    return [insert(module.exportStart, `${lines(imports)}\n\n`)];
+  }
+
+  const appended = [insert(last.end, `\n${lines(imports)}`)];
+  const packages = module.imports.filter(importsPackage);
+  const lastPackage = packages.at(-1);
+
+  if (!(lastPackage && inImportOrder(packages))) {
+    return appended;
+  }
+
+  const ahead = new Map<ModuleImport, AddedImport[]>();
+  const behind: AddedImport[] = [];
+
+  for (const item of imports) {
+    const next = packages.find(
+      ({ source }) => compareImportSources(source, item.source) > 0
+    );
+
+    if (!next) {
+      behind.push(item);
+    } else if (next.end - next.text.length < next.start) {
+      // `text` starts at the comments above the import.
+      return appended;
+    } else {
+      ahead.set(next, [...(ahead.get(next) ?? []), item]);
+    }
+  }
+
+  const edits = [...ahead].map(([next, items]) =>
+    insert(next.start, `${lines(items)}\n`)
+  );
+
+  if (behind.length > 0) {
+    edits.push(insert(lastPackage.end, `\n${lines(behind)}`));
+  }
+
+  return edits;
+};
 
 const formatPlan = (
   source: string,
@@ -530,7 +623,7 @@ const formatPlan = (
 const moduleEdits = (
   source: string,
   module: ConfigModule,
-  imports: string[],
+  imports: AddedImport[],
   selection: RenderedLint["selection"]
 ): Edit[] => {
   const edits: Edit[] = [];
@@ -550,12 +643,7 @@ const moduleEdits = (
   }
 
   if (imports.length > 0) {
-    const last = module.imports.at(-1);
-    edits.push(
-      last
-        ? insert(last.end, `\n${imports.join("\n")}`)
-        : insert(module.exportStart, `${imports.join("\n")}\n\n`)
-    );
+    edits.push(...importEdits(module, imports));
   }
 
   return edits;
@@ -675,7 +763,7 @@ export const mergeVitePlusConfig = (
   const imports = lintImports(module, rendered.presetImports);
 
   if (format.imported) {
-    imports.push(format.imported);
+    imports.push({ source: OXFMT_PRESET, text: format.imported });
   }
 
   const properties = lintObject

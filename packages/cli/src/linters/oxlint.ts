@@ -223,7 +223,7 @@ const generatedLineWidth = 80;
 // source, ignoring case. Preset imports are written in it, whatever order
 // the presets are extended in, so a config passes `ultracite check` as
 // written.
-const compareImportSources = (left: string, right: string): number => {
+export const compareImportSources = (left: string, right: string): number => {
   const [leftSource, rightSource] = [left.toLowerCase(), right.toLowerCase()];
 
   if (leftSource === rightSource) {
