@@ -31,6 +31,38 @@ export default defineConfig({
         "unicorn/prefer-module": "off",
       },
     },
+    {
+      // Plain JavaScript can't pass these type-aware rules (#890). An untyped
+      // parameter or `require()` result is `any`, and eight of them report
+      // the value for that: the no-unsafe-* rules as unsafe, and
+      // strict-boolean-expressions, prefer-promise-reject-errors and
+      // no-implied-eval as not known to be a boolean, an Error or a function.
+      // The only fix for the other three is a type annotation: `readonly` for
+      // prefer-readonly, a readonly parameter type for
+      // prefer-readonly-parameter-types and `: unknown` for
+      // use-unknown-in-catch-callback-variable. Every other type-aware rule
+      // works from the types TypeScript infers, so it stays on for
+      // JavaScript, and the base no-implied-eval and
+      // prefer-promise-reject-errors still cover literals there. Oxlint
+      // applies this after a config's own `rules`, so a project whose
+      // JavaScript does declare types (JSDoc with `checkJs`) extends
+      // ultracite/oxlint/typed-javascript after core to turn the eight back
+      // on.
+      files: ["**/*.{js,jsx,cjs,mjs}"],
+      rules: {
+        "typescript/no-implied-eval": "off",
+        "typescript/no-unsafe-argument": "off",
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-call": "off",
+        "typescript/no-unsafe-member-access": "off",
+        "typescript/no-unsafe-return": "off",
+        "typescript/prefer-promise-reject-errors": "off",
+        "typescript/prefer-readonly": "off",
+        "typescript/prefer-readonly-parameter-types": "off",
+        "typescript/strict-boolean-expressions": "off",
+        "typescript/use-unknown-in-catch-callback-variable": "off",
+      },
+    },
   ],
   plugins: [
     "eslint",
@@ -442,6 +474,14 @@ export default defineConfig({
     "typescript/no-floating-promises": "error",
     "typescript/no-for-in-array": "error",
     "typescript/no-generated-empty-object-type": "error",
+    // On alongside the base no-implied-eval, as only-throw-error is alongside
+    // no-throw-literal and prefer-promise-reject-errors alongside its base
+    // rule. The base rules cover projects without type-aware linting, and
+    // these also catch a value whose type is the problem (`setTimeout(text)`,
+    // `throw response`), so neither half can go. With type-aware linting on,
+    // a literal in a TypeScript file is reported by both. In a JavaScript
+    // file only a thrown literal is, since the JavaScript override above
+    // turns this rule and prefer-promise-reject-errors off there.
     "typescript/no-implied-eval": "error",
     "typescript/no-import-type-side-effects": "error",
     "typescript/no-inferrable-types": "error",
@@ -485,6 +525,7 @@ export default defineConfig({
     "typescript/no-var-requires": "off",
     "typescript/no-wrapper-object-types": "error",
     "typescript/non-nullable-type-assertion-style": "error",
+    // Reports a literal alongside no-throw-literal: see no-implied-eval above.
     "typescript/only-throw-error": "error",
     "typescript/parameter-properties": "error",
     "typescript/prefer-as-const": "error",
@@ -496,6 +537,7 @@ export default defineConfig({
     "typescript/prefer-literal-enum-member": "error",
     "typescript/prefer-namespace-keyword": "error",
     "typescript/prefer-nullish-coalescing": "error",
+    // Reports a literal alongside the base rule: see no-implied-eval above.
     "typescript/prefer-promise-reject-errors": "error",
     "typescript/prefer-readonly": "error",
     "typescript/prefer-readonly-parameter-types": "off",
