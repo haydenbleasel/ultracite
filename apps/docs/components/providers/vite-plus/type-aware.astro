@@ -1,0 +1,108 @@
+---
+import { formatMs, vitePlus } from "../../../lib/benchmarks";
+import SectionHeading from "../../home/section-heading.astro";
+import AnnotatedCode from "../../landing/annotated-code.astro";
+import RichText from "../../landing/rich-text.astro";
+import Terminal from "../../landing/terminal.astro";
+
+// A file written for the example and what `ultracite check src/track.ts`
+// printed for it in a Vite+ project set up with `init --linter vite-plus
+// --type-aware`, where `oxlint-tsgolint` isn't installed. Run for real on
+// 2026-12-05 with Vite+ 1.9.0 and Ultracite 8.3.2 with Vite+ support, ahead
+// of its release; the report's `help:` line and its timings are left out.
+// The timings and the problem count are the type-aware runs of the Vite+
+// session in lib/benchmarks.
+const code = `const track = async (event: string): Promise<void> => {
+  await fetch("/api/events", { body: event, method: "POST" });
+};
+
+export const onCheckout = (): void => {
+  track("checkout");
+};`;
+
+const REPORTED_LINE = 5;
+
+const frame = [
+  "   ,-[src/track.ts:6:3]",
+  " 5 | export const onCheckout = (): void => {",
+  ' 6 |   track("checkout");',
+  "   :   ^^^^^^^^|^^^^^^^^^",
+  "   :           `-- This unhandled promise-like value has type `Promise<void>`.",
+  " 7 | };",
+  "   `----",
+];
+
+const problems = vitePlus.typeAware.problems.toLocaleString("en-US");
+
+const items = [
+  {
+    description:
+      "`init --linter vite-plus --type-aware` sets it in the `lint` block, beside the presets. `ultracite check` and `fix` then run the rules that read your types.",
+    name: "options.typeAware",
+  },
+  {
+    description:
+      "The standalone setup installs `oxlint-tsgolint` for these rules. On Vite+ they run on the type-aware engine that ships inside it, so `init` adds no package.",
+    name: "No extra engine",
+  },
+  {
+    description: `On the 420-file benchmark project both engines reported the same ${problems} problems, rule for rule: Vite+ in ${formatMs(vitePlus.typeAware.ms.vitePlus)}, Oxlint with \`oxlint-tsgolint\` in ${formatMs(vitePlus.typeAware.ms.oxlint)}.`,
+    name: "Same findings",
+  },
+];
+---
+
+<section aria-labelledby="vp-types" class="border-border border-b">
+  <div class="hp-frame border-border mx-auto max-w-7xl border-x">
+    <SectionHeading id="vp-types" title="Rules that read your types">
+      Some bugs only show up once the linter knows the types: a promise nobody
+      awaits, an <code class="font-mono text-base">any</code> that leaks into a
+      call. Oxlint has rules for them, and on Vite+ they need one option and
+      nothing else installed.
+    </SectionHeading>
+    <div class="border-border bg-muted/60 border-t p-2 sm:p-6 lg:p-10">
+      <div class="grid gap-2 sm:gap-4 lg:grid-cols-12">
+        <AnnotatedCode
+          class="lp-code-fill lg:col-span-6"
+          code={code}
+          lang="typescript"
+          notes={new Map([[REPORTED_LINE, "no-floating-promises"]])}
+          title="src/track.ts"
+        />
+        <Terminal class="lg:col-span-6">
+          <p class="text-panel-foreground mb-1 truncate">
+            <span class="text-signal">$</span> npx ultracite check src/track.ts
+          </p>
+          <p class="truncate">
+            <span class="text-ok">pass:</span> All 1 file are correctly
+            formatted
+          </p>
+          <p class="truncate">
+            <span class="text-signal">error:</span> Lint issues found
+          </p>
+          <p class="truncate">
+            <span class="text-signal">x</span>{" "}
+            <span class="text-panel-foreground">
+              typescript(no-floating-promises)
+            </span>
+            : Promises must be awaited, add void operator to ignore.
+          </p>
+          {frame.map((line) => (
+            <p class="truncate whitespace-pre">{line}</p>
+          ))}
+          <p class="mt-2 truncate">Found 1 error and 0 warnings in 1 file</p>
+        </Terminal>
+      </div>
+    </div>
+    <dl class="border-border bg-border grid gap-px border-t bg-clip-padding md:grid-cols-3">
+      {items.map((item) => (
+        <div class="bg-background flex flex-col gap-2 px-4 py-8 sm:px-6 lg:px-10">
+          <dt class="font-mono text-[15px]/6">{item.name}</dt>
+          <dd class="text-muted-foreground text-[15px]/6 text-pretty">
+            <RichText text={item.description} />
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>

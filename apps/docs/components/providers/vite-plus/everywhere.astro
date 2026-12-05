@@ -1,0 +1,83 @@
+---
+import Everywhere from "../everywhere.astro";
+
+// An excerpt of the .vscode/settings.json `ultracite init --linter vite-plus`
+// writes (packages/cli/src/data/editors.ts; the same file as for the
+// standalone Oxlint setup), the devDependencies it left in a project that had
+// only Vite+, and what `ultracite fix --hook` printed for src/track.ts just
+// after an agent wrote it unformatted, called the way Claude Code calls a
+// PostToolUse hook: it formatted the file, left the one problem it can't fix
+// on stderr and exited with 2. Run for real on 2026-12-05 with Vite+ 1.9.0
+// and Ultracite 8.3.2 with Vite+ support, ahead of its release; the report's
+// code frame (it's on the page already), `help:` line and timings are left
+// out.
+const vscodeSettings = `{
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "editor.codeActionsOnSave": {
+    "source.fixAll.oxc": "explicit"
+  },
+  "editor.formatOnSave": true
+}`;
+
+const packageJson = `{
+  "devDependencies": {
+    "vite-plus": "1.9.0",
+    "ultracite": "8.3.2"
+  }
+}`;
+---
+
+<Everywhere
+  cards={[
+    {
+      body: "`init` makes the Oxc extension, which Vite+ recommends too, the formatter for 16 languages, and applies Oxlint’s safe fixes when you save.",
+      code: {
+        lang: "jsonc",
+        path: ".vscode/settings.json",
+        text: vscodeSettings,
+      },
+      eyebrow: "VS Code, Cursor, Devin Desktop",
+      title: "Fix and format on save",
+    },
+    {
+      body: "`init` adds Ultracite and nothing else. Oxlint, Oxfmt and the type-aware engine come from Vite+, so `ultracite check` and `vp check` run the same tools, on your machine and in CI.",
+      code: { lang: "json", path: "package.json", text: packageJson },
+      eyebrow: "Terminal and CI",
+      title: "One package to install",
+    },
+    {
+      body: "`init` writes the rules into `AGENTS.md` and can add a hook that runs `ultracite fix` on each file an agent edits. It formats the file through Vite+ and hands the agent what’s left.",
+      eyebrow: "Coding agents",
+      title: "Fixed as the agent writes",
+    },
+  ]}
+  id="vp-everywhere"
+  title="The same rules in your editor, your agent and CI"
+>
+  Apart from the config, <code class="font-mono text-base">init</code> does what
+  it does for every toolchain: it points your editor at Oxlint and Oxfmt and
+  tells your agents how to run them.
+  <Fragment slot="terminal">
+    <p class="text-panel-foreground mb-1 truncate">
+      <span class="text-signal">$</span> npx ultracite fix --hook
+    </p>
+    <p class="truncate">
+      <span class="text-signal">error:</span> Lint issues found
+    </p>
+    <p class="truncate">
+      <span class="text-signal">x</span>{" "}
+      <span class="text-panel-foreground">
+        typescript(no-floating-promises)
+      </span>
+      : Promises must be awaited, add void operator to ignore.
+    </p>
+    <p class="truncate whitespace-pre">{"   ,-[src/track.ts:6:3]"}</p>
+    <p class="mb-2 truncate">…</p>
+    <p class="truncate">Found 1 error and 0 warnings in 1 file</p>
+    <p class="truncate">
+      <span class="text-ok">pass:</span> Formatting completed for checked files
+    </p>
+  </Fragment>
+</Everywhere>

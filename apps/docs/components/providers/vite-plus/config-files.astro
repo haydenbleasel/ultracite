@@ -1,0 +1,102 @@
+---
+// The whole Vite+ setup: what `ultracite init --linter vite-plus --frameworks
+// react next` wrote into an empty `defineConfig({})`, with the rule count
+// each preset brings, beside what init and `ultracite doctor` printed for the
+// project. Run for real on 2026-12-05 with Vite+ 1.9.0 and Ultracite 8.3.2
+// with Vite+ support, ahead of its release; doctor's "Ultracite is installed"
+// line, which carries the version, is left out. Counts are rules set to
+// "error" in packages/cli/config/oxlint/<preset>, recounted the same day.
+import AnnotatedCode from "../../landing/annotated-code.astro";
+import Terminal from "../../landing/terminal.astro";
+
+const PRESETS = ["core", "react", "next"];
+
+const ruleCounts = new Map([
+  ["core", 475],
+  ["next", 21],
+  ["react", 106],
+]);
+
+let totalRules = 0;
+
+for (const count of ruleCounts.values()) {
+  totalRules += count;
+}
+
+const config = `import ultraciteFmt from "ultracite/oxfmt";
+import core from "ultracite/oxlint/core";
+import next from "ultracite/oxlint/next";
+import react from "ultracite/oxlint/react";
+import { defineConfig } from "vite-plus";
+
+export default defineConfig({
+  lint: {
+    env: core.env,
+    extends: [core, react, next],
+    ignorePatterns: core.ignorePatterns,
+  },
+  fmt: {
+    ...ultraciteFmt,
+  },
+});`;
+
+// The import line of each preset gets its rule count.
+const notes = new Map(
+  config.split("\n").flatMap((line, index): [number, string][] => {
+    const preset = PRESETS.find((name) =>
+      line.includes(`"ultracite/oxlint/${name}"`)
+    );
+
+    const count = preset ? ruleCounts.get(preset) : undefined;
+
+    return count ? [[index, `${count} rules`]] : [];
+  })
+);
+
+const checks = [
+  "vp is installed (vp v1.9.0)",
+  "Vite+ resolves compatible versions of Oxlint and Oxfmt.",
+  "vite.config.ts applies the Ultracite lint and fmt presets.",
+  "vite.config.ts declares the environments the core preset needs",
+  "No conflicting formatting/linting tools found",
+];
+---
+
+<div class="grid gap-2 sm:gap-4 lg:grid-cols-12">
+  <AnnotatedCode
+    class="lp-code-fill lg:col-span-7"
+    code={config}
+    lang="typescript"
+    meta={`${totalRules} rules, all errors`}
+    notes={notes}
+    title="vite.config.ts"
+  />
+  <Terminal class="lg:col-span-5">
+    <p class="text-panel-foreground mb-1 truncate">
+      <span class="text-signal">$</span> npx ultracite init --linter vite-plus
+    </p>
+    <p class="whitespace-normal">
+      <span class="text-ok">◆</span> Updated vite.config.ts with the Ultracite
+      presets.
+    </p>
+    <p class="mb-3 whitespace-normal">
+      <span class="text-ok">◆</span> Successfully initialized Ultracite!
+    </p>
+    <p class="text-panel-foreground mb-1 truncate">
+      <span class="text-signal">$</span> npx ultracite doctor
+    </p>
+    <p class="whitespace-normal">
+      ● Detected linter:{" "}
+      <span class="text-panel-foreground">Vite+ (Oxlint + Oxfmt)</span>
+    </p>
+    {checks.map((check) => (
+      <p class="whitespace-normal">
+        <span class="text-ok">◆</span> {check}
+      </p>
+    ))}
+    <p class="whitespace-normal">
+      <span class="text-ok">◆</span>{" "}
+      <span class="text-panel-foreground">Everything looks good!</span>
+    </p>
+  </Terminal>
+</div>

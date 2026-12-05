@@ -1,0 +1,136 @@
+---
+import { vitePlus } from "../../../lib/benchmarks";
+import SectionHeading from "../../home/section-heading.astro";
+import RichText from "../../landing/rich-text.astro";
+import Terminal from "../../landing/terminal.astro";
+
+// What the Vite+ setup can't do, each with what Ultracite printed for it,
+// run for real on 2026-12-05 with Ultracite 8.3.2 with Vite+ support, ahead
+// of its release: Vite+ 1.8.0 (which bundles Oxlint 1.94.0) for the version
+// lines and Vite+ 1.9.0 for the rest. The agent card compares `ultracite
+// check` in a Vite+ project and in a standalone Oxlint one, both run by a
+// coding agent on the benchmark fixture.
+const limits: {
+  body: string;
+  output?: string;
+  title: string;
+  topic: string;
+}[] = [
+  {
+    body: "`init` edits a config that exports an object with `lint` and `fmt` written out in it. For one that exports a function, or builds those blocks from a spread or a computed key, it stops without touching the file, and you add the presets by hand.",
+    output:
+      "■  Ultracite could not safely merge into vite.config.ts. Use a static config object with static lint and fmt blocks, or add the Ultracite presets manually.",
+    title: "A static config only",
+    topic: "Config",
+  },
+  {
+    body: "Vite+ checks the whole workspace with the root config, so there are no nested configs for `--workspace-framework` to write. Give one workspace its own rules with `lint.overrides` in the root `vite.config.ts`.",
+    output:
+      "■  --workspace-framework writes nested configs. Vite+ uses the root config for checks. Use lint.overrides in vite.config.ts for per-workspace rules.",
+    title: "One config for the workspace",
+    topic: "Monorepos",
+  },
+  {
+    body: "With a Biome or ESLint config in the same directory, `ultracite check` runs that linter and not Vite+. `init` won’t add the presets until the other config is gone, so the two can’t disagree about which one is in charge.",
+    output:
+      "■  biome.json takes precedence over Vite+ for ultracite check and fix. Move or remove it before running init --linter vite-plus.",
+    title: "Another linter’s config wins",
+    topic: "Precedence",
+  },
+  {
+    body: "Standalone Oxlint notices a coding agent and prints one line per problem. `vp check` prints its full report either way, with a code frame for each problem, so the same failures cost an agent more to read.",
+    title: "No compact output for agents",
+    topic: "Agents",
+  },
+  {
+    body: "A new Oxlint rule reaches a Vite+ project when Vite+ ships that Oxlint, not when Oxlint does. Until then, `ultracite upgrade` has no linter of its own to move: it updates Ultracite, and Vite+ decides the rest.",
+    title: "Rules arrive with Vite+ releases",
+    topic: "Updates",
+  },
+  {
+    body: "Type-aware rules run on the engine Vite+ bundles, not on `oxlint-tsgolint`, which the standalone setup installs. On the benchmark project the two reported the same problems, but they are separate implementations and can differ on yours.",
+    title: "A different type-aware engine",
+    topic: "Types",
+  },
+];
+---
+
+<section aria-labelledby="vp-limits" class="border-border border-b">
+  <div class="hp-frame border-border mx-auto max-w-7xl border-x">
+    <SectionHeading id="vp-limits" title="Vite+ picks the versions">
+      Vite+ bundles one exact Oxlint and one exact Oxfmt. That’s the point of
+      it, and it’s also where the limits come from. Here’s what to know before
+      you set a project up this way, with what you’ll see when you hit each one.
+    </SectionHeading>
+    <div class="border-border bg-border grid gap-px border-t bg-clip-padding lg:grid-cols-12">
+      <div class="bg-background flex flex-col gap-3 px-4 py-8 sm:px-6 lg:col-span-5 lg:px-10 lg:py-10">
+        <p class="text-accent font-mono text-xs/5 tracking-wider uppercase">
+          Vite+ version
+        </p>
+        <p class="text-5xl font-medium tracking-[-0.04em] tabular-nums">
+          {vitePlus.minVersion}
+          <span class="text-muted-foreground">+</span>
+        </p>
+        <p class="text-muted-foreground max-w-[46ch] text-base/7 text-pretty">
+          Ultracite’s presets turn on rules that older Oxlint releases don’t
+          have, so the Oxlint inside your Vite+ has to be recent enough. Vite+{" "}
+          {vitePlus.minVersion} is the first that is.{" "}
+          <code class="font-mono text-sm">init</code> and{" "}
+          <code class="font-mono text-sm">ultracite doctor</code> check what
+          your Vite+ bundles and say so when it’s too old.
+        </p>
+      </div>
+      <div class="bg-muted/60 flex min-w-0 flex-col p-2 sm:p-6 lg:col-span-7 lg:p-10">
+        <Terminal class="flex-1" title="Vite+ 1.8.0">
+          <p class="text-panel-foreground mb-1 truncate">
+            <span class="text-signal">$</span> npx ultracite init --linter
+            vite-plus
+          </p>
+          <p class="mb-3 whitespace-normal">
+            <span class="text-signal">■</span> Vite+ resolves incompatible
+            tools: oxlint 1.94.0 (requires ^1.95.0) from the project. Update the
+            project dependency or Vite+ and retry.
+          </p>
+          <p class="text-panel-foreground mb-1 truncate">
+            <span class="text-signal">$</span> npx ultracite doctor
+          </p>
+          <p class="whitespace-normal">
+            ● Detected linter: Vite+ (Oxlint + Oxfmt)
+          </p>
+          <p class="whitespace-normal">
+            <span class="text-ok">◆</span> vp is installed (vp v1.8.0)
+          </p>
+          <p class="whitespace-normal">
+            <span class="text-signal">■</span> Vite+ resolves incompatible
+            tools: oxlint 1.94.0 (requires ^1.95.0) from the project. Update the
+            project dependency or Vite+ and retry.
+          </p>
+        </Terminal>
+      </div>
+    </div>
+    <ul
+      class="border-border bg-border grid gap-px border-t bg-clip-padding md:grid-cols-2 lg:grid-cols-3"
+      role="list"
+    >
+      {limits.map((limit) => (
+        <li class="bg-background flex min-w-0 flex-col gap-3 px-4 py-8 sm:px-6 lg:px-8">
+          <p class="text-accent font-mono text-xs/5 tracking-wider uppercase">
+            {limit.topic}
+          </p>
+          <h3 class="text-xl/7 font-medium tracking-[-0.015em]">
+            {limit.title}
+          </h3>
+          <p class="text-muted-foreground text-[15px]/6 text-pretty">
+            <RichText text={limit.body} />
+          </p>
+          {limit.output && (
+            <pre
+              class="border-border bg-code text-muted-foreground mt-auto overflow-x-auto rounded-md border px-3 py-2.5 font-mono text-[12px]/5 break-words whitespace-pre-wrap"
+              set:text={limit.output}
+            />
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

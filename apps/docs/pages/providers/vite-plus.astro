@@ -1,0 +1,162 @@
+---
+import Cta from "../../components/home/cta.astro";
+import Faq from "../../components/landing/faq.astro";
+import LandingHero from "../../components/landing/landing-hero.astro";
+import LandingLayout from "../../components/landing/landing-layout.astro";
+import type {
+  Crumb,
+  Faq as FaqItem,
+} from "../../components/landing/landing-layout.astro";
+import NextSteps from "../../components/landing/next-steps.astro";
+import type { NextStep } from "../../components/landing/next-steps.astro";
+import ConfigFiles from "../../components/providers/vite-plus/config-files.astro";
+import Everywhere from "../../components/providers/vite-plus/everywhere.astro";
+import Limits from "../../components/providers/vite-plus/limits.astro";
+import Merge from "../../components/providers/vite-plus/merge.astro";
+import Speed from "../../components/providers/vite-plus/speed.astro";
+import TypeAware from "../../components/providers/vite-plus/type-aware.astro";
+import { formatMs, vitePlus, vitePlusRunFor } from "../../lib/benchmarks";
+import { providerLogos } from "../../lib/logos";
+
+// Facts on this page were checked on 2026-12-05 against Vite+ 1.9.0 (which
+// bundles Oxlint 1.96.0 and Oxfmt 0.81.0) and Ultracite 8.3.2 with Vite+
+// support, packed from the pull request that adds it (#900), ahead of its
+// release: what init writes and refuses, the doctor output, the type-aware
+// and hook runs, the rule counts and the timings. The version refusal was run
+// against Vite+ 1.8.0. What Vite+ is and where it reads its settings comes
+// from its own guide (https://viteplus.dev/guide).
+const lastModified = "2026-12-05";
+const large = vitePlusRunFor(420);
+const command = "npx ultracite@latest init --linter vite-plus";
+
+const breadcrumbs: Crumb[] = [
+  { href: "/providers", name: "Providers" },
+  { href: "/providers/vite-plus", name: "Vite+" },
+];
+
+const faqs: FaqItem[] = [
+  {
+    answer:
+      "Vite+ is VoidZero’s unified toolchain: one `vp` command that runs Vite, Vitest, Oxlint and Oxfmt. It bundles the linter and the formatter and reads their settings from the `lint` and `fmt` blocks of `vite.config.ts`, which is why Ultracite puts its presets there and writes no `oxlint.config.ts`.",
+    question: "What is Vite+?",
+  },
+  {
+    answer:
+      "No. Vite+ bundles both, and `init --linter vite-plus` installs only `ultracite`, for the presets. `--type-aware` adds no `oxlint-tsgolint` either, because the rules run on the engine inside Vite+. The one exception is `--js-plugins`, which installs the ESLint plugins you pick.",
+    question: "Do I still install Oxlint and Oxfmt?",
+  },
+  {
+    answer:
+      'Set it in `lint.rules` in your `vite.config.ts`. Oxlint applies the presets in `extends` first and your own rules after them, so `rules: { "no-console": "off" }` wins. For a single line, use `// oxlint-disable-next-line no-console`.',
+    question: "How do I turn off a rule?",
+  },
+  {
+    answer:
+      "Not in the same directory. `ultracite check` runs one linter per project, and a Biome or ESLint config beside your `vite.config.ts` is the one it picks. `init --linter vite-plus` names that file and stops until it is moved or removed, so the project never has two toolchains that disagree.",
+    question: "Can I use it next to Biome or ESLint?",
+  },
+  {
+    answer: `Yes, by about a quarter of a second a run. A check of 420 files took ${formatMs(large.ms.vitePlus)} through Vite+ and ${formatMs(large.ms.oxlint)} with the same Oxlint and Oxfmt installed on their own, and the gap was the same at 42 files. Both setups reported the same problems. If that time matters more to you than one config file, use the Oxlint provider.`,
+    question: "Is it slower than Oxlint on its own?",
+  },
+  {
+    answer: `Vite+ ${vitePlus.minVersion} or later. Vite+ pins one exact Oxlint and one exact Oxfmt, and Ultracite’s presets need a recent Oxlint. \`init\` and \`ultracite doctor\` read what your Vite+ bundles and tell you when it is too old.`,
+    question: "Which Vite+ versions work?",
+  },
+  {
+    answer:
+      "Yes, with the same presets as on standalone Oxlint: React, Next.js, Vue, Jest and Vitest add rules, Solid and Qwik turn on the jsx-a11y rules for their JSX, and the rest keep the config the same shape. Pass `--frameworks` to `init`. Per-workspace presets aren’t available, because Vite+ checks a workspace with its root config: use `lint.overrides` there.",
+    question: "Does it support framework presets?",
+  },
+  {
+    answer:
+      "It updates the config in place. `init` sees which presets are already in `lint.extends`, adds the ones you ask for, and leaves your own rules, ignore patterns and formatter settings as written. A plain `ultracite init` in a project that has the presets stays on Vite+, and running it on a config that is up to date changes nothing.",
+    question: "What happens when I run init again?",
+  },
+];
+
+const nextSteps: NextStep[] = [
+  {
+    description:
+      "The flags `init` takes on a Vite+ project, and what it does with each.",
+    href: "/docs/setup#vite",
+    label: "Guide",
+    title: "Set up on Vite+",
+  },
+  {
+    description:
+      "Turn on the rules that read your types, on the engine Vite+ bundles.",
+    href: "/docs/usage#type-aware-linting",
+    label: "Guide",
+    title: "Type-aware linting",
+  },
+  {
+    description:
+      "The same rules without Vite+: Oxlint and Oxfmt installed on their own.",
+    href: "/providers/oxlint",
+    label: "Providers",
+    title: "Ultracite for Oxlint",
+  },
+  {
+    description:
+      "Oxlint, Biome, ESLint and Vite+ side by side: rules, speed, tradeoffs.",
+    href: "/providers",
+    label: "Providers",
+    title: "Compare the toolchains",
+  },
+];
+---
+
+<LandingLayout
+  breadcrumbs={breadcrumbs}
+  description={`Ultracite adds its Oxlint and Oxfmt presets to the vite.config.ts of a Vite+ project: 475 core rules, nothing else to install, and a 420-file check in ${formatMs(large.ms.vitePlus)}.`}
+  faqs={faqs}
+  lastModified={lastModified}
+  title="Ultracite for Vite+ — Strict Oxlint Rules in vite.config.ts"
+>
+  <LandingHero
+    breadcrumbs={breadcrumbs}
+    command={command}
+    logo={providerLogos["vite-plus"]}
+    name="Vite+"
+    title="Ultracite’s rules, in the Vite+ config you already have"
+  >
+    Vite+ runs Oxlint and Oxfmt for you and reads their settings from{" "}
+    <code class="text-foreground font-mono text-base">vite.config.ts</code>.
+    Ultracite adds its presets there: 475 core rules, a formatter set up to
+    match, and your editor and coding agents wired to both. Nothing else to
+    install.
+    <Fragment slot="note">
+      <span>Also on</span>
+      <a
+        class="hover:text-foreground underline underline-offset-2"
+        href="/providers/oxlint"
+      >
+        Oxlint
+      </a>
+      <a
+        class="hover:text-foreground underline underline-offset-2"
+        href="/providers/biome"
+      >
+        Biome
+      </a>
+      <a
+        class="hover:text-foreground underline underline-offset-2"
+        href="/providers/eslint"
+      >
+        ESLint
+      </a>
+      <span aria-hidden="true">·</span>
+      <span>Checked against Vite+ 1.9</span>
+    </Fragment>
+    <ConfigFiles slot="visual" />
+  </LandingHero>
+  <Merge />
+  <Speed />
+  <TypeAware />
+  <Everywhere />
+  <Limits />
+  <Faq id="vp-faq" items={faqs} title="Vite+ questions, answered" />
+  <NextSteps id="vp-next" items={nextSteps} title="Keep going" />
+  <Cta command={command} />
+</LandingLayout>

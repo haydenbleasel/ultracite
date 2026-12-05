@@ -2,7 +2,7 @@
 // them as-is (SVGs are not run through the asset pipeline), so a plain string
 // path is all a component needs for an <img src>.
 
-import type { ProviderId } from "./providers";
+import type { ToolchainId } from "./providers";
 
 const logo = (name: string): string => `/logos/${name}.svg`;
 
@@ -35,8 +35,14 @@ export const editorLogos = logoMap([
   "zed",
 ]);
 
+// bun.svg is Bun's own mark (docs/logo/logo.svg in oven-sh/bun, the file
+// bun.com serves as /logo.svg) on a tile of its bun colour, #fbf0df.
+// vite-plus.svg is Vite+'s mark (the file viteplus.dev serves as
+// /favicon.svg) on a dark tile, the way its own site shows it.
 export const providerLogos = {
   biome: logo("biome"),
+  bun: logo("bun"),
   eslint: logo("eslint"),
   oxlint: logo("oxlint"),
-} satisfies Record<ProviderId, string>;
+  "vite-plus": logo("vite-plus"),
+} satisfies Record<ToolchainId, string>;

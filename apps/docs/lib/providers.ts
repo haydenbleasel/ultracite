@@ -4,6 +4,13 @@
 
 export type ProviderId = "eslint" | "biome" | "oxlint";
 
+// Everything with a card on /providers. Beside the three linters Ultracite
+// has presets for, that is Vite+, which runs Oxlint and Oxfmt from
+// vite.config.ts and so has no config files of its own below, and Bun, whose
+// built-in linter and formatter are on the way (#850). When the Bun provider
+// lands, `bun` moves into ProviderId.
+export type ToolchainId = ProviderId | "bun" | "vite-plus";
+
 export interface ConfigFile {
   code: (presets: string[]) => string;
   lang: "json" | "javascript" | "typescript";
