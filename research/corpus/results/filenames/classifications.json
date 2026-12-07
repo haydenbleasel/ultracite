@@ -1,0 +1,1311 @@
+{
+  "agreement": {
+    "worth": {
+      "agree": 33,
+      "kappa": 0.8,
+      "n": 36
+    },
+    "publicName": {
+      "agree": 34,
+      "kappa": 0.78,
+      "n": 36
+    },
+    "suggestion": {
+      "agree": 36,
+      "kappa": 1,
+      "n": 36
+    }
+  },
+  "codebook": "filenames-sample.cjs header",
+  "generated": "2026-12-07T05:05:38.180Z",
+  "labels": [
+    {
+      "id": "astro:packages/astro/src/core/app/createOutgoingHttpHeaders.ts",
+      "repo": "astro",
+      "stratum": "RT",
+      "rater1": {
+        "worth": "rename",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Only camelCase file in a kebab-case directory of a kebab-case repo; not a route despite the app/ folder."
+      },
+      "rater2": {
+        "worth": "rename",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Only camelCase file in a kebab-case core/app dir (Astro src is ~198 kebab vs 16 camel); imported only by core/app/node.ts."
+      }
+    },
+    {
+      "id": "supabase:apps/studio/pages/project/[ref]/auth/templates/[templateId].tsx",
+      "repo": "supabase",
+      "stratum": "RT",
+      "rater1": {
+        "worth": "public",
+        "publicName": "url",
+        "suggestion": "wrong-route",
+        "notes": "Next.js pages route; [template-id] renames the route param the page reads as templateId."
+      },
+      "rater2": null
+    },
+    {
+      "id": "supabase:apps/studio/pages/api/platform/storage/[ref]/vector-buckets/[id]/indexes/[indexName].ts",
+      "repo": "supabase",
+      "stratum": "RT",
+      "rater1": {
+        "worth": "public",
+        "publicName": "url",
+        "suggestion": "wrong-route",
+        "notes": "Next.js API route; [index-name] renames the query param the handler reads as indexName."
+      },
+      "rater2": {
+        "worth": "public",
+        "publicName": "url",
+        "suggestion": "wrong-route",
+        "notes": "Next.js API route; [index-name] would change the req.query.indexName param the handler reads. Studio route params are consistently camelCase."
+      }
+    },
+    {
+      "id": "supabase:apps/studio/pages/project/[ref]/database/pipelines/[pipelineId].tsx",
+      "repo": "supabase",
+      "stratum": "RT",
+      "rater1": {
+        "worth": "public",
+        "publicName": "url",
+        "suggestion": "wrong-route",
+        "notes": "Next.js pages route; [pipeline-id] renames the pipelineId route param."
+      },
+      "rater2": null
+    },
+    {
+      "id": "supabase:apps/studio/pages/project/[ref]/storage/vectors/buckets/[bucketId].tsx",
+      "repo": "supabase",
+      "stratum": "RT",
+      "rater1": {
+        "worth": "public",
+        "publicName": "url",
+        "suggestion": "wrong-route",
+        "notes": "Next.js pages route; the page destructures bucketId from useParams, which [bucket-id] would break."
+      },
+      "rater2": {
+        "worth": "public",
+        "publicName": "url",
+        "suggestion": "wrong-route",
+        "notes": "Next.js page route; [bucket-id] would change the bucketId param read via useParams. [bucketId] is used in 3 studio routes."
+      }
+    },
+    {
+      "id": "supabase:apps/studio/pages/project/[ref]/settings/infrastructure/replica/[replicaId].tsx",
+      "repo": "supabase",
+      "stratum": "RT",
+      "rater1": {
+        "worth": "public",
+        "publicName": "url",
+        "suggestion": "wrong-route",
+        "notes": "Next.js pages route; [replica-id] renames the replicaId route param."
+      },
+      "rater2": null
+    },
+    {
+      "id": "supabase:apps/studio/pages/project/[ref]/storage/files/buckets/[bucketId].tsx",
+      "repo": "supabase",
+      "stratum": "RT",
+      "rater1": {
+        "worth": "public",
+        "publicName": "url",
+        "suggestion": "wrong-route",
+        "notes": "Next.js pages route; [bucket-id] renames the bucketId route param."
+      },
+      "rater2": null
+    },
+    {
+      "id": "supabase:apps/studio/pages/org/_/[[...routeSlug]].tsx",
+      "repo": "supabase",
+      "stratum": "RT",
+      "rater1": {
+        "worth": "public",
+        "publicName": "url",
+        "suggestion": "none",
+        "notes": "Optional catch-all route; only github reports it, with no name (the harness's route-slug.tsx would drop the catch-all)."
+      },
+      "rater2": {
+        "worth": "public",
+        "publicName": "url",
+        "suggestion": "none",
+        "notes": "Optional catch-all Next.js page route whose routeSlug param is read in code; only the GitHub regex reports it, with no suggested name."
+      }
+    },
+    {
+      "id": "trpc:packages/next/src/app-dir/links/nextHttp.ts",
+      "repo": "trpc",
+      "stratum": "EN",
+      "rater1": {
+        "worth": "public",
+        "publicName": "package-path",
+        "suggestion": "right",
+        "notes": "Published as @trpc/next/app-dir/links/nextHttp (explicit exports key); camelCase is also the repo convention."
+      },
+      "rater2": null
+    },
+    {
+      "id": "zod:packages/zod/src/v4/locales/fr-CA.ts",
+      "repo": "zod",
+      "stratum": "EN",
+      "rater1": {
+        "worth": "public",
+        "publicName": "standard-name",
+        "suggestion": "wrong-other",
+        "notes": "BCP 47 locale code, also published through the v4/locales/* wildcard; fr-ca lowercases the region subtag."
+      },
+      "rater2": null
+    },
+    {
+      "id": "astro:packages/astro/src/assets/utils/remoteProbe.ts",
+      "repo": "astro",
+      "stratum": "EN",
+      "rater1": {
+        "worth": "rename",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Export key is ./assets/utils/inferRemoteSize.js, so the file name is not public; camelCase in a kebab-case repo, mixed directory."
+      },
+      "rater2": null
+    },
+    {
+      "id": "vite:packages/vite/src/client/bundledDevClient.ts",
+      "repo": "vite",
+      "stratum": "EN",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Vite source is camelCase throughout; dist/client/bundledDevClient.mjs is named in rolldown.config.ts, not derived from this file."
+      },
+      "rater2": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Vite src is camelCase (clientEntry.ts, etc.). The published dist/client/bundledDevClient.mjs name is set explicitly in rolldown.config.ts, not taken from the source name."
+      }
+    },
+    {
+      "id": "trpc:packages/client/src/links/httpLink.ts",
+      "repo": "trpc",
+      "stratum": "EN",
+      "rater1": {
+        "worth": "public",
+        "publicName": "package-path",
+        "suggestion": "right",
+        "notes": "Published as @trpc/client/links/httpLink (explicit exports key) and documented under that name."
+      },
+      "rater2": {
+        "worth": "public",
+        "publicName": "package-path",
+        "suggestion": "right",
+        "notes": "The source name becomes the published subpath @trpc/client/links/httpLink (a tsdown entry plus the exports map, and cited in the docs)."
+      }
+    },
+    {
+      "id": "zod:packages/zod/src/v4/locales/zh-CN.ts",
+      "repo": "zod",
+      "stratum": "EN",
+      "rater1": {
+        "worth": "public",
+        "publicName": "standard-name",
+        "suggestion": "wrong-other",
+        "notes": "BCP 47 locale code, also published through the v4/locales/* wildcard; zh-cn lowercases the region subtag."
+      },
+      "rater2": null
+    },
+    {
+      "id": "astro:packages/astro/src/assets/endpoint/loadImage.ts",
+      "repo": "astro",
+      "stratum": "EN",
+      "rater1": {
+        "worth": "public",
+        "publicName": "package-path",
+        "suggestion": "right",
+        "notes": "The ./assets/endpoint/* wildcard publishes it as astro/assets/endpoint/loadImage (a helper, but importable)."
+      },
+      "rater2": {
+        "worth": "rename",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Astro src is mostly kebab-case and the endpoint dir otherwise has single-word names. An internal helper: the assets/endpoint/* wildcard exists for entrypoints like generic and node."
+      }
+    },
+    {
+      "id": "vite:packages/vite/src/client/bundledDevHmrClient.ts",
+      "repo": "vite",
+      "stratum": "EN",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "camelCase like the rest of vite; bundled into the client entries, not emitted as its own dist/client file."
+      },
+      "rater2": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "camelCase like the rest of Vite's src; an internal module bundled into bundledDevClient."
+      }
+    },
+    {
+      "id": "excalidraw:packages/excalidraw/components/TTDDialog/TTDContext.tsx",
+      "repo": "excalidraw",
+      "stratum": "AC",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Matches the TTD-prefixed PascalCase family that fills its directory."
+      },
+      "rater2": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Follows the TTD-prefixed PascalCase naming used across TTDDialog; ttd-context keeps the acronym whole."
+      }
+    },
+    {
+      "id": "vscode:src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/concat23Trees.ts",
+      "repo": "vscode",
+      "stratum": "AC",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "wrong-digits",
+        "notes": "vscode is camelCase throughout; concat23-trees glues the 23 of (2,3)-trees to concat."
+      },
+      "rater2": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "wrong-digits",
+        "notes": "VS Code is camelCase throughout. concat23-trees attaches the (2,3)-tree digits to concat instead of trees."
+      }
+    },
+    {
+      "id": "next.js:packages/next/src/server/ReactDOMServerPages.js",
+      "repo": "next.js",
+      "stratum": "AC",
+      "rater1": {
+        "worth": "rename",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "PascalCase in a kebab-case directory and repo; a rename must update the compiler alias key and the import in render.tsx."
+      },
+      "rater2": null
+    },
+    {
+      "id": "supabase:apps/studio/components/interfaces/Auth/OAuthApps/OAuthServerSettingsForm.tsx",
+      "repo": "supabase",
+      "stratum": "AC",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "wrong-acronym",
+        "notes": "PascalCase component file like the rest of studio; o-auth splits OAuth."
+      },
+      "rater2": null
+    },
+    {
+      "id": "astro:packages/astro/src/assets/utils/generateImageStylesCSS.ts",
+      "repo": "astro",
+      "stratum": "AC",
+      "rater1": {
+        "worth": "rename",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "camelCase pocket (dir also has kebab deterministic-string.ts) in a kebab-case repo."
+      },
+      "rater2": null
+    },
+    {
+      "id": "trpc:packages/server/src/unstable-core-do-not-import/http/getHTTPStatusCode.ts",
+      "repo": "trpc",
+      "stratum": "AC",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "trpc names files camelCase after their main export; whole directory is camelCase."
+      },
+      "rater2": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "The dir and tRPC's server src are camelCase. The file is published only through the unstable-core-do-not-import barrel, not by its own path."
+      }
+    },
+    {
+      "id": "excalidraw:packages/excalidraw/components/TTDDialog/utils/TTDStreamFetch.ts",
+      "repo": "excalidraw",
+      "stratum": "AC",
+      "rater1": {
+        "worth": "rename",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Non-component module in a camelCase utils directory; even its test is spelled TTDstreamFetch.test.ts."
+      },
+      "rater2": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Named after its TTDStreamFetch export with the folder's TTD prefix, while the utils dir is otherwise camelCase. The test file is spelled TTDstreamFetch.test.ts."
+      }
+    },
+    {
+      "id": "supabase:apps/studio/components/interfaces/Database/Backups/PITR/PITRForm.tsx",
+      "repo": "supabase",
+      "stratum": "AC",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "PascalCase component file in a PITR* family; pitr-form keeps the acronym whole."
+      },
+      "rater2": null
+    },
+    {
+      "id": "trpc:packages/client/src/links/HTTPBatchLinkOptions.ts",
+      "repo": "trpc",
+      "stratum": "AC",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Named after its exported type, as trpc does with TRPCClientError.ts and TRPCError.ts."
+      },
+      "rater2": null
+    },
+    {
+      "id": "excalidraw:packages/excalidraw/components/TTDDialog/TTDDialog.tsx",
+      "repo": "excalidraw",
+      "stratum": "AC",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "PascalCase component file in a PascalCase components tree."
+      },
+      "rater2": null
+    },
+    {
+      "id": "supabase:apps/studio/components/interfaces/BranchManagement/ReviewWithAI.tsx",
+      "repo": "supabase",
+      "stratum": "AC",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "PascalCase component file like all its siblings."
+      },
+      "rater2": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Studio components are consistently PascalCase; review-with-ai keeps AI whole."
+      }
+    },
+    {
+      "id": "trpc:packages/react-query/src/createTRPCReact.tsx",
+      "repo": "trpc",
+      "stratum": "AC",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "camelCase after its main export, like createTRPCQueryUtils.tsx and the rest of trpc."
+      },
+      "rater2": null
+    },
+    {
+      "id": "supabase:apps/studio/components/ui/AdvisorPanel/AdvisorPanel.tsx",
+      "repo": "supabase",
+      "stratum": "PC",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "PascalCase component file; studio components are PascalCase."
+      },
+      "rater2": null
+    },
+    {
+      "id": "trpc:packages/tanstack-react-query/src/internals/Context.tsx",
+      "repo": "trpc",
+      "stratum": "PC",
+      "rater1": {
+        "worth": "rename",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Only capitalised file in a camelCase directory; the sibling react-query package names it context.tsx (case-only rename)."
+      },
+      "rater2": {
+        "worth": "rename",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Odd one out in a camelCase dir, and the sibling react-query package names the same module internals/context.tsx. Imported only by index.ts."
+      }
+    },
+    {
+      "id": "excalidraw:packages/excalidraw/components/Toolbar.tsx",
+      "repo": "excalidraw",
+      "stratum": "PC",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "PascalCase component file in excalidraw's PascalCase components directory."
+      },
+      "rater2": null
+    },
+    {
+      "id": "react-aria:packages/react-aria-components/src/TagGroup.tsx",
+      "repo": "react-aria",
+      "stratum": "PC",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Every component in src (and exports/) is PascalCase."
+      },
+      "rater2": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Component files are consistently PascalCase. The public subpath react-aria-components/TagGroup comes from exports/TagGroup.ts, not from this file."
+      }
+    },
+    {
+      "id": "supabase:apps/studio/components/interfaces/Database/Backups/BackupItem.tsx",
+      "repo": "supabase",
+      "stratum": "PC",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "PascalCase component file like its siblings."
+      },
+      "rater2": null
+    },
+    {
+      "id": "excalidraw:packages/excalidraw/components/Stats/MultiDimension.tsx",
+      "repo": "excalidraw",
+      "stratum": "PC",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "PascalCase component file like its siblings."
+      },
+      "rater2": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "PascalCase component like every sibling in Stats (MultiAngle, MultiPosition, etc.)."
+      }
+    },
+    {
+      "id": "react-aria:packages/react-aria-components/src/TextArea.tsx",
+      "repo": "react-aria",
+      "stratum": "PC",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "PascalCase component file in an all-PascalCase src."
+      },
+      "rater2": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "PascalCase component file. text-area matches the TextArea component name, and the public subpath comes from exports/TextArea.ts."
+      }
+    },
+    {
+      "id": "supabase:apps/studio/components/interfaces/Integrations/Wrappers/InputField.tsx",
+      "repo": "supabase",
+      "stratum": "PC",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "PascalCase component file like its siblings."
+      },
+      "rater2": null
+    },
+    {
+      "id": "excalidraw:packages/excalidraw/components/ErrorDialog.tsx",
+      "repo": "excalidraw",
+      "stratum": "PC",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "PascalCase component file in excalidraw's PascalCase components directory."
+      },
+      "rater2": null
+    },
+    {
+      "id": "react-aria:packages/react-aria-components/src/Tree.tsx",
+      "repo": "react-aria",
+      "stratum": "PC",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "PascalCase component file in an all-PascalCase src."
+      },
+      "rater2": null
+    },
+    {
+      "id": "supabase:apps/studio/components/interfaces/TableGridEditor/SidePanelEditor/ActionBar.tsx",
+      "repo": "supabase",
+      "stratum": "PC",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "PascalCase component file like its siblings."
+      },
+      "rater2": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "PascalCase component file, consistent with studio's components."
+      }
+    },
+    {
+      "id": "excalidraw:packages/excalidraw/components/RadioButton.tsx",
+      "repo": "excalidraw",
+      "stratum": "PC",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "PascalCase component file in excalidraw's PascalCase components directory."
+      },
+      "rater2": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Excalidraw components are consistently PascalCase."
+      }
+    },
+    {
+      "id": "react-aria:packages/react-aria-components/src/ColorSlider.tsx",
+      "repo": "react-aria",
+      "stratum": "PC",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "PascalCase component file in an all-PascalCase src."
+      },
+      "rater2": null
+    },
+    {
+      "id": "supabase:apps/studio/components/interfaces/Settings/General/CustomDomainConfig/CustomDomainsConfigureHostname.tsx",
+      "repo": "supabase",
+      "stratum": "PC",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "PascalCase component file like its siblings."
+      },
+      "rater2": null
+    },
+    {
+      "id": "excalidraw:packages/excalidraw/components/BraveMeasureTextError.tsx",
+      "repo": "excalidraw",
+      "stratum": "PC",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "PascalCase component file in excalidraw's PascalCase components directory."
+      },
+      "rater2": null
+    },
+    {
+      "id": "react-aria:packages/react-aria-components/src/Table.tsx",
+      "repo": "react-aria",
+      "stratum": "PC",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "PascalCase component file in an all-PascalCase src."
+      },
+      "rater2": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "PascalCase component file. The public subpath comes from exports/Table.ts."
+      }
+    },
+    {
+      "id": "zod:packages/zod/src/v3/ZodError.ts",
+      "repo": "zod",
+      "stratum": "PO",
+      "rater1": {
+        "worth": "rename",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Only PascalCase source file in zod; siblings are lowercase/kebab (standard-schema.ts) and not published by path."
+      },
+      "rater2": null
+    },
+    {
+      "id": "react-aria:packages/react-aria-components/src/TreeDropTargetDelegate.ts",
+      "repo": "react-aria",
+      "stratum": "PO",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Class named file in an all-PascalCase src."
+      },
+      "rater2": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Named after its class, PascalCase like the rest of src; not a subpath export."
+      }
+    },
+    {
+      "id": "excalidraw:packages/excalidraw/components/DiagramToCodePlugin/DiagramToCodePlugin.tsx",
+      "repo": "excalidraw",
+      "stratum": "PO",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "PascalCase component (returns null) in a PascalCase components tree."
+      },
+      "rater2": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "PascalCase component that matches its folder name, as is usual in Excalidraw."
+      }
+    },
+    {
+      "id": "supabase:apps/studio/components/interfaces/Database/Triggers/TriggersList/TriggerList.utils.ts",
+      "repo": "supabase",
+      "stratum": "PO",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "studio's Component.utils.ts pattern, used across the repo."
+      },
+      "rater2": null
+    },
+    {
+      "id": "react-aria:packages/react-aria-components/src/TableLayout.ts",
+      "repo": "react-aria",
+      "stratum": "PO",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Class named file in an all-PascalCase src."
+      },
+      "rater2": null
+    },
+    {
+      "id": "excalidraw:packages/excalidraw/components/App.selectionTool.ts",
+      "repo": "excalidraw",
+      "stratum": "PO",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "wrong-other",
+        "notes": "One of the App.<feature>.ts family; oxlint's app.selectionTool.ts leaves the camelCase segment (biome gives no name)."
+      },
+      "rater2": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "wrong-other",
+        "notes": "Part of the consistent App.<feature>.ts split. Oxlint's app.selectionTool.ts only lowercases App, so it is still not kebab-case and breaks the grouping. Biome names nothing."
+      }
+    },
+    {
+      "id": "supabase:apps/studio/components/interfaces/Account/AccessTokens/AccessToken.roles.ts",
+      "repo": "supabase",
+      "stratum": "PO",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "AccessToken.<part>.ts family fills the directory; studio-wide pattern."
+      },
+      "rater2": null
+    },
+    {
+      "id": "react-aria:packages/react-aria-components/src/GridLayout.ts",
+      "repo": "react-aria",
+      "stratum": "PO",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Class named file in an all-PascalCase src."
+      },
+      "rater2": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Named after its GridLayout class, PascalCase like the rest of src."
+      }
+    },
+    {
+      "id": "excalidraw:packages/excalidraw/components/App.modifiers.ts",
+      "repo": "excalidraw",
+      "stratum": "PO",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "One of the App.<feature>.ts family split out of App.tsx."
+      },
+      "rater2": null
+    },
+    {
+      "id": "supabase:apps/studio/components/layouts/ObservabilityLayout/ObservabilityMenu.utils.tsx",
+      "repo": "supabase",
+      "stratum": "PO",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "studio's Component.utils pattern next to ObservabilityMenu.tsx."
+      },
+      "rater2": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Follows studio's Component.utils.tsx pattern (its test file and siblings match)."
+      }
+    },
+    {
+      "id": "astro:packages/astro/src/assets/utils/queryParams.ts",
+      "repo": "astro",
+      "stratum": "CM",
+      "rater1": {
+        "worth": "rename",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "camelCase pocket (dir also has kebab deterministic-string.ts) in a kebab-case repo."
+      },
+      "rater2": null
+    },
+    {
+      "id": "zod:packages/zod/src/v3/helpers/parseUtil.ts",
+      "repo": "zod",
+      "stratum": "CM",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Whole v3/helpers directory is camelCase (legacy; v4 uses kebab)."
+      },
+      "rater2": null
+    },
+    {
+      "id": "excalidraw:packages/excalidraw/components/ColorPicker/colorTopPicksDnD.ts",
+      "repo": "excalidraw",
+      "stratum": "CM",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "wrong-acronym",
+        "notes": "Non-component modules are camelCase in excalidraw (colorPickerUtils.ts); dn-d splits DnD."
+      },
+      "rater2": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "wrong-acronym",
+        "notes": "A camelCase non-component module like its siblings colorPickerUtils.ts and keyboardNavHandlers.ts. dn-d splits DnD."
+      }
+    },
+    {
+      "id": "react-aria:packages/react-aria-components/src/useDragAndDrop.tsx",
+      "repo": "react-aria",
+      "stratum": "CM",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Hook files are named useX, as exports/ also shows (useDrag, useDrop, useListData)."
+      },
+      "rater2": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Hook file named after the hook (useX), like useDrag and useDrop. The public subpath comes from exports/useDragAndDrop.ts."
+      }
+    },
+    {
+      "id": "next.js:packages/next/src/build/webpack/plugins/wellknown-errors-plugin/parseNextAppLoaderError.ts",
+      "repo": "next.js",
+      "stratum": "CM",
+      "rater1": {
+        "worth": "rename",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "camelCase pocket (dir already has a kebab file) in a mostly kebab-case repo."
+      },
+      "rater2": null
+    },
+    {
+      "id": "trpc:packages/server/src/unstable-core-do-not-import/rootConfig.ts",
+      "repo": "trpc",
+      "stratum": "CM",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "trpc source is camelCase; directory is all camelCase."
+      },
+      "rater2": null
+    },
+    {
+      "id": "vscode:src/vs/editor/common/model/indentationGuesser.ts",
+      "repo": "vscode",
+      "stratum": "CM",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "vscode source is camelCase throughout."
+      },
+      "rater2": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "VS Code is camelCase throughout, as is this dir."
+      }
+    },
+    {
+      "id": "supabase:apps/studio/components/layouts/Navigation/FloatingMobileToolbar/useFloatingToolbarSheet.tsx",
+      "repo": "supabase",
+      "stratum": "CM",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Hook files are useX camelCase, like its useFloatingToolbar* siblings."
+      },
+      "rater2": null
+    },
+    {
+      "id": "vite:packages/vite/src/node/server/transformRequest.ts",
+      "repo": "vite",
+      "stratum": "CM",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Vite source is camelCase throughout."
+      },
+      "rater2": null
+    },
+    {
+      "id": "astro:packages/astro/src/core/middleware/defineMiddleware.ts",
+      "repo": "astro",
+      "stratum": "CM",
+      "rater1": {
+        "worth": "rename",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Directory mixes kebab and camel; the repo is kebab-case."
+      },
+      "rater2": {
+        "worth": "rename",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Astro src is mostly kebab-case (astro-middleware.ts and noop-middleware.ts sit in the same dir). Internal: the public API is the astro/middleware index."
+      }
+    },
+    {
+      "id": "zod:packages/zod/src/v3/helpers/enumUtil.ts",
+      "repo": "zod",
+      "stratum": "CM",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Whole v3/helpers directory is camelCase (legacy; v4 uses kebab)."
+      },
+      "rater2": null
+    },
+    {
+      "id": "excalidraw:packages/excalidraw/components/TopPicksDnD/topPicksDnD.tsx",
+      "repo": "excalidraw",
+      "stratum": "CM",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "wrong-acronym",
+        "notes": "Hook module named camelCase as excalidraw does for non-component files; dn-d splits DnD."
+      },
+      "rater2": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "wrong-acronym",
+        "notes": "A camelCase hook module (useTopPicksDnD), following Excalidraw's naming for non-component modules. dn-d splits DnD."
+      }
+    },
+    {
+      "id": "next.js:packages/next/src/build/webpack/plugins/wellknown-errors-plugin/parseNextInvalidImportError.ts",
+      "repo": "next.js",
+      "stratum": "CM",
+      "rater1": {
+        "worth": "rename",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "camelCase pocket (dir already has a kebab file) in a mostly kebab-case repo."
+      },
+      "rater2": null
+    },
+    {
+      "id": "trpc:packages/client/src/links/internals/httpUtils.ts",
+      "repo": "trpc",
+      "stratum": "CM",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "trpc source is camelCase; directory is all camelCase."
+      },
+      "rater2": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "The dir and tRPC's client src are camelCase; an internal module."
+      }
+    },
+    {
+      "id": "next.js:packages/next/src/client/request/params.browser.dev.ts",
+      "repo": "next.js",
+      "stratum": "OT",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "none",
+        "notes": "Only github reports the extra dot segments; .browser.dev/.prod variants are the directory's deliberate pattern."
+      },
+      "rater2": null
+    },
+    {
+      "id": "supabase:apps/studio/components/interfaces/Database/Backups/PITR/PITR.utils.ts",
+      "repo": "supabase",
+      "stratum": "OT",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "studio's Component.utils.ts pattern beside PITR.types.ts."
+      },
+      "rater2": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Follows the dir's PITR.types/PITR.utils pattern; pitr keeps the acronym whole."
+      }
+    },
+    {
+      "id": "shadcn:apps/v4/registry/new-york-v4/ui/_registry.ts",
+      "repo": "shadcn",
+      "stratum": "OT",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "none",
+        "notes": "Every registry subdirectory has an _registry.ts manifest; only github reports the underscore, with no name."
+      },
+      "rater2": null
+    },
+    {
+      "id": "excalidraw:packages/excalidraw/components/Sidebar/siderbar.test.helpers.tsx",
+      "repo": "excalidraw",
+      "stratum": "OT",
+      "rater1": {
+        "worth": "public",
+        "publicName": "tool-lookup",
+        "suggestion": "none",
+        "notes": "The excalidraw tsconfig excludes **/*.test.*, so the .test. segment github rejects keeps it out of the build; 'siderbar' typo aside."
+      },
+      "rater2": {
+        "worth": "rename",
+        "publicName": "none",
+        "suggestion": "none",
+        "notes": "A misspelled one-off double-suffix helper with no convention behind it, imported by two tests. Only the GitHub regex reports it (the extra dot), with no suggested name."
+      }
+    },
+    {
+      "id": "next.js:packages/next/src/client/request/search-params.browser.dev.ts",
+      "repo": "next.js",
+      "stratum": "OT",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "none",
+        "notes": "Only github reports the extra dot segments; .browser.dev/.prod variants are the directory's deliberate pattern."
+      },
+      "rater2": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "none",
+        "notes": "The dir consistently uses <name>.browser.dev/prod.ts variants, required by path from search-params.browser.ts. Only the GitHub regex reports it (the extra dot)."
+      }
+    },
+    {
+      "id": "supabase:apps/studio/components/interfaces/Organization/Documents/HIPAA.tsx",
+      "repo": "supabase",
+      "stratum": "OT",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Component named HIPAA, PascalCase-after-component like DPA, SOC2, TIA beside it."
+      },
+      "rater2": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Acronym-named PascalCase components (DPA, SOC2, TIA) in this dir; hipaa.tsx keeps the acronym whole."
+      }
+    },
+    {
+      "id": "shadcn:apps/v4/registry/new-york-v4/blocks/_registry.ts",
+      "repo": "shadcn",
+      "stratum": "OT",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "none",
+        "notes": "Every registry subdirectory has an _registry.ts manifest; only github reports the underscore, with no name."
+      },
+      "rater2": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "none",
+        "notes": "The same _registry.ts sits in every new-york-v4 registry folder and is imported by registry.ts; the underscore sets it apart from the item dirs. Only the GitHub regex reports it."
+      }
+    },
+    {
+      "id": "excalidraw:packages/excalidraw/context/ui-appState.ts",
+      "repo": "excalidraw",
+      "stratum": "OT",
+      "rater1": {
+        "worth": "rename",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Mixed kebab/camel one-off with no convention behind it; ui-app-state is consistent."
+      },
+      "rater2": null
+    },
+    {
+      "id": "next.js:packages/next/src/client/request/search-params.browser.prod.ts",
+      "repo": "next.js",
+      "stratum": "OT",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "none",
+        "notes": "Only github reports the extra dot segments; .browser.dev/.prod variants are the directory's deliberate pattern."
+      },
+      "rater2": null
+    },
+    {
+      "id": "supabase:apps/studio/components/interfaces/Database/Backups/PITR/PITR.types.ts",
+      "repo": "supabase",
+      "stratum": "OT",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "studio's Component.types.ts pattern beside PITR.utils.ts."
+      },
+      "rater2": null
+    },
+    {
+      "id": "next.js:packages/next/src/client/request/params.browser.prod.ts",
+      "repo": "next.js",
+      "stratum": "OT",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "none",
+        "notes": "Only github reports the extra dot segments; .browser.dev/.prod variants are the directory's deliberate pattern."
+      },
+      "rater2": null
+    },
+    {
+      "id": "supabase:apps/studio/components/interfaces/Organization/Documents/DPA.tsx",
+      "repo": "supabase",
+      "stratum": "OT",
+      "rater1": {
+        "worth": "convention",
+        "publicName": "none",
+        "suggestion": "right",
+        "notes": "Component named DPA, PascalCase-after-component like HIPAA, SOC2, TIA beside it."
+      },
+      "rater2": null
+    }
+  ],
+  "note": "Rater 1, a separate subagent, labelled all items from the worksheet with the automatic facts (importers, mocks, globs, text mentions, route, package entry, the repo's case classes). Rater 2, another subagent working blind (the path, the reports, the directory listing and the file's first lines; both could read the clone), labelled the subset. Shares are rater 1's, weighted by each stratum's population (sample.json).",
+  "shares": {
+    "worth": {
+      "byStratum": {
+        "RT": {
+          "rename": 1,
+          "public": 7
+        },
+        "EN": {
+          "public": 5,
+          "rename": 1,
+          "convention": 2
+        },
+        "AC": {
+          "convention": 9,
+          "rename": 3
+        },
+        "PC": {
+          "convention": 15,
+          "rename": 1
+        },
+        "PO": {
+          "rename": 1,
+          "convention": 9
+        },
+        "CM": {
+          "rename": 4,
+          "convention": 10
+        },
+        "OT": {
+          "convention": 10,
+          "public": 1,
+          "rename": 1
+        }
+      },
+      "unweighted": {
+        "convention": 55,
+        "public": 13,
+        "rename": 12
+      },
+      "weighted": {
+        "rename": 12.3,
+        "public": 0.8,
+        "convention": 87
+      }
+    },
+    "publicName": {
+      "byStratum": {
+        "RT": {
+          "none": 1,
+          "url": 7
+        },
+        "EN": {
+          "package-path": 3,
+          "standard-name": 2,
+          "none": 3
+        },
+        "AC": {
+          "none": 12
+        },
+        "PC": {
+          "none": 16
+        },
+        "PO": {
+          "none": 10
+        },
+        "CM": {
+          "none": 14
+        },
+        "OT": {
+          "none": 11,
+          "tool-lookup": 1
+        }
+      },
+      "unweighted": {
+        "none": 67,
+        "url": 7,
+        "package-path": 3,
+        "standard-name": 2,
+        "tool-lookup": 1
+      },
+      "weighted": {
+        "none": 99.2,
+        "url": 0.3,
+        "package-path": 0.2,
+        "standard-name": 0.2,
+        "tool-lookup": 0
+      }
+    },
+    "suggestion": {
+      "byStratum": {
+        "RT": {
+          "right": 1,
+          "wrong-route": 6,
+          "none": 1
+        },
+        "EN": {
+          "right": 6,
+          "wrong-other": 2
+        },
+        "AC": {
+          "right": 10,
+          "wrong-digits": 1,
+          "wrong-acronym": 1
+        },
+        "PC": {
+          "right": 16
+        },
+        "PO": {
+          "right": 9,
+          "wrong-other": 1
+        },
+        "CM": {
+          "right": 12,
+          "wrong-acronym": 2
+        },
+        "OT": {
+          "none": 7,
+          "right": 5
+        }
+      },
+      "unweighted": {
+        "right": 59,
+        "none": 8,
+        "wrong-route": 6,
+        "wrong-other": 3,
+        "wrong-acronym": 3,
+        "wrong-digits": 1
+      },
+      "weighted": {
+        "right": 94.1,
+        "wrong-route": 0.3,
+        "none": 0.3,
+        "wrong-other": 1.5,
+        "wrong-digits": 0.4,
+        "wrong-acronym": 3.3
+      }
+    }
+  },
+  "strata": {
+    "PC": 1850,
+    "CM": 618,
+    "PO": 432,
+    "AC": 164,
+    "EN": 19,
+    "OT": 15,
+    "RT": 12
+  }
+}

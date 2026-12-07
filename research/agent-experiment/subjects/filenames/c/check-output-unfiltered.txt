@@ -1,0 +1,196 @@
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 22ms on 2 files using 10 threads.
+
+  x unicorn(filename-case): Filename should be in kebab-case
+   ,-[src/v4/locales/fr-CA.ts:1:1]
+ 1 | /*
+   : ^
+ 2 |  * Source:    colinhacks/zod — packages/zod/src/v4/locales/fr-CA.ts (whole file)
+   `----
+  help: Rename the file to 'fr-ca.ts'
+
+  x eslint(func-style): Expected a function expression.
+    ,-[src/v4/locales/fr-CA.ts:20:3]
+ 19 |     
+ 20 | ,->   function getSizing(origin: string): { unit: string; verb: string } | null {
+ 21 | |       return Sizable[origin] ?? null;
+ 22 | `->   }
+ 23 |     
+    `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+  x typescript(ban-types): Prefer explicitly define the object shape
+    ,-[src/v4/locales/fr-CA.ts:25:42]
+ 24 |   const FormatDictionary: Partial<
+ 25 |     Record<$ZodStringFormats | (string & {}), string>
+    :                                          ^^
+ 26 |   > = {
+    `----
+  help: This type means "any non-nullish value", which is slightly better than 'unknown', but it's still a broad type
+
+  x typescript(ban-types): Prefer explicitly define the object shape
+    ,-[src/v4/locales/fr-CA.ts:62:55]
+ 61 |   const TypeDictionary: Partial<
+ 62 |     Record<errors.$ZodInvalidTypeExpected | (string & {}), string>
+    :                                                       ^^
+ 63 |   > = {
+    `----
+  help: This type means "any non-nullish value", which is slightly better than 'unknown', but it's still a broad type
+
+  x eslint(complexity): function has a complexity of 28. Maximum allowed is 20.
+     ,-[src/v4/locales/fr-CA.ts:67:10]
+  66 |     
+  67 | ,->   return (issue) => {
+  68 | |       switch (issue.code) {
+  69 | |         case "invalid_type": {
+  70 | |           const expected = TypeDictionary[issue.expected] ?? issue.expected;
+  71 | |           const receivedType = util.parsedType(issue.input);
+ ... : |   
+ 132 | |         default: {
+ 133 | |           return `Entrée invalide`;
+ 134 | |         }
+ 135 | |       }
+ 136 | `->   };
+ 137 |     };
+     `----
+
+  x eslint(require-unicode-regexp): Use the 'u' flag.
+    ,-[src/v4/locales/fr-CA.ts:73:13]
+ 72 |         const received = TypeDictionary[receivedType] ?? receivedType;
+ 73 |         if (/^[A-Z]/.test(issue.expected)) {
+    :             ^^^^^^^^
+ 74 |           return `Entrée invalide : attendu instanceof ${issue.expected}, reçu ${received}`;
+    `----
+  help: Add the 'u' flag.
+  note: The 'u' and 'v' flags enable Unicode-aware regular expression behavior and stricter pattern parsing.
+
+  x unicorn(no-anonymous-default-export): This function default export is missing a name
+     ,-[src/v4/locales/fr-CA.ts:139:16]
+ 138 |     
+ 139 | ,-> export default function (): { localeError: errors.$ZodErrorMap } {
+ 140 | |     return {
+ 141 | |       localeError: error(),
+ 142 | |     };
+ 143 | `-> }
+     `----
+
+  x eslint(func-names): Unexpected unnamed function.
+     ,-[src/v4/locales/fr-CA.ts:139:16]
+ 138 | 
+ 139 | export default function (): { localeError: errors.$ZodErrorMap } {
+     :                ^^^^^^^^^
+ 140 |   return {
+     `----
+  help: Consider giving this function expression a name.
+
+  x eslint(no-inline-comments): Unexpected comment inline with code
+    ,-[src/v4/locales/pt-BR.ts:97:63]
+ 96 |     nonoptional: { name: "valor não opcional", articles: Gender.masculine },
+ 97 |     nan: { name: 'valor "NaN"', articles: Gender.masculine }, // Compatibility: "nan" -> "NaN" for display
+    :                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 98 |     function: { name: "função", articles: Gender.feminine },
+    `----
+  help: Move the comment to a separate line
+
+  x unicorn(filename-case): Filename should be in kebab-case
+   ,-[src/v4/locales/pt-BR.ts:1:1]
+ 1 | /*
+   : ^
+ 2 |  * Source:    colinhacks/zod — packages/zod/src/v4/locales/pt-BR.ts (whole file)
+   `----
+  help: Rename the file to 'pt-br.ts'
+
+  x eslint(func-style): Expected a function expression.
+    ,-[src/v4/locales/pt-BR.ts:21:3]
+ 20 |     
+ 21 | ,->   function getSizing(origin: string): { unit: string } | null {
+ 22 | |       return Sizable[origin] ?? null;
+ 23 | `->   }
+ 24 |     
+    `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+  x typescript(ban-types): Prefer explicitly define the object shape
+    ,-[src/v4/locales/pt-BR.ts:26:42]
+ 25 |   const FormatDictionary: Partial<
+ 26 |     Record<$ZodStringFormats | (string & {}), string>
+    :                                          ^^
+ 27 |   > = {
+    `----
+  help: This type means "any non-nullish value", which is slightly better than 'unknown', but it's still a broad type
+
+  x typescript(ban-types): Prefer explicitly define the object shape
+    ,-[src/v4/locales/pt-BR.ts:74:50]
+ 73 |     Record<
+ 74 |       errors.$ZodInvalidTypeExpected | (string & {}),
+    :                                                  ^^
+ 75 |       { name: string; articles: Articles }
+    `----
+  help: This type means "any non-nullish value", which is slightly better than 'unknown', but it's still a broad type
+
+  x eslint(func-style): Expected a function expression.
+     ,-[src/v4/locales/pt-BR.ts:101:3]
+ 100 |     
+ 101 | ,->   function translateOriginWithArticle(
+ 102 | |       type: $ZodInvalidTypeExpected | (string & {}),
+ 103 | |       articleType: "definite" | "indefinite"
+ 104 | |     ): string {
+ 105 | |       const translatedValue = TypeDictionary[type] ?? {
+ 106 | |         name: `valor "${type}"`,
+ 107 | |         articles: Gender.masculine,
+ 108 | |       };
+ 109 | |       return `${translatedValue.articles[articleType]} ${translatedValue.name}`;
+ 110 | `->   }
+ 111 |     
+     `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+  x typescript(ban-types): Prefer explicitly define the object shape
+     ,-[src/v4/locales/pt-BR.ts:102:47]
+ 101 |   function translateOriginWithArticle(
+ 102 |     type: $ZodInvalidTypeExpected | (string & {}),
+     :                                               ^^
+ 103 |     articleType: "definite" | "indefinite"
+     `----
+  help: This type means "any non-nullish value", which is slightly better than 'unknown', but it's still a broad type
+
+  x eslint(complexity): function has a complexity of 27. Maximum allowed is 20.
+     ,-[src/v4/locales/pt-BR.ts:112:10]
+ 111 |     
+ 112 | ,->   return (issue) => {
+ 113 | |       switch (issue.code) {
+ 114 | |         case "invalid_type": {
+ 115 | |           const expected = translateOriginWithArticle(
+ 116 | |             issue.expected,
+ ... : |   
+ 187 | |         default: {
+ 188 | |           return `Entrada inválida`;
+ 189 | |         }
+ 190 | |       }
+ 191 | `->   };
+ 192 |     };
+     `----
+
+  x unicorn(no-anonymous-default-export): This function default export is missing a name
+     ,-[src/v4/locales/pt-BR.ts:194:16]
+ 193 |     
+ 194 | ,-> export default function (): { localeError: errors.$ZodErrorMap } {
+ 195 | |     return {
+ 196 | |       localeError: error(),
+ 197 | |     };
+ 198 | `-> }
+     `----
+
+  x eslint(func-names): Unexpected unnamed function.
+     ,-[src/v4/locales/pt-BR.ts:194:16]
+ 193 | 
+ 194 | export default function (): { localeError: errors.$ZodErrorMap } {
+     :                ^^^^^^^^^
+ 195 |   return {
+     `----
+  help: Consider giving this function expression a name.
+
+Found 0 warnings and 18 errors.
+Finished in 30ms on 2 files with 419 rules using 10 threads.

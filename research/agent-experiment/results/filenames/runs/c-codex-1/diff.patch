@@ -1,0 +1,14 @@
+--- a/oxlint.config.ts
++++ b/oxlint.config.ts
+@@ -5,4 +5,11 @@
+   env: core.env,
+   extends: [core],
+   ignorePatterns: core.ignorePatterns,
++  overrides: [
++    {
++      // These public module paths use the locale tags' uppercase region codes.
++      files: ["src/v4/locales/fr-CA.ts", "src/v4/locales/pt-BR.ts"],
++      rules: { "unicorn/filename-case": "off" },
++    },
++  ],
+ });

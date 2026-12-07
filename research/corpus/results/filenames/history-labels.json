@@ -1,0 +1,730 @@
+{
+  "fields": {
+    "fixes": "optional: the commit whose fallout this commit repairs",
+    "followUp": "a later mainline commit that fixed fallout from this one ({sha, link, note}), or null",
+    "how": "for renames: one-commit, two-step (through an intermediate name) or git-mv-unknown (steps can't be seen); null for unrelated commits. For squash merges, the PR's own commits were read with the GitHub API where the rename is case-only",
+    "kind": "case-only-rename, convention-migration, case-mismatch-fix, rename-other or unrelated",
+    "note": "one line, from the commit, its tree and (for squash merges) the PR's commits",
+    "prCommits": "optional: commits inside a squash-merged or merged PR that the mainline commit hides, read with `gh api` (GET only)",
+    "quote": "optional: verbatim text from the PR or its review, with a link",
+    "reversedBy": "optional: a later commit that undid this rename",
+    "trigger": "why the rename was made: verbatim where short, 'Paraphrased: ...' otherwise, 'not stated' when nothing says; null for unrelated commits",
+    "visibleOnMainline": "false when the rename exists only inside the PR and the mainline commit doesn't show it"
+  },
+  "generated": "2026-12-07",
+  "labels": {
+    "zod": {
+      "1ba8ddc8a866e07822b2c3693f5cb591ebac0c5d": {
+        "followUp": {
+          "note": "zh-tw.ts renamed to zh-TW.ts 14 hours later in three commits (d1e0876a97, 494b944bfa, 4e44e61552)",
+          "sha": "4e44e615526fcf83904dbac0f69136bd2b622ba3",
+          "link": "https://github.com/colinhacks/zod/commit/4e44e615526fcf83904dbac0f69136bd2b622ba3"
+        },
+        "how": "one-commit",
+        "kind": "convention-migration",
+        "note": "Renames frCA.ts to fr-CA.ts and changes the locales index to import ./zh-TW.js, but zh-tw.ts keeps its name, so the import and the file differ only in case. The next mainline commit is the 3.25.33 version bump (5cb48f7a); what the published package contained wasn't checked",
+        "trigger": "Standardize casing for locales"
+      },
+      "d1e0876a9752862c7f2d0538a161836de6f65817": {
+        "fixes": {
+          "link": "https://github.com/colinhacks/zod/commit/1ba8ddc8a866e07822b2c3693f5cb591ebac0c5d",
+          "sha": "1ba8ddc8a866e07822b2c3693f5cb591ebac0c5d"
+        },
+        "followUp": null,
+        "how": "two-step",
+        "kind": "case-only-rename",
+        "note": "First step of zh-tw.ts -> zh-tww.ts -> zh-TW.ts (same blob, three commits within three minutes); brings the file in line with the ./zh-TW.js import 1ba8ddc8a8 wrote",
+        "trigger": "not stated"
+      },
+      "494b944bfabd83714beb06794c06ad94b96c5876": {
+        "fixes": {
+          "link": "https://github.com/colinhacks/zod/commit/1ba8ddc8a866e07822b2c3693f5cb591ebac0c5d",
+          "sha": "1ba8ddc8a866e07822b2c3693f5cb591ebac0c5d"
+        },
+        "followUp": null,
+        "how": "two-step",
+        "kind": "case-only-rename",
+        "note": "Middle step: deletes zh-tww.ts; until the next commit the index imports ./zh-TW.js and no zh-TW file exists",
+        "trigger": "not stated"
+      },
+      "4e44e615526fcf83904dbac0f69136bd2b622ba3": {
+        "fixes": {
+          "link": "https://github.com/colinhacks/zod/commit/1ba8ddc8a866e07822b2c3693f5cb591ebac0c5d",
+          "sha": "1ba8ddc8a866e07822b2c3693f5cb591ebac0c5d"
+        },
+        "followUp": null,
+        "how": "two-step",
+        "kind": "case-only-rename",
+        "note": "Last step: adds zh-TW.ts with the blob zh-tw.ts had, so the import and the file name match again",
+        "trigger": "not stated"
+      },
+      "1e5b29e1e19c43e325a7b092d18101d254399132": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "'Cannot find module' is a missing @jest/globals type declaration in tests, not a file-name case problem",
+        "trigger": null
+      },
+      "c6bc80de5091c634a371cc81877df816a269e965": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "ULID string validation made case-insensitive (data, not file names)",
+        "trigger": null
+      },
+      "85928549a7c2aff851d8625588ed7aa2e394831f": {
+        "followUp": null,
+        "how": "one-commit",
+        "kind": "rename-other",
+        "note": "Zod 4 squash merge: 84 files deleted under src/ and 231 added under packages/zod/src (the v3 copy plus v4). The moves also edited the files, so the script paired none of them; the keyword hits are in the titles of PRs merged into the branch",
+        "trigger": "not stated"
+      }
+    },
+    "hono": {
+      "f9fa20062b6d00724674b53bcaf1526014f1ce34": {
+        "followUp": null,
+        "how": "one-commit",
+        "kind": "convention-migration",
+        "note": "Two files: src/middleware/poweredBy/poweredBy.ts and its test move to powered-by/powered-by.ts. The other middleware directories then were basic-auth and logger",
+        "trigger": "not stated"
+      },
+      "8627010094eae1122d703b293f5629acf1b3632f": {
+        "followUp": null,
+        "how": "one-commit",
+        "kind": "rename-other",
+        "note": "Moves the validator's rule and sanitizer files from src/middleware/validator to src/validator; names unchanged",
+        "trigger": "not stated"
+      },
+      "f356702efc0ebba06d38b9bfd46223e910209180": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "HTTP If-None-Match handling; 'case-insensitive' is about header values",
+        "trigger": null
+      },
+      "a1c7144d26bf1a13a2678f8ff031e4244e51d833": {
+        "followUp": null,
+        "how": "one-commit",
+        "kind": "rename-other",
+        "note": "src/utils/cloudflare.ts moves to src/adapter/cloudflare-workers/utils.ts",
+        "trigger": "not stated"
+      },
+      "0c405b9a3a6310acc9cc1bd95ab60cee2e3d96ba": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "HTTP header keys in the proxy helper",
+        "trigger": null
+      },
+      "3aa2f9ae0957b4466a6d84978aba36f1e5677f25": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Bearer auth scheme matching",
+        "trigger": null
+      },
+      "f0ed2465913f2a89ebdf65cc54d6254915fc3ff6": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Accept-Encoding parsing",
+        "trigger": null
+      },
+      "b20d4225c9aa9e615717ca74e437852cc9fd5b94": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Content-Type media type matching",
+        "trigger": null
+      },
+      "a48c8bf248eec5c2ecd468be5054c0d260a0dbfe": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Cache-Control directive names",
+        "trigger": null
+      },
+      "fb9d7bf8fb0dd7b3c92a0c289d5dc685edf5f3a3": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Test for header name case in response helpers",
+        "trigger": null
+      },
+      "65cff90e152dbbbcdde2808af15b48344676edfe": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Accept header q parameter",
+        "trigger": null
+      },
+      "f5a53463ad2ff791fc02418b645750ce75a260ad": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Media type and language tag matching in accepts()",
+        "trigger": null
+      }
+    },
+    "trpc": {
+      "20790831190f0d43ccca81684257250cff628774": {
+        "followUp": null,
+        "how": "one-commit",
+        "kind": "case-only-rename",
+        "note": "Merge of the next branch into main, bringing #1924, which added unicorn/filename-case for camelCase. Inside that PR the first commit changed imports to the camelCase names but left four PascalCase files with their old names; a later PR commit renamed them with git mv",
+        "prCommits": [
+          {
+            "link": "https://github.com/trpc/trpc/pull/1924/commits/429b90df4e3ab8ab0d8a0ba5bcc6e59facac56a4",
+            "sha": "429b90df4e3ab8ab0d8a0ba5bcc6e59facac56a4",
+            "subject": "chore(lint): enforce camel-case filenames",
+            "what": "adds the rule; edits imports to ./responseMeta and ../internals/baseHandlerOptions; renames the files whose separators changed (router-meta.test.ts -> routerMeta.test.ts) but not the four case-only ones"
+          },
+          {
+            "link": "https://github.com/trpc/trpc/pull/1924/commits/b19e09b37ce40e082d184e2f66d1ebafe6c6bba0",
+            "sha": "b19e09b37ce40e082d184e2f66d1ebafe6c6bba0",
+            "subject": "Manually do git mv because windows is stupid",
+            "what": "renames LegacyRouter.ts, ResponseMeta.ts, BaseHandlerOptions.ts and OnErrorFunction.ts to camelCase"
+          }
+        ],
+        "quote": {
+          "by": "Misha Kaletsky, the PR's author",
+          "link": "https://github.com/trpc/trpc/pull/1924",
+          "text": "Minor thing: I noticed a comment about filename casing in another PR. As this repo gets more contributors, thought it might help to reduce noise on pull requests by enforcing conventions at lint-time so people see early."
+        },
+        "trigger": "chore(lint): enforce camel-case filenames (#1924)"
+      },
+      "9347d26f4d22c0871747874b4f49309890f90c5d": {
+        "followUp": null,
+        "how": "one-commit",
+        "kind": "rename-other",
+        "note": "HTTP internals refactor; invert.ts moves up a directory. 'Make naming consistent of `HTTP` rather than `Http` everywhere' is about identifiers; no file changes case",
+        "trigger": "not stated"
+      },
+      "662d64b0e8c14e9c91a7b51d9a73529451e81577": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "'casing' matched inside 'showcasing' in the PR description",
+        "trigger": null
+      }
+    },
+    "vite": {
+      "59c1ab187d295ccecea444fbdd3f863478712158": {
+        "followUp": null,
+        "how": "one-commit",
+        "kind": "rename-other",
+        "note": "src/node/resolveVue.ts -> vueResolver.ts",
+        "trigger": "not stated"
+      },
+      "1a9b321c744b830fe8eb3275c4150eb763d9ba76": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Product behaviour: the optimizer lowercased resolved entry paths before using them, which broke on case-sensitive file systems; now only the lookup key is lowercased",
+        "trigger": null
+      },
+      "9925d86d3f3e5a4c1b930e771726d207972a52b5": {
+        "followUp": null,
+        "how": "one-commit",
+        "kind": "rename-other",
+        "note": "Typo in a file name: importAnaysisBuild.ts -> importAnalysisBuild.ts",
+        "trigger": "chore: fix file name"
+      },
+      "c1368c34e5e1e472df36449c9ee5c72072aa64f5": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Product behaviour: the dev and preview servers serve static assets case-sensitively (closes vitejs/vite#9260)",
+        "trigger": null
+      },
+      "89be67de47ae864d646ebeb7bdf5ef8bb8fcc7e1": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Product behaviour: server.fs.deny matching on case-insensitive file systems",
+        "trigger": null
+      },
+      "cbdab1d6a30e07263ec51b2ca042369e736adec6": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Product behaviour: default asset extensions matched case-insensitively",
+        "trigger": null
+      },
+      "7796aded764bca987abfec8ab0ad0438c5a5e7eb": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "CLI keyboard shortcuts",
+        "trigger": null
+      }
+    },
+    "astro": {
+      "0b16b2ddd0e3f0bf9ac74d7c801c9f09dbd40a1a": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Doctype matching in the compiler",
+        "trigger": null
+      },
+      "0ce86dfdf3468a45e3f0a083ed41a5191e75f914": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "'special casing' in CSS build code",
+        "trigger": null
+      },
+      "16d532fe1772a2c0880beda0f49883efb2469e44": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "HTML/SVG attribute name case",
+        "trigger": null
+      },
+      "23fceb93ac14a34b3fabc3107922428e7de4b627": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Product behaviour: case sensitivity in injected route collision detection",
+        "trigger": null
+      },
+      "d54cbe41349e55f8544212ad9320705f07325920": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "The PR's 'Casing' commit (57cc3847d1) changes text in a test fixture",
+        "trigger": null
+      },
+      "7f7a7f1aeaec6b327ae0e5e7470a4f46174bf8ae": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "API route method export casing (GET vs get)",
+        "trigger": null
+      },
+      "37e1018b0d0d9459c5ad8b5049d4926ea461ea59": {
+        "followUp": null,
+        "how": "one-commit",
+        "kind": "rename-other",
+        "note": "dev-overlay/plugins -> dev-toolbar/apps",
+        "trigger": "Rename every internal reference of overlay/plugins to toolbar/apps"
+      },
+      "e556151603a2f0173059d0f98fdcbec0610b48ff": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "'special-casing' of the /_image route",
+        "trigger": null
+      },
+      "2e53b5fff6d292b7acdf8c30a6ecf5e5696846a1": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "'add casing check' is a PR commit in CSRF origin-check code; nothing renamed",
+        "trigger": null
+      },
+      "6414732a12a4dff3da224dfda56f0e26db0c98c4": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Spelling fixes in comments and strings",
+        "trigger": null
+      },
+      "606c37b886a9e25170ba82634cc81a8a775e8ac6": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Product behaviour: dynamic route param names keep their case",
+        "trigger": null
+      }
+    },
+    "excalidraw": {
+      "325d1bec91a04eea84d8ebdff388c15f8547de1a": {
+        "followUp": null,
+        "how": "one-commit",
+        "kind": "case-only-rename",
+        "note": "Extension case only: src/packages/excalidraw/CHANGELOG.MD -> CHANGELOG.md, in one PR commit (8f4e5af4f5). The PR body lists the rename without a reason",
+        "trigger": "not stated"
+      },
+      "f0458cc216ceabb6f0f202c78aec5729d01883da": {
+        "followUp": null,
+        "how": "one-commit",
+        "kind": "case-only-rename",
+        "note": "packages/element/src/Shape.ts -> shape.ts inside a geometry fix, in one PR commit (d6d3482101 'refactor'); its siblings there are camelCase or lowercase (binding.ts, elbowArrow.ts)",
+        "trigger": "not stated"
+      },
+      "339d3c373314d6b6bd0093949215ca00c1fb0c89": {
+        "followUp": null,
+        "how": "one-commit",
+        "kind": "case-only-rename",
+        "note": "MobileToolBar.tsx and .scss -> MobileToolbar.*, in one PR commit (80c2641f2c, 'rename `MobileToolBar` -> `MobileToolbar`') of a toolbar rewrite",
+        "trigger": "not stated"
+      },
+      "6b3dee67779157e66705ee884b684730848ac67f": {
+        "followUp": null,
+        "how": "one-commit",
+        "kind": "convention-migration",
+        "note": "11 locale files from language codes to language-REGION codes (de.json -> de-DE.json) in a Crowdin translation sync",
+        "trigger": "not stated"
+      },
+      "7522c48453671b1916a0863c8380b1a27509a36f": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Tool keyboard shortcuts",
+        "trigger": null
+      },
+      "a90ca5eb84e6c2e9b49fb80177d7a7372cc2a20d": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Shortcut text replacement",
+        "trigger": null
+      },
+      "84d1d9993cb3bcc97ac8c244db16b680fab50c03": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "'align casing & tweaks' is a PR commit; nothing in scope renamed",
+        "trigger": null
+      },
+      "9d04479f98fca7a322f55961f438aa756909b491": {
+        "followUp": null,
+        "how": "one-commit",
+        "kind": "convention-migration",
+        "note": "One directory: src/components/mainMenu -> main-menu (the message calls it MainMenu). The files inside keep PascalCase names (MainMenu.tsx)",
+        "trigger": "not stated"
+      },
+      "3ea07076ada5cc9a441919de2313c82de7ec006c": {
+        "followUp": null,
+        "how": "one-commit",
+        "kind": "rename-other",
+        "note": "Extension change: example/initialData.js -> initialData.tsx",
+        "trigger": "not stated"
+      },
+      "c10499eebb6267f24c056a03c5daf436aada0446": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Text tool behaviour",
+        "trigger": null
+      }
+    },
+    "next.js": {
+      "cec42760cb1b927aaf53a3c6959ec5d07200e6ce": {
+        "followUp": null,
+        "how": "one-commit",
+        "kind": "convention-migration",
+        "note": "Dev overlay files and directories to kebab-case: 82 renames in scope (55 case-only, most of them directory case; 24 separator changes; 3 moves). Reverses 48b01429a7, which had renamed root-layout-missing-tags-error.tsx to PascalCase four weeks earlier. The PR has one commit",
+        "trigger": "This PR renamed filenames to kebab-case as Git is case insensitive by default, good to change now before marking new overlay stable."
+      },
+      "154268a144dfac40a24f09c6ffc8a2fb48aa50be": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "'Module not found' in Turbopack issue titles",
+        "trigger": null
+      },
+      "156f7860e2fa69e7f20aaf45c7cc1d542c5a50b6": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "'Module not found' error formatting",
+        "trigger": null
+      },
+      "e0399ca6dcf3e897aad378fb512b8180f2210d68": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "ESM externals error",
+        "trigger": null
+      },
+      "a19b3bc6fbd6133137222a73bf68a378446c91e5": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Product behaviour: router cache keys and dynamic param case in URLs",
+        "trigger": null
+      },
+      "c2a132b5a465abc7ce8bd2ae1068519255354699": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Error overlay flash",
+        "trigger": null
+      },
+      "7593039b4c3539bc3c7e81ee51112b48dc985d71": {
+        "followUp": null,
+        "how": "one-commit",
+        "kind": "rename-other",
+        "note": "On mainline, FrameworkIcon.tsx moves into icons/. Inside the PR, component-stack-pseudo-html.tsx was renamed to ComponentStackPseudoHtml.tsx to match its PascalCase siblings, then renamed back 40 minutes later, ten minutes after a review comment asked to keep lowercase-with-dashes names; the squash shows neither",
+        "prCommits": [
+          {
+            "link": "https://github.com/vercel/next.js/pull/62723/commits/3598c0dd45829a7888cd5d2c2363a6ecc9ae8440",
+            "sha": "3598c0dd45829a7888cd5d2c2363a6ecc9ae8440",
+            "subject": "fix(error-overlay): improve a11y, minor refactors",
+            "what": "renames component-stack-pseudo-html.tsx to ComponentStackPseudoHtml.tsx"
+          },
+          {
+            "link": "https://github.com/vercel/next.js/pull/62723/commits/cbb0594cb199b3d3931c0962d4a1d9ca04cc6239",
+            "sha": "cbb0594cb199b3d3931c0962d4a1d9ca04cc6239",
+            "subject": "rename",
+            "what": "renames it back to component-stack-pseudo-html.tsx"
+          }
+        ],
+        "quote": {
+          "by": "a reviewer (huozhi)",
+          "link": "https://github.com/vercel/next.js/pull/62723#discussion_r1508951978",
+          "text": "it was intended to keep filename as lowercase with dashes to avoid the issues of upper/lowercase filename issues. The existing ones are pretty old that remained as camel cases. The new ones like hot-linked-text, app-router are all in lower cases with dash. We should keep this one and also the collapse-icon, and rest we can refactor later when necessary"
+        },
+        "trigger": "use same file conventions with existing files - match file casing"
+      },
+      "9ee7d7f76fd6510f3509cdda9649ea8f493b8b27": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Revert; 'Module not found' quoted from a build error about layers",
+        "trigger": null
+      },
+      "afe4f2fe13490cf2cc6a14bc4b5364ea75659283": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "'Module not found' quoted from a layer error",
+        "trigger": null
+      },
+      "6f0581aff4b56bb0e5870782500d725f7125d6f8": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "HTTP header merging in ImageResponse",
+        "trigger": null
+      },
+      "c4dd90836764dad71087346dbed1beac4e3e4ab1": {
+        "followUp": null,
+        "how": "one-commit",
+        "kind": "rename-other",
+        "note": "terser-webpack-plugin/ -> minify-webpack-plugin/",
+        "trigger": "This also renames the plugin from `TerserPlugin` to just `MinifyPlugin` as terser is not referenced anymore so we should avoid confusion."
+      },
+      "78b73f03e19921cf881868c82dd9fac5e9eea48d": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Identifier casing (pathName -> pathname), not file names",
+        "trigger": null
+      },
+      "c836b8ca064b509003689133ff07d1c867bd7caa": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "'Module not found' in the PR template text; adds a server-external package",
+        "trigger": null
+      },
+      "d07422f931e5c2a784f44931b0107cd0c65ff189": {
+        "followUp": null,
+        "how": "one-commit",
+        "kind": "rename-other",
+        "note": "react-dev-overlay/server/middleware.ts -> middleware-webpack.ts",
+        "trigger": "rename modules for better meaning and searching"
+      },
+      "98dc38552c0abdce6a89ea96c0a9ffbf044012d7": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Locale lowercasing cache",
+        "trigger": null
+      },
+      "48b01429a736af98120fb17096d3aea65241df4b": {
+        "followUp": null,
+        "how": "one-commit",
+        "kind": "convention-migration",
+        "note": "Two files kebab-case -> PascalCase (root-layout-missing-tags-error.tsx -> RootLayoutMissingTagsError.tsx), matching their PascalCase neighbours (BuildError.tsx, Errors.tsx). Reversed by cec42760cb four weeks later",
+        "reversedBy": {
+          "link": "https://github.com/vercel/next.js/commit/cec42760cb1b927aaf53a3c6959ec5d07200e6ce",
+          "sha": "cec42760cb1b927aaf53a3c6959ec5d07200e6ce"
+        },
+        "trigger": "not stated"
+      },
+      "41dbb83f8d031342cb1f69728761d7d1bfa146bc": {
+        "followUp": null,
+        "how": "one-commit",
+        "kind": "rename-other",
+        "note": "react-client-callbacks/app-router.ts and shared.ts get descriptive names",
+        "trigger": "not stated"
+      },
+      "30b8c4f4a198aca068134b05109cd3e65866b08b": {
+        "followUp": null,
+        "how": "one-commit",
+        "kind": "rename-other",
+        "note": "Double extension removed: geist-latin-ext.woff2.woff2 -> geist-latin-ext.woff2",
+        "trigger": "Font file name had two extensions: `.woff2.woff2`."
+      },
+      "7085190f17809be41c497ca5f4bf78bf82b8ce33": {
+        "followUp": null,
+        "how": "one-commit",
+        "kind": "rename-other",
+        "note": "Dev overlay restructure: 69 moves in scope from _experimental/ to ui/ and elsewhere",
+        "trigger": "Paraphrased: move the dev overlay sources out of _experimental/, and add app-/pages- prefixes to tell the two routers' files apart"
+      },
+      "d4fcf46d938339206fb567ffca4258b5132c8b09": {
+        "followUp": null,
+        "how": "one-commit",
+        "kind": "rename-other",
+        "note": "Adds an .external.ts suffix to two modules",
+        "trigger": "mark the shared cache controls as external so it's memory is shared"
+      },
+      "ee284b8ba1d2b4192d9d63cb6162b5c2b8158a0b": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "App router header values defined in lowercase",
+        "trigger": null
+      },
+      "ea5b03bcda7b82f717401bedc43d9714c2bc436f": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Prefetch cache logic",
+        "trigger": null
+      },
+      "52ea3cbabc0fe8e6b8cc8bdcc10843586c49c013": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "'Cannot find module' from stale generated types",
+        "trigger": null
+      },
+      "9857ed1e091cc39eefe2f756ee4ea16789f5ded0": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "CSS side-effect import types",
+        "trigger": null
+      },
+      "d67d0e53ed9c32ad17f3e5ad26102d5f2b70f6d5": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Product behaviour: CSRF origin matching made case-insensitive (DNS names)",
+        "trigger": null
+      },
+      "adcac5dff1967a1cf9798bac54828e46a25bcb7e": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Turbopack issue filtering config",
+        "trigger": null
+      },
+      "e6d27d4ac8741775aec5429188e636a543a52af3": {
+        "followUp": null,
+        "how": "one-commit",
+        "kind": "rename-other",
+        "note": "node-environment-extensions/utils.tsx -> io-utils.tsx",
+        "trigger": "finding the file with sync IO utils is tricky because it is called `utils`. this change gives the file a more clear name."
+      },
+      "7e741b4207d714a94f0e62905f06c460e6ac867a": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "'Module not found' for react/compiler-runtime on React 18",
+        "trigger": null
+      },
+      "65340b27724dc2878e4fcef4b8608ad06e7b4cc8": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "robots.ts directive casing",
+        "trigger": null
+      },
+      "d457e63ed6b0994792a49922a10a9fd93fb5f4a1": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Code frame colours; 'Module not found' in an example",
+        "trigger": null
+      },
+      "3f2cf7e1a024ab0b5a0ee16e02f0a258173947ae": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Product behaviour: Turbopack's import.meta.glob gains a caseSensitive option",
+        "trigger": null
+      },
+      "d0798a041631bb499f150515afd2c921fc362107": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "'Cannot find module' for a runtime file in adapter builds",
+        "trigger": null
+      },
+      "ae0e0a50067296066269d9a482c56f7a2a7c6f7f": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Stale Turbopack manifests; keyword hit in the PR description",
+        "trigger": null
+      },
+      "469a7c55739019c4fd8d5493330c49205b77cf1c": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "NFT metadata; 'case-insensitive' in a type comment",
+        "trigger": null
+      },
+      "445ccb37b14c1368a82db3495a04f4824ffa3dd2": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Product behaviour: _next/data paths matched case-sensitively",
+        "trigger": null
+      },
+      "d8bfc3c994670c367e6e31853b78f42e8b7fba85": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Error stack parsing",
+        "trigger": null
+      }
+    },
+    "vscode": {
+      "ba42f2d6e776411a27156034c2a5ea68bd8b8078": {
+        "followUp": null,
+        "how": "two-step",
+        "kind": "case-only-rename",
+        "note": "Squash merge. Inside the PR the directory model/tokens/treesitter became treeSitter through treeSitterNew, with the imports edited in both steps; the mainline commit only shows the files added under treeSitter",
+        "prCommits": [
+          {
+            "link": "https://github.com/microsoft/vscode/pull/249608/commits/b69dddf46cee76e43332dc8c8cdec4ea9ef0bf43",
+            "sha": "b69dddf46cee76e43332dc8c8cdec4ea9ef0bf43",
+            "subject": "fix casing",
+            "what": "moves four files from tokens/treesitter to tokens/treeSitterNew and edits two imports"
+          },
+          {
+            "link": "https://github.com/microsoft/vscode/pull/249608/commits/855d867135007f1882a6624bfe8f4442e360a3fa",
+            "sha": "855d867135007f1882a6624bfe8f4442e360a3fa",
+            "subject": "fix casing 2",
+            "what": "moves them on to tokens/treeSitter and edits the same two imports"
+          }
+        ],
+        "trigger": "fix casing",
+        "visibleOnMainline": false
+      },
+      "f4fe752985af4088087c145a56e1844e13cf0f9f": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Product behaviour: language association globs matched case-insensitively",
+        "trigger": null
+      },
+      "55e8693bda5031b892ece42bb720c4f923297c92": {
+        "followUp": null,
+        "how": null,
+        "kind": "unrelated",
+        "note": "Editor option for case-sensitive Cmd+D",
+        "trigger": null
+      }
+    }
+  },
+  "rater": "One rater: Claude (claude-opus-5-5), an AI model, labelling every candidate in out/filenames/history-worksheet.md from the commit message, the commit's tree in the history clone and, for squash merges whose message was unclear, the PR's commits, body and review comments read with `gh api` (GET only). Not checked by a second rater. 'Product behaviour' in a note marks commits about how the tool itself treats case in its users' paths, URLs or data."
+}

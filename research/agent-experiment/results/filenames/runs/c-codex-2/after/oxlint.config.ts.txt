@@ -1,0 +1,15 @@
+import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+
+export default defineConfig({
+  env: core.env,
+  extends: [core],
+  ignorePatterns: core.ignorePatterns,
+  overrides: [
+    {
+      // These public locale paths use uppercase BCP 47 region codes.
+      files: ["src/v4/locales/fr-CA.ts", "src/v4/locales/pt-BR.ts"],
+      rules: { "unicorn/filename-case": "off" },
+    },
+  ],
+});

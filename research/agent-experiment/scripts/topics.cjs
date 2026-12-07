@@ -63,6 +63,15 @@
 // exactly as before. A diagnostic's `file` may be absolute, as ESLint's adapter reports it (added
 // with the sort-keys topic): run-one.mjs checks the handoff by the path relative to the run dir and
 // hands the absolute path to `verify`, as Ultracite does; relative paths are used as they are.
+//
+// A topic's own loop (added with the filenames topic, opt-in). A topic that exports
+//   run(ctx)                        lays out the run dir and runs the whole run itself
+// gets run-one.mjs's parts in `ctx` (the subject, agent and ids, the run, staging and result dirs,
+// the agent adapter and its environment, runAgentProcess with Ultracite's timeout and kill grace,
+// lockAll/unlockAll/lockedNow, the session-log finders, prompt.ts's functions and the tree helpers)
+// and writes the run's artifacts. The filenames topic runs arm 1 (every reported file of a project
+// handed over in turn, as runAgentFix does) and arm 2 (one session with a user's request) this way.
+// No earlier topic exports `run`, so their runs are unchanged.
 "use strict";
 
 const { existsSync } = require("node:fs");

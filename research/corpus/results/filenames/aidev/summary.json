@@ -1,0 +1,1640 @@
+{
+  "added": {
+    "design": "random.Random(seed).sample(range(4096), k) gives k three-hex-digit sha prefixes, fetched in that order; each window is every added row of the 11 extensions whose sha is >= the prefix and < the next prefix",
+    "setAside": {
+      "declaration": 81,
+      "node_modules": 163,
+      "generated": 53,
+      "vendored or build output": 165
+    },
+    "invalidPaths": 0,
+    "linted": 12567,
+    "rowsPulled": 14339,
+    "uniqueFiles": 13033,
+    "duplicateRows": 1306,
+    "kept": 12571,
+    "finalDiff": {
+      "not in the final diff": 5999,
+      "added in the final diff": 4180,
+      "no final-diff list": 1716,
+      "not in a capped list": 512,
+      "modified in the final diff": 161,
+      "renamed in the final diff": 3
+    },
+    "prsWithFinalDiffList": 1093,
+    "prsWithCappedList": 62,
+    "windows": [
+      "added-sample: 102 of 171 planned sha windows fetched completely",
+      "pr-files: 81 of 1500 PRs in the seeded subset fetched (time cap)",
+      "pr-files: 2 PRs incomplete (see prFiles.incompletePrs)"
+    ],
+    "all": {
+      "commits": 2068,
+      "files": 12571,
+      "prs": 2001,
+      "repos": 979,
+      "classes": {
+        "single-lower": 4293,
+        "kebab": 3861,
+        "pascal": 2196,
+        "camel": 1480,
+        "snake": 257,
+        "single-cap": 184,
+        "numeric": 179,
+        "mixed": 88,
+        "route-grammar": 27,
+        "screaming": 6
+      },
+      "categories": {
+        "source": 8381,
+        "test": 3449,
+        "config": 358,
+        "fixture or example": 307,
+        "story": 76
+      },
+      "reported": {
+        "oxlint-unicorn": {
+          "n": 4232,
+          "files": 33.7,
+          "perCommit": 32.2,
+          "perRepo": 32.8
+        },
+        "oxlint-github": {
+          "n": 3988,
+          "files": 31.7,
+          "perCommit": 30.3,
+          "perRepo": 29.4
+        },
+        "biome": {
+          "n": 4243,
+          "files": 33.8,
+          "perCommit": 32.3,
+          "perRepo": 33
+        }
+      },
+      "reportedByAny": 4515,
+      "classShares": {
+        "kebab": {
+          "files": 30.7,
+          "perCommit": 37.1,
+          "perRepo": 34.2
+        },
+        "single-lower": {
+          "files": 34.2,
+          "perCommit": 29.9,
+          "perRepo": 32.8
+        },
+        "pascal": {
+          "files": 17.5,
+          "perCommit": 14.1,
+          "perRepo": 15.2
+        },
+        "single-cap": {
+          "files": 1.5,
+          "perCommit": 1.4,
+          "perRepo": 1.7
+        },
+        "camel": {
+          "files": 11.8,
+          "perCommit": 12.3,
+          "perRepo": 11.8
+        },
+        "snake": {
+          "files": 2,
+          "perCommit": 3.7,
+          "perRepo": 3.2
+        },
+        "screaming": {
+          "files": 0,
+          "perCommit": 0.1,
+          "perRepo": 0.1
+        },
+        "mixed": {
+          "files": 0.7,
+          "perCommit": 0.6,
+          "perRepo": 0.7
+        },
+        "route-grammar": {
+          "files": 0.2,
+          "perCommit": 0.1,
+          "perRepo": 0.1
+        }
+      },
+      "byAgent": {
+        "Claude_Code": {
+          "classes": {
+            "single-lower": 2921,
+            "kebab": 2796,
+            "pascal": 1443,
+            "camel": 774,
+            "numeric": 177,
+            "snake": 131,
+            "single-cap": 117,
+            "mixed": 78,
+            "route-grammar": 5,
+            "screaming": 5
+          },
+          "commits": 1252,
+          "files": 8447,
+          "reportedUnicorn": {
+            "n": 2548,
+            "files": 30.2,
+            "perCommit": 29,
+            "perRepo": 32.5
+          },
+          "repos": 595
+        },
+        "Copilot": {
+          "classes": {
+            "single-lower": 597,
+            "kebab": 370,
+            "camel": 326,
+            "pascal": 210,
+            "snake": 107,
+            "single-cap": 33,
+            "route-grammar": 21,
+            "mixed": 5,
+            "numeric": 2,
+            "screaming": 1
+          },
+          "commits": 346,
+          "files": 1672,
+          "reportedUnicorn": {
+            "n": 703,
+            "files": 42,
+            "perCommit": 44.1,
+            "perRepo": 36.5
+          },
+          "repos": 210
+        },
+        "Cursor": {
+          "classes": {
+            "single-lower": 212,
+            "kebab": 178,
+            "pascal": 91,
+            "camel": 84,
+            "single-cap": 11,
+            "snake": 3,
+            "route-grammar": 1,
+            "mixed": 1
+          },
+          "commits": 124,
+          "files": 581,
+          "reportedUnicorn": {
+            "n": 190,
+            "files": 32.7,
+            "perCommit": 34.6,
+            "perRepo": 35
+          },
+          "repos": 84
+        },
+        "Devin": {
+          "classes": {
+            "single-lower": 216,
+            "pascal": 170,
+            "camel": 125,
+            "kebab": 81,
+            "single-cap": 10,
+            "snake": 8
+          },
+          "commits": 83,
+          "files": 610,
+          "reportedUnicorn": {
+            "n": 313,
+            "files": 51.3,
+            "perCommit": 28,
+            "perRepo": 21.7
+          },
+          "repos": 38
+        },
+        "Google_Jules": {
+          "classes": {
+            "snake": 1
+          },
+          "commits": 1,
+          "files": 1,
+          "reportedUnicorn": {
+            "n": 1,
+            "files": 100,
+            "perCommit": 100,
+            "perRepo": 100
+          },
+          "repos": 1
+        },
+        "OpenAI_Codex": {
+          "classes": {
+            "kebab": 436,
+            "single-lower": 347,
+            "pascal": 282,
+            "camel": 171,
+            "single-cap": 13,
+            "snake": 7,
+            "mixed": 4
+          },
+          "commits": 262,
+          "files": 1260,
+          "reportedUnicorn": {
+            "n": 477,
+            "files": 37.9,
+            "perCommit": 31.7,
+            "perRepo": 30.3
+          },
+          "repos": 164
+        }
+      },
+      "byExtension": {
+        "astro": {
+          "classes": {
+            "pascal": 5,
+            "single-lower": 4,
+            "single-cap": 4,
+            "kebab": 1
+          },
+          "files": 14,
+          "reportedUnicorn": 9
+        },
+        "cjs": {
+          "classes": {
+            "kebab": 45,
+            "snake": 31,
+            "single-lower": 13,
+            "camel": 3,
+            "mixed": 1
+          },
+          "files": 93,
+          "reportedUnicorn": 35
+        },
+        "js": {
+          "classes": {
+            "kebab": 511,
+            "single-lower": 486,
+            "camel": 181,
+            "pascal": 52,
+            "snake": 42,
+            "mixed": 32,
+            "route-grammar": 24,
+            "numeric": 9,
+            "single-cap": 7,
+            "screaming": 2
+          },
+          "files": 1346,
+          "reportedUnicorn": 337
+        },
+        "jsx": {
+          "classes": {
+            "pascal": 109,
+            "single-lower": 30,
+            "kebab": 18,
+            "single-cap": 1
+          },
+          "files": 158,
+          "reportedUnicorn": 110
+        },
+        "mjs": {
+          "classes": {
+            "kebab": 120,
+            "single-lower": 66,
+            "camel": 17,
+            "snake": 5,
+            "pascal": 2,
+            "mixed": 1
+          },
+          "files": 211,
+          "reportedUnicorn": 25
+        },
+        "mts": {
+          "classes": {
+            "single-lower": 89,
+            "kebab": 9,
+            "camel": 1
+          },
+          "files": 99,
+          "reportedUnicorn": 1
+        },
+        "svelte": {
+          "classes": {
+            "kebab": 119,
+            "pascal": 114,
+            "single-lower": 29,
+            "camel": 4
+          },
+          "files": 266,
+          "reportedUnicorn": 118
+        },
+        "ts": {
+          "classes": {
+            "single-lower": 2963,
+            "kebab": 2451,
+            "camel": 1179,
+            "pascal": 612,
+            "numeric": 170,
+            "snake": 143,
+            "mixed": 50,
+            "single-cap": 48,
+            "screaming": 2
+          },
+          "files": 7618,
+          "reportedUnicorn": 2034
+        },
+        "tsx": {
+          "classes": {
+            "pascal": 1184,
+            "single-lower": 608,
+            "kebab": 565,
+            "single-cap": 110,
+            "camel": 95,
+            "snake": 36,
+            "mixed": 4,
+            "route-grammar": 2,
+            "screaming": 2
+          },
+          "files": 2606,
+          "reportedUnicorn": 1431
+        },
+        "vue": {
+          "classes": {
+            "pascal": 118,
+            "kebab": 22,
+            "single-cap": 14,
+            "single-lower": 5,
+            "route-grammar": 1
+          },
+          "files": 160,
+          "reportedUnicorn": 132
+        }
+      },
+      "byCategory": {
+        "config": {
+          "files": 358,
+          "reportedUnicorn": {
+            "n": 0,
+            "files": 0,
+            "perCommit": 0,
+            "perRepo": 0
+          }
+        },
+        "fixture or example": {
+          "files": 307,
+          "reportedUnicorn": {
+            "n": 64,
+            "files": 20.8,
+            "perCommit": 20.5,
+            "perRepo": 13.3
+          }
+        },
+        "source": {
+          "files": 8381,
+          "reportedUnicorn": {
+            "n": 3171,
+            "files": 37.8,
+            "perCommit": 34.5,
+            "perRepo": 35
+          }
+        },
+        "story": {
+          "files": 76,
+          "reportedUnicorn": {
+            "n": 57,
+            "files": 75,
+            "perCommit": 66.7,
+            "perRepo": 69.6
+          }
+        },
+        "test": {
+          "files": 3449,
+          "reportedUnicorn": {
+            "n": 940,
+            "files": 27.3,
+            "perCommit": 29,
+            "perRepo": 30.7
+          }
+        }
+      }
+    },
+    "inFinalDiff": {
+      "commits": 676,
+      "files": 4180,
+      "prs": 646,
+      "repos": 436,
+      "classes": {
+        "single-lower": 1562,
+        "kebab": 1240,
+        "pascal": 680,
+        "camel": 410,
+        "numeric": 130,
+        "single-cap": 68,
+        "snake": 64,
+        "mixed": 22,
+        "screaming": 3,
+        "route-grammar": 1
+      },
+      "categories": {
+        "source": 2720,
+        "test": 1185,
+        "fixture or example": 149,
+        "config": 99,
+        "story": 27
+      },
+      "reported": {
+        "oxlint-unicorn": {
+          "n": 1247,
+          "files": 29.8,
+          "perCommit": 30.7,
+          "perRepo": 32.7
+        },
+        "oxlint-github": {
+          "n": 1132,
+          "files": 27.1,
+          "perCommit": 28.4,
+          "perRepo": 29.3
+        },
+        "biome": {
+          "n": 1251,
+          "files": 29.9,
+          "perCommit": 30.9,
+          "perRepo": 33
+        }
+      },
+      "reportedByAny": 1306,
+      "classShares": {
+        "kebab": {
+          "files": 29.7,
+          "perCommit": 36.2,
+          "perRepo": 33.6
+        },
+        "single-lower": {
+          "files": 37.4,
+          "perCommit": 32.8,
+          "perRepo": 33.4
+        },
+        "pascal": {
+          "files": 16.3,
+          "perCommit": 14.5,
+          "perRepo": 15.2
+        },
+        "single-cap": {
+          "files": 1.6,
+          "perCommit": 1.3,
+          "perRepo": 1.3
+        },
+        "camel": {
+          "files": 9.8,
+          "perCommit": 11.7,
+          "perRepo": 12.9
+        },
+        "snake": {
+          "files": 1.5,
+          "perCommit": 2.6,
+          "perRepo": 2.6
+        },
+        "screaming": {
+          "files": 0.1,
+          "perCommit": 0,
+          "perRepo": 0
+        },
+        "mixed": {
+          "files": 0.5,
+          "perCommit": 0.5,
+          "perRepo": 0.7
+        },
+        "route-grammar": {
+          "files": 0,
+          "perCommit": 0,
+          "perRepo": 0
+        }
+      },
+      "byAgent": {
+        "Claude_Code": {
+          "classes": {
+            "single-lower": 1192,
+            "kebab": 912,
+            "pascal": 494,
+            "camel": 202,
+            "numeric": 128,
+            "single-cap": 54,
+            "snake": 48,
+            "mixed": 21,
+            "screaming": 3,
+            "route-grammar": 1
+          },
+          "commits": 449,
+          "files": 3055,
+          "reportedUnicorn": {
+            "n": 822,
+            "files": 26.9,
+            "perCommit": 28.3,
+            "perRepo": 31.2
+          },
+          "repos": 287
+        },
+        "Copilot": {
+          "classes": {
+            "single-lower": 119,
+            "kebab": 109,
+            "camel": 44,
+            "pascal": 38,
+            "snake": 14,
+            "numeric": 2,
+            "mixed": 1
+          },
+          "commits": 80,
+          "files": 327,
+          "reportedUnicorn": {
+            "n": 97,
+            "files": 29.7,
+            "perCommit": 40.9,
+            "perRepo": 38
+          },
+          "repos": 63
+        },
+        "Cursor": {
+          "classes": {
+            "single-lower": 69,
+            "pascal": 40,
+            "kebab": 36,
+            "camel": 8,
+            "single-cap": 4
+          },
+          "commits": 30,
+          "files": 157,
+          "reportedUnicorn": {
+            "n": 52,
+            "files": 33.1,
+            "perCommit": 27,
+            "perRepo": 31.6
+          },
+          "repos": 24
+        },
+        "Devin": {
+          "classes": {
+            "camel": 79,
+            "single-lower": 67,
+            "pascal": 59,
+            "kebab": 26,
+            "single-cap": 8
+          },
+          "commits": 28,
+          "files": 239,
+          "reportedUnicorn": {
+            "n": 146,
+            "files": 61.1,
+            "perCommit": 35.5,
+            "perRepo": 23.3
+          },
+          "repos": 18
+        },
+        "OpenAI_Codex": {
+          "classes": {
+            "kebab": 157,
+            "single-lower": 115,
+            "camel": 77,
+            "pascal": 49,
+            "single-cap": 2,
+            "snake": 2
+          },
+          "commits": 89,
+          "files": 402,
+          "reportedUnicorn": {
+            "n": 130,
+            "files": 32.3,
+            "perCommit": 33.3,
+            "perRepo": 33.4
+          },
+          "repos": 68
+        }
+      },
+      "byExtension": {
+        "astro": {
+          "classes": {
+            "pascal": 5,
+            "single-lower": 3,
+            "single-cap": 2,
+            "kebab": 1
+          },
+          "files": 11,
+          "reportedUnicorn": 7
+        },
+        "cjs": {
+          "classes": {
+            "kebab": 17,
+            "snake": 7,
+            "single-lower": 4,
+            "mixed": 1,
+            "camel": 1
+          },
+          "files": 30,
+          "reportedUnicorn": 9
+        },
+        "js": {
+          "classes": {
+            "kebab": 272,
+            "single-lower": 219,
+            "camel": 73,
+            "pascal": 22,
+            "snake": 15,
+            "mixed": 8,
+            "numeric": 8,
+            "single-cap": 4,
+            "screaming": 2
+          },
+          "files": 623,
+          "reportedUnicorn": 124
+        },
+        "jsx": {
+          "classes": {
+            "pascal": 75,
+            "kebab": 6,
+            "single-lower": 3
+          },
+          "files": 84,
+          "reportedUnicorn": 75
+        },
+        "mjs": {
+          "classes": {
+            "kebab": 23,
+            "single-lower": 22,
+            "camel": 11,
+            "mixed": 1
+          },
+          "files": 57,
+          "reportedUnicorn": 12
+        },
+        "mts": {
+          "classes": {
+            "kebab": 3,
+            "single-lower": 1
+          },
+          "files": 4,
+          "reportedUnicorn": 0
+        },
+        "svelte": {
+          "classes": {
+            "pascal": 32,
+            "kebab": 25,
+            "single-lower": 6
+          },
+          "files": 63,
+          "reportedUnicorn": 32
+        },
+        "ts": {
+          "classes": {
+            "single-lower": 1058,
+            "kebab": 711,
+            "camel": 303,
+            "pascal": 188,
+            "numeric": 122,
+            "snake": 35,
+            "single-cap": 16,
+            "mixed": 12,
+            "screaming": 1
+          },
+          "files": 2446,
+          "reportedUnicorn": 555
+        },
+        "tsx": {
+          "classes": {
+            "pascal": 324,
+            "single-lower": 244,
+            "kebab": 162,
+            "single-cap": 42,
+            "camel": 22,
+            "snake": 7,
+            "route-grammar": 1
+          },
+          "files": 802,
+          "reportedUnicorn": 395
+        },
+        "vue": {
+          "classes": {
+            "pascal": 34,
+            "kebab": 20,
+            "single-cap": 4,
+            "single-lower": 2
+          },
+          "files": 60,
+          "reportedUnicorn": 38
+        }
+      },
+      "byCategory": {
+        "config": {
+          "files": 99,
+          "reportedUnicorn": {
+            "n": 0,
+            "files": 0,
+            "perCommit": 0,
+            "perRepo": 0
+          }
+        },
+        "fixture or example": {
+          "files": 149,
+          "reportedUnicorn": {
+            "n": 11,
+            "files": 7.4,
+            "perCommit": 14.8,
+            "perRepo": 12.1
+          }
+        },
+        "source": {
+          "files": 2720,
+          "reportedUnicorn": {
+            "n": 936,
+            "files": 34.4,
+            "perCommit": 32.5,
+            "perRepo": 35.5
+          }
+        },
+        "story": {
+          "files": 27,
+          "reportedUnicorn": {
+            "n": 21,
+            "files": 77.8,
+            "perCommit": 64.3,
+            "perRepo": 66.7
+          }
+        },
+        "test": {
+          "files": 1185,
+          "reportedUnicorn": {
+            "n": 279,
+            "files": 23.5,
+            "perCommit": 25.9,
+            "perRepo": 29.4
+          }
+        }
+      }
+    },
+    "inFinalDiffMerged": {
+      "commits": 388,
+      "files": 2053,
+      "prs": 371,
+      "repos": 274,
+      "classes": {
+        "single-lower": 810,
+        "kebab": 617,
+        "pascal": 341,
+        "camel": 193,
+        "snake": 38,
+        "single-cap": 31,
+        "mixed": 15,
+        "numeric": 8
+      },
+      "categories": {
+        "source": 1365,
+        "test": 551,
+        "fixture or example": 82,
+        "config": 45,
+        "story": 10
+      },
+      "reported": {
+        "oxlint-unicorn": {
+          "n": 618,
+          "files": 30.1,
+          "perCommit": 29.1,
+          "perRepo": 28.2
+        },
+        "oxlint-github": {
+          "n": 565,
+          "files": 27.5,
+          "perCommit": 27.5,
+          "perRepo": 26
+        },
+        "biome": {
+          "n": 620,
+          "files": 30.2,
+          "perCommit": 29.4,
+          "perRepo": 28.6
+        }
+      },
+      "reportedByAny": 652,
+      "classShares": {
+        "kebab": {
+          "files": 30.1,
+          "perCommit": 39.8,
+          "perRepo": 39.6
+        },
+        "single-lower": {
+          "files": 39.5,
+          "perCommit": 30.8,
+          "perRepo": 32.1
+        },
+        "pascal": {
+          "files": 16.6,
+          "perCommit": 13.5,
+          "perRepo": 12.6
+        },
+        "single-cap": {
+          "files": 1.5,
+          "perCommit": 0.6,
+          "perRepo": 0.5
+        },
+        "camel": {
+          "files": 9.4,
+          "perCommit": 12.3,
+          "perRepo": 12.7
+        },
+        "snake": {
+          "files": 1.9,
+          "perCommit": 2.2,
+          "perRepo": 1.7
+        },
+        "screaming": {
+          "files": 0,
+          "perCommit": 0,
+          "perRepo": 0
+        },
+        "mixed": {
+          "files": 0.7,
+          "perCommit": 0.6,
+          "perRepo": 0.7
+        },
+        "route-grammar": {
+          "files": 0,
+          "perCommit": 0,
+          "perRepo": 0
+        }
+      },
+      "byAgent": {
+        "Claude_Code": {
+          "classes": {
+            "single-lower": 632,
+            "kebab": 489,
+            "pascal": 266,
+            "camel": 94,
+            "snake": 31,
+            "single-cap": 22,
+            "mixed": 14,
+            "numeric": 8
+          },
+          "commits": 268,
+          "files": 1556,
+          "reportedUnicorn": {
+            "n": 427,
+            "files": 27.4,
+            "perCommit": 26.9,
+            "perRepo": 27.1
+          },
+          "repos": 187
+        },
+        "Copilot": {
+          "classes": {
+            "single-lower": 57,
+            "kebab": 39,
+            "camel": 20,
+            "pascal": 18,
+            "snake": 7,
+            "mixed": 1
+          },
+          "commits": 41,
+          "files": 142,
+          "reportedUnicorn": {
+            "n": 46,
+            "files": 32.4,
+            "perCommit": 38.3,
+            "perRepo": 34.1
+          },
+          "repos": 35
+        },
+        "Cursor": {
+          "classes": {
+            "kebab": 15,
+            "single-lower": 8,
+            "camel": 3,
+            "pascal": 2
+          },
+          "commits": 11,
+          "files": 28,
+          "reportedUnicorn": {
+            "n": 5,
+            "files": 17.9,
+            "perCommit": 16.7,
+            "perRepo": 18.1
+          },
+          "repos": 10
+        },
+        "Devin": {
+          "classes": {
+            "single-lower": 52,
+            "pascal": 38,
+            "camel": 25,
+            "kebab": 22,
+            "single-cap": 7
+          },
+          "commits": 14,
+          "files": 144,
+          "reportedUnicorn": {
+            "n": 70,
+            "files": 48.6,
+            "perCommit": 30.3,
+            "perRepo": 24.5
+          },
+          "repos": 10
+        },
+        "OpenAI_Codex": {
+          "classes": {
+            "single-lower": 61,
+            "kebab": 52,
+            "camel": 51,
+            "pascal": 17,
+            "single-cap": 2
+          },
+          "commits": 54,
+          "files": 183,
+          "reportedUnicorn": {
+            "n": 70,
+            "files": 38.3,
+            "perCommit": 35.5,
+            "perRepo": 33.7
+          },
+          "repos": 43
+        }
+      },
+      "byExtension": {
+        "astro": {
+          "classes": {
+            "pascal": 5
+          },
+          "files": 5,
+          "reportedUnicorn": 5
+        },
+        "cjs": {
+          "classes": {
+            "kebab": 15,
+            "snake": 7,
+            "single-lower": 1,
+            "mixed": 1,
+            "camel": 1
+          },
+          "files": 25,
+          "reportedUnicorn": 9
+        },
+        "js": {
+          "classes": {
+            "single-lower": 105,
+            "kebab": 62,
+            "camel": 22,
+            "numeric": 8,
+            "snake": 5,
+            "single-cap": 4,
+            "pascal": 2,
+            "mixed": 1
+          },
+          "files": 209,
+          "reportedUnicorn": 34
+        },
+        "jsx": {
+          "classes": {
+            "pascal": 54
+          },
+          "files": 54,
+          "reportedUnicorn": 54
+        },
+        "mjs": {
+          "classes": {
+            "kebab": 14,
+            "single-lower": 9,
+            "camel": 1,
+            "mixed": 1
+          },
+          "files": 25,
+          "reportedUnicorn": 2
+        },
+        "svelte": {
+          "classes": {
+            "kebab": 24,
+            "pascal": 9,
+            "single-lower": 2
+          },
+          "files": 35,
+          "reportedUnicorn": 9
+        },
+        "ts": {
+          "classes": {
+            "single-lower": 567,
+            "kebab": 404,
+            "camel": 157,
+            "pascal": 115,
+            "snake": 21,
+            "mixed": 12,
+            "single-cap": 11
+          },
+          "files": 1287,
+          "reportedUnicorn": 316
+        },
+        "tsx": {
+          "classes": {
+            "pascal": 146,
+            "single-lower": 125,
+            "kebab": 97,
+            "single-cap": 16,
+            "camel": 12,
+            "snake": 5
+          },
+          "files": 401,
+          "reportedUnicorn": 179
+        },
+        "vue": {
+          "classes": {
+            "pascal": 10,
+            "single-lower": 1,
+            "kebab": 1
+          },
+          "files": 12,
+          "reportedUnicorn": 10
+        }
+      },
+      "byCategory": {
+        "config": {
+          "files": 45,
+          "reportedUnicorn": {
+            "n": 0,
+            "files": 0,
+            "perCommit": 0,
+            "perRepo": 0
+          }
+        },
+        "fixture or example": {
+          "files": 82,
+          "reportedUnicorn": {
+            "n": 7,
+            "files": 8.5,
+            "perCommit": 17.2,
+            "perRepo": 11.7
+          }
+        },
+        "source": {
+          "files": 1365,
+          "reportedUnicorn": {
+            "n": 452,
+            "files": 33.1,
+            "perCommit": 29.9,
+            "perRepo": 29.7
+          }
+        },
+        "story": {
+          "files": 10,
+          "reportedUnicorn": {
+            "n": 6,
+            "files": 60,
+            "perCommit": 50,
+            "perRepo": 50
+          }
+        },
+        "test": {
+          "files": 551,
+          "reportedUnicorn": {
+            "n": 153,
+            "files": 27.8,
+            "perCommit": 26.9,
+            "perRepo": 28.5
+          }
+        }
+      }
+    },
+    "notInFinalDiff": {
+      "commits": 412,
+      "files": 5999,
+      "prs": 403,
+      "repos": 265,
+      "classes": {
+        "single-lower": 2067,
+        "kebab": 1695,
+        "pascal": 1095,
+        "camel": 815,
+        "snake": 128,
+        "single-cap": 79,
+        "mixed": 57,
+        "numeric": 37,
+        "route-grammar": 24,
+        "screaming": 2
+      },
+      "categories": {
+        "source": 4154,
+        "test": 1444,
+        "config": 227,
+        "fixture or example": 131,
+        "story": 43
+      },
+      "reported": {
+        "oxlint-unicorn": {
+          "n": 2197,
+          "files": 36.6,
+          "perCommit": 34.8,
+          "perRepo": 34.4
+        },
+        "oxlint-github": {
+          "n": 2087,
+          "files": 34.8,
+          "perCommit": 31.5,
+          "perRepo": 31
+        },
+        "biome": {
+          "n": 2202,
+          "files": 36.7,
+          "perCommit": 34.9,
+          "perRepo": 34.4
+        }
+      },
+      "reportedByAny": 2360,
+      "classShares": {
+        "kebab": {
+          "files": 28.3,
+          "perCommit": 32.4,
+          "perRepo": 31.8
+        },
+        "single-lower": {
+          "files": 34.5,
+          "perCommit": 31.9,
+          "perRepo": 33.6
+        },
+        "pascal": {
+          "files": 18.3,
+          "perCommit": 14.9,
+          "perRepo": 16.7
+        },
+        "single-cap": {
+          "files": 1.3,
+          "perCommit": 1.5,
+          "perRepo": 1.9
+        },
+        "camel": {
+          "files": 13.6,
+          "perCommit": 13.8,
+          "perRepo": 11.9
+        },
+        "snake": {
+          "files": 2.1,
+          "perCommit": 3.8,
+          "perRepo": 2.9
+        },
+        "screaming": {
+          "files": 0,
+          "perCommit": 0,
+          "perRepo": 0
+        },
+        "mixed": {
+          "files": 1,
+          "perCommit": 0.6,
+          "perRepo": 0.6
+        },
+        "route-grammar": {
+          "files": 0.4,
+          "perCommit": 0.3,
+          "perRepo": 0.4
+        }
+      },
+      "byAgent": {
+        "Claude_Code": {
+          "classes": {
+            "single-lower": 1304,
+            "kebab": 1245,
+            "pascal": 599,
+            "camel": 442,
+            "snake": 59,
+            "mixed": 49,
+            "single-cap": 41,
+            "numeric": 37,
+            "route-grammar": 3,
+            "screaming": 2
+          },
+          "commits": 243,
+          "files": 3781,
+          "reportedUnicorn": {
+            "n": 1192,
+            "files": 31.5,
+            "perCommit": 32.2,
+            "perRepo": 33.4
+          },
+          "repos": 162
+        },
+        "Copilot": {
+          "classes": {
+            "single-lower": 391,
+            "camel": 218,
+            "kebab": 172,
+            "pascal": 137,
+            "snake": 64,
+            "single-cap": 26,
+            "route-grammar": 21,
+            "mixed": 3
+          },
+          "commits": 75,
+          "files": 1032,
+          "reportedUnicorn": {
+            "n": 469,
+            "files": 45.4,
+            "perCommit": 44.6,
+            "perRepo": 39.4
+          },
+          "repos": 59
+        },
+        "Cursor": {
+          "classes": {
+            "kebab": 83,
+            "single-lower": 60,
+            "camel": 53,
+            "pascal": 35,
+            "single-cap": 3,
+            "mixed": 1,
+            "snake": 1
+          },
+          "commits": 25,
+          "files": 236,
+          "reportedUnicorn": {
+            "n": 93,
+            "files": 39.4,
+            "perCommit": 36.8,
+            "perRepo": 37.7
+          },
+          "repos": 24
+        },
+        "Devin": {
+          "classes": {
+            "single-lower": 133,
+            "pascal": 107,
+            "camel": 42,
+            "kebab": 31,
+            "snake": 3,
+            "single-cap": 2
+          },
+          "commits": 22,
+          "files": 318,
+          "reportedUnicorn": {
+            "n": 154,
+            "files": 48.4,
+            "perCommit": 25.5,
+            "perRepo": 29.2
+          },
+          "repos": 12
+        },
+        "OpenAI_Codex": {
+          "classes": {
+            "pascal": 217,
+            "single-lower": 179,
+            "kebab": 164,
+            "camel": 60,
+            "single-cap": 7,
+            "mixed": 4,
+            "snake": 1
+          },
+          "commits": 47,
+          "files": 632,
+          "reportedUnicorn": {
+            "n": 289,
+            "files": 45.7,
+            "perCommit": 35.8,
+            "perRepo": 37.9
+          },
+          "repos": 36
+        }
+      },
+      "byExtension": {
+        "astro": {
+          "classes": {
+            "single-cap": 1,
+            "single-lower": 1
+          },
+          "files": 2,
+          "reportedUnicorn": 1
+        },
+        "cjs": {
+          "classes": {
+            "kebab": 14,
+            "single-lower": 8,
+            "snake": 5,
+            "camel": 1
+          },
+          "files": 28,
+          "reportedUnicorn": 6
+        },
+        "js": {
+          "classes": {
+            "single-lower": 168,
+            "kebab": 154,
+            "camel": 92,
+            "route-grammar": 24,
+            "mixed": 23,
+            "pascal": 17,
+            "snake": 15,
+            "numeric": 1,
+            "single-cap": 1
+          },
+          "files": 495,
+          "reportedUnicorn": 169
+        },
+        "jsx": {
+          "classes": {
+            "single-lower": 27,
+            "pascal": 24,
+            "kebab": 12
+          },
+          "files": 63,
+          "reportedUnicorn": 24
+        },
+        "mjs": {
+          "classes": {
+            "kebab": 71,
+            "single-lower": 31,
+            "camel": 5,
+            "snake": 2
+          },
+          "files": 109,
+          "reportedUnicorn": 7
+        },
+        "mts": {
+          "classes": {
+            "single-lower": 88,
+            "kebab": 3,
+            "camel": 1
+          },
+          "files": 92,
+          "reportedUnicorn": 1
+        },
+        "svelte": {
+          "classes": {
+            "kebab": 94,
+            "pascal": 78,
+            "single-lower": 20,
+            "camel": 4
+          },
+          "files": 196,
+          "reportedUnicorn": 82
+        },
+        "ts": {
+          "classes": {
+            "single-lower": 1425,
+            "kebab": 1040,
+            "camel": 648,
+            "pascal": 369,
+            "snake": 78,
+            "numeric": 36,
+            "mixed": 30,
+            "single-cap": 25
+          },
+          "files": 3651,
+          "reportedUnicorn": 1150
+        },
+        "tsx": {
+          "classes": {
+            "pascal": 572,
+            "kebab": 307,
+            "single-lower": 299,
+            "camel": 64,
+            "single-cap": 50,
+            "snake": 28,
+            "mixed": 4,
+            "screaming": 2
+          },
+          "files": 1326,
+          "reportedUnicorn": 720
+        },
+        "vue": {
+          "classes": {
+            "pascal": 35,
+            "single-cap": 2
+          },
+          "files": 37,
+          "reportedUnicorn": 37
+        }
+      },
+      "byCategory": {
+        "config": {
+          "files": 227,
+          "reportedUnicorn": {
+            "n": 0,
+            "files": 0,
+            "perCommit": 0,
+            "perRepo": 0
+          }
+        },
+        "fixture or example": {
+          "files": 131,
+          "reportedUnicorn": {
+            "n": 46,
+            "files": 35.1,
+            "perCommit": 24.6,
+            "perRepo": 23.3
+          }
+        },
+        "source": {
+          "files": 4154,
+          "reportedUnicorn": {
+            "n": 1669,
+            "files": 40.2,
+            "perCommit": 38.4,
+            "perRepo": 39.4
+          }
+        },
+        "story": {
+          "files": 43,
+          "reportedUnicorn": {
+            "n": 31,
+            "files": 72.1,
+            "perCommit": 60,
+            "perRepo": 57.1
+          }
+        },
+        "test": {
+          "files": 1444,
+          "reportedUnicorn": {
+            "n": 451,
+            "files": 31.2,
+            "perCommit": 34.2,
+            "perRepo": 32.2
+          }
+        }
+      }
+    }
+  },
+  "dirs": {
+    "design": {
+      "seed": 20261206,
+      "eligibility": "GitHub PR file list (final diff)",
+      "picked": 284,
+      "rowsChecked": 3160,
+      "skipped": {
+        "file not added in the PR final diff": 1759,
+        "PR file list error": 148
+      },
+      "prsLookedUp": 1096,
+      "method": "random.Random(seed).shuffle(sorted added-sample (pr_id, sha, filename)); walk in that order, keep files whose directory holds no other file in the PR file list"
+    },
+    "files": 284,
+    "existingDirectory": 114,
+    "newDirectory": 170,
+    "listingErrors": 0,
+    "byDirectoryConvention": {
+      "pascal": {
+        "files": 19,
+        "newFileFamily": {
+          "pascal": 19
+        }
+      },
+      "no case signal": {
+        "files": 19,
+        "newFileFamily": {
+          "kebab": 7,
+          "fits any (single-lower)": 10,
+          "pascal": 1,
+          "camel": 1
+        }
+      },
+      "camel": {
+        "files": 18,
+        "newFileFamily": {
+          "camel": 13,
+          "pascal": 3,
+          "fits any (single-lower)": 2
+        }
+      },
+      "kebab": {
+        "files": 51,
+        "newFileFamily": {
+          "kebab": 38,
+          "fits any (single-lower)": 12,
+          "camel": 1
+        }
+      },
+      "snake": {
+        "files": 6,
+        "newFileFamily": {
+          "snake": 4,
+          "fits any (single-lower)": 2
+        }
+      },
+      "mixed (no majority)": {
+        "files": 1,
+        "newFileFamily": {
+          "camel": 1
+        }
+      }
+    },
+    "withConvention": {
+      "files": 94,
+      "newFileFollows": 74,
+      "newFileFitsAny": 16,
+      "newFileDiffers": 4
+    },
+    "newDirectoryClasses": {
+      "single-lower": 110,
+      "kebab": 36,
+      "camel": 13,
+      "pascal": 10,
+      "mixed": 1
+    }
+  },
+  "renames": {
+    "commitsFetched": 189,
+    "commitsByClass": {
+      "message-specific": 93,
+      "random-renamed": 86,
+      "message-case": 10
+    },
+    "fetchErrors": {
+      "gh: Not Found (HTTP 404)": 5
+    },
+    "renamedPairsInFetchedCommits": 2958,
+    "caseOnly": {
+      "commits": 19,
+      "commitsByClass": {
+        "message-specific": 18,
+        "message-case": 1
+      },
+      "pairs": 374,
+      "prs": 18,
+      "repos": 17,
+      "agentsByCommit": {
+        "Claude_Code": 12,
+        "Copilot": 3,
+        "OpenAI_Codex": 2,
+        "Devin": 2
+      },
+      "fileOrDirectory": {
+        "directory": 225,
+        "file": 149
+      },
+      "fileTransitions": {
+        "camel -> single-lower": 61,
+        "single-lower -> single-cap": 32,
+        "single-cap -> single-lower": 32,
+        "pascal -> single-lower": 12,
+        "camel -> pascal": 3,
+        "screaming -> single-lower": 3,
+        "camel -> camel": 2,
+        "pascal -> pascal": 2,
+        "single-lower -> pascal": 1,
+        "pascal -> camel": 1
+      },
+      "toKebabOrLower": 108,
+      "awayFromKebabOrLower": 33,
+      "largestCommit": 196
+    },
+    "randomSample": {
+      "commits": 86,
+      "withCaseOnly": 0
+    }
+  },
+  "dataset": {
+    "addedRowsTotal": {
+      "ts": 370749,
+      "tsx": 116048,
+      "js": 79394,
+      "jsx": 3890,
+      "mjs": 9572,
+      "cjs": 4585,
+      "mts": 1605,
+      "cts": 276,
+      "vue": 6338,
+      "svelte": 5775,
+      "astro": 1398
+    },
+    "addedRowsWithUpperCaseExtension": {
+      "ts": 0,
+      "tsx": 0,
+      "js": 0,
+      "jsx": 0,
+      "mjs": 0,
+      "cjs": 0,
+      "mts": 0,
+      "cts": 0,
+      "vue": 0,
+      "svelte": 0,
+      "astro": 0
+    },
+    "endpoint": "https://datasets-server.huggingface.co/filter",
+    "name": "hao-li/AIDev",
+    "pulled": "2026-12-06 US Pacific (2026-12-07 04:22-06:08 UTC)",
+    "revision": [
+      "b8dc67df93e7c11f6f20c84129db7232eb1ec253"
+    ],
+    "prs": {
+      "rows": 2241,
+      "missing": 0,
+      "agents": {
+        "OpenAI_Codex": 276,
+        "Cursor": 136,
+        "Devin": 88,
+        "Claude_Code": 1385,
+        "Copilot": 355,
+        "Google_Jules": 1
+      },
+      "states": {
+        "closed": 2004,
+        "open": 237
+      },
+      "merged": 1299,
+      "distinctRepos": 997
+    }
+  },
+  "generated": "2026-12-07",
+  "tools": {
+    "node": "v24.14.1",
+    "oxlint": "1.96.0",
+    "eslint": "10.16.0",
+    "eslint-plugin-unicorn": "80.0.0",
+    "eslint-plugin-github": "6.1.2",
+    "@biomejs/biome": "2.6.10",
+    "typescript": "6.0.3",
+    "@typescript-eslint/parser": "8.74.0",
+    "git": "git version 2.54.0 (Apple Git-157)"
+  }
+}

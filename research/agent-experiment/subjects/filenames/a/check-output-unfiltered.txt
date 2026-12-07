@@ -1,0 +1,417 @@
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 127ms on 8 files using 10 threads.
+
+  x unicorn(filename-case): Filename should be in kebab-case
+   ,-[components/interfaces/Organization/Documents/CustomDocument.tsx:1:1]
+ 1 | /*
+   : ^
+ 2 |  * Source:    supabase/supabase — apps/studio/components/interfaces/Organization/Documents/CustomDocument.tsx (whole file)
+   `----
+  help: Rename the file to 'custom-document.tsx'
+
+  x unicorn(filename-case): Filename should be in kebab-case
+   ,-[components/interfaces/Organization/Documents/DPA.tsx:1:1]
+ 1 | /*
+   : ^
+ 2 |  * Source:    supabase/supabase — apps/studio/components/interfaces/Organization/Documents/DPA.tsx (whole file)
+   `----
+  help: Rename the file to 'dpa.tsx'
+
+  x unicorn(filename-case): Filename should be in kebab-case
+   ,-[components/interfaces/Organization/Documents/HIPAA.tsx:1:1]
+ 1 | /*
+   : ^
+ 2 |  * Source:    supabase/supabase — apps/studio/components/interfaces/Organization/Documents/HIPAA.tsx (whole file)
+   `----
+  help: Rename the file to 'hipaa.tsx'
+
+  x unicorn(filename-case): Filename should be in kebab-case
+   ,-[components/interfaces/Organization/Documents/TIA.tsx:1:1]
+ 1 | /*
+   : ^
+ 2 |  * Source:    supabase/supabase — apps/studio/components/interfaces/Organization/Documents/TIA.tsx (whole file)
+   `----
+  help: Rename the file to 'tia.tsx'
+
+  x unicorn(filename-case): Filename should be in kebab-case
+   ,-[components/interfaces/Organization/Documents/Documents.tsx:1:1]
+ 1 | /*
+   : ^
+ 2 |  * Source:    supabase/supabase — apps/studio/components/interfaces/Organization/Documents/Documents.tsx (whole file)
+   `----
+  help: Rename the file to 'documents.tsx'
+
+  x react(jsx-pascal-case): JSX component DPA must be in PascalCase
+    ,-[components/interfaces/Organization/Documents/Documents.tsx:44:9]
+ 43 |       <ScaffoldContainer id="dpa" className="px-6 xl:px-10">
+ 44 |         <DPA />
+    :         ^^^^^^^
+ 45 |       </ScaffoldContainer>
+    `----
+
+  x react(jsx-pascal-case): JSX component TIA must be in PascalCase
+    ,-[components/interfaces/Organization/Documents/Documents.tsx:50:9]
+ 49 |       <ScaffoldContainer id="tia" className="px-6 xl:px-10">
+ 50 |         <TIA />
+    :         ^^^^^^^
+ 51 |       </ScaffoldContainer>
+    `----
+
+  x react(jsx-pascal-case): JSX component HIPAA must be in PascalCase
+    ,-[components/interfaces/Organization/Documents/Documents.tsx:68:9]
+ 67 |       <ScaffoldContainer id="hipaa" className="px-6 xl:px-10">
+ 68 |         <HIPAA />
+    :         ^^^^^^^^^
+ 69 |       </ScaffoldContainer>
+    `----
+
+  x unicorn(consistent-function-scoping): Function `fetchQuestionnaire` does not capture any variables from its parent scope
+    ,-[components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx:41:9]
+ 25 | 
+ 26 | export const SecurityQuestionnaire = () => {
+    :              ^^^^^^^^^^|^^^^^^^^^^
+    :                        `-- Outer scope where this function is defined
+ 27 |   const { data: organization } = useSelectedOrganizationQuery();
+ 28 |   const slug = organization?.slug;
+ 29 | 
+ 30 |   const track = useTrack();
+... : 
+ 37 |     hasAccess: hasAccessToQuestionnaire,
+ 38 |     isLoading: isLoadingEntitlement,
+ 39 |   } = useCheckEntitlements("security.questionnaire");
+ 40 | 
+ 41 |   const fetchQuestionnaire = async (orgSlug: string) => {
+    :         ^^^^^^^^^|^^^^^^^^
+    :                  `-- This function does not use any variables from the parent arrow function
+ 42 |     try {
+    `----
+  help: Move `fetchQuestionnaire` to the outer scope to avoid recreating it on every call.
+
+  x unicorn(filename-case): Filename should be in kebab-case
+   ,-[components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx:1:1]
+ 1 | /*
+   : ^
+ 2 |  * Source:    supabase/supabase — apps/studio/components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx (whole file)
+   `----
+  help: Rename the file to 'security-questionnaire.tsx'
+
+  x eslint(no-nested-ternary): Do not nest ternary expressions.
+     ,-[components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx:80:10]
+  79 |           <ScaffoldSectionContent>
+  80 | ,->         {isLoadingPermissions || isLoadingEntitlement ? (
+  81 | |             <div className="h-full items-center justify-center @lg:flex">
+  82 | |               <ShimmeringLoader className="w-24" />
+  83 | |             </div>
+  84 | |           ) : canReadSubscriptions ? (
+ ... : |   
+ 104 | |               </div>
+ 105 | |             )
+ 106 | |           ) : (
+ 107 | |             <NoPermission resourceText="access our security questionnaire" />
+ 108 | `->         )}
+ 109 |           </ScaffoldSectionContent>
+     `----
+  help: Refactor nested ternary expressions into if-else statements for better readability.
+
+  x eslint(no-nested-ternary): Do not nest ternary expressions.
+     ,-[components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx:84:13]
+  83 |               </div>
+  84 | ,->         ) : canReadSubscriptions ? (
+  85 | |             hasAccessToQuestionnaire ? (
+  86 | |               <div className="h-full items-center justify-center @lg:flex">
+  87 | |                 <Button
+  88 | |                   icon={<DownloadIcon />}
+ ... : |   
+ 104 | |               </div>
+ 105 | |             )
+ 106 | |           ) : (
+ 107 | |             <NoPermission resourceText="access our security questionnaire" />
+ 108 | `->         )}
+ 109 |           </ScaffoldSectionContent>
+     `----
+  help: Refactor nested ternary expressions into if-else statements for better readability.
+
+  x unicorn(filename-case): Filename should be in kebab-case
+   ,-[components/interfaces/Organization/Documents/SOC2.tsx:1:1]
+ 1 | /*
+   : ^
+ 2 |  * Source:    supabase/supabase — apps/studio/components/interfaces/Organization/Documents/SOC2.tsx (whole file)
+   `----
+  help: Rename the file to 'soc-2.tsx'
+
+  x eslint(no-nested-ternary): Do not nest ternary expressions.
+     ,-[components/interfaces/Organization/Documents/SOC2.tsx:81:10]
+  80 |           <ScaffoldSectionContent>
+  81 | ,->         {isLoadingPermissions || isLoadingEntitlement ? (
+  82 | |             <div className="h-full items-center justify-center @lg:flex">
+  83 | |               <ShimmeringLoader className="w-24" />
+  84 | |             </div>
+  85 | |           ) : canReadSubscriptions ? (
+ ... : |   
+ 104 | |               </div>
+ 105 | |             )
+ 106 | |           ) : (
+ 107 | |             <NoPermission resourceText="access our SOC2 Type 2 report" />
+ 108 | `->         )}
+ 109 |             <ConfirmationModal
+     `----
+  help: Refactor nested ternary expressions into if-else statements for better readability.
+
+  x eslint(no-nested-ternary): Do not nest ternary expressions.
+     ,-[components/interfaces/Organization/Documents/SOC2.tsx:85:13]
+  84 |               </div>
+  85 | ,->         ) : canReadSubscriptions ? (
+  86 | |             hasAccessToSoc2Report ? (
+  87 | |               <div className="h-full items-center justify-center @lg:flex">
+  88 | |                 <Button
+  89 | |                   icon={<DownloadIcon />}
+ ... : |   
+ 104 | |               </div>
+ 105 | |             )
+ 106 | |           ) : (
+ 107 | |             <NoPermission resourceText="access our SOC2 Type 2 report" />
+ 108 | `->         )}
+ 109 |             <ConfirmationModal
+     `----
+  help: Refactor nested ternary expressions into if-else statements for better readability.
+
+  x react(no-unescaped-entities): `"` can be escaped with &quot; or &ldquo; or &#34; or &rdquo;
+     ,-[components/interfaces/Organization/Documents/SOC2.tsx:129:16]
+ 128 |               obligations contained in the agreement between Supabase, Inc
+ 129 |               ("Supabase", "we", "our" or "us") and the Supabase customer that
+     :                ^
+ 130 |               has authorized you to access our platform to obtain this
+     `----
+
+  x react(no-unescaped-entities): `"` can be escaped with &quot; or &ldquo; or &#34; or &rdquo;
+     ,-[components/interfaces/Organization/Documents/SOC2.tsx:129:25]
+ 128 |               obligations contained in the agreement between Supabase, Inc
+ 129 |               ("Supabase", "we", "our" or "us") and the Supabase customer that
+     :                         ^
+ 130 |               has authorized you to access our platform to obtain this
+     `----
+
+  x react(no-unescaped-entities): `"` can be escaped with &quot; or &ldquo; or &#34; or &rdquo;
+     ,-[components/interfaces/Organization/Documents/SOC2.tsx:129:28]
+ 128 |               obligations contained in the agreement between Supabase, Inc
+ 129 |               ("Supabase", "we", "our" or "us") and the Supabase customer that
+     :                            ^
+ 130 |               has authorized you to access our platform to obtain this
+     `----
+
+  x react(no-unescaped-entities): `"` can be escaped with &quot; or &ldquo; or &#34; or &rdquo;
+     ,-[components/interfaces/Organization/Documents/SOC2.tsx:129:31]
+ 128 |               obligations contained in the agreement between Supabase, Inc
+ 129 |               ("Supabase", "we", "our" or "us") and the Supabase customer that
+     :                               ^
+ 130 |               has authorized you to access our platform to obtain this
+     `----
+
+  x react(no-unescaped-entities): `"` can be escaped with &quot; or &ldquo; or &#34; or &rdquo;
+     ,-[components/interfaces/Organization/Documents/SOC2.tsx:129:34]
+ 128 |               obligations contained in the agreement between Supabase, Inc
+ 129 |               ("Supabase", "we", "our" or "us") and the Supabase customer that
+     :                                  ^
+ 130 |               has authorized you to access our platform to obtain this
+     `----
+
+  x react(no-unescaped-entities): `"` can be escaped with &quot; or &ldquo; or &#34; or &rdquo;
+     ,-[components/interfaces/Organization/Documents/SOC2.tsx:129:38]
+ 128 |               obligations contained in the agreement between Supabase, Inc
+ 129 |               ("Supabase", "we", "our" or "us") and the Supabase customer that
+     :                                      ^
+ 130 |               has authorized you to access our platform to obtain this
+     `----
+
+  x react(no-unescaped-entities): `"` can be escaped with &quot; or &ldquo; or &#34; or &rdquo;
+     ,-[components/interfaces/Organization/Documents/SOC2.tsx:129:43]
+ 128 |               obligations contained in the agreement between Supabase, Inc
+ 129 |               ("Supabase", "we", "our" or "us") and the Supabase customer that
+     :                                           ^
+ 130 |               has authorized you to access our platform to obtain this
+     `----
+
+  x react(no-unescaped-entities): `"` can be escaped with &quot; or &ldquo; or &#34; or &rdquo;
+     ,-[components/interfaces/Organization/Documents/SOC2.tsx:129:46]
+ 128 |               obligations contained in the agreement between Supabase, Inc
+ 129 |               ("Supabase", "we", "our" or "us") and the Supabase customer that
+     :                                              ^
+ 130 |               has authorized you to access our platform to obtain this
+     `----
+
+  x react(no-unescaped-entities): `"` can be escaped with &quot; or &ldquo; or &#34; or &rdquo;
+     ,-[components/interfaces/Organization/Documents/SOC2.tsx:131:32]
+ 130 |               has authorized you to access our platform to obtain this
+ 131 |               information (our "Customer").
+     :                                ^
+ 132 |             </li>
+     `----
+
+  x react(no-unescaped-entities): `"` can be escaped with &quot; or &ldquo; or &#34; or &rdquo;
+     ,-[components/interfaces/Organization/Documents/SOC2.tsx:131:41]
+ 130 |               has authorized you to access our platform to obtain this
+ 131 |               information (our "Customer").
+     :                                         ^
+ 132 |             </li>
+     `----
+
+  x react(no-unescaped-entities): `"` can be escaped with &quot; or &ldquo; or &#34; or &rdquo;
+     ,-[components/interfaces/Organization/Documents/SOC2.tsx:139:27]
+ 138 |             <li>
+ 139 |               By clicking "I agree" below or otherwise accessing our SOC 2
+     :                           ^
+ 140 |               materials, you:
+     `----
+
+  x react(no-unescaped-entities): `"` can be escaped with &quot; or &ldquo; or &#34; or &rdquo;
+     ,-[components/interfaces/Organization/Documents/SOC2.tsx:139:35]
+ 138 |             <li>
+ 139 |               By clicking "I agree" below or otherwise accessing our SOC 2
+     :                                   ^
+ 140 |               materials, you:
+     `----
+
+  x unicorn(filename-case): Filename should be in kebab-case
+   ,-[components/interfaces/Organization/Documents/ISO27001.tsx:1:1]
+ 1 | /*
+   : ^
+ 2 |  * Source:    supabase/supabase — apps/studio/components/interfaces/Organization/Documents/ISO27001.tsx (whole file)
+   `----
+  help: Rename the file to 'iso-27001.tsx'
+
+  x eslint(no-nested-ternary): Do not nest ternary expressions.
+     ,-[components/interfaces/Organization/Documents/ISO27001.tsx:81:10]
+  80 |           <ScaffoldSectionContent>
+  81 | ,->         {isLoadingPermissions || isLoadingEntitlement ? (
+  82 | |             <div className="h-full items-center justify-center @lg:flex">
+  83 | |               <ShimmeringLoader className="w-24" />
+  84 | |             </div>
+  85 | |           ) : canReadSubscriptions ? (
+ ... : |   
+ 104 | |               </div>
+ 105 | |             )
+ 106 | |           ) : (
+ 107 | |             <NoPermission resourceText="access our ISO 27001 certificate" />
+ 108 | `->         )}
+ 109 |             <ConfirmationModal
+     `----
+  help: Refactor nested ternary expressions into if-else statements for better readability.
+
+  x eslint(no-nested-ternary): Do not nest ternary expressions.
+     ,-[components/interfaces/Organization/Documents/ISO27001.tsx:85:13]
+  84 |               </div>
+  85 | ,->         ) : canReadSubscriptions ? (
+  86 | |             hasAccessToISO27001 ? (
+  87 | |               <div className="h-full items-center justify-center @lg:flex">
+  88 | |                 <Button
+  89 | |                   icon={<DownloadIcon />}
+ ... : |   
+ 104 | |               </div>
+ 105 | |             )
+ 106 | |           ) : (
+ 107 | |             <NoPermission resourceText="access our ISO 27001 certificate" />
+ 108 | `->         )}
+ 109 |             <ConfirmationModal
+     `----
+  help: Refactor nested ternary expressions into if-else statements for better readability.
+
+  x react(no-unescaped-entities): `"` can be escaped with &quot; or &ldquo; or &#34; or &rdquo;
+     ,-[components/interfaces/Organization/Documents/ISO27001.tsx:129:30]
+ 128 |               confidentiality obligations contained in the agreement between
+ 129 |               Supabase, Inc ("Supabase", "we", "our" or "us") and the Supabase
+     :                              ^
+ 130 |               customer that has authorized you to access our platform to obtain
+     `----
+
+  x react(no-unescaped-entities): `"` can be escaped with &quot; or &ldquo; or &#34; or &rdquo;
+     ,-[components/interfaces/Organization/Documents/ISO27001.tsx:129:39]
+ 128 |               confidentiality obligations contained in the agreement between
+ 129 |               Supabase, Inc ("Supabase", "we", "our" or "us") and the Supabase
+     :                                       ^
+ 130 |               customer that has authorized you to access our platform to obtain
+     `----
+
+  x react(no-unescaped-entities): `"` can be escaped with &quot; or &ldquo; or &#34; or &rdquo;
+     ,-[components/interfaces/Organization/Documents/ISO27001.tsx:129:42]
+ 128 |               confidentiality obligations contained in the agreement between
+ 129 |               Supabase, Inc ("Supabase", "we", "our" or "us") and the Supabase
+     :                                          ^
+ 130 |               customer that has authorized you to access our platform to obtain
+     `----
+
+  x react(no-unescaped-entities): `"` can be escaped with &quot; or &ldquo; or &#34; or &rdquo;
+     ,-[components/interfaces/Organization/Documents/ISO27001.tsx:129:45]
+ 128 |               confidentiality obligations contained in the agreement between
+ 129 |               Supabase, Inc ("Supabase", "we", "our" or "us") and the Supabase
+     :                                             ^
+ 130 |               customer that has authorized you to access our platform to obtain
+     `----
+
+  x react(no-unescaped-entities): `"` can be escaped with &quot; or &ldquo; or &#34; or &rdquo;
+     ,-[components/interfaces/Organization/Documents/ISO27001.tsx:129:48]
+ 128 |               confidentiality obligations contained in the agreement between
+ 129 |               Supabase, Inc ("Supabase", "we", "our" or "us") and the Supabase
+     :                                                ^
+ 130 |               customer that has authorized you to access our platform to obtain
+     `----
+
+  x react(no-unescaped-entities): `"` can be escaped with &quot; or &ldquo; or &#34; or &rdquo;
+     ,-[components/interfaces/Organization/Documents/ISO27001.tsx:129:52]
+ 128 |               confidentiality obligations contained in the agreement between
+ 129 |               Supabase, Inc ("Supabase", "we", "our" or "us") and the Supabase
+     :                                                    ^
+ 130 |               customer that has authorized you to access our platform to obtain
+     `----
+
+  x react(no-unescaped-entities): `"` can be escaped with &quot; or &ldquo; or &#34; or &rdquo;
+     ,-[components/interfaces/Organization/Documents/ISO27001.tsx:129:57]
+ 128 |               confidentiality obligations contained in the agreement between
+ 129 |               Supabase, Inc ("Supabase", "we", "our" or "us") and the Supabase
+     :                                                         ^
+ 130 |               customer that has authorized you to access our platform to obtain
+     `----
+
+  x react(no-unescaped-entities): `"` can be escaped with &quot; or &ldquo; or &#34; or &rdquo;
+     ,-[components/interfaces/Organization/Documents/ISO27001.tsx:129:60]
+ 128 |               confidentiality obligations contained in the agreement between
+ 129 |               Supabase, Inc ("Supabase", "we", "our" or "us") and the Supabase
+     :                                                            ^
+ 130 |               customer that has authorized you to access our platform to obtain
+     `----
+
+  x react(no-unescaped-entities): `"` can be escaped with &quot; or &ldquo; or &#34; or &rdquo;
+     ,-[components/interfaces/Organization/Documents/ISO27001.tsx:131:37]
+ 130 |               customer that has authorized you to access our platform to obtain
+ 131 |               this information (our "Customer").
+     :                                     ^
+ 132 |             </li>
+     `----
+
+  x react(no-unescaped-entities): `"` can be escaped with &quot; or &ldquo; or &#34; or &rdquo;
+     ,-[components/interfaces/Organization/Documents/ISO27001.tsx:131:46]
+ 130 |               customer that has authorized you to access our platform to obtain
+ 131 |               this information (our "Customer").
+     :                                              ^
+ 132 |             </li>
+     `----
+
+  x react(no-unescaped-entities): `"` can be escaped with &quot; or &ldquo; or &#34; or &rdquo;
+     ,-[components/interfaces/Organization/Documents/ISO27001.tsx:139:27]
+ 138 |             <li>
+ 139 |               By clicking "I agree" below or otherwise accessing our ISO 27001
+     :                           ^
+ 140 |               materials, you:
+     `----
+
+  x react(no-unescaped-entities): `"` can be escaped with &quot; or &ldquo; or &#34; or &rdquo;
+     ,-[components/interfaces/Organization/Documents/ISO27001.tsx:139:35]
+ 138 |             <li>
+ 139 |               By clicking "I agree" below or otherwise accessing our ISO 27001
+     :                                   ^
+ 140 |               materials, you:
+     `----
+
+Found 0 warnings and 42 errors.
+Finished in 33ms on 8 files with 546 rules using 10 threads.

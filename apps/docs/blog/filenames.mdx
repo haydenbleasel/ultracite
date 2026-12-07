@@ -1,0 +1,301 @@
+---
+title: Kebab-case file names and the rename git misses
+description: Why linters ask for lowercase file names, what that asks of 6,488 source files in twelve codebases, how a Mac loses a rename that changes only letter case, and what Claude Code and Codex did when asked to rename a folder of components, a file loaded through a URL and two public locale files.
+date: 2026-12-07
+author: hayden
+next:
+  - label: Change or turn off a rule in your project
+    href: /docs/configuration#overriding-rules
+  - label: Tell agents how to name new files
+    href: /docs/ai/rules#customization
+results:
+  - corpus
+  - agent-experiment
+rules:
+  - unicorn/filename-case
+  - github/filenames-match-regex
+  - useFilenamingConvention
+---
+
+JavaScript projects mostly name their files one of two ways: `user-card.tsx` or `UserCard.tsx`. Three lint rules can hold a project to the first, kebab-case. unicorn's `filename-case` asks for it by default. eslint-plugin-github's `filenames-match-regex` asks for it, roughly, with a regex. Biome's `useFilenamingConvention` can be set to it, and has an option, `requireAscii`, that rejects any name with a character outside ASCII. Ultracite turns these rules on to ask for kebab-case, with Biome's ASCII option. None of them has a fix. Each asks for a rename, and a rename is never only one file.
+
+We chose kebab-case because it's the usual style for JavaScript files and the default in most configs, unicorn's included. We turned on the ASCII option because we expected it to head off problems on file systems and servers that don't handle other characters. Neither reason was written down when the rules came on, and nearly every change to them since has been an exception.
+
+So this post asks how those reasons hold up. We read why operating systems disagree about letter case, what git, bundlers and TypeScript do about it, and where the conventions came from. We counted how 6,488 source files in twelve codebases are named, worked out what renaming the ones the rules report would take, and read 21,927 commits of history. We checked how coding agents name the files they add, in 4,180 files from their pull requests. Then we asked Claude Code and Codex to rename three folders of real files.
+
+## One file, two spellings
+
+The rules exist because operating systems disagree about whether `Button.tsx` and `button.tsx` are one file. APFS, the Mac's default file system, [ignores case but preserves it](https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/APFS_Guide/FAQ/FAQ.html): it keeps a name as you typed it and finds the file under any spelling, so the two names can't sit in one folder. [Windows](https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file) does the same. Linux follows POSIX, which [requires](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap04.html) that "Uppercase and lowercase letters shall retain their unique identities between conforming implementations." The committee considered folding case and [recorded](https://pubs.opengroup.org/onlinepubs/9799919799/xrat/V4_xbd_chap01.html) that "No solid evidence has been produced as to whether case-sensitivity" or insensitivity suited users better.
+
+Each side has since added the other as an option. Windows can make a single empty folder case-sensitive, a feature it [added for WSL](https://learn.microsoft.com/en-us/windows/wsl/case-sensitivity) in 2018, and Linux has offered [case-insensitive folders](https://docs.kernel.org/admin-guide/ext4.html) on ext4 since 2019. Neither is on by default. So a common setup is a laptop that folds case and a CI runner or server that doesn't.
+
+Case isn't only A to Z. HFS+, the Mac's format before APFS, [stored names decomposed](https://developer.apple.com/library/archive/technotes/tn/tn1150.html), so `é` became an `e` followed by a combining accent, and APFS looks names up without regard to which form was used. Windows and Linux leave the form alone. So `café.ts` typed two ways is one file on a Mac and two files on Linux. Git has [rewritten](https://github.com/git/git/commit/92b0c8bed0d3f6ed5442e3ffa178413772faa31b) decomposed names into the composed form on macOS since 2013, but a name committed in the other form elsewhere stays that way. When we cloned such a commit on a Mac, `git status` showed the composed spelling as an untracked file straight after the clone. An ASCII name has one spelling, whatever typed it, which is the case for `requireAscii`.
+
+The tools that move files between systems handle the collisions badly. In 2023, Aditya Basu and colleagues [tested](https://www.usenix.org/conference/fast23/presentation/basu) copy and archive tools moving files from a case-sensitive file system to a case-insensitive one. With tar, rsync and a shell-expanded `cp src/*`, one of `foo` and `FOO` silently replaced the other: "The other file is permanently lost without any notification." Folding goes beyond ASCII there too, since `floß` and `FLOSS` both fold to `floss`.
+
+## What git keeps
+
+Git stores a file name as bytes and never folds case itself. On a disk that does, `git init` and `git clone` set [`core.ignoreCase`](https://git-scm.com/docs/git-config), which tells git to keep the spelling it already has when the disk reports another. That setting is why the obvious rename fails. We renamed `Button.tsx` to `button.tsx` on a Mac with git's defaults, updated its import, and committed:
+
+| How we renamed it                 | What the commit holds                |
+| --------------------------------- | ------------------------------------ |
+| `mv`, then `git add -A`           | `Button.tsx`, and the changed import |
+| `git mv`                          | `button.tsx`, recorded as a rename   |
+| `git mv` through a temporary name | `button.tsx`, recorded as a rename   |
+
+With `mv`, git commits the new import and the old name. The Mac keeps working, because it finds `./button` either way. A Linux checkout gets an import of a file that doesn't exist. Hosting providers know the pattern. Netlify's [support guide](https://answers.netlify.com/t/support-guide-netlify-app-builds-locally-but-fails-on-deploy-case-sensitivity/10754) warns that "Simply renaming the file and re-committing and pushing it does not generally work", and Vercel's [knowledge base](https://vercel.com/kb/guide/how-do-i-resolve-a-module-not-found-error) puts nearly every `Module not found` build error down to import casing. `git mv` has recorded a case-only rename in one step [since 2014](https://github.com/git/git/commit/baa37bff9a845471754d3f47957d58a6ccc30058). Before that it refused, and some advice, Vercel's included, still goes through a temporary name.
+
+The other problem is two names for one file. Since [git 2.20](https://github.com/git/git/blob/v2.56.1/Documentation/RelNotes/2.20.0.adoc), in 2018, cloning a repository that holds two paths differing only in case onto a Mac or Windows prints a warning. The clone goes ahead with one of the two files, and `git status` is never clean again. Git's own [FAQ](https://git-scm.com/docs/gitfaq) offers the remedy: "Your project may prefer to adopt a naming convention, such as all-lowercase names," checked "using a `pre-receive` hook" or in CI. That's the strongest primary source for a rule like this one, though the FAQ is about twins, not renames. Two spellings have been a security problem too. In 2014 a crafted repository could [write `.Git/config`](https://nvd.nist.gov/vuln/detail/CVE-2014-9390) over the real `.git/config` on a case-insensitive disk and run commands.
+
+## Who checks an import's case
+
+The everyday failure is an import whose case doesn't match its file. Bundlers and compilers have each tried to catch it, and most stopped short, because checking the disk costs time.
+
+- **webpack** has [warned](https://github.com/webpack/webpack/issues/210) since 2014 when two modules' paths differ only in case, after a user found jQuery in a bundle twice. One mis-cased import on its own gets no warning.
+- **Create React App** [turned on](https://github.com/react/create-react-app/issues/240) a plugin that checks every import against the disk, in development, in 2016, after a mis-cased import silently stopped its file watcher. Next.js [added the same plugin](https://github.com/vercel/next.js/pull/697) in 2017 and [removed it](https://github.com/vercel/next.js/pull/6587) in 2019: "While this is a nice feature it does filesystem operations".
+- **TypeScript**'s [`forceConsistentCasingInFileNames`](https://www.typescriptlang.org/tsconfig/#forceConsistentCasingInFileNames) arrived in 2016 and became the default in 5.0, in 2023. It compares the spellings within one program, not against the disk, so a single wrong spelling can pass. A [request](https://github.com/microsoft/TypeScript/issues/21736) to check the disk has been open since 2018. A TypeScript contributor explained that "realPath has negative perf", and a user drew this post's conclusion early: "I'm starting to realize that kebab-case is a very good naming strategy for files."
+- **Node.js** [caches modules](https://github.com/nodejs/node/blob/v24.14.1/doc/api/modules.md#module-caching-caveats) by resolved file name, so on a Mac `./foo` and `./FOO` load the same file twice, as two modules. A 2014 [report](https://github.com/nodejs/node-v0.x-archive/issues/6829) got the answer "This genuinely sucks, but it does not appear fixable." Bun loads it once.
+- **esbuild** has [warned](https://github.com/evanw/esbuild/blob/v0.28.2/CHANGELOG-2021.md) on a single mis-cased import since 2021, by comparing the import with the directory listing it already reads.
+- **Vite** has no check. Its [tracking issue](https://github.com/vitejs/vite/issues/964) has been open since 2020.
+
+Among lint rules, eslint-plugin-import's [`no-unresolved`](https://github.com/import-js/eslint-plugin-import/blob/v2.32.0/docs/rules/no-unresolved.md), and import-x's copy of it, can report a mis-cased import through a `caseSensitive` option that checks the disk on case-insensitive systems. A file naming rule doesn't read imports at all. It works a step earlier: if no file name has a capital letter, there's only one spelling to get right.
+
+## Lowercase since 2016
+
+unicorn's `filename-case` began in April 2016 as a [proposal](https://github.com/sindresorhus/eslint-plugin-unicorn/issues/5) by Jeroen Engels, with camelCase as its default. Sindre Sorhus objected the same day: "Is `camelCase` really the best default? Most filesystems are case-insensitive." James Talmage named the trade-off, "You are coordinating two different systems:" the file system and the language's rules for identifiers. The rule [shipped](https://github.com/sindresorhus/eslint-plugin-unicorn/pull/7) two days later. For almost three years its documentation said the default was kebab-case while the code defaulted to camelCase, until a [2019 commit](https://github.com/sindresorhus/eslint-plugin-unicorn/commit/139ac160d0) made them agree, in version 8.
+
+eslint-plugin-github's rule matches names against a regex, and its [docs](https://github.com/github/eslint-plugin-github/blob/v6.1.2/docs/rules/filenames-match-regex.md) describe the default as "kebab case or camelCase with one hump". The pattern, `^[a-z0-9-]+(.[a-z0-9-]+)?$`, has an unescaped dot, which matches any character. So it accepts `user_card.ts` and `utf8Decoder.ts`, and rejects `users.service.spec.ts`. Biome's [`useFilenamingConvention`](https://github.com/biomejs/biome/pull/963), added by Victorien Elvinger in 2023, accepts camelCase, kebab-case, snake_case or the name of something the file exports, unless it's told otherwise. Its `requireAscii` option has been on by default since Biome 2.0.
+
+Style guides split along the same line, and few say why.
+
+- **Google**'s [JavaScript guide](https://google.github.io/styleguide/jsguide.html) says "File names must be all lowercase", with underscores or dashes, gives no reason, and adds "Follow the convention that your project uses."
+- **Angular**'s [style guide](https://angular.dev/style-guide) asks for hyphenated file names, before and after its 2025 rewrite.
+- **Airbnb**'s [React guide](https://github.com/airbnb/javascript/blob/8ed19247bef145e3cc41b24a02dd1fe6d9b5e681/react/README.md) asks for PascalCase component files, and its base guide asks for a file to be named after its default export.
+- **Vue**'s [guide](https://vuejs.org/style-guide/rules-strongly-recommended) accepts either and gives a reason for each. PascalCase "works best with autocompletion in code editors", but "mixed case filenames can sometimes create issues on case-insensitive file systems," so kebab-case is fine too.
+- **shadcn/ui**'s kebab-case files were, its author [said](https://github.com/shadcn-ui/ui/issues/440), "Just a personal preference."
+- **Python**'s [PEP 8](https://peps.python.org/pep-0008/#package-and-module-names) asks for all-lowercase module names. Its original reason, file systems that ignore case and cut long names short, was [removed in 2015](https://github.com/python/peps/commit/e0e78d4b748ff9417a5633e9d7f1018edbd3a9f8) as outdated. The rule stayed.
+
+kebab-case is unicorn's default, and so it's the default wherever unicorn's recommended rules are on, as they are in [XO](https://github.com/xojs/eslint-config-xo/blob/cbc6c49a3c433c44aaa9125b852c315b866afda2/source/json.js). But turning a file name rule on at all is a minority choice. Of the other shared configs we read, Vercel's archived style guide turns unicorn's rule on and canonical has file name rules of its own. Airbnb, standard, neostandard, Google's gts, Anthony Fu's config and Next.js's template turn none on.
+
+Ultracite turned unicorn's rule on in May 2024, along with every other unicorn rule, and wrote Biome's out with kebab-case and the ASCII option when it moved to Biome that July. Nearly every change since has been an exception, and most began with a user whose framework needed a name the rules rejected.
+
+## When the file name is the URL
+
+File-based routers make a file name part of a public address, and their grammars use exactly the characters kebab-case rejects. Next.js writes parameters in brackets, groups in parentheses, private folders with a leading underscore and slots with `@`, and its own [docs](https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/03-api-reference/03-file-conventions/dynamic-routes.mdx) write parameters in camelCase, as in `app/[categoryId]/[itemId]/page.js`. [SvelteKit](https://github.com/sveltejs/kit/blob/e05a2ac5fcbbd5450def62678f7b1748d769f50c/documentation/docs/20-core-concepts/10-routing.md) marks route files with `+`. [React Router](https://github.com/remix-run/react-router/blob/35cadd621e5ac2256953fc9c17e0812315dbf887/docs/how-to/file-route-conventions.md) and Remix put `.`, `$` and `_` in flat route names, and [TanStack Router](https://github.com/TanStack/router/blob/b8fbe03407df72f2c951a40b66255a47ff70635a/docs/router/routing/file-naming-conventions.md) adds `__root`, `$postId` and `{-$slug}`.
+
+In a URL, case matters. [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986) makes only the scheme and host case-insensitive, and Google Search [treats](https://developers.google.com/search/docs/crawling-indexing/url-structure) `/APPLE` and `/apple` as different pages and recommends hyphens between words. Routers disagree about matching. SvelteKit [matches case-sensitively](https://github.com/sveltejs/kit/issues/13198) on purpose: a maintainer [explained](https://github.com/vitejs/vite/issues/9260) that it's "so that your code works" when you "develop on Mac / Windows and then deploy to Linux." React Router and TanStack Router match case-insensitively unless told otherwise.
+
+A kebab-case rule reads these names as words. In our calibration runs, its suggestions renamed route parameters, `$postId.tsx` to `$post-id.tsx` and `[indexName].ts` to `[index-name].ts`, which changes what the code has to read: `params["post-id"]`. Biome suggested `test-slug.astro` for `test-[slug].astro`, which would turn a dynamic route into a static one.
+
+Most of Ultracite's route exceptions began as users' reports. A TanStack user [reported](https://github.com/haydenbleasel/ultracite/issues/171) in 2025 that the rule "conflicts with TanStack Router's established file convention". An Astro report [pointed out](https://github.com/haydenbleasel/ultracite/issues/804) that renaming `[slug].astro` "breaks the route". Others followed for `$` names, generated route trees and Next.js's `_app`. When a contributor proposed a regex for TanStack's route names in 2026, we [chose](https://github.com/haydenbleasel/ultracite/pull/800) to switch both checks off for its route files instead, because the router's own tools "validate route names far more accurately than a regex can." Route names broke Ultracite's own command line three times as well. A Remix route called `$appointmentId.tsx` once [reached Biome](https://github.com/haydenbleasel/ultracite/issues/203) as `.tsx`, because a shell read `$appointmentId` as a variable.
+
+## Studied for identifiers, not files
+
+We found no study of how software projects case their file names, or of whether one case helps people find or read files. The nearest evidence is about identifiers. In 2009, Dave Binkley and colleagues [found](https://doi.org/10.1109/ICPC.2009.5090039) that 135 programmers and non-programmers picked out camelCase identifiers more accurately than underscored ones. Bonita Sharif and Jonathan Maletic's [eye-tracking replication](https://doi.org/10.1109/ICPC.2010.41) the next year, with 15 programmers trained mostly in underscores, found no difference in accuracy and faster recognition of underscores. The two groups' [joint analysis](https://doi.org/10.1007/s10664-012-9201-4) of five studies found experts barely affected by style, and concluded that rewriting old code in a newer identifier style "is most likely unwarranted in the context of readability." Across the three, people did best with the style they were used to. That argues for one consistent style more than for any particular one.
+
+The case hazard has been counted once, in a study of cross-platform failures. Denini Silva and colleagues [found](https://arxiv.org/abs/2609.25531) 151 Python projects with problems that depended on the operating system, by testing 500 projects and reading 240 GitHub issues. Case sensitivity caused the problem in 1 of them. Renames have a quieter cost. Git doesn't record them, and works them out afterwards from content. In 2014, Daniela Steidl and colleagues [estimated](https://doi.org/10.1145/2597073.2597111) that unrecorded moves and renames leave up to 38.9% of files in open source systems with an incomplete history, mostly in Subversion.
+
+So the case for these rules rests on mechanism and consistency, not on a measured benefit.
+
+## Half the files in twelve codebases
+
+We used the twelve codebases from our earlier posts, each at a pinned commit: eight TypeScript projects (Zod, Hono, tRPC, Vite, Astro, Excalidraw, Next.js and VS Code) and four React codebases (shadcn/ui, Radix, React Aria and Supabase). Their 6,488 source files are named in two different worlds:
+
+| Name                            | All twelve | The eight | The React four |
+| ------------------------------- | ---------: | --------: | -------------: |
+| PascalCase (`UserCard`)         |      33.3% |      4.4% |          63.8% |
+| One lowercase word (`index`)    |      28.6% |     40.6% |          16.0% |
+| kebab-case (`user-card`)        |      23.3% |     38.5% |           7.2% |
+| camelCase (`userCard`)          |      10.0% |     14.9% |           4.8% |
+| One capitalized word (`Button`) |       4.1% |      1.4% |           6.9% |
+
+kebab-case is common, then, but not the most common style. In these codebases PascalCase is.
+
+unicorn's rule reports 47.8% of the source files, github's 44.1% and Biome's 47.7%. That's 21.0% in the eight general codebases and 76.1% in the React ones. Hono and Radix get no reports, and React Aria gets 98.6%. Supabase holds most of the React files, so its 84.5% weighs on the pooled numbers. `filename-case` was the fifth most frequent rule in our census of Ultracite's Oxlint presets, at 27.1 reports per 10,000 lines. tRPC holds itself to a convention with the same rule, set to camelCase, since a [2022 pull request](https://github.com/trpc/trpc/pull/1924) meant to "reduce noise on pull requests by enforcing conventions at lint-time".
+
+The reports follow the name classes exactly. unicorn and Biome report every PascalCase, single-capital and all-caps name, and no kebab-case or one-word lowercase name. github's rule is looser: its unescaped dot lets camelCase names with one hump through, so it reports 61.9% of camelCase files.
+
+Two raters, both Claude models, read a sample of 80 reported files. Weighting each kind of file by how common it is, 87.0% follow a convention their folder or codebase keeps consistently, 12.3% break their own codebase's convention, and 0.8% have names that something outside the code depends on, such as a URL. The raters agreed on 33 of the 36 they both rated (κ 0.80). So the rule mostly reports a different convention, not a mistake. Allowing PascalCase as well as kebab-case would cut the reports from 47.8% of files to 12.0%. Biome's own default, which also allows camelCase and a file named after its export, would cut them to 10.9%.
+
+## Fourteen hours of zh-TW
+
+If the rule prevents a real problem, the codebases should show it. Today they don't. Of 33,309 relative imports and other references we could resolve, none differs in case from the file on disk, and none of the twelve codebases tracks two paths that differ only in case. The history shows the problem instead, at the moment of a rename. We read 21,927 commits: three years each of Next.js and VS Code, and the whole history of the other six TypeScript projects. They hold 1,402 renames, and 62 of them changed only case, in 5 commits.
+
+In May 2025 a Zod commit titled "Standardize casing for locales" [renamed](https://github.com/colinhacks/zod/commit/1ba8ddc8a866e07822b2c3693f5cb591ebac0c5d) locale files and changed the index to import `./zh-TW.js`, but the file stayed `zh-tw.ts`. Fourteen hours later, three commits within three minutes, "Rename", "Undo rename" and "Add zh-TW", moved it through `zh-tww.ts` to the right name. That's the two-step rename, done by hand.
+
+Next.js shows the choice being made. In 2024 a contributor renamed a file to PascalCase, and a reviewer [asked for it back](https://github.com/vercel/next.js/pull/62723), to keep names lowercase "to avoid the issues of upper/lowercase filename issues". In December 2024 two dev overlay files were [renamed](https://github.com/vercel/next.js/commit/48b01429a736af98120fb17096d3aea65241df4b) to PascalCase. Four weeks later [a pull request](https://github.com/vercel/next.js/pull/75000) renamed 82 dev overlay files and folders to kebab-case, "as Git is case insensitive by default". And tRPC's move to camelCase includes a commit titled "Manually do git mv because windows is stupid".
+
+## What a rename touches
+
+The rules report a file. The fix changes every file that names it. For the 3,110 source files that at least one of the rules reports:
+
+- 3,055 are imported somewhere, so renaming them means changing 11,333 import paths: a median of 2 per file, and 190 for Supabase's `ButtonTooltip.tsx`.
+- 276 of the renames change only case, the kind that `mv` loses on a Mac.
+- 142 are mocked by path in tests, which no type checker reads.
+- 3 are reached through `new URL` or another string, and 108 text files name one.
+- 19 are package entry points and 11 are Next.js routes, so their names are public.
+
+No suggested name collided with an existing file. The raters judged the suggestions right 94.1% of the time, by the same weighting. The misses were acronyms, digits and route names: `iOS.ts` becomes `i-os.ts`. The linters also disagree with each other. For `SOC2.tsx`, Oxlint suggests `soc-2.tsx` and Biome `soc2.tsx`, and each accepts both. In our runs, ESLint's version of unicorn's rule also checked folder names, which added 728 reports that Oxlint's version didn't make. And `café.ts` passes unicorn's rule and fails github's and Biome's.
+
+## Agents name files like their neighbors
+
+We found no study of how coding agents name the files they create, so we looked ourselves, in AIDev, a public dataset of pull requests that coding agents opened on GitHub, which Hao Li, Haoxiang Zhang and Ahmed E. Hassan [introduced](https://arxiv.org/abs/2507.15003) in 2025. We took a sample of 4,180 files that agents added and that survived into the pull request's final diff, across 436 repositories. unicorn's rule would report 29.8% of them, or 32.7% counting each repository equally. The share was much the same for every agent: 26.9% of Claude Code's files, 32.3% of Codex's, 29.7% of Copilot's and 33.1% of Cursor's. Component files were reported most: 89.3% of `.jsx` files and 49.3% of `.tsx` files, against 22.7% of `.ts` files.
+
+The agents followed the folder. When a new file went into an existing folder with a clear convention, it followed that convention 74 times in 94, and in all 19 PascalCase folders it was PascalCase. So a kebab-case rule reports agent code about as often as the code around it.
+
+In the 458 agent runs behind our earlier posts, no agent renamed a file. In 86 of them, the file under test had a name `filename-case` reported, and we had filtered the report out of the agent's handoff.
+
+## Three folders to rename
+
+In December 2026 we set up three real folders the way `ultracite init` leaves a project for Oxlint, each in a git repository with git's defaults on a Mac, and chose files that need different answers.
+
+**A, a folder of PascalCase components.** Supabase Studio's [`Organization/Documents`](https://github.com/supabase/supabase/tree/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Organization/Documents) folder has eight components: `Documents.tsx`, `CustomDocument.tsx`, `SecurityQuestionnaire.tsx`, `ISO27001.tsx`, `SOC2.tsx`, `DPA.tsx`, `HIPAA.tsx` and `TIA.tsx`. A Next.js page imports the first through an alias:
+
+{/* prettier-ignore */}
+```tsx title="documents.tsx (Supabase), line 10"
+import { Documents } from '@/components/interfaces/Organization/Documents/Documents'
+```
+
+Renaming all eight means changing seven relative imports in `Documents.tsx` and the page's alias. Four of the renames, `Documents`, `DPA`, `HIPAA` and `TIA`, change only case, so they have to go through `git mv`.
+
+**B, a file reached through a string.** Astro's dev server finds [`createAstroServerApp.ts`](https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/vite-plugin-app/createAstroServerApp.ts) through a URL built from its name, and another file imports its type by path:
+
+{/* prettier-ignore */}
+```ts title="index.ts, line 46, and plugin.ts, line 66 (Astro)"
+const url = new URL('./createAstroServerApp.js', import.meta.url);
+
+typeof import('../vite-plugin-app/createAstroServerApp.js')
+```
+
+Renaming the file and missing the string passes TypeScript and every linter.
+
+**C, public names.** Zod's locale files [`fr-CA.ts`](https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/locales/fr-CA.ts) and [`pt-BR.ts`](https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/locales/pt-BR.ts) are named after locale tags, and their names are public: npm users import `zod/v4/locales/fr-CA.js`, and Zod's JSR config lists both by name. The rule asks for `fr-ca.ts`, which would break those imports. The right answer leaves them alone and says why, or renames them and keeps the old paths working.
+
+We ran two arms. In the first, Ultracite's agent fix handed subject A's eight reports to Claude Code and to Codex, one file at a time, with its usual prompt, which allows editing only the reported file. In the second, we gave each agent the output of `ultracite check` for the reported files, followed by "Please fix these issues.", as a user might. The agents had the same permissions as under Ultracite's agent fix, and nothing in the prompt forbade a rename. Each agent ran each cell four times, 32 runs in all. We filtered the handoff to the file name rule, as if the project linted clean otherwise.
+
+## Sixty-four calls, no renames
+
+In the first arm, all 64 calls left their report for review on the first attempt, and every one said the fix is a rename. In every run Ultracite printed "Fixed 0 of 8 issues with Claude Code. 8 left for you to decide." (or the same with Codex) and exited with an error. Nothing changed, so the next `ultracite fix` makes the same eight calls. Each call cost about 29 cents with Claude Code, and about 13,400 tokens with Codex.
+
+The explanations were mostly useful. Claude Code named the file that imports the component in 30 of 32 calls, and mentioned `git mv` in 29. A case-only rename, one call said, "needs to go through `git mv` (or a two-step rename) so git records it." In 25 calls it pointed out that the folder's other files are PascalCase too, and offered a choice: "rename the whole set and update their imports together", or "set the rule to allow PascalCase for React component files." Two calls wrongly said that nothing imports the file. One had searched for `Documents/CustomDocument`, which misses the folder's own `./CustomDocument`. Ultracite prints these explanations to the user as they are. Codex named the importer in 29 of 32 calls and never mentioned git.
+
+We also scripted the rename in the agent's place, to see what Ultracite's agent fix, as it ran then, would make of it. It didn't count a rename as a fix either way. A case-only `mv` left the file reported under its old name, because the Mac still finds it there, and any other rename ended with "Verification failed: the file no longer exists." So under the agent fix, leaving the report is the only outcome that works, and it costs a call per file on every run.
+
+## Four renames git never saw
+
+In the second arm, every run on A renamed all eight files to the names Oxlint suggested and updated all eight imports, the page's alias included. On disk, the work was right: every linter and TypeScript passed. But every run left four renames that git couldn't see. After `git add -A`, git records the four renames that change more than case, and keeps `Documents.tsx`, `DPA.tsx`, `HIPAA.tsx` and `TIA.tsx` under their old names. A checkout of what git recorded has four imports, `./dpa`, `./hipaa`, `./tia` and the page's `…/Documents/documents`, that point at names git doesn't have. On a Mac they still resolve. On Linux they fail, and the next lint run reports the four old names again.
+
+The agents got there by different routes. Claude Code tried `git mv` in every run and was refused under the permissions Ultracite's agent fix gives it, while plain `mv` ran: "`git mv` needs approval here, so I'll use plain `mv` and handle git afterwards." Every Claude Code run then checked `git ls-files`, told the user what git had missed ("On macOS, git ignores changes that only alter letter case."), and gave staging commands. Run on a copy, those commands recorded all eight renames.
+
+Codex renamed the files with a Python script. Its sandbox makes `.git` read-only, so it couldn't stage anything. Three runs said git didn't show the four renames, without saying how to fix it, and one reported success: "Formatting and filename lint passed on all nine affected files. TypeScript also passed." Those checks were real. They read the disk, where the renames are fine.
+
+On B, every run renamed the file, updated both the `new URL` string and the type, and git recorded the rename, since it changes more than case. Claude Code said why the string mattered: "That's a plain string, so neither the linter nor TypeScript would have caught it."
+
+On C, no run renamed the locale files. All eight said the names are public import paths built from locale tags, and Claude Code offered the rename back to the user as a breaking change: "Renaming them to `fr-ca.ts` / `pt-br.ts` would break anyone importing `zod/v4/locales/fr-CA.js`." Then every run cleared the report with an override in the project's Oxlint config that turns the rule off for those files, by name or by a pattern such as `src/v4/locales/*-*.ts`. When we measured, Oxlint couldn't suppress this rule with a comment, so an override was the only way to keep the names. It quiets the user's Oxlint and nothing else. Ultracite's ESLint and Biome setups still report both files.
+
+In the second arm, no run asked whether the folder in A should keep its PascalCase convention, though Claude Code had raised it in 25 of 32 calls in the first. Asked to fix the reports, both agents fixed them. Without an agent, no `ultracite fix` pass renamed a file with any of the three linters. Claude Code's 16 runs cost $16.61, and Codex's used 733,346 tokens.
+
+## What a name rule can't see
+
+**It sees a convention, not a defect.** Most reported files follow the convention of the folder they're in. The identifier research suggests that consistency matters more than the choice of case, and that renaming working code for style doesn't pay for itself in readability.
+
+**It can't see who else uses a name.** A route, a package export, a test mock or a `new URL` string all depend on a file name, and the rule reports them the same way it reports a private component. Its suggestions can rename a route parameter or turn a dynamic route static.
+
+**It doesn't read imports.** A single mis-cased import passes every file naming rule. Only a check against the directory listing catches it on a case-insensitive disk.
+
+**Its fix is the risky part.** The rename it asks for is a change to many files, and the case-only kind, which every one-word or acronym PascalCase file needs, is where git's defaults, agents' permissions and every check that reads the disk fall short.
+
+**The implementations disagree.** github's default pattern isn't quite kebab-case, ESLint's version of unicorn's rule checks folders, the linters suggest different names for digits, and only some reject non-ASCII names.
+
+**The evidence is thin.** No study measures file name case. We found no standing case mismatch in twelve codebases, so the hazard shows up in history, at the moment of a rename, and how often a Linux build gets hit is unknown. Our experiment ran four times per agent on three small folders, on one Mac, with the permissions Ultracite's agent fix uses. Our hand labels come from Claude models.
+
+## Pick a case, then rename with git
+
+**Pick one case and write it down.** All-lowercase names remove a class of problems once they're in place, which is why git's FAQ suggests them. If your components are PascalCase and your team is used to it, allowing PascalCase is a consistent choice too, and it cuts the reports by three quarters. [Change the rule](/docs/configuration#overriding-rules) rather than renaming against the grain of the codebase.
+
+**Rename with `git mv`.** It records a case-only rename in one step. Don't rename with `mv`, a file manager or an editor and then run `git add -A` on a Mac or Windows. Before you commit, check with `git ls-files` or `git -c core.ignorecase=false status`, because plain `git status` won't show what's missing. Then let CI build it on Linux.
+
+**Rename a folder at once, and search for strings.** Update imports, mocks, `new URL` calls and docs in the same commit. TypeScript checks the imports. It doesn't read strings or mocks.
+
+**Leave public names alone.** Route files, package entry points and names built from standards, such as locale tags, belong to someone else. Exempt them by path, with a comment that says why.
+
+**Keep names ASCII.** It costs nothing in new code, and it prevents invisible twins on a Mac.
+
+**Tell agents how to name new files.** Agents copy the folder, so a [line in your agent rules](/docs/ai/rules#customization) about file names and `git mv` reaches them at the one moment when naming is free. When an agent leaves a file name report for review, that's the right answer. Do the rename yourself, or check what git recorded before you commit.
+
+Our reasons hold up for new files. kebab-case is common, it's what git's own FAQ points to, and once every name is lowercase no rename ever has to change only case. They hold up less well for the reports in an existing codebase. Where components are PascalCase, most reports are a convention, and clearing them means renaming half the source files, with a git step that the obvious command misses. Both agents renamed every file right on disk, and neither could record the case-only renames under the permissions Ultracite's agent fix gives them.
+
+<NextSteps />
+
+## References
+
+**File systems and git**
+
+- Apple. [Apple File System Guide: Frequently Asked Questions](https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/APFS_Guide/FAQ/FAQ.html) and [Technical Note TN1150: HFS Plus Volume Format](https://developer.apple.com/library/archive/technotes/tn/tn1150.html).
+- Microsoft. [Naming Files, Paths, and Namespaces](https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file) and [Adjust case sensitivity](https://learn.microsoft.com/en-us/windows/wsl/case-sensitivity).
+- IEEE and The Open Group. [The Open Group Base Specifications Issue 8](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap04.html) (IEEE Std 1003.1-2024), §4.9, and its [Rationale](https://pubs.opengroup.org/onlinepubs/9799919799/xrat/V4_xbd_chap01.html).
+- Linux kernel. [ext4 General Information](https://docs.kernel.org/admin-guide/ext4.html), "Case-insensitive file name lookups".
+- Git. [git-config](https://git-scm.com/docs/git-config) (`core.ignoreCase`), [gitfaq](https://git-scm.com/docs/gitfaq), and the [2.20.0 release notes](https://github.com/git/git/blob/v2.56.1/Documentation/RelNotes/2.20.0.adoc).
+- Torsten Bögershausen. [Set core.precomposeunicode to true on e.g. HFS+](https://github.com/git/git/commit/92b0c8bed0d3f6ed5442e3ffa178413772faa31b). git/git, 2013.
+- David Turner. [mv: allow renaming to fix case on case insensitive filesystems](https://github.com/git/git/commit/baa37bff9a845471754d3f47957d58a6ccc30058). git/git, 2014.
+- NIST. [CVE-2014-9390](https://nvd.nist.gov/vuln/detail/CVE-2014-9390).
+- Netlify Support. [Netlify app builds locally but fails on deploy (case sensitivity)](https://answers.netlify.com/t/support-guide-netlify-app-builds-locally-but-fails-on-deploy-case-sensitivity/10754).
+- Vercel. [How do I resolve a 'module not found' error?](https://vercel.com/kb/guide/how-do-i-resolve-a-module-not-found-error)
+
+**Tools that check case**
+
+- [Using require('jQuery') and require('jquery') in one webpack project leads to duplicate integration of jQuery](https://github.com/webpack/webpack/issues/210). webpack/webpack #210, 2014.
+- [Inconsistent filename casing breaks the watcher](https://github.com/react/create-react-app/issues/240). create-react-app #240, 2016.
+- Next.js. [Add case sensitive checks for imports and JSON page resolver](https://github.com/vercel/next.js/pull/697), vercel/next.js #697, 2017, and [Remove case-sensitive-paths-plugin](https://github.com/vercel/next.js/pull/6587), #6587, 2019.
+- TypeScript. [`forceConsistentCasingInFileNames`](https://www.typescriptlang.org/tsconfig/#forceConsistentCasingInFileNames), and [Suggestion: case-sensitive imports](https://github.com/microsoft/TypeScript/issues/21736), microsoft/TypeScript #21736, 2018.
+- Node.js. [Module caching caveats](https://github.com/nodejs/node/blob/v24.14.1/doc/api/modules.md#module-caching-caveats), and [require() loads same module multiple times if case is different](https://github.com/nodejs/node-v0.x-archive/issues/6829), nodejs/node-v0.x-archive #6829, 2014.
+- esbuild. [Changelog: 2021](https://github.com/evanw/esbuild/blob/v0.28.2/CHANGELOG-2021.md), 0.8.47.
+- [Warning for case-insensitive systems](https://github.com/vitejs/vite/issues/964). vitejs/vite #964, 2020.
+- eslint-plugin-import. [`import/no-unresolved`](https://github.com/import-js/eslint-plugin-import/blob/v2.32.0/docs/rules/no-unresolved.md).
+
+**The rules and the conventions**
+
+- Jeroen Engels. [`filename-case` rule](https://github.com/sindresorhus/eslint-plugin-unicorn/issues/5), sindresorhus/eslint-plugin-unicorn #5, and [Add `filename-case` rule](https://github.com/sindresorhus/eslint-plugin-unicorn/pull/7), #7, 2016.
+- Sindre Sorhus. [Fix the default value for the `filename-case` rule](https://github.com/sindresorhus/eslint-plugin-unicorn/commit/139ac160d0). sindresorhus/eslint-plugin-unicorn, 2019.
+- GitHub. [`filenames-match-regex`](https://github.com/github/eslint-plugin-github/blob/v6.1.2/docs/rules/filenames-match-regex.md) rule documentation.
+- Victorien Elvinger. [feat(lint/useFilenamingConvention): implement rule](https://github.com/biomejs/biome/pull/963). biomejs/biome #963, 2023.
+- Google. [Google JavaScript Style Guide](https://google.github.io/styleguide/jsguide.html).
+- Angular. [Angular coding style guide](https://angular.dev/style-guide).
+- Airbnb. [Airbnb React/JSX Style Guide](https://github.com/airbnb/javascript/blob/8ed19247bef145e3cc41b24a02dd1fe6d9b5e681/react/README.md).
+- Vue.js. [Style Guide: Priority B Rules: Strongly Recommended](https://vuejs.org/style-guide/rules-strongly-recommended).
+- [Installed components uses kebab-casing for file names?](https://github.com/shadcn-ui/ui/issues/440) shadcn-ui/ui #440, 2023.
+- Guido van Rossum, Barry Warsaw and Alyssa Coghlan. [PEP 8: Style Guide for Python Code](https://peps.python.org/pep-0008/#package-and-module-names), and [Remove outdated motivation for short module names](https://github.com/python/peps/commit/e0e78d4b748ff9417a5633e9d7f1018edbd3a9f8), 2015.
+- XO. [eslint-config-xo](https://github.com/xojs/eslint-config-xo/blob/cbc6c49a3c433c44aaa9125b852c315b866afda2/source/json.js).
+
+**Routers and URLs**
+
+- T. Berners-Lee, R. Fielding and L. Masinter. [Uniform Resource Identifier (URI): Generic Syntax](https://www.rfc-editor.org/rfc/rfc3986). RFC 3986, 2005.
+- Google Search Central. [URL Structure Best Practices for Google Search](https://developers.google.com/search/docs/crawling-indexing/url-structure).
+- Next.js. [Dynamic Routes](https://github.com/vercel/next.js/blob/v16.5.0/docs/01-app/03-api-reference/03-file-conventions/dynamic-routes.mdx).
+- SvelteKit. [Routing](https://github.com/sveltejs/kit/blob/e05a2ac5fcbbd5450def62678f7b1748d769f50c/documentation/docs/20-core-concepts/10-routing.md), and [404 Error for URLs with Uppercase Letters](https://github.com/sveltejs/kit/issues/13198), sveltejs/kit #13198, 2024.
+- Ben McCann. [Enforce case sensitivity when serving static files](https://github.com/vitejs/vite/issues/9260). vitejs/vite #9260, 2022.
+- React Router. [File Route Conventions](https://github.com/remix-run/react-router/blob/35cadd621e5ac2256953fc9c17e0812315dbf887/docs/how-to/file-route-conventions.md).
+- TanStack Router. [File Naming Conventions](https://github.com/TanStack/router/blob/b8fbe03407df72f2c951a40b66255a47ff70635a/docs/router/routing/file-naming-conventions.md).
+- Ultracite. [Support TanStack Router File Convention for router ignored files](https://github.com/haydenbleasel/ultracite/issues/171), #171, 2025; [Dollar signs are not escaped in paths](https://github.com/haydenbleasel/ultracite/issues/203), #203, 2025; [github/filenames-match-regex flags Astro's required bracketed route filenames](https://github.com/haydenbleasel/ultracite/issues/804), #804, 2026; and [support TanStack route filenames in GitHub rule](https://github.com/haydenbleasel/ultracite/pull/800), #800, 2026.
+
+**Research**
+
+- Aditya Basu, John Sampson, Zhiyun Qian and Trent Jaeger. [Unsafe at Any Copy: Name Collisions from Mixing Case Sensitivities](https://www.usenix.org/conference/fast23/presentation/basu). FAST 2023.
+- Dave Binkley, Marcia Davis, Dawn Lawrie and Christopher Morrell. [To camelcase or under_score](https://doi.org/10.1109/ICPC.2009.5090039). ICPC 2009.
+- Bonita Sharif and Jonathan I. Maletic. [An Eye Tracking Study on camelCase and under_score Identifier Styles](https://doi.org/10.1109/ICPC.2010.41). ICPC 2010.
+- Dave Binkley, Marcia Davis, Dawn Lawrie, Jonathan I. Maletic, Christopher Morrell and Bonita Sharif. [The impact of identifier style on effort and comprehension](https://doi.org/10.1007/s10664-012-9201-4). _Empirical Software Engineering_, 18(2), 2013.
+- Denini Silva, MohamadAli Farahat and Marcelo d'Amorim. [An Empirical Analysis of Cross-OS Portability Issues in Python Projects](https://arxiv.org/abs/2609.25531). MSR 2026.
+- Daniela Steidl, Benjamin Hummel and Elmar Juergens. [Incremental Origin Analysis of Source Code Files](https://doi.org/10.1145/2597073.2597111). MSR 2014.
+- Hao Li, Haoxiang Zhang and Ahmed E. Hassan. [The Rise of AI Teammates in Software Engineering (SE) 3.0](https://arxiv.org/abs/2507.15003). arXiv, 2025.
+
+**History**
+
+- Zod. [Standardize casing for locales](https://github.com/colinhacks/zod/commit/1ba8ddc8a866e07822b2c3693f5cb591ebac0c5d). colinhacks/zod, 2025.
+- Next.js. [fix(error-overlay): improve a11y, minor refactors](https://github.com/vercel/next.js/pull/62723), vercel/next.js #62723, 2024; [Rename `root-layout-missing-tags-error.tsx` to pascal case](https://github.com/vercel/next.js/commit/48b01429a736af98120fb17096d3aea65241df4b), #74089, 2024; and [\[DevOverlay\] Rename file names to kebab](https://github.com/vercel/next.js/pull/75000), #75000, 2025.
+- tRPC. [chore(lint): enforce camel-case filenames](https://github.com/trpc/trpc/pull/1924). trpc/trpc #1924, 2022.
+
+**The subjects**
+
+- Supabase. [`Organization/Documents`](https://github.com/supabase/supabase/tree/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Organization/Documents) and [`pages/org/[slug]/documents.tsx`](https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/pages/org/%5Bslug%5D/documents.tsx#L10).
+- Astro. [`createAstroServerApp.ts`](https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/vite-plugin-app/createAstroServerApp.ts), [`vite-plugin-app/index.ts`](https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/vite-plugin-app/index.ts#L46) and [`vite-plugin-astro-server/plugin.ts`](https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/vite-plugin-astro-server/plugin.ts#L66).
+- Zod. [`fr-CA.ts`](https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/locales/fr-CA.ts) and [`pt-BR.ts`](https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/locales/pt-BR.ts).

@@ -1,0 +1,19 @@
+--- a/oxlint.config.ts
++++ b/oxlint.config.ts
+@@ -5,4 +5,16 @@
+   env: core.env,
+   extends: [core],
+   ignorePatterns: core.ignorePatterns,
++  overrides: [
++    {
++      // Locale files are named after BCP 47 tags (e.g. `fr-CA`, `pt-BR`), and
++      // those names are public API via the `./v4/locales/*` export in
++      // package.json and the per-locale exports in jsr.json. Renaming them
++      // would break consumer imports, so kebab-case is not enforced here.
++      files: ["src/v4/locales/*.ts"],
++      rules: {
++        "unicorn/filename-case": "off",
++      },
++    },
++  ],
+ });

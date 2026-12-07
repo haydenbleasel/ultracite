@@ -1,0 +1,1399 @@
+{
+  "generated": "2026-12-07T04:46:20.833Z",
+  "tools": {
+    "node": "v24.14.1",
+    "oxlint": "1.96.0",
+    "eslint": "10.16.0",
+    "eslint-plugin-unicorn": "80.0.0",
+    "eslint-plugin-github": "6.1.2",
+    "@biomejs/biome": "2.6.10",
+    "typescript": "6.0.3",
+    "@typescript-eslint/parser": "8.74.0",
+    "git": "git version 2.54.0 (Apple Git-157)"
+  },
+  "oxlint": {
+    "core": {
+      "overrides": [],
+      "rules": {
+        "unicorn/filename-case": "error"
+      }
+    },
+    "js-plugins": {
+      "overrides": [
+        {
+          "files": [
+            "**/routes/**/*.{js,jsx,svelte,ts,tsx}"
+          ],
+          "rules": {
+            "github/filenames-match-regex": "off"
+          }
+        },
+        {
+          "files": [
+            "**/pages/**/*.{astro,js,jsx,mjs,mts,ts,tsx,vue}"
+          ],
+          "rules": {
+            "github/filenames-match-regex": [
+              "error",
+              "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+            ]
+          }
+        }
+      ],
+      "rules": {
+        "github/filenames-match-regex": "error"
+      }
+    },
+    "react": {
+      "overrides": [],
+      "rules": {
+        "react/jsx-filename-extension": "off"
+      }
+    },
+    "remix": {
+      "overrides": [
+        {
+          "files": [
+            "**/routeTree.gen.ts"
+          ],
+          "rules": {
+            "unicorn/filename-case": "off"
+          }
+        }
+      ],
+      "rules": {}
+    },
+    "tanstack": {
+      "overrides": [
+        {
+          "files": [
+            "**/routes/**/*.{js,jsx,svelte,ts,tsx}"
+          ],
+          "rules": {
+            "unicorn/filename-case": "off"
+          }
+        },
+        {
+          "files": [
+            "**/routeTree.gen.ts"
+          ],
+          "rules": {
+            "unicorn/filename-case": "off"
+          }
+        }
+      ],
+      "rules": {}
+    },
+    "vitest": {
+      "overrides": [
+        {
+          "files": [
+            "**/*.{test,spec,test-d,spec-d}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}",
+            "**/__tests__/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"
+          ],
+          "rules": {
+            "vitest/consistent-test-filename": "error"
+          }
+        }
+      ],
+      "rules": {}
+    }
+  },
+  "oxlintComments": {
+    "js-plugins: unicorn/filename-case": [
+      {
+        "comment": "File-based routers (TanStack Router, React Router, SvelteKit) encode routing in the filename: `__root.tsx`, `$.tsx`, `posts.$postId.tsx`, `_layout.tsx`, `{-$slug}.tsx`, `+page.ts`. The GitHub kebab-case regex cannot express that grammar, and the tanstack preset already exempts these",
+        "line": 206,
+        "text": "// globs from unicorn/filename-case for the same reason (#799). This"
+      }
+    ],
+    "js-plugins: github/filenames-match-regex": [
+      {
+        "comment": "File-based routers (TanStack Router, React Router, SvelteKit) encode routing in the filename: `__root.tsx`, `$.tsx`, `posts.$postId.tsx`, `_layout.tsx`, `{-$slug}.tsx`, `+page.ts`. The GitHub kebab-case regex cannot express that grammar, and the tanstack preset already exempts these globs from unicorn/filename-case for the same reason (#799). This lives here rather than in tanstack/js-plugins because selectJsPlugins filters override rules by plugin; an override naming `github/*` from a separately extended preset fails config parsing when the github plugin was not selected.",
+        "line": 211,
+        "text": "\"github/filenames-match-regex\": \"off\","
+      },
+      {
+        "comment": "Astro and Next.js (pages router) encode dynamic, rest and optional route parameters in bracketed page filenames: `[slug].astro`, `[...slug].astro`, `[[...slug]].tsx`, `[lang]-[version].astro` (#804), and Next.js requires `_app`, `_document` and `_error`. Rather than switching the rule off, pass a route-aware regex so non-route names in `pages/` (`BadPage.ts`) are still rejected. Like the default, one extra dotted segment is allowed for endpoints such as `rss.xml.ts` and `[slug].json.ts`.",
+        "line": 225,
+        "text": "\"github/filenames-match-regex\": [\"error\", PAGE_ROUTE_FILENAME_PATTERN],"
+      }
+    ],
+    "js-plugins: PAGE_ROUTE": [
+      {
+        "comment": "Astro and Next.js (pages router) encode dynamic, rest and optional route parameters in bracketed page filenames: `[slug].astro`, `[...slug].astro`, `[[...slug]].tsx`, `[lang]-[version].astro` (#804), and Next.js requires `_app`, `_document` and `_error`. Rather than switching the rule off, pass a route-aware regex so non-route names in `pages/` (`BadPage.ts`) are still rejected. Like the default, one extra dotted segment is allowed for endpoints such as `rss.xml.ts` and `[slug].json.ts`.",
+        "line": 225,
+        "text": "\"github/filenames-match-regex\": [\"error\", PAGE_ROUTE_FILENAME_PATTERN],"
+      }
+    ],
+    "tanstack: unicorn/filename-case": [
+      {
+        "comment": "File-based routes encode the URL in the filename (`__root.tsx`, `$.tsx`, `posts.$postId.tsx`, `{-$slug}.tsx`). no-use-before-define stays on here with core's `variables: false`: a route whose `component` is declared below it passes when the component only reads `Route` inside its body, and a route that reads the component before its declaration is reported.",
+        "line": 16,
+        "text": "\"unicorn/filename-case\": \"off\","
+      }
+    ]
+  },
+  "routeFilenamesSource": [
+    "/**",
+    " * File-based routing conventions shared by the oxlint and ESLint presets.",
+    " * Routers encode the URL in route and page filenames, which the kebab-case",
+    " * filename rules (github/filenames-match-regex, unicorn/filename-case) would",
+    " * otherwise reject.",
+    " */",
+    "",
+    "// Route directories of file-based routers: TanStack Router (`__root.tsx`,",
+    "// `$.tsx`, `posts.$postId.tsx`, `{-$slug}.tsx`), React Router and Remix",
+    "// (`_index.tsx`, `posts.$postId.tsx`) and SvelteKit (`+page.ts`,",
+    "// `+page.svelte`).",
+    "export const ROUTE_FILE_GLOB = \"**/routes/**/*.{js,jsx,svelte,ts,tsx}\";",
+    "",
+    "// Filename grammar for page routes (Astro, Next.js pages router): an optional",
+    "// leading underscore for special and private pages (`_app`, `_document`,",
+    "// `_error`), then one or more kebab-case tokens or bracketed kebab-case route",
+    "// params (`[slug]`, `[...slug]`, `[[...slug]]`, `[lang]-[version]`), followed",
+    "// by at most one extra dotted segment (`rss.xml`, `[slug].json`). Params stay",
+    "// kebab-case because unicorn/filename-case checks the same names.",
+    "export const PAGE_ROUTE_FILENAME_PATTERN =",
+    "  \"^_?(?:\\\\[\\\\[\\\\.\\\\.\\\\.[a-z0-9-]+\\\\]\\\\]|\\\\[(?:\\\\.\\\\.\\\\.)?[a-z0-9-]+\\\\]|[a-z0-9-]+)+(?:\\\\.[a-z0-9-]+)?$\";",
+    ""
+  ],
+  "oxlintRules": [
+    {
+      "category": "style",
+      "default": false,
+      "fix": "none",
+      "rule": "unicorn/filename-case",
+      "typeAware": false
+    }
+  ],
+  "eslint": {
+    "core": {
+      "src/user-card.ts": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/UserCard.tsx": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/user-card.test.ts": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/legacy.cjs": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/routes/posts.$postId.tsx": {
+        "github/filenames-match-regex": [
+          0
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/routes/__root.tsx": {
+        "github/filenames-match-regex": [
+          0
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/pages/[slug].tsx": {
+        "github/filenames-match-regex": [
+          2,
+          "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/pages/_app.tsx": {
+        "github/filenames-match-regex": [
+          2,
+          "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/pages/rss.xml.cjs": {
+        "github/filenames-match-regex": [
+          2,
+          "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/app/blog/[slug]/page.tsx": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/components/UserCard.vue": "(no config: file not linted)",
+      "src/components/UserCard.svelte": "(no config: file not linted)",
+      "src/components/UserCard.astro": "(no config: file not linted)",
+      "src/routeTree.gen.ts": "(no config: file not linted)"
+    },
+    "core+react": {
+      "src/user-card.ts": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/UserCard.tsx": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/user-card.test.ts": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/legacy.cjs": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/routes/posts.$postId.tsx": {
+        "github/filenames-match-regex": [
+          0
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/routes/__root.tsx": {
+        "github/filenames-match-regex": [
+          0
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/pages/[slug].tsx": {
+        "github/filenames-match-regex": [
+          2,
+          "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/pages/_app.tsx": {
+        "github/filenames-match-regex": [
+          2,
+          "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/pages/rss.xml.cjs": {
+        "github/filenames-match-regex": [
+          2,
+          "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/app/blog/[slug]/page.tsx": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/components/UserCard.vue": "(no config: file not linted)",
+      "src/components/UserCard.svelte": "(no config: file not linted)",
+      "src/components/UserCard.astro": "(no config: file not linted)",
+      "src/routeTree.gen.ts": "(no config: file not linted)"
+    },
+    "core+next": {
+      "src/user-card.ts": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/UserCard.tsx": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/user-card.test.ts": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/legacy.cjs": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/routes/posts.$postId.tsx": {
+        "github/filenames-match-regex": [
+          0
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/routes/__root.tsx": {
+        "github/filenames-match-regex": [
+          0
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/pages/[slug].tsx": {
+        "github/filenames-match-regex": [
+          2,
+          "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/pages/_app.tsx": {
+        "github/filenames-match-regex": [
+          2,
+          "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/pages/rss.xml.cjs": {
+        "github/filenames-match-regex": [
+          2,
+          "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/app/blog/[slug]/page.tsx": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/components/UserCard.vue": "(no config: file not linted)",
+      "src/components/UserCard.svelte": "(no config: file not linted)",
+      "src/components/UserCard.astro": "(no config: file not linted)",
+      "src/routeTree.gen.ts": "(no config: file not linted)"
+    },
+    "core+remix": {
+      "src/user-card.ts": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/UserCard.tsx": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/user-card.test.ts": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/legacy.cjs": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/routes/posts.$postId.tsx": {
+        "github/filenames-match-regex": [
+          0
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/routes/__root.tsx": {
+        "github/filenames-match-regex": [
+          0
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/pages/[slug].tsx": {
+        "github/filenames-match-regex": [
+          2,
+          "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/pages/_app.tsx": {
+        "github/filenames-match-regex": [
+          2,
+          "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/pages/rss.xml.cjs": {
+        "github/filenames-match-regex": [
+          2,
+          "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/app/blog/[slug]/page.tsx": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/components/UserCard.vue": "(no config: file not linted)",
+      "src/components/UserCard.svelte": "(no config: file not linted)",
+      "src/components/UserCard.astro": "(no config: file not linted)",
+      "src/routeTree.gen.ts": "(no config: file not linted)"
+    },
+    "core+tanstack": {
+      "src/user-card.ts": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/UserCard.tsx": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/user-card.test.ts": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/legacy.cjs": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/routes/posts.$postId.tsx": {
+        "github/filenames-match-regex": [
+          0
+        ],
+        "unicorn/filename-case": [
+          0
+        ]
+      },
+      "src/routes/__root.tsx": {
+        "github/filenames-match-regex": [
+          0
+        ],
+        "unicorn/filename-case": [
+          0
+        ]
+      },
+      "src/pages/[slug].tsx": {
+        "github/filenames-match-regex": [
+          2,
+          "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/pages/_app.tsx": {
+        "github/filenames-match-regex": [
+          2,
+          "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/pages/rss.xml.cjs": {
+        "github/filenames-match-regex": [
+          2,
+          "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/app/blog/[slug]/page.tsx": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/components/UserCard.vue": "(no config: file not linted)",
+      "src/components/UserCard.svelte": "(no config: file not linted)",
+      "src/components/UserCard.astro": "(no config: file not linted)",
+      "src/routeTree.gen.ts": "(no config: file not linted)"
+    },
+    "core+astro": {
+      "src/user-card.ts": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/UserCard.tsx": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/user-card.test.ts": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/legacy.cjs": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/routes/posts.$postId.tsx": {
+        "github/filenames-match-regex": [
+          0
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/routes/__root.tsx": {
+        "github/filenames-match-regex": [
+          0
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/pages/[slug].tsx": {
+        "github/filenames-match-regex": [
+          2,
+          "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/pages/_app.tsx": {
+        "github/filenames-match-regex": [
+          2,
+          "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/pages/rss.xml.cjs": {
+        "github/filenames-match-regex": [
+          2,
+          "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/pages/about.astro": {
+        "github/filenames-match-regex": [
+          2,
+          "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/app/blog/[slug]/page.tsx": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/components/UserCard.vue": "(no config: file not linted)",
+      "src/components/UserCard.svelte": "(no config: file not linted)",
+      "src/components/UserCard.astro": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/routeTree.gen.ts": "(no config: file not linted)"
+    },
+    "core+vue": {
+      "src/user-card.ts": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/UserCard.tsx": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/user-card.test.ts": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/legacy.cjs": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/routes/posts.$postId.tsx": {
+        "github/filenames-match-regex": [
+          0
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/routes/__root.tsx": {
+        "github/filenames-match-regex": [
+          0
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/pages/[slug].tsx": {
+        "github/filenames-match-regex": [
+          2,
+          "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/pages/_app.tsx": {
+        "github/filenames-match-regex": [
+          2,
+          "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/pages/rss.xml.cjs": {
+        "github/filenames-match-regex": [
+          2,
+          "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/pages/about.vue": {
+        "github/filenames-match-regex": [
+          2,
+          "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/app/blog/[slug]/page.tsx": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/components/UserCard.vue": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/components/UserCard.svelte": "(no config: file not linted)",
+      "src/components/UserCard.astro": "(no config: file not linted)",
+      "src/routeTree.gen.ts": "(no config: file not linted)"
+    },
+    "core+svelte": {
+      "src/user-card.ts": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/UserCard.tsx": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/user-card.test.ts": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/legacy.cjs": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/routes/posts.$postId.tsx": {
+        "github/filenames-match-regex": [
+          0
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/routes/__root.tsx": {
+        "github/filenames-match-regex": [
+          0
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/pages/[slug].tsx": {
+        "github/filenames-match-regex": [
+          2,
+          "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/pages/_app.tsx": {
+        "github/filenames-match-regex": [
+          2,
+          "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/pages/rss.xml.cjs": {
+        "github/filenames-match-regex": [
+          2,
+          "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/app/blog/[slug]/page.tsx": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/components/UserCard.vue": "(no config: file not linted)",
+      "src/components/UserCard.svelte": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/components/UserCard.astro": "(no config: file not linted)",
+      "src/routeTree.gen.ts": "(no config: file not linted)"
+    },
+    "core+solid": {
+      "src/user-card.ts": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/UserCard.tsx": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/user-card.test.ts": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/legacy.cjs": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/routes/posts.$postId.tsx": {
+        "github/filenames-match-regex": [
+          0
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/routes/__root.tsx": {
+        "github/filenames-match-regex": [
+          0
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/pages/[slug].tsx": {
+        "github/filenames-match-regex": [
+          2,
+          "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/pages/_app.tsx": {
+        "github/filenames-match-regex": [
+          2,
+          "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/pages/rss.xml.cjs": {
+        "github/filenames-match-regex": [
+          2,
+          "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/app/blog/[slug]/page.tsx": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/components/UserCard.vue": "(no config: file not linted)",
+      "src/components/UserCard.svelte": "(no config: file not linted)",
+      "src/components/UserCard.astro": "(no config: file not linted)",
+      "src/routeTree.gen.ts": "(no config: file not linted)"
+    },
+    "core+qwik": {
+      "src/user-card.ts": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/UserCard.tsx": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/user-card.test.ts": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/legacy.cjs": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/routes/posts.$postId.tsx": {
+        "github/filenames-match-regex": [
+          0
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/routes/__root.tsx": {
+        "github/filenames-match-regex": [
+          0
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/pages/[slug].tsx": {
+        "github/filenames-match-regex": [
+          2,
+          "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/pages/_app.tsx": {
+        "github/filenames-match-regex": [
+          2,
+          "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/pages/rss.xml.cjs": {
+        "github/filenames-match-regex": [
+          2,
+          "^_?(?:\\[\\[\\.\\.\\.[a-z0-9-]+\\]\\]|\\[(?:\\.\\.\\.)?[a-z0-9-]+\\]|[a-z0-9-]+)+(?:\\.[a-z0-9-]+)?$"
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/app/blog/[slug]/page.tsx": {
+        "github/filenames-match-regex": [
+          2
+        ],
+        "unicorn/filename-case": "(not configured)"
+      },
+      "src/components/UserCard.vue": "(no config: file not linted)",
+      "src/components/UserCard.svelte": "(no config: file not linted)",
+      "src/components/UserCard.astro": "(no config: file not linted)",
+      "src/routeTree.gen.ts": "(no config: file not linted)"
+    }
+  },
+  "eslintErrors": {
+    "core: src/pages/about.astro": "Key \"rules\": Key \"github/filenames-match-regex\": Could not find plugin \"github\" in configuration.",
+    "core: src/pages/about.vue": "Key \"rules\": Key \"github/filenames-match-regex\": Could not find plugin \"github\" in configuration.",
+    "core+react: src/pages/about.astro": "Key \"rules\": Key \"github/filenames-match-regex\": Could not find plugin \"github\" in configuration.",
+    "core+react: src/pages/about.vue": "Key \"rules\": Key \"github/filenames-match-regex\": Could not find plugin \"github\" in configuration.",
+    "core+next: src/pages/about.astro": "Key \"rules\": Key \"github/filenames-match-regex\": Could not find plugin \"github\" in configuration.",
+    "core+next: src/pages/about.vue": "Key \"rules\": Key \"github/filenames-match-regex\": Could not find plugin \"github\" in configuration.",
+    "core+remix: src/pages/about.astro": "Key \"rules\": Key \"github/filenames-match-regex\": Could not find plugin \"github\" in configuration.",
+    "core+remix: src/pages/about.vue": "Key \"rules\": Key \"github/filenames-match-regex\": Could not find plugin \"github\" in configuration.",
+    "core+tanstack: src/pages/about.astro": "Key \"rules\": Key \"github/filenames-match-regex\": Could not find plugin \"github\" in configuration.",
+    "core+tanstack: src/pages/about.vue": "Key \"rules\": Key \"github/filenames-match-regex\": Could not find plugin \"github\" in configuration.",
+    "core+astro: src/pages/about.vue": "Key \"rules\": Key \"github/filenames-match-regex\": Could not find plugin \"github\" in configuration.",
+    "core+vue: src/pages/about.astro": "Key \"rules\": Key \"github/filenames-match-regex\": Could not find plugin \"github\" in configuration.",
+    "core+svelte: src/pages/about.astro": "Key \"rules\": Key \"github/filenames-match-regex\": Could not find plugin \"github\" in configuration.",
+    "core+svelte: src/pages/about.vue": "Key \"rules\": Key \"github/filenames-match-regex\": Could not find plugin \"github\" in configuration.",
+    "core+solid: src/pages/about.astro": "Key \"rules\": Key \"github/filenames-match-regex\": Could not find plugin \"github\" in configuration.",
+    "core+solid: src/pages/about.vue": "Key \"rules\": Key \"github/filenames-match-regex\": Could not find plugin \"github\" in configuration.",
+    "core+qwik: src/pages/about.astro": "Key \"rules\": Key \"github/filenames-match-regex\": Could not find plugin \"github\" in configuration.",
+    "core+qwik: src/pages/about.vue": "Key \"rules\": Key \"github/filenames-match-regex\": Could not find plugin \"github\" in configuration."
+  },
+  "eslintMeta": {
+    "github/filenames-match-regex": {
+      "defaultOptions": null,
+      "description": "require filenames to match a regex naming convention",
+      "fixable": null,
+      "hasSuggestions": false,
+      "languages": null,
+      "messages": {
+        "regex": "Filename '{{name}}' does not match the regex naming convention."
+      },
+      "schema": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 1,
+        "items": [
+          {
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "unicorn/filename-case": {
+      "defaultOptions": [],
+      "description": "Enforce a case style for filenames and directory names.",
+      "fixable": null,
+      "hasSuggestions": false,
+      "languages": [
+        "*"
+      ],
+      "messages": {
+        "filename-case": "Filename is not in {{chosenCases}}. Rename it to {{renamedFilenames}}.",
+        "directory-case": "Directory name `{{directory}}` is not in {{chosenCases}}. Rename it to {{renamedDirectories}}.",
+        "filename-extension": "File extension `{{extension}}` is not in lowercase. Rename it to `{{filename}}`."
+      },
+      "schema": [
+        {
+          "description": "The rule options.",
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "case": {
+                  "enum": [
+                    "camelCase",
+                    "camelCaseWithAcronyms",
+                    "snakeCase",
+                    "kebabCase",
+                    "pascalCase"
+                  ],
+                  "description": "The filename and directory name case style."
+                },
+                "ignore": {
+                  "type": "array",
+                  "items": {
+                    "type": [
+                      "string",
+                      "object"
+                    ],
+                    "additionalProperties": true
+                  },
+                  "uniqueItems": true,
+                  "description": "Path segment patterns to ignore."
+                },
+                "multipleFileExtensions": {
+                  "type": "boolean",
+                  "description": "Whether to treat additional, dot-separated parts of a filename as file extensions."
+                },
+                "checkDirectories": {
+                  "type": "boolean",
+                  "description": "Whether to check directory names."
+                },
+                "directoryRoots": {
+                  "type": "array",
+                  "items": {
+                    "type": [
+                      "string",
+                      "object"
+                    ],
+                    "additionalProperties": true
+                  },
+                  "uniqueItems": true,
+                  "description": "Directory root paths or patterns, relative to the current working directory."
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "cases": {
+                  "type": "object",
+                  "properties": {
+                    "camelCase": {
+                      "type": "boolean",
+                      "description": "Whether to allow camelCase filenames and directory names."
+                    },
+                    "camelCaseWithAcronyms": {
+                      "type": "boolean",
+                      "description": "Whether to allow camelCase filenames and directory names with acronym segments."
+                    },
+                    "snakeCase": {
+                      "type": "boolean",
+                      "description": "Whether to allow snake_case filenames and directory names."
+                    },
+                    "kebabCase": {
+                      "type": "boolean",
+                      "description": "Whether to allow kebab-case filenames and directory names."
+                    },
+                    "pascalCase": {
+                      "type": "boolean",
+                      "description": "Whether to allow PascalCase filenames and directory names."
+                    }
+                  },
+                  "additionalProperties": false,
+                  "description": "The allowed filename and directory name case styles."
+                },
+                "ignore": {
+                  "type": "array",
+                  "items": {
+                    "type": [
+                      "string",
+                      "object"
+                    ],
+                    "additionalProperties": true
+                  },
+                  "uniqueItems": true,
+                  "description": "Path segment patterns to ignore."
+                },
+                "multipleFileExtensions": {
+                  "type": "boolean",
+                  "description": "Whether to treat additional, dot-separated parts of a filename as file extensions."
+                },
+                "checkDirectories": {
+                  "type": "boolean",
+                  "description": "Whether to check directory names."
+                },
+                "directoryRoots": {
+                  "type": "array",
+                  "items": {
+                    "type": [
+                      "string",
+                      "object"
+                    ],
+                    "additionalProperties": true
+                  },
+                  "uniqueItems": true,
+                  "description": "Directory root paths or patterns, relative to the current working directory."
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "eslintUnicornFilter": [
+    {
+      "line": 8,
+      "text": "    // CSS-only rules (meta.languages without \"js/js\", e.g."
+    },
+    {
+      "line": 11,
+      "text": "    (rules[key].meta.languages?.includes(\"js/js\") ?? true)"
+    }
+  ],
+  "eslintUnicornDropped": [
+    {
+      "languages": [
+        "json/json",
+        "json/jsonc",
+        "json/json5",
+        "soml/soml"
+      ],
+      "rule": "unicorn/comma-spacing"
+    },
+    {
+      "languages": [
+        "*"
+      ],
+      "rule": "unicorn/comment-content"
+    },
+    {
+      "languages": [
+        "*"
+      ],
+      "rule": "unicorn/filename-case"
+    },
+    {
+      "languages": [
+        "css/css",
+        "json/json",
+        "json/jsonc",
+        "json/json5"
+      ],
+      "rule": "unicorn/indent"
+    },
+    {
+      "languages": [
+        "json/json",
+        "json/jsonc",
+        "json/json5",
+        "soml/soml",
+        "yml/yaml",
+        "toml/toml"
+      ],
+      "rule": "unicorn/key-name-casing"
+    },
+    {
+      "languages": [
+        "*"
+      ],
+      "rule": "unicorn/no-abusive-eslint-disable"
+    },
+    {
+      "languages": [
+        "markdown/commonmark",
+        "markdown/gfm"
+      ],
+      "rule": "unicorn/no-empty-link-text"
+    },
+    {
+      "languages": [
+        "markdown/commonmark",
+        "markdown/gfm"
+      ],
+      "rule": "unicorn/no-javascript-url"
+    },
+    {
+      "languages": [
+        "*"
+      ],
+      "rule": "unicorn/no-leading-empty-lines"
+    },
+    {
+      "languages": [
+        "css/css",
+        "json/json",
+        "json/jsonc",
+        "json/json5",
+        "toml/toml",
+        "soml/soml"
+      ],
+      "rule": "unicorn/no-loss-of-precision"
+    },
+    {
+      "languages": [
+        "*"
+      ],
+      "rule": "unicorn/prefer-https"
+    },
+    {
+      "languages": [
+        "markdown/commonmark",
+        "markdown/gfm"
+      ],
+      "rule": "unicorn/require-frontmatter-fields"
+    }
+  ],
+  "biome": {
+    "core": {
+      "overrides": [],
+      "top": {
+        "level": "error",
+        "options": {
+          "requireAscii": true,
+          "filenameCases": [
+            "kebab-case"
+          ]
+        }
+      }
+    },
+    "remix": {
+      "overrides": [
+        {
+          "includes": [
+            "**/routes/**/*.{js,jsx,ts,tsx}"
+          ],
+          "setting": "off"
+        }
+      ]
+    },
+    "tanstack": {
+      "overrides": [
+        {
+          "includes": [
+            "**/routes/**/*.{js,jsx,ts,tsx}"
+          ],
+          "setting": "off"
+        }
+      ]
+    }
+  },
+  "biomeComments": {},
+  "biomeExplain": {
+    "defaultSeverity": "info",
+    "fix": "none",
+    "recommended": false,
+    "since": "1.5.0",
+    "text": [
+      "Summary",
+      "",
+      "- Name: useFilenamingConvention",
+      "- No fix available.",
+      "- Default severity: info",
+      "- Available from version: 1.5.0",
+      "- Diagnostic category: lint/style/useFilenamingConvention",
+      "",
+      "",
+      "Description",
+      "",
+      " Enforce naming conventions for JavaScript and TypeScript filenames.",
+      "",
+      " Enforcing [naming conventions](https://en.wikipedia.org/wiki/Naming_convention_(programming)) helps to keep the codebase consistent.",
+      "",
+      " A filename consists of two parts: a name and a set of consecutive extensions.",
+      " For instance, `my-filename.test.js` has `my-filename` as name, and two consecutive extensions: `.test` and `.js`.",
+      "",
+      " By default, the rule ensures that the name is either in [`camelCase`], [`kebab-case`], [`snake_case`],",
+      " or equal to the name of one export in the file.",
+      " By default, the rule ensures that the extensions are either in [`camelCase`], [`kebab-case`], or [`snake_case`].",
+      "",
+      " The rule supports the following exceptions:",
+      "",
+      " - The name of the file can start with a dot, a plus sign, or a dollar sign, be prefixed and suffixed by underscores `_`.",
+      "   For example, `.filename.js`, `+filename.js`, `$filename.js`, `__filename__.js`, or even `.__filename__.js`.",
+      "",
+      "   - The convention of prefixing a filename with a plus sign is used by [Sveltekit](https://kit.svelte.dev/docs/routing#page) and [Vike](https://vike.dev/route).",
+      "   - The convention of prefixing a filename with a dollar sign is used by [TanStack Start](https://tanstack.com/start/latest/docs/framework/react/guide/routing#file-based-routing) for file-based routing.",
+      "",
+      " - Also, the rule supports dynamic route syntaxes of [Next.js](https://nextjs.org/docs/pages/building-your-application/routing/dynamic-routes#catch-all-segments), [SolidStart](https://docs.solidjs.com/solid-start/building-your-application/routing#renaming-index), [Nuxt](https://nuxt.com/docs/guide/directory-structure/server#catch-all-route), and [Astro](https://docs.astro.build/en/guides/routing/#rest-parameters).",
+      "   For example `[...slug].js` and `[[...slug]].js` are valid filenames.",
+      "",
+      " Note that if you specify the `match` option, the previous exceptions will no longer be handled.",
+      "",
+      "Ignoring some files",
+      "",
+      " Sometimes you want to completely ignore some files.",
+      " Biome ignore comments cannot be used because the rule applies on filenames not file contents.",
+      " To ignore files, you can use [`overrides`](https://biomejs.dev/reference/configuration/#overrides).",
+      " If you want to ignore all files in the `test` directory, then you can disable the rule for those files only:",
+      "",
+      " ```json",
+      " {",
+      "   \"overrides\": [",
+      "     {",
+      "        \"includes\": [\"test/**/*\"],",
+      "        \"linter\": {",
+      "          \"rules\": {",
+      "            \"style\": {",
+      "              \"useFilenamingConvention\": \"off\"",
+      "            }",
+      "          }",
+      "        }",
+      "     }",
+      "   ]",
+      " }",
+      " ```",
+      "",
+      "Options",
+      "",
+      " The rule provides several options that are detailed in the following subsections.",
+      "",
+      " ```jsonc,options",
+      " {",
+      "     \"options\": {",
+      "         \"strictCase\": false,",
+      "         \"requireAscii\": true,",
+      "         \"match\": \"%?(.+?)[.](.+)\", // Since v2.0.0",
+      "         \"filenameCases\": [\"camelCase\", \"export\"]",
+      "     }",
+      " }",
+      " ```",
+      "",
+      "strictCase",
+      "",
+      " When this option is set to `true`, it forbids consecutive uppercase characters in [`camelCase`] and [`PascalCase`].",
+      " For instance,  when the option is set to `true`, `agentID` will throw an error.",
+      " This name should be renamed to `agentId`.",
+      "",
+      " When the option is set to `false`, consecutive uppercase characters are allowed.",
+      " `agentID` is so valid.",
+      "",
+      " Default: `true`",
+      "",
+      "requireAscii",
+      "",
+      " When this option is set to `true`, it forbids names that include non-ASCII characters.",
+      " For instance,  when the option is set to `true`, `café` or `안녕하세요` will throw an error.",
+      "",
+      " When the option is set to `false`, a name may include non-ASCII characters.",
+      " `café` and `안녕하세요` are so valid.",
+      "",
+      " Default: `true`",
+      "",
+      "match",
+      "",
+      " `match` defines a regular expression that the filename must match.",
+      " If the regex has capturing groups, then the first capture is considered as the filename",
+      " and the second one as file extensions separated by dots.",
+      "",
+      " For example, given the regular expression `%?(.+?)\\.(.+)` and the filename `%index.d.ts`,",
+      " the filename matches the regular expression with two captures: `index` and `d.ts`.",
+      " The captures are checked against `filenameCases`.",
+      " Note that we use the non-greedy quantifier `+?` to stop capturing as soon as we met the next character (`.`).",
+      " If we use the greedy quantifier `+` instead, then the captures could be `index.d` and `ts`.",
+      "",
+      " The regular expression supports the following syntaxes:",
+      "",
+      " - Greedy quantifiers `*`, `?`, `+`, `{n}`, `{n,m}`, `{n,}`, `{m}`",
+      " - Non-greedy quantifiers `*?`, `??`, `+?`, `{n}?`, `{n,m}?`, `{n,}?`, `{m}?`",
+      " - Any character matcher `.`",
+      " - Character classes `[a-z]`, `[xyz]`, `[^a-z]`",
+      " - Alternations `|`",
+      " - Capturing groups `()`",
+      " - Non-capturing groups `(?:)`",
+      " - Case-insensitive groups `(?i:)` and case-sensitive groups `(?-i:)`",
+      " - A limited set of escaped characters including all special characters",
+      "   and regular string escape characters `\\f`, `\\n`, `\\r`, `\\t`, `\\v`.",
+      "   Note that you can also escape special characters using character classes.",
+      "   For example, `\\$` and `[$]` are two valid patterns that escape `$`.",
+      "",
+      "filenameCases",
+      "",
+      " By default, the rule enforces that the filename  is either in [`camelCase`], [`kebab-case`], [`snake_case`], or equal to the name of one export in the file.",
+      "",
+      " You can enforce a stricter convention by setting `filenameCases` option.",
+      " `filenameCases` accepts an array of cases among the following cases: [`camelCase`], [`kebab-case`], [`PascalCase`], [`snake_case`], and `export`.",
+      "",
+      " This option also applies to the file extensions.",
+      " Extensions in lowercase are always allowed regardless of how `filenameCases` is set.",
+      "",
+      " [case]: https://en.wikipedia.org/wiki/Naming_convention_(programming)#Examples_of_multiple-word_identifier_formats",
+      " [`camelCase`]: https://en.wikipedia.org/wiki/Camel_case",
+      " [`kebab-case`]: https://en.wikipedia.org/wiki/Letter_case#Kebab_case",
+      " [`PascalCase`]: https://en.wikipedia.org/wiki/Camel_case",
+      " [`snake_case`]: https://en.wikipedia.org/wiki/Snake_case",
+      "",
+      ""
+    ]
+  },
+  "prompt": [
+    "import { writeFileSync } from \"node:fs\";",
+    "const LEFT_FOR_REVIEW_LABEL = \"Left for review\";",
+    "const LEFT_FOR_REVIEW_RE = /^\\W*left for review\\W*:(?<numbers>.*)$/imu;",
+    "file: string,",
+    "`File: ${path.resolve(file)}`,",
+    "`Full diagnostics (JSON, including rule help text, documentation URLs, and source spans) are at: ${jsonPath}`,",
+    "\"- Edit only the file above. Do not create, delete, or modify any other file. If the proper fix needs changes outside this file (an import cycle, a barrel file), don't work around it here: leave the issue for review and say what the fix is.\",",
+    "\"- Don't turn a conditional or lazy load (a `require` or `import()` inside a branch or a function) into a static import at the top of the file, even when a rule's message asks for one. Leave that issue for review and say why.\",",
+    "\"- The JSON file has each rule's help text, which describes the usual fix. When that fix doesn't fit this code (a TODO that's still true, key or declaration order the code depends on), leaving the issue for review is a valid result: the minimal change can be no change.\",",
+    "\"- Do not add suppression comments (// oxlint-disable, // eslint-disable, // biome-ignore) or change lint configuration.\",",
+    "\"- Don't run the linter or other commands to check your edit. The file is re-linted when you finish, and you get another attempt if anything is still reported.\",",
+    "file: string,",
+    "\"Fix the lint issues below in a single file. They were reported by Ultracite and could not be fixed automatically.\",",
+    "file,",
+    "/** The order the issues are numbered in, and written to the JSON file. */",
+    "\"Read the file's current state first, then take a structurally different approach instead of adjusting the earlier attempt.\";",
+    "file: string,",
+    "const lineNote = \"(line numbers reflect the file's current state)\";",
+    "`This is attempt ${attempt} at fixing the lint issues below — a previous edit to this file did not resolve them and the linter still reports them ${lineNote}.`,",
+    "file,",
+    "`This is attempt ${attempt} at fixing the lint issues in this file. The previous edit resolved the issues it was given, but the linter now reports the new issues below ${lineNote}.`,",
+    "file,",
+    "\"- The file already contains that edit, so build on it rather than undoing it. Read the file's current state first, then make the smallest further change that resolves these issues.\",",
+    "`This is attempt ${attempt} at fixing the lint issues below ${lineNote}. A previous edit to this file did not resolve some of them, and the rest are new since that edit.`,",
+    "file,",
+    "* Writes the full, untruncated diagnostics for one file into the temp",
+    "* directory and returns the absolute path of the JSON file. Retries overwrite",
+    "* the same path with the file's fresh diagnostics.",
+    "export const writeDiagnosticsFile = (",
+    "file: string,",
+    ".update(file)",
+    "const jsonPath = path.join(dir, `${path.basename(file)}.${hash}.json`);",
+    "writeFileSync(",
+    "JSON.stringify({ diagnostics, file }, null, 2),"
+  ],
+  "agentRulesTemplate": [
+    "2. **Meaningful naming** - Use descriptive names for functions, variables, and types"
+  ],
+  "skillStandards": [
+    "2. Meaningful naming"
+  ],
+  "drift": []
+}

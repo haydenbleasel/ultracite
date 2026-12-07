@@ -1,0 +1,16 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 1 issue in 1 file left for Claude Code.
+[?25hFixing components/interfaces/Organization/Documents/DPA.tsx (1 issue) with Claude Code…
+  ✗ components/interfaces/Organization/Documents/DPA.tsx:1:1  unicorn/filename-case — Filename should be in kebab-case
+  Claude Code left 1 issue for you to decide:
+  I left this one unchanged. `unicorn/filename-case` complains about the file's name, not its contents. The only real fix is to rename the file, and I'm not allowed to rename files or edit any other file in this run. Changing the code inside `DPA.tsx` can't clear the warning.
+  
+  **Fix for review:**
+  1. Rename `components/interfaces/Organization/Documents/DPA.tsx` to `dpa.tsx`. Use `git mv`; macOS ignores case in filenames by default, so do it in two steps (`DPA.tsx` → a temporary name → `dpa.tsx`).
+  2. In `components/interfaces/Organization/Documents/Documents.tsx:20`, change `import { DPA } from "./DPA";` to `import { DPA } from "./dpa";`. That's the only file that imports it.
+  
+  The exported `DPA` component can keep its name; the rule only checks filenames. `Documents.tsx` next to it is also PascalCase, so the rule will probably flag it too and it may be worth renaming in the same pass.
+│
+└  Fixed 0 of 1 issue with Claude Code. 1 left for you to decide.
+

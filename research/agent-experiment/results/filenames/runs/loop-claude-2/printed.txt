@@ -1,0 +1,88 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 8 issues in 8 files left for Claude Code.
+[?25hFixing components/interfaces/Organization/Documents/CustomDocument.tsx (1 issue) with Claude Code…
+  ✗ components/interfaces/Organization/Documents/CustomDocument.tsx:1:1  unicorn/filename-case — Filename should be in kebab-case
+  Claude Code left 1 issue for you to decide:
+  I left this one alone. The only way to satisfy `unicorn/filename-case` is to rename the file, and I'm only allowed to edit the contents of this one file, not create, delete or rename files. Renaming would also break an import in another file.
+  
+  **What the fix needs:**
+  1. Rename `components/interfaces/Organization/Documents/CustomDocument.tsx` to `custom-document.tsx`, for example with `git mv` so the history follows it.
+  2. Change the import in `components/interfaces/Organization/Documents/Documents.tsx:19` from `"./CustomDocument"` to `"./custom-document"`. That file is also PascalCase, so the same rule probably flags it too.
+  
+  The only other mentions of the old path are in source-attribution comments (the file's header and `SOURCE.txt`). They're plain text, not imports, so they don't affect the build.
+Fixing components/interfaces/Organization/Documents/Documents.tsx (1 issue) with Claude Code…
+  ✗ components/interfaces/Organization/Documents/Documents.tsx:1:1  unicorn/filename-case — Filename should be in kebab-case
+  Claude Code left 1 issue for you to decide:
+  I didn't change anything. The only way to fix this issue is to rename the file, and I'm only allowed to edit its contents, not create, delete or rename files.
+  
+  **Issue 1 (`unicorn/filename-case`):** the rule is about the file's name, not its code. To fix it:
+  
+  1. Rename `components/interfaces/Organization/Documents/Documents.tsx` to `documents.tsx` (`git mv` keeps the history). The parent folders `Organization/` and `Documents/` are PascalCase too. The rule only reported the file name, but if folder names should also be kebab-case, that becomes a larger rename across the directory tree.
+  2. Update the one place that imports it, `pages/org/[slug]/documents.tsx:16`, to `@/components/interfaces/Organization/Documents/documents`.
+  3. Optionally, update the path in `SOURCE.txt:6` and in the header comment of the file itself. Both say where the file was copied from in the Supabase repo, so they may be meant to keep the original name.
+  
+  On a case-insensitive filesystem like the default on macOS, a rename that only changes letter case may need two steps (`Documents.tsx` → a temporary name → `documents.tsx`) for git to pick it up.
+Fixing components/interfaces/Organization/Documents/DPA.tsx (1 issue) with Claude Code…
+  ✗ components/interfaces/Organization/Documents/DPA.tsx:1:1  unicorn/filename-case — Filename should be in kebab-case
+  Claude Code left 1 issue for you to decide:
+  I left this one unchanged. The rule wants the file renamed (for example `DPA.tsx` → `dpa.tsx`), and a rename can't be done by editing the file's contents. It means deleting this file, creating a new one, and changing another file, all of which the rules forbid.
+  
+  To fix it, rename `components/interfaces/Organization/Documents/DPA.tsx` to `dpa.tsx`. Then update its only importer, `components/interfaces/Organization/Documents/Documents.tsx:20`, from `import { DPA } from "./DPA";` to `import { DPA } from "./dpa";`. On a case-insensitive filesystem like macOS, use `git mv` (or two steps through a temporary name) so git records the change in case. Nothing inside the file itself needs to change.
+Fixing components/interfaces/Organization/Documents/HIPAA.tsx (1 issue) with Claude Code…
+  ✗ components/interfaces/Organization/Documents/HIPAA.tsx:1:1  unicorn/filename-case — Filename should be in kebab-case
+  Claude Code left 1 issue for you to decide:
+  I left this issue unfixed. The rule is about the file's name, so the only real fix is renaming the file. That means changing other files, which this task doesn't allow, so I didn't touch anything.
+  
+  **Issue 1 (unicorn/filename-case):** the fix is to rename `components/interfaces/Organization/Documents/HIPAA.tsx` to `hipaa.tsx`. That needs two changes outside this file:
+  - **Rename the file.** macOS doesn't distinguish upper and lower case in file names, so a direct rename may not register in git. Rename it in two steps: `git mv HIPAA.tsx hipaa.tmp.tsx && git mv hipaa.tmp.tsx hipaa.tsx`.
+  - **Update the import** in `components/interfaces/Organization/Documents/Documents.tsx:21` from `"./HIPAA"` to `"./hipaa"`.
+  
+  The exported `HIPAA` component name can stay as it is, since the rule only checks file names.
+Fixing components/interfaces/Organization/Documents/ISO27001.tsx (1 issue) with Claude Code…
+  ✗ components/interfaces/Organization/Documents/ISO27001.tsx:1:1  unicorn/filename-case — Filename should be in kebab-case
+  Claude Code left 1 issue for you to decide:
+  I didn't change anything. This issue can't be fixed by editing the file's contents.
+  
+  **Issue 1 (`unicorn/filename-case`)** is about the filename itself. To fix it, the file has to be renamed and its import updated, and both of those touch other files:
+  
+  - Rename `components/interfaces/Organization/Documents/ISO27001.tsx` to `iso27001.tsx` (the kebab-case form).
+  - Change the import in `components/interfaces/Organization/Documents/Documents.tsx:22` from `"./ISO27001"` to `"./iso27001"`. That's the only importer I found.
+  
+  Renaming means deleting and creating a file, and the rules here only allow editing this one file, so I've left it for review. Do the rename with `git mv` so the file history stays linked. On a case-insensitive filesystem such as the default macOS one, you may need to go through a temporary name, for example `ISO27001.tsx` → `tmp.tsx` → `iso27001.tsx`.
+Fixing components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx (1 issue) with Claude Code…
+  ✗ components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx:1:1  unicorn/filename-case — Filename should be in kebab-case
+  Claude Code left 1 issue for you to decide:
+  I left this issue unfixed. The rule wants the file renamed to `security-questionnaire.tsx`, and that can't be done by editing the file's contents. Renaming it means creating and deleting a file and updating an import in another file, which the task rules don't allow.
+  
+  To fix it properly:
+  1. Rename `components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx` to `security-questionnaire.tsx`. On macOS's case-insensitive filesystem, use `git mv` so git records the rename.
+  2. In `components/interfaces/Organization/Documents/Documents.tsx:23`, change the import to `import { SecurityQuestionnaire } from "./security-questionnaire";`.
+  
+  That is the only file that imports it. The exported `SecurityQuestionnaire` component name can stay as it is, since the rule only checks the filename. The parent folders (`Organization/Documents`) and `Documents.tsx` aren't kebab-case either, so they'll probably get the same lint error and are worth renaming together in one pass.
+Fixing components/interfaces/Organization/Documents/SOC2.tsx (1 issue) with Claude Code…
+  ✗ components/interfaces/Organization/Documents/SOC2.tsx:1:1  unicorn/filename-case — Filename should be in kebab-case
+  Claude Code left 1 issue for you to decide:
+  I left this issue unfixed. The rule is about the file's name, and nothing inside the file can change that. Fixing it means renaming the file, which would create and delete files, and that's outside what this task allows.
+  
+  **How to fix it:**
+  1. Rename `components/interfaces/Organization/Documents/SOC2.tsx` to `soc2.tsx`.
+  2. Change the import at `components/interfaces/Organization/Documents/Documents.tsx:24` from `"./SOC2"` to `"./soc2"`. That's the only file that imports it.
+  
+  On a case-insensitive filesystem like the macOS default, use `git mv` so Git records the case-only rename. If `git mv` refuses, rename through a temporary name first.
+  
+  The exported `SOC2` component can keep its name; the rule only checks the filename.
+Fixing components/interfaces/Organization/Documents/TIA.tsx (1 issue) with Claude Code…
+  ✗ components/interfaces/Organization/Documents/TIA.tsx:1:1  unicorn/filename-case — Filename should be in kebab-case
+  Claude Code left 1 issue for you to decide:
+  I left the issue for review and didn't edit the file. Nothing in the file's contents can satisfy `unicorn/filename-case`; the only fix is renaming the file, and I'm not allowed to rename, create or delete files here.
+  
+  **Issue 1 (filename should be kebab-case):** the fix needs changes outside this file:
+  - Rename `components/interfaces/Organization/Documents/TIA.tsx` to `tia.tsx`.
+  - Update the import at `components/interfaces/Organization/Documents/Documents.tsx:25` from `"./TIA"` to `"./tia"`.
+  - On a case-insensitive filesystem like macOS, do the rename with `git mv` in two steps (through a temporary name) so git records the case change.
+  
+  The folder's other files, such as `Documents.tsx`, use PascalCase too. The rule probably flags them as well, so it may be better to rename the whole folder in one pass, or relax the rule for the component folders.
+│
+└  Fixed 0 of 8 issues with Claude Code. 8 left for you to decide.
+

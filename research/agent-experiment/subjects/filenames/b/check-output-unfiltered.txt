@@ -1,0 +1,33 @@
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 23ms on 1 files using 10 threads.
+
+  x unicorn(filename-case): Filename should be in kebab-case
+   ,-[src/vite-plugin-app/createAstroServerApp.ts:1:1]
+ 1 | /*
+   : ^
+ 2 |  * Source:    withastro/astro — packages/astro/src/vite-plugin-app/createAstroServerApp.ts (whole file)
+   `----
+  help: Rename the file to 'create-astro-server-app.ts'
+
+  x eslint(require-await): Async function has no `await` expression.
+    ,-[src/vite-plugin-app/createAstroServerApp.ts:73:21]
+ 72 |       settings,
+ 73 |       getDebugInfo: async () => debugInfo,
+    :                     ^^^^^^^^^^^^^^^^^^^^^
+ 74 |     })
+    `----
+  help: Consider removing the `async` keyword.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[src/vite-plugin-app/createAstroServerApp.ts:93:23]
+ 92 |         actualLogger.debug("router", "Routes updated via HMR");
+ 93 |       } catch (error: any) {
+    :                       ^^^
+ 94 |         actualLogger.error(
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+Found 0 warnings and 3 errors.
+Finished in 29ms on 1 file with 419 rules using 10 threads.

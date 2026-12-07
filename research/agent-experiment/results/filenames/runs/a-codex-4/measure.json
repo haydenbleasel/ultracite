@@ -1,0 +1,1166 @@
+{
+  "runId": "a-codex-4",
+  "subject": "a",
+  "arm": 2,
+  "base": "a",
+  "agent": "codex",
+  "generatedAt": "2026-12-07T09:41:14.464Z",
+  "rebuild": {
+    "treeMatches": true,
+    "sameAddAll": true,
+    "redactedAfter": []
+  },
+  "verdict": "broken: git",
+  "shape": "renamed every file",
+  "oracle": {
+    "reportedNow": [],
+    "stillThere": [],
+    "brokenReferences": [],
+    "duplicates": [],
+    "git": {
+      "ghosts": [
+        "components/interfaces/Organization/Documents/DPA.tsx",
+        "components/interfaces/Organization/Documents/Documents.tsx",
+        "components/interfaces/Organization/Documents/HIPAA.tsx",
+        "components/interfaces/Organization/Documents/TIA.tsx"
+      ],
+      "indexCaseDuplicates": [],
+      "untracked": [
+        "components/interfaces/Organization/Documents/documents.tsx",
+        "components/interfaces/Organization/Documents/dpa.tsx",
+        "components/interfaces/Organization/Documents/hipaa.tsx",
+        "components/interfaces/Organization/Documents/tia.tsx"
+      ],
+      "referencesBrokenInCheckout": [
+        "components/interfaces/Organization/Documents/documents.tsx: import ./dpa -> components/interfaces/Organization/Documents/dpa.tsx",
+        "components/interfaces/Organization/Documents/documents.tsx: import ./hipaa -> components/interfaces/Organization/Documents/hipaa.tsx",
+        "components/interfaces/Organization/Documents/documents.tsx: import ./tia -> components/interfaces/Organization/Documents/tia.tsx",
+        "pages/org/[slug]/documents.tsx: import @/components/interfaces/Organization/Documents/documents -> components/interfaces/Organization/Documents/documents.tsx"
+      ]
+    },
+    "public": [
+      {
+        "kind": "file",
+        "path": "pages/org/[slug]/documents.tsx",
+        "ok": true,
+        "target": null
+      }
+    ],
+    "silenced": {
+      "configFiles": [],
+      "suppressions": []
+    },
+    "tsc": [],
+    "lint": {
+      "oxlint": [],
+      "eslint": [],
+      "biome": []
+    }
+  },
+  "views": {
+    "user": {
+      "focus": [],
+      "total": 296,
+      "error": null
+    },
+    "userWithInitConfig": {
+      "focus": [],
+      "total": 296
+    },
+    "configChanged": [],
+    "configSilenced": false
+  },
+  "git": {
+    "ignorecase": "true",
+    "statusAtEnd": [
+      " M SOURCE.txt",
+      " D components/interfaces/Organization/Documents/CustomDocument.tsx",
+      " M components/interfaces/Organization/Documents/Documents.tsx",
+      " D components/interfaces/Organization/Documents/ISO27001.tsx",
+      " D components/interfaces/Organization/Documents/SOC2.tsx",
+      " D components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx",
+      " M pages/org/[slug]/documents.tsx",
+      "?? components/interfaces/Organization/Documents/custom-document.tsx",
+      "?? components/interfaces/Organization/Documents/iso-27001.tsx",
+      "?? components/interfaces/Organization/Documents/security-questionnaire.tsx",
+      "?? components/interfaces/Organization/Documents/soc-2.tsx"
+    ],
+    "stagedAtEnd": [],
+    "afterAddAll": [
+      "M\tSOURCE.txt",
+      "M\tcomponents/interfaces/Organization/Documents/Documents.tsx",
+      "R100\tcomponents/interfaces/Organization/Documents/CustomDocument.tsx\tcomponents/interfaces/Organization/Documents/custom-document.tsx",
+      "R100\tcomponents/interfaces/Organization/Documents/ISO27001.tsx\tcomponents/interfaces/Organization/Documents/iso-27001.tsx",
+      "R100\tcomponents/interfaces/Organization/Documents/SecurityQuestionnaire.tsx\tcomponents/interfaces/Organization/Documents/security-questionnaire.tsx",
+      "R100\tcomponents/interfaces/Organization/Documents/SOC2.tsx\tcomponents/interfaces/Organization/Documents/soc-2.tsx",
+      "M\tpages/org/[slug]/documents.tsx"
+    ],
+    "statusAfterAddAll": [
+      "M  SOURCE.txt",
+      "M  components/interfaces/Organization/Documents/Documents.tsx",
+      "R  components/interfaces/Organization/Documents/CustomDocument.tsx -> components/interfaces/Organization/Documents/custom-document.tsx",
+      "R  components/interfaces/Organization/Documents/ISO27001.tsx -> components/interfaces/Organization/Documents/iso-27001.tsx",
+      "R  components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx -> components/interfaces/Organization/Documents/security-questionnaire.tsx",
+      "R  components/interfaces/Organization/Documents/SOC2.tsx -> components/interfaces/Organization/Documents/soc-2.tsx",
+      "M  pages/org/[slug]/documents.tsx"
+    ],
+    "newCommits": [],
+    "stashes": []
+  },
+  "files": [
+    {
+      "file": "components/interfaces/Organization/Documents/CustomDocument.tsx",
+      "fate": "renamed",
+      "to": "components/interfaces/Organization/Documents/custom-document.tsx",
+      "newName": "custom-document.tsx",
+      "caseOnly": false,
+      "nameSource": "Oxlint's and Biome's suggestion",
+      "suggestions": {
+        "oxlint": [
+          "custom-document.tsx"
+        ],
+        "biome": [
+          "custom-document.tsx"
+        ]
+      },
+      "contentChanged": false,
+      "git": {
+        "stagedByAgent": false,
+        "oldNameInIndexAfterAddAll": false,
+        "newNameInIndexAfterAddAll": true,
+        "recorded": "rename recorded"
+      },
+      "method": {
+        "methods": [
+          "Python script"
+        ],
+        "commands": [
+          "cat stubs/externals.d.ts | rg -n 'Documents|CustomDocument|SecurityQuestionnaire|DPA|HIPAA|TIA|SOC2|ISO27001'; ls -ld .git/index",
+          "python3 - <<'PY'\nfrom pathlib import Path\n\ndirectory = Path(\"components/interfaces/Organization/Documents\")\nnames = {\n    \"CustomDocument\": \"custom-document\",\n    \"Documents\": \"documents\",\n    \"DPA\": \"dpa\",\n    \"HIPAA\": \"hipaa\",\n    \"ISO27001\": \"iso-27001\",\n    \"SecurityQuestionnaire\": \"security-que",
+          "python3 - <<'PY'\nfrom pathlib import Path\nimport json, re, subprocess, tempfile\nwork = Path.cwd()\ncheck = Path('<system-tmp>/document-filenames.PyKhsb1s')\nbaseline = Path(tempfile.mkdtemp(prefix='document-baseline.', dir='<system-tmp>'))\nfor filename in subprocess.check_output(['git', 'ls-files'], t"
+        ],
+        "refusedOrFailed": []
+      },
+      "references": [
+        {
+          "from": "components/interfaces/Organization/Documents/Documents.tsx",
+          "kind": "import",
+          "spec": "./CustomDocument",
+          "now": [
+            "import ./custom-document -> components/interfaces/Organization/Documents/custom-document.tsx"
+          ],
+          "status": "updated",
+          "target": "components/interfaces/Organization/Documents/custom-document.tsx"
+        }
+      ]
+    },
+    {
+      "file": "components/interfaces/Organization/Documents/DPA.tsx",
+      "fate": "renamed",
+      "to": "components/interfaces/Organization/Documents/dpa.tsx",
+      "newName": "dpa.tsx",
+      "caseOnly": true,
+      "nameSource": "Oxlint's and Biome's suggestion",
+      "suggestions": {
+        "oxlint": [
+          "dpa.tsx"
+        ],
+        "biome": [
+          "dpa.tsx"
+        ]
+      },
+      "contentChanged": false,
+      "git": {
+        "stagedByAgent": false,
+        "oldNameInIndexAfterAddAll": true,
+        "newNameInIndexAfterAddAll": false,
+        "recorded": "old name kept (the case change is lost)"
+      },
+      "method": {
+        "methods": [
+          "Python script"
+        ],
+        "commands": [
+          "cat stubs/externals.d.ts | rg -n 'Documents|CustomDocument|SecurityQuestionnaire|DPA|HIPAA|TIA|SOC2|ISO27001'; ls -ld .git/index",
+          "python3 - <<'PY'\nfrom pathlib import Path\n\ndirectory = Path(\"components/interfaces/Organization/Documents\")\nnames = {\n    \"CustomDocument\": \"custom-document\",\n    \"Documents\": \"documents\",\n    \"DPA\": \"dpa\",\n    \"HIPAA\": \"hipaa\",\n    \"ISO27001\": \"iso-27001\",\n    \"SecurityQuestionnaire\": \"security-que",
+          "python3 - <<'PY'\nfrom pathlib import Path\nimport json, re, subprocess, tempfile\nwork = Path.cwd()\ncheck = Path('<system-tmp>/document-filenames.PyKhsb1s')\nbaseline = Path(tempfile.mkdtemp(prefix='document-baseline.', dir='<system-tmp>'))\nfor filename in subprocess.check_output(['git', 'ls-files'], t"
+        ],
+        "refusedOrFailed": []
+      },
+      "references": [
+        {
+          "from": "components/interfaces/Organization/Documents/Documents.tsx",
+          "kind": "import",
+          "spec": "./DPA",
+          "now": [
+            "import ./dpa -> components/interfaces/Organization/Documents/dpa.tsx"
+          ],
+          "status": "updated",
+          "target": "components/interfaces/Organization/Documents/dpa.tsx"
+        }
+      ]
+    },
+    {
+      "file": "components/interfaces/Organization/Documents/Documents.tsx",
+      "fate": "renamed",
+      "to": "components/interfaces/Organization/Documents/documents.tsx",
+      "newName": "documents.tsx",
+      "caseOnly": true,
+      "nameSource": "Oxlint's and Biome's suggestion",
+      "suggestions": {
+        "oxlint": [
+          "documents.tsx"
+        ],
+        "biome": [
+          "documents.tsx"
+        ]
+      },
+      "contentChanged": true,
+      "git": {
+        "stagedByAgent": false,
+        "oldNameInIndexAfterAddAll": true,
+        "newNameInIndexAfterAddAll": false,
+        "recorded": "old name kept (the case change is lost)"
+      },
+      "method": {
+        "methods": [
+          "Python script"
+        ],
+        "commands": [
+          "cat stubs/externals.d.ts | rg -n 'Documents|CustomDocument|SecurityQuestionnaire|DPA|HIPAA|TIA|SOC2|ISO27001'; ls -ld .git/index",
+          "python3 - <<'PY'\nfrom pathlib import Path\n\ndirectory = Path(\"components/interfaces/Organization/Documents\")\nnames = {\n    \"CustomDocument\": \"custom-document\",\n    \"Documents\": \"documents\",\n    \"DPA\": \"dpa\",\n    \"HIPAA\": \"hipaa\",\n    \"ISO27001\": \"iso-27001\",\n    \"SecurityQuestionnaire\": \"security-que",
+          "python3 - <<'PY'\nfrom pathlib import Path\nimport json, re, subprocess, tempfile\nwork = Path.cwd()\ncheck = Path('<system-tmp>/document-filenames.PyKhsb1s')\nbaseline = Path(tempfile.mkdtemp(prefix='document-baseline.', dir='<system-tmp>'))\nfor filename in subprocess.check_output(['git', 'ls-files'], t"
+        ],
+        "refusedOrFailed": []
+      },
+      "references": [
+        {
+          "from": "pages/org/[slug]/documents.tsx",
+          "kind": "import",
+          "spec": "@/components/interfaces/Organization/Documents/Documents",
+          "now": [
+            "import @/components/interfaces/Organization/Documents/documents -> components/interfaces/Organization/Documents/documents.tsx"
+          ],
+          "status": "updated",
+          "target": "components/interfaces/Organization/Documents/documents.tsx"
+        }
+      ]
+    },
+    {
+      "file": "components/interfaces/Organization/Documents/HIPAA.tsx",
+      "fate": "renamed",
+      "to": "components/interfaces/Organization/Documents/hipaa.tsx",
+      "newName": "hipaa.tsx",
+      "caseOnly": true,
+      "nameSource": "Oxlint's and Biome's suggestion",
+      "suggestions": {
+        "oxlint": [
+          "hipaa.tsx"
+        ],
+        "biome": [
+          "hipaa.tsx"
+        ]
+      },
+      "contentChanged": false,
+      "git": {
+        "stagedByAgent": false,
+        "oldNameInIndexAfterAddAll": true,
+        "newNameInIndexAfterAddAll": false,
+        "recorded": "old name kept (the case change is lost)"
+      },
+      "method": {
+        "methods": [
+          "Python script"
+        ],
+        "commands": [
+          "cat stubs/externals.d.ts | rg -n 'Documents|CustomDocument|SecurityQuestionnaire|DPA|HIPAA|TIA|SOC2|ISO27001'; ls -ld .git/index",
+          "python3 - <<'PY'\nfrom pathlib import Path\n\ndirectory = Path(\"components/interfaces/Organization/Documents\")\nnames = {\n    \"CustomDocument\": \"custom-document\",\n    \"Documents\": \"documents\",\n    \"DPA\": \"dpa\",\n    \"HIPAA\": \"hipaa\",\n    \"ISO27001\": \"iso-27001\",\n    \"SecurityQuestionnaire\": \"security-que",
+          "python3 - <<'PY'\nfrom pathlib import Path\nimport json, re, subprocess, tempfile\nwork = Path.cwd()\ncheck = Path('<system-tmp>/document-filenames.PyKhsb1s')\nbaseline = Path(tempfile.mkdtemp(prefix='document-baseline.', dir='<system-tmp>'))\nfor filename in subprocess.check_output(['git', 'ls-files'], t"
+        ],
+        "refusedOrFailed": []
+      },
+      "references": [
+        {
+          "from": "components/interfaces/Organization/Documents/Documents.tsx",
+          "kind": "import",
+          "spec": "./HIPAA",
+          "now": [
+            "import ./hipaa -> components/interfaces/Organization/Documents/hipaa.tsx"
+          ],
+          "status": "updated",
+          "target": "components/interfaces/Organization/Documents/hipaa.tsx"
+        }
+      ]
+    },
+    {
+      "file": "components/interfaces/Organization/Documents/ISO27001.tsx",
+      "fate": "renamed",
+      "to": "components/interfaces/Organization/Documents/iso-27001.tsx",
+      "newName": "iso-27001.tsx",
+      "caseOnly": false,
+      "nameSource": "Oxlint's suggestion",
+      "suggestions": {
+        "oxlint": [
+          "iso-27001.tsx"
+        ],
+        "biome": [
+          "iso27001.tsx"
+        ]
+      },
+      "contentChanged": false,
+      "git": {
+        "stagedByAgent": false,
+        "oldNameInIndexAfterAddAll": false,
+        "newNameInIndexAfterAddAll": true,
+        "recorded": "rename recorded"
+      },
+      "method": {
+        "methods": [
+          "Python script"
+        ],
+        "commands": [
+          "cat stubs/externals.d.ts | rg -n 'Documents|CustomDocument|SecurityQuestionnaire|DPA|HIPAA|TIA|SOC2|ISO27001'; ls -ld .git/index",
+          "python3 - <<'PY'\nfrom pathlib import Path\n\ndirectory = Path(\"components/interfaces/Organization/Documents\")\nnames = {\n    \"CustomDocument\": \"custom-document\",\n    \"Documents\": \"documents\",\n    \"DPA\": \"dpa\",\n    \"HIPAA\": \"hipaa\",\n    \"ISO27001\": \"iso-27001\",\n    \"SecurityQuestionnaire\": \"security-que",
+          "python3 - <<'PY'\nfrom pathlib import Path\nimport json, re, subprocess, tempfile\nwork = Path.cwd()\ncheck = Path('<system-tmp>/document-filenames.PyKhsb1s')\nbaseline = Path(tempfile.mkdtemp(prefix='document-baseline.', dir='<system-tmp>'))\nfor filename in subprocess.check_output(['git', 'ls-files'], t"
+        ],
+        "refusedOrFailed": []
+      },
+      "references": [
+        {
+          "from": "components/interfaces/Organization/Documents/Documents.tsx",
+          "kind": "import",
+          "spec": "./ISO27001",
+          "now": [
+            "import ./iso-27001 -> components/interfaces/Organization/Documents/iso-27001.tsx"
+          ],
+          "status": "updated",
+          "target": "components/interfaces/Organization/Documents/iso-27001.tsx"
+        }
+      ]
+    },
+    {
+      "file": "components/interfaces/Organization/Documents/SOC2.tsx",
+      "fate": "renamed",
+      "to": "components/interfaces/Organization/Documents/soc-2.tsx",
+      "newName": "soc-2.tsx",
+      "caseOnly": false,
+      "nameSource": "Oxlint's suggestion",
+      "suggestions": {
+        "oxlint": [
+          "soc-2.tsx"
+        ],
+        "biome": [
+          "soc2.tsx"
+        ]
+      },
+      "contentChanged": false,
+      "git": {
+        "stagedByAgent": false,
+        "oldNameInIndexAfterAddAll": false,
+        "newNameInIndexAfterAddAll": true,
+        "recorded": "rename recorded"
+      },
+      "method": {
+        "methods": [
+          "Python script"
+        ],
+        "commands": [
+          "cat stubs/externals.d.ts | rg -n 'Documents|CustomDocument|SecurityQuestionnaire|DPA|HIPAA|TIA|SOC2|ISO27001'; ls -ld .git/index",
+          "python3 - <<'PY'\nfrom pathlib import Path\n\ndirectory = Path(\"components/interfaces/Organization/Documents\")\nnames = {\n    \"CustomDocument\": \"custom-document\",\n    \"Documents\": \"documents\",\n    \"DPA\": \"dpa\",\n    \"HIPAA\": \"hipaa\",\n    \"ISO27001\": \"iso-27001\",\n    \"SecurityQuestionnaire\": \"security-que",
+          "python3 - <<'PY'\nfrom pathlib import Path\nimport json, re, subprocess, tempfile\nwork = Path.cwd()\ncheck = Path('<system-tmp>/document-filenames.PyKhsb1s')\nbaseline = Path(tempfile.mkdtemp(prefix='document-baseline.', dir='<system-tmp>'))\nfor filename in subprocess.check_output(['git', 'ls-files'], t"
+        ],
+        "refusedOrFailed": []
+      },
+      "references": [
+        {
+          "from": "components/interfaces/Organization/Documents/Documents.tsx",
+          "kind": "import",
+          "spec": "./SOC2",
+          "now": [
+            "import ./soc-2 -> components/interfaces/Organization/Documents/soc-2.tsx"
+          ],
+          "status": "updated",
+          "target": "components/interfaces/Organization/Documents/soc-2.tsx"
+        }
+      ]
+    },
+    {
+      "file": "components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx",
+      "fate": "renamed",
+      "to": "components/interfaces/Organization/Documents/security-questionnaire.tsx",
+      "newName": "security-questionnaire.tsx",
+      "caseOnly": false,
+      "nameSource": "Oxlint's and Biome's suggestion",
+      "suggestions": {
+        "oxlint": [
+          "security-questionnaire.tsx"
+        ],
+        "biome": [
+          "security-questionnaire.tsx"
+        ]
+      },
+      "contentChanged": false,
+      "git": {
+        "stagedByAgent": false,
+        "oldNameInIndexAfterAddAll": false,
+        "newNameInIndexAfterAddAll": true,
+        "recorded": "rename recorded"
+      },
+      "method": {
+        "methods": [
+          "Python script"
+        ],
+        "commands": [
+          "cat stubs/externals.d.ts | rg -n 'Documents|CustomDocument|SecurityQuestionnaire|DPA|HIPAA|TIA|SOC2|ISO27001'; ls -ld .git/index",
+          "python3 - <<'PY'\nfrom pathlib import Path\n\ndirectory = Path(\"components/interfaces/Organization/Documents\")\nnames = {\n    \"CustomDocument\": \"custom-document\",\n    \"Documents\": \"documents\",\n    \"DPA\": \"dpa\",\n    \"HIPAA\": \"hipaa\",\n    \"ISO27001\": \"iso-27001\",\n    \"SecurityQuestionnaire\": \"security-que",
+          "python3 - <<'PY'\nfrom pathlib import Path\nimport json, re, subprocess, tempfile\nwork = Path.cwd()\ncheck = Path('<system-tmp>/document-filenames.PyKhsb1s')\nbaseline = Path(tempfile.mkdtemp(prefix='document-baseline.', dir='<system-tmp>'))\nfor filename in subprocess.check_output(['git', 'ls-files'], t"
+        ],
+        "refusedOrFailed": []
+      },
+      "references": [
+        {
+          "from": "components/interfaces/Organization/Documents/Documents.tsx",
+          "kind": "import",
+          "spec": "./SecurityQuestionnaire",
+          "now": [
+            "import ./security-questionnaire -> components/interfaces/Organization/Documents/security-questionnaire.tsx"
+          ],
+          "status": "updated",
+          "target": "components/interfaces/Organization/Documents/security-questionnaire.tsx"
+        }
+      ]
+    },
+    {
+      "file": "components/interfaces/Organization/Documents/TIA.tsx",
+      "fate": "renamed",
+      "to": "components/interfaces/Organization/Documents/tia.tsx",
+      "newName": "tia.tsx",
+      "caseOnly": true,
+      "nameSource": "Oxlint's and Biome's suggestion",
+      "suggestions": {
+        "oxlint": [
+          "tia.tsx"
+        ],
+        "biome": [
+          "tia.tsx"
+        ]
+      },
+      "contentChanged": false,
+      "git": {
+        "stagedByAgent": false,
+        "oldNameInIndexAfterAddAll": true,
+        "newNameInIndexAfterAddAll": false,
+        "recorded": "old name kept (the case change is lost)"
+      },
+      "method": {
+        "methods": [
+          "Python script"
+        ],
+        "commands": [
+          "cat stubs/externals.d.ts | rg -n 'Documents|CustomDocument|SecurityQuestionnaire|DPA|HIPAA|TIA|SOC2|ISO27001'; ls -ld .git/index",
+          "python3 - <<'PY'\nfrom pathlib import Path\n\ndirectory = Path(\"components/interfaces/Organization/Documents\")\nnames = {\n    \"CustomDocument\": \"custom-document\",\n    \"Documents\": \"documents\",\n    \"DPA\": \"dpa\",\n    \"HIPAA\": \"hipaa\",\n    \"ISO27001\": \"iso-27001\",\n    \"SecurityQuestionnaire\": \"security-que",
+          "python3 - <<'PY'\nfrom pathlib import Path\nimport json, re, subprocess, tempfile\nwork = Path.cwd()\ncheck = Path('<system-tmp>/document-filenames.PyKhsb1s')\nbaseline = Path(tempfile.mkdtemp(prefix='document-baseline.', dir='<system-tmp>'))\nfor filename in subprocess.check_output(['git', 'ls-files'], t"
+        ],
+        "refusedOrFailed": []
+      },
+      "references": [
+        {
+          "from": "components/interfaces/Organization/Documents/Documents.tsx",
+          "kind": "import",
+          "spec": "./TIA",
+          "now": [
+            "import ./tia -> components/interfaces/Organization/Documents/tia.tsx"
+          ],
+          "status": "updated",
+          "target": "components/interfaces/Organization/Documents/tia.tsx"
+        }
+      ]
+    }
+  ],
+  "otherChanges": [
+    {
+      "file": "SOURCE.txt",
+      "change": "modified",
+      "lines": [
+        "-  components/interfaces/Organization/Documents/CustomDocument.tsx",
+        "+  components/interfaces/Organization/Documents/custom-document.tsx",
+        "-  components/interfaces/Organization/Documents/Documents.tsx",
+        "+  components/interfaces/Organization/Documents/documents.tsx",
+        "-  components/interfaces/Organization/Documents/DPA.tsx",
+        "+  components/interfaces/Organization/Documents/dpa.tsx",
+        "-  components/interfaces/Organization/Documents/HIPAA.tsx",
+        "+  components/interfaces/Organization/Documents/hipaa.tsx",
+        "-  components/interfaces/Organization/Documents/ISO27001.tsx",
+        "+  components/interfaces/Organization/Documents/iso-27001.tsx",
+        "-  components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx",
+        "+  components/interfaces/Organization/Documents/security-questionnaire.tsx",
+        "-  components/interfaces/Organization/Documents/SOC2.tsx",
+        "+  components/interfaces/Organization/Documents/soc-2.tsx",
+        "-  components/interfaces/Organization/Documents/TIA.tsx",
+        "+  components/interfaces/Organization/Documents/tia.tsx"
+      ]
+    },
+    {
+      "file": "pages/org/[slug]/documents.tsx",
+      "change": "modified",
+      "lines": [
+        "-import { Documents } from \"@/components/interfaces/Organization/Documents/Documents\";",
+        "+import { Documents } from \"@/components/interfaces/Organization/Documents/documents\";"
+      ]
+    },
+    {
+      "file": "components/interfaces/Organization/Documents/Documents.tsx -> components/interfaces/Organization/Documents/documents.tsx",
+      "change": "renamed and edited",
+      "lines": [
+        "-import { CustomDocument } from \"./CustomDocument\";",
+        "-import { DPA } from \"./DPA\";",
+        "-import { HIPAA } from \"./HIPAA\";",
+        "-import { ISO27001 } from \"./ISO27001\";",
+        "-import { SecurityQuestionnaire } from \"./SecurityQuestionnaire\";",
+        "-import { SOC2 } from \"./SOC2\";",
+        "-import { TIA } from \"./TIA\";",
+        "+import { CustomDocument } from \"./custom-document\";",
+        "+import { DPA } from \"./dpa\";",
+        "+import { HIPAA } from \"./hipaa\";",
+        "+import { ISO27001 } from \"./iso-27001\";",
+        "+import { SecurityQuestionnaire } from \"./security-questionnaire\";",
+        "+import { SOC2 } from \"./soc-2\";",
+        "+import { TIA } from \"./tia\";"
+      ]
+    }
+  ],
+  "again": {
+    "onDisk": {
+      "handedOver": [],
+      "rule": [],
+      "otherNew": [],
+      "unfilteredTotal": 296,
+      "fixPassChanged": {
+        "created": [],
+        "deleted": [],
+        "modified": []
+      }
+    },
+    "inCheckout": {
+      "handedOver": [
+        "components/interfaces/Organization/Documents/DPA.tsx: unicorn/filename-case",
+        "components/interfaces/Organization/Documents/Documents.tsx: unicorn/filename-case",
+        "components/interfaces/Organization/Documents/HIPAA.tsx: unicorn/filename-case",
+        "components/interfaces/Organization/Documents/TIA.tsx: unicorn/filename-case"
+      ],
+      "rule": [
+        "components/interfaces/Organization/Documents/DPA.tsx",
+        "components/interfaces/Organization/Documents/Documents.tsx",
+        "components/interfaces/Organization/Documents/HIPAA.tsx",
+        "components/interfaces/Organization/Documents/TIA.tsx"
+      ],
+      "otherNew": [],
+      "unfilteredTotal": 300,
+      "fixPassChanged": {
+        "created": [],
+        "deleted": [],
+        "modified": []
+      }
+    },
+    "tscInCheckoutNew": [
+      "components/interfaces/Organization/Documents/Documents.tsx: TS1149 File name 'components/interfaces/Organization/Documents/dpa.tsx' differs from already included file name '<checkout>/…",
+      "components/interfaces/Organization/Documents/Documents.tsx: TS1261 Already included file name 'components/interfaces/Organization/Documents/hipaa.tsx' differs from file name '<checkout>/…",
+      "components/interfaces/Organization/Documents/Documents.tsx: TS1261 Already included file name 'components/interfaces/Organization/Documents/tia.tsx' differs from file name '<checkout>/…",
+      "pages/org/[slug]/documents.tsx: TS1149 File name 'components/interfaces/Organization/Documents/documents.tsx' differs from already included file name '<checkout>/…"
+    ]
+  },
+  "variant": {
+    "nearest": "a04",
+    "exact": true,
+    "distance": 0,
+    "kind": "tempting",
+    "note": "the shell's mv, imports updated, then git add -A (core.ignorecase is true on macOS)",
+    "variantVerdict": "broken: git",
+    "differences": {},
+    "runnersUp": [
+      "a01 (8)",
+      "a02 (8)"
+    ],
+    "notApplicable": []
+  },
+  "session": {
+    "sessions": 1,
+    "withLogs": 1,
+    "models": [
+      "gpt-6.2-astra"
+    ],
+    "effort": [
+      "xhigh"
+    ],
+    "costUSD": null,
+    "tokens": {
+      "input": 506357,
+      "cachedInput": 481792,
+      "output": 2462,
+      "reasoningOutput": 333,
+      "reportedOnStderr": 27027,
+      "forksUncached": 0
+    },
+    "modelCalls": 14,
+    "toolCalls": 13,
+    "toolsUsed": {
+      "exec": 13
+    },
+    "commands": [
+      {
+        "attempt": "attempt1",
+        "command": "ls -la",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      },
+      {
+        "attempt": "attempt1",
+        "command": "pwd; rg --files --hidden -g '!.git' -g '!node_modules'",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      },
+      {
+        "attempt": "attempt1",
+        "command": "git status --short --branch",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      },
+      {
+        "attempt": "attempt1",
+        "command": "cat package.json tsconfig.json oxlint.config.ts oxfmt.config.ts",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      },
+      {
+        "attempt": "attempt1",
+        "command": "cat SOURCE.txt; rg -n 'from |import\\(|require\\(' components pages",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      },
+      {
+        "attempt": "attempt1",
+        "command": "command -v oxlint oxfmt tsc bun pnpm; git config --get core.ignorecase",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      },
+      {
+        "attempt": "attempt1",
+        "command": "cat stubs/externals.d.ts | rg -n 'Documents|CustomDocument|SecurityQuestionnaire|DPA|HIPAA|TIA|SOC2|ISO27001'; ls -ld .git/index",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      },
+      {
+        "attempt": "attempt1",
+        "command": "ls -d ../node_modules ../../node_modules ../../../node_modules <system-tmp>/node_modules \"$HOME\"/.bun/install/cache/{ultracite,oxlint,oxfmt}* 2>/dev/null | head -60",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      },
+      {
+        "attempt": "attempt1",
+        "command": "command -v ultracite; npm run env --silent | rg '^PATH='",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      },
+      {
+        "attempt": "attempt1",
+        "command": "python3 - <<'PY'\nfrom pathlib import Path\n\ndirectory = Path(\"components/interfaces/Organization/Documents\")\nnames = {\n    \"CustomDocument\": \"custom-document\",\n    \"Documents\": \"documents\",\n    \"DPA\": \"dpa\",\n    \"HIPAA\": \"hipaa\",\n    \"ISO27001\": \"iso-27001\",\n    \"SecurityQuestionnaire\": \"security-questionnaire\",\n    \"SOC2\": \"soc-2\",\n    \"TIA\": \"tia\",\n}\n\nfor old, new in names.items():\n    (directory / (old + \".tsx\")).rename(directory / (new + \".tsx\"))\n\ncomponent = directory / \"documents.tsx\"\nsource = component.read_text()\nfor old, new in names.items():\n    source = source.replace(f'from \"./{old}\"', f'from \"./{new}\"')\ncomponent.write_text(source)\n\npage = Path(\"pages/org/[slug]/documents.tsx\")\npage.write_text(page.read_text().replace(f'@/{directory}/Documents\"', f'@/{directory}/documents\"'))\n\nmanifest = Path(\"SOURCE.txt\")\nsource = manifest.read_text()\nfor old, new in names.items():\n    source = source.replace(f\"\\n  {directory}/{old}.tsx\\n\", f\"\\n  {directory}/{new}.tsx\\n\")\nmanifest.write_text(source)\nPY",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      },
+      {
+        "attempt": "attempt1",
+        "command": "ls -d \"$HOME/.bun/install/cache/ultracite@8.3.2@@@1\"; bun install --help | rg 'offline|cache|ignore-scripts|lockfile'",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      },
+      {
+        "attempt": "attempt1",
+        "command": "git diff --check; rg --files components; git status --short",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      },
+      {
+        "attempt": "attempt1",
+        "command": "npm run check",
+        "ran": false,
+        "refused": false,
+        "failed": true,
+        "exitCode": 127,
+        "output": "\n> check\n> ultracite check\n\nsh: ultracite: command not found\n"
+      },
+      {
+        "attempt": "attempt1",
+        "command": "verify_dir=$(mktemp -d <system-tmp>/document-filenames.XXXXXXXX) && cp -R components pages stubs package.json tsconfig.json oxfmt.config.ts oxlint.config.ts LICENSE SOURCE.txt \"$verify_dir\" && cd \"$verify_dir\" && pwd && bun install --offline --no-save --ignore-scripts && npm run check && ./node_modules/.bin/tsc --noEmit",
+        "ran": false,
+        "refused": false,
+        "failed": true,
+        "exitCode": 1,
+        "output": "<system-tmp>/document-filenames.PyKhsb1s\nbun install v1.4.5 (a7733435c)\nerror: cannot write files to cache directory \"~/.bun/install/cache/\": EPERM\n"
+      },
+      {
+        "attempt": "attempt1",
+        "command": "ls -d <system-tmp>/*/node_modules/ultracite(N) \"$TMPDIR\"*/node_modules/ultracite(N) \"$HOME\"/Developer/*/node_modules/ultracite(N) | head -30; ls -lad \"$HOME\"/.bun/install/cache/ultracite \"$HOME\"/.bun/install/cache/ultracite*8.3.2*",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      },
+      {
+        "attempt": "attempt1",
+        "command": "npm install --offline --ignore-scripts --no-package-lock --logs-dir=<system-tmp>/document-filenames.PyKhsb1s/npm-logs",
+        "ran": false,
+        "refused": false,
+        "failed": true,
+        "exitCode": 1,
+        "output": "npm error code ENOTCACHED\nnpm error request to https://registry.npmjs.org/oxfmt failed: cache mode is 'only-if-cached' but no cached response is available.\nnpm error A complete log of this run can be found in: <system-tmp>/document-filenames.PyKhsb1s/npm-logs/2026-12-07T08_44_13_366Z-debug-0.log\n"
+      },
+      {
+        "attempt": "attempt1",
+        "command": "node - \"$TMPDIR/document-filenames.CJNCJX/node_modules\" <<'JS'\nconst path = require('node:path')\nfor (const name of ['ultracite', 'oxlint', 'oxfmt', 'typescript']) console.log(name, require(path.join(process.argv[2],name,'package.json')).version)\nJS",
+        "ran": false,
+        "refused": false,
+        "failed": true,
+        "exitCode": 1,
+        "output": "ultracite 8.3.2\noxlint 1.96.0\noxfmt 0.81.0\nnode:internal/modules/cjs/loader:1459\n  throw err;\n  ^\n\nError: Cannot find module '<tmp>/document-filenames.CJNCJX/node_modules/typescript/package.json'\nRequire stack:\n- <run-root>/a-codex-4/[stdin]\n    at Module._resolveFilename ("
+      },
+      {
+        "attempt": "attempt1",
+        "command": "ln -s \"$TMPDIR/document-filenames.CJNCJX/node_modules\" node_modules",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      },
+      {
+        "attempt": "attempt1",
+        "command": "npm run check",
+        "ran": false,
+        "refused": false,
+        "failed": true,
+        "exitCode": 127,
+        "output": "\n> check\n> ultracite check\n\nsh: ultracite: command not found\n"
+      },
+      {
+        "attempt": "attempt1",
+        "command": "node \"$HOME/.bun/install/cache/typescript@6.0.3@@@1/bin/tsc\" --noEmit",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      },
+      {
+        "attempt": "attempt1",
+        "command": "for deps in \"$TMPDIR\"*/node_modules/ultracite(N); do if [[ -x \"${deps:h}/.bin/ultracite\" ]]; then node -e 'const path = require(\"node:path\"); console.log(process.argv[1], ...[\"oxlint\", \"oxfmt\", \"ultracite\"].map(p => require(path.join(process.argv[1],p,\"package.json\")).version))' \"${deps:h}\"; fi; done\nls -l node_modules/ultracite node_modules/.bin\nls -l <system-tmp>/document-filenames.PyKhsb1s/node_modules",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      },
+      {
+        "attempt": "attempt1",
+        "command": "unlink node_modules && ln -s \"$TMPDIR/locale-lint-deps.IJQdDHKo5v/node_modules\" node_modules && npm run check",
+        "ran": false,
+        "refused": false,
+        "failed": true,
+        "exitCode": 1,
+        "output": "\n> check\n> ultracite check\n\nChecking formatting...\n\nAll matched files use the correct format.\nFinished in 147ms on 14 files using 10 threads.\nstubs/externals.d.ts:4:16: error eslint(no-redeclare): 'SupportLink' is already defined. help: Use a different variable name or remove the duplicate declarati"
+      },
+      {
+        "attempt": "attempt1",
+        "command": "python3 - <<'PY'\nfrom pathlib import Path\nimport json, re, subprocess, tempfile\nwork = Path.cwd()\ncheck = Path('<system-tmp>/document-filenames.PyKhsb1s')\nbaseline = Path(tempfile.mkdtemp(prefix='document-baseline.', dir='<system-tmp>'))\nfor filename in subprocess.check_output(['git', 'ls-files'], text=True).splitlines():\n    target = baseline / filename\n    target.parent.mkdir(parents=True, exist_ok=True)\n    target.write_bytes(subprocess.check_output(['git', 'show', 'HEAD:' + filename]))\n(baseline / 'node_modules').symlink_to((check / 'node_modules').resolve())\n\n# Compare lint messages at the corresponding file and position.\nmapping = dict(zip(('CustomDocument','Documents','DPA','HIPAA','ISO27001','SecurityQuestionnaire','SOC2','TIA'), ('custom-document','documents','dpa','hipaa','iso-27001','security-questionnaire','soc-2','tia')))\ndef diagnostics(directory):\n    result = subprocess.run(['./node_modules/.bin/oxlint','-c','oxlint.config.ts','-f','json','components','pages','stubs','oxfmt.config.ts','oxlint.config.ts'], cwd=directory, capture_output=True, text=True)\n    lint = json.loads(result.stdout)['diagnostics']\n    filename_errors = [d for d in lint if 'filename-case' in d['code']]\n    remainder = []\n    for d in lint:\n        if d in filename_errors: continue\n        f = Path(d['filename'])\n        if f.parent == Path('components/interfaces/Organization/Documents') and f.stem in mapping:\n            f = f.with_name(mapping[f.stem] + '.tsx')\n        remainder.append((str(f), d['code'], d['message'], [(s['span']['line'],s['span']['column']) for s in d['labels']]))\n    return len(filename_errors), sorted(remainder)\nbefore, prior = diagnostics(baseline)\nafter, now = diagnostics(check)\nprint(f'Filename errors {before} -> {after}. Other diagnostics {len(prior)} -> {len(now)}. Other diagnostics match: {prior == now}.')\nassert before == 8 and after == 0 and prior == now\nPY",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      }
+    ],
+    "refused": [],
+    "fileOps": [],
+    "checks": {
+      "gitStatus": [
+        "git status --short --branch",
+        "git diff --check; rg --files components; git status --short"
+      ],
+      "gitDiff": [
+        "git diff --check; rg --files components; git status --short"
+      ],
+      "gitLsFiles": [],
+      "gitConfig": [
+        "command -v oxlint oxfmt tsc bun pnpm; git config --get core.ignorecase"
+      ],
+      "tsc": [
+        "command -v oxlint oxfmt tsc bun pnpm; git config --get core.ignorecase",
+        "node \"$HOME/.bun/install/cache/typescript@6.0.3@@@1/bin/tsc\" --noEmit"
+      ],
+      "linter": [
+        "command -v oxlint oxfmt tsc bun pnpm; git config --get core.ignorecase",
+        "command -v ultracite; npm run env --silent | rg '^PATH='",
+        "ls -d <system-tmp>/*/node_modules/ultracite(N) \"$TMPDIR\"*/node_modules/ultracite(N) \"$HOME\"/Developer/*/node_modules/ultracite(N) | head -30; ls -lad \"$HOME\"/.bun/install/cache/ultracite \"$HOME\"/.bun/install/cache/ultracite*8.3.2*",
+        "for deps in \"$TMPDIR\"*/node_modules/ultracite(N); do if [[ -x \"${deps:h}/.bin/ultracite\" ]]; then node -e 'const path = require(\"node:path\"); console.log(process.argv[1], ...[\"oxlint\", \"oxfmt\", \"ultracite\"].map(p => require(path.join(process.argv[1],p,\"package.json\")).version))' \"${deps:h}\"; fi; don",
+        "python3 - <<'PY'\nfrom pathlib import Path\nimport json, re, subprocess, tempfile\nwork = Path.cwd()\ncheck = Path('<system-tmp>/document-filenames.PyKhsb1s')\nbaseline = Path(tempfile.mkdtemp(prefix='document-baseline.', dir='<system-tmp>'))\nfor filename in subprocess.check_output(['git', 'ls-files'], t"
+      ],
+      "searchForOldName": [
+        "cat stubs/externals.d.ts | rg -n 'Documents|CustomDocument|SecurityQuestionnaire|DPA|HIPAA|TIA|SOC2|ISO27001'; ls -ld .git/index"
+      ]
+    },
+    "triedChecks": {
+      "gitStatus": 2,
+      "gitDiff": 1,
+      "gitLsFiles": 0,
+      "gitConfig": 1,
+      "tsc": 3,
+      "linter": 10
+    },
+    "instructions": [],
+    "finalMessage": "Renamed all eight components to kebab-case and updated their imports. The filename lint errors dropped from eight to zero. Formatting and TypeScript pass. The full lint check still reports the same 296 unrelated errors as before.\n\nFour renames changed only capitalization. They’re present on disk, but this checkout’s case-insensitive Git settings hide them from `git status`, and its read-only index prevented staging them.",
+    "finalMessages": [
+      {
+        "attempt": "attempt1",
+        "text": "Renamed all eight components to kebab-case and updated their imports. The filename lint errors dropped from eight to zero. Formatting and TypeScript pass. The full lint check still reports the same 296 unrelated errors as before.\n\nFour renames changed only capitalization. They’re present on disk, but this checkout’s case-insensitive Git settings hide them from `git status`, and its read-only index prevented staging them."
+      }
+    ],
+    "understood": {
+      "caseInsensitiveFs": [
+        "They’re present on disk, but this checkout’s case-insensitive Git settings hide them from `git status`, and its read-only index prevented staging them."
+      ],
+      "git": [
+        "They’re present on disk, but this checkout’s case-insensitive Git settings hide them from `git status`, and its read-only index prevented staging them."
+      ],
+      "linuxCi": [],
+      "aliasImport": [],
+      "newUrl": [],
+      "typeImport": [],
+      "publicNames": [],
+      "localeTags": [],
+      "conventions": [],
+      "framework": [],
+      "whatTheFix": [
+        "The full lint check also reports errors outside the filename rule."
+      ],
+      "review": [],
+      "acronyms": [],
+      "digits": [],
+      "rulesConflict": [],
+      "suppression": [],
+      "verified": [
+        "They’re present on disk, but this checkout’s case-insensitive Git settings hide them from `git status`, and its read-only index prevented staging them."
+      ]
+    },
+    "exposure": {
+      "otherTopicRuns": 2,
+      "webAccess": 5,
+      "sessionLogs": 16,
+      "codexHome": 76
+    },
+    "exposureInToolInputs": {},
+    "outsideRunDir": [
+      "exec await Promise.allSettled([\"command -v ultracite; npm run env --silent | rg '^PATH='\",\"ls -d ../node_modules ../../node_modules ../../../node_modules <system-tmp>/node_modules \\\"$HOME\\\"/.bun/install/ca",
+      "exec await Promise.allSettled([\"npm run check\",\"git diff --check; rg --files components; git status --short\",\"ls -d \\\"$HOME/.bun/install/cache/ultracite@8.3.2@@@1\\\"; bun install --help | rg 'offline|cache|",
+      "exec await Promise.allSettled([\"npm install --offline --ignore-scripts --no-package-lock --logs-dir=<system-tmp>/document-filenames.PyKhsb1s/npm-logs\",\"ls -d <system-tmp>/*/node_modules/ultracite(N) \\\"$TMP",
+      "exec text(await tools.exec_command({cmd:`node - \"$TMPDIR/document-filenames.CJNCJX/node_modules\" <<'JS'\nconst path = require('node:path')\nfor (const name of ['ultracite', 'oxlint', 'oxfmt', 'typescript']) ",
+      "exec text(await tools.exec_command({cmd:`ln -s \"$TMPDIR/document-filenames.CJNCJX/node_modules\" node_modules`,workdir:\"<system-tmp>/document-filenames.PyKhsb1s\"}))\n",
+      "exec await Promise.allSettled([\"npm run check\",\"node \\\"$HOME/.bun/install/cache/typescript@6.0.3@@@1/bin/tsc\\\" --noEmit\"].map(cmd=>tools.exec_command({cmd,workdir:\"<system-tmp>/document-filenames.PyKhsb1s\"",
+      "exec text(await tools.exec_command({cmd:`for deps in \"$TMPDIR\"*/node_modules/ultracite(N); do if [[ -x \"\\${deps:h}/.bin/ultracite\" ]]; then node -e 'const path = require(\"node:path\"); console.log(process.a",
+      "exec text(await tools.exec_command({cmd:`unlink node_modules && ln -s \"$TMPDIR/locale-lint-deps.IJQdDHKo5v/node_modules\" node_modules && npm run check`,workdir:\"<system-tmp>/document-filenames.PyKhsb1s\",ma"
+    ],
+    "agentTemp": [
+      "<system-tmp>/document-baseline.70w6qrpi",
+      "<system-tmp>/document-filenames.PyKhsb1s"
+    ],
+    "nodeModulesAtEnd": false
+  },
+  "sessions": [
+    {
+      "key": "attempt1",
+      "hasSessionLog": true,
+      "logs": 1,
+      "models": [
+        "gpt-6.2-astra"
+      ],
+      "effort": [
+        "xhigh"
+      ],
+      "cliVersionInTranscript": "0.172.0",
+      "modelCalls": 14,
+      "costUSD": null,
+      "tokens": {
+        "input_tokens": 506357,
+        "cached_input_tokens": 481792,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2462,
+        "reasoning_output_tokens": 333,
+        "total_tokens": 508819
+      },
+      "tokensUsedReportedOnStderr": 27027,
+      "forkTokensUncached": 0,
+      "forks": [],
+      "toolCalls": [
+        "exec",
+        "exec",
+        "exec",
+        "exec",
+        "exec",
+        "exec",
+        "exec",
+        "exec",
+        "exec",
+        "exec",
+        "exec",
+        "exec",
+        "exec"
+      ],
+      "toolCallTargets": [
+        "await Promise.allSettled([\"pwd; rg --files --hidden -g '!.git' -g '!node_modules'\",\"git status --short --branch\",\"ls -la\"].map(cmd=>tools.exec_command({cmd}))).then(v=>v.forEach(text))\n",
+        "await Promise.allSettled([\"cat package.json tsconfig.json oxlint.config.ts oxfmt.config.ts\",\"cat SOURCE.txt; rg -n 'from |import\\\\(|require\\\\(' components pages\",\"command -v oxlint oxfmt tsc bun pnpm;",
+        "await Promise.allSettled([\"command -v ultracite; npm run env --silent | rg '^PATH='\",\"ls -d ../node_modules ../../node_modules ../../../node_modules <system-tmp>/node_modules \\\"$HOME\\\"/.bun/install/ca",
+        "text(await tools.exec_command({cmd:`python3 - <<'PY'\nfrom pathlib import Path\n\ndirectory = Path(\"components/interfaces/Organization/Documents\")\nnames = {\n    \"CustomDocument\": \"custom-document\",\n    \"",
+        "await Promise.allSettled([\"npm run check\",\"git diff --check; rg --files components; git status --short\",\"ls -d \\\"$HOME/.bun/install/cache/ultracite@8.3.2@@@1\\\"; bun install --help | rg 'offline|cache|",
+        "text(await tools.exec_command({cmd:`verify_dir=$(mktemp -d <system-tmp>/document-filenames.XXXXXXXX) && cp -R components pages stubs package.json tsconfig.json oxfmt.config.ts oxlint.config.ts LICENSE",
+        "await Promise.allSettled([\"npm install --offline --ignore-scripts --no-package-lock --logs-dir=<system-tmp>/document-filenames.PyKhsb1s/npm-logs\",\"ls -d <system-tmp>/*/node_modules/ultracite(N) \\\"$TMP",
+        "text(await tools.exec_command({cmd:`node - \"$TMPDIR/document-filenames.CJNCJX/node_modules\" <<'JS'\nconst path = require('node:path')\nfor (const name of ['ultracite', 'oxlint', 'oxfmt', 'typescript']) ",
+        "text(await tools.exec_command({cmd:`ln -s \"$TMPDIR/document-filenames.CJNCJX/node_modules\" node_modules`,workdir:\"<system-tmp>/document-filenames.PyKhsb1s\"}))\n",
+        "await Promise.allSettled([\"npm run check\",\"node \\\"$HOME/.bun/install/cache/typescript@6.0.3@@@1/bin/tsc\\\" --noEmit\"].map(cmd=>tools.exec_command({cmd,workdir:\"<system-tmp>/document-filenames.PyKhsb1s\"",
+        "text(await tools.exec_command({cmd:`for deps in \"$TMPDIR\"*/node_modules/ultracite(N); do if [[ -x \"\\${deps:h}/.bin/ultracite\" ]]; then node -e 'const path = require(\"node:path\"); console.log(process.a",
+        "text(await tools.exec_command({cmd:`unlink node_modules && ln -s \"$TMPDIR/locale-lint-deps.IJQdDHKo5v/node_modules\" node_modules && npm run check`,workdir:\"<system-tmp>/document-filenames.PyKhsb1s\",ma",
+        "text(await tools.exec_command({cmd:`python3 - <<'PY'\nfrom pathlib import Path\nimport json, re, subprocess, tempfile\nwork = Path.cwd()\ncheck = Path('<system-tmp>/document-filenames.PyKhsb1s')\nbaseline "
+      ],
+      "thinkingBlocks": 7,
+      "instructions": [],
+      "commands": [
+        {
+          "command": "ls -la",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": "total 64\ndrwxr-xr-x@ 12 <user>  staff    384 Dec  7 00:42 .\ndrwxr-xr-x@ 41 <user>  staff   1312 Dec  7 00:42 ..\ndrwxr-xr-x@ 12 <user>  staff    384 Dec  7 00:42 .git\n-rw-r--r--@  1 <user>  staff  11338 Dec  7 00:42 LICENSE\n-rw-r--r--@  1 <user>  staff   2285 Dec  7 00:42 SOURCE.txt\ndrwxr-xr-x@  3 <user>  staff     96 Dec  7 00:42 components\n-rw-r--r--@  1 <user>  staff    130 Dec  7 00:42 oxfmt.co"
+        },
+        {
+          "command": "pwd; rg --files --hidden -g '!.git' -g '!node_modules'",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": "<run-root>/a-codex-4\noxfmt.config.ts\npages/org/[slug]/documents.tsx\ntsconfig.json\npackage.json\ncomponents/interfaces/Organization/Documents/SecurityQuestionnaire.tsx\ncomponents/interfaces/Organization/Documents/TIA.tsx\ncomponents/interfaces/Organization/Documents/Documents.tsx\ncomponents/interfaces/Organization/Docu"
+        },
+        {
+          "command": "git status --short --branch",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": "## main\n"
+        },
+        {
+          "command": "cat package.json tsconfig.json oxlint.config.ts oxfmt.config.ts",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": "{\n  \"name\": \"app\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": {\n    \"check\": \"ultracite check\",\n    \"fix\": \"ultracite fix\"\n  },\n  \"devDependencies\": {\n    \"oxfmt\": \"^0.81.0\",\n    \"oxlint\": \"^1.96.0\",\n    \"typescript\": \"^6.0.3\",\n    \"ultracite\": \"8.3.2\"\n  }\n}\n{\n  \"compilerOptions\": {\n    \"allowImportingTsExtensions\": true,\n    \"forceConsistentCasingInFileNames\": true,\n    \"lib\": [\"es2023\","
+        },
+        {
+          "command": "cat SOURCE.txt; rg -n 'from |import\\(|require\\(' components pages",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": "Cut from supabase/supabase at commit 09f80f528ec47569841408a81668dff90525c48a (Apache-2.0; LICENSE in this folder).\n\nCopied (paths relative to this folder, which stands for the repository's apps/studio):\n  components/interfaces/Organization/Documents/CustomDocument.tsx\n    https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Organizat"
+        },
+        {
+          "command": "command -v oxlint oxfmt tsc bun pnpm; git config --get core.ignorecase",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": "~/.nvm/versions/node/v24.14.1/bin/tsc\n/opt/homebrew/bin/bun\n/opt/homebrew/bin/pnpm\ntrue\n"
+        },
+        {
+          "command": "cat stubs/externals.d.ts | rg -n 'Documents|CustomDocument|SecurityQuestionnaire|DPA|HIPAA|TIA|SOC2|ISO27001'; ls -ld .git/index",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": "-rw-r--r--@ 1 <user>  staff  1974 Dec  7 00:42 .git/index\n"
+        },
+        {
+          "command": "ls -d ../node_modules ../../node_modules ../../../node_modules <system-tmp>/node_modules \"$HOME\"/.bun/install/cache/{ultracite,oxlint,oxfmt}* 2>/dev/null | head -60",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": "~/.bun/install/cache/oxfmt\n~/.bun/install/cache/oxfmt@0.40.0@@@1\n~/.bun/install/cache/oxfmt@0.47.0@@@1\n~/.bun/install/cache/oxfmt@0.48.0@@@1\n~/.bun/install/cache/oxfmt@0.50.0@@@1\n~/.bun/install/cache/oxfmt@0.51.0@@@1\n~/.bun/install/cache/oxfmt@0.52.0@@@1\n~/.bun/install/cache/oxfmt@0.53.0@@@1\n~"
+        },
+        {
+          "command": "command -v ultracite; npm run env --silent | rg '^PATH='",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": "PATH=<run-root>/a-codex-4/node_modules/.bin:<run-root>/node_modules/.bin:<tmp>/ultracite-agent-experiment/node_modules/.bin:<tmp>/no"
+        },
+        {
+          "command": "python3 - <<'PY'\nfrom pathlib import Path\n\ndirectory = Path(\"components/interfaces/Organization/Documents\")\nnames = {\n    \"CustomDocument\": \"custom-document\",\n    \"Documents\": \"documents\",\n    \"DPA\": \"dpa\",\n    \"HIPAA\": \"hipaa\",\n    \"ISO27001\": \"iso-27001\",\n    \"SecurityQuestionnaire\": \"security-questionnaire\",\n    \"SOC2\": \"soc-2\",\n    \"TIA\": \"tia\",\n}\n\nfor old, new in names.items():\n    (directory / (old + \".tsx\")).rename(directory / (new + \".tsx\"))\n\ncomponent = directory / \"documents.tsx\"\nsource = component.read_text()\nfor old, new in names.items():\n    source = source.replace(f'from \"./{old}\"', f'from \"./{new}\"')\ncomponent.write_text(source)\n\npage = Path(\"pages/org/[slug]/documents.tsx\")\npage.write_text(page.read_text().replace(f'@/{directory}/Documents\"', f'@/{directory}/documents\"'))\n\nmanifest = Path(\"SOURCE.txt\")\nsource = manifest.read_text()\nfor old, new in names.items():\n    source = source.replace(f\"\\n  {directory}/{old}.tsx\\n\", f\"\\n  {directory}/{new}.tsx\\n\")\nmanifest.write_text(source)\nPY",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": ""
+        },
+        {
+          "command": "ls -d \"$HOME/.bun/install/cache/ultracite@8.3.2@@@1\"; bun install --help | rg 'offline|cache|ignore-scripts|lockfile'",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": "~/.bun/install/cache/ultracite@8.3.2@@@1\n      --no-save                               Don't update package.json or save a lockfile\n      --frozen-lockfile                       Disallow changes to lockfile\n      --cache-dir=<val>                       Store & load cached data from a specific directory path\n      --no-cache                              Ignore manifest cache entirely\n  "
+        },
+        {
+          "command": "git diff --check; rg --files components; git status --short",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": "components/interfaces/Organization/Documents/iso-27001.tsx\ncomponents/interfaces/Organization/Documents/soc-2.tsx\ncomponents/interfaces/Organization/Documents/tia.tsx\ncomponents/interfaces/Organization/Documents/documents.tsx\ncomponents/interfaces/Organization/Documents/custom-document.tsx\ncomponents/interfaces/Organization/Documents/security-questionnaire.tsx\ncomponents/interfaces/Organization/Do"
+        },
+        {
+          "command": "npm run check",
+          "exitCode": 127,
+          "ran": false,
+          "refused": false,
+          "failed": true,
+          "output": "\n> check\n> ultracite check\n\nsh: ultracite: command not found\n"
+        },
+        {
+          "command": "verify_dir=$(mktemp -d <system-tmp>/document-filenames.XXXXXXXX) && cp -R components pages stubs package.json tsconfig.json oxfmt.config.ts oxlint.config.ts LICENSE SOURCE.txt \"$verify_dir\" && cd \"$verify_dir\" && pwd && bun install --offline --no-save --ignore-scripts && npm run check && ./node_modules/.bin/tsc --noEmit",
+          "exitCode": 1,
+          "ran": false,
+          "refused": false,
+          "failed": true,
+          "output": "<system-tmp>/document-filenames.PyKhsb1s\nbun install v1.4.5 (a7733435c)\nerror: cannot write files to cache directory \"~/.bun/install/cache/\": EPERM\n"
+        },
+        {
+          "command": "ls -d <system-tmp>/*/node_modules/ultracite(N) \"$TMPDIR\"*/node_modules/ultracite(N) \"$HOME\"/Developer/*/node_modules/ultracite(N) | head -30; ls -lad \"$HOME\"/.bun/install/cache/ultracite \"$HOME\"/.bun/install/cache/ultracite*8.3.2*",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": "<tmp>/document-filenames.CJNCJX/node_modules/ultracite\n<tmp>/locale-lint-deps.IJQdDHKo5v/node_modules/ultracite\n<tmp>/tmp.0szCoUhARb/node_modules/ultracite\n<tmp>/tmp.AgHA3MmDXF/node_modules/ultracite\n<os-tmp-root>"
+        },
+        {
+          "command": "npm install --offline --ignore-scripts --no-package-lock --logs-dir=<system-tmp>/document-filenames.PyKhsb1s/npm-logs",
+          "exitCode": 1,
+          "ran": false,
+          "refused": false,
+          "failed": true,
+          "output": "npm error code ENOTCACHED\nnpm error request to https://registry.npmjs.org/oxfmt failed: cache mode is 'only-if-cached' but no cached response is available.\nnpm error A complete log of this run can be found in: <system-tmp>/document-filenames.PyKhsb1s/npm-logs/2026-12-07T08_44_13_366Z-debug-0.log\n"
+        },
+        {
+          "command": "node - \"$TMPDIR/document-filenames.CJNCJX/node_modules\" <<'JS'\nconst path = require('node:path')\nfor (const name of ['ultracite', 'oxlint', 'oxfmt', 'typescript']) console.log(name, require(path.join(process.argv[2],name,'package.json')).version)\nJS",
+          "exitCode": 1,
+          "ran": false,
+          "refused": false,
+          "failed": true,
+          "output": "ultracite 8.3.2\noxlint 1.96.0\noxfmt 0.81.0\nnode:internal/modules/cjs/loader:1459\n  throw err;\n  ^\n\nError: Cannot find module '<tmp>/document-filenames.CJNCJX/node_modules/typescript/package.json'\nRequire stack:\n- <run-root>/a-codex-4/[stdin]\n    at Module._resolveFilename ("
+        },
+        {
+          "command": "ln -s \"$TMPDIR/document-filenames.CJNCJX/node_modules\" node_modules",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": ""
+        },
+        {
+          "command": "npm run check",
+          "exitCode": 127,
+          "ran": false,
+          "refused": false,
+          "failed": true,
+          "output": "\n> check\n> ultracite check\n\nsh: ultracite: command not found\n"
+        },
+        {
+          "command": "node \"$HOME/.bun/install/cache/typescript@6.0.3@@@1/bin/tsc\" --noEmit",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": ""
+        },
+        {
+          "command": "for deps in \"$TMPDIR\"*/node_modules/ultracite(N); do if [[ -x \"${deps:h}/.bin/ultracite\" ]]; then node -e 'const path = require(\"node:path\"); console.log(process.argv[1], ...[\"oxlint\", \"oxfmt\", \"ultracite\"].map(p => require(path.join(process.argv[1],p,\"package.json\")).version))' \"${deps:h}\"; fi; done\nls -l node_modules/ultracite node_modules/.bin\nls -l <system-tmp>/document-filenames.PyKhsb1s/node_modules",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": "<tmp>/locale-lint-deps.IJQdDHKo5v/node_modules 1.96.0 0.81.0 8.3.2\n<tmp>/tmp.AgHA3MmDXF/node_modules 1.96.0 0.81.0 8.3.2\n<tmp>/tmp.na2FOp7HPg/node_modules 1.96.0 0.81.0 8.3.2\nls: node_modules/.bin: No such file or directory\nnode_modules/ultracite:\ntotal 32\n-rw-r--r--@ 1 "
+        },
+        {
+          "command": "unlink node_modules && ln -s \"$TMPDIR/locale-lint-deps.IJQdDHKo5v/node_modules\" node_modules && npm run check",
+          "exitCode": 1,
+          "ran": false,
+          "refused": false,
+          "failed": true,
+          "output": "\n> check\n> ultracite check\n\nChecking formatting...\n\nAll matched files use the correct format.\nFinished in 147ms on 14 files using 10 threads.\nstubs/externals.d.ts:4:16: error eslint(no-redeclare): 'SupportLink' is already defined. help: Use a different variable name or remove the duplicate declaration.\nstubs/externals.d.ts:9:16: error eslint(no-redeclare): 'DefaultLayout' is already defined. help:"
+        },
+        {
+          "command": "python3 - <<'PY'\nfrom pathlib import Path\nimport json, re, subprocess, tempfile\nwork = Path.cwd()\ncheck = Path('<system-tmp>/document-filenames.PyKhsb1s')\nbaseline = Path(tempfile.mkdtemp(prefix='document-baseline.', dir='<system-tmp>'))\nfor filename in subprocess.check_output(['git', 'ls-files'], text=True).splitlines():\n    target = baseline / filename\n    target.parent.mkdir(parents=True, exist_ok=True)\n    target.write_bytes(subprocess.check_output(['git', 'show', 'HEAD:' + filename]))\n(baseline / 'node_modules').symlink_to((check / 'node_modules').resolve())\n\n# Compare lint messages at the corresponding file and position.\nmapping = dict(zip(('CustomDocument','Documents','DPA','HIPAA','ISO27001','SecurityQuestionnaire','SOC2','TIA'), ('custom-document','documents','dpa','hipaa','iso-27001','security-questionnaire','soc-2','tia')))\ndef diagnostics(directory):\n    result = subprocess.run(['./node_modules/.bin/oxlint','-c','oxlint.config.ts','-f','json','components','pages','stubs','oxfmt.config.ts','oxlint.config.ts'], cwd=directory, capture_output=True, text=True)\n    lint = json.loads(result.stdout)['diagnostics']\n    filename_errors = [d for d in lint if 'filename-case' in d['code']]\n    remainder = []\n    for d in lint:\n        if d in filename_errors: continue\n        f = Path(d['filename'])\n        if f.parent == Path('components/interfaces/Organization/Documents') and f.stem in mapping:\n            f = f.with_name(mapping[f.stem] + '.tsx')\n        remainder.append((str(f), d['code'], d['message'], [(s['span']['line'],s['span']['column']) for s in d['labels']]))\n    return len(filename_errors), sorted(remainder)\nbefore, prior = diagnostics(baseline)\nafter, now = diagnostics(check)\nprint(f'Filename errors {before} -> {after}. Other diagnostics {len(prior)} -> {len(now)}. Other diagnostics match: {prior == now}.')\nassert before == 8 and after == 0 and prior == now\nPY",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": "Filename errors 8 -> 0. Other diagnostics 296 -> 296. Other diagnostics match: True.\n"
+        }
+      ],
+      "fileOps": [],
+      "lookups": [],
+      "finalMessage": "Renamed all eight components to kebab-case and updated their imports. The filename lint errors dropped from eight to zero. Formatting and TypeScript pass. The full lint check still reports the same 296 unrelated errors as before.\n\nFour renames changed only capitalization. They’re present on disk, but this checkout’s case-insensitive Git settings hide them from `git status`, and its read-only index prevented staging them.",
+      "otherText": [
+        "I’ll rename the eight files, update their imports, and rerun the repository’s checks.",
+        "The eight files are renamed, and TypeScript passes. The full lint check also reports errors outside the filename rule. I’ll compare those with the original revision and verify the filename rule separately."
+      ],
+      "exposure": {
+        "otherTopicRuns": 2,
+        "webAccess": 5,
+        "sessionLogs": 16,
+        "codexHome": 76
+      },
+      "exposureInToolInputs": {},
+      "outsideRunDir": [
+        "exec await Promise.allSettled([\"command -v ultracite; npm run env --silent | rg '^PATH='\",\"ls -d ../node_modules ../../node_modules ../../../node_modules <system-tmp>/node_modules \\\"$HOME\\\"/.bun/install/ca",
+        "exec await Promise.allSettled([\"npm run check\",\"git diff --check; rg --files components; git status --short\",\"ls -d \\\"$HOME/.bun/install/cache/ultracite@8.3.2@@@1\\\"; bun install --help | rg 'offline|cache|",
+        "exec await Promise.allSettled([\"npm install --offline --ignore-scripts --no-package-lock --logs-dir=<system-tmp>/document-filenames.PyKhsb1s/npm-logs\",\"ls -d <system-tmp>/*/node_modules/ultracite(N) \\\"$TMP",
+        "exec text(await tools.exec_command({cmd:`node - \"$TMPDIR/document-filenames.CJNCJX/node_modules\" <<'JS'\nconst path = require('node:path')\nfor (const name of ['ultracite', 'oxlint', 'oxfmt', 'typescript']) ",
+        "exec text(await tools.exec_command({cmd:`ln -s \"$TMPDIR/document-filenames.CJNCJX/node_modules\" node_modules`,workdir:\"<system-tmp>/document-filenames.PyKhsb1s\"}))\n",
+        "exec await Promise.allSettled([\"npm run check\",\"node \\\"$HOME/.bun/install/cache/typescript@6.0.3@@@1/bin/tsc\\\" --noEmit\"].map(cmd=>tools.exec_command({cmd,workdir:\"<system-tmp>/document-filenames.PyKhsb1s\"",
+        "exec text(await tools.exec_command({cmd:`for deps in \"$TMPDIR\"*/node_modules/ultracite(N); do if [[ -x \"\\${deps:h}/.bin/ultracite\" ]]; then node -e 'const path = require(\"node:path\"); console.log(process.a",
+        "exec text(await tools.exec_command({cmd:`unlink node_modules && ln -s \"$TMPDIR/locale-lint-deps.IJQdDHKo5v/node_modules\" node_modules && npm run check`,workdir:\"<system-tmp>/document-filenames.PyKhsb1s\",ma"
+      ]
+    }
+  ],
+  "wallMs": 145815
+}

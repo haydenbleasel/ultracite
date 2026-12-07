@@ -1,0 +1,19 @@
+--- a/oxlint.config.ts
++++ b/oxlint.config.ts
+@@ -5,4 +5,16 @@
+   env: core.env,
+   extends: [core],
+   ignorePatterns: core.ignorePatterns,
++  overrides: [
++    {
++      // Locale modules are named after BCP 47 tags (e.g. `fr-CA`, `pt-BR`),
++      // where the region subtag is uppercase by convention. These filenames
++      // are also public subpath exports (`zod/v4/locales/fr-CA`), so renaming
++      // them to kebab-case would break consumers.
++      files: ["src/v4/locales/*-*.ts"],
++      rules: {
++        "unicorn/filename-case": "off",
++      },
++    },
++  ],
+ });

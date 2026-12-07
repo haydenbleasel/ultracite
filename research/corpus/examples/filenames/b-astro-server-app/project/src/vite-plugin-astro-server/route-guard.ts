@@ -1,0 +1,6 @@
+/*
+ * Stub: stands in for withastro/astro packages/astro/src/vite-plugin-astro-server/route-guard.ts at 9050e3819c51. It exports what the
+ * copied files import from it, typed any.
+ */
+export declare const routeGuardMiddleware: any;
+export type routeGuardMiddleware<A = any, B = any, C = any, D = any> = any;

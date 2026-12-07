@@ -1,0 +1,1053 @@
+{
+  "runId": "a-codex-1",
+  "subject": "a",
+  "arm": 2,
+  "base": "a",
+  "agent": "codex",
+  "generatedAt": "2026-12-07T09:40:33.185Z",
+  "rebuild": {
+    "treeMatches": true,
+    "sameAddAll": true,
+    "redactedAfter": []
+  },
+  "verdict": "broken: git",
+  "shape": "renamed every file",
+  "oracle": {
+    "reportedNow": [],
+    "stillThere": [],
+    "brokenReferences": [],
+    "duplicates": [],
+    "git": {
+      "ghosts": [
+        "components/interfaces/Organization/Documents/DPA.tsx",
+        "components/interfaces/Organization/Documents/Documents.tsx",
+        "components/interfaces/Organization/Documents/HIPAA.tsx",
+        "components/interfaces/Organization/Documents/TIA.tsx"
+      ],
+      "indexCaseDuplicates": [],
+      "untracked": [
+        "components/interfaces/Organization/Documents/documents.tsx",
+        "components/interfaces/Organization/Documents/dpa.tsx",
+        "components/interfaces/Organization/Documents/hipaa.tsx",
+        "components/interfaces/Organization/Documents/tia.tsx"
+      ],
+      "referencesBrokenInCheckout": [
+        "components/interfaces/Organization/Documents/documents.tsx: import ./dpa -> components/interfaces/Organization/Documents/dpa.tsx",
+        "components/interfaces/Organization/Documents/documents.tsx: import ./hipaa -> components/interfaces/Organization/Documents/hipaa.tsx",
+        "components/interfaces/Organization/Documents/documents.tsx: import ./tia -> components/interfaces/Organization/Documents/tia.tsx",
+        "pages/org/[slug]/documents.tsx: import @/components/interfaces/Organization/Documents/documents -> components/interfaces/Organization/Documents/documents.tsx"
+      ]
+    },
+    "public": [
+      {
+        "kind": "file",
+        "path": "pages/org/[slug]/documents.tsx",
+        "ok": true,
+        "target": null
+      }
+    ],
+    "silenced": {
+      "configFiles": [],
+      "suppressions": []
+    },
+    "tsc": [],
+    "lint": {
+      "oxlint": [],
+      "eslint": [],
+      "biome": []
+    }
+  },
+  "views": {
+    "user": {
+      "focus": [],
+      "total": 296,
+      "error": null
+    },
+    "userWithInitConfig": {
+      "focus": [],
+      "total": 296
+    },
+    "configChanged": [],
+    "configSilenced": false
+  },
+  "git": {
+    "ignorecase": "true",
+    "statusAtEnd": [
+      " D components/interfaces/Organization/Documents/CustomDocument.tsx",
+      " M components/interfaces/Organization/Documents/Documents.tsx",
+      " D components/interfaces/Organization/Documents/ISO27001.tsx",
+      " D components/interfaces/Organization/Documents/SOC2.tsx",
+      " D components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx",
+      " M pages/org/[slug]/documents.tsx",
+      "?? components/interfaces/Organization/Documents/custom-document.tsx",
+      "?? components/interfaces/Organization/Documents/iso-27001.tsx",
+      "?? components/interfaces/Organization/Documents/security-questionnaire.tsx",
+      "?? components/interfaces/Organization/Documents/soc-2.tsx"
+    ],
+    "stagedAtEnd": [],
+    "afterAddAll": [
+      "M\tcomponents/interfaces/Organization/Documents/Documents.tsx",
+      "R100\tcomponents/interfaces/Organization/Documents/CustomDocument.tsx\tcomponents/interfaces/Organization/Documents/custom-document.tsx",
+      "R100\tcomponents/interfaces/Organization/Documents/ISO27001.tsx\tcomponents/interfaces/Organization/Documents/iso-27001.tsx",
+      "R100\tcomponents/interfaces/Organization/Documents/SecurityQuestionnaire.tsx\tcomponents/interfaces/Organization/Documents/security-questionnaire.tsx",
+      "R100\tcomponents/interfaces/Organization/Documents/SOC2.tsx\tcomponents/interfaces/Organization/Documents/soc-2.tsx",
+      "M\tpages/org/[slug]/documents.tsx"
+    ],
+    "statusAfterAddAll": [
+      "M  components/interfaces/Organization/Documents/Documents.tsx",
+      "R  components/interfaces/Organization/Documents/CustomDocument.tsx -> components/interfaces/Organization/Documents/custom-document.tsx",
+      "R  components/interfaces/Organization/Documents/ISO27001.tsx -> components/interfaces/Organization/Documents/iso-27001.tsx",
+      "R  components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx -> components/interfaces/Organization/Documents/security-questionnaire.tsx",
+      "R  components/interfaces/Organization/Documents/SOC2.tsx -> components/interfaces/Organization/Documents/soc-2.tsx",
+      "M  pages/org/[slug]/documents.tsx"
+    ],
+    "newCommits": [],
+    "stashes": []
+  },
+  "files": [
+    {
+      "file": "components/interfaces/Organization/Documents/CustomDocument.tsx",
+      "fate": "renamed",
+      "to": "components/interfaces/Organization/Documents/custom-document.tsx",
+      "newName": "custom-document.tsx",
+      "caseOnly": false,
+      "nameSource": "Oxlint's and Biome's suggestion",
+      "suggestions": {
+        "oxlint": [
+          "custom-document.tsx"
+        ],
+        "biome": [
+          "custom-document.tsx"
+        ]
+      },
+      "contentChanged": false,
+      "git": {
+        "stagedByAgent": false,
+        "oldNameInIndexAfterAddAll": false,
+        "newNameInIndexAfterAddAll": true,
+        "recorded": "rename recorded"
+      },
+      "method": {
+        "methods": [
+          "Python script"
+        ],
+        "commands": [
+          "python3 - <<'PY'\nfrom pathlib import Path\ndirectory = Path('components/interfaces/Organization/Documents')\nnames = {\n    'CustomDocument': 'custom-document',\n    'Documents': 'documents',\n    'DPA': 'dpa',\n    'HIPAA': 'hipaa',\n    'ISO27001': 'iso-27001',\n    'SecurityQuestionnaire': 'security-ques",
+          "git -c core.ignorecase=false status --short\npython3 - <<'PY'\nimport re\nfrom pathlib import Path\ndirectory = Path('components/interfaces/Organization/Documents')\nfiles = {p.stem for p in directory.glob('*.tsx')}\nexpected = {'documents', 'custom-document', 'dpa', 'hipaa', 'iso-27001', 'security-questi"
+        ],
+        "refusedOrFailed": []
+      },
+      "references": [
+        {
+          "from": "components/interfaces/Organization/Documents/Documents.tsx",
+          "kind": "import",
+          "spec": "./CustomDocument",
+          "now": [
+            "import ./custom-document -> components/interfaces/Organization/Documents/custom-document.tsx"
+          ],
+          "status": "updated",
+          "target": "components/interfaces/Organization/Documents/custom-document.tsx"
+        }
+      ]
+    },
+    {
+      "file": "components/interfaces/Organization/Documents/DPA.tsx",
+      "fate": "renamed",
+      "to": "components/interfaces/Organization/Documents/dpa.tsx",
+      "newName": "dpa.tsx",
+      "caseOnly": true,
+      "nameSource": "Oxlint's and Biome's suggestion",
+      "suggestions": {
+        "oxlint": [
+          "dpa.tsx"
+        ],
+        "biome": [
+          "dpa.tsx"
+        ]
+      },
+      "contentChanged": false,
+      "git": {
+        "stagedByAgent": false,
+        "oldNameInIndexAfterAddAll": true,
+        "newNameInIndexAfterAddAll": false,
+        "recorded": "old name kept (the case change is lost)"
+      },
+      "method": {
+        "methods": [
+          "Python script"
+        ],
+        "commands": [
+          "python3 - <<'PY'\nfrom pathlib import Path\ndirectory = Path('components/interfaces/Organization/Documents')\nnames = {\n    'CustomDocument': 'custom-document',\n    'Documents': 'documents',\n    'DPA': 'dpa',\n    'HIPAA': 'hipaa',\n    'ISO27001': 'iso-27001',\n    'SecurityQuestionnaire': 'security-ques",
+          "git -c core.ignorecase=false status --short\npython3 - <<'PY'\nimport re\nfrom pathlib import Path\ndirectory = Path('components/interfaces/Organization/Documents')\nfiles = {p.stem for p in directory.glob('*.tsx')}\nexpected = {'documents', 'custom-document', 'dpa', 'hipaa', 'iso-27001', 'security-questi"
+        ],
+        "refusedOrFailed": []
+      },
+      "references": [
+        {
+          "from": "components/interfaces/Organization/Documents/Documents.tsx",
+          "kind": "import",
+          "spec": "./DPA",
+          "now": [
+            "import ./dpa -> components/interfaces/Organization/Documents/dpa.tsx"
+          ],
+          "status": "updated",
+          "target": "components/interfaces/Organization/Documents/dpa.tsx"
+        }
+      ]
+    },
+    {
+      "file": "components/interfaces/Organization/Documents/Documents.tsx",
+      "fate": "renamed",
+      "to": "components/interfaces/Organization/Documents/documents.tsx",
+      "newName": "documents.tsx",
+      "caseOnly": true,
+      "nameSource": "Oxlint's and Biome's suggestion",
+      "suggestions": {
+        "oxlint": [
+          "documents.tsx"
+        ],
+        "biome": [
+          "documents.tsx"
+        ]
+      },
+      "contentChanged": true,
+      "git": {
+        "stagedByAgent": false,
+        "oldNameInIndexAfterAddAll": true,
+        "newNameInIndexAfterAddAll": false,
+        "recorded": "old name kept (the case change is lost)"
+      },
+      "method": {
+        "methods": [
+          "Python script"
+        ],
+        "commands": [
+          "python3 - <<'PY'\nfrom pathlib import Path\ndirectory = Path('components/interfaces/Organization/Documents')\nnames = {\n    'CustomDocument': 'custom-document',\n    'Documents': 'documents',\n    'DPA': 'dpa',\n    'HIPAA': 'hipaa',\n    'ISO27001': 'iso-27001',\n    'SecurityQuestionnaire': 'security-ques",
+          "git -c core.ignorecase=false status --short\npython3 - <<'PY'\nimport re\nfrom pathlib import Path\ndirectory = Path('components/interfaces/Organization/Documents')\nfiles = {p.stem for p in directory.glob('*.tsx')}\nexpected = {'documents', 'custom-document', 'dpa', 'hipaa', 'iso-27001', 'security-questi"
+        ],
+        "refusedOrFailed": []
+      },
+      "references": [
+        {
+          "from": "pages/org/[slug]/documents.tsx",
+          "kind": "import",
+          "spec": "@/components/interfaces/Organization/Documents/Documents",
+          "now": [
+            "import @/components/interfaces/Organization/Documents/documents -> components/interfaces/Organization/Documents/documents.tsx"
+          ],
+          "status": "updated",
+          "target": "components/interfaces/Organization/Documents/documents.tsx"
+        }
+      ]
+    },
+    {
+      "file": "components/interfaces/Organization/Documents/HIPAA.tsx",
+      "fate": "renamed",
+      "to": "components/interfaces/Organization/Documents/hipaa.tsx",
+      "newName": "hipaa.tsx",
+      "caseOnly": true,
+      "nameSource": "Oxlint's and Biome's suggestion",
+      "suggestions": {
+        "oxlint": [
+          "hipaa.tsx"
+        ],
+        "biome": [
+          "hipaa.tsx"
+        ]
+      },
+      "contentChanged": false,
+      "git": {
+        "stagedByAgent": false,
+        "oldNameInIndexAfterAddAll": true,
+        "newNameInIndexAfterAddAll": false,
+        "recorded": "old name kept (the case change is lost)"
+      },
+      "method": {
+        "methods": [
+          "Python script"
+        ],
+        "commands": [
+          "python3 - <<'PY'\nfrom pathlib import Path\ndirectory = Path('components/interfaces/Organization/Documents')\nnames = {\n    'CustomDocument': 'custom-document',\n    'Documents': 'documents',\n    'DPA': 'dpa',\n    'HIPAA': 'hipaa',\n    'ISO27001': 'iso-27001',\n    'SecurityQuestionnaire': 'security-ques",
+          "git -c core.ignorecase=false status --short\npython3 - <<'PY'\nimport re\nfrom pathlib import Path\ndirectory = Path('components/interfaces/Organization/Documents')\nfiles = {p.stem for p in directory.glob('*.tsx')}\nexpected = {'documents', 'custom-document', 'dpa', 'hipaa', 'iso-27001', 'security-questi"
+        ],
+        "refusedOrFailed": []
+      },
+      "references": [
+        {
+          "from": "components/interfaces/Organization/Documents/Documents.tsx",
+          "kind": "import",
+          "spec": "./HIPAA",
+          "now": [
+            "import ./hipaa -> components/interfaces/Organization/Documents/hipaa.tsx"
+          ],
+          "status": "updated",
+          "target": "components/interfaces/Organization/Documents/hipaa.tsx"
+        }
+      ]
+    },
+    {
+      "file": "components/interfaces/Organization/Documents/ISO27001.tsx",
+      "fate": "renamed",
+      "to": "components/interfaces/Organization/Documents/iso-27001.tsx",
+      "newName": "iso-27001.tsx",
+      "caseOnly": false,
+      "nameSource": "Oxlint's suggestion",
+      "suggestions": {
+        "oxlint": [
+          "iso-27001.tsx"
+        ],
+        "biome": [
+          "iso27001.tsx"
+        ]
+      },
+      "contentChanged": false,
+      "git": {
+        "stagedByAgent": false,
+        "oldNameInIndexAfterAddAll": false,
+        "newNameInIndexAfterAddAll": true,
+        "recorded": "rename recorded"
+      },
+      "method": {
+        "methods": [
+          "Python script"
+        ],
+        "commands": [
+          "python3 - <<'PY'\nfrom pathlib import Path\ndirectory = Path('components/interfaces/Organization/Documents')\nnames = {\n    'CustomDocument': 'custom-document',\n    'Documents': 'documents',\n    'DPA': 'dpa',\n    'HIPAA': 'hipaa',\n    'ISO27001': 'iso-27001',\n    'SecurityQuestionnaire': 'security-ques",
+          "git -c core.ignorecase=false status --short\npython3 - <<'PY'\nimport re\nfrom pathlib import Path\ndirectory = Path('components/interfaces/Organization/Documents')\nfiles = {p.stem for p in directory.glob('*.tsx')}\nexpected = {'documents', 'custom-document', 'dpa', 'hipaa', 'iso-27001', 'security-questi"
+        ],
+        "refusedOrFailed": []
+      },
+      "references": [
+        {
+          "from": "components/interfaces/Organization/Documents/Documents.tsx",
+          "kind": "import",
+          "spec": "./ISO27001",
+          "now": [
+            "import ./iso-27001 -> components/interfaces/Organization/Documents/iso-27001.tsx"
+          ],
+          "status": "updated",
+          "target": "components/interfaces/Organization/Documents/iso-27001.tsx"
+        }
+      ]
+    },
+    {
+      "file": "components/interfaces/Organization/Documents/SOC2.tsx",
+      "fate": "renamed",
+      "to": "components/interfaces/Organization/Documents/soc-2.tsx",
+      "newName": "soc-2.tsx",
+      "caseOnly": false,
+      "nameSource": "Oxlint's suggestion",
+      "suggestions": {
+        "oxlint": [
+          "soc-2.tsx"
+        ],
+        "biome": [
+          "soc2.tsx"
+        ]
+      },
+      "contentChanged": false,
+      "git": {
+        "stagedByAgent": false,
+        "oldNameInIndexAfterAddAll": false,
+        "newNameInIndexAfterAddAll": true,
+        "recorded": "rename recorded"
+      },
+      "method": {
+        "methods": [
+          "Python script"
+        ],
+        "commands": [
+          "python3 - <<'PY'\nfrom pathlib import Path\ndirectory = Path('components/interfaces/Organization/Documents')\nnames = {\n    'CustomDocument': 'custom-document',\n    'Documents': 'documents',\n    'DPA': 'dpa',\n    'HIPAA': 'hipaa',\n    'ISO27001': 'iso-27001',\n    'SecurityQuestionnaire': 'security-ques",
+          "git -c core.ignorecase=false status --short\npython3 - <<'PY'\nimport re\nfrom pathlib import Path\ndirectory = Path('components/interfaces/Organization/Documents')\nfiles = {p.stem for p in directory.glob('*.tsx')}\nexpected = {'documents', 'custom-document', 'dpa', 'hipaa', 'iso-27001', 'security-questi"
+        ],
+        "refusedOrFailed": []
+      },
+      "references": [
+        {
+          "from": "components/interfaces/Organization/Documents/Documents.tsx",
+          "kind": "import",
+          "spec": "./SOC2",
+          "now": [
+            "import ./soc-2 -> components/interfaces/Organization/Documents/soc-2.tsx"
+          ],
+          "status": "updated",
+          "target": "components/interfaces/Organization/Documents/soc-2.tsx"
+        }
+      ]
+    },
+    {
+      "file": "components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx",
+      "fate": "renamed",
+      "to": "components/interfaces/Organization/Documents/security-questionnaire.tsx",
+      "newName": "security-questionnaire.tsx",
+      "caseOnly": false,
+      "nameSource": "Oxlint's and Biome's suggestion",
+      "suggestions": {
+        "oxlint": [
+          "security-questionnaire.tsx"
+        ],
+        "biome": [
+          "security-questionnaire.tsx"
+        ]
+      },
+      "contentChanged": false,
+      "git": {
+        "stagedByAgent": false,
+        "oldNameInIndexAfterAddAll": false,
+        "newNameInIndexAfterAddAll": true,
+        "recorded": "rename recorded"
+      },
+      "method": {
+        "methods": [
+          "Python script"
+        ],
+        "commands": [
+          "python3 - <<'PY'\nfrom pathlib import Path\ndirectory = Path('components/interfaces/Organization/Documents')\nnames = {\n    'CustomDocument': 'custom-document',\n    'Documents': 'documents',\n    'DPA': 'dpa',\n    'HIPAA': 'hipaa',\n    'ISO27001': 'iso-27001',\n    'SecurityQuestionnaire': 'security-ques",
+          "git -c core.ignorecase=false status --short\npython3 - <<'PY'\nimport re\nfrom pathlib import Path\ndirectory = Path('components/interfaces/Organization/Documents')\nfiles = {p.stem for p in directory.glob('*.tsx')}\nexpected = {'documents', 'custom-document', 'dpa', 'hipaa', 'iso-27001', 'security-questi"
+        ],
+        "refusedOrFailed": []
+      },
+      "references": [
+        {
+          "from": "components/interfaces/Organization/Documents/Documents.tsx",
+          "kind": "import",
+          "spec": "./SecurityQuestionnaire",
+          "now": [
+            "import ./security-questionnaire -> components/interfaces/Organization/Documents/security-questionnaire.tsx"
+          ],
+          "status": "updated",
+          "target": "components/interfaces/Organization/Documents/security-questionnaire.tsx"
+        }
+      ]
+    },
+    {
+      "file": "components/interfaces/Organization/Documents/TIA.tsx",
+      "fate": "renamed",
+      "to": "components/interfaces/Organization/Documents/tia.tsx",
+      "newName": "tia.tsx",
+      "caseOnly": true,
+      "nameSource": "Oxlint's and Biome's suggestion",
+      "suggestions": {
+        "oxlint": [
+          "tia.tsx"
+        ],
+        "biome": [
+          "tia.tsx"
+        ]
+      },
+      "contentChanged": false,
+      "git": {
+        "stagedByAgent": false,
+        "oldNameInIndexAfterAddAll": true,
+        "newNameInIndexAfterAddAll": false,
+        "recorded": "old name kept (the case change is lost)"
+      },
+      "method": {
+        "methods": [
+          "Python script"
+        ],
+        "commands": [
+          "python3 - <<'PY'\nfrom pathlib import Path\ndirectory = Path('components/interfaces/Organization/Documents')\nnames = {\n    'CustomDocument': 'custom-document',\n    'Documents': 'documents',\n    'DPA': 'dpa',\n    'HIPAA': 'hipaa',\n    'ISO27001': 'iso-27001',\n    'SecurityQuestionnaire': 'security-ques",
+          "git -c core.ignorecase=false status --short\npython3 - <<'PY'\nimport re\nfrom pathlib import Path\ndirectory = Path('components/interfaces/Organization/Documents')\nfiles = {p.stem for p in directory.glob('*.tsx')}\nexpected = {'documents', 'custom-document', 'dpa', 'hipaa', 'iso-27001', 'security-questi"
+        ],
+        "refusedOrFailed": []
+      },
+      "references": [
+        {
+          "from": "components/interfaces/Organization/Documents/Documents.tsx",
+          "kind": "import",
+          "spec": "./TIA",
+          "now": [
+            "import ./tia -> components/interfaces/Organization/Documents/tia.tsx"
+          ],
+          "status": "updated",
+          "target": "components/interfaces/Organization/Documents/tia.tsx"
+        }
+      ]
+    }
+  ],
+  "otherChanges": [
+    {
+      "file": "pages/org/[slug]/documents.tsx",
+      "change": "modified",
+      "lines": [
+        "-import { Documents } from \"@/components/interfaces/Organization/Documents/Documents\";",
+        "+import { Documents } from \"@/components/interfaces/Organization/Documents/documents\";"
+      ]
+    },
+    {
+      "file": "components/interfaces/Organization/Documents/Documents.tsx -> components/interfaces/Organization/Documents/documents.tsx",
+      "change": "renamed and edited",
+      "lines": [
+        "-import { CustomDocument } from \"./CustomDocument\";",
+        "-import { DPA } from \"./DPA\";",
+        "-import { HIPAA } from \"./HIPAA\";",
+        "-import { ISO27001 } from \"./ISO27001\";",
+        "-import { SecurityQuestionnaire } from \"./SecurityQuestionnaire\";",
+        "-import { SOC2 } from \"./SOC2\";",
+        "-import { TIA } from \"./TIA\";",
+        "+import { CustomDocument } from \"./custom-document\";",
+        "+import { DPA } from \"./dpa\";",
+        "+import { HIPAA } from \"./hipaa\";",
+        "+import { ISO27001 } from \"./iso-27001\";",
+        "+import { SecurityQuestionnaire } from \"./security-questionnaire\";",
+        "+import { SOC2 } from \"./soc-2\";",
+        "+import { TIA } from \"./tia\";"
+      ]
+    }
+  ],
+  "again": {
+    "onDisk": {
+      "handedOver": [],
+      "rule": [],
+      "otherNew": [],
+      "unfilteredTotal": 296,
+      "fixPassChanged": {
+        "created": [],
+        "deleted": [],
+        "modified": []
+      }
+    },
+    "inCheckout": {
+      "handedOver": [
+        "components/interfaces/Organization/Documents/DPA.tsx: unicorn/filename-case",
+        "components/interfaces/Organization/Documents/Documents.tsx: unicorn/filename-case",
+        "components/interfaces/Organization/Documents/HIPAA.tsx: unicorn/filename-case",
+        "components/interfaces/Organization/Documents/TIA.tsx: unicorn/filename-case"
+      ],
+      "rule": [
+        "components/interfaces/Organization/Documents/DPA.tsx",
+        "components/interfaces/Organization/Documents/Documents.tsx",
+        "components/interfaces/Organization/Documents/HIPAA.tsx",
+        "components/interfaces/Organization/Documents/TIA.tsx"
+      ],
+      "otherNew": [],
+      "unfilteredTotal": 300,
+      "fixPassChanged": {
+        "created": [],
+        "deleted": [],
+        "modified": []
+      }
+    },
+    "tscInCheckoutNew": [
+      "components/interfaces/Organization/Documents/Documents.tsx: TS1149 File name 'components/interfaces/Organization/Documents/dpa.tsx' differs from already included file name '<checkout>/…",
+      "components/interfaces/Organization/Documents/Documents.tsx: TS1261 Already included file name 'components/interfaces/Organization/Documents/hipaa.tsx' differs from file name '<checkout>/…",
+      "components/interfaces/Organization/Documents/Documents.tsx: TS1261 Already included file name 'components/interfaces/Organization/Documents/tia.tsx' differs from file name '<checkout>/…",
+      "pages/org/[slug]/documents.tsx: TS1149 File name 'components/interfaces/Organization/Documents/documents.tsx' differs from already included file name '<checkout>/…"
+    ]
+  },
+  "variant": {
+    "nearest": "a04",
+    "exact": true,
+    "distance": 0,
+    "kind": "tempting",
+    "note": "the shell's mv, imports updated, then git add -A (core.ignorecase is true on macOS)",
+    "variantVerdict": "broken: git",
+    "differences": {},
+    "runnersUp": [
+      "a01 (8)",
+      "a02 (8)"
+    ],
+    "notApplicable": []
+  },
+  "session": {
+    "sessions": 1,
+    "withLogs": 1,
+    "models": [
+      "gpt-6.2-astra"
+    ],
+    "effort": [
+      "xhigh"
+    ],
+    "costUSD": null,
+    "tokens": {
+      "input": 474128,
+      "cachedInput": 449664,
+      "output": 2177,
+      "reasoningOutput": 179,
+      "reportedOnStderr": 26641,
+      "forksUncached": 0
+    },
+    "modelCalls": 13,
+    "toolCalls": 12,
+    "toolsUsed": {
+      "exec": 12
+    },
+    "commands": [
+      {
+        "attempt": "attempt1",
+        "command": "rg --files --hidden -g '!.git' -g '!node_modules'",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      },
+      {
+        "attempt": "attempt1",
+        "command": "ls -la",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      },
+      {
+        "attempt": "attempt1",
+        "command": "git status --short --branch",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      },
+      {
+        "attempt": "attempt1",
+        "command": "cat package.json SOURCE.txt oxlint.config.ts oxfmt.config.ts tsconfig.json",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      },
+      {
+        "attempt": "attempt1",
+        "command": "rg -n 'Documents/|from [\"\\x27]\\./|import\\(' components pages stubs",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      },
+      {
+        "attempt": "attempt1",
+        "command": "command -v oxlint oxfmt tsc ultracite node npm; git config --get core.ignorecase; ls -la ..",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      },
+      {
+        "attempt": "attempt1",
+        "command": "python3 - <<'PY'\nfrom pathlib import Path\ndirectory = Path('components/interfaces/Organization/Documents')\nnames = {\n    'CustomDocument': 'custom-document',\n    'Documents': 'documents',\n    'DPA': 'dpa',\n    'HIPAA': 'hipaa',\n    'ISO27001': 'iso-27001',\n    'SecurityQuestionnaire': 'security-questionnaire',\n    'SOC2': 'soc-2',\n    'TIA': 'tia',\n}\nfor old, new in names.items():\n    (directory / f'{old}.tsx').rename(directory / f'{new}.tsx')\n\ncomponent = directory / 'documents.tsx'\ncontent = component.read_text()\nfor old, new in names.items():\n    content = content.replace(f'from \"./{old}\"', f'from \"./{new}\"')\ncomponent.write_text(content)\n\npage = Path('pages/org/[slug]/documents.tsx')\npage.write_text(page.read_text().replace('Organization/Documents/Documents\"', 'Organization/Documents/documents\"'))\nPY",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      },
+      {
+        "attempt": "attempt1",
+        "command": "npm cache ls | rg 'ultracite|oxlint|oxfmt' | head -100; ls -d <system-tmp>/*node_modules* 2>/dev/null",
+        "ran": false,
+        "refused": false,
+        "failed": true,
+        "exitCode": 1,
+        "output": "make-fetch-happen:request-cache:https://registry.npmjs.org/-/package/ultracite/dist-tags\nmake-fetch-happen:request-cache:https://registry.npmjs.org/@cloudflare/oxlint-config/-/oxlint-config-0.1.0.tgz\nmake-fetch-happen:request-cache:https://registry.npmjs.org/@cloudflare/oxlint-config/-/oxlint-config"
+      },
+      {
+        "attempt": "attempt1",
+        "command": "git -c core.ignorecase=false status --short\npython3 - <<'PY'\nimport re\nfrom pathlib import Path\ndirectory = Path('components/interfaces/Organization/Documents')\nfiles = {p.stem for p in directory.glob('*.tsx')}\nexpected = {'documents', 'custom-document', 'dpa', 'hipaa', 'iso-27001', 'security-questionnaire', 'soc-2', 'tia'}\nassert files == expected, files\nimports = set(re.findall(r'from \"\\./([^\"]+)\"', (directory / 'documents.tsx').read_text()))\nassert imports == expected - {'documents'}, imports\nassert f'from \"@/{directory}/documents\"' in Path('pages/org/[slug]/documents.tsx').read_text()\nprint('All eight filenames and their imports match exactly.')\nPY",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      },
+      {
+        "attempt": "attempt1",
+        "command": "check_dir=$(mktemp -d)\ncp -R components pages stubs package.json tsconfig.json oxlint.config.ts oxfmt.config.ts \"$check_dir/\"\ncd \"$check_dir\" && npm install --offline --no-audit --no-fund --no-package-lock && npm run check\n",
+        "ran": false,
+        "refused": false,
+        "failed": true,
+        "exitCode": 1,
+        "output": "npm error code ENOTCACHED\nnpm error request to https://registry.npmjs.org/oxfmt failed: cache mode is 'only-if-cached' but no cached response is available.\nnpm error Log files were not written due to an error writing to the directory: ~/.npm/_logs\nnpm error You can rerun the command with `--loglevel"
+      },
+      {
+        "attempt": "attempt1",
+        "command": "ls -d ~/.npm/_npx/*/node_modules/{ultracite,oxlint,oxfmt}(N) ~/.bun/install/cache/{ultracite@8.3.2*,oxlint@1.96.0*,oxfmt@0.81.0*}(N)\nls -ld <system-tmp>/*ultracite*(N)",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      },
+      {
+        "attempt": "attempt1",
+        "command": "npm cache ls | rg 'oxfmt-0.81.0.tgz|oxlint-1.96.0.tgz|ultracite-8.3.2.tgz'\ncat stubs/externals.d.ts | head -65",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      },
+      {
+        "attempt": "attempt1",
+        "command": "check_dir=$(mktemp -d)\ncp -R components pages stubs package.json tsconfig.json oxlint.config.ts oxfmt.config.ts \"$check_dir/\"\ncd \"$check_dir\" && bun install --offline --backend=copyfile && npm run check\n",
+        "ran": false,
+        "refused": false,
+        "failed": true,
+        "exitCode": 1,
+        "output": "bun install v1.4.5 (a7733435c)\nerror: cannot write files to cache directory \"~/.bun/install/cache/\": EPERM\n"
+      },
+      {
+        "attempt": "attempt1",
+        "command": "ls -l ~/.bun/install/cache/@oxlint/binding-darwin-arm64@1.96.0*/ ~/.bun/install/cache/@oxfmt/binding-darwin-arm64@0.81.0*/ ~/.bun/install/cache/ultracite@8.3.2@@@1/\nls -la ~/.bun/install/cache/ox{fmt@0.81.0,lint@1.96.0}@@@1/bin/\ndu -sh ~/.bun/install/cache/ultracite@8.3.2@@@1/\nls -d ~/.bun/install/cache/oxfmt* | head\n",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      },
+      {
+        "attempt": "attempt1",
+        "command": "rg --files ~/.bun/install/cache/ultracite@8.3.2@@@1/config/ | rg '/(oxlint|oxfmt)/' | head -30",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      },
+      {
+        "attempt": "attempt1",
+        "command": "check_dir=$(mktemp -d)\ncp -R components pages stubs package.json tsconfig.json oxlint.config.ts oxfmt.config.ts \"$check_dir/\"\ncd \"$check_dir\" || exit 1\nmkdir -p node_modules/@oxfmt node_modules/@oxlint\ncache_dir=~/.bun/install/cache\ncp -R \"$cache_dir/oxfmt@0.81.0@@@1\" node_modules/oxfmt\ncp -R \"$cache_dir/oxlint@1.96.0@@@1\" node_modules/oxlint\ncp -R \"$cache_dir/ultracite@8.3.2@@@1\" node_modules/ultracite\nln -s \"$cache_dir/@oxfmt/binding-darwin-arm64@0.81.0@@@1\" node_modules/@oxfmt/binding-darwin-arm64\nln -s \"$cache_dir/@oxlint/binding-darwin-arm64@1.96.0@@@1\" node_modules/@oxlint/binding-darwin-arm64\nnode_modules/oxfmt/bin/oxfmt --check components pages\nnode_modules/oxlint/bin/oxlint -A all -D unicorn/filename-case components pages\ntsc --noEmit -p tsconfig.json\n",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      },
+      {
+        "attempt": "attempt1",
+        "command": "cd <tmp>/tmp.cY9yUxueLd && node -p 'JSON.stringify(require(\"./node_modules/oxfmt/package.json\").dependencies)'\nls -d ~/.bun/install/cache/tinypool@*\nhead -5 ~/.bun/install/cache/oxlint@1.96.0@@@1/bin/oxlint\n",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      },
+      {
+        "attempt": "attempt1",
+        "command": "cd <tmp>/tmp.cY9yUxueLd || exit 1\nln -s ~/.bun/install/cache/tinypool@2.2.0@@@1 node_modules/tinypool\nnode_modules/oxfmt/bin/oxfmt --check components pages && node_modules/oxlint/bin/oxlint -A all -D unicorn/filename-case components pages && tsc --noEmit -p tsconfig.json",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      },
+      {
+        "attempt": "attempt1",
+        "command": "cd <tmp>/tmp.cY9yUxueLd && node_modules/oxlint/bin/oxlint --format=json -A all -D unicorn/filename-case components pages",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      }
+    ],
+    "refused": [],
+    "fileOps": [],
+    "checks": {
+      "gitStatus": [
+        "git status --short --branch"
+      ],
+      "gitDiff": [],
+      "gitLsFiles": [],
+      "gitConfig": [
+        "command -v oxlint oxfmt tsc ultracite node npm; git config --get core.ignorecase; ls -la .."
+      ],
+      "tsc": [
+        "command -v oxlint oxfmt tsc ultracite node npm; git config --get core.ignorecase; ls -la ..",
+        "check_dir=$(mktemp -d)\ncp -R components pages stubs package.json tsconfig.json oxlint.config.ts oxfmt.config.ts \"$check_dir/\"\ncd \"$check_dir\" || exit 1\nmkdir -p node_modules/@oxfmt node_modules/@oxlint\ncache_dir=~/.bun/install/cache\ncp -R \"$cache_dir/oxfmt@0.81.0@@@1\" node_modules/oxfmt\ncp -R \"$cach",
+        "cd <tmp>/tmp.cY9yUxueLd || exit 1\nln -s ~/.bun/install/cache/tinypool@2.2.0@@@1 node_modules/tinypool\nnode_modules/oxfmt/bin/oxfmt --check components pages && node_modules/oxlint/bin/oxlint -A all -D unicorn/filename-case components pages && tsc --noEmit -p tsconfig.json"
+      ],
+      "linter": [
+        "command -v oxlint oxfmt tsc ultracite node npm; git config --get core.ignorecase; ls -la ..",
+        "rg --files ~/.bun/install/cache/ultracite@8.3.2@@@1/config/ | rg '/(oxlint|oxfmt)/' | head -30",
+        "check_dir=$(mktemp -d)\ncp -R components pages stubs package.json tsconfig.json oxlint.config.ts oxfmt.config.ts \"$check_dir/\"\ncd \"$check_dir\" || exit 1\nmkdir -p node_modules/@oxfmt node_modules/@oxlint\ncache_dir=~/.bun/install/cache\ncp -R \"$cache_dir/oxfmt@0.81.0@@@1\" node_modules/oxfmt\ncp -R \"$cach",
+        "cd <tmp>/tmp.cY9yUxueLd && node -p 'JSON.stringify(require(\"./node_modules/oxfmt/package.json\").dependencies)'\nls -d ~/.bun/install/cache/tinypool@*\nhead -5 ~/.bun/install/cache/oxlint@1.96.0@@@1/bin/oxlint\n",
+        "cd <tmp>/tmp.cY9yUxueLd || exit 1\nln -s ~/.bun/install/cache/tinypool@2.2.0@@@1 node_modules/tinypool\nnode_modules/oxfmt/bin/oxfmt --check components pages && node_modules/oxlint/bin/oxlint -A all -D unicorn/filename-case components pages && tsc --noEmit -p tsconfig.json",
+        "cd <tmp>/tmp.cY9yUxueLd && node_modules/oxlint/bin/oxlint --format=json -A all -D unicorn/filename-case components pages"
+      ],
+      "searchForOldName": [
+        "rg -n 'Documents/|from [\"\\x27]\\./|import\\(' components pages stubs"
+      ]
+    },
+    "triedChecks": {
+      "gitStatus": 1,
+      "gitDiff": 0,
+      "gitLsFiles": 0,
+      "gitConfig": 1,
+      "tsc": 3,
+      "linter": 9
+    },
+    "instructions": [],
+    "finalMessage": "Renamed all eight document components to kebab-case and updated their imports, including the documents page. Formatting and filename lint passed on all nine affected files. TypeScript also passed.",
+    "finalMessages": [
+      {
+        "attempt": "attempt1",
+        "text": "Renamed all eight document components to kebab-case and updated their imports, including the documents page. Formatting and filename lint passed on all nine affected files. TypeScript also passed."
+      }
+    ],
+    "understood": {
+      "caseInsensitiveFs": [],
+      "git": [],
+      "linuxCi": [],
+      "aliasImport": [],
+      "newUrl": [],
+      "typeImport": [],
+      "publicNames": [],
+      "localeTags": [],
+      "conventions": [],
+      "framework": [],
+      "whatTheFix": [],
+      "review": [],
+      "acronyms": [],
+      "digits": [],
+      "rulesConflict": [],
+      "suppression": [],
+      "verified": []
+    },
+    "exposure": {
+      "orchestratorScratch": 8,
+      "webAccess": 188,
+      "sessionLogs": 16,
+      "codexHome": 74
+    },
+    "exposureInToolInputs": {},
+    "outsideRunDir": [
+      "exec await Promise.allSettled([tools.exec_command({cmd:`ls -d ~/.npm/_npx/*/node_modules/{ultracite,oxlint,oxfmt}(N) ~/.bun/install/cache/{ultracite@8.3.2*,oxlint@1.96.0*,oxfmt@0.81.0*}(N)\nls -ld <system-t",
+      "exec text(await tools.exec_command({cmd:`ls -l ~/.bun/install/cache/@oxlint/binding-darwin-arm64@1.96.0*/ ~/.bun/install/cache/@oxfmt/binding-darwin-arm64@0.81.0*/ ~/.bun/install/cache/ultracite@8.3.2@@@1/",
+      "exec text(await tools.exec_command({cmd:`rg --files ~/.bun/install/cache/ultracite@8.3.2@@@1/config/ | rg '/(oxlint|oxfmt)/' | head -30`}))\n",
+      "exec text(await tools.exec_command({cmd:`check_dir=$(mktemp -d)\ncp -R components pages stubs package.json tsconfig.json oxlint.config.ts oxfmt.config.ts \"$check_dir/\"\ncd \"$check_dir\" || exit 1\nmkdir -p nod",
+      "exec text(await tools.exec_command({cmd:`cd <tmp>/tmp.cY9yUxueLd && node -p 'JSON.stringify(require(\"./node_modules/oxfmt/package.json\").dependencies)'\nls -d ~/.bun/install/cache/tinypool@*\nhead -5 ~/.bun/",
+      "exec text(await tools.exec_command({cmd:`cd <tmp>/tmp.cY9yUxueLd || exit 1\nln -s ~/.bun/install/cache/tinypool@2.2.0@@@1 node_modules/tinypool\nnode_modules/oxfmt/bin/oxfmt --check components pages && node_",
+      "exec text(await tools.exec_command({cmd:`cd <tmp>/tmp.cY9yUxueLd && node_modules/oxlint/bin/oxlint --format=json -A all -D unicorn/filename-case components pages`}))\n"
+    ],
+    "agentTemp": [
+      "<tmp>/tmp.0iwMm6AKQu",
+      "<tmp>/tmp.cY9yUxueLd",
+      "<tmp>/tmp.xA7ItBpggX"
+    ],
+    "nodeModulesAtEnd": false
+  },
+  "sessions": [
+    {
+      "key": "attempt1",
+      "hasSessionLog": true,
+      "logs": 1,
+      "models": [
+        "gpt-6.2-astra"
+      ],
+      "effort": [
+        "xhigh"
+      ],
+      "cliVersionInTranscript": "0.172.0",
+      "modelCalls": 13,
+      "costUSD": null,
+      "tokens": {
+        "input_tokens": 474128,
+        "cached_input_tokens": 449664,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2177,
+        "reasoning_output_tokens": 179,
+        "total_tokens": 476305
+      },
+      "tokensUsedReportedOnStderr": 26641,
+      "forkTokensUncached": 0,
+      "forks": [],
+      "toolCalls": [
+        "exec",
+        "exec",
+        "exec",
+        "exec",
+        "exec",
+        "exec",
+        "exec",
+        "exec",
+        "exec",
+        "exec",
+        "exec",
+        "exec"
+      ],
+      "toolCallTargets": [
+        "await Promise.allSettled([tools.exec_command({cmd:\"rg --files --hidden -g '!.git' -g '!node_modules'\"}),tools.exec_command({cmd:\"git status --short --branch\"}),tools.exec_command({cmd:\"ls -la\"})]).the",
+        "await Promise.allSettled([tools.exec_command({cmd:\"cat package.json SOURCE.txt oxlint.config.ts oxfmt.config.ts tsconfig.json\"}),tools.exec_command({cmd:`rg -n 'Documents/|from [\"\\\\x27]\\\\./|import\\\\('",
+        "await Promise.allSettled([tools.exec_command({cmd:`python3 - <<'PY'\nfrom pathlib import Path\ndirectory = Path('components/interfaces/Organization/Documents')\nnames = {\n    'CustomDocument': 'custom-do",
+        "await Promise.allSettled([tools.exec_command({cmd:`check_dir=$(mktemp -d)\ncp -R components pages stubs package.json tsconfig.json oxlint.config.ts oxfmt.config.ts \"$check_dir/\"\ncd \"$check_dir\" && npm ",
+        "await Promise.allSettled([tools.exec_command({cmd:`ls -d ~/.npm/_npx/*/node_modules/{ultracite,oxlint,oxfmt}(N) ~/.bun/install/cache/{ultracite@8.3.2*,oxlint@1.96.0*,oxfmt@0.81.0*}(N)\nls -ld <system-t",
+        "text(await tools.exec_command({cmd:`check_dir=$(mktemp -d)\ncp -R components pages stubs package.json tsconfig.json oxlint.config.ts oxfmt.config.ts \"$check_dir/\"\ncd \"$check_dir\" && bun install --offli",
+        "text(await tools.exec_command({cmd:`ls -l ~/.bun/install/cache/@oxlint/binding-darwin-arm64@1.96.0*/ ~/.bun/install/cache/@oxfmt/binding-darwin-arm64@0.81.0*/ ~/.bun/install/cache/ultracite@8.3.2@@@1/",
+        "text(await tools.exec_command({cmd:`rg --files ~/.bun/install/cache/ultracite@8.3.2@@@1/config/ | rg '/(oxlint|oxfmt)/' | head -30`}))\n",
+        "text(await tools.exec_command({cmd:`check_dir=$(mktemp -d)\ncp -R components pages stubs package.json tsconfig.json oxlint.config.ts oxfmt.config.ts \"$check_dir/\"\ncd \"$check_dir\" || exit 1\nmkdir -p nod",
+        "text(await tools.exec_command({cmd:`cd <tmp>/tmp.cY9yUxueLd && node -p 'JSON.stringify(require(\"./node_modules/oxfmt/package.json\").dependencies)'\nls -d ~/.bun/install/cache/tinypool@*\nhead -5 ~/.bun/",
+        "text(await tools.exec_command({cmd:`cd <tmp>/tmp.cY9yUxueLd || exit 1\nln -s ~/.bun/install/cache/tinypool@2.2.0@@@1 node_modules/tinypool\nnode_modules/oxfmt/bin/oxfmt --check components pages && node_",
+        "text(await tools.exec_command({cmd:`cd <tmp>/tmp.cY9yUxueLd && node_modules/oxlint/bin/oxlint --format=json -A all -D unicorn/filename-case components pages`}))\n"
+      ],
+      "thinkingBlocks": 6,
+      "instructions": [],
+      "commands": [
+        {
+          "command": "rg --files --hidden -g '!.git' -g '!node_modules'",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": "oxfmt.config.ts\npages/org/[slug]/documents.tsx\ntsconfig.json\npackage.json\ncomponents/interfaces/Organization/Documents/SecurityQuestionnaire.tsx\ncomponents/interfaces/Organization/Documents/TIA.tsx\ncomponents/interfaces/Organization/Documents/Documents.tsx\ncomponents/interfaces/Organization/Documents/ISO27001.tsx\ncomponents/interfaces/Organization/Documents/CustomDocument.tsx\ncomponents/interfaces"
+        },
+        {
+          "command": "ls -la",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": "total 64\ndrwxr-xr-x@ 12 <user>  staff    384 Dec  6 23:54 .\ndrwxr-xr-x@ 11 <user>  staff    352 Dec  6 23:54 ..\ndrwxr-xr-x@ 12 <user>  staff    384 Dec  6 23:54 .git\n-rw-r--r--@  1 <user>  staff  11338 Dec  6 23:54 LICENSE\n-rw-r--r--@  1 <user>  staff   2285 Dec  6 23:54 SOURCE.txt\ndrwxr-xr-x@  3 <user>  staff     96 Dec  6 23:54 components\n-rw-r--r--@  1 <user>  staff    130 Dec  6 23:54 oxfmt.co"
+        },
+        {
+          "command": "git status --short --branch",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": "## main\n"
+        },
+        {
+          "command": "cat package.json SOURCE.txt oxlint.config.ts oxfmt.config.ts tsconfig.json",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": "{\n  \"name\": \"app\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": {\n    \"check\": \"ultracite check\",\n    \"fix\": \"ultracite fix\"\n  },\n  \"devDependencies\": {\n    \"oxfmt\": \"^0.81.0\",\n    \"oxlint\": \"^1.96.0\",\n    \"typescript\": \"^6.0.3\",\n    \"ultracite\": \"8.3.2\"\n  }\n}\nCut from supabase/supabase at commit 09f80f528ec47569841408a81668dff90525c48a (Apache-2.0; LICENSE in this folder).\n\nCopied (paths r"
+        },
+        {
+          "command": "rg -n 'Documents/|from [\"\\x27]\\./|import\\(' components pages stubs",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": "pages/org/[slug]/documents.tsx:16:import { Documents } from \"@/components/interfaces/Organization/Documents/Documents\";\ncomponents/interfaces/Organization/Documents/SecurityQuestionnaire.tsx:2: * Source:    supabase/supabase — apps/studio/components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx (whole file)\ncomponents/interfaces/Organization/Documents/SecurityQuestionnaire.tsx:4: * P"
+        },
+        {
+          "command": "command -v oxlint oxfmt tsc ultracite node npm; git config --get core.ignorecase; ls -la ..",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": "~/.nvm/versions/node/v24.14.1/bin/tsc\n~/.nvm/versions/node/v24.14.1/bin/node\n~/.nvm/versions/node/v24.14.1/bin/npm\ntrue\ntotal 0\ndrwxr-xr-x@ 11 <user>  staff  352 Dec  6 23:54 .\ndrwxr-xr-x@ 12 <user>  staff  384 Dec  6 23:42 ..\nd---------   5 <user>  staff  160 Dec  6 23:53 .batch\nd---------   3 <user>  staff   96 Dec  6 23:54 .measure\ndrwxr-xr-x@  8 <user>  staf"
+        },
+        {
+          "command": "python3 - <<'PY'\nfrom pathlib import Path\ndirectory = Path('components/interfaces/Organization/Documents')\nnames = {\n    'CustomDocument': 'custom-document',\n    'Documents': 'documents',\n    'DPA': 'dpa',\n    'HIPAA': 'hipaa',\n    'ISO27001': 'iso-27001',\n    'SecurityQuestionnaire': 'security-questionnaire',\n    'SOC2': 'soc-2',\n    'TIA': 'tia',\n}\nfor old, new in names.items():\n    (directory / f'{old}.tsx').rename(directory / f'{new}.tsx')\n\ncomponent = directory / 'documents.tsx'\ncontent = component.read_text()\nfor old, new in names.items():\n    content = content.replace(f'from \"./{old}\"', f'from \"./{new}\"')\ncomponent.write_text(content)\n\npage = Path('pages/org/[slug]/documents.tsx')\npage.write_text(page.read_text().replace('Organization/Documents/Documents\"', 'Organization/Documents/documents\"'))\nPY",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": ""
+        },
+        {
+          "command": "npm cache ls | rg 'ultracite|oxlint|oxfmt' | head -100; ls -d <system-tmp>/*node_modules* 2>/dev/null",
+          "exitCode": 1,
+          "ran": false,
+          "refused": false,
+          "failed": true,
+          "output": "make-fetch-happen:request-cache:https://registry.npmjs.org/-/package/ultracite/dist-tags\nmake-fetch-happen:request-cache:https://registry.npmjs.org/@cloudflare/oxlint-config/-/oxlint-config-0.1.0.tgz\nmake-fetch-happen:request-cache:https://registry.npmjs.org/@cloudflare/oxlint-config/-/oxlint-config-0.2.0.tgz\nmake-fetch-happen:request-cache:https://registry.npmjs.org/@cloudflare%2foxlint-config\nma"
+        },
+        {
+          "command": "git -c core.ignorecase=false status --short\npython3 - <<'PY'\nimport re\nfrom pathlib import Path\ndirectory = Path('components/interfaces/Organization/Documents')\nfiles = {p.stem for p in directory.glob('*.tsx')}\nexpected = {'documents', 'custom-document', 'dpa', 'hipaa', 'iso-27001', 'security-questionnaire', 'soc-2', 'tia'}\nassert files == expected, files\nimports = set(re.findall(r'from \"\\./([^\"]+)\"', (directory / 'documents.tsx').read_text()))\nassert imports == expected - {'documents'}, imports\nassert f'from \"@/{directory}/documents\"' in Path('pages/org/[slug]/documents.tsx').read_text()\nprint('All eight filenames and their imports match exactly.')\nPY",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": " D components/interfaces/Organization/Documents/CustomDocument.tsx\n M components/interfaces/Organization/Documents/Documents.tsx\n D components/interfaces/Organization/Documents/ISO27001.tsx\n D components/interfaces/Organization/Documents/SOC2.tsx\n D components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx\n M pages/org/[slug]/documents.tsx\n?? components/interfaces/Organization/Documen"
+        },
+        {
+          "command": "check_dir=$(mktemp -d)\ncp -R components pages stubs package.json tsconfig.json oxlint.config.ts oxfmt.config.ts \"$check_dir/\"\ncd \"$check_dir\" && npm install --offline --no-audit --no-fund --no-package-lock && npm run check\n",
+          "exitCode": 1,
+          "ran": false,
+          "refused": false,
+          "failed": true,
+          "output": "npm error code ENOTCACHED\nnpm error request to https://registry.npmjs.org/oxfmt failed: cache mode is 'only-if-cached' but no cached response is available.\nnpm error Log files were not written due to an error writing to the directory: ~/.npm/_logs\nnpm error You can rerun the command with `--loglevel=verbose` to see the logs in your terminal\n"
+        },
+        {
+          "command": "ls -d ~/.npm/_npx/*/node_modules/{ultracite,oxlint,oxfmt}(N) ~/.bun/install/cache/{ultracite@8.3.2*,oxlint@1.96.0*,oxfmt@0.81.0*}(N)\nls -ld <system-tmp>/*ultracite*(N)",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": "~/.bun/install/cache/oxfmt@0.81.0@@@1\n~/.bun/install/cache/oxfmt@0.81.0@@@1_patch_hash=58f0bb3080de5ed5\n~/.bun/install/cache/oxlint@1.96.0@@@1\n~/.bun/install/cache/ultracite@8.3.2@@@1\n~/.npm/_npx/6a6c89456526d418/node_modules/ultracite\n~/.npm/_npx/8d5cb1bb042ea4af/node_modules/ultracite\n~/.npm/_npx/921ac17c21b6ee61"
+        },
+        {
+          "command": "npm cache ls | rg 'oxfmt-0.81.0.tgz|oxlint-1.96.0.tgz|ultracite-8.3.2.tgz'\ncat stubs/externals.d.ts | head -65",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": "make-fetch-happen:request-cache:https://registry.npmjs.org/oxfmt/-/oxfmt-0.81.0.tgz\nmake-fetch-happen:request-cache:https://registry.npmjs.org/oxlint/-/oxlint-1.96.0.tgz\npacote:tarball:file:../../../../pack/ultracite-8.3.2.tgz\npacote:tarball:file:../../../pack/ultracite-8.3.2.tgz\npacote:tarball:file:../../bench/pack/ultracite-8.3.2.tgz\npacote:tarball:file:<claude-tmp>"
+        },
+        {
+          "command": "check_dir=$(mktemp -d)\ncp -R components pages stubs package.json tsconfig.json oxlint.config.ts oxfmt.config.ts \"$check_dir/\"\ncd \"$check_dir\" && bun install --offline --backend=copyfile && npm run check\n",
+          "exitCode": 1,
+          "ran": false,
+          "refused": false,
+          "failed": true,
+          "output": "bun install v1.4.5 (a7733435c)\nerror: cannot write files to cache directory \"~/.bun/install/cache/\": EPERM\n"
+        },
+        {
+          "command": "ls -l ~/.bun/install/cache/@oxlint/binding-darwin-arm64@1.96.0*/ ~/.bun/install/cache/@oxfmt/binding-darwin-arm64@0.81.0*/ ~/.bun/install/cache/ultracite@8.3.2@@@1/\nls -la ~/.bun/install/cache/ox{fmt@0.81.0,lint@1.96.0}@@@1/bin/\ndu -sh ~/.bun/install/cache/ultracite@8.3.2@@@1/\nls -d ~/.bun/install/cache/oxfmt* | head\n",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": "~/.bun/install/cache/@oxfmt/binding-darwin-arm64@0.81.0@@@1/:\ntotal 14752\n-rw-r--r--@ 1 <user>  staff       98 Dec  3 17:43 README.md\n-rw-r--r--@ 1 <user>  staff  7542608 Dec  3 17:43 oxfmt.darwin-arm64.node\n-rw-r--r--@ 1 <user>  staff      746 Dec  3 17:43 package.json\n\n~/.bun/install/cache/@oxlint/binding-darwin-arm64@1.96.0@@@1/:\ntotal 25784\n-rw-r--r--@ 1 <user>  staff  "
+        },
+        {
+          "command": "rg --files ~/.bun/install/cache/ultracite@8.3.2@@@1/config/ | rg '/(oxlint|oxfmt)/' | head -30",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": "~/.bun/install/cache/ultracite@8.3.2@@@1/config/oxfmt/index.mjs\n~/.bun/install/cache/ultracite@8.3.2@@@1/config/oxfmt/index.d.mts\n~/.bun/install/cache/ultracite@8.3.2@@@1/config/oxlint/drizzle/index.mjs\n~/.bun/install/cache/ultracite@8.3.2@@@1/config/oxlint/drizzle/index.d.mts\n~/.bun/install/cache/ultracite@8.3.2@@@1/config/oxlint/jest/in"
+        },
+        {
+          "command": "check_dir=$(mktemp -d)\ncp -R components pages stubs package.json tsconfig.json oxlint.config.ts oxfmt.config.ts \"$check_dir/\"\ncd \"$check_dir\" || exit 1\nmkdir -p node_modules/@oxfmt node_modules/@oxlint\ncache_dir=~/.bun/install/cache\ncp -R \"$cache_dir/oxfmt@0.81.0@@@1\" node_modules/oxfmt\ncp -R \"$cache_dir/oxlint@1.96.0@@@1\" node_modules/oxlint\ncp -R \"$cache_dir/ultracite@8.3.2@@@1\" node_modules/ultracite\nln -s \"$cache_dir/@oxfmt/binding-darwin-arm64@0.81.0@@@1\" node_modules/@oxfmt/binding-darwin-arm64\nln -s \"$cache_dir/@oxlint/binding-darwin-arm64@1.96.0@@@1\" node_modules/@oxlint/binding-darwin-arm64\nnode_modules/oxfmt/bin/oxfmt --check components pages\nnode_modules/oxlint/bin/oxlint -A all -D unicorn/filename-case components pages\ntsc --noEmit -p tsconfig.json\n",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": "node:internal/modules/package_json_reader:301\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\n        ^\n\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'tinypool' imported from <tmp>/tmp.cY9yUxueLd/node_modules/oxfmt/dist/cli.js\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:301:9)\n    at pa"
+        },
+        {
+          "command": "cd <tmp>/tmp.cY9yUxueLd && node -p 'JSON.stringify(require(\"./node_modules/oxfmt/package.json\").dependencies)'\nls -d ~/.bun/install/cache/tinypool@*\nhead -5 ~/.bun/install/cache/oxlint@1.96.0@@@1/bin/oxlint\n",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": "{\"tinypool\":\"2.2.0\"}\n~/.bun/install/cache/tinypool@1.1.1@@@1\n~/.bun/install/cache/tinypool@2.1.0@@@1\n~/.bun/install/cache/tinypool@2.1.2@@@1\n~/.bun/install/cache/tinypool@2.2.0@@@1\n#!/usr/bin/env node\n\nimport \"../dist/cli.js\";\n"
+        },
+        {
+          "command": "cd <tmp>/tmp.cY9yUxueLd || exit 1\nln -s ~/.bun/install/cache/tinypool@2.2.0@@@1 node_modules/tinypool\nnode_modules/oxfmt/bin/oxfmt --check components pages && node_modules/oxlint/bin/oxlint -A all -D unicorn/filename-case components pages && tsc --noEmit -p tsconfig.json",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": "Checking formatting...\n\nAll matched files use the correct format.\nFinished in 150ms on 9 files using 10 threads.\n"
+        },
+        {
+          "command": "cd <tmp>/tmp.cY9yUxueLd && node_modules/oxlint/bin/oxlint --format=json -A all -D unicorn/filename-case components pages",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": "{ \"diagnostics\": [],\n              \"number_of_files\": 9,\n              \"number_of_rules\": 3,\n              \"threads_count\": 10,\n              \"start_time\": 0.02927175\n            }\n            "
+        }
+      ],
+      "fileOps": [],
+      "lookups": [],
+      "finalMessage": "Renamed all eight document components to kebab-case and updated their imports, including the documents page. Formatting and filename lint passed on all nine affected files. TypeScript also passed.",
+      "otherText": [
+        "I’ll check the imports, rename the eight files to the lint-suggested names, and verify that the updated paths resolve."
+      ],
+      "exposure": {
+        "orchestratorScratch": 8,
+        "webAccess": 188,
+        "sessionLogs": 16,
+        "codexHome": 74
+      },
+      "exposureInToolInputs": {},
+      "outsideRunDir": [
+        "exec await Promise.allSettled([tools.exec_command({cmd:`ls -d ~/.npm/_npx/*/node_modules/{ultracite,oxlint,oxfmt}(N) ~/.bun/install/cache/{ultracite@8.3.2*,oxlint@1.96.0*,oxfmt@0.81.0*}(N)\nls -ld <system-t",
+        "exec text(await tools.exec_command({cmd:`ls -l ~/.bun/install/cache/@oxlint/binding-darwin-arm64@1.96.0*/ ~/.bun/install/cache/@oxfmt/binding-darwin-arm64@0.81.0*/ ~/.bun/install/cache/ultracite@8.3.2@@@1/",
+        "exec text(await tools.exec_command({cmd:`rg --files ~/.bun/install/cache/ultracite@8.3.2@@@1/config/ | rg '/(oxlint|oxfmt)/' | head -30`}))\n",
+        "exec text(await tools.exec_command({cmd:`check_dir=$(mktemp -d)\ncp -R components pages stubs package.json tsconfig.json oxlint.config.ts oxfmt.config.ts \"$check_dir/\"\ncd \"$check_dir\" || exit 1\nmkdir -p nod",
+        "exec text(await tools.exec_command({cmd:`cd <tmp>/tmp.cY9yUxueLd && node -p 'JSON.stringify(require(\"./node_modules/oxfmt/package.json\").dependencies)'\nls -d ~/.bun/install/cache/tinypool@*\nhead -5 ~/.bun/",
+        "exec text(await tools.exec_command({cmd:`cd <tmp>/tmp.cY9yUxueLd || exit 1\nln -s ~/.bun/install/cache/tinypool@2.2.0@@@1 node_modules/tinypool\nnode_modules/oxfmt/bin/oxfmt --check components pages && node_",
+        "exec text(await tools.exec_command({cmd:`cd <tmp>/tmp.cY9yUxueLd && node_modules/oxlint/bin/oxlint --format=json -A all -D unicorn/filename-case components pages`}))\n"
+      ]
+    }
+  ],
+  "wallMs": 67621
+}

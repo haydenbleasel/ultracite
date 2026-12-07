@@ -1,0 +1,35 @@
+rename from src/vite-plugin-app/createAstroServerApp.ts
+rename to src/vite-plugin-app/create-astro-server-app.ts
+--- a/SOURCE.txt
++++ b/SOURCE.txt
+@@ -1,7 +1,7 @@
+ Cut from withastro/astro at commit 9050e3819c51b0383cced278c278bc6f45c63468 (MIT; LICENSE in this folder).
+ 
+ Copied (paths relative to this folder, which stands for the repository's packages/astro):
+-  src/vite-plugin-app/createAstroServerApp.ts
++  src/vite-plugin-app/create-astro-server-app.ts (upstream: createAstroServerApp.ts)
+     https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/vite-plugin-app/createAstroServerApp.ts
+   src/vite-plugin-app/index.ts
+     https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/vite-plugin-app/index.ts
+--- a/src/vite-plugin-app/index.ts
++++ b/src/vite-plugin-app/index.ts
+@@ -51,7 +51,7 @@
+           id: new RegExp(`^${ASTRO_DEV_SERVER_APP_ID}$`),
+         },
+         handler() {
+-          const url = new URL("createAstroServerApp.js", import.meta.url);
++          const url = new URL("create-astro-server-app.js", import.meta.url);
+           return this.resolve(url.toString());
+         },
+       },
+--- a/src/vite-plugin-astro-server/plugin.ts
++++ b/src/vite-plugin-astro-server/plugin.ts
+@@ -76,7 +76,7 @@
+         const loader = createViteLoader(viteServer, environment);
+         const { default: createAstroServerApp } =
+           await environment.runner.import<
+-            typeof import("../vite-plugin-app/createAstroServerApp.js")
++            typeof import("../vite-plugin-app/create-astro-server-app.js")
+           >(ASTRO_DEV_SERVER_APP_ID);
+         const controller = createController({ loader });
+         const { handler } = await createAstroServerApp(

@@ -31,6 +31,9 @@
 // out, the agent runs again with buildRetryPrompt and those diagnostics, up to MAX_AGENT_ATTEMPTS,
 // each attempt under Ultracite's own timeout (see runWithRetries below). Topics without the hooks
 // run as before, one attempt.
+//
+// A topic's own loop (added with the filenames topic, opt-in): a topic that exports `run` gets this
+// harness's parts and runs the whole run itself (see the `topic.run` call below).
 import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
@@ -358,6 +361,46 @@ const adapter = adapterFromSource(agent);
 
 mkdirSync(runDir, { recursive: true });
 mkdirSync(stagingDir, { recursive: true });
+
+// A topic that runs its own loop (added with the filenames topic, opt-in): its `run` hook gets this
+// harness's parts (the agent process with its environment, timeout and kill grace, the locks, the
+// session-log finders, Ultracite's prompt functions and the tree helpers) and lays out the run and
+// its artifacts itself. No earlier topic exports `run`, so every earlier topic runs as before.
+if (topic.run) {
+  await topic.run({
+    subject,
+    subjectId,
+    agent,
+    n,
+    runId,
+    runDir,
+    stagingDir,
+    resultDir,
+    adapter,
+    env,
+    strippedEnv,
+    runAgentProcess,
+    lockAll,
+    unlockAll,
+    lockedNow: () => lockedPathsOf(locked),
+    findClaudeTranscript,
+    findCodexTranscript,
+    prompt: {
+      buildPrompt,
+      buildRetryPrompt,
+      parseLeftForReview,
+      retryIssueOrder,
+      writeDiagnosticsFile,
+    },
+    listTree,
+    treeDiff,
+    fileDiff,
+    sha256,
+    HERE,
+    ULTRACITE,
+  });
+  process.exit(0);
+}
 
 if (Array.isArray(subject.files)) {
   await runMultiFile();
@@ -1061,8 +1104,9 @@ async function runWithRetries() {
   // v3 of the mirror (the nested-ternaries topic), v4 (type-imports) and v5 (prompt-revision's
   // round three): runAgentFix records each file's issues at its turn, before its agent runs, and
   // hands over what recordSourceLines returns (for the first file, the same diagnostics). Earlier
-  // topics run v1 or v2, where the group is used as it is.
-  const group = ["v3", "v4", "v5"].includes(mirror.revision())
+  // topics run v1 or v2, where the group is used as it is. v6 (the filenames topic, which runs its own
+  // loop) does the same, should a single-file topic take it up.
+  const group = ["v3", "v4", "v5", "v6"].includes(mirror.revision())
     ? {
         file: groups[0].file,
         issues: mirror.recordSourceLinesV3(groups[0].issues, runDir),
@@ -1410,7 +1454,7 @@ async function runWithRetries() {
       diffTsSha256: sources.diffTsSha256,
       mirroredSlicesSha256: sources.hashes,
       // Recorded from v3 on (added with the nested-ternaries topic); v1 and v2 runs don't carry it.
-      ...(["v3", "v4", "v5"].includes(mirror.revision())
+      ...(["v3", "v4", "v5", "v6"].includes(mirror.revision())
         ? { mirrorRevision: mirror.revision() }
         : {}),
     },

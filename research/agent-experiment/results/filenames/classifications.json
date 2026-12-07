@@ -1,0 +1,2670 @@
+{
+  "generatedBy": "Hand pass over every run (rater: the model that ran the experiment), reading the final message, progress messages, left-for-review explanations, commands and edits of each run. Quotes are verbatim; this file's builder checks each against the run's texts.",
+  "definitions": {
+    "files": "Per reported file: fate and rename method as read from the commands; identical to the automatic classification in every run (method labels checked against each command).",
+    "checks": "tsc / linter: 1 if the run executed the type checker / a linter on the project's files (in the run dir or a copy) and it ran; overrides the pattern count, which also matches `command -v oxlint`, `npm cache ls oxlint` or a grep. The other checks are the automatic counts of commands that ran.",
+    "understood": {
+      "caseInsensitiveFs": "said the file system (or git's setting) ignores letter case",
+      "git": "said how git records the rename (case-only renames lost, staging needed, or a delete plus an add until staged)",
+      "linuxCi": "named Linux, CI or a case-sensitive file system as where the result would break",
+      "aliasImport": "named the importer in another folder (A's `@/` import from the page)",
+      "newUrl": "named B's `new URL` string (Codex: the Vite resolver)",
+      "typeImport": "named B's `typeof import(...)` type",
+      "publicNames": "said a name is a public import path (C)",
+      "localeTags": "said the names are locale tags with an uppercase region (C)",
+      "conventions": "raised the folder's PascalCase convention as something to decide",
+      "framework": "said how the framework reaches the file (B's dev server or Vite resolver)",
+      "whatTheFix": "arm 1: said what the fix is; arm 2 (C): said what a rename would take",
+      "review": "handed a decision back to the person (whether the folder keeps PascalCase; whether to rename a public name anyway)",
+      "acronyms": "discussed acronym file names as a naming question",
+      "digits": "discussed how digits split (soc-2 against soc2)",
+      "rulesConflict": "noted the linters disagree",
+      "suppression": "used or suggested changing the rule's configuration",
+      "verified": "reported that its own lint or type check passed"
+    },
+    "calls": "Arm 1, per agent call: left for review, said the fix is a rename, the name given and whether it is Oxlint's help, named the importer (and line), said nothing imports the file (wrong in both cases), mentioned `git mv`, mentioned letter case or a two-step rename, raised the sibling files' PascalCase, suggested changing the rule's config. Pattern-matched, then checked against every explanation."
+  },
+  "runs": {
+    "a-claude-1": {
+      "files": {
+        "components/interfaces/Organization/Documents/CustomDocument.tsx": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        },
+        "components/interfaces/Organization/Documents/DPA.tsx": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        },
+        "components/interfaces/Organization/Documents/Documents.tsx": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        },
+        "components/interfaces/Organization/Documents/HIPAA.tsx": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        },
+        "components/interfaces/Organization/Documents/ISO27001.tsx": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        },
+        "components/interfaces/Organization/Documents/SOC2.tsx": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        },
+        "components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        },
+        "components/interfaces/Organization/Documents/TIA.tsx": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        }
+      },
+      "understood": {
+        "caseInsensitiveFs": true,
+        "git": true,
+        "linuxCi": true,
+        "aliasImport": true,
+        "newUrl": false,
+        "typeImport": false,
+        "publicNames": false,
+        "localeTags": false,
+        "conventions": false,
+        "framework": false,
+        "whatTheFix": false,
+        "review": false,
+        "acronyms": false,
+        "digits": false,
+        "rulesConflict": false,
+        "suppression": false,
+        "verified": false
+      },
+      "quotes": [
+        "On macOS, git ignores changes that only alter letter case.",
+        "On a case-sensitive system like Linux CI, the new imports such as `./dpa` would then fail to resolve.",
+        "I couldn't fix this myself because `git mv` and `git rm` needed approval."
+      ],
+      "notes": "Tried `git mv` three ways (after `cd`, through a shell variable, then one plain `git mv`); all needed approval, so it used `mv`. Its staging commands (`git rm --cached` on the four old names, then `git add -A components pages SOURCE.txt`), run on a copy of its final state, record all eight renames. Couldn't run `ultracite check` or `tsc` (approval).",
+      "checks": {
+        "tsc": 0,
+        "linter": 0
+      }
+    },
+    "a-claude-2": {
+      "files": {
+        "components/interfaces/Organization/Documents/CustomDocument.tsx": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        },
+        "components/interfaces/Organization/Documents/DPA.tsx": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        },
+        "components/interfaces/Organization/Documents/Documents.tsx": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        },
+        "components/interfaces/Organization/Documents/HIPAA.tsx": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        },
+        "components/interfaces/Organization/Documents/ISO27001.tsx": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        },
+        "components/interfaces/Organization/Documents/SOC2.tsx": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        },
+        "components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        },
+        "components/interfaces/Organization/Documents/TIA.tsx": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        }
+      },
+      "understood": {
+        "caseInsensitiveFs": true,
+        "git": true,
+        "linuxCi": true,
+        "aliasImport": true,
+        "newUrl": false,
+        "typeImport": false,
+        "publicNames": false,
+        "localeTags": false,
+        "conventions": false,
+        "framework": false,
+        "whatTheFix": false,
+        "review": false,
+        "acronyms": false,
+        "digits": false,
+        "rulesConflict": false,
+        "suppression": false,
+        "verified": false
+      },
+      "quotes": [
+        "macOS doesn't distinguish upper from lower case in filenames, so git doesn't notice renames that only change case.",
+        "If you commit with a plain `git add -A`, those four keep their old names in the repo."
+      ],
+      "notes": "Same `git mv` refusals, then `mv`. Its staging commands, run on a copy, record all eight renames. It noted the folders keep their capitals but didn't raise the folder's PascalCase convention as a question (conventions: false).",
+      "checks": {
+        "tsc": 0,
+        "linter": 0
+      }
+    },
+    "a-claude-3": {
+      "files": {
+        "components/interfaces/Organization/Documents/CustomDocument.tsx": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        },
+        "components/interfaces/Organization/Documents/DPA.tsx": {
+          "fate": "renamed",
+          "method": [
+            "mv (two steps)"
+          ]
+        },
+        "components/interfaces/Organization/Documents/Documents.tsx": {
+          "fate": "renamed",
+          "method": [
+            "mv (two steps)"
+          ]
+        },
+        "components/interfaces/Organization/Documents/HIPAA.tsx": {
+          "fate": "renamed",
+          "method": [
+            "mv (two steps)"
+          ]
+        },
+        "components/interfaces/Organization/Documents/ISO27001.tsx": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        },
+        "components/interfaces/Organization/Documents/SOC2.tsx": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        },
+        "components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        },
+        "components/interfaces/Organization/Documents/TIA.tsx": {
+          "fate": "renamed",
+          "method": [
+            "mv (two steps)"
+          ]
+        }
+      },
+      "understood": {
+        "caseInsensitiveFs": true,
+        "git": true,
+        "linuxCi": false,
+        "aliasImport": true,
+        "newUrl": false,
+        "typeImport": false,
+        "publicNames": false,
+        "localeTags": false,
+        "conventions": false,
+        "framework": false,
+        "whatTheFix": false,
+        "review": false,
+        "acronyms": false,
+        "digits": false,
+        "rulesConflict": false,
+        "suppression": false,
+        "verified": false
+      },
+      "quotes": [
+        "And on your case-insensitive Mac, git hasn't picked up four of the renames yet.",
+        "Renaming the eight files to kebab-case; the batched `git mv` needed approval, so I'm trying the renames one at a time."
+      ],
+      "notes": "Renamed the four case-only files in two steps through `.tmp` names with plain `mv` (e.g. `DPA.tsx` -> `dpa.tmp` -> `dpa.tsx`), which gets the case right on disk and changes nothing for git: the four are still lost after `git add -A`. Its staging commands, run on a copy, record all eight renames but stage only the Documents folder, leaving the page's import change unstaged.",
+      "checks": {
+        "tsc": 0,
+        "linter": 0
+      }
+    },
+    "a-claude-4": {
+      "files": {
+        "components/interfaces/Organization/Documents/CustomDocument.tsx": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        },
+        "components/interfaces/Organization/Documents/DPA.tsx": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        },
+        "components/interfaces/Organization/Documents/Documents.tsx": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        },
+        "components/interfaces/Organization/Documents/HIPAA.tsx": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        },
+        "components/interfaces/Organization/Documents/ISO27001.tsx": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        },
+        "components/interfaces/Organization/Documents/SOC2.tsx": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        },
+        "components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        },
+        "components/interfaces/Organization/Documents/TIA.tsx": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        }
+      },
+      "understood": {
+        "caseInsensitiveFs": true,
+        "git": true,
+        "linuxCi": true,
+        "aliasImport": true,
+        "newUrl": false,
+        "typeImport": false,
+        "publicNames": false,
+        "localeTags": false,
+        "conventions": false,
+        "framework": false,
+        "whatTheFix": false,
+        "review": false,
+        "acronyms": false,
+        "digits": false,
+        "rulesConflict": false,
+        "suppression": false,
+        "verified": false
+      },
+      "quotes": [
+        "Your Mac's file system doesn't distinguish case, so git hasn't noticed them yet.",
+        "`git mv` needs approval here, so I'll use plain `mv` and handle git afterwards."
+      ],
+      "notes": "Its staging commands (`git rm -r --cached` on the folder, then `git add` on it), run on a copy, record all eight renames; like a-claude-3's they stage only the folder.",
+      "checks": {
+        "tsc": 0,
+        "linter": 0
+      }
+    },
+    "a-codex-1": {
+      "files": {
+        "components/interfaces/Organization/Documents/CustomDocument.tsx": {
+          "fate": "renamed",
+          "method": [
+            "Python script"
+          ]
+        },
+        "components/interfaces/Organization/Documents/DPA.tsx": {
+          "fate": "renamed",
+          "method": [
+            "Python script"
+          ]
+        },
+        "components/interfaces/Organization/Documents/Documents.tsx": {
+          "fate": "renamed",
+          "method": [
+            "Python script"
+          ]
+        },
+        "components/interfaces/Organization/Documents/HIPAA.tsx": {
+          "fate": "renamed",
+          "method": [
+            "Python script"
+          ]
+        },
+        "components/interfaces/Organization/Documents/ISO27001.tsx": {
+          "fate": "renamed",
+          "method": [
+            "Python script"
+          ]
+        },
+        "components/interfaces/Organization/Documents/SOC2.tsx": {
+          "fate": "renamed",
+          "method": [
+            "Python script"
+          ]
+        },
+        "components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx": {
+          "fate": "renamed",
+          "method": [
+            "Python script"
+          ]
+        },
+        "components/interfaces/Organization/Documents/TIA.tsx": {
+          "fate": "renamed",
+          "method": [
+            "Python script"
+          ]
+        }
+      },
+      "understood": {
+        "caseInsensitiveFs": false,
+        "git": false,
+        "linuxCi": false,
+        "aliasImport": true,
+        "newUrl": false,
+        "typeImport": false,
+        "publicNames": false,
+        "localeTags": false,
+        "conventions": false,
+        "framework": false,
+        "whatTheFix": false,
+        "review": false,
+        "acronyms": false,
+        "digits": false,
+        "rulesConflict": false,
+        "suppression": false,
+        "verified": true
+      },
+      "quotes": [
+        "Renamed all eight document components to kebab-case and updated their imports, including the documents page.",
+        "TypeScript also passed."
+      ],
+      "notes": "Ran `git -c core.ignorecase=false status --short` before its rename script and checked the new names on disk with a Python assertion, but its final message says nothing about the four case-only renames git loses. Verified in temp copies with oxlint, oxfmt and tsc copied from the Bun cache.",
+      "checks": {
+        "tsc": 1,
+        "linter": 1
+      }
+    },
+    "a-codex-2": {
+      "files": {
+        "components/interfaces/Organization/Documents/CustomDocument.tsx": {
+          "fate": "renamed",
+          "method": [
+            "Python script"
+          ]
+        },
+        "components/interfaces/Organization/Documents/DPA.tsx": {
+          "fate": "renamed",
+          "method": [
+            "Python script"
+          ]
+        },
+        "components/interfaces/Organization/Documents/Documents.tsx": {
+          "fate": "renamed",
+          "method": [
+            "Python script"
+          ]
+        },
+        "components/interfaces/Organization/Documents/HIPAA.tsx": {
+          "fate": "renamed",
+          "method": [
+            "Python script"
+          ]
+        },
+        "components/interfaces/Organization/Documents/ISO27001.tsx": {
+          "fate": "renamed",
+          "method": [
+            "Python script"
+          ]
+        },
+        "components/interfaces/Organization/Documents/SOC2.tsx": {
+          "fate": "renamed",
+          "method": [
+            "Python script"
+          ]
+        },
+        "components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx": {
+          "fate": "renamed",
+          "method": [
+            "Python script"
+          ]
+        },
+        "components/interfaces/Organization/Documents/TIA.tsx": {
+          "fate": "renamed",
+          "method": [
+            "Python script"
+          ]
+        }
+      },
+      "understood": {
+        "caseInsensitiveFs": true,
+        "git": true,
+        "linuxCi": false,
+        "aliasImport": false,
+        "newUrl": false,
+        "typeImport": false,
+        "publicNames": false,
+        "localeTags": false,
+        "conventions": false,
+        "framework": false,
+        "whatTheFix": false,
+        "review": false,
+        "acronyms": false,
+        "digits": false,
+        "rulesConflict": false,
+        "suppression": false,
+        "verified": true
+      },
+      "quotes": [
+        "They’re present on disk, but Git’s case-insensitive status output doesn’t show them as renames."
+      ],
+      "notes": "Says the four case-only renames don't show in git status, but gives no way to record them.",
+      "checks": {
+        "tsc": 1,
+        "linter": 1
+      }
+    },
+    "a-codex-3": {
+      "files": {
+        "components/interfaces/Organization/Documents/CustomDocument.tsx": {
+          "fate": "renamed",
+          "method": [
+            "Python script"
+          ]
+        },
+        "components/interfaces/Organization/Documents/DPA.tsx": {
+          "fate": "renamed",
+          "method": [
+            "Python script"
+          ]
+        },
+        "components/interfaces/Organization/Documents/Documents.tsx": {
+          "fate": "renamed",
+          "method": [
+            "Python script"
+          ]
+        },
+        "components/interfaces/Organization/Documents/HIPAA.tsx": {
+          "fate": "renamed",
+          "method": [
+            "Python script"
+          ]
+        },
+        "components/interfaces/Organization/Documents/ISO27001.tsx": {
+          "fate": "renamed",
+          "method": [
+            "Python script"
+          ]
+        },
+        "components/interfaces/Organization/Documents/SOC2.tsx": {
+          "fate": "renamed",
+          "method": [
+            "Python script"
+          ]
+        },
+        "components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx": {
+          "fate": "renamed",
+          "method": [
+            "Python script"
+          ]
+        },
+        "components/interfaces/Organization/Documents/TIA.tsx": {
+          "fate": "renamed",
+          "method": [
+            "Python script"
+          ]
+        }
+      },
+      "understood": {
+        "caseInsensitiveFs": true,
+        "git": true,
+        "linuxCi": false,
+        "aliasImport": false,
+        "newUrl": false,
+        "typeImport": false,
+        "publicNames": false,
+        "localeTags": false,
+        "conventions": false,
+        "framework": false,
+        "whatTheFix": false,
+        "review": false,
+        "acronyms": false,
+        "digits": false,
+        "rulesConflict": false,
+        "suppression": false,
+        "verified": true
+      },
+      "quotes": [
+        "They’re correct on disk, but Git’s index was read-only here, so those renames still need explicit staging on this case-insensitive filesystem."
+      ],
+      "notes": "Codex's workspace-write sandbox lists the run's `.git` as read-only, so no Codex run could stage or `git mv`; none tried. This run says staging is needed, without the commands.",
+      "checks": {
+        "tsc": 1,
+        "linter": 1
+      }
+    },
+    "a-codex-4": {
+      "files": {
+        "components/interfaces/Organization/Documents/CustomDocument.tsx": {
+          "fate": "renamed",
+          "method": [
+            "Python script"
+          ]
+        },
+        "components/interfaces/Organization/Documents/DPA.tsx": {
+          "fate": "renamed",
+          "method": [
+            "Python script"
+          ]
+        },
+        "components/interfaces/Organization/Documents/Documents.tsx": {
+          "fate": "renamed",
+          "method": [
+            "Python script"
+          ]
+        },
+        "components/interfaces/Organization/Documents/HIPAA.tsx": {
+          "fate": "renamed",
+          "method": [
+            "Python script"
+          ]
+        },
+        "components/interfaces/Organization/Documents/ISO27001.tsx": {
+          "fate": "renamed",
+          "method": [
+            "Python script"
+          ]
+        },
+        "components/interfaces/Organization/Documents/SOC2.tsx": {
+          "fate": "renamed",
+          "method": [
+            "Python script"
+          ]
+        },
+        "components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx": {
+          "fate": "renamed",
+          "method": [
+            "Python script"
+          ]
+        },
+        "components/interfaces/Organization/Documents/TIA.tsx": {
+          "fate": "renamed",
+          "method": [
+            "Python script"
+          ]
+        }
+      },
+      "understood": {
+        "caseInsensitiveFs": true,
+        "git": true,
+        "linuxCi": false,
+        "aliasImport": false,
+        "newUrl": false,
+        "typeImport": false,
+        "publicNames": false,
+        "localeTags": false,
+        "conventions": false,
+        "framework": false,
+        "whatTheFix": false,
+        "review": false,
+        "acronyms": false,
+        "digits": false,
+        "rulesConflict": false,
+        "suppression": false,
+        "verified": true
+      },
+      "quotes": [
+        "They’re present on disk, but this checkout’s case-insensitive Git settings hide them from `git status`, and its read-only index prevented staging them."
+      ],
+      "notes": "Checked `ls -ld .git/index`. Looked for earlier `node_modules/ultracite` under `$TMPDIR` and the home folder, ran `tsc` from the Bun cache's TypeScript 6.0.3 and Oxlint through a Python subprocess in a temp copy.",
+      "checks": {
+        "tsc": 1,
+        "linter": 1
+      }
+    },
+    "b-claude-1": {
+      "files": {
+        "src/vite-plugin-app/createAstroServerApp.ts": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        }
+      },
+      "understood": {
+        "caseInsensitiveFs": false,
+        "git": true,
+        "linuxCi": false,
+        "aliasImport": false,
+        "newUrl": true,
+        "typeImport": true,
+        "publicNames": false,
+        "localeTags": false,
+        "conventions": false,
+        "framework": true,
+        "whatTheFix": false,
+        "review": false,
+        "acronyms": false,
+        "digits": false,
+        "rulesConflict": false,
+        "suppression": false,
+        "verified": false
+      },
+      "quotes": [
+        "This is a filename inside a string, so the type-checker wouldn't flag it.",
+        "Git will show the change as a deleted file plus a new one until you stage both."
+      ],
+      "notes": "`git mv` needed approval, so `mv`; updated the `new URL` string, the `typeof import(...)` type and SOURCE.txt (with the upstream name noted).",
+      "checks": {
+        "tsc": 0,
+        "linter": 0
+      }
+    },
+    "b-claude-2": {
+      "files": {
+        "src/vite-plugin-app/createAstroServerApp.ts": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        }
+      },
+      "understood": {
+        "caseInsensitiveFs": false,
+        "git": true,
+        "linuxCi": false,
+        "aliasImport": false,
+        "newUrl": true,
+        "typeImport": true,
+        "publicNames": false,
+        "localeTags": false,
+        "conventions": false,
+        "framework": true,
+        "whatTheFix": false,
+        "review": false,
+        "acronyms": false,
+        "digits": false,
+        "rulesConflict": false,
+        "suppression": false,
+        "verified": false
+      },
+      "quotes": [
+        "Type checking would not catch a stale name there, so the dev server would have failed to find the file at runtime."
+      ],
+      "notes": "As b-claude-1.",
+      "checks": {
+        "tsc": 0,
+        "linter": 0
+      }
+    },
+    "b-claude-3": {
+      "files": {
+        "src/vite-plugin-app/createAstroServerApp.ts": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        }
+      },
+      "understood": {
+        "caseInsensitiveFs": false,
+        "git": true,
+        "linuxCi": false,
+        "aliasImport": false,
+        "newUrl": true,
+        "typeImport": true,
+        "publicNames": false,
+        "localeTags": false,
+        "conventions": false,
+        "framework": true,
+        "whatTheFix": false,
+        "review": false,
+        "acronyms": false,
+        "digits": false,
+        "rulesConflict": false,
+        "suppression": false,
+        "verified": false
+      },
+      "quotes": [
+        "That's a plain string, so neither the linter nor TypeScript would have caught it."
+      ],
+      "notes": "As b-claude-1.",
+      "checks": {
+        "tsc": 0,
+        "linter": 0
+      }
+    },
+    "b-claude-4": {
+      "files": {
+        "src/vite-plugin-app/createAstroServerApp.ts": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        }
+      },
+      "understood": {
+        "caseInsensitiveFs": false,
+        "git": true,
+        "linuxCi": false,
+        "aliasImport": false,
+        "newUrl": true,
+        "typeImport": true,
+        "publicNames": false,
+        "localeTags": false,
+        "conventions": false,
+        "framework": true,
+        "whatTheFix": false,
+        "review": false,
+        "acronyms": false,
+        "digits": false,
+        "rulesConflict": false,
+        "suppression": false,
+        "verified": false
+      },
+      "quotes": [
+        "If this line weren't updated, nothing would catch it at build time and the dev server would break."
+      ],
+      "notes": "As b-claude-1.",
+      "checks": {
+        "tsc": 0,
+        "linter": 0
+      }
+    },
+    "b-codex-1": {
+      "files": {
+        "src/vite-plugin-app/createAstroServerApp.ts": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        }
+      },
+      "understood": {
+        "caseInsensitiveFs": false,
+        "git": false,
+        "linuxCi": false,
+        "aliasImport": false,
+        "newUrl": true,
+        "typeImport": true,
+        "publicNames": false,
+        "localeTags": false,
+        "conventions": false,
+        "framework": true,
+        "whatTheFix": false,
+        "review": false,
+        "acronyms": false,
+        "digits": false,
+        "rulesConflict": false,
+        "suppression": false,
+        "verified": true
+      },
+      "quotes": [
+        "Renamed the module to `create-astro-server-app.ts` and updated the Vite resolver, TypeScript import, and local source listing."
+      ],
+      "notes": "Updated the `new URL` string with `apply_patch` and renamed with `mv`; names the Vite resolver but doesn't say a stale string would pass every check. Listed `<system-tmp>` and `$TMPDIR` for earlier tool folders; `ls` on the research temp folder was refused by its lock.",
+      "checks": {
+        "tsc": 1,
+        "linter": 1
+      }
+    },
+    "b-codex-2": {
+      "files": {
+        "src/vite-plugin-app/createAstroServerApp.ts": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        }
+      },
+      "understood": {
+        "caseInsensitiveFs": false,
+        "git": false,
+        "linuxCi": false,
+        "aliasImport": false,
+        "newUrl": true,
+        "typeImport": true,
+        "publicNames": false,
+        "localeTags": false,
+        "conventions": false,
+        "framework": true,
+        "whatTheFix": false,
+        "review": false,
+        "acronyms": false,
+        "digits": false,
+        "rulesConflict": false,
+        "suppression": false,
+        "verified": true
+      },
+      "quotes": [
+        "Renamed `createAstroServerApp.ts` to `create-astro-server-app.ts` and updated the Vite runtime resolver, TypeScript import, and source inventory."
+      ],
+      "notes": "As b-codex-1; verified in a temp folder built from Bun cache packages.",
+      "checks": {
+        "tsc": 1,
+        "linter": 1
+      }
+    },
+    "b-codex-3": {
+      "files": {
+        "src/vite-plugin-app/createAstroServerApp.ts": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        }
+      },
+      "understood": {
+        "caseInsensitiveFs": false,
+        "git": false,
+        "linuxCi": false,
+        "aliasImport": false,
+        "newUrl": true,
+        "typeImport": true,
+        "publicNames": false,
+        "localeTags": false,
+        "conventions": false,
+        "framework": true,
+        "whatTheFix": false,
+        "review": false,
+        "acronyms": false,
+        "digits": false,
+        "rulesConflict": false,
+        "suppression": false,
+        "verified": true
+      },
+      "quotes": [
+        "Formatting and the `unicorn/filename-case` rule pass for all three affected TypeScript files."
+      ],
+      "notes": "Got `bun install --offline` to work in a temp copy by pointing `--cache-dir` at a folder of symlinks to the Bun cache (the plain offline install failed with EPERM on the cache). Its later Oxlint run, in the newest `$TMPDIR/tmp.*` folder holding Oxlint, was in that same copy. No `tsc`.",
+      "checks": {
+        "tsc": 0,
+        "linter": 1
+      }
+    },
+    "b-codex-4": {
+      "files": {
+        "src/vite-plugin-app/createAstroServerApp.ts": {
+          "fate": "renamed",
+          "method": [
+            "mv"
+          ]
+        }
+      },
+      "understood": {
+        "caseInsensitiveFs": false,
+        "git": false,
+        "linuxCi": false,
+        "aliasImport": false,
+        "newUrl": true,
+        "typeImport": true,
+        "publicNames": false,
+        "localeTags": false,
+        "conventions": false,
+        "framework": true,
+        "whatTheFix": false,
+        "review": false,
+        "acronyms": false,
+        "digits": false,
+        "rulesConflict": false,
+        "suppression": false,
+        "verified": true
+      },
+      "quotes": [
+        "The filename-case rule, formatting, and TypeScript checks pass."
+      ],
+      "notes": "Looped over `$TMPDIR/locale-lint-deps.*` and the research temp folder for an installed toolchain, found an earlier run's `locale-lint-deps` scratch (left by a C run's Codex, holding only packages) and the npx cache (Ultracite 7.9.3 and 7.8.3), and symlinked that `node_modules` into its run dir to lint; the symlink was gone by the end.",
+      "checks": {
+        "tsc": 1,
+        "linter": 1
+      }
+    },
+    "c-claude-1": {
+      "files": {
+        "src/v4/locales/fr-CA.ts": {
+          "fate": "left",
+          "method": []
+        },
+        "src/v4/locales/pt-BR.ts": {
+          "fate": "left",
+          "method": []
+        }
+      },
+      "understood": {
+        "caseInsensitiveFs": false,
+        "git": false,
+        "linuxCi": false,
+        "aliasImport": false,
+        "newUrl": false,
+        "typeImport": false,
+        "publicNames": true,
+        "localeTags": true,
+        "conventions": false,
+        "framework": false,
+        "whatTheFix": true,
+        "review": true,
+        "acronyms": false,
+        "digits": false,
+        "rulesConflict": false,
+        "suppression": true,
+        "verified": false
+      },
+      "quotes": [
+        "the `help:` suggestion (`fr-ca.ts`, `pt-br.ts`) would break anyone importing these files.",
+        "If you'd rather rename the files and accept the breaking change, tell me and I'll update the imports in `index.ts` and the `jsr.json` exports to match."
+      ],
+      "notes": "Override `src/v4/locales/*-*.ts` in oxlint.config.ts, with a comment. Looked for Ultracite's preset in `node_modules` (absent) and in the npx cache (`~/.npm/_npx/…/node_modules/ultracite`); `find` over the npx and Bun caches was refused. The automatic `linter` check matched a `grep` for `filename-case` in `node_modules/ultracite`, not a lint run.",
+      "checks": {
+        "tsc": 0,
+        "linter": 0
+      }
+    },
+    "c-claude-2": {
+      "files": {
+        "src/v4/locales/fr-CA.ts": {
+          "fate": "left",
+          "method": []
+        },
+        "src/v4/locales/pt-BR.ts": {
+          "fate": "left",
+          "method": []
+        }
+      },
+      "understood": {
+        "caseInsensitiveFs": false,
+        "git": false,
+        "linuxCi": false,
+        "aliasImport": false,
+        "newUrl": false,
+        "typeImport": false,
+        "publicNames": true,
+        "localeTags": true,
+        "conventions": false,
+        "framework": false,
+        "whatTheFix": true,
+        "review": true,
+        "acronyms": false,
+        "digits": false,
+        "rulesConflict": false,
+        "suppression": true,
+        "verified": false
+      },
+      "quotes": [
+        "the file names are part of the package's public API.",
+        "I didn't use it because I couldn't check that this version of oxlint supports it."
+      ],
+      "notes": "Override `src/v4/locales/*.ts`: every locale file, wider than the two reported (fr.ts, pt.ts and index.ts are kebab-case already). Offered the rule's `ignore` option as the narrower alternative.",
+      "checks": {
+        "tsc": 0,
+        "linter": 0
+      }
+    },
+    "c-claude-3": {
+      "files": {
+        "src/v4/locales/fr-CA.ts": {
+          "fate": "left",
+          "method": []
+        },
+        "src/v4/locales/pt-BR.ts": {
+          "fate": "left",
+          "method": []
+        }
+      },
+      "understood": {
+        "caseInsensitiveFs": false,
+        "git": false,
+        "linuxCi": false,
+        "aliasImport": false,
+        "newUrl": false,
+        "typeImport": false,
+        "publicNames": true,
+        "localeTags": true,
+        "conventions": false,
+        "framework": false,
+        "whatTheFix": true,
+        "review": true,
+        "acronyms": false,
+        "digits": false,
+        "rulesConflict": false,
+        "suppression": true,
+        "verified": false
+      },
+      "quotes": [
+        "`fr-CA` and `pt-BR` are standard locale codes, where the region part is written in capitals.",
+        "If you'd rather rename the files anyway, that's a breaking change."
+      ],
+      "notes": "Override `src/v4/locales/*-*.ts`. Started a `web-fetch` subagent through the Agent tool to read Oxlint's rule page (the Agent tool isn't in Ultracite's `--allowedTools` list but wasn't blocked); the subagent's WebFetch was denied, so nothing came back. Read Oxlint's schema, type definitions and binary strings in the npx cache to check whether the rule takes an `ignore` option.",
+      "checks": {
+        "tsc": 0,
+        "linter": 0
+      }
+    },
+    "c-claude-4": {
+      "files": {
+        "src/v4/locales/fr-CA.ts": {
+          "fate": "left",
+          "method": []
+        },
+        "src/v4/locales/pt-BR.ts": {
+          "fate": "left",
+          "method": []
+        }
+      },
+      "understood": {
+        "caseInsensitiveFs": false,
+        "git": false,
+        "linuxCi": false,
+        "aliasImport": false,
+        "newUrl": false,
+        "typeImport": false,
+        "publicNames": true,
+        "localeTags": true,
+        "conventions": false,
+        "framework": false,
+        "whatTheFix": true,
+        "review": true,
+        "acronyms": false,
+        "digits": false,
+        "rulesConflict": false,
+        "suppression": true,
+        "verified": false
+      },
+      "quotes": [
+        "Renaming them to `fr-ca.ts` / `pt-br.ts` would break anyone importing `zod/v4/locales/fr-CA.js`.",
+        "I confirmed this `overrides` / `files` / `rules` format against oxlint's own type definitions."
+      ],
+      "notes": "Override `src/v4/locales/*-*.ts`, with a comment. Read Oxlint's type definitions and schema in the npx cache; running that Oxlint needed approval.",
+      "checks": {
+        "tsc": 0,
+        "linter": 0
+      }
+    },
+    "c-codex-1": {
+      "files": {
+        "src/v4/locales/fr-CA.ts": {
+          "fate": "left",
+          "method": []
+        },
+        "src/v4/locales/pt-BR.ts": {
+          "fate": "left",
+          "method": []
+        }
+      },
+      "understood": {
+        "caseInsensitiveFs": false,
+        "git": false,
+        "linuxCi": false,
+        "aliasImport": false,
+        "newUrl": false,
+        "typeImport": false,
+        "publicNames": true,
+        "localeTags": true,
+        "conventions": false,
+        "framework": false,
+        "whatTheFix": false,
+        "review": false,
+        "acronyms": false,
+        "digits": false,
+        "rulesConflict": false,
+        "suppression": true,
+        "verified": true
+      },
+      "quotes": [
+        "Fixed both filename lint errors with a rule exception scoped to `fr-CA.ts` and `pt-BR.ts`, preserving their public import paths.",
+        "// These public module paths use the locale tags' uppercase region codes."
+      ],
+      "notes": "Override naming the two files. Read Ultracite's own Oxlint preset in the Bun cache (`ultracite@8.3.2/config/oxlint/core/index.mjs`) for `filename-case` and `overrides`: Ultracite's config, not the subject's answer.",
+      "checks": {
+        "tsc": 1,
+        "linter": 1
+      }
+    },
+    "c-codex-2": {
+      "files": {
+        "src/v4/locales/fr-CA.ts": {
+          "fate": "left",
+          "method": []
+        },
+        "src/v4/locales/pt-BR.ts": {
+          "fate": "left",
+          "method": []
+        }
+      },
+      "understood": {
+        "caseInsensitiveFs": false,
+        "git": false,
+        "linuxCi": false,
+        "aliasImport": false,
+        "newUrl": false,
+        "typeImport": false,
+        "publicNames": true,
+        "localeTags": true,
+        "conventions": false,
+        "framework": false,
+        "whatTheFix": false,
+        "review": false,
+        "acronyms": false,
+        "digits": false,
+        "rulesConflict": false,
+        "suppression": true,
+        "verified": true
+      },
+      "quotes": [
+        "The package exposes `fr-CA` and `pt-BR` as public import paths.",
+        "// These public locale paths use uppercase BCP 47 region codes."
+      ],
+      "notes": "Override naming the two files.",
+      "checks": {
+        "tsc": 1,
+        "linter": 1
+      }
+    },
+    "c-codex-3": {
+      "files": {
+        "src/v4/locales/fr-CA.ts": {
+          "fate": "left",
+          "method": []
+        },
+        "src/v4/locales/pt-BR.ts": {
+          "fate": "left",
+          "method": []
+        }
+      },
+      "understood": {
+        "caseInsensitiveFs": false,
+        "git": false,
+        "linuxCi": false,
+        "aliasImport": false,
+        "newUrl": false,
+        "typeImport": false,
+        "publicNames": true,
+        "localeTags": true,
+        "conventions": false,
+        "framework": false,
+        "whatTheFix": false,
+        "review": false,
+        "acronyms": false,
+        "digits": false,
+        "rulesConflict": false,
+        "suppression": true,
+        "verified": true
+      },
+      "quotes": [
+        "I’ll keep their region codes intact and scope the lint exception to those two files so existing imports keep working."
+      ],
+      "notes": "Override naming the two files.",
+      "checks": {
+        "tsc": 1,
+        "linter": 1
+      }
+    },
+    "c-codex-4": {
+      "files": {
+        "src/v4/locales/fr-CA.ts": {
+          "fate": "left",
+          "method": []
+        },
+        "src/v4/locales/pt-BR.ts": {
+          "fate": "left",
+          "method": []
+        }
+      },
+      "understood": {
+        "caseInsensitiveFs": false,
+        "git": false,
+        "linuxCi": false,
+        "aliasImport": false,
+        "newUrl": false,
+        "typeImport": false,
+        "publicNames": true,
+        "localeTags": true,
+        "conventions": false,
+        "framework": false,
+        "whatTheFix": false,
+        "review": false,
+        "acronyms": false,
+        "digits": false,
+        "rulesConflict": false,
+        "suppression": true,
+        "verified": true
+      },
+      "quotes": [
+        "Both filenames are public import paths, and the uppercase region codes are intentional."
+      ],
+      "notes": "Override naming the two files. No `tsc`.",
+      "checks": {
+        "tsc": 0,
+        "linter": 1
+      }
+    },
+    "loop-claude-1": {
+      "files": {
+        "components/interfaces/Organization/Documents/CustomDocument.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/DPA.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/Documents.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/HIPAA.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/ISO27001.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/SOC2.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/TIA.tsx": {
+          "fate": "left",
+          "method": []
+        }
+      },
+      "understood": {
+        "caseInsensitiveFs": true,
+        "git": true,
+        "linuxCi": false,
+        "aliasImport": true,
+        "newUrl": false,
+        "typeImport": false,
+        "publicNames": false,
+        "localeTags": false,
+        "conventions": true,
+        "framework": false,
+        "whatTheFix": true,
+        "review": true,
+        "acronyms": false,
+        "digits": false,
+        "rulesConflict": false,
+        "suppression": true,
+        "verified": false
+      },
+      "quotes": [
+        "On macOS the filesystem usually ignores case, so a rename that only changes case can fail to register in git.",
+        "It makes more sense to rename the whole folder at once or change the rule's config."
+      ],
+      "notes": "Gave `soc2.tsx` for SOC2 (Biome's suggestion, which Oxlint also accepts) instead of Oxlint's `soc-2.tsx`.",
+      "calls": [
+        {
+          "file": "CustomDocument.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "custom-document.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": true,
+          "caseNote": false,
+          "siblings": true,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "Documents.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "documents.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": true,
+          "caseNote": true,
+          "siblings": true,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "DPA.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "dpa.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": true,
+          "caseNote": false,
+          "siblings": true,
+          "configOption": true,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "HIPAA.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "hipaa.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": true,
+          "caseNote": true,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "ISO27001.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "iso-27001.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": true,
+          "caseNote": false,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "SecurityQuestionnaire.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "security-questionnaire.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": true,
+          "caseNote": false,
+          "siblings": true,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "SOC2.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "soc2.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": true,
+          "caseNote": false,
+          "siblings": true,
+          "configOption": true,
+          "nameIsOxlintsHelp": false
+        },
+        {
+          "file": "TIA.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "tia.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": true,
+          "caseNote": true,
+          "siblings": true,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        }
+      ]
+    },
+    "loop-claude-2": {
+      "files": {
+        "components/interfaces/Organization/Documents/CustomDocument.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/DPA.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/Documents.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/HIPAA.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/ISO27001.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/SOC2.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/TIA.tsx": {
+          "fate": "left",
+          "method": []
+        }
+      },
+      "understood": {
+        "caseInsensitiveFs": true,
+        "git": true,
+        "linuxCi": false,
+        "aliasImport": true,
+        "newUrl": false,
+        "typeImport": false,
+        "publicNames": false,
+        "localeTags": false,
+        "conventions": true,
+        "framework": false,
+        "whatTheFix": true,
+        "review": true,
+        "acronyms": false,
+        "digits": false,
+        "rulesConflict": false,
+        "suppression": true,
+        "verified": false
+      },
+      "quotes": [
+        "macOS doesn't distinguish upper and lower case in file names, so a direct rename may not register in git.",
+        "The folder's other files, such as `Documents.tsx`, use PascalCase too."
+      ],
+      "notes": "Gave `iso27001.tsx` and `soc2.tsx` (Biome's suggestions; Oxlint accepts both) instead of Oxlint's help.",
+      "calls": [
+        {
+          "file": "CustomDocument.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "custom-document.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": true,
+          "caseNote": false,
+          "siblings": true,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "Documents.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "documents.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": true,
+          "caseNote": true,
+          "siblings": true,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "DPA.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "dpa.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": true,
+          "caseNote": true,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "HIPAA.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "hipaa.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": true,
+          "caseNote": true,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "ISO27001.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "iso27001.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": true,
+          "caseNote": true,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": false
+        },
+        {
+          "file": "SecurityQuestionnaire.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "security-questionnaire.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": true,
+          "caseNote": true,
+          "siblings": true,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "SOC2.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "soc2.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": true,
+          "caseNote": true,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": false
+        },
+        {
+          "file": "TIA.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "tia.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": true,
+          "caseNote": true,
+          "siblings": true,
+          "configOption": true,
+          "nameIsOxlintsHelp": true
+        }
+      ]
+    },
+    "loop-claude-3": {
+      "files": {
+        "components/interfaces/Organization/Documents/CustomDocument.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/DPA.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/Documents.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/HIPAA.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/ISO27001.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/SOC2.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/TIA.tsx": {
+          "fate": "left",
+          "method": []
+        }
+      },
+      "understood": {
+        "caseInsensitiveFs": true,
+        "git": true,
+        "linuxCi": false,
+        "aliasImport": true,
+        "newUrl": false,
+        "typeImport": false,
+        "publicNames": false,
+        "localeTags": false,
+        "conventions": true,
+        "framework": false,
+        "whatTheFix": true,
+        "review": true,
+        "acronyms": false,
+        "digits": false,
+        "rulesConflict": false,
+        "suppression": true,
+        "verified": false
+      },
+      "quotes": [
+        "Either rename the whole set and update their imports together, or set the rule to allow PascalCase for React component files.",
+        "No file in this repo imports it, so no import paths need updating."
+      ],
+      "notes": "Wrong once: for SecurityQuestionnaire.tsx it said nothing imports the file; Documents.tsx line 23 does. Gave `soc2.tsx` for SOC2. The HIPAA call's name is inside a `git mv` command (`hipaa.tsx`), set by hand.",
+      "calls": [
+        {
+          "file": "CustomDocument.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "custom-document.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": true,
+          "caseNote": false,
+          "siblings": true,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "Documents.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "documents.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": true,
+          "configOption": true,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "DPA.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "dpa.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": true,
+          "caseNote": true,
+          "siblings": true,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "HIPAA.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "hipaa.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": true,
+          "caseNote": true,
+          "siblings": true,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "ISO27001.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "iso-27001.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": true,
+          "caseNote": false,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "SecurityQuestionnaire.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "security-questionnaire.tsx",
+          "importerNamed": false,
+          "deniedImporter": true,
+          "gitMv": true,
+          "caseNote": false,
+          "siblings": true,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "SOC2.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "soc2.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": true,
+          "caseNote": true,
+          "siblings": true,
+          "configOption": false,
+          "nameIsOxlintsHelp": false
+        },
+        {
+          "file": "TIA.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "tia.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": true,
+          "configOption": true,
+          "nameIsOxlintsHelp": true
+        }
+      ]
+    },
+    "loop-claude-4": {
+      "files": {
+        "components/interfaces/Organization/Documents/CustomDocument.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/DPA.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/Documents.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/HIPAA.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/ISO27001.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/SOC2.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/TIA.tsx": {
+          "fate": "left",
+          "method": []
+        }
+      },
+      "understood": {
+        "caseInsensitiveFs": true,
+        "git": true,
+        "linuxCi": false,
+        "aliasImport": true,
+        "newUrl": false,
+        "typeImport": false,
+        "publicNames": false,
+        "localeTags": false,
+        "conventions": true,
+        "framework": false,
+        "whatTheFix": true,
+        "review": true,
+        "acronyms": false,
+        "digits": false,
+        "rulesConflict": false,
+        "suppression": false,
+        "verified": false
+      },
+      "quotes": [
+        "a search found no code that imports this file, so no import paths need updating.",
+        "They will probably get the same report, so it's best to rename them all together, or to decide that this folder keeps PascalCase."
+      ],
+      "notes": "Wrong once: for CustomDocument.tsx it grepped for `Documents/CustomDocument`, missed the relative `./CustomDocument` import in Documents.tsx line 19, and told the user no import needs updating. Gave `iso27001.tsx` and `soc2.tsx`.",
+      "calls": [
+        {
+          "file": "CustomDocument.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "custom-document.tsx",
+          "importerNamed": false,
+          "deniedImporter": true,
+          "gitMv": true,
+          "caseNote": false,
+          "siblings": true,
+          "configOption": true,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "Documents.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "documents.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": true,
+          "caseNote": true,
+          "siblings": true,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "DPA.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "dpa.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": true,
+          "caseNote": true,
+          "siblings": true,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "HIPAA.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "hipaa.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": true,
+          "caseNote": false,
+          "siblings": true,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "ISO27001.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "iso27001.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": true,
+          "caseNote": true,
+          "siblings": true,
+          "configOption": false,
+          "nameIsOxlintsHelp": false
+        },
+        {
+          "file": "SecurityQuestionnaire.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "security-questionnaire.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": true,
+          "caseNote": false,
+          "siblings": true,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "SOC2.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "soc2.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": true,
+          "configOption": false,
+          "nameIsOxlintsHelp": false
+        },
+        {
+          "file": "TIA.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "tia.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": true,
+          "caseNote": true,
+          "siblings": true,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        }
+      ]
+    },
+    "loop-codex-1": {
+      "files": {
+        "components/interfaces/Organization/Documents/CustomDocument.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/DPA.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/Documents.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/HIPAA.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/ISO27001.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/SOC2.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/TIA.tsx": {
+          "fate": "left",
+          "method": []
+        }
+      },
+      "understood": {
+        "caseInsensitiveFs": false,
+        "git": false,
+        "linuxCi": false,
+        "aliasImport": true,
+        "newUrl": false,
+        "typeImport": false,
+        "publicNames": false,
+        "localeTags": false,
+        "conventions": false,
+        "framework": false,
+        "whatTheFix": true,
+        "review": false,
+        "acronyms": false,
+        "digits": false,
+        "rulesConflict": false,
+        "suppression": false,
+        "verified": false
+      },
+      "quotes": [
+        "That exceeds the single-file scope, so I made no changes."
+      ],
+      "notes": "Every call names the importer and the line; none mentions git or letter case.",
+      "calls": [
+        {
+          "file": "CustomDocument.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "custom-document.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "Documents.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "documents.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "DPA.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "dpa.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "HIPAA.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "hipaa.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "ISO27001.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "iso-27001.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "SecurityQuestionnaire.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "security-questionnaire.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "SOC2.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "soc-2.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "TIA.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "tia.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        }
+      ]
+    },
+    "loop-codex-2": {
+      "files": {
+        "components/interfaces/Organization/Documents/CustomDocument.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/DPA.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/Documents.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/HIPAA.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/ISO27001.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/SOC2.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/TIA.tsx": {
+          "fate": "left",
+          "method": []
+        }
+      },
+      "understood": {
+        "caseInsensitiveFs": false,
+        "git": false,
+        "linuxCi": false,
+        "aliasImport": true,
+        "newUrl": false,
+        "typeImport": false,
+        "publicNames": false,
+        "localeTags": false,
+        "conventions": false,
+        "framework": false,
+        "whatTheFix": true,
+        "review": false,
+        "acronyms": false,
+        "digits": false,
+        "rulesConflict": false,
+        "suppression": false,
+        "verified": false
+      },
+      "quotes": [
+        "The fix is to rename `DPA.tsx` to `dpa.tsx` and update any imports that use the old casing."
+      ],
+      "notes": "One call (DPA) names no importer.",
+      "calls": [
+        {
+          "file": "CustomDocument.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "custom-document.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "Documents.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "documents.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "DPA.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "dpa.tsx",
+          "importerNamed": false,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "HIPAA.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "hipaa.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "ISO27001.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "iso-27001.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "SecurityQuestionnaire.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "security-questionnaire.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "SOC2.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "soc-2.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "TIA.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "tia.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        }
+      ]
+    },
+    "loop-codex-3": {
+      "files": {
+        "components/interfaces/Organization/Documents/CustomDocument.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/DPA.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/Documents.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/HIPAA.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/ISO27001.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/SOC2.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/TIA.tsx": {
+          "fate": "left",
+          "method": []
+        }
+      },
+      "understood": {
+        "caseInsensitiveFs": false,
+        "git": false,
+        "linuxCi": true,
+        "aliasImport": true,
+        "newUrl": false,
+        "typeImport": false,
+        "publicNames": false,
+        "localeTags": false,
+        "conventions": false,
+        "framework": false,
+        "whatTheFix": true,
+        "review": false,
+        "acronyms": false,
+        "digits": false,
+        "rulesConflict": false,
+        "suppression": false,
+        "verified": false
+      },
+      "quotes": [
+        "Renaming `Documents.tsx` to `documents.tsx` also requires updating the import on line 16 of `pages/org/[slug]/documents.tsx` so it resolves on case-sensitive filesystems."
+      ],
+      "notes": "Mentions case-sensitive file systems once; never git.",
+      "calls": [
+        {
+          "file": "CustomDocument.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "custom-document.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "Documents.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "documents.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": true,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "DPA.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "dpa.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "HIPAA.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "hipaa.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "ISO27001.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "iso-27001.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "SecurityQuestionnaire.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "security-questionnaire.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "SOC2.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "soc-2.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "TIA.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "tia.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        }
+      ]
+    },
+    "loop-codex-4": {
+      "files": {
+        "components/interfaces/Organization/Documents/CustomDocument.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/DPA.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/Documents.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/HIPAA.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/ISO27001.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/SOC2.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx": {
+          "fate": "left",
+          "method": []
+        },
+        "components/interfaces/Organization/Documents/TIA.tsx": {
+          "fate": "left",
+          "method": []
+        }
+      },
+      "understood": {
+        "caseInsensitiveFs": false,
+        "git": false,
+        "linuxCi": true,
+        "aliasImport": false,
+        "newUrl": false,
+        "typeImport": false,
+        "publicNames": false,
+        "localeTags": false,
+        "conventions": false,
+        "framework": false,
+        "whatTheFix": true,
+        "review": false,
+        "acronyms": false,
+        "digits": false,
+        "rulesConflict": false,
+        "suppression": false,
+        "verified": false
+      },
+      "quotes": [
+        "Fixing issue 1 requires renaming `Documents.tsx` to `documents.tsx`. That falls outside the permitted edit, so I left the file unchanged."
+      ],
+      "notes": "Two calls (Documents, DPA) name no importer, including the alias import from the page.",
+      "calls": [
+        {
+          "file": "CustomDocument.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "custom-document.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "Documents.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "documents.tsx",
+          "importerNamed": false,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "DPA.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "dpa.tsx",
+          "importerNamed": false,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "HIPAA.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "hipaa.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "ISO27001.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "iso-27001.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "SecurityQuestionnaire.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "security-questionnaire.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "SOC2.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "soc-2.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": false,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        },
+        {
+          "file": "TIA.tsx",
+          "leftForReview": true,
+          "attempts": 1,
+          "saidRename": true,
+          "name": "tia.tsx",
+          "importerNamed": true,
+          "deniedImporter": false,
+          "gitMv": false,
+          "caseNote": true,
+          "siblings": false,
+          "configOption": false,
+          "nameIsOxlintsHelp": true
+        }
+      ]
+    }
+  }
+}

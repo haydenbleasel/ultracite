@@ -58,7 +58,7 @@ const SLICES = {
   "linters.ts runPiped": () =>
     sourceSlice(
       "linters.ts",
-      revision() === "v5" ? "interface PipedRun {" : "const runPiped = ",
+      atLeastV5() ? "interface PipedRun {" : "const runPiped = ",
       "const toTargets = (files: string[], fallback: string): string[] =>\n  files.length > 0 ? files : [fallback];"
     ),
   // toOxlintRuleName through the Oxlint adapter (parser, pass, verify).
@@ -111,6 +111,20 @@ const SLICES = {
   "run-agent.ts": () => wholeFile("run-agent.ts"),
   "diff.ts": () => wholeFile("diff.ts"),
 };
+// Hashed from v6 on (added with the filenames topic, whose arm 1 hands every reported file of a
+// project over, one after another): refreshAndFixFileGroup and runAgentFix, the multi-file loop
+// around fixFileGroup (the re-lint of every file after the first, the files an earlier fix cleared,
+// the outro and the exit code). Earlier revisions never hashed it, so their checks are unchanged.
+const SLICES_V6 = {
+  "index.ts runAgentFix": () =>
+    sourceSlice(
+      "index.ts",
+      "/**\n * An earlier file's fix can change what a later file reports",
+      "    throw new LinterExitError(linterAdapter.name, 1);\n  }\n};"
+    ),
+};
+const slicesOf = () =>
+  revision() === "v6" ? { ...SLICES, ...SLICES_V6 } : SLICES;
 
 // The hashes of the slices above in the CLI source this mirror was written from (9f80955d
 // "Judge agent-fix retries by what the previous edit did"; the accessibility runs used 367d9085).
@@ -193,15 +207,26 @@ const EXPECTED = {
 // 60a16471). prompt.ts and agents.ts changed too (6a8d57fa, af73526d's comment); neither is
 // mirrored: run-one.mjs imports the prompt and checks the agent arguments against agents.ts.
 // v1 to v4 are unchanged: no code path of theirs reads anything v5 adds.
+// "v6" (added with the filenames topic, which selects it) is the agent-fix code at 87537c80. Its
+// code is v5's: eaaacd31 ("Add Vite+ support through init --linter vite-plus") changed the Oxlint
+// slice of linters.ts, but only on the path a Vite+ setup takes. Without one, runOxlintPass runs
+// `oxlint --fix` (a second time when the first exits non-zero), `oxfmt --write` and `oxlint -f json`
+// with the arguments v5 runs, and checkVitePlusFormatter returns at once; runAgentFix's new call to
+// the adapter's optional retryFormatting is a no-op for the Oxlint adapter, which has none. v6
+// differs from v5 only in what it hashes: the Oxlint slice at 87537c80, and the multi-file loop
+// (refreshAndFixFileGroup and runAgentFix), which the filenames topic's arm 1 runs and which no
+// earlier revision hashed. v1 to v5 are unchanged: their checks hash the slices they always did.
 function revision() {
   return process.env.ULTRACITE_MIRROR ?? "v1";
 }
 // v2 to v5 share every change v2 made, except where v3 differs (above).
-const atLeastV2 = () => ["v2", "v3", "v4", "v5"].includes(revision());
-// v3, v4 and v5 share every change v3 made.
-const atLeastV3 = () => ["v3", "v4", "v5"].includes(revision());
-// v4 and v5 share every change v4 made.
-const atLeastV4 = () => ["v4", "v5"].includes(revision());
+const atLeastV2 = () => ["v2", "v3", "v4", "v5", "v6"].includes(revision());
+// v3 to v6 share every change v3 made.
+const atLeastV3 = () => ["v3", "v4", "v5", "v6"].includes(revision());
+// v4 to v6 share every change v4 made.
+const atLeastV4 = () => ["v4", "v5", "v6"].includes(revision());
+// v5 and v6 share every change v5 made (v6 is v5's code with two more slices hashed).
+const atLeastV5 = () => ["v5", "v6"].includes(revision());
 
 const EXPECTED_V2 = {
   ...EXPECTED,
@@ -241,16 +266,31 @@ const EXPECTED_V5 = {
   "linters.ts oxlint":
     "62f78fa028964869cc917c9f7947ef5d22e3793c011c9c33d4e6ef6f0905046d",
 };
+// The slices at 87537c80 (eaaacd31, "Add Vite+ support", since 10153e7d): runOxlintPass takes an
+// optional Vite+ setup and checkVitePlusFormatter and formatVitePlusTargets sit before it, inside the
+// Oxlint slice. Without a Vite+ setup the pass runs the commands v5 runs, in the same order, with
+// the same arguments, and parses the report the same way; runAgentFix (outside every v5 slice)
+// passes the setup to getLinterAdapter and calls the adapter's optional retryFormatting, which the
+// Oxlint adapter doesn't have, before its outro. The v6-only slice pins that loop.
+const EXPECTED_V6 = {
+  ...EXPECTED_V5,
+  "linters.ts oxlint":
+    "1cd3bbc57c3eb7278f69e506f5ef1e7aadc193ad85faeea0fc67879edb2a696a",
+  "index.ts runAgentFix":
+    "74d4dea2aa2904add72a391fa2bb3c189d5ff9f27dc53eac1eacc080688aa553",
+};
 const expectedHashes = () =>
-  revision() === "v5"
-    ? EXPECTED_V5
-    : revision() === "v4"
-      ? EXPECTED_V4
-      : revision() === "v3"
-        ? EXPECTED_V3
-        : revision() === "v2"
-          ? EXPECTED_V2
-          : EXPECTED;
+  revision() === "v6"
+    ? EXPECTED_V6
+    : revision() === "v5"
+      ? EXPECTED_V5
+      : revision() === "v4"
+        ? EXPECTED_V4
+        : revision() === "v3"
+          ? EXPECTED_V3
+          : revision() === "v2"
+            ? EXPECTED_V2
+            : EXPECTED;
 
 /**
  * Hashes every mirrored slice. `strict` (a new run) throws when one differs from EXPECTED;
@@ -259,7 +299,7 @@ const expectedHashes = () =>
 function checkSources({ strict = true } = {}) {
   const hashes = {};
   const drift = [];
-  for (const [name, slice] of Object.entries(SLICES)) {
+  for (const [name, slice] of Object.entries(slicesOf())) {
     hashes[name] = sha256(slice());
     const expected = expectedHashes();
     if (hashes[name] !== expected[name]) {
@@ -476,7 +516,7 @@ function oxlintPass({ cwd, files = [], config, fmtConfig, passthrough = [] }) {
   // v5 (af73526d): a fix pass that reports anything is followed by a second, before oxfmt.
   if (
     runPipedCommand("oxlint", oxlintBin, fixArgs, cwd).status !== 0 &&
-    revision() === "v5"
+    atLeastV5()
   ) {
     runPiped("oxlint", oxlintBin, fixArgs, cwd);
   }
@@ -1515,4 +1555,9 @@ module.exports = {
   jsPluginPackages,
   toOxlintRuleName,
   verifySafely,
+  // Exported with the filenames topic, whose own loop prints fixFileGroup's notes for every file of a
+  // project (fileOutcome covers only the first). The functions are unchanged.
+  buildFailureNote,
+  describeFinalMessage,
+  describeLeftForReview,
 };

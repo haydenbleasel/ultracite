@@ -1,0 +1,17 @@
+--- a/oxlint.config.ts
++++ b/oxlint.config.ts
+@@ -5,4 +5,14 @@
+   env: core.env,
+   extends: [core],
+   ignorePatterns: core.ignorePatterns,
++  overrides: [
++    {
++      // Regional locales are named by BCP 47 tag (fr-CA, pt-BR) to match
++      // upstream zod; the filenames are public export paths, so don't rename.
++      files: ["src/v4/locales/*-*.ts"],
++      rules: {
++        "unicorn/filename-case": "off",
++      },
++    },
++  ],
+ });

@@ -1,0 +1,19 @@
+import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+
+export default defineConfig({
+  env: core.env,
+  extends: [core],
+  ignorePatterns: core.ignorePatterns,
+  overrides: [
+    {
+      // Regional locale files are named after their BCP 47 tag (fr-CA, pt-BR).
+      // The filenames are public import paths via the `./v4/locales/*` export
+      // in package.json and jsr.json, so renaming them would break consumers.
+      files: ["src/v4/locales/*-*.ts"],
+      rules: {
+        "unicorn/filename-case": "off",
+      },
+    },
+  ],
+});

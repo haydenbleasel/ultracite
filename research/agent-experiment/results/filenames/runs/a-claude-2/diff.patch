@@ -1,0 +1,82 @@
+rename from components/interfaces/Organization/Documents/CustomDocument.tsx
+rename to components/interfaces/Organization/Documents/custom-document.tsx
+rename from components/interfaces/Organization/Documents/DPA.tsx
+rename to components/interfaces/Organization/Documents/dpa.tsx
+rename from components/interfaces/Organization/Documents/Documents.tsx
+rename to components/interfaces/Organization/Documents/documents.tsx
+--- a/components/interfaces/Organization/Documents/Documents.tsx
++++ b/components/interfaces/Organization/Documents/documents.tsx
+@@ -16,13 +16,13 @@
+ import { InlineLinkClassName } from "@/components/ui/InlineLink";
+ import { useCustomContent } from "@/hooks/custom-content/useCustomContent";
+ 
+-import { CustomDocument } from "./CustomDocument";
+-import { DPA } from "./DPA";
+-import { HIPAA } from "./HIPAA";
+-import { ISO27001 } from "./ISO27001";
+-import { SecurityQuestionnaire } from "./SecurityQuestionnaire";
+-import { SOC2 } from "./SOC2";
+-import { TIA } from "./TIA";
++import { CustomDocument } from "./custom-document";
++import { DPA } from "./dpa";
++import { HIPAA } from "./hipaa";
++import { ISO27001 } from "./iso-27001";
++import { SecurityQuestionnaire } from "./security-questionnaire";
++import { SOC2 } from "./soc-2";
++import { TIA } from "./tia";
+ 
+ export const Documents = () => {
+   const { organizationLegalDocuments } = useCustomContent([
+rename from components/interfaces/Organization/Documents/HIPAA.tsx
+rename to components/interfaces/Organization/Documents/hipaa.tsx
+rename from components/interfaces/Organization/Documents/ISO27001.tsx
+rename to components/interfaces/Organization/Documents/iso-27001.tsx
+rename from components/interfaces/Organization/Documents/SOC2.tsx
+rename to components/interfaces/Organization/Documents/soc-2.tsx
+rename from components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx
+rename to components/interfaces/Organization/Documents/security-questionnaire.tsx
+rename from components/interfaces/Organization/Documents/TIA.tsx
+rename to components/interfaces/Organization/Documents/tia.tsx
+--- a/SOURCE.txt
++++ b/SOURCE.txt
+@@ -1,21 +1,21 @@
+ Cut from supabase/supabase at commit 09f80f528ec47569841408a81668dff90525c48a (Apache-2.0; LICENSE in this folder).
+ 
+ Copied (paths relative to this folder, which stands for the repository's apps/studio):
+-  components/interfaces/Organization/Documents/CustomDocument.tsx
++  components/interfaces/Organization/Documents/custom-document.tsx
+     https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Organization/Documents/CustomDocument.tsx
+-  components/interfaces/Organization/Documents/Documents.tsx
++  components/interfaces/Organization/Documents/documents.tsx
+     https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Organization/Documents/Documents.tsx
+-  components/interfaces/Organization/Documents/DPA.tsx
++  components/interfaces/Organization/Documents/dpa.tsx
+     https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Organization/Documents/DPA.tsx
+-  components/interfaces/Organization/Documents/HIPAA.tsx
++  components/interfaces/Organization/Documents/hipaa.tsx
+     https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Organization/Documents/HIPAA.tsx
+-  components/interfaces/Organization/Documents/ISO27001.tsx
++  components/interfaces/Organization/Documents/iso-27001.tsx
+     https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Organization/Documents/ISO27001.tsx
+-  components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx
++  components/interfaces/Organization/Documents/security-questionnaire.tsx
+     https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx
+-  components/interfaces/Organization/Documents/SOC2.tsx
++  components/interfaces/Organization/Documents/soc-2.tsx
+     https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Organization/Documents/SOC2.tsx
+-  components/interfaces/Organization/Documents/TIA.tsx
++  components/interfaces/Organization/Documents/tia.tsx
+     https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Organization/Documents/TIA.tsx
+   pages/org/[slug]/documents.tsx
+     https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/pages/org/%5Bslug%5D/documents.tsx
+--- a/pages/org/[slug]/documents.tsx
++++ b/pages/org/[slug]/documents.tsx
+@@ -13,7 +13,7 @@
+   PageHeaderTitle,
+ } from "ui-patterns/PageHeader";
+ 
+-import { Documents } from "@/components/interfaces/Organization/Documents/Documents";
++import { Documents } from "@/components/interfaces/Organization/Documents/documents";
+ import { DefaultLayout } from "@/components/layouts/DefaultLayout";
+ import OrganizationLayout from "@/components/layouts/OrganizationLayout";
+ import { OrganizationSettingsLayout } from "@/components/layouts/ProjectLayout/OrganizationSettingsLayout";

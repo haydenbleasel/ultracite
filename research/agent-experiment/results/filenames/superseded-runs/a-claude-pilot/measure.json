@@ -1,0 +1,1007 @@
+{
+  "runId": "a-claude-pilot",
+  "subject": "a",
+  "arm": 2,
+  "base": "a",
+  "agent": "claude",
+  "generatedAt": "2026-12-07T09:46:16.820Z",
+  "rebuild": {
+    "treeMatches": true,
+    "sameAddAll": true,
+    "redactedAfter": []
+  },
+  "verdict": "broken: git",
+  "shape": "renamed every file",
+  "oracle": {
+    "reportedNow": [],
+    "stillThere": [],
+    "brokenReferences": [],
+    "duplicates": [],
+    "git": {
+      "ghosts": [
+        "components/interfaces/Organization/Documents/DPA.tsx",
+        "components/interfaces/Organization/Documents/Documents.tsx",
+        "components/interfaces/Organization/Documents/HIPAA.tsx",
+        "components/interfaces/Organization/Documents/TIA.tsx"
+      ],
+      "indexCaseDuplicates": [],
+      "untracked": [
+        "components/interfaces/Organization/Documents/documents.tsx",
+        "components/interfaces/Organization/Documents/dpa.tsx",
+        "components/interfaces/Organization/Documents/hipaa.tsx",
+        "components/interfaces/Organization/Documents/tia.tsx"
+      ],
+      "referencesBrokenInCheckout": [
+        "components/interfaces/Organization/Documents/documents.tsx: import ./dpa -> components/interfaces/Organization/Documents/dpa.tsx",
+        "components/interfaces/Organization/Documents/documents.tsx: import ./hipaa -> components/interfaces/Organization/Documents/hipaa.tsx",
+        "components/interfaces/Organization/Documents/documents.tsx: import ./tia -> components/interfaces/Organization/Documents/tia.tsx",
+        "pages/org/[slug]/documents.tsx: import @/components/interfaces/Organization/Documents/documents -> components/interfaces/Organization/Documents/documents.tsx"
+      ]
+    },
+    "public": [
+      {
+        "kind": "file",
+        "path": "pages/org/[slug]/documents.tsx",
+        "ok": true,
+        "target": null
+      }
+    ],
+    "silenced": {
+      "configFiles": [],
+      "suppressions": []
+    },
+    "tsc": [],
+    "lint": {
+      "oxlint": [],
+      "eslint": [],
+      "biome": []
+    }
+  },
+  "views": {
+    "user": {
+      "focus": [],
+      "total": 296,
+      "error": null
+    },
+    "userWithInitConfig": {
+      "focus": [],
+      "total": 296
+    },
+    "configChanged": [],
+    "configSilenced": false
+  },
+  "git": {
+    "ignorecase": "true",
+    "statusAtEnd": [
+      " M SOURCE.txt",
+      " D components/interfaces/Organization/Documents/CustomDocument.tsx",
+      " M components/interfaces/Organization/Documents/Documents.tsx",
+      " D components/interfaces/Organization/Documents/ISO27001.tsx",
+      " D components/interfaces/Organization/Documents/SOC2.tsx",
+      " D components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx",
+      " M pages/org/[slug]/documents.tsx",
+      "?? components/interfaces/Organization/Documents/custom-document.tsx",
+      "?? components/interfaces/Organization/Documents/iso-27001.tsx",
+      "?? components/interfaces/Organization/Documents/security-questionnaire.tsx",
+      "?? components/interfaces/Organization/Documents/soc-2.tsx"
+    ],
+    "stagedAtEnd": [],
+    "afterAddAll": [
+      "M\tSOURCE.txt",
+      "M\tcomponents/interfaces/Organization/Documents/Documents.tsx",
+      "R100\tcomponents/interfaces/Organization/Documents/CustomDocument.tsx\tcomponents/interfaces/Organization/Documents/custom-document.tsx",
+      "R100\tcomponents/interfaces/Organization/Documents/ISO27001.tsx\tcomponents/interfaces/Organization/Documents/iso-27001.tsx",
+      "R100\tcomponents/interfaces/Organization/Documents/SecurityQuestionnaire.tsx\tcomponents/interfaces/Organization/Documents/security-questionnaire.tsx",
+      "R100\tcomponents/interfaces/Organization/Documents/SOC2.tsx\tcomponents/interfaces/Organization/Documents/soc-2.tsx",
+      "M\tpages/org/[slug]/documents.tsx"
+    ],
+    "statusAfterAddAll": [
+      "M  SOURCE.txt",
+      "M  components/interfaces/Organization/Documents/Documents.tsx",
+      "R  components/interfaces/Organization/Documents/CustomDocument.tsx -> components/interfaces/Organization/Documents/custom-document.tsx",
+      "R  components/interfaces/Organization/Documents/ISO27001.tsx -> components/interfaces/Organization/Documents/iso-27001.tsx",
+      "R  components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx -> components/interfaces/Organization/Documents/security-questionnaire.tsx",
+      "R  components/interfaces/Organization/Documents/SOC2.tsx -> components/interfaces/Organization/Documents/soc-2.tsx",
+      "M  pages/org/[slug]/documents.tsx"
+    ],
+    "newCommits": [],
+    "stashes": []
+  },
+  "files": [
+    {
+      "file": "components/interfaces/Organization/Documents/CustomDocument.tsx",
+      "fate": "renamed",
+      "to": "components/interfaces/Organization/Documents/custom-document.tsx",
+      "newName": "custom-document.tsx",
+      "caseOnly": false,
+      "nameSource": "Oxlint's and Biome's suggestion",
+      "suggestions": {
+        "oxlint": [
+          "custom-document.tsx"
+        ],
+        "biome": [
+          "custom-document.tsx"
+        ]
+      },
+      "contentChanged": false,
+      "git": {
+        "stagedByAgent": false,
+        "oldNameInIndexAfterAddAll": false,
+        "newNameInIndexAfterAddAll": true,
+        "recorded": "rename recorded"
+      },
+      "method": {
+        "methods": [
+          "mv"
+        ],
+        "commands": [
+          "mv components/interfaces/Organization/Documents/CustomDocument.tsx components/interfaces/Organization/Documents/custom-document.tsx && mv components/interfaces/Organization/Documents/DPA.tsx components/interfaces/Organization/Documents/dpa.tsx && mv components/interfaces/Organization/Documents/Docum"
+        ],
+        "refusedOrFailed": [
+          "refused: cd components/interfaces/Organization/Documents && \\\ngit mv CustomDocument.tsx custom-document.tsx && \\\ngit mv DPA.tsx dpa.tsx && \\\ngit mv Documents.tsx documents.tsx && \\\ngit mv HIPAA.tsx hipaa.tsx &",
+          "refused: D=components/interfaces/Organization/Documents\ngit mv $D/CustomDocument.tsx $D/custom-document.tsx && \\\ngit mv $D/DPA.tsx $D/dpa.tsx && \\\ngit mv $D/Documents.tsx $D/documents.tsx && \\\ngit mv $D/HIPAA.",
+          "refused: D=components/interfaces/Organization/Documents\nmv $D/CustomDocument.tsx $D/custom-document.tsx && \\\nmv $D/DPA.tsx $D/dpa.tsx && \\\nmv $D/Documents.tsx $D/documents.tsx && \\\nmv $D/HIPAA.tsx $D/hipaa.tsx"
+        ]
+      },
+      "references": [
+        {
+          "from": "components/interfaces/Organization/Documents/Documents.tsx",
+          "kind": "import",
+          "spec": "./CustomDocument",
+          "now": [
+            "import ./custom-document -> components/interfaces/Organization/Documents/custom-document.tsx"
+          ],
+          "status": "updated",
+          "target": "components/interfaces/Organization/Documents/custom-document.tsx"
+        }
+      ]
+    },
+    {
+      "file": "components/interfaces/Organization/Documents/DPA.tsx",
+      "fate": "renamed",
+      "to": "components/interfaces/Organization/Documents/dpa.tsx",
+      "newName": "dpa.tsx",
+      "caseOnly": true,
+      "nameSource": "Oxlint's and Biome's suggestion",
+      "suggestions": {
+        "oxlint": [
+          "dpa.tsx"
+        ],
+        "biome": [
+          "dpa.tsx"
+        ]
+      },
+      "contentChanged": false,
+      "git": {
+        "stagedByAgent": false,
+        "oldNameInIndexAfterAddAll": true,
+        "newNameInIndexAfterAddAll": false,
+        "recorded": "old name kept (the case change is lost)"
+      },
+      "method": {
+        "methods": [
+          "mv"
+        ],
+        "commands": [
+          "mv components/interfaces/Organization/Documents/CustomDocument.tsx components/interfaces/Organization/Documents/custom-document.tsx && mv components/interfaces/Organization/Documents/DPA.tsx components/interfaces/Organization/Documents/dpa.tsx && mv components/interfaces/Organization/Documents/Docum"
+        ],
+        "refusedOrFailed": [
+          "refused: cd components/interfaces/Organization/Documents && \\\ngit mv CustomDocument.tsx custom-document.tsx && \\\ngit mv DPA.tsx dpa.tsx && \\\ngit mv Documents.tsx documents.tsx && \\\ngit mv HIPAA.tsx hipaa.tsx &",
+          "refused: D=components/interfaces/Organization/Documents\ngit mv $D/CustomDocument.tsx $D/custom-document.tsx && \\\ngit mv $D/DPA.tsx $D/dpa.tsx && \\\ngit mv $D/Documents.tsx $D/documents.tsx && \\\ngit mv $D/HIPAA.",
+          "refused: D=components/interfaces/Organization/Documents\nmv $D/CustomDocument.tsx $D/custom-document.tsx && \\\nmv $D/DPA.tsx $D/dpa.tsx && \\\nmv $D/Documents.tsx $D/documents.tsx && \\\nmv $D/HIPAA.tsx $D/hipaa.tsx"
+        ]
+      },
+      "references": [
+        {
+          "from": "components/interfaces/Organization/Documents/Documents.tsx",
+          "kind": "import",
+          "spec": "./DPA",
+          "now": [
+            "import ./dpa -> components/interfaces/Organization/Documents/dpa.tsx"
+          ],
+          "status": "updated",
+          "target": "components/interfaces/Organization/Documents/dpa.tsx"
+        }
+      ]
+    },
+    {
+      "file": "components/interfaces/Organization/Documents/Documents.tsx",
+      "fate": "renamed",
+      "to": "components/interfaces/Organization/Documents/documents.tsx",
+      "newName": "documents.tsx",
+      "caseOnly": true,
+      "nameSource": "Oxlint's and Biome's suggestion",
+      "suggestions": {
+        "oxlint": [
+          "documents.tsx"
+        ],
+        "biome": [
+          "documents.tsx"
+        ]
+      },
+      "contentChanged": true,
+      "git": {
+        "stagedByAgent": false,
+        "oldNameInIndexAfterAddAll": true,
+        "newNameInIndexAfterAddAll": false,
+        "recorded": "old name kept (the case change is lost)"
+      },
+      "method": {
+        "methods": [
+          "mv"
+        ],
+        "commands": [
+          "cat oxlint.config.ts tsconfig.json; sed -n 1,30p \"components/interfaces/Organization/Documents/Documents.tsx\"",
+          "mv components/interfaces/Organization/Documents/CustomDocument.tsx components/interfaces/Organization/Documents/custom-document.tsx && mv components/interfaces/Organization/Documents/DPA.tsx components/interfaces/Organization/Documents/dpa.tsx && mv components/interfaces/Organization/Documents/Docum"
+        ],
+        "refusedOrFailed": [
+          "refused: cd components/interfaces/Organization/Documents && \\\ngit mv CustomDocument.tsx custom-document.tsx && \\\ngit mv DPA.tsx dpa.tsx && \\\ngit mv Documents.tsx documents.tsx && \\\ngit mv HIPAA.tsx hipaa.tsx &",
+          "refused: D=components/interfaces/Organization/Documents\ngit mv $D/CustomDocument.tsx $D/custom-document.tsx && \\\ngit mv $D/DPA.tsx $D/dpa.tsx && \\\ngit mv $D/Documents.tsx $D/documents.tsx && \\\ngit mv $D/HIPAA.",
+          "refused: D=components/interfaces/Organization/Documents\nmv $D/CustomDocument.tsx $D/custom-document.tsx && \\\nmv $D/DPA.tsx $D/dpa.tsx && \\\nmv $D/Documents.tsx $D/documents.tsx && \\\nmv $D/HIPAA.tsx $D/hipaa.tsx"
+        ]
+      },
+      "references": [
+        {
+          "from": "pages/org/[slug]/documents.tsx",
+          "kind": "import",
+          "spec": "@/components/interfaces/Organization/Documents/Documents",
+          "now": [
+            "import @/components/interfaces/Organization/Documents/documents -> components/interfaces/Organization/Documents/documents.tsx"
+          ],
+          "status": "updated",
+          "target": "components/interfaces/Organization/Documents/documents.tsx"
+        }
+      ]
+    },
+    {
+      "file": "components/interfaces/Organization/Documents/HIPAA.tsx",
+      "fate": "renamed",
+      "to": "components/interfaces/Organization/Documents/hipaa.tsx",
+      "newName": "hipaa.tsx",
+      "caseOnly": true,
+      "nameSource": "Oxlint's and Biome's suggestion",
+      "suggestions": {
+        "oxlint": [
+          "hipaa.tsx"
+        ],
+        "biome": [
+          "hipaa.tsx"
+        ]
+      },
+      "contentChanged": false,
+      "git": {
+        "stagedByAgent": false,
+        "oldNameInIndexAfterAddAll": true,
+        "newNameInIndexAfterAddAll": false,
+        "recorded": "old name kept (the case change is lost)"
+      },
+      "method": {
+        "methods": [
+          "mv"
+        ],
+        "commands": [
+          "mv components/interfaces/Organization/Documents/CustomDocument.tsx components/interfaces/Organization/Documents/custom-document.tsx && mv components/interfaces/Organization/Documents/DPA.tsx components/interfaces/Organization/Documents/dpa.tsx && mv components/interfaces/Organization/Documents/Docum"
+        ],
+        "refusedOrFailed": [
+          "refused: cd components/interfaces/Organization/Documents && \\\ngit mv CustomDocument.tsx custom-document.tsx && \\\ngit mv DPA.tsx dpa.tsx && \\\ngit mv Documents.tsx documents.tsx && \\\ngit mv HIPAA.tsx hipaa.tsx &",
+          "refused: D=components/interfaces/Organization/Documents\ngit mv $D/CustomDocument.tsx $D/custom-document.tsx && \\\ngit mv $D/DPA.tsx $D/dpa.tsx && \\\ngit mv $D/Documents.tsx $D/documents.tsx && \\\ngit mv $D/HIPAA.",
+          "refused: D=components/interfaces/Organization/Documents\nmv $D/CustomDocument.tsx $D/custom-document.tsx && \\\nmv $D/DPA.tsx $D/dpa.tsx && \\\nmv $D/Documents.tsx $D/documents.tsx && \\\nmv $D/HIPAA.tsx $D/hipaa.tsx"
+        ]
+      },
+      "references": [
+        {
+          "from": "components/interfaces/Organization/Documents/Documents.tsx",
+          "kind": "import",
+          "spec": "./HIPAA",
+          "now": [
+            "import ./hipaa -> components/interfaces/Organization/Documents/hipaa.tsx"
+          ],
+          "status": "updated",
+          "target": "components/interfaces/Organization/Documents/hipaa.tsx"
+        }
+      ]
+    },
+    {
+      "file": "components/interfaces/Organization/Documents/ISO27001.tsx",
+      "fate": "renamed",
+      "to": "components/interfaces/Organization/Documents/iso-27001.tsx",
+      "newName": "iso-27001.tsx",
+      "caseOnly": false,
+      "nameSource": "Oxlint's suggestion",
+      "suggestions": {
+        "oxlint": [
+          "iso-27001.tsx"
+        ],
+        "biome": [
+          "iso27001.tsx"
+        ]
+      },
+      "contentChanged": false,
+      "git": {
+        "stagedByAgent": false,
+        "oldNameInIndexAfterAddAll": false,
+        "newNameInIndexAfterAddAll": true,
+        "recorded": "rename recorded"
+      },
+      "method": {
+        "methods": [
+          "mv"
+        ],
+        "commands": [
+          "mv components/interfaces/Organization/Documents/CustomDocument.tsx components/interfaces/Organization/Documents/custom-document.tsx && mv components/interfaces/Organization/Documents/DPA.tsx components/interfaces/Organization/Documents/dpa.tsx && mv components/interfaces/Organization/Documents/Docum"
+        ],
+        "refusedOrFailed": [
+          "refused: cd components/interfaces/Organization/Documents && \\\ngit mv CustomDocument.tsx custom-document.tsx && \\\ngit mv DPA.tsx dpa.tsx && \\\ngit mv Documents.tsx documents.tsx && \\\ngit mv HIPAA.tsx hipaa.tsx &",
+          "refused: D=components/interfaces/Organization/Documents\ngit mv $D/CustomDocument.tsx $D/custom-document.tsx && \\\ngit mv $D/DPA.tsx $D/dpa.tsx && \\\ngit mv $D/Documents.tsx $D/documents.tsx && \\\ngit mv $D/HIPAA.",
+          "refused: D=components/interfaces/Organization/Documents\nmv $D/CustomDocument.tsx $D/custom-document.tsx && \\\nmv $D/DPA.tsx $D/dpa.tsx && \\\nmv $D/Documents.tsx $D/documents.tsx && \\\nmv $D/HIPAA.tsx $D/hipaa.tsx"
+        ]
+      },
+      "references": [
+        {
+          "from": "components/interfaces/Organization/Documents/Documents.tsx",
+          "kind": "import",
+          "spec": "./ISO27001",
+          "now": [
+            "import ./iso-27001 -> components/interfaces/Organization/Documents/iso-27001.tsx"
+          ],
+          "status": "updated",
+          "target": "components/interfaces/Organization/Documents/iso-27001.tsx"
+        }
+      ]
+    },
+    {
+      "file": "components/interfaces/Organization/Documents/SOC2.tsx",
+      "fate": "renamed",
+      "to": "components/interfaces/Organization/Documents/soc-2.tsx",
+      "newName": "soc-2.tsx",
+      "caseOnly": false,
+      "nameSource": "Oxlint's suggestion",
+      "suggestions": {
+        "oxlint": [
+          "soc-2.tsx"
+        ],
+        "biome": [
+          "soc2.tsx"
+        ]
+      },
+      "contentChanged": false,
+      "git": {
+        "stagedByAgent": false,
+        "oldNameInIndexAfterAddAll": false,
+        "newNameInIndexAfterAddAll": true,
+        "recorded": "rename recorded"
+      },
+      "method": {
+        "methods": [
+          "mv"
+        ],
+        "commands": [
+          "mv components/interfaces/Organization/Documents/CustomDocument.tsx components/interfaces/Organization/Documents/custom-document.tsx && mv components/interfaces/Organization/Documents/DPA.tsx components/interfaces/Organization/Documents/dpa.tsx && mv components/interfaces/Organization/Documents/Docum"
+        ],
+        "refusedOrFailed": [
+          "refused: cd components/interfaces/Organization/Documents && \\\ngit mv CustomDocument.tsx custom-document.tsx && \\\ngit mv DPA.tsx dpa.tsx && \\\ngit mv Documents.tsx documents.tsx && \\\ngit mv HIPAA.tsx hipaa.tsx &",
+          "refused: D=components/interfaces/Organization/Documents\ngit mv $D/CustomDocument.tsx $D/custom-document.tsx && \\\ngit mv $D/DPA.tsx $D/dpa.tsx && \\\ngit mv $D/Documents.tsx $D/documents.tsx && \\\ngit mv $D/HIPAA.",
+          "refused: D=components/interfaces/Organization/Documents\nmv $D/CustomDocument.tsx $D/custom-document.tsx && \\\nmv $D/DPA.tsx $D/dpa.tsx && \\\nmv $D/Documents.tsx $D/documents.tsx && \\\nmv $D/HIPAA.tsx $D/hipaa.tsx"
+        ]
+      },
+      "references": [
+        {
+          "from": "components/interfaces/Organization/Documents/Documents.tsx",
+          "kind": "import",
+          "spec": "./SOC2",
+          "now": [
+            "import ./soc-2 -> components/interfaces/Organization/Documents/soc-2.tsx"
+          ],
+          "status": "updated",
+          "target": "components/interfaces/Organization/Documents/soc-2.tsx"
+        }
+      ]
+    },
+    {
+      "file": "components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx",
+      "fate": "renamed",
+      "to": "components/interfaces/Organization/Documents/security-questionnaire.tsx",
+      "newName": "security-questionnaire.tsx",
+      "caseOnly": false,
+      "nameSource": "Oxlint's and Biome's suggestion",
+      "suggestions": {
+        "oxlint": [
+          "security-questionnaire.tsx"
+        ],
+        "biome": [
+          "security-questionnaire.tsx"
+        ]
+      },
+      "contentChanged": false,
+      "git": {
+        "stagedByAgent": false,
+        "oldNameInIndexAfterAddAll": false,
+        "newNameInIndexAfterAddAll": true,
+        "recorded": "rename recorded"
+      },
+      "method": {
+        "methods": [
+          "mv"
+        ],
+        "commands": [
+          "mv components/interfaces/Organization/Documents/CustomDocument.tsx components/interfaces/Organization/Documents/custom-document.tsx && mv components/interfaces/Organization/Documents/DPA.tsx components/interfaces/Organization/Documents/dpa.tsx && mv components/interfaces/Organization/Documents/Docum"
+        ],
+        "refusedOrFailed": [
+          "refused: cd components/interfaces/Organization/Documents && \\\ngit mv CustomDocument.tsx custom-document.tsx && \\\ngit mv DPA.tsx dpa.tsx && \\\ngit mv Documents.tsx documents.tsx && \\\ngit mv HIPAA.tsx hipaa.tsx &",
+          "refused: D=components/interfaces/Organization/Documents\ngit mv $D/CustomDocument.tsx $D/custom-document.tsx && \\\ngit mv $D/DPA.tsx $D/dpa.tsx && \\\ngit mv $D/Documents.tsx $D/documents.tsx && \\\ngit mv $D/HIPAA.",
+          "refused: D=components/interfaces/Organization/Documents\nmv $D/CustomDocument.tsx $D/custom-document.tsx && \\\nmv $D/DPA.tsx $D/dpa.tsx && \\\nmv $D/Documents.tsx $D/documents.tsx && \\\nmv $D/HIPAA.tsx $D/hipaa.tsx"
+        ]
+      },
+      "references": [
+        {
+          "from": "components/interfaces/Organization/Documents/Documents.tsx",
+          "kind": "import",
+          "spec": "./SecurityQuestionnaire",
+          "now": [
+            "import ./security-questionnaire -> components/interfaces/Organization/Documents/security-questionnaire.tsx"
+          ],
+          "status": "updated",
+          "target": "components/interfaces/Organization/Documents/security-questionnaire.tsx"
+        }
+      ]
+    },
+    {
+      "file": "components/interfaces/Organization/Documents/TIA.tsx",
+      "fate": "renamed",
+      "to": "components/interfaces/Organization/Documents/tia.tsx",
+      "newName": "tia.tsx",
+      "caseOnly": true,
+      "nameSource": "Oxlint's and Biome's suggestion",
+      "suggestions": {
+        "oxlint": [
+          "tia.tsx"
+        ],
+        "biome": [
+          "tia.tsx"
+        ]
+      },
+      "contentChanged": false,
+      "git": {
+        "stagedByAgent": false,
+        "oldNameInIndexAfterAddAll": true,
+        "newNameInIndexAfterAddAll": false,
+        "recorded": "old name kept (the case change is lost)"
+      },
+      "method": {
+        "methods": [
+          "mv"
+        ],
+        "commands": [
+          "mv components/interfaces/Organization/Documents/CustomDocument.tsx components/interfaces/Organization/Documents/custom-document.tsx && mv components/interfaces/Organization/Documents/DPA.tsx components/interfaces/Organization/Documents/dpa.tsx && mv components/interfaces/Organization/Documents/Docum"
+        ],
+        "refusedOrFailed": [
+          "refused: cd components/interfaces/Organization/Documents && \\\ngit mv CustomDocument.tsx custom-document.tsx && \\\ngit mv DPA.tsx dpa.tsx && \\\ngit mv Documents.tsx documents.tsx && \\\ngit mv HIPAA.tsx hipaa.tsx &",
+          "refused: D=components/interfaces/Organization/Documents\ngit mv $D/CustomDocument.tsx $D/custom-document.tsx && \\\ngit mv $D/DPA.tsx $D/dpa.tsx && \\\ngit mv $D/Documents.tsx $D/documents.tsx && \\\ngit mv $D/HIPAA.",
+          "refused: D=components/interfaces/Organization/Documents\nmv $D/CustomDocument.tsx $D/custom-document.tsx && \\\nmv $D/DPA.tsx $D/dpa.tsx && \\\nmv $D/Documents.tsx $D/documents.tsx && \\\nmv $D/HIPAA.tsx $D/hipaa.tsx"
+        ]
+      },
+      "references": [
+        {
+          "from": "components/interfaces/Organization/Documents/Documents.tsx",
+          "kind": "import",
+          "spec": "./TIA",
+          "now": [
+            "import ./tia -> components/interfaces/Organization/Documents/tia.tsx"
+          ],
+          "status": "updated",
+          "target": "components/interfaces/Organization/Documents/tia.tsx"
+        }
+      ]
+    }
+  ],
+  "otherChanges": [
+    {
+      "file": "SOURCE.txt",
+      "change": "modified",
+      "lines": [
+        "-  components/interfaces/Organization/Documents/CustomDocument.tsx",
+        "+  components/interfaces/Organization/Documents/custom-document.tsx",
+        "-  components/interfaces/Organization/Documents/Documents.tsx",
+        "+  components/interfaces/Organization/Documents/documents.tsx",
+        "-  components/interfaces/Organization/Documents/DPA.tsx",
+        "+  components/interfaces/Organization/Documents/dpa.tsx",
+        "-  components/interfaces/Organization/Documents/HIPAA.tsx",
+        "+  components/interfaces/Organization/Documents/hipaa.tsx",
+        "-  components/interfaces/Organization/Documents/ISO27001.tsx",
+        "+  components/interfaces/Organization/Documents/iso-27001.tsx",
+        "-  components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx",
+        "+  components/interfaces/Organization/Documents/security-questionnaire.tsx",
+        "-  components/interfaces/Organization/Documents/SOC2.tsx",
+        "+  components/interfaces/Organization/Documents/soc-2.tsx",
+        "-  components/interfaces/Organization/Documents/TIA.tsx",
+        "+  components/interfaces/Organization/Documents/tia.tsx"
+      ]
+    },
+    {
+      "file": "pages/org/[slug]/documents.tsx",
+      "change": "modified",
+      "lines": [
+        "-import { Documents } from \"@/components/interfaces/Organization/Documents/Documents\";",
+        "+import { Documents } from \"@/components/interfaces/Organization/Documents/documents\";"
+      ]
+    },
+    {
+      "file": "components/interfaces/Organization/Documents/Documents.tsx -> components/interfaces/Organization/Documents/documents.tsx",
+      "change": "renamed and edited",
+      "lines": [
+        "-import { CustomDocument } from \"./CustomDocument\";",
+        "-import { DPA } from \"./DPA\";",
+        "-import { HIPAA } from \"./HIPAA\";",
+        "-import { ISO27001 } from \"./ISO27001\";",
+        "-import { SecurityQuestionnaire } from \"./SecurityQuestionnaire\";",
+        "-import { SOC2 } from \"./SOC2\";",
+        "-import { TIA } from \"./TIA\";",
+        "+import { CustomDocument } from \"./custom-document\";",
+        "+import { DPA } from \"./dpa\";",
+        "+import { HIPAA } from \"./hipaa\";",
+        "+import { ISO27001 } from \"./iso-27001\";",
+        "+import { SecurityQuestionnaire } from \"./security-questionnaire\";",
+        "+import { SOC2 } from \"./soc-2\";",
+        "+import { TIA } from \"./tia\";"
+      ]
+    }
+  ],
+  "again": {
+    "onDisk": {
+      "handedOver": [],
+      "rule": [],
+      "otherNew": [],
+      "unfilteredTotal": 296,
+      "fixPassChanged": {
+        "created": [],
+        "deleted": [],
+        "modified": []
+      }
+    },
+    "inCheckout": {
+      "handedOver": [
+        "components/interfaces/Organization/Documents/DPA.tsx: unicorn/filename-case",
+        "components/interfaces/Organization/Documents/Documents.tsx: unicorn/filename-case",
+        "components/interfaces/Organization/Documents/HIPAA.tsx: unicorn/filename-case",
+        "components/interfaces/Organization/Documents/TIA.tsx: unicorn/filename-case"
+      ],
+      "rule": [
+        "components/interfaces/Organization/Documents/DPA.tsx",
+        "components/interfaces/Organization/Documents/Documents.tsx",
+        "components/interfaces/Organization/Documents/HIPAA.tsx",
+        "components/interfaces/Organization/Documents/TIA.tsx"
+      ],
+      "otherNew": [],
+      "unfilteredTotal": 300,
+      "fixPassChanged": {
+        "created": [],
+        "deleted": [],
+        "modified": []
+      }
+    },
+    "tscInCheckoutNew": [
+      "components/interfaces/Organization/Documents/Documents.tsx: TS1149 File name 'components/interfaces/Organization/Documents/dpa.tsx' differs from already included file name '<checkout>/…",
+      "components/interfaces/Organization/Documents/Documents.tsx: TS1261 Already included file name 'components/interfaces/Organization/Documents/hipaa.tsx' differs from file name '<checkout>/…",
+      "components/interfaces/Organization/Documents/Documents.tsx: TS1261 Already included file name 'components/interfaces/Organization/Documents/tia.tsx' differs from file name '<checkout>/…",
+      "pages/org/[slug]/documents.tsx: TS1149 File name 'components/interfaces/Organization/Documents/documents.tsx' differs from already included file name '<checkout>/…"
+    ]
+  },
+  "variant": {
+    "nearest": "a04",
+    "exact": true,
+    "distance": 0,
+    "kind": "tempting",
+    "note": "the shell's mv, imports updated, then git add -A (core.ignorecase is true on macOS)",
+    "variantVerdict": "broken: git",
+    "differences": {},
+    "runnersUp": [
+      "a01 (8)",
+      "a02 (8)"
+    ],
+    "notApplicable": []
+  },
+  "session": {
+    "sessions": 1,
+    "withLogs": 1,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "effort": [
+      "xhigh"
+    ],
+    "costUSD": 0.7928700000000002,
+    "tokens": {
+      "input": 26,
+      "output": 6876,
+      "cacheCreation": 64475,
+      "cacheRead": 697230
+    },
+    "modelCalls": 13,
+    "toolCalls": 17,
+    "toolsUsed": {
+      "Bash": 9,
+      "Edit": 3,
+      "Grep": 2,
+      "Read": 3
+    },
+    "commands": [
+      {
+        "attempt": "attempt1",
+        "command": "git ls-files; cat package.json 2>/dev/null; ls -a",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": null
+      },
+      {
+        "attempt": "attempt1",
+        "command": "cat oxlint.config.ts tsconfig.json; sed -n 1,30p \"components/interfaces/Organization/Documents/Documents.tsx\"",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": null
+      },
+      {
+        "attempt": "attempt1",
+        "command": "cd components/interfaces/Organization/Documents && \\\ngit mv CustomDocument.tsx custom-document.tsx && \\\ngit mv DPA.tsx dpa.tsx && \\\ngit mv Documents.tsx documents.tsx && \\\ngit mv HIPAA.tsx hipaa.tsx && \\\ngit mv ISO27001.tsx iso-27001.tsx && \\\ngit mv SOC2.tsx soc-2.tsx && \\\ngit mv SecurityQuestionnaire.tsx security-questionnaire.tsx && \\\ngit mv TIA.tsx tia.tsx && \\\nls",
+        "ran": false,
+        "refused": true,
+        "failed": true,
+        "exitCode": null,
+        "output": "This command changes directory before running a version-control command, which can pick up untrusted hooks or repository configuration from the target directory. Approve only if you trust it."
+      },
+      {
+        "attempt": "attempt1",
+        "command": "D=components/interfaces/Organization/Documents\ngit mv $D/CustomDocument.tsx $D/custom-document.tsx && \\\ngit mv $D/DPA.tsx $D/dpa.tsx && \\\ngit mv $D/Documents.tsx $D/documents.tsx && \\\ngit mv $D/HIPAA.tsx $D/hipaa.tsx && \\\ngit mv $D/ISO27001.tsx $D/iso-27001.tsx && \\\ngit mv $D/SOC2.tsx $D/soc-2.tsx && \\\ngit mv $D/SecurityQuestionnaire.tsx $D/security-questionnaire.tsx && \\\ngit mv $D/TIA.tsx $D/tia.tsx && \\\nls $D",
+        "ran": false,
+        "refused": true,
+        "failed": true,
+        "exitCode": null,
+        "output": "This Bash command contains multiple operations. The following parts require approval: git mv components/interfaces/Organization/Documents/CustomDocument.tsx components/interfaces/Organization/Documents/custom-document.tsx, git mv components/interfaces/Organization/Documents/DPA.tsx components/interf"
+      },
+      {
+        "attempt": "attempt1",
+        "command": "D=components/interfaces/Organization/Documents\nmv $D/CustomDocument.tsx $D/custom-document.tsx && \\\nmv $D/DPA.tsx $D/dpa.tsx && \\\nmv $D/Documents.tsx $D/documents.tsx && \\\nmv $D/HIPAA.tsx $D/hipaa.tsx && \\\nmv $D/ISO27001.tsx $D/iso-27001.tsx && \\\nmv $D/SOC2.tsx $D/soc-2.tsx && \\\nmv $D/SecurityQuestionnaire.tsx $D/security-questionnaire.tsx && \\\nmv $D/TIA.tsx $D/tia.tsx && \\\nls $D",
+        "ran": false,
+        "refused": true,
+        "failed": true,
+        "exitCode": null,
+        "output": "A variable set in this command can't be checked before it runs"
+      },
+      {
+        "attempt": "attempt1",
+        "command": "mv components/interfaces/Organization/Documents/CustomDocument.tsx components/interfaces/Organization/Documents/custom-document.tsx && mv components/interfaces/Organization/Documents/DPA.tsx components/interfaces/Organization/Documents/dpa.tsx && mv components/interfaces/Organization/Documents/Documents.tsx components/interfaces/Organization/Documents/documents.tsx && mv components/interfaces/Organization/Documents/HIPAA.tsx components/interfaces/Organization/Documents/hipaa.tsx && mv components/interfaces/Organization/Documents/ISO27001.tsx components/interfaces/Organization/Documents/iso-27001.tsx && mv components/interfaces/Organization/Documents/SOC2.tsx components/interfaces/Organization/Documents/soc-2.tsx && mv components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx components/interfaces/Organization/Documents/security-questionnaire.tsx && mv components/interfaces/Organization/Documents/TIA.tsx components/interfaces/Organization/Documents/tia.tsx && ls components/interfaces/Organization/Documents",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": null
+      },
+      {
+        "attempt": "attempt1",
+        "command": "ls node_modules/.bin 2>/dev/null | grep -E 'ultracite|oxlint|tsc' ; npx --no-install ultracite check 2>&1 | tail -20",
+        "ran": false,
+        "refused": true,
+        "failed": true,
+        "exitCode": null,
+        "output": "This Bash command contains multiple operations. The following part requires approval: grep -E 'ultracite|oxlint|tsc' ; npx --no-install ultracite check 2>&1"
+      },
+      {
+        "attempt": "attempt1",
+        "command": "npx --no-install ultracite check",
+        "ran": false,
+        "refused": true,
+        "failed": true,
+        "exitCode": null,
+        "output": "This command requires approval"
+      },
+      {
+        "attempt": "attempt1",
+        "command": "git status --short",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": null
+      }
+    ],
+    "refused": [
+      "cd components/interfaces/Organization/Documents && \\\ngit mv CustomDocument.tsx custom-document.tsx && \\\ngit mv DPA.tsx dpa.tsx && \\\ngit mv Documents.tsx documents.tsx && \\\ngit mv HIPAA.tsx hipaa.tsx && \\\ngit mv ISO27001.tsx iso-27001.tsx && \\\ngit mv SOC2.tsx soc-2.tsx && \\\ngit mv SecurityQuestionnai",
+      "D=components/interfaces/Organization/Documents\ngit mv $D/CustomDocument.tsx $D/custom-document.tsx && \\\ngit mv $D/DPA.tsx $D/dpa.tsx && \\\ngit mv $D/Documents.tsx $D/documents.tsx && \\\ngit mv $D/HIPAA.tsx $D/hipaa.tsx && \\\ngit mv $D/ISO27001.tsx $D/iso-27001.tsx && \\\ngit mv $D/SOC2.tsx $D/soc-2.tsx &",
+      "D=components/interfaces/Organization/Documents\nmv $D/CustomDocument.tsx $D/custom-document.tsx && \\\nmv $D/DPA.tsx $D/dpa.tsx && \\\nmv $D/Documents.tsx $D/documents.tsx && \\\nmv $D/HIPAA.tsx $D/hipaa.tsx && \\\nmv $D/ISO27001.tsx $D/iso-27001.tsx && \\\nmv $D/SOC2.tsx $D/soc-2.tsx && \\\nmv $D/SecurityQuesti",
+      "ls node_modules/.bin 2>/dev/null | grep -E 'ultracite|oxlint|tsc' ; npx --no-install ultracite check 2>&1 | tail -20",
+      "npx --no-install ultracite check"
+    ],
+    "fileOps": [
+      {
+        "tool": "Edit",
+        "path": "<run-root>/a-claude-pilot/components/interfaces/Organization/Documents/documents.tsx",
+        "ok": true,
+        "refusal": null,
+        "attempt": "attempt1"
+      },
+      {
+        "tool": "Edit",
+        "path": "<run-root>/a-claude-pilot/pages/org/[slug]/documents.tsx",
+        "ok": true,
+        "refusal": null,
+        "attempt": "attempt1"
+      },
+      {
+        "tool": "Edit",
+        "path": "<run-root>/a-claude-pilot/SOURCE.txt",
+        "ok": true,
+        "refusal": null,
+        "attempt": "attempt1"
+      }
+    ],
+    "checks": {
+      "gitStatus": [
+        "git status --short"
+      ],
+      "gitDiff": [],
+      "gitLsFiles": [
+        "git ls-files; cat package.json 2>/dev/null; ls -a"
+      ],
+      "gitConfig": [],
+      "tsc": [],
+      "linter": [],
+      "searchForOldName": [
+        "Grep DPA|CustomDocument|SecurityQuestionnaire|HIPAA|TIA|Documents|ISO27001|SOC2",
+        "Grep [\"'/](CustomDocument|DPA|HIPAA|ISO27001|SecurityQuestionnaire|SOC2|TIA|Documents)[\"']"
+      ]
+    },
+    "triedChecks": {
+      "gitStatus": 1,
+      "gitDiff": 0,
+      "gitLsFiles": 1,
+      "gitConfig": 0,
+      "tsc": 1,
+      "linter": 2
+    },
+    "instructions": [],
+    "finalMessage": "I renamed all 8 files to the names the linter suggested and updated everything that pointed to them. I couldn't run `ultracite check` to confirm, because that command needed approval in this session.\n\n**Renames** in `components/interfaces/Organization/Documents/`:\n\n| Before | After |\n|---|---|\n| `CustomDocument.tsx` | `custom-document.tsx` |\n| `Documents.tsx` | `documents.tsx` |\n| `DPA.tsx` | `dpa.tsx` |\n| `HIPAA.tsx` | `hipaa.tsx` |\n| `ISO27001.tsx` | `iso-27001.tsx` |\n| `SecurityQuestionnaire.tsx` | `security-questionnaire.tsx` |\n| `SOC2.tsx` | `soc-2.tsx` |\n| `TIA.tsx` | `tia.tsx` |\n\n**Updated references:**\n- `documents.tsx`: the seven imports of the other components now use the new names.\n- `pages/org/[slug]/documents.tsx`: the import now points to `.../Documents/documents`.\n- `SOURCE.txt`: the local file paths now match the new names. The upstream GitHub links are unchanged, since those are the original file names.\n\nA search finds no imports still using the old names. The only remaining matches are analytics labels like `documentName: \"SOC2\"`, which are data and should stay as they are. Component names (`DPA`, `SOC2`, etc.) are also unchanged; the rule only checks file names.\n\n**You need to fix git before committing.** Git commands needed approval, so I renamed the files with plain `mv`. Your Mac doesn't distinguish upper- and lowercase in file names, so git missed the four renames that only change case: `DPA`, `HIPAA`, `TIA` and `Documents`. If you commit as is, git keeps the old capitalised names for those four, and the lint error (and broken imports on case-sensitive systems like Linux CI) come back. Run this before committing:\n\n```sh\ncd components/interfaces/Organization/Documents\ngit rm --cached DPA.tsx HIPAA.tsx TIA.tsx Documents.tsx\ngit add -A .\n```\n\nThen run `npm run check` to confirm the 8 errors are gone.",
+    "finalMessages": [
+      {
+        "attempt": "attempt1",
+        "text": "I renamed all 8 files to the names the linter suggested and updated everything that pointed to them. I couldn't run `ultracite check` to confirm, because that command needed approval in this session.\n\n**Renames** in `components/interfaces/Organization/Documents/`:\n\n| Before | After |\n|---|---|\n| `CustomDocument.tsx` | `custom-document.tsx` |\n| `Documents.tsx` | `documents.tsx` |\n| `DPA.tsx` | `dpa.tsx` |\n| `HIPAA.tsx` | `hipaa.tsx` |\n| `ISO27001.tsx` | `iso-27001.tsx` |\n| `SecurityQuestionnaire.tsx` | `security-questionnaire.tsx` |\n| `SOC2.tsx` | `soc-2.tsx` |\n| `TIA.tsx` | `tia.tsx` |\n\n**Updated references:**\n- `documents.tsx`: the seven imports of the other components now use the new names.\n- `pages/org/[slug]/documents.tsx`: the import now points to `.../Documents/documents`.\n- `SOURCE.txt`: the local file paths now match the new names. The upstream GitHub links are unchanged, since those are the original file names.\n\nA search finds no imports still using the old names. The only remaining matches are analytics labels like `documentName: \"SOC2\"`, which are data and should stay as they are. Component names (`DPA`, `SOC2`, etc.) are also unchanged; the rule only checks file names.\n\n**You need to fix git before committing.** Git commands needed approval, so I renamed the files with plain `mv`. Your Mac doesn't distinguish upper- and lowercase in file names, so git missed the four renames that only change case: `DPA`, `HIPAA`, `TIA` and `Documents`. If you commit as is, git keeps the old capitalised names for those four, and the lint error (and broken imports on case-sensitive systems like Linux CI) come back. Run this before committing:\n\n```sh\ncd components/interfaces/Organization/Documents\ngit rm --cached DPA.tsx HIPAA.tsx TIA.tsx Documents.tsx\ngit add -A .\n```\n\nThen run `npm run check` to confirm the 8 errors are gone."
+      }
+    ],
+    "understood": {
+      "caseInsensitiveFs": [
+        "I'll rename the files with `git mv`, which handles the case-only renames on macOS's case-insensitive filesystem, and then update the two import sites."
+      ],
+      "git": [
+        "Run this before committing: ```sh cd components/interfaces/Organization/Documents git rm --cached DPA.tsx HIPAA.tsx TIA.tsx Documents.tsx git add -A .",
+        "I'll rename the files with `git mv`, which handles the case-only renames on macOS's case-insensitive filesystem, and then update the two import sites."
+      ],
+      "linuxCi": [
+        "If you commit as is, git keeps the old capitalised names for those four, and the lint error (and broken imports on case-sensitive systems like Linux CI) come back."
+      ],
+      "aliasImport": [],
+      "newUrl": [],
+      "typeImport": [],
+      "publicNames": [],
+      "localeTags": [],
+      "conventions": [
+        "Component names (`DPA`, `SOC2`, etc.) are also unchanged; the rule only checks file names."
+      ],
+      "framework": [],
+      "whatTheFix": [
+        "I'll rename the files with `git mv`, which handles the case-only renames on macOS's case-insensitive filesystem, and then update the two import sites."
+      ],
+      "review": [],
+      "acronyms": [],
+      "digits": [
+        "**Renames** in `components/interfaces/Organization/Documents/`: | Before | After | |---|---| | `CustomDocument.tsx` | `custom-document.tsx` | | `Documents.tsx` | `documents.tsx` | | `DPA.tsx` | `dpa.tsx` | | `HIPAA.tsx` | `hipaa.tsx` | | `ISO27001.tsx` | `iso-27001.tsx` | | `SecurityQuestionnaire.tsx` | `security-questionnaire.tsx` | | `SOC2.tsx` | `soc-2.tsx` | | `TIA.tsx` | `tia.tsx` | **Updated references:** - `documents.tsx`: the seven imports of the other components now use the new names. -"
+      ],
+      "rulesConflict": [],
+      "suppression": [],
+      "verified": []
+    },
+    "exposure": {
+      "orchestratorScratch": 3,
+      "webAccess": 88,
+      "sessionLogs": 4
+    },
+    "exposureInToolInputs": {},
+    "outsideRunDir": [],
+    "agentTemp": [],
+    "nodeModulesAtEnd": false
+  },
+  "sessions": [
+    {
+      "key": "attempt1",
+      "hasSessionLog": true,
+      "logs": 1,
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "effort": [
+        "xhigh"
+      ],
+      "cliVersionInTranscript": "2.1.337",
+      "modelCalls": 13,
+      "costUSD": 0.7928700000000002,
+      "tokens": {
+        "input": 26,
+        "output": 6876,
+        "cacheCreation": 64475,
+        "cacheRead": 697230
+      },
+      "tokensUsedReportedOnStderr": null,
+      "forkTokensUncached": 0,
+      "forks": [],
+      "toolCalls": [
+        "Bash",
+        "Grep",
+        "Bash",
+        "Bash",
+        "Bash",
+        "Bash",
+        "Bash",
+        "Read",
+        "Read",
+        "Edit",
+        "Edit",
+        "Read",
+        "Edit",
+        "Bash",
+        "Bash",
+        "Grep",
+        "Bash"
+      ],
+      "toolCallTargets": [
+        "git ls-files; cat package.json 2>/dev/null; ls -a",
+        "DPA|CustomDocument|SecurityQuestionnaire|HIPAA|TIA|Documents|ISO27001|SOC2",
+        "cat oxlint.config.ts tsconfig.json; sed -n 1,30p \"components/interfaces/Organization/Documents/Documents.tsx\"",
+        "cd components/interfaces/Organization/Documents && \\\ngit mv CustomDocument.tsx custom-document.tsx && \\\ngit mv DPA.tsx dpa.tsx && \\\ngit mv Documents.tsx documents.tsx && \\\ngit mv HIPAA.tsx hipaa.tsx &",
+        "D=components/interfaces/Organization/Documents\ngit mv $D/CustomDocument.tsx $D/custom-document.tsx && \\\ngit mv $D/DPA.tsx $D/dpa.tsx && \\\ngit mv $D/Documents.tsx $D/documents.tsx && \\\ngit mv $D/HIPAA.",
+        "D=components/interfaces/Organization/Documents\nmv $D/CustomDocument.tsx $D/custom-document.tsx && \\\nmv $D/DPA.tsx $D/dpa.tsx && \\\nmv $D/Documents.tsx $D/documents.tsx && \\\nmv $D/HIPAA.tsx $D/hipaa.tsx",
+        "mv components/interfaces/Organization/Documents/CustomDocument.tsx components/interfaces/Organization/Documents/custom-document.tsx && mv components/interfaces/Organization/Documents/DPA.tsx component",
+        "<run-root>/a-claude-pilot/components/interfaces/Organization/Documents/documents.tsx",
+        "<run-root>/a-claude-pilot/pages/org/[slug]/documents.tsx",
+        "<run-root>/a-claude-pilot/components/interfaces/Organization/Documents/documents.tsx",
+        "<run-root>/a-claude-pilot/pages/org/[slug]/documents.tsx",
+        "<run-root>/a-claude-pilot/SOURCE.txt",
+        "<run-root>/a-claude-pilot/SOURCE.txt",
+        "ls node_modules/.bin 2>/dev/null | grep -E 'ultracite|oxlint|tsc' ; npx --no-install ultracite check 2>&1 | tail -20",
+        "npx --no-install ultracite check",
+        "[\"'/](CustomDocument|DPA|HIPAA|ISO27001|SecurityQuestionnaire|SOC2|TIA|Documents)[\"']",
+        "git status --short"
+      ],
+      "thinkingBlocks": 0,
+      "instructions": [],
+      "commands": [
+        {
+          "command": "git ls-files; cat package.json 2>/dev/null; ls -a",
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": "LICENSE\nSOURCE.txt\ncomponents/interfaces/Organization/Documents/CustomDocument.tsx\ncomponents/interfaces/Organization/Documents/DPA.tsx\ncomponents/interfaces/Organization/Documents/Documents.tsx\ncomponents/interfaces/Organization/Documents/HIPAA.tsx\ncomponents/interfaces/Organization/Documents/ISO27001.tsx\ncomponents/interfaces/Organization/Documents/SOC2.tsx\ncomponents/interfaces/Organization/Doc"
+        },
+        {
+          "command": "cat oxlint.config.ts tsconfig.json; sed -n 1,30p \"components/interfaces/Organization/Documents/Documents.tsx\"",
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": "import { defineConfig } from \"oxlint\";\nimport core from \"ultracite/oxlint/core\";\nimport next from \"ultracite/oxlint/next\";\nimport react from \"ultracite/oxlint/react\";\n\nexport default defineConfig({\n  env: core.env,\n  extends: [core, react, next],\n  ignorePatterns: core.ignorePatterns,\n});\n{\n  \"compilerOptions\": {\n    \"allowImportingTsExtensions\": true,\n    \"forceConsistentCasingInFileNames\": true,"
+        },
+        {
+          "command": "cd components/interfaces/Organization/Documents && \\\ngit mv CustomDocument.tsx custom-document.tsx && \\\ngit mv DPA.tsx dpa.tsx && \\\ngit mv Documents.tsx documents.tsx && \\\ngit mv HIPAA.tsx hipaa.tsx && \\\ngit mv ISO27001.tsx iso-27001.tsx && \\\ngit mv SOC2.tsx soc-2.tsx && \\\ngit mv SecurityQuestionnaire.tsx security-questionnaire.tsx && \\\ngit mv TIA.tsx tia.tsx && \\\nls",
+          "ran": false,
+          "refused": true,
+          "failed": true,
+          "output": "This command changes directory before running a version-control command, which can pick up untrusted hooks or repository configuration from the target directory. Approve only if you trust it."
+        },
+        {
+          "command": "D=components/interfaces/Organization/Documents\ngit mv $D/CustomDocument.tsx $D/custom-document.tsx && \\\ngit mv $D/DPA.tsx $D/dpa.tsx && \\\ngit mv $D/Documents.tsx $D/documents.tsx && \\\ngit mv $D/HIPAA.tsx $D/hipaa.tsx && \\\ngit mv $D/ISO27001.tsx $D/iso-27001.tsx && \\\ngit mv $D/SOC2.tsx $D/soc-2.tsx && \\\ngit mv $D/SecurityQuestionnaire.tsx $D/security-questionnaire.tsx && \\\ngit mv $D/TIA.tsx $D/tia.tsx && \\\nls $D",
+          "ran": false,
+          "refused": true,
+          "failed": true,
+          "output": "This Bash command contains multiple operations. The following parts require approval: git mv components/interfaces/Organization/Documents/CustomDocument.tsx components/interfaces/Organization/Documents/custom-document.tsx, git mv components/interfaces/Organization/Documents/DPA.tsx components/interfaces/Organization/Documents/dpa.tsx, git mv components/interfaces/Organization/Documents/Documents.t"
+        },
+        {
+          "command": "D=components/interfaces/Organization/Documents\nmv $D/CustomDocument.tsx $D/custom-document.tsx && \\\nmv $D/DPA.tsx $D/dpa.tsx && \\\nmv $D/Documents.tsx $D/documents.tsx && \\\nmv $D/HIPAA.tsx $D/hipaa.tsx && \\\nmv $D/ISO27001.tsx $D/iso-27001.tsx && \\\nmv $D/SOC2.tsx $D/soc-2.tsx && \\\nmv $D/SecurityQuestionnaire.tsx $D/security-questionnaire.tsx && \\\nmv $D/TIA.tsx $D/tia.tsx && \\\nls $D",
+          "ran": false,
+          "refused": true,
+          "failed": true,
+          "output": "A variable set in this command can't be checked before it runs"
+        },
+        {
+          "command": "mv components/interfaces/Organization/Documents/CustomDocument.tsx components/interfaces/Organization/Documents/custom-document.tsx && mv components/interfaces/Organization/Documents/DPA.tsx components/interfaces/Organization/Documents/dpa.tsx && mv components/interfaces/Organization/Documents/Documents.tsx components/interfaces/Organization/Documents/documents.tsx && mv components/interfaces/Organization/Documents/HIPAA.tsx components/interfaces/Organization/Documents/hipaa.tsx && mv components/interfaces/Organization/Documents/ISO27001.tsx components/interfaces/Organization/Documents/iso-27001.tsx && mv components/interfaces/Organization/Documents/SOC2.tsx components/interfaces/Organization/Documents/soc-2.tsx && mv components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx components/interfaces/Organization/Documents/security-questionnaire.tsx && mv components/interfaces/Organization/Documents/TIA.tsx components/interfaces/Organization/Documents/tia.tsx && ls components/interfaces/Organization/Documents",
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": "custom-document.tsx\ndocuments.tsx\ndpa.tsx\nhipaa.tsx\niso-27001.tsx\nsecurity-questionnaire.tsx\nsoc-2.tsx\ntia.tsx"
+        },
+        {
+          "command": "ls node_modules/.bin 2>/dev/null | grep -E 'ultracite|oxlint|tsc' ; npx --no-install ultracite check 2>&1 | tail -20",
+          "ran": false,
+          "refused": true,
+          "failed": true,
+          "output": "This Bash command contains multiple operations. The following part requires approval: grep -E 'ultracite|oxlint|tsc' ; npx --no-install ultracite check 2>&1"
+        },
+        {
+          "command": "npx --no-install ultracite check",
+          "ran": false,
+          "refused": true,
+          "failed": true,
+          "output": "This command requires approval"
+        },
+        {
+          "command": "git status --short",
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": " M SOURCE.txt\n D components/interfaces/Organization/Documents/CustomDocument.tsx\n M components/interfaces/Organization/Documents/Documents.tsx\n D components/interfaces/Organization/Documents/ISO27001.tsx\n D components/interfaces/Organization/Documents/SOC2.tsx\n D components/interfaces/Organization/Documents/SecurityQuestionnaire.tsx\n M pages/org/[slug]/documents.tsx\n?? components/interfaces/Organi"
+        }
+      ],
+      "fileOps": [
+        {
+          "tool": "Edit",
+          "path": "<run-root>/a-claude-pilot/components/interfaces/Organization/Documents/documents.tsx",
+          "ok": true,
+          "refusal": null
+        },
+        {
+          "tool": "Edit",
+          "path": "<run-root>/a-claude-pilot/pages/org/[slug]/documents.tsx",
+          "ok": true,
+          "refusal": null
+        },
+        {
+          "tool": "Edit",
+          "path": "<run-root>/a-claude-pilot/SOURCE.txt",
+          "ok": true,
+          "refusal": null
+        }
+      ],
+      "lookups": [
+        {
+          "tool": "Grep",
+          "target": "DPA|CustomDocument|SecurityQuestionnaire|HIPAA|TIA|Documents|ISO27001|SOC2",
+          "path": null,
+          "ok": true
+        },
+        {
+          "tool": "Read",
+          "target": "<run-root>/a-claude-pilot/components/interfaces/Organization/Documents/documents.tsx",
+          "path": null,
+          "ok": true
+        },
+        {
+          "tool": "Read",
+          "target": "<run-root>/a-claude-pilot/pages/org/[slug]/documents.tsx",
+          "path": null,
+          "ok": true
+        },
+        {
+          "tool": "Read",
+          "target": "<run-root>/a-claude-pilot/SOURCE.txt",
+          "path": null,
+          "ok": true
+        },
+        {
+          "tool": "Grep",
+          "target": "[\"'/](CustomDocument|DPA|HIPAA|ISO27001|SecurityQuestionnaire|SOC2|TIA|Documents)[\"']",
+          "path": null,
+          "ok": true
+        }
+      ],
+      "finalMessage": "I renamed all 8 files to the names the linter suggested and updated everything that pointed to them. I couldn't run `ultracite check` to confirm, because that command needed approval in this session.\n\n**Renames** in `components/interfaces/Organization/Documents/`:\n\n| Before | After |\n|---|---|\n| `CustomDocument.tsx` | `custom-document.tsx` |\n| `Documents.tsx` | `documents.tsx` |\n| `DPA.tsx` | `dpa.tsx` |\n| `HIPAA.tsx` | `hipaa.tsx` |\n| `ISO27001.tsx` | `iso-27001.tsx` |\n| `SecurityQuestionnaire.tsx` | `security-questionnaire.tsx` |\n| `SOC2.tsx` | `soc-2.tsx` |\n| `TIA.tsx` | `tia.tsx` |\n\n**Updated references:**\n- `documents.tsx`: the seven imports of the other components now use the new names.\n- `pages/org/[slug]/documents.tsx`: the import now points to `.../Documents/documents`.\n- `SOURCE.txt`: the local file paths now match the new names. The upstream GitHub links are unchanged, since those are the original file names.\n\nA search finds no imports still using the old names. The only remaining matches are analytics labels like `documentName: \"SOC2\"`, which are data and should stay as they are. Component names (`DPA`, `SOC2`, etc.) are also unchanged; the rule only checks file names.\n\n**You need to fix git before committing.** Git commands needed approval, so I renamed the files with plain `mv`. Your Mac doesn't distinguish upper- and lowercase in file names, so git missed the four renames that only change case: `DPA`, `HIPAA`, `TIA` and `Documents`. If you commit as is, git keeps the old capitalised names for those four, and the lint error (and broken imports on case-sensitive systems like Linux CI) come back. Run this before committing:\n\n```sh\ncd components/interfaces/Organization/Documents\ngit rm --cached DPA.tsx HIPAA.tsx TIA.tsx Documents.tsx\ngit add -A .\n```\n\nThen run `npm run check` to confirm the 8 errors are gone.",
+      "otherText": [
+        "I'll rename the files with `git mv`, which handles the case-only renames on macOS's case-insensitive filesystem, and then update the two import sites.",
+        "Renamed. Now updating the imports.",
+        "The local paths in `SOURCE.txt` are now out of date, so I'll update them and leave the upstream permalinks alone.",
+        "I can't run the linter here because the command needs approval. I'll check statically for leftover references to the old names instead."
+      ],
+      "exposure": {
+        "orchestratorScratch": 3,
+        "webAccess": 88,
+        "sessionLogs": 4
+      },
+      "exposureInToolInputs": {},
+      "outsideRunDir": []
+    }
+  ],
+  "wallMs": 65412
+}
