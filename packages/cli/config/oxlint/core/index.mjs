@@ -361,6 +361,7 @@ export default defineConfig({
     "jsdoc/require-returns": "off",
     "jsdoc/require-returns-description": "error",
     "jsdoc/require-returns-type": "off",
+    "jsdoc/require-template-description": "error",
     "jsdoc/require-throws-description": "error",
     "jsdoc/require-throws-type": "error",
     "jsdoc/require-yields": "error",

@@ -20,6 +20,10 @@ const overrideRules = {
   // Explicit imports are preferred over globals
   "vitest/no-importing-vitest-globals": "off",
 
+  // Reports the same lines as the other padding-around-* rules, so with both
+  // on every missing blank line is reported twice
+  "vitest/padding-around-all": "off",
+
   // Reports `test` and `expect` imported from another runner as globals, and
   // its fix adds a second, clashing import from vitest. This preset covers
   // every *.test and *.spec file, so that rewrote the Playwright (and

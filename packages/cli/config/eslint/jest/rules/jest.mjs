@@ -17,6 +17,9 @@ const overrideRules = {
   "jest/no-conditional-in-test": "off",
   // bun:test uses beforeEach hooks for mock.restore()
   "jest/no-hooks": "off",
+  // Reports the same lines as the other padding-around-* rules, so with both
+  // on every missing blank line is reported twice
+  "jest/padding-around-all": "off",
   // Too strict for general use — not all tests need explicit assertion counts
   "jest/prefer-expect-assertions": "off",
   // bun:test mock.module() must be called at top level

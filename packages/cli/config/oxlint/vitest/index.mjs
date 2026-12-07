@@ -36,6 +36,14 @@ export default defineConfig({
         "vitest/no-test-return-statement": "error",
         "vitest/no-unneeded-async-expect-function": "error",
         "vitest/padding-around-after-all-blocks": "error",
+        "vitest/padding-around-after-each-blocks": "error",
+        // Reports the same lines as the other padding-around-* rules, so with
+        // both on every missing blank line is reported twice.
+        "vitest/padding-around-all": "off",
+        "vitest/padding-around-before-all-blocks": "error",
+        "vitest/padding-around-before-each-blocks": "error",
+        "vitest/padding-around-describe-blocks": "error",
+        "vitest/padding-around-expect-groups": "error",
         "vitest/padding-around-test-blocks": "error",
         "vitest/prefer-called-exactly-once-with": "error",
         "vitest/prefer-called-once": "error",

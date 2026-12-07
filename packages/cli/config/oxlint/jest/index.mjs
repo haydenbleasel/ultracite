@@ -38,6 +38,11 @@ export default defineConfig({
         "jest/no-unneeded-async-expect-function": "error",
         "jest/no-untyped-mock-factory": "error",
         "jest/padding-around-after-all-blocks": "error",
+        "jest/padding-around-after-each-blocks": "error",
+        "jest/padding-around-before-all-blocks": "error",
+        "jest/padding-around-before-each-blocks": "error",
+        "jest/padding-around-describe-blocks": "error",
+        "jest/padding-around-expect-groups": "error",
         "jest/padding-around-test-blocks": "error",
         "jest/prefer-called-with": "error",
         "jest/prefer-comparison-matcher": "error",
@@ -79,6 +84,10 @@ export default defineConfig({
 
         // Disabled: bun:test uses beforeEach hooks for mock.restore()
         "jest/no-hooks": "off",
+
+        // Disabled: reports the same lines as the padding-around-* rules above,
+        // so with both on every missing blank line is reported twice
+        "jest/padding-around-all": "off",
 
         // Disabled: mock callbacks often need empty functions
         "no-empty-function": "off",
