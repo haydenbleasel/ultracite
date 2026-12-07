@@ -979,9 +979,56 @@ export const Route = createFileRoute("/posts/$postId")({
           "unicorn/filename-case",
         ],
       },
+      "src/use-location.ts": {
+        content: `import { useRouterState } from "@tanstack/react-router";
+
+export const useLocation = () => useRouterState();
+`,
+        expect: ["@tanstack/router/no-unselected-router-state"],
+      },
+      // `select` returns a new object on every router update. Only the type
+      // of what it returns shows that, so the rule is silent without types.
+      "src/use-page.ts": {
+        content: `import { useRouterState } from "@tanstack/react-router";
+
+export const usePage = () =>
+  useRouterState({
+    select: (state) => ({ path: state.location.pathname }),
+  });
+`,
+        expect: [],
+        forbid: ["@tanstack/router/prefer-structural-sharing"],
+      },
     },
     presets: ["react", "tanstack"],
-    typeAware: {},
+    typeAware: {
+      // The fixture has no @tanstack/react-router installed, and the rule
+      // reads the hook's types.
+      "src/router.d.ts": {
+        content: `declare module "@tanstack/react-router" {
+  interface RouterState {
+    location: { pathname: string };
+  }
+
+  export function useRouterState<TSelected = RouterState>(options?: {
+    select?: (state: RouterState) => TSelected;
+    structuralSharing?: boolean;
+  }): TSelected;
+}
+`,
+        expect: [],
+      },
+      "src/use-page.ts": {
+        content: `import { useRouterState } from "@tanstack/react-router";
+
+export const usePage = () =>
+  useRouterState({
+    select: (state) => ({ path: state.location.pathname }),
+  });
+`,
+        expect: ["@tanstack/router/prefer-structural-sharing"],
+      },
+    },
   },
   turborepo: {
     files: {
@@ -1402,10 +1449,9 @@ const checkTypeInformation = async (tempRoot: string): Promise<string[]> => {
       overrideConfigFile: true,
     });
 
-    const config: Linter.Config =
-      await eslint.calculateConfigForFile("src/probe.ts");
+    const config = await eslint.calculateConfigForFile("src/probe.ts");
 
-    return Object.entries(config.rules ?? {}).filter(([, entry]) =>
+    return Object.entries(config?.rules ?? {}).filter(([, entry]) =>
       isEnabled(entry)
     );
   };

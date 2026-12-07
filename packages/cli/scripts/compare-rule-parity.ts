@@ -182,13 +182,11 @@ const loadEslintEffectiveRules = async (
     overrideConfigFile: true,
   });
 
-  // SAFETY: adapting ESLint's untyped (`Promise<any>`) calculateConfigForFile
-  // result; the effective flat config stores rules as severity-first arrays.
-  const config = (await eslint.calculateConfigForFile(filePath)) as {
-    rules?: Record<string, [number, ...unknown[]]>;
-  };
+  // The effective flat config stores rules as severity-first arrays. A file
+  // no config block matches has no config at all.
+  const config = await eslint.calculateConfigForFile(filePath);
 
-  return config.rules ?? {};
+  return config?.rules ?? {};
 };
 
 const severityOf = (entry: OxlintRuleEntry | undefined): Severity => {

@@ -39,16 +39,24 @@ const overrideRules = {
   "import-x/no-anonymous-default-export": "off",
   "import-x/no-commonjs": "off",
   "import-x/no-default-export": "off",
+  // considerReexports also reports two `export { … } from` statements for
+  // one module, and the fix merges them. A type-only re-export stays apart
+  // from a value one.
+  "import-x/no-duplicates": ["error", { considerReexports: true }],
   "import-x/no-dynamic-require": "off",
   "import-x/no-internal-modules": "off",
   "import-x/no-named-export": "off",
   "import-x/no-namespace": "off",
   "import-x/no-nodejs-modules": "off",
   "import-x/no-relative-parent-imports": "off",
+  // Reports a package importing itself by name, as shadcn/ui's monorepo
+  // layout does: its CLI writes `@workspace/ui/lib/utils` into every
+  // component of packages/ui. oxlint has no version of it.
+  "import-x/no-self-package-import": "off",
   "import-x/no-unassigned-import": "off",
   "import-x/no-unresolved": "off",
-  // No-op under ESLint 10 (the FileEnumerator API it needs was removed)
-  // and it prints a warning on every run while enabled.
+  // Reports nothing unless its unusedExports or missingExports option is
+  // set. oxlint has no version of it.
   "import-x/no-unused-modules": "off",
   "import-x/order": [
     "error",

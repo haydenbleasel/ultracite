@@ -130,6 +130,7 @@ const TYPE_CHECKED_RULES = {
     "api-enum-property-best-practices",
     "validated-non-primitive-property-needs-type-decorator",
   ],
+  "@tanstack/router": ["prefer-structural-sharing"],
   "@tanstack/start": [
     "no-async-client-component",
     "no-client-code-in-server-component",
@@ -230,6 +231,7 @@ const TYPE_CHECKED_RULES = {
     "no-incompatible-assertion-types",
     "no-incorrect-string-concat",
     "no-misleading-array-reverse",
+    "no-redundant-optional",
     "no-return-type-any",
     "no-selector-parameter",
     "no-try-promise",

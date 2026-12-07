@@ -26,6 +26,10 @@ const overrideRules = {
   "n/no-unsupported-features/es-builtins": "off",
   "n/no-unsupported-features/es-syntax": "off",
   "n/no-unsupported-features/node-builtins": "off",
+  // Too strict for general use: a child process that runs a dev server, a
+  // watcher or a build has no right timeout, and spawnSync and execSync take
+  // no AbortSignal. oxlint has no version of it.
+  "n/require-child-process-timeout": "off",
 };
 
 const config = Object.assign(baseRules, overrideRules);

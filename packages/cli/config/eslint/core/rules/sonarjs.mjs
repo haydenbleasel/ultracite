@@ -108,7 +108,6 @@ export const worksWithoutTypes = new Set([
   "no-inconsistent-returns",
   "no-invalid-regexp",
   "no-misleading-character-class",
-  "no-redundant-optional",
   "no-regex-spaces",
   "no-require-or-define",
   "no-small-switch",

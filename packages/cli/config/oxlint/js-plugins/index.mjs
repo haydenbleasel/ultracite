@@ -359,6 +359,7 @@ const config = defineConfig({
     "sonarjs/inverted-assertion-arguments": "error",
     "sonarjs/label-position": "error",
     "sonarjs/link-with-target-blank": "error",
+    "sonarjs/links-identical-texts-different-targets": "error",
     // The preset disables max-lines everywhere.
     "sonarjs/max-lines": "off",
     // The preset disables max-lines-per-function everywhere.
@@ -460,7 +461,6 @@ const config = defineConfig({
     "sonarjs/no-redundant-assignments": "error",
     "sonarjs/no-redundant-boolean": "error",
     "sonarjs/no-redundant-jump": "error",
-    "sonarjs/no-redundant-optional": "error",
     // The jsPlugins bridge provides no globals, so every identifier is flagged.
     "sonarjs/no-reference-error": "off",
     "sonarjs/no-referrer-policy": "error",
