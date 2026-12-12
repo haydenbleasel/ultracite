@@ -25,9 +25,13 @@ jobs:
         # so its two commands get a runner each. An entry with no command
         # runs them all. benchmark/__tests__/workflow.test.ts fails when this
         # list stops covering a provider or command in benchmark/config.ts.
+        # The Bun runner skips its benchmark, and says why in the summary,
+        # until the Bun this job installs has `bun lint` and the base build
+        # has `--linter bun`.
         include:
           - provider: oxlint
           - provider: biome
+          - provider: bun
           - provider: eslint
             command: check
           - provider: eslint
