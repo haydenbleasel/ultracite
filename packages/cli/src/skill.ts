@@ -39,12 +39,19 @@ const projectAgentDirectories = new Map([
   [".windsurf", "windsurf"],
 ]);
 
-// init agents that read skills only from their own directory, never from
-// `.agents/skills`, by CLI id and skills agent. They get the skill when chosen,
-// even in a project that doesn't have their directory yet.
+// init agents that can't be counted on to find a skill in `.agents/skills`, by
+// CLI id and skills agent. They get the skill when chosen, even in a project
+// that doesn't have their directory yet. AdaL, IBM Bob, Claude Code and Qoder
+// read skills only from their own directory. Junie's documented locations are
+// `.junie/skills`; only its CLI also reads `.agents/skills`, and only in a
+// trusted project. Choosing Claude Code stopped creating `.claude` when its
+// rules moved to AGENTS.md, so the directory check above no longer covers it
+// (#902).
 const ownDirectoryAgents = new Map([
   ["adal", "adal"],
   ["bob", "bob"],
+  ["claude", "claude-code"],
+  ["junie", "junie"],
   ["qoder", "qoder"],
 ]);
 

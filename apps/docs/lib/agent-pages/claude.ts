@@ -119,7 +119,7 @@ export const claude: AgentPageContent = {
       "Claude Code builds its instructions from a stack of files, broadest first. `AGENTS.md` sits in the middle of it, as the project’s instructions whenever there’s no `CLAUDE.md` to take that place.",
   },
   skills:
-    "Claude Code loads skills from `.claude/skills/`. When `init` installs the Ultracite skill in a project with a `.claude` folder, it installs it there, so Claude knows how to run `init`, `check`, `fix` and `doctor`.",
+    "Claude Code loads skills from `.claude/skills/`, not from `.agents/skills/`. When you choose Claude Code, or your project already has a `.claude` folder, `init` installs the Ultracite skill into `.claude/skills/` as well, so Claude knows how to run `init`, `check`, `fix` and `doctor`.",
   sources: [
     {
       title: "Claude Code: How Claude remembers your project",

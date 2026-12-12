@@ -93,7 +93,7 @@ describe("installUltraciteSkill", () => {
     mockFileSystem({ ".qoder": "" });
 
     installUltraciteSkill({
-      agents: ["claude", "adal", "bob", "qoder"],
+      agents: ["codex", "adal", "bob", "qoder"],
       packageManager: "npm",
       quiet: true,
     });
@@ -111,6 +111,112 @@ describe("installUltraciteSkill", () => {
         "qoder",
         "adal",
         "bob",
+      ],
+      { stdio: "pipe" }
+    );
+  });
+
+  test("installs for Claude Code when it's chosen in a project without .claude", () => {
+    // Claude Code reads skills only from .claude/skills, and choosing it
+    // writes AGENTS.md, not a .claude directory the install could find (#902).
+    const spawn = mockSpawn(0);
+    mockFileSystem({});
+
+    installUltraciteSkill({
+      agents: ["universal", "claude"],
+      packageManager: "npm",
+      quiet: true,
+    });
+    restoreFileSystemMock();
+
+    expect(spawn).toHaveBeenCalledWith(
+      "npx",
+      [
+        "skills",
+        "add",
+        "haydenbleasel/ultracite",
+        "--yes",
+        "--agent",
+        "universal",
+        "claude-code",
+      ],
+      { stdio: "pipe" }
+    );
+  });
+
+  test("installs for Junie when it's chosen", () => {
+    // Only Junie CLI reads .agents/skills, and only in a trusted project.
+    const spawn = mockSpawn(0);
+    mockFileSystem({});
+
+    installUltraciteSkill({
+      agents: ["junie"],
+      packageManager: "npm",
+      quiet: true,
+    });
+    restoreFileSystemMock();
+
+    expect(spawn).toHaveBeenCalledWith(
+      "npx",
+      [
+        "skills",
+        "add",
+        "haydenbleasel/ultracite",
+        "--yes",
+        "--agent",
+        "universal",
+        "junie",
+      ],
+      { stdio: "pipe" }
+    );
+  });
+
+  test("names an agent once when it's chosen and its directory exists", () => {
+    const spawn = mockSpawn(0);
+    mockFileSystem({ ".claude": "" });
+
+    installUltraciteSkill({
+      agents: ["claude"],
+      packageManager: "npm",
+      quiet: true,
+    });
+    restoreFileSystemMock();
+
+    expect(spawn).toHaveBeenCalledWith(
+      "npx",
+      [
+        "skills",
+        "add",
+        "haydenbleasel/ultracite",
+        "--yes",
+        "--agent",
+        "universal",
+        "claude-code",
+      ],
+      { stdio: "pipe" }
+    );
+  });
+
+  test("adds nothing for chosen agents that read .agents/skills", () => {
+    const spawn = mockSpawn(0);
+    mockFileSystem({});
+
+    installUltraciteSkill({
+      agents: ["universal", "codex", "gemini", "kiro-cli"],
+      packageManager: "npm",
+      quiet: true,
+    });
+    restoreFileSystemMock();
+
+    expect(spawn).toHaveBeenCalledWith(
+      "npx",
+      [
+        "skills",
+        "add",
+        "haydenbleasel/ultracite",
+        "--yes",
+        "--agent",
+        "universal",
       ],
       { stdio: "pipe" }
     );

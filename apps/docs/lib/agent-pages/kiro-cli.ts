@@ -121,7 +121,7 @@ export const kiroCli: AgentPageContent = {
       "Kiro calls persistent instructions steering. `AGENTS.md` is steering without inclusion modes: it’s always loaded, next to the Markdown files in `.kiro/steering/` and `~/.kiro/steering/`.",
   },
   skills:
-    "Kiro CLI loads skills from `.kiro/skills/` and `~/.kiro/skills/`. When your project has a `.kiro` folder, `init` installs the Ultracite skill into `.kiro/skills/` as well as `.agents/skills/`, so Kiro finds it once the workspace is trusted.",
+    "Kiro CLI loads skills from `.kiro/skills/` and `~/.kiro/skills/`, and since version 3.7.1 from `.agents/skills/` too, where `init` installs the Ultracite skill. When your project has a `.kiro` folder, `init` installs it into `.kiro/skills/` as well, so Kiro finds it once the workspace is trusted.",
   sources: [
     {
       title: "Kiro: Steering",

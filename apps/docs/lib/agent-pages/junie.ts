@@ -135,7 +135,7 @@ export const junie: AgentPageContent = {
       "Junie takes one set of project guidelines, found in a fixed order, and Junie CLI adds your global file. The root `AGENTS.md` counts only when nothing ahead of it in that order exists.",
   },
   skills:
-    "Junie loads skills from `.junie/skills/` and `~/.junie/skills/`, and Junie CLI also reads `.agents/skills/` in a trusted project. `init` installs the Ultracite skill into `.agents/skills/`, and into `.junie/skills/` as well when the project has a `.junie` folder.",
+    "Junie loads skills from `.junie/skills/` and `~/.junie/skills/`, and Junie CLI also reads `.agents/skills/` in a trusted project. When you choose Junie, `init` installs the Ultracite skill into `.junie/skills/` as well as `.agents/skills/`.",
   sources: [
     {
       title: "Junie: Guidelines and memory",
