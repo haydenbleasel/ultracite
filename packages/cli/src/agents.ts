@@ -9,7 +9,7 @@ import { agents } from "./data/agents";
 import type { Agent, AgentSettings } from "./data/agents";
 import type { options } from "./data/options";
 import { providers } from "./data/providers";
-import { getRules } from "./data/rules";
+import { getRules, RULES_END, RULES_START } from "./data/rules";
 import { localBinCommand } from "./integrations/project-command";
 import { exists, writeProjectFile } from "./utils";
 
@@ -62,26 +62,43 @@ export const getAgentChoices = (): AgentChoice[] => {
   ];
 };
 
-const RULES_HEADER = "# Ultracite Code Standards";
+// The block earlier versions wrote listed code standards under this heading,
+// with no markers around it. It's still found, so init can replace it with
+// the current block and take it out of the files it no longer writes.
+const LEGACY_RULES_HEADER = "# Ultracite Code Standards";
 
-// The last line of every rules block written since the header was
-// introduced, whatever the linter and package manager.
-const RULES_FOOTER_RE =
+// The last line of every legacy block, whatever the linter and package
+// manager.
+const LEGACY_RULES_FOOTER_RE =
   /^Most formatting and common issues are automatically fixed by .+ before committing to ensure compliance\.$/u;
 
 const HEADING_RE = /^# /u;
 
+const isBlockStart = (line: string): boolean =>
+  line === RULES_START || line === LEGACY_RULES_HEADER;
+
 // Where the rules block starting at `start` ends (inclusive): its closing
-// line, or else the line before the next top-level heading or the file end.
+// line, or else the line before the next block, the next top-level heading
+// of the user's or the file end.
 const findBlockEnd = (lines: string[], start: number): number => {
+  const legacy = lines[start] === LEGACY_RULES_HEADER;
+
+  // A legacy block starts at its heading. The current one has its heading
+  // below the opening marker, so the first heading found is its own.
+  let ownHeadingSeen = legacy;
+
   for (let index = start + 1; index < lines.length; index += 1) {
-    if (RULES_FOOTER_RE.test(lines[index])) {
+    const line = lines[index];
+
+    if (legacy ? LEGACY_RULES_FOOTER_RE.test(line) : line === RULES_END) {
       return index;
     }
 
-    if (lines[index] === RULES_HEADER || HEADING_RE.test(lines[index])) {
+    if (isBlockStart(line) || (HEADING_RE.test(line) && ownHeadingSeen)) {
       return index - 1;
     }
+
+    ownHeadingSeen ||= HEADING_RE.test(line);
   }
 
   return lines.length - 1;
@@ -90,8 +107,9 @@ const findBlockEnd = (lines: string[], start: number): number => {
 /**
  * `existing` with its Ultracite rules block replaced by `rules`, in place,
  * and any further copies removed (earlier versions appended a new block
- * whenever the linter, package manager or rules text changed). Returns null
- * when the file has no rules block. Line endings follow the file's own.
+ * whenever the linter, package manager or rules text changed). A block is
+ * the current one, between its markers, or a legacy one. Returns null when
+ * the file has no rules block. Line endings follow the file's own.
  */
 export const replaceRulesBlock = (
   existing: string,
@@ -102,7 +120,7 @@ export const replaceRulesBlock = (
   const blocks: [number, number][] = [];
 
   for (let index = 0; index < lines.length; index += 1) {
-    if (lines[index] === RULES_HEADER) {
+    if (isBlockStart(lines[index])) {
       const end = findBlockEnd(lines, index);
       blocks.push([index, end]);
       index = end;
@@ -235,7 +253,7 @@ const holdsRules = async (filePath: string): Promise<boolean> => {
 
   const contents = await readFile(filePath, "utf-8");
 
-  return contents.split(/\r?\n/u).includes(RULES_HEADER);
+  return contents.split(/\r?\n/u).some(isBlockStart);
 };
 
 // Takes Ultracite's block out of a file an earlier version wrote the rules
@@ -258,7 +276,7 @@ const removeLegacyRules = async (
 
   if (isSymlink(filePath)) {
     warnings.push(
-      `${filePath} is a symbolic link, so Ultracite left the rules an earlier version wrote there. They're in ${AGENTS_FILE} now: remove the "${RULES_HEADER}" section from the file it links to.`
+      `${filePath} is a symbolic link, so Ultracite left the rules an earlier version wrote there. ${AGENTS_FILE} holds Ultracite's block now: remove the "${LEGACY_RULES_HEADER}" section from the file it links to.`
     );
 
     return false;

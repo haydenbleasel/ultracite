@@ -139,7 +139,8 @@ Presets: `core` plus framework variants (`angular`, `astro`, `cypress`, `drizzle
 - `config-resolution.ts` finds the active linter and config; throw `UltraciteSetupError` for user-facing setup problems and `LinterExitError` to propagate a linter's exit code (`run-command.ts`).
 - Spawn processes through `spawn-sync.ts`, never `node:child_process` directly. It normalises Windows `.cmd` shims and is what tests mock.
 - Write project files through `writeProjectFile` / `updatePackageJson` in `utils.ts`; they guard against writing outside the project.
-- `data/rules.ts` is the template for the AGENTS.md / CLAUDE.md / rules files that `init` writes for users. `skills/ultracite/references/code-standards.md` carries the same standards for the skill. If you change one, change the other.
+- `data/rules.ts` is the template for the block `init` writes into a project's `AGENTS.md` (and `replit.md`). It tells the project's agent how to use Ultracite: the commands, when to run them, and how to fix what they report. It is in every session's context, so it must not restate the rules, which the linter reports by name; `data-rules.test.ts` caps its length. A line belongs under "Fixing what it reports" only when an experiment in `research/agent-experiment` shows agents taking an edit that quiets the linter and leaves the problem. The code standards themselves live in `skills/ultracite/references/code-standards.md`, which an agent loads on demand.
+- `init` finds that block by the `RULES_START` and `RULES_END` markers, so its text can change freely between releases. `agents.ts` still recognises the unmarked `# Ultracite Code Standards` block earlier versions wrote, to replace it in place.
 - `dependencies.ts` derives everything `init` and `upgrade` install from `packages/cli/package.json`. Do not hardcode versions elsewhere.
 - No `catalog:` references in the published package; changesets cannot resolve them.
 

@@ -34,7 +34,7 @@ const hookNames = new Intl.ListFormat("en", {
       id="hp-agents"
       title="Wired into the agent loop, start to finish"
     >
-      Your agent learns the standard before it writes, gets checked after every
+      Your agent learns the workflow before it writes, gets checked after every
       edit, and takes over whatever autofix can’t settle. Nothing waits for CI.
     </SectionHeading>
     <ol
@@ -80,16 +80,15 @@ const hookNames = new Intl.ListFormat("en", {
       <li class="bg-background flex min-w-0 flex-col">
         <div class="border-border bg-muted/60 flex h-72 min-w-0 flex-col gap-4 border-b p-4 sm:p-8">
           <div class="bg-code text-muted-foreground ring-foreground/10 min-h-0 min-w-0 flex-1 overflow-hidden rounded-md p-4 font-mono text-[12.5px]/6 ring-1">
-            <p class="text-foreground"># Ultracite Code Standards</p>
+            <p class="text-foreground"># Ultracite</p>
             <p class="mt-1 truncate">
-              - Prefer <span class="text-foreground">`unknown`</span> over{" "}
-              <span class="text-foreground">`any`</span> when the type is
-              genuinely unknown
+              1. Run <span class="text-foreground">`fix`</span> on the files you
+              changed
             </p>
+            <p class="truncate">- Fix the code, not the report</p>
             <p class="truncate">
-              - Call hooks at the top level only, never conditionally
+              - Don’t add a disable comment or change the lint config
             </p>
-            <p class="truncate">- Provide meaningful alt text for images</p>
           </div>
           <ul class="flex items-center" role="list">
             {featuredAgents.map((agent, index) => (
@@ -114,12 +113,13 @@ const hookNames = new Intl.ListFormat("en", {
             2 · Before it writes
           </p>
           <h3 class="text-xl/7 font-medium tracking-[-0.015em]">
-            The standard, in your agent’s context
+            The workflow, in your agent’s context
           </h3>
           <p class="text-muted-foreground max-w-[48ch] text-base/7 text-pretty">
-            <code class="font-mono text-sm">init</code> writes the rules into
-            AGENTS.md, which {agentsFileReaderCount} of them read, so generated
-            code starts close to passing.
+            <code class="font-mono text-sm">init</code> writes a short block
+            into AGENTS.md, which {agentsFileReaderCount} of them read: when to
+            run <code class="font-mono text-sm">fix</code>, and how to resolve
+            what’s left without silencing it.
           </p>
         </div>
       </li>

@@ -5,7 +5,7 @@ import {
   replaceRulesBlock,
   writeAgentFiles,
 } from "../src/agents";
-import { getRules } from "../src/data/rules";
+import { getRules, RULES_START } from "../src/data/rules";
 import { mockFileSystem, restoreFileSystemMock } from "./mock-fs";
 
 // Paths the last mockProject run removed.
@@ -72,10 +72,33 @@ const setUp = async (
 
 const rules = getRules("npx ultracite", "Biome");
 
-const countHeaders = (text: string | undefined): number =>
+const LEGACY_HEADER = "# Ultracite Code Standards";
+
+// The block as earlier versions wrote it: a heading, the code standards, and
+// a closing line naming the linter and the fix command, with no markers.
+const legacyBlock = (ultracite: string, provider: string): string =>
+  [
+    LEGACY_HEADER,
+    "",
+    "This project uses **Ultracite**.",
+    "",
+    "## Quick Reference",
+    "",
+    `- **Format code**: \`${ultracite} fix\``,
+    "",
+    "---",
+    "",
+    `Most formatting and common issues are automatically fixed by ${provider}. Run \`${ultracite} fix\` before committing to ensure compliance.`,
+    "",
+  ].join("\n");
+
+const legacyRules = legacyBlock("npx ultracite", "Biome");
+
+// Ultracite's blocks in a file, current and legacy.
+const countBlocks = (text: string | undefined): number =>
   (text ?? "")
     .split(/\r?\n/u)
-    .filter((line) => line === "# Ultracite Code Standards").length;
+    .filter((line) => line === RULES_START || line === LEGACY_HEADER).length;
 
 describe("writeAgentFiles", () => {
   test("writes the rules to AGENTS.md for an agent that needs nothing else", async () => {
@@ -135,11 +158,26 @@ describe("rule file re-runs", () => {
     );
 
     const output = written.get("AGENTS.md");
-    expect(countHeaders(output)).toBe(1);
+    expect(countBlocks(output)).toBe(1);
     expect(output).toContain("# Team notes");
-    expect(output).toContain("fixed by Oxlint + Oxfmt.");
-    expect(output).not.toContain("fixed by Biome.");
+    expect(output).toContain("which runs Oxlint + Oxfmt.");
+    expect(output).not.toContain("which runs Biome.");
+    // A second-level heading of the user's right below the block isn't part
+    // of it: the closing marker ends the block.
     expect(output).toContain("## Our own section\n\nKeep me.\n");
+  });
+
+  test("replaces the block an earlier version wrote with the current one", async () => {
+    const { written } = await setUp(
+      {
+        "AGENTS.md": `# Team notes\n\nUse pnpm.\n\n${legacyRules}\n## Our own section\n\nKeep me.\n`,
+      },
+      ["codex"]
+    );
+
+    expect(written.get("AGENTS.md")).toBe(
+      `# Team notes\n\nUse pnpm.\n\n${rules}\n## Our own section\n\nKeep me.\n`
+    );
   });
 
   test("collapses duplicate blocks written by earlier versions", async () => {
@@ -147,9 +185,9 @@ describe("rule file re-runs", () => {
       {
         "AGENTS.md": [
           "Intro",
-          getRules("npm exec -- ultracite", "Biome"),
-          getRules("npm exec -- ultracite", "Oxlint + Oxfmt"),
-          getRules("bun x ultracite", "Oxlint + Oxfmt"),
+          legacyBlock("npm exec -- ultracite", "Biome"),
+          legacyBlock("npm exec -- ultracite", "Oxlint + Oxfmt"),
+          legacyBlock("bun x ultracite", "Oxlint + Oxfmt"),
         ].join("\n\n"),
       },
       ["codex"],
@@ -158,9 +196,21 @@ describe("rule file re-runs", () => {
     );
 
     const output = written.get("AGENTS.md") ?? "";
-    expect(countHeaders(output)).toBe(1);
-    expect(output.startsWith("Intro\n\n# Ultracite Code Standards")).toBe(true);
+    expect(countBlocks(output)).toBe(1);
+    expect(output.startsWith(`Intro\n\n${RULES_START}`)).toBe(true);
+    expect(output).not.toContain(LEGACY_HEADER);
     expect(output).toContain("`bunx ultracite fix`");
+  });
+
+  test("replaces a legacy block and a current one with a single block", async () => {
+    const { written } = await setUp(
+      { "AGENTS.md": `Intro\n\n${legacyRules}\n${rules}\n# Mine\n\nKeep\n` },
+      ["codex"]
+    );
+
+    expect(written.get("AGENTS.md")).toBe(
+      `Intro\n\n${rules}\n# Mine\n\nKeep\n`
+    );
   });
 
   test("replaces the block of a CRLF file and keeps its line endings", async () => {
@@ -173,7 +223,7 @@ describe("rule file re-runs", () => {
     );
 
     const output = written.get("AGENTS.md") ?? "";
-    expect(countHeaders(output)).toBe(1);
+    expect(countBlocks(output)).toBe(1);
     expect(output).toContain("`yarn ultracite fix`");
     expect(output.replaceAll("\r\n", "")).not.toContain("\n");
   });
@@ -186,14 +236,29 @@ describe("rule file re-runs", () => {
     expect(written.size).toBe(0);
   });
 
-  test("replaceRulesBlock stops at the next heading when a block has no closing line", () => {
+  test("replaceRulesBlock stops at the next heading when a legacy block has no closing line", () => {
     const replaced = replaceRulesBlock(
       "# Ultracite Code Standards\n\nOld rules\n\n# Mine\n\nKeep\n",
-      "# Ultracite Code Standards\n\nNew rules\n"
+      "# Ultracite\n\nNew rules\n"
     );
 
-    expect(replaced).toBe(
-      "# Ultracite Code Standards\n\nNew rules\n\n# Mine\n\nKeep\n"
+    expect(replaced).toBe("# Ultracite\n\nNew rules\n\n# Mine\n\nKeep\n");
+  });
+
+  test("replaceRulesBlock stops at the user's next heading when the closing marker is gone", () => {
+    // The block's own heading sits below its opening marker, so it's the
+    // second top-level heading that ends the block.
+    const replaced = replaceRulesBlock(
+      `${RULES_START}\n\n# Ultracite\n\nOld text\n\n# Mine\n\nKeep\n`,
+      rules
+    );
+
+    expect(replaced).toBe(`${rules}\n# Mine\n\nKeep\n`);
+  });
+
+  test("replaceRulesBlock leaves a file without a block alone", () => {
+    expect(replaceRulesBlock("# Ultracite\n\nMy own notes.\n", rules)).toBe(
+      null
     );
   });
 });
@@ -237,7 +302,7 @@ describe("claude code", () => {
   });
 
   test("removes the .claude/CLAUDE.md earlier versions wrote, which would hide AGENTS.md", async () => {
-    const { result } = await setUp({ ".claude/CLAUDE.md": rules }, [
+    const { result } = await setUp({ ".claude/CLAUDE.md": legacyRules }, [
       "universal",
     ]);
 
@@ -247,7 +312,7 @@ describe("claude code", () => {
 
   test("keeps the user's part of an old .claude/CLAUDE.md and imports AGENTS.md there", async () => {
     const { written } = await setUp(
-      { ".claude/CLAUDE.md": `# Ours\n\nUse pnpm.\n\n${rules}` },
+      { ".claude/CLAUDE.md": `# Ours\n\nUse pnpm.\n\n${legacyRules}` },
       ["universal"]
     );
 
@@ -299,9 +364,10 @@ describe("gemini cli", () => {
   });
 
   test("takes the rules out of the GEMINI.md earlier versions wrote", async () => {
-    const { written } = await setUp({ "GEMINI.md": `Our notes.\n\n${rules}` }, [
-      "universal",
-    ]);
+    const { written } = await setUp(
+      { "GEMINI.md": `Our notes.\n\n${legacyRules}` },
+      ["universal"]
+    );
 
     expect(written.get("GEMINI.md")).toBe("Our notes.\n");
     expect(written.has(".gemini/settings.json")).toBe(true);
@@ -396,7 +462,7 @@ describe("symbolic links", () => {
 
   test("warns instead of removing old rules through a link to another file", async () => {
     const { result, written } = await setUp(
-      { "docs/gemini.md": rules },
+      { "docs/gemini.md": legacyRules },
       ["universal"],
       "npm",
       "biome",
@@ -441,8 +507,8 @@ describe("firebender", () => {
   test("removes the rule file earlier versions wrote, frontmatter and all", async () => {
     await setUp(
       {
-        ".firebender/rules/ultracite.mdc": `---\ndescription: Ultracite code standards for JavaScript and TypeScript\nalwaysApply: true\n---\n\n${rules}`,
-        "firebender.json": rules,
+        ".firebender/rules/ultracite.mdc": `---\ndescription: Ultracite code standards for JavaScript and TypeScript\nalwaysApply: true\n---\n\n${legacyRules}`,
+        "firebender.json": legacyRules,
       },
       ["universal"]
     );
@@ -466,7 +532,7 @@ describe("aider", () => {
   test("points .aider.conf.yml at AGENTS.md and lints each edit", async () => {
     const { written } = await setUp({}, ["aider"], "pnpm", "oxlint");
 
-    expect(written.get("AGENTS.md")).toContain("# Ultracite Code Standards");
+    expect(written.get("AGENTS.md")).toContain(RULES_START);
     expect(written.get(".aider.conf.yml")).toBe(
       "read: AGENTS.md\nlint-cmd: pnpm exec ultracite fix\n"
     );
@@ -485,7 +551,10 @@ describe("aider", () => {
 
   test("removes the ultracite.md earlier versions wrote", async () => {
     await setUp(
-      { ".aider.conf.yml": "read: ultracite.md\n", "ultracite.md": rules },
+      {
+        ".aider.conf.yml": "read: ultracite.md\n",
+        "ultracite.md": legacyRules,
+      },
       ["aider"]
     );
 
@@ -494,7 +563,7 @@ describe("aider", () => {
 
   test("keeps an ultracite.md that holds more than the rules", async () => {
     const { written } = await setUp(
-      { "ultracite.md": `${rules}\n# Our notes\n\nKeep these.\n` },
+      { "ultracite.md": `${legacyRules}\n# Our notes\n\nKeep these.\n` },
       ["aider"]
     );
 

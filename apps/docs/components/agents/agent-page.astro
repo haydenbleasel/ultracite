@@ -57,12 +57,15 @@ const breadcrumbs: Crumb[] = [
 const ultracite = "npx ultracite";
 const rules = getRules(ultracite, "Oxlint + Oxfmt");
 
-// The rules up to their first divider: the heading, the quick reference
-// and the engine line.
+// The block up to its second section: the heading, the intro and the
+// commands.
 const rulesLines = rules.split("\n");
 
 const rulesExcerpt = `${rulesLines
-  .slice(0, rulesLines.indexOf("---"))
+  .slice(
+    rulesLines.indexOf("# Ultracite"),
+    rulesLines.indexOf("## After you edit code")
+  )
   .join("\n")
   .trimEnd()}\n\n…`;
 
@@ -117,9 +120,8 @@ const hookFile = agent.hooks
     }
   : null;
 
-const quickReference = rules
-  .split("\n")
-  .filter((line) => line.startsWith("- **"))
+const quickReference = rulesLines
+  .filter((line) => line.startsWith(`- \`${ultracite} `))
   .join("\n");
 
 // A lookup step names a file `init` writes: the project's AGENTS.md (a path

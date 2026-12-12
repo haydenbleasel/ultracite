@@ -1,17 +1,23 @@
 ---
 title: Agent Rules
-description: Generate agent rule files for Claude Code, Codex, Copilot, and other AI tools so code suggestions start closer to your repo standards.
+description: Write instructions into AGENTS.md that tell Claude Code, Codex, Copilot, and other coding agents how to run Ultracite and how to fix what it reports.
 seo:
   title: "Agent rules in AGENTS.md for coding agents"
 ---
 
-Ultracite provides seamless integration with AI coding assistants by automatically generating agent rule files. These rules help guide AI assistants to write better, more consistent code that follows best practices.
+`ultracite init` can write a short block of instructions into `AGENTS.md`, the file nearly every coding agent reads. It tells your agent how to use Ultracite in this project. It doesn't list Ultracite's rules: the linter enforces those and reports each one by name, so repeating them would only take up your agent's context.
 
-The agent rules work alongside your linter's formatting and linting. While your linter handles code formatting and catches errors, the agent rules guide AI assistants to write better code from the start, reducing the need for fixes later.
+## What the block says
 
-The generated rules intentionally focus on code quality and implementation guidance instead of hardcoding formatter-specific settings like line width, quote style, or trailing commas. That keeps the rules portable across repositories while still letting each project's configured formatter stay in charge.
+The block is about 35 lines, in three parts:
 
-This dual approach ensures both automated code quality (through linting) and intelligent code generation (through AI coding rules).
+- **Commands.** `fix`, `check` and `doctor`, written with your package manager (`npx ultracite fix`, `pnpm exec ultracite fix`), and a note to use them instead of calling the linter or formatter directly.
+- **After you edit code.** Run `fix` on the files you changed, change the code to resolve what's left, and run `check` before calling the work done.
+- **Fixing what it reports.** Fix the code, not the report: no disable comments, no config changes, no rewording until a rule stops matching. Stop and ask when a fix would change what the code does, and leave the code alone when the usual fix doesn't fit.
+
+The last part is where the block earns its place. Each line covers a case where we measured agents making an edit that quiets the linter and leaves the problem, such as giving a clickable `<div>` a `role` instead of making it a `<button>`. The [research posts](/research) describe those experiments.
+
+Earlier versions wrote a longer block, `# Ultracite Code Standards`, that restated the rules. Run `init` again and it's replaced in place with the current one.
 
 ## Setup
 
@@ -28,13 +34,13 @@ When you run `npx ultracite init`, you'll be asked which agents you use:
   ◯ Gemini CLI (creates AGENTS.md and .gemini/settings.json)
 ```
 
-Every choice writes the rules to `AGENTS.md`, the file nearly every coding agent reads. The other options are for the agents that need one more file to see it (see [below](#agents-that-need-one-more-step)).
+Every choice writes the block to `AGENTS.md`. The other options are for the agents that need one more file to see it (see [below](#agents-that-need-one-more-step)).
 
-If `AGENTS.md` already exists, the rules go in an Ultracite block (starting at `# Ultracite Code Standards`) below your own content. Re-running `init` replaces that block in place, removes any duplicate blocks earlier versions appended, and keeps the file's line endings. The rules tell agents to run your project's installed CLI, such as `npx ultracite fix` or `pnpm exec ultracite fix`.
+If `AGENTS.md` already exists, the block goes below your own content, between `<!-- BEGIN:ultracite-agent-rules -->` and `<!-- END:ultracite-agent-rules -->`. Re-running `init` replaces what's between those markers, removes any duplicate blocks earlier versions appended, and keeps the file's line endings. Everything outside the markers is yours and is left alone.
 
 ### Manual Setup
 
-To set things up by hand, copy [the rules](https://github.com/haydenbleasel/ultracite/blob/main/packages/cli/src/data/rules.ts) into `AGENTS.md` at your project root, then follow the step below for your agent if it has one.
+To set things up by hand, copy [the block](https://github.com/haydenbleasel/ultracite/blob/main/packages/cli/src/data/rules.ts) into `AGENTS.md` at your project root, with your package manager's command in place of `${ultracite}`, then follow the step below for your agent if it has one.
 
 ## Supported Agents
 
@@ -70,22 +76,10 @@ Earlier versions wrote the rules into each agent's own file: `.claude/CLAUDE.md`
 
 ## Reusable Skills
 
-If your AI tool supports installable reusable skills, see the [Agent Skills](/docs/ai/skills) guide. The global Ultracite skill gives you the same baseline guidance across repositories while leaving formatting decisions to each repo's configured linter and formatter.
-
-## Benefits
-
-Using Ultracite agent rules provides several advantages:
-
-- **Consistency**: All AI-generated code follows the same conventions
-- **Quality**: Rules enforce best practices and prevent common mistakes
-- **Accessibility**: Built-in accessibility guidelines ensure inclusive code
-- **Performance**: Rules promote efficient patterns and avoid anti-patterns
-- **Security**: Guidelines help prevent common security vulnerabilities
+If your AI tool supports installable reusable skills, see the [Agent Skills](/docs/ai/skills) guide. The Ultracite skill covers what the block leaves out: setting Ultracite up, changing its configuration, upgrading it, and a reference of the code standards behind the rules. An agent loads it only when a task calls for it.
 
 ## Customization
 
-While the default rules are comprehensive, you can customize them for your specific needs:
+Write your own instructions outside the markers, above or below the block. Re-running `init` replaces everything between them, so an edit inside the block lasts only until the next run.
 
-1. **Modify existing rules**: Edit the rule files directly, but keep your changes outside the Ultracite block in shared files like `AGENTS.md`, since re-running `init` replaces it
-2. **Add project-specific rules**: Append additional guidelines
-3. **Disable rules**: Remove or comment out rules that don't apply to your project
+To change which rules run, change the linter's configuration, not `AGENTS.md`: see [Configuration](/docs/configuration#overriding-rules).

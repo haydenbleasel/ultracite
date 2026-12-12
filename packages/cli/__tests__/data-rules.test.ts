@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync as _readFileSync } from "node:fs";
 import path from "node:path";
 
-import { getRules } from "../src/data/rules";
+import { getRules, RULES_END, RULES_START } from "../src/data/rules";
 
 // When running from the monorepo root, the CLI preload mocks node:fs.
 // Use the real readFileSync stashed on globalThis, falling back to the import.
@@ -23,14 +23,42 @@ const standardsPath = path.join(
   "code-standards.md"
 );
 
-describe("rules content", () => {
-  test("generated agent rules leave formatter details to the configured provider", () => {
-    const rules = getRules("npx ultracite", "Biome");
+// The block is in the context of every session of every agent that reads
+// AGENTS.md. It was 131 lines when it listed code standards.
+const MAX_LINES = 45;
 
+const LIST_ITEM_RE = /^(?:- |\d+\. )/u;
+
+describe("rules content", () => {
+  test("tells agents how to run the project's installed CLI", () => {
+    const rules = getRules("pnpm exec ultracite", "Biome");
+
+    expect(rules).toContain("- `pnpm exec ultracite fix` formats the code");
+    expect(rules).toContain("- `pnpm exec ultracite check` reports");
+    expect(rules).toContain("- `pnpm exec ultracite doctor` checks");
+    expect(rules).toContain("`pnpm exec ultracite fix src/app.ts`");
+  });
+
+  test("says how to use Ultracite, not what its rules are", () => {
+    const rules = getRules("npx ultracite", "Oxlint + Oxfmt");
+
+    // The linter reports its rules by name, and formatting is the
+    // formatter's, so neither is spelled out for the agent.
+    expect(rules).not.toContain("Code Standards");
     expect(rules).not.toContain("## Formatting");
-    expect(rules).toContain(
-      "Most formatting and common issues are automatically fixed by Biome."
-    );
+    expect(rules).toContain("## After you edit code");
+    expect(rules).toContain("## Fixing what it reports");
+    expect(rules.trimEnd().split("\n").length).toBeLessThanOrEqual(MAX_LINES);
+  });
+
+  test("sits between the markers init finds the block by", () => {
+    const lines = getRules("npx ultracite", "Biome").trimEnd().split("\n");
+
+    expect(lines.at(0)).toBe(RULES_START);
+    expect(lines.at(-1)).toBe(RULES_END);
+    expect(lines.filter((line) => line.startsWith("# "))).toEqual([
+      "# Ultracite",
+    ]);
   });
 
   test("separates every list from the paragraph above it, as the formatters do", () => {
@@ -40,7 +68,9 @@ describe("rules content", () => {
       const previous = lines[index - 1] ?? "";
 
       return (
-        line.startsWith("- ") && previous !== "" && !previous.startsWith("- ")
+        LIST_ITEM_RE.test(line) &&
+        previous !== "" &&
+        !LIST_ITEM_RE.test(previous)
       );
     });
 
@@ -52,9 +82,8 @@ describe("rules content", () => {
   test("reads naturally with a multi-tool provider name", () => {
     const rules = getRules("npx ultracite", "Oxlint + Oxfmt");
 
-    expect(rules).not.toContain("Oxfmt's linter");
     expect(rules).toContain(
-      "Oxlint + Oxfmt will catch most mechanical issues automatically."
+      "lints and formats its code with Ultracite, which runs Oxlint + Oxfmt."
     );
   });
 

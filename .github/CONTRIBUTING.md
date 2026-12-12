@@ -13,7 +13,7 @@ Ultracite is a monorepo managed with bun workspaces and Turbo:
 - `packages/cli` - The published `ultracite` package
   - `config/` - The presets for every supported linter: `oxlint/`, `biome/`, `eslint/`, `oxfmt/`, `prettier/`, `stylelint/`, plus `shared/ignores.mjs`, the ignore list every tool imports
   - `src/` - CLI implementation for `ultracite init`, `check`, `fix`, `doctor` and `upgrade`
-  - `src/data/rules.ts` - The AI agent rules (AGENTS.md, CLAUDE.md, etc.) that `init` writes into user projects
+  - `src/data/rules.ts` - The block `init` writes into a project's AGENTS.md, telling its agent how to use Ultracite
   - `__tests__/` - The test suite
 - `apps/docs` - Documentation and marketing site, built with [blume](https://github.com/haydenbleasel/blume) and deployed to Cloudflare Workers
 - `skills/ultracite` - The Ultracite agent skill, copied into the npm package on publish
@@ -113,7 +113,7 @@ If you modify a preset:
 3. Consider backward compatibility - will this break existing users' workflows?
 4. Run `bun run check` on the Ultracite codebase itself (it lints itself with the Oxlint presets)
 5. Run `bun run validate:configs`
-6. Update the AI agent rules in `packages/cli/src/data/rules.ts` and `skills/ultracite/references/code-standards.md` if the guidance changes
+6. Update the code standards in `skills/ultracite/references/code-standards.md` if the guidance changes. The AGENTS.md block in `packages/cli/src/data/rules.ts` doesn't list rules, so it rarely needs to change
 
 **Linter vs Ultracite Contributions:**
 

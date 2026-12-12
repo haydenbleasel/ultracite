@@ -70,7 +70,7 @@ export const replit: AgentPageContent = {
       {
         label: "Agent edits it",
         value:
-          "Agent creates `replit.md` in new projects and updates it as it learns. `init` rewrites only its own section, from `# Ultracite Code Standards` on.",
+          "Agent creates `replit.md` in new projects and updates it as it learns. `init` rewrites only its own section, between the `ultracite-agent-rules` markers.",
       },
       {
         label: "Size",
