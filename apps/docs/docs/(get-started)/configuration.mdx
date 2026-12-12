@@ -411,6 +411,48 @@ A few things to keep in mind:
 - The patch refuses versions it doesn't support, which fails the install. Check the supported versions in the [`@effect/tsgo` README](https://github.com/Effect-TS/tsgo#supported-package-versions) before upgrading either package.
 - Effect's fixes are reported as suggestions, so `ultracite fix` only applies them with `--unsafe`.
 
+If you'd rather not patch Oxlint, run the same diagnostics in your type check instead. `effect-tsgo tsc` runs an Effect-enabled build of TypeScript 7 that `@effect/tsgo` ships, without touching `node_modules`. (Its `effect-tsgo oxlint` command doesn't help here: it still needs one of the Oxlint and tsgolint versions it supports, and `ultracite check` runs stock Oxlint, which rejects the `effecttsgo` plugin.) Install it:
+
+```package-install
+npm install -D @effect/tsgo
+```
+
+Add the plugin to `tsconfig.json`, turning on the same rules as the Oxlint example above, and type-check through it:
+
+```json title="tsconfig.json"
+{
+  "compilerOptions": {
+    "plugins": [
+      {
+        "name": "@effect/language-service",
+        "ignoreEffectSuggestionsInTscExitCode": false,
+        "diagnosticSeverity": {
+          "globalConsoleInEffect": "error",
+          "globalDateInEffect": "error"
+        }
+      }
+    ]
+  }
+}
+```
+
+```json title="package.json"
+{
+  "scripts": {
+    "typecheck": "effect-tsgo tsc --noEmit"
+  }
+}
+```
+
+How this differs from the Oxlint route:
+
+- Rules and severities are set with the plugin's [`diagnosticSeverity` option](https://github.com/Effect-TS/tsgo#plugin-options), which names rules in camelCase: `globalConsoleInEffect` is `effecttsgo/global-console-in-effect`.
+- Warnings and errors fail the check by default; `ignoreEffectSuggestionsInTscExitCode: false` makes suggestion- and `message`-level Effect diagnostics fail it too. With upstream's severities, that covers every enabled rule, as `strict` does above, but each keeps its own severity in the output. Leave `includeSuggestionsInTsc` on: turning it off drops suggestions from the check entirely.
+- The check always runs on TypeScript 7: `@effect/tsgo`'s own build of your installed TypeScript 7 version when it ships one, else its latest stable build. Your project has to type-check there.
+- `ultracite check` and `ultracite fix` don't see these diagnostics, and Effect's fixes are only available in the editor.
+- Without an Effect preset in `extends`, Oxlint's type-aware mode is off, so core's type-aware rules, such as `typescript/no-floating-promises`, stop running. To keep them, keep `oxlint-tsgolint` installed and set `options: { typeAware: true }` in `oxlint.config.ts`, as `init --type-aware` does (see [Type-Aware Rules](#type-aware-rules)).
+- Editors that take a language server command can run `effect-tsgo tsc --lsp --stdio`. VS Code and Cursor resolve the workspace's `typescript` package instead, so showing the diagnostics there means replacing `typescript` with a TypeScript 7 version `@effect/tsgo` supports, patching it on `prepare` (which refuses other versions, like the Oxlint patch), and installing the TypeScript 7 extension. `npx effect-tsgo setup` walks through it; pick only the "TypeScript language service" integration.
+
 ## Rule Reference
 
 Every rule each preset sets, and why some are off, is in the presets' source on GitHub: [Oxlint](https://github.com/haydenbleasel/ultracite/tree/main/packages/cli/config/oxlint), [Biome](https://github.com/haydenbleasel/ultracite/tree/main/packages/cli/config/biome) and [ESLint](https://github.com/haydenbleasel/ultracite/tree/main/packages/cli/config/eslint).
