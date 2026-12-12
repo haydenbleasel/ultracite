@@ -3,7 +3,12 @@ import data from "blume:data";
 
 import BlogLayout from "../../components/blog/blog-layout.astro";
 import RuleTags from "../../components/blog/rule-tags.astro";
-import { isoDate, posts } from "../../lib/blog";
+import {
+  RESEARCH_DESCRIPTION,
+  RESEARCH_NAME,
+  isoDate,
+  posts,
+} from "../../lib/blog";
 import type { JsonLdNode } from "../../lib/blog";
 
 // Every post needs its own page to have a route (see lib/blog.ts), so a post
@@ -18,8 +23,12 @@ for (const post of posts) {
 }
 
 const title = "Open research on code quality";
-const description =
-  "Research on the lint rules Ultracite turns on: what each one measures, what it means for the people and agents writing the code, and what it costs at scale.";
+const description = RESEARCH_DESCRIPTION;
+
+// The newest change to any post, for the index's sitemap lastmod.
+const changes = posts.map((post) => (post.updated ?? post.date).getTime());
+const lastModified =
+  changes.length > 0 ? new Date(Math.max(...changes)) : undefined;
 
 const siteUrl = data.config.site ?? "https://www.ultracite.ai";
 const indexUrl = new URL("/research", siteUrl).href;
@@ -30,6 +39,7 @@ const jsonLd: JsonLdNode = {
     {
       "@id": `${indexUrl}#research`,
       "@type": "Blog",
+      ...(lastModified && { dateModified: isoDate(lastModified) }),
       blogPost: posts.map((post) => ({
         "@type": "BlogPosting",
         author: { "@type": "Person", name: post.author.name },
@@ -39,7 +49,7 @@ const jsonLd: JsonLdNode = {
       })),
       description,
       inLanguage: "en",
-      name: "Ultracite Research",
+      name: RESEARCH_NAME,
       publisher: { "@type": "Organization", name: "Ultracite", url: siteUrl },
       url: indexUrl,
     },
@@ -61,6 +71,7 @@ const jsonLd: JsonLdNode = {
 <BlogLayout
   description={description}
   jsonLd={jsonLd}
+  lastModified={lastModified}
   title="Research — Ultracite"
 >
   <section aria-labelledby="blog-title" class="border-border border-y">

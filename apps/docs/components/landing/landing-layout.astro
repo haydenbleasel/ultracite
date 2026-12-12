@@ -1,8 +1,10 @@
 ---
 // The shell for the provider and agent landing pages: Blume's PageLayout with
 // the homepage's chrome and footer, plus BreadcrumbList and FAQPage JSON-LD.
-// Blume's own graph (WebSite plus an article node) still comes from the
-// layout; these add the two shapes answer engines read for a landing page.
+// Blume's own graph (WebSite plus the page node) still comes from the
+// layout, typed as a WebPage, or a CollectionPage on a directory, rather than
+// the article Blume assumes for a custom page; these add the two shapes
+// answer engines read for a landing page.
 import PageLayout from "blume/components/layout/PageLayout.astro";
 import data from "blume:data";
 
@@ -28,6 +30,8 @@ interface Props {
   faqs?: Faq[];
   /** When the page's facts were last checked (ISO date). */
   lastModified: string;
+  /** The page node's schema.org type: a CollectionPage for a directory. */
+  schemaType?: "CollectionPage" | "WebPage";
   title: string;
 }
 
@@ -36,6 +40,7 @@ const {
   description,
   faqs = [],
   lastModified,
+  schemaType = "WebPage",
   title,
 } = Astro.props;
 
@@ -83,18 +88,21 @@ const faqLd =
   searchEnabled={config.search.enabled}
   site={{ title: config.title, description: config.description ?? "" }}
   siteUrl={config.site}
+  structuredDataType={schemaType}
   themeMode={config.theme.mode}
   x={config.x}
 >
   <script
     is:inline
     set:html={JSON.stringify(breadcrumbLd)}
+    slot="head"
     type="application/ld+json"
   />
   {faqLd && (
     <script
       is:inline
       set:html={JSON.stringify(faqLd)}
+      slot="head"
       type="application/ld+json"
     />
   )}

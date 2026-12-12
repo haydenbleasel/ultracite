@@ -4,6 +4,8 @@ import { codeBlockHtml } from "blume/components/content/code-block.ts";
 // header and icon), with a note at the end of chosen lines: a rule count
 // beside an import, say. Shiki joins lines with "\n", one
 // `<span class="line">` each, so a note goes in before its line's closing tag.
+// Notes are web-only: in the page's Markdown copy for agents they'd turn into
+// code.
 import data from "blume:data";
 
 interface Props {
@@ -39,7 +41,7 @@ const annotated = body
     return note
       ? line.replace(
           LINE_END,
-          `<span class="lp-note">${escapeHtml(note)}</span></span>`
+          `<span class="lp-note" data-blume-visibility="web">${escapeHtml(note)}</span></span>`
         )
       : line;
   })

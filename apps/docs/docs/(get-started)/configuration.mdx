@@ -1,6 +1,8 @@
 ---
 title: Configuration
 description: Understand Ultracite's default presets, how framework-specific layers work, and which overrides to keep when your project needs custom rules.
+seo:
+  title: "Configuration: presets, overrides and recipes"
 ---
 
 One of Ultracite's best features is that it's zero-config out of the box — you can just extend the base preset and get going. However, every project is different, and you might want to customize certain rules or adapt Ultracite for different frameworks.
@@ -29,10 +31,10 @@ For the opt-in presets, such as the JS plugins that bring Oxlint closer to the E
 
 When you include the `core` preset, you're pulling in Ultracite's base configuration. This preset includes framework-agnostic rules and settings. Some notable aspects:
 
-- **TypeScript strictness**: Enables strict checks and lint rules requiring robust typing. Discourages use of `any`, requires handling of `null/undefined`, and prefers explicit types where needed.
-- **Best practices**: Common rules like no unused vars, no explicit eval, no prototype pollution, etc.
-- **Accessibility**: Biome's core preset enables its a11y rules (ARIA attributes, semantic HTML, keyboard navigation and more) for every project. On Oxlint and ESLint, the JSX a11y rules come with the `react`, `solid` and `qwik` presets, and ESLint's `astro`, `svelte`, `vue` and `angular` presets check those templates too. In Qwik projects the rules that look at event handlers don't yet recognise handlers ending in `$` (`onClick$`), so they report nothing for them. ESLint's core preset adds a few that apply to every file, such as `eslint-plugin-github`'s `a11y-*` rules.
-- **TODO comments**: Oxlint and ESLint report `TODO`, `FIXME`, `XXX` and `@todo` comments through `no-warning-comments`. Biome has no rule for them.
+- **TypeScript strictness**: Enables strict checks and lint rules requiring robust typing. Discourages use of [`any`](/research/type-escape-hatches), requires handling of `null/undefined`, and prefers explicit types where needed.
+- **Best practices**: Common rules like no unused vars, no explicit [eval](/research/security-rules), no prototype pollution, etc.
+- **Accessibility**: Biome's core preset enables its a11y rules (ARIA attributes, semantic HTML, keyboard navigation and more) for every project. On Oxlint and ESLint, the JSX a11y rules come with the `react`, `solid` and `qwik` presets, and ESLint's `astro`, `svelte`, `vue` and `angular` presets check those templates too. In Qwik projects the rules that look at event handlers don't yet recognise handlers ending in `$` (`onClick$`), so they report nothing for them. ESLint's core preset adds a few that apply to every file, such as `eslint-plugin-github`'s `a11y-*` rules. [How much of accessibility a linter can see](/research/accessibility) covers what these rules can and can't catch.
+- **TODO comments**: Oxlint and ESLint report `TODO`, `FIXME`, `XXX` and `@todo` comments through `no-warning-comments`. Biome has no rule for them. [Who finishes a TODO?](/research/todo-comments) looks at what happens to them in real codebases.
 - **Formatting conventions**: 2-space indentation, 80-character line width, semicolons, trailing commas, and double quotes.
 
 All these defaults aim to enforce consistent style and prevent common errors without manual configuration.
@@ -43,7 +45,7 @@ Rules that read type information, or scan the whole project, are slower than the
 
 ### ESLint
 
-The `type-aware` preset adds the `@typescript-eslint`, SonarJS and Unicorn rules that need a TypeScript program, such as `no-floating-promises`, `no-unsafe-return` and `strict-boolean-expressions`, and points the parser at your tsconfig files with the project service. `core` lints TypeScript without them, so it needs no tsconfig. Add `type-aware` straight after `core`:
+The `type-aware` preset adds the `@typescript-eslint`, SonarJS and Unicorn rules that need a TypeScript program, such as [`no-floating-promises`](/research/floating-promises), `no-unsafe-return` and `strict-boolean-expressions`, and points the parser at your tsconfig files with the project service. `core` lints TypeScript without them, so it needs no tsconfig. Add `type-aware` straight after `core`:
 
 ```js title="eslint.config.mjs"
 import core from "ultracite/eslint/core";
@@ -343,7 +345,7 @@ Oxfmt also needs to know which whitespace Astro keeps, or the line breaks it add
 
 ### Adding Third-Party Plugins (Oxlint)
 
-Oxlint supports community plugins for additional rules beyond the built-in set. For example, Ultracite's Biome preset includes cognitive complexity checking via `noExcessiveCognitiveComplexity`, but Oxlint only has the standard cyclomatic `complexity` rule built in. Ultracite's opt-in `js-plugins` preset (`init --js-plugins`) covers it with `sonarjs/cognitive-complexity`. If you'd rather not load that preset, a third-party plugin does the same job, like [oxlint-plugin-complexity](https://www.npmjs.com/package/oxlint-plugin-complexity):
+Oxlint supports community plugins for additional rules beyond the built-in set. For example, Ultracite's Biome preset includes [cognitive complexity](/research/cognitive-complexity) checking via `noExcessiveCognitiveComplexity`, but Oxlint only has the standard cyclomatic `complexity` rule built in. Ultracite's opt-in `js-plugins` preset (`init --js-plugins`) covers it with `sonarjs/cognitive-complexity`. If you'd rather not load that preset, a third-party plugin does the same job, like [oxlint-plugin-complexity](https://www.npmjs.com/package/oxlint-plugin-complexity):
 
 ```package-install
 npm install -D oxlint-plugin-complexity

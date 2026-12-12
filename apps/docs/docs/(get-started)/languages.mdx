@@ -1,6 +1,8 @@
 ---
 title: Language Support
 description: Compare language and file-format coverage across Biome, Oxlint, Oxfmt, ESLint, Prettier, and Stylelint to pick the toolchain that fits your project.
+seo:
+  title: "Language support across Oxlint, Biome and ESLint"
 ---
 
 Each of the tools Ultracite wraps has a different coverage story. Biome and Oxlint/Oxfmt are Rust-based and lean on what their own parsers natively support. ESLint and Prettier lean heavily on their plugin ecosystems, which means wider coverage but more moving parts. Stylelint is CSS-focused by design.
@@ -91,7 +93,7 @@ Stylelint natively handles CSS. Other CSS-adjacent syntaxes — SCSS, Less, CSS-
 
 ### Accessibility
 
-Accessibility linting depends on the linter and the framework. Biome's core preset checks every project. Oxlint checks JSX in React, Solid and Qwik projects. ESLint checks React, Solid and Qwik JSX and Astro, Svelte, Vue and Angular templates (Vue through `eslint-plugin-vuejs-accessibility`, Angular through `@angular-eslint/eslint-plugin-template`).
+Accessibility linting depends on the linter and the framework. Biome's core preset checks every project. Oxlint checks JSX in React, Solid and Qwik projects. ESLint checks React, Solid and Qwik JSX and Astro, Svelte, Vue and Angular templates (Vue through `eslint-plugin-vuejs-accessibility`, Angular through `@angular-eslint/eslint-plugin-template`). [How much of accessibility a linter can see](/research/accessibility) covers what automated checks can and can't find.
 
 Solid and Qwik get the same `jsx-a11y` rules as React, with two limits. The rules that look at event handlers only know React's handler names, so they don't see Qwik's `onClick$` or Solid's `on:click`: a `<div onClick$={…}>` with no keyboard handler isn't reported in a Qwik project. And on Oxlint, `jsx-a11y/label-has-associated-control` is off for both, because Oxlint can't yet be told from a preset that a label's target is written `for`.
 

@@ -1,6 +1,8 @@
 ---
 title: Migrate
 description: Move a project's own lint and format configuration onto Ultracite's presets, with your coding agent, all at once or progressively over a few weeks.
+seo:
+  title: "Migrate from ESLint, Prettier, Biome or Oxlint"
 ---
 
 Migrating to Ultracite means replacing your own lint and format configuration (the rules you picked for ESLint, Prettier, Stylelint, Biome or Oxlint) with Ultracite's presets. It doesn't mean giving up those tools: a project on ESLint can stay on ESLint, and one on Biome can stay on Biome. If you'd also like to change engines, see [Providers](/providers) to choose one, and pick it when `init` asks.
@@ -135,7 +137,7 @@ Every week or two, pick a few overrides and remove them, one pull request each:
 2. Run `npx ultracite fix` to apply that rule's safe fixes, then `npx ultracite fix --claude` (or `--codex`) to have your agent fix the rest, one file at a time, each fix checked by re-running the linter.
 3. Review and merge.
 
-Start with the rules that have autofixes, which clear in one run, and with the ones that catch bugs, such as floating promises and unsafe `any`, before style rules. Your agent can run a whole batch from a prompt like:
+Start with the rules that have autofixes, which clear in one run, and with the ones that catch bugs, such as [floating promises](/research/floating-promises) and unsafe [`any`](/research/type-escape-hatches), before style rules. Your agent can run a whole batch from a prompt like:
 
 ```text title="Prompt"
 Remove the "noAwaitInLoops" override from biome.jsonc, run

@@ -207,7 +207,10 @@ const checkedAgainst = content.checked.version
         <ol class="divide-border flex flex-col divide-y" role="list">
           {content.rules.lookup.map((step, index) => (
             <li class="flex gap-3 px-4 py-3">
-              <span class="text-muted-foreground w-4 shrink-0 font-mono text-xs/6 tabular-nums">
+              <span
+                aria-hidden="true"
+                class="text-muted-foreground w-4 shrink-0 font-mono text-xs/6 tabular-nums"
+              >
                 {index + 1}
               </span>
               <span class="flex min-w-0 flex-col gap-0.5">
@@ -297,7 +300,10 @@ const checkedAgainst = content.checked.version
           >
             {content.loop.steps.map((step, index) => (
               <li class="border-border flex gap-4 px-5 py-4 [&+&]:border-t">
-                <span class="text-accent font-mono text-xs/6 tabular-nums">
+                <span
+                  aria-hidden="true"
+                  class="text-accent font-mono text-xs/6 tabular-nums"
+                >
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <span class="text-[15px]/6 text-pretty">

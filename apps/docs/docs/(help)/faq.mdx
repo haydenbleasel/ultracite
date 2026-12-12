@@ -1,9 +1,12 @@
 ---
 title: FAQ
-description: Find answers to common questions about Ultracite, including setup, supported toolchains, editor integrations, and migration choices.
+description: How Ultracite relates to Oxlint, Biome and ESLint, which files it covers, how to turn a rule off, what autofix can't fix, and other common questions.
+seo:
+  faq: true
+  title: "Frequently asked questions"
 ---
 
-## Q: What exactly is Ultracite, and how is it different from Oxlint, Biome, or ESLint?
+## What exactly is Ultracite, and how is it different from Oxlint, Biome, or ESLint?
 
 Ultracite is essentially a preset configuration built on top of an existing toolchain. Think of Ultracite as a curated bundle of rules and settings, whereas the underlying engine — [Biome](/providers/biome), [ESLint + Prettier + Stylelint](/providers/eslint), or [Oxlint + Oxfmt](/providers/oxlint) — is what actually formats / lints code. You can use any of those tools by themselves, but you'd have to decide which rules to enable and configure their options manually. Ultracite saves you that effort by providing a ready-to-go setup that uses best practices from across the ecosystem.
 
@@ -11,17 +14,17 @@ Compared to ESLint + Prettier, Oxlint and Biome are faster thanks to their Rust 
 
 In short: Oxlint / Biome / ESLint is the engine (linter / formatter), Ultracite is the configuration.
 
-## Q: Do I still need ESLint or Prettier if I use Ultracite?
+## Do I still need ESLint or Prettier if I use Ultracite?
 
 It depends on which provider you choose. With the default Oxlint + Oxfmt provider (or the Biome provider), Ultracite replaces the functionality of ESLint and Prettier for your JavaScript / TypeScript code — you do not need to run them at all, and it's recommended to remove those configs to avoid conflicts (init does this automatically). Ultracite's output will cover most of the formatting and linting that those tools did, usually with equivalent or stricter rules.
 
 If you prefer to stay in the ESLint ecosystem — for example, because you rely on a specialized ESLint plugin — you can choose Ultracite's [ESLint + Prettier + Stylelint provider](/providers/eslint) instead, which gives you the same curated preset on top of those tools.
 
-## Q: What about my non-JS/TS files? Does Ultracite handle those?
+## What about my non-JS/TS files? Does Ultracite handle those?
 
 It depends on the provider. With the default Oxlint + Oxfmt, Oxlint lints JavaScript and TypeScript (including JSX/TSX and the scripts in Vue, Svelte, and Astro files) and Oxfmt formats a much wider set, including JSON, CSS, SCSS, Less, HTML, Markdown, YAML, and GraphQL. Biome lints and formats JavaScript, TypeScript, JSON, CSS, GraphQL, and HTML. With ESLint, Prettier formats most file types and Stylelint lints CSS, SCSS, and Less. See the [Languages](/docs/languages) page for a full breakdown per provider.
 
-## Q: How often is Ultracite updated?
+## How often is Ultracite updated?
 
 Ultracite is updated as needed, often following the release cycles of Oxlint, Oxfmt, and Biome. Since those tools add rules frequently, you might see frequent minor releases to Ultracite. These updates can bring new rules, bug fixes, or adjustments to defaults. `init` doesn't pin Ultracite to an exact version, so `package.json` typically records a `^x.y.z` range. Your lockfile keeps installs reproducible, and you pick up new releases when you update dependencies or run `npx ultracite upgrade`.
 
@@ -29,7 +32,7 @@ It's a good idea to watch the Ultracite repo for releases or check the [Releases
 
 Each release is verified against specific linter versions, and release notes state the minimum version required whenever that floor moves. To update Ultracite and your linter together, run `npx ultracite upgrade` — see [Upgrading](/docs/usage#upgrading). `npx ultracite doctor` tells you if the two have drifted apart.
 
-## Q: If I disagree with a rule Ultracite enforces, what should I do?
+## If I disagree with a rule Ultracite enforces, what should I do?
 
 You have a few options:
 
@@ -41,17 +44,17 @@ Ultimately, you control your project's lint config. Ultracite is a starting poin
 
 In that case, you could build your own linter config from scratch, but you'd lose a lot of the convenience. Usually, a few tweaks are all that's needed to make Ultracite fit nicely.
 
-## Q: Can I use Ultracite without VS Code / Cursor / Devin Desktop?
+## Can I use Ultracite without VS Code / Cursor / Devin Desktop?
 
 Yes. We focus on VS Code and its forks as they're the most popular IDEs for modern web development, but `init` can also write Zed settings (`--editors zed`), and every toolchain runs from the command line with `ultracite check` and `ultracite fix`, so it works in any editor or CI.
 
 Oxlint, Biome, and ESLint each publish integrations for other editors. For Biome, see its [first-party](https://biomejs.dev/guides/editors/first-party-extensions/) and [third-party](https://biomejs.dev/guides/editors/third-party-extensions/) editor integrations.
 
-## Q: How do I know what rules Ultracite is enforcing? Is there a list?
+## How do I know what rules Ultracite is enforcing? Is there a list?
 
 Yes, check the [Biome configs](https://github.com/haydenbleasel/ultracite/tree/main/packages/cli/config/biome), [Oxlint configs](https://github.com/haydenbleasel/ultracite/tree/main/packages/cli/config/oxlint), and [ESLint configs](https://github.com/haydenbleasel/ultracite/tree/main/packages/cli/config/eslint) in the GitHub repo for the rules that are enabled. Each framework (React, Next.js, etc.) has its own preset that you add alongside `core`; framework presets don't include the core rules themselves.
 
-## Q: Can Ultracite fix all issues it finds?
+## Can Ultracite fix all issues it finds?
 
 Not all, but many. Ultracite will auto-fix issues that are safe and deterministic to fix. These include formatting issues and many lint errors (particularly stylistic or simple code transformations like removing unused imports, adding missing parentheses, changing `==` to `===`, etc.).
 
@@ -61,29 +64,31 @@ More complex issues (business logic or things that require developer intention) 
 
 The philosophy is similar to ESLint's: provide fixes where possible, but don't risk altering code behavior. Always review the Problems panel or CLI output for any remaining warnings after auto-fix.
 
-## Q: Why does an import cycle go away after `ultracite fix`?
+## Why does an import cycle go away after `ultracite fix`?
 
 The cycle rules skip `import type`, but they don't know that TypeScript also drops a plain import whose bindings are only used as types. So an import like that counts toward a cycle in `ultracite check`, even though the cycle can't happen at runtime. `ultracite fix` rewrites it to `import type` (Biome's `useImportType`, `consistent-type-imports` in Oxlint and ESLint), and the report goes away. The `nestjs` and `angular` presets turn that rule off, because the fix breaks dependency injection, so there the import and the report stay until you write `import type` yourself for a class that isn't injected.
 
 The linters also differ on type-only re-exports: Oxlint follows `export type * from`, and ESLint follows `export type { … } from`. Biome doesn't resolve every import the other two do, such as tsconfig `paths` inherited through `extends`, so it can miss a cycle that crosses packages.
 
-## Q: Does Ultracite find unused exports or files?
+[The import cycle that works until it doesn't](/research/import-cycles) covers what a cycle does at runtime, and [What a type-only import leaves behind](/research/type-imports) covers which imports TypeScript drops.
 
-No. The unused-variable rules report locals and imports, but not an export another file could import, and nothing reports a file that no other file reaches. That takes a tool that reads the whole program, such as [Knip](https://knip.dev).
+## Does Ultracite find unused exports or files?
 
-## Q: Where can I learn more about the tools Ultracite uses?
+No. The unused-variable rules report locals and imports, but not an export another file could import, and nothing reports a file that no other file reaches. That takes a tool that reads the whole program, such as [Knip](https://knip.dev). [Is dead code worth an error?](/research/dead-code) covers what the unused-code rules find in real codebases.
+
+## Where can I learn more about the tools Ultracite uses?
 
 Each toolchain has its own documentation: [Oxlint](https://oxc.rs/docs/guide/usage/linter.html) and [Oxfmt](https://oxc.rs/docs/guide/usage/formatter.html), [Biome](https://biomejs.dev/), and [ESLint](https://eslint.org/), [Prettier](https://prettier.io/), and [Stylelint](https://stylelint.io/). If you're curious about how your linter formats code or the philosophy behind certain choices, its docs are the best resource.
 
 Understanding the underlying tool can help you better understand Ultracite's capabilities. However, you don't need to learn it in depth to use Ultracite effectively; Ultracite's goal is to abstract those details away for most users.
 
-## Q: How do I disable Ultracite for a specific project or file?
+## How do I disable Ultracite for a specific project or file?
 
 If you have a project where you temporarily don't want Ultracite, remove the Ultracite presets from your linter config (the `ultracite/...` imports in `oxlint.config.ts` and `oxfmt.config.ts`, or their `.mts` versions, the `extends` entries in `biome.jsonc`, or the imports in `eslint.config.mjs`), or remove the config files. If your editor's linter extension is installed, it may still format on save using the tool's defaults; to fully disable it, turn off `formatOnSave` or disable the extension for that workspace.
 
 For a specific file, use your linter's ignore comments (`// oxlint-disable`, `// biome-ignore`, or `/* eslint-disable */`) or add the file to its ignore patterns (`ignorePatterns` for Oxlint and Oxfmt, `files.includes` for Biome, `ignores` for ESLint). Essentially, Ultracite is opt-in per project via the config: if it's not configured, it won't run.
 
-## Q: I'm getting a corepack error during installation. What should I do?
+## I'm getting a corepack error during installation. What should I do?
 
 Some users have encountered signature verification errors when running `pnpm dlx ultracite init` with corepack, particularly on Node.js v22 with older corepack versions. The error typically looks like "Cannot find matching keyid" during package installation.
 

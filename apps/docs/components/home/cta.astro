@@ -8,9 +8,12 @@ interface Props {
 }
 
 const { command } = Astro.props;
+
+// The section is web-only (`data-blume-visibility`): the same call to action
+// ends every page, so it stays out of the Markdown copies agents read.
 ---
 
-<section aria-labelledby="hp-cta">
+<section aria-labelledby="hp-cta" data-blume-visibility="web">
   <div class="hp-frame border-border bg-signal text-ink relative mx-auto max-w-7xl overflow-hidden border-x">
     <Logo class="text-ink/90 pointer-events-none absolute -right-24 -bottom-40 size-[34rem] max-lg:hidden" />
     <div class="relative flex flex-col gap-8 px-4 py-20 sm:px-6 lg:px-10 lg:py-28">

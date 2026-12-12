@@ -24,7 +24,7 @@ export interface PostFrontmatter {
   author?: string;
   /** Publish date. Unquoted YAML dates parse to a Date. */
   date?: Date | string;
-  /** The summary on the index, in search results and on the OG card. */
+  /** The summary on the index, at the top of the post and on the OG card. */
   description?: string;
   /**
    * Pages on this site that put the post's advice to work, usually docs.
@@ -35,6 +35,11 @@ export interface PostFrontmatter {
   results?: string[];
   /** Lint rules the post is about, as their config names. */
   rules?: string[];
+  /**
+   * A shorter description for meta tags and search results, which cut off
+   * past 160 characters. Required when `description` is longer than that.
+   */
+  summary?: string;
   title?: string;
   /** Set when a post changes substantially after it's published. */
   updated?: Date | string;
@@ -67,6 +72,8 @@ export interface Post {
   results: Link[];
   rules: string[];
   slug: string;
+  /** The description search results show: `summary`, else `description`. */
+  summary: string;
   title: string;
   updated: Date | null;
 }
@@ -87,6 +94,16 @@ const isAuthorId = (value: string): value is keyof typeof authors =>
 
 const REPO_URL = "https://github.com/haydenbleasel/ultracite";
 
+/** The research index's name, for its structured data and the RSS feed. */
+export const RESEARCH_NAME = "Ultracite Research";
+
+/** The research index's description, shared with the RSS feed. */
+export const RESEARCH_DESCRIPTION =
+  "Research on the lint rules Ultracite turns on: what each one measures, what it means for the people and agents writing the code, and what it costs at scale.";
+
+/** Where pages/research/_rss.xml.ts is served; blume.config.ts mounts it. */
+export const RESEARCH_FEED = "/research/rss.xml";
+
 /** The research/ folder on GitHub, whose README says how to rerun a post. */
 export const RESEARCH_URL = `${REPO_URL}/tree/main/research`;
 
@@ -101,6 +118,9 @@ const isHarness = (value: string): value is keyof typeof harnesses =>
   Object.hasOwn(harnesses, value);
 
 const NEXT_STEPS = "<NextSteps />";
+
+// Where search results cut a meta description off.
+const SUMMARY_LIMIT = 160;
 const WORDS_PER_MINUTE = 230;
 const FRONTMATTER = /^---\n[\s\S]*?\n---\n/u;
 const CODE_FENCE = /```[\s\S]*?```/gu;
@@ -169,6 +189,23 @@ const countMinutes = (source: string): number => {
   return Math.max(1, Math.round(words / WORDS_PER_MINUTE));
 };
 
+// The meta description: a long description needs a summary that fits.
+const toSummary = (
+  file: string,
+  description: string,
+  summary: string | undefined
+): string => {
+  const text = summary?.trim() ? summary : description;
+
+  if (text.length > SUMMARY_LIMIT) {
+    throw new Error(
+      `${file}: the ${summary ? '"summary"' : '"description"'} runs to ${text.length} characters, and search results cut it off past ${SUMMARY_LIMIT}. ${summary ? "Shorten it" : 'Add a "summary" of 160 characters or fewer for meta tags'}.`
+    );
+  }
+
+  return text;
+};
+
 const toNext = (file: string, steps: PostFrontmatter["next"]): Link[] => {
   if (!steps?.length) {
     throw new Error(
@@ -231,16 +268,19 @@ const toPost = (path: string, data: PostFrontmatter): Post => {
     );
   }
 
+  const description = requireText(file, "description", data.description);
+
   return {
     author: authors[authorId],
     date: toDate(file, "date", data.date),
-    description: requireText(file, "description", data.description),
+    description,
     href: `/research/${slug}`,
     next: toNext(file, data.next),
     readingMinutes: countMinutes(source),
     results: toResults(file, slug, data.results),
     rules: data.rules ?? [],
     slug,
+    summary: toSummary(file, description, data.summary),
     title: requireText(file, "title", data.title),
     updated:
       data.updated === undefined ? null : toDate(file, "updated", data.updated),

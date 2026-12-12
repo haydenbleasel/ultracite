@@ -2,12 +2,14 @@
 // The shell for the blog index and its posts: Blume's PageLayout with the
 // homepage's chrome, call to action and footer. Blume's own JSON-LD would
 // call every custom page a TechArticle, so it's off here and each page passes
-// its own graph (a Blog on the index, a BlogPosting on a post).
+// its own graph (a Blog on the index, a BlogPosting on a post). Every page
+// advertises the research RSS feed.
 import PageLayout from "blume/components/layout/PageLayout.astro";
 import data from "blume:data";
 
 import "../../styles/home.css";
 
+import { RESEARCH_FEED, RESEARCH_NAME } from "../../lib/blog";
 import type { JsonLdNode } from "../../lib/blog";
 import Cta from "../home/cta.astro";
 import Footer from "../home/footer.astro";
@@ -15,14 +17,33 @@ import Footer from "../home/footer.astro";
 interface Props {
   description: string;
   jsonLd: JsonLdNode;
+  /**
+   * When the page last changed: the sitemap's lastmod, and a post's
+   * article:modified_time.
+   */
+  lastModified?: Date;
   /** A share card of the page's own. Omit it for Blume's generated card. */
   ogImage?: string;
   /** Alt text for `ogImage`. */
   ogImageAlt?: string;
+  /** "blog" on a post, so it's tagged og:type article with its dates. */
+  pageType?: "blog";
+  /** A post's publish date, for article:published_time. */
+  published?: Date;
   title: string;
 }
 
-const { description, jsonLd, ogImage, ogImageAlt, title } = Astro.props;
+const {
+  description,
+  jsonLd,
+  lastModified,
+  ogImage,
+  ogImageAlt,
+  pageType,
+  published,
+  title,
+} = Astro.props;
+
 const { config } = data;
 
 // `<` can't end the script element early once escaped.
@@ -35,6 +56,7 @@ const jsonLdSource = JSON.stringify(jsonLd).replaceAll("<", "\\u003c");
   banner={config.banner}
   favicon={config.favicon}
   fontCssVars={data.fontCssVars}
+  lastModified={lastModified}
   logo={config.logo}
   navigation={data.navigation}
   ogEnabled={config.og.enabled}
@@ -42,6 +64,8 @@ const jsonLdSource = JSON.stringify(jsonLd).replaceAll("<", "\\u003c");
   ogImageAlt={ogImageAlt}
   ogImageSize={ogImage ? { height: 630, width: 1200 } : undefined}
   page={{ description, title }}
+  pageType={pageType}
+  published={published}
   searchEnabled={config.search.enabled}
   site={{ title: config.title, description: config.description ?? "" }}
   siteUrl={config.site}
@@ -49,7 +73,19 @@ const jsonLdSource = JSON.stringify(jsonLd).replaceAll("<", "\\u003c");
   themeMode={config.theme.mode}
   x={config.x}
 >
-  <script is:inline set:html={jsonLdSource} type="application/ld+json" />
+  <link
+    href={RESEARCH_FEED}
+    rel="alternate"
+    slot="head"
+    title={RESEARCH_NAME}
+    type="application/rss+xml"
+  />
+  <script
+    is:inline
+    set:html={jsonLdSource}
+    slot="head"
+    type="application/ld+json"
+  />
   <slot />
   <Cta />
   <Footer slot="footer" />

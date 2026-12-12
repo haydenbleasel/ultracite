@@ -3,6 +3,8 @@ import { openai } from "blume/ai";
 import { cloudflare } from "blume/deploy";
 import { filesystem, githubReleases } from "blume/sources";
 
+import { latestVersion } from "./lib/latest-version";
+
 export default defineConfig({
   agents: {
     // Representative queries for the ultracite skill's entry in the AI
@@ -70,6 +72,11 @@ export default defineConfig({
         // Every release, not Blume's default of the newest 100, which drops
         // the oldest release's page each time a new one is published.
         limit: 1000,
+        // A release whose notes run to a line or two ("Upgrade Biome to
+        // 2.4") still gets its page and its place on /changelog, but stays
+        // out of search indexes, the sitemap and llms.txt, where hundreds of
+        // near-empty pages would crowd out the docs.
+        noindex: { minWords: 60 },
         owner: "haydenbleasel",
         prefix: "changelog",
         repo: "ultracite",
@@ -113,8 +120,9 @@ export default defineConfig({
 
   integrations: [
     // Each research post's share card (pages/research/_og-card.png.ts),
-    // rendered at build from the post's frontmatter. pages/ only routes .astro
-    // files, so the endpoint is mounted here.
+    // rendered at build from the post's frontmatter, and the research RSS
+    // feed (pages/research/_rss.xml.ts). pages/ only routes .astro files, so
+    // the endpoints are mounted here.
     {
       hooks: {
         "astro:config:setup": ({ injectRoute }) => {
@@ -125,9 +133,13 @@ export default defineConfig({
             ),
             pattern: "/research/og/[slug].png",
           });
+          injectRoute({
+            entrypoint: new URL("pages/research/_rss.xml.ts", import.meta.url),
+            pattern: "/research/rss.xml",
+          });
         },
       },
-      name: "research-cards",
+      name: "research-routes",
     },
   ],
 
@@ -273,13 +285,19 @@ export default defineConfig({
       ],
     },
     software: {
+      downloadUrl: "https://www.npmjs.com/package/ultracite",
+      installUrl: "https://www.ultracite.ai/docs/setup",
       license: "https://opensource.org/license/mit",
-      operatingSystem: "Node.js 22.22.2+ or 24.15+",
+      operatingSystem: "Linux, macOS, Windows",
       price: 0,
       sameAs: [
         "https://www.npmjs.com/package/ultracite",
         "https://github.com/haydenbleasel/ultracite",
       ],
+      // The Node floor `engines` declares in packages/cli/package.json; the
+      // CLI runs on Bun too.
+      softwareRequirements: "Node.js 22.22.2+ or 24.15+, or Bun",
+      softwareVersion: latestVersion,
     },
     // twitter:site and twitter:creator on every page.
     x: { creator: "haydenbleasel", handle: "haydenbleasel" },

@@ -85,7 +85,10 @@ const steps = [
   <ol class="flex flex-col gap-2 sm:gap-4 lg:col-span-4" role="list">
     {steps.map((step, index) => (
       <li class="rounded-blume border-border bg-code flex flex-1 flex-col gap-2 border p-5 sm:p-6">
-        <p class="text-accent font-mono text-xs/5 tracking-wider uppercase">
+        <p
+          aria-hidden="true"
+          class="text-accent font-mono text-xs/5 tracking-wider uppercase"
+        >
           {index + 1}
         </p>
         <p class="text-lg/6 font-medium tracking-[-0.01em]">{step.title}</p>
