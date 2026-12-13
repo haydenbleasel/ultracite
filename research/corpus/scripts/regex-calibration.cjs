@@ -17,7 +17,12 @@
 //             longer loads (with the error)
 //
 // Usage: REGEX_TMP=<scratch> node research/corpus/scripts/regex-calibration.cjs
+//        [--rerun <label> --paths p,q]
 // Writes results/regex/calibration.json.
+//
+// `--rerun <label>` runs only the fix paths in `--paths` (after a linter release changes a fix)
+// and writes each case's result for them to results/regex/calibration-<label>.json. It leaves
+// calibration.json as measured.
 "use strict";
 
 const { join } = require("node:path");
@@ -137,6 +142,22 @@ const FIX_PATHS = [
   "oxlint suggestions",
   "oxlint suggestions+dangerous",
 ];
+const RERUN = lib.arg("rerun", "") || "";
+const SELECTED_PATHS = (lib.arg("paths", "") || "").split(",").filter(Boolean);
+const fixPaths = () =>
+  RERUN && SELECTED_PATHS.length
+    ? FIX_PATHS.filter((path) => SELECTED_PATHS.includes(path))
+    : FIX_PATHS;
+const fixSummary = (fixes) =>
+  Object.entries(fixes)
+    .filter(([, v]) => v.changed)
+    .map(([k, v]) => {
+      if (typeof v.probe === "string") {
+        return `${k}: ${v.probe}`;
+      }
+      return `${k}: ${v.probe.loadError ? "LOAD ERROR" : "DIFFERENT"}`;
+    })
+    .join(" | ");
 const runPath = async (path, cwd, files) => {
   if (path === "oxlint" || path === "oxlint --unsafe") {
     const config = ti.oxlintPresetConfig(["core"]);
@@ -288,7 +309,7 @@ const main = async () => {
     out.cases[f] = { original, regexes };
   }
   // lints
-  const lints = await lintAll(base, files);
+  const lints = RERUN ? {} : await lintAll(base, files);
   for (const f of files) {
     out.cases[f].lint = Object.fromEntries(
       Object.entries(lints).map(([k, v]) => [
@@ -298,7 +319,7 @@ const main = async () => {
     );
   }
   // fix paths
-  for (const path of FIX_PATHS) {
+  for (const path of fixPaths()) {
     const dir = join(WORK, path.replace(/[^a-z+]+/g, "-"));
     ti.copyFiles(CASES, dir, files);
     await runPath(path, dir, files);
@@ -318,6 +339,18 @@ const main = async () => {
       out.cases[f].fixes ??= {};
       out.cases[f].fixes[path] = rec;
     }
+  }
+  if (RERUN) {
+    const rerun = { cases: {}, generated: out.generated, tools: out.tools };
+    for (const f of files) {
+      rerun.cases[f] = { fixes: out.cases[f].fixes ?? {} };
+      console.log(f, "\n  fixes:", fixSummary(rerun.cases[f].fixes) || "-");
+    }
+    lib.writeJson(
+      join(lib.RESULTS_DIR, `calibration-${RERUN}.json`),
+      lib.scrubDeep(rerun)
+    );
+    return;
   }
   // ESLint suggestions, one at a time
   for (const f of files) {
@@ -362,12 +395,7 @@ const main = async () => {
   lib.writeJson(join(lib.RESULTS_DIR, "calibration.json"), lib.scrubDeep(out));
   // a short summary
   for (const [f, c] of Object.entries(out.cases)) {
-    const fx = Object.entries(c.fixes)
-      .filter(([, v]) => v.changed)
-      .map(
-        ([k, v]) =>
-          `${k}: ${typeof v.probe === "string" ? v.probe : v.probe.loadError ? "LOAD ERROR" : "DIFFERENT"}`
-      );
+    const fx = fixSummary(c.fixes);
     const sg = c.eslintSuggestions
       .filter((s) => s.probe !== "same")
       .map(
@@ -377,7 +405,7 @@ const main = async () => {
     console.log(
       f,
       "\n  fixes:",
-      fx.join(" | ") || "-",
+      fx || "-",
       "\n  suggestions that change behaviour:",
       sg.join(" | ") || "-"
     );

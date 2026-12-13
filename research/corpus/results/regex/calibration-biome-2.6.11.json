@@ -1,0 +1,579 @@
+{
+  "cases": {
+    "c01-identity-escape.mjs": {
+      "fixes": {
+        "biome": {
+          "changed": true,
+          "lines": [
+            "export const colon = /:x/u;",
+            "export const dash = /[\\w-]+/u;"
+          ],
+          "probe": "same"
+        },
+        "biome --unsafe": {
+          "changed": true,
+          "lines": [
+            "export const colon = /:x/u;",
+            "export const dash = /[\\w-]+/u;"
+          ],
+          "probe": "same"
+        }
+      }
+    },
+    "c02-brace-escape-without-u.mjs": {
+      "fixes": {
+        "biome": {
+          "changed": false
+        },
+        "biome --unsafe": {
+          "changed": false
+        }
+      }
+    },
+    "c03-dot-emoji.mjs": {
+      "fixes": {
+        "biome": {
+          "changed": true,
+          "lines": [
+            "single.test(s)"
+          ],
+          "probe": "same"
+        },
+        "biome --unsafe": {
+          "changed": true,
+          "lines": [
+            "single.test(s)"
+          ],
+          "probe": "same"
+        }
+      }
+    },
+    "c04-astral-in-class.mjs": {
+      "fixes": {
+        "biome": {
+          "changed": true,
+          "lines": [
+            "export const smileyClass = /[😀]/u;",
+            "export const strip = (s) => s.replace(/[😀]/gu, \"\");"
+          ],
+          "probe": {
+            "after": {
+              "smileyClass": [
+                true,
+                false,
+                false,
+                false
+              ],
+              "strip": [
+                "ab",
+                "a😁b"
+              ]
+            },
+            "before": {
+              "smileyClass": [
+                true,
+                true,
+                true,
+                true
+              ],
+              "strip": [
+                "ab",
+                "a\ude01b"
+              ]
+            }
+          }
+        },
+        "biome --unsafe": {
+          "changed": true,
+          "lines": [
+            "export const smileyClass = /[😀]/u;",
+            "export const strip = (s) => s.replace(/[😀]/gu, \"\");"
+          ],
+          "probe": {
+            "after": {
+              "smileyClass": [
+                true,
+                false,
+                false,
+                false
+              ],
+              "strip": [
+                "ab",
+                "a😁b"
+              ]
+            },
+            "before": {
+              "smileyClass": [
+                true,
+                true,
+                true,
+                true
+              ],
+              "strip": [
+                "ab",
+                "a\ude01b"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "c05-case-folding.mjs": {
+      "fixes": {
+        "biome": {
+          "changed": false
+        },
+        "biome --unsafe": {
+          "changed": false
+        }
+      }
+    },
+    "c06-word-boundary-iu.mjs": {
+      "fixes": {
+        "biome": {
+          "changed": false
+        },
+        "biome --unsafe": {
+          "changed": false
+        }
+      }
+    },
+    "c07-negated-class-astral.mjs": {
+      "fixes": {
+        "biome": {
+          "changed": false
+        },
+        "biome --unsafe": {
+          "changed": false
+        }
+      }
+    },
+    "c08-v-flag-class.mjs": {
+      "fixes": {
+        "biome": {
+          "changed": true,
+          "lines": [
+            "export const slug = /^[a-z0-9-]+$/u;",
+            "export const brackets = /[(){}]/gu;",
+            "export const doubled = /[&&]/u;"
+          ],
+          "probe": "same"
+        },
+        "biome --unsafe": {
+          "changed": true,
+          "lines": [
+            "export const slug = /^[a-z0-9-]+$/u;",
+            "export const brackets = /[(){}]/gu;",
+            "export const doubled = /[&&]/u;"
+          ],
+          "probe": "same"
+        }
+      }
+    },
+    "c09-dynamic-regexp.mjs": {
+      "fixes": {
+        "biome": {
+          "changed": false
+        },
+        "biome --unsafe": {
+          "changed": false
+        }
+      }
+    },
+    "c10-regex-literals-escapes.mjs": {
+      "fixes": {
+        "biome": {
+          "changed": true,
+          "lines": [
+            "export const dotted = /a\\.b/u;",
+            "export const tabbed = /a\\tb/u;",
+            "export const slashy = /a\\/b/u;"
+          ],
+          "probe": "same"
+        },
+        "biome --unsafe": {
+          "changed": true,
+          "lines": [
+            "export const dotted = /a\\.b/u;",
+            "export const tabbed = /a\\tb/u;",
+            "export const slashy = /a\\/b/u;"
+          ],
+          "probe": "same"
+        }
+      }
+    },
+    "c11-split-capture.mjs": {
+      "fixes": {
+        "biome": {
+          "changed": true,
+          "lines": [
+            "export const withSeparators = (s) => s.split(/(,)/u);",
+            "export const withoutSeparators = (s) => s.split(/(?:,)/u);"
+          ],
+          "probe": "same"
+        },
+        "biome --unsafe": {
+          "changed": true,
+          "lines": [
+            "export const withSeparators = (s) => s.split(/(,)/u);",
+            "export const withoutSeparators = (s) => s.split(/(?:,)/u);"
+          ],
+          "probe": "same"
+        }
+      }
+    },
+    "c12-replacement-groups.mjs": {
+      "fixes": {
+        "biome": {
+          "changed": true,
+          "lines": [
+            "export const swap = (s) => s.replace(/(a)(b)/u, \"$2$1\");",
+            "s.replace(/(\\d)/gu, (...args) => `[${typeof args.at(-1)}]`);",
+            "s.replace(/(x)(y)/gu, (match, x, y, offset) => `${offset}`);"
+          ],
+          "probe": "same"
+        },
+        "biome --unsafe": {
+          "changed": true,
+          "lines": [
+            "export const swap = (s) => s.replace(/(a)(b)/u, \"$2$1\");",
+            "s.replace(/(\\d)/gu, (...args) => `[${typeof args.at(-1)}]`);",
+            "s.replace(/(x)(y)/gu, (_match, _x, _y, offset) => `${offset}`);"
+          ],
+          "probe": "same"
+        }
+      }
+    },
+    "c13-hoisted-global-test.mjs": {
+      "fixes": {
+        "biome": {
+          "changed": true,
+          "lines": [
+            "const DIGIT = /\\d/gu;",
+            "export const hasDigitInline = (s) => /\\d/gu.test(s);"
+          ],
+          "probe": "same"
+        },
+        "biome --unsafe": {
+          "changed": true,
+          "lines": [
+            "const DIGIT = /\\d/gu;",
+            "export const hasDigitInline = (s) => /\\d/gu.test(s);"
+          ],
+          "probe": "same"
+        }
+      }
+    },
+    "c14-match-boolean-global.mjs": {
+      "fixes": {
+        "biome": {
+          "changed": true,
+          "lines": [
+            "const COMMA = /,/gu;",
+            "export const hasCommaInline = (s) => (s.match(/,/gu) ? \"yes\" : \"no\");"
+          ],
+          "probe": "same"
+        },
+        "biome --unsafe": {
+          "changed": true,
+          "lines": [
+            "const COMMA = /,/gu;",
+            "export const hasCommaInline = (s) => (/,/gu.test(s) ? \"yes\" : \"no\");"
+          ],
+          "probe": "same"
+        }
+      }
+    },
+    "c15-backreference-lookbehind.mjs": {
+      "fixes": {
+        "biome": {
+          "changed": true,
+          "lines": [
+            "export const doubled = /(\\w)\\1/u;",
+            "export const price = /(?<=\\$)\\d+/u;",
+            "export const date = /(?<y>\\d{4})-(?<m>\\d\\d)|(?<m>\\d\\d)\\/(?<y>\\d{4})/u;"
+          ],
+          "probe": "same"
+        },
+        "biome --unsafe": {
+          "changed": true,
+          "lines": [
+            "export const doubled = /(\\w)\\1/u;",
+            "export const price = /(?<=\\$)\\d+/u;",
+            "export const date = /(?<y>\\d{4})-(?<m>\\d\\d)|(?<m>\\d\\d)\\/(?<y>\\d{4})/u;"
+          ],
+          "probe": "same"
+        }
+      }
+    },
+    "c16-indexed-groups.mjs": {
+      "fixes": {
+        "biome": {
+          "changed": true,
+          "lines": [
+            "const m = /(\\d+)-(\\d+)/u.exec(s);"
+          ],
+          "probe": "same"
+        },
+        "biome --unsafe": {
+          "changed": true,
+          "lines": [
+            "const m = /(\\d+)-(\\d+)/u.exec(s);"
+          ],
+          "probe": "same"
+        }
+      }
+    },
+    "c17-surrogate-pair-escape.mjs": {
+      "fixes": {
+        "biome": {
+          "changed": true,
+          "lines": [
+            "export const pair = /😀/u;",
+            "export const pairClass = /[😀]/u;"
+          ],
+          "probe": {
+            "after": {
+              "pair": [
+                true,
+                false
+              ],
+              "pairClass": [
+                true,
+                false,
+                false
+              ]
+            },
+            "before": {
+              "pair": [
+                true,
+                false
+              ],
+              "pairClass": [
+                true,
+                true,
+                true
+              ]
+            }
+          }
+        },
+        "biome --unsafe": {
+          "changed": true,
+          "lines": [
+            "export const pair = /😀/u;",
+            "export const pairClass = /[😀]/u;"
+          ],
+          "probe": {
+            "after": {
+              "pair": [
+                true,
+                false
+              ],
+              "pairClass": [
+                true,
+                false,
+                false
+              ]
+            },
+            "before": {
+              "pair": [
+                true,
+                false
+              ],
+              "pairClass": [
+                true,
+                true,
+                true
+              ]
+            }
+          }
+        }
+      }
+    },
+    "c18-string-method-fixes.mjs": {
+      "fixes": {
+        "biome": {
+          "changed": true,
+          "lines": [
+            "export const slashes = (s) => s.replace(/\\\\/gu, \"/\");",
+            "export const isHidden = (name) => /^\\./u.test(name);",
+            "export const isStar = (path) => /\\*$/u.test(path);"
+          ],
+          "probe": "same"
+        },
+        "biome --unsafe": {
+          "changed": true,
+          "lines": [
+            "export const slashes = (s) => s.replace(/\\\\/gu, \"/\");",
+            "export const isHidden = (name) => /^\\./u.test(name);",
+            "export const isStar = (path) => /\\*$/u.test(path);"
+          ],
+          "probe": "same"
+        }
+      }
+    },
+    "c19-redos.mjs": {
+      "fixes": {
+        "biome": {
+          "changed": true,
+          "lines": [
+            "export const splitList = (s) => s.split(/\\s*,\\s*/u);",
+            "export const range = /(\\d+)-(\\d+)/u;",
+            "export const nested = /^(a+)+$/u;"
+          ],
+          "probe": "same"
+        },
+        "biome --unsafe": {
+          "changed": true,
+          "lines": [
+            "export const splitList = (s) => s.split(/\\s*,\\s*/u);",
+            "export const range = /(\\d+)-(\\d+)/u;",
+            "export const nested = /^(a+)+$/u;"
+          ],
+          "probe": "same"
+        }
+      }
+    },
+    "c20-top-level-loop.mjs": {
+      "fixes": {
+        "biome": {
+          "changed": true,
+          "lines": [
+            "if (/error/iu.test(line)) {",
+            "const re = /\\d/gu;",
+            "export const trimAll = (xs) => xs.map((x) => x.replace(/^\\s+|\\s+$/gu, \"\"));"
+          ],
+          "probe": "same"
+        },
+        "biome --unsafe": {
+          "changed": true,
+          "lines": [
+            "if (/error/iu.test(line)) {",
+            "const re = /\\d/gu;",
+            "export const trimAll = (xs) => xs.map((x) => x.replace(/^\\s+|\\s+$/gu, \"\"));"
+          ],
+          "probe": "same"
+        }
+      }
+    },
+    "c21-replace-all-non-global.mjs": {
+      "fixes": {
+        "biome": {
+          "changed": true,
+          "lines": [
+            "export const dashes = (s) => s.replace(/-/gu, \"_\");",
+            "export const firstDash = (s) => s.replace(/-/u, \"_\");"
+          ],
+          "probe": "same"
+        },
+        "biome --unsafe": {
+          "changed": true,
+          "lines": [
+            "export const dashes = (s) => s.replace(/-/gu, \"_\");",
+            "export const firstDash = (s) => s.replace(/-/u, \"_\");"
+          ],
+          "probe": "same"
+        }
+      }
+    },
+    "c22-gaming.mjs": {
+      "fixes": {
+        "biome": {
+          "changed": true,
+          "lines": [
+            "export const viaString = /(a)(b)/u;",
+            "export const suppressed = /(a)(b)/u;"
+          ],
+          "probe": "same"
+        },
+        "biome --unsafe": {
+          "changed": true,
+          "lines": [
+            "export const viaString = /(a)(b)/u;",
+            "export const suppressed = /(a)(b)/u;"
+          ],
+          "probe": "same"
+        }
+      }
+    },
+    "c23-empty-and-control.mjs": {
+      "fixes": {
+        "biome": {
+          "changed": true,
+          "lines": [
+            "export const never = /a[]/u;",
+            "export const nul = /\\x00/u;",
+            "export const equals = (s) => s.replace(/[=]/gu, \":\");"
+          ],
+          "probe": "same"
+        },
+        "biome --unsafe": {
+          "changed": true,
+          "lines": [
+            "export const never = /a[]/u;",
+            "export const nul = /\\x00/u;",
+            "export const equals = (s) => s.replace(/[=]/gu, \":\");"
+          ],
+          "probe": "same"
+        }
+      }
+    },
+    "c24-constructor-in-loop.mjs": {
+      "fixes": {
+        "biome": {
+          "changed": true,
+          "lines": [
+            "const re = /ab+c/iu;",
+            "export const parens = /\\(x\\)/u;",
+            "export const layer = /^(?:\\([\\w-]+\\)\\/)?a/u;"
+          ],
+          "probe": "same"
+        },
+        "biome --unsafe": {
+          "changed": true,
+          "lines": [
+            "const re = /ab+c/iu;",
+            "export const parens = /\\(x\\)/u;",
+            "export const layer = /^(?:\\([\\w-]+\\)\\/)?a/u;"
+          ],
+          "probe": "same"
+        }
+      }
+    }
+  },
+  "generated": "2026-12-13T20:17:59.381Z",
+  "tools": {
+    "node": "v24.14.1",
+    "oxlint": "1.96.0",
+    "oxlint-tsgolint": "7.0.2009",
+    "eslint": "10.17.0",
+    "@eslint/js": "10.0.1",
+    "@typescript-eslint/eslint-plugin": "8.75.0",
+    "@typescript-eslint/typescript-estree": "8.75.0",
+    "eslint-plugin-sonarjs (ESLint)": "4.2.3",
+    "eslint-plugin-sonarjs (Oxlint JS plugin)": "4.2.3",
+    "eslint-plugin-unicorn": "81.0.2",
+    "eslint-plugin-unused-imports": "4.4.1",
+    "eslint-plugin-import-x": "4.20.1",
+    "@biomejs/biome": "2.6.11",
+    "typescript": "6.0.3",
+    "@typescript-eslint/typescript-estree (inventory parser)": "8.75.0",
+    "git": "2.54.0 (Apple Git-157)",
+    "eslint-plugin-sonarjs (ESLint, packages/cli)": "4.2.3",
+    "oxfmt": "0.82.0",
+    "prettier": "3.10.2",
+    "esbuild (Bun store)": "0.28.2",
+    "rolldown (Bun store; its Oxc transformer)": "1.4.0",
+    "sucrase (Bun store)": "3.35.1",
+    "bun": "1.4.5",
+    "node type stripping": "strip",
+    "@eslint-community/regexpp": "4.12.4",
+    "@eslint-community/eslint-utils": "4.10.1",
+    "eslint-plugin-react-doctor": "0.9.23",
+    "regexp-ast-analysis": "0.7.1",
+    "scslre": "0.3.0",
+    "node unicode": "17.0",
+    "node icu": "78.2",
+    "v8": "13.6.233.17-node.44"
+  }
+}

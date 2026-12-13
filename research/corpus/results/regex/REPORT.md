@@ -1,6 +1,6 @@
 # Regular expressions: measurement report
 
-This is the data behind the post on regular expressions, centred on `require-unicode-regexp` (Biome: `useUnicodeRegex`) and `prefer-named-capture-group` (Biome: `useNamedCaptureGroup`). It was measured on 2026-11-29 with the scripts in §9. The generated tables are in `tables.md`. The machine-readable results are:
+This is the data behind the post on regular expressions, centred on `require-unicode-regexp` (Biome: `useUnicodeRegex`) and `prefer-named-capture-group` (Biome: `useNamedCaptureGroup`). It was measured on 2026-11-29 with the scripts in §9. Biome changed its `useUnicodeRegex` fix after that, and §12 has the two Biome fix paths measured again on 2026-12-13; the rest is as measured in November. The generated tables are in `tables.md`. The machine-readable results are:
 
 - `rules.json`: what Ultracite's presets set for every regex rule, per linter and preset. It also has fix kinds, rule metas, `biome explain` output, the comments above each setting and the agent prompt's lines. `optionDrift` is empty.
 - `census.json`: the inventory, per repo and pooled, source and tests apart. Rows (one per regex) are in `out/regex/census/`.
@@ -81,7 +81,7 @@ Terms:
     - prefer-string-replace-all 468;
     - no-useless-escape 39 regexes.
 - **What the fixes do** (§4.7):
-  - **Biome adds `u` to 2,023 source regexes with no report left to review.** 233 of them then match differently on exotic strings.
+  - **Biome adds `u` to 2,023 source regexes with no report left to review.** 233 of them then match differently on exotic strings. (Biome 2.6.9. On 2.6.11 it's 1,429 and none: §12.)
   - Oxlint and ESLint never add `u` or touch groups. Their regex changes (`replaceAll`, `test`, string methods) didn't change matching on the strings tested.
   - Oxlint's safe prefer-regexp-test fix makes a kept `g` regex stateful (calibration c14), though no corpus file hits it.
 - **ReDoS:**
@@ -775,6 +775,7 @@ On copies of the 1,172 external files that contain a regex, source and tests. Ch
    - Oxlint has no fix, and ESLint only a suggestion.
    - biomejs/biome#11933 fixed only the SyntaxError half.
    - Setting `"useUnicodeRegex": { "level": "error", "fix": "none" }` (or `"unsafe"`) in `biome/core` would make the three linters behave alike.
+   - **Since then:** filed as [biomejs/biome#13544](https://github.com/biomejs/biome/issues/13544) and fixed in Biome 2.6.11. Ultracite set the fix to `"unsafe"` in between and dropped that with the 2.6.11 update. §12 measures the new fix.
 3. **Oxlint's `unicorn/prefer-regexp-test` safe fix makes a kept `g` regex stateful** (calibration c14): `str.match(COMMA)` becomes `COMMA.test(str)`. ESLint's unicorn rule gives a suggestion in that case. In the corpus, Oxlint's fix converted 38 calls and none was on a kept `g` regex. I found no oxc issue.
 4. **Oxlint's `unicorn/prefer-string-starts-ends-with` safe fix changes how `null` and `undefined` are handled** (c18): `/^\./.test(name)` becomes `name.startsWith(".")`. That's 13 conversions in the corpus; ESLint makes 6.
 5. **Only Oxlint reports an invalid regex literal,** as a parse error. ESLint's `no-invalid-regexp` checks only RegExp calls, and Biome has no such rule. A `u` that stops a module loading passes ESLint and Biome. TypeScript misses `\"` under `u` and every `v`-mode class error.
@@ -832,6 +833,7 @@ REGEX_TMP=<scratch dir> node research/corpus/scripts/regex-run-all.cjs   # about
 - **Partial reruns:**
   - `regex-census.cjs --aggregate`, `regex-flags.cjs --aggregate`, `regex-linters.cjs --analyse` and `regex-fixes.cjs --aggregate` rebuild their results from the rows in `out/regex/`.
   - `--repos` limits a run, and `regex-fixes.cjs --paths` limits the fix paths.
+  - `regex-fixes.cjs --rerun <label> --paths …` and `regex-calibration.cjs --rerun <label> --paths …` run those paths again and write `fixes-<label>.json` and `calibration-<label>.json`, leaving the dated results alone (§12).
   - `regex-redos.cjs --bench-only` reruns the microbenchmark on an idle machine.
 - **Shared scripts:** none changed.
 
@@ -904,10 +906,73 @@ Every variant runs through the oracle and through Ultracite's three presets. Ver
 | Path (under `research/corpus/`) | Contents |
 | --- | --- |
 | `results/regex/*.json`, `tables.md`, `README-section.md` | results, generated tables, the README section |
+| `results/regex/fixes-biome-2.6.11.json`, `calibration-biome-2.6.11.json` | the Biome fix paths rerun on 2026-12-13 (§12) |
 | `calibration/regex/cases/` | 24 calibration cases |
 | `examples/regex/` | subjects A, B and C with their stubs, `examples.json`, `tsconfig.json`. Licenses are in `examples/licenses/next.js-license.md`, `hono-LICENSE` and `excalidraw-LICENSE`. |
 | `scripts/regex-*.cjs` | the topic's 17 scripts |
 | `out/regex/` | gitignored rows, worksheets, the rater labels and the history worksheet |
+
+## 12. Biome 2.6.11's fix, measured on 2026-12-13
+
+Biome 2.6.11 (released 2026-12-12) changed the fix this report found fault with. `useUnicodeRegex` now offers it only where adding `u` can't change what the regex matches: [biomejs/biome#13544](https://github.com/biomejs/biome/issues/13544), filed from §7 note 2 and fixed in [#13568](https://github.com/biomejs/biome/pull/13568). The same pull request stops `noMisleadingCharacterClass` adding `u` where the result wouldn't parse ([#13545](https://github.com/biomejs/biome/issues/13545)).
+
+Everything above is as measured on 2026-11-29 with Biome 2.6.9. This section runs the two Biome fix paths of §3.4 and the calibration's again, with Biome 2.6.11 and `biome/core` as it is at this commit (`useUnicodeRegex` at `"error"`, with no fix override), on fresh clones of the same pinned commits. The other tools had moved too (ESLint 10.17.0, typescript-eslint 8.75.0, which is the inventory's parser); the inventory and §4.3's classes came out with the same counts as in November.
+
+```sh
+REGEX_TMP=<scratch dir> node research/corpus/scripts/regex-census.cjs    # the rows; it also rewrites census.json, which was restored
+REGEX_TMP=<scratch dir> node research/corpus/scripts/regex-flags.cjs     # the rows; it also rewrites flags.json, which was restored
+REGEX_TMP=<scratch dir> node research/corpus/scripts/regex-fixes.cjs --rerun biome-2.6.11 --paths "biome,biome --unsafe"
+REGEX_TMP=<scratch dir> node research/corpus/scripts/regex-calibration.cjs --rerun biome-2.6.11 --paths "biome,biome --unsafe"
+```
+
+The results are `fixes-biome-2.6.11.json` and `calibration-biome-2.6.11.json`.
+
+| `ultracite fix`, Biome | 2.6.9 (2026-11-29) | 2.6.11 (2026-12-13) |
+| --- | ---: | ---: |
+| Files with a regex change | 1,082 | 935 |
+| Regex changes (source + tests) | 3,447 | 2,651 |
+| `u` added, source | 2,023 | 1,429 |
+| `u` added, tests | 1,419 | 1,198 |
+| Changed source regexes that match differently on exotic strings | 233 | 0 |
+| The same, in tests | 69 | 0 |
+| Files that no longer parse | 0 | 0 |
+
+- **No regex the fix changed matches differently.** The differential test ran all 1,450 changed source regexes it could (1,200 in tests), and every one gave the same result on every string.
+- **The rest of the pass is as before:** 38 escapes removed, 9 `=` → `[=]`, 3 `new RegExp` → literal.
+- **`--unsafe`** adds the same 1,429 and 1,198 flags, plus `match` → `test` 36 times (35 in source). Files with a regex change: 939. No file stopped parsing; in November 3 did, from fixes outside this topic.
+
+What the fix gives the flag to and what it leaves, for the 2,321 source regexes without `u` or `v`, by what the flag does to the regex as written (§4.3's rows; `uFlag` in the results file):
+
+| With `u` added (§4.3) | Regexes | Given `u` | Left |
+| --- | ---: | ---: | ---: |
+| The same result on every string | 1,864 | 1,422 | 442 |
+| Different only on the Unicode edge cases | 238 | 0 | 238 |
+| A syntax error | 29 | 7 | 22 |
+| Partly dynamic pattern | 124 | 0 | 124 |
+| Unresolved pattern | 66 | 0 | 66 |
+| Total | 2,321 | 1,429 | 892 |
+
+- **None of the 238 that change gets the flag.** In November 233 of them did.
+- **The 7 syntax errors that get it** are regexes whose escapes Biome removes first: `/\:/` becomes `/:/u` and `/^\"/` becomes `/^"/u`, as in calibration c01.
+- **442 regexes that our strings found unchanged are left too.** Biome decides from the pattern, and we decided from strings.
+  - 371 of them have a feature whose meaning `u` changes, mostly a dot (185), a negated class (176), case folding under `i` (21), `\S` (19) or a pattern that can match the empty string (11); a regex can have more than one. Our strings found no difference for these, which isn't a proof (§5).
+  - The other 71 are `RegExp` calls with a constant pattern. The pass added the flag to 2 calls in all.
+- **The regexes it leaves keep their reports,** as every reported regex does in Oxlint and ESLint.
+
+Calibration, the Biome paths only (the cases are in §4.12):
+
+| Case | 2.6.9 | 2.6.11 |
+| --- | --- | --- |
+| c03 `/^.$/` on emoji | `u` added; matches 😀 | no `u`; same behaviour |
+| c05 `/^\w+$/i`, `/k/i`, `/^[a-z]+$/i` | `u` added; all three match the Kelvin sign and the long s | file unchanged |
+| c06 `/\bkey\b/i` | `u` added; `\b` moves | file unchanged |
+| c07 `[^\s]`, `/\S+/g`, `[^,]` | `u` added; character counts change | file unchanged |
+| c04 `/[😀]/`, c17 `/[\uD83D\uDE00]/` | `u` added; the class stops matching lone surrogates | the same |
+
+- **c04 and c17 still change, and should.** With each rule run alone, `useUnicodeRegex` offers no fix for the two classes, and `noMisleadingCharacterClass`'s safe fix adds `u`. That is the change that rule reports the regex for.
+- **The other 18 cases** are the same in both runs: changed or not, and the same `probe()` result.
+
+What wasn't run again: the linters' reports (§4.4), the fix passes on the three subjects' final files from the agent experiment (§4.16), and the other linters' fix paths. On the three subjects as written, Biome 2.6.11's pass adds `u` to the same two regexes in A and the same two in C, and to neither of B's (2.6.9 added it to both); that was read from a run of `regex-examples.cjs` whose output wasn't kept, since `examples.json` is the experiment's record.
 
 ## References
 

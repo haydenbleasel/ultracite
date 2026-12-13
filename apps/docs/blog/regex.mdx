@@ -3,6 +3,7 @@ title: Regular expressions in strict mode
 description: Why one JavaScript regex can be read with two grammars, what adding the u flag and naming every group would do to 2,338 regexes in twelve codebases, why no project in their history did either, and what coding agents did with a stack-frame cleaner, a router and a translation splitter.
 summary: "Why one JavaScript regex can be read with two grammars, what the u flag and named groups would change in 2,338 regexes, and what agents did with them."
 date: 2026-11-29
+updated: 2026-12-13
 author: hayden
 next:
   - label: Change or turn off a rule in your project
@@ -113,7 +114,9 @@ One of the two Unicode bugs shows the limit of the flag. Zod had an emoji regex 
 
 ## Same reports, different fixes
 
-The three linters agree on every report and differ on every fix. Oxlint has no fix for either rule. ESLint offers suggestions in the editor and never applies them. Biome's `useUnicodeRegex` has a fix it marks safe, so `ultracite fix` on a Biome project adds `u` with nothing left for anyone to review. On copies of every file with a regex, it added `u` to 2,023 source regexes, and 233 of them then matched differently on the edge cases. In our calibration cases, `/k/i`, `/^\w+$/i` and `/^[a-z]+$/i` all started matching the Kelvin sign and the long s. Biome checks that the new pattern parses and skips the regexes where it wouldn't, so no file stopped loading. That check is recent. Until Biome 2.6.7, in November 2026, the fix [added `u` to every literal](https://github.com/biomejs/biome/issues/11933), and a file with `/{/` or `/\-/` stopped loading. Ultracite had turned the rule on a little over two weeks before that release.
+The three linters agree on every report and differ on every fix. Oxlint has no fix for either rule. ESLint offers suggestions in the editor and never applies them. Biome's `useUnicodeRegex` has a fix it marks safe, so `ultracite fix` on a Biome project adds `u` with nothing left for anyone to review. When we first measured it, in November 2026 on Biome 2.6.9, the fix checked that the new pattern parsed and nothing else. On copies of every file with a regex, it added `u` to 2,023 source regexes, and 233 of them then matched differently on the edge cases. In our calibration cases, `/k/i`, `/^\w+$/i` and `/^[a-z]+$/i` all started matching the Kelvin sign and the long s. It skipped the regexes that wouldn't parse, so no file stopped loading. That check was new. Until Biome 2.6.7, earlier that month, the fix [added `u` to every literal](https://github.com/biomejs/biome/issues/11933), and a file with `/{/` or `/\-/` stopped loading. Ultracite had turned the rule on a little over two weeks before that release.
+
+We [reported](https://github.com/biomejs/biome/issues/13544) the changed matches, and Biome 2.6.11, in December 2026, stopped offering the fix where the flag can change what a regex matches. On the same copies, that release added `u` to 1,429 source regexes, and none of them matched differently on any string we tried. It left the flag off all 238 regexes that change on the edge cases, and off 442 that matched the same in our test. Those reports stay open for a person or an agent, as they do in the other two linters.
 
 For named groups, ESLint's two suggestions are where the risk is. "Add name to capture group." kept the numbering in every case we found. "Convert group to non-capturing." changed what the code reads in 368 of the 860 reports, 42.8%. In 318 the group itself was read, in 102 a later index shifted, in 27 a replace callback's arguments moved, and in 17 `split` lost a capture.
 
@@ -200,7 +203,7 @@ if (match?.groups) {
 
 That edit is the only readability gain both raters agree on, and no rule asked for it. On C, the blind rater noted that the code still reads `tagStartMatch[1]` and `keyMatch[1]`, "so the names are never used." The other rater, which had seen the runs, called 11 files easier, A's named groups and every B file among them. Neither called a file harder.
 
-We then ran Ultracite's fix passes with Oxlint, ESLint and Biome, safe and unsafe, on the three subjects and on all 24 final files. Without an agent, Oxlint's pass changes no regex, and its unsafe pass removes B's useless escapes. Biome's pass adds `u` wherever the result parses and skips C's brace regexes. No pass changed behavior or undid an agent's choice.
+We then ran Ultracite's fix passes with Oxlint, ESLint and Biome, safe and unsafe, on the three subjects and on all 24 final files. Without an agent, Oxlint's pass changes no regex, and its unsafe pass removes B's useless escapes. Biome's pass, on its November release, added `u` wherever the result parsed and skipped C's brace regexes. No pass changed behavior or undid an agent's choice.
 
 Ultracite's checks wouldn't have caught the traps. We wrote each tempting edit into the files by hand and ran the loop's check on it. A literal that no longer parses comes back from Oxlint as a parse error, so Ultracite would hand it back to the agent. But the non-capturing split regex, a shared `g` regex and `u` on B's calls all clear every report. On C, Ultracite would have printed "Fixed 10 of 10 issues" and exited cleanly, with every tag and placeholder gone.
 
@@ -208,7 +211,7 @@ Ultracite's checks wouldn't have caught the traps. We wrote each tempting edit i
 
 **The flag rule can't tell its reports apart.** It reports 98.8% of regexes. Adding the flag changes nothing for nearly nine in ten of them, breaks the module for about one in seventy, and changes the rest only on edge cases. The rule reports all three with the same message, and it reported the regexes later fixed for bugs as often as any others.
 
-**A safe fix isn't an equivalent one.** Biome's fix checks that the new pattern parses, not that it matches the same strings, and under `i` it often doesn't. ESLint's maintainers kept the flag a suggestion for exactly this reason. The only fixer we found that checks meaning is eslint-plugin-regexp's, and it could prove 60% of one codebase's regexes.
+**A safe fix isn't an equivalent one.** The Biome fix we first measured checked that the new pattern parsed, not that it matched the same strings, and under `i` it often didn't. ESLint's maintainers kept the flag a suggestion for exactly this reason. A fixer that checks meaning leaves work behind: eslint-plugin-regexp's could prove 60% of one codebase's regexes, and Biome's went from 2,023 regexes to 1,429 once it checked.
 
 **Other people's patterns have no answer.** A `RegExp` call that compiles a user's pattern can't take `u` without changing which patterns the program accepts, and neither rule can be told to skip it. In Ultracite's loop that report stays open for good.
 
@@ -257,6 +260,7 @@ Under the strictness policy, the flag rule mostly asks for a letter that changes
 - Tatsunori Uchino. [Doc: regexp/require-unicode-regexp must be turned off when both of `i` flag and `\w` are used](https://github.com/eslint/eslint/issues/19474). eslint/eslint #19474, 2025.
 - ESLint. [`require-unicode-regexp`](https://eslint.org/docs/latest/rules/require-unicode-regexp) and [`prefer-named-capture-group`](https://eslint.org/docs/latest/rules/prefer-named-capture-group) rule documentation.
 - Biome. [`useUnicodeRegex`](https://biomejs.dev/linter/rules/use-unicode-regex/) rule documentation, and [`useUnicodeRegex` safe fix adds `u` to patterns that are invalid in unicode mode](https://github.com/biomejs/biome/issues/11933), biomejs/biome #11933, 2026.
+- [`useUnicodeRegex` safe fix changes what the regex matches](https://github.com/biomejs/biome/issues/13544). biomejs/biome #13544, 2026.
 - Michael Schmidt. [Improve `regexp/require-unicode-regexp` fixes](https://github.com/ota-meshi/eslint-plugin-regexp/pull/352). ota-meshi/eslint-plugin-regexp #352, 2021.
 - [Style: Enable `prefer-named-capture-group` rule](https://github.com/prettier/prettier/pull/10339). prettier/prettier #10339, 2021.
 - [\[prefer-regexp-test\] should not apply when the regex has the global modifier (g)](https://github.com/sindresorhus/eslint-plugin-unicorn/issues/1114). sindresorhus/eslint-plugin-unicorn #1114, 2021.

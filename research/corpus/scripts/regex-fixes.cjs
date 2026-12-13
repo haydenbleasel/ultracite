@@ -21,7 +21,13 @@
 // `match` turned into `test` on a reused `g`/`y` regex, `replaceAll` on a regex without `g`).
 //
 // Usage: REGEX_TMP=<scratch> node research/corpus/scripts/regex-fixes.cjs [--repos a,b] [--paths p,q]
+//        [--rerun <label>]
 // Writes out/regex/fixes/<path>/<repo>.jsonl and results/regex/fixes.json.
+//
+// `--rerun <label>` is for running some paths again after a linter release changes a fix. It
+// writes results/regex/fixes-<label>.json with only the `--paths` it ran, and leaves fixes.json
+// as measured. For each path it also records which regexes got the `u` flag and which didn't, by
+// what the flag does to the regex as written (regex-flags.cjs's rows, so run that first).
 "use strict";
 
 const { cpus } = require("node:os");
@@ -49,6 +55,8 @@ const PATHS = [
 // (more than an hour in the fix pass, over 45 s linting that file alone), and it has no fix, so
 // leaving it out changes no regex. Usage: --eslint-off promise/no-multiple-resolved --repos next.js
 const ESLINT_OFF = (lib.arg("eslint-off", "") || "").split(",").filter(Boolean);
+const RERUN = lib.arg("rerun", "") || "";
+const SELECTED_PATHS = (lib.arg("paths", "") || "").split(",").filter(Boolean);
 const CHUNK = 300;
 const spawnChunks = (bin, before, files, cwd) => {
   for (let i = 0; i < files.length; i += CHUNK) {
@@ -837,8 +845,9 @@ const main = async () => {
     return;
   }
   const repos = lib.selectedRepos();
-  const paths = (lib.arg("paths", "") || "").split(",").filter(Boolean);
-  const which = paths.length ? paths : [...PATHS, "eslint suggestions"];
+  const which = SELECTED_PATHS.length
+    ? SELECTED_PATHS
+    : [...PATHS, "eslint suggestions"];
   lib.checkPinned(repos);
   const workers = Math.max(2, cpus().length - 2);
   for (const path of which) {
@@ -925,6 +934,38 @@ const inferReplacement = (r) => {
   }
   return r.replacedWith ?? "other";
 };
+// For a rerun: the regexes without `u` or `v` that a path gave the flag and the ones it left,
+// by what the flag does to the regex as written (regex-flags.cjs's class, or the reason it has
+// none: a partly dynamic or unresolved pattern).
+const uFlagSplit = (slug) => {
+  const split = {
+    source: { given: {}, left: {} },
+    tests: { given: {}, left: {} },
+  };
+  for (const name of lib.ALL) {
+    if (lib.setOf(name) === "dogfood") {
+      continue;
+    }
+    const given = new Set(
+      lib
+        .readJsonl(join(FIX_DIR, slug, `${name}.jsonl`))
+        .filter((r) => (r.types ?? []).includes("flags +u"))
+        .map((r) => r.id)
+    );
+    for (const r of lib.readJsonl(
+      join(lib.OUT_DIR, "flags", `${name}.jsonl`)
+    )) {
+      if (r.status === "has u or v") {
+        continue;
+      }
+      const part = split[r.test ? "tests" : "source"];
+      const side = given.has(r.id) ? part.given : part.left;
+      const key = r.classU ?? r.status;
+      side[key] = (side[key] ?? 0) + 1;
+    }
+  }
+  return split;
+};
 const aggregate = () => {
   const out = {
     generated: new Date().toISOString(),
@@ -932,7 +973,8 @@ const aggregate = () => {
     suggestions: {},
     tools: lib.toolVersions(),
   };
-  for (const path of PATHS) {
+  const rerunPaths = SELECTED_PATHS.filter((path) => PATHS.includes(path));
+  for (const path of RERUN && rerunPaths.length ? rerunPaths : PATHS) {
     const slug = path.replace(/[^a-z+]+/g, "-");
     const p = {
       byConsequence: {},
@@ -1024,7 +1066,18 @@ const aggregate = () => {
       }
       void key;
     }
+    if (RERUN) {
+      p.uFlag = uFlagSplit(slug);
+    }
     out.paths[path] = p;
+  }
+  if (RERUN) {
+    delete out.suggestions;
+    lib.writeJson(
+      join(lib.RESULTS_DIR, `fixes-${RERUN}.json`),
+      lib.scrubDeep(out)
+    );
+    return;
   }
   const sug = { byRule: {}, examples: {} };
   for (const name of lib.ALL) {
