@@ -54,10 +54,10 @@ export const isOxlintNpmJsPlugin = (
  * doctor` and the Bun commands name this version when the Bun on PATH can't
  * run them. Bun 1.4.4 shipped `bun fmt` but kept `bun lint` to canary builds
  * (oven-sh/bun#46438), and 1.4.5 was cut from 1.4.4 without the change that
- * lifts that (oven-sh/bun#46439), so this is the earliest release that could
- * have both.
+ * lifts that (oven-sh/bun#46439). Bun's main, which has that change, is at
+ * 1.5.0, so this is the earliest release that could have both.
  */
-export const MIN_BUN_VERSION = "1.4.6";
+export const MIN_BUN_VERSION = "1.5.0";
 
 /**
  * The Oxlint toolchain `init` installs and `upgrade` re-syncs, at the ranges
