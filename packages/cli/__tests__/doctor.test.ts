@@ -1514,10 +1514,10 @@ export default defineConfig({
   // ---------------------------------------------------------------------------
 
   test("passes when the installed biome satisfies the supported range", () => {
-    mockInstalledVersions({ "@biomejs/biome": "2.6.8" });
+    mockInstalledVersions({ "@biomejs/biome": "2.6.12" });
 
     expect(versionCheck("biome", "@biomejs/biome")).toMatchObject({
-      message: "@biomejs/biome 2.6.8 satisfies ^2.6.7",
+      message: "@biomejs/biome 2.6.12 satisfies ^2.6.11",
       status: "pass",
     });
   });

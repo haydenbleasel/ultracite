@@ -503,14 +503,7 @@
         "useThrowNewError": "error",
         "useThrowOnlyError": "error",
         "useTrimStartEnd": "error",
-        // The fix is marked unsafe. Adding `u` changes what a regex matches:
-        // `/k/i` starts matching the Kelvin sign, and `.` a whole emoji. So
-        // `fix` leaves the report for a person or an agent, as Oxlint and
-        // ESLint do, and `fix --unsafe` still applies it.
-        "useUnicodeRegex": {
-          "fix": "unsafe",
-          "level": "error"
-        },
+        "useUnicodeRegex": "error",
         "useUnifiedTypeSignatures": "error",
         "useVarsOnTop": "error",
 

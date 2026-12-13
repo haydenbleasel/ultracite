@@ -621,21 +621,31 @@ const checkPreset = async (
   return failures;
 };
 
-const regexSource = "export const kelvin = /k/i;\n";
-const regexWithUnicodeFlag = "export const kelvin = /k/iu;\n";
+// With `u`, `/k/i` also matches the Kelvin sign, and `/\d+/` matches what it
+// did before.
+const regexSource = `export const kelvin = /k/i;
+export const digits = /\\d+/;
+`;
+
+const regexFixed = `export const kelvin = /k/i;
+export const digits = /\\d+/u;
+`;
 
 /**
  * What `biome check --write` does to a regex on core. Adding `u` changes what
- * a regex matches, so core marks `useUnicodeRegex`'s fix unsafe: a plain write
- * must leave the regex as written, and `--unsafe` must still add the flag.
+ * some regexes match, and until Biome 2.6.11 `useUnicodeRegex`'s safe fix
+ * added it to all of them (biomejs/biome#13544), so core marked the fix
+ * unsafe. Now Biome offers the fix only where the match stays the same: a
+ * write must add the flag there and leave the other regex as written, with
+ * `--unsafe` too.
  */
 const checkRegexFix = async (tempRoot: string): Promise<string[]> => {
   const failures: string[] = [];
 
   const runs = [
-    { expected: regexSource, flags: ["--write"], name: "regex-safe" },
+    { expected: regexFixed, flags: ["--write"], name: "regex-safe" },
     {
-      expected: regexWithUnicodeFlag,
+      expected: regexFixed,
       flags: ["--write", "--unsafe"],
       name: "regex-unsafe",
     },
