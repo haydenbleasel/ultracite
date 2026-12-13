@@ -22,16 +22,18 @@ import {
 import { providerLogos } from "../../lib/logos";
 import type { ProviderId, ToolchainId } from "../../lib/providers";
 
-const lastModified = "2026-12-05";
+const lastModified = "2026-12-13";
 
 const breadcrumbs: Crumb[] = [{ href: "/providers", name: "Providers" }];
 
 // Rules on in each core preset (Ultracite 8.3.1, recounted 2026-11-18 from
 // main at 71744dd4, with Oxlint 1.94.0, Biome 2.6.8 and ESLint 10.15.0):
 // Oxlint's set to "error", Biome's from `biome rage --linter`, and ESLint's
-// from `eslint --print-config` on a TypeScript file. Biome's recounted
-// 2026-11-26 from main at 86f79644 with noJsxPropsBind turned off (#888), on
-// Biome 2.6.8 and 2.6.9. Rules that read types: Oxlint's type-aware rules in
+// from `eslint --print-config` on a TypeScript file. Oxlint's recounted
+// 2026-12-13 from main at adda298c, on Oxlint 1.96.0, whose new jsdoc rule
+// core turns on. Biome's recounted 2026-11-26 from main at 86f79644 with
+// noJsxPropsBind turned off (#888), on Biome 2.6.8 and 2.6.9.
+// Rules that read types: Oxlint's type-aware rules in
 // core (recounted 2026-12-05 from main at 4784f864, on Oxlint 1.95.0, which
 // added one); Biome's type-aware preset; for ESLint, the 102 rules
 // ultracite/eslint/type-aware adds plus the 32 SonarJS rules in core that use
@@ -42,9 +44,9 @@ const breadcrumbs: Crumb[] = [{ href: "/providers", name: "Providers" }];
 // Oxlint, where the 2026-11-11 session had them 1 ms apart, so the FAQ says
 // "close" rather than "level".
 // Vite+ runs the Oxlint presets as they are, so its rule counts are Oxlint's
-// (recounted on 2026-12-05 from this tree: 475 in core). Its times are from a
-// session of their own on 2026-12-05 (lib/benchmarks), which timed Oxlint and
-// Oxfmt beside it, and the note under the table says so.
+// (recounted on 2026-12-13 from main at adda298c: 476 in core). Its times are
+// from a session of their own on 2026-12-05 (lib/benchmarks), which timed
+// Oxlint and Oxfmt beside it, and the note under the table says so.
 const small = runFor(42);
 const large = runFor(420);
 const vitePlusSmall = vitePlusRunFor(42);
@@ -79,7 +81,7 @@ const toolchains: Toolchain[] = [
   {
     badge: "Recommended",
     cta: "Ultracite for Oxlint",
-    facts: figures(475, large.ms.oxlint),
+    facts: figures(476, large.ms.oxlint),
     featured: true,
     href: "/providers/oxlint",
     id: "oxlint",
@@ -142,7 +144,7 @@ const toolchains: Toolchain[] = [
   },
   {
     cta: "Ultracite for Vite+",
-    facts: figures(475, vitePlusLarge.ms.vitePlus),
+    facts: figures(476, vitePlusLarge.ms.vitePlus),
     featured: false,
     href: "/providers/vite-plus",
     id: "vite-plus",
@@ -181,8 +183,8 @@ const rows: { label: string; values: Record<ColumnId, string> }[] = [
     values: {
       biome: "349",
       eslint: "913",
-      oxlint: "475",
-      "vite-plus": "Oxlint’s 475",
+      oxlint: "476",
+      "vite-plus": "Oxlint’s 476",
     },
   },
   {
@@ -256,7 +258,7 @@ const rows: { label: string; values: Record<ColumnId, string> }[] = [
 const faqs: FaqItem[] = [
   {
     answer:
-      "Start with Oxlint. It’s what `init` recommends: native speed, 475 rules in the core preset, ESLint’s rule names and type-aware rules on typescript-go. Pick Biome if you want one tool and one config file that lints, formats and sorts. Pick ESLint if you depend on an ESLint or Prettier plugin, or need Vue and Svelte templates linted. Pick Vite+ if your project already runs on it: you get Oxlint’s rules from the `vite.config.ts` you have, with nothing more to install.",
+      "Start with Oxlint. It’s what `init` recommends: native speed, 476 rules in the core preset, ESLint’s rule names and type-aware rules on typescript-go. Pick Biome if you want one tool and one config file that lints, formats and sorts. Pick ESLint if you depend on an ESLint or Prettier plugin, or need Vue and Svelte templates linted. Pick Vite+ if your project already runs on it: you get Oxlint’s rules from the `vite.config.ts` you have, with nothing more to install.",
     question: "Which toolchain should I pick?",
   },
   {

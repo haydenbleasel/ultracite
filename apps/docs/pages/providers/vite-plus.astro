@@ -24,8 +24,10 @@ import { providerLogos } from "../../lib/logos";
 // release: what init writes and refuses, the doctor output, the type-aware
 // and hook runs, the rule counts and the timings. The version refusal was run
 // against Vite+ 1.8.0. What Vite+ is and where it reads its settings comes
-// from its own guide (https://viteplus.dev/guide).
-const lastModified = "2026-12-05";
+// from its own guide (https://viteplus.dev/guide). On 2026-12-13 core's rule
+// count went from 475 to 476, recounted from main at adda298c, where core
+// turns on the jsdoc rule Oxlint 1.96.0 added; nothing was run again.
+const lastModified = "2026-12-13";
 const large = vitePlusRunFor(420);
 const command = "npx ultracite@latest init --linter vite-plus";
 
@@ -109,7 +111,7 @@ const nextSteps: NextStep[] = [
 
 <LandingLayout
   breadcrumbs={breadcrumbs}
-  description={`Ultracite adds its Oxlint and Oxfmt presets to the vite.config.ts of a Vite+ project: 475 core rules, nothing else to install, and a 420-file check in ${formatMs(large.ms.vitePlus)}.`}
+  description={`Ultracite adds its Oxlint and Oxfmt presets to the vite.config.ts of a Vite+ project: 476 core rules, nothing else to install, and a 420-file check in ${formatMs(large.ms.vitePlus)}.`}
   faqs={faqs}
   lastModified={lastModified}
   title="Ultracite for Vite+ — Strict Oxlint Rules in vite.config.ts"
@@ -123,7 +125,7 @@ const nextSteps: NextStep[] = [
   >
     Vite+ runs Oxlint and Oxfmt for you and reads their settings from{" "}
     <code class="text-foreground font-mono text-base">vite.config.ts</code>.
-    Ultracite adds its presets there: 475 core rules, a formatter set up to
+    Ultracite adds its presets there: 476 core rules, a formatter set up to
     match, and your editor and coding agents wired to both. Nothing else to
     install.
     <Fragment slot="note">
