@@ -1,0 +1,16 @@
+--- a/src/server/after/builtin-request-context.ts
++++ b/src/server/after/builtin-request-context.ts
+@@ -20,11 +20,11 @@
+ 
+ /** A request context provided by the platform. */
+ export interface BuiltinRequestContext {
+-  get(): BuiltinRequestContextValue | undefined;
++  get: () => BuiltinRequestContextValue | undefined;
+ }
+ 
+ export type RunnableBuiltinRequestContext = BuiltinRequestContext & {
+-  run<T>(value: BuiltinRequestContextValue, callback: () => T): T;
++  run: <T>(value: BuiltinRequestContextValue, callback: () => T) => T;
+ };
+ 
+ export interface BuiltinRequestContextValue {

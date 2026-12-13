@@ -1,0 +1,14 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 3 issues in 1 file left for Claude Code.
+[?25hFixing components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts (3 issues) with Claude Code…
+  ✓ components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136:42  typescript/TS2345 — Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'.
+  ✓ components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137:45  typescript/TS2345 — Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'.
+  ✓ components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138:45  typescript/TS2345 — Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'.
+  Claude Code said:
+  … ils.ts:69`.
+  **Cause:** the uncommitted edit in this file changed `ComputeUsageChartDatum` and `DiskUsageChartDatum` from `type` aliases to `interface`s. TypeScript gives an object `type` an implicit index signature but doesn't give one to an `interface`. So `ComputeUsageChartDatum[]` no longer matched the old `T extends Record<string, unknown>` constraint.
+  **Fix:** I loosened the constraint to `T extends object`. The function only needs `keyof T` and reads one property per point, so it never relied on an index signature. This kept the `interface` declarations and didn't add any casts. Runtime behavior is unchanged, and any caller that matched the old constraint still matches the new one. As instructed, I didn't run the linter or type checker; the file gets re-linted when this run finishes.
+│
+└  Fixed 3 of 3 issues with Claude Code.
+

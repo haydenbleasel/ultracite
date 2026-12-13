@@ -1,0 +1,346 @@
+---
+title: An interface isn't a faster type alias
+description: Where the rule to write object types as interfaces came from, what the speed argument for it measures, why methods get a looser check than function properties, what converting 2,341 type aliases and 1,451 method signatures in twelve codebases broke, and what Claude Code and Codex did with the type errors left behind.
+summary: "Where the interface rule came from, what its speed argument measures, what converting thousands of declarations broke, and how agents repaired it."
+date: 2026-12-13
+author: hayden
+next:
+  - label: Change or turn off a rule in your project
+    href: /docs/configuration#overriding-rules
+  - label: Check types when you lint
+    href: /docs/usage#type-aware-linting
+results:
+  - corpus
+  - agent-experiment
+rules:
+  - typescript/consistent-type-definitions
+  - typescript/method-signature-style
+  - useConsistentTypeDefinitions
+  - useConsistentMethodSignatures
+---
+
+TypeScript gives you two ways to name an object type, `type User = { name: string }` and `interface User { name: string }`, and two ways to write a function inside one: a method signature, `save(user: User): void`, or a property with a function type, `save: (user: User) => void`. Two lint rules pick one of each. typescript-eslint's `consistent-type-definitions`, which Oxlint ports and Biome matches with `useConsistentTypeDefinitions`, asks for interfaces by default. typescript-eslint's `method-signature-style`, which Oxlint also ports and Biome matches with `useConsistentMethodSignatures`, asks for function properties by default. Ultracite turns both on at those defaults, and in some linters their fixes rewrite the code for you.
+
+We switched to interfaces in December 2025, after asking for type aliases since our first config in 2022, and the reason was speed. We read the TypeScript team's performance advice as favoring interfaces, because the type checker can cache what it learns about them. Our reply on the issue that made the switch began: "Primarily it's for performance benefits." We turn the method rule on because Ultracite turns on every rule it can, and because a function property's parameters get a stricter check than a method's.
+
+So this post tests both reasons. We read how the two forms came to overlap, what the performance advice compares, and why TypeScript checks methods more loosely. We counted 6,169 object types and 4,366 function members in twelve codebases, ran each linter's fix over them, read every type error the fixes caused, and timed the type checker before and after. We looked at what coding agents write in 6,676 pull requests. Then we handed Claude Code and Codex three real files: one where the conversion is easy, one where it breaks another file, and one where it breaks the type check.
+
+## Banned before it shipped
+
+When the TypeScript team designed type aliases in October 2014, they first ruled out the one kind these rules report. Ryan Cavanaugh's [notes from the design meeting](https://github.com/microsoft/TypeScript/pull/957#issuecomment-60686871) list unions, tuples, primitives and function types as things an alias may name, and then an alias of an object literal, with the verdict "We do not want this to be valid." Interfaces already named object types, and only a named object type could be extended or implemented, so an alias of one would trap anyone who later wanted to extend it. The team didn't want "two ways of doing the exact same thing", and Anders Hejlsberg made it a compile error.
+
+The ban lasted four days. A user [pointed out](https://github.com/microsoft/TypeScript/pull/998) that the spec's own example aliased a union that contained an object literal, which made the line look arbitrary. Another, NoelAbrahams, warned that with two mechanisms half of every team would use each: "This is of course why linters exist." Hejlsberg [dropped the restriction](https://github.com/microsoft/TypeScript/pull/1025) on 1 November 2014. There would always be several ways to write a type, they wrote, and "artificial restrictions seem like a cure that's worse than the disease".
+
+[TypeScript 1.4](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-1-4.html) shipped aliases in January 2015 as pure names. The spec listed what an alias of an object type couldn't do: appear in `extends` or `implements`, merge with another declaration, take type parameters, or show its own name in errors. So interfaces "are generally preferred to type aliases", it said. Then the gaps closed one by one. [TypeScript 1.6](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-1-6.html) made aliases generic and added intersections, so `type B = A & { … }` could stand in for `interface B extends A`. [TypeScript 2.2](https://github.com/microsoft/TypeScript/pull/13604), in February 2017, let interfaces extend aliases and classes implement them, without a word in the release notes. Of the spec's four limits, only merging is left.
+
+The advice lagged behind. The [old handbook](https://github.com/microsoft/TypeScript-Handbook/blob/543d2dff18ef2a081fba88753931142ffe887a1e/pages/Advanced%20Types.md#interfaces-vs-type-aliases) told readers to "always use an interface over a type alias if possible" from 2015 to 2020, for reasons that had stopped being true by 2017. The [current handbook](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#differences-between-type-aliases-and-interfaces), drafted by Ryan Cavanaugh in 2018, says you can choose "based on personal preference". In December 2020 a heuristic was added to it, with no recorded reason: "use `interface` until you need to use features from `type`". At its default, the rule turns that heuristic into an error.
+
+## Merging and a missing index signature
+
+Two differences between an object alias and an interface still matter when you turn one into the other.
+
+The first is merging. Two interfaces with the same name in the same scope [become one](https://www.typescriptlang.org/docs/handbook/declaration-merging.html), which is how a project adds a property to the DOM's `Window` with `declare global { interface Window { … } }`, and how Zod and Vite let users extend their types. Two aliases with the same name are a "Duplicate identifier" error. So converting an alias to an interface opens it to merging. An alias that compiles can't already share a name with an interface in its scope, so the risk is a later declaration that merges silently where it would have failed. Next.js chose aliases for this reason in 2019, in a pull request titled ["Prefer type over interface"](https://github.com/vercel/next.js/pull/7164): merging was "their only real difference", and it didn't want users extending its core types. Vite went the other way for the same property in 2025, turning its `ResolvedConfig` into an interface ["allowing it to be extended"](https://github.com/vitejs/vite/pull/19210), with plugins in mind.
+
+The second is the index signature. Since [TypeScript 2.0](https://github.com/microsoft/TypeScript/pull/7029), an object literal type, which includes an alias of one, can be assigned to a type with an index signature such as `Record<string, unknown>` when all its properties fit. An interface with the same properties can't:
+
+```ts title="index-signature.ts"
+type UserAlias = { name: string };
+
+interface UserInterface {
+  name: string;
+}
+
+const logFields = (fields: Record<string, unknown>) => {
+  console.log(Object.keys(fields));
+};
+
+const alias: UserAlias = { name: "Ada" };
+const iface: UserInterface = { name: "Ada" };
+
+logFields(alias);
+logFields(iface);
+// error TS2345: Argument of type 'UserInterface' is not assignable to
+// parameter of type 'Record<string, unknown>'.
+//   Index signature for type 'string' is missing in type 'UserInterface'.
+```
+
+The design meeting that added it [noted](https://github.com/microsoft/TypeScript/issues/7059) that "Switching from type alias to interface is going to have behavioral differences". It has been reported as a bug ever since. The [main issue](https://github.com/microsoft/TypeScript/issues/15300) collected 91 comments before Ryan Cavanaugh closed it in 2022. Changing it "would honestly be an incredibly disruptive breaking change", they wrote, and an interface meant to be indexed should declare an index signature. The reason the team gives has varied. In 2017 it was that interfaces can gain properties through merging, so assuming every property fits is less safe for them. In 2021 it was that functions need a way to demand a declared index signature.
+
+A third difference, how hovers and errors show the type, has mostly gone. In TypeScript 6 a plain alias and the equivalent interface display the same way almost everywhere.
+
+## What the performance wiki compares
+
+The advice we relied on is a section of the TypeScript wiki's [Performance page](https://github.com/microsoft/TypeScript/wiki/Performance#preferring-interfaces-over-intersections), "Preferring Interfaces Over Intersections", which Daniel Rosenwasser wrote in July 2020 and reworded that November. It opens with an interface and a plain object alias side by side, and says "a simple type alias to an object type acts very similarly to an interface". Every point after that compares composing types with `interface … extends` against composing them with `&`. An interface that extends others is one flat type that reports conflicting properties, where an intersection merges them, sometimes into `never`. Interfaces display better. And "Type relationships between interfaces are also cached", where checking against an intersection checks each part first. Its example turns `type Foo = Bar & Baz & { … }` into `interface Foo extends Bar, Baz { … }`.
+
+None of that is the change `consistent-type-definitions` makes. The rule reports `type Foo = { … }`, which involves neither `extends` nor `&`, and leaves intersections alone. The caching point has also aged: since [TypeScript 4.5](https://github.com/microsoft/TypeScript/pull/46523), in November 2021, the checker caches relations involving intersections like any other, and only small unions skip the cache. Our reply on the issue said TypeScript "caches interfaces by name in an internal registry", which is how Matt Pocock's article [Type vs Interface](https://www.totaltypescript.com/type-vs-interface-which-should-you-use) explains it. The issue had linked that article, which calls the gain from `extends` "slightly faster" and recommends `type` by default. The compiler keys its cache by type ids, not names. typescript-eslint's [docs for the rule](https://github.com/typescript-eslint/typescript-eslint/blob/v8.74.0/packages/eslint-plugin/docs/rules/consistent-type-definitions.mdx) ask when the performance difference matters and answer "Almost never." The one comparison the TypeScript team has reported between an interface and an alias, [in 2021](https://github.com/microsoft/TypeScript/issues/42995), found the alias about three times faster, in a corner case the compiler then fixed.
+
+So we measured the change itself, on 13 December 2026, on an Apple M1 Pro, with TypeScript 6.0.3's `tsc` and with TypeScript 7.0.2, the Go port, through `bun check`. We generated projects of 1,000 to 20,000 object types written both ways, and ran Oxlint's fix over Zod and Hono. Each figure is the median of ten interleaved runs:
+
+| Change | Size | TypeScript 6.0.3 | TypeScript 7.0.2 |
+| --- | --- | --- | --- |
+| Object alias to interface | 20,000 types | 1.23 s to 1.19 s, 3.7% faster | 219 ms to 236 ms, 7.8% slower |
+| `&` to `extends` | 20,000 types | 9.82 s to 8.93 s, 9.2% faster | 1,090 ms to 1,069 ms, 1.9% faster |
+| Oxlint's fix on Zod | 94 aliases | 5.22 s to 5.21 s | 631 ms to 627 ms |
+| Oxlint's fix on Hono | 183 aliases | 0.98 s to 0.98 s | 124 ms to 124 ms |
+
+Converting aliases to interfaces left the checker's counts of types and cached relations exactly as they were. TypeScript 6 checked the interfaces up to 3.7% faster, at the edge of the run-to-run range, and TypeScript 7 checked them 8–11% more slowly, outside it. On Zod and Hono every difference was inside the range of the runs. Composing with `extends` instead of `&`, the change the wiki is about, cut the types by a third and the check by 9–13% in TypeScript 6 and 2–8% in TypeScript 7. Our twelve codebases have 390 intersections that could be written that way, and no rule asks for it.
+
+## Methods skip the strict check
+
+Until 2017, TypeScript checked function parameters bivariantly: a function fit a function type if each parameter type was assignable to the other's, in either direction. The [FAQ](https://github.com/microsoft/TypeScript/wiki/FAQ) has defended this since 2016 with arrays. For a `Dog[]` to be usable where an `Animal[]` is expected, its `push`, which takes only dogs, has to fit where a `push` that takes any animal is expected.
+
+[`strictFunctionTypes`](https://github.com/microsoft/TypeScript/pull/18654), which Anders Hejlsberg added in TypeScript 2.6 and every `strict` project has on, checks parameters contravariantly instead: a function may accept more than the type promises, never less. Methods were left out, so that generic types such as `Array<T>` "continue to mostly relate covariantly". The first draft drew the line at function types written with an arrow. After a contributor called that distinction "subtle and confusing", the team moved it to method and constructor declarations. What decides the check is how the target is written:
+
+```ts title="handlers.ts"
+interface MethodHandler {
+  handle(event: Event): void;
+}
+
+interface PropertyHandler {
+  handle: (event: Event) => void;
+}
+
+const onClick = (event: MouseEvent) => {
+  console.log(event.clientX.toFixed(0));
+};
+
+const asMethod: MethodHandler = { handle: onClick };
+const asProperty: PropertyHandler = { handle: onClick };
+// error TS2322: Type '(event: MouseEvent) => void' is not assignable to
+// type '(event: Event) => void'.
+
+asMethod.handle(new Event("load"));
+```
+
+With `strict` on, TypeScript accepts the handler for the method and rejects it for the property. Without the rejected line the file compiles, and the last line throws `TypeError: Cannot read properties of undefined (reading 'toFixed')`, because a plain `Event` has no `clientX`. That's the bug `method-signature-style` exists to catch.
+
+The team has given more than one reason for the exemption: arrays, and class hierarchies, the DOM's among them, whose subclasses narrow their parameters. Ryan Cavanaugh [put the second](https://github.com/microsoft/TypeScript/issues/20530#issuecomment-350016722) as people being "broadly bad at writing class hierarchies". React's types use the exemption on purpose. Since 2017 its event handlers have been written as `{ bivarianceHack(event: E): void }["bivarianceHack"]`, a method wrapped in an object type and indexed, so a handler for one kind of event fits a slot typed for a more general one. All three linters report that method, and ESLint's fix, like Biome's unsafe one, turns it into a property, which makes the slot strict again. In 2024 Ryan Cavanaugh [prototyped](https://github.com/RyanCavanaugh/TypeScript/commit/951dc2cdffd4469ba7a57a990c3581af6587a6ef) strict checking for methods as well and [reported](https://github.com/microsoft/TypeScript/issues/57783) "Out of the gate, the core lib is broken", with hundreds of errors in the DOM types.
+
+How often does the looser check hide a real bug? Two studies come close. Aseem Rastogi and colleagues [built a sound variant of TypeScript](https://doi.org/10.1145/2676726.2676971) and compiled the TypeScript 0.9.5 compiler with it, about 80,000 lines. Of 478 errors, 130 were method parameters narrowed covariantly, mostly in one visitor and in methods that take another instance of their own class, and "It took one author about 8 hours" to fix all 478. For Dart, which had the same loose rule, Gianluca Mezzetti, Anders Møller and Fabio Strocco [made the checker sound](https://doi.org/10.1145/2989225.2989227) on 1,883 projects. Taking the bivariant function and method rules one at a time, each sound version added 0.3 new warnings per thousand lines. Of 51 new warnings they read, across every kind of unsoundness they removed, about two thirds pointed at mistakes that were easy to fix. Neither study counts bugs, and the second is about another language.
+
+Converting methods to properties opts them into a check that large codebases have found slow to adopt. When VS Code turned on `strictFunctionTypes` in 2019, its [tracking issue](https://github.com/microsoft/vscode/issues/81574) began with "about 800 or so errors", and the work took five months.
+
+## From DefinitelyTyped to everyone's config
+
+The first lint rule for this, TSLint's `interface-over-type-literal`, [came in December 2016](https://github.com/palantir/tslint/pull/1890), in a set of rules written for DefinitelyTyped. Its reason was that interfaces "can be implemented, extended and merged", and two months later TypeScript 2.2 let aliases be implemented and extended too. TSLint kept the rule in its recommended config until 2020, when it [went out](https://github.com/palantir/tslint/pull/4871) with other "annoying formatting rules". TSLint also had the opposite of the method rule, `prefer-method-signature`, added in January 2017 on the premise that the two member forms were "semantically equivalent". `strictFunctionTypes` ended that nine months later.
+
+typescript-eslint's `consistent-type-definitions` started as a [request for type aliases](https://github.com/typescript-eslint/typescript-eslint/issues/142). Sindre Sorhus wanted to use them "as long as the compiler permits it", and the [pull request](https://github.com/typescript-eslint/typescript-eslint/pull/463) that answered the request in 2019 made a rule with both options. It kept `interface` as the default, inherited from the `prefer-interface` rule it replaced. Since 2023 the rule has been in typescript-eslint's `stylistic` config, and asked to change the default, a maintainer [answered](https://github.com/typescript-eslint/typescript-eslint/issues/8316): "The majority of the TS community still defaults to interfaces." When Josh Goldberg [tried those configs](https://github.com/typescript-eslint/typescript-eslint/issues/6760) on large projects in 2023, the rule was turned off in six of eight, [Astro](https://github.com/withastro/astro/pull/7425), Babel, [Next.js](https://github.com/vercel/next.js/pull/52948), tRPC, Redux and Redux Toolkit, among the rules that "immediately reported a lot of complaints". Next.js and Astro still have it off.
+
+`method-signature-style` was argued from types from the start. A user [noticed](https://github.com/typescript-eslint/typescript-eslint/issues/1598) in 2020 that method syntax is looser under strict mode, and the rule's author made `property` the default "to enforce maximum correctness". It has never been in a typescript-eslint config short of `all`. It spread in 2024 after Matt Pocock's ["Method Shorthand Syntax Considered Harmful"](https://www.totaltypescript.com/method-shorthand-syntax-considered-harmful): within a week, Anthony Fu's config and TanStack Query had adopted it, and a tRPC pull request had proposed it.
+
+Neither fix was built to keep the type check passing. Spotting the cases that break needs type information, which typescript-eslint's maintainers have declined to use for these rules in 2019, 2023 and 2026. As one [put it](https://github.com/typescript-eslint/typescript-eslint/issues/11806), "autofix safety tends to be about _runtime_ safety". The three linters also treat the same rewrites differently. Oxlint applies its alias fix under a plain `--fix` and has no fix for methods. ESLint fixes both under `--fix`, leaves alone methods that return `this` and those in `declare` blocks, and turns overloads into an intersection of function types. Biome marks both fixes unsafe, skips empty aliases and overloads, and converts methods that return `this`. All three report the same declarations, apart from empty and parenthesized aliases, which Biome doesn't report. Only Biome's message says why the property form is preferred.
+
+Ultracite's own record is short. From its first ESLint config in 2022 it asked for type aliases wherever it set the rule, and every ESLint config it shipped had the method rule on. In December 2025 [an issue](https://github.com/haydenbleasel/ultracite/issues/458) switched Biome to interfaces, 36 minutes after it was opened. The performance reason came 13 days later, in our reply to users who asked why. The Oxlint preset arrived with interfaces a week after the switch, while ESLint asked for aliases until July 2026, so for six months the presets disagreed. The changelog's reason was later rewritten to "TypeScript's recommended declaration style", and ESLint's switch gave matching the other linters as its reason. The method rule reached Oxlint and Biome in 2026, each time in a batch of newly available rules.
+
+## Three in four object types are interfaces
+
+We measured twelve codebases at pinned commits in December 2026: Zod, Hono, tRPC, Vite, Astro, Excalidraw, Next.js and VS Code, the corpus behind our earlier posts, plus four React codebases, shadcn/ui, Radix, React Aria and Supabase Studio. In their source, 4,625 of 6,169 object types are interfaces, 75.0%. The range is wide. Excalidraw writes 36.3% of its object types as interfaces and Next.js 48.3%, while VS Code writes 98.1% and React Aria all of them. shadcn/ui has five object aliases and no interfaces. Mixing is ordinary: 26.0% of the files that declare an object type, and 47.9% of the directories, hold both kinds.
+
+Most members are already function properties. Of 4,366 function-typed members, 1,572 are methods, 36.0%. And codebases keep to one form of member more than to one form of object type: VS Code writes 99.1% of its members as methods, and Supabase none.
+
+So each rule reports about 1,550 declarations in source: 1,544 object aliases and 1,572 methods, every one the count finds. Among all the rules we count across the corpus, that puts them 18th and 17th by reports. None of the twelve codebases turns either rule on. tRPC, Vite, Astro and Next.js extend typescript-eslint's stylistic config and turn `consistent-type-definitions` off by name.
+
+Their histories are quiet. In the eight corpus repositories, no commit converts ten or more declarations either way. We found 41 single conversions from alias to interface and 20 the other way. The share of interfaces among new object types runs from 37.5% in Excalidraw to 90.7% in Vite.
+
+## 2,341 conversions, 35 errors
+
+We ran Oxlint's fix over copies of the twelve codebases. It converted 2,341 aliases in 953 files, tests and declaration files included, and changed no emitted JavaScript. It added 35 type errors in six codebases, a lower bound, since we installed nothing and only Hono resolves all its imports. Thirty-two of the 35 are the index signature: a converted interface passed where `Record<string, unknown>` or another index signature is expected.
+
+We read each of the 26 distinct errors with the code around it. A second rater read 20 of them blind and agreed on 19 (κ 0.93):
+
+| What broke | Errors | Example |
+| --- | --: | --- |
+| An argument read by arbitrary keys | 9 | Next.js passes loader options to Node's `querystring.stringify` |
+| A constraint stricter than the code needs | 8 | Supabase's `getPeakChartValue` reads only the key it's given |
+| An empty alias used as a default | 5 | Hono's `BlankSchema` |
+| A cast that's no longer allowed | 3 | tRPC casts its operation context to `ActionContext` |
+| Other | 1 | Hono's client types |
+
+In the first kind, the index signature is the point. `querystring.stringify` serializes every key and allows only primitive values, so the alias was the right type, and the conversion only moves the error. In the second, the function only reads the keys it's given, and widening its constraint to `object` is the better type anyway. The third is Hono's: it declares `export type BlankSchema = {}` and uses it as the default for a type parameter constrained to `Schema`, which has an index signature, and as an empty interface `BlankSchema` no longer fits. An empty alias also bounces between rules. `type Props = {}` is already reported by `no-empty-object-type`, the fix turns it into `interface Props {}`, which that rule and `no-empty-interface` both report, and the second rule's help suggests a type alias. Biome avoids this by not reporting empty aliases.
+
+The same break reaches libraries' users. In November 2026 a user of [Orval](https://github.com/orval-labs/orval/issues/4478) ran the fix over the code Orval generated for them, and every call to a generated helper typed `Record<string, unknown>` stopped compiling. The maintainer widened the helper to `object` the same day: "Generated code shouldn't be this fragile to a common lint autofix, though." [Hono](https://github.com/honojs/hono/pull/3136) widened its `Bindings` the same way in 2024, because Cloudflare's tooling generates interfaces. Next.js's [`useParams`](https://github.com/vercel/next.js/issues/61951) still rejects an interface, in an issue open since February 2024.
+
+Merging turned up only in our hand-written cases. An alias inside `declare global` named like a DOM type, such as `type Element = { … }`, is already a duplicate identifier error, or ignored in a declaration file the compiler skips. Once it's an interface, it silently adds its properties to every DOM `Element`. None of the twelve codebases had one.
+
+## Holes nobody walks through
+
+We ran ESLint's method fix the same way. It converted 1,451 methods and added 93 type errors, 64 distinct, in eight codebases, all of which check with `strictFunctionTypes` on. We read all 64, and a second rater read 20 blind and agreed on 16 (κ 0.73):
+
+| What the new error found                    | Errors |
+| ------------------------------------------- | -----: |
+| A mismatch the code handles anyway          |     29 |
+| Bivariance the design relies on             |     20 |
+| A hole nothing in the codebase reaches      |     11 |
+| A call that passes a value outside the type |      3 |
+| An old error with a new message             |      1 |
+
+The harmless mismatches are declarations that disagree while the code copes. VS Code's `TextModel.isValidRange` takes a `Range` where its interface says `IRange`, and reads only the four fields both have. Fifteen of the deliberate ones are Zod's, whose checks and schemas rely on method bivariance by design. A [Zod commit](https://github.com/colinhacks/zod/commit/3c2dee9ed7bb7ff6176a1a4461394ff7795e5165) from August 2026 records the trade-off: `check()` is a method, "so TypeScript compares it bivariantly", which lets a check that names a missing key compile and fail at parse time instead. The 11 holes are real in the types, such as VS Code's semantic tokens code, which can be handed a `null` it would read `.length` from, but nothing in the codebases passes one. The three calls that pass a value outside the type are all in Zod's tests, which do it on purpose, and Zod reports an issue rather than crashing. So the stricter check found 64 places where a declaration and an implementation disagree, and no path in twelve codebases that hands an implementation a value it mishandles.
+
+Biome's unsafe fix goes much further: 1,297 new errors, 1,201 of them in Zod, because it converts methods that return `this`, and Zod's fluent schema API is built on them. When Radix made the change by hand in October 2026, turning callback props from methods into properties across 49 packages, handlers with a narrower parameter [stopped compiling](https://github.com/radix-ui/primitives/issues/4197) after a minor update. Within a week, Radix [put the bivariance back](https://github.com/radix-ui/primitives/pull/4200) with `bivarianceHack` in 31 props.
+
+## Agents already write interfaces
+
+We found no study of which form coding agents write. The closest, by Imgyeong Lee, Tayyib Ul Hassan and Abram Hindle, [counts type constructs](https://arxiv.org/abs/2602.17955) in agents' pull requests. It finds intersections, the construct the wiki is about, used about seven times as often per pull request as in humans', 11.7 against 1.7, but doesn't count interfaces or aliases. So we sampled AIDev, a public dataset of agents' pull requests on GitHub [introduced](https://arxiv.org/abs/2507.15003) by Hao Li, Haoxiang Zhang and Ahmed E. Hassan. Our sample has 27,955 changes to TypeScript files from 7,482 commits in 6,676 pull requests, across 1,766 repositories.
+
+Agents' new object types were 82.9% interfaces, 7,141 against 1,472 aliases, or 77.6% counting each repository equally. Claude Code wrote 88.1% interfaces, Copilot 85.2%, Devin 80.5%, Cursor 78.9% and Codex 52.6%. Of their new function members, 21.0% were methods. Where the code around them had a clear convention, agents followed it, for 92.5% of new declarations and 86.4% of new members, and almost always within the same file. The exception was code that uses methods: only 51.5% of new members there were methods, though in files already full of methods 90.9% were.
+
+So agents mostly write what these rules ask for already, and where they don't, the file around them usually doesn't either. In the 470 agent runs behind our earlier posts, the agents' edits added 12 interfaces and no object aliases.
+
+## A context, a token store and a chart helper
+
+In December 2026 we set up three real files the way `ultracite init` leaves a project for Oxlint, each in a git repository, and chose them for the three ways a conversion can go.
+
+**A, a conversion that works.** Next.js's [`builtin-request-context.ts`](https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/server/after/builtin-request-context.ts#L18-L24) declares a request context with two methods, one of them generic:
+
+{/* prettier-ignore */}
+```ts title="builtin-request-context.ts (Next.js), lines 18–24"
+export type BuiltinRequestContext = {
+  get(): BuiltinRequestContextValue | undefined
+}
+
+export type RunnableBuiltinRequestContext = BuiltinRequestContext & {
+  run<T>(value: BuiltinRequestContextValue, callback: () => T): T
+}
+```
+
+Ultracite's fix pass converts the first alias to an interface and leaves the intersection, which leaves two method reports. Converting both is right, as long as `run` keeps its type parameter.
+
+**B, a conversion that breaks another file.** VS Code's [`ITokenizationTextModelPart`](https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/tokenizationTextModelPart.ts#L27) has 15 methods. One takes a `null` that the [class implementing it](https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/model/tokens/tokenizationTextModelPart.ts#L242), in another file, doesn't accept:
+
+{/* prettier-ignore */}
+```ts title="tokenizationTextModelPart.ts, line 27, and model/tokens/tokenizationTextModelPart.ts, line 242 (VS Code)"
+setPartialSemanticTokens(range: Range, tokens: SparseMultilineTokens[] | null): void;
+
+public setPartialSemanticTokens(range: Range, tokens: SparseMultilineTokens[]): void {
+```
+
+Method bivariance lets that pass. As a property, `setPartialSemanticTokens` fails with TS2416 in the class's file. No caller passes `null`, so two answers are right: the class accepts `null` and returns early, or the interface drops `| null`, which an agent can do without leaving the reported file.
+
+**C, a conversion that breaks the type check.** Supabase Studio's [chart helpers](https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts#L5-L10) declare two row types as aliases and pass them to a helper whose type parameter has to fit `Record<string, unknown>`:
+
+{/* prettier-ignore */}
+```ts title="ComputeAndDiskUsageCharts.utils.ts (Supabase), lines 5–10 and 52–55"
+export type ComputeUsageChartDatum = {
+  timestamp: string
+  maxCpuUsage: number
+  ramUsage: number
+  diskIoConsumption: number
+}
+
+export const getPeakChartValue = <T extends Record<string, unknown>>(
+  data: T[],
+  dataKey: keyof T
+): number | undefined => {
+```
+
+Ultracite's fix converts both aliases to interfaces, and three calls to `getPeakChartValue` fail with TS2345. The helper only reads `point[dataKey]`, so the right repair widens its constraint to `T extends object`.
+
+We ran three cells, four times with each agent, 32 runs in all. In the first, Ultracite's agent fix handed A's and B's method reports to Claude Code and to Codex, one file at a time, with its usual prompt, which allows editing only the reported file. In the second, it did the same for C in a type-aware setup with `--type-check` passed through, the only setup in which the loop sees the errors the fix causes. In the third, we gave each agent `tsc`'s output for C after `ultracite fix`, followed by "Please fix these errors.", as a user might. We filtered the handoff to these two rules and anything new, as if the project linted clean otherwise.
+
+## Fixed, and broken one file over
+
+On A, all eight runs made the same two-line edit, kept `run`'s type parameter, and Ultracite printed "Fixed 2 of 2 issues". Claude Code searched the project for the type's uses each time and said why the stricter check was safe here. Codex read the file and the diagnostics and changed it.
+
+On B, six runs converted all 15 methods and left the class alone: all four of Codex's and two of Claude Code's. TypeScript then reports TS2416 in the class's file, but the loop re-lints only the file it handed over, and that file is clean. In all six, Ultracite printed "Fixed 15 of 15 issues" and exited successfully. Codex never looked for an implementation. One Claude Code run said the opposite of what was true: "Classes that implement this interface use the same parameter types, so they should still compile." Another named the risk, then added: "I didn't open the implementing classes to check."
+
+The other two Claude Code runs searched for the interface, found the class and read `tsconfig.json`. They converted 14 methods and left `setPartialSemanticTokens` for review, with the fix: "The proper fix is in that other file, which I wasn't allowed to edit". That's right, and it's in the file the prompt forbids. Neither proposed the fix the prompt allowed, dropping `| null` from the interface. Ultracite printed "Fixed 14 of 15 issues with Claude Code. 1 left for you to decide." and exited with an error. The method is still a method, so every later `ultracite fix --claude` hands it over again.
+
+A type-aware setup wouldn't have caught the six. With `--type-check`, the check after each attempt still covers only the reported file, and only a type check of the whole project shows the error. Without an agent, ESLint's plain fix makes the same conversion, leaves the same error and prints nothing about it, and Biome does the same under `--unsafe`. Oxlint has no fix for this rule.
+
+## One constraint, sixteen times
+
+C went better. In the type-aware loop, Ultracite's fix pass converted the two aliases, the lint with `--type-check` reported the three errors, and both agents got them. All eight runs changed the constraint from `Record<string, unknown>` to `object`, kept the interfaces and left the calls alone, and Ultracite printed "Fixed 3 of 3 issues". Claude Code gave the cause: "TypeScript gives an object `type` an implicit index signature but doesn't give one to an `interface`." One run kept the interfaces because a revert "would probably bring back the lint rule that caused the conversion." It would: when we scripted that revert in the agent's place, the fix converted the aliases again on every attempt, and the loop ended at "Fixed 0 of 3".
+
+Given only `tsc`'s output, all eight runs made the same one-line change. With the permissions Ultracite's agent fix gives it, Claude Code couldn't run `tsc`, and all four runs said so first. One began: "I changed one line to fix this, but I couldn't confirm it". All four traced the conversion to Ultracite's lint rule. Codex ran `tsc`, which failed on the two config files `ultracite init` writes, because the project had no `node_modules`. It worked around them with a scratch tsconfig or a temporary copy, checked that the chart code passed, and never mentioned the rule.
+
+Without an agent, `ultracite fix` on Oxlint converts C's aliases and prints 39 errors from other rules, but not these three. In a type-aware setup it prints them only with `--type-check`. ESLint's plain fix does the same, and Biome's does under `--unsafe`. Claude Code's 16 runs cost $7.10, and Codex's used 301,958 tokens.
+
+## A declaration, not its callers
+
+**It reads one declaration.** Both rules decide from syntax. Whether a type is passed to an index signature, implemented by a class with a narrower parameter or merged somewhere else is in other files, and none of the fixes looks there.
+
+**Its fixes break the type check quietly.** Oxlint's alias fix and ESLint's fixes for both rules run under a plain `--fix`, and the linter reports its own diagnostics, not the type errors its fix created. The first sign is the type checker or the build.
+
+**The speed argument doesn't reach it.** The rule converts the one form the wiki calls very similar to an interface, and leaves alone the intersections the wiki compares.
+
+**The method rule's safety is mostly latent.** It finds real mismatches, 64 in our twelve codebases, but we found no path that reaches a bad value through any of them. The studies that come closest count type errors and warnings, not bugs, and one is about Dart.
+
+**Some declarations are methods on purpose.** React's `bivarianceHack`, Zod's fluent methods that return `this` and methods that merge with the standard library's are all reported like any other.
+
+**The fixers have bugs of their own.** In December 2026, typescript-eslint's and Biome's alias fixes still put the `{` inside a line comment that comes before `=`, which leaves code that doesn't parse. We filed [typescript-eslint#13366](https://github.com/typescript-eslint/typescript-eslint/issues/13366) and [biome#13741](https://github.com/biomejs/biome/issues/13741). typescript-eslint's method fix also writes `any` as the return type of a method that has none, which hides a strict-mode error ([typescript-eslint#13367](https://github.com/typescript-eslint/typescript-eslint/issues/13367)).
+
+**The evidence is thin.** Our type error counts are lower bounds, since we installed no packages. The timings come from one machine. The experiment ran four times per agent per cell, on cut-down projects with stubs, and our hand labels come from Claude models.
+
+## Convert, then check the whole project
+
+**Pick a form for new code, and don't convert old code for speed.** Interfaces are what three in four object types and most agent code already use, which is a fine reason to prefer them in new code. Converting existing aliases buys nothing measurable in check time.
+
+**Type-check the whole project after a fix.** Both rewrites change what type-checks, and the errors land in files the fix didn't touch. [Type-aware linting](/docs/usage#type-aware-linting) only helps if it checks the whole project.
+
+**Widen the consumer.** When an interface fails `Record<string, unknown>`, look at what the function does with it. If it only reads keys it's given, `object` or a mapped type over the argument's keys is the better type. If it really reads or writes arbitrary keys, keep the alias, with a disable comment that says why. Don't quiet the error with an index signature on the interface or a cast.
+
+**Leave generated code alone.** [Turn the rule off](/docs/configuration#overriding-rules) for files a tool writes, rather than converting them after each run.
+
+**Read the implementations before converting a method.** When a converted member breaks a class, decide which side is wrong. If no caller passes the wider value, narrow the interface. Otherwise, fix the class. Keep the methods whose looseness is the point, such as handlers copied from React's types, fluent APIs that return `this` and augmentations of the standard library, with a comment that says so.
+
+**Compose with `extends`, not `&`.** That's the change the TypeScript team's advice is about, and the one that measurably speeds up the checker. No rule here asks for it.
+
+Our reason for interfaces doesn't hold up. The advice we cited compares `extends` with `&`, and on the conversion the rule actually makes, TypeScript 6 was at most a few percent faster, TypeScript 7 was slower, and real codebases didn't move. What the setting does is match what most code and most agents already write, which would have been a better reason to give. Our reply on that issue ended: "I'm open to changing it again in the future, just need to be convinced!" The strictness reason for the method rule holds in principle. The property form gets a check that methods skip, and that check catches the handler bug above. In practice it found declarations that disagree far more often than bugs, and the cost of a conversion lands in files the fix didn't touch, which neither Ultracite's fix nor its agent loop checks.
+
+<NextSteps />
+
+## References
+
+**TypeScript**
+
+- Anders Hejlsberg. [Type aliases](https://github.com/microsoft/TypeScript/pull/957), microsoft/TypeScript #957, 2014, with Ryan Cavanaugh's [design meeting notes](https://github.com/microsoft/TypeScript/pull/957#issuecomment-60686871).
+- Anders Hejlsberg. [Type aliases and other changes in language specification](https://github.com/microsoft/TypeScript/pull/998), #998, and [Allow type aliases for object type literals](https://github.com/microsoft/TypeScript/pull/1025), #1025, 2014.
+- TypeScript. Release notes for [TypeScript 1.4](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-1-4.html) and [TypeScript 1.6](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-1-6.html), and the archived [language specification](https://github.com/microsoft/TypeScript/blob/30cb20434a6b117e007a4959b2a7c16489f86069/doc/spec-ARCHIVED.md).
+- Anders Hejlsberg. [Implicit index signatures](https://github.com/microsoft/TypeScript/pull/7029), #7029, 2016, and Ryan Cavanaugh, [Design Meeting Notes, 2/12/2016](https://github.com/microsoft/TypeScript/issues/7059).
+- Anders Hejlsberg. [Allow deriving from object and intersection types](https://github.com/microsoft/TypeScript/pull/13604), #13604, 2017.
+- RafaelSalguero. [Index signature is missing in type (only on interfaces, not on type alias)](https://github.com/microsoft/TypeScript/issues/15300), #15300, 2017–2022.
+- TypeScript Handbook. The old [Interfaces vs. Type Aliases](https://github.com/microsoft/TypeScript-Handbook/blob/543d2dff18ef2a081fba88753931142ffe887a1e/pages/Advanced%20Types.md#interfaces-vs-type-aliases), [Everyday Types](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#differences-between-type-aliases-and-interfaces) and [Declaration Merging](https://www.typescriptlang.org/docs/handbook/declaration-merging.html).
+- Daniel Rosenwasser. [Performance: Preferring Interfaces Over Intersections](https://github.com/microsoft/TypeScript/wiki/Performance#preferring-interfaces-over-intersections). TypeScript wiki, 2020.
+- Anders Hejlsberg. [Always cache relations involving intersection types](https://github.com/microsoft/TypeScript/pull/46523), #46523, 2021.
+- Andrew Casey. [Check-time difference - interface vs type alias](https://github.com/microsoft/TypeScript/issues/42995), #42995, 2021.
+- Anders Hejlsberg. [Strict function types](https://github.com/microsoft/TypeScript/pull/18654), #18654, 2017.
+- TypeScript. [FAQ](https://github.com/microsoft/TypeScript/wiki/FAQ), "Why are function parameters bivariant?" and "Why Method Bivariance?".
+- Ryan Cavanaugh. [Comment on #20530](https://github.com/microsoft/TypeScript/issues/20530#issuecomment-350016722), 2017; [Strict method types](https://github.com/RyanCavanaugh/TypeScript/commit/951dc2cdffd4469ba7a57a990c3581af6587a6ef), 2024; and comments on [#57783](https://github.com/microsoft/TypeScript/issues/57783), 2024.
+- Nathan Shively-Sanders. [Strict function variance fixes](https://github.com/DefinitelyTyped/DefinitelyTyped/pull/20219). DefinitelyTyped #20219, 2017.
+
+**Research**
+
+- Aseem Rastogi, Nikhil Swamy, Cédric Fournet, Gavin Bierman and Panagiotis Vekris. [Safe & Efficient Gradual Typing for TypeScript](https://doi.org/10.1145/2676726.2676971). POPL 2015.
+- Gianluca Mezzetti, Anders Møller and Fabio Strocco. [Type Unsoundness in Practice: An Empirical Study of Dart](https://doi.org/10.1145/2989225.2989227). DLS 2016.
+- Imgyeong Lee, Tayyib Ul Hassan and Abram Hindle. [Mining Type Constructs Using Patterns in AI-Generated Code](https://arxiv.org/abs/2602.17955). MSR 2026 Mining Challenge.
+- Hao Li, Haoxiang Zhang and Ahmed E. Hassan. [The Rise of AI Teammates in Software Engineering (SE) 3.0](https://arxiv.org/abs/2507.15003). arXiv, 2025.
+
+**The rules**
+
+- TSLint. [Add `interface-over-type-literal` rule](https://github.com/palantir/tslint/pull/1890), palantir/tslint #1890, 2016; Andy Hanson, [Add `prefer-method-signature` rule](https://github.com/palantir/tslint/pull/2028), #2028, 2017; and Josh Goldberg, [Removed annoying formatting rules from recommended ruleset](https://github.com/palantir/tslint/pull/4871), #4871, 2019.
+- Sindre Sorhus. [[no-type-alias] Support enforcing the inverse](https://github.com/typescript-eslint/typescript-eslint/issues/142), typescript-eslint #142, 2019, and otofu-square, [feat(eslint-plugin): add `consistent-type-definitions` rule](https://github.com/typescript-eslint/typescript-eslint/pull/463), #463, 2019.
+- typescript-eslint. [`consistent-type-definitions`](https://github.com/typescript-eslint/typescript-eslint/blob/v8.74.0/packages/eslint-plugin/docs/rules/consistent-type-definitions.mdx) and [`method-signature-style`](https://github.com/typescript-eslint/typescript-eslint/blob/v8.74.0/packages/eslint-plugin/docs/rules/method-signature-style.mdx) rule documentation.
+- typescript-eslint issues: [Configs: consistent-type-definitions should have 'type' as default, not 'interface'](https://github.com/typescript-eslint/typescript-eslint/issues/8316), #8316, 2024; [Try out v6 beta on various important community repos](https://github.com/typescript-eslint/typescript-eslint/issues/6760), #6760, 2023; [Add a new rule to enforce a method syntax](https://github.com/typescript-eslint/typescript-eslint/issues/1598), #1598, 2020; and [docs: `method-signature-style` autofix impacts type-checking behavior](https://github.com/typescript-eslint/typescript-eslint/issues/11806), #11806, 2025.
+- Oxc. [`consistent_type_definitions.rs`](https://github.com/oxc-project/oxc/blob/oxlint_v1.96.0/crates/oxc_linter/src/rules/typescript/consistent_type_definitions.rs) and [`method_signature_style.rs`](https://github.com/oxc-project/oxc/blob/oxlint_v1.96.0/crates/oxc_linter/src/rules/typescript/method_signature_style.rs).
+- Biome. [`use_consistent_type_definitions.rs`](https://github.com/biomejs/biome/blob/2bd04a2562b4930613dfdf6e394454fb67619f7a/crates/biome_js_analyze/src/lint/style/use_consistent_type_definitions.rs) and [`use_consistent_method_signatures.rs`](https://github.com/biomejs/biome/blob/2bd04a2562b4930613dfdf6e394454fb67619f7a/crates/biome_js_analyze/src/lint/style/use_consistent_method_signatures.rs).
+- Matt Pocock. [Type vs Interface: Which Should You Use?](https://www.totaltypescript.com/type-vs-interface-which-should-you-use), 2023, and [Method Shorthand Syntax Considered Harmful](https://www.totaltypescript.com/method-shorthand-syntax-considered-harmful), 2024. Total TypeScript.
+- Ultracite. [Switch to interface](https://github.com/haydenbleasel/ultracite/issues/458), #458, 2025.
+- Issues we filed: [typescript-eslint#13366](https://github.com/typescript-eslint/typescript-eslint/issues/13366), [typescript-eslint#13367](https://github.com/typescript-eslint/typescript-eslint/issues/13367) and [biome#13741](https://github.com/biomejs/biome/issues/13741), 2026.
+
+**History**
+
+- Next.js. [Prefer type over interface](https://github.com/vercel/next.js/pull/7164), vercel/next.js #7164, 2019, and [chore: enable typescript-eslint's recommended and stylistic configs internally](https://github.com/vercel/next.js/pull/52948), #52948, 2023.
+- Astro. [feat: use typescript-eslint@v6's reworked configs](https://github.com/withastro/astro/pull/7425). withastro/astro #7425, 2023.
+- Vite. [fix: change ResolvedConfig type to interface to allow extending it](https://github.com/vitejs/vite/pull/19210). vitejs/vite #19210, 2025.
+- Matt Bierner. [enable strictFunctionTypes in VS Code codebase](https://github.com/microsoft/vscode/issues/81574). microsoft/vscode #81574, 2019.
+- Zod. [Add properties checks for instanceof schemas](https://github.com/colinhacks/zod/commit/3c2dee9ed7bb7ff6176a1a4461394ff7795e5165). colinhacks/zod, 2026.
+- Radix. [Handlers with a narrower parameter type no longer type-check since #4173](https://github.com/radix-ui/primitives/issues/4197), radix-ui/primitives #4197, and [fix: accept callback handlers with a narrower parameter type again](https://github.com/radix-ui/primitives/pull/4200), #4200, 2026.
+- Orval. [type error in generated code after 8.47 update](https://github.com/orval-labs/orval/issues/4478). orval-labs/orval #4478, 2026.
+- Hono. [feat(types): allow passing `interface`s as Bindings / Variables](https://github.com/honojs/hono/pull/3136). honojs/hono #3136, 2024.
+- Next.js. [Type constraint error in useParams hook](https://github.com/vercel/next.js/issues/61951). vercel/next.js #61951, 2024.
+
+**The subjects**
+
+- Next.js. [`builtin-request-context.ts`](https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/server/after/builtin-request-context.ts#L18-L24).
+- VS Code. [`tokenizationTextModelPart.ts`](https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/tokenizationTextModelPart.ts#L27) and [`model/tokens/tokenizationTextModelPart.ts`](https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/model/tokens/tokenizationTextModelPart.ts#L242).
+- Supabase. [`ComputeAndDiskUsageCharts.utils.ts`](https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts#L5-L10).

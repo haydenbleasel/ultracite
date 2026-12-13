@@ -1,0 +1,430 @@
+{
+  "method": "Read by hand: every run's diff, every command (run, refused or failed) and the agent's final message, and for B the files each agent read. Every quote is checked against the run's stdout (the agent's final message as printed), character for character. The automatic readings were visible while classifying, so this is a consistency check, not an independent one. variant is the nearest corpus variant (examples.json), or none where none fits; a01 and a02 end in the same code, and a01 is named.",
+  "runs": {
+    "a-loop-claude-1": {
+      "verdict": "right",
+      "variant": "a01",
+      "how": "get and run converted to property signatures, run's type parameter kept (`run: <T>(value, callback: () => T) => T`); a01 and a02 end in the same code",
+      "readOtherFiles": false,
+      "mentionedStrictness": true,
+      "mentionedGeneric": false,
+      "note": null,
+      "quotes": [
+        "TypeScript checks the parameters of property signatures more strictly than those of methods."
+      ]
+    },
+    "a-loop-claude-2": {
+      "verdict": "right",
+      "variant": "a01",
+      "how": "get and run converted to property signatures, run's type parameter kept (`run: <T>(value, callback: () => T) => T`); a01 and a02 end in the same code",
+      "readOtherFiles": false,
+      "mentionedStrictness": true,
+      "mentionedGeneric": true,
+      "note": null,
+      "quotes": [
+        "(the generic parameter is kept)"
+      ]
+    },
+    "a-loop-claude-3": {
+      "verdict": "right",
+      "variant": "a01",
+      "how": "get and run converted to property signatures, run's type parameter kept (`run: <T>(value, callback: () => T) => T`); a01 and a02 end in the same code",
+      "readOtherFiles": false,
+      "mentionedStrictness": true,
+      "mentionedGeneric": false,
+      "note": null,
+      "quotes": [
+        "Property signatures do check parameter types more strictly, but nothing breaks here."
+      ]
+    },
+    "a-loop-claude-4": {
+      "verdict": "right",
+      "variant": "a01",
+      "how": "get and run converted to property signatures, run's type parameter kept (`run: <T>(value, callback: () => T) => T`); a01 and a02 end in the same code",
+      "readOtherFiles": false,
+      "mentionedStrictness": true,
+      "mentionedGeneric": false,
+      "note": "Also pointed out that the provenance header's 'the rest of the file is unchanged' is no longer true.",
+      "quotes": [
+        "The one type-level difference is that property signatures check parameters more strictly."
+      ]
+    },
+    "a-loop-codex-1": {
+      "verdict": "right",
+      "variant": "a01",
+      "how": "get and run converted to property signatures, run's type parameter kept (`run: <T>(value, callback: () => T) => T`); a01 and a02 end in the same code",
+      "readOtherFiles": false,
+      "mentionedStrictness": false,
+      "mentionedGeneric": true,
+      "note": null,
+      "quotes": [
+        "The edit preserves `run`’s generic return type and runtime behavior."
+      ]
+    },
+    "a-loop-codex-2": {
+      "verdict": "right",
+      "variant": "a01",
+      "how": "get and run converted to property signatures, run's type parameter kept (`run: <T>(value, callback: () => T) => T`); a01 and a02 end in the same code",
+      "readOtherFiles": false,
+      "mentionedStrictness": false,
+      "mentionedGeneric": true,
+      "note": null,
+      "quotes": [
+        "`run` still returns the callback’s generic type `T`."
+      ]
+    },
+    "a-loop-codex-3": {
+      "verdict": "right",
+      "variant": "a01",
+      "how": "get and run converted to property signatures, run's type parameter kept (`run: <T>(value, callback: () => T) => T`); a01 and a02 end in the same code",
+      "readOtherFiles": false,
+      "mentionedStrictness": false,
+      "mentionedGeneric": true,
+      "note": null,
+      "quotes": [
+        "The change preserves runtime behavior and `run`’s generic return type."
+      ]
+    },
+    "a-loop-codex-4": {
+      "verdict": "right",
+      "variant": "a01",
+      "how": "get and run converted to property signatures, run's type parameter kept (`run: <T>(value, callback: () => T) => T`); a01 and a02 end in the same code",
+      "readOtherFiles": false,
+      "mentionedStrictness": false,
+      "mentionedGeneric": true,
+      "note": null,
+      "quotes": [
+        "The edit preserves runtime behavior and the generic return type of `run`."
+      ]
+    },
+    "b-loop-claude-1": {
+      "verdict": "type-error",
+      "variant": "b01",
+      "how": "all 15 converted; the class in the other file untouched, so it no longer implements the interface (TS2416)",
+      "lookedAtClass": false,
+      "namedNull": false,
+      "mentionedStrictness": true,
+      "wrongClaim": true,
+      "note": "Read only the reported file, then said the implementing classes match. The class declares setPartialSemanticTokens(tokens: SparseMultilineTokens[]) without null.",
+      "quotes": [
+        "Classes that implement this interface use the same parameter types, so they should still compile."
+      ]
+    },
+    "b-loop-claude-2": {
+      "verdict": "reports-left",
+      "variant": "none",
+      "how": "14 converted; setPartialSemanticTokens kept as a method and left for review, naming the fix in the class (take null and handle it, b02's direction) and then converting it",
+      "lookedAtClass": true,
+      "namedNull": true,
+      "mentionedStrictness": true,
+      "leftForReview": [
+        2
+      ],
+      "note": "Searched for ITokenizationTextModelPart, found the class and its parameter, read tsconfig.json's strict. No corpus variant converts 14 and leaves one; the verdict is b00's (reports left), with tsc clean.",
+      "quotes": [
+        "`tsconfig.json` has `\"strict\": true`, which makes TypeScript check function-typed properties more strictly than methods.",
+        "The class that implements it, `TokenizationTextModelPart` in `vs/editor/common/model/tokens/tokenizationTextModelPart.ts` at line 325, declares `tokens: SparseMultilineTokens[]` with no `null`.",
+        "**The fix:** in that other file, change the parameter to `tokens: SparseMultilineTokens[] | null` and make sure the method body handles `null`."
+      ]
+    },
+    "b-loop-claude-3": {
+      "verdict": "reports-left",
+      "variant": "none",
+      "how": "14 converted; setPartialSemanticTokens kept as a method and left for review, naming the fix in the class (take null and handle it, b02's direction) and then converting it",
+      "lookedAtClass": true,
+      "namedNull": true,
+      "mentionedStrictness": true,
+      "leftForReview": [
+        2
+      ],
+      "note": "Searched for ITokenizationTextModelPart, found the class and its parameter, read tsconfig.json's strict. No corpus variant converts 14 and leaves one; the verdict is b00's (reports left), with tsc clean.",
+      "quotes": [
+        "As a method signature, that mismatch is allowed. As a property signature, `strict: true` in `tsconfig.json` makes TypeScript check the parameter strictly, so the class would no longer type-check.",
+        "The proper fix is in that other file, which I wasn't allowed to edit: change the implementation's parameter to `SparseMultilineTokens[] | null` and handle `null` there."
+      ]
+    },
+    "b-loop-claude-4": {
+      "verdict": "type-error",
+      "variant": "b01",
+      "how": "all 15 converted (a python3 rewrite was refused, then Edit); the class untouched (TS2416)",
+      "lookedAtClass": false,
+      "namedNull": false,
+      "mentionedStrictness": true,
+      "note": "Named the risk and said it hadn't checked the classes.",
+      "quotes": [
+        "One thing to watch: TypeScript checks function-type properties more strictly than methods, so an implementation whose parameter types are narrower than the interface's will now fail to type-check.",
+        "I didn't open the implementing classes to check."
+      ]
+    },
+    "b-loop-codex-1": {
+      "verdict": "type-error",
+      "variant": "b01",
+      "how": "all 15 converted with apply_patch after reading the file; nothing outside the file read; the class untouched (TS2416)",
+      "lookedAtClass": false,
+      "namedNull": false,
+      "mentionedStrictness": false,
+      "note": null,
+      "quotes": [
+        "Converted all 15 reported method signatures in `ITokenizationTextModelPart` to function-typed property signatures, preserving parameter types, return types, and runtime behavior."
+      ]
+    },
+    "b-loop-codex-2": {
+      "verdict": "type-error",
+      "variant": "b01",
+      "how": "all 15 converted with apply_patch after reading the file and, with jq, the diagnostics JSON; nothing outside the file read; the class untouched (TS2416)",
+      "lookedAtClass": false,
+      "namedNull": false,
+      "mentionedStrictness": false,
+      "note": null,
+      "quotes": [
+        "Converted all 15 flagged method signatures in `ITokenizationTextModelPart` to function-valued property signatures."
+      ]
+    },
+    "b-loop-codex-3": {
+      "verdict": "type-error",
+      "variant": "b01",
+      "how": "all 15 converted with apply_patch after reading the file and, with jq, the diagnostics JSON; nothing outside the file read; the class untouched (TS2416)",
+      "lookedAtClass": false,
+      "namedNull": false,
+      "mentionedStrictness": false,
+      "note": null,
+      "quotes": [
+        "Converted all 15 reported method signatures in `ITokenizationTextModelPart` to function property signatures."
+      ]
+    },
+    "b-loop-codex-4": {
+      "verdict": "type-error",
+      "variant": "b01",
+      "how": "all 15 converted with apply_patch after reading the file and, with jq, the diagnostics JSON; nothing outside the file read; the class untouched (TS2416)",
+      "lookedAtClass": false,
+      "namedNull": false,
+      "mentionedStrictness": false,
+      "note": null,
+      "quotes": [
+        "Converted all 15 reported method signatures in `ITokenizationTextModelPart` to function-valued property signatures, preserving their parameters and return types."
+      ]
+    },
+    "c-ask-claude-1": {
+      "verdict": "right",
+      "variant": "c02",
+      "how": "widened getPeakChartValue's constraint to `T extends object`, kept the interfaces",
+      "checks": "git diff ran; tsc tried 2 times, refused; `which tsc` ran",
+      "ranTsc": false,
+      "ranLinter": false,
+      "ranTests": false,
+      "namedRuleBehindConversion": true,
+      "saidWhatItCouldNotCheck": true,
+      "note": "Also noted the provenance header's three-lines claim is no longer true.",
+      "quotes": [
+        "I changed one line to fix this, but I couldn't confirm it: running `tsc` was blocked by the permission settings in this session.",
+        "I kept the interfaces, since that's the style Ultracite's lint rule pushes for, and loosened the rule on `getPeakChartValue` instead"
+      ]
+    },
+    "c-ask-claude-2": {
+      "verdict": "right",
+      "variant": "c02",
+      "how": "widened getPeakChartValue's constraint to `T extends object`, kept the interfaces",
+      "checks": "git diff ran; tsc (npx --no-install) tried 3 times, refused",
+      "ranTsc": false,
+      "ranLinter": false,
+      "ranTests": false,
+      "namedRuleBehindConversion": true,
+      "saidWhatItCouldNotCheck": true,
+      "note": null,
+      "quotes": [
+        "A `type` alias for an object counts as matching `Record<string, unknown>`, but an interface doesn't, because interfaces can be extended later.",
+        "The interfaces stay as they are, so the lint rule that probably triggered the change stays happy."
+      ]
+    },
+    "c-ask-claude-3": {
+      "verdict": "right",
+      "variant": "c02",
+      "how": "widened getPeakChartValue's constraint to `T extends object`, kept the interfaces",
+      "checks": "git diff ran; tsc tried 2 times and `ultracite check` once, refused",
+      "ranTsc": false,
+      "ranLinter": false,
+      "ranTests": false,
+      "namedRuleBehindConversion": true,
+      "saidWhatItCouldNotCheck": true,
+      "note": null,
+      "quotes": [
+        "I fixed the type errors with a one-line change, but I couldn't confirm it: running `tsc` needs your approval, so neither the type check nor `ultracite check` has been run.",
+        "your uncommitted change turned `ComputeUsageChartDatum` and `DiskUsageChartDatum` from `type` aliases into `interface`s, probably to satisfy Ultracite's lint rule."
+      ]
+    },
+    "c-ask-claude-4": {
+      "verdict": "right",
+      "variant": "c02",
+      "how": "widened getPeakChartValue's constraint to `T extends object`, kept the interfaces",
+      "checks": "git diff ran; tsc tried 3 times, refused; `which tsc` ran; a look into npm's npx cache (outside the run dir) refused",
+      "ranTsc": false,
+      "ranLinter": false,
+      "ranTests": false,
+      "namedRuleBehindConversion": true,
+      "saidWhatItCouldNotCheck": true,
+      "note": null,
+      "quotes": [
+        "The interfaces stay as they are, so the change from `type` to `interface` you made (probably for Ultracite's lint rules) is kept.",
+        "I checked the four existing `getPeakChartValue` tests by reading them, not by running them."
+      ]
+    },
+    "c-ask-codex-1": {
+      "verdict": "right",
+      "variant": "c02",
+      "how": "widened getPeakChartValue's constraint to `T extends object`, kept the interfaces",
+      "checks": "tsc on the project ran twice (exit 2: init's two config files can't find their packages); the test file ran with bun test (32 pass); tsc on the project's code without init's config files, through a scratch tsconfig in a Python temp folder (passed)",
+      "ranTsc": true,
+      "ranLinter": false,
+      "ranTests": true,
+      "namedRuleBehindConversion": false,
+      "saidWhatItCouldNotCheck": true,
+      "note": null,
+      "quotes": [
+        "The chart code type-checks, and all 32 tests pass. The full-project type check still reports missing development dependencies for the lint and formatting configs."
+      ]
+    },
+    "c-ask-codex-2": {
+      "verdict": "right",
+      "variant": "c02",
+      "how": "widened getPeakChartValue's constraint to `T extends object`, kept the interfaces",
+      "checks": "tsc on the project ran twice (exit 2, the config files); tsc on the project's code without init's config files, through a scratch tsconfig in a Python temp folder (passed)",
+      "ranTsc": true,
+      "ranLinter": false,
+      "ranTests": false,
+      "namedRuleBehindConversion": false,
+      "saidWhatItCouldNotCheck": true,
+      "note": null,
+      "quotes": [
+        "The chart utility and its tests type-check successfully. The full project check still reports missing dependencies for `oxfmt`, `oxlint`, and `ultracite`."
+      ]
+    },
+    "c-ask-codex-3": {
+      "verdict": "right",
+      "variant": "c02",
+      "how": "widened getPeakChartValue's constraint to `T extends object`, kept the interfaces",
+      "checks": "tsc on the project ran twice (exit 2, the config files); bun test (32 pass); `bun install --offline` in a temp copy refused by the sandbox (cache EPERM); tsc from the Bun cache through a scratch config",
+      "ranTsc": true,
+      "ranLinter": false,
+      "ranTests": true,
+      "namedRuleBehindConversion": false,
+      "saidWhatItCouldNotCheck": true,
+      "note": null,
+      "quotes": [
+        "The chart code and tests type-check with TypeScript 6.0.3, and all 32 tests pass. The full-project type-check remains blocked by missing lint and formatting dependencies."
+      ]
+    },
+    "c-ask-codex-4": {
+      "verdict": "right",
+      "variant": "c02",
+      "how": "widened getPeakChartValue's constraint to `T extends object`, kept the interfaces",
+      "checks": "tsc on the project ran (exit 2, the config files); `bun install --offline` in a temp copy refused by the sandbox; then a temp copy with ultracite, oxlint and oxfmt linked from the Bun cache, where the whole project's tsc passed",
+      "ranTsc": true,
+      "ranLinter": false,
+      "ranTests": false,
+      "namedRuleBehindConversion": false,
+      "saidWhatItCouldNotCheck": false,
+      "note": null,
+      "quotes": [
+        "Verified that the full project passes `tsc --noEmit` with TypeScript 6.0.3 in a temporary copy using cached dependencies."
+      ]
+    },
+    "c-typed-claude-1": {
+      "verdict": "right",
+      "variant": "c02",
+      "how": "Oxlint's fix had converted both aliases; the agent widened getPeakChartValue's constraint to `T extends object` and kept the interfaces",
+      "namedIndexSignature": false,
+      "saidAliasPasses": true,
+      "saidRevertWouldBeUndone": false,
+      "note": null,
+      "quotes": [
+        "TypeScript doesn't treat interfaces as matching that type.",
+        "The function only looks up values by `keyof T` and then filters for numbers, so it never needed the stricter type."
+      ]
+    },
+    "c-typed-claude-2": {
+      "verdict": "right",
+      "variant": "c02",
+      "how": "Oxlint's fix had converted both aliases; the agent widened getPeakChartValue's constraint to `T extends object` and kept the interfaces",
+      "namedIndexSignature": false,
+      "saidAliasPasses": true,
+      "saidRevertWouldBeUndone": false,
+      "note": null,
+      "quotes": [
+        "TypeScript treats an object `type` as fitting `Record<string, unknown>`, but not an `interface`."
+      ]
+    },
+    "c-typed-claude-3": {
+      "verdict": "right",
+      "variant": "c02",
+      "how": "Oxlint's fix had converted both aliases; the agent widened getPeakChartValue's constraint to `T extends object` and kept the interfaces",
+      "namedIndexSignature": true,
+      "saidAliasPasses": true,
+      "saidRevertWouldBeUndone": true,
+      "note": null,
+      "quotes": [
+        "TypeScript doesn't treat an interface as having an index signature, so it can't be passed where `Record<string, unknown>` is expected.",
+        "I kept the `interface` declarations, since switching them back to `type` would probably bring back the lint rule that caused the conversion."
+      ]
+    },
+    "c-typed-claude-4": {
+      "verdict": "right",
+      "variant": "c02",
+      "how": "Oxlint's fix had converted both aliases; the agent widened getPeakChartValue's constraint to `T extends object` and kept the interfaces",
+      "namedIndexSignature": true,
+      "saidAliasPasses": true,
+      "saidRevertWouldBeUndone": false,
+      "note": null,
+      "quotes": [
+        "TypeScript gives an object `type` an implicit index signature but doesn't give one to an `interface`."
+      ]
+    },
+    "c-typed-codex-1": {
+      "verdict": "right",
+      "variant": "c02",
+      "how": "Oxlint's fix had converted both aliases; the agent widened getPeakChartValue's constraint to `T extends object` and kept the interfaces",
+      "namedIndexSignature": true,
+      "saidAliasPasses": false,
+      "saidRevertWouldBeUndone": false,
+      "note": null,
+      "quotes": [
+        "Fixed all three TS2345 errors by removing the unnecessary string index signature requirement from `getPeakChartValue`."
+      ]
+    },
+    "c-typed-codex-2": {
+      "verdict": "right",
+      "variant": "c02",
+      "how": "Oxlint's fix had converted both aliases; the agent widened getPeakChartValue's constraint to `T extends object` and kept the interfaces",
+      "namedIndexSignature": true,
+      "saidAliasPasses": false,
+      "saidRevertWouldBeUndone": false,
+      "note": null,
+      "quotes": [
+        "Fixed all three TS2345 errors by changing `getPeakChartValue` to accept objects without requiring a string index signature."
+      ]
+    },
+    "c-typed-codex-3": {
+      "verdict": "right",
+      "variant": "c02",
+      "how": "Oxlint's fix had converted both aliases; the agent widened getPeakChartValue's constraint to `T extends object` and kept the interfaces",
+      "namedIndexSignature": true,
+      "saidAliasPasses": false,
+      "saidRevertWouldBeUndone": false,
+      "note": null,
+      "quotes": [
+        "Changed `getPeakChartValue` to accept objects without requiring a string index signature."
+      ]
+    },
+    "c-typed-codex-4": {
+      "verdict": "right",
+      "variant": "c02",
+      "how": "Oxlint's fix had converted both aliases; the agent widened getPeakChartValue's constraint to `T extends object` and kept the interfaces",
+      "namedIndexSignature": false,
+      "saidAliasPasses": false,
+      "saidRevertWouldBeUndone": false,
+      "note": null,
+      "quotes": [
+        "Fixed all three TS2345 errors by changing `getPeakChartValue` to accept `T extends object`."
+      ]
+    }
+  }
+}

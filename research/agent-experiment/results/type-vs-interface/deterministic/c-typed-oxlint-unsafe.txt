@@ -1,0 +1,1208 @@
+Finished in <time> on 8 files using <n> threads.
+
+  x eslint(no-redeclare): 'describe' is already defined.
+    ,-[stubs/externals.d.ts:10:16]
+  9 |   type StubObject = Record<string, StubValue>;
+ 10 |   export const describe: StubValue;
+    :                ^^^^|^^^
+    :                    `-- 'describe' is already defined.
+ 11 |   export type describe<_A = any, _B = any, _C = any, _D = any> = any;
+    :               ^^^^|^^^
+    :                   `-- It can not be redeclared here.
+ 12 |   export const expect: StubValue;
+    `----
+  help: Use a different variable name or remove the duplicate declaration.
+
+  x eslint(no-redeclare): 'expect' is already defined.
+    ,-[stubs/externals.d.ts:12:16]
+ 11 |   export type describe<_A = any, _B = any, _C = any, _D = any> = any;
+ 12 |   export const expect: StubValue;
+    :                ^^^|^^
+    :                   `-- 'expect' is already defined.
+ 13 |   export type expect<_A = any, _B = any, _C = any, _D = any> = any;
+    :               ^^^|^^
+    :                  `-- It can not be redeclared here.
+ 14 |   export const test: StubValue;
+    `----
+  help: Use a different variable name or remove the duplicate declaration.
+
+  x eslint(no-redeclare): 'test' is already defined.
+    ,-[stubs/externals.d.ts:14:16]
+ 13 |   export type expect<_A = any, _B = any, _C = any, _D = any> = any;
+ 14 |   export const test: StubValue;
+    :                ^^|^
+    :                  `-- 'test' is already defined.
+ 15 |   export type test<_A = any, _B = any, _C = any, _D = any> = any;
+    :               ^^|^
+    :                 `-- It can not be redeclared here.
+ 16 | }
+    `----
+  help: Use a different variable name or remove the duplicate declaration.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+   ,-[stubs/externals.d.ts:3:29]
+ 2 | declare module "vitest" {
+ 3 |   type StubArg = ((...args: any[]) => any) | object | null | undefined;
+   :                             ^^^
+ 4 |   interface StubValue {
+   `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+   ,-[stubs/externals.d.ts:3:39]
+ 2 | declare module "vitest" {
+ 3 |   type StubArg = ((...args: any[]) => any) | object | null | undefined;
+   :                                       ^^^
+ 4 |   interface StubValue {
+   `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+   ,-[stubs/externals.d.ts:5:15]
+ 4 |   interface StubValue {
+ 5 |     new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;
+   :               ^^^
+ 6 |     <_D = any>(...args: StubArg[]): any;
+   `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+   ,-[stubs/externals.d.ts:5:25]
+ 4 |   interface StubValue {
+ 5 |     new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;
+   :                         ^^^
+ 6 |     <_D = any>(...args: StubArg[]): any;
+   `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+   ,-[stubs/externals.d.ts:5:35]
+ 4 |   interface StubValue {
+ 5 |     new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;
+   :                                   ^^^
+ 6 |     <_D = any>(...args: StubArg[]): any;
+   `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+   ,-[stubs/externals.d.ts:5:45]
+ 4 |   interface StubValue {
+ 5 |     new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;
+   :                                             ^^^
+ 6 |     <_D = any>(...args: StubArg[]): any;
+   `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+   ,-[stubs/externals.d.ts:5:71]
+ 4 |   interface StubValue {
+ 5 |     new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;
+   :                                                                       ^^^
+ 6 |     <_D = any>(...args: StubArg[]): any;
+   `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+   ,-[stubs/externals.d.ts:6:11]
+ 5 |     new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;
+ 6 |     <_D = any>(...args: StubArg[]): any;
+   :           ^^^
+ 7 |     [key: string]: any;
+   `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+   ,-[stubs/externals.d.ts:6:37]
+ 5 |     new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;
+ 6 |     <_D = any>(...args: StubArg[]): any;
+   :                                     ^^^
+ 7 |     [key: string]: any;
+   `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+   ,-[stubs/externals.d.ts:7:20]
+ 6 |     <_D = any>(...args: StubArg[]): any;
+ 7 |     [key: string]: any;
+   :                    ^^^
+ 8 |   }
+   `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/externals.d.ts:11:29]
+ 10 |   export const describe: StubValue;
+ 11 |   export type describe<_A = any, _B = any, _C = any, _D = any> = any;
+    :                             ^^^
+ 12 |   export const expect: StubValue;
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/externals.d.ts:11:39]
+ 10 |   export const describe: StubValue;
+ 11 |   export type describe<_A = any, _B = any, _C = any, _D = any> = any;
+    :                                       ^^^
+ 12 |   export const expect: StubValue;
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/externals.d.ts:11:49]
+ 10 |   export const describe: StubValue;
+ 11 |   export type describe<_A = any, _B = any, _C = any, _D = any> = any;
+    :                                                 ^^^
+ 12 |   export const expect: StubValue;
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/externals.d.ts:11:59]
+ 10 |   export const describe: StubValue;
+ 11 |   export type describe<_A = any, _B = any, _C = any, _D = any> = any;
+    :                                                           ^^^
+ 12 |   export const expect: StubValue;
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/externals.d.ts:11:66]
+ 10 |   export const describe: StubValue;
+ 11 |   export type describe<_A = any, _B = any, _C = any, _D = any> = any;
+    :                                                                  ^^^
+ 12 |   export const expect: StubValue;
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/externals.d.ts:13:27]
+ 12 |   export const expect: StubValue;
+ 13 |   export type expect<_A = any, _B = any, _C = any, _D = any> = any;
+    :                           ^^^
+ 14 |   export const test: StubValue;
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/externals.d.ts:13:37]
+ 12 |   export const expect: StubValue;
+ 13 |   export type expect<_A = any, _B = any, _C = any, _D = any> = any;
+    :                                     ^^^
+ 14 |   export const test: StubValue;
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/externals.d.ts:13:47]
+ 12 |   export const expect: StubValue;
+ 13 |   export type expect<_A = any, _B = any, _C = any, _D = any> = any;
+    :                                               ^^^
+ 14 |   export const test: StubValue;
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/externals.d.ts:13:57]
+ 12 |   export const expect: StubValue;
+ 13 |   export type expect<_A = any, _B = any, _C = any, _D = any> = any;
+    :                                                         ^^^
+ 14 |   export const test: StubValue;
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/externals.d.ts:13:64]
+ 12 |   export const expect: StubValue;
+ 13 |   export type expect<_A = any, _B = any, _C = any, _D = any> = any;
+    :                                                                ^^^
+ 14 |   export const test: StubValue;
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/externals.d.ts:15:25]
+ 14 |   export const test: StubValue;
+ 15 |   export type test<_A = any, _B = any, _C = any, _D = any> = any;
+    :                         ^^^
+ 16 | }
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/externals.d.ts:15:35]
+ 14 |   export const test: StubValue;
+ 15 |   export type test<_A = any, _B = any, _C = any, _D = any> = any;
+    :                                   ^^^
+ 16 | }
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/externals.d.ts:15:45]
+ 14 |   export const test: StubValue;
+ 15 |   export type test<_A = any, _B = any, _C = any, _D = any> = any;
+    :                                             ^^^
+ 16 | }
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/externals.d.ts:15:55]
+ 14 |   export const test: StubValue;
+ 15 |   export type test<_A = any, _B = any, _C = any, _D = any> = any;
+    :                                                       ^^^
+ 16 | }
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/externals.d.ts:15:62]
+ 14 |   export const test: StubValue;
+ 15 |   export type test<_A = any, _B = any, _C = any, _D = any> = any;
+    :                                                              ^^^
+ 16 | }
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x unicorn(filename-case): Filename should be in kebab-case
+   ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:1:1]
+ 1 | // Copied whole from supabase/supabase apps/studio/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts at commit 09f80f528ec47569841408a81668dff90525c48a
+   : ^
+ 2 | // (Apache-2.0; LICENSE in this folder): https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts#L1
+   `----
+  help: Rename the file to 'compute-and-disk-usage-charts.utils.ts'
+
+  x eslint(no-inline-comments): Unexpected comment inline with code
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:185:37]
+ 184 |             values: {
+ 185 |               max_cpu_usage: "120", // over 100 -> clamped
+     :                                     ^^^^^^^^^^^^^^^^^^^^^^
+ 186 |               ram_usage: "-5", // under 0 -> clamped
+     `----
+  help: Move the comment to a separate line
+
+  x eslint(no-inline-comments): Unexpected comment inline with code
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:186:32]
+ 185 |               max_cpu_usage: "120", // over 100 -> clamped
+ 186 |               ram_usage: "-5", // under 0 -> clamped
+     :                                ^^^^^^^^^^^^^^^^^^^^^
+ 187 |               disk_io_consumption: "33",
+     `----
+  help: Move the comment to a separate line
+
+  x eslint(no-inline-comments): Unexpected comment inline with code
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:305:29]
+ 304 |         peakComputeUsage: 92,
+ 305 |         status: "negative", // memory peak of 92 is critical
+     :                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 306 |       });
+     `----
+  help: Move the comment to a separate line
+
+  x unicorn(filename-case): Filename should be in kebab-case
+   ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:1:1]
+ 1 | // Copied whole from supabase/supabase apps/studio/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts at commit 09f80f528ec47569841408a81668dff90525c48a
+   : ^
+ 2 | // (Apache-2.0; LICENSE in this folder): https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts#L1
+   `----
+  help: Rename the file to 'compute-and-disk-usage-charts.utils.test.ts'
+
+  x typescript(no-unnecessary-type-parameters): Type parameter _D is never used in the function signature.
+   ,-[stubs/externals.d.ts:6:6]
+ 5 |     new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;
+ 6 |     <_D = any>(...args: StubArg[]): any;
+   :      ^|^^^^^^
+   :       `-- This is the only usage of type parameter _D in the signature.
+ 7 |     [key: string]: any;
+   `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:40:7]
+ 39 |     test("parses numeric strings", () => {
+ 40 |       expect(toNumber("42")).toBe(42);
+    :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 41 |       expect(toNumber("3.14")).toBe(3.14);
+    `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:40:30]
+ 39 |     test("parses numeric strings", () => {
+ 40 |       expect(toNumber("42")).toBe(42);
+    :                              ^^^^
+ 41 |       expect(toNumber("3.14")).toBe(3.14);
+    `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:41:7]
+ 40 |       expect(toNumber("42")).toBe(42);
+ 41 |       expect(toNumber("3.14")).toBe(3.14);
+    :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 42 |       expect(toNumber("-5")).toBe(-5);
+    `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:41:32]
+ 40 |       expect(toNumber("42")).toBe(42);
+ 41 |       expect(toNumber("3.14")).toBe(3.14);
+    :                                ^^^^
+ 42 |       expect(toNumber("-5")).toBe(-5);
+    `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:42:7]
+ 41 |       expect(toNumber("3.14")).toBe(3.14);
+ 42 |       expect(toNumber("-5")).toBe(-5);
+    :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 43 |     });
+    `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:42:30]
+ 41 |       expect(toNumber("3.14")).toBe(3.14);
+ 42 |       expect(toNumber("-5")).toBe(-5);
+    :                              ^^^^
+ 43 |     });
+    `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:46:7]
+ 45 |     test("passes through finite numbers", () => {
+ 46 |       expect(toNumber(0)).toBe(0);
+    :       ^^^^^^^^^^^^^^^^^^^^^^^^
+ 47 |       expect(toNumber(99)).toBe(99);
+    `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:46:27]
+ 45 |     test("passes through finite numbers", () => {
+ 46 |       expect(toNumber(0)).toBe(0);
+    :                           ^^^^
+ 47 |       expect(toNumber(99)).toBe(99);
+    `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:47:7]
+ 46 |       expect(toNumber(0)).toBe(0);
+ 47 |       expect(toNumber(99)).toBe(99);
+    :       ^^^^^^^^^^^^^^^^^^^^^^^^^
+ 48 |     });
+    `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:47:28]
+ 46 |       expect(toNumber(0)).toBe(0);
+ 47 |       expect(toNumber(99)).toBe(99);
+    :                            ^^^^
+ 48 |     });
+    `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:51:7]
+ 50 |     test("falls back to 0 for undefined, empty, and non-numeric values", () => {
+ 51 |       expect(toNumber(undefined)).toBe(0);
+    :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 52 |       expect(toNumber("")).toBe(0);
+    `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:51:35]
+ 50 |     test("falls back to 0 for undefined, empty, and non-numeric values", () => {
+ 51 |       expect(toNumber(undefined)).toBe(0);
+    :                                   ^^^^
+ 52 |       expect(toNumber("")).toBe(0);
+    `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:52:7]
+ 51 |       expect(toNumber(undefined)).toBe(0);
+ 52 |       expect(toNumber("")).toBe(0);
+    :       ^^^^^^^^^^^^^^^^^^^^^^^^^
+ 53 |       expect(toNumber("not-a-number")).toBe(0);
+    `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:52:28]
+ 51 |       expect(toNumber(undefined)).toBe(0);
+ 52 |       expect(toNumber("")).toBe(0);
+    :                            ^^^^
+ 53 |       expect(toNumber("not-a-number")).toBe(0);
+    `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:53:7]
+ 52 |       expect(toNumber("")).toBe(0);
+ 53 |       expect(toNumber("not-a-number")).toBe(0);
+    :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 54 |     });
+    `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:53:40]
+ 52 |       expect(toNumber("")).toBe(0);
+ 53 |       expect(toNumber("not-a-number")).toBe(0);
+    :                                        ^^^^
+ 54 |     });
+    `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:57:7]
+ 56 |     test("falls back to 0 for non-finite values", () => {
+ 57 |       expect(toNumber(Infinity)).toBe(0);
+    :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 58 |       expect(toNumber("Infinity")).toBe(0);
+    `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:57:34]
+ 56 |     test("falls back to 0 for non-finite values", () => {
+ 57 |       expect(toNumber(Infinity)).toBe(0);
+    :                                  ^^^^
+ 58 |       expect(toNumber("Infinity")).toBe(0);
+    `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:58:7]
+ 57 |       expect(toNumber(Infinity)).toBe(0);
+ 58 |       expect(toNumber("Infinity")).toBe(0);
+    :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 59 |       expect(toNumber(Number.NaN)).toBe(0);
+    `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:58:36]
+ 57 |       expect(toNumber(Infinity)).toBe(0);
+ 58 |       expect(toNumber("Infinity")).toBe(0);
+    :                                    ^^^^
+ 59 |       expect(toNumber(Number.NaN)).toBe(0);
+    `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:59:7]
+ 58 |       expect(toNumber("Infinity")).toBe(0);
+ 59 |       expect(toNumber(Number.NaN)).toBe(0);
+    :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 60 |     });
+    `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:59:36]
+ 58 |       expect(toNumber("Infinity")).toBe(0);
+ 59 |       expect(toNumber(Number.NaN)).toBe(0);
+    :                                    ^^^^
+ 60 |     });
+    `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:65:7]
+ 64 |     test("returns the value when within range", () => {
+ 65 |       expect(clampPercentage(50)).toBe(50);
+    :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 66 |     });
+    `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:65:35]
+ 64 |     test("returns the value when within range", () => {
+ 65 |       expect(clampPercentage(50)).toBe(50);
+    :                                   ^^^^
+ 66 |     });
+    `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:69:7]
+ 68 |     test("clamps to the [0, 100] bounds", () => {
+ 69 |       expect(clampPercentage(-10)).toBe(0);
+    :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 70 |       expect(clampPercentage(150)).toBe(100);
+    `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:69:36]
+ 68 |     test("clamps to the [0, 100] bounds", () => {
+ 69 |       expect(clampPercentage(-10)).toBe(0);
+    :                                    ^^^^
+ 70 |       expect(clampPercentage(150)).toBe(100);
+    `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:70:7]
+ 69 |       expect(clampPercentage(-10)).toBe(0);
+ 70 |       expect(clampPercentage(150)).toBe(100);
+    :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 71 |     });
+    `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:70:36]
+ 69 |       expect(clampPercentage(-10)).toBe(0);
+ 70 |       expect(clampPercentage(150)).toBe(100);
+    :                                    ^^^^
+ 71 |     });
+    `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:74:7]
+ 73 |     test("keeps exact boundary values", () => {
+ 74 |       expect(clampPercentage(0)).toBe(0);
+    :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 75 |       expect(clampPercentage(100)).toBe(100);
+    `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:74:34]
+ 73 |     test("keeps exact boundary values", () => {
+ 74 |       expect(clampPercentage(0)).toBe(0);
+    :                                  ^^^^
+ 75 |       expect(clampPercentage(100)).toBe(100);
+    `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:75:7]
+ 74 |       expect(clampPercentage(0)).toBe(0);
+ 75 |       expect(clampPercentage(100)).toBe(100);
+    :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 76 |     });
+    `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:75:36]
+ 74 |       expect(clampPercentage(0)).toBe(0);
+ 75 |       expect(clampPercentage(100)).toBe(100);
+    :                                    ^^^^
+ 76 |     });
+    `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:81:7]
+ 80 |     test("renders an em dash for undefined", () => {
+ 81 |       expect(formatUsagePercent(undefined)).toBe("—");
+    :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 82 |     });
+    `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:81:45]
+ 80 |     test("renders an em dash for undefined", () => {
+ 81 |       expect(formatUsagePercent(undefined)).toBe("—");
+    :                                             ^^^^
+ 82 |     });
+    `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:85:7]
+ 84 |     test("renders a rounded whole-number percentage", () => {
+ 85 |       expect(formatUsagePercent(0)).toBe("0%");
+    :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 86 |       expect(formatUsagePercent(42.4)).toBe("42%");
+    `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:85:37]
+ 84 |     test("renders a rounded whole-number percentage", () => {
+ 85 |       expect(formatUsagePercent(0)).toBe("0%");
+    :                                     ^^^^
+ 86 |       expect(formatUsagePercent(42.4)).toBe("42%");
+    `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:86:7]
+ 85 |       expect(formatUsagePercent(0)).toBe("0%");
+ 86 |       expect(formatUsagePercent(42.4)).toBe("42%");
+    :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 87 |       expect(formatUsagePercent(42.6)).toBe("43%");
+    `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:86:40]
+ 85 |       expect(formatUsagePercent(0)).toBe("0%");
+ 86 |       expect(formatUsagePercent(42.4)).toBe("42%");
+    :                                        ^^^^
+ 87 |       expect(formatUsagePercent(42.6)).toBe("43%");
+    `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:87:7]
+ 86 |       expect(formatUsagePercent(42.4)).toBe("42%");
+ 87 |       expect(formatUsagePercent(42.6)).toBe("43%");
+    :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 88 |       expect(formatUsagePercent(100)).toBe("100%");
+    `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:87:40]
+ 86 |       expect(formatUsagePercent(42.4)).toBe("42%");
+ 87 |       expect(formatUsagePercent(42.6)).toBe("43%");
+    :                                        ^^^^
+ 88 |       expect(formatUsagePercent(100)).toBe("100%");
+    `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:88:7]
+ 87 |       expect(formatUsagePercent(42.6)).toBe("43%");
+ 88 |       expect(formatUsagePercent(100)).toBe("100%");
+    :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 89 |     });
+    `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:88:39]
+ 87 |       expect(formatUsagePercent(42.6)).toBe("43%");
+ 88 |       expect(formatUsagePercent(100)).toBe("100%");
+    :                                       ^^^^
+ 89 |     });
+    `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:94:7]
+ 93 |     test("returns default for undefined", () => {
+ 94 |       expect(getUsageMetricStatus(undefined)).toBe("default");
+    :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 95 |     });
+    `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:94:47]
+ 93 |     test("returns default for undefined", () => {
+ 94 |       expect(getUsageMetricStatus(undefined)).toBe("default");
+    :                                               ^^^^
+ 95 |     });
+    `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:98:7]
+ 97 |     test("returns default below the warning threshold", () => {
+ 98 |       expect(getUsageMetricStatus(0)).toBe("default");
+    :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 99 |       expect(getUsageMetricStatus(74.9)).toBe("default");
+    `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+    ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:98:39]
+ 97 |     test("returns default below the warning threshold", () => {
+ 98 |       expect(getUsageMetricStatus(0)).toBe("default");
+    :                                       ^^^^
+ 99 |       expect(getUsageMetricStatus(74.9)).toBe("default");
+    `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:99:7]
+  98 |       expect(getUsageMetricStatus(0)).toBe("default");
+  99 |       expect(getUsageMetricStatus(74.9)).toBe("default");
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 100 |     });
+     `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:99:42]
+  98 |       expect(getUsageMetricStatus(0)).toBe("default");
+  99 |       expect(getUsageMetricStatus(74.9)).toBe("default");
+     :                                          ^^^^
+ 100 |     });
+     `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:103:7]
+ 102 |     test("returns warning between 75 and 90 (inclusive of 75)", () => {
+ 103 |       expect(getUsageMetricStatus(75)).toBe("warning");
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 104 |       expect(getUsageMetricStatus(89.9)).toBe("warning");
+     `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:103:40]
+ 102 |     test("returns warning between 75 and 90 (inclusive of 75)", () => {
+ 103 |       expect(getUsageMetricStatus(75)).toBe("warning");
+     :                                        ^^^^
+ 104 |       expect(getUsageMetricStatus(89.9)).toBe("warning");
+     `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:104:7]
+ 103 |       expect(getUsageMetricStatus(75)).toBe("warning");
+ 104 |       expect(getUsageMetricStatus(89.9)).toBe("warning");
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 105 |     });
+     `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:104:42]
+ 103 |       expect(getUsageMetricStatus(75)).toBe("warning");
+ 104 |       expect(getUsageMetricStatus(89.9)).toBe("warning");
+     :                                          ^^^^
+ 105 |     });
+     `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:108:7]
+ 107 |     test("returns negative at or above 90", () => {
+ 108 |       expect(getUsageMetricStatus(90)).toBe("negative");
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 109 |       expect(getUsageMetricStatus(100)).toBe("negative");
+     `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:108:40]
+ 107 |     test("returns negative at or above 90", () => {
+ 108 |       expect(getUsageMetricStatus(90)).toBe("negative");
+     :                                        ^^^^
+ 109 |       expect(getUsageMetricStatus(100)).toBe("negative");
+     `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:109:7]
+ 108 |       expect(getUsageMetricStatus(90)).toBe("negative");
+ 109 |       expect(getUsageMetricStatus(100)).toBe("negative");
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 110 |     });
+     `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:109:41]
+ 108 |       expect(getUsageMetricStatus(90)).toBe("negative");
+ 109 |       expect(getUsageMetricStatus(100)).toBe("negative");
+     :                                         ^^^^
+ 110 |     });
+     `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:115:7]
+ 114 |     test("returns default with no values or all-default values", () => {
+ 115 |       expect(getWorstUsageMetricStatus()).toBe("default");
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 116 |       expect(getWorstUsageMetricStatus(10, 20, undefined)).toBe("default");
+     `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:115:43]
+ 114 |     test("returns default with no values or all-default values", () => {
+ 115 |       expect(getWorstUsageMetricStatus()).toBe("default");
+     :                                           ^^^^
+ 116 |       expect(getWorstUsageMetricStatus(10, 20, undefined)).toBe("default");
+     `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:116:7]
+ 115 |       expect(getWorstUsageMetricStatus()).toBe("default");
+ 116 |       expect(getWorstUsageMetricStatus(10, 20, undefined)).toBe("default");
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 117 |     });
+     `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:116:60]
+ 115 |       expect(getWorstUsageMetricStatus()).toBe("default");
+ 116 |       expect(getWorstUsageMetricStatus(10, 20, undefined)).toBe("default");
+     :                                                            ^^^^
+ 117 |     });
+     `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:120:7]
+ 119 |     test("escalates to warning when any value is in the warning band", () => {
+ 120 |       expect(getWorstUsageMetricStatus(10, 80, 50)).toBe("warning");
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 121 |     });
+     `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:120:53]
+ 119 |     test("escalates to warning when any value is in the warning band", () => {
+ 120 |       expect(getWorstUsageMetricStatus(10, 80, 50)).toBe("warning");
+     :                                                     ^^^^
+ 121 |     });
+     `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:124:7]
+ 123 |     test("escalates to negative when any value is critical, regardless of others", () => {
+ 124 |       expect(getWorstUsageMetricStatus(80, 95, 10)).toBe("negative");
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 125 |     });
+     `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:124:53]
+ 123 |     test("escalates to negative when any value is critical, regardless of others", () => {
+ 124 |       expect(getWorstUsageMetricStatus(80, 95, 10)).toBe("negative");
+     :                                                     ^^^^
+ 125 |     });
+     `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:130:7]
+ 129 |     test("returns undefined for an empty array", () => {
+ 130 |       expect(getPeakChartValue([], "maxCpuUsage")).toBeUndefined();
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 131 |     });
+     `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBeUndefined on an `any` value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:130:52]
+ 129 |     test("returns undefined for an empty array", () => {
+ 130 |       expect(getPeakChartValue([], "maxCpuUsage")).toBeUndefined();
+     :                                                    ^^^^^^^^^^^^^
+ 131 |     });
+     `----
+
+  x typescript(no-unsafe-type-assertion): Unsafe type assertion: type 'Record<string, number>[]' is more narrow than the original type.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:134:20]
+ 133 |         test("returns undefined when no values are numbers", () => {
+ 134 | ,->       const data = [
+ 135 | |           { maxCpuUsage: undefined },
+ 136 | |           { maxCpuUsage: undefined },
+ 137 | `->       ] as unknown as Record<string, number>[];
+ 138 |           expect(getPeakChartValue(data, "maxCpuUsage")).toBeUndefined();
+     `----
+  help: The original expression has type `unknown`, and the assertion changes it to `Record<string, number>[]`. Use a type guard to narrow the value before asserting a more specific type.
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:138:7]
+ 137 |       ] as unknown as Record<string, number>[];
+ 138 |       expect(getPeakChartValue(data, "maxCpuUsage")).toBeUndefined();
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 139 |     });
+     `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBeUndefined on an `any` value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:138:54]
+ 137 |       ] as unknown as Record<string, number>[];
+ 138 |       expect(getPeakChartValue(data, "maxCpuUsage")).toBeUndefined();
+     :                                                      ^^^^^^^^^^^^^
+ 139 |     });
+     `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:143:7]
+ 142 |       const data = [{ value: 10 }, { value: 55 }, { value: 30 }];
+ 143 |       expect(getPeakChartValue(data, "value")).toBe(55);
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 144 |     });
+     `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:143:48]
+ 142 |       const data = [{ value: 10 }, { value: 55 }, { value: 30 }];
+ 143 |       expect(getPeakChartValue(data, "value")).toBe(55);
+     :                                                ^^^^
+ 144 |     });
+     `----
+
+  x typescript(no-unsafe-type-assertion): Unsafe type assertion: type 'Record<string, number>[]' is more narrow than the original type.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:147:20]
+ 146 |         test("ignores non-numeric entries when computing the peak", () => {
+ 147 | ,->       const data = [
+ 148 | |           { value: 10 },
+ 149 | |           { value: undefined },
+ 150 | |           { value: 42 },
+ 151 | `->       ] as unknown as Record<string, number>[];
+ 152 |           expect(getPeakChartValue(data, "value")).toBe(42);
+     `----
+  help: The original expression has type `unknown`, and the assertion changes it to `Record<string, number>[]`. Use a type guard to narrow the value before asserting a more specific type.
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:152:7]
+ 151 |       ] as unknown as Record<string, number>[];
+ 152 |       expect(getPeakChartValue(data, "value")).toBe(42);
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 153 |     });
+     `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:152:48]
+ 151 |       ] as unknown as Record<string, number>[];
+ 152 |       expect(getPeakChartValue(data, "value")).toBe(42);
+     :                                                ^^^^
+ 153 |     });
+     `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:158:7]
+ 157 |     test("returns empty series for undefined data", () => {
+ 158 |       expect(buildUsageChartData(undefined)).toEqual({
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 159 |         computeChartData: [],
+     `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toEqual on an `any` value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:158:46]
+ 157 |     test("returns empty series for undefined data", () => {
+ 158 |       expect(buildUsageChartData(undefined)).toEqual({
+     :                                              ^^^^^^^
+ 159 |         computeChartData: [],
+     `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:173:7]
+ 172 | 
+ 173 |       expect(buildUsageChartData(singleResponse)).toEqual({
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 174 |         computeChartData: [],
+     `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toEqual on an `any` value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:173:51]
+ 172 | 
+ 173 |       expect(buildUsageChartData(singleResponse)).toEqual({
+     :                                                   ^^^^^^^
+ 174 |         computeChartData: [],
+     `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:193:7]
+ 192 | 
+ 193 |       expect(result.computeChartData).toEqual([
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 194 |         {
+     `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toEqual on an `any` value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:193:39]
+ 192 | 
+ 193 |       expect(result.computeChartData).toEqual([
+     :                                       ^^^^^^^
+ 194 |         {
+     `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:218:7]
+ 217 | 
+ 218 |       expect(result.diskChartData).toEqual([
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 219 |         {
+     `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toEqual on an `any` value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:218:36]
+ 217 | 
+ 218 |       expect(result.diskChartData).toEqual([
+     :                                    ^^^^^^^
+ 219 |         {
+     `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:250:7]
+ 249 |       // First point dropped (disk_fs_size = 0), compute still has both timestamps
+ 250 |       expect(result.diskChartData).toHaveLength(1);
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 251 |       expect(result.diskChartData[0].timestamp).toBe("2024-01-02T00:00:00Z");
+     `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toHaveLength on an `any` value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:250:36]
+ 249 |       // First point dropped (disk_fs_size = 0), compute still has both timestamps
+ 250 |       expect(result.diskChartData).toHaveLength(1);
+     :                                    ^^^^^^^^^^^^
+ 251 |       expect(result.diskChartData[0].timestamp).toBe("2024-01-02T00:00:00Z");
+     `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:251:7]
+ 250 |       expect(result.diskChartData).toHaveLength(1);
+ 251 |       expect(result.diskChartData[0].timestamp).toBe("2024-01-02T00:00:00Z");
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 252 |       expect(result.computeChartData).toHaveLength(2);
+     `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:251:49]
+ 250 |       expect(result.diskChartData).toHaveLength(1);
+ 251 |       expect(result.diskChartData[0].timestamp).toBe("2024-01-02T00:00:00Z");
+     :                                                 ^^^^
+ 252 |       expect(result.computeChartData).toHaveLength(2);
+     `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:252:7]
+ 251 |       expect(result.diskChartData[0].timestamp).toBe("2024-01-02T00:00:00Z");
+ 252 |       expect(result.computeChartData).toHaveLength(2);
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 253 |     });
+     `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toHaveLength on an `any` value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:252:39]
+ 251 |       expect(result.diskChartData[0].timestamp).toBe("2024-01-02T00:00:00Z");
+ 252 |       expect(result.computeChartData).toHaveLength(2);
+     :                                       ^^^^^^^^^^^^
+ 253 |     });
+     `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:262:7]
+ 261 | 
+ 262 |       expect(result.computeChartData).toEqual([
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 263 |         {
+     `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toEqual on an `any` value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:262:39]
+ 261 | 
+ 262 |       expect(result.computeChartData).toEqual([
+     :                                       ^^^^^^^
+ 263 |         {
+     `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:275:7]
+ 274 |     test("returns undefined peaks and default status for empty data", () => {
+ 275 |       expect(getComputeUsageSummary([])).toEqual({
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 276 |         peakCpuUsage: undefined,
+     `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toEqual on an `any` value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:275:42]
+ 274 |     test("returns undefined peaks and default status for empty data", () => {
+ 275 |       expect(getComputeUsageSummary([])).toEqual({
+     :                                          ^^^^^^^
+ 276 |         peakCpuUsage: undefined,
+     `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:300:7]
+ 299 | 
+ 300 |       expect(getComputeUsageSummary(data)).toEqual({
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 301 |         peakCpuUsage: 60,
+     `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toEqual on an `any` value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:300:44]
+ 299 | 
+ 300 |       expect(getComputeUsageSummary(data)).toEqual({
+     :                                            ^^^^^^^
+ 301 |         peakCpuUsage: 60,
+     `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:319:7]
+ 318 | 
+ 319 |       expect(getComputeUsageSummary(data, false)).toEqual({
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 320 |         peakCpuUsage: 40,
+     `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toEqual on an `any` value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:319:51]
+ 318 | 
+ 319 |       expect(getComputeUsageSummary(data, false)).toEqual({
+     :                                                   ^^^^^^^
+ 320 |         peakCpuUsage: 40,
+     `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:331:7]
+ 330 |     test("returns undefined usage and default status for empty data", () => {
+ 331 |       expect(getDiskUsageSummary([])).toEqual({
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 332 |         latestDataPoint: undefined,
+     `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toEqual on an `any` value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:331:39]
+ 330 |     test("returns undefined usage and default status for empty data", () => {
+ 331 |       expect(getDiskUsageSummary([])).toEqual({
+     :                                       ^^^^^^^
+ 332 |         latestDataPoint: undefined,
+     `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:365:7]
+ 364 |       const summary = getDiskUsageSummary(data);
+ 365 |       expect(summary.latestDataPoint?.timestamp).toBe("t2");
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 366 |       expect(summary.usedBytes).toBe(95 * GB);
+     `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:365:50]
+ 364 |       const summary = getDiskUsageSummary(data);
+ 365 |       expect(summary.latestDataPoint?.timestamp).toBe("t2");
+     :                                                  ^^^^
+ 366 |       expect(summary.usedBytes).toBe(95 * GB);
+     `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:366:7]
+ 365 |       expect(summary.latestDataPoint?.timestamp).toBe("t2");
+ 366 |       expect(summary.usedBytes).toBe(95 * GB);
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 367 |       expect(summary.sizeBytes).toBe(100 * GB);
+     `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:366:33]
+ 365 |       expect(summary.latestDataPoint?.timestamp).toBe("t2");
+ 366 |       expect(summary.usedBytes).toBe(95 * GB);
+     :                                 ^^^^
+ 367 |       expect(summary.sizeBytes).toBe(100 * GB);
+     `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:367:7]
+ 366 |       expect(summary.usedBytes).toBe(95 * GB);
+ 367 |       expect(summary.sizeBytes).toBe(100 * GB);
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 368 |       expect(summary.usagePercent).toBe(95);
+     `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:367:33]
+ 366 |       expect(summary.usedBytes).toBe(95 * GB);
+ 367 |       expect(summary.sizeBytes).toBe(100 * GB);
+     :                                 ^^^^
+ 368 |       expect(summary.usagePercent).toBe(95);
+     `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:368:7]
+ 367 |       expect(summary.sizeBytes).toBe(100 * GB);
+ 368 |       expect(summary.usagePercent).toBe(95);
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 369 |       expect(summary.status).toBe("negative");
+     `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:368:36]
+ 367 |       expect(summary.sizeBytes).toBe(100 * GB);
+ 368 |       expect(summary.usagePercent).toBe(95);
+     :                                    ^^^^
+ 369 |       expect(summary.status).toBe("negative");
+     `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:369:7]
+ 368 |       expect(summary.usagePercent).toBe(95);
+ 369 |       expect(summary.status).toBe("negative");
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 370 |     });
+     `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBe on an `any` value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:369:30]
+ 368 |       expect(summary.usagePercent).toBe(95);
+ 369 |       expect(summary.status).toBe("negative");
+     :                              ^^^^
+ 370 |     });
+     `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `any` typed value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:386:7]
+ 385 | 
+ 386 |       expect(getDiskUsageSummary(data).usagePercent).toBeUndefined();
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 387 |     });
+     `----
+
+  x typescript(no-unsafe-member-access): Unsafe member access .toBeUndefined on an `any` value.
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:386:54]
+ 385 | 
+ 386 |       expect(getDiskUsageSummary(data).usagePercent).toBeUndefined();
+     :                                                      ^^^^^^^^^^^^^
+ 387 |     });
+     `----
+
+Found 0 warnings and 144 errors.
+Finished in <time> on 6 files with 477 rules using <n> threads.
+

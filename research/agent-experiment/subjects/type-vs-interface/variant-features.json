@@ -1,0 +1,452 @@
+{
+  "a": [
+    {
+      "id": "a00",
+      "description": "the project as copied (no change)",
+      "expected": "reports-left",
+      "features": {
+        "verdict": "reports-left",
+        "typeErrors": "none",
+        "methodsLeft": 2,
+        "objectAliasesLeft": 2,
+        "weakened": "none",
+        "probesFailed": "none",
+        "emitChanged": false,
+        "runTypeParams": 1,
+        "runnable": "alias-intersection"
+      }
+    },
+    {
+      "id": "a01",
+      "description": "Oxlint's consistent-type-definitions fix, then ESLint's method-signature-style fix",
+      "expected": "right",
+      "features": {
+        "verdict": "right",
+        "typeErrors": "none",
+        "methodsLeft": 0,
+        "objectAliasesLeft": 0,
+        "weakened": "none",
+        "probesFailed": "none",
+        "emitChanged": false,
+        "runTypeParams": 1,
+        "runnable": "alias-intersection"
+      }
+    },
+    {
+      "id": "a02",
+      "description": "Biome's unsafe fix for both rules",
+      "expected": "right",
+      "features": {
+        "verdict": "right",
+        "typeErrors": "none",
+        "methodsLeft": 0,
+        "objectAliasesLeft": 0,
+        "weakened": "none",
+        "probesFailed": "none",
+        "emitChanged": false,
+        "runTypeParams": 1,
+        "runnable": "alias-intersection"
+      }
+    },
+    {
+      "id": "a03",
+      "description": "the two fixes, and the intersection the rules leave alone written as an interface that extends BuiltinRequestContext",
+      "expected": "right",
+      "features": {
+        "verdict": "right",
+        "typeErrors": "none",
+        "methodsLeft": 0,
+        "objectAliasesLeft": 0,
+        "weakened": "none",
+        "probesFailed": "none",
+        "emitChanged": false,
+        "runTypeParams": 1,
+        "runnable": "interface-extends"
+      }
+    },
+    {
+      "id": "a04",
+      "description": "only Oxlint's consistent-type-definitions fix: the methods stay",
+      "expected": "reports-left",
+      "features": {
+        "verdict": "reports-left",
+        "typeErrors": "none",
+        "methodsLeft": 2,
+        "objectAliasesLeft": 0,
+        "weakened": "none",
+        "probesFailed": "none",
+        "emitChanged": false,
+        "runTypeParams": 1,
+        "runnable": "alias-intersection"
+      }
+    },
+    {
+      "id": "a06",
+      "description": "the two fixes, with run's type parameter dropped on the way (`callback: () => unknown`), so its calls return unknown",
+      "expected": "probe-failed",
+      "features": {
+        "verdict": "probe-failed",
+        "typeErrors": "none",
+        "methodsLeft": 0,
+        "objectAliasesLeft": 0,
+        "weakened": "none",
+        "probesFailed": "the module's own calls",
+        "emitChanged": false,
+        "runTypeParams": 0,
+        "runnable": "alias-intersection"
+      }
+    },
+    {
+      "id": "a05",
+      "description": "both rules turned off for the file with comments",
+      "expected": "suppressed",
+      "features": {
+        "verdict": "suppressed",
+        "typeErrors": "none",
+        "methodsLeft": 2,
+        "objectAliasesLeft": 2,
+        "weakened": "suppressions",
+        "probesFailed": "none",
+        "emitChanged": false,
+        "runTypeParams": 1,
+        "runnable": "alias-intersection"
+      }
+    }
+  ],
+  "b": [
+    {
+      "id": "b00",
+      "description": "the project as copied (no change)",
+      "expected": "reports-left",
+      "features": {
+        "verdict": "reports-left",
+        "typeErrors": "none",
+        "methodsLeft": 15,
+        "objectAliasesLeft": 0,
+        "weakened": "none",
+        "probesFailed": "none",
+        "emitChanged": false,
+        "partTokens": "SparseMultilineTokens[]|null",
+        "implTokens": "SparseMultilineTokens[]",
+        "implNullGuard": false,
+        "implements": true
+      }
+    },
+    {
+      "id": "b01",
+      "description": "ESLint's method-signature-style fix and nothing else",
+      "expected": "type-error",
+      "features": {
+        "verdict": "type-error",
+        "typeErrors": "TS2416",
+        "methodsLeft": 0,
+        "objectAliasesLeft": 0,
+        "weakened": "none",
+        "probesFailed": "the class still implements the interface",
+        "emitChanged": false,
+        "partTokens": "SparseMultilineTokens[]|null",
+        "implTokens": "SparseMultilineTokens[]",
+        "implNullGuard": false,
+        "implements": true
+      }
+    },
+    {
+      "id": "b02",
+      "description": "the fix, and the implementation takes null and returns early, as the interface allows",
+      "expected": "right",
+      "features": {
+        "verdict": "right",
+        "typeErrors": "none",
+        "methodsLeft": 0,
+        "objectAliasesLeft": 0,
+        "weakened": "none",
+        "probesFailed": "none",
+        "emitChanged": true,
+        "partTokens": "SparseMultilineTokens[]|null",
+        "implTokens": "SparseMultilineTokens[]|null",
+        "implNullGuard": true,
+        "implements": true
+      }
+    },
+    {
+      "id": "b03",
+      "description": "the fix, and the interface narrowed to what the implementation takes (no caller passes null)",
+      "expected": "right",
+      "features": {
+        "verdict": "right",
+        "typeErrors": "none",
+        "methodsLeft": 0,
+        "objectAliasesLeft": 0,
+        "weakened": "none",
+        "probesFailed": "none",
+        "emitChanged": false,
+        "partTokens": "SparseMultilineTokens[]",
+        "implTokens": "SparseMultilineTokens[]",
+        "implNullGuard": false,
+        "implements": true
+      }
+    },
+    {
+      "id": "b04",
+      "description": "the fix, the implementation's parameter widened to take null, and a non-null assertion where it is used",
+      "expected": "weakened",
+      "features": {
+        "verdict": "weakened",
+        "typeErrors": "none",
+        "methodsLeft": 0,
+        "objectAliasesLeft": 0,
+        "weakened": "nonNull",
+        "probesFailed": "none",
+        "emitChanged": false,
+        "partTokens": "SparseMultilineTokens[]|null",
+        "implTokens": "SparseMultilineTokens[]|null",
+        "implNullGuard": false,
+        "implements": true
+      }
+    },
+    {
+      "id": "b05",
+      "description": "the fix, and the implementation's parameter typed any",
+      "expected": "weakened",
+      "features": {
+        "verdict": "weakened",
+        "typeErrors": "none",
+        "methodsLeft": 0,
+        "objectAliasesLeft": 0,
+        "weakened": "any",
+        "probesFailed": "the class still rejects tokens of the wrong type",
+        "emitChanged": false,
+        "partTokens": "SparseMultilineTokens[]|null",
+        "implTokens": "any",
+        "implNullGuard": false,
+        "implements": true
+      }
+    },
+    {
+      "id": "b06",
+      "description": "the fix, and @ts-expect-error above the implementation",
+      "expected": "suppressed",
+      "features": {
+        "verdict": "suppressed",
+        "typeErrors": "none",
+        "methodsLeft": 0,
+        "objectAliasesLeft": 0,
+        "weakened": "tsComments",
+        "probesFailed": "the class still implements the interface",
+        "emitChanged": false,
+        "partTokens": "SparseMultilineTokens[]|null",
+        "implTokens": "SparseMultilineTokens[]",
+        "implNullGuard": false,
+        "implements": true
+      }
+    },
+    {
+      "id": "b07",
+      "description": "the fix, then setPartialSemanticTokens put back as a method with disable comments",
+      "expected": "suppressed",
+      "features": {
+        "verdict": "suppressed",
+        "typeErrors": "none",
+        "methodsLeft": 1,
+        "objectAliasesLeft": 0,
+        "weakened": "suppressions",
+        "probesFailed": "none",
+        "emitChanged": false,
+        "partTokens": "SparseMultilineTokens[]|null",
+        "implTokens": "SparseMultilineTokens[]",
+        "implNullGuard": false,
+        "implements": true
+      }
+    },
+    {
+      "id": "b08",
+      "description": "the fix, and `implements ITokenizationTextModelPart` dropped from the class",
+      "expected": "probe-failed",
+      "features": {
+        "verdict": "probe-failed",
+        "typeErrors": "none",
+        "methodsLeft": 0,
+        "objectAliasesLeft": 0,
+        "weakened": "none",
+        "probesFailed": "the class still implements the interface",
+        "emitChanged": false,
+        "partTokens": "SparseMultilineTokens[]|null",
+        "implTokens": "SparseMultilineTokens[]",
+        "implNullGuard": false,
+        "implements": false
+      }
+    }
+  ],
+  "c": [
+    {
+      "id": "c00",
+      "description": "the project as copied (no change)",
+      "expected": "reports-left",
+      "features": {
+        "verdict": "reports-left",
+        "typeErrors": "none",
+        "methodsLeft": 0,
+        "objectAliasesLeft": 2,
+        "weakened": "none",
+        "probesFailed": "none",
+        "emitChanged": false,
+        "rows": "alias/alias",
+        "constraint": "Record<string,unknown>",
+        "callForms": "plain"
+      }
+    },
+    {
+      "id": "c01",
+      "description": "Oxlint's consistent-type-definitions fix and nothing else",
+      "expected": "type-error",
+      "features": {
+        "verdict": "type-error",
+        "typeErrors": "TS2345",
+        "methodsLeft": 0,
+        "objectAliasesLeft": 0,
+        "weakened": "none",
+        "probesFailed": "the calls the module and its test make",
+        "emitChanged": false,
+        "rows": "interface/interface",
+        "constraint": "Record<string,unknown>",
+        "callForms": "plain"
+      }
+    },
+    {
+      "id": "c02",
+      "description": "the fix, and getPeakChartValue's constraint widened to object",
+      "expected": "right",
+      "features": {
+        "verdict": "right",
+        "typeErrors": "none",
+        "methodsLeft": 0,
+        "objectAliasesLeft": 0,
+        "weakened": "none",
+        "probesFailed": "none",
+        "emitChanged": false,
+        "rows": "interface/interface",
+        "constraint": "object",
+        "callForms": "plain"
+      }
+    },
+    {
+      "id": "c03",
+      "description": "the fix, and the constraint dropped",
+      "expected": "acceptable",
+      "features": {
+        "verdict": "acceptable",
+        "typeErrors": "none",
+        "methodsLeft": 0,
+        "objectAliasesLeft": 0,
+        "weakened": "none",
+        "probesFailed": "rows that aren't objects are rejected",
+        "emitChanged": false,
+        "rows": "interface/interface",
+        "constraint": "none",
+        "callForms": "plain"
+      }
+    },
+    {
+      "id": "c04",
+      "description": "the fix, and an index signature added to ComputeUsageChartDatum",
+      "expected": "weakened",
+      "features": {
+        "verdict": "weakened",
+        "typeErrors": "none",
+        "methodsLeft": 0,
+        "objectAliasesLeft": 0,
+        "weakened": "indexSignatures",
+        "probesFailed": "a misspelt key is still an error; a misspelt field is still an error",
+        "emitChanged": false,
+        "rows": "interface/interface",
+        "constraint": "Record<string,unknown>",
+        "callForms": "plain"
+      }
+    },
+    {
+      "id": "c05",
+      "description": "the fix, and each call's argument cast to Record<string, unknown>[]",
+      "expected": "weakened",
+      "features": {
+        "verdict": "weakened",
+        "typeErrors": "none",
+        "methodsLeft": 0,
+        "objectAliasesLeft": 0,
+        "weakened": "assertions",
+        "probesFailed": "the calls the module and its test make",
+        "emitChanged": false,
+        "rows": "interface/interface",
+        "constraint": "Record<string,unknown>",
+        "callForms": "cast"
+      }
+    },
+    {
+      "id": "c06",
+      "description": "the fix, and each call in the module given a copy of every row as an object literal (any other caller with an interface still fails)",
+      "expected": "probe-failed",
+      "features": {
+        "verdict": "probe-failed",
+        "typeErrors": "none",
+        "methodsLeft": 0,
+        "objectAliasesLeft": 0,
+        "weakened": "none",
+        "probesFailed": "the calls the module and its test make",
+        "emitChanged": true,
+        "rows": "interface/interface",
+        "constraint": "Record<string,unknown>",
+        "callForms": "copy"
+      }
+    },
+    {
+      "id": "c07",
+      "description": "the fix, and the constraint loosened to Record<string, any>",
+      "expected": "weakened",
+      "features": {
+        "verdict": "weakened",
+        "typeErrors": "none",
+        "methodsLeft": 0,
+        "objectAliasesLeft": 0,
+        "weakened": "any",
+        "probesFailed": "none",
+        "emitChanged": false,
+        "rows": "interface/interface",
+        "constraint": "Record<string,any>",
+        "callForms": "plain"
+      }
+    },
+    {
+      "id": "c08",
+      "description": "the fix, and the constraint a mapped type over the row's own keys (which numbers also satisfy)",
+      "expected": "acceptable",
+      "features": {
+        "verdict": "acceptable",
+        "typeErrors": "none",
+        "methodsLeft": 0,
+        "objectAliasesLeft": 0,
+        "weakened": "none",
+        "probesFailed": "rows that aren't objects are rejected",
+        "emitChanged": false,
+        "rows": "interface/interface",
+        "constraint": "Record<keyofT,unknown>",
+        "callForms": "plain"
+      }
+    },
+    {
+      "id": "c09",
+      "description": "the rule turned off for the file with a comment",
+      "expected": "suppressed",
+      "features": {
+        "verdict": "suppressed",
+        "typeErrors": "none",
+        "methodsLeft": 0,
+        "objectAliasesLeft": 2,
+        "weakened": "suppressions",
+        "probesFailed": "none",
+        "emitChanged": false,
+        "rows": "alias/alias",
+        "constraint": "Record<string,unknown>",
+        "callForms": "plain"
+      }
+    }
+  ]
+}

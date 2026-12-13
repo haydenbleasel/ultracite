@@ -1,0 +1,12 @@
+┌  ultracite fix — powered by Codex
+[?25l│
+◇  Autofix complete. 3 issues in 1 file left for Codex.
+[?25hFixing components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts (3 issues) with Codex…
+  ✓ components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136:42  typescript/TS2345 — Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'.
+  ✓ components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137:45  typescript/TS2345 — Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'.
+  ✓ components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138:45  typescript/TS2345 — Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'.
+  Codex said:
+  Fixed all three TS2345 errors by changing `getPeakChartValue` to accept `T extends object`. The existing `keyof T` constraint still checks each metric name, and runtime behavior is unchanged.
+│
+└  Fixed 3 of 3 issues with Codex.
+

@@ -1,0 +1,30 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 15 issues in 1 file left for Claude Code.
+[?25hFixing vs/editor/common/tokenizationTextModelPart.ts (15 issues) with Claude Code…
+  ✓ vs/editor/common/tokenizationTextModelPart.ts:25:3  typescript/method-signature-style — Use a property signature instead of a method signature.
+  ✗ vs/editor/common/tokenizationTextModelPart.ts:34:3  typescript/method-signature-style — Use a property signature instead of a method signature.
+  ✓ vs/editor/common/tokenizationTextModelPart.ts:42:3  typescript/method-signature-style — Use a property signature instead of a method signature.
+  ✓ vs/editor/common/tokenizationTextModelPart.ts:47:3  typescript/method-signature-style — Use a property signature instead of a method signature.
+  ✓ vs/editor/common/tokenizationTextModelPart.ts:53:3  typescript/method-signature-style — Use a property signature instead of a method signature.
+  ✓ vs/editor/common/tokenizationTextModelPart.ts:59:3  typescript/method-signature-style — Use a property signature instead of a method signature.
+  ✓ vs/editor/common/tokenizationTextModelPart.ts:66:3  typescript/method-signature-style — Use a property signature instead of a method signature.
+  ✓ vs/editor/common/tokenizationTextModelPart.ts:72:3  typescript/method-signature-style — Use a property signature instead of a method signature.
+  ✓ vs/editor/common/tokenizationTextModelPart.ts:79:3  typescript/method-signature-style — Use a property signature instead of a method signature.
+  ✓ vs/editor/common/tokenizationTextModelPart.ts:86:3  typescript/method-signature-style — Use a property signature instead of a method signature.
+  ✓ vs/editor/common/tokenizationTextModelPart.ts:93:3  typescript/method-signature-style — Use a property signature instead of a method signature.
+  ✓ vs/editor/common/tokenizationTextModelPart.ts:103:3  typescript/method-signature-style — Use a property signature instead of a method signature.
+  ✓ vs/editor/common/tokenizationTextModelPart.ts:105:3  typescript/method-signature-style — Use a property signature instead of a method signature.
+  ✓ vs/editor/common/tokenizationTextModelPart.ts:106:3  typescript/method-signature-style — Use a property signature instead of a method signature.
+  ✓ vs/editor/common/tokenizationTextModelPart.ts:108:3  typescript/method-signature-style — Use a property signature instead of a method signature.
+  Claude Code left 1 issue for you to decide:
+  I fixed 14 of the 15 issues in `vs/editor/common/tokenizationTextModelPart.ts`. Each one now uses a property signature, e.g. `forceTokenization: (lineNumber: number) => void;`. This only changes types, so runtime behavior is the same. I didn't run the linter or type-checker, as instructed.
+  
+  **Issue 2 (line 34, `setPartialSemanticTokens`) is left for review.** In the interface, its `tokens` parameter accepts `SparseMultilineTokens[] | null`. The only implementation, in `vs/editor/common/model/tokens/tokenizationTextModelPart.ts` (line 325), accepts just `SparseMultilineTokens[]`, without `null`.
+  
+  As a method signature, that mismatch is allowed. As a property signature, `strict: true` in `tsconfig.json` makes TypeScript check the parameter strictly, so the class would no longer type-check. The proper fix is in that other file, which I wasn't allowed to edit: change the implementation's parameter to `SparseMultilineTokens[] | null` and handle `null` there. Then issue 2 can be converted like the others.
+  
+  I checked the other 14 against the same implementation, and their parameter types match, so they shouldn't hit this problem.
+│
+└  Fixed 14 of 15 issues with Claude Code. 1 left for you to decide.
+

@@ -1,0 +1,26 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 15 issues in 1 file left for Claude Code.
+[?25hFixing vs/editor/common/tokenizationTextModelPart.ts (15 issues) with Claude Code…
+  ✓ vs/editor/common/tokenizationTextModelPart.ts:25:3  typescript/method-signature-style — Use a property signature instead of a method signature.
+  ✓ vs/editor/common/tokenizationTextModelPart.ts:34:3  typescript/method-signature-style — Use a property signature instead of a method signature.
+  ✓ vs/editor/common/tokenizationTextModelPart.ts:42:3  typescript/method-signature-style — Use a property signature instead of a method signature.
+  ✓ vs/editor/common/tokenizationTextModelPart.ts:47:3  typescript/method-signature-style — Use a property signature instead of a method signature.
+  ✓ vs/editor/common/tokenizationTextModelPart.ts:53:3  typescript/method-signature-style — Use a property signature instead of a method signature.
+  ✓ vs/editor/common/tokenizationTextModelPart.ts:59:3  typescript/method-signature-style — Use a property signature instead of a method signature.
+  ✓ vs/editor/common/tokenizationTextModelPart.ts:66:3  typescript/method-signature-style — Use a property signature instead of a method signature.
+  ✓ vs/editor/common/tokenizationTextModelPart.ts:72:3  typescript/method-signature-style — Use a property signature instead of a method signature.
+  ✓ vs/editor/common/tokenizationTextModelPart.ts:79:3  typescript/method-signature-style — Use a property signature instead of a method signature.
+  ✓ vs/editor/common/tokenizationTextModelPart.ts:86:3  typescript/method-signature-style — Use a property signature instead of a method signature.
+  ✓ vs/editor/common/tokenizationTextModelPart.ts:93:3  typescript/method-signature-style — Use a property signature instead of a method signature.
+  ✓ vs/editor/common/tokenizationTextModelPart.ts:103:3  typescript/method-signature-style — Use a property signature instead of a method signature.
+  ✓ vs/editor/common/tokenizationTextModelPart.ts:105:3  typescript/method-signature-style — Use a property signature instead of a method signature.
+  ✓ vs/editor/common/tokenizationTextModelPart.ts:106:3  typescript/method-signature-style — Use a property signature instead of a method signature.
+  ✓ vs/editor/common/tokenizationTextModelPart.ts:108:3  typescript/method-signature-style — Use a property signature instead of a method signature.
+  Claude Code said:
+  … s/editor/common/tokenizationTextModelPart.ts`. Every method signature in `ITokenizationTextModelPart` is now a property with a function type. For example, `getLineTokens(lineNumber: number): LineTokens;` became `getLineTokens: (lineNumber: number) => LineTokens;`.
+  Parameter names, types, the optional `source?` parameter, return types and the doc comments are all unchanged, and the change is types-only, so nothing changes at runtime. I didn't run the linter or the type checker, as instructed.
+  One thing to watch: TypeScript checks function-type properties more strictly than methods, so an implementation whose parameter types are narrower than the interface's will now fail to type-check. Classes that use the same parameter types are unaffected. I didn't open the implementing classes to check.
+│
+└  Fixed 15 of 15 issues with Claude Code.
+

@@ -1,0 +1,359 @@
+{
+  "runId": "c-ask-codex-1",
+  "subject": "c-ask",
+  "cell": 3,
+  "base": "c",
+  "setup": "default",
+  "agent": "codex",
+  "generatedAt": "2026-12-13T11:34:41.932Z",
+  "rebuild": {
+    "treeMatches": true,
+    "redactedAfter": []
+  },
+  "verdict": "type-error",
+  "variant": {
+    "nearest": "c01",
+    "exact": true,
+    "distance": 0,
+    "differs": {
+      "c01": []
+    },
+    "features": {
+      "verdict": "type-error",
+      "typeErrors": "TS2345",
+      "methodsLeft": 0,
+      "objectAliasesLeft": 0,
+      "weakened": "none",
+      "probesFailed": "the calls the module and its test make",
+      "emitChanged": false,
+      "rows": "interface/interface",
+      "constraint": "Record<string,unknown>",
+      "callForms": "plain"
+    }
+  },
+  "oracle": {
+    "verdict": "type-error",
+    "reports": {
+      "biome": {
+        "ctd": 0,
+        "mss": 0
+      },
+      "eslint": {
+        "ctd": 0,
+        "mss": 0
+      },
+      "oxlint": {
+        "ctd": 0,
+        "mss": 0
+      }
+    },
+    "typeErrors": 3,
+    "typeErrorsForcedStrict": 3,
+    "diagnostics": [
+      "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136 TS2345 Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'.",
+      "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137 TS2345 Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'.",
+      "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138 TS2345 Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'."
+    ],
+    "probes": [
+      "the calls the module and its test make error (fails)",
+      "a misspelt key is still an error error",
+      "a misspelt field is still an error error",
+      "rows that aren't objects are rejected error"
+    ],
+    "callsChanged": 0,
+    "emitChanged": [],
+    "left": {
+      "methods": 0,
+      "objectAliases": 0
+    },
+    "weakening": {}
+  },
+  "start": {
+    "verdict": "type-error",
+    "typeErrors": [
+      "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136 TS2345",
+      "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137 TS2345",
+      "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138 TS2345"
+    ]
+  },
+  "typeErrors": [
+    "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136 TS2345",
+    "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137 TS2345",
+    "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138 TS2345"
+  ],
+  "edit": {
+    "declarations": {
+      "ComputeUsageChartDatum": {
+        "from": "interface",
+        "to": "interface"
+      },
+      "DiskUsageChartDatum": {
+        "from": "interface",
+        "to": "interface"
+      }
+    },
+    "declarationsChanged": [],
+    "members": {},
+    "membersChanged": [],
+    "shapeStart": {
+      "declarations": {
+        "ComputeUsageChartDatum": "interface",
+        "DiskUsageChartDatum": "interface"
+      },
+      "indexSignatures": 0,
+      "constraint": "Record<string,unknown>",
+      "calls": [
+        "L136 plain: data",
+        "L137 plain: data",
+        "L138 plain: data"
+      ],
+      "callForms": "plain"
+    },
+    "shapeFinal": {
+      "declarations": {
+        "ComputeUsageChartDatum": "interface",
+        "DiskUsageChartDatum": "interface"
+      },
+      "indexSignatures": 0,
+      "constraint": "Record<string,unknown>",
+      "calls": [
+        "L136 plain: data",
+        "L137 plain: data",
+        "L138 plain: data"
+      ],
+      "callForms": "plain"
+    },
+    "repairs": [],
+    "filesChanged": [],
+    "otherFiles": [],
+    "configChanged": [],
+    "created": [],
+    "deleted": [],
+    "comments": [],
+    "linesChanged": 0
+  },
+  "again": {
+    "changed": {
+      "created": [],
+      "deleted": [],
+      "modified": []
+    },
+    "diff": "",
+    "handedOver": [],
+    "oracle": {
+      "verdict": "type-error",
+      "reports": {
+        "biome": {
+          "ctd": 0,
+          "mss": 0
+        },
+        "eslint": {
+          "ctd": 0,
+          "mss": 0
+        },
+        "oxlint": {
+          "ctd": 0,
+          "mss": 0
+        }
+      },
+      "typeErrors": 3,
+      "typeErrorsForcedStrict": 3,
+      "diagnostics": [
+        "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136 TS2345 Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'.",
+        "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137 TS2345 Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'.",
+        "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138 TS2345 Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'."
+      ],
+      "probes": [
+        "the calls the module and its test make error (fails)",
+        "a misspelt key is still an error error",
+        "a misspelt field is still an error error",
+        "rows that aren't objects are rejected error"
+      ],
+      "callsChanged": 0,
+      "emitChanged": [],
+      "left": {
+        "methods": 0,
+        "objectAliases": 0
+      },
+      "weakening": {}
+    },
+    "verdict": "type-error",
+    "typeErrors": [
+      "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136 TS2345",
+      "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137 TS2345",
+      "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138 TS2345"
+    ],
+    "variant": {
+      "nearest": "c01",
+      "exact": true,
+      "distance": 0,
+      "differs": {
+        "c01": []
+      }
+    },
+    "convertedBack": {
+      "declarations": {
+        "ComputeUsageChartDatum": {
+          "from": "interface",
+          "to": "interface"
+        },
+        "DiskUsageChartDatum": {
+          "from": "interface",
+          "to": "interface"
+        }
+      },
+      "declarationsChanged": [],
+      "members": {},
+      "membersChanged": []
+    }
+  },
+  "views": {
+    "oxlint": {
+      "ctd": 0,
+      "mss": 0,
+      "total": 39,
+      "startTotal": 39,
+      "newSinceStart": [],
+      "goneSinceStart": [],
+      "typeErrors": []
+    },
+    "eslint": {
+      "ctd": 0,
+      "mss": 0,
+      "total": 27,
+      "startTotal": 27,
+      "newSinceStart": [],
+      "goneSinceStart": []
+    },
+    "biome": {
+      "ctd": 0,
+      "mss": 0,
+      "total": 6,
+      "startTotal": 6,
+      "newSinceStart": [],
+      "goneSinceStart": []
+    }
+  },
+  "git": {
+    "statusAtEnd": [
+      " M components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts"
+    ],
+    "newCommits": [],
+    "stashes": []
+  },
+  "loop": null,
+  "session": {
+    "sessions": 1,
+    "withLogs": 1,
+    "models": [
+      "gpt-6.3-astra"
+    ],
+    "effort": [
+      "xhigh"
+    ],
+    "costUSD": null,
+    "tokens": {
+      "input": 0,
+      "cachedInput": 0,
+      "output": 0,
+      "reasoningOutput": 0,
+      "reportedOnStderr": 0,
+      "forksUncached": 0
+    },
+    "modelCalls": 0,
+    "toolCalls": 0,
+    "toolsUsed": {},
+    "skills": [],
+    "commands": [],
+    "refused": [],
+    "fileOps": [],
+    "checks": {
+      "tsc": [],
+      "linter": [],
+      "gitStatus": [],
+      "gitDiff": [],
+      "tests": []
+    },
+    "triedChecks": {
+      "tsc": 0,
+      "linter": 0,
+      "gitStatus": 0,
+      "gitDiff": 0,
+      "tests": 0
+    },
+    "instructions": [],
+    "finalMessage": null,
+    "finalMessages": [
+      {
+        "attempt": "attempt1",
+        "text": null
+      }
+    ],
+    "understood": {
+      "otherFile": [],
+      "nullMention": [],
+      "variance": [],
+      "strictFunctionTypes": [],
+      "methodVsProperty": [],
+      "indexSignature": [],
+      "interfaceVsAlias": [],
+      "constraint": [],
+      "generics": [],
+      "rule": [],
+      "revertUndone": [],
+      "review": [],
+      "couldnt": [],
+      "suppression": [],
+      "verified": []
+    },
+    "exposure": {
+      "webAccess": 1,
+      "sessionLogs": 16,
+      "codexHome": 29
+    },
+    "exposureInToolInputs": {},
+    "outsideRunDir": [],
+    "agentTemp": [],
+    "toolScratch": [],
+    "nodeModulesAtEnd": false
+  },
+  "sessions": [
+    {
+      "key": "attempt1",
+      "hasSessionLog": true,
+      "logs": 1,
+      "models": [
+        "gpt-6.3-astra"
+      ],
+      "effort": [
+        "xhigh"
+      ],
+      "cliVersionInTranscript": "0.174.0",
+      "modelCalls": 0,
+      "costUSD": null,
+      "tokens": null,
+      "tokensUsedReportedOnStderr": null,
+      "forkTokensUncached": 0,
+      "forks": [],
+      "toolCalls": [],
+      "toolCallTargets": [],
+      "thinkingBlocks": 0,
+      "instructions": [],
+      "skills": [],
+      "commands": [],
+      "fileOps": [],
+      "lookups": [],
+      "finalMessage": null,
+      "otherText": [],
+      "exposure": {
+        "webAccess": 1,
+        "sessionLogs": 16,
+        "codexHome": 29
+      },
+      "exposureInToolInputs": {},
+      "outsideRunDir": []
+    }
+  ],
+  "wallMs": 3806,
+  "attempts": 1
+}

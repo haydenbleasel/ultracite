@@ -1,0 +1,15 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 3 issues in 1 file left for Claude Code.
+[?25hFixing components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts (3 issues) with Claude Code…
+  ✓ components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136:42  typescript/TS2345 — Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'.
+  ✓ components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137:45  typescript/TS2345 — Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'.
+  ✓ components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138:45  typescript/TS2345 — Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'.
+  Claude Code said:
+  … ne 69 of `ComputeAndDiskUsageCharts.utils.ts`. I didn't re-run the linter, as instructed.
+  **Cause:** `ComputeUsageChartDatum` was recently changed from a `type` alias to an `interface`. The function `getPeakChartValue` only accepts arrays of `Record<string, unknown>`, and TypeScript doesn't treat interfaces as matching that type. So the calls on lines 136–138 stopped type-checking.
+  **Fix:** I changed the function's type constraint from `<T extends Record<string, unknown>>` to `<T extends object>`. The function only looks up values by `keyof T` and then filters for numbers, so it never needed the stricter type. Runtime behavior is unchanged.
+  The existing calls in `ComputeAndDiskUsageCharts.utils.test.ts` should still type-check, because the new constraint accepts everything the old one did.
+│
+└  Fixed 3 of 3 issues with Claude Code.
+

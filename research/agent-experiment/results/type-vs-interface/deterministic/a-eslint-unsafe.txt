@@ -1,0 +1,27 @@
+│
+▲  ESLint has no unsafe fixes, so --unsafe was ignored. It applies Biome's unsafe fixes and Oxlint's dangerous fixes.
+
+<project>/src/server/after/builtin-request-context.ts
+   7:8   error  Expected a function expression                                       func-style
+  15:37  error  This invocation may cause side effects when the module is imported   unicorn/no-top-level-side-effects
+  17:6   error  Move `GlobalThisWithRequestContext` into the block where it is used  unicorn/prefer-smaller-scope
+  35:43  error  Unexpected any. Specify a different type                             @typescript-eslint/no-explicit-any
+  41:8   error  Expected a function expression                                       func-style
+  45:18  error  Avoid callbacks. Prefer Async/Await                                  promise/prefer-await-to-callbacks
+
+<project>/src/server/app-render/async-local-storage.ts
+  2:63  error  The `{}` ("empty object") type allows any non-nullish value, including literals like `0` and `""`.
+- If that's what you want, disable this lint rule with an inline comment or configure the 'allowObjectTypes' rule option.
+- If you want a type meaning "any object", you probably want `object` instead.
+- If you want a type meaning "any value", you probably want `unknown` instead  @typescript-eslint/no-empty-object-type
+
+✖ 7 problems (7 errors, 0 warnings)
+
+eslint.config.mjs <time>
+package.json <time> (unchanged)
+prettier.config.mjs <time> (unchanged)
+src/server/after/builtin-request-context.ts <time>
+src/server/app-render/async-local-storage.ts <time> (unchanged)
+stylelint.config.mjs <time> (unchanged)
+tsconfig.json <time> (unchanged)
+

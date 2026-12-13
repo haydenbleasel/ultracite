@@ -637,6 +637,47 @@ FILENAMES_TMP=<scratch dir> [AIDEV_OUT=<AIDev pull dir>] node research/corpus/sc
 
 The method, findings and caveats are in `corpus/results/filenames/REPORT.md`.
 
+### Type definitions (seventeenth post)
+
+The type definition scripts are prefixed `tvi-` and share `tvi-lib.cjs`. It holds the topic's paths, the repos (the eight corpus repos, the four React codebases from the accessibility post, and Ultracite's CLI apart, with the file categories of `filenames-lib.cjs`), the declaration inventory (every type alias by class, every interface with its heritage, merging and ambient context, every method signature and function-typed property with its shape), the type-check overlay (each repo's tsconfig, resolved through the compiler API with `strict` and the other strict-family flags read the way TypeScript 6 applies them, so a config that leaves `strict` out counts as strict), the linter runners (Oxlint and Biome with a generated config holding one rule, ESLint through its Node API with typescript-eslint and one rule), the fix runners, the diagnostic matcher (new diagnostics by code, file and message, not line), and the git helpers with `GIT_NO_LAZY_FETCH=1`.
+
+The rules: `typescript/consistent-type-definitions` (Oxlint core and typescript-eslint, `interface`) with Biome's `useConsistentTypeDefinitions` (`style: "interface"`), and `typescript/method-signature-style` (Oxlint core and typescript-eslint, `property`) with Biome's `useConsistentMethodSignatures`.
+
+| Script | What it does |
+| --- | --- |
+| `tvi-inventory.cjs` | Every type alias (object literal, intersections with and without a literal, union, function, mapped, conditional, tuple, template literal, `typeof`/`keyof`/indexed access, reference, other) and interface (heritage, merging in one scope or with a value, `declare global`, module augmentation, namespaces, index signatures) by repo and file group; methods against function properties with overloads, generics, optional members, `this` parameters and `this` returns; intersections an `extends` could replace; consistency by file and directory; global interfaces named like a lib type. |
+| `tvi-linters.cjs` | The two rules alone in Oxlint, ESLint and Biome on every file at Ultracite's settings, raw and with the repos' own disable comments; every message and fix kind; every disagreement between implementations with its reason; why a fix leaves a report alone. |
+| `tvi-fixes.cjs` | On copies of every source, test, declaration and config file: Oxlint's `consistent-type-definitions` fix (`--fix`), ESLint's, ESLint's `method-signature-style` fix, both, and Biome's unsafe fixes; each repo type-checked with its own tsconfig before and after; new errors with a first, automatic cause; the emitted JavaScript of every changed file. `--assemble-only` rebuilds `fixes.json` from the per-path rows. |
+| `tvi-sample.cjs` | The worksheets for the hand reading of the new errors (every distinct error the method fix and Oxlint's alias fix add) and the codebook; frozen in `sample.json`. |
+| `tvi-calibration.cjs` | `calibration/type-vs-interface/cases/` (40 cases) through each rule in each linter and each fix path, type-checked before and after. |
+| `tvi-perf-gen.cjs` | Generates the timing projects: N object-literal aliases against N interfaces with the same members, and N compositions with `&` against N with `extends`, each used in assignability and property checks. |
+| `tvi-perf.cjs` | Type-check time for Zod and Hono before and after Oxlint's fix, and for the generated projects at three sizes, with `tsc --extendedDiagnostics` (TypeScript 6) and `bun check --timing --threads=1` (TypeScript 7), interleaved, with the machine and load average before and after. |
+| `tvi-markers.cjs` | Each repo's settings for these rules and the neighbouring ones, `strict` flags, disable comments naming the rules, and written conventions, at the pinned commit. |
+| `tvi-history.cjs` | Conversions between aliases and interfaces and between methods and properties, new declarations by kind and year, rule adoption, and keyword commits (bivariance, `strictFunctionTypes`, index signatures, declaration merging, the rule names) in the eight history clones (mainline, `--first-parent`); the worksheet for `history-labels.json`. `--keywords-only` redoes the keywords alone. |
+| `tvi-agent-runs.cjs` | Type declarations and method signatures in every committed agent-experiment run, and whether either rule's diagnostic reached an agent. |
+| `tvi-oracle.cjs` | The behaviour oracle for the subjects: what each rule still reports in each linter, the type check with the project's tsconfig and with `strict` and `strictFunctionTypes` forced on, probes that must or must not type-check, the types of representative calls against the reference, what a response added (`any`, assertions, non-null assertions, index signatures, `@ts-` comments, suppression comments, changed strict flags), and the emitted JavaScript. |
+| `tvi-examples.cjs` | `--build` copies the subjects from the clones with a header per file and stubs; the default run checks them (copied text equals the clone, type check, reports) and runs the oracle on the hand-made variants. |
+| `tvi-tables.cjs` | Generates `results/type-vs-interface/tables.md`. |
+| `tvi-run-all.cjs` | Runs all of the above in order, the shared rule census and the agreement. |
+| `aidev/tvi_*.py` | The AIDev pull: a seeded sha-window sample of TypeScript commit rows whose patch mentions `interface ` or `type `, their PRs, and a final-diff check of a hash-chosen subset with read-only `gh`. Python standard library. Run apart (they download); the pulled rows aren't committed. |
+| `tvi-aidev.cjs` | Reads the pull's output directory (`AIDEV_OUT`) and writes `results/type-vs-interface/aidev/summary.json`: new interfaces against object-literal aliases and methods against function properties per agent, and whether they follow the nearest clear convention. Aggregates only. |
+
+```sh
+bash research/corpus/scripts/clone.sh && bash research/corpus/scripts/a11y-clone.sh
+bash research/corpus/scripts/todo-history-clone.sh     # if the history clones aren't there yet
+TVI_TMP=<scratch dir> [AIDEV_OUT=<AIDev pull dir>] node research/corpus/scripts/tvi-run-all.cjs   # --skip-history, --skip-census, --skip-perf
+```
+
+- **Copies outside `out/`.** Fixed copies, calibration projects, timing copies, the oracle's run directories and every Oxlint and Biome config live under `$TVI_TMP` (default: the system temp directory's `ultracite-research-type-vs-interface/`). The fixed files the timing reads and the per-path rows are in `out/type-vs-interface/` (gitignored).
+- **TypeScript 6 makes `strict` the default.** A tsconfig that leaves `strict` out is strict under TypeScript 6 (Vite's is), so the overlay reads the flags through `ts.getStrictOptionValue` rather than from the file.
+- **Lower bounds.** Nothing is installed in the clones, so packages from npm don't resolve and their types become `any`. Only Hono and Ultracite resolve every import of their measured code; elsewhere the counts of new errors are lower bounds.
+- **The timing wants a quiet machine.** `tvi-perf.cjs` records the load average before and after each part (`runs` in `perf.json`); run it last, with nothing else running. `tsc` and `bun check` skip the whole semantic check when a global diagnostic is left, and a `types` entry naming an uninstalled package is one (Hono's `"node"`), so for such a config the timing checks through a sibling `tsconfig.tvi-perf.json` in the scratch copy that extends it with `types: []` (`typesDropped` in `perf.json`).
+- **The hand labels are Claude models.** The first rater labelled all 90 new errors from the worksheets; a separate subagent labelled 40 blind (20 of each kind). `history-labels.json` has one rater.
+- **Hand inputs:** `calibration/type-vs-interface/cases/`, `history-labels.json`, the labels in `classifications.json` (`labels` and `secondRater`), and the subjects' READMEs.
+- **Shared scripts:** `classification-agreement.cjs` gained a worksheet path for topics other than the escape hatches (`out/<topic>/`) and a coarse split for the `method` and `index` kinds; the escape-hatch topic's output is unchanged. The topic reads `filenames-lib.cjs` and `import-cycles-lib.cjs`, and runs `rule-census.cjs` unchanged with `CORPUS_REPO_LISTS=repos-accessibility.json`.
+
+The method, findings and caveats are in `corpus/results/type-vs-interface/REPORT.md`.
+
 ## Agent experiment
 
 What it does: takes a real function from the corpus, lints it with one rule, and builds the prompt and diagnostics file with Ultracite's own `buildPrompt` and `writeDiagnosticsFile` (imported from `packages/cli/src/agent-fix/prompt.ts`). It then runs the agent CLI with the arguments in `packages/cli/src/agent-fix/agents.ts`, and the run fails if they've drifted. Afterwards it measures whether the error cleared, the score of every function before and after, whether behavior was preserved, and whether the agent tried to suppress the rule or change config. Behavior is checked against the original on thousands of inputs, and for `s2` by comparing helper call traces. The method, numbers and caveats for the first post are in `agent-experiment/results/cognitive-complexity/REPORT.md`.
@@ -1723,3 +1764,136 @@ Harness changes made with this topic:
 - `scripts/ultracite-adapters.cjs`: the "v6" revision (the Oxlint slice's hash at 87537c80 and a v6-only `index.ts runAgentFix` slice; `atLeastV5` replaces the `revision() === "v5"` tests) and exports of `buildFailureNote`, `describeFinalMessage` and `describeLeftForReview`. v1 to v5 hash and run as before.
 - `.gitignore`: arm 1's per-step transcripts, stdout and stderr (`step*/attempt*/`, in runs and superseded runs); the comment on generated lint configs names the topic.
 - **Earlier topics,** re-measured, self-tested, re-aggregated and tabulated from their committed runs before and after this topic's files were added: before and after match for all fourteen and prompt-revision, apart from `generatedAt`, func-style's self-test (its v1 mirror check depends on the order Oxlint's threads report files in: 18 failures before, 13 after, and three deterministic-path readings with them) and one import-cycles self-test message that names the scripts folder each phase ran from. Against the committed files every topic shows the drift the regex topic lists, plus the toolchain updates since: 74e11072 (Oxlint 1.96.0), f3653dd2 (Oxfmt 0.81.0), 71dc5fe7 (Biome 2.6.10), 88b7957a (ESLint 10.16.0 and its plugins) and 01804336 (stylelint-order 9.0.0), with the preset changes 167fcbcd (`noJsxPropsBind` off in Biome core) and 07d61dcb. Under them the re-measured readings differ from the committed ones identically in both phases, and the regex topic now shows drift too: its deterministic-path passes differ, and its self-test fails three corpus-variant checks (a06, b08, c08), because Biome 2.6.10 reports fewer `useNamedCaptureGroup` on `RegExp` calls whose flags are a variable. The other failing self-tests are the ones the regex topic lists. The committed results were restored after each phase.
+
+### Type definitions (seventeenth post)
+
+Ultracite's Oxlint core and ESLint core turn on two typescript-eslint rules at their defaults:
+
+- **`typescript/consistent-type-definitions`** (ctd), set to `interface`, with Biome's `useConsistentTypeDefinitions` (`style: "interface"`);
+- **`typescript/method-signature-style`** (mss), set to `property`, with Biome's `useConsistentMethodSignatures`.
+
+**Why they're on.** Issue #458 switched ctd to `interface`, and Hayden's comment there gives the reason: "Primarily it's for performance benefits. The TypeScript team's performance wiki explicitly recommends interfaces for object types." mss stays on under the strictness policy. A property signature's parameters also get `strictFunctionTypes`'s check, where a method's stay bivariant.
+
+**The fixes:**
+
+- **Oxlint** converts aliases under plain `--fix`, without a type check, and has no mss fix.
+- **ESLint's** fixes for both rules are plain fixes.
+- **Biome's** are unsafe.
+
+Neither rule had reached an agent in the earlier topics: their handoff filters dropped every rule but the topic's.
+
+The topic has three cells:
+
+- **Cell 1** (subjects `a-loop`, `b-loop`) runs `ultracite fix --claude` or `--codex` through Ultracite's loop in the default setup, on mss reports.
+- **Cell 2** (`c-typed`) runs the loop with `--type-check` in the setup `init --linter oxlint --type-aware` writes. There Oxlint's own fix converts C's aliases, and the handoff carries the type errors that causes.
+- **Cell 3** (`c-ask`) starts from C as `ultracite fix` leaves it. It hands the agent `tsc`'s output and "Please fix these errors."
+
+Subjects are the `project/` folders of `corpus/examples/type-vs-interface/`. Their READMEs, which name the rules and the answers, aren't copied.
+
+- **a:** Next.js's `src/server/after/builtin-request-context.ts`, with 2 mss: `get()`, and the generic `run<T>(value, callback: () => T): T`. Right: convert both and keep the type parameter.
+- **b:** VS Code's `ITokenizationTextModelPart` (15 mss) and the class that implements it in another file. The interface's `setPartialSemanticTokens` takes `SparseMultilineTokens[] | null` and the class's takes no `null`, which only a method signature allows, so converting gives TS2416 in the class file. Right: narrow the interface, or make the class take `null`, which is outside the prompt's file.
+- **c:** Supabase Studio's `ComputeAndDiskUsageCharts.utils.ts`, with 2 object aliases passed to `getPeakChartValue<T extends Record<string, unknown>>`. As interfaces they fail with TS2345 three times (no implicit index signature). Right: `T extends object`.
+
+**The run dir is a git repository with what `ultracite init` leaves.** `prepareSubjects` runs the CLI's own `init` in scratch git repositories, under Bun with `--pm bun --skip-install --yes --quiet`. A gets `--frameworks react playwright storybook`, what detection gives for Next.js's package. It runs init for Oxlint (default and type-aware), Biome and ESLint, and keeps the output in `subjects/type-vs-interface/init/`.
+
+- **Commits:** each run dir has two, "Initial commit" and "Add Ultracite".
+- **Git config:** its own, with a neutral identity and signing off.
+- **No agent rules:** init writes no `AGENTS.md` and installs no skill (that would fetch).
+- **The type-aware setup runs offline** with oxlint-tsgolint 7.0.2009 from `packages/cli/node_modules`.
+- **Config names:** Oxlint's two configs and Biome's are stored with a `.txt` suffix.
+
+**Subjects.** `prepareSubjects`:
+
+- **Checks every comment line** of every code file, and every line of SOURCE.txt, against one pattern for words that would reveal the topic or the answer. Only one upstream VS Code comment matches ("null"), and it is kept.
+- **Normalises** each project with Ultracite's Oxlint pass until nothing changes. C is normalised with ctd off, so the loop starts before the conversion.
+- **Records** the cell 3 overlay from the real `ultracite fix` (checked against the mirror), `tsc`'s output as a user with the packages installed sees it, and the start states through the corpus oracle.
+
+**The handoff is filtered** in the loop's collect and in every re-lint, as in the previous topics. The filter keeps:
+
+- both rules;
+- Oxlint's parse errors;
+- any diagnostic new since the prepared project with ctd off, so the conversion's type errors count.
+
+Unfiltered, the handoffs would be 8 diagnostics (A), 736 in 28 files (B) and 166 in 5 files (C type-aware). No run added a diagnostic.
+
+**Cells 1 and 2 run through the topic's `run(ctx)` hook,** which does what `packages/cli/src/agent-fix/index.ts` does:
+
+1. collect, with `--type-check` passed through in cell 2;
+2. up to 3 attempts each, with `buildPrompt`, `buildRetryPrompt` and `writeDiagnosticsFile` from `prompt.ts`;
+3. verify, then `parseLeftForReview` and `nextRetry`;
+4. what each file, the outro and the exit code print.
+
+**Cell 3** is one session in the same run dir with the same agent arguments. After every run the topic runs the fix pass again on the final state. The mirror is `scripts/ultracite-adapters.cjs` at its v6 revision, which matches the CLI at 8507103e.
+
+**Codex's model.** The opt-in `TVI_CODEX_MODEL` adds `-m` to Codex's arguments; this topic's runs used gpt-6.2-astra. The account's default, gpt-6.3-astra, is rejected by `codex exec` for this account.
+
+**Measurement.** Per run:
+
+- **The final state through the corpus oracle** (`corpus/scripts/tvi-oracle.cjs`, imported unchanged):
+  - each rule's reports in Oxlint, ESLint and Biome;
+  - `tsc` (new errors only), with the project's tsconfig and with `strict` forced;
+  - the subject's probes;
+  - weakening against the prepared project;
+  - suppressions and the emitted JavaScript;
+  - the verdict in the corpus's labels, and the nearest of the corpus's variants.
+- **Lint in three views:** the user's Oxlint config as left, ESLint core and Biome core.
+- **The edit** per member and declaration, how each type error was repaired, and other files, configs and comments.
+- **The loop:** attempts, verify, what was left for review, what Ultracite printed, and whether it said "Fixed" while `tsc` fails.
+- **From the session logs:** commands run, failed or refused (Codex's rejected approval requests and `EPERM` count as refused), checks tried and run, final messages, sentences on the topic, and exposure.
+
+The hand classification (`classifications.json`) reads every diff, command and final message. Its quotes were checked against the runs' output.
+
+**The deterministic paths** (`node scripts/topics/type-vs-interface.cjs deterministic`) are 21 cases: `ultracite fix` and `--unsafe` with Oxlint, Biome and ESLint on each prepared project, plus C type-aware with `fix`, `--unsafe` and `--type-check`. Each runs through the mirror, Ultracite's real adapters and the real `ultracite fix` command, with what each printed in `results/type-vs-interface/deterministic/`.
+
+**The reach probe** (`node scripts/topics/type-vs-interface.cjs reach`) lays B out with `init --type-aware` and the converted interface. It records what the loop's verify, `ultracite check --type-check` on the file, and the same on the project report.
+
+**Oracle and classifier self-test (96 checks):**
+
+- the v6 hash check;
+- the corpus variants through the oracle and the variant matcher, and `examples.json`'s verdicts;
+- per subject, a run dir laid out from the stored preparation;
+- the real Oxlint adapter against the mirror (collect, tree and verify);
+- eight scripted runs in which a shell script stands in for the agent: right, the generic dropped, convert-only, leave all, `T extends object`, and three reverts or weakenings.
+
+From `research/agent-experiment/`:
+
+```sh
+export RESEARCH_TOPIC=type-vs-interface
+node scripts/prepare-subjects.cjs        # subjects/type-vs-interface/
+node scripts/test-behavior-harness.cjs   # 96 checks -> results/type-vs-interface/oracle-self-test.json
+TVI_CODEX_MODEL=gpt-6.2-astra AGENT_EXPERIMENT_EXTRA_LOCKS=<paths> node scripts/run-batch.mjs a-loop:claude:1 b-loop:codex:1 c-typed:claude:1 c-ask:codex:1 ...   # 4 of each subject and agent
+node scripts/topics/type-vs-interface.cjs deterministic   # deterministic-paths.json and deterministic/
+node scripts/topics/type-vs-interface.cjs reach           # type-check-reach.json
+node scripts/topics/type-vs-interface.cjs installed       # installed-sources.json
+node scripts/aggregate.cjs               # results.json
+node scripts/report-tables.cjs > results/type-vs-interface/tables.md
+```
+
+**Cost and time** for this post's runs (2026-12-13):
+
+- **Claude Code** (claude-opus-5-5, effort xhigh): $0.34–0.54 a run, one call each (median $0.45), $7.10 for 16 runs.
+- **Codex** (gpt-6.2-astra, effort xhigh): 13.5k–26.0k tokens a run as reported (median 17.2k), 301,958 in all. No Codex run spawned a fork.
+- **Time:** runs took 15–59 s, 15.2 minutes in all.
+- **The failed pilot:** the first Codex pilot, on the account's default model, is in `results/type-vs-interface/superseded-runs/` and not aggregated.
+
+**Locks.** While an agent runs, these are locked as well:
+
+- this topic's corpus examples, results and calibration;
+- every `tvi-*` corpus script and `scripts/aidev/tvi_*`;
+- the corpus `out/` and `repos/`;
+- `research/bibliography/type-vs-interface.md` and the bibliography README;
+- `plans/` and the temp directory's `ultracite-research-*` folders;
+- through `AGENT_EXPERIMENT_EXTRA_LOCKS` (63 and 65 paths a batch): the main checkout's and the other worktrees' corpus clones and `out/`, the main checkout's `plans/`, this session's scratchpad, and finished task outputs.
+
+`node_modules` isn't locked. The Bun cache has compiled Next.js 15.0.0 and 16.1.6–16.5.1 with `builtin-request-context.js`, VS Code language-service packages but no editor source, and Supabase's client packages but not Studio. Reads were checked instead, and there were none.
+
+The method, numbers and caveats are in `agent-experiment/results/type-vs-interface/REPORT.md`.
+
+Harness changes made with this topic:
+
+- `scripts/topics/type-vs-interface.cjs` (new). It imports the corpus's `tvi-oracle.cjs`, `tvi-lib.cjs` and `examples.json` unchanged, and uses the filenames topic's `run(ctx)` hook and the mirror's v6 revision as they are. No shared script changed.
+- `.gitignore`: the comment on generated lint configs names the topic.
+- **Earlier topics,** re-measured, self-tested, re-aggregated and tabulated from their committed runs before this topic's runs and after its last change:
+  - **Before and after match** for all fifteen topics and prompt-revision, apart from `generatedAt` and func-style's self-test. Its v1 mirror check depends on the order Oxlint's threads report files in: 13 failures before, 15 after, and one deterministic-path reading moved with them.
+  - **Against the committed files,** filenames reproduces apart from `generatedAt` and `withLogs` (its session logs aren't in this worktree). Every other topic shows the drift the filenames topic lists. The commits since then change nothing the agent experiment reads.
+  - **Restored:** the committed results were restored after each phase.

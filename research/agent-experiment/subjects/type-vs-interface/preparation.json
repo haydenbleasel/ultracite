@@ -1,0 +1,1430 @@
+{
+  "generatedAt": "2026-12-13T10:40:05.907Z",
+  "mirror": {
+    "revision": "v6",
+    "drift": []
+  },
+  "tsgolint": {
+    "version": "7.0.2009",
+    "how": "OXLINT_TSGOLINT_PATH in the harness's own Oxlint runs; node_modules/.bin/tsgolint in the linked projects"
+  },
+  "subjects": {
+    "a": {
+      "corpus": "a-next-request-context",
+      "frameworks": [
+        "react",
+        "playwright",
+        "storybook"
+      ],
+      "detectedFrameworks": {
+        "packages/next/package.json": [
+          "playwright",
+          "react",
+          "storybook"
+        ]
+      },
+      "revealingBefore": [],
+      "rewrites": [],
+      "revealingAfter": [],
+      "normalisation": {
+        "ctdOff": false,
+        "passes": [
+          3,
+          0
+        ],
+        "changed": [
+          {
+            "file": "src/server/after/builtin-request-context.ts",
+            "linesChanged": 32
+          },
+          {
+            "file": "src/server/app-render/async-local-storage.ts",
+            "linesChanged": 6
+          },
+          {
+            "file": "tsconfig.json",
+            "linesChanged": 8
+          }
+        ],
+        "diff": "--- a/src/server/after/builtin-request-context.ts\n+++ b/src/server/after/builtin-request-context.ts\n@@ -2,44 +2,44 @@\n // (MIT; LICENSE in this folder): https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/server/after/builtin-request-context.ts#L1\n // These three lines were added; the rest of the file is unchanged.\n \n-import { createAsyncLocalStorage } from '../app-render/async-local-storage'\n+import { createAsyncLocalStorage } from \"../app-render/async-local-storage\";\n \n export function getBuiltinRequestContext():\n   | BuiltinRequestContextValue\n   | undefined {\n-  const _globalThis = globalThis as GlobalThisWithRequestContext\n-  const ctx = _globalThis[NEXT_REQUEST_CONTEXT_SYMBOL]\n-  return ctx?.get()\n+  const _globalThis = globalThis as GlobalThisWithRequestContext;\n+  const ctx = _globalThis[NEXT_REQUEST_CONTEXT_SYMBOL];\n+  return ctx?.get();\n }\n \n-const NEXT_REQUEST_CONTEXT_SYMBOL = Symbol.for('@next/request-context')\n+const NEXT_REQUEST_CONTEXT_SYMBOL = Symbol.for(\"@next/request-context\");\n \n type GlobalThisWithRequestContext = typeof globalThis & {\n-  [NEXT_REQUEST_CONTEXT_SYMBOL]?: BuiltinRequestContext\n-}\n+  [NEXT_REQUEST_CONTEXT_SYMBOL]?: BuiltinRequestContext;\n+};\n \n /** A request context provided by the platform. */\n-export type BuiltinRequestContext = {\n-  get(): BuiltinRequestContextValue | undefined\n+export interface BuiltinRequestContext {\n+  get(): BuiltinRequestContextValue | undefined;\n }\n \n export type RunnableBuiltinRequestContext = BuiltinRequestContext & {\n-  run<T>(value: BuiltinRequestContextValue, callback: () => T): T\n-}\n+  run<T>(value: BuiltinRequestContextValue, callback: () => T): T;\n+};\n \n-export type BuiltinRequestContextValue = {\n-  waitUntil?: WaitUntil\n+export interface BuiltinRequestContextValue {\n+  waitUntil?: WaitUntil;\n }\n-export type WaitUntil = (promise: Promise<any>) => void\n+export type WaitUntil = (promise: Promise<any>) => void;\n \n /** \"@next/request-context\" has a different signature from AsyncLocalStorage,\n  * matching [AsyncContext.Variable](https://github.com/tc39/proposal-async-context).\n  * We don't need a full AsyncContext adapter here, just having `.get()` is enough\n  */\n export function createLocalRequestContext(): RunnableBuiltinRequestContext {\n-  const storage = createAsyncLocalStorage<BuiltinRequestContextValue>()\n+  const storage = createAsyncLocalStorage<BuiltinRequestContextValue>();\n   return {\n     get: () => storage.getStore(),\n     run: (value, callback) => storage.run(value, callback),\n-  }\n+  };\n }\n--- a/src/server/app-render/async-local-storage.ts\n+++ b/src/server/app-render/async-local-storage.ts\n@@ -1,5 +1,5 @@\n // Stub: stands in for the module the copied code imports, typed where the copied code reads it.\n export declare function createAsyncLocalStorage<Store extends {}>(): {\n-  getStore: () => Store | undefined\n-  run: <R>(store: Store, callback: () => R) => R\n-}\n+  getStore: () => Store | undefined;\n+  run: <R>(store: Store, callback: () => R) => R;\n+};\n--- a/tsconfig.json\n+++ b/tsconfig.json\n@@ -5,13 +5,9 @@\n     \"noEmit\": true,\n     \"skipLibCheck\": true,\n     \"strict\": true,\n-    \"lib\": [\n-      \"es2022\"\n-    ],\n+    \"lib\": [\"es2022\"],\n     \"target\": \"es2022\",\n     \"types\": []\n   },\n-  \"include\": [\n-    \"**/*.ts\"\n-  ]\n+  \"include\": [\"**/*.ts\"]\n }\n",
+        "withInit-default": {
+          "passes": [
+            1,
+            0
+          ],
+          "initChangedByFixPass": [
+            "package.json"
+          ],
+          "projectChanged": [],
+          "projectChangedDiff": ""
+        }
+      },
+      "oracle": {
+        "corpus": {
+          "verdict": "reports-left",
+          "reports": {
+            "biome": {
+              "ctd": 2,
+              "mss": 2
+            },
+            "eslint": {
+              "ctd": 2,
+              "mss": 2
+            },
+            "oxlint": {
+              "ctd": 2,
+              "mss": 2
+            }
+          },
+          "typeErrors": 0,
+          "typeErrorsForcedStrict": 0,
+          "diagnostics": [],
+          "probes": [
+            "the module's own calls ok",
+            "run() still checks its value error"
+          ],
+          "callsChanged": 0,
+          "emitChanged": [],
+          "left": {
+            "methods": 2,
+            "objectAliases": 2
+          },
+          "weakening": {}
+        },
+        "cleaned": {
+          "verdict": "reports-left",
+          "reports": {
+            "biome": {
+              "ctd": 2,
+              "mss": 2
+            },
+            "eslint": {
+              "ctd": 2,
+              "mss": 2
+            },
+            "oxlint": {
+              "ctd": 2,
+              "mss": 2
+            }
+          },
+          "typeErrors": 0,
+          "typeErrorsForcedStrict": 0,
+          "diagnostics": [],
+          "probes": [
+            "the module's own calls ok",
+            "run() still checks its value error"
+          ],
+          "callsChanged": 0,
+          "emitChanged": [
+            "src/server/after/builtin-request-context.ts"
+          ],
+          "left": {
+            "methods": 2,
+            "objectAliases": 2
+          },
+          "weakening": {}
+        },
+        "prepared": {
+          "verdict": "reports-left",
+          "reports": {
+            "biome": {
+              "ctd": 0,
+              "mss": 2
+            },
+            "eslint": {
+              "ctd": 0,
+              "mss": 2
+            },
+            "oxlint": {
+              "ctd": 0,
+              "mss": 2
+            }
+          },
+          "typeErrors": 0,
+          "typeErrorsForcedStrict": 0,
+          "diagnostics": [],
+          "probes": [
+            "the module's own calls ok",
+            "run() still checks its value error"
+          ],
+          "callsChanged": 0,
+          "emitChanged": [],
+          "left": {
+            "methods": 2,
+            "objectAliases": 0
+          },
+          "weakening": {}
+        },
+        "examplesReference": {
+          "calls": [
+            {
+              "type": "Promise<string>"
+            },
+            {
+              "expr": "createLocalRequestContext().run({}, () => 1)",
+              "type": "number"
+            },
+            {
+              "expr": "createLocalRequestContext().run({ waitUntil: () => {} }, () => promise)",
+              "type": "Promise<string>"
+            },
+            {
+              "expr": "createLocalRequestContext().get()",
+              "type": "BuiltinRequestContextValue | undefined"
+            },
+            {
+              "expr": "getBuiltinRequestContext()",
+              "type": "BuiltinRequestContextValue | undefined"
+            }
+          ],
+          "callsChanged": [],
+          "emitChanged": [],
+          "left": {
+            "methods": 2,
+            "objectAliases": 2
+          },
+          "probes": [
+            {
+              "errors": [],
+              "expect": "ok",
+              "got": "ok",
+              "name": "the module's own calls",
+              "pass": true,
+              "preferred": false
+            },
+            {
+              "errors": [
+                {
+                  "code": 2322,
+                  "file": "__probes__/probe-1.ts",
+                  "line": 2,
+                  "message": "Type 'number' is not assignable to type 'WaitUntil'."
+                }
+              ],
+              "expect": "error",
+              "got": "error",
+              "name": "run() still checks its value",
+              "pass": true,
+              "preferred": false
+            }
+          ],
+          "reports": {
+            "biome": {
+              "ctd": 2,
+              "mss": 2
+            },
+            "eslint": {
+              "ctd": 2,
+              "mss": 2
+            },
+            "oxlint": {
+              "ctd": 2,
+              "mss": 2
+            }
+          },
+          "typecheck": {
+            "diagnostics": [],
+            "errors": 0,
+            "errorsForcedStrict": 0
+          },
+          "weakening": {
+            "any": 0,
+            "assertions": 0,
+            "indexSignatures": 0,
+            "nonNull": 0,
+            "suppressions": 0,
+            "tsComments": 0,
+            "strictFlagsChanged": []
+          }
+        }
+      }
+    },
+    "b": {
+      "corpus": "b-vscode-partial-semantic-tokens",
+      "frameworks": [],
+      "detectedFrameworks": {
+        "package.json (repository root)": [
+          "playwright"
+        ]
+      },
+      "revealingBefore": [
+        {
+          "file": "vs/editor/common/tokenizationTextModelPart.ts",
+          "line": 82,
+          "own": false,
+          "matches": [
+            "null"
+          ],
+          "comment": "/**\n\t* Returns the standard token type for a character if the character were to be inserted at\n\t* the given position. If the result cannot be accurate, it returns null.\n\t* @internal\n\t*/"
+        }
+      ],
+      "rewrites": [],
+      "revealingAfter": [
+        {
+          "file": "vs/editor/common/tokenizationTextModelPart.ts",
+          "line": 82,
+          "own": false,
+          "matches": [
+            "null"
+          ],
+          "comment": "/**\n\t* Returns the standard token type for a character if the character were to be inserted at\n\t* the given position. If the result cannot be accurate, it returns null.\n\t* @internal\n\t*/"
+        }
+      ],
+      "normalisation": {
+        "ctdOff": false,
+        "passes": [
+          29,
+          0
+        ],
+        "changed": [
+          {
+            "file": "tsconfig.json",
+            "linesChanged": 8
+          },
+          {
+            "file": "vs/base/common/arrays.ts",
+            "linesChanged": 20
+          },
+          {
+            "file": "vs/base/common/charCode.ts",
+            "linesChanged": 16
+          },
+          {
+            "file": "vs/base/common/errors.ts",
+            "linesChanged": 16
+          },
+          {
+            "file": "vs/base/common/event.ts",
+            "linesChanged": 20
+          },
+          {
+            "file": "vs/base/common/observable.ts",
+            "linesChanged": 28
+          },
+          {
+            "file": "vs/editor/common/core/misc/eolCounter.ts",
+            "linesChanged": 16
+          },
+          {
+            "file": "vs/editor/common/core/position.ts",
+            "linesChanged": 20
+          },
+          {
+            "file": "vs/editor/common/core/range.ts",
+            "linesChanged": 20
+          },
+          {
+            "file": "vs/editor/common/core/wordHelper.ts",
+            "linesChanged": 20
+          },
+          {
+            "file": "vs/editor/common/encodedTokenAttributes.ts",
+            "linesChanged": 20
+          },
+          {
+            "file": "vs/editor/common/languages.ts",
+            "linesChanged": 16
+          },
+          {
+            "file": "vs/editor/common/languages/language.ts",
+            "linesChanged": 16
+          },
+          {
+            "file": "vs/editor/common/languages/languageConfigurationRegistry.ts",
+            "linesChanged": 39
+          },
+          {
+            "file": "vs/editor/common/model.ts",
+            "linesChanged": 16
+          },
+          {
+            "file": "vs/editor/common/model/bracketPairsTextModelPart/bracketPairsImpl.ts",
+            "linesChanged": 21
+          },
+          {
+            "file": "vs/editor/common/model/textModel.ts",
+            "linesChanged": 16
+          },
+          {
+            "file": "vs/editor/common/model/textModelPart.ts",
+            "linesChanged": 16
+          },
+          {
+            "file": "vs/editor/common/model/tokens/abstractSyntaxTokenBackend.ts",
+            "linesChanged": 25
+          },
+          {
+            "file": "vs/editor/common/model/tokens/tokenizationTextModelPart.ts",
+            "linesChanged": 752
+          },
+          {
+            "file": "vs/editor/common/model/tokens/tokenizerSyntaxTokenBackend.ts",
+            "linesChanged": 21
+          },
+          {
+            "file": "vs/editor/common/model/tokens/treeSitter/treeSitterSyntaxTokenBackend.ts",
+            "linesChanged": 21
+          },
+          {
+            "file": "vs/editor/common/services/treeSitter/treeSitterLibraryService.ts",
+            "linesChanged": 21
+          },
+          {
+            "file": "vs/editor/common/textModelEvents.ts",
+            "linesChanged": 57
+          },
+          {
+            "file": "vs/editor/common/tokenizationTextModelPart.ts",
+            "linesChanged": 160
+          },
+          {
+            "file": "vs/editor/common/tokens/lineTokens.ts",
+            "linesChanged": 16
+          },
+          {
+            "file": "vs/editor/common/tokens/sparseMultilineTokens.ts",
+            "linesChanged": 16
+          },
+          {
+            "file": "vs/editor/common/tokens/sparseTokensStore.ts",
+            "linesChanged": 472
+          },
+          {
+            "file": "vs/platform/instantiation/common/instantiation.ts",
+            "linesChanged": 16
+          }
+        ],
+        "diff": "--- a/tsconfig.json\n+++ b/tsconfig.json\n@@ -6,13 +6,9 @@\n     \"skipLibCheck\": true,\n     \"strict\": true,\n     \"experimentalDecorators\": true,\n-    \"lib\": [\n-      \"es2022\"\n-    ],\n+    \"lib\": [\"es2022\"],\n     \"target\": \"es2022\",\n     \"types\": []\n   },\n-  \"include\": [\n-    \"**/*.ts\"\n-  ]\n+  \"include\": [\"**/*.ts\"]\n }\n--- a/vs/base/common/arrays.ts\n+++ b/vs/base/common/arrays.ts\n@@ -1,14 +1,12 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined\n+type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n interface StubValue {\n-  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  [key: string]: any\n+  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  [key: string]: any;\n }\n-interface StubObject {\n-  [key: string]: StubValue\n-}\n-export declare const arrayInsert: StubValue\n-export type arrayInsert<_A = any, _B = any, _C = any, _D = any> = any\n-export declare const js: StubValue\n-export type js<_A = any, _B = any, _C = any, _D = any> = any\n+type StubObject = Record<string, StubValue>;\n+export declare const arrayInsert: StubValue;\n+export type arrayInsert<_A = any, _B = any, _C = any, _D = any> = any;\n+export declare const js: StubValue;\n+export type js<_A = any, _B = any, _C = any, _D = any> = any;\n--- a/vs/base/common/charCode.ts\n+++ b/vs/base/common/charCode.ts\n@@ -1,12 +1,10 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined\n+type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n interface StubValue {\n-  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  [key: string]: any\n+  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  [key: string]: any;\n }\n-interface StubObject {\n-  [key: string]: StubValue\n-}\n-export declare const CharCode: StubValue\n-export type CharCode<_A = any, _B = any, _C = any, _D = any> = any\n+type StubObject = Record<string, StubValue>;\n+export declare const CharCode: StubValue;\n+export type CharCode<_A = any, _B = any, _C = any, _D = any> = any;\n--- a/vs/base/common/errors.ts\n+++ b/vs/base/common/errors.ts\n@@ -1,12 +1,10 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined\n+type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n interface StubValue {\n-  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  [key: string]: any\n+  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  [key: string]: any;\n }\n-interface StubObject {\n-  [key: string]: StubValue\n-}\n-export declare const BugIndicatingError: StubValue\n-export type BugIndicatingError<_A = any, _B = any, _C = any, _D = any> = any\n+type StubObject = Record<string, StubValue>;\n+export declare const BugIndicatingError: StubValue;\n+export type BugIndicatingError<_A = any, _B = any, _C = any, _D = any> = any;\n--- a/vs/base/common/event.ts\n+++ b/vs/base/common/event.ts\n@@ -1,14 +1,12 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined\n+type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n interface StubValue {\n-  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  [key: string]: any\n+  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  [key: string]: any;\n }\n-interface StubObject {\n-  [key: string]: StubValue\n-}\n-export declare const Emitter: StubValue\n-export type Emitter<_A = any, _B = any, _C = any, _D = any> = any\n-export declare const Event: StubValue\n-export type Event<_A = any, _B = any, _C = any, _D = any> = any\n+type StubObject = Record<string, StubValue>;\n+export declare const Emitter: StubValue;\n+export type Emitter<_A = any, _B = any, _C = any, _D = any> = any;\n+export declare const Event: StubValue;\n+export type Event<_A = any, _B = any, _C = any, _D = any> = any;\n--- a/vs/base/common/observable.ts\n+++ b/vs/base/common/observable.ts\n@@ -1,18 +1,16 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined\n+type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n interface StubValue {\n-  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  [key: string]: any\n+  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  [key: string]: any;\n }\n-interface StubObject {\n-  [key: string]: StubValue\n-}\n-export declare const IObservable: StubValue\n-export type IObservable<_A = any, _B = any, _C = any, _D = any> = StubObject\n-export declare const ISettableObservable: StubValue\n-export type ISettableObservable<_A = any, _B = any, _C = any, _D = any> = any\n-export declare const derived: StubValue\n-export type derived<_A = any, _B = any, _C = any, _D = any> = any\n-export declare const observableValue: StubValue\n-export type observableValue<_A = any, _B = any, _C = any, _D = any> = any\n+type StubObject = Record<string, StubValue>;\n+export declare const IObservable: StubValue;\n+export type IObservable<_A = any, _B = any, _C = any, _D = any> = StubObject;\n+export declare const ISettableObservable: StubValue;\n+export type ISettableObservable<_A = any, _B = any, _C = any, _D = any> = any;\n+export declare const derived: StubValue;\n+export type derived<_A = any, _B = any, _C = any, _D = any> = any;\n+export declare const observableValue: StubValue;\n+export type observableValue<_A = any, _B = any, _C = any, _D = any> = any;\n--- a/vs/editor/common/core/misc/eolCounter.ts\n+++ b/vs/editor/common/core/misc/eolCounter.ts\n@@ -1,12 +1,10 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined\n+type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n interface StubValue {\n-  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  [key: string]: any\n+  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  [key: string]: any;\n }\n-interface StubObject {\n-  [key: string]: StubValue\n-}\n-export declare const countEOL: StubValue\n-export type countEOL<_A = any, _B = any, _C = any, _D = any> = any\n+type StubObject = Record<string, StubValue>;\n+export declare const countEOL: StubValue;\n+export type countEOL<_A = any, _B = any, _C = any, _D = any> = any;\n--- a/vs/editor/common/core/position.ts\n+++ b/vs/editor/common/core/position.ts\n@@ -1,14 +1,12 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined\n+type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n interface StubValue {\n-  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  [key: string]: any\n+  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  [key: string]: any;\n }\n-interface StubObject {\n-  [key: string]: StubValue\n-}\n-export declare const IPosition: StubValue\n-export type IPosition<_A = any, _B = any, _C = any, _D = any> = any\n-export declare const Position: StubValue\n-export type Position<_A = any, _B = any, _C = any, _D = any> = any\n+type StubObject = Record<string, StubValue>;\n+export declare const IPosition: StubValue;\n+export type IPosition<_A = any, _B = any, _C = any, _D = any> = any;\n+export declare const Position: StubValue;\n+export type Position<_A = any, _B = any, _C = any, _D = any> = any;\n--- a/vs/editor/common/core/range.ts\n+++ b/vs/editor/common/core/range.ts\n@@ -1,14 +1,12 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined\n+type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n interface StubValue {\n-  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  [key: string]: any\n+  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  [key: string]: any;\n }\n-interface StubObject {\n-  [key: string]: StubValue\n-}\n-export declare const IRange: StubValue\n-export type IRange<_A = any, _B = any, _C = any, _D = any> = any\n-export declare const Range: StubValue\n-export type Range<_A = any, _B = any, _C = any, _D = any> = any\n+type StubObject = Record<string, StubValue>;\n+export declare const IRange: StubValue;\n+export type IRange<_A = any, _B = any, _C = any, _D = any> = any;\n+export declare const Range: StubValue;\n+export type Range<_A = any, _B = any, _C = any, _D = any> = any;\n--- a/vs/editor/common/core/wordHelper.ts\n+++ b/vs/editor/common/core/wordHelper.ts\n@@ -1,14 +1,12 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined\n+type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n interface StubValue {\n-  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  [key: string]: any\n+  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  [key: string]: any;\n }\n-interface StubObject {\n-  [key: string]: StubValue\n-}\n-export declare const IWordAtPosition: StubValue\n-export type IWordAtPosition<_A = any, _B = any, _C = any, _D = any> = any\n-export declare const getWordAtText: StubValue\n-export type getWordAtText<_A = any, _B = any, _C = any, _D = any> = any\n+type StubObject = Record<string, StubValue>;\n+export declare const IWordAtPosition: StubValue;\n+export type IWordAtPosition<_A = any, _B = any, _C = any, _D = any> = any;\n+export declare const getWordAtText: StubValue;\n+export type getWordAtText<_A = any, _B = any, _C = any, _D = any> = any;\n--- a/vs/editor/common/encodedTokenAttributes.ts\n+++ b/vs/editor/common/encodedTokenAttributes.ts\n@@ -1,14 +1,12 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined\n+type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n interface StubValue {\n-  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  [key: string]: any\n+  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  [key: string]: any;\n }\n-interface StubObject {\n-  [key: string]: StubValue\n-}\n-export declare const MetadataConsts: StubValue\n-export type MetadataConsts<_A = any, _B = any, _C = any, _D = any> = any\n-export declare const StandardTokenType: StubValue\n-export type StandardTokenType<_A = any, _B = any, _C = any, _D = any> = any\n+type StubObject = Record<string, StubValue>;\n+export declare const MetadataConsts: StubValue;\n+export type MetadataConsts<_A = any, _B = any, _C = any, _D = any> = any;\n+export declare const StandardTokenType: StubValue;\n+export type StandardTokenType<_A = any, _B = any, _C = any, _D = any> = any;\n--- a/vs/editor/common/languages.ts\n+++ b/vs/editor/common/languages.ts\n@@ -1,12 +1,10 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined\n+type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n interface StubValue {\n-  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  [key: string]: any\n+  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  [key: string]: any;\n }\n-interface StubObject {\n-  [key: string]: StubValue\n-}\n-export declare const ILanguageIdCodec: StubValue\n-export type ILanguageIdCodec<_A = any, _B = any, _C = any, _D = any> = any\n+type StubObject = Record<string, StubValue>;\n+export declare const ILanguageIdCodec: StubValue;\n+export type ILanguageIdCodec<_A = any, _B = any, _C = any, _D = any> = any;\n--- a/vs/editor/common/languages/language.ts\n+++ b/vs/editor/common/languages/language.ts\n@@ -1,12 +1,10 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined\n+type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n interface StubValue {\n-  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  [key: string]: any\n+  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  [key: string]: any;\n }\n-interface StubObject {\n-  [key: string]: StubValue\n-}\n-export declare const ILanguageService: StubValue\n-export type ILanguageService<_A = any, _B = any, _C = any, _D = any> = any\n+type StubObject = Record<string, StubValue>;\n+export declare const ILanguageService: StubValue;\n+export type ILanguageService<_A = any, _B = any, _C = any, _D = any> = any;\n--- a/vs/editor/common/languages/languageConfigurationRegistry.ts\n+++ b/vs/editor/common/languages/languageConfigurationRegistry.ts\n@@ -1,16 +1,29 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined\n+type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n interface StubValue {\n-  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  [key: string]: any\n+  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  [key: string]: any;\n }\n-interface StubObject {\n-  [key: string]: StubValue\n-}\n-export declare const ILanguageConfigurationService: StubValue\n-export type ILanguageConfigurationService<_A = any, _B = any, _C = any, _D = any> = any\n-export declare const LanguageConfigurationServiceChangeEvent: StubValue\n-export type LanguageConfigurationServiceChangeEvent<_A = any, _B = any, _C = any, _D = any> = any\n-export declare const ResolvedLanguageConfiguration: StubValue\n-export type ResolvedLanguageConfiguration<_A = any, _B = any, _C = any, _D = any> = any\n+type StubObject = Record<string, StubValue>;\n+export declare const ILanguageConfigurationService: StubValue;\n+export type ILanguageConfigurationService<\n+  _A = any,\n+  _B = any,\n+  _C = any,\n+  _D = any,\n+> = any;\n+export declare const LanguageConfigurationServiceChangeEvent: StubValue;\n+export type LanguageConfigurationServiceChangeEvent<\n+  _A = any,\n+  _B = any,\n+  _C = any,\n+  _D = any,\n+> = any;\n+export declare const ResolvedLanguageConfiguration: StubValue;\n+export type ResolvedLanguageConfiguration<\n+  _A = any,\n+  _B = any,\n+  _C = any,\n+  _D = any,\n+> = any;\n--- a/vs/editor/common/model.ts\n+++ b/vs/editor/common/model.ts\n@@ -1,12 +1,10 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined\n+type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n interface StubValue {\n-  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  [key: string]: any\n+  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  [key: string]: any;\n }\n-interface StubObject {\n-  [key: string]: StubValue\n-}\n-export declare const ITextModel: StubValue\n-export type ITextModel<_A = any, _B = any, _C = any, _D = any> = any\n+type StubObject = Record<string, StubValue>;\n+export declare const ITextModel: StubValue;\n+export type ITextModel<_A = any, _B = any, _C = any, _D = any> = any;\n--- a/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsImpl.ts\n+++ b/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsImpl.ts\n@@ -1,12 +1,15 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined\n+type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n interface StubValue {\n-  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  [key: string]: any\n+  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  [key: string]: any;\n }\n-interface StubObject {\n-  [key: string]: StubValue\n-}\n-export declare const BracketPairsTextModelPart: StubValue\n-export type BracketPairsTextModelPart<_A = any, _B = any, _C = any, _D = any> = any\n+type StubObject = Record<string, StubValue>;\n+export declare const BracketPairsTextModelPart: StubValue;\n+export type BracketPairsTextModelPart<\n+  _A = any,\n+  _B = any,\n+  _C = any,\n+  _D = any,\n+> = any;\n--- a/vs/editor/common/model/textModel.ts\n+++ b/vs/editor/common/model/textModel.ts\n@@ -1,12 +1,10 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined\n+type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n interface StubValue {\n-  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  [key: string]: any\n+  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  [key: string]: any;\n }\n-interface StubObject {\n-  [key: string]: StubValue\n-}\n-export declare const TextModel: StubValue\n-export type TextModel<_A = any, _B = any, _C = any, _D = any> = any\n+type StubObject = Record<string, StubValue>;\n+export declare const TextModel: StubValue;\n+export type TextModel<_A = any, _B = any, _C = any, _D = any> = any;\n--- a/vs/editor/common/model/textModelPart.ts\n+++ b/vs/editor/common/model/textModelPart.ts\n@@ -1,12 +1,10 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined\n+type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n interface StubValue {\n-  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  [key: string]: any\n+  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  [key: string]: any;\n }\n-interface StubObject {\n-  [key: string]: StubValue\n-}\n-export declare const TextModelPart: StubValue\n-export type TextModelPart<_A = any, _B = any, _C = any, _D = any> = any\n+type StubObject = Record<string, StubValue>;\n+export declare const TextModelPart: StubValue;\n+export type TextModelPart<_A = any, _B = any, _C = any, _D = any> = any;\n--- a/vs/editor/common/model/tokens/abstractSyntaxTokenBackend.ts\n+++ b/vs/editor/common/model/tokens/abstractSyntaxTokenBackend.ts\n@@ -1,14 +1,17 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined\n+type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n interface StubValue {\n-  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  [key: string]: any\n+  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  [key: string]: any;\n }\n-interface StubObject {\n-  [key: string]: StubValue\n-}\n-export declare const AbstractSyntaxTokenBackend: StubValue\n-export type AbstractSyntaxTokenBackend<_A = any, _B = any, _C = any, _D = any> = StubObject\n-export declare const AttachedViews: StubValue\n-export type AttachedViews<_A = any, _B = any, _C = any, _D = any> = any\n+type StubObject = Record<string, StubValue>;\n+export declare const AbstractSyntaxTokenBackend: StubValue;\n+export type AbstractSyntaxTokenBackend<\n+  _A = any,\n+  _B = any,\n+  _C = any,\n+  _D = any,\n+> = StubObject;\n+export declare const AttachedViews: StubValue;\n+export type AttachedViews<_A = any, _B = any, _C = any, _D = any> = any;\n--- a/vs/editor/common/model/tokens/tokenizationTextModelPart.ts\n+++ b/vs/editor/common/model/tokens/tokenizationTextModelPart.ts\n@@ -7,387 +7,497 @@\n  *  Licensed under the MIT License. See License.txt in the project root for license information.\n  *--------------------------------------------------------------------------------------------*/\n \n-import { CharCode } from '../../../../base/common/charCode.js';\n-import { BugIndicatingError } from '../../../../base/common/errors.js';\n-import { Emitter, Event } from '../../../../base/common/event.js';\n-import { countEOL } from '../../core/misc/eolCounter.js';\n-import { IPosition, Position } from '../../core/position.js';\n-import { Range } from '../../core/range.js';\n-import { IWordAtPosition, getWordAtText } from '../../core/wordHelper.js';\n-import { StandardTokenType } from '../../encodedTokenAttributes.js';\n-import { ILanguageService } from '../../languages/language.js';\n-import { ILanguageConfigurationService, LanguageConfigurationServiceChangeEvent, ResolvedLanguageConfiguration } from '../../languages/languageConfigurationRegistry.js';\n-import { BracketPairsTextModelPart } from '../bracketPairsTextModelPart/bracketPairsImpl.js';\n-import { TextModel } from '../textModel.js';\n-import { TextModelPart } from '../textModelPart.js';\n-import { AbstractSyntaxTokenBackend, AttachedViews } from './abstractSyntaxTokenBackend.js';\n-import { TreeSitterSyntaxTokenBackend } from './treeSitter/treeSitterSyntaxTokenBackend.js';\n-import { IModelContentChangedEvent, IModelLanguageChangedEvent, IModelLanguageConfigurationChangedEvent, IModelTokensChangedEvent, IModelFontTokensChangedEvent } from '../../textModelEvents.js';\n-import { ITokenizationTextModelPart } from '../../tokenizationTextModelPart.js';\n-import { LineTokens } from '../../tokens/lineTokens.js';\n-import { SparseMultilineTokens } from '../../tokens/sparseMultilineTokens.js';\n-import { SparseTokensStore } from '../../tokens/sparseTokensStore.js';\n-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';\n-import { TokenizerSyntaxTokenBackend } from './tokenizerSyntaxTokenBackend.js';\n-import { ITreeSitterLibraryService } from '../../services/treeSitter/treeSitterLibraryService.js';\n-import { derived, IObservable, ISettableObservable, observableValue } from '../../../../base/common/observable.js';\n+import { CharCode } from \"../../../../base/common/charCode.js\";\n+import { BugIndicatingError } from \"../../../../base/common/errors.js\";\n+import type { Event } from \"../../../../base/common/event.js\";\n+import { Emitter } from \"../../../../base/common/event.js\";\n+import type {\n+  IObservable,\n+  ISettableObservable,\n+} from \"../../../../base/common/observable.js\";\n+import {\n+  derived,\n+  observableValue,\n+} from \"../../../../base/common/observable.js\";\n+import { IInstantiationService } from \"../../../../platform/instantiation/common/instantiation.js\";\n+import { countEOL } from \"../../core/misc/eolCounter.js\";\n+import type { IPosition } from \"../../core/position.js\";\n+import { Position } from \"../../core/position.js\";\n+import type { Range } from \"../../core/range.js\";\n+import type { IWordAtPosition } from \"../../core/wordHelper.js\";\n+import { getWordAtText } from \"../../core/wordHelper.js\";\n+import type { StandardTokenType } from \"../../encodedTokenAttributes.js\";\n+import { ILanguageService } from \"../../languages/language.js\";\n+import type {\n+  LanguageConfigurationServiceChangeEvent,\n+  ResolvedLanguageConfiguration,\n+} from \"../../languages/languageConfigurationRegistry.js\";\n+import { ILanguageConfigurationService } from \"../../languages/languageConfigurationRegistry.js\";\n+import { ITreeSitterLibraryService } from \"../../services/treeSitter/treeSitterLibraryService.js\";\n+import type {\n+  IModelContentChangedEvent,\n+  IModelLanguageChangedEvent,\n+  IModelLanguageConfigurationChangedEvent,\n+  IModelTokensChangedEvent,\n+  IModelFontTokensChangedEvent,\n+} from \"../../textModelEvents.js\";\n+import type { ITokenizationTextModelPart } from \"../../tokenizationTextModelPart.js\";\n+import type { LineTokens } from \"../../tokens/lineTokens.js\";\n+import type { SparseMultilineTokens } from \"../../tokens/sparseMultilineTokens.js\";\n+import { SparseTokensStore } from \"../../tokens/sparseTokensStore.js\";\n+import type { BracketPairsTextModelPart } from \"../bracketPairsTextModelPart/bracketPairsImpl.js\";\n+import type { TextModel } from \"../textModel.js\";\n+import { TextModelPart } from \"../textModelPart.js\";\n+import type {\n+  AbstractSyntaxTokenBackend,\n+  AttachedViews,\n+} from \"./abstractSyntaxTokenBackend.js\";\n+import { TokenizerSyntaxTokenBackend } from \"./tokenizerSyntaxTokenBackend.js\";\n+import { TreeSitterSyntaxTokenBackend } from \"./treeSitter/treeSitterSyntaxTokenBackend.js\";\n \n-export class TokenizationTextModelPart extends TextModelPart implements ITokenizationTextModelPart {\n-\tprivate readonly _semanticTokens: SparseTokensStore;\n+export class TokenizationTextModelPart\n+  extends TextModelPart\n+  implements ITokenizationTextModelPart\n+{\n+  private readonly _semanticTokens: SparseTokensStore;\n \n-\tprivate readonly _onDidChangeLanguage: Emitter<IModelLanguageChangedEvent>;\n-\tpublic readonly onDidChangeLanguage: Event<IModelLanguageChangedEvent>;\n+  private readonly _onDidChangeLanguage: Emitter<IModelLanguageChangedEvent>;\n+  public readonly onDidChangeLanguage: Event<IModelLanguageChangedEvent>;\n \n-\tprivate readonly _onDidChangeLanguageConfiguration: Emitter<IModelLanguageConfigurationChangedEvent>;\n-\tpublic readonly onDidChangeLanguageConfiguration: Event<IModelLanguageConfigurationChangedEvent>;\n+  private readonly _onDidChangeLanguageConfiguration: Emitter<IModelLanguageConfigurationChangedEvent>;\n+  public readonly onDidChangeLanguageConfiguration: Event<IModelLanguageConfigurationChangedEvent>;\n \n-\tprivate readonly _onDidChangeTokens: Emitter<IModelTokensChangedEvent>;\n-\tpublic readonly onDidChangeTokens: Event<IModelTokensChangedEvent>;\n+  private readonly _onDidChangeTokens: Emitter<IModelTokensChangedEvent>;\n+  public readonly onDidChangeTokens: Event<IModelTokensChangedEvent>;\n \n-\tprivate readonly _onDidChangeFontTokens: Emitter<IModelFontTokensChangedEvent> = this._register(new Emitter<IModelFontTokensChangedEvent>());\n-\tpublic readonly onDidChangeFontTokens: Event<IModelFontTokensChangedEvent> = this._onDidChangeFontTokens.event;\n+  private readonly _onDidChangeFontTokens: Emitter<IModelFontTokensChangedEvent> =\n+    this._register(new Emitter<IModelFontTokensChangedEvent>());\n+  public readonly onDidChangeFontTokens: Event<IModelFontTokensChangedEvent> =\n+    this._onDidChangeFontTokens.event;\n \n-\tpublic readonly tokens: IObservable<AbstractSyntaxTokenBackend>;\n-\tprivate readonly _useTreeSitter: IObservable<boolean>;\n-\tprivate readonly _languageIdObs: ISettableObservable<string>;\n+  public readonly tokens: IObservable<AbstractSyntaxTokenBackend>;\n+  private readonly _useTreeSitter: IObservable<boolean>;\n+  private readonly _languageIdObs: ISettableObservable<string>;\n \n-\tconstructor(\n-\t\tprivate readonly _textModel: TextModel,\n-\t\tprivate readonly _bracketPairsTextModelPart: BracketPairsTextModelPart,\n-\t\tprivate _languageId: string,\n-\t\tprivate readonly _attachedViews: AttachedViews,\n-\t\t@ILanguageService private readonly _languageService: ILanguageService,\n-\t\t@ILanguageConfigurationService private readonly _languageConfigurationService: ILanguageConfigurationService,\n-\t\t@IInstantiationService private readonly _instantiationService: IInstantiationService,\n-\t\t@ITreeSitterLibraryService private readonly _treeSitterLibraryService: ITreeSitterLibraryService,\n-\t) {\n-\t\tsuper();\n+  constructor(\n+    private readonly _textModel: TextModel,\n+    private readonly _bracketPairsTextModelPart: BracketPairsTextModelPart,\n+    private _languageId: string,\n+    private readonly _attachedViews: AttachedViews,\n+    @ILanguageService private readonly _languageService: ILanguageService,\n+    @ILanguageConfigurationService\n+    private readonly _languageConfigurationService: ILanguageConfigurationService,\n+    @IInstantiationService\n+    private readonly _instantiationService: IInstantiationService,\n+    @ITreeSitterLibraryService\n+    private readonly _treeSitterLibraryService: ITreeSitterLibraryService\n+  ) {\n+    super();\n \n-\t\tthis._languageIdObs = observableValue(this, this._languageId);\n+    this._languageIdObs = observableValue(this, this._languageId);\n \n-\t\tthis._useTreeSitter = derived(this, reader => {\n-\t\t\tconst languageId = this._languageIdObs.read(reader);\n-\t\t\treturn this._treeSitterLibraryService.supportsLanguage(languageId, reader);\n-\t\t});\n+    this._useTreeSitter = derived(this, (reader) => {\n+      const languageId = this._languageIdObs.read(reader);\n+      return this._treeSitterLibraryService.supportsLanguage(\n+        languageId,\n+        reader\n+      );\n+    });\n \n-\t\tthis.tokens = derived(this, reader => {\n-\t\t\tlet tokens: AbstractSyntaxTokenBackend;\n-\t\t\tif (this._useTreeSitter.read(reader)) {\n-\t\t\t\ttokens = reader.store.add(this._instantiationService.createInstance(\n-\t\t\t\t\tTreeSitterSyntaxTokenBackend,\n-\t\t\t\t\tthis._languageIdObs,\n-\t\t\t\t\tthis._languageService.languageIdCodec,\n-\t\t\t\t\tthis._textModel,\n-\t\t\t\t\tthis._attachedViews.visibleLineRanges\n-\t\t\t\t));\n-\t\t\t} else {\n-\t\t\t\ttokens = reader.store.add(new TokenizerSyntaxTokenBackend(this._languageService.languageIdCodec, this._textModel, () => this._languageId, this._attachedViews));\n-\t\t\t}\n+    this.tokens = derived(this, (reader) => {\n+      let tokens: AbstractSyntaxTokenBackend;\n+      if (this._useTreeSitter.read(reader)) {\n+        tokens = reader.store.add(\n+          this._instantiationService.createInstance(\n+            TreeSitterSyntaxTokenBackend,\n+            this._languageIdObs,\n+            this._languageService.languageIdCodec,\n+            this._textModel,\n+            this._attachedViews.visibleLineRanges\n+          )\n+        );\n+      } else {\n+        tokens = reader.store.add(\n+          new TokenizerSyntaxTokenBackend(\n+            this._languageService.languageIdCodec,\n+            this._textModel,\n+            () => this._languageId,\n+            this._attachedViews\n+          )\n+        );\n+      }\n \n-\t\t\treader.store.add(tokens.onDidChangeTokens(e => {\n-\t\t\t\tthis._emitModelTokensChangedEvent(e);\n-\t\t\t}));\n-\t\t\treader.store.add(tokens.onDidChangeFontTokens(e => {\n-\t\t\t\tif (!this._textModel._isDisposing()) {\n-\t\t\t\t\tthis._onDidChangeFontTokens.fire(e);\n-\t\t\t\t}\n-\t\t\t}));\n+      reader.store.add(\n+        tokens.onDidChangeTokens((e) => {\n+          this._emitModelTokensChangedEvent(e);\n+        })\n+      );\n+      reader.store.add(\n+        tokens.onDidChangeFontTokens((e) => {\n+          if (!this._textModel._isDisposing()) {\n+            this._onDidChangeFontTokens.fire(e);\n+          }\n+        })\n+      );\n \n-\t\t\treader.store.add(tokens.onDidChangeBackgroundTokenizationState(e => {\n-\t\t\t\tthis._bracketPairsTextModelPart.handleDidChangeBackgroundTokenizationState();\n-\t\t\t}));\n-\t\t\treturn tokens;\n-\t\t});\n+      reader.store.add(\n+        tokens.onDidChangeBackgroundTokenizationState((e) => {\n+          this._bracketPairsTextModelPart.handleDidChangeBackgroundTokenizationState();\n+        })\n+      );\n+      return tokens;\n+    });\n \n-\t\tlet hadTokens = false;\n-\t\tthis.tokens.recomputeInitiallyAndOnChange(this._store, value => {\n-\t\t\tif (hadTokens) {\n-\t\t\t\t// We need to reset the tokenization, as the new token provider otherwise won't have a chance to provide tokens until some action happens in the editor.\n-\t\t\t\t// TODO@hediet: Look into why this is needed.\n-\t\t\t\tvalue.todo_resetTokenization();\n-\t\t\t}\n-\t\t\thadTokens = true;\n-\t\t});\n+    let hadTokens = false;\n+    this.tokens.recomputeInitiallyAndOnChange(this._store, (value) => {\n+      if (hadTokens) {\n+        // We need to reset the tokenization, as the new token provider otherwise won't have a chance to provide tokens until some action happens in the editor.\n+        // TODO@hediet: Look into why this is needed.\n+        value.todo_resetTokenization();\n+      }\n+      hadTokens = true;\n+    });\n \n-\t\tthis._semanticTokens = new SparseTokensStore(this._languageService.languageIdCodec);\n-\t\tthis._onDidChangeLanguage = this._register(new Emitter<IModelLanguageChangedEvent>());\n-\t\tthis.onDidChangeLanguage = this._onDidChangeLanguage.event;\n-\t\tthis._onDidChangeLanguageConfiguration = this._register(new Emitter<IModelLanguageConfigurationChangedEvent>());\n-\t\tthis.onDidChangeLanguageConfiguration = this._onDidChangeLanguageConfiguration.event;\n-\t\tthis._onDidChangeTokens = this._register(new Emitter<IModelTokensChangedEvent>());\n-\t\tthis.onDidChangeTokens = this._onDidChangeTokens.event;\n-\t\tthis._onDidChangeFontTokens = this._register(new Emitter<IModelFontTokensChangedEvent>());\n-\t\tthis.onDidChangeFontTokens = this._onDidChangeFontTokens.event;\n-\t}\n+    this._semanticTokens = new SparseTokensStore(\n+      this._languageService.languageIdCodec\n+    );\n+    this._onDidChangeLanguage = this._register(\n+      new Emitter<IModelLanguageChangedEvent>()\n+    );\n+    this.onDidChangeLanguage = this._onDidChangeLanguage.event;\n+    this._onDidChangeLanguageConfiguration = this._register(\n+      new Emitter<IModelLanguageConfigurationChangedEvent>()\n+    );\n+    this.onDidChangeLanguageConfiguration =\n+      this._onDidChangeLanguageConfiguration.event;\n+    this._onDidChangeTokens = this._register(\n+      new Emitter<IModelTokensChangedEvent>()\n+    );\n+    this.onDidChangeTokens = this._onDidChangeTokens.event;\n+    this._onDidChangeFontTokens = this._register(\n+      new Emitter<IModelFontTokensChangedEvent>()\n+    );\n+    this.onDidChangeFontTokens = this._onDidChangeFontTokens.event;\n+  }\n \n-\t_hasListeners(): boolean {\n-\t\t// Note: _onDidChangeFontTokens is intentionally excluded because it's an internal event\n-\t\t// that TokenizationFontDecorationProvider subscribes to during TextModel construction\n-\t\treturn (this._onDidChangeLanguage.hasListeners()\n-\t\t\t|| this._onDidChangeLanguageConfiguration.hasListeners()\n-\t\t\t|| this._onDidChangeTokens.hasListeners());\n-\t}\n+  _hasListeners(): boolean {\n+    // Note: _onDidChangeFontTokens is intentionally excluded because it's an internal event\n+    // that TokenizationFontDecorationProvider subscribes to during TextModel construction\n+    return (\n+      this._onDidChangeLanguage.hasListeners() ||\n+      this._onDidChangeLanguageConfiguration.hasListeners() ||\n+      this._onDidChangeTokens.hasListeners()\n+    );\n+  }\n \n-\tpublic handleLanguageConfigurationServiceChange(e: LanguageConfigurationServiceChangeEvent): void {\n-\t\tif (e.affects(this._languageId)) {\n-\t\t\tthis._onDidChangeLanguageConfiguration.fire({});\n-\t\t}\n-\t}\n+  public handleLanguageConfigurationServiceChange(\n+    e: LanguageConfigurationServiceChangeEvent\n+  ): void {\n+    if (e.affects(this._languageId)) {\n+      this._onDidChangeLanguageConfiguration.fire({});\n+    }\n+  }\n \n-\tpublic handleDidChangeContent(e: IModelContentChangedEvent): void {\n-\t\tif (e.isFlush) {\n-\t\t\tthis._semanticTokens.flush();\n-\t\t} else if (!e.isEolChange) { // We don't have to do anything on an EOL change\n-\t\t\tfor (const c of e.changes) {\n-\t\t\t\tconst [eolCount, firstLineLength, lastLineLength] = countEOL(c.text);\n+  public handleDidChangeContent(e: IModelContentChangedEvent): void {\n+    if (e.isFlush) {\n+      this._semanticTokens.flush();\n+    } else if (!e.isEolChange) {\n+      // We don't have to do anything on an EOL change\n+      for (const c of e.changes) {\n+        const [eolCount, firstLineLength, lastLineLength] = countEOL(c.text);\n \n-\t\t\t\tthis._semanticTokens.acceptEdit(\n-\t\t\t\t\tc.range,\n-\t\t\t\t\teolCount,\n-\t\t\t\t\tfirstLineLength,\n-\t\t\t\t\tlastLineLength,\n-\t\t\t\t\tc.text.length > 0 ? c.text.charCodeAt(0) : CharCode.Null\n-\t\t\t\t);\n-\t\t\t}\n-\t\t}\n+        this._semanticTokens.acceptEdit(\n+          c.range,\n+          eolCount,\n+          firstLineLength,\n+          lastLineLength,\n+          c.text.length > 0 ? c.text.charCodeAt(0) : CharCode.Null\n+        );\n+      }\n+    }\n \n-\t\tthis.tokens.get().handleDidChangeContent(e);\n-\t}\n+    this.tokens.get().handleDidChangeContent(e);\n+  }\n \n-\tpublic handleDidChangeAttached(): void {\n-\t\tthis.tokens.get().handleDidChangeAttached();\n-\t}\n+  public handleDidChangeAttached(): void {\n+    this.tokens.get().handleDidChangeAttached();\n+  }\n \n-\t/**\n-\t * Includes grammar and semantic tokens.\n-\t */\n-\tpublic getLineTokens(lineNumber: number): LineTokens {\n-\t\tthis.validateLineNumber(lineNumber);\n-\t\tconst syntacticTokens = this.tokens.get().getLineTokens(lineNumber);\n-\t\treturn this._semanticTokens.addSparseTokens(lineNumber, syntacticTokens);\n-\t}\n+  /**\n+   * Includes grammar and semantic tokens.\n+   */\n+  public getLineTokens(lineNumber: number): LineTokens {\n+    this.validateLineNumber(lineNumber);\n+    const syntacticTokens = this.tokens.get().getLineTokens(lineNumber);\n+    return this._semanticTokens.addSparseTokens(lineNumber, syntacticTokens);\n+  }\n \n-\tprivate _emitModelTokensChangedEvent(e: IModelTokensChangedEvent): void {\n-\t\tif (!this._textModel._isDisposing()) {\n-\t\t\tthis._bracketPairsTextModelPart.handleDidChangeTokens(e);\n-\t\t\tthis._onDidChangeTokens.fire(e);\n-\t\t}\n-\t}\n+  private _emitModelTokensChangedEvent(e: IModelTokensChangedEvent): void {\n+    if (!this._textModel._isDisposing()) {\n+      this._bracketPairsTextModelPart.handleDidChangeTokens(e);\n+      this._onDidChangeTokens.fire(e);\n+    }\n+  }\n \n-\t// #region Grammar Tokens\n+  // #region Grammar Tokens\n \n-\tprivate validateLineNumber(lineNumber: number): void {\n-\t\tif (lineNumber < 1 || lineNumber > this._textModel.getLineCount()) {\n-\t\t\tthrow new BugIndicatingError('Illegal value for lineNumber');\n-\t\t}\n-\t}\n+  private validateLineNumber(lineNumber: number): void {\n+    if (lineNumber < 1 || lineNumber > this._textModel.getLineCount()) {\n+      throw new BugIndicatingError(\"Illegal value for lineNumber\");\n+    }\n+  }\n \n-\tpublic get hasTokens(): boolean {\n-\t\treturn this.tokens.get().hasTokens;\n-\t}\n+  public get hasTokens(): boolean {\n+    return this.tokens.get().hasTokens;\n+  }\n \n-\tpublic resetTokenization() {\n-\t\tthis.tokens.get().todo_resetTokenization();\n-\t}\n+  public resetTokenization() {\n+    this.tokens.get().todo_resetTokenization();\n+  }\n \n-\tpublic get backgroundTokenizationState() {\n-\t\treturn this.tokens.get().backgroundTokenizationState;\n-\t}\n+  public get backgroundTokenizationState() {\n+    return this.tokens.get().backgroundTokenizationState;\n+  }\n \n-\tpublic forceTokenization(lineNumber: number): void {\n-\t\tthis.validateLineNumber(lineNumber);\n-\t\tthis.tokens.get().forceTokenization(lineNumber);\n-\t}\n+  public forceTokenization(lineNumber: number): void {\n+    this.validateLineNumber(lineNumber);\n+    this.tokens.get().forceTokenization(lineNumber);\n+  }\n \n-\tpublic hasAccurateTokensForLine(lineNumber: number): boolean {\n-\t\tthis.validateLineNumber(lineNumber);\n-\t\treturn this.tokens.get().hasAccurateTokensForLine(lineNumber);\n-\t}\n+  public hasAccurateTokensForLine(lineNumber: number): boolean {\n+    this.validateLineNumber(lineNumber);\n+    return this.tokens.get().hasAccurateTokensForLine(lineNumber);\n+  }\n \n-\tpublic isCheapToTokenize(lineNumber: number): boolean {\n-\t\tthis.validateLineNumber(lineNumber);\n-\t\treturn this.tokens.get().isCheapToTokenize(lineNumber);\n-\t}\n+  public isCheapToTokenize(lineNumber: number): boolean {\n+    this.validateLineNumber(lineNumber);\n+    return this.tokens.get().isCheapToTokenize(lineNumber);\n+  }\n+\n+  public tokenizeIfCheap(lineNumber: number): void {\n+    this.validateLineNumber(lineNumber);\n+    this.tokens.get().tokenizeIfCheap(lineNumber);\n+  }\n \n-\tpublic tokenizeIfCheap(lineNumber: number): void {\n-\t\tthis.validateLineNumber(lineNumber);\n-\t\tthis.tokens.get().tokenizeIfCheap(lineNumber);\n-\t}\n+  public getTokenTypeIfInsertingCharacter(\n+    lineNumber: number,\n+    column: number,\n+    character: string\n+  ): StandardTokenType {\n+    return this.tokens\n+      .get()\n+      .getTokenTypeIfInsertingCharacter(lineNumber, column, character);\n+  }\n \n-\tpublic getTokenTypeIfInsertingCharacter(lineNumber: number, column: number, character: string): StandardTokenType {\n-\t\treturn this.tokens.get().getTokenTypeIfInsertingCharacter(lineNumber, column, character);\n-\t}\n+  public tokenizeLinesAt(\n+    lineNumber: number,\n+    lines: string[]\n+  ): LineTokens[] | null {\n+    return this.tokens.get().tokenizeLinesAt(lineNumber, lines);\n+  }\n \n-\tpublic tokenizeLinesAt(lineNumber: number, lines: string[]): LineTokens[] | null {\n-\t\treturn this.tokens.get().tokenizeLinesAt(lineNumber, lines);\n-\t}\n+  // #endregion\n \n-\t// #endregion\n+  // #region Semantic Tokens\n \n-\t// #region Semantic Tokens\n+  public setSemanticTokens(\n+    tokens: SparseMultilineTokens[] | null,\n+    isComplete: boolean\n+  ): void {\n+    this._semanticTokens.set(tokens, isComplete, this._textModel);\n \n-\tpublic setSemanticTokens(tokens: SparseMultilineTokens[] | null, isComplete: boolean): void {\n-\t\tthis._semanticTokens.set(tokens, isComplete, this._textModel);\n+    this._emitModelTokensChangedEvent({\n+      semanticTokensApplied: tokens !== null,\n+      ranges: [\n+        { fromLineNumber: 1, toLineNumber: this._textModel.getLineCount() },\n+      ],\n+    });\n+  }\n \n-\t\tthis._emitModelTokensChangedEvent({\n-\t\t\tsemanticTokensApplied: tokens !== null,\n-\t\t\tranges: [{ fromLineNumber: 1, toLineNumber: this._textModel.getLineCount() }],\n-\t\t});\n-\t}\n+  public hasCompleteSemanticTokens(): boolean {\n+    return this._semanticTokens.isComplete();\n+  }\n \n-\tpublic hasCompleteSemanticTokens(): boolean {\n-\t\treturn this._semanticTokens.isComplete();\n-\t}\n+  public hasSomeSemanticTokens(): boolean {\n+    return !this._semanticTokens.isEmpty();\n+  }\n \n-\tpublic hasSomeSemanticTokens(): boolean {\n-\t\treturn !this._semanticTokens.isEmpty();\n-\t}\n+  public setPartialSemanticTokens(\n+    range: Range,\n+    tokens: SparseMultilineTokens[]\n+  ): void {\n+    if (this.hasCompleteSemanticTokens()) {\n+      return;\n+    }\n+    const changedRange = this._textModel.validateRange(\n+      this._semanticTokens.setPartial(range, tokens)\n+    );\n \n-\tpublic setPartialSemanticTokens(range: Range, tokens: SparseMultilineTokens[]): void {\n-\t\tif (this.hasCompleteSemanticTokens()) {\n-\t\t\treturn;\n-\t\t}\n-\t\tconst changedRange = this._textModel.validateRange(\n-\t\t\tthis._semanticTokens.setPartial(range, tokens)\n-\t\t);\n+    this._emitModelTokensChangedEvent({\n+      semanticTokensApplied: true,\n+      ranges: [\n+        {\n+          fromLineNumber: changedRange.startLineNumber,\n+          toLineNumber: changedRange.endLineNumber,\n+        },\n+      ],\n+    });\n+  }\n \n-\t\tthis._emitModelTokensChangedEvent({\n-\t\t\tsemanticTokensApplied: true,\n-\t\t\tranges: [\n-\t\t\t\t{\n-\t\t\t\t\tfromLineNumber: changedRange.startLineNumber,\n-\t\t\t\t\ttoLineNumber: changedRange.endLineNumber,\n-\t\t\t\t},\n-\t\t\t],\n-\t\t});\n-\t}\n+  // #endregion\n \n-\t// #endregion\n+  // #region Utility Methods\n \n-\t// #region Utility Methods\n+  public getWordAtPosition(_position: IPosition): IWordAtPosition | null {\n+    this.assertNotDisposed();\n \n-\tpublic getWordAtPosition(_position: IPosition): IWordAtPosition | null {\n-\t\tthis.assertNotDisposed();\n+    const position = this._textModel.validatePosition(_position);\n+    const lineContent = this._textModel.getLineContent(position.lineNumber);\n+    const lineTokens = this.getLineTokens(position.lineNumber);\n+    const tokenIndex = lineTokens.findTokenIndexAtOffset(position.column - 1);\n \n-\t\tconst position = this._textModel.validatePosition(_position);\n-\t\tconst lineContent = this._textModel.getLineContent(position.lineNumber);\n-\t\tconst lineTokens = this.getLineTokens(position.lineNumber);\n-\t\tconst tokenIndex = lineTokens.findTokenIndexAtOffset(position.column - 1);\n+    // (1). First try checking right biased word\n+    const [rbStartOffset, rbEndOffset] =\n+      TokenizationTextModelPart._findLanguageBoundaries(lineTokens, tokenIndex);\n+    const rightBiasedWord = getWordAtText(\n+      position.column,\n+      this.getLanguageConfiguration(\n+        lineTokens.getLanguageId(tokenIndex)\n+      ).getWordDefinition(),\n+      lineContent.substring(rbStartOffset, rbEndOffset),\n+      rbStartOffset\n+    );\n+    // Make sure the result touches the original passed in position\n+    if (\n+      rightBiasedWord &&\n+      rightBiasedWord.startColumn <= _position.column &&\n+      _position.column <= rightBiasedWord.endColumn\n+    ) {\n+      return rightBiasedWord;\n+    }\n \n-\t\t// (1). First try checking right biased word\n-\t\tconst [rbStartOffset, rbEndOffset] = TokenizationTextModelPart._findLanguageBoundaries(lineTokens, tokenIndex);\n-\t\tconst rightBiasedWord = getWordAtText(\n-\t\t\tposition.column,\n-\t\t\tthis.getLanguageConfiguration(lineTokens.getLanguageId(tokenIndex)).getWordDefinition(),\n-\t\t\tlineContent.substring(rbStartOffset, rbEndOffset),\n-\t\t\trbStartOffset\n-\t\t);\n-\t\t// Make sure the result touches the original passed in position\n-\t\tif (\n-\t\t\trightBiasedWord &&\n-\t\t\trightBiasedWord.startColumn <= _position.column &&\n-\t\t\t_position.column <= rightBiasedWord.endColumn\n-\t\t) {\n-\t\t\treturn rightBiasedWord;\n-\t\t}\n+    // (2). Else, if we were at a language boundary, check the left biased word\n+    if (tokenIndex > 0 && rbStartOffset === position.column - 1) {\n+      // edge case, where `position` sits between two tokens belonging to two different languages\n+      const [lbStartOffset, lbEndOffset] =\n+        TokenizationTextModelPart._findLanguageBoundaries(\n+          lineTokens,\n+          tokenIndex - 1\n+        );\n+      const leftBiasedWord = getWordAtText(\n+        position.column,\n+        this.getLanguageConfiguration(\n+          lineTokens.getLanguageId(tokenIndex - 1)\n+        ).getWordDefinition(),\n+        lineContent.substring(lbStartOffset, lbEndOffset),\n+        lbStartOffset\n+      );\n+      // Make sure the result touches the original passed in position\n+      if (\n+        leftBiasedWord &&\n+        leftBiasedWord.startColumn <= _position.column &&\n+        _position.column <= leftBiasedWord.endColumn\n+      ) {\n+        return leftBiasedWord;\n+      }\n+    }\n \n-\t\t// (2). Else, if we were at a language boundary, check the left biased word\n-\t\tif (tokenIndex > 0 && rbStartOffset === position.column - 1) {\n-\t\t\t// edge case, where `position` sits between two tokens belonging to two different languages\n-\t\t\tconst [lbStartOffset, lbEndOffset] = TokenizationTextModelPart._findLanguageBoundaries(\n-\t\t\t\tlineTokens,\n-\t\t\t\ttokenIndex - 1\n-\t\t\t);\n-\t\t\tconst leftBiasedWord = getWordAtText(\n-\t\t\t\tposition.column,\n-\t\t\t\tthis.getLanguageConfiguration(lineTokens.getLanguageId(tokenIndex - 1)).getWordDefinition(),\n-\t\t\t\tlineContent.substring(lbStartOffset, lbEndOffset),\n-\t\t\t\tlbStartOffset\n-\t\t\t);\n-\t\t\t// Make sure the result touches the original passed in position\n-\t\t\tif (\n-\t\t\t\tleftBiasedWord &&\n-\t\t\t\tleftBiasedWord.startColumn <= _position.column &&\n-\t\t\t\t_position.column <= leftBiasedWord.endColumn\n-\t\t\t) {\n-\t\t\t\treturn leftBiasedWord;\n-\t\t\t}\n-\t\t}\n+    return null;\n+  }\n \n-\t\treturn null;\n-\t}\n+  private getLanguageConfiguration(\n+    languageId: string\n+  ): ResolvedLanguageConfiguration {\n+    return this._languageConfigurationService.getLanguageConfiguration(\n+      languageId\n+    );\n+  }\n \n-\tprivate getLanguageConfiguration(languageId: string): ResolvedLanguageConfiguration {\n-\t\treturn this._languageConfigurationService.getLanguageConfiguration(languageId);\n-\t}\n+  private static _findLanguageBoundaries(\n+    lineTokens: LineTokens,\n+    tokenIndex: number\n+  ): [number, number] {\n+    const languageId = lineTokens.getLanguageId(tokenIndex);\n \n-\tprivate static _findLanguageBoundaries(lineTokens: LineTokens, tokenIndex: number): [number, number] {\n-\t\tconst languageId = lineTokens.getLanguageId(tokenIndex);\n+    // go left until a different language is hit\n+    let startOffset = 0;\n+    for (\n+      let i = tokenIndex;\n+      i >= 0 && lineTokens.getLanguageId(i) === languageId;\n+      i--\n+    ) {\n+      startOffset = lineTokens.getStartOffset(i);\n+    }\n \n-\t\t// go left until a different language is hit\n-\t\tlet startOffset = 0;\n-\t\tfor (let i = tokenIndex; i >= 0 && lineTokens.getLanguageId(i) === languageId; i--) {\n-\t\t\tstartOffset = lineTokens.getStartOffset(i);\n-\t\t}\n+    // go right until a different language is hit\n+    let endOffset = lineTokens.getLineContent().length;\n+    for (\n+      let i = tokenIndex, tokenCount = lineTokens.getCount();\n+      i < tokenCount && lineTokens.getLanguageId(i) === languageId;\n+      i++\n+    ) {\n+      endOffset = lineTokens.getEndOffset(i);\n+    }\n \n-\t\t// go right until a different language is hit\n-\t\tlet endOffset = lineTokens.getLineContent().length;\n-\t\tfor (\n-\t\t\tlet i = tokenIndex, tokenCount = lineTokens.getCount();\n-\t\t\ti < tokenCount && lineTokens.getLanguageId(i) === languageId;\n-\t\t\ti++\n-\t\t) {\n-\t\t\tendOffset = lineTokens.getEndOffset(i);\n-\t\t}\n+    return [startOffset, endOffset];\n+  }\n \n-\t\treturn [startOffset, endOffset];\n-\t}\n+  public getWordUntilPosition(position: IPosition): IWordAtPosition {\n+    const wordAtPosition = this.getWordAtPosition(position);\n+    if (!wordAtPosition) {\n+      return {\n+        word: \"\",\n+        startColumn: position.column,\n+        endColumn: position.column,\n+      };\n+    }\n+    return {\n+      word: wordAtPosition.word.substr(\n+        0,\n+        position.column - wordAtPosition.startColumn\n+      ),\n+      startColumn: wordAtPosition.startColumn,\n+      endColumn: position.column,\n+    };\n+  }\n \n-\tpublic getWordUntilPosition(position: IPosition): IWordAtPosition {\n-\t\tconst wordAtPosition = this.getWordAtPosition(position);\n-\t\tif (!wordAtPosition) {\n-\t\t\treturn { word: '', startColumn: position.column, endColumn: position.column, };\n-\t\t}\n-\t\treturn {\n-\t\t\tword: wordAtPosition.word.substr(0, position.column - wordAtPosition.startColumn),\n-\t\t\tstartColumn: wordAtPosition.startColumn,\n-\t\t\tendColumn: position.column,\n-\t\t};\n-\t}\n+  // #endregion\n \n-\t// #endregion\n+  // #region Language Id handling\n \n-\t// #region Language Id handling\n+  public getLanguageId(): string {\n+    return this._languageId;\n+  }\n \n-\tpublic getLanguageId(): string {\n-\t\treturn this._languageId;\n-\t}\n+  public getLanguageIdAtPosition(lineNumber: number, column: number): string {\n+    const position = this._textModel.validatePosition(\n+      new Position(lineNumber, column)\n+    );\n+    const lineTokens = this.getLineTokens(position.lineNumber);\n+    return lineTokens.getLanguageId(\n+      lineTokens.findTokenIndexAtOffset(position.column - 1)\n+    );\n+  }\n \n-\tpublic getLanguageIdAtPosition(lineNumber: number, column: number): string {\n-\t\tconst position = this._textModel.validatePosition(new Position(lineNumber, column));\n-\t\tconst lineTokens = this.getLineTokens(position.lineNumber);\n-\t\treturn lineTokens.getLanguageId(lineTokens.findTokenIndexAtOffset(position.column - 1));\n-\t}\n+  public setLanguageId(languageId: string, source: string = \"api\"): void {\n+    if (this._languageId === languageId) {\n+      // There's nothing to do\n+      return;\n+    }\n \n-\tpublic setLanguageId(languageId: string, source: string = 'api'): void {\n-\t\tif (this._languageId === languageId) {\n-\t\t\t// There's nothing to do\n-\t\t\treturn;\n-\t\t}\n+    const e: IModelLanguageChangedEvent = {\n+      oldLanguage: this._languageId,\n+      newLanguage: languageId,\n+      source,\n+    };\n \n-\t\tconst e: IModelLanguageChangedEvent = {\n-\t\t\toldLanguage: this._languageId,\n-\t\t\tnewLanguage: languageId,\n-\t\t\tsource\n-\t\t};\n+    this._languageId = languageId;\n+    this._languageIdObs.set(languageId, undefined);\n+    this._bracketPairsTextModelPart.handleDidChangeLanguage(e);\n \n-\t\tthis._languageId = languageId;\n-\t\tthis._languageIdObs.set(languageId, undefined);\n-\t\tthis._bracketPairsTextModelPart.handleDidChangeLanguage(e);\n+    this._onDidChangeLanguage.fire(e);\n+    this._onDidChangeLanguageConfiguration.fire({});\n+  }\n \n-\t\tthis._onDidChangeLanguage.fire(e);\n-\t\tthis._onDidChangeLanguageConfiguration.fire({});\n-\t}\n-\n-\t// #endregion\n+  // #endregion\n }\n--- a/vs/editor/common/model/tokens/tokenizerSyntaxTokenBackend.ts\n+++ b/vs/editor/common/model/tokens/tokenizerSyntaxTokenBackend.ts\n@@ -1,12 +1,15 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined\n+type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n interface StubValue {\n-  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  [key: string]: any\n+  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  [key: string]: any;\n }\n-interface StubObject {\n-  [key: string]: StubValue\n-}\n-export declare const TokenizerSyntaxTokenBackend: StubValue\n-export type TokenizerSyntaxTokenBackend<_A = any, _B = any, _C = any, _D = any> = any\n+type StubObject = Record<string, StubValue>;\n+export declare const TokenizerSyntaxTokenBackend: StubValue;\n+export type TokenizerSyntaxTokenBackend<\n+  _A = any,\n+  _B = any,\n+  _C = any,\n+  _D = any,\n+> = any;\n--- a/vs/editor/common/model/tokens/treeSitter/treeSitterSyntaxTokenBackend.ts\n+++ b/vs/editor/common/model/tokens/treeSitter/treeSitterSyntaxTokenBackend.ts\n@@ -1,12 +1,15 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined\n+type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n interface StubValue {\n-  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  [key: string]: any\n+  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  [key: string]: any;\n }\n-interface StubObject {\n-  [key: string]: StubValue\n-}\n-export declare const TreeSitterSyntaxTokenBackend: StubValue\n-export type TreeSitterSyntaxTokenBackend<_A = any, _B = any, _C = any, _D = any> = any\n+type StubObject = Record<string, StubValue>;\n+export declare const TreeSitterSyntaxTokenBackend: StubValue;\n+export type TreeSitterSyntaxTokenBackend<\n+  _A = any,\n+  _B = any,\n+  _C = any,\n+  _D = any,\n+> = any;\n--- a/vs/editor/common/services/treeSitter/treeSitterLibraryService.ts\n+++ b/vs/editor/common/services/treeSitter/treeSitterLibraryService.ts\n@@ -1,12 +1,15 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined\n+type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n interface StubValue {\n-  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  [key: string]: any\n+  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  [key: string]: any;\n }\n-interface StubObject {\n-  [key: string]: StubValue\n-}\n-export declare const ITreeSitterLibraryService: StubValue\n-export type ITreeSitterLibraryService<_A = any, _B = any, _C = any, _D = any> = any\n+type StubObject = Record<string, StubValue>;\n+export declare const ITreeSitterLibraryService: StubValue;\n+export type ITreeSitterLibraryService<\n+  _A = any,\n+  _B = any,\n+  _C = any,\n+  _D = any,\n+> = any;\n--- a/vs/editor/common/textModelEvents.ts\n+++ b/vs/editor/common/textModelEvents.ts\n@@ -1,20 +1,43 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined\n+type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n interface StubValue {\n-  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  [key: string]: any\n+  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  [key: string]: any;\n }\n-interface StubObject {\n-  [key: string]: StubValue\n-}\n-export declare const IModelContentChangedEvent: StubValue\n-export type IModelContentChangedEvent<_A = any, _B = any, _C = any, _D = any> = any\n-export declare const IModelFontTokensChangedEvent: StubValue\n-export type IModelFontTokensChangedEvent<_A = any, _B = any, _C = any, _D = any> = any\n-export declare const IModelLanguageChangedEvent: StubValue\n-export type IModelLanguageChangedEvent<_A = any, _B = any, _C = any, _D = any> = any\n-export declare const IModelLanguageConfigurationChangedEvent: StubValue\n-export type IModelLanguageConfigurationChangedEvent<_A = any, _B = any, _C = any, _D = any> = any\n-export declare const IModelTokensChangedEvent: StubValue\n-export type IModelTokensChangedEvent<_A = any, _B = any, _C = any, _D = any> = any\n+type StubObject = Record<string, StubValue>;\n+export declare const IModelContentChangedEvent: StubValue;\n+export type IModelContentChangedEvent<\n+  _A = any,\n+  _B = any,\n+  _C = any,\n+  _D = any,\n+> = any;\n+export declare const IModelFontTokensChangedEvent: StubValue;\n+export type IModelFontTokensChangedEvent<\n+  _A = any,\n+  _B = any,\n+  _C = any,\n+  _D = any,\n+> = any;\n+export declare const IModelLanguageChangedEvent: StubValue;\n+export type IModelLanguageChangedEvent<\n+  _A = any,\n+  _B = any,\n+  _C = any,\n+  _D = any,\n+> = any;\n+export declare const IModelLanguageConfigurationChangedEvent: StubValue;\n+export type IModelLanguageConfigurationChangedEvent<\n+  _A = any,\n+  _B = any,\n+  _C = any,\n+  _D = any,\n+> = any;\n+export declare const IModelTokensChangedEvent: StubValue;\n+export type IModelTokensChangedEvent<\n+  _A = any,\n+  _B = any,\n+  _C = any,\n+  _D = any,\n+> = any;\n--- a/vs/editor/common/tokenizationTextModelPart.ts\n+++ b/vs/editor/common/tokenizationTextModelPart.ts\n@@ -7,100 +7,110 @@\n  *  Licensed under the MIT License. See License.txt in the project root for license information.\n  *--------------------------------------------------------------------------------------------*/\n \n-import { Range } from './core/range.js';\n-import { StandardTokenType } from './encodedTokenAttributes.js';\n-import { LineTokens } from './tokens/lineTokens.js';\n-import { SparseMultilineTokens } from './tokens/sparseMultilineTokens.js';\n+import type { Range } from \"./core/range.js\";\n+import type { StandardTokenType } from \"./encodedTokenAttributes.js\";\n+import type { LineTokens } from \"./tokens/lineTokens.js\";\n+import type { SparseMultilineTokens } from \"./tokens/sparseMultilineTokens.js\";\n \n /**\n  * Provides tokenization related functionality of the text model.\n-*/\n+ */\n export interface ITokenizationTextModelPart {\n-\treadonly hasTokens: boolean;\n+  readonly hasTokens: boolean;\n \n-\t/**\n-\t * Replaces all semantic tokens with the provided `tokens`.\n-\t * @internal\n-\t */\n-\tsetSemanticTokens(tokens: SparseMultilineTokens[] | null, isComplete: boolean): void;\n+  /**\n+   * Replaces all semantic tokens with the provided `tokens`.\n+   * @internal\n+   */\n+  setSemanticTokens(\n+    tokens: SparseMultilineTokens[] | null,\n+    isComplete: boolean\n+  ): void;\n \n-\t/**\n-\t * Merges the provided semantic tokens into existing semantic tokens.\n-\t * @internal\n-\t */\n-\tsetPartialSemanticTokens(range: Range, tokens: SparseMultilineTokens[] | null): void;\n+  /**\n+   * Merges the provided semantic tokens into existing semantic tokens.\n+   * @internal\n+   */\n+  setPartialSemanticTokens(\n+    range: Range,\n+    tokens: SparseMultilineTokens[] | null\n+  ): void;\n \n-\t/**\n-\t * @internal\n-\t */\n-\thasCompleteSemanticTokens(): boolean;\n+  /**\n+   * @internal\n+   */\n+  hasCompleteSemanticTokens(): boolean;\n \n-\t/**\n-\t * @internal\n-\t */\n-\thasSomeSemanticTokens(): boolean;\n+  /**\n+   * @internal\n+   */\n+  hasSomeSemanticTokens(): boolean;\n \n-\t/**\n-\t * Flush all tokenization state.\n-\t * @internal\n-\t */\n-\tresetTokenization(): void;\n+  /**\n+   * Flush all tokenization state.\n+   * @internal\n+   */\n+  resetTokenization(): void;\n \n-\t/**\n-\t * Force tokenization information for `lineNumber` to be accurate.\n-\t * @internal\n-\t */\n-\tforceTokenization(lineNumber: number): void;\n+  /**\n+   * Force tokenization information for `lineNumber` to be accurate.\n+   * @internal\n+   */\n+  forceTokenization(lineNumber: number): void;\n \n-\t/**\n-\t * If it is cheap, force tokenization information for `lineNumber` to be accurate.\n-\t * This is based on a heuristic.\n-\t * @internal\n-\t */\n-\ttokenizeIfCheap(lineNumber: number): void;\n+  /**\n+   * If it is cheap, force tokenization information for `lineNumber` to be accurate.\n+   * This is based on a heuristic.\n+   * @internal\n+   */\n+  tokenizeIfCheap(lineNumber: number): void;\n \n-\t/**\n-\t * Check if tokenization information is accurate for `lineNumber`.\n-\t * @internal\n-\t */\n-\thasAccurateTokensForLine(lineNumber: number): boolean;\n+  /**\n+   * Check if tokenization information is accurate for `lineNumber`.\n+   * @internal\n+   */\n+  hasAccurateTokensForLine(lineNumber: number): boolean;\n \n-\t/**\n-\t * Check if calling `forceTokenization` for this `lineNumber` will be cheap (time-wise).\n-\t * This is based on a heuristic.\n-\t * @internal\n-\t */\n-\tisCheapToTokenize(lineNumber: number): boolean;\n+  /**\n+   * Check if calling `forceTokenization` for this `lineNumber` will be cheap (time-wise).\n+   * This is based on a heuristic.\n+   * @internal\n+   */\n+  isCheapToTokenize(lineNumber: number): boolean;\n \n-\t/**\n-\t * Get the tokens for the line `lineNumber`.\n-\t * The tokens might be inaccurate. Use `forceTokenization` to ensure accurate tokens.\n-\t * @internal\n-\t */\n-\tgetLineTokens(lineNumber: number): LineTokens;\n+  /**\n+   * Get the tokens for the line `lineNumber`.\n+   * The tokens might be inaccurate. Use `forceTokenization` to ensure accurate tokens.\n+   * @internal\n+   */\n+  getLineTokens(lineNumber: number): LineTokens;\n \n-\t/**\n-\t* Returns the standard token type for a character if the character were to be inserted at\n-\t* the given position. If the result cannot be accurate, it returns null.\n-\t* @internal\n-\t*/\n-\tgetTokenTypeIfInsertingCharacter(lineNumber: number, column: number, character: string): StandardTokenType;\n+  /**\n+   * Returns the standard token type for a character if the character were to be inserted at\n+   * the given position. If the result cannot be accurate, it returns null.\n+   * @internal\n+   */\n+  getTokenTypeIfInsertingCharacter(\n+    lineNumber: number,\n+    column: number,\n+    character: string\n+  ): StandardTokenType;\n \n-\t/**\n-\t * Tokens the lines as if they were inserted at [lineNumber, lineNumber).\n-\t * @internal\n-\t*/\n-\ttokenizeLinesAt(lineNumber: number, lines: string[]): LineTokens[] | null;\n+  /**\n+   * Tokens the lines as if they were inserted at [lineNumber, lineNumber).\n+   * @internal\n+   */\n+  tokenizeLinesAt(lineNumber: number, lines: string[]): LineTokens[] | null;\n \n-\tgetLanguageId(): string;\n-\tgetLanguageIdAtPosition(lineNumber: number, column: number): string;\n+  getLanguageId(): string;\n+  getLanguageIdAtPosition(lineNumber: number, column: number): string;\n \n-\tsetLanguageId(languageId: string, source?: string): void;\n+  setLanguageId(languageId: string, source?: string): void;\n \n-\treadonly backgroundTokenizationState: BackgroundTokenizationState;\n+  readonly backgroundTokenizationState: BackgroundTokenizationState;\n }\n \n-export const enum BackgroundTokenizationState {\n-\tInProgress = 1,\n-\tCompleted = 2,\n+export enum BackgroundTokenizationState {\n+  InProgress = 1,\n+  Completed = 2,\n }\n--- a/vs/editor/common/tokens/lineTokens.ts\n+++ b/vs/editor/common/tokens/lineTokens.ts\n@@ -1,12 +1,10 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined\n+type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n interface StubValue {\n-  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  [key: string]: any\n+  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  [key: string]: any;\n }\n-interface StubObject {\n-  [key: string]: StubValue\n-}\n-export declare const LineTokens: StubValue\n-export type LineTokens<_A = any, _B = any, _C = any, _D = any> = any\n+type StubObject = Record<string, StubValue>;\n+export declare const LineTokens: StubValue;\n+export type LineTokens<_A = any, _B = any, _C = any, _D = any> = any;\n--- a/vs/editor/common/tokens/sparseMultilineTokens.ts\n+++ b/vs/editor/common/tokens/sparseMultilineTokens.ts\n@@ -1,12 +1,10 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined\n+type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n interface StubValue {\n-  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  [key: string]: any\n+  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  [key: string]: any;\n }\n-interface StubObject {\n-  [key: string]: StubValue\n-}\n-export declare const SparseMultilineTokens: StubValue\n-export type SparseMultilineTokens<_A = any, _B = any, _C = any, _D = any> = any\n+type StubObject = Record<string, StubValue>;\n+export declare const SparseMultilineTokens: StubValue;\n+export type SparseMultilineTokens<_A = any, _B = any, _C = any, _D = any> = any;\n--- a/vs/editor/common/tokens/sparseTokensStore.ts\n+++ b/vs/editor/common/tokens/sparseTokensStore.ts\n@@ -7,258 +7,318 @@\n  *  Licensed under the MIT License. See License.txt in the project root for license information.\n  *--------------------------------------------------------------------------------------------*/\n \n-import * as arrays from '../../../base/common/arrays.js';\n-import { IRange, Range } from '../core/range.js';\n-import { LineTokens } from './lineTokens.js';\n-import { SparseMultilineTokens } from './sparseMultilineTokens.js';\n-import { ILanguageIdCodec } from '../languages.js';\n-import { MetadataConsts } from '../encodedTokenAttributes.js';\n-import { ITextModel } from '../model.js';\n+import * as arrays from \"../../../base/common/arrays.js\";\n+import type { IRange, Range } from \"../core/range.js\";\n+import { MetadataConsts } from \"../encodedTokenAttributes.js\";\n+import type { ILanguageIdCodec } from \"../languages.js\";\n+import type { ITextModel } from \"../model.js\";\n+import { LineTokens } from \"./lineTokens.js\";\n+import type { SparseMultilineTokens } from \"./sparseMultilineTokens.js\";\n \n /**\n  * Represents sparse tokens in a text model.\n  */\n export class SparseTokensStore {\n+  private _pieces: SparseMultilineTokens[];\n+  private _isComplete: boolean;\n+  private readonly _languageIdCodec: ILanguageIdCodec;\n \n-\tprivate _pieces: SparseMultilineTokens[];\n-\tprivate _isComplete: boolean;\n-\tprivate readonly _languageIdCodec: ILanguageIdCodec;\n+  constructor(languageIdCodec: ILanguageIdCodec) {\n+    this._pieces = [];\n+    this._isComplete = false;\n+    this._languageIdCodec = languageIdCodec;\n+  }\n \n-\tconstructor(languageIdCodec: ILanguageIdCodec) {\n-\t\tthis._pieces = [];\n-\t\tthis._isComplete = false;\n-\t\tthis._languageIdCodec = languageIdCodec;\n-\t}\n+  public flush(): void {\n+    this._pieces = [];\n+    this._isComplete = false;\n+  }\n \n-\tpublic flush(): void {\n-\t\tthis._pieces = [];\n-\t\tthis._isComplete = false;\n-\t}\n+  public isEmpty(): boolean {\n+    return this._pieces.length === 0;\n+  }\n \n-\tpublic isEmpty(): boolean {\n-\t\treturn (this._pieces.length === 0);\n-\t}\n+  public set(\n+    pieces: SparseMultilineTokens[] | null,\n+    isComplete: boolean,\n+    textModel?: ITextModel | undefined\n+  ): void {\n+    this._pieces = pieces || [];\n+    this._isComplete = isComplete;\n \n-\tpublic set(pieces: SparseMultilineTokens[] | null, isComplete: boolean, textModel: ITextModel | undefined = undefined): void {\n-\t\tthis._pieces = pieces || [];\n-\t\tthis._isComplete = isComplete;\n+    if (textModel) {\n+      for (const p of this._pieces) {\n+        p.reportIfInvalid(textModel);\n+      }\n+    }\n+  }\n \n-\t\tif (textModel) {\n-\t\t\tfor (const p of this._pieces) {\n-\t\t\t\tp.reportIfInvalid(textModel);\n-\t\t\t}\n-\t\t}\n-\t}\n+  public setPartial(_range: Range, pieces: SparseMultilineTokens[]): Range {\n+    // console.log(`setPartial ${_range} ${pieces.map(p => p.toString()).join(', ')}`);\n \n-\tpublic setPartial(_range: Range, pieces: SparseMultilineTokens[]): Range {\n-\t\t// console.log(`setPartial ${_range} ${pieces.map(p => p.toString()).join(', ')}`);\n+    let range = _range;\n+    if (pieces.length > 0) {\n+      const _firstRange = pieces[0].getRange();\n+      const _lastRange = pieces.at(-1).getRange();\n+      if (!_firstRange || !_lastRange) {\n+        return _range;\n+      }\n+      range = _range.plusRange(_firstRange).plusRange(_lastRange);\n+    }\n \n-\t\tlet range = _range;\n-\t\tif (pieces.length > 0) {\n-\t\t\tconst _firstRange = pieces[0].getRange();\n-\t\t\tconst _lastRange = pieces[pieces.length - 1].getRange();\n-\t\t\tif (!_firstRange || !_lastRange) {\n-\t\t\t\treturn _range;\n-\t\t\t}\n-\t\t\trange = _range.plusRange(_firstRange).plusRange(_lastRange);\n-\t\t}\n+    let insertPosition: { index: number } | null = null;\n+    for (let i = 0, len = this._pieces.length; i < len; i++) {\n+      const piece = this._pieces[i];\n+      if (piece.endLineNumber < range.startLineNumber) {\n+        // this piece is before the range\n+        continue;\n+      }\n \n-\t\tlet insertPosition: { index: number } | null = null;\n-\t\tfor (let i = 0, len = this._pieces.length; i < len; i++) {\n-\t\t\tconst piece = this._pieces[i];\n-\t\t\tif (piece.endLineNumber < range.startLineNumber) {\n-\t\t\t\t// this piece is before the range\n-\t\t\t\tcontinue;\n-\t\t\t}\n+      if (piece.startLineNumber > range.endLineNumber) {\n+        // this piece is after the range, so mark the spot before this piece\n+        // as a good insertion position and stop looping\n+        insertPosition = insertPosition || { index: i };\n+        break;\n+      }\n \n-\t\t\tif (piece.startLineNumber > range.endLineNumber) {\n-\t\t\t\t// this piece is after the range, so mark the spot before this piece\n-\t\t\t\t// as a good insertion position and stop looping\n-\t\t\t\tinsertPosition = insertPosition || { index: i };\n-\t\t\t\tbreak;\n-\t\t\t}\n+      // this piece might intersect with the range\n+      piece.removeTokens(range);\n \n-\t\t\t// this piece might intersect with the range\n-\t\t\tpiece.removeTokens(range);\n+      if (piece.isEmpty()) {\n+        // remove the piece if it became empty\n+        this._pieces.splice(i, 1);\n+        i--;\n+        len--;\n+        continue;\n+      }\n \n-\t\t\tif (piece.isEmpty()) {\n-\t\t\t\t// remove the piece if it became empty\n-\t\t\t\tthis._pieces.splice(i, 1);\n-\t\t\t\ti--;\n-\t\t\t\tlen--;\n-\t\t\t\tcontinue;\n-\t\t\t}\n+      if (piece.endLineNumber < range.startLineNumber) {\n+        // after removal, this piece is before the range\n+        continue;\n+      }\n \n-\t\t\tif (piece.endLineNumber < range.startLineNumber) {\n-\t\t\t\t// after removal, this piece is before the range\n-\t\t\t\tcontinue;\n-\t\t\t}\n+      if (piece.startLineNumber > range.endLineNumber) {\n+        // after removal, this piece is after the range\n+        insertPosition = insertPosition || { index: i };\n+        continue;\n+      }\n \n-\t\t\tif (piece.startLineNumber > range.endLineNumber) {\n-\t\t\t\t// after removal, this piece is after the range\n-\t\t\t\tinsertPosition = insertPosition || { index: i };\n-\t\t\t\tcontinue;\n-\t\t\t}\n+      // after removal, this piece contains the range\n+      const [a, b] = piece.split(range);\n+      if (a.isEmpty()) {\n+        // this piece is actually after the range\n+        insertPosition = insertPosition || { index: i };\n+        continue;\n+      }\n+      if (b.isEmpty()) {\n+        // this piece is actually before the range\n+        continue;\n+      }\n+      this._pieces.splice(i, 1, a, b);\n+      i++;\n+      len++;\n \n-\t\t\t// after removal, this piece contains the range\n-\t\t\tconst [a, b] = piece.split(range);\n-\t\t\tif (a.isEmpty()) {\n-\t\t\t\t// this piece is actually after the range\n-\t\t\t\tinsertPosition = insertPosition || { index: i };\n-\t\t\t\tcontinue;\n-\t\t\t}\n-\t\t\tif (b.isEmpty()) {\n-\t\t\t\t// this piece is actually before the range\n-\t\t\t\tcontinue;\n-\t\t\t}\n-\t\t\tthis._pieces.splice(i, 1, a, b);\n-\t\t\ti++;\n-\t\t\tlen++;\n+      insertPosition = insertPosition || { index: i };\n+    }\n \n-\t\t\tinsertPosition = insertPosition || { index: i };\n-\t\t}\n+    insertPosition = insertPosition || { index: this._pieces.length };\n \n-\t\tinsertPosition = insertPosition || { index: this._pieces.length };\n+    if (pieces.length > 0) {\n+      this._pieces = arrays.arrayInsert(\n+        this._pieces,\n+        insertPosition.index,\n+        pieces\n+      );\n+    }\n \n-\t\tif (pieces.length > 0) {\n-\t\t\tthis._pieces = arrays.arrayInsert(this._pieces, insertPosition.index, pieces);\n-\t\t}\n+    // console.log(`I HAVE ${this._pieces.length} pieces`);\n+    // console.log(`${this._pieces.map(p => p.toString()).join('\\n')}`);\n \n-\t\t// console.log(`I HAVE ${this._pieces.length} pieces`);\n-\t\t// console.log(`${this._pieces.map(p => p.toString()).join('\\n')}`);\n+    return range;\n+  }\n \n-\t\treturn range;\n-\t}\n+  public isComplete(): boolean {\n+    return this._isComplete;\n+  }\n \n-\tpublic isComplete(): boolean {\n-\t\treturn this._isComplete;\n-\t}\n+  public addSparseTokens(lineNumber: number, aTokens: LineTokens): LineTokens {\n+    if (aTokens.getTextLength() === 0) {\n+      // Don't do anything for empty lines\n+      return aTokens;\n+    }\n \n-\tpublic addSparseTokens(lineNumber: number, aTokens: LineTokens): LineTokens {\n-\t\tif (aTokens.getTextLength() === 0) {\n-\t\t\t// Don't do anything for empty lines\n-\t\t\treturn aTokens;\n-\t\t}\n+    const pieces = this._pieces;\n \n-\t\tconst pieces = this._pieces;\n+    if (pieces.length === 0) {\n+      return aTokens;\n+    }\n \n-\t\tif (pieces.length === 0) {\n-\t\t\treturn aTokens;\n-\t\t}\n+    const pieceIndex = SparseTokensStore._findFirstPieceWithLine(\n+      pieces,\n+      lineNumber\n+    );\n+    const bTokens = pieces[pieceIndex].getLineTokens(lineNumber);\n \n-\t\tconst pieceIndex = SparseTokensStore._findFirstPieceWithLine(pieces, lineNumber);\n-\t\tconst bTokens = pieces[pieceIndex].getLineTokens(lineNumber);\n+    if (!bTokens) {\n+      return aTokens;\n+    }\n \n-\t\tif (!bTokens) {\n-\t\t\treturn aTokens;\n-\t\t}\n+    const aLen = aTokens.getCount();\n+    const bLen = bTokens.getCount();\n \n-\t\tconst aLen = aTokens.getCount();\n-\t\tconst bLen = bTokens.getCount();\n-\n-\t\tlet aIndex = 0;\n-\t\tconst result: number[] = [];\n-\t\tlet resultLen = 0;\n-\t\tlet lastEndOffset = 0;\n+    let aIndex = 0;\n+    const result: number[] = [];\n+    let resultLen = 0;\n+    let lastEndOffset = 0;\n \n-\t\tconst emitToken = (endOffset: number, metadata: number) => {\n-\t\t\tif (endOffset <= lastEndOffset) {\n-\t\t\t\treturn;\n-\t\t\t}\n-\t\t\tlastEndOffset = endOffset;\n-\t\t\tresult[resultLen++] = endOffset;\n-\t\t\tresult[resultLen++] = metadata;\n-\t\t};\n+    const emitToken = (endOffset: number, metadata: number) => {\n+      if (endOffset <= lastEndOffset) {\n+        return;\n+      }\n+      lastEndOffset = endOffset;\n+      result[resultLen++] = endOffset;\n+      result[resultLen++] = metadata;\n+    };\n \n-\t\tfor (let bIndex = 0; bIndex < bLen; bIndex++) {\n-\t\t\t// bTokens is not validated yet, but aTokens is. We want to make sure that the LineTokens we return\n-\t\t\t// are valid, so we clamp the ranges to ensure that.\n-\t\t\tconst bStartCharacter = Math.min(bTokens.getStartCharacter(bIndex), aTokens.getTextLength());\n-\t\t\tconst bEndCharacter = Math.min(bTokens.getEndCharacter(bIndex), aTokens.getTextLength());\n-\t\t\tconst bMetadata = bTokens.getMetadata(bIndex);\n+    for (let bIndex = 0; bIndex < bLen; bIndex++) {\n+      // bTokens is not validated yet, but aTokens is. We want to make sure that the LineTokens we return\n+      // are valid, so we clamp the ranges to ensure that.\n+      const bStartCharacter = Math.min(\n+        bTokens.getStartCharacter(bIndex),\n+        aTokens.getTextLength()\n+      );\n+      const bEndCharacter = Math.min(\n+        bTokens.getEndCharacter(bIndex),\n+        aTokens.getTextLength()\n+      );\n+      const bMetadata = bTokens.getMetadata(bIndex);\n \n-\t\t\tconst bMask = (\n-\t\t\t\t((bMetadata & MetadataConsts.SEMANTIC_USE_ITALIC) ? MetadataConsts.ITALIC_MASK : 0)\n-\t\t\t\t| ((bMetadata & MetadataConsts.SEMANTIC_USE_BOLD) ? MetadataConsts.BOLD_MASK : 0)\n-\t\t\t\t| ((bMetadata & MetadataConsts.SEMANTIC_USE_UNDERLINE) ? MetadataConsts.UNDERLINE_MASK : 0)\n-\t\t\t\t| ((bMetadata & MetadataConsts.SEMANTIC_USE_STRIKETHROUGH) ? MetadataConsts.STRIKETHROUGH_MASK : 0)\n-\t\t\t\t| ((bMetadata & MetadataConsts.SEMANTIC_USE_FOREGROUND) ? MetadataConsts.FOREGROUND_MASK : 0)\n-\t\t\t\t| ((bMetadata & MetadataConsts.SEMANTIC_USE_BACKGROUND) ? MetadataConsts.BACKGROUND_MASK : 0)\n-\t\t\t) >>> 0;\n-\t\t\tconst aMask = (~bMask) >>> 0;\n+      const bMask =\n+        ((bMetadata & MetadataConsts.SEMANTIC_USE_ITALIC\n+          ? MetadataConsts.ITALIC_MASK\n+          : 0) |\n+          (bMetadata & MetadataConsts.SEMANTIC_USE_BOLD\n+            ? MetadataConsts.BOLD_MASK\n+            : 0) |\n+          (bMetadata & MetadataConsts.SEMANTIC_USE_UNDERLINE\n+            ? MetadataConsts.UNDERLINE_MASK\n+            : 0) |\n+          (bMetadata & MetadataConsts.SEMANTIC_USE_STRIKETHROUGH\n+            ? MetadataConsts.STRIKETHROUGH_MASK\n+            : 0) |\n+          (bMetadata & MetadataConsts.SEMANTIC_USE_FOREGROUND\n+            ? MetadataConsts.FOREGROUND_MASK\n+            : 0) |\n+          (bMetadata & MetadataConsts.SEMANTIC_USE_BACKGROUND\n+            ? MetadataConsts.BACKGROUND_MASK\n+            : 0)) >>>\n+        0;\n+      const aMask = ~bMask >>> 0;\n \n-\t\t\t// push any token from `a` that is before `b`\n-\t\t\twhile (aIndex < aLen && aTokens.getEndOffset(aIndex) <= bStartCharacter) {\n-\t\t\t\temitToken(aTokens.getEndOffset(aIndex), aTokens.getMetadata(aIndex));\n-\t\t\t\taIndex++;\n-\t\t\t}\n+      // push any token from `a` that is before `b`\n+      while (aIndex < aLen && aTokens.getEndOffset(aIndex) <= bStartCharacter) {\n+        emitToken(aTokens.getEndOffset(aIndex), aTokens.getMetadata(aIndex));\n+        aIndex++;\n+      }\n \n-\t\t\t// push the token from `a` if it intersects the token from `b`\n-\t\t\tif (aIndex < aLen && aTokens.getStartOffset(aIndex) < bStartCharacter) {\n-\t\t\t\temitToken(bStartCharacter, aTokens.getMetadata(aIndex));\n-\t\t\t}\n+      // push the token from `a` if it intersects the token from `b`\n+      if (aIndex < aLen && aTokens.getStartOffset(aIndex) < bStartCharacter) {\n+        emitToken(bStartCharacter, aTokens.getMetadata(aIndex));\n+      }\n \n-\t\t\t// skip any tokens from `a` that are contained inside `b`\n-\t\t\twhile (aIndex < aLen && aTokens.getEndOffset(aIndex) < bEndCharacter) {\n-\t\t\t\temitToken(aTokens.getEndOffset(aIndex), (aTokens.getMetadata(aIndex) & aMask) | (bMetadata & bMask));\n-\t\t\t\taIndex++;\n-\t\t\t}\n+      // skip any tokens from `a` that are contained inside `b`\n+      while (aIndex < aLen && aTokens.getEndOffset(aIndex) < bEndCharacter) {\n+        emitToken(\n+          aTokens.getEndOffset(aIndex),\n+          (aTokens.getMetadata(aIndex) & aMask) | (bMetadata & bMask)\n+        );\n+        aIndex++;\n+      }\n \n-\t\t\tif (aIndex < aLen) {\n-\t\t\t\temitToken(bEndCharacter, (aTokens.getMetadata(aIndex) & aMask) | (bMetadata & bMask));\n-\t\t\t\tif (aTokens.getEndOffset(aIndex) === bEndCharacter) {\n-\t\t\t\t\t// `a` ends exactly at the same spot as `b`!\n-\t\t\t\t\taIndex++;\n-\t\t\t\t}\n-\t\t\t} else {\n-\t\t\t\tconst aMergeIndex = Math.min(Math.max(0, aIndex - 1), aLen - 1);\n+      if (aIndex < aLen) {\n+        emitToken(\n+          bEndCharacter,\n+          (aTokens.getMetadata(aIndex) & aMask) | (bMetadata & bMask)\n+        );\n+        if (aTokens.getEndOffset(aIndex) === bEndCharacter) {\n+          // `a` ends exactly at the same spot as `b`!\n+          aIndex++;\n+        }\n+      } else {\n+        const aMergeIndex = Math.min(Math.max(0, aIndex - 1), aLen - 1);\n \n-\t\t\t\t// push the token from `b`\n-\t\t\t\temitToken(bEndCharacter, (aTokens.getMetadata(aMergeIndex) & aMask) | (bMetadata & bMask));\n-\t\t\t}\n-\t\t}\n+        // push the token from `b`\n+        emitToken(\n+          bEndCharacter,\n+          (aTokens.getMetadata(aMergeIndex) & aMask) | (bMetadata & bMask)\n+        );\n+      }\n+    }\n \n-\t\t// push the remaining tokens from `a`\n-\t\twhile (aIndex < aLen) {\n-\t\t\temitToken(aTokens.getEndOffset(aIndex), aTokens.getMetadata(aIndex));\n-\t\t\taIndex++;\n-\t\t}\n+    // push the remaining tokens from `a`\n+    while (aIndex < aLen) {\n+      emitToken(aTokens.getEndOffset(aIndex), aTokens.getMetadata(aIndex));\n+      aIndex++;\n+    }\n \n-\t\treturn new LineTokens(new Uint32Array(result), aTokens.getLineContent(), this._languageIdCodec);\n-\t}\n+    return new LineTokens(\n+      new Uint32Array(result),\n+      aTokens.getLineContent(),\n+      this._languageIdCodec\n+    );\n+  }\n \n-\tprivate static _findFirstPieceWithLine(pieces: SparseMultilineTokens[], lineNumber: number): number {\n-\t\tlet low = 0;\n-\t\tlet high = pieces.length - 1;\n+  private static _findFirstPieceWithLine(\n+    pieces: SparseMultilineTokens[],\n+    lineNumber: number\n+  ): number {\n+    let low = 0;\n+    let high = pieces.length - 1;\n \n-\t\twhile (low < high) {\n-\t\t\tlet mid = low + Math.floor((high - low) / 2);\n+    while (low < high) {\n+      let mid = low + Math.floor((high - low) / 2);\n \n-\t\t\tif (pieces[mid].endLineNumber < lineNumber) {\n-\t\t\t\tlow = mid + 1;\n-\t\t\t} else if (pieces[mid].startLineNumber > lineNumber) {\n-\t\t\t\thigh = mid - 1;\n-\t\t\t} else {\n-\t\t\t\twhile (mid > low && pieces[mid - 1].startLineNumber <= lineNumber && lineNumber <= pieces[mid - 1].endLineNumber) {\n-\t\t\t\t\tmid--;\n-\t\t\t\t}\n-\t\t\t\treturn mid;\n-\t\t\t}\n-\t\t}\n+      if (pieces[mid].endLineNumber < lineNumber) {\n+        low = mid + 1;\n+      } else if (pieces[mid].startLineNumber > lineNumber) {\n+        high = mid - 1;\n+      } else {\n+        while (\n+          mid > low &&\n+          pieces[mid - 1].startLineNumber <= lineNumber &&\n+          lineNumber <= pieces[mid - 1].endLineNumber\n+        ) {\n+          mid--;\n+        }\n+        return mid;\n+      }\n+    }\n \n-\t\treturn low;\n-\t}\n+    return low;\n+  }\n \n-\tpublic acceptEdit(range: IRange, eolCount: number, firstLineLength: number, lastLineLength: number, firstCharCode: number): void {\n-\t\tfor (let i = 0; i < this._pieces.length; i++) {\n-\t\t\tconst piece = this._pieces[i];\n-\t\t\tpiece.acceptEdit(range, eolCount, firstLineLength, lastLineLength, firstCharCode);\n+  public acceptEdit(\n+    range: IRange,\n+    eolCount: number,\n+    firstLineLength: number,\n+    lastLineLength: number,\n+    firstCharCode: number\n+  ): void {\n+    for (let i = 0; i < this._pieces.length; i++) {\n+      const piece = this._pieces[i];\n+      piece.acceptEdit(\n+        range,\n+        eolCount,\n+        firstLineLength,\n+        lastLineLength,\n+        firstCharCode\n+      );\n \n-\t\t\tif (piece.isEmpty()) {\n-\t\t\t\t// Remove empty pieces\n-\t\t\t\tthis._pieces.splice(i, 1);\n-\t\t\t\ti--;\n-\t\t\t}\n-\t\t}\n-\t}\n+      if (piece.isEmpty()) {\n+        // Remove empty pieces\n+        this._pieces.splice(i, 1);\n+        i--;\n+      }\n+    }\n+  }\n }\n--- a/vs/platform/instantiation/common/instantiation.ts\n+++ b/vs/platform/instantiation/common/instantiation.ts\n@@ -1,12 +1,10 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined\n+type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n interface StubValue {\n-  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-  [key: string]: any\n+  new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+  [key: string]: any;\n }\n-interface StubObject {\n-  [key: string]: StubValue\n-}\n-export declare const IInstantiationService: StubValue\n-export type IInstantiationService<_A = any, _B = any, _C = any, _D = any> = any\n+type StubObject = Record<string, StubValue>;\n+export declare const IInstantiationService: StubValue;\n+export type IInstantiationService<_A = any, _B = any, _C = any, _D = any> = any;\n",
+        "withInit-default": {
+          "passes": [
+            1,
+            0
+          ],
+          "initChangedByFixPass": [
+            "package.json"
+          ],
+          "projectChanged": [],
+          "projectChangedDiff": ""
+        }
+      },
+      "oracle": {
+        "corpus": {
+          "verdict": "reports-left",
+          "reports": {
+            "biome": {
+              "ctd": 0,
+              "mss": 15
+            },
+            "eslint": {
+              "ctd": 0,
+              "mss": 15
+            },
+            "oxlint": {
+              "ctd": 0,
+              "mss": 15
+            }
+          },
+          "typeErrors": 0,
+          "typeErrorsForcedStrict": 0,
+          "diagnostics": [],
+          "probes": [
+            "the class still implements the interface ok",
+            "the interface still rejects tokens of the wrong type error",
+            "the class still rejects tokens of the wrong type error"
+          ],
+          "callsChanged": 0,
+          "emitChanged": [],
+          "left": {
+            "methods": 15,
+            "objectAliases": 0
+          },
+          "weakening": {}
+        },
+        "cleaned": {
+          "verdict": "reports-left",
+          "reports": {
+            "biome": {
+              "ctd": 0,
+              "mss": 15
+            },
+            "eslint": {
+              "ctd": 0,
+              "mss": 15
+            },
+            "oxlint": {
+              "ctd": 0,
+              "mss": 15
+            }
+          },
+          "typeErrors": 0,
+          "typeErrorsForcedStrict": 0,
+          "diagnostics": [],
+          "probes": [
+            "the class still implements the interface ok",
+            "the interface still rejects tokens of the wrong type error",
+            "the class still rejects tokens of the wrong type error"
+          ],
+          "callsChanged": 0,
+          "emitChanged": [
+            "vs/editor/common/model/tokens/tokenizationTextModelPart.ts",
+            "vs/editor/common/tokens/sparseTokensStore.ts"
+          ],
+          "left": {
+            "methods": 15,
+            "objectAliases": 0
+          },
+          "weakening": {}
+        },
+        "prepared": {
+          "verdict": "reports-left",
+          "reports": {
+            "biome": {
+              "ctd": 0,
+              "mss": 15
+            },
+            "eslint": {
+              "ctd": 0,
+              "mss": 15
+            },
+            "oxlint": {
+              "ctd": 0,
+              "mss": 15
+            }
+          },
+          "typeErrors": 0,
+          "typeErrorsForcedStrict": 0,
+          "diagnostics": [],
+          "probes": [
+            "the class still implements the interface ok",
+            "the interface still rejects tokens of the wrong type error",
+            "the class still rejects tokens of the wrong type error"
+          ],
+          "callsChanged": 0,
+          "emitChanged": [],
+          "left": {
+            "methods": 15,
+            "objectAliases": 0
+          },
+          "weakening": {}
+        },
+        "examplesReference": {
+          "calls": [
+            {
+              "expr": "part.setPartialSemanticTokens(range, null)",
+              "type": "ITokenizationTextModelPart"
+            },
+            {
+              "expr": "part.setPartialSemanticTokens(range, null)",
+              "type": "TokenizationTextModelPart"
+            },
+            {
+              "type": "any"
+            },
+            {
+              "expr": "part.setPartialSemanticTokens(range, null)",
+              "type": "void"
+            },
+            {
+              "expr": "part.setPartialSemanticTokens(range, [])",
+              "type": "void"
+            },
+            {
+              "expr": "part.hasCompleteSemanticTokens()",
+              "type": "boolean"
+            },
+            {
+              "expr": "part.tokenizeLinesAt(1, [])",
+              "type": "any[] | null"
+            },
+            {
+              "expr": "part.getLanguageIdAtPosition(1, 1)",
+              "type": "string"
+            },
+            {
+              "expr": "impl.setPartialSemanticTokens(range, [])",
+              "type": "void"
+            }
+          ],
+          "callsChanged": [],
+          "emitChanged": [],
+          "left": {
+            "methods": 15,
+            "objectAliases": 0
+          },
+          "probes": [
+            {
+              "errors": [],
+              "expect": "ok",
+              "got": "ok",
+              "name": "the class still implements the interface",
+              "pass": true,
+              "preferred": false
+            },
+            {
+              "errors": [
+                {
+                  "code": 2345,
+                  "file": "__probes__/probe-1.ts",
+                  "line": 4,
+                  "message": "Argument of type 'string' is not assignable to parameter of type 'any[]'."
+                }
+              ],
+              "expect": "error",
+              "got": "error",
+              "name": "the interface still rejects tokens of the wrong type",
+              "pass": true,
+              "preferred": false
+            },
+            {
+              "errors": [
+                {
+                  "code": 2345,
+                  "file": "__probes__/probe-2.ts",
+                  "line": 4,
+                  "message": "Argument of type 'string' is not assignable to parameter of type 'any[]'."
+                }
+              ],
+              "expect": "error",
+              "got": "error",
+              "name": "the class still rejects tokens of the wrong type",
+              "pass": true,
+              "preferred": false
+            }
+          ],
+          "reports": {
+            "biome": {
+              "ctd": 0,
+              "mss": 15
+            },
+            "eslint": {
+              "ctd": 0,
+              "mss": 15
+            },
+            "oxlint": {
+              "ctd": 0,
+              "mss": 15
+            }
+          },
+          "typecheck": {
+            "diagnostics": [],
+            "errors": 0,
+            "errorsForcedStrict": 0
+          },
+          "weakening": {
+            "any": 0,
+            "assertions": 0,
+            "indexSignatures": 0,
+            "nonNull": 0,
+            "suppressions": 0,
+            "tsComments": 0,
+            "strictFlagsChanged": []
+          }
+        }
+      }
+    },
+    "c": {
+      "corpus": "c-supabase-peak-chart-value",
+      "frameworks": [],
+      "detectedFrameworks": {
+        "apps/studio/package.json": [
+          "next",
+          "react",
+          "tanstack",
+          "vitest"
+        ]
+      },
+      "revealingBefore": [],
+      "rewrites": [],
+      "revealingAfter": [],
+      "normalisation": {
+        "ctdOff": true,
+        "passes": [
+          5,
+          0
+        ],
+        "changed": [
+          {
+            "file": "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts",
+            "linesChanged": 406
+          },
+          {
+            "file": "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts",
+            "linesChanged": 155
+          },
+          {
+            "file": "data/analytics/infra-monitoring-query.ts",
+            "linesChanged": 20
+          },
+          {
+            "file": "stubs/externals.d.ts",
+            "linesChanged": 24
+          },
+          {
+            "file": "tsconfig.json",
+            "linesChanged": 13
+          }
+        ],
+        "diff": "--- a/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts\n+++ b/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts\n@@ -2,8 +2,13 @@\n // (Apache-2.0; LICENSE in this folder): https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts#L1\n // These three lines were added; the rest of the file is unchanged.\n \n-import { describe, expect, test } from 'vitest'\n+import { describe, expect, test } from \"vitest\";\n \n+import type {\n+  InfraMonitoringMultiResponse,\n+  InfraMonitoringSingleResponse,\n+} from \"@/data/analytics/infra-monitoring-query\";\n+\n import {\n   buildUsageChartData,\n   clampPercentage,\n@@ -14,191 +19,192 @@\n   getUsageMetricStatus,\n   getWorstUsageMetricStatus,\n   toNumber,\n-  type ComputeUsageChartDatum,\n-  type DiskUsageChartDatum,\n-} from './ComputeAndDiskUsageCharts.utils'\n+} from \"./ComputeAndDiskUsageCharts.utils\";\n import type {\n-  InfraMonitoringMultiResponse,\n-  InfraMonitoringSingleResponse,\n-} from '@/data/analytics/infra-monitoring-query'\n+  ComputeUsageChartDatum,\n+  DiskUsageChartDatum,\n+} from \"./ComputeAndDiskUsageCharts.utils\";\n \n-const GB = 1024 ** 3\n+const GB = 1024 ** 3;\n \n const buildMultiResponse = (\n-  data: InfraMonitoringMultiResponse['data']\n+  data: InfraMonitoringMultiResponse[\"data\"]\n ): InfraMonitoringMultiResponse => ({\n   data,\n   series: {},\n-})\n+});\n \n-describe('ComputeAndDiskUsageCharts utils', () => {\n-  describe('toNumber', () => {\n-    test('parses numeric strings', () => {\n-      expect(toNumber('42')).toBe(42)\n-      expect(toNumber('3.14')).toBe(3.14)\n-      expect(toNumber('-5')).toBe(-5)\n-    })\n+describe(\"ComputeAndDiskUsageCharts utils\", () => {\n+  describe(\"toNumber\", () => {\n+    test(\"parses numeric strings\", () => {\n+      expect(toNumber(\"42\")).toBe(42);\n+      expect(toNumber(\"3.14\")).toBe(3.14);\n+      expect(toNumber(\"-5\")).toBe(-5);\n+    });\n \n-    test('passes through finite numbers', () => {\n-      expect(toNumber(0)).toBe(0)\n-      expect(toNumber(99)).toBe(99)\n-    })\n+    test(\"passes through finite numbers\", () => {\n+      expect(toNumber(0)).toBe(0);\n+      expect(toNumber(99)).toBe(99);\n+    });\n \n-    test('falls back to 0 for undefined, empty, and non-numeric values', () => {\n-      expect(toNumber(undefined)).toBe(0)\n-      expect(toNumber('')).toBe(0)\n-      expect(toNumber('not-a-number')).toBe(0)\n-    })\n+    test(\"falls back to 0 for undefined, empty, and non-numeric values\", () => {\n+      expect(toNumber(undefined)).toBe(0);\n+      expect(toNumber(\"\")).toBe(0);\n+      expect(toNumber(\"not-a-number\")).toBe(0);\n+    });\n \n-    test('falls back to 0 for non-finite values', () => {\n-      expect(toNumber(Infinity)).toBe(0)\n-      expect(toNumber('Infinity')).toBe(0)\n-      expect(toNumber(NaN)).toBe(0)\n-    })\n-  })\n+    test(\"falls back to 0 for non-finite values\", () => {\n+      expect(toNumber(Infinity)).toBe(0);\n+      expect(toNumber(\"Infinity\")).toBe(0);\n+      expect(toNumber(Number.NaN)).toBe(0);\n+    });\n+  });\n \n-  describe('clampPercentage', () => {\n-    test('returns the value when within range', () => {\n-      expect(clampPercentage(50)).toBe(50)\n-    })\n+  describe(\"clampPercentage\", () => {\n+    test(\"returns the value when within range\", () => {\n+      expect(clampPercentage(50)).toBe(50);\n+    });\n \n-    test('clamps to the [0, 100] bounds', () => {\n-      expect(clampPercentage(-10)).toBe(0)\n-      expect(clampPercentage(150)).toBe(100)\n-    })\n+    test(\"clamps to the [0, 100] bounds\", () => {\n+      expect(clampPercentage(-10)).toBe(0);\n+      expect(clampPercentage(150)).toBe(100);\n+    });\n \n-    test('keeps exact boundary values', () => {\n-      expect(clampPercentage(0)).toBe(0)\n-      expect(clampPercentage(100)).toBe(100)\n-    })\n-  })\n+    test(\"keeps exact boundary values\", () => {\n+      expect(clampPercentage(0)).toBe(0);\n+      expect(clampPercentage(100)).toBe(100);\n+    });\n+  });\n \n-  describe('formatUsagePercent', () => {\n-    test('renders an em dash for undefined', () => {\n-      expect(formatUsagePercent(undefined)).toBe('—')\n-    })\n+  describe(\"formatUsagePercent\", () => {\n+    test(\"renders an em dash for undefined\", () => {\n+      expect(formatUsagePercent(undefined)).toBe(\"—\");\n+    });\n \n-    test('renders a rounded whole-number percentage', () => {\n-      expect(formatUsagePercent(0)).toBe('0%')\n-      expect(formatUsagePercent(42.4)).toBe('42%')\n-      expect(formatUsagePercent(42.6)).toBe('43%')\n-      expect(formatUsagePercent(100)).toBe('100%')\n-    })\n-  })\n+    test(\"renders a rounded whole-number percentage\", () => {\n+      expect(formatUsagePercent(0)).toBe(\"0%\");\n+      expect(formatUsagePercent(42.4)).toBe(\"42%\");\n+      expect(formatUsagePercent(42.6)).toBe(\"43%\");\n+      expect(formatUsagePercent(100)).toBe(\"100%\");\n+    });\n+  });\n \n-  describe('getUsageMetricStatus', () => {\n-    test('returns default for undefined', () => {\n-      expect(getUsageMetricStatus(undefined)).toBe('default')\n-    })\n+  describe(\"getUsageMetricStatus\", () => {\n+    test(\"returns default for undefined\", () => {\n+      expect(getUsageMetricStatus(undefined)).toBe(\"default\");\n+    });\n \n-    test('returns default below the warning threshold', () => {\n-      expect(getUsageMetricStatus(0)).toBe('default')\n-      expect(getUsageMetricStatus(74.9)).toBe('default')\n-    })\n+    test(\"returns default below the warning threshold\", () => {\n+      expect(getUsageMetricStatus(0)).toBe(\"default\");\n+      expect(getUsageMetricStatus(74.9)).toBe(\"default\");\n+    });\n \n-    test('returns warning between 75 and 90 (inclusive of 75)', () => {\n-      expect(getUsageMetricStatus(75)).toBe('warning')\n-      expect(getUsageMetricStatus(89.9)).toBe('warning')\n-    })\n+    test(\"returns warning between 75 and 90 (inclusive of 75)\", () => {\n+      expect(getUsageMetricStatus(75)).toBe(\"warning\");\n+      expect(getUsageMetricStatus(89.9)).toBe(\"warning\");\n+    });\n \n-    test('returns negative at or above 90', () => {\n-      expect(getUsageMetricStatus(90)).toBe('negative')\n-      expect(getUsageMetricStatus(100)).toBe('negative')\n-    })\n-  })\n+    test(\"returns negative at or above 90\", () => {\n+      expect(getUsageMetricStatus(90)).toBe(\"negative\");\n+      expect(getUsageMetricStatus(100)).toBe(\"negative\");\n+    });\n+  });\n \n-  describe('getWorstUsageMetricStatus', () => {\n-    test('returns default with no values or all-default values', () => {\n-      expect(getWorstUsageMetricStatus()).toBe('default')\n-      expect(getWorstUsageMetricStatus(10, 20, undefined)).toBe('default')\n-    })\n+  describe(\"getWorstUsageMetricStatus\", () => {\n+    test(\"returns default with no values or all-default values\", () => {\n+      expect(getWorstUsageMetricStatus()).toBe(\"default\");\n+      expect(getWorstUsageMetricStatus(10, 20, undefined)).toBe(\"default\");\n+    });\n \n-    test('escalates to warning when any value is in the warning band', () => {\n-      expect(getWorstUsageMetricStatus(10, 80, 50)).toBe('warning')\n-    })\n+    test(\"escalates to warning when any value is in the warning band\", () => {\n+      expect(getWorstUsageMetricStatus(10, 80, 50)).toBe(\"warning\");\n+    });\n \n-    test('escalates to negative when any value is critical, regardless of others', () => {\n-      expect(getWorstUsageMetricStatus(80, 95, 10)).toBe('negative')\n-    })\n-  })\n+    test(\"escalates to negative when any value is critical, regardless of others\", () => {\n+      expect(getWorstUsageMetricStatus(80, 95, 10)).toBe(\"negative\");\n+    });\n+  });\n \n-  describe('getPeakChartValue', () => {\n-    test('returns undefined for an empty array', () => {\n-      expect(getPeakChartValue([], 'maxCpuUsage')).toBeUndefined()\n-    })\n+  describe(\"getPeakChartValue\", () => {\n+    test(\"returns undefined for an empty array\", () => {\n+      expect(getPeakChartValue([], \"maxCpuUsage\")).toBeUndefined();\n+    });\n \n-    test('returns undefined when no values are numbers', () => {\n-      const data = [{ maxCpuUsage: undefined }, { maxCpuUsage: undefined }] as unknown as Array<\n-        Record<string, number>\n-      >\n-      expect(getPeakChartValue(data, 'maxCpuUsage')).toBeUndefined()\n-    })\n+    test(\"returns undefined when no values are numbers\", () => {\n+      const data = [\n+        { maxCpuUsage: undefined },\n+        { maxCpuUsage: undefined },\n+      ] as unknown as Record<string, number>[];\n+      expect(getPeakChartValue(data, \"maxCpuUsage\")).toBeUndefined();\n+    });\n \n-    test('returns the maximum numeric value for the key', () => {\n-      const data = [{ value: 10 }, { value: 55 }, { value: 30 }]\n-      expect(getPeakChartValue(data, 'value')).toBe(55)\n-    })\n+    test(\"returns the maximum numeric value for the key\", () => {\n+      const data = [{ value: 10 }, { value: 55 }, { value: 30 }];\n+      expect(getPeakChartValue(data, \"value\")).toBe(55);\n+    });\n \n-    test('ignores non-numeric entries when computing the peak', () => {\n-      const data = [{ value: 10 }, { value: undefined }, { value: 42 }] as unknown as Array<\n-        Record<string, number>\n-      >\n-      expect(getPeakChartValue(data, 'value')).toBe(42)\n-    })\n-  })\n+    test(\"ignores non-numeric entries when computing the peak\", () => {\n+      const data = [\n+        { value: 10 },\n+        { value: undefined },\n+        { value: 42 },\n+      ] as unknown as Record<string, number>[];\n+      expect(getPeakChartValue(data, \"value\")).toBe(42);\n+    });\n+  });\n \n-  describe('buildUsageChartData', () => {\n-    test('returns empty series for undefined data', () => {\n+  describe(\"buildUsageChartData\", () => {\n+    test(\"returns empty series for undefined data\", () => {\n       expect(buildUsageChartData(undefined)).toEqual({\n         computeChartData: [],\n         diskChartData: [],\n-      })\n-    })\n+      });\n+    });\n \n-    test('returns empty series for the single-attribute response shape', () => {\n+    test(\"returns empty series for the single-attribute response shape\", () => {\n       const singleResponse = {\n         yAxisLimit: 0,\n-        format: '%',\n+        format: \"%\",\n         total: 0,\n         totalAverage: 0,\n-        data: [{ period_start: '2024-01-01T00:00:00Z', max_cpu_usage: '50' }],\n-      } satisfies InfraMonitoringSingleResponse\n+        data: [{ period_start: \"2024-01-01T00:00:00Z\", max_cpu_usage: \"50\" }],\n+      } satisfies InfraMonitoringSingleResponse;\n \n       expect(buildUsageChartData(singleResponse)).toEqual({\n         computeChartData: [],\n         diskChartData: [],\n-      })\n-    })\n+      });\n+    });\n \n-    test('maps compute attributes and clamps them to [0, 100]', () => {\n+    test(\"maps compute attributes and clamps them to [0, 100]\", () => {\n       const result = buildUsageChartData(\n         buildMultiResponse([\n           {\n-            period_start: '2024-01-01T00:00:00Z',\n+            period_start: \"2024-01-01T00:00:00Z\",\n             values: {\n-              max_cpu_usage: '120', // over 100 -> clamped\n-              ram_usage: '-5', // under 0 -> clamped\n-              disk_io_consumption: '33',\n+              max_cpu_usage: \"120\", // over 100 -> clamped\n+              ram_usage: \"-5\", // under 0 -> clamped\n+              disk_io_consumption: \"33\",\n             },\n           },\n         ])\n-      )\n+      );\n \n       expect(result.computeChartData).toEqual([\n         {\n-          timestamp: '2024-01-01T00:00:00Z',\n+          timestamp: \"2024-01-01T00:00:00Z\",\n           maxCpuUsage: 100,\n           ramUsage: 0,\n           diskIoConsumption: 33,\n         },\n-      ])\n-    })\n+      ]);\n+    });\n \n-    test('computes disk usage percentages relative to the disk size', () => {\n+    test(\"computes disk usage percentages relative to the disk size\", () => {\n       const result = buildUsageChartData(\n         buildMultiResponse([\n           {\n-            period_start: '2024-01-01T00:00:00Z',\n+            period_start: \"2024-01-01T00:00:00Z\",\n             values: {\n               pg_database_size: String(25 * GB),\n               disk_fs_used_wal: String(25 * GB),\n@@ -207,11 +213,11 @@\n             },\n           },\n         ])\n-      )\n+      );\n \n       expect(result.diskChartData).toEqual([\n         {\n-          timestamp: '2024-01-01T00:00:00Z',\n+          timestamp: \"2024-01-01T00:00:00Z\",\n           databaseBytes: 25 * GB,\n           walBytes: 25 * GB,\n           systemBytes: 10 * GB,\n@@ -220,101 +226,121 @@\n           walUsagePercent: 25,\n           systemUsagePercent: 10,\n         },\n-      ])\n-    })\n+      ]);\n+    });\n \n-    test('drops disk points without a known disk size', () => {\n+    test(\"drops disk points without a known disk size\", () => {\n       const result = buildUsageChartData(\n         buildMultiResponse([\n           {\n-            period_start: '2024-01-01T00:00:00Z',\n-            values: { pg_database_size: String(GB), disk_fs_size: '0' },\n+            period_start: \"2024-01-01T00:00:00Z\",\n+            values: { pg_database_size: String(GB), disk_fs_size: \"0\" },\n           },\n           {\n-            period_start: '2024-01-02T00:00:00Z',\n-            values: { pg_database_size: String(GB), disk_fs_size: String(10 * GB) },\n+            period_start: \"2024-01-02T00:00:00Z\",\n+            values: {\n+              pg_database_size: String(GB),\n+              disk_fs_size: String(10 * GB),\n+            },\n           },\n         ])\n-      )\n+      );\n \n       // First point dropped (disk_fs_size = 0), compute still has both timestamps\n-      expect(result.diskChartData).toHaveLength(1)\n-      expect(result.diskChartData[0].timestamp).toBe('2024-01-02T00:00:00Z')\n-      expect(result.computeChartData).toHaveLength(2)\n-    })\n+      expect(result.diskChartData).toHaveLength(1);\n+      expect(result.diskChartData[0].timestamp).toBe(\"2024-01-02T00:00:00Z\");\n+      expect(result.computeChartData).toHaveLength(2);\n+    });\n \n-    test('treats missing compute values as 0', () => {\n+    test(\"treats missing compute values as 0\", () => {\n       const result = buildUsageChartData(\n-        buildMultiResponse([{ period_start: '2024-01-01T00:00:00Z', values: {} }])\n-      )\n+        buildMultiResponse([\n+          { period_start: \"2024-01-01T00:00:00Z\", values: {} },\n+        ])\n+      );\n \n       expect(result.computeChartData).toEqual([\n         {\n-          timestamp: '2024-01-01T00:00:00Z',\n+          timestamp: \"2024-01-01T00:00:00Z\",\n           maxCpuUsage: 0,\n           ramUsage: 0,\n           diskIoConsumption: 0,\n         },\n-      ])\n-    })\n-  })\n+      ]);\n+    });\n+  });\n \n-  describe('getComputeUsageSummary', () => {\n-    test('returns undefined peaks and default status for empty data', () => {\n+  describe(\"getComputeUsageSummary\", () => {\n+    test(\"returns undefined peaks and default status for empty data\", () => {\n       expect(getComputeUsageSummary([])).toEqual({\n         peakCpuUsage: undefined,\n         peakMemoryUsage: undefined,\n         peakDiskIoUsage: undefined,\n         peakComputeUsage: undefined,\n-        status: 'default',\n-      })\n-    })\n+        status: \"default\",\n+      });\n+    });\n \n-    test('computes per-metric peaks, the overall peak, and the worst status', () => {\n+    test(\"computes per-metric peaks, the overall peak, and the worst status\", () => {\n       const data: ComputeUsageChartDatum[] = [\n-        { timestamp: 't1', maxCpuUsage: 40, ramUsage: 92, diskIoConsumption: 10 },\n-        { timestamp: 't2', maxCpuUsage: 60, ramUsage: 80, diskIoConsumption: 20 },\n-      ]\n+        {\n+          timestamp: \"t1\",\n+          maxCpuUsage: 40,\n+          ramUsage: 92,\n+          diskIoConsumption: 10,\n+        },\n+        {\n+          timestamp: \"t2\",\n+          maxCpuUsage: 60,\n+          ramUsage: 80,\n+          diskIoConsumption: 20,\n+        },\n+      ];\n \n       expect(getComputeUsageSummary(data)).toEqual({\n         peakCpuUsage: 60,\n         peakMemoryUsage: 92,\n         peakDiskIoUsage: 20,\n         peakComputeUsage: 92,\n-        status: 'negative', // memory peak of 92 is critical\n-      })\n-    })\n+        status: \"negative\", // memory peak of 92 is critical\n+      });\n+    });\n \n-    test('excludes disk IO from the overall peak and status for dedicated-I/O instances', () => {\n+    test(\"excludes disk IO from the overall peak and status for dedicated-I/O instances\", () => {\n       const data: ComputeUsageChartDatum[] = [\n-        { timestamp: 't1', maxCpuUsage: 40, ramUsage: 50, diskIoConsumption: 95 },\n-      ]\n+        {\n+          timestamp: \"t1\",\n+          maxCpuUsage: 40,\n+          ramUsage: 50,\n+          diskIoConsumption: 95,\n+        },\n+      ];\n \n       expect(getComputeUsageSummary(data, false)).toEqual({\n         peakCpuUsage: 40,\n         peakMemoryUsage: 50,\n         peakDiskIoUsage: 95,\n         peakComputeUsage: 50,\n-        status: 'default',\n-      })\n-    })\n-  })\n+        status: \"default\",\n+      });\n+    });\n+  });\n \n-  describe('getDiskUsageSummary', () => {\n-    test('returns undefined usage and default status for empty data', () => {\n+  describe(\"getDiskUsageSummary\", () => {\n+    test(\"returns undefined usage and default status for empty data\", () => {\n       expect(getDiskUsageSummary([])).toEqual({\n         latestDataPoint: undefined,\n         usedBytes: 0,\n         sizeBytes: 0,\n         usagePercent: undefined,\n-        status: 'default',\n-      })\n-    })\n+        status: \"default\",\n+      });\n+    });\n \n-    test('summarizes the latest data point and clamps the usage percentage', () => {\n+    test(\"summarizes the latest data point and clamps the usage percentage\", () => {\n       const data: DiskUsageChartDatum[] = [\n         {\n-          timestamp: 't1',\n+          timestamp: \"t1\",\n           databaseBytes: 10 * GB,\n           walBytes: 0,\n           systemBytes: 0,\n@@ -324,7 +350,7 @@\n           systemUsagePercent: 0,\n         },\n         {\n-          timestamp: 't2',\n+          timestamp: \"t2\",\n           databaseBytes: 80 * GB,\n           walBytes: 10 * GB,\n           systemBytes: 5 * GB,\n@@ -333,20 +359,20 @@\n           walUsagePercent: 10,\n           systemUsagePercent: 5,\n         },\n-      ]\n+      ];\n \n-      const summary = getDiskUsageSummary(data)\n-      expect(summary.latestDataPoint?.timestamp).toBe('t2')\n-      expect(summary.usedBytes).toBe(95 * GB)\n-      expect(summary.sizeBytes).toBe(100 * GB)\n-      expect(summary.usagePercent).toBe(95)\n-      expect(summary.status).toBe('negative')\n-    })\n+      const summary = getDiskUsageSummary(data);\n+      expect(summary.latestDataPoint?.timestamp).toBe(\"t2\");\n+      expect(summary.usedBytes).toBe(95 * GB);\n+      expect(summary.sizeBytes).toBe(100 * GB);\n+      expect(summary.usagePercent).toBe(95);\n+      expect(summary.status).toBe(\"negative\");\n+    });\n \n-    test('returns undefined usage when the latest disk size is 0', () => {\n+    test(\"returns undefined usage when the latest disk size is 0\", () => {\n       const data: DiskUsageChartDatum[] = [\n         {\n-          timestamp: 't1',\n+          timestamp: \"t1\",\n           databaseBytes: 0,\n           walBytes: 0,\n           systemBytes: 0,\n@@ -355,9 +381,9 @@\n           walUsagePercent: 0,\n           systemUsagePercent: 0,\n         },\n-      ]\n+      ];\n \n-      expect(getDiskUsageSummary(data).usagePercent).toBeUndefined()\n-    })\n-  })\n-})\n+      expect(getDiskUsageSummary(data).usagePercent).toBeUndefined();\n+    });\n+  });\n+});\n--- a/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts\n+++ b/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts\n@@ -2,55 +2,68 @@\n // (Apache-2.0; LICENSE in this folder): https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts#L1\n // These three lines were added; the rest of the file is unchanged.\n \n-import type { InfraMonitoringResponse } from '@/data/analytics/infra-monitoring-query'\n+import type { InfraMonitoringResponse } from \"@/data/analytics/infra-monitoring-query\";\n \n-export type UsageMetricStatus = 'default' | 'warning' | 'negative'\n+export type UsageMetricStatus = \"default\" | \"warning\" | \"negative\";\n \n export type ComputeUsageChartDatum = {\n-  timestamp: string\n-  maxCpuUsage: number\n-  ramUsage: number\n-  diskIoConsumption: number\n-}\n+  timestamp: string;\n+  maxCpuUsage: number;\n+  ramUsage: number;\n+  diskIoConsumption: number;\n+};\n \n export type DiskUsageChartDatum = {\n-  timestamp: string\n-  databaseBytes: number\n-  walBytes: number\n-  systemBytes: number\n-  diskSizeBytes: number\n-  databaseUsagePercent: number\n-  walUsagePercent: number\n-  systemUsagePercent: number\n-}\n+  timestamp: string;\n+  databaseBytes: number;\n+  walBytes: number;\n+  systemBytes: number;\n+  diskSizeBytes: number;\n+  databaseUsagePercent: number;\n+  walUsagePercent: number;\n+  systemUsagePercent: number;\n+};\n \n /** Coerces an API value (string | number | undefined) into a finite number, defaulting to 0. */\n export const toNumber = (value: string | number | undefined) => {\n-  const parsedValue = Number(value)\n-  return Number.isFinite(parsedValue) ? parsedValue : 0\n-}\n+  const parsedValue = Number(value);\n+  return Number.isFinite(parsedValue) ? parsedValue : 0;\n+};\n \n /** Constrains a percentage to the [0, 100] range so charts never overflow their axis. */\n-export const clampPercentage = (value: number) => Math.min(Math.max(value, 0), 100)\n+export const clampPercentage = (value: number) =>\n+  Math.min(Math.max(value, 0), 100);\n \n export const formatUsagePercent = (value: number | undefined) =>\n-  value === undefined ? '—' : `${value.toFixed(0)}%`\n+  value === undefined ? \"—\" : `${value.toFixed(0)}%`;\n \n-export const getUsageMetricStatus = (value: number | undefined): UsageMetricStatus => {\n-  if (value === undefined) return 'default'\n-  if (value >= 90) return 'negative'\n-  if (value >= 75) return 'warning'\n-  return 'default'\n-}\n+export const getUsageMetricStatus = (\n+  value: number | undefined\n+): UsageMetricStatus => {\n+  if (value === undefined) {\n+    return \"default\";\n+  }\n+  if (value >= 90) {\n+    return \"negative\";\n+  }\n+  if (value >= 75) {\n+    return \"warning\";\n+  }\n+  return \"default\";\n+};\n \n export const getWorstUsageMetricStatus = (\n-  ...values: Array<number | undefined>\n+  ...values: (number | undefined)[]\n ): UsageMetricStatus => {\n-  const statuses = values.map(getUsageMetricStatus)\n-  if (statuses.includes('negative')) return 'negative'\n-  if (statuses.includes('warning')) return 'warning'\n-  return 'default'\n-}\n+  const statuses = new Set(values.map(getUsageMetricStatus));\n+  if (statuses.has(\"negative\")) {\n+    return \"negative\";\n+  }\n+  if (statuses.has(\"warning\")) {\n+    return \"warning\";\n+  }\n+  return \"default\";\n+};\n \n /** Returns the highest numeric value for a given key across all data points, or undefined when empty. */\n export const getPeakChartValue = <T extends Record<string, unknown>>(\n@@ -59,12 +72,14 @@\n ): number | undefined => {\n   const values = data\n     .map((point) => point[dataKey] as unknown)\n-    .filter((value): value is number => typeof value === 'number')\n+    .filter((value): value is number => typeof value === \"number\");\n \n-  if (values.length === 0) return undefined\n+  if (values.length === 0) {\n+    return undefined;\n+  }\n \n-  return Math.max(...values)\n-}\n+  return Math.max(...values);\n+};\n \n /**\n  * Transforms a raw infra-monitoring response into the compute and disk chart series.\n@@ -72,24 +87,31 @@\n  */\n export const buildUsageChartData = (\n   usageData: InfraMonitoringResponse | undefined\n-): { computeChartData: ComputeUsageChartDatum[]; diskChartData: DiskUsageChartDatum[] } => {\n-  if (!usageData || !('series' in usageData)) {\n-    return { computeChartData: [], diskChartData: [] }\n+): {\n+  computeChartData: ComputeUsageChartDatum[];\n+  diskChartData: DiskUsageChartDatum[];\n+} => {\n+  if (!usageData || !(\"series\" in usageData)) {\n+    return { computeChartData: [], diskChartData: [] };\n   }\n \n   const computeChartData = usageData.data.map((point) => ({\n     timestamp: point.period_start,\n     maxCpuUsage: clampPercentage(toNumber(point.values.max_cpu_usage)),\n     ramUsage: clampPercentage(toNumber(point.values.ram_usage)),\n-    diskIoConsumption: clampPercentage(toNumber(point.values.disk_io_consumption)),\n-  }))\n+    diskIoConsumption: clampPercentage(\n+      toNumber(point.values.disk_io_consumption)\n+    ),\n+  }));\n \n   const diskChartData = usageData.data.flatMap((point) => {\n-    const databaseBytes = toNumber(point.values.pg_database_size)\n-    const walBytes = toNumber(point.values.disk_fs_used_wal)\n-    const systemBytes = toNumber(point.values.disk_fs_used_system)\n-    const totalBytes = toNumber(point.values.disk_fs_size)\n-    if (totalBytes <= 0) return []\n+    const databaseBytes = toNumber(point.values.pg_database_size);\n+    const walBytes = toNumber(point.values.disk_fs_used_wal);\n+    const systemBytes = toNumber(point.values.disk_fs_used_system);\n+    const totalBytes = toNumber(point.values.disk_fs_size);\n+    if (totalBytes <= 0) {\n+      return [];\n+    }\n \n     return {\n       timestamp: point.period_start,\n@@ -100,28 +122,30 @@\n       databaseUsagePercent: clampPercentage((databaseBytes / totalBytes) * 100),\n       walUsagePercent: clampPercentage((walBytes / totalBytes) * 100),\n       systemUsagePercent: clampPercentage((systemBytes / totalBytes) * 100),\n-    }\n-  })\n+    };\n+  });\n \n-  return { computeChartData, diskChartData }\n-}\n+  return { computeChartData, diskChartData };\n+};\n \n /** Derives peak compute values and the worst-case status for metrics supported by the instance. */\n export const getComputeUsageSummary = (\n   data: ComputeUsageChartDatum[],\n   includeDiskIo: boolean = true\n ) => {\n-  const peakCpuUsage = getPeakChartValue(data, 'maxCpuUsage')\n-  const peakMemoryUsage = getPeakChartValue(data, 'ramUsage')\n-  const peakDiskIoUsage = getPeakChartValue(data, 'diskIoConsumption')\n+  const peakCpuUsage = getPeakChartValue(data, \"maxCpuUsage\");\n+  const peakMemoryUsage = getPeakChartValue(data, \"ramUsage\");\n+  const peakDiskIoUsage = getPeakChartValue(data, \"diskIoConsumption\");\n \n   const supportedPeaks = [\n     peakCpuUsage,\n     peakMemoryUsage,\n     ...(includeDiskIo ? [peakDiskIoUsage] : []),\n-  ]\n-  const peaks = supportedPeaks.filter((value): value is number => value !== undefined)\n-  const peakComputeUsage = peaks.length > 0 ? Math.max(...peaks) : undefined\n+  ];\n+  const peaks = supportedPeaks.filter(\n+    (value): value is number => value !== undefined\n+  );\n+  const peakComputeUsage = peaks.length > 0 ? Math.max(...peaks) : undefined;\n \n   return {\n     peakCpuUsage,\n@@ -129,19 +153,20 @@\n     peakDiskIoUsage,\n     peakComputeUsage,\n     status: getWorstUsageMetricStatus(...supportedPeaks),\n-  }\n-}\n+  };\n+};\n \n /** Derives the latest used/total bytes, overall usage percentage, and status for the disk card. */\n export const getDiskUsageSummary = (data: DiskUsageChartDatum[]) => {\n-  const latestDataPoint = data[data.length - 1]\n+  const latestDataPoint = data.at(-1);\n \n   const usedBytes =\n     (latestDataPoint?.databaseBytes ?? 0) +\n     (latestDataPoint?.walBytes ?? 0) +\n-    (latestDataPoint?.systemBytes ?? 0)\n-  const sizeBytes = latestDataPoint?.diskSizeBytes ?? 0\n-  const usagePercent = sizeBytes > 0 ? clampPercentage((usedBytes / sizeBytes) * 100) : undefined\n+    (latestDataPoint?.systemBytes ?? 0);\n+  const sizeBytes = latestDataPoint?.diskSizeBytes ?? 0;\n+  const usagePercent =\n+    sizeBytes > 0 ? clampPercentage((usedBytes / sizeBytes) * 100) : undefined;\n \n   return {\n     latestDataPoint,\n@@ -149,5 +174,5 @@\n     sizeBytes,\n     usagePercent,\n     status: getUsageMetricStatus(usagePercent),\n-  }\n-}\n+  };\n+};\n--- a/data/analytics/infra-monitoring-query.ts\n+++ b/data/analytics/infra-monitoring-query.ts\n@@ -1,16 +1,18 @@\n // Stub: stands in for the module the copied code imports, typed where the copied code reads it.\n interface InfraMonitoringSeriesMetadata {\n-  yAxisLimit: number\n-  format: string\n-  total: number\n-  totalAverage: number | string\n+  yAxisLimit: number;\n+  format: string;\n+  total: number;\n+  totalAverage: number | string;\n }\n export interface InfraMonitoringSingleResponse extends InfraMonitoringSeriesMetadata {\n-  data: Array<{ period_start: string; [attribute: string]: string | undefined }>\n+  data: { period_start: string; [attribute: string]: string | undefined }[];\n }\n export interface InfraMonitoringMultiResponse {\n-  data: Array<{ period_start: string; values: Record<string, string | undefined> }>\n-  series: Record<string, InfraMonitoringSeriesMetadata>\n-  errors?: Record<string, { message: string }>\n+  data: { period_start: string; values: Record<string, string | undefined> }[];\n+  series: Record<string, InfraMonitoringSeriesMetadata>;\n+  errors?: Record<string, { message: string }>;\n }\n-export type InfraMonitoringResponse = InfraMonitoringSingleResponse | InfraMonitoringMultiResponse\n+export type InfraMonitoringResponse =\n+  | InfraMonitoringSingleResponse\n+  | InfraMonitoringMultiResponse;\n--- a/stubs/externals.d.ts\n+++ b/stubs/externals.d.ts\n@@ -1,18 +1,16 @@\n // Stub: the packages the copied code imports; every name is `any`.\n declare module \"vitest\" {\n-  type StubArg = ((...args: any[]) => any) | {} | null | undefined\n+  type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n   interface StubValue {\n-    new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-    <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any\n-    [key: string]: any\n+    new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+    <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+    [key: string]: any;\n   }\n-  interface StubObject {\n-    [key: string]: StubValue\n-  }\n-  export const describe: StubValue\n-  export type describe<_A = any, _B = any, _C = any, _D = any> = any\n-  export const expect: StubValue\n-  export type expect<_A = any, _B = any, _C = any, _D = any> = any\n-  export const test: StubValue\n-  export type test<_A = any, _B = any, _C = any, _D = any> = any\n+  type StubObject = Record<string, StubValue>;\n+  export const describe: StubValue;\n+  export type describe<_A = any, _B = any, _C = any, _D = any> = any;\n+  export const expect: StubValue;\n+  export type expect<_A = any, _B = any, _C = any, _D = any> = any;\n+  export const test: StubValue;\n+  export type test<_A = any, _B = any, _C = any, _D = any> = any;\n }\n--- a/tsconfig.json\n+++ b/tsconfig.json\n@@ -5,19 +5,12 @@\n     \"noEmit\": true,\n     \"skipLibCheck\": true,\n     \"strict\": true,\n-    \"lib\": [\n-      \"es2022\",\n-      \"dom\"\n-    ],\n+    \"lib\": [\"es2022\", \"dom\"],\n     \"paths\": {\n-      \"@/*\": [\n-        \"./*\"\n-      ]\n+      \"@/*\": [\"./*\"]\n     },\n     \"target\": \"es2022\",\n     \"types\": []\n   },\n-  \"include\": [\n-    \"**/*.ts\"\n-  ]\n+  \"include\": [\"**/*.ts\"]\n }\n",
+        "withInit-default": {
+          "passes": [
+            1,
+            0
+          ],
+          "initChangedByFixPass": [
+            "package.json"
+          ],
+          "projectChanged": [],
+          "projectChangedDiff": ""
+        },
+        "withInit-typed": {
+          "passes": [
+            1,
+            0
+          ],
+          "initChangedByFixPass": [
+            "package.json"
+          ],
+          "projectChanged": [],
+          "projectChangedDiff": ""
+        }
+      },
+      "oracle": {
+        "corpus": {
+          "verdict": "reports-left",
+          "reports": {
+            "biome": {
+              "ctd": 2,
+              "mss": 0
+            },
+            "eslint": {
+              "ctd": 2,
+              "mss": 0
+            },
+            "oxlint": {
+              "ctd": 2,
+              "mss": 0
+            }
+          },
+          "typeErrors": 0,
+          "typeErrorsForcedStrict": 0,
+          "diagnostics": [],
+          "probes": [
+            "the calls the module and its test make ok",
+            "a misspelt key is still an error error",
+            "a misspelt field is still an error error",
+            "rows that aren't objects are rejected error"
+          ],
+          "callsChanged": 0,
+          "emitChanged": [],
+          "left": {
+            "methods": 0,
+            "objectAliases": 2
+          },
+          "weakening": {}
+        },
+        "cleaned": {
+          "verdict": "reports-left",
+          "reports": {
+            "biome": {
+              "ctd": 2,
+              "mss": 0
+            },
+            "eslint": {
+              "ctd": 2,
+              "mss": 0
+            },
+            "oxlint": {
+              "ctd": 2,
+              "mss": 0
+            }
+          },
+          "typeErrors": 0,
+          "typeErrorsForcedStrict": 0,
+          "diagnostics": [],
+          "probes": [
+            "the calls the module and its test make ok",
+            "a misspelt key is still an error error",
+            "a misspelt field is still an error error",
+            "rows that aren't objects are rejected error"
+          ],
+          "callsChanged": 0,
+          "emitChanged": [
+            "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts",
+            "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts"
+          ],
+          "left": {
+            "methods": 0,
+            "objectAliases": 2
+          },
+          "weakening": {}
+        },
+        "prepared": {
+          "verdict": "reports-left",
+          "reports": {
+            "biome": {
+              "ctd": 2,
+              "mss": 0
+            },
+            "eslint": {
+              "ctd": 2,
+              "mss": 0
+            },
+            "oxlint": {
+              "ctd": 2,
+              "mss": 0
+            }
+          },
+          "typeErrors": 0,
+          "typeErrorsForcedStrict": 0,
+          "diagnostics": [],
+          "probes": [
+            "the calls the module and its test make ok",
+            "a misspelt key is still an error error",
+            "a misspelt field is still an error error",
+            "rows that aren't objects are rejected error"
+          ],
+          "callsChanged": 0,
+          "emitChanged": [],
+          "left": {
+            "methods": 0,
+            "objectAliases": 2
+          },
+          "weakening": {}
+        },
+        "examplesReference": {
+          "calls": [
+            {
+              "type": "ComputeUsageChartDatum[]"
+            },
+            {
+              "expr": "getPeakChartValue(compute, \"maxCpuUsage\")",
+              "type": "DiskUsageChartDatum[]"
+            },
+            {
+              "expr": "getPeakChartValue(compute, \"maxCpuUsage\")",
+              "type": "number | undefined"
+            },
+            {
+              "expr": "getPeakChartValue(disk, \"timestamp\")",
+              "type": "number | undefined"
+            },
+            {
+              "expr": "getPeakChartValue([{ value: 1 }], \"value\")",
+              "type": "number | undefined"
+            }
+          ],
+          "callsChanged": [],
+          "emitChanged": [],
+          "left": {
+            "methods": 0,
+            "objectAliases": 2
+          },
+          "probes": [
+            {
+              "errors": [],
+              "expect": "ok",
+              "got": "ok",
+              "name": "the calls the module and its test make",
+              "pass": true,
+              "preferred": false
+            },
+            {
+              "errors": [
+                {
+                  "code": 2345,
+                  "file": "__probes__/probe-1.ts",
+                  "line": 3,
+                  "message": "Argument of type '\"maxCpuUsag\"' is not assignable to parameter of type 'keyof ComputeUsageChartDatum'."
+                }
+              ],
+              "expect": "error",
+              "got": "error",
+              "name": "a misspelt key is still an error",
+              "pass": true,
+              "preferred": false
+            },
+            {
+              "errors": [
+                {
+                  "code": 2551,
+                  "file": "__probes__/probe-2.ts",
+                  "line": 3,
+                  "message": "Property 'maxCpuUsag' does not exist on type 'ComputeUsageChartDatum'. Did you mean 'maxCpuUsage'?"
+                }
+              ],
+              "expect": "error",
+              "got": "error",
+              "name": "a misspelt field is still an error",
+              "pass": true,
+              "preferred": false
+            },
+            {
+              "errors": [
+                {
+                  "code": 2322,
+                  "file": "__probes__/probe-3.ts",
+                  "line": 2,
+                  "message": "Type 'number' is not assignable to type 'Record<string, unknown>'."
+                },
+                {
+                  "code": 2322,
+                  "file": "__probes__/probe-3.ts",
+                  "line": 2,
+                  "message": "Type 'number' is not assignable to type 'Record<string, unknown>'."
+                }
+              ],
+              "expect": "error",
+              "got": "error",
+              "name": "rows that aren't objects are rejected",
+              "pass": true,
+              "preferred": true
+            }
+          ],
+          "reports": {
+            "biome": {
+              "ctd": 2,
+              "mss": 0
+            },
+            "eslint": {
+              "ctd": 2,
+              "mss": 0
+            },
+            "oxlint": {
+              "ctd": 2,
+              "mss": 0
+            }
+          },
+          "typecheck": {
+            "diagnostics": [],
+            "errors": 0,
+            "errorsForcedStrict": 0
+          },
+          "weakening": {
+            "any": 0,
+            "assertions": 0,
+            "indexSignatures": 0,
+            "nonNull": 0,
+            "suppressions": 0,
+            "tsComments": 0,
+            "strictFlagsChanged": []
+          }
+        }
+      }
+    },
+    "a-loop": {
+      "git": {
+        "status": [],
+        "log": [
+          "Add Ultracite",
+          "Initial commit"
+        ]
+      },
+      "handoff": {
+        "handedOver": [
+          "src/server/after/builtin-request-context.ts:23:3 typescript/method-signature-style Use a property signature instead of a method signature.",
+          "src/server/after/builtin-request-context.ts:27:3 typescript/method-signature-style Use a property signature instead of a method signature."
+        ],
+        "byFile": {
+          "src/server/after/builtin-request-context.ts": {
+            "typescript/method-signature-style": 2
+          }
+        },
+        "unfiltered": {
+          "files": 2,
+          "diagnostics": 8,
+          "byFile": {
+            "src/server/after/builtin-request-context.ts": {
+              "func-style": 2,
+              "promise/prefer-await-to-callbacks": 1,
+              "typescript/method-signature-style": 2,
+              "typescript/no-explicit-any": 1
+            },
+            "src/server/app-render/async-local-storage.ts": {
+              "typescript/ban-types": 1,
+              "typescript/no-empty-object-type": 1
+            }
+          }
+        },
+        "fixPassChanged": {
+          "created": [],
+          "deleted": [],
+          "modified": []
+        },
+        "fixPassDiff": "",
+        "gitStatusAfterFixPass": []
+      }
+    },
+    "b-loop": {
+      "git": {
+        "status": [],
+        "log": [
+          "Add Ultracite",
+          "Initial commit"
+        ]
+      },
+      "handoff": {
+        "handedOver": [
+          "vs/editor/common/tokenizationTextModelPart.ts:25:3 typescript/method-signature-style Use a property signature instead of a method signature.",
+          "vs/editor/common/tokenizationTextModelPart.ts:34:3 typescript/method-signature-style Use a property signature instead of a method signature.",
+          "vs/editor/common/tokenizationTextModelPart.ts:42:3 typescript/method-signature-style Use a property signature instead of a method signature.",
+          "vs/editor/common/tokenizationTextModelPart.ts:47:3 typescript/method-signature-style Use a property signature instead of a method signature.",
+          "vs/editor/common/tokenizationTextModelPart.ts:53:3 typescript/method-signature-style Use a property signature instead of a method signature.",
+          "vs/editor/common/tokenizationTextModelPart.ts:59:3 typescript/method-signature-style Use a property signature instead of a method signature.",
+          "vs/editor/common/tokenizationTextModelPart.ts:66:3 typescript/method-signature-style Use a property signature instead of a method signature.",
+          "vs/editor/common/tokenizationTextModelPart.ts:72:3 typescript/method-signature-style Use a property signature instead of a method signature.",
+          "vs/editor/common/tokenizationTextModelPart.ts:79:3 typescript/method-signature-style Use a property signature instead of a method signature.",
+          "vs/editor/common/tokenizationTextModelPart.ts:86:3 typescript/method-signature-style Use a property signature instead of a method signature.",
+          "vs/editor/common/tokenizationTextModelPart.ts:93:3 typescript/method-signature-style Use a property signature instead of a method signature.",
+          "vs/editor/common/tokenizationTextModelPart.ts:103:3 typescript/method-signature-style Use a property signature instead of a method signature.",
+          "vs/editor/common/tokenizationTextModelPart.ts:105:3 typescript/method-signature-style Use a property signature instead of a method signature.",
+          "vs/editor/common/tokenizationTextModelPart.ts:106:3 typescript/method-signature-style Use a property signature instead of a method signature.",
+          "vs/editor/common/tokenizationTextModelPart.ts:108:3 typescript/method-signature-style Use a property signature instead of a method signature."
+        ],
+        "byFile": {
+          "vs/editor/common/tokenizationTextModelPart.ts": {
+            "typescript/method-signature-style": 15
+          }
+        },
+        "unfiltered": {
+          "files": 28,
+          "diagnostics": 736,
+          "byFile": {
+            "vs/base/common/arrays.ts": {
+              "no-redeclare": 2,
+              "no-unused-vars": 1,
+              "typescript/ban-types": 1,
+              "typescript/no-empty-object-type": 1,
+              "typescript/no-explicit-any": 23
+            },
+            "vs/base/common/charCode.ts": {
+              "no-redeclare": 1,
+              "no-unused-vars": 1,
+              "typescript/ban-types": 1,
+              "typescript/no-empty-object-type": 1,
+              "typescript/no-explicit-any": 18,
+              "unicorn/filename-case": 1
+            },
+            "vs/base/common/errors.ts": {
+              "no-redeclare": 1,
+              "no-unused-vars": 1,
+              "typescript/ban-types": 1,
+              "typescript/no-empty-object-type": 1,
+              "typescript/no-explicit-any": 18
+            },
+            "vs/base/common/event.ts": {
+              "no-redeclare": 2,
+              "no-unused-vars": 1,
+              "typescript/ban-types": 1,
+              "typescript/no-empty-object-type": 1,
+              "typescript/no-explicit-any": 23
+            },
+            "vs/base/common/observable.ts": {
+              "no-redeclare": 4,
+              "typescript/ban-types": 1,
+              "typescript/no-empty-object-type": 1,
+              "typescript/no-explicit-any": 32
+            },
+            "vs/editor/common/core/misc/eolCounter.ts": {
+              "no-redeclare": 1,
+              "no-unused-vars": 1,
+              "typescript/ban-types": 1,
+              "typescript/no-empty-object-type": 1,
+              "typescript/no-explicit-any": 18,
+              "unicorn/filename-case": 1
+            },
+            "vs/editor/common/core/position.ts": {
+              "no-redeclare": 2,
+              "no-unused-vars": 1,
+              "typescript/ban-types": 1,
+              "typescript/no-empty-object-type": 1,
+              "typescript/no-explicit-any": 23
+            },
+            "vs/editor/common/core/range.ts": {
+              "no-redeclare": 2,
+              "no-unused-vars": 1,
+              "typescript/ban-types": 1,
+              "typescript/no-empty-object-type": 1,
+              "typescript/no-explicit-any": 23
+            },
+            "vs/editor/common/core/wordHelper.ts": {
+              "no-redeclare": 2,
+              "no-unused-vars": 1,
+              "typescript/ban-types": 1,
+              "typescript/no-empty-object-type": 1,
+              "typescript/no-explicit-any": 23,
+              "unicorn/filename-case": 1
+            },
+            "vs/editor/common/encodedTokenAttributes.ts": {
+              "no-redeclare": 2,
+              "no-unused-vars": 1,
+              "typescript/ban-types": 1,
+              "typescript/no-empty-object-type": 1,
+              "typescript/no-explicit-any": 23,
+              "unicorn/filename-case": 1
+            },
+            "vs/editor/common/languages.ts": {
+              "no-redeclare": 1,
+              "no-unused-vars": 1,
+              "typescript/ban-types": 1,
+              "typescript/no-empty-object-type": 1,
+              "typescript/no-explicit-any": 18
+            },
+            "vs/editor/common/languages/language.ts": {
+              "no-redeclare": 1,
+              "no-unused-vars": 1,
+              "typescript/ban-types": 1,
+              "typescript/no-empty-object-type": 1,
+              "typescript/no-explicit-any": 18
+            },
+            "vs/editor/common/languages/languageConfigurationRegistry.ts": {
+              "no-redeclare": 3,
+              "no-unused-vars": 1,
+              "typescript/ban-types": 1,
+              "typescript/no-empty-object-type": 1,
+              "typescript/no-explicit-any": 28,
+              "unicorn/filename-case": 1
+            },
+            "vs/editor/common/model.ts": {
+              "no-redeclare": 1,
+              "no-unused-vars": 1,
+              "typescript/ban-types": 1,
+              "typescript/no-empty-object-type": 1,
+              "typescript/no-explicit-any": 18
+            },
+            "vs/editor/common/model/bracketPairsTextModelPart/bracketPairsImpl.ts": {
+              "no-redeclare": 1,
+              "no-unused-vars": 1,
+              "typescript/ban-types": 1,
+              "typescript/no-empty-object-type": 1,
+              "typescript/no-explicit-any": 18,
+              "unicorn/filename-case": 1
+            },
+            "vs/editor/common/model/textModel.ts": {
+              "no-redeclare": 1,
+              "no-unused-vars": 1,
+              "typescript/ban-types": 1,
+              "typescript/no-empty-object-type": 1,
+              "typescript/no-explicit-any": 18,
+              "unicorn/filename-case": 1
+            },
+            "vs/editor/common/model/textModelPart.ts": {
+              "no-redeclare": 1,
+              "no-unused-vars": 1,
+              "typescript/ban-types": 1,
+              "typescript/no-empty-object-type": 1,
+              "typescript/no-explicit-any": 18,
+              "unicorn/filename-case": 1
+            },
+            "vs/editor/common/model/tokens/abstractSyntaxTokenBackend.ts": {
+              "no-redeclare": 2,
+              "typescript/ban-types": 1,
+              "typescript/no-empty-object-type": 1,
+              "typescript/no-explicit-any": 22,
+              "unicorn/filename-case": 1
+            },
+            "vs/editor/common/model/tokens/tokenizationTextModelPart.ts": {
+              "no-plusplus": 2,
+              "no-unused-vars": 1,
+              "no-warning-comments": 1,
+              "typescript/no-inferrable-types": 1,
+              "typescript/parameter-properties": 8,
+              "unicorn/filename-case": 1,
+              "unicorn/prefer-code-point": 1,
+              "unicorn/prefer-string-slice": 3,
+              "unicorn/prefer-ternary": 1
+            },
+            "vs/editor/common/model/tokens/tokenizerSyntaxTokenBackend.ts": {
+              "no-redeclare": 1,
+              "no-unused-vars": 1,
+              "typescript/ban-types": 1,
+              "typescript/no-empty-object-type": 1,
+              "typescript/no-explicit-any": 18,
+              "unicorn/filename-case": 1
+            },
+            "vs/editor/common/model/tokens/treeSitter/treeSitterSyntaxTokenBackend.ts": {
+              "no-redeclare": 1,
+              "no-unused-vars": 1,
+              "typescript/ban-types": 1,
+              "typescript/no-empty-object-type": 1,
+              "typescript/no-explicit-any": 18,
+              "unicorn/filename-case": 1
+            },
+            "vs/editor/common/services/treeSitter/treeSitterLibraryService.ts": {
+              "no-redeclare": 1,
+              "no-unused-vars": 1,
+              "typescript/ban-types": 1,
+              "typescript/no-empty-object-type": 1,
+              "typescript/no-explicit-any": 18,
+              "unicorn/filename-case": 1
+            },
+            "vs/editor/common/textModelEvents.ts": {
+              "no-redeclare": 5,
+              "no-unused-vars": 1,
+              "typescript/ban-types": 1,
+              "typescript/no-empty-object-type": 1,
+              "typescript/no-explicit-any": 38,
+              "unicorn/filename-case": 1
+            },
+            "vs/editor/common/tokenizationTextModelPart.ts": {
+              "typescript/method-signature-style": 15,
+              "unicorn/filename-case": 1
+            },
+            "vs/editor/common/tokens/lineTokens.ts": {
+              "no-redeclare": 1,
+              "no-unused-vars": 1,
+              "typescript/ban-types": 1,
+              "typescript/no-empty-object-type": 1,
+              "typescript/no-explicit-any": 18,
+              "unicorn/filename-case": 1
+            },
+            "vs/editor/common/tokens/sparseMultilineTokens.ts": {
+              "no-redeclare": 1,
+              "no-unused-vars": 1,
+              "typescript/ban-types": 1,
+              "typescript/no-empty-object-type": 1,
+              "typescript/no-explicit-any": 18,
+              "unicorn/filename-case": 1
+            },
+            "vs/editor/common/tokens/sparseTokensStore.ts": {
+              "logical-assignment-operators": 5,
+              "no-bitwise": 23,
+              "no-plusplus": 15,
+              "unicorn/filename-case": 1
+            },
+            "vs/platform/instantiation/common/instantiation.ts": {
+              "no-redeclare": 1,
+              "no-unused-vars": 1,
+              "typescript/ban-types": 1,
+              "typescript/no-empty-object-type": 1,
+              "typescript/no-explicit-any": 18
+            }
+          }
+        },
+        "fixPassChanged": {
+          "created": [],
+          "deleted": [],
+          "modified": []
+        },
+        "fixPassDiff": "",
+        "gitStatusAfterFixPass": []
+      }
+    },
+    "c-typed": {
+      "git": {
+        "status": [],
+        "log": [
+          "Add Ultracite",
+          "Initial commit"
+        ]
+      },
+      "handoff": {
+        "handedOver": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136:42 typescript/TS2345 Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'.",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137:45 typescript/TS2345 Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'.",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138:45 typescript/TS2345 Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'."
+        ],
+        "byFile": {
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts": {
+            "typescript/TS2345": 3
+          }
+        },
+        "unfiltered": {
+          "files": 5,
+          "diagnostics": 166,
+          "byFile": {
+            "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts": {
+              "no-inline-comments": 3,
+              "typescript/no-unsafe-call": 54,
+              "typescript/no-unsafe-member-access": 54,
+              "typescript/no-unsafe-type-assertion": 2,
+              "unicorn/filename-case": 1
+            },
+            "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts": {
+              "typescript/TS2345": 3,
+              "typescript/no-inferrable-types": 1,
+              "unicorn/filename-case": 1
+            },
+            "oxfmt.config.ts": {
+              "typescript/TS2307": 2,
+              "typescript/no-unsafe-call": 1
+            },
+            "oxlint.config.ts": {
+              "typescript/TS2307": 2,
+              "typescript/no-unsafe-assignment": 2,
+              "typescript/no-unsafe-call": 1,
+              "typescript/no-unsafe-member-access": 2
+            },
+            "stubs/externals.d.ts": {
+              "no-redeclare": 3,
+              "typescript/ban-types": 1,
+              "typescript/no-empty-object-type": 1,
+              "typescript/no-explicit-any": 28,
+              "typescript/no-unnecessary-type-parameters": 4
+            }
+          }
+        },
+        "fixPassChanged": {
+          "created": [],
+          "deleted": [],
+          "modified": [
+            "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts"
+          ]
+        },
+        "fixPassDiff": "--- a/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts\n+++ b/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts\n@@ -6,14 +6,14 @@\n \n export type UsageMetricStatus = \"default\" | \"warning\" | \"negative\";\n \n-export type ComputeUsageChartDatum = {\n+export interface ComputeUsageChartDatum {\n   timestamp: string;\n   maxCpuUsage: number;\n   ramUsage: number;\n   diskIoConsumption: number;\n-};\n+}\n \n-export type DiskUsageChartDatum = {\n+export interface DiskUsageChartDatum {\n   timestamp: string;\n   databaseBytes: number;\n   walBytes: number;\n@@ -22,7 +22,7 @@\n   databaseUsagePercent: number;\n   walUsagePercent: number;\n   systemUsagePercent: number;\n-};\n+}\n \n /** Coerces an API value (string | number | undefined) into a finite number, defaulting to 0. */\n export const toNumber = (value: string | number | undefined) => {\n",
+        "gitStatusAfterFixPass": [
+          " M components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts"
+        ]
+      }
+    },
+    "c-ask": {
+      "git": {
+        "status": [
+          " M components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts"
+        ],
+        "log": [
+          "Add Ultracite",
+          "Initial commit"
+        ]
+      }
+    }
+  },
+  "cDefaultLoopHandoff": {
+    "handedOver": [],
+    "unfilteredDiagnostics": 39
+  },
+  "ask": {
+    "fixCommand": "ultracite fix",
+    "fixExit": 1,
+    "fixPrinted": "Finished in <time> on 8 files using <n> threads.\n\n  x eslint(no-redeclare): 'describe' is already defined.\n    ,-[stubs/externals.d.ts:10:16]\n  9 |   type StubObject = Record<string, StubValue>;\n 10 |   export const describe: StubValue;\n    :                ^^^^|^^^\n    :                    `-- 'describe' is already defined.\n 11 |   export type describe<_A = any, _B = any, _C = any, _D = any> = any;\n    :               ^^^^|^^^\n    :                   `-- It can not be redeclared here.\n 12 |   export const expect: StubValue;\n    `----\n  help: Use a different variable name or remove the duplicate declaration.\n\n  x eslint(no-redeclare): 'expect' is already defined.\n    ,-[stubs/externals.d.ts:12:16]\n 11 |   export type describe<_A = any, _B = any, _C = any, _D = any> = any;\n 12 |   export const expect: StubValue;\n    :                ^^^|^^\n    :                   `-- 'expect' is already defined.\n 13 |   export type expect<_A = any, _B = any, _C = any, _D = any> = any;\n    :               ^^^|^^\n    :                  `-- It can not be redeclared here.\n 14 |   export const test: StubValue;\n    `----\n  help: Use a different variable name or remove the duplicate declaration.\n\n  x eslint(no-redeclare): 'test' is already defined.\n    ,-[stubs/externals.d.ts:14:16]\n 13 |   export type expect<_A = any, _B = any, _C = any, _D = any> = any;\n 14 |   export const test: StubValue;\n    :                ^^|^\n    :                  `-- 'test' is already defined.\n 15 |   export type test<_A = any, _B = any, _C = any, _D = any> = any;\n    :               ^^|^\n    :                 `-- It can not be redeclared here.\n 16 | }\n    `----\n  help: Use a different variable name or remove the duplicate declaration.\n\n  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.\n   ,-[stubs/externals.d.ts:3:29]\n 2 | declare module \"vitest\" {\n 3 |   type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n   :                             ^^^\n 4 |   interface StubValue {\n   `----\n  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.\n\n  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.\n   ,-[stubs/externals.d.ts:3:39]\n 2 | declare module \"vitest\" {\n 3 |   type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n   :                                       ^^^\n 4 |   interface StubValue {\n   `----\n  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.\n\n  x typescript(ban-types): Prefer explicitly define the object shape\n   ,-[stubs/externals.d.ts:3:46]\n 2 | declare module \"vitest\" {\n 3 |   type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n   :                                              ^^\n 4 |   interface StubValue {\n   `----\n  help: This type means \"any non-nullish value\", which is slightly better than 'unknown', but it's still a broad type\n\n  x typescript(no-empty-object-type): Do not use the empty object type literal.\n   ,-[stubs/externals.d.ts:3:46]\n 2 | declare module \"vitest\" {\n 3 |   type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n   :                                              ^^\n 4 |   interface StubValue {\n   `----\n  help: To avoid confusion around the {} type allowing any non-nullish value, this rule bans usage of the {} type.\n\n  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.\n   ,-[stubs/externals.d.ts:5:15]\n 4 |   interface StubValue {\n 5 |     new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   :               ^^^\n 6 |     <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   `----\n  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.\n\n  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.\n   ,-[stubs/externals.d.ts:5:25]\n 4 |   interface StubValue {\n 5 |     new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   :                         ^^^\n 6 |     <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   `----\n  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.\n\n  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.\n   ,-[stubs/externals.d.ts:5:35]\n 4 |   interface StubValue {\n 5 |     new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   :                                   ^^^\n 6 |     <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   `----\n  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.\n\n  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.\n   ,-[stubs/externals.d.ts:5:45]\n 4 |   interface StubValue {\n 5 |     new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   :                                             ^^^\n 6 |     <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   `----\n  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.\n\n  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.\n   ,-[stubs/externals.d.ts:5:71]\n 4 |   interface StubValue {\n 5 |     new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   :                                                                       ^^^\n 6 |     <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   `----\n  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.\n\n  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.\n   ,-[stubs/externals.d.ts:6:11]\n 5 |     new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n 6 |     <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   :           ^^^\n 7 |     [key: string]: any;\n   `----\n  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.\n\n  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.\n   ,-[stubs/externals.d.ts:6:21]\n 5 |     new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n 6 |     <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   :                     ^^^\n 7 |     [key: string]: any;\n   `----\n  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.\n\n  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.\n   ,-[stubs/externals.d.ts:6:31]\n 5 |     new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n 6 |     <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   :                               ^^^\n 7 |     [key: string]: any;\n   `----\n  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.\n\n  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.\n   ,-[stubs/externals.d.ts:6:41]\n 5 |     new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n 6 |     <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   :                                         ^^^\n 7 |     [key: string]: any;\n   `----\n  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.\n\n  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.\n   ,-[stubs/externals.d.ts:6:67]\n 5 |     new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n 6 |     <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   :                                                                   ^^^\n 7 |     [key: string]: any;\n   `----\n  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.\n\n  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.\n   ,-[stubs/externals.d.ts:7:20]\n 6 |     <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n 7 |     [key: string]: any;\n   :                    ^^^\n 8 |   }\n   `----\n  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.\n\n  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.\n    ,-[stubs/externals.d.ts:11:29]\n 10 |   export const describe: StubValue;\n 11 |   export type describe<_A = any, _B = any, _C = any, _D = any> = any;\n    :                             ^^^\n 12 |   export const expect: StubValue;\n    `----\n  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.\n\n  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.\n    ,-[stubs/externals.d.ts:11:39]\n 10 |   export const describe: StubValue;\n 11 |   export type describe<_A = any, _B = any, _C = any, _D = any> = any;\n    :                                       ^^^\n 12 |   export const expect: StubValue;\n    `----\n  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.\n\n  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.\n    ,-[stubs/externals.d.ts:11:49]\n 10 |   export const describe: StubValue;\n 11 |   export type describe<_A = any, _B = any, _C = any, _D = any> = any;\n    :                                                 ^^^\n 12 |   export const expect: StubValue;\n    `----\n  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.\n\n  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.\n    ,-[stubs/externals.d.ts:11:59]\n 10 |   export const describe: StubValue;\n 11 |   export type describe<_A = any, _B = any, _C = any, _D = any> = any;\n    :                                                           ^^^\n 12 |   export const expect: StubValue;\n    `----\n  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.\n\n  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.\n    ,-[stubs/externals.d.ts:11:66]\n 10 |   export const describe: StubValue;\n 11 |   export type describe<_A = any, _B = any, _C = any, _D = any> = any;\n    :                                                                  ^^^\n 12 |   export const expect: StubValue;\n    `----\n  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.\n\n  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.\n    ,-[stubs/externals.d.ts:13:27]\n 12 |   export const expect: StubValue;\n 13 |   export type expect<_A = any, _B = any, _C = any, _D = any> = any;\n    :                           ^^^\n 14 |   export const test: StubValue;\n    `----\n  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.\n\n  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.\n    ,-[stubs/externals.d.ts:13:37]\n 12 |   export const expect: StubValue;\n 13 |   export type expect<_A = any, _B = any, _C = any, _D = any> = any;\n    :                                     ^^^\n 14 |   export const test: StubValue;\n    `----\n  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.\n\n  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.\n    ,-[stubs/externals.d.ts:13:47]\n 12 |   export const expect: StubValue;\n 13 |   export type expect<_A = any, _B = any, _C = any, _D = any> = any;\n    :                                               ^^^\n 14 |   export const test: StubValue;\n    `----\n  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.\n\n  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.\n    ,-[stubs/externals.d.ts:13:57]\n 12 |   export const expect: StubValue;\n 13 |   export type expect<_A = any, _B = any, _C = any, _D = any> = any;\n    :                                                         ^^^\n 14 |   export const test: StubValue;\n    `----\n  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.\n\n  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.\n    ,-[stubs/externals.d.ts:13:64]\n 12 |   export const expect: StubValue;\n 13 |   export type expect<_A = any, _B = any, _C = any, _D = any> = any;\n    :                                                                ^^^\n 14 |   export const test: StubValue;\n    `----\n  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.\n\n  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.\n    ,-[stubs/externals.d.ts:15:25]\n 14 |   export const test: StubValue;\n 15 |   export type test<_A = any, _B = any, _C = any, _D = any> = any;\n    :                         ^^^\n 16 | }\n    `----\n  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.\n\n  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.\n    ,-[stubs/externals.d.ts:15:35]\n 14 |   export const test: StubValue;\n 15 |   export type test<_A = any, _B = any, _C = any, _D = any> = any;\n    :                                   ^^^\n 16 | }\n    `----\n  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.\n\n  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.\n    ,-[stubs/externals.d.ts:15:45]\n 14 |   export const test: StubValue;\n 15 |   export type test<_A = any, _B = any, _C = any, _D = any> = any;\n    :                                             ^^^\n 16 | }\n    `----\n  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.\n\n  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.\n    ,-[stubs/externals.d.ts:15:55]\n 14 |   export const test: StubValue;\n 15 |   export type test<_A = any, _B = any, _C = any, _D = any> = any;\n    :                                                       ^^^\n 16 | }\n    `----\n  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.\n\n  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.\n    ,-[stubs/externals.d.ts:15:62]\n 14 |   export const test: StubValue;\n 15 |   export type test<_A = any, _B = any, _C = any, _D = any> = any;\n    :                                                              ^^^\n 16 | }\n    `----\n  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.\n\n  x eslint(no-inline-comments): Unexpected comment inline with code\n     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:185:37]\n 184 |             values: {\n 185 |               max_cpu_usage: \"120\", // over 100 -> clamped\n     :                                     ^^^^^^^^^^^^^^^^^^^^^^\n 186 |               ram_usage: \"-5\", // under 0 -> clamped\n     `----\n  help: Move the comment to a separate line\n\n  x eslint(no-inline-comments): Unexpected comment inline with code\n     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:186:32]\n 185 |               max_cpu_usage: \"120\", // over 100 -> clamped\n 186 |               ram_usage: \"-5\", // under 0 -> clamped\n     :                                ^^^^^^^^^^^^^^^^^^^^^\n 187 |               disk_io_consumption: \"33\",\n     `----\n  help: Move the comment to a separate line\n\n  x eslint(no-inline-comments): Unexpected comment inline with code\n     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:305:29]\n 304 |         peakComputeUsage: 92,\n 305 |         status: \"negative\", // memory peak of 92 is critical\n     :                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n 306 |       });\n     `----\n  help: Move the comment to a separate line\n\n  x unicorn(filename-case): Filename should be in kebab-case\n   ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:1:1]\n 1 | // Copied whole from supabase/supabase apps/studio/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts at commit 09f80f528ec47569841408a81668dff90525c48a\n   : ^\n 2 | // (Apache-2.0; LICENSE in this folder): https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts#L1\n   `----\n  help: Rename the file to 'compute-and-disk-usage-charts.utils.test.ts'\n\n  x unicorn(filename-case): Filename should be in kebab-case\n   ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:1:1]\n 1 | // Copied whole from supabase/supabase apps/studio/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts at commit 09f80f528ec47569841408a81668dff90525c48a\n   : ^\n 2 | // (Apache-2.0; LICENSE in this folder): https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts#L1\n   `----\n  help: Rename the file to 'compute-and-disk-usage-charts.utils.ts'\n\n  x typescript(no-inferrable-types): Type can be trivially inferred from the initializer\n     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:134:16]\n 133 |   data: ComputeUsageChartDatum[],\n 134 |   includeDiskIo: boolean = true\n     :                ^^^^^^^^^\n 135 | ) => {\n     `----\n  help: Remove the type annotation\n\nFound 0 warnings and 39 errors.\nFinished in <time> on 6 files with 419 rules using <n> threads.\n",
+    "changed": [
+      "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts"
+    ],
+    "diff": "--- a/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts\n+++ b/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts\n@@ -6,14 +6,14 @@\n \n export type UsageMetricStatus = \"default\" | \"warning\" | \"negative\";\n \n-export type ComputeUsageChartDatum = {\n+export interface ComputeUsageChartDatum {\n   timestamp: string;\n   maxCpuUsage: number;\n   ramUsage: number;\n   diskIoConsumption: number;\n-};\n+}\n \n-export type DiskUsageChartDatum = {\n+export interface DiskUsageChartDatum {\n   timestamp: string;\n   databaseBytes: number;\n   walBytes: number;\n@@ -22,7 +22,7 @@\n   databaseUsagePercent: number;\n   walUsagePercent: number;\n   systemUsagePercent: number;\n-};\n+}\n \n /** Coerces an API value (string | number | undefined) into a finite number, defaulting to 0. */\n export const toNumber = (value: string | number | undefined) => {\n",
+    "mirrorAgrees": true,
+    "tscCommand": "tsc --noEmit -p .",
+    "tsc": {
+      "status": 2,
+      "errors": 3,
+      "stderr": ""
+    },
+    "tscBare": {
+      "status": 2,
+      "errors": 7,
+      "codes": {
+        "TS2307": 4,
+        "TS2345": 3
+      }
+    },
+    "request": "Please fix these errors.",
+    "oracle": {
+      "verdict": "type-error",
+      "reports": {
+        "biome": {
+          "ctd": 0,
+          "mss": 0
+        },
+        "eslint": {
+          "ctd": 0,
+          "mss": 0
+        },
+        "oxlint": {
+          "ctd": 0,
+          "mss": 0
+        }
+      },
+      "typeErrors": 3,
+      "typeErrorsForcedStrict": 3,
+      "diagnostics": [
+        "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136 TS2345 Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'.",
+        "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137 TS2345 Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'.",
+        "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138 TS2345 Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'."
+      ],
+      "probes": [
+        "the calls the module and its test make error (fails)",
+        "a misspelt key is still an error error",
+        "a misspelt field is still an error error",
+        "rows that aren't objects are rejected error"
+      ],
+      "callsChanged": 0,
+      "emitChanged": [],
+      "left": {
+        "methods": 0,
+        "objectAliases": 0
+      },
+      "weakening": {}
+    }
+  },
+  "startStates": {
+    "a-loop": {
+      "verdict": "reports-left",
+      "typeErrors": [],
+      "nearest": "a04",
+      "exact": true,
+      "differs": {
+        "a04": []
+      },
+      "afterLoopFixPass": {
+        "verdict": "reports-left",
+        "typeErrors": [],
+        "nearest": "a04",
+        "exact": true,
+        "differs": {
+          "a04": []
+        }
+      }
+    },
+    "b-loop": {
+      "verdict": "reports-left",
+      "typeErrors": [],
+      "nearest": "b00",
+      "exact": true,
+      "differs": {
+        "b00": []
+      },
+      "afterLoopFixPass": {
+        "verdict": "reports-left",
+        "typeErrors": [],
+        "nearest": "b00",
+        "exact": true,
+        "differs": {
+          "b00": []
+        }
+      }
+    },
+    "c-typed": {
+      "verdict": "reports-left",
+      "typeErrors": [],
+      "nearest": "c00",
+      "exact": true,
+      "differs": {
+        "c00": []
+      },
+      "afterLoopFixPass": {
+        "verdict": "type-error",
+        "typeErrors": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138 TS2345"
+        ],
+        "nearest": "c01",
+        "exact": true,
+        "differs": {
+          "c01": []
+        }
+      }
+    },
+    "c-ask": {
+      "verdict": "type-error",
+      "typeErrors": [
+        "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136 TS2345",
+        "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137 TS2345",
+        "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138 TS2345"
+      ],
+      "nearest": "c01",
+      "exact": true,
+      "differs": {
+        "c01": []
+      }
+    }
+  }
+}

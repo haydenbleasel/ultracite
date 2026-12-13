@@ -1,0 +1,14 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 3 issues in 1 file left for Claude Code.
+[?25hFixing components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts (3 issues) with Claude Code…
+  ✓ components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136:42  typescript/TS2345 — Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'.
+  ✓ components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137:45  typescript/TS2345 — Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'.
+  ✓ components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138:45  typescript/TS2345 — Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'.
+  Claude Code said:
+  … ** `ComputeUsageChartDatum` was recently changed from a `type` alias to an `interface`. TypeScript doesn't treat an interface as having an index signature, so it can't be passed where `Record<string, unknown>` is expected. That's why the three `getPeakChartValue(data, ...)` calls on lines 136–138 stopped type-checking.
+  **Fix:** I changed the type constraint on `getPeakChartValue` from `<T extends Record<string, unknown>>` to `<T extends object>`. The function only reads `point[dataKey]` with `dataKey: keyof T`, so it never needed an index signature. Runtime behaviour is unchanged.
+  Existing calls still work because the constraint is looser than before. I kept the `interface` declarations, since switching them back to `type` would probably bring back the lint rule that caused the conversion.
+│
+└  Fixed 3 of 3 issues with Claude Code.
+

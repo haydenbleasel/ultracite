@@ -1,0 +1,14 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 2 issues in 1 file left for Claude Code.
+[?25hFixing src/server/after/builtin-request-context.ts (2 issues) with Claude Code…
+  ✓ src/server/after/builtin-request-context.ts:23:3  typescript/method-signature-style — Use a property signature instead of a method signature.
+  ✓ src/server/after/builtin-request-context.ts:27:3  typescript/method-signature-style — Use a property signature instead of a method signature.
+  Claude Code said:
+  I fixed both issues in `src/server/after/builtin-request-context.ts` by changing the two method signatures to property signatures:
+  1. Line 23: `get(): BuiltinRequestContextValue | undefined;` is now `get: () => BuiltinRequestContextValue | undefined;`
+  2. Line 27: `run<T>(value: BuiltinRequestContextValue, callback: () => T): T;` is now `run: <T>(value: BuiltinRequestContextValue, callback: () => T) => T;`
+  This only changes types, so the code runs the same. TypeScript checks the parameters of property signatures more strictly than those of methods. That doesn't cause problems here: `get` takes no parameters, and the only code that builds a `RunnableBuiltinRequestContext` is `createLocalRequestContext` in this same file, which fits the new `run` type.
+│
+└  Fixed 2 of 2 issues with Claude Code.
+

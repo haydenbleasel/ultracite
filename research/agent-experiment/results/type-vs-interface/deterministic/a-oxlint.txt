@@ -1,0 +1,86 @@
+Finished in <time> on 6 files using <n> threads.
+
+  x typescript(ban-types): Prefer explicitly define the object shape
+   ,-[src/server/app-render/async-local-storage.ts:2:63]
+ 1 | // Stub: stands in for the module the copied code imports, typed where the copied code reads it.
+ 2 | export declare function createAsyncLocalStorage<Store extends {}>(): {
+   :                                                               ^^
+ 3 |   getStore: () => Store | undefined;
+   `----
+  help: This type means "any non-nullish value", which is slightly better than 'unknown', but it's still a broad type
+
+  x typescript(no-empty-object-type): Do not use the empty object type literal.
+   ,-[src/server/app-render/async-local-storage.ts:2:63]
+ 1 | // Stub: stands in for the module the copied code imports, typed where the copied code reads it.
+ 2 | export declare function createAsyncLocalStorage<Store extends {}>(): {
+   :                                                               ^^
+ 3 |   getStore: () => Store | undefined;
+   `----
+  help: To avoid confusion around the {} type allowing any non-nullish value, this rule bans usage of the {} type.
+
+  x eslint(func-style): Expected a function expression.
+    ,-[src/server/after/builtin-request-context.ts:7:8]
+  6 |     
+  7 | ,-> export function getBuiltinRequestContext():
+  8 | |     | BuiltinRequestContextValue
+  9 | |     | undefined {
+ 10 | |     const _globalThis = globalThis as GlobalThisWithRequestContext;
+ 11 | |     const ctx = _globalThis[NEXT_REQUEST_CONTEXT_SYMBOL];
+ 12 | |     return ctx?.get();
+ 13 | `-> }
+ 14 |     
+    `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[src/server/after/builtin-request-context.ts:23:3]
+ 22 | export interface BuiltinRequestContext {
+ 23 |   get(): BuiltinRequestContextValue | undefined;
+    :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 24 | }
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[src/server/after/builtin-request-context.ts:27:3]
+ 26 | export type RunnableBuiltinRequestContext = BuiltinRequestContext & {
+ 27 |   run<T>(value: BuiltinRequestContextValue, callback: () => T): T;
+    :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 28 | };
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[src/server/after/builtin-request-context.ts:33:43]
+ 32 | }
+ 33 | export type WaitUntil = (promise: Promise<any>) => void;
+    :                                           ^^^
+ 34 | 
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x eslint(func-style): Expected a function expression.
+    ,-[src/server/after/builtin-request-context.ts:39:8]
+ 38 |      */
+ 39 | ,-> export function createLocalRequestContext(): RunnableBuiltinRequestContext {
+ 40 | |     const storage = createAsyncLocalStorage<BuiltinRequestContextValue>();
+ 41 | |     return {
+ 42 | |       get: () => storage.getStore(),
+ 43 | |       run: (value, callback) => storage.run(value, callback),
+ 44 | |     };
+ 45 | `-> }
+    `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+  x promise(prefer-await-to-callbacks): Prefer `async`/`await` to the callback pattern
+    ,-[src/server/after/builtin-request-context.ts:43:18]
+ 42 |     get: () => storage.getStore(),
+ 43 |     run: (value, callback) => storage.run(value, callback),
+    :                  ^^^^^^^^
+ 44 |   };
+    `----
+  help: Refactor to use an `async` function with `await` instead of passing callbacks for cleaner error handling and control flow.
+
+Found 0 warnings and 8 errors.
+Finished in <time> on 4 files with 525 rules using <n> threads.
+

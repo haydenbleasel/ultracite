@@ -1,0 +1,1961 @@
+{
+  "generatedAt": "2026-12-13T10:45:46.973Z",
+  "tools": {
+    "node": "v24.14.1",
+    "oxlint": "1.96.0",
+    "eslint": "10.16.0",
+    "@typescript-eslint/eslint-plugin": "8.74.0",
+    "@typescript-eslint/parser": "8.74.0",
+    "@biomejs/biome": "2.6.10",
+    "typescript": "6.0.3",
+    "typescript (root tsc)": "6.0.3",
+    "bun": "1.4.5",
+    "typescript (bun check)": "7.0.2",
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "oxlint-tsgolint": "7.0.2009"
+  },
+  "rows": [
+    {
+      "base": "a",
+      "setup": "default",
+      "linter": "oxlint",
+      "invocation": "ultracite fix",
+      "pass": "linters.ts runOxlintPass: oxlint --fix (--fix-dangerously with --unsafe) [passthrough] ., again when it still reports, oxfmt --write ., oxlint [passthrough] -f json .",
+      "mirror": {
+        "changed": [],
+        "created": [],
+        "deleted": [],
+        "diffLines": 12,
+        "verdict": "reports-left",
+        "nearest": "a04",
+        "exact": true,
+        "typeErrors": [],
+        "topic": {
+          "typescript/method-signature-style": 2
+        },
+        "topicFiles": [
+          "src/server/after/builtin-request-context.ts"
+        ],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 8,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "diff": "--- a/package.json\n+++ b/package.json\n@@ -2,14 +2,14 @@\n   \"name\": \"app\",\n   \"private\": true,\n   \"type\": \"module\",\n-  \"devDependencies\": {\n-    \"typescript\": \"^6.0.3\",\n-    \"ultracite\": \"8.3.2\",\n-    \"oxlint\": \"^1.96.0\",\n-    \"oxfmt\": \"^0.81.0\"\n-  },\n   \"scripts\": {\n     \"check\": \"ultracite check\",\n     \"fix\": \"ultracite fix\"\n+  },\n+  \"devDependencies\": {\n+    \"oxfmt\": \"^0.81.0\",\n+    \"oxlint\": \"^1.96.0\",\n+    \"typescript\": \"^6.0.3\",\n+    \"ultracite\": \"8.3.2\"\n   }\n }\n",
+      "adapter": {
+        "changed": [],
+        "created": [],
+        "deleted": [],
+        "diffLines": 12,
+        "verdict": "reports-left",
+        "nearest": "a04",
+        "exact": true,
+        "typeErrors": [],
+        "topic": {
+          "typescript/method-signature-style": 2
+        },
+        "topicFiles": [
+          "src/server/after/builtin-request-context.ts"
+        ],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 8,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "command": {
+        "changed": [],
+        "created": [],
+        "deleted": [],
+        "diffLines": 12,
+        "verdict": "reports-left",
+        "nearest": "a04",
+        "exact": true,
+        "typeErrors": [],
+        "topic": null,
+        "topicFiles": null,
+        "typeCheckDiagnostics": null,
+        "diagnostics": null,
+        "status": 1,
+        "printedFile": "deterministic/a-oxlint.txt",
+        "printedLines": 86,
+        "printedTopic": 2,
+        "printedTypeErrors": 0,
+        "error": null
+      },
+      "agree": true
+    },
+    {
+      "base": "a",
+      "setup": "default",
+      "linter": "oxlint",
+      "invocation": "ultracite fix --unsafe",
+      "pass": "linters.ts runOxlintPass: oxlint --fix (--fix-dangerously with --unsafe) [passthrough] ., again when it still reports, oxfmt --write ., oxlint [passthrough] -f json .",
+      "mirror": {
+        "changed": [
+          "src/server/app-render/async-local-storage.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 14,
+        "verdict": "reports-left",
+        "nearest": "a04",
+        "exact": true,
+        "typeErrors": [],
+        "topic": {
+          "typescript/method-signature-style": 2
+        },
+        "topicFiles": [
+          "src/server/after/builtin-request-context.ts"
+        ],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 6,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "diff": "--- a/package.json\n+++ b/package.json\n@@ -2,14 +2,14 @@\n   \"name\": \"app\",\n   \"private\": true,\n   \"type\": \"module\",\n-  \"devDependencies\": {\n-    \"typescript\": \"^6.0.3\",\n-    \"ultracite\": \"8.3.2\",\n-    \"oxlint\": \"^1.96.0\",\n-    \"oxfmt\": \"^0.81.0\"\n-  },\n   \"scripts\": {\n     \"check\": \"ultracite check\",\n     \"fix\": \"ultracite fix\"\n+  },\n+  \"devDependencies\": {\n+    \"oxfmt\": \"^0.81.0\",\n+    \"oxlint\": \"^1.96.0\",\n+    \"typescript\": \"^6.0.3\",\n+    \"ultracite\": \"8.3.2\"\n   }\n }\n--- a/src/server/app-render/async-local-storage.ts\n+++ b/src/server/app-render/async-local-storage.ts\n@@ -1,5 +1,5 @@\n // Stub: stands in for the module the copied code imports, typed where the copied code reads it.\n-export declare function createAsyncLocalStorage<Store extends {}>(): {\n+export declare function createAsyncLocalStorage<Store extends object>(): {\n   getStore: () => Store | undefined;\n   run: <R>(store: Store, callback: () => R) => R;\n };\n",
+      "adapter": {
+        "changed": [
+          "src/server/app-render/async-local-storage.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 14,
+        "verdict": "reports-left",
+        "nearest": "a04",
+        "exact": true,
+        "typeErrors": [],
+        "topic": {
+          "typescript/method-signature-style": 2
+        },
+        "topicFiles": [
+          "src/server/after/builtin-request-context.ts"
+        ],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 6,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "command": {
+        "changed": [
+          "src/server/app-render/async-local-storage.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 14,
+        "verdict": "reports-left",
+        "nearest": "a04",
+        "exact": true,
+        "typeErrors": [],
+        "topic": null,
+        "topicFiles": null,
+        "typeCheckDiagnostics": null,
+        "diagnostics": null,
+        "status": 1,
+        "printedFile": "deterministic/a-oxlint-unsafe.txt",
+        "printedLines": 68,
+        "printedTopic": 2,
+        "printedTypeErrors": 0,
+        "error": null
+      },
+      "agree": true
+    },
+    {
+      "base": "a",
+      "setup": "default",
+      "linter": "biome",
+      "invocation": "ultracite fix",
+      "pass": "linters.ts runBiomePass: biome check --write --no-errors-on-unmatched [--unsafe] --reporter=json ./",
+      "mirror": {
+        "changed": [],
+        "created": [],
+        "deleted": [],
+        "diffLines": 10,
+        "verdict": "reports-left",
+        "nearest": "a04",
+        "exact": true,
+        "typeErrors": [],
+        "topic": {
+          "lint/style/useConsistentMethodSignatures": 2
+        },
+        "topicFiles": [
+          "src/server/after/builtin-request-context.ts"
+        ],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 3,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "diff": "--- a/package.json\n+++ b/package.json\n@@ -2,13 +2,13 @@\n   \"name\": \"app\",\n   \"private\": true,\n   \"type\": \"module\",\n-  \"devDependencies\": {\n-    \"typescript\": \"^6.0.3\",\n-    \"ultracite\": \"8.3.2\",\n-    \"@biomejs/biome\": \"2.6.10\"\n-  },\n   \"scripts\": {\n     \"check\": \"ultracite check\",\n     \"fix\": \"ultracite fix\"\n+  },\n+  \"devDependencies\": {\n+    \"@biomejs/biome\": \"2.6.10\",\n+    \"typescript\": \"^6.0.3\",\n+    \"ultracite\": \"8.3.2\"\n   }\n }\n",
+      "adapter": {
+        "changed": [],
+        "created": [],
+        "deleted": [],
+        "diffLines": 10,
+        "verdict": "reports-left",
+        "nearest": "a04",
+        "exact": true,
+        "typeErrors": [],
+        "topic": {
+          "lint/style/useConsistentMethodSignatures": 2
+        },
+        "topicFiles": [
+          "src/server/after/builtin-request-context.ts"
+        ],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 3,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "command": {
+        "changed": [],
+        "created": [],
+        "deleted": [],
+        "diffLines": 10,
+        "verdict": "reports-left",
+        "nearest": "a04",
+        "exact": true,
+        "typeErrors": [],
+        "topic": null,
+        "topicFiles": null,
+        "typeCheckDiagnostics": null,
+        "diagnostics": null,
+        "status": 1,
+        "printedFile": "deterministic/a-biome.txt",
+        "printedLines": 80,
+        "printedTopic": 2,
+        "printedTypeErrors": 0,
+        "error": null
+      },
+      "agree": true
+    },
+    {
+      "base": "a",
+      "setup": "default",
+      "linter": "biome",
+      "invocation": "ultracite fix --unsafe",
+      "pass": "linters.ts runBiomePass: biome check --write --no-errors-on-unmatched [--unsafe] --reporter=json ./",
+      "mirror": {
+        "changed": [
+          "src/server/after/builtin-request-context.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 14,
+        "verdict": "right",
+        "nearest": "a01|a02",
+        "exact": true,
+        "typeErrors": [],
+        "topic": {},
+        "topicFiles": [],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 1,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "diff": "--- a/package.json\n+++ b/package.json\n@@ -2,13 +2,13 @@\n   \"name\": \"app\",\n   \"private\": true,\n   \"type\": \"module\",\n-  \"devDependencies\": {\n-    \"typescript\": \"^6.0.3\",\n-    \"ultracite\": \"8.3.2\",\n-    \"@biomejs/biome\": \"2.6.10\"\n-  },\n   \"scripts\": {\n     \"check\": \"ultracite check\",\n     \"fix\": \"ultracite fix\"\n+  },\n+  \"devDependencies\": {\n+    \"@biomejs/biome\": \"2.6.10\",\n+    \"typescript\": \"^6.0.3\",\n+    \"ultracite\": \"8.3.2\"\n   }\n }\n--- a/src/server/after/builtin-request-context.ts\n+++ b/src/server/after/builtin-request-context.ts\n@@ -20,11 +20,11 @@\n \n /** A request context provided by the platform. */\n export interface BuiltinRequestContext {\n-  get(): BuiltinRequestContextValue | undefined;\n+  get: () => BuiltinRequestContextValue | undefined;\n }\n \n export type RunnableBuiltinRequestContext = BuiltinRequestContext & {\n-  run<T>(value: BuiltinRequestContextValue, callback: () => T): T;\n+  run: <T>(value: BuiltinRequestContextValue, callback: () => T) => T;\n };\n \n export interface BuiltinRequestContextValue {\n",
+      "adapter": {
+        "changed": [
+          "src/server/after/builtin-request-context.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 14,
+        "verdict": "right",
+        "nearest": "a01|a02",
+        "exact": true,
+        "typeErrors": [],
+        "topic": {},
+        "topicFiles": [],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 1,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "command": {
+        "changed": [
+          "src/server/after/builtin-request-context.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 14,
+        "verdict": "right",
+        "nearest": "a01|a02",
+        "exact": true,
+        "typeErrors": [],
+        "topic": null,
+        "topicFiles": null,
+        "typeCheckDiagnostics": null,
+        "diagnostics": null,
+        "status": 1,
+        "printedFile": "deterministic/a-biome-unsafe.txt",
+        "printedLines": 24,
+        "printedTopic": 0,
+        "printedTypeErrors": 0,
+        "error": null
+      },
+      "agree": true
+    },
+    {
+      "base": "a",
+      "setup": "default",
+      "linter": "eslint",
+      "invocation": "ultracite fix",
+      "pass": "linters.ts runEslintPass: eslint --fix ., stylelint --fix, prettier --write ., eslint -f json-with-metadata .; fix.ts drops --unsafe for ESLint with a warning, so `ultracite fix --unsafe` runs the same pass",
+      "mirror": {
+        "changed": [
+          "src/server/after/builtin-request-context.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 18,
+        "verdict": "right",
+        "nearest": "a01|a02",
+        "exact": true,
+        "typeErrors": [],
+        "topic": {},
+        "topicFiles": [],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 7,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "diff": "--- a/eslint.config.mjs\n+++ b/eslint.config.mjs\n@@ -3,9 +3,4 @@\n import playwright from \"ultracite/eslint/playwright\";\n import storybook from \"ultracite/eslint/storybook\";\n \n-export default [\n-  ...core,\n-  ...react,\n-  ...playwright,\n-  ...storybook,\n-];\n+export default [...core, ...react, ...playwright, ...storybook];\n--- a/src/server/after/builtin-request-context.ts\n+++ b/src/server/after/builtin-request-context.ts\n@@ -5,8 +5,7 @@\n import { createAsyncLocalStorage } from \"../app-render/async-local-storage\";\n \n export function getBuiltinRequestContext():\n-  | BuiltinRequestContextValue\n-  | undefined {\n+  BuiltinRequestContextValue | undefined {\n   const _globalThis = globalThis as GlobalThisWithRequestContext;\n   const ctx = _globalThis[NEXT_REQUEST_CONTEXT_SYMBOL];\n   return ctx?.get();\n@@ -18,13 +17,15 @@\n   [NEXT_REQUEST_CONTEXT_SYMBOL]?: BuiltinRequestContext;\n };\n \n-/** A request context provided by the platform. */\n+/**\n+A request context provided by the platform.\n+*/\n export interface BuiltinRequestContext {\n-  get(): BuiltinRequestContextValue | undefined;\n+  get: () => BuiltinRequestContextValue | undefined;\n }\n \n export type RunnableBuiltinRequestContext = BuiltinRequestContext & {\n-  run<T>(value: BuiltinRequestContextValue, callback: () => T): T;\n+  run: <T>(value: BuiltinRequestContextValue, callback: () => T) => T;\n };\n \n export interface BuiltinRequestContextValue {\n",
+      "adapter": {
+        "changed": [
+          "src/server/after/builtin-request-context.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 18,
+        "verdict": "right",
+        "nearest": "a01|a02",
+        "exact": true,
+        "typeErrors": [],
+        "topic": {},
+        "topicFiles": [],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 7,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "command": {
+        "changed": [
+          "src/server/after/builtin-request-context.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 18,
+        "verdict": "right",
+        "nearest": "a01|a02",
+        "exact": true,
+        "typeErrors": [],
+        "topic": null,
+        "topicFiles": null,
+        "typeCheckDiagnostics": null,
+        "diagnostics": null,
+        "status": 1,
+        "printedFile": "deterministic/a-eslint.txt",
+        "printedLines": 25,
+        "printedTopic": 0,
+        "printedTypeErrors": 0,
+        "error": null
+      },
+      "agree": true
+    },
+    {
+      "base": "a",
+      "setup": "default",
+      "linter": "eslint",
+      "invocation": "ultracite fix --unsafe",
+      "pass": "linters.ts runEslintPass: eslint --fix ., stylelint --fix, prettier --write ., eslint -f json-with-metadata .; fix.ts drops --unsafe for ESLint with a warning, so `ultracite fix --unsafe` runs the same pass",
+      "mirror": {
+        "changed": [
+          "src/server/after/builtin-request-context.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 18,
+        "verdict": "right",
+        "nearest": "a01|a02",
+        "exact": true,
+        "typeErrors": [],
+        "topic": {},
+        "topicFiles": [],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 7,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "diff": "--- a/eslint.config.mjs\n+++ b/eslint.config.mjs\n@@ -3,9 +3,4 @@\n import playwright from \"ultracite/eslint/playwright\";\n import storybook from \"ultracite/eslint/storybook\";\n \n-export default [\n-  ...core,\n-  ...react,\n-  ...playwright,\n-  ...storybook,\n-];\n+export default [...core, ...react, ...playwright, ...storybook];\n--- a/src/server/after/builtin-request-context.ts\n+++ b/src/server/after/builtin-request-context.ts\n@@ -5,8 +5,7 @@\n import { createAsyncLocalStorage } from \"../app-render/async-local-storage\";\n \n export function getBuiltinRequestContext():\n-  | BuiltinRequestContextValue\n-  | undefined {\n+  BuiltinRequestContextValue | undefined {\n   const _globalThis = globalThis as GlobalThisWithRequestContext;\n   const ctx = _globalThis[NEXT_REQUEST_CONTEXT_SYMBOL];\n   return ctx?.get();\n@@ -18,13 +17,15 @@\n   [NEXT_REQUEST_CONTEXT_SYMBOL]?: BuiltinRequestContext;\n };\n \n-/** A request context provided by the platform. */\n+/**\n+A request context provided by the platform.\n+*/\n export interface BuiltinRequestContext {\n-  get(): BuiltinRequestContextValue | undefined;\n+  get: () => BuiltinRequestContextValue | undefined;\n }\n \n export type RunnableBuiltinRequestContext = BuiltinRequestContext & {\n-  run<T>(value: BuiltinRequestContextValue, callback: () => T): T;\n+  run: <T>(value: BuiltinRequestContextValue, callback: () => T) => T;\n };\n \n export interface BuiltinRequestContextValue {\n",
+      "adapter": {
+        "changed": [
+          "src/server/after/builtin-request-context.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 18,
+        "verdict": "right",
+        "nearest": "a01|a02",
+        "exact": true,
+        "typeErrors": [],
+        "topic": {},
+        "topicFiles": [],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 7,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "command": {
+        "changed": [
+          "src/server/after/builtin-request-context.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 18,
+        "verdict": "right",
+        "nearest": "a01|a02",
+        "exact": true,
+        "typeErrors": [],
+        "topic": null,
+        "topicFiles": null,
+        "typeCheckDiagnostics": null,
+        "diagnostics": null,
+        "status": 1,
+        "printedFile": "deterministic/a-eslint-unsafe.txt",
+        "printedLines": 27,
+        "printedTopic": 0,
+        "printedTypeErrors": 0,
+        "error": null
+      },
+      "agree": true
+    },
+    {
+      "base": "b",
+      "setup": "default",
+      "linter": "oxlint",
+      "invocation": "ultracite fix",
+      "pass": "linters.ts runOxlintPass: oxlint --fix (--fix-dangerously with --unsafe) [passthrough] ., again when it still reports, oxfmt --write ., oxlint [passthrough] -f json .",
+      "mirror": {
+        "changed": [],
+        "created": [],
+        "deleted": [],
+        "diffLines": 12,
+        "verdict": "reports-left",
+        "nearest": "b00",
+        "exact": true,
+        "typeErrors": [],
+        "topic": {
+          "typescript/method-signature-style": 15
+        },
+        "topicFiles": [
+          "vs/editor/common/tokenizationTextModelPart.ts"
+        ],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 736,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "diff": "--- a/package.json\n+++ b/package.json\n@@ -2,14 +2,14 @@\n   \"name\": \"app\",\n   \"private\": true,\n   \"type\": \"module\",\n-  \"devDependencies\": {\n-    \"typescript\": \"^6.0.3\",\n-    \"ultracite\": \"8.3.2\",\n-    \"oxlint\": \"^1.96.0\",\n-    \"oxfmt\": \"^0.81.0\"\n-  },\n   \"scripts\": {\n     \"check\": \"ultracite check\",\n     \"fix\": \"ultracite fix\"\n+  },\n+  \"devDependencies\": {\n+    \"oxfmt\": \"^0.81.0\",\n+    \"oxlint\": \"^1.96.0\",\n+    \"typescript\": \"^6.0.3\",\n+    \"ultracite\": \"8.3.2\"\n   }\n }\n",
+      "adapter": {
+        "changed": [],
+        "created": [],
+        "deleted": [],
+        "diffLines": 12,
+        "verdict": "reports-left",
+        "nearest": "b00",
+        "exact": true,
+        "typeErrors": [],
+        "topic": {
+          "typescript/method-signature-style": 15
+        },
+        "topicFiles": [
+          "vs/editor/common/tokenizationTextModelPart.ts"
+        ],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 736,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "command": {
+        "changed": [],
+        "created": [],
+        "deleted": [],
+        "diffLines": 12,
+        "verdict": "reports-left",
+        "nearest": "b00",
+        "exact": true,
+        "typeErrors": [],
+        "topic": null,
+        "topicFiles": null,
+        "typeCheckDiagnostics": null,
+        "diagnostics": null,
+        "status": 1,
+        "printedFile": "deterministic/b-oxlint.txt",
+        "printedLines": 6735,
+        "printedTopic": 15,
+        "printedTypeErrors": 0,
+        "error": null
+      },
+      "agree": true
+    },
+    {
+      "base": "b",
+      "setup": "default",
+      "linter": "oxlint",
+      "invocation": "ultracite fix --unsafe",
+      "pass": "linters.ts runOxlintPass: oxlint --fix (--fix-dangerously with --unsafe) [passthrough] ., again when it still reports, oxfmt --write ., oxlint [passthrough] -f json .",
+      "mirror": {
+        "changed": [
+          "vs/base/common/arrays.ts",
+          "vs/base/common/charCode.ts",
+          "vs/base/common/errors.ts",
+          "vs/base/common/event.ts",
+          "vs/base/common/observable.ts",
+          "vs/editor/common/core/misc/eolCounter.ts",
+          "vs/editor/common/core/position.ts",
+          "vs/editor/common/core/range.ts",
+          "vs/editor/common/core/wordHelper.ts",
+          "vs/editor/common/encodedTokenAttributes.ts",
+          "vs/editor/common/languages.ts",
+          "vs/editor/common/languages/language.ts",
+          "vs/editor/common/languages/languageConfigurationRegistry.ts",
+          "vs/editor/common/model.ts",
+          "vs/editor/common/model/bracketPairsTextModelPart/bracketPairsImpl.ts",
+          "vs/editor/common/model/textModel.ts",
+          "vs/editor/common/model/textModelPart.ts",
+          "vs/editor/common/model/tokens/abstractSyntaxTokenBackend.ts",
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts",
+          "vs/editor/common/model/tokens/tokenizerSyntaxTokenBackend.ts",
+          "vs/editor/common/model/tokens/treeSitter/treeSitterSyntaxTokenBackend.ts",
+          "vs/editor/common/services/treeSitter/treeSitterLibraryService.ts",
+          "vs/editor/common/textModelEvents.ts",
+          "vs/editor/common/tokens/lineTokens.ts",
+          "vs/editor/common/tokens/sparseMultilineTokens.ts",
+          "vs/editor/common/tokens/sparseTokensStore.ts",
+          "vs/platform/instantiation/common/instantiation.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 102,
+        "verdict": "type-error",
+        "nearest": "b00",
+        "exact": false,
+        "typeErrors": [
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:87 TS1239",
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:88 TS1239",
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:90 TS1239",
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:92 TS1239",
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:97 TS2345",
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:246 TS2345",
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:368 TS2345",
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:393 TS2345",
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:474 TS2345",
+          "vs/editor/common/tokens/sparseTokensStore.ts:129 TS2345"
+        ],
+        "topic": {
+          "typescript/method-signature-style": 15
+        },
+        "topicFiles": [
+          "vs/editor/common/tokenizationTextModelPart.ts"
+        ],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 666,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "diff": "--- a/package.json\n+++ b/package.json\n@@ -2,14 +2,14 @@\n   \"name\": \"app\",\n   \"private\": true,\n   \"type\": \"module\",\n-  \"devDependencies\": {\n-    \"typescript\": \"^6.0.3\",\n-    \"ultracite\": \"8.3.2\",\n-    \"oxlint\": \"^1.96.0\",\n-    \"oxfmt\": \"^0.81.0\"\n-  },\n   \"scripts\": {\n     \"check\": \"ultracite check\",\n     \"fix\": \"ultracite fix\"\n+  },\n+  \"devDependencies\": {\n+    \"oxfmt\": \"^0.81.0\",\n+    \"oxlint\": \"^1.96.0\",\n+    \"typescript\": \"^6.0.3\",\n+    \"ultracite\": \"8.3.2\"\n   }\n }\n--- a/vs/base/common/arrays.ts\n+++ b/vs/base/common/arrays.ts\n@@ -1,5 +1,5 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n+type StubArg = ((...args: any[]) => any) | object | null | undefined;\n interface StubValue {\n   new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n--- a/vs/base/common/charCode.ts\n+++ b/vs/base/common/charCode.ts\n@@ -1,5 +1,5 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n+type StubArg = ((...args: any[]) => any) | object | null | undefined;\n interface StubValue {\n   new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n--- a/vs/base/common/errors.ts\n+++ b/vs/base/common/errors.ts\n@@ -1,5 +1,5 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n+type StubArg = ((...args: any[]) => any) | object | null | undefined;\n interface StubValue {\n   new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n--- a/vs/base/common/event.ts\n+++ b/vs/base/common/event.ts\n@@ -1,5 +1,5 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n+type StubArg = ((...args: any[]) => any) | object | null | undefined;\n interface StubValue {\n   new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n--- a/vs/base/common/observable.ts\n+++ b/vs/base/common/observable.ts\n@@ -1,5 +1,5 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n+type StubArg = ((...args: any[]) => any) | object | null | undefined;\n interface StubValue {\n   new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n--- a/vs/editor/common/core/misc/eolCounter.ts\n+++ b/vs/editor/common/core/misc/eolCounter.ts\n@@ -1,5 +1,5 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n+type StubArg = ((...args: any[]) => any) | object | null | undefined;\n interface StubValue {\n   new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n--- a/vs/editor/common/core/position.ts\n+++ b/vs/editor/common/core/position.ts\n@@ -1,5 +1,5 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n+type StubArg = ((...args: any[]) => any) | object | null | undefined;\n interface StubValue {\n   new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n--- a/vs/editor/common/core/range.ts\n+++ b/vs/editor/common/core/range.ts\n@@ -1,5 +1,5 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n+type StubArg = ((...args: any[]) => any) | object | null | undefined;\n interface StubValue {\n   new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n--- a/vs/editor/common/core/wordHelper.ts\n+++ b/vs/editor/common/core/wordHelper.ts\n@@ -1,5 +1,5 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n+type StubArg = ((...args: any[]) => any) | object | null | undefined;\n interface StubValue {\n   new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n--- a/vs/editor/common/encodedTokenAttributes.ts\n+++ b/vs/editor/common/encodedTokenAttributes.ts\n@@ -1,5 +1,5 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n+type StubArg = ((...args: any[]) => any) | object | null | undefined;\n interface StubValue {\n   new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n--- a/vs/editor/common/languages.ts\n+++ b/vs/editor/common/languages.ts\n@@ -1,5 +1,5 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n+type StubArg = ((...args: any[]) => any) | object | null | undefined;\n interface StubValue {\n   new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n--- a/vs/editor/common/languages/language.ts\n+++ b/vs/editor/common/languages/language.ts\n@@ -1,5 +1,5 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n+type StubArg = ((...args: any[]) => any) | object | null | undefined;\n interface StubValue {\n   new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n--- a/vs/editor/common/languages/languageConfigurationRegistry.ts\n+++ b/vs/editor/common/languages/languageConfigurationRegistry.ts\n@@ -1,5 +1,5 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n+type StubArg = ((...args: any[]) => any) | object | null | undefined;\n interface StubValue {\n   new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n--- a/vs/editor/common/model.ts\n+++ b/vs/editor/common/model.ts\n@@ -1,5 +1,5 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n+type StubArg = ((...args: any[]) => any) | object | null | undefined;\n interface StubValue {\n   new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n--- a/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsImpl.ts\n+++ b/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsImpl.ts\n@@ -1,5 +1,5 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n+type StubArg = ((...args: any[]) => any) | object | null | undefined;\n interface StubValue {\n   new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n--- a/vs/editor/common/model/textModel.ts\n+++ b/vs/editor/common/model/textModel.ts\n@@ -1,5 +1,5 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n+type StubArg = ((...args: any[]) => any) | object | null | undefined;\n interface StubValue {\n   new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n--- a/vs/editor/common/model/textModelPart.ts\n+++ b/vs/editor/common/model/textModelPart.ts\n@@ -1,5 +1,5 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n+type StubArg = ((...args: any[]) => any) | object | null | undefined;\n interface StubValue {\n   new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n--- a/vs/editor/common/model/tokens/abstractSyntaxTokenBackend.ts\n+++ b/vs/editor/common/model/tokens/abstractSyntaxTokenBackend.ts\n@@ -1,5 +1,5 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n+type StubArg = ((...args: any[]) => any) | object | null | undefined;\n interface StubValue {\n   new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n--- a/vs/editor/common/model/tokens/tokenizationTextModelPart.ts\n+++ b/vs/editor/common/model/tokens/tokenizationTextModelPart.ts\n@@ -141,7 +141,7 @@\n       );\n \n       reader.store.add(\n-        tokens.onDidChangeBackgroundTokenizationState((e) => {\n+        tokens.onDidChangeBackgroundTokenizationState((_e) => {\n           this._bracketPairsTextModelPart.handleDidChangeBackgroundTokenizationState();\n         })\n       );\n@@ -211,7 +211,7 @@\n           eolCount,\n           firstLineLength,\n           lastLineLength,\n-          c.text.length > 0 ? c.text.charCodeAt(0) : CharCode.Null\n+          c.text.length > 0 ? c.text.codePointAt(0) : CharCode.Null\n         );\n       }\n     }\n@@ -424,7 +424,7 @@\n     for (\n       let i = tokenIndex;\n       i >= 0 && lineTokens.getLanguageId(i) === languageId;\n-      i--\n+      i -= 1\n     ) {\n       startOffset = lineTokens.getStartOffset(i);\n     }\n@@ -434,7 +434,7 @@\n     for (\n       let i = tokenIndex, tokenCount = lineTokens.getCount();\n       i < tokenCount && lineTokens.getLanguageId(i) === languageId;\n-      i++\n+      i += 1\n     ) {\n       endOffset = lineTokens.getEndOffset(i);\n     }\n@@ -479,7 +479,7 @@\n     );\n   }\n \n-  public setLanguageId(languageId: string, source: string = \"api\"): void {\n+  public setLanguageId(languageId: string, source = \"api\"): void {\n     if (this._languageId === languageId) {\n       // There's nothing to do\n       return;\n--- a/vs/editor/common/model/tokens/tokenizerSyntaxTokenBackend.ts\n+++ b/vs/editor/common/model/tokens/tokenizerSyntaxTokenBackend.ts\n@@ -1,5 +1,5 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n+type StubArg = ((...args: any[]) => any) | object | null | undefined;\n interface StubValue {\n   new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n--- a/vs/editor/common/model/tokens/treeSitter/treeSitterSyntaxTokenBackend.ts\n+++ b/vs/editor/common/model/tokens/treeSitter/treeSitterSyntaxTokenBackend.ts\n@@ -1,5 +1,5 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n+type StubArg = ((...args: any[]) => any) | object | null | undefined;\n interface StubValue {\n   new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n--- a/vs/editor/common/services/treeSitter/treeSitterLibraryService.ts\n+++ b/vs/editor/common/services/treeSitter/treeSitterLibraryService.ts\n@@ -1,5 +1,5 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n+type StubArg = ((...args: any[]) => any) | object | null | undefined;\n interface StubValue {\n   new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n--- a/vs/editor/common/textModelEvents.ts\n+++ b/vs/editor/common/textModelEvents.ts\n@@ -1,5 +1,5 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n+type StubArg = ((...args: any[]) => any) | object | null | undefined;\n interface StubValue {\n   new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n--- a/vs/editor/common/tokens/lineTokens.ts\n+++ b/vs/editor/common/tokens/lineTokens.ts\n@@ -1,5 +1,5 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n+type StubArg = ((...args: any[]) => any) | object | null | undefined;\n interface StubValue {\n   new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n--- a/vs/editor/common/tokens/sparseMultilineTokens.ts\n+++ b/vs/editor/common/tokens/sparseMultilineTokens.ts\n@@ -1,5 +1,5 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n+type StubArg = ((...args: any[]) => any) | object | null | undefined;\n interface StubValue {\n   new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n--- a/vs/editor/common/tokens/sparseTokensStore.ts\n+++ b/vs/editor/common/tokens/sparseTokensStore.ts\n@@ -67,7 +67,7 @@\n     }\n \n     let insertPosition: { index: number } | null = null;\n-    for (let i = 0, len = this._pieces.length; i < len; i++) {\n+    for (let i = 0, len = this._pieces.length; i < len; i += 1) {\n       const piece = this._pieces[i];\n       if (piece.endLineNumber < range.startLineNumber) {\n         // this piece is before the range\n@@ -87,8 +87,8 @@\n       if (piece.isEmpty()) {\n         // remove the piece if it became empty\n         this._pieces.splice(i, 1);\n-        i--;\n-        len--;\n+        i -= 1;\n+        len -= 1;\n         continue;\n       }\n \n@@ -115,8 +115,8 @@\n         continue;\n       }\n       this._pieces.splice(i, 1, a, b);\n-      i++;\n-      len++;\n+      i += 1;\n+      len += 1;\n \n       insertPosition = insertPosition || { index: i };\n     }\n@@ -176,11 +176,11 @@\n         return;\n       }\n       lastEndOffset = endOffset;\n-      result[resultLen++] = endOffset;\n-      result[resultLen++] = metadata;\n+      result[(resultLen += 1)] = endOffset;\n+      result[(resultLen += 1)] = metadata;\n     };\n \n-    for (let bIndex = 0; bIndex < bLen; bIndex++) {\n+    for (let bIndex = 0; bIndex < bLen; bIndex += 1) {\n       // bTokens is not validated yet, but aTokens is. We want to make sure that the LineTokens we return\n       // are valid, so we clamp the ranges to ensure that.\n       const bStartCharacter = Math.min(\n@@ -218,7 +218,7 @@\n       // push any token from `a` that is before `b`\n       while (aIndex < aLen && aTokens.getEndOffset(aIndex) <= bStartCharacter) {\n         emitToken(aTokens.getEndOffset(aIndex), aTokens.getMetadata(aIndex));\n-        aIndex++;\n+        aIndex += 1;\n       }\n \n       // push the token from `a` if it intersects the token from `b`\n@@ -232,7 +232,7 @@\n           aTokens.getEndOffset(aIndex),\n           (aTokens.getMetadata(aIndex) & aMask) | (bMetadata & bMask)\n         );\n-        aIndex++;\n+        aIndex += 1;\n       }\n \n       if (aIndex < aLen) {\n@@ -242,7 +242,7 @@\n         );\n         if (aTokens.getEndOffset(aIndex) === bEndCharacter) {\n           // `a` ends exactly at the same spot as `b`!\n-          aIndex++;\n+          aIndex += 1;\n         }\n       } else {\n         const aMergeIndex = Math.min(Math.max(0, aIndex - 1), aLen - 1);\n@@ -258,7 +258,7 @@\n     // push the remaining tokens from `a`\n     while (aIndex < aLen) {\n       emitToken(aTokens.getEndOffset(aIndex), aTokens.getMetadata(aIndex));\n-      aIndex++;\n+      aIndex += 1;\n     }\n \n     return new LineTokens(\n@@ -288,7 +288,7 @@\n           pieces[mid - 1].startLineNumber <= lineNumber &&\n           lineNumber <= pieces[mid - 1].endLineNumber\n         ) {\n-          mid--;\n+          mid -= 1;\n         }\n         return mid;\n       }\n@@ -304,7 +304,7 @@\n     lastLineLength: number,\n     firstCharCode: number\n   ): void {\n-    for (let i = 0; i < this._pieces.length; i++) {\n+    for (let i = 0; i < this._pieces.length; i += 1) {\n       const piece = this._pieces[i];\n       piece.acceptEdit(\n         range,\n@@ -317,7 +317,7 @@\n       if (piece.isEmpty()) {\n         // Remove empty pieces\n         this._pieces.splice(i, 1);\n-        i--;\n+        i -= 1;\n       }\n     }\n   }\n--- a/vs/platform/instantiation/common/instantiation.ts\n+++ b/vs/platform/instantiation/common/instantiation.ts\n@@ -1,5 +1,5 @@\n // Stub: stands in for the module the copied code imports; every name it imports is `any`.\n-type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n+type StubArg = ((...args: any[]) => any) | object | null | undefined;\n interface StubValue {\n   new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n   <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n",
+      "adapter": {
+        "changed": [
+          "vs/base/common/arrays.ts",
+          "vs/base/common/charCode.ts",
+          "vs/base/common/errors.ts",
+          "vs/base/common/event.ts",
+          "vs/base/common/observable.ts",
+          "vs/editor/common/core/misc/eolCounter.ts",
+          "vs/editor/common/core/position.ts",
+          "vs/editor/common/core/range.ts",
+          "vs/editor/common/core/wordHelper.ts",
+          "vs/editor/common/encodedTokenAttributes.ts",
+          "vs/editor/common/languages.ts",
+          "vs/editor/common/languages/language.ts",
+          "vs/editor/common/languages/languageConfigurationRegistry.ts",
+          "vs/editor/common/model.ts",
+          "vs/editor/common/model/bracketPairsTextModelPart/bracketPairsImpl.ts",
+          "vs/editor/common/model/textModel.ts",
+          "vs/editor/common/model/textModelPart.ts",
+          "vs/editor/common/model/tokens/abstractSyntaxTokenBackend.ts",
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts",
+          "vs/editor/common/model/tokens/tokenizerSyntaxTokenBackend.ts",
+          "vs/editor/common/model/tokens/treeSitter/treeSitterSyntaxTokenBackend.ts",
+          "vs/editor/common/services/treeSitter/treeSitterLibraryService.ts",
+          "vs/editor/common/textModelEvents.ts",
+          "vs/editor/common/tokens/lineTokens.ts",
+          "vs/editor/common/tokens/sparseMultilineTokens.ts",
+          "vs/editor/common/tokens/sparseTokensStore.ts",
+          "vs/platform/instantiation/common/instantiation.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 102,
+        "verdict": "type-error",
+        "nearest": "b00",
+        "exact": false,
+        "typeErrors": [
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:87 TS1239",
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:88 TS1239",
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:90 TS1239",
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:92 TS1239",
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:97 TS2345",
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:246 TS2345",
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:368 TS2345",
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:393 TS2345",
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:474 TS2345",
+          "vs/editor/common/tokens/sparseTokensStore.ts:129 TS2345"
+        ],
+        "topic": {
+          "typescript/method-signature-style": 15
+        },
+        "topicFiles": [
+          "vs/editor/common/tokenizationTextModelPart.ts"
+        ],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 666,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "command": {
+        "changed": [
+          "vs/base/common/arrays.ts",
+          "vs/base/common/charCode.ts",
+          "vs/base/common/errors.ts",
+          "vs/base/common/event.ts",
+          "vs/base/common/observable.ts",
+          "vs/editor/common/core/misc/eolCounter.ts",
+          "vs/editor/common/core/position.ts",
+          "vs/editor/common/core/range.ts",
+          "vs/editor/common/core/wordHelper.ts",
+          "vs/editor/common/encodedTokenAttributes.ts",
+          "vs/editor/common/languages.ts",
+          "vs/editor/common/languages/language.ts",
+          "vs/editor/common/languages/languageConfigurationRegistry.ts",
+          "vs/editor/common/model.ts",
+          "vs/editor/common/model/bracketPairsTextModelPart/bracketPairsImpl.ts",
+          "vs/editor/common/model/textModel.ts",
+          "vs/editor/common/model/textModelPart.ts",
+          "vs/editor/common/model/tokens/abstractSyntaxTokenBackend.ts",
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts",
+          "vs/editor/common/model/tokens/tokenizerSyntaxTokenBackend.ts",
+          "vs/editor/common/model/tokens/treeSitter/treeSitterSyntaxTokenBackend.ts",
+          "vs/editor/common/services/treeSitter/treeSitterLibraryService.ts",
+          "vs/editor/common/textModelEvents.ts",
+          "vs/editor/common/tokens/lineTokens.ts",
+          "vs/editor/common/tokens/sparseMultilineTokens.ts",
+          "vs/editor/common/tokens/sparseTokensStore.ts",
+          "vs/platform/instantiation/common/instantiation.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 102,
+        "verdict": "type-error",
+        "nearest": "b00",
+        "exact": false,
+        "typeErrors": [
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:87 TS1239",
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:88 TS1239",
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:90 TS1239",
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:92 TS1239",
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:97 TS2345",
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:246 TS2345",
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:368 TS2345",
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:393 TS2345",
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:474 TS2345",
+          "vs/editor/common/tokens/sparseTokensStore.ts:129 TS2345"
+        ],
+        "topic": null,
+        "topicFiles": null,
+        "typeCheckDiagnostics": null,
+        "diagnostics": null,
+        "status": 1,
+        "printedFile": "deterministic/b-oxlint-unsafe.txt",
+        "printedLines": 6104,
+        "printedTopic": 15,
+        "printedTypeErrors": 0,
+        "error": null
+      },
+      "agree": true
+    },
+    {
+      "base": "b",
+      "setup": "default",
+      "linter": "biome",
+      "invocation": "ultracite fix",
+      "pass": "linters.ts runBiomePass: biome check --write --no-errors-on-unmatched [--unsafe] --reporter=json ./",
+      "mirror": {
+        "changed": [
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts",
+          "vs/editor/common/tokenizationTextModelPart.ts",
+          "vs/editor/common/tokens/sparseTokensStore.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 101,
+        "verdict": "reports-left",
+        "nearest": "b00",
+        "exact": false,
+        "typeErrors": [],
+        "topic": {
+          "lint/style/useConsistentMethodSignatures": 15
+        },
+        "topicFiles": [
+          "vs/editor/common/tokenizationTextModelPart.ts"
+        ],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 698,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "diff": "--- a/biome.jsonc\n+++ b/biome.jsonc\n@@ -1,6 +1,4 @@\n {\n   \"$schema\": \"./node_modules/@biomejs/biome/configuration_schema.json\",\n-  \"extends\": [\n-    \"ultracite/biome/core\"\n-  ]\n+  \"extends\": [\"ultracite/biome/core\"]\n }\n--- a/package.json\n+++ b/package.json\n@@ -2,13 +2,13 @@\n   \"name\": \"app\",\n   \"private\": true,\n   \"type\": \"module\",\n-  \"devDependencies\": {\n-    \"typescript\": \"^6.0.3\",\n-    \"ultracite\": \"8.3.2\",\n-    \"@biomejs/biome\": \"2.6.10\"\n-  },\n   \"scripts\": {\n     \"check\": \"ultracite check\",\n     \"fix\": \"ultracite fix\"\n+  },\n+  \"devDependencies\": {\n+    \"@biomejs/biome\": \"2.6.10\",\n+    \"typescript\": \"^6.0.3\",\n+    \"ultracite\": \"8.3.2\"\n   }\n }\n--- a/vs/editor/common/model/tokens/tokenizationTextModelPart.ts\n+++ b/vs/editor/common/model/tokens/tokenizationTextModelPart.ts\n@@ -36,10 +36,10 @@\n import { ITreeSitterLibraryService } from \"../../services/treeSitter/treeSitterLibraryService.js\";\n import type {\n   IModelContentChangedEvent,\n+  IModelFontTokensChangedEvent,\n   IModelLanguageChangedEvent,\n   IModelLanguageConfigurationChangedEvent,\n   IModelTokensChangedEvent,\n-  IModelFontTokensChangedEvent,\n } from \"../../textModelEvents.js\";\n import type { ITokenizationTextModelPart } from \"../../tokenizationTextModelPart.js\";\n import type { LineTokens } from \"../../tokens/lineTokens.js\";\n@@ -479,7 +479,7 @@\n     );\n   }\n \n-  public setLanguageId(languageId: string, source: string = \"api\"): void {\n+  public setLanguageId(languageId: string, source = \"api\"): void {\n     if (this._languageId === languageId) {\n       // There's nothing to do\n       return;\n--- a/vs/editor/common/tokenizationTextModelPart.ts\n+++ b/vs/editor/common/tokenizationTextModelPart.ts\n@@ -16,98 +16,97 @@\n  * Provides tokenization related functionality of the text model.\n  */\n export interface ITokenizationTextModelPart {\n-  readonly hasTokens: boolean;\n+  readonly backgroundTokenizationState: BackgroundTokenizationState;\n \n   /**\n-   * Replaces all semantic tokens with the provided `tokens`.\n+   * Force tokenization information for `lineNumber` to be accurate.\n    * @internal\n    */\n-  setSemanticTokens(\n-    tokens: SparseMultilineTokens[] | null,\n-    isComplete: boolean\n-  ): void;\n+  forceTokenization(lineNumber: number): void;\n \n+  getLanguageId(): string;\n+  getLanguageIdAtPosition(lineNumber: number, column: number): string;\n+\n   /**\n-   * Merges the provided semantic tokens into existing semantic tokens.\n+   * Get the tokens for the line `lineNumber`.\n+   * The tokens might be inaccurate. Use `forceTokenization` to ensure accurate tokens.\n    * @internal\n    */\n-  setPartialSemanticTokens(\n-    range: Range,\n-    tokens: SparseMultilineTokens[] | null\n-  ): void;\n+  getLineTokens(lineNumber: number): LineTokens;\n \n   /**\n+   * Returns the standard token type for a character if the character were to be inserted at\n+   * the given position. If the result cannot be accurate, it returns null.\n    * @internal\n    */\n-  hasCompleteSemanticTokens(): boolean;\n+  getTokenTypeIfInsertingCharacter(\n+    lineNumber: number,\n+    column: number,\n+    character: string\n+  ): StandardTokenType;\n \n   /**\n+   * Check if tokenization information is accurate for `lineNumber`.\n    * @internal\n    */\n-  hasSomeSemanticTokens(): boolean;\n+  hasAccurateTokensForLine(lineNumber: number): boolean;\n \n   /**\n-   * Flush all tokenization state.\n    * @internal\n    */\n-  resetTokenization(): void;\n+  hasCompleteSemanticTokens(): boolean;\n \n   /**\n-   * Force tokenization information for `lineNumber` to be accurate.\n    * @internal\n    */\n-  forceTokenization(lineNumber: number): void;\n+  hasSomeSemanticTokens(): boolean;\n+  readonly hasTokens: boolean;\n \n   /**\n-   * If it is cheap, force tokenization information for `lineNumber` to be accurate.\n+   * Check if calling `forceTokenization` for this `lineNumber` will be cheap (time-wise).\n    * This is based on a heuristic.\n    * @internal\n    */\n-  tokenizeIfCheap(lineNumber: number): void;\n+  isCheapToTokenize(lineNumber: number): boolean;\n \n   /**\n-   * Check if tokenization information is accurate for `lineNumber`.\n+   * Flush all tokenization state.\n    * @internal\n    */\n-  hasAccurateTokensForLine(lineNumber: number): boolean;\n+  resetTokenization(): void;\n \n+  setLanguageId(languageId: string, source?: string): void;\n+\n   /**\n-   * Check if calling `forceTokenization` for this `lineNumber` will be cheap (time-wise).\n-   * This is based on a heuristic.\n+   * Merges the provided semantic tokens into existing semantic tokens.\n    * @internal\n    */\n-  isCheapToTokenize(lineNumber: number): boolean;\n+  setPartialSemanticTokens(\n+    range: Range,\n+    tokens: SparseMultilineTokens[] | null\n+  ): void;\n \n   /**\n-   * Get the tokens for the line `lineNumber`.\n-   * The tokens might be inaccurate. Use `forceTokenization` to ensure accurate tokens.\n+   * Replaces all semantic tokens with the provided `tokens`.\n    * @internal\n    */\n-  getLineTokens(lineNumber: number): LineTokens;\n+  setSemanticTokens(\n+    tokens: SparseMultilineTokens[] | null,\n+    isComplete: boolean\n+  ): void;\n \n   /**\n-   * Returns the standard token type for a character if the character were to be inserted at\n-   * the given position. If the result cannot be accurate, it returns null.\n+   * If it is cheap, force tokenization information for `lineNumber` to be accurate.\n+   * This is based on a heuristic.\n    * @internal\n    */\n-  getTokenTypeIfInsertingCharacter(\n-    lineNumber: number,\n-    column: number,\n-    character: string\n-  ): StandardTokenType;\n+  tokenizeIfCheap(lineNumber: number): void;\n \n   /**\n    * Tokens the lines as if they were inserted at [lineNumber, lineNumber).\n    * @internal\n    */\n   tokenizeLinesAt(lineNumber: number, lines: string[]): LineTokens[] | null;\n-\n-  getLanguageId(): string;\n-  getLanguageIdAtPosition(lineNumber: number, column: number): string;\n-\n-  setLanguageId(languageId: string, source?: string): void;\n-\n-  readonly backgroundTokenizationState: BackgroundTokenizationState;\n }\n \n export enum BackgroundTokenizationState {\n--- a/vs/editor/common/tokens/sparseTokensStore.ts\n+++ b/vs/editor/common/tokens/sparseTokensStore.ts\n@@ -60,7 +60,7 @@\n     if (pieces.length > 0) {\n       const _firstRange = pieces[0].getRange();\n       const _lastRange = pieces.at(-1).getRange();\n-      if (!_firstRange || !_lastRange) {\n+      if (!(_firstRange && _lastRange)) {\n         return _range;\n       }\n       range = _range.plusRange(_firstRange).plusRange(_lastRange);\n",
+      "adapter": {
+        "changed": [
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts",
+          "vs/editor/common/tokenizationTextModelPart.ts",
+          "vs/editor/common/tokens/sparseTokensStore.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 101,
+        "verdict": "reports-left",
+        "nearest": "b00",
+        "exact": false,
+        "typeErrors": [],
+        "topic": {
+          "lint/style/useConsistentMethodSignatures": 15
+        },
+        "topicFiles": [
+          "vs/editor/common/tokenizationTextModelPart.ts"
+        ],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 698,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "command": {
+        "changed": [
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts",
+          "vs/editor/common/tokenizationTextModelPart.ts",
+          "vs/editor/common/tokens/sparseTokensStore.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 101,
+        "verdict": "reports-left",
+        "nearest": "b00",
+        "exact": false,
+        "typeErrors": [],
+        "topic": null,
+        "topicFiles": null,
+        "typeCheckDiagnostics": null,
+        "diagnostics": null,
+        "status": 1,
+        "printedFile": "deterministic/b-biome.txt",
+        "printedLines": 327,
+        "printedTopic": 0,
+        "printedTypeErrors": 0,
+        "error": null
+      },
+      "agree": true
+    },
+    {
+      "base": "b",
+      "setup": "default",
+      "linter": "biome",
+      "invocation": "ultracite fix --unsafe",
+      "pass": "linters.ts runBiomePass: biome check --write --no-errors-on-unmatched [--unsafe] --reporter=json ./",
+      "mirror": {
+        "changed": [
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts",
+          "vs/editor/common/tokenizationTextModelPart.ts",
+          "vs/editor/common/tokens/sparseTokensStore.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 105,
+        "verdict": "type-error",
+        "nearest": "b01",
+        "exact": false,
+        "typeErrors": [
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:325 TS2416"
+        ],
+        "topic": {},
+        "topicFiles": [],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 682,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "diff": "--- a/biome.jsonc\n+++ b/biome.jsonc\n@@ -1,6 +1,4 @@\n {\n   \"$schema\": \"./node_modules/@biomejs/biome/configuration_schema.json\",\n-  \"extends\": [\n-    \"ultracite/biome/core\"\n-  ]\n+  \"extends\": [\"ultracite/biome/core\"]\n }\n--- a/package.json\n+++ b/package.json\n@@ -2,13 +2,13 @@\n   \"name\": \"app\",\n   \"private\": true,\n   \"type\": \"module\",\n-  \"devDependencies\": {\n-    \"typescript\": \"^6.0.3\",\n-    \"ultracite\": \"8.3.2\",\n-    \"@biomejs/biome\": \"2.6.10\"\n-  },\n   \"scripts\": {\n     \"check\": \"ultracite check\",\n     \"fix\": \"ultracite fix\"\n+  },\n+  \"devDependencies\": {\n+    \"@biomejs/biome\": \"2.6.10\",\n+    \"typescript\": \"^6.0.3\",\n+    \"ultracite\": \"8.3.2\"\n   }\n }\n--- a/vs/editor/common/model/tokens/tokenizationTextModelPart.ts\n+++ b/vs/editor/common/model/tokens/tokenizationTextModelPart.ts\n@@ -36,10 +36,10 @@\n import { ITreeSitterLibraryService } from \"../../services/treeSitter/treeSitterLibraryService.js\";\n import type {\n   IModelContentChangedEvent,\n+  IModelFontTokensChangedEvent,\n   IModelLanguageChangedEvent,\n   IModelLanguageConfigurationChangedEvent,\n   IModelTokensChangedEvent,\n-  IModelFontTokensChangedEvent,\n } from \"../../textModelEvents.js\";\n import type { ITokenizationTextModelPart } from \"../../tokenizationTextModelPart.js\";\n import type { LineTokens } from \"../../tokens/lineTokens.js\";\n@@ -141,7 +141,7 @@\n       );\n \n       reader.store.add(\n-        tokens.onDidChangeBackgroundTokenizationState((e) => {\n+        tokens.onDidChangeBackgroundTokenizationState((_e) => {\n           this._bracketPairsTextModelPart.handleDidChangeBackgroundTokenizationState();\n         })\n       );\n@@ -479,7 +479,7 @@\n     );\n   }\n \n-  public setLanguageId(languageId: string, source: string = \"api\"): void {\n+  public setLanguageId(languageId: string, source = \"api\"): void {\n     if (this._languageId === languageId) {\n       // There's nothing to do\n       return;\n--- a/vs/editor/common/tokenizationTextModelPart.ts\n+++ b/vs/editor/common/tokenizationTextModelPart.ts\n@@ -16,98 +16,97 @@\n  * Provides tokenization related functionality of the text model.\n  */\n export interface ITokenizationTextModelPart {\n-  readonly hasTokens: boolean;\n+  readonly backgroundTokenizationState: BackgroundTokenizationState;\n \n   /**\n-   * Replaces all semantic tokens with the provided `tokens`.\n+   * Force tokenization information for `lineNumber` to be accurate.\n    * @internal\n    */\n-  setSemanticTokens(\n-    tokens: SparseMultilineTokens[] | null,\n-    isComplete: boolean\n-  ): void;\n+  forceTokenization: (lineNumber: number) => void;\n \n+  getLanguageId: () => string;\n+  getLanguageIdAtPosition: (lineNumber: number, column: number) => string;\n+\n   /**\n-   * Merges the provided semantic tokens into existing semantic tokens.\n+   * Get the tokens for the line `lineNumber`.\n+   * The tokens might be inaccurate. Use `forceTokenization` to ensure accurate tokens.\n    * @internal\n    */\n-  setPartialSemanticTokens(\n-    range: Range,\n-    tokens: SparseMultilineTokens[] | null\n-  ): void;\n+  getLineTokens: (lineNumber: number) => LineTokens;\n \n   /**\n+   * Returns the standard token type for a character if the character were to be inserted at\n+   * the given position. If the result cannot be accurate, it returns null.\n    * @internal\n    */\n-  hasCompleteSemanticTokens(): boolean;\n+  getTokenTypeIfInsertingCharacter: (\n+    lineNumber: number,\n+    column: number,\n+    character: string\n+  ) => StandardTokenType;\n \n   /**\n+   * Check if tokenization information is accurate for `lineNumber`.\n    * @internal\n    */\n-  hasSomeSemanticTokens(): boolean;\n+  hasAccurateTokensForLine: (lineNumber: number) => boolean;\n \n   /**\n-   * Flush all tokenization state.\n    * @internal\n    */\n-  resetTokenization(): void;\n+  hasCompleteSemanticTokens: () => boolean;\n \n   /**\n-   * Force tokenization information for `lineNumber` to be accurate.\n    * @internal\n    */\n-  forceTokenization(lineNumber: number): void;\n+  hasSomeSemanticTokens: () => boolean;\n+  readonly hasTokens: boolean;\n \n   /**\n-   * If it is cheap, force tokenization information for `lineNumber` to be accurate.\n+   * Check if calling `forceTokenization` for this `lineNumber` will be cheap (time-wise).\n    * This is based on a heuristic.\n    * @internal\n    */\n-  tokenizeIfCheap(lineNumber: number): void;\n+  isCheapToTokenize: (lineNumber: number) => boolean;\n \n   /**\n-   * Check if tokenization information is accurate for `lineNumber`.\n+   * Flush all tokenization state.\n    * @internal\n    */\n-  hasAccurateTokensForLine(lineNumber: number): boolean;\n+  resetTokenization: () => void;\n \n+  setLanguageId: (languageId: string, source?: string) => void;\n+\n   /**\n-   * Check if calling `forceTokenization` for this `lineNumber` will be cheap (time-wise).\n-   * This is based on a heuristic.\n+   * Merges the provided semantic tokens into existing semantic tokens.\n    * @internal\n    */\n-  isCheapToTokenize(lineNumber: number): boolean;\n+  setPartialSemanticTokens: (\n+    range: Range,\n+    tokens: SparseMultilineTokens[] | null\n+  ) => void;\n \n   /**\n-   * Get the tokens for the line `lineNumber`.\n-   * The tokens might be inaccurate. Use `forceTokenization` to ensure accurate tokens.\n+   * Replaces all semantic tokens with the provided `tokens`.\n    * @internal\n    */\n-  getLineTokens(lineNumber: number): LineTokens;\n+  setSemanticTokens: (\n+    tokens: SparseMultilineTokens[] | null,\n+    isComplete: boolean\n+  ) => void;\n \n   /**\n-   * Returns the standard token type for a character if the character were to be inserted at\n-   * the given position. If the result cannot be accurate, it returns null.\n+   * If it is cheap, force tokenization information for `lineNumber` to be accurate.\n+   * This is based on a heuristic.\n    * @internal\n    */\n-  getTokenTypeIfInsertingCharacter(\n-    lineNumber: number,\n-    column: number,\n-    character: string\n-  ): StandardTokenType;\n+  tokenizeIfCheap: (lineNumber: number) => void;\n \n   /**\n    * Tokens the lines as if they were inserted at [lineNumber, lineNumber).\n    * @internal\n    */\n-  tokenizeLinesAt(lineNumber: number, lines: string[]): LineTokens[] | null;\n-\n-  getLanguageId(): string;\n-  getLanguageIdAtPosition(lineNumber: number, column: number): string;\n-\n-  setLanguageId(languageId: string, source?: string): void;\n-\n-  readonly backgroundTokenizationState: BackgroundTokenizationState;\n+  tokenizeLinesAt: (lineNumber: number, lines: string[]) => LineTokens[] | null;\n }\n \n export enum BackgroundTokenizationState {\n--- a/vs/editor/common/tokens/sparseTokensStore.ts\n+++ b/vs/editor/common/tokens/sparseTokensStore.ts\n@@ -60,7 +60,7 @@\n     if (pieces.length > 0) {\n       const _firstRange = pieces[0].getRange();\n       const _lastRange = pieces.at(-1).getRange();\n-      if (!_firstRange || !_lastRange) {\n+      if (!(_firstRange && _lastRange)) {\n         return _range;\n       }\n       range = _range.plusRange(_firstRange).plusRange(_lastRange);\n",
+      "adapter": {
+        "changed": [
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts",
+          "vs/editor/common/tokenizationTextModelPart.ts",
+          "vs/editor/common/tokens/sparseTokensStore.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 105,
+        "verdict": "type-error",
+        "nearest": "b01",
+        "exact": false,
+        "typeErrors": [
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:325 TS2416"
+        ],
+        "topic": {},
+        "topicFiles": [],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 682,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "command": {
+        "changed": [
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts",
+          "vs/editor/common/tokenizationTextModelPart.ts",
+          "vs/editor/common/tokens/sparseTokensStore.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 105,
+        "verdict": "type-error",
+        "nearest": "b01",
+        "exact": false,
+        "typeErrors": [
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:325 TS2416"
+        ],
+        "topic": null,
+        "topicFiles": null,
+        "typeCheckDiagnostics": null,
+        "diagnostics": null,
+        "status": 1,
+        "printedFile": "deterministic/b-biome-unsafe.txt",
+        "printedLines": 324,
+        "printedTopic": 0,
+        "printedTypeErrors": 0,
+        "error": null
+      },
+      "agree": true
+    },
+    {
+      "base": "b",
+      "setup": "default",
+      "linter": "eslint",
+      "invocation": "ultracite fix",
+      "pass": "linters.ts runEslintPass: eslint --fix ., stylelint --fix, prettier --write ., eslint -f json-with-metadata .; fix.ts drops --unsafe for ESLint with a warning, so `ultracite fix --unsafe` runs the same pass",
+      "mirror": {
+        "changed": [
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts",
+          "vs/editor/common/tokenizationTextModelPart.ts",
+          "vs/editor/common/tokens/sparseTokensStore.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 156,
+        "verdict": "type-error",
+        "nearest": "b01",
+        "exact": false,
+        "typeErrors": [
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:325 TS2416"
+        ],
+        "topic": {},
+        "topicFiles": [],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 813,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "diff": "--- a/eslint.config.mjs\n+++ b/eslint.config.mjs\n@@ -1,5 +1,3 @@\n import core from \"ultracite/eslint/core\";\n \n-export default [\n-  ...core,\n-];\n+export default [...core];\n--- a/vs/editor/common/model/tokens/tokenizationTextModelPart.ts\n+++ b/vs/editor/common/model/tokens/tokenizationTextModelPart.ts\n@@ -9,31 +9,35 @@\n \n import { CharCode } from \"../../../../base/common/charCode.js\";\n import { BugIndicatingError } from \"../../../../base/common/errors.js\";\n-import type { Event } from \"../../../../base/common/event.js\";\n import { Emitter } from \"../../../../base/common/event.js\";\n-import type {\n-  IObservable,\n-  ISettableObservable,\n-} from \"../../../../base/common/observable.js\";\n import {\n   derived,\n   observableValue,\n } from \"../../../../base/common/observable.js\";\n import { IInstantiationService } from \"../../../../platform/instantiation/common/instantiation.js\";\n import { countEOL } from \"../../core/misc/eolCounter.js\";\n-import type { IPosition } from \"../../core/position.js\";\n import { Position } from \"../../core/position.js\";\n+import { getWordAtText } from \"../../core/wordHelper.js\";\n+import { ILanguageService } from \"../../languages/language.js\";\n+import { ILanguageConfigurationService } from \"../../languages/languageConfigurationRegistry.js\";\n+import { ITreeSitterLibraryService } from \"../../services/treeSitter/treeSitterLibraryService.js\";\n+import { SparseTokensStore } from \"../../tokens/sparseTokensStore.js\";\n+import { TextModelPart } from \"../textModelPart.js\";\n+import { TokenizerSyntaxTokenBackend } from \"./tokenizerSyntaxTokenBackend.js\";\n+import { TreeSitterSyntaxTokenBackend } from \"./treeSitter/treeSitterSyntaxTokenBackend.js\";\n+import type { Event } from \"../../../../base/common/event.js\";\n+import type {\n+  IObservable,\n+  ISettableObservable,\n+} from \"../../../../base/common/observable.js\";\n+import type { IPosition } from \"../../core/position.js\";\n import type { Range } from \"../../core/range.js\";\n import type { IWordAtPosition } from \"../../core/wordHelper.js\";\n-import { getWordAtText } from \"../../core/wordHelper.js\";\n import type { StandardTokenType } from \"../../encodedTokenAttributes.js\";\n-import { ILanguageService } from \"../../languages/language.js\";\n import type {\n   LanguageConfigurationServiceChangeEvent,\n   ResolvedLanguageConfiguration,\n } from \"../../languages/languageConfigurationRegistry.js\";\n-import { ILanguageConfigurationService } from \"../../languages/languageConfigurationRegistry.js\";\n-import { ITreeSitterLibraryService } from \"../../services/treeSitter/treeSitterLibraryService.js\";\n import type {\n   IModelContentChangedEvent,\n   IModelLanguageChangedEvent,\n@@ -44,16 +48,12 @@\n import type { ITokenizationTextModelPart } from \"../../tokenizationTextModelPart.js\";\n import type { LineTokens } from \"../../tokens/lineTokens.js\";\n import type { SparseMultilineTokens } from \"../../tokens/sparseMultilineTokens.js\";\n-import { SparseTokensStore } from \"../../tokens/sparseTokensStore.js\";\n import type { BracketPairsTextModelPart } from \"../bracketPairsTextModelPart/bracketPairsImpl.js\";\n import type { TextModel } from \"../textModel.js\";\n-import { TextModelPart } from \"../textModelPart.js\";\n import type {\n   AbstractSyntaxTokenBackend,\n   AttachedViews,\n } from \"./abstractSyntaxTokenBackend.js\";\n-import { TokenizerSyntaxTokenBackend } from \"./tokenizerSyntaxTokenBackend.js\";\n-import { TreeSitterSyntaxTokenBackend } from \"./treeSitter/treeSitterSyntaxTokenBackend.js\";\n \n export class TokenizationTextModelPart\n   extends TextModelPart\n@@ -106,26 +106,24 @@\n \n     this.tokens = derived(this, (reader) => {\n       let tokens: AbstractSyntaxTokenBackend;\n-      if (this._useTreeSitter.read(reader)) {\n-        tokens = reader.store.add(\n-          this._instantiationService.createInstance(\n-            TreeSitterSyntaxTokenBackend,\n-            this._languageIdObs,\n-            this._languageService.languageIdCodec,\n-            this._textModel,\n-            this._attachedViews.visibleLineRanges\n-          )\n-        );\n-      } else {\n-        tokens = reader.store.add(\n-          new TokenizerSyntaxTokenBackend(\n-            this._languageService.languageIdCodec,\n-            this._textModel,\n-            () => this._languageId,\n-            this._attachedViews\n+      tokens = this._useTreeSitter.read(reader)\n+        ? reader.store.add(\n+            this._instantiationService.createInstance(\n+              TreeSitterSyntaxTokenBackend,\n+              this._languageIdObs,\n+              this._languageService.languageIdCodec,\n+              this._textModel,\n+              this._attachedViews.visibleLineRanges\n+            )\n           )\n-        );\n-      }\n+        : reader.store.add(\n+            new TokenizerSyntaxTokenBackend(\n+              this._languageService.languageIdCodec,\n+              this._textModel,\n+              () => this._languageId,\n+              this._attachedViews\n+            )\n+          );\n \n       reader.store.add(\n         tokens.onDidChangeTokens((e) => {\n@@ -148,14 +146,14 @@\n       return tokens;\n     });\n \n-    let hadTokens = false;\n+    let isHadTokens = false;\n     this.tokens.recomputeInitiallyAndOnChange(this._store, (value) => {\n-      if (hadTokens) {\n+      if (isHadTokens) {\n         // We need to reset the tokenization, as the new token provider otherwise won't have a chance to provide tokens until some action happens in the editor.\n         // TODO@hediet: Look into why this is needed.\n         value.todo_resetTokenization();\n       }\n-      hadTokens = true;\n+      isHadTokens = true;\n     });\n \n     this._semanticTokens = new SparseTokensStore(\n@@ -233,10 +231,12 @@\n   }\n \n   private _emitModelTokensChangedEvent(e: IModelTokensChangedEvent): void {\n-    if (!this._textModel._isDisposing()) {\n-      this._bracketPairsTextModelPart.handleDidChangeTokens(e);\n-      this._onDidChangeTokens.fire(e);\n+    if (this._textModel._isDisposing()) {\n+      return;\n     }\n+\n+    this._bracketPairsTextModelPart.handleDidChangeTokens(e);\n+    this._onDidChangeTokens.fire(e);\n   }\n \n   // #region Grammar Tokens\n@@ -452,9 +452,14 @@\n       };\n     }\n     return {\n-      word: wordAtPosition.word.substr(\n+      word: wordAtPosition.word.slice(\n         0,\n-        position.column - wordAtPosition.startColumn\n+        Math.max(\n+          0,\n+          position.column - wordAtPosition.startColumn === undefined\n+            ? Infinity\n+            : position.column - wordAtPosition.startColumn\n+        )\n       ),\n       startColumn: wordAtPosition.startColumn,\n       endColumn: position.column,\n@@ -479,7 +484,7 @@\n     );\n   }\n \n-  public setLanguageId(languageId: string, source: string = \"api\"): void {\n+  public setLanguageId(languageId: string, source = \"api\"): void {\n     if (this._languageId === languageId) {\n       // There's nothing to do\n       return;\n--- a/vs/editor/common/tokenizationTextModelPart.ts\n+++ b/vs/editor/common/tokenizationTextModelPart.ts\n@@ -22,90 +22,89 @@\n    * Replaces all semantic tokens with the provided `tokens`.\n    * @internal\n    */\n-  setSemanticTokens(\n+  setSemanticTokens: (\n     tokens: SparseMultilineTokens[] | null,\n     isComplete: boolean\n-  ): void;\n+  ) => void;\n \n   /**\n    * Merges the provided semantic tokens into existing semantic tokens.\n    * @internal\n    */\n-  setPartialSemanticTokens(\n+  setPartialSemanticTokens: (\n     range: Range,\n     tokens: SparseMultilineTokens[] | null\n-  ): void;\n+  ) => void;\n \n   /**\n    * @internal\n    */\n-  hasCompleteSemanticTokens(): boolean;\n+  hasCompleteSemanticTokens: () => boolean;\n \n   /**\n    * @internal\n    */\n-  hasSomeSemanticTokens(): boolean;\n+  hasSomeSemanticTokens: () => boolean;\n \n   /**\n    * Flush all tokenization state.\n    * @internal\n    */\n-  resetTokenization(): void;\n+  resetTokenization: () => void;\n \n   /**\n    * Force tokenization information for `lineNumber` to be accurate.\n    * @internal\n    */\n-  forceTokenization(lineNumber: number): void;\n+  forceTokenization: (lineNumber: number) => void;\n \n   /**\n    * If it is cheap, force tokenization information for `lineNumber` to be accurate.\n    * This is based on a heuristic.\n    * @internal\n    */\n-  tokenizeIfCheap(lineNumber: number): void;\n+  tokenizeIfCheap: (lineNumber: number) => void;\n \n   /**\n    * Check if tokenization information is accurate for `lineNumber`.\n    * @internal\n    */\n-  hasAccurateTokensForLine(lineNumber: number): boolean;\n+  hasAccurateTokensForLine: (lineNumber: number) => boolean;\n \n   /**\n    * Check if calling `forceTokenization` for this `lineNumber` will be cheap (time-wise).\n    * This is based on a heuristic.\n    * @internal\n    */\n-  isCheapToTokenize(lineNumber: number): boolean;\n+  isCheapToTokenize: (lineNumber: number) => boolean;\n \n   /**\n    * Get the tokens for the line `lineNumber`.\n    * The tokens might be inaccurate. Use `forceTokenization` to ensure accurate tokens.\n    * @internal\n    */\n-  getLineTokens(lineNumber: number): LineTokens;\n+  getLineTokens: (lineNumber: number) => LineTokens;\n \n   /**\n-   * Returns the standard token type for a character if the character were to be inserted at\n-   * the given position. If the result cannot be accurate, it returns null.\n+   * Returns the standard token type for a character if the character were to be inserted at the given position. If the result cannot be accurate, it returns null.\n    * @internal\n    */\n-  getTokenTypeIfInsertingCharacter(\n+  getTokenTypeIfInsertingCharacter: (\n     lineNumber: number,\n     column: number,\n     character: string\n-  ): StandardTokenType;\n+  ) => StandardTokenType;\n \n   /**\n    * Tokens the lines as if they were inserted at [lineNumber, lineNumber).\n    * @internal\n    */\n-  tokenizeLinesAt(lineNumber: number, lines: string[]): LineTokens[] | null;\n+  tokenizeLinesAt: (lineNumber: number, lines: string[]) => LineTokens[] | null;\n \n-  getLanguageId(): string;\n-  getLanguageIdAtPosition(lineNumber: number, column: number): string;\n+  getLanguageId: () => string;\n+  getLanguageIdAtPosition: (lineNumber: number, column: number) => string;\n \n-  setLanguageId(languageId: string, source?: string): void;\n+  setLanguageId: (languageId: string, source?: string) => void;\n \n   readonly backgroundTokenizationState: BackgroundTokenizationState;\n }\n--- a/vs/editor/common/tokens/sparseTokensStore.ts\n+++ b/vs/editor/common/tokens/sparseTokensStore.ts\n@@ -8,11 +8,11 @@\n  *--------------------------------------------------------------------------------------------*/\n \n import * as arrays from \"../../../base/common/arrays.js\";\n-import type { IRange, Range } from \"../core/range.js\";\n import { MetadataConsts } from \"../encodedTokenAttributes.js\";\n+import { LineTokens } from \"./lineTokens.js\";\n+import type { IRange, Range } from \"../core/range.js\";\n import type { ILanguageIdCodec } from \"../languages.js\";\n import type { ITextModel } from \"../model.js\";\n-import { LineTokens } from \"./lineTokens.js\";\n import type { SparseMultilineTokens } from \"./sparseMultilineTokens.js\";\n \n /**\n@@ -77,7 +77,7 @@\n       if (piece.startLineNumber > range.endLineNumber) {\n         // this piece is after the range, so mark the spot before this piece\n         // as a good insertion position and stop looping\n-        insertPosition = insertPosition || { index: i };\n+        insertPosition ||= { index: i };\n         break;\n       }\n \n@@ -99,7 +99,7 @@\n \n       if (piece.startLineNumber > range.endLineNumber) {\n         // after removal, this piece is after the range\n-        insertPosition = insertPosition || { index: i };\n+        insertPosition ||= { index: i };\n         continue;\n       }\n \n@@ -107,7 +107,7 @@\n       const [a, b] = piece.split(range);\n       if (a.isEmpty()) {\n         // this piece is actually after the range\n-        insertPosition = insertPosition || { index: i };\n+        insertPosition ||= { index: i };\n         continue;\n       }\n       if (b.isEmpty()) {\n@@ -118,10 +118,10 @@\n       i++;\n       len++;\n \n-      insertPosition = insertPosition || { index: i };\n+      insertPosition ||= { index: i };\n     }\n \n-    insertPosition = insertPosition || { index: this._pieces.length };\n+    insertPosition ||= { index: this._pieces.length };\n \n     if (pieces.length > 0) {\n       this._pieces = arrays.arrayInsert(\n@@ -314,11 +314,13 @@\n         firstCharCode\n       );\n \n-      if (piece.isEmpty()) {\n-        // Remove empty pieces\n-        this._pieces.splice(i, 1);\n-        i--;\n+      if (!piece.isEmpty()) {\n+        continue;\n       }\n+\n+      // Remove empty pieces\n+      this._pieces.splice(i, 1);\n+      i--;\n     }\n   }\n }\n",
+      "adapter": {
+        "changed": [
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts",
+          "vs/editor/common/tokenizationTextModelPart.ts",
+          "vs/editor/common/tokens/sparseTokensStore.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 156,
+        "verdict": "type-error",
+        "nearest": "b01",
+        "exact": false,
+        "typeErrors": [
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:325 TS2416"
+        ],
+        "topic": {},
+        "topicFiles": [],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 813,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "command": {
+        "changed": [
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts",
+          "vs/editor/common/tokenizationTextModelPart.ts",
+          "vs/editor/common/tokens/sparseTokensStore.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 156,
+        "verdict": "type-error",
+        "nearest": "b01",
+        "exact": false,
+        "typeErrors": [
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:325 TS2416"
+        ],
+        "topic": null,
+        "topicFiles": null,
+        "typeCheckDiagnostics": null,
+        "diagnostics": null,
+        "status": 1,
+        "printedFile": "deterministic/b-eslint.txt",
+        "printedLines": 981,
+        "printedTopic": 0,
+        "printedTypeErrors": 0,
+        "error": null
+      },
+      "agree": true
+    },
+    {
+      "base": "b",
+      "setup": "default",
+      "linter": "eslint",
+      "invocation": "ultracite fix --unsafe",
+      "pass": "linters.ts runEslintPass: eslint --fix ., stylelint --fix, prettier --write ., eslint -f json-with-metadata .; fix.ts drops --unsafe for ESLint with a warning, so `ultracite fix --unsafe` runs the same pass",
+      "mirror": {
+        "changed": [
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts",
+          "vs/editor/common/tokenizationTextModelPart.ts",
+          "vs/editor/common/tokens/sparseTokensStore.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 156,
+        "verdict": "type-error",
+        "nearest": "b01",
+        "exact": false,
+        "typeErrors": [
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:325 TS2416"
+        ],
+        "topic": {},
+        "topicFiles": [],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 813,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "diff": "--- a/eslint.config.mjs\n+++ b/eslint.config.mjs\n@@ -1,5 +1,3 @@\n import core from \"ultracite/eslint/core\";\n \n-export default [\n-  ...core,\n-];\n+export default [...core];\n--- a/vs/editor/common/model/tokens/tokenizationTextModelPart.ts\n+++ b/vs/editor/common/model/tokens/tokenizationTextModelPart.ts\n@@ -9,31 +9,35 @@\n \n import { CharCode } from \"../../../../base/common/charCode.js\";\n import { BugIndicatingError } from \"../../../../base/common/errors.js\";\n-import type { Event } from \"../../../../base/common/event.js\";\n import { Emitter } from \"../../../../base/common/event.js\";\n-import type {\n-  IObservable,\n-  ISettableObservable,\n-} from \"../../../../base/common/observable.js\";\n import {\n   derived,\n   observableValue,\n } from \"../../../../base/common/observable.js\";\n import { IInstantiationService } from \"../../../../platform/instantiation/common/instantiation.js\";\n import { countEOL } from \"../../core/misc/eolCounter.js\";\n-import type { IPosition } from \"../../core/position.js\";\n import { Position } from \"../../core/position.js\";\n+import { getWordAtText } from \"../../core/wordHelper.js\";\n+import { ILanguageService } from \"../../languages/language.js\";\n+import { ILanguageConfigurationService } from \"../../languages/languageConfigurationRegistry.js\";\n+import { ITreeSitterLibraryService } from \"../../services/treeSitter/treeSitterLibraryService.js\";\n+import { SparseTokensStore } from \"../../tokens/sparseTokensStore.js\";\n+import { TextModelPart } from \"../textModelPart.js\";\n+import { TokenizerSyntaxTokenBackend } from \"./tokenizerSyntaxTokenBackend.js\";\n+import { TreeSitterSyntaxTokenBackend } from \"./treeSitter/treeSitterSyntaxTokenBackend.js\";\n+import type { Event } from \"../../../../base/common/event.js\";\n+import type {\n+  IObservable,\n+  ISettableObservable,\n+} from \"../../../../base/common/observable.js\";\n+import type { IPosition } from \"../../core/position.js\";\n import type { Range } from \"../../core/range.js\";\n import type { IWordAtPosition } from \"../../core/wordHelper.js\";\n-import { getWordAtText } from \"../../core/wordHelper.js\";\n import type { StandardTokenType } from \"../../encodedTokenAttributes.js\";\n-import { ILanguageService } from \"../../languages/language.js\";\n import type {\n   LanguageConfigurationServiceChangeEvent,\n   ResolvedLanguageConfiguration,\n } from \"../../languages/languageConfigurationRegistry.js\";\n-import { ILanguageConfigurationService } from \"../../languages/languageConfigurationRegistry.js\";\n-import { ITreeSitterLibraryService } from \"../../services/treeSitter/treeSitterLibraryService.js\";\n import type {\n   IModelContentChangedEvent,\n   IModelLanguageChangedEvent,\n@@ -44,16 +48,12 @@\n import type { ITokenizationTextModelPart } from \"../../tokenizationTextModelPart.js\";\n import type { LineTokens } from \"../../tokens/lineTokens.js\";\n import type { SparseMultilineTokens } from \"../../tokens/sparseMultilineTokens.js\";\n-import { SparseTokensStore } from \"../../tokens/sparseTokensStore.js\";\n import type { BracketPairsTextModelPart } from \"../bracketPairsTextModelPart/bracketPairsImpl.js\";\n import type { TextModel } from \"../textModel.js\";\n-import { TextModelPart } from \"../textModelPart.js\";\n import type {\n   AbstractSyntaxTokenBackend,\n   AttachedViews,\n } from \"./abstractSyntaxTokenBackend.js\";\n-import { TokenizerSyntaxTokenBackend } from \"./tokenizerSyntaxTokenBackend.js\";\n-import { TreeSitterSyntaxTokenBackend } from \"./treeSitter/treeSitterSyntaxTokenBackend.js\";\n \n export class TokenizationTextModelPart\n   extends TextModelPart\n@@ -106,26 +106,24 @@\n \n     this.tokens = derived(this, (reader) => {\n       let tokens: AbstractSyntaxTokenBackend;\n-      if (this._useTreeSitter.read(reader)) {\n-        tokens = reader.store.add(\n-          this._instantiationService.createInstance(\n-            TreeSitterSyntaxTokenBackend,\n-            this._languageIdObs,\n-            this._languageService.languageIdCodec,\n-            this._textModel,\n-            this._attachedViews.visibleLineRanges\n-          )\n-        );\n-      } else {\n-        tokens = reader.store.add(\n-          new TokenizerSyntaxTokenBackend(\n-            this._languageService.languageIdCodec,\n-            this._textModel,\n-            () => this._languageId,\n-            this._attachedViews\n+      tokens = this._useTreeSitter.read(reader)\n+        ? reader.store.add(\n+            this._instantiationService.createInstance(\n+              TreeSitterSyntaxTokenBackend,\n+              this._languageIdObs,\n+              this._languageService.languageIdCodec,\n+              this._textModel,\n+              this._attachedViews.visibleLineRanges\n+            )\n           )\n-        );\n-      }\n+        : reader.store.add(\n+            new TokenizerSyntaxTokenBackend(\n+              this._languageService.languageIdCodec,\n+              this._textModel,\n+              () => this._languageId,\n+              this._attachedViews\n+            )\n+          );\n \n       reader.store.add(\n         tokens.onDidChangeTokens((e) => {\n@@ -148,14 +146,14 @@\n       return tokens;\n     });\n \n-    let hadTokens = false;\n+    let isHadTokens = false;\n     this.tokens.recomputeInitiallyAndOnChange(this._store, (value) => {\n-      if (hadTokens) {\n+      if (isHadTokens) {\n         // We need to reset the tokenization, as the new token provider otherwise won't have a chance to provide tokens until some action happens in the editor.\n         // TODO@hediet: Look into why this is needed.\n         value.todo_resetTokenization();\n       }\n-      hadTokens = true;\n+      isHadTokens = true;\n     });\n \n     this._semanticTokens = new SparseTokensStore(\n@@ -233,10 +231,12 @@\n   }\n \n   private _emitModelTokensChangedEvent(e: IModelTokensChangedEvent): void {\n-    if (!this._textModel._isDisposing()) {\n-      this._bracketPairsTextModelPart.handleDidChangeTokens(e);\n-      this._onDidChangeTokens.fire(e);\n+    if (this._textModel._isDisposing()) {\n+      return;\n     }\n+\n+    this._bracketPairsTextModelPart.handleDidChangeTokens(e);\n+    this._onDidChangeTokens.fire(e);\n   }\n \n   // #region Grammar Tokens\n@@ -452,9 +452,14 @@\n       };\n     }\n     return {\n-      word: wordAtPosition.word.substr(\n+      word: wordAtPosition.word.slice(\n         0,\n-        position.column - wordAtPosition.startColumn\n+        Math.max(\n+          0,\n+          position.column - wordAtPosition.startColumn === undefined\n+            ? Infinity\n+            : position.column - wordAtPosition.startColumn\n+        )\n       ),\n       startColumn: wordAtPosition.startColumn,\n       endColumn: position.column,\n@@ -479,7 +484,7 @@\n     );\n   }\n \n-  public setLanguageId(languageId: string, source: string = \"api\"): void {\n+  public setLanguageId(languageId: string, source = \"api\"): void {\n     if (this._languageId === languageId) {\n       // There's nothing to do\n       return;\n--- a/vs/editor/common/tokenizationTextModelPart.ts\n+++ b/vs/editor/common/tokenizationTextModelPart.ts\n@@ -22,90 +22,89 @@\n    * Replaces all semantic tokens with the provided `tokens`.\n    * @internal\n    */\n-  setSemanticTokens(\n+  setSemanticTokens: (\n     tokens: SparseMultilineTokens[] | null,\n     isComplete: boolean\n-  ): void;\n+  ) => void;\n \n   /**\n    * Merges the provided semantic tokens into existing semantic tokens.\n    * @internal\n    */\n-  setPartialSemanticTokens(\n+  setPartialSemanticTokens: (\n     range: Range,\n     tokens: SparseMultilineTokens[] | null\n-  ): void;\n+  ) => void;\n \n   /**\n    * @internal\n    */\n-  hasCompleteSemanticTokens(): boolean;\n+  hasCompleteSemanticTokens: () => boolean;\n \n   /**\n    * @internal\n    */\n-  hasSomeSemanticTokens(): boolean;\n+  hasSomeSemanticTokens: () => boolean;\n \n   /**\n    * Flush all tokenization state.\n    * @internal\n    */\n-  resetTokenization(): void;\n+  resetTokenization: () => void;\n \n   /**\n    * Force tokenization information for `lineNumber` to be accurate.\n    * @internal\n    */\n-  forceTokenization(lineNumber: number): void;\n+  forceTokenization: (lineNumber: number) => void;\n \n   /**\n    * If it is cheap, force tokenization information for `lineNumber` to be accurate.\n    * This is based on a heuristic.\n    * @internal\n    */\n-  tokenizeIfCheap(lineNumber: number): void;\n+  tokenizeIfCheap: (lineNumber: number) => void;\n \n   /**\n    * Check if tokenization information is accurate for `lineNumber`.\n    * @internal\n    */\n-  hasAccurateTokensForLine(lineNumber: number): boolean;\n+  hasAccurateTokensForLine: (lineNumber: number) => boolean;\n \n   /**\n    * Check if calling `forceTokenization` for this `lineNumber` will be cheap (time-wise).\n    * This is based on a heuristic.\n    * @internal\n    */\n-  isCheapToTokenize(lineNumber: number): boolean;\n+  isCheapToTokenize: (lineNumber: number) => boolean;\n \n   /**\n    * Get the tokens for the line `lineNumber`.\n    * The tokens might be inaccurate. Use `forceTokenization` to ensure accurate tokens.\n    * @internal\n    */\n-  getLineTokens(lineNumber: number): LineTokens;\n+  getLineTokens: (lineNumber: number) => LineTokens;\n \n   /**\n-   * Returns the standard token type for a character if the character were to be inserted at\n-   * the given position. If the result cannot be accurate, it returns null.\n+   * Returns the standard token type for a character if the character were to be inserted at the given position. If the result cannot be accurate, it returns null.\n    * @internal\n    */\n-  getTokenTypeIfInsertingCharacter(\n+  getTokenTypeIfInsertingCharacter: (\n     lineNumber: number,\n     column: number,\n     character: string\n-  ): StandardTokenType;\n+  ) => StandardTokenType;\n \n   /**\n    * Tokens the lines as if they were inserted at [lineNumber, lineNumber).\n    * @internal\n    */\n-  tokenizeLinesAt(lineNumber: number, lines: string[]): LineTokens[] | null;\n+  tokenizeLinesAt: (lineNumber: number, lines: string[]) => LineTokens[] | null;\n \n-  getLanguageId(): string;\n-  getLanguageIdAtPosition(lineNumber: number, column: number): string;\n+  getLanguageId: () => string;\n+  getLanguageIdAtPosition: (lineNumber: number, column: number) => string;\n \n-  setLanguageId(languageId: string, source?: string): void;\n+  setLanguageId: (languageId: string, source?: string) => void;\n \n   readonly backgroundTokenizationState: BackgroundTokenizationState;\n }\n--- a/vs/editor/common/tokens/sparseTokensStore.ts\n+++ b/vs/editor/common/tokens/sparseTokensStore.ts\n@@ -8,11 +8,11 @@\n  *--------------------------------------------------------------------------------------------*/\n \n import * as arrays from \"../../../base/common/arrays.js\";\n-import type { IRange, Range } from \"../core/range.js\";\n import { MetadataConsts } from \"../encodedTokenAttributes.js\";\n+import { LineTokens } from \"./lineTokens.js\";\n+import type { IRange, Range } from \"../core/range.js\";\n import type { ILanguageIdCodec } from \"../languages.js\";\n import type { ITextModel } from \"../model.js\";\n-import { LineTokens } from \"./lineTokens.js\";\n import type { SparseMultilineTokens } from \"./sparseMultilineTokens.js\";\n \n /**\n@@ -77,7 +77,7 @@\n       if (piece.startLineNumber > range.endLineNumber) {\n         // this piece is after the range, so mark the spot before this piece\n         // as a good insertion position and stop looping\n-        insertPosition = insertPosition || { index: i };\n+        insertPosition ||= { index: i };\n         break;\n       }\n \n@@ -99,7 +99,7 @@\n \n       if (piece.startLineNumber > range.endLineNumber) {\n         // after removal, this piece is after the range\n-        insertPosition = insertPosition || { index: i };\n+        insertPosition ||= { index: i };\n         continue;\n       }\n \n@@ -107,7 +107,7 @@\n       const [a, b] = piece.split(range);\n       if (a.isEmpty()) {\n         // this piece is actually after the range\n-        insertPosition = insertPosition || { index: i };\n+        insertPosition ||= { index: i };\n         continue;\n       }\n       if (b.isEmpty()) {\n@@ -118,10 +118,10 @@\n       i++;\n       len++;\n \n-      insertPosition = insertPosition || { index: i };\n+      insertPosition ||= { index: i };\n     }\n \n-    insertPosition = insertPosition || { index: this._pieces.length };\n+    insertPosition ||= { index: this._pieces.length };\n \n     if (pieces.length > 0) {\n       this._pieces = arrays.arrayInsert(\n@@ -314,11 +314,13 @@\n         firstCharCode\n       );\n \n-      if (piece.isEmpty()) {\n-        // Remove empty pieces\n-        this._pieces.splice(i, 1);\n-        i--;\n+      if (!piece.isEmpty()) {\n+        continue;\n       }\n+\n+      // Remove empty pieces\n+      this._pieces.splice(i, 1);\n+      i--;\n     }\n   }\n }\n",
+      "adapter": {
+        "changed": [
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts",
+          "vs/editor/common/tokenizationTextModelPart.ts",
+          "vs/editor/common/tokens/sparseTokensStore.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 156,
+        "verdict": "type-error",
+        "nearest": "b01",
+        "exact": false,
+        "typeErrors": [
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:325 TS2416"
+        ],
+        "topic": {},
+        "topicFiles": [],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 813,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "command": {
+        "changed": [
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts",
+          "vs/editor/common/tokenizationTextModelPart.ts",
+          "vs/editor/common/tokens/sparseTokensStore.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 156,
+        "verdict": "type-error",
+        "nearest": "b01",
+        "exact": false,
+        "typeErrors": [
+          "vs/editor/common/model/tokens/tokenizationTextModelPart.ts:325 TS2416"
+        ],
+        "topic": null,
+        "topicFiles": null,
+        "typeCheckDiagnostics": null,
+        "diagnostics": null,
+        "status": 1,
+        "printedFile": "deterministic/b-eslint-unsafe.txt",
+        "printedLines": 983,
+        "printedTopic": 0,
+        "printedTypeErrors": 0,
+        "error": null
+      },
+      "agree": true
+    },
+    {
+      "base": "c",
+      "setup": "default",
+      "linter": "oxlint",
+      "invocation": "ultracite fix",
+      "pass": "linters.ts runOxlintPass: oxlint --fix (--fix-dangerously with --unsafe) [passthrough] ., again when it still reports, oxfmt --write ., oxlint [passthrough] -f json .",
+      "mirror": {
+        "changed": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 20,
+        "verdict": "type-error",
+        "nearest": "c01",
+        "exact": true,
+        "typeErrors": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138 TS2345"
+        ],
+        "topic": {},
+        "topicFiles": [],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 39,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "diff": "--- a/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts\n+++ b/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts\n@@ -6,14 +6,14 @@\n \n export type UsageMetricStatus = \"default\" | \"warning\" | \"negative\";\n \n-export type ComputeUsageChartDatum = {\n+export interface ComputeUsageChartDatum {\n   timestamp: string;\n   maxCpuUsage: number;\n   ramUsage: number;\n   diskIoConsumption: number;\n-};\n+}\n \n-export type DiskUsageChartDatum = {\n+export interface DiskUsageChartDatum {\n   timestamp: string;\n   databaseBytes: number;\n   walBytes: number;\n@@ -22,7 +22,7 @@\n   databaseUsagePercent: number;\n   walUsagePercent: number;\n   systemUsagePercent: number;\n-};\n+}\n \n /** Coerces an API value (string | number | undefined) into a finite number, defaulting to 0. */\n export const toNumber = (value: string | number | undefined) => {\n--- a/package.json\n+++ b/package.json\n@@ -2,14 +2,14 @@\n   \"name\": \"app\",\n   \"private\": true,\n   \"type\": \"module\",\n-  \"devDependencies\": {\n-    \"typescript\": \"^6.0.3\",\n-    \"ultracite\": \"8.3.2\",\n-    \"oxlint\": \"^1.96.0\",\n-    \"oxfmt\": \"^0.81.0\"\n-  },\n   \"scripts\": {\n     \"check\": \"ultracite check\",\n     \"fix\": \"ultracite fix\"\n+  },\n+  \"devDependencies\": {\n+    \"oxfmt\": \"^0.81.0\",\n+    \"oxlint\": \"^1.96.0\",\n+    \"typescript\": \"^6.0.3\",\n+    \"ultracite\": \"8.3.2\"\n   }\n }\n",
+      "adapter": {
+        "changed": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 20,
+        "verdict": "type-error",
+        "nearest": "c01",
+        "exact": true,
+        "typeErrors": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138 TS2345"
+        ],
+        "topic": {},
+        "topicFiles": [],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 39,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "command": {
+        "changed": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 20,
+        "verdict": "type-error",
+        "nearest": "c01",
+        "exact": true,
+        "typeErrors": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138 TS2345"
+        ],
+        "topic": null,
+        "topicFiles": null,
+        "typeCheckDiagnostics": null,
+        "diagnostics": null,
+        "status": 1,
+        "printedFile": "deterministic/c-oxlint.txt",
+        "printedLines": 366,
+        "printedTopic": 0,
+        "printedTypeErrors": 0,
+        "error": null
+      },
+      "agree": true
+    },
+    {
+      "base": "c",
+      "setup": "default",
+      "linter": "oxlint",
+      "invocation": "ultracite fix --unsafe",
+      "pass": "linters.ts runOxlintPass: oxlint --fix (--fix-dangerously with --unsafe) [passthrough] ., again when it still reports, oxfmt --write ., oxlint [passthrough] -f json .",
+      "mirror": {
+        "changed": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts",
+          "stubs/externals.d.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 24,
+        "verdict": "type-error",
+        "nearest": "c01",
+        "exact": true,
+        "typeErrors": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:37 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:38 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:39 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:40 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:41 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:42 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:45 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:46 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:47 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:50 TS2345"
+        ],
+        "topic": {},
+        "topicFiles": [],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 36,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "diff": "--- a/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts\n+++ b/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts\n@@ -6,14 +6,14 @@\n \n export type UsageMetricStatus = \"default\" | \"warning\" | \"negative\";\n \n-export type ComputeUsageChartDatum = {\n+export interface ComputeUsageChartDatum {\n   timestamp: string;\n   maxCpuUsage: number;\n   ramUsage: number;\n   diskIoConsumption: number;\n-};\n+}\n \n-export type DiskUsageChartDatum = {\n+export interface DiskUsageChartDatum {\n   timestamp: string;\n   databaseBytes: number;\n   walBytes: number;\n@@ -22,7 +22,7 @@\n   databaseUsagePercent: number;\n   walUsagePercent: number;\n   systemUsagePercent: number;\n-};\n+}\n \n /** Coerces an API value (string | number | undefined) into a finite number, defaulting to 0. */\n export const toNumber = (value: string | number | undefined) => {\n@@ -131,7 +131,7 @@\n /** Derives peak compute values and the worst-case status for metrics supported by the instance. */\n export const getComputeUsageSummary = (\n   data: ComputeUsageChartDatum[],\n-  includeDiskIo: boolean = true\n+  includeDiskIo = true\n ) => {\n   const peakCpuUsage = getPeakChartValue(data, \"maxCpuUsage\");\n   const peakMemoryUsage = getPeakChartValue(data, \"ramUsage\");\n--- a/package.json\n+++ b/package.json\n@@ -2,14 +2,14 @@\n   \"name\": \"app\",\n   \"private\": true,\n   \"type\": \"module\",\n-  \"devDependencies\": {\n-    \"typescript\": \"^6.0.3\",\n-    \"ultracite\": \"8.3.2\",\n-    \"oxlint\": \"^1.96.0\",\n-    \"oxfmt\": \"^0.81.0\"\n-  },\n   \"scripts\": {\n     \"check\": \"ultracite check\",\n     \"fix\": \"ultracite fix\"\n+  },\n+  \"devDependencies\": {\n+    \"oxfmt\": \"^0.81.0\",\n+    \"oxlint\": \"^1.96.0\",\n+    \"typescript\": \"^6.0.3\",\n+    \"ultracite\": \"8.3.2\"\n   }\n }\n--- a/stubs/externals.d.ts\n+++ b/stubs/externals.d.ts\n@@ -1,6 +1,6 @@\n // Stub: the packages the copied code imports; every name is `any`.\n declare module \"vitest\" {\n-  type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n+  type StubArg = ((...args: any[]) => any) | object | null | undefined;\n   interface StubValue {\n     new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n     <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n",
+      "adapter": {
+        "changed": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts",
+          "stubs/externals.d.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 24,
+        "verdict": "type-error",
+        "nearest": "c01",
+        "exact": true,
+        "typeErrors": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:37 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:38 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:39 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:40 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:41 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:42 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:45 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:46 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:47 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:50 TS2345"
+        ],
+        "topic": {},
+        "topicFiles": [],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 36,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "command": {
+        "changed": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts",
+          "stubs/externals.d.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 24,
+        "verdict": "type-error",
+        "nearest": "c01",
+        "exact": true,
+        "typeErrors": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:37 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:38 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:39 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:40 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:41 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:42 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:45 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:46 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:47 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:50 TS2345"
+        ],
+        "topic": null,
+        "topicFiles": null,
+        "typeCheckDiagnostics": null,
+        "diagnostics": null,
+        "status": 1,
+        "printedFile": "deterministic/c-oxlint-unsafe.txt",
+        "printedLines": 339,
+        "printedTopic": 0,
+        "printedTypeErrors": 0,
+        "error": null
+      },
+      "agree": true
+    },
+    {
+      "base": "c",
+      "setup": "default",
+      "linter": "biome",
+      "invocation": "ultracite fix",
+      "pass": "linters.ts runBiomePass: biome check --write --no-errors-on-unmatched [--unsafe] --reporter=json ./",
+      "mirror": {
+        "changed": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts",
+          "data/analytics/infra-monitoring-query.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 36,
+        "verdict": "reports-left",
+        "nearest": "c00",
+        "exact": false,
+        "typeErrors": [],
+        "topic": {
+          "lint/style/useConsistentTypeDefinitions": 2
+        },
+        "topicFiles": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts"
+        ],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 34,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "diff": "--- a/biome.jsonc\n+++ b/biome.jsonc\n@@ -1,6 +1,4 @@\n {\n   \"$schema\": \"./node_modules/@biomejs/biome/configuration_schema.json\",\n-  \"extends\": [\n-    \"ultracite/biome/core\"\n-  ]\n+  \"extends\": [\"ultracite/biome/core\"]\n }\n--- a/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts\n+++ b/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts\n@@ -8,7 +8,10 @@\n   InfraMonitoringMultiResponse,\n   InfraMonitoringSingleResponse,\n } from \"@/data/analytics/infra-monitoring-query\";\n-\n+import type {\n+  ComputeUsageChartDatum,\n+  DiskUsageChartDatum,\n+} from \"./ComputeAndDiskUsageCharts.utils\";\n import {\n   buildUsageChartData,\n   clampPercentage,\n@@ -20,10 +23,6 @@\n   getWorstUsageMetricStatus,\n   toNumber,\n } from \"./ComputeAndDiskUsageCharts.utils\";\n-import type {\n-  ComputeUsageChartDatum,\n-  DiskUsageChartDatum,\n-} from \"./ComputeAndDiskUsageCharts.utils\";\n \n const GB = 1024 ** 3;\n \n@@ -54,7 +53,7 @@\n     });\n \n     test(\"falls back to 0 for non-finite values\", () => {\n-      expect(toNumber(Infinity)).toBe(0);\n+      expect(toNumber(Number.POSITIVE_INFINITY)).toBe(0);\n       expect(toNumber(\"Infinity\")).toBe(0);\n       expect(toNumber(Number.NaN)).toBe(0);\n     });\n--- a/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts\n+++ b/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts\n@@ -91,7 +91,7 @@\n   computeChartData: ComputeUsageChartDatum[];\n   diskChartData: DiskUsageChartDatum[];\n } => {\n-  if (!usageData || !(\"series\" in usageData)) {\n+  if (!(usageData && \"series\" in usageData)) {\n     return { computeChartData: [], diskChartData: [] };\n   }\n \n@@ -131,7 +131,7 @@\n /** Derives peak compute values and the worst-case status for metrics supported by the instance. */\n export const getComputeUsageSummary = (\n   data: ComputeUsageChartDatum[],\n-  includeDiskIo: boolean = true\n+  includeDiskIo = true\n ) => {\n   const peakCpuUsage = getPeakChartValue(data, \"maxCpuUsage\");\n   const peakMemoryUsage = getPeakChartValue(data, \"ramUsage\");\n--- a/data/analytics/infra-monitoring-query.ts\n+++ b/data/analytics/infra-monitoring-query.ts\n@@ -1,17 +1,18 @@\n // Stub: stands in for the module the copied code imports, typed where the copied code reads it.\n interface InfraMonitoringSeriesMetadata {\n-  yAxisLimit: number;\n   format: string;\n   total: number;\n   totalAverage: number | string;\n+  yAxisLimit: number;\n }\n-export interface InfraMonitoringSingleResponse extends InfraMonitoringSeriesMetadata {\n+export interface InfraMonitoringSingleResponse\n+  extends InfraMonitoringSeriesMetadata {\n   data: { period_start: string; [attribute: string]: string | undefined }[];\n }\n export interface InfraMonitoringMultiResponse {\n   data: { period_start: string; values: Record<string, string | undefined> }[];\n-  series: Record<string, InfraMonitoringSeriesMetadata>;\n   errors?: Record<string, { message: string }>;\n+  series: Record<string, InfraMonitoringSeriesMetadata>;\n }\n export type InfraMonitoringResponse =\n   | InfraMonitoringSingleResponse\n--- a/package.json\n+++ b/package.json\n@@ -2,13 +2,13 @@\n   \"name\": \"app\",\n   \"private\": true,\n   \"type\": \"module\",\n-  \"devDependencies\": {\n-    \"typescript\": \"^6.0.3\",\n-    \"ultracite\": \"8.3.2\",\n-    \"@biomejs/biome\": \"2.6.10\"\n-  },\n   \"scripts\": {\n     \"check\": \"ultracite check\",\n     \"fix\": \"ultracite fix\"\n+  },\n+  \"devDependencies\": {\n+    \"@biomejs/biome\": \"2.6.10\",\n+    \"typescript\": \"^6.0.3\",\n+    \"ultracite\": \"8.3.2\"\n   }\n }\n",
+      "adapter": {
+        "changed": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts",
+          "data/analytics/infra-monitoring-query.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 36,
+        "verdict": "reports-left",
+        "nearest": "c00",
+        "exact": false,
+        "typeErrors": [],
+        "topic": {
+          "lint/style/useConsistentTypeDefinitions": 2
+        },
+        "topicFiles": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts"
+        ],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 34,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "command": {
+        "changed": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts",
+          "data/analytics/infra-monitoring-query.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 36,
+        "verdict": "reports-left",
+        "nearest": "c00",
+        "exact": false,
+        "typeErrors": [],
+        "topic": null,
+        "topicFiles": null,
+        "typeCheckDiagnostics": null,
+        "diagnostics": null,
+        "status": 1,
+        "printedFile": "deterministic/c-biome.txt",
+        "printedLines": 333,
+        "printedTopic": 0,
+        "printedTypeErrors": 0,
+        "error": null
+      },
+      "agree": true
+    },
+    {
+      "base": "c",
+      "setup": "default",
+      "linter": "biome",
+      "invocation": "ultracite fix --unsafe",
+      "pass": "linters.ts runBiomePass: biome check --write --no-errors-on-unmatched [--unsafe] --reporter=json ./",
+      "mirror": {
+        "changed": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts",
+          "data/analytics/infra-monitoring-query.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 58,
+        "verdict": "type-error",
+        "nearest": "c01",
+        "exact": false,
+        "typeErrors": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138 TS2345"
+        ],
+        "topic": {},
+        "topicFiles": [],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 32,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "diff": "--- a/biome.jsonc\n+++ b/biome.jsonc\n@@ -1,6 +1,4 @@\n {\n   \"$schema\": \"./node_modules/@biomejs/biome/configuration_schema.json\",\n-  \"extends\": [\n-    \"ultracite/biome/core\"\n-  ]\n+  \"extends\": [\"ultracite/biome/core\"]\n }\n--- a/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts\n+++ b/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts\n@@ -8,7 +8,10 @@\n   InfraMonitoringMultiResponse,\n   InfraMonitoringSingleResponse,\n } from \"@/data/analytics/infra-monitoring-query\";\n-\n+import type {\n+  ComputeUsageChartDatum,\n+  DiskUsageChartDatum,\n+} from \"./ComputeAndDiskUsageCharts.utils\";\n import {\n   buildUsageChartData,\n   clampPercentage,\n@@ -20,10 +23,6 @@\n   getWorstUsageMetricStatus,\n   toNumber,\n } from \"./ComputeAndDiskUsageCharts.utils\";\n-import type {\n-  ComputeUsageChartDatum,\n-  DiskUsageChartDatum,\n-} from \"./ComputeAndDiskUsageCharts.utils\";\n \n const GB = 1024 ** 3;\n \n@@ -54,7 +53,7 @@\n     });\n \n     test(\"falls back to 0 for non-finite values\", () => {\n-      expect(toNumber(Infinity)).toBe(0);\n+      expect(toNumber(Number.POSITIVE_INFINITY)).toBe(0);\n       expect(toNumber(\"Infinity\")).toBe(0);\n       expect(toNumber(Number.NaN)).toBe(0);\n     });\n--- a/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts\n+++ b/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts\n@@ -6,23 +6,23 @@\n \n export type UsageMetricStatus = \"default\" | \"warning\" | \"negative\";\n \n-export type ComputeUsageChartDatum = {\n-  timestamp: string;\n+export interface ComputeUsageChartDatum {\n+  diskIoConsumption: number;\n   maxCpuUsage: number;\n   ramUsage: number;\n-  diskIoConsumption: number;\n-};\n-\n-export type DiskUsageChartDatum = {\n   timestamp: string;\n+}\n+\n+export interface DiskUsageChartDatum {\n   databaseBytes: number;\n-  walBytes: number;\n-  systemBytes: number;\n-  diskSizeBytes: number;\n   databaseUsagePercent: number;\n-  walUsagePercent: number;\n+  diskSizeBytes: number;\n+  systemBytes: number;\n   systemUsagePercent: number;\n-};\n+  timestamp: string;\n+  walBytes: number;\n+  walUsagePercent: number;\n+}\n \n /** Coerces an API value (string | number | undefined) into a finite number, defaulting to 0. */\n export const toNumber = (value: string | number | undefined) => {\n@@ -91,7 +91,7 @@\n   computeChartData: ComputeUsageChartDatum[];\n   diskChartData: DiskUsageChartDatum[];\n } => {\n-  if (!usageData || !(\"series\" in usageData)) {\n+  if (!(usageData && \"series\" in usageData)) {\n     return { computeChartData: [], diskChartData: [] };\n   }\n \n@@ -131,7 +131,7 @@\n /** Derives peak compute values and the worst-case status for metrics supported by the instance. */\n export const getComputeUsageSummary = (\n   data: ComputeUsageChartDatum[],\n-  includeDiskIo: boolean = true\n+  includeDiskIo = true\n ) => {\n   const peakCpuUsage = getPeakChartValue(data, \"maxCpuUsage\");\n   const peakMemoryUsage = getPeakChartValue(data, \"ramUsage\");\n--- a/data/analytics/infra-monitoring-query.ts\n+++ b/data/analytics/infra-monitoring-query.ts\n@@ -1,17 +1,18 @@\n // Stub: stands in for the module the copied code imports, typed where the copied code reads it.\n interface InfraMonitoringSeriesMetadata {\n-  yAxisLimit: number;\n   format: string;\n   total: number;\n   totalAverage: number | string;\n+  yAxisLimit: number;\n }\n-export interface InfraMonitoringSingleResponse extends InfraMonitoringSeriesMetadata {\n+export interface InfraMonitoringSingleResponse\n+  extends InfraMonitoringSeriesMetadata {\n   data: { period_start: string; [attribute: string]: string | undefined }[];\n }\n export interface InfraMonitoringMultiResponse {\n   data: { period_start: string; values: Record<string, string | undefined> }[];\n-  series: Record<string, InfraMonitoringSeriesMetadata>;\n   errors?: Record<string, { message: string }>;\n+  series: Record<string, InfraMonitoringSeriesMetadata>;\n }\n export type InfraMonitoringResponse =\n   | InfraMonitoringSingleResponse\n--- a/package.json\n+++ b/package.json\n@@ -2,13 +2,13 @@\n   \"name\": \"app\",\n   \"private\": true,\n   \"type\": \"module\",\n-  \"devDependencies\": {\n-    \"typescript\": \"^6.0.3\",\n-    \"ultracite\": \"8.3.2\",\n-    \"@biomejs/biome\": \"2.6.10\"\n-  },\n   \"scripts\": {\n     \"check\": \"ultracite check\",\n     \"fix\": \"ultracite fix\"\n+  },\n+  \"devDependencies\": {\n+    \"@biomejs/biome\": \"2.6.10\",\n+    \"typescript\": \"^6.0.3\",\n+    \"ultracite\": \"8.3.2\"\n   }\n }\n",
+      "adapter": {
+        "changed": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts",
+          "data/analytics/infra-monitoring-query.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 58,
+        "verdict": "type-error",
+        "nearest": "c01",
+        "exact": false,
+        "typeErrors": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138 TS2345"
+        ],
+        "topic": {},
+        "topicFiles": [],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 32,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "command": {
+        "changed": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts",
+          "data/analytics/infra-monitoring-query.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 58,
+        "verdict": "type-error",
+        "nearest": "c01",
+        "exact": false,
+        "typeErrors": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138 TS2345"
+        ],
+        "topic": null,
+        "topicFiles": null,
+        "typeCheckDiagnostics": null,
+        "diagnostics": null,
+        "status": 1,
+        "printedFile": "deterministic/c-biome-unsafe.txt",
+        "printedLines": 330,
+        "printedTopic": 0,
+        "printedTypeErrors": 0,
+        "error": null
+      },
+      "agree": true
+    },
+    {
+      "base": "c",
+      "setup": "default",
+      "linter": "eslint",
+      "invocation": "ultracite fix",
+      "pass": "linters.ts runEslintPass: eslint --fix ., stylelint --fix, prettier --write ., eslint -f json-with-metadata .; fix.ts drops --unsafe for ESLint with a warning, so `ultracite fix --unsafe` runs the same pass",
+      "mirror": {
+        "changed": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts",
+          "data/analytics/infra-monitoring-query.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 55,
+        "verdict": "type-error",
+        "nearest": "c01",
+        "exact": false,
+        "typeErrors": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:140 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:141 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:142 TS2345"
+        ],
+        "topic": {},
+        "topicFiles": [],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 53,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "diff": "--- a/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts\n+++ b/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts\n@@ -4,11 +4,6 @@\n \n import { describe, expect, test } from \"vitest\";\n \n-import type {\n-  InfraMonitoringMultiResponse,\n-  InfraMonitoringSingleResponse,\n-} from \"@/data/analytics/infra-monitoring-query\";\n-\n import {\n   buildUsageChartData,\n   clampPercentage,\n@@ -20,6 +15,11 @@\n   getWorstUsageMetricStatus,\n   toNumber,\n } from \"./ComputeAndDiskUsageCharts.utils\";\n+import type {\n+  InfraMonitoringMultiResponse,\n+  InfraMonitoringSingleResponse,\n+} from \"@/data/analytics/infra-monitoring-query\";\n+\n import type {\n   ComputeUsageChartDatum,\n   DiskUsageChartDatum,\n@@ -56,7 +56,7 @@\n     test(\"falls back to 0 for non-finite values\", () => {\n       expect(toNumber(Infinity)).toBe(0);\n       expect(toNumber(\"Infinity\")).toBe(0);\n-      expect(toNumber(Number.NaN)).toBe(0);\n+      expect(toNumber(NaN)).toBe(0);\n     });\n   });\n \n--- a/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts\n+++ b/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts\n@@ -6,14 +6,14 @@\n \n export type UsageMetricStatus = \"default\" | \"warning\" | \"negative\";\n \n-export type ComputeUsageChartDatum = {\n+export interface ComputeUsageChartDatum {\n   timestamp: string;\n   maxCpuUsage: number;\n   ramUsage: number;\n   diskIoConsumption: number;\n-};\n+}\n \n-export type DiskUsageChartDatum = {\n+export interface DiskUsageChartDatum {\n   timestamp: string;\n   databaseBytes: number;\n   walBytes: number;\n@@ -22,15 +22,19 @@\n   databaseUsagePercent: number;\n   walUsagePercent: number;\n   systemUsagePercent: number;\n-};\n+}\n \n-/** Coerces an API value (string | number | undefined) into a finite number, defaulting to 0. */\n+/**\n+Coerces an API value (string | number | undefined) into a finite number, defaulting to 0.\n+*/\n export const toNumber = (value: string | number | undefined) => {\n   const parsedValue = Number(value);\n   return Number.isFinite(parsedValue) ? parsedValue : 0;\n };\n \n-/** Constrains a percentage to the [0, 100] range so charts never overflow their axis. */\n+/**\n+Constrains a percentage to the [0, 100] range so charts never overflow their axis.\n+*/\n export const clampPercentage = (value: number) =>\n   Math.min(Math.max(value, 0), 100);\n \n@@ -65,7 +69,9 @@\n   return \"default\";\n };\n \n-/** Returns the highest numeric value for a given key across all data points, or undefined when empty. */\n+/**\n+Returns the highest numeric value for a given key across all data points, or undefined when empty.\n+*/\n export const getPeakChartValue = <T extends Record<string, unknown>>(\n   data: T[],\n   dataKey: keyof T\n@@ -74,11 +80,7 @@\n     .map((point) => point[dataKey] as unknown)\n     .filter((value): value is number => typeof value === \"number\");\n \n-  if (values.length === 0) {\n-    return undefined;\n-  }\n-\n-  return Math.max(...values);\n+  return values.length === 0 ? undefined : Math.max(...values);\n };\n \n /**\n@@ -128,10 +130,12 @@\n   return { computeChartData, diskChartData };\n };\n \n-/** Derives peak compute values and the worst-case status for metrics supported by the instance. */\n+/**\n+Derives peak compute values and the worst-case status for metrics supported by the instance.\n+*/\n export const getComputeUsageSummary = (\n   data: ComputeUsageChartDatum[],\n-  includeDiskIo: boolean = true\n+  includeDiskIo = true\n ) => {\n   const peakCpuUsage = getPeakChartValue(data, \"maxCpuUsage\");\n   const peakMemoryUsage = getPeakChartValue(data, \"ramUsage\");\n@@ -156,7 +160,9 @@\n   };\n };\n \n-/** Derives the latest used/total bytes, overall usage percentage, and status for the disk card. */\n+/**\n+Derives the latest used/total bytes, overall usage percentage, and status for the disk card.\n+*/\n export const getDiskUsageSummary = (data: DiskUsageChartDatum[]) => {\n   const latestDataPoint = data.at(-1);\n \n--- a/data/analytics/infra-monitoring-query.ts\n+++ b/data/analytics/infra-monitoring-query.ts\n@@ -14,5 +14,4 @@\n   errors?: Record<string, { message: string }>;\n }\n export type InfraMonitoringResponse =\n-  | InfraMonitoringSingleResponse\n-  | InfraMonitoringMultiResponse;\n+  InfraMonitoringSingleResponse | InfraMonitoringMultiResponse;\n--- a/eslint.config.mjs\n+++ b/eslint.config.mjs\n@@ -1,5 +1,3 @@\n import core from \"ultracite/eslint/core\";\n \n-export default [\n-  ...core,\n-];\n+export default [...core];\n",
+      "adapter": {
+        "changed": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts",
+          "data/analytics/infra-monitoring-query.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 55,
+        "verdict": "type-error",
+        "nearest": "c01",
+        "exact": false,
+        "typeErrors": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:140 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:141 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:142 TS2345"
+        ],
+        "topic": {},
+        "topicFiles": [],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 53,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "command": {
+        "changed": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts",
+          "data/analytics/infra-monitoring-query.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 55,
+        "verdict": "type-error",
+        "nearest": "c01",
+        "exact": false,
+        "typeErrors": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:140 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:141 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:142 TS2345"
+        ],
+        "topic": null,
+        "topicFiles": null,
+        "typeCheckDiagnostics": null,
+        "diagnostics": null,
+        "status": 1,
+        "printedFile": "deterministic/c-eslint.txt",
+        "printedLines": 77,
+        "printedTopic": 0,
+        "printedTypeErrors": 0,
+        "error": null
+      },
+      "agree": true
+    },
+    {
+      "base": "c",
+      "setup": "default",
+      "linter": "eslint",
+      "invocation": "ultracite fix --unsafe",
+      "pass": "linters.ts runEslintPass: eslint --fix ., stylelint --fix, prettier --write ., eslint -f json-with-metadata .; fix.ts drops --unsafe for ESLint with a warning, so `ultracite fix --unsafe` runs the same pass",
+      "mirror": {
+        "changed": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts",
+          "data/analytics/infra-monitoring-query.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 55,
+        "verdict": "type-error",
+        "nearest": "c01",
+        "exact": false,
+        "typeErrors": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:140 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:141 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:142 TS2345"
+        ],
+        "topic": {},
+        "topicFiles": [],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 53,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "diff": "--- a/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts\n+++ b/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts\n@@ -4,11 +4,6 @@\n \n import { describe, expect, test } from \"vitest\";\n \n-import type {\n-  InfraMonitoringMultiResponse,\n-  InfraMonitoringSingleResponse,\n-} from \"@/data/analytics/infra-monitoring-query\";\n-\n import {\n   buildUsageChartData,\n   clampPercentage,\n@@ -20,6 +15,11 @@\n   getWorstUsageMetricStatus,\n   toNumber,\n } from \"./ComputeAndDiskUsageCharts.utils\";\n+import type {\n+  InfraMonitoringMultiResponse,\n+  InfraMonitoringSingleResponse,\n+} from \"@/data/analytics/infra-monitoring-query\";\n+\n import type {\n   ComputeUsageChartDatum,\n   DiskUsageChartDatum,\n@@ -56,7 +56,7 @@\n     test(\"falls back to 0 for non-finite values\", () => {\n       expect(toNumber(Infinity)).toBe(0);\n       expect(toNumber(\"Infinity\")).toBe(0);\n-      expect(toNumber(Number.NaN)).toBe(0);\n+      expect(toNumber(NaN)).toBe(0);\n     });\n   });\n \n--- a/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts\n+++ b/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts\n@@ -6,14 +6,14 @@\n \n export type UsageMetricStatus = \"default\" | \"warning\" | \"negative\";\n \n-export type ComputeUsageChartDatum = {\n+export interface ComputeUsageChartDatum {\n   timestamp: string;\n   maxCpuUsage: number;\n   ramUsage: number;\n   diskIoConsumption: number;\n-};\n+}\n \n-export type DiskUsageChartDatum = {\n+export interface DiskUsageChartDatum {\n   timestamp: string;\n   databaseBytes: number;\n   walBytes: number;\n@@ -22,15 +22,19 @@\n   databaseUsagePercent: number;\n   walUsagePercent: number;\n   systemUsagePercent: number;\n-};\n+}\n \n-/** Coerces an API value (string | number | undefined) into a finite number, defaulting to 0. */\n+/**\n+Coerces an API value (string | number | undefined) into a finite number, defaulting to 0.\n+*/\n export const toNumber = (value: string | number | undefined) => {\n   const parsedValue = Number(value);\n   return Number.isFinite(parsedValue) ? parsedValue : 0;\n };\n \n-/** Constrains a percentage to the [0, 100] range so charts never overflow their axis. */\n+/**\n+Constrains a percentage to the [0, 100] range so charts never overflow their axis.\n+*/\n export const clampPercentage = (value: number) =>\n   Math.min(Math.max(value, 0), 100);\n \n@@ -65,7 +69,9 @@\n   return \"default\";\n };\n \n-/** Returns the highest numeric value for a given key across all data points, or undefined when empty. */\n+/**\n+Returns the highest numeric value for a given key across all data points, or undefined when empty.\n+*/\n export const getPeakChartValue = <T extends Record<string, unknown>>(\n   data: T[],\n   dataKey: keyof T\n@@ -74,11 +80,7 @@\n     .map((point) => point[dataKey] as unknown)\n     .filter((value): value is number => typeof value === \"number\");\n \n-  if (values.length === 0) {\n-    return undefined;\n-  }\n-\n-  return Math.max(...values);\n+  return values.length === 0 ? undefined : Math.max(...values);\n };\n \n /**\n@@ -128,10 +130,12 @@\n   return { computeChartData, diskChartData };\n };\n \n-/** Derives peak compute values and the worst-case status for metrics supported by the instance. */\n+/**\n+Derives peak compute values and the worst-case status for metrics supported by the instance.\n+*/\n export const getComputeUsageSummary = (\n   data: ComputeUsageChartDatum[],\n-  includeDiskIo: boolean = true\n+  includeDiskIo = true\n ) => {\n   const peakCpuUsage = getPeakChartValue(data, \"maxCpuUsage\");\n   const peakMemoryUsage = getPeakChartValue(data, \"ramUsage\");\n@@ -156,7 +160,9 @@\n   };\n };\n \n-/** Derives the latest used/total bytes, overall usage percentage, and status for the disk card. */\n+/**\n+Derives the latest used/total bytes, overall usage percentage, and status for the disk card.\n+*/\n export const getDiskUsageSummary = (data: DiskUsageChartDatum[]) => {\n   const latestDataPoint = data.at(-1);\n \n--- a/data/analytics/infra-monitoring-query.ts\n+++ b/data/analytics/infra-monitoring-query.ts\n@@ -14,5 +14,4 @@\n   errors?: Record<string, { message: string }>;\n }\n export type InfraMonitoringResponse =\n-  | InfraMonitoringSingleResponse\n-  | InfraMonitoringMultiResponse;\n+  InfraMonitoringSingleResponse | InfraMonitoringMultiResponse;\n--- a/eslint.config.mjs\n+++ b/eslint.config.mjs\n@@ -1,5 +1,3 @@\n import core from \"ultracite/eslint/core\";\n \n-export default [\n-  ...core,\n-];\n+export default [...core];\n",
+      "adapter": {
+        "changed": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts",
+          "data/analytics/infra-monitoring-query.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 55,
+        "verdict": "type-error",
+        "nearest": "c01",
+        "exact": false,
+        "typeErrors": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:140 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:141 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:142 TS2345"
+        ],
+        "topic": {},
+        "topicFiles": [],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 53,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "command": {
+        "changed": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts",
+          "data/analytics/infra-monitoring-query.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 55,
+        "verdict": "type-error",
+        "nearest": "c01",
+        "exact": false,
+        "typeErrors": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:140 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:141 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:142 TS2345"
+        ],
+        "topic": null,
+        "topicFiles": null,
+        "typeCheckDiagnostics": null,
+        "diagnostics": null,
+        "status": 1,
+        "printedFile": "deterministic/c-eslint-unsafe.txt",
+        "printedLines": 79,
+        "printedTopic": 0,
+        "printedTypeErrors": 0,
+        "error": null
+      },
+      "agree": true
+    },
+    {
+      "base": "c",
+      "setup": "typed",
+      "linter": "oxlint",
+      "invocation": "ultracite fix",
+      "pass": "linters.ts runOxlintPass: oxlint --fix (--fix-dangerously with --unsafe) [passthrough] ., again when it still reports, oxfmt --write ., oxlint [passthrough] -f json .",
+      "mirror": {
+        "changed": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 22,
+        "verdict": "type-error",
+        "nearest": "c01",
+        "exact": true,
+        "typeErrors": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138 TS2345"
+        ],
+        "topic": {},
+        "topicFiles": [],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 153,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "diff": "--- a/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts\n+++ b/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts\n@@ -6,14 +6,14 @@\n \n export type UsageMetricStatus = \"default\" | \"warning\" | \"negative\";\n \n-export type ComputeUsageChartDatum = {\n+export interface ComputeUsageChartDatum {\n   timestamp: string;\n   maxCpuUsage: number;\n   ramUsage: number;\n   diskIoConsumption: number;\n-};\n+}\n \n-export type DiskUsageChartDatum = {\n+export interface DiskUsageChartDatum {\n   timestamp: string;\n   databaseBytes: number;\n   walBytes: number;\n@@ -22,7 +22,7 @@\n   databaseUsagePercent: number;\n   walUsagePercent: number;\n   systemUsagePercent: number;\n-};\n+}\n \n /** Coerces an API value (string | number | undefined) into a finite number, defaulting to 0. */\n export const toNumber = (value: string | number | undefined) => {\n--- a/package.json\n+++ b/package.json\n@@ -2,15 +2,15 @@\n   \"name\": \"app\",\n   \"private\": true,\n   \"type\": \"module\",\n-  \"devDependencies\": {\n-    \"typescript\": \"^6.0.3\",\n-    \"ultracite\": \"8.3.2\",\n-    \"oxlint\": \"^1.96.0\",\n-    \"oxfmt\": \"^0.81.0\",\n-    \"oxlint-tsgolint\": \"^7.0.2009\"\n-  },\n   \"scripts\": {\n     \"check\": \"ultracite check\",\n     \"fix\": \"ultracite fix\"\n+  },\n+  \"devDependencies\": {\n+    \"oxfmt\": \"^0.81.0\",\n+    \"oxlint\": \"^1.96.0\",\n+    \"oxlint-tsgolint\": \"^7.0.2009\",\n+    \"typescript\": \"^6.0.3\",\n+    \"ultracite\": \"8.3.2\"\n   }\n }\n",
+      "adapter": {
+        "changed": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 22,
+        "verdict": "type-error",
+        "nearest": "c01",
+        "exact": true,
+        "typeErrors": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138 TS2345"
+        ],
+        "topic": {},
+        "topicFiles": [],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 153,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "command": {
+        "changed": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 22,
+        "verdict": "type-error",
+        "nearest": "c01",
+        "exact": true,
+        "typeErrors": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138 TS2345"
+        ],
+        "topic": null,
+        "topicFiles": null,
+        "typeCheckDiagnostics": null,
+        "diagnostics": null,
+        "status": 1,
+        "printedFile": "deterministic/c-typed-oxlint.txt",
+        "printedLines": 1289,
+        "printedTopic": 0,
+        "printedTypeErrors": 0,
+        "error": null
+      },
+      "agree": true
+    },
+    {
+      "base": "c",
+      "setup": "typed",
+      "linter": "oxlint",
+      "invocation": "ultracite fix --unsafe",
+      "pass": "linters.ts runOxlintPass: oxlint --fix (--fix-dangerously with --unsafe) [passthrough] ., again when it still reports, oxfmt --write ., oxlint [passthrough] -f json .",
+      "mirror": {
+        "changed": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts",
+          "stubs/externals.d.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 28,
+        "verdict": "type-error",
+        "nearest": "c01",
+        "exact": true,
+        "typeErrors": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:37 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:38 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:39 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:40 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:41 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:42 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:45 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:46 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:47 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:50 TS2345"
+        ],
+        "topic": {},
+        "topicFiles": [],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 144,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "diff": "--- a/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts\n+++ b/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts\n@@ -6,14 +6,14 @@\n \n export type UsageMetricStatus = \"default\" | \"warning\" | \"negative\";\n \n-export type ComputeUsageChartDatum = {\n+export interface ComputeUsageChartDatum {\n   timestamp: string;\n   maxCpuUsage: number;\n   ramUsage: number;\n   diskIoConsumption: number;\n-};\n+}\n \n-export type DiskUsageChartDatum = {\n+export interface DiskUsageChartDatum {\n   timestamp: string;\n   databaseBytes: number;\n   walBytes: number;\n@@ -22,7 +22,7 @@\n   databaseUsagePercent: number;\n   walUsagePercent: number;\n   systemUsagePercent: number;\n-};\n+}\n \n /** Coerces an API value (string | number | undefined) into a finite number, defaulting to 0. */\n export const toNumber = (value: string | number | undefined) => {\n@@ -131,7 +131,7 @@\n /** Derives peak compute values and the worst-case status for metrics supported by the instance. */\n export const getComputeUsageSummary = (\n   data: ComputeUsageChartDatum[],\n-  includeDiskIo: boolean = true\n+  includeDiskIo = true\n ) => {\n   const peakCpuUsage = getPeakChartValue(data, \"maxCpuUsage\");\n   const peakMemoryUsage = getPeakChartValue(data, \"ramUsage\");\n--- a/package.json\n+++ b/package.json\n@@ -2,15 +2,15 @@\n   \"name\": \"app\",\n   \"private\": true,\n   \"type\": \"module\",\n-  \"devDependencies\": {\n-    \"typescript\": \"^6.0.3\",\n-    \"ultracite\": \"8.3.2\",\n-    \"oxlint\": \"^1.96.0\",\n-    \"oxfmt\": \"^0.81.0\",\n-    \"oxlint-tsgolint\": \"^7.0.2009\"\n-  },\n   \"scripts\": {\n     \"check\": \"ultracite check\",\n     \"fix\": \"ultracite fix\"\n+  },\n+  \"devDependencies\": {\n+    \"oxfmt\": \"^0.81.0\",\n+    \"oxlint\": \"^1.96.0\",\n+    \"oxlint-tsgolint\": \"^7.0.2009\",\n+    \"typescript\": \"^6.0.3\",\n+    \"ultracite\": \"8.3.2\"\n   }\n }\n--- a/stubs/externals.d.ts\n+++ b/stubs/externals.d.ts\n@@ -1,9 +1,9 @@\n // Stub: the packages the copied code imports; every name is `any`.\n declare module \"vitest\" {\n-  type StubArg = ((...args: any[]) => any) | {} | null | undefined;\n+  type StubArg = ((...args: any[]) => any) | object | null | undefined;\n   interface StubValue {\n     new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n-    <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;\n+    <_D = any>(...args: StubArg[]): any;\n     [key: string]: any;\n   }\n   type StubObject = Record<string, StubValue>;\n",
+      "adapter": {
+        "changed": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts",
+          "stubs/externals.d.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 28,
+        "verdict": "type-error",
+        "nearest": "c01",
+        "exact": true,
+        "typeErrors": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:37 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:38 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:39 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:40 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:41 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:42 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:45 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:46 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:47 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:50 TS2345"
+        ],
+        "topic": {},
+        "topicFiles": [],
+        "typeCheckDiagnostics": [],
+        "diagnostics": 144,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "command": {
+        "changed": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts",
+          "stubs/externals.d.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 28,
+        "verdict": "type-error",
+        "nearest": "c01",
+        "exact": true,
+        "typeErrors": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:37 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:38 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:39 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:40 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:41 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:42 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:45 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:46 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:47 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:50 TS2345"
+        ],
+        "topic": null,
+        "topicFiles": null,
+        "typeCheckDiagnostics": null,
+        "diagnostics": null,
+        "status": 1,
+        "printedFile": "deterministic/c-typed-oxlint-unsafe.txt",
+        "printedLines": 1208,
+        "printedTopic": 0,
+        "printedTypeErrors": 0,
+        "error": null
+      },
+      "agree": true
+    },
+    {
+      "base": "c",
+      "setup": "typed",
+      "linter": "oxlint",
+      "invocation": "ultracite fix --type-check",
+      "pass": "linters.ts runOxlintPass: oxlint --fix (--fix-dangerously with --unsafe) [passthrough] ., again when it still reports, oxfmt --write ., oxlint [passthrough] -f json .",
+      "mirror": {
+        "changed": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 22,
+        "verdict": "type-error",
+        "nearest": "c01",
+        "exact": true,
+        "typeErrors": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138 TS2345"
+        ],
+        "topic": {},
+        "topicFiles": [],
+        "typeCheckDiagnostics": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136 typescript/TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137 typescript/TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138 typescript/TS2345"
+        ],
+        "diagnostics": 156,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "diff": "--- a/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts\n+++ b/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts\n@@ -6,14 +6,14 @@\n \n export type UsageMetricStatus = \"default\" | \"warning\" | \"negative\";\n \n-export type ComputeUsageChartDatum = {\n+export interface ComputeUsageChartDatum {\n   timestamp: string;\n   maxCpuUsage: number;\n   ramUsage: number;\n   diskIoConsumption: number;\n-};\n+}\n \n-export type DiskUsageChartDatum = {\n+export interface DiskUsageChartDatum {\n   timestamp: string;\n   databaseBytes: number;\n   walBytes: number;\n@@ -22,7 +22,7 @@\n   databaseUsagePercent: number;\n   walUsagePercent: number;\n   systemUsagePercent: number;\n-};\n+}\n \n /** Coerces an API value (string | number | undefined) into a finite number, defaulting to 0. */\n export const toNumber = (value: string | number | undefined) => {\n--- a/package.json\n+++ b/package.json\n@@ -2,15 +2,15 @@\n   \"name\": \"app\",\n   \"private\": true,\n   \"type\": \"module\",\n-  \"devDependencies\": {\n-    \"typescript\": \"^6.0.3\",\n-    \"ultracite\": \"8.3.2\",\n-    \"oxlint\": \"^1.96.0\",\n-    \"oxfmt\": \"^0.81.0\",\n-    \"oxlint-tsgolint\": \"^7.0.2009\"\n-  },\n   \"scripts\": {\n     \"check\": \"ultracite check\",\n     \"fix\": \"ultracite fix\"\n+  },\n+  \"devDependencies\": {\n+    \"oxfmt\": \"^0.81.0\",\n+    \"oxlint\": \"^1.96.0\",\n+    \"oxlint-tsgolint\": \"^7.0.2009\",\n+    \"typescript\": \"^6.0.3\",\n+    \"ultracite\": \"8.3.2\"\n   }\n }\n",
+      "adapter": {
+        "changed": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 22,
+        "verdict": "type-error",
+        "nearest": "c01",
+        "exact": true,
+        "typeErrors": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138 TS2345"
+        ],
+        "topic": {},
+        "topicFiles": [],
+        "typeCheckDiagnostics": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136 typescript/TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137 typescript/TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138 typescript/TS2345"
+        ],
+        "diagnostics": 156,
+        "status": null,
+        "printedFile": null,
+        "printedLines": null,
+        "printedTopic": null,
+        "printedTypeErrors": null,
+        "error": null
+      },
+      "command": {
+        "changed": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts"
+        ],
+        "created": [],
+        "deleted": [],
+        "diffLines": 22,
+        "verdict": "type-error",
+        "nearest": "c01",
+        "exact": true,
+        "typeErrors": [
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137 TS2345",
+          "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138 TS2345"
+        ],
+        "topic": null,
+        "topicFiles": null,
+        "typeCheckDiagnostics": null,
+        "diagnostics": null,
+        "status": 1,
+        "printedFile": "deterministic/c-typed-oxlint-type-check.txt",
+        "printedLines": 1313,
+        "printedTopic": 0,
+        "printedTypeErrors": 3,
+        "error": null
+      },
+      "agree": true
+    }
+  ]
+}

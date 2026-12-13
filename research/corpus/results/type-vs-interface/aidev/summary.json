@@ -1,0 +1,2671 @@
+{
+  "dataset": {
+    "name": "hao-li/AIDev",
+    "config": "pr_commit_details and pull_request (AIDev-pop), split train",
+    "endpoint": "https://datasets-server.huggingface.co/filter",
+    "revision": [
+      "b8dc67df93e7c11f6f20c84129db7232eb1ec253"
+    ],
+    "pulled": [
+      "2026-12-13"
+    ],
+    "typescriptRows": 2551663,
+    "typescriptRowsMatchingPattern": 1001600,
+    "pattern": "(\"filename\" ILIKE '%.ts' OR \"filename\" ILIKE '%.tsx' OR \"filename\" ILIKE '%.mts' OR \"filename\" ILIKE '%.cts') AND (\"patch\" LIKE '%interface %' OR \"patch\" LIKE '%type %')"
+  },
+  "design": {
+    "seed": 20261213,
+    "unit": "commit, by sha window",
+    "method": "random.Random(seed).sample(range(4096), k) gives k three-hex-digit sha prefixes, fetched in that order; each window is every TypeScript row (.ts .tsx .mts .cts, any status) whose patch contains \"interface \" or \"type \" and whose sha is >= the prefix and < the next prefix",
+    "whereTemplate": "(\"filename\" ILIKE '%.ts' OR \"filename\" ILIKE '%.tsx' OR \"filename\" ILIKE '%.mts' OR \"filename\" ILIKE '%.cts') AND (\"patch\" LIKE '%interface %' OR \"patch\" LIKE '%type %') AND \"sha\" >= 'a3f' AND \"sha\" < 'a40'",
+    "targetRows": 54000,
+    "windowsPlanned": 221,
+    "windowsFetched": 221,
+    "windowsComplete": 221,
+    "windowsIncomplete": 0,
+    "windowsNotReached": 0,
+    "extensions": [
+      {
+        "at": "2026-12-13T08:58:53Z",
+        "fromWindows": 82,
+        "toWindows": 221,
+        "targetRows": 54000
+      }
+    ],
+    "rowsInCompleteWindows": 54251,
+    "bytes": 265048225,
+    "retries": 0
+  },
+  "pullRequests": {
+    "fetched": 8460,
+    "missing": 0,
+    "retries": 0,
+    "runs": [
+      {
+        "started": "2026-12-13T08:57:27Z",
+        "finished": "2026-12-13T08:59:04Z",
+        "stopped": null
+      },
+      {
+        "started": "2026-12-13T09:01:41Z",
+        "finished": "2026-12-13T09:03:13Z",
+        "stopped": null
+      },
+      {
+        "started": "2026-12-13T09:13:48Z",
+        "finished": "2026-12-13T09:21:05Z",
+        "stopped": null
+      },
+      {
+        "started": "2026-12-13T09:37:28Z",
+        "finished": "2026-12-13T09:40:01Z",
+        "stopped": null
+      }
+    ]
+  },
+  "steps": {
+    "rowsPulled": 54251,
+    "uniqueRows": 50476,
+    "duplicateRows": 3775,
+    "patch": {
+      "ok": 50476
+    },
+    "mergeCommits": {
+      "commits": 1232,
+      "rows": 20874
+    },
+    "classifierCrossCheck": {
+      "method": "added lines that start (after whitespace) with an optional export, declare or default and then `interface Name` or `type Name ... =`, matched by a regular expression, against the parser's declarations in the after text",
+      "parserNew": 13109,
+      "parserNewConfirmed": 12992,
+      "regexFoundByParser": 13538,
+      "regexLines": 13590,
+      "regexFoundByParserShare": 99.6,
+      "parserNewConfirmedShare": 99.1
+    },
+    "setAside": {
+      "vendored or build output": 163,
+      "generated (name or directory)": 901,
+      "generated (banner)": 200,
+      "generated (Supabase database types)": 3
+    },
+    "noPullRequestRow": 0,
+    "declarationFiles": 380,
+    "kept": 27955,
+    "headingsPutBack": 8209
+  },
+  "classifierSelfTest": {
+    "cases": [
+      "new interface and new object-literal alias; existing alias in context",
+      "modified interface (one member added) is mixed, the member is new",
+      "hunk starting inside an existing interface: the heading puts it back",
+      "heading of a closed declaration above the hunk is not put back",
+      "converted alias to interface: removed alias, added interface; overloads",
+      "nested type literal in a new interface; inline type literal in a function",
+      "tsx: generic arrow and JSX don't break the parse"
+    ],
+    "passed": 7
+  },
+  "agentLabels": {
+    "Claude_Code": "Claude Code",
+    "Copilot": "Copilot",
+    "Cursor": "Cursor",
+    "Devin": "Devin",
+    "Google_Jules": "Jules",
+    "OpenAI_Codex": "Codex"
+  },
+  "attribution": "agentAttributed: the commit's author is an agent account (claude, Copilot, copilot-swe-agent[bot], devin-ai-integration[bot], cursoragent, google-labs-jules[bot]) or its message has an agent's co-author trailer or a 'Generated with Claude Code' line; other commits in an agent PR may still be the agent's (Codex commits under the user's name) or a person's",
+  "all": {
+    "rows": 27955,
+    "commits": 7482,
+    "prs": 6676,
+    "repos": 1766,
+    "fileStatus": {
+      "modified": 19615,
+      "added": 6717,
+      "removed": 1179,
+      "renamed": 444
+    },
+    "declarations": {
+      "newByKind": {
+        "interface": 7141,
+        "object literal": 1472,
+        "named type or utility type": 1116,
+        "union": 972,
+        "typeof, keyof or indexed access": 375,
+        "named types & object literal": 192,
+        "union with an object literal": 184,
+        "function": 165,
+        "primitive or literal": 50,
+        "intersection without an object literal": 29,
+        "conditional": 26,
+        "array or tuple": 25,
+        "other": 18,
+        "other intersection with an object literal": 18,
+        "mapped": 10
+      },
+      "newIncomplete": 98,
+      "modifiedByKind": {
+        "interface": 3661,
+        "object literal": 1038,
+        "named types & object literal": 197,
+        "named type or utility type": 57,
+        "union": 55,
+        "union with an object literal": 49,
+        "function": 24,
+        "conditional": 17,
+        "mapped": 10,
+        "other intersection with an object literal": 9,
+        "array or tuple": 8,
+        "intersection without an object literal": 7,
+        "primitive or literal": 2,
+        "other": 1
+      },
+      "rewrittenSameName": 697,
+      "movedFromAnotherFile": 518,
+      "conversions": {
+        "object literal -> interface (in place)": 45,
+        "interface -> object literal (in place)": 7,
+        "object literal -> interface": 3
+      }
+    },
+    "objectTypes": {
+      "interface": 7141,
+      "objectLiteralAlias": 1472,
+      "interfaceShare": 82.9,
+      "interfaceSharePerFile": 79.8,
+      "interfaceSharePerRepo": 77.6,
+      "files": 4368,
+      "repos": 868,
+      "largestRepoShare": 4.2,
+      "exported": {
+        "interface": 4339,
+        "object literal": 645
+      },
+      "generic": {
+        "interface": 98,
+        "object literal": 38
+      },
+      "interfacesWithExtends": 519,
+      "namedTypesAndObjectLiteral": 192,
+      "byFileStatus": {
+        "added": {
+          "interface": 5757,
+          "objectLiteralAlias": 1037,
+          "interfaceShare": 84.7
+        },
+        "modified": {
+          "interface": 1275,
+          "objectLiteralAlias": 423,
+          "interfaceShare": 75.1
+        },
+        "renamed": {
+          "interface": 109,
+          "objectLiteralAlias": 12,
+          "interfaceShare": 90.1
+        }
+      },
+      "byExtension": {
+        "tsx": {
+          "interface": 1689,
+          "objectLiteralAlias": 336,
+          "interfaceShare": 83.4
+        },
+        "ts": {
+          "interface": 5449,
+          "objectLiteralAlias": 1136,
+          "interfaceShare": 82.7
+        },
+        "mts": {
+          "interface": 3,
+          "objectLiteralAlias": 0,
+          "interfaceShare": 100
+        }
+      }
+    },
+    "members": {
+      "newByClass": {
+        "function property": 3530,
+        "function property (optional)": 1190,
+        "method": 1003,
+        "property typed as a union with a function": 67,
+        "call signature": 39,
+        "method (optional)": 28,
+        "construct signature": 18,
+        "method (overloaded)": 14
+      },
+      "byContainer": {
+        "inline type literal": {
+          "function property": 684,
+          "function property (optional)": 193,
+          "method": 23,
+          "call signature": 13,
+          "property typed as a union with a function": 10,
+          "construct signature": 7
+        },
+        "interface": {
+          "function property": 2290,
+          "method": 868,
+          "function property (optional)": 798,
+          "property typed as a union with a function": 39,
+          "method (optional)": 22,
+          "call signature": 20,
+          "method (overloaded)": 12,
+          "construct signature": 6
+        },
+        "type literal in a declaration": {
+          "function property": 556,
+          "function property (optional)": 199,
+          "method": 112,
+          "property typed as a union with a function": 18,
+          "call signature": 6,
+          "method (optional)": 6,
+          "construct signature": 5,
+          "method (overloaded)": 2
+        }
+      },
+      "method": 1022,
+      "functionProperty": 3843,
+      "methodShare": 21,
+      "methodSharePlainOnly": 25.6,
+      "methodSharePerRepo": 21.2,
+      "repos": 494,
+      "largestRepoShare": 3.7,
+      "inNewContainers": {
+        "function property": 2778,
+        "method": 809
+      },
+      "inExistingContainers": {
+        "function property": 1065,
+        "method": 213
+      }
+    },
+    "byAgent": {
+      "Claude Code": {
+        "rows": 17177,
+        "prs": 4031,
+        "repos": 1095,
+        "objectTypes": {
+          "interface": 5227,
+          "objectLiteralAlias": 704,
+          "interfaceShare": 88.1,
+          "interfaceSharePerFile": 85.8,
+          "interfaceSharePerRepo": 83.2,
+          "repos": 547,
+          "largestRepoShare": 4.6,
+          "namedTypesAndObjectLiteral": 97
+        },
+        "otherNewAliases": {
+          "union": 670,
+          "named type or utility type": 602,
+          "typeof, keyof or indexed access": 208,
+          "function": 110,
+          "union with an object literal": 103,
+          "named types & object literal": 97,
+          "primitive or literal": 30,
+          "array or tuple": 17,
+          "intersection without an object literal": 10,
+          "other intersection with an object literal": 7,
+          "mapped": 5,
+          "other": 5,
+          "conditional": 4
+        },
+        "members": {
+          "newByClass": {
+            "function property": 2399,
+            "function property (optional)": 798,
+            "method": 523,
+            "property typed as a union with a function": 31,
+            "call signature": 25,
+            "method (optional)": 24,
+            "method (overloaded)": 10,
+            "construct signature": 9
+          },
+          "method": 542,
+          "functionProperty": 2598,
+          "methodShare": 17.3,
+          "methodSharePerRepo": 19.5,
+          "repos": 323,
+          "largestRepoShare": 5.8
+        }
+      },
+      "Codex": {
+        "rows": 3398,
+        "prs": 844,
+        "repos": 346,
+        "objectTypes": {
+          "interface": 501,
+          "objectLiteralAlias": 451,
+          "interfaceShare": 52.6,
+          "interfaceSharePerFile": 52.3,
+          "interfaceSharePerRepo": 57.1,
+          "repos": 163,
+          "largestRepoShare": 9.3,
+          "namedTypesAndObjectLiteral": 46
+        },
+        "otherNewAliases": {
+          "named type or utility type": 213,
+          "union": 143,
+          "typeof, keyof or indexed access": 72,
+          "named types & object literal": 46,
+          "union with an object literal": 44,
+          "function": 19,
+          "other": 10,
+          "primitive or literal": 8,
+          "intersection without an object literal": 5,
+          "array or tuple": 4,
+          "mapped": 3,
+          "other intersection with an object literal": 2,
+          "conditional": 1
+        },
+        "members": {
+          "newByClass": {
+            "function property": 431,
+            "function property (optional)": 153,
+            "method": 118,
+            "property typed as a union with a function": 6,
+            "construct signature": 4,
+            "method (overloaded)": 2,
+            "method (optional)": 1
+          },
+          "method": 115,
+          "functionProperty": 426,
+          "methodShare": 21.3,
+          "methodSharePerRepo": 14.4,
+          "repos": 80,
+          "largestRepoShare": 11.1
+        }
+      },
+      "Copilot": {
+        "rows": 3159,
+        "prs": 964,
+        "repos": 407,
+        "objectTypes": {
+          "interface": 580,
+          "objectLiteralAlias": 101,
+          "interfaceShare": 85.2,
+          "interfaceSharePerFile": 77.9,
+          "interfaceSharePerRepo": 78.7,
+          "repos": 125,
+          "largestRepoShare": 13.7,
+          "namedTypesAndObjectLiteral": 17
+        },
+        "otherNewAliases": {
+          "named type or utility type": 84,
+          "union": 44,
+          "typeof, keyof or indexed access": 18,
+          "function": 17,
+          "named types & object literal": 17,
+          "conditional": 17,
+          "union with an object literal": 11,
+          "intersection without an object literal": 7,
+          "primitive or literal": 6,
+          "other intersection with an object literal": 2,
+          "other": 2,
+          "mapped": 1
+        },
+        "members": {
+          "newByClass": {
+            "function property": 316,
+            "function property (optional)": 132,
+            "method": 110,
+            "call signature": 11,
+            "property typed as a union with a function": 10,
+            "construct signature": 5,
+            "method (overloaded)": 2,
+            "method (optional)": 1
+          },
+          "method": 111,
+          "functionProperty": 421,
+          "methodShare": 20.9,
+          "methodSharePerRepo": 33.8,
+          "repos": 73,
+          "largestRepoShare": 18.4
+        }
+      },
+      "Cursor": {
+        "rows": 2251,
+        "prs": 477,
+        "repos": 171,
+        "objectTypes": {
+          "interface": 540,
+          "objectLiteralAlias": 144,
+          "interfaceShare": 78.9,
+          "interfaceSharePerFile": 76.8,
+          "interfaceSharePerRepo": 75.4,
+          "repos": 82,
+          "largestRepoShare": 11,
+          "namedTypesAndObjectLiteral": 25
+        },
+        "otherNewAliases": {
+          "named type or utility type": 86,
+          "union": 80,
+          "typeof, keyof or indexed access": 41,
+          "named types & object literal": 25,
+          "union with an object literal": 16,
+          "function": 10,
+          "intersection without an object literal": 7,
+          "other intersection with an object literal": 5,
+          "conditional": 4,
+          "array or tuple": 2,
+          "mapped": 1,
+          "other": 1,
+          "primitive or literal": 1
+        },
+        "members": {
+          "newByClass": {
+            "function property": 268,
+            "function property (optional)": 80,
+            "method": 73,
+            "property typed as a union with a function": 11,
+            "call signature": 3
+          },
+          "method": 73,
+          "functionProperty": 287,
+          "methodShare": 20.3,
+          "methodSharePerRepo": 13.5,
+          "repos": 40,
+          "largestRepoShare": 14.4
+        }
+      },
+      "Devin": {
+        "rows": 1914,
+        "prs": 335,
+        "repos": 67,
+        "objectTypes": {
+          "interface": 289,
+          "objectLiteralAlias": 70,
+          "interfaceShare": 80.5,
+          "interfaceSharePerFile": 74.8,
+          "interfaceSharePerRepo": 71.9,
+          "repos": 30,
+          "largestRepoShare": 45.1,
+          "namedTypesAndObjectLiteral": 7
+        },
+        "otherNewAliases": {
+          "named type or utility type": 131,
+          "typeof, keyof or indexed access": 36,
+          "union": 35,
+          "union with an object literal": 10,
+          "function": 9,
+          "named types & object literal": 7,
+          "primitive or literal": 5,
+          "array or tuple": 2
+        },
+        "members": {
+          "newByClass": {
+            "method": 179,
+            "function property": 115,
+            "function property (optional)": 27,
+            "property typed as a union with a function": 9,
+            "method (optional)": 2
+          },
+          "method": 181,
+          "functionProperty": 110,
+          "methodShare": 62.2,
+          "methodSharePerRepo": 23.4,
+          "repos": 19,
+          "largestRepoShare": 58.1
+        }
+      },
+      "Jules": {
+        "rows": 56,
+        "prs": 25,
+        "repos": 13,
+        "objectTypes": {
+          "interface": 4,
+          "objectLiteralAlias": 2,
+          "interfaceShare": 66.7,
+          "interfaceSharePerFile": 66.7,
+          "interfaceSharePerRepo": 50,
+          "repos": 4,
+          "largestRepoShare": 33.3,
+          "namedTypesAndObjectLiteral": 0
+        },
+        "otherNewAliases": {
+          "other intersection with an object literal": 2
+        },
+        "members": {
+          "newByClass": {
+            "function property": 1
+          },
+          "method": 0,
+          "functionProperty": 1,
+          "methodShare": 0,
+          "methodSharePerRepo": 0,
+          "repos": 1,
+          "largestRepoShare": 100
+        }
+      }
+    },
+    "followsLocalStyle": {
+      "definition": "existing = declarations (members) in the before text of the sampled patches: context and removed lines, plus the hunk headings; a scope has a clear convention when it has at least 2 existing interface or object-literal alias declarations (methods or function properties) and at least 80% are one kind; nearest = the file's convention when it has one, otherwise the repository's",
+      "objectTypes": {
+        "sameFile": {
+          "no existing declarations": {
+            "new": 7486,
+            "follows": 0,
+            "differs": 0,
+            "files": 3727,
+            "repos": 771,
+            "followShare": null
+          },
+          "interface": {
+            "new": 506,
+            "follows": 498,
+            "differs": 8,
+            "files": 254,
+            "repos": 168,
+            "followShare": 98.4
+          },
+          "one existing declaration": {
+            "new": 475,
+            "follows": 0,
+            "differs": 0,
+            "files": 305,
+            "repos": 202,
+            "followShare": null
+          },
+          "object literal": {
+            "new": 112,
+            "follows": 111,
+            "differs": 1,
+            "files": 67,
+            "repos": 43,
+            "followShare": 99.1
+          },
+          "mixed (no 80% majority)": {
+            "new": 34,
+            "follows": 0,
+            "differs": 0,
+            "files": 15,
+            "repos": 13,
+            "followShare": null
+          }
+        },
+        "sameRepository": {
+          "no existing declarations": {
+            "new": 979,
+            "follows": 0,
+            "differs": 0,
+            "files": 461,
+            "repos": 184,
+            "followShare": null
+          },
+          "interface": {
+            "new": 5193,
+            "follows": 4930,
+            "differs": 263,
+            "files": 2559,
+            "repos": 390,
+            "followShare": 94.9
+          },
+          "mixed (no 80% majority)": {
+            "new": 1237,
+            "follows": 0,
+            "differs": 0,
+            "files": 682,
+            "repos": 132,
+            "followShare": null
+          },
+          "object literal": {
+            "new": 839,
+            "follows": 643,
+            "differs": 196,
+            "files": 462,
+            "repos": 70,
+            "followShare": 76.6
+          },
+          "one existing declaration": {
+            "new": 365,
+            "follows": 0,
+            "differs": 0,
+            "files": 204,
+            "repos": 92,
+            "followShare": null
+          }
+        },
+        "nearestClearConvention": {
+          "no existing declarations": {
+            "new": 979,
+            "follows": 0,
+            "differs": 0,
+            "files": 461,
+            "repos": 184,
+            "followShare": null
+          },
+          "interface": {
+            "new": 5242,
+            "follows": 4982,
+            "differs": 260,
+            "files": 2586,
+            "repos": 409,
+            "followShare": 95
+          },
+          "mixed (no 80% majority)": {
+            "new": 1149,
+            "follows": 0,
+            "differs": 0,
+            "files": 633,
+            "repos": 128,
+            "followShare": null
+          },
+          "object literal": {
+            "new": 878,
+            "follows": 682,
+            "differs": 196,
+            "files": 484,
+            "repos": 89,
+            "followShare": 77.7
+          },
+          "one existing declaration": {
+            "new": 365,
+            "follows": 0,
+            "differs": 0,
+            "files": 204,
+            "repos": 92,
+            "followShare": null
+          }
+        },
+        "withClearConvention": {
+          "new": 6120,
+          "follows": 5664,
+          "followShare": 92.5,
+          "followSharePerRepo": 89.8,
+          "repos": 490
+        },
+        "byAgent": {
+          "Claude Code": {
+            "new": 4311,
+            "follows": 3989,
+            "followShare": 92.5,
+            "repos": 324
+          },
+          "Codex": {
+            "new": 627,
+            "follows": 538,
+            "followShare": 85.8,
+            "repos": 90
+          },
+          "Cursor": {
+            "new": 511,
+            "follows": 492,
+            "followShare": 96.3,
+            "repos": 45
+          },
+          "Copilot": {
+            "new": 353,
+            "follows": 338,
+            "followShare": 95.8,
+            "repos": 60
+          },
+          "Devin": {
+            "new": 315,
+            "follows": 305,
+            "followShare": 96.8,
+            "repos": 21
+          },
+          "Jules": {
+            "new": 3,
+            "follows": 2,
+            "followShare": 66.7,
+            "repos": 2
+          }
+        }
+      },
+      "members": {
+        "sameFile": {
+          "no existing declarations": {
+            "new": 3889,
+            "follows": 0,
+            "differs": 0,
+            "files": 1346,
+            "repos": 413,
+            "followShare": null
+          },
+          "function property": {
+            "new": 607,
+            "follows": 607,
+            "differs": 0,
+            "files": 258,
+            "repos": 126,
+            "followShare": 100
+          },
+          "one existing declaration": {
+            "new": 235,
+            "follows": 0,
+            "differs": 0,
+            "files": 125,
+            "repos": 89,
+            "followShare": null
+          },
+          "method": {
+            "new": 121,
+            "follows": 110,
+            "differs": 11,
+            "files": 67,
+            "repos": 48,
+            "followShare": 90.9
+          },
+          "mixed (no 80% majority)": {
+            "new": 13,
+            "follows": 0,
+            "differs": 0,
+            "files": 11,
+            "repos": 7,
+            "followShare": null
+          }
+        },
+        "sameRepository": {
+          "mixed (no 80% majority)": {
+            "new": 510,
+            "follows": 0,
+            "differs": 0,
+            "files": 191,
+            "repos": 31,
+            "followShare": null
+          },
+          "one existing declaration": {
+            "new": 306,
+            "follows": 0,
+            "differs": 0,
+            "files": 131,
+            "repos": 60,
+            "followShare": null
+          },
+          "function property": {
+            "new": 2610,
+            "follows": 2430,
+            "differs": 180,
+            "files": 965,
+            "repos": 176,
+            "followShare": 93.1
+          },
+          "method": {
+            "new": 484,
+            "follows": 231,
+            "differs": 253,
+            "files": 175,
+            "repos": 43,
+            "followShare": 47.7
+          },
+          "no existing declarations": {
+            "new": 955,
+            "follows": 0,
+            "differs": 0,
+            "files": 345,
+            "repos": 184,
+            "followShare": null
+          }
+        },
+        "nearestClearConvention": {
+          "mixed (no 80% majority)": {
+            "new": 448,
+            "follows": 0,
+            "differs": 0,
+            "files": 159,
+            "repos": 28,
+            "followShare": null
+          },
+          "one existing declaration": {
+            "new": 306,
+            "follows": 0,
+            "differs": 0,
+            "files": 131,
+            "repos": 60,
+            "followShare": null
+          },
+          "function property": {
+            "new": 2616,
+            "follows": 2448,
+            "differs": 168,
+            "files": 970,
+            "repos": 183,
+            "followShare": 93.6
+          },
+          "method": {
+            "new": 540,
+            "follows": 278,
+            "differs": 262,
+            "files": 202,
+            "repos": 59,
+            "followShare": 51.5
+          },
+          "no existing declarations": {
+            "new": 955,
+            "follows": 0,
+            "differs": 0,
+            "files": 345,
+            "repos": 184,
+            "followShare": null
+          }
+        },
+        "withClearConvention": {
+          "new": 3156,
+          "follows": 2726,
+          "followShare": 86.4,
+          "followSharePerRepo": 92,
+          "repos": 231
+        },
+        "byAgent": {
+          "Claude Code": {
+            "new": 2164,
+            "follows": 1811,
+            "followShare": 83.7,
+            "repos": 168
+          },
+          "Codex": {
+            "new": 379,
+            "follows": 327,
+            "followShare": 86.3,
+            "repos": 38
+          },
+          "Copilot": {
+            "new": 348,
+            "follows": 346,
+            "followShare": 99.4,
+            "repos": 31
+          },
+          "Cursor": {
+            "new": 163,
+            "follows": 159,
+            "followShare": 97.5,
+            "repos": 18
+          },
+          "Devin": {
+            "new": 102,
+            "follows": 83,
+            "followShare": 81.4,
+            "repos": 10
+          }
+        }
+      }
+    }
+  },
+  "agentAttributed": {
+    "rows": 17330,
+    "commits": 4875,
+    "prs": 4488,
+    "repos": 1310,
+    "fileStatus": {
+      "modified": 11926,
+      "added": 4450,
+      "removed": 639,
+      "renamed": 315
+    },
+    "declarations": {
+      "newByKind": {
+        "interface": 5095,
+        "object literal": 626,
+        "union": 600,
+        "named type or utility type": 592,
+        "typeof, keyof or indexed access": 231,
+        "function": 108,
+        "named types & object literal": 97,
+        "union with an object literal": 95,
+        "primitive or literal": 29,
+        "intersection without an object literal": 19,
+        "array or tuple": 18,
+        "conditional": 18,
+        "other intersection with an object literal": 13,
+        "other": 5,
+        "mapped": 1
+      },
+      "newIncomplete": 78,
+      "modifiedByKind": {
+        "interface": 2416,
+        "object literal": 539,
+        "named types & object literal": 98,
+        "union": 36,
+        "named type or utility type": 36,
+        "union with an object literal": 31,
+        "function": 14,
+        "conditional": 10,
+        "array or tuple": 7,
+        "mapped": 7,
+        "other intersection with an object literal": 6,
+        "intersection without an object literal": 3,
+        "primitive or literal": 2,
+        "other": 1
+      },
+      "rewrittenSameName": 388,
+      "movedFromAnotherFile": 365,
+      "conversions": {
+        "object literal -> interface (in place)": 43,
+        "object literal -> interface": 3,
+        "interface -> object literal (in place)": 1
+      }
+    },
+    "objectTypes": {
+      "interface": 5095,
+      "objectLiteralAlias": 626,
+      "interfaceShare": 89.1,
+      "interfaceSharePerFile": 85.9,
+      "interfaceSharePerRepo": 82.6,
+      "files": 2816,
+      "repos": 599,
+      "largestRepoShare": 3.7,
+      "exported": {
+        "interface": 3151,
+        "object literal": 284
+      },
+      "generic": {
+        "interface": 76,
+        "object literal": 14
+      },
+      "interfacesWithExtends": 332,
+      "namedTypesAndObjectLiteral": 97,
+      "byFileStatus": {
+        "added": {
+          "interface": 4182,
+          "objectLiteralAlias": 420,
+          "interfaceShare": 90.9
+        },
+        "modified": {
+          "interface": 813,
+          "objectLiteralAlias": 198,
+          "interfaceShare": 80.4
+        },
+        "renamed": {
+          "interface": 100,
+          "objectLiteralAlias": 8,
+          "interfaceShare": 92.6
+        }
+      },
+      "byExtension": {
+        "ts": {
+          "interface": 3928,
+          "objectLiteralAlias": 500,
+          "interfaceShare": 88.7
+        },
+        "tsx": {
+          "interface": 1165,
+          "objectLiteralAlias": 126,
+          "interfaceShare": 90.2
+        },
+        "mts": {
+          "interface": 2,
+          "objectLiteralAlias": 0,
+          "interfaceShare": 100
+        }
+      }
+    },
+    "members": {
+      "newByClass": {
+        "function property": 2385,
+        "function property (optional)": 703,
+        "method": 629,
+        "property typed as a union with a function": 39,
+        "method (optional)": 24,
+        "call signature": 22,
+        "construct signature": 12,
+        "method (overloaded)": 2
+      },
+      "byContainer": {
+        "interface": {
+          "function property": 1639,
+          "method": 537,
+          "function property (optional)": 486,
+          "property typed as a union with a function": 27,
+          "method (optional)": 19,
+          "call signature": 9,
+          "construct signature": 6,
+          "method (overloaded)": 2
+        },
+        "inline type literal": {
+          "function property": 406,
+          "function property (optional)": 115,
+          "method": 15,
+          "call signature": 10,
+          "property typed as a union with a function": 6,
+          "construct signature": 3
+        },
+        "type literal in a declaration": {
+          "function property": 340,
+          "function property (optional)": 102,
+          "method": 77,
+          "property typed as a union with a function": 6,
+          "method (optional)": 5,
+          "construct signature": 3,
+          "call signature": 3
+        }
+      },
+      "method": 640,
+      "functionProperty": 2567,
+      "methodShare": 20,
+      "methodSharePlainOnly": 23.7,
+      "methodSharePerRepo": 21.4,
+      "repos": 343,
+      "largestRepoShare": 5.7,
+      "inNewContainers": {
+        "function property": 1913,
+        "method": 516
+      },
+      "inExistingContainers": {
+        "function property": 654,
+        "method": 124
+      }
+    },
+    "byAgent": {
+      "Claude Code": {
+        "rows": 12122,
+        "prs": 3015,
+        "repos": 873,
+        "objectTypes": {
+          "interface": 3957,
+          "objectLiteralAlias": 377,
+          "interfaceShare": 91.3,
+          "interfaceSharePerFile": 89.3,
+          "interfaceSharePerRepo": 84.3,
+          "repos": 415,
+          "largestRepoShare": 4.8,
+          "namedTypesAndObjectLiteral": 61
+        },
+        "otherNewAliases": {
+          "union": 459,
+          "named type or utility type": 410,
+          "typeof, keyof or indexed access": 174,
+          "function": 79,
+          "union with an object literal": 63,
+          "named types & object literal": 61,
+          "primitive or literal": 17,
+          "array or tuple": 14,
+          "intersection without an object literal": 7,
+          "other intersection with an object literal": 4,
+          "conditional": 3,
+          "other": 1,
+          "mapped": 1
+        },
+        "members": {
+          "newByClass": {
+            "function property": 1812,
+            "function property (optional)": 539,
+            "method": 395,
+            "method (optional)": 22,
+            "property typed as a union with a function": 20,
+            "call signature": 11,
+            "construct signature": 7
+          },
+          "method": 404,
+          "functionProperty": 1919,
+          "methodShare": 17.4,
+          "methodSharePerRepo": 17.8,
+          "repos": 247,
+          "largestRepoShare": 7.8
+        }
+      },
+      "Copilot": {
+        "rows": 2096,
+        "prs": 753,
+        "repos": 339,
+        "objectTypes": {
+          "interface": 478,
+          "objectLiteralAlias": 72,
+          "interfaceShare": 86.9,
+          "interfaceSharePerFile": 80.4,
+          "interfaceSharePerRepo": 83.3,
+          "repos": 104,
+          "largestRepoShare": 16.7,
+          "namedTypesAndObjectLiteral": 11
+        },
+        "otherNewAliases": {
+          "named type or utility type": 45,
+          "union": 35,
+          "typeof, keyof or indexed access": 15,
+          "conditional": 13,
+          "function": 12,
+          "named types & object literal": 11,
+          "intersection without an object literal": 6,
+          "primitive or literal": 6,
+          "union with an object literal": 5,
+          "other intersection with an object literal": 2,
+          "other": 2
+        },
+        "members": {
+          "newByClass": {
+            "function property": 246,
+            "method": 101,
+            "function property (optional)": 55,
+            "property typed as a union with a function": 10,
+            "call signature": 8,
+            "construct signature": 5,
+            "method (overloaded)": 2,
+            "method (optional)": 1
+          },
+          "method": 102,
+          "functionProperty": 284,
+          "methodShare": 26.4,
+          "methodSharePerRepo": 38.5,
+          "repos": 56,
+          "largestRepoShare": 18.9
+        }
+      },
+      "Cursor": {
+        "rows": 1547,
+        "prs": 384,
+        "repos": 144,
+        "objectTypes": {
+          "interface": 421,
+          "objectLiteralAlias": 100,
+          "interfaceShare": 80.8,
+          "interfaceSharePerFile": 76,
+          "interfaceSharePerRepo": 79.4,
+          "repos": 71,
+          "largestRepoShare": 13.6,
+          "namedTypesAndObjectLiteral": 20
+        },
+        "otherNewAliases": {
+          "union": 68,
+          "named type or utility type": 64,
+          "typeof, keyof or indexed access": 31,
+          "named types & object literal": 20,
+          "union with an object literal": 15,
+          "function": 9,
+          "intersection without an object literal": 6,
+          "other intersection with an object literal": 5,
+          "array or tuple": 2,
+          "conditional": 2,
+          "other": 1,
+          "primitive or literal": 1
+        },
+        "members": {
+          "newByClass": {
+            "function property": 205,
+            "function property (optional)": 71,
+            "method": 71,
+            "property typed as a union with a function": 4,
+            "call signature": 3
+          },
+          "method": 71,
+          "functionProperty": 234,
+          "methodShare": 23.3,
+          "methodSharePerRepo": 14.9,
+          "repos": 35,
+          "largestRepoShare": 15.4
+        }
+      },
+      "Devin": {
+        "rows": 1339,
+        "prs": 286,
+        "repos": 60,
+        "objectTypes": {
+          "interface": 229,
+          "objectLiteralAlias": 62,
+          "interfaceShare": 78.7,
+          "interfaceSharePerFile": 72.9,
+          "interfaceSharePerRepo": 71.4,
+          "repos": 26,
+          "largestRepoShare": 38.5,
+          "namedTypesAndObjectLiteral": 4
+        },
+        "otherNewAliases": {
+          "union": 32,
+          "named type or utility type": 26,
+          "typeof, keyof or indexed access": 11,
+          "union with an object literal": 10,
+          "function": 8,
+          "primitive or literal": 5,
+          "named types & object literal": 4,
+          "array or tuple": 2
+        },
+        "members": {
+          "newByClass": {
+            "function property": 108,
+            "method": 59,
+            "function property (optional)": 22,
+            "property typed as a union with a function": 5,
+            "method (optional)": 1
+          },
+          "method": 60,
+          "functionProperty": 101,
+          "methodShare": 37.3,
+          "methodSharePerRepo": 25.5,
+          "repos": 17,
+          "largestRepoShare": 27.3
+        }
+      },
+      "Codex": {
+        "rows": 190,
+        "prs": 31,
+        "repos": 23,
+        "objectTypes": {
+          "interface": 8,
+          "objectLiteralAlias": 13,
+          "interfaceShare": 38.1,
+          "interfaceSharePerFile": 44.4,
+          "interfaceSharePerRepo": 55.6,
+          "repos": 9,
+          "largestRepoShare": 47.6,
+          "namedTypesAndObjectLiteral": 1
+        },
+        "otherNewAliases": {
+          "named type or utility type": 47,
+          "union": 6,
+          "union with an object literal": 2,
+          "other": 1,
+          "named types & object literal": 1
+        },
+        "members": {
+          "newByClass": {
+            "function property (optional)": 16,
+            "function property": 14,
+            "method": 3
+          },
+          "method": 3,
+          "functionProperty": 29,
+          "methodShare": 9.4,
+          "methodSharePerRepo": 10.7,
+          "repos": 7,
+          "largestRepoShare": 37.5
+        }
+      },
+      "Jules": {
+        "rows": 36,
+        "prs": 19,
+        "repos": 13,
+        "objectTypes": {
+          "interface": 2,
+          "objectLiteralAlias": 2,
+          "interfaceShare": 50,
+          "interfaceSharePerFile": 50,
+          "interfaceSharePerRepo": 33.3,
+          "repos": 3,
+          "largestRepoShare": 50,
+          "namedTypesAndObjectLiteral": 0
+        },
+        "otherNewAliases": {
+          "other intersection with an object literal": 2
+        },
+        "members": {
+          "newByClass": {},
+          "method": 0,
+          "functionProperty": 0,
+          "methodShare": null,
+          "methodSharePerRepo": null,
+          "repos": 0,
+          "largestRepoShare": null
+        }
+      }
+    },
+    "followsLocalStyle": {
+      "definition": "existing = declarations (members) in the before text of the sampled patches: context and removed lines, plus the hunk headings; a scope has a clear convention when it has at least 2 existing interface or object-literal alias declarations (methods or function properties) and at least 80% are one kind; nearest = the file's convention when it has one, otherwise the repository's",
+      "objectTypes": {
+        "sameFile": {
+          "no existing declarations": {
+            "new": 5081,
+            "follows": 0,
+            "differs": 0,
+            "files": 2460,
+            "repos": 534,
+            "followShare": null
+          },
+          "interface": {
+            "new": 268,
+            "follows": 267,
+            "differs": 1,
+            "files": 147,
+            "repos": 103,
+            "followShare": 99.6
+          },
+          "one existing declaration": {
+            "new": 303,
+            "follows": 0,
+            "differs": 0,
+            "files": 175,
+            "repos": 127,
+            "followShare": null
+          },
+          "object literal": {
+            "new": 53,
+            "follows": 52,
+            "differs": 1,
+            "files": 26,
+            "repos": 18,
+            "followShare": 98.1
+          },
+          "mixed (no 80% majority)": {
+            "new": 16,
+            "follows": 0,
+            "differs": 0,
+            "files": 8,
+            "repos": 8,
+            "followShare": null
+          }
+        },
+        "sameRepository": {
+          "interface": {
+            "new": 3694,
+            "follows": 3583,
+            "differs": 111,
+            "files": 1772,
+            "repos": 287,
+            "followShare": 97
+          },
+          "object literal": {
+            "new": 413,
+            "follows": 256,
+            "differs": 157,
+            "files": 232,
+            "repos": 46,
+            "followShare": 62
+          },
+          "no existing declarations": {
+            "new": 617,
+            "follows": 0,
+            "differs": 0,
+            "files": 307,
+            "repos": 126,
+            "followShare": null
+          },
+          "mixed (no 80% majority)": {
+            "new": 782,
+            "follows": 0,
+            "differs": 0,
+            "files": 388,
+            "repos": 88,
+            "followShare": null
+          },
+          "one existing declaration": {
+            "new": 215,
+            "follows": 0,
+            "differs": 0,
+            "files": 117,
+            "repos": 52,
+            "followShare": null
+          }
+        },
+        "nearestClearConvention": {
+          "interface": {
+            "new": 3707,
+            "follows": 3595,
+            "differs": 112,
+            "files": 1784,
+            "repos": 295,
+            "followShare": 97
+          },
+          "object literal": {
+            "new": 430,
+            "follows": 273,
+            "differs": 157,
+            "files": 238,
+            "repos": 52,
+            "followShare": 63.5
+          },
+          "no existing declarations": {
+            "new": 617,
+            "follows": 0,
+            "differs": 0,
+            "files": 307,
+            "repos": 126,
+            "followShare": null
+          },
+          "mixed (no 80% majority)": {
+            "new": 752,
+            "follows": 0,
+            "differs": 0,
+            "files": 370,
+            "repos": 86,
+            "followShare": null
+          },
+          "one existing declaration": {
+            "new": 215,
+            "follows": 0,
+            "differs": 0,
+            "files": 117,
+            "repos": 52,
+            "followShare": null
+          }
+        },
+        "withClearConvention": {
+          "new": 4137,
+          "follows": 3868,
+          "followShare": 93.5,
+          "followSharePerRepo": 92.5,
+          "repos": 347
+        },
+        "byAgent": {
+          "Claude Code": {
+            "new": 3243,
+            "follows": 3006,
+            "followShare": 92.7,
+            "repos": 255
+          },
+          "Cursor": {
+            "new": 374,
+            "follows": 362,
+            "followShare": 96.8,
+            "repos": 40
+          },
+          "Copilot": {
+            "new": 253,
+            "follows": 241,
+            "followShare": 95.3,
+            "repos": 46
+          },
+          "Devin": {
+            "new": 247,
+            "follows": 240,
+            "followShare": 97.2,
+            "repos": 16
+          },
+          "Codex": {
+            "new": 17,
+            "follows": 17,
+            "followShare": 100,
+            "repos": 5
+          },
+          "Jules": {
+            "new": 3,
+            "follows": 2,
+            "followShare": 66.7,
+            "repos": 2
+          }
+        }
+      },
+      "members": {
+        "sameFile": {
+          "no existing declarations": {
+            "new": 2609,
+            "follows": 0,
+            "differs": 0,
+            "files": 892,
+            "repos": 278,
+            "followShare": null
+          },
+          "function property": {
+            "new": 339,
+            "follows": 339,
+            "differs": 0,
+            "files": 167,
+            "repos": 92,
+            "followShare": 100
+          },
+          "method": {
+            "new": 72,
+            "follows": 70,
+            "differs": 2,
+            "files": 43,
+            "repos": 35,
+            "followShare": 97.2
+          },
+          "one existing declaration": {
+            "new": 176,
+            "follows": 0,
+            "differs": 0,
+            "files": 81,
+            "repos": 59,
+            "followShare": null
+          },
+          "mixed (no 80% majority)": {
+            "new": 11,
+            "follows": 0,
+            "differs": 0,
+            "files": 9,
+            "repos": 5,
+            "followShare": null
+          }
+        },
+        "sameRepository": {
+          "mixed (no 80% majority)": {
+            "new": 315,
+            "follows": 0,
+            "differs": 0,
+            "files": 124,
+            "repos": 25,
+            "followShare": null
+          },
+          "function property": {
+            "new": 1670,
+            "follows": 1547,
+            "differs": 123,
+            "files": 640,
+            "repos": 133,
+            "followShare": 92.6
+          },
+          "method": {
+            "new": 392,
+            "follows": 156,
+            "differs": 236,
+            "files": 139,
+            "repos": 33,
+            "followShare": 39.8
+          },
+          "no existing declarations": {
+            "new": 667,
+            "follows": 0,
+            "differs": 0,
+            "files": 215,
+            "repos": 115,
+            "followShare": null
+          },
+          "one existing declaration": {
+            "new": 163,
+            "follows": 0,
+            "differs": 0,
+            "files": 74,
+            "repos": 37,
+            "followShare": null
+          }
+        },
+        "nearestClearConvention": {
+          "mixed (no 80% majority)": {
+            "new": 271,
+            "follows": 0,
+            "differs": 0,
+            "files": 105,
+            "repos": 24,
+            "followShare": null
+          },
+          "function property": {
+            "new": 1680,
+            "follows": 1567,
+            "differs": 113,
+            "files": 643,
+            "repos": 138,
+            "followShare": 93.3
+          },
+          "method": {
+            "new": 426,
+            "follows": 190,
+            "differs": 236,
+            "files": 155,
+            "repos": 44,
+            "followShare": 44.6
+          },
+          "no existing declarations": {
+            "new": 667,
+            "follows": 0,
+            "differs": 0,
+            "files": 215,
+            "repos": 115,
+            "followShare": null
+          },
+          "one existing declaration": {
+            "new": 163,
+            "follows": 0,
+            "differs": 0,
+            "files": 74,
+            "repos": 37,
+            "followShare": null
+          }
+        },
+        "withClearConvention": {
+          "new": 2106,
+          "follows": 1757,
+          "followShare": 83.4,
+          "followSharePerRepo": 92.6,
+          "repos": 174
+        },
+        "byAgent": {
+          "Claude Code": {
+            "new": 1621,
+            "follows": 1308,
+            "followShare": 80.7,
+            "repos": 134
+          },
+          "Copilot": {
+            "new": 221,
+            "follows": 221,
+            "followShare": 100,
+            "repos": 23
+          },
+          "Cursor": {
+            "new": 135,
+            "follows": 131,
+            "followShare": 97,
+            "repos": 16
+          },
+          "Devin": {
+            "new": 98,
+            "follows": 79,
+            "followShare": 80.6,
+            "repos": 9
+          },
+          "Codex": {
+            "new": 31,
+            "follows": 18,
+            "followShare": 58.1,
+            "repos": 6
+          }
+        }
+      }
+    }
+  },
+  "mergedPrs": {
+    "rows": 17605,
+    "commits": 4771,
+    "prs": 4307,
+    "repos": 1243,
+    "fileStatus": {
+      "modified": 12926,
+      "added": 3562,
+      "removed": 820,
+      "renamed": 297
+    },
+    "declarations": {
+      "newByKind": {
+        "interface": 3537,
+        "object literal": 708,
+        "named type or utility type": 689,
+        "union": 532,
+        "typeof, keyof or indexed access": 241,
+        "union with an object literal": 96,
+        "function": 80,
+        "named types & object literal": 79,
+        "primitive or literal": 27,
+        "array or tuple": 16,
+        "intersection without an object literal": 15,
+        "conditional": 14,
+        "other intersection with an object literal": 11,
+        "other": 8,
+        "mapped": 3
+      },
+      "newIncomplete": 62,
+      "modifiedByKind": {
+        "interface": 2355,
+        "object literal": 551,
+        "named types & object literal": 141,
+        "named type or utility type": 40,
+        "union with an object literal": 34,
+        "union": 34,
+        "function": 18,
+        "conditional": 10,
+        "intersection without an object literal": 6,
+        "mapped": 6,
+        "other intersection with an object literal": 6,
+        "array or tuple": 3,
+        "primitive or literal": 2
+      },
+      "rewrittenSameName": 455,
+      "movedFromAnotherFile": 283,
+      "conversions": {
+        "interface -> object literal (in place)": 7,
+        "object literal -> interface (in place)": 5
+      }
+    },
+    "objectTypes": {
+      "interface": 3537,
+      "objectLiteralAlias": 708,
+      "interfaceShare": 83.3,
+      "interfaceSharePerFile": 80.1,
+      "interfaceSharePerRepo": 77.5,
+      "files": 2316,
+      "repos": 561,
+      "largestRepoShare": 3.7,
+      "exported": {
+        "interface": 2051,
+        "object literal": 264
+      },
+      "generic": {
+        "interface": 46,
+        "object literal": 16
+      },
+      "interfacesWithExtends": 188,
+      "namedTypesAndObjectLiteral": 79,
+      "byFileStatus": {
+        "added": {
+          "interface": 2747,
+          "objectLiteralAlias": 467,
+          "interfaceShare": 85.5
+        },
+        "modified": {
+          "interface": 760,
+          "objectLiteralAlias": 233,
+          "interfaceShare": 76.5
+        },
+        "renamed": {
+          "interface": 30,
+          "objectLiteralAlias": 8,
+          "interfaceShare": 78.9
+        }
+      },
+      "byExtension": {
+        "tsx": {
+          "interface": 901,
+          "objectLiteralAlias": 193,
+          "interfaceShare": 82.4
+        },
+        "ts": {
+          "interface": 2636,
+          "objectLiteralAlias": 515,
+          "interfaceShare": 83.7
+        }
+      }
+    },
+    "members": {
+      "newByClass": {
+        "function property": 1926,
+        "function property (optional)": 647,
+        "method": 631,
+        "property typed as a union with a function": 48,
+        "call signature": 20,
+        "method (optional)": 13,
+        "construct signature": 5,
+        "method (overloaded)": 4
+      },
+      "byContainer": {
+        "inline type literal": {
+          "function property": 426,
+          "function property (optional)": 92,
+          "method": 13,
+          "call signature": 10,
+          "property typed as a union with a function": 7
+        },
+        "interface": {
+          "function property": 1230,
+          "method": 548,
+          "function property (optional)": 443,
+          "property typed as a union with a function": 31,
+          "method (optional)": 9,
+          "call signature": 7,
+          "method (overloaded)": 4,
+          "construct signature": 4
+        },
+        "type literal in a declaration": {
+          "function property": 270,
+          "function property (optional)": 112,
+          "method": 70,
+          "property typed as a union with a function": 10,
+          "method (optional)": 4,
+          "call signature": 3,
+          "construct signature": 1
+        }
+      },
+      "method": 635,
+      "functionProperty": 2055,
+      "methodShare": 23.6,
+      "methodSharePlainOnly": 29.2,
+      "methodSharePerRepo": 19.2,
+      "repos": 308,
+      "largestRepoShare": 5.9,
+      "inNewContainers": {
+        "function property": 1373,
+        "method": 488
+      },
+      "inExistingContainers": {
+        "function property": 682,
+        "method": 147
+      }
+    },
+    "byAgent": {
+      "Claude Code": {
+        "rows": 10805,
+        "prs": 2726,
+        "repos": 769,
+        "objectTypes": {
+          "interface": 2580,
+          "objectLiteralAlias": 241,
+          "interfaceShare": 91.5,
+          "interfaceSharePerFile": 88.9,
+          "interfaceSharePerRepo": 82.7,
+          "repos": 361,
+          "largestRepoShare": 5.3,
+          "namedTypesAndObjectLiteral": 38
+        },
+        "otherNewAliases": {
+          "union": 351,
+          "named type or utility type": 332,
+          "typeof, keyof or indexed access": 155,
+          "function": 57,
+          "union with an object literal": 42,
+          "named types & object literal": 38,
+          "primitive or literal": 18,
+          "array or tuple": 12,
+          "intersection without an object literal": 7,
+          "other intersection with an object literal": 7,
+          "conditional": 4,
+          "other": 2,
+          "mapped": 1
+        },
+        "members": {
+          "newByClass": {
+            "function property": 1317,
+            "function property (optional)": 397,
+            "method": 302,
+            "property typed as a union with a function": 20,
+            "call signature": 18,
+            "method (optional)": 11,
+            "construct signature": 5,
+            "method (overloaded)": 2
+          },
+          "method": 308,
+          "functionProperty": 1371,
+          "methodShare": 18.3,
+          "methodSharePerRepo": 19.8,
+          "repos": 208,
+          "largestRepoShare": 5.8
+        }
+      },
+      "Codex": {
+        "rows": 2103,
+        "prs": 525,
+        "repos": 235,
+        "objectTypes": {
+          "interface": 281,
+          "objectLiteralAlias": 288,
+          "interfaceShare": 49.4,
+          "interfaceSharePerFile": 51.7,
+          "interfaceSharePerRepo": 57.5,
+          "repos": 109,
+          "largestRepoShare": 8.1,
+          "namedTypesAndObjectLiteral": 21
+        },
+        "otherNewAliases": {
+          "named type or utility type": 110,
+          "union": 84,
+          "union with an object literal": 26,
+          "typeof, keyof or indexed access": 24,
+          "named types & object literal": 21,
+          "function": 11,
+          "other": 6,
+          "primitive or literal": 4,
+          "intersection without an object literal": 3,
+          "array or tuple": 2,
+          "conditional": 1,
+          "mapped": 1
+        },
+        "members": {
+          "newByClass": {
+            "function property": 247,
+            "function property (optional)": 90,
+            "method": 79,
+            "property typed as a union with a function": 4
+          },
+          "method": 73,
+          "functionProperty": 226,
+          "methodShare": 24.4,
+          "methodSharePerRepo": 17.2,
+          "repos": 51,
+          "largestRepoShare": 11.7
+        }
+      },
+      "Copilot": {
+        "rows": 1887,
+        "prs": 549,
+        "repos": 256,
+        "objectTypes": {
+          "interface": 255,
+          "objectLiteralAlias": 52,
+          "interfaceShare": 83.1,
+          "interfaceSharePerFile": 77,
+          "interfaceSharePerRepo": 81.7,
+          "repos": 69,
+          "largestRepoShare": 12.7,
+          "namedTypesAndObjectLiteral": 3
+        },
+        "otherNewAliases": {
+          "named type or utility type": 60,
+          "union": 31,
+          "typeof, keyof or indexed access": 14,
+          "union with an object literal": 10,
+          "conditional": 7,
+          "function": 4,
+          "named types & object literal": 3,
+          "intersection without an object literal": 1
+        },
+        "members": {
+          "newByClass": {
+            "function property": 169,
+            "function property (optional)": 106,
+            "method": 51,
+            "property typed as a union with a function": 8,
+            "method (overloaded)": 2
+          },
+          "method": 53,
+          "functionProperty": 264,
+          "methodShare": 16.7,
+          "methodSharePerRepo": 21.3,
+          "repos": 38,
+          "largestRepoShare": 30.9
+        }
+      },
+      "Cursor": {
+        "rows": 1590,
+        "prs": 288,
+        "repos": 116,
+        "objectTypes": {
+          "interface": 263,
+          "objectLiteralAlias": 80,
+          "interfaceShare": 76.7,
+          "interfaceSharePerFile": 70.4,
+          "interfaceSharePerRepo": 70.6,
+          "repos": 45,
+          "largestRepoShare": 15.2,
+          "namedTypesAndObjectLiteral": 11
+        },
+        "otherNewAliases": {
+          "named type or utility type": 62,
+          "union": 50,
+          "typeof, keyof or indexed access": 15,
+          "named types & object literal": 11,
+          "union with an object literal": 9,
+          "intersection without an object literal": 4,
+          "other intersection with an object literal": 4,
+          "function": 2,
+          "conditional": 2,
+          "mapped": 1,
+          "array or tuple": 1
+        },
+        "members": {
+          "newByClass": {
+            "function property": 107,
+            "function property (optional)": 40,
+            "method": 30,
+            "property typed as a union with a function": 8,
+            "call signature": 2
+          },
+          "method": 30,
+          "functionProperty": 124,
+          "methodShare": 19.5,
+          "methodSharePerRepo": 3.6,
+          "repos": 22,
+          "largestRepoShare": 31.8
+        }
+      },
+      "Devin": {
+        "rows": 1197,
+        "prs": 205,
+        "repos": 48,
+        "objectTypes": {
+          "interface": 156,
+          "objectLiteralAlias": 46,
+          "interfaceShare": 77.2,
+          "interfaceSharePerFile": 71.8,
+          "interfaceSharePerRepo": 73.2,
+          "repos": 17,
+          "largestRepoShare": 51,
+          "namedTypesAndObjectLiteral": 6
+        },
+        "otherNewAliases": {
+          "named type or utility type": 125,
+          "typeof, keyof or indexed access": 33,
+          "union": 16,
+          "union with an object literal": 9,
+          "function": 6,
+          "named types & object literal": 6,
+          "primitive or literal": 5,
+          "array or tuple": 1
+        },
+        "members": {
+          "newByClass": {
+            "method": 169,
+            "function property": 86,
+            "function property (optional)": 14,
+            "property typed as a union with a function": 8,
+            "method (optional)": 2
+          },
+          "method": 171,
+          "functionProperty": 70,
+          "methodShare": 71,
+          "methodSharePerRepo": 21.1,
+          "repos": 12,
+          "largestRepoShare": 66.4
+        }
+      },
+      "Jules": {
+        "rows": 23,
+        "prs": 14,
+        "repos": 9,
+        "objectTypes": {
+          "interface": 2,
+          "objectLiteralAlias": 1,
+          "interfaceShare": 66.7,
+          "interfaceSharePerFile": 66.7,
+          "interfaceSharePerRepo": 50,
+          "repos": 2,
+          "largestRepoShare": 66.7,
+          "namedTypesAndObjectLiteral": 0
+        },
+        "otherNewAliases": {},
+        "members": {
+          "newByClass": {},
+          "method": 0,
+          "functionProperty": 0,
+          "methodShare": null,
+          "methodSharePerRepo": null,
+          "repos": 0,
+          "largestRepoShare": null
+        }
+      }
+    },
+    "followsLocalStyle": {
+      "definition": "existing = declarations (members) in the before text of the sampled patches: context and removed lines, plus the hunk headings; a scope has a clear convention when it has at least 2 existing interface or object-literal alias declarations (methods or function properties) and at least 80% are one kind; nearest = the file's convention when it has one, otherwise the repository's",
+      "objectTypes": {
+        "sameFile": {
+          "no existing declarations": {
+            "new": 3614,
+            "follows": 0,
+            "differs": 0,
+            "files": 1934,
+            "repos": 493,
+            "followShare": null
+          },
+          "interface": {
+            "new": 295,
+            "follows": 291,
+            "differs": 4,
+            "files": 155,
+            "repos": 107,
+            "followShare": 98.6
+          },
+          "one existing declaration": {
+            "new": 266,
+            "follows": 0,
+            "differs": 0,
+            "files": 186,
+            "repos": 136,
+            "followShare": null
+          },
+          "object literal": {
+            "new": 52,
+            "follows": 52,
+            "differs": 0,
+            "files": 33,
+            "repos": 26,
+            "followShare": 100
+          },
+          "mixed (no 80% majority)": {
+            "new": 18,
+            "follows": 0,
+            "differs": 0,
+            "files": 8,
+            "repos": 7,
+            "followShare": null
+          }
+        },
+        "sameRepository": {
+          "no existing declarations": {
+            "new": 345,
+            "follows": 0,
+            "differs": 0,
+            "files": 188,
+            "repos": 95,
+            "followShare": null
+          },
+          "interface": {
+            "new": 2873,
+            "follows": 2719,
+            "differs": 154,
+            "files": 1487,
+            "repos": 276,
+            "followShare": 94.6
+          },
+          "mixed (no 80% majority)": {
+            "new": 581,
+            "follows": 0,
+            "differs": 0,
+            "files": 359,
+            "repos": 91,
+            "followShare": null
+          },
+          "object literal": {
+            "new": 280,
+            "follows": 255,
+            "differs": 25,
+            "files": 190,
+            "repos": 47,
+            "followShare": 91.1
+          },
+          "one existing declaration": {
+            "new": 166,
+            "follows": 0,
+            "differs": 0,
+            "files": 92,
+            "repos": 52,
+            "followShare": null
+          }
+        },
+        "nearestClearConvention": {
+          "no existing declarations": {
+            "new": 345,
+            "follows": 0,
+            "differs": 0,
+            "files": 188,
+            "repos": 95,
+            "followShare": null
+          },
+          "interface": {
+            "new": 2906,
+            "follows": 2755,
+            "differs": 151,
+            "files": 1501,
+            "repos": 288,
+            "followShare": 94.8
+          },
+          "mixed (no 80% majority)": {
+            "new": 520,
+            "follows": 0,
+            "differs": 0,
+            "files": 328,
+            "repos": 90,
+            "followShare": null
+          },
+          "object literal": {
+            "new": 308,
+            "follows": 283,
+            "differs": 25,
+            "files": 207,
+            "repos": 60,
+            "followShare": 91.9
+          },
+          "one existing declaration": {
+            "new": 166,
+            "follows": 0,
+            "differs": 0,
+            "files": 92,
+            "repos": 52,
+            "followShare": null
+          }
+        },
+        "withClearConvention": {
+          "new": 3214,
+          "follows": 3038,
+          "followShare": 94.5,
+          "followSharePerRepo": 89.7,
+          "repos": 343
+        },
+        "byAgent": {
+          "Claude Code": {
+            "new": 2213,
+            "follows": 2123,
+            "followShare": 95.9,
+            "repos": 231
+          },
+          "Codex": {
+            "new": 387,
+            "follows": 330,
+            "followShare": 85.3,
+            "repos": 63
+          },
+          "Cursor": {
+            "new": 287,
+            "follows": 270,
+            "followShare": 94.1,
+            "repos": 26
+          },
+          "Devin": {
+            "new": 179,
+            "follows": 173,
+            "followShare": 96.6,
+            "repos": 13
+          },
+          "Copilot": {
+            "new": 145,
+            "follows": 140,
+            "followShare": 96.6,
+            "repos": 35
+          },
+          "Jules": {
+            "new": 3,
+            "follows": 2,
+            "followShare": 66.7,
+            "repos": 2
+          }
+        }
+      },
+      "members": {
+        "sameFile": {
+          "no existing declarations": {
+            "new": 2018,
+            "follows": 0,
+            "differs": 0,
+            "files": 727,
+            "repos": 256,
+            "followShare": null
+          },
+          "function property": {
+            "new": 461,
+            "follows": 461,
+            "differs": 0,
+            "files": 171,
+            "repos": 87,
+            "followShare": 100
+          },
+          "one existing declaration": {
+            "new": 136,
+            "follows": 0,
+            "differs": 0,
+            "files": 71,
+            "repos": 56,
+            "followShare": null
+          },
+          "method": {
+            "new": 75,
+            "follows": 68,
+            "differs": 7,
+            "files": 38,
+            "repos": 29,
+            "followShare": 90.7
+          }
+        },
+        "sameRepository": {
+          "mixed (no 80% majority)": {
+            "new": 318,
+            "follows": 0,
+            "differs": 0,
+            "files": 109,
+            "repos": 24,
+            "followShare": null
+          },
+          "function property": {
+            "new": 1650,
+            "follows": 1542,
+            "differs": 108,
+            "files": 616,
+            "repos": 132,
+            "followShare": 93.5
+          },
+          "method": {
+            "new": 194,
+            "follows": 143,
+            "differs": 51,
+            "files": 71,
+            "repos": 26,
+            "followShare": 73.7
+          },
+          "no existing declarations": {
+            "new": 335,
+            "follows": 0,
+            "differs": 0,
+            "files": 139,
+            "repos": 91,
+            "followShare": null
+          },
+          "one existing declaration": {
+            "new": 193,
+            "follows": 0,
+            "differs": 0,
+            "files": 72,
+            "repos": 35,
+            "followShare": null
+          }
+        },
+        "nearestClearConvention": {
+          "mixed (no 80% majority)": {
+            "new": 275,
+            "follows": 0,
+            "differs": 0,
+            "files": 90,
+            "repos": 20,
+            "followShare": null
+          },
+          "function property": {
+            "new": 1655,
+            "follows": 1559,
+            "differs": 96,
+            "files": 618,
+            "repos": 138,
+            "followShare": 94.2
+          },
+          "method": {
+            "new": 232,
+            "follows": 176,
+            "differs": 56,
+            "files": 88,
+            "repos": 37,
+            "followShare": 75.9
+          },
+          "no existing declarations": {
+            "new": 335,
+            "follows": 0,
+            "differs": 0,
+            "files": 139,
+            "repos": 91,
+            "followShare": null
+          },
+          "one existing declaration": {
+            "new": 193,
+            "follows": 0,
+            "differs": 0,
+            "files": 72,
+            "repos": 35,
+            "followShare": null
+          }
+        },
+        "withClearConvention": {
+          "new": 1887,
+          "follows": 1735,
+          "followShare": 91.9,
+          "followSharePerRepo": 92.3,
+          "repos": 167
+        },
+        "byAgent": {
+          "Claude Code": {
+            "new": 1313,
+            "follows": 1212,
+            "followShare": 92.3,
+            "repos": 121
+          },
+          "Copilot": {
+            "new": 219,
+            "follows": 218,
+            "followShare": 99.5,
+            "repos": 18
+          },
+          "Codex": {
+            "new": 204,
+            "follows": 173,
+            "followShare": 84.8,
+            "repos": 29
+          },
+          "Cursor": {
+            "new": 76,
+            "follows": 76,
+            "followShare": 100,
+            "repos": 12
+          },
+          "Devin": {
+            "new": 75,
+            "follows": 56,
+            "followShare": 74.7,
+            "repos": 7
+          }
+        }
+      }
+    }
+  },
+  "finalDiffCheck": {
+    "method": "PRs chosen by sha256('20261213:<pr id>') in the first 12% of the hash range; GET repos/<repo>/pulls/<number>/files through read-only gh, at most 5 pages of 100 files; a declaration counts as in the final diff when an added line of the same file declares the same name with the same keyword",
+    "checkedOn": [
+      "2026-12-13"
+    ],
+    "prsChecked": 217,
+    "prsWithErrors": 8,
+    "declarations": 903,
+    "verdicts": {
+      "added in the final diff": 673,
+      "not in a capped list": 101,
+      "file not in the final diff": 48,
+      "file in the final diff without a patch": 37,
+      "file in the final diff, declaration not added there": 23,
+      "no final-diff list": 21
+    },
+    "addedInFinalDiffShare": 74.5,
+    "addedInFinalDiffShareOfDecided": 90.5,
+    "interfaceShareAmongChecked": 85.9,
+    "interfaceShareInFinalDiff": 84.4,
+    "followsLocalStyleWithoutThePrsOwnDeclarations": {
+      "sameFile": {
+        "one existing declaration": {
+          "new": 46,
+          "follows": 0,
+          "differs": 0,
+          "files": 34,
+          "repos": 30,
+          "followShare": null
+        },
+        "no existing declarations": {
+          "new": 583,
+          "follows": 0,
+          "differs": 0,
+          "files": 330,
+          "repos": 126,
+          "followShare": null
+        },
+        "interface": {
+          "new": 41,
+          "follows": 41,
+          "differs": 0,
+          "files": 22,
+          "repos": 18,
+          "followShare": 100
+        },
+        "object literal": {
+          "new": 3,
+          "follows": 3,
+          "differs": 0,
+          "files": 3,
+          "repos": 3,
+          "followShare": 100
+        }
+      },
+      "sameRepository": {
+        "interface": {
+          "new": 406,
+          "follows": 381,
+          "differs": 25,
+          "files": 245,
+          "repos": 88,
+          "followShare": 93.8
+        },
+        "no existing declarations": {
+          "new": 82,
+          "follows": 0,
+          "differs": 0,
+          "files": 40,
+          "repos": 20,
+          "followShare": null
+        },
+        "object literal": {
+          "new": 42,
+          "follows": 42,
+          "differs": 0,
+          "files": 34,
+          "repos": 12,
+          "followShare": 100
+        },
+        "one existing declaration": {
+          "new": 25,
+          "follows": 0,
+          "differs": 0,
+          "files": 20,
+          "repos": 7,
+          "followShare": null
+        },
+        "mixed (no 80% majority)": {
+          "new": 118,
+          "follows": 0,
+          "differs": 0,
+          "files": 50,
+          "repos": 22,
+          "followShare": null
+        }
+      },
+      "nearestClearConvention": {
+        "interface": {
+          "new": 406,
+          "follows": 381,
+          "differs": 25,
+          "files": 245,
+          "repos": 88,
+          "followShare": 93.8
+        },
+        "no existing declarations": {
+          "new": 82,
+          "follows": 0,
+          "differs": 0,
+          "files": 40,
+          "repos": 20,
+          "followShare": null
+        },
+        "object literal": {
+          "new": 43,
+          "follows": 43,
+          "differs": 0,
+          "files": 35,
+          "repos": 13,
+          "followShare": 100
+        },
+        "one existing declaration": {
+          "new": 25,
+          "follows": 0,
+          "differs": 0,
+          "files": 20,
+          "repos": 7,
+          "followShare": null
+        },
+        "mixed (no 80% majority)": {
+          "new": 117,
+          "follows": 0,
+          "differs": 0,
+          "files": 49,
+          "repos": 22,
+          "followShare": null
+        }
+      },
+      "withClearConvention": {
+        "new": 449,
+        "follows": 424,
+        "followShare": 94.4,
+        "followSharePerRepo": 95.3,
+        "repos": 101
+      },
+      "byAgent": {
+        "Claude Code": {
+          "new": 326,
+          "follows": 313,
+          "followShare": 96,
+          "repos": 68
+        },
+        "Cursor": {
+          "new": 50,
+          "follows": 46,
+          "followShare": 92,
+          "repos": 8
+        },
+        "Codex": {
+          "new": 43,
+          "follows": 35,
+          "followShare": 81.4,
+          "repos": 17
+        },
+        "Copilot": {
+          "new": 17,
+          "follows": 17,
+          "followShare": 100,
+          "repos": 9
+        },
+        "Devin": {
+          "new": 13,
+          "follows": 13,
+          "followShare": 100,
+          "repos": 5
+        }
+      }
+    },
+    "byAgent": {
+      "Codex": {
+        "declarations": 58,
+        "addedInFinalDiff": 52,
+        "verdicts": {
+          "added in the final diff": 52,
+          "file not in the final diff": 4,
+          "no final-diff list": 1,
+          "file in the final diff, declaration not added there": 1
+        },
+        "repos": 23
+      },
+      "Claude Code": {
+        "declarations": 629,
+        "addedInFinalDiff": 511,
+        "verdicts": {
+          "added in the final diff": 511,
+          "not in a capped list": 45,
+          "file not in the final diff": 29,
+          "file in the final diff without a patch": 23,
+          "no final-diff list": 14,
+          "file in the final diff, declaration not added there": 7
+        },
+        "repos": 115
+      },
+      "Cursor": {
+        "declarations": 89,
+        "addedInFinalDiff": 63,
+        "verdicts": {
+          "added in the final diff": 63,
+          "file not in the final diff": 13,
+          "not in a capped list": 7,
+          "no final-diff list": 4,
+          "file in the final diff, declaration not added there": 2
+        },
+        "repos": 16
+      },
+      "Devin": {
+        "declarations": 64,
+        "addedInFinalDiff": 13,
+        "verdicts": {
+          "not in a capped list": 47,
+          "added in the final diff": 13,
+          "no final-diff list": 2,
+          "file not in the final diff": 2
+        },
+        "repos": 6
+      },
+      "Copilot": {
+        "declarations": 61,
+        "addedInFinalDiff": 34,
+        "verdicts": {
+          "added in the final diff": 34,
+          "file in the final diff without a patch": 14,
+          "file in the final diff, declaration not added there": 13
+        },
+        "repos": 16
+      },
+      "Jules": {
+        "declarations": 2,
+        "addedInFinalDiff": 0,
+        "verdicts": {
+          "not in a capped list": 2
+        },
+        "repos": 1
+      }
+    }
+  },
+  "declarationFiles": {
+    "rows": 380,
+    "repos": 142,
+    "newByKind": {
+      "interface": 234,
+      "union": 42,
+      "named type or utility type": 32,
+      "conditional": 29,
+      "object literal": 27,
+      "function": 17,
+      "typeof, keyof or indexed access": 13,
+      "intersection without an object literal": 8,
+      "named types & object literal": 4,
+      "mapped": 3,
+      "other": 2,
+      "primitive or literal": 2,
+      "union with an object literal": 2,
+      "array or tuple": 2
+    },
+    "interfaceShare": 89.7,
+    "members": {
+      "function property": 201,
+      "method": 109,
+      "function property (optional)": 75,
+      "method (overloaded)": 27,
+      "method (optional)": 10
+    },
+    "methodShare": 34.6
+  },
+  "attributedByAgent": {
+    "Codex": {
+      "rows": 3398,
+      "attributed": 190
+    },
+    "Cursor": {
+      "rows": 2251,
+      "attributed": 1547
+    },
+    "Devin": {
+      "rows": 1914,
+      "attributed": 1339
+    },
+    "Claude Code": {
+      "rows": 17177,
+      "attributed": 12122
+    },
+    "Copilot": {
+      "rows": 3159,
+      "attributed": 2096
+    },
+    "Jules": {
+      "rows": 56,
+      "attributed": 36
+    }
+  },
+  "generated": "2026-12-13",
+  "typescript": "6.0.3"
+}

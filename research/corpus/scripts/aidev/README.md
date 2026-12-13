@@ -30,3 +30,7 @@ python3 -I scripts/validate_lintfix_prs.py
 
 - **The Biome pull is incomplete:** the datasets-server stopped answering at 900 of 1,158 rows. So `classify2-full.json` includes a partial count of `biome-ignore` comments, and the post uses `summary-eslint-oxlint.json`, which leaves them out.
 - **The driver was edited after the run:** its last three steps were run by hand during the pull, and were added to `aidev_driver.sh` afterwards.
+
+## Type aliases and interfaces (`tvi_*.py`)
+
+For the type-vs-interface post, `tvi_pull.py` takes a seeded sha-window sample (seed `20261213`) of the TypeScript `pr_commit_details` rows whose patch mentions `interface ` or `type `, reusing `filenames_hf.py` for every request and `filenames_prs.py` (with `PR_SOURCES=tvi-sample.jsonl PR_OUT=tvi-prs.jsonl`) for the agent labels; `tvi_driver.sh` runs both. `research/corpus/scripts/tvi-aidev.cjs` parses each hunk with the TypeScript compiler API and writes `research/corpus/results/type-vs-interface/aidev/summary.json`. The optional `tvi_finaldiff.py` checks a hash-chosen subset of the PRs against their final diff with read-only `gh`. The pulled rows hold patch text and stay outside the repo.

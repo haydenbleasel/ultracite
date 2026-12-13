@@ -1,0 +1,14 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 3 issues in 1 file left for Claude Code.
+[?25hFixing components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts (3 issues) with Claude Code…
+  ✓ components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136:42  typescript/TS2345 — Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'.
+  ✓ components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137:45  typescript/TS2345 — Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'.
+  ✓ components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138:45  typescript/TS2345 — Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'.
+  Claude Code said:
+  … peScript treats an object `type` as fitting `Record<string, unknown>`, but not an `interface`. So passing `ComputeUsageChartDatum[]` to `getPeakChartValue`, which required `T extends Record<string, unknown>`, stopped type-checking on lines 136–138.
+  **Fix:** I changed the constraint to `T extends object`. The function only reads `point[dataKey]` and keeps the values that are numbers, so `T` never needed to be a string-keyed record. `dataKey: keyof T` still limits the key to real fields of the data type. Nothing changes at runtime, and the interfaces stay as they are.
+  I also checked the other callers in `ComputeAndDiskUsageCharts.utils.test.ts`, by reading the code only. An empty array, `Record<string, number>[]`, and `{ value: number }[]` should all still type-check with the new constraint.
+│
+└  Fixed 3 of 3 issues with Claude Code.
+

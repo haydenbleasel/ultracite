@@ -1,0 +1,11 @@
+import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+import playwright from "ultracite/oxlint/playwright";
+import react from "ultracite/oxlint/react";
+import storybook from "ultracite/oxlint/storybook";
+
+export default defineConfig({
+  env: core.env,
+  extends: [core, react, storybook, playwright],
+  ignorePatterns: core.ignorePatterns,
+});

@@ -1,0 +1,366 @@
+Finished in <time> on 8 files using <n> threads.
+
+  x eslint(no-redeclare): 'describe' is already defined.
+    ,-[stubs/externals.d.ts:10:16]
+  9 |   type StubObject = Record<string, StubValue>;
+ 10 |   export const describe: StubValue;
+    :                ^^^^|^^^
+    :                    `-- 'describe' is already defined.
+ 11 |   export type describe<_A = any, _B = any, _C = any, _D = any> = any;
+    :               ^^^^|^^^
+    :                   `-- It can not be redeclared here.
+ 12 |   export const expect: StubValue;
+    `----
+  help: Use a different variable name or remove the duplicate declaration.
+
+  x eslint(no-redeclare): 'expect' is already defined.
+    ,-[stubs/externals.d.ts:12:16]
+ 11 |   export type describe<_A = any, _B = any, _C = any, _D = any> = any;
+ 12 |   export const expect: StubValue;
+    :                ^^^|^^
+    :                   `-- 'expect' is already defined.
+ 13 |   export type expect<_A = any, _B = any, _C = any, _D = any> = any;
+    :               ^^^|^^
+    :                  `-- It can not be redeclared here.
+ 14 |   export const test: StubValue;
+    `----
+  help: Use a different variable name or remove the duplicate declaration.
+
+  x eslint(no-redeclare): 'test' is already defined.
+    ,-[stubs/externals.d.ts:14:16]
+ 13 |   export type expect<_A = any, _B = any, _C = any, _D = any> = any;
+ 14 |   export const test: StubValue;
+    :                ^^|^
+    :                  `-- 'test' is already defined.
+ 15 |   export type test<_A = any, _B = any, _C = any, _D = any> = any;
+    :               ^^|^
+    :                 `-- It can not be redeclared here.
+ 16 | }
+    `----
+  help: Use a different variable name or remove the duplicate declaration.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+   ,-[stubs/externals.d.ts:3:29]
+ 2 | declare module "vitest" {
+ 3 |   type StubArg = ((...args: any[]) => any) | {} | null | undefined;
+   :                             ^^^
+ 4 |   interface StubValue {
+   `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+   ,-[stubs/externals.d.ts:3:39]
+ 2 | declare module "vitest" {
+ 3 |   type StubArg = ((...args: any[]) => any) | {} | null | undefined;
+   :                                       ^^^
+ 4 |   interface StubValue {
+   `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(ban-types): Prefer explicitly define the object shape
+   ,-[stubs/externals.d.ts:3:46]
+ 2 | declare module "vitest" {
+ 3 |   type StubArg = ((...args: any[]) => any) | {} | null | undefined;
+   :                                              ^^
+ 4 |   interface StubValue {
+   `----
+  help: This type means "any non-nullish value", which is slightly better than 'unknown', but it's still a broad type
+
+  x typescript(no-empty-object-type): Do not use the empty object type literal.
+   ,-[stubs/externals.d.ts:3:46]
+ 2 | declare module "vitest" {
+ 3 |   type StubArg = ((...args: any[]) => any) | {} | null | undefined;
+   :                                              ^^
+ 4 |   interface StubValue {
+   `----
+  help: To avoid confusion around the {} type allowing any non-nullish value, this rule bans usage of the {} type.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+   ,-[stubs/externals.d.ts:5:15]
+ 4 |   interface StubValue {
+ 5 |     new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;
+   :               ^^^
+ 6 |     <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;
+   `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+   ,-[stubs/externals.d.ts:5:25]
+ 4 |   interface StubValue {
+ 5 |     new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;
+   :                         ^^^
+ 6 |     <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;
+   `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+   ,-[stubs/externals.d.ts:5:35]
+ 4 |   interface StubValue {
+ 5 |     new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;
+   :                                   ^^^
+ 6 |     <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;
+   `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+   ,-[stubs/externals.d.ts:5:45]
+ 4 |   interface StubValue {
+ 5 |     new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;
+   :                                             ^^^
+ 6 |     <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;
+   `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+   ,-[stubs/externals.d.ts:5:71]
+ 4 |   interface StubValue {
+ 5 |     new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;
+   :                                                                       ^^^
+ 6 |     <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;
+   `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+   ,-[stubs/externals.d.ts:6:11]
+ 5 |     new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;
+ 6 |     <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;
+   :           ^^^
+ 7 |     [key: string]: any;
+   `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+   ,-[stubs/externals.d.ts:6:21]
+ 5 |     new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;
+ 6 |     <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;
+   :                     ^^^
+ 7 |     [key: string]: any;
+   `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+   ,-[stubs/externals.d.ts:6:31]
+ 5 |     new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;
+ 6 |     <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;
+   :                               ^^^
+ 7 |     [key: string]: any;
+   `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+   ,-[stubs/externals.d.ts:6:41]
+ 5 |     new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;
+ 6 |     <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;
+   :                                         ^^^
+ 7 |     [key: string]: any;
+   `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+   ,-[stubs/externals.d.ts:6:67]
+ 5 |     new <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;
+ 6 |     <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;
+   :                                                                   ^^^
+ 7 |     [key: string]: any;
+   `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+   ,-[stubs/externals.d.ts:7:20]
+ 6 |     <_A = any, _B = any, _C = any, _D = any>(...args: StubArg[]): any;
+ 7 |     [key: string]: any;
+   :                    ^^^
+ 8 |   }
+   `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/externals.d.ts:11:29]
+ 10 |   export const describe: StubValue;
+ 11 |   export type describe<_A = any, _B = any, _C = any, _D = any> = any;
+    :                             ^^^
+ 12 |   export const expect: StubValue;
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/externals.d.ts:11:39]
+ 10 |   export const describe: StubValue;
+ 11 |   export type describe<_A = any, _B = any, _C = any, _D = any> = any;
+    :                                       ^^^
+ 12 |   export const expect: StubValue;
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/externals.d.ts:11:49]
+ 10 |   export const describe: StubValue;
+ 11 |   export type describe<_A = any, _B = any, _C = any, _D = any> = any;
+    :                                                 ^^^
+ 12 |   export const expect: StubValue;
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/externals.d.ts:11:59]
+ 10 |   export const describe: StubValue;
+ 11 |   export type describe<_A = any, _B = any, _C = any, _D = any> = any;
+    :                                                           ^^^
+ 12 |   export const expect: StubValue;
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/externals.d.ts:11:66]
+ 10 |   export const describe: StubValue;
+ 11 |   export type describe<_A = any, _B = any, _C = any, _D = any> = any;
+    :                                                                  ^^^
+ 12 |   export const expect: StubValue;
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/externals.d.ts:13:27]
+ 12 |   export const expect: StubValue;
+ 13 |   export type expect<_A = any, _B = any, _C = any, _D = any> = any;
+    :                           ^^^
+ 14 |   export const test: StubValue;
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/externals.d.ts:13:37]
+ 12 |   export const expect: StubValue;
+ 13 |   export type expect<_A = any, _B = any, _C = any, _D = any> = any;
+    :                                     ^^^
+ 14 |   export const test: StubValue;
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/externals.d.ts:13:47]
+ 12 |   export const expect: StubValue;
+ 13 |   export type expect<_A = any, _B = any, _C = any, _D = any> = any;
+    :                                               ^^^
+ 14 |   export const test: StubValue;
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/externals.d.ts:13:57]
+ 12 |   export const expect: StubValue;
+ 13 |   export type expect<_A = any, _B = any, _C = any, _D = any> = any;
+    :                                                         ^^^
+ 14 |   export const test: StubValue;
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/externals.d.ts:13:64]
+ 12 |   export const expect: StubValue;
+ 13 |   export type expect<_A = any, _B = any, _C = any, _D = any> = any;
+    :                                                                ^^^
+ 14 |   export const test: StubValue;
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/externals.d.ts:15:25]
+ 14 |   export const test: StubValue;
+ 15 |   export type test<_A = any, _B = any, _C = any, _D = any> = any;
+    :                         ^^^
+ 16 | }
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/externals.d.ts:15:35]
+ 14 |   export const test: StubValue;
+ 15 |   export type test<_A = any, _B = any, _C = any, _D = any> = any;
+    :                                   ^^^
+ 16 | }
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/externals.d.ts:15:45]
+ 14 |   export const test: StubValue;
+ 15 |   export type test<_A = any, _B = any, _C = any, _D = any> = any;
+    :                                             ^^^
+ 16 | }
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/externals.d.ts:15:55]
+ 14 |   export const test: StubValue;
+ 15 |   export type test<_A = any, _B = any, _C = any, _D = any> = any;
+    :                                                       ^^^
+ 16 | }
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/externals.d.ts:15:62]
+ 14 |   export const test: StubValue;
+ 15 |   export type test<_A = any, _B = any, _C = any, _D = any> = any;
+    :                                                              ^^^
+ 16 | }
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x unicorn(filename-case): Filename should be in kebab-case
+   ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:1:1]
+ 1 | // Copied whole from supabase/supabase apps/studio/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts at commit 09f80f528ec47569841408a81668dff90525c48a
+   : ^
+ 2 | // (Apache-2.0; LICENSE in this folder): https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts#L1
+   `----
+  help: Rename the file to 'compute-and-disk-usage-charts.utils.ts'
+
+  x typescript(no-inferrable-types): Type can be trivially inferred from the initializer
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:134:16]
+ 133 |   data: ComputeUsageChartDatum[],
+ 134 |   includeDiskIo: boolean = true
+     :                ^^^^^^^^^
+ 135 | ) => {
+     `----
+  help: Remove the type annotation
+
+  x eslint(no-inline-comments): Unexpected comment inline with code
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:185:37]
+ 184 |             values: {
+ 185 |               max_cpu_usage: "120", // over 100 -> clamped
+     :                                     ^^^^^^^^^^^^^^^^^^^^^^
+ 186 |               ram_usage: "-5", // under 0 -> clamped
+     `----
+  help: Move the comment to a separate line
+
+  x eslint(no-inline-comments): Unexpected comment inline with code
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:186:32]
+ 185 |               max_cpu_usage: "120", // over 100 -> clamped
+ 186 |               ram_usage: "-5", // under 0 -> clamped
+     :                                ^^^^^^^^^^^^^^^^^^^^^
+ 187 |               disk_io_consumption: "33",
+     `----
+  help: Move the comment to a separate line
+
+  x eslint(no-inline-comments): Unexpected comment inline with code
+     ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:305:29]
+ 304 |         peakComputeUsage: 92,
+ 305 |         status: "negative", // memory peak of 92 is critical
+     :                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 306 |       });
+     `----
+  help: Move the comment to a separate line
+
+  x unicorn(filename-case): Filename should be in kebab-case
+   ,-[components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts:1:1]
+ 1 | // Copied whole from supabase/supabase apps/studio/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts at commit 09f80f528ec47569841408a81668dff90525c48a
+   : ^
+ 2 | // (Apache-2.0; LICENSE in this folder): https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.test.ts#L1
+   `----
+  help: Rename the file to 'compute-and-disk-usage-charts.utils.test.ts'
+
+Found 0 warnings and 39 errors.
+Finished in <time> on 6 files with 419 rules using <n> threads.
+

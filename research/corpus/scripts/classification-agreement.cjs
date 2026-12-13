@@ -55,8 +55,15 @@ const subset = () => {
 const print = () => {
   const picked = subset();
   for (const [kind, ids] of Object.entries(picked)) {
+    // The escape-hatch worksheets live in out/escape-hatches/; other topics keep theirs in
+    // out/<topic>/.
     const sheet = readFileSync(
-      join(HERE, "out", "escape-hatches", `worksheet-${kind}.md`),
+      join(
+        HERE,
+        "out",
+        TOPIC === "type-escape-hatches" ? "escape-hatches" : TOPIC,
+        `worksheet-${kind}.md`
+      ),
       "utf8"
     );
     const blocks = sheet.split(/\n(?=### )/);
@@ -92,9 +99,22 @@ const compute = () => {
       .filter((id) => data.secondRater[id])
       .map((id) => [first.get(id), data.secondRater[id].category]);
     // The coarse split the write-up relies on: for `any`, "convenience" vs a reason; for `!`,
-    // "unguarded" vs backed by something.
-    const coarse = (c) =>
-      c === (kind === "any" ? "convenience" : "unguarded") ? c : "has a reason";
+    // "unguarded" vs backed by something. The type definition topic's kinds have their own: for
+    // `method`, a hole in the types (real or latent) vs not; for `index`, widening the consumer vs
+    // anything else.
+    const COARSE = {
+      index: (c) => (c === "widen-consumer" ? c : "other repair"),
+      method: (c) =>
+        c === "real-unsoundness" || c === "latent-unsoundness"
+          ? "unsound"
+          : "not unsound",
+    };
+    const coarse =
+      COARSE[kind] ??
+      ((c) =>
+        c === (kind === "any" ? "convenience" : "unguarded")
+          ? c
+          : "has a reason");
     const coarsePairs = pairs.map(([a, b]) => [coarse(a), coarse(b)]);
     agreement[kind] = {
       coarse: {

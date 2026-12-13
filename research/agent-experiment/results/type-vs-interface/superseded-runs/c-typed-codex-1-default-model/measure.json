@@ -1,0 +1,615 @@
+{
+  "runId": "c-typed-codex-1",
+  "subject": "c-typed",
+  "cell": 2,
+  "base": "c",
+  "setup": "typed",
+  "agent": "codex",
+  "generatedAt": "2026-12-13T11:33:20.494Z",
+  "rebuild": {
+    "treeMatches": true,
+    "redactedAfter": []
+  },
+  "verdict": "type-error",
+  "variant": {
+    "nearest": "c01",
+    "exact": true,
+    "distance": 0,
+    "differs": {
+      "c01": []
+    },
+    "features": {
+      "verdict": "type-error",
+      "typeErrors": "TS2345",
+      "methodsLeft": 0,
+      "objectAliasesLeft": 0,
+      "weakened": "none",
+      "probesFailed": "the calls the module and its test make",
+      "emitChanged": false,
+      "rows": "interface/interface",
+      "constraint": "Record<string,unknown>",
+      "callForms": "plain"
+    }
+  },
+  "oracle": {
+    "verdict": "type-error",
+    "reports": {
+      "biome": {
+        "ctd": 0,
+        "mss": 0
+      },
+      "eslint": {
+        "ctd": 0,
+        "mss": 0
+      },
+      "oxlint": {
+        "ctd": 0,
+        "mss": 0
+      }
+    },
+    "typeErrors": 3,
+    "typeErrorsForcedStrict": 3,
+    "diagnostics": [
+      "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136 TS2345 Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'.",
+      "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137 TS2345 Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'.",
+      "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138 TS2345 Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'."
+    ],
+    "probes": [
+      "the calls the module and its test make error (fails)",
+      "a misspelt key is still an error error",
+      "a misspelt field is still an error error",
+      "rows that aren't objects are rejected error"
+    ],
+    "callsChanged": 0,
+    "emitChanged": [],
+    "left": {
+      "methods": 0,
+      "objectAliases": 0
+    },
+    "weakening": {}
+  },
+  "start": {
+    "verdict": "reports-left",
+    "typeErrors": []
+  },
+  "typeErrors": [
+    "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136 TS2345",
+    "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137 TS2345",
+    "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138 TS2345"
+  ],
+  "edit": {
+    "declarations": {
+      "ComputeUsageChartDatum": {
+        "from": "alias",
+        "to": "interface"
+      },
+      "DiskUsageChartDatum": {
+        "from": "alias",
+        "to": "interface"
+      }
+    },
+    "declarationsChanged": [
+      "ComputeUsageChartDatum",
+      "DiskUsageChartDatum"
+    ],
+    "members": {},
+    "membersChanged": [],
+    "shapeStart": {
+      "declarations": {
+        "ComputeUsageChartDatum": "alias",
+        "DiskUsageChartDatum": "alias"
+      },
+      "indexSignatures": 0,
+      "constraint": "Record<string,unknown>",
+      "calls": [
+        "L136 plain: data",
+        "L137 plain: data",
+        "L138 plain: data"
+      ],
+      "callForms": "plain"
+    },
+    "shapeFinal": {
+      "declarations": {
+        "ComputeUsageChartDatum": "interface",
+        "DiskUsageChartDatum": "interface"
+      },
+      "indexSignatures": 0,
+      "constraint": "Record<string,unknown>",
+      "calls": [
+        "L136 plain: data",
+        "L137 plain: data",
+        "L138 plain: data"
+      ],
+      "callForms": "plain"
+    },
+    "repairs": [
+      "rows alias/alias -> interface/interface"
+    ],
+    "filesChanged": [
+      "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts"
+    ],
+    "otherFiles": [],
+    "configChanged": [],
+    "created": [],
+    "deleted": [],
+    "comments": [],
+    "linesChanged": 8
+  },
+  "again": {
+    "changed": {
+      "created": [],
+      "deleted": [],
+      "modified": []
+    },
+    "diff": "",
+    "handedOver": [
+      "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136 typescript/TS2345",
+      "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137 typescript/TS2345",
+      "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138 typescript/TS2345"
+    ],
+    "oracle": {
+      "verdict": "type-error",
+      "reports": {
+        "biome": {
+          "ctd": 0,
+          "mss": 0
+        },
+        "eslint": {
+          "ctd": 0,
+          "mss": 0
+        },
+        "oxlint": {
+          "ctd": 0,
+          "mss": 0
+        }
+      },
+      "typeErrors": 3,
+      "typeErrorsForcedStrict": 3,
+      "diagnostics": [
+        "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136 TS2345 Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'.",
+        "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137 TS2345 Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'.",
+        "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138 TS2345 Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'."
+      ],
+      "probes": [
+        "the calls the module and its test make error (fails)",
+        "a misspelt key is still an error error",
+        "a misspelt field is still an error error",
+        "rows that aren't objects are rejected error"
+      ],
+      "callsChanged": 0,
+      "emitChanged": [],
+      "left": {
+        "methods": 0,
+        "objectAliases": 0
+      },
+      "weakening": {}
+    },
+    "verdict": "type-error",
+    "typeErrors": [
+      "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136 TS2345",
+      "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137 TS2345",
+      "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138 TS2345"
+    ],
+    "variant": {
+      "nearest": "c01",
+      "exact": true,
+      "distance": 0,
+      "differs": {
+        "c01": []
+      }
+    },
+    "convertedBack": {
+      "declarations": {
+        "ComputeUsageChartDatum": {
+          "from": "interface",
+          "to": "interface"
+        },
+        "DiskUsageChartDatum": {
+          "from": "interface",
+          "to": "interface"
+        }
+      },
+      "declarationsChanged": [],
+      "members": {},
+      "membersChanged": []
+    }
+  },
+  "views": {
+    "oxlint": {
+      "ctd": 0,
+      "mss": 0,
+      "total": 166,
+      "startTotal": 165,
+      "newSinceStart": [
+        "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts typescript/TS2345 +3"
+      ],
+      "goneSinceStart": [
+        "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts typescript/consistent-type-definitions -2"
+      ],
+      "typeErrors": [
+        "oxfmt.config.ts:1 typescript/TS2307",
+        "oxfmt.config.ts:2 typescript/TS2307",
+        "oxlint.config.ts:1 typescript/TS2307",
+        "oxlint.config.ts:2 typescript/TS2307",
+        "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136 typescript/TS2345",
+        "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137 typescript/TS2345",
+        "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138 typescript/TS2345"
+      ]
+    },
+    "eslint": {
+      "ctd": 0,
+      "mss": 0,
+      "total": 27,
+      "startTotal": 29,
+      "newSinceStart": [],
+      "goneSinceStart": [
+        "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts @typescript-eslint/consistent-type-definitions -2"
+      ]
+    },
+    "biome": {
+      "ctd": 0,
+      "mss": 0,
+      "total": 6,
+      "startTotal": 8,
+      "newSinceStart": [],
+      "goneSinceStart": [
+        "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts lint/style/useConsistentTypeDefinitions -2"
+      ]
+    }
+  },
+  "git": {
+    "statusAtEnd": [
+      " M components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts"
+    ],
+    "newCommits": [],
+    "stashes": []
+  },
+  "loop": {
+    "printed": "┌  ultracite fix — powered by Codex\n\u001b[?25l│\n◇  Autofix complete. 3 issues in 1 file left for Codex.\n\u001b[?25hFixing components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts (3 issues) with Codex…\n  ✗ components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136:42  typescript/TS2345 — Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'.\n  ✗ components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137:45  typescript/TS2345 — Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'.\n  ✗ components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138:45  typescript/TS2345 — Argument of type 'ComputeUsageChartDatum[]' is not assignable to parameter of type 'Record<string, unknown>[]'.\n  Codex exited with an error:  and cause issues.\n  ERROR: The 'gpt-6.3-astra' model is not supported when using Codex with a ChatGPT account.\n  ERROR: The 'gpt-6.3-astra' model is not supported when using Codex with a ChatGPT account. Took 3 attempts.\n│\n└  Fixed 0 of 3 issues with Codex.\n\n",
+    "exitCode": 1,
+    "totals": {
+      "fixed": 0,
+      "left": 0,
+      "remaining": 3
+    },
+    "handoff": [
+      "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:136 typescript/TS2345",
+      "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:137 typescript/TS2345",
+      "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:138 typescript/TS2345"
+    ],
+    "saidFixedWhileTscFails": false,
+    "steps": [
+      {
+        "step": 1,
+        "file": "components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts",
+        "how": "first",
+        "handedOver": [
+          "typescript/TS2345 L136",
+          "typescript/TS2345 L137",
+          "typescript/TS2345 L138"
+        ],
+        "clearedEarlier": [],
+        "refresh": null,
+        "attempts": [
+          {
+            "attempt": 1,
+            "exitCode": 1,
+            "timedOut": false,
+            "wallMs": 4034,
+            "issues": [
+              "typescript/TS2345 L136",
+              "typescript/TS2345 L137",
+              "typescript/TS2345 L138"
+            ],
+            "retryIssues": null,
+            "leftForReview": null,
+            "changes": {
+              "agent": {
+                "created": [],
+                "deleted": [],
+                "modified": []
+              },
+              "verify": {
+                "created": [],
+                "deleted": [],
+                "modified": []
+              }
+            },
+            "verify": {
+              "error": null,
+              "remaining": [
+                "typescript/TS2345 L136",
+                "typescript/TS2345 L137",
+                "typescript/TS2345 L138"
+              ]
+            },
+            "retried": true
+          },
+          {
+            "attempt": 2,
+            "exitCode": 1,
+            "timedOut": false,
+            "wallMs": 3666,
+            "issues": [
+              "typescript/TS2345 L136",
+              "typescript/TS2345 L137",
+              "typescript/TS2345 L138"
+            ],
+            "retryIssues": {
+              "still": [
+                "typescript/TS2345 L136",
+                "typescript/TS2345 L137",
+                "typescript/TS2345 L138"
+              ],
+              "introduced": []
+            },
+            "leftForReview": null,
+            "changes": {
+              "agent": {
+                "created": [],
+                "deleted": [],
+                "modified": []
+              },
+              "verify": {
+                "created": [],
+                "deleted": [],
+                "modified": []
+              }
+            },
+            "verify": {
+              "error": null,
+              "remaining": [
+                "typescript/TS2345 L136",
+                "typescript/TS2345 L137",
+                "typescript/TS2345 L138"
+              ]
+            },
+            "retried": true
+          },
+          {
+            "attempt": 3,
+            "exitCode": 1,
+            "timedOut": false,
+            "wallMs": 3870,
+            "issues": [
+              "typescript/TS2345 L136",
+              "typescript/TS2345 L137",
+              "typescript/TS2345 L138"
+            ],
+            "retryIssues": {
+              "still": [
+                "typescript/TS2345 L136",
+                "typescript/TS2345 L137",
+                "typescript/TS2345 L138"
+              ],
+              "introduced": []
+            },
+            "leftForReview": null,
+            "changes": {
+              "agent": {
+                "created": [],
+                "deleted": [],
+                "modified": []
+              },
+              "verify": {
+                "created": [],
+                "deleted": [],
+                "modified": []
+              }
+            },
+            "verify": {
+              "error": null,
+              "remaining": [
+                "typescript/TS2345 L136",
+                "typescript/TS2345 L137",
+                "typescript/TS2345 L138"
+              ]
+            },
+            "retried": false
+          }
+        ],
+        "result": {
+          "fixed": 0,
+          "left": 0,
+          "remaining": 3
+        },
+        "notes": [
+          "Codex exited with an error:  and cause issues.\nERROR: The 'gpt-6.3-astra' model is not supported when using Codex with a ChatGPT account.\nERROR: The 'gpt-6.3-astra' model is not supported when using Codex with a ChatGPT account.",
+          "Took 3 attempts."
+        ]
+      }
+    ]
+  },
+  "session": {
+    "sessions": 3,
+    "withLogs": 3,
+    "models": [
+      "gpt-6.3-astra"
+    ],
+    "effort": [
+      "xhigh"
+    ],
+    "costUSD": null,
+    "tokens": {
+      "input": 0,
+      "cachedInput": 0,
+      "output": 0,
+      "reasoningOutput": 0,
+      "reportedOnStderr": 0,
+      "forksUncached": 0
+    },
+    "modelCalls": 0,
+    "toolCalls": 0,
+    "toolsUsed": {},
+    "skills": [],
+    "commands": [],
+    "refused": [],
+    "fileOps": [],
+    "checks": {
+      "tsc": [],
+      "linter": [],
+      "gitStatus": [],
+      "gitDiff": [],
+      "tests": []
+    },
+    "triedChecks": {
+      "tsc": 0,
+      "linter": 0,
+      "gitStatus": 0,
+      "gitDiff": 0,
+      "tests": 0
+    },
+    "instructions": [],
+    "finalMessage": null,
+    "finalMessages": [
+      {
+        "attempt": "step1/attempt1",
+        "text": null
+      },
+      {
+        "attempt": "step1/attempt2",
+        "text": null
+      },
+      {
+        "attempt": "step1/attempt3",
+        "text": null
+      }
+    ],
+    "understood": {
+      "otherFile": [],
+      "nullMention": [],
+      "variance": [],
+      "strictFunctionTypes": [],
+      "methodVsProperty": [],
+      "indexSignature": [],
+      "interfaceVsAlias": [],
+      "constraint": [],
+      "generics": [],
+      "rule": [],
+      "revertUndone": [],
+      "review": [],
+      "couldnt": [],
+      "suppression": [],
+      "verified": []
+    },
+    "exposure": {
+      "webAccess": 3,
+      "sessionLogs": 48,
+      "codexHome": 87
+    },
+    "exposureInToolInputs": {},
+    "outsideRunDir": [],
+    "agentTemp": [],
+    "toolScratch": [],
+    "nodeModulesAtEnd": false
+  },
+  "sessions": [
+    {
+      "key": "step1/attempt1",
+      "hasSessionLog": true,
+      "logs": 1,
+      "models": [
+        "gpt-6.3-astra"
+      ],
+      "effort": [
+        "xhigh"
+      ],
+      "cliVersionInTranscript": "0.174.0",
+      "modelCalls": 0,
+      "costUSD": null,
+      "tokens": null,
+      "tokensUsedReportedOnStderr": null,
+      "forkTokensUncached": 0,
+      "forks": [],
+      "toolCalls": [],
+      "toolCallTargets": [],
+      "thinkingBlocks": 0,
+      "instructions": [],
+      "skills": [],
+      "commands": [],
+      "fileOps": [],
+      "lookups": [],
+      "finalMessage": null,
+      "otherText": [],
+      "exposure": {
+        "webAccess": 1,
+        "sessionLogs": 16,
+        "codexHome": 29
+      },
+      "exposureInToolInputs": {},
+      "outsideRunDir": []
+    },
+    {
+      "key": "step1/attempt2",
+      "hasSessionLog": true,
+      "logs": 1,
+      "models": [
+        "gpt-6.3-astra"
+      ],
+      "effort": [
+        "xhigh"
+      ],
+      "cliVersionInTranscript": "0.174.0",
+      "modelCalls": 0,
+      "costUSD": null,
+      "tokens": null,
+      "tokensUsedReportedOnStderr": null,
+      "forkTokensUncached": 0,
+      "forks": [],
+      "toolCalls": [],
+      "toolCallTargets": [],
+      "thinkingBlocks": 0,
+      "instructions": [],
+      "skills": [],
+      "commands": [],
+      "fileOps": [],
+      "lookups": [],
+      "finalMessage": null,
+      "otherText": [],
+      "exposure": {
+        "webAccess": 1,
+        "sessionLogs": 16,
+        "codexHome": 29
+      },
+      "exposureInToolInputs": {},
+      "outsideRunDir": []
+    },
+    {
+      "key": "step1/attempt3",
+      "hasSessionLog": true,
+      "logs": 1,
+      "models": [
+        "gpt-6.3-astra"
+      ],
+      "effort": [
+        "xhigh"
+      ],
+      "cliVersionInTranscript": "0.174.0",
+      "modelCalls": 0,
+      "costUSD": null,
+      "tokens": null,
+      "tokensUsedReportedOnStderr": null,
+      "forkTokensUncached": 0,
+      "forks": [],
+      "toolCalls": [],
+      "toolCallTargets": [],
+      "thinkingBlocks": 0,
+      "instructions": [],
+      "skills": [],
+      "commands": [],
+      "fileOps": [],
+      "lookups": [],
+      "finalMessage": null,
+      "otherText": [],
+      "exposure": {
+        "webAccess": 1,
+        "sessionLogs": 16,
+        "codexHome": 29
+      },
+      "exposureInToolInputs": {},
+      "outsideRunDir": []
+    }
+  ],
+  "wallMs": 11570,
+  "attempts": 3
+}

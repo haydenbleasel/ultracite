@@ -1,0 +1,29 @@
+--- a/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts
++++ b/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts
+@@ -6,14 +6,14 @@
+ 
+ export type UsageMetricStatus = "default" | "warning" | "negative";
+ 
+-export type ComputeUsageChartDatum = {
++export interface ComputeUsageChartDatum {
+   timestamp: string;
+   maxCpuUsage: number;
+   ramUsage: number;
+   diskIoConsumption: number;
+-};
++}
+ 
+-export type DiskUsageChartDatum = {
++export interface DiskUsageChartDatum {
+   timestamp: string;
+   databaseBytes: number;
+   walBytes: number;
+@@ -22,7 +22,7 @@
+   databaseUsagePercent: number;
+   walUsagePercent: number;
+   systemUsagePercent: number;
+-};
++}
+ 
+ /** Coerces an API value (string | number | undefined) into a finite number, defaulting to 0. */
+ export const toNumber = (value: string | number | undefined) => {

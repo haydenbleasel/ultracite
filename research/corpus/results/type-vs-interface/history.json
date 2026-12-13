@@ -1,0 +1,2129 @@
+{
+  "bulkThreshold": 10,
+  "generatedAt": "2026-12-13",
+  "repos": {
+    "zod": {
+      "adoption": [],
+      "churn": {
+        "all": {
+          "aliasToInterface": 1,
+          "commits": 1062,
+          "interfaceToAlias": 0,
+          "methodToProperty": 0,
+          "newInterfaces": 1971,
+          "newObjectAliases": 438,
+          "propertyToMethod": 0,
+          "newInterfaceShare": 0.8181818181818182
+        },
+        "bulk": [],
+        "byYear": {
+          "2020": {
+            "aliasToInterface": 0,
+            "commits": 118,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 53,
+            "newObjectAliases": 57,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.4818181818181818
+          },
+          "2021": {
+            "aliasToInterface": 0,
+            "commits": 96,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 35,
+            "newObjectAliases": 30,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.5384615384615384
+          },
+          "2022": {
+            "aliasToInterface": 0,
+            "commits": 110,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 9,
+            "newObjectAliases": 11,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.45
+          },
+          "2023": {
+            "aliasToInterface": 0,
+            "commits": 85,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 1,
+            "newObjectAliases": 8,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.1111111111111111
+          },
+          "2024": {
+            "aliasToInterface": 1,
+            "commits": 70,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 6,
+            "newObjectAliases": 9,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.4
+          },
+          "2025": {
+            "aliasToInterface": 0,
+            "commits": 308,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 1813,
+            "newObjectAliases": 296,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.8596491228070176
+          },
+          "2026": {
+            "aliasToInterface": 0,
+            "commits": 275,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 54,
+            "newObjectAliases": 27,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.6666666666666666
+          }
+        },
+        "first": "2020-03-14",
+        "singles": [
+          {
+            "counts": {
+              "aliasToInterface": 1,
+              "interfaceToAlias": 0,
+              "methodToProperty": 0,
+              "newInterfaces": 0,
+              "newObjectAliases": 0,
+              "propertyToMethod": 0
+            },
+            "date": "2024-05-08",
+            "hash": "eda7df314399929f7ed737423868a5a0780cd944",
+            "subject": "Change RefinementCtx to interface"
+          }
+        ],
+        "singlesCount": 1,
+        "window": {
+          "aliasToInterface": 1,
+          "commits": 653,
+          "interfaceToAlias": 0,
+          "methodToProperty": 0,
+          "newInterfaces": 1873,
+          "newObjectAliases": 332,
+          "propertyToMethod": 0,
+          "newInterfaceShare": 0.8494331065759637
+        }
+      },
+      "keywordCommits": [
+        {
+          "body": "A trait's members were installed from inside its per-instance initializer, by one of two installers, each handed a sentinel key naming a member of the group it was about to install:\n\n```ts\n_installLazyMethods(inst, \"check\", _zodTypeMethods);\n_installLazyProps(inst, \"parse\", _zodTypeParseProps);\n```\n\nThe work is per prototype, but the initializer runs per instance, so every construction re-asked a question whose answer could not change. The tables floated at module scope, reachable only through those two calls. And the split between the two was not a real distinction.\n\n`$constructor` takes the members instead, written the way they read on the instance:\n\n```ts\nexport const ZodString: core.$constructor<ZodString> = core.$constructor<ZodString>(\n  \"ZodString\",\n  (inst, def) => {\n    core.$ZodString.init(inst, def);\n    _ZodString.init(inst, def);\n  },\n  {\n    email(params) {\n      return this.check(core._email(ZodEmail, params));\n    },\n    // ...\n  }\n);\n```\n\nIt installs them once on every prototype that composes the trait. Composition still flattens through `init`, so a trait's members reach every prototype below it without being re-listed anywhere — there is no parent list to keep in sync. The sentinels are gone; idempotence is a set of the prototypes already done.\n\nTwo forms remain and both are ordinary JavaScript, meaning what they already mean. A **method** materializes bound to the instance on first read and caches as an own property — binding is what keeps `const opt = schema.optional; opt()` working, which `detached-methods.test.ts` pins across about thirty members. A **getter** installs as written and stays live, which `description` needs to read through to the registry on every access.\n\n`ProtoOf<T>` is a partial view of the trait's own interface with `this` typed as the instance. Passing it directly is what lets every table stay plain, with no `satisfies` and no `this` parameter: the literal gets its contextual type, `ThisType<T>` included, before any member i",
+          "date": "2026-08-28",
+          "hash": "773a48676ede1a2144d4f2e60892e6c0cd6625a7",
+          "matched": "method shorthand",
+          "subject": "refactor(v4): declare a trait's members on $constructor (#6478)",
+          "url": "https://github.com/colinhacks/zod/commit/773a48676ede1a2144d4f2e60892e6c0cd6625a7"
+        },
+        {
+          "body": "* fix: preserve symbol-keyed properties in object schema output (#2734)\n\n* style: single-line fastpass condition\n\n* feat(v4): support declared symbol keys in z.object()\n\nReworks the approach so the feature costs string-only objects nothing.\n\nThe original change scanned every parsed input with getOwnPropertySymbols\ninside handleCatchall. That is the expensive half: it runs on every parse\nof every strict/loose/catchall object, symbols present or not, and measured\n+16-44% on z.strictObject depending on shape size. It also served only\n*undeclared* symbols, which is not what #2734 asks for — both reporters\nthere declare the symbol in the shape and want it validated.\n\nSo handleCatchall is left alone and only declared keys are supported. Those\nare static, known when the schema is built, so nothing is added to the parse\npath at all:\n\n- normalizeDef collects the shape's symbol keys once. allKeys aliases keys\n  outright when there are none, so a string-only shape keeps one array.\n- The JIT fastpass reaches a declared symbol through a `syms` array bound as\n  an extra parameter, since a symbol has no source literal but is a static\n  constant. A string-only shape never gets that parameter, so its generated\n  function is unchanged. The fastpass is no longer disabled for such schemas.\n- The AOT compiler hoists each declared symbol via addConstant, which dedupes\n  by identity.\n- pick/omit/partial/required walk the shape and mask with Reflect.ownKeys;\n  for...in skipped symbols, so a declared symbol key survived the spread but\n  was never transformed.\n- A symbol key has no JSON Schema equivalent, so toJSONSchema now reports it\n  through the unrepresentable mechanism instead of dropping it while still\n  emitting additionalProperties: false.\n\nAn undeclared symbol key remains ignored, exactly as before this change.\n\nAlso drops two public type changes the reworked approach does not need: the\nsymbol index signature on $ZodShape (verified to infer identically without\nit) and widening $Zod",
+          "date": "2026-08-24",
+          "hash": "d85472c46e88cebfef454f681b8261b6853a9b4f",
+          "matched": "index signature",
+          "subject": "feat(v4): support declared symbol keys in z.object() (#6448)",
+          "url": "https://github.com/colinhacks/zod/commit/d85472c46e88cebfef454f681b8261b6853a9b4f"
+        },
+        {
+          "body": "* Add properties checks for instanceof schemas\n\n* Revert \"Add properties checks for instanceof schemas\"\n\nReplaced by a plain z.properties(shape) helper that returns an array of\nordinary $ZodCheckProperty checks. The dedicated $ZodCheckProperties check\ntype had no case in core/compile.ts, so any schema using it dropped off the\nAOT fast path, and SupportedCheck there is a hand-listed union so nothing\ncaught the omission.\n\n* Add z.properties() for checking several properties at once\n\nReturns an array of ordinary $ZodCheckProperty checks to spread into the\nexisting variadic .check(), so there is no new check type, no new constructor,\nand no per-schema-type method. Each check carries `when`, which opts it out of\nthe run loop's aborted-issue gate, so a parse reports every property that failed\nrather than only the first.\n\n* fix(v4): drop the always-run gate from z.properties\n\n`when` opts a check past the *implicit* abort gate, not just the sibling-property\none. `runChecks` skips a `when`-carrying check only on `util.explicitlyAborted`, but\n`z.object` / `z.record` / `z.array` push their type-mismatch issues with no `continue`\nfield, so the property checks ran against a value the base schema had already\nrejected — and `$ZodCheckProperty` indexes `payload.value` unguarded.\n\n    const obj = z.object({ a: z.string() }).check(...z.properties({ a: z.literal(\"x\") }));\n    obj.safeParse(null); // TypeError: Cannot read properties of null (reading 'a')\n    obj.safeParse(5);    // invalid_type [] plus a spurious invalid_value [\"a\"]\n\nA throwing `safeParse` is not a trade worth making for aggregated issue paths, so the\nchecks are now plain: `z.properties(shape)` is exactly the array of `z.property()`\ncalls it looks like, and behaves identically to writing them out. That also puts the\nschema back on the compiled fast path, since `compile.ts` rejects any check carrying a\nnon-defaulted `when`.\n\nThe z.instanceof tests missed this because `_instanceof` aborts explicitly. The object\ncases no",
+          "date": "2026-08-19",
+          "hash": "3c2dee9ed7bb7ff6176a1a4461394ff7795e5165",
+          "matched": "bivarian",
+          "subject": "Add properties checks for instanceof schemas (#5912)",
+          "url": "https://github.com/colinhacks/zod/commit/3c2dee9ed7bb7ff6176a1a4461394ff7795e5165"
+        },
+        {
+          "body": "* fix(record): classify an out-of-set key by whether the key schema is enumerable\n\nAn enumerable key schema (z.enum, z.literal([...])) declares which keys the\nrecord owns, so a key outside that set is unrecognized. A non-enumerable one\n(regex, refine) is a constraint every key must satisfy, so a failing key is\ninvalid. Only the first is reconcilable against the other side of an\nintersection, which handleIntersectionResults already does for\nunrecognized_keys.\n\nThe branch that emitted the issue keyed off def.partial rather than the key\nschema, so partialRecord(z.enum([...])) reported invalid_key and its keys were\nnever reconciled -- the object side of an intersection could not claim its own\nkeys. Fixes #2200, #2573.\n\n* fix(record): a record's key schema governs its own keys, not every key\n\nA record's key schema declares which keys that record is responsible for. It\nis not a predicate every key in the result must satisfy. TypeScript agrees:\nin `{name: string} & Record<\\`S_\\${string}\\`, string>` the index signature\nconstrains only the keys matching it, so `name` is accepted, while a matching\nkey with the wrong value type is still an error.\n\nZod's inferred types already match TypeScript here, but the runtime rejected\nthe object's own keys with invalid_key, so z.infer accepted values the parser\nthrew on. Two changes:\n\n- partialRecord with an enumerable key schema now reports an out-of-set key as\n  unrecognized_keys, like z.record(z.enum([...])) already did. The branch keyed\n  off def.partial rather than off the key schema.\n- handleIntersectionResults reconciles a record's invalid_key the same way it\n  already reconciles unrecognized_keys, so a key one side does not govern is\n  reported only when neither side governs it.\n\nStandalone records are unchanged: a key outside the key schema is still an\nerror, matching TypeScript's excess-property check on a fresh literal.\n\nFixes #2200, #2573.\n\n* fix(v4): let an unrecognized key continue, so operands run their own logic\n\nunrecogni",
+          "date": "2026-08-14",
+          "hash": "4e1720c80e65a6f2c8d1f9fc9da0ba3a1a4c9d86",
+          "matched": "index signature",
+          "subject": "fix(v4): align record keys and intersection strictness with TypeScript (#6412)",
+          "url": "https://github.com/colinhacks/zod/commit/4e1720c80e65a6f2c8d1f9fc9da0ba3a1a4c9d86"
+        },
+        {
+          "body": "* Use cleaned URL minus trailing slash. Closes #4754\n\n* Support readonly values. Closes #4767\n\n* Add new cursor rule\n\n* Make recursive unions and arrays more robust. Closes #4818 and #4751\n\n* Improve inferrence when object shape contains index signature. Fixes #4817\n\n* Make records non-optional. Use counter-based approach for id.\n\n* Fix partialRecord\n\n* Fix package.json",
+          "date": "2025-07-04",
+          "hash": "1021d3c230d41d600698a6d98b9db86c19f56904",
+          "matched": "index signature",
+          "subject": "v3.25.73 (#4822)",
+          "url": "https://github.com/colinhacks/zod/commit/1021d3c230d41d600698a6d98b9db86c19f56904"
+        },
+        {
+          "body": "",
+          "date": "2025-06-11",
+          "hash": "1c2ad877120566adc9db3a8d99c1a575bc58d216",
+          "matched": "index signature",
+          "subject": "Loose signature for index signature shapes",
+          "url": "https://github.com/colinhacks/zod/commit/1c2ad877120566adc9db3a8d99c1a575bc58d216"
+        },
+        {
+          "body": "",
+          "date": "2024-05-08",
+          "hash": "eda7df314399929f7ed737423868a5a0780cd944",
+          "matched": "Change RefinementCtx to interface",
+          "subject": "Change RefinementCtx to interface",
+          "url": "https://github.com/colinhacks/zod/commit/eda7df314399929f7ed737423868a5a0780cd944"
+        },
+        {
+          "body": "",
+          "date": "2023-03-04",
+          "hash": "b6794a4981b8621fee84642f5313464f5e8f9a22",
+          "matched": "index signature",
+          "subject": "Add index signature for passthrough",
+          "url": "https://github.com/colinhacks/zod/commit/b6794a4981b8621fee84642f5313464f5e8f9a22"
+        }
+      ],
+      "scopes": [
+        "packages/zod/src",
+        "src"
+      ],
+      "sha": "284243fb0d6532665afdc9239188773bb624f73c",
+      "windowOnly": false
+    },
+    "hono": {
+      "adoption": [
+        {
+          "body": "eslint.config.mjs",
+          "date": "2026-09-25",
+          "files": [
+            "eslint.config.mjs"
+          ],
+          "hash": "3ed3a14f6d47f3a000f6f0206912261fc0e4b6cd",
+          "lines": [
+            "-  '@typescript-eslint/consistent-type-definitions': 'off',"
+          ],
+          "subject": "chore: replace eslint with oxlint (#5443)",
+          "term": "consistent-type-definitions",
+          "url": "https://github.com/honojs/hono/commit/3ed3a14f6d47f3a000f6f0206912261fc0e4b6cd"
+        },
+        {
+          "body": "eslint.config.mjs",
+          "date": "2025-08-01",
+          "files": [
+            "eslint.config.mjs"
+          ],
+          "hash": "9d56420142a00e712ace8f162c07abf809f84051",
+          "lines": [
+            "+  '@typescript-eslint/consistent-type-definitions': 'off',"
+          ],
+          "subject": "chore: bump `@hono/eslint-config` (#4330)",
+          "term": "consistent-type-definitions",
+          "url": "https://github.com/honojs/hono/commit/9d56420142a00e712ace8f162c07abf809f84051"
+        }
+      ],
+      "churn": {
+        "all": {
+          "aliasToInterface": 3,
+          "commits": 1402,
+          "interfaceToAlias": 1,
+          "methodToProperty": 0,
+          "newInterfaces": 274,
+          "newObjectAliases": 290,
+          "propertyToMethod": 0,
+          "newInterfaceShare": 0.4858156028368794
+        },
+        "bulk": [],
+        "byYear": {
+          "2021": {
+            "aliasToInterface": 0,
+            "commits": 30,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 0,
+            "newObjectAliases": 0,
+            "propertyToMethod": 0,
+            "newInterfaceShare": null
+          },
+          "2022": {
+            "aliasToInterface": 0,
+            "commits": 341,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 43,
+            "newObjectAliases": 59,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.4215686274509804
+          },
+          "2023": {
+            "aliasToInterface": 0,
+            "commits": 241,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 124,
+            "newObjectAliases": 69,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.6424870466321243
+          },
+          "2024": {
+            "aliasToInterface": 3,
+            "commits": 399,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 93,
+            "newObjectAliases": 87,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.5166666666666667
+          },
+          "2025": {
+            "aliasToInterface": 0,
+            "commits": 150,
+            "interfaceToAlias": 1,
+            "methodToProperty": 0,
+            "newInterfaces": 13,
+            "newObjectAliases": 37,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.26
+          },
+          "2026": {
+            "aliasToInterface": 0,
+            "commits": 241,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 1,
+            "newObjectAliases": 38,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.02564102564102564
+          }
+        },
+        "first": "2021-12-14",
+        "singles": [
+          {
+            "counts": {
+              "aliasToInterface": 0,
+              "interfaceToAlias": 1,
+              "methodToProperty": 0,
+              "newInterfaces": 0,
+              "newObjectAliases": 2,
+              "propertyToMethod": 0
+            },
+            "date": "2025-03-19",
+            "hash": "0e4dfe587d740b8a6ef4bc8d70bba577b367b587",
+            "subject": "fix(adapter/aws-lambda): APIGWProxyResult should contain either of headers or multiValueHeaders, not both (#3883)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 1,
+              "interfaceToAlias": 0,
+              "methodToProperty": 0,
+              "newInterfaces": 0,
+              "newObjectAliases": 0,
+              "propertyToMethod": 0
+            },
+            "date": "2024-08-06",
+            "hash": "e42795c4d9b909560c824748973e7b35fe367ead",
+            "subject": "feat(jsx): allow to merge CSSProperties declaration (#3228)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 1,
+              "interfaceToAlias": 0,
+              "methodToProperty": 0,
+              "newInterfaces": 15,
+              "newObjectAliases": 12,
+              "propertyToMethod": 0
+            },
+            "date": "2024-05-27",
+            "hash": "acd36341fb33d14c26aa63d823e7a9f41ccf6e36",
+            "subject": "Merge pull request #2769 from honojs/next"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 1,
+              "interfaceToAlias": 0,
+              "methodToProperty": 0,
+              "newInterfaces": 6,
+              "newObjectAliases": 0,
+              "propertyToMethod": 0
+            },
+            "date": "2024-05-12",
+            "hash": "e5975edc7322aa3439bea03c3843f900241a5f9e",
+            "subject": "perf(types): add type annotations (#2663)"
+          }
+        ],
+        "singlesCount": 4,
+        "window": {
+          "aliasToInterface": 3,
+          "commits": 839,
+          "interfaceToAlias": 1,
+          "methodToProperty": 0,
+          "newInterfaces": 168,
+          "newObjectAliases": 174,
+          "propertyToMethod": 0,
+          "newInterfaceShare": 0.49122807017543857
+        }
+      },
+      "keywordCommits": [],
+      "scopes": [
+        "src"
+      ],
+      "sha": "f78a245abc393368583085e19c7f5b28b460bf51",
+      "windowOnly": false
+    },
+    "trpc": {
+      "adoption": [
+        {
+          "body": ".eslintrc.js\neslint.config.js\nexamples/next-prisma-starter/.eslintrc\nexamples/next-prisma-starter/eslint.config.mjs\nexamples/next-prisma-websockets-starter/.eslintrc\nexamples/next-prisma-websockets-starter/eslint.config.mjs",
+          "date": "2024-10-30",
+          "files": [
+            ".eslintrc.js",
+            "eslint.config.js",
+            "examples/next-prisma-starter/.eslintrc",
+            "examples/next-prisma-starter/eslint.config.mjs",
+            "examples/next-prisma-websockets-starter/.eslintrc",
+            "examples/next-prisma-websockets-starter/eslint.config.mjs"
+          ],
+          "hash": "84e267ebb09195257a6b1e88dff237af929b3f7f",
+          "lines": [
+            "-    '@typescript-eslint/consistent-type-definitions': 'off',",
+            "+      '@typescript-eslint/consistent-type-definitions': 'off',",
+            "-    \"@typescript-eslint/consistent-type-definitions\": \"off\",",
+            "+      '@typescript-eslint/consistent-type-definitions': 'off',",
+            "-    \"@typescript-eslint/consistent-type-definitions\": \"off\",",
+            "+      '@typescript-eslint/consistent-type-definitions': 'off',"
+          ],
+          "subject": "chore(deps): modernize deps & tooling (#6164)",
+          "term": "consistent-type-definitions",
+          "url": "https://github.com/trpc/trpc/commit/84e267ebb09195257a6b1e88dff237af929b3f7f"
+        },
+        {
+          "body": "examples/.diagnostics/next-prisma-starter/.eslintrc",
+          "date": "2023-09-27",
+          "files": [
+            "examples/.diagnostics/next-prisma-starter/.eslintrc"
+          ],
+          "hash": "a566a602bc77661968171d8d8c82f458896c3e23",
+          "lines": [
+            "-    \"@typescript-eslint/consistent-type-definitions\": \"off\","
+          ],
+          "subject": "chore: diagnostics tweak (#4846)",
+          "term": "consistent-type-definitions",
+          "url": "https://github.com/trpc/trpc/commit/a566a602bc77661968171d8d8c82f458896c3e23"
+        },
+        {
+          "body": "examples/.diagnostics/next-prisma-starter/.eslintrc",
+          "date": "2023-09-26",
+          "files": [
+            "examples/.diagnostics/next-prisma-starter/.eslintrc"
+          ],
+          "hash": "a1509e8e2daa6271b60f2327c35e7779e13af212",
+          "lines": [
+            "+    \"@typescript-eslint/consistent-type-definitions\": \"off\","
+          ],
+          "subject": "chore: add diagnostics (#4841)",
+          "term": "consistent-type-definitions",
+          "url": "https://github.com/trpc/trpc/commit/a1509e8e2daa6271b60f2327c35e7779e13af212"
+        },
+        {
+          "body": "* feat: use typescript-eslint@v6 with reworked configs\r\n\r\n* Fix formatting\r\n\r\n* Fix config?.reactQueryContext\r\n\r\n* activate some stuff\r\n\r\n* prefer nullish\r\n\r\n* huh\r\n\r\n* prettier\r\n\r\n* fix\r\n\r\n---------\r\n\r\nCo-authored-by: juliusmarminge <julius0216@outlook.com>\n\n.eslintrc.js\nexamples/.interop/next-prisma-starter/.eslintrc\nexamples/next-prisma-starter/.eslintrc\nexamples/next-prisma-websockets-starter/.eslintrc",
+          "date": "2023-06-28",
+          "files": [
+            "* feat: use typescript-eslint@v6 with reworked configs\r",
+            "* Fix formatting\r",
+            "* Fix config?.reactQueryContext\r",
+            "* activate some stuff\r",
+            "* prefer nullish\r",
+            "* huh\r",
+            "* prettier\r",
+            "* fix\r",
+            "---------\r",
+            "Co-authored-by: juliusmarminge <julius0216@outlook.com>",
+            ".eslintrc.js",
+            "examples/.interop/next-prisma-starter/.eslintrc",
+            "examples/next-prisma-starter/.eslintrc",
+            "examples/next-prisma-websockets-starter/.eslintrc"
+          ],
+          "hash": "2bc867f5706cde0bb292cc011abd67736371ff26",
+          "lines": [
+            "+    '@typescript-eslint/consistent-type-definitions': 'off',",
+            "+    \"@typescript-eslint/consistent-type-definitions\": \"off\",",
+            "+    \"@typescript-eslint/consistent-type-definitions\": \"off\",",
+            "+    \"@typescript-eslint/consistent-type-definitions\": \"off\","
+          ],
+          "subject": "chore: use typescript-eslint@v6 with reworked configs (#4541)",
+          "term": "consistent-type-definitions",
+          "url": "https://github.com/trpc/trpc/commit/2bc867f5706cde0bb292cc011abd67736371ff26"
+        }
+      ],
+      "churn": {
+        "all": {
+          "aliasToInterface": 11,
+          "commits": 739,
+          "interfaceToAlias": 7,
+          "methodToProperty": 9,
+          "newInterfaces": 468,
+          "newObjectAliases": 270,
+          "propertyToMethod": 6,
+          "newInterfaceShare": 0.6341463414634146
+        },
+        "bulk": [],
+        "byYear": {
+          "2021": {
+            "aliasToInterface": 3,
+            "commits": 150,
+            "interfaceToAlias": 2,
+            "methodToProperty": 0,
+            "newInterfaces": 55,
+            "newObjectAliases": 50,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.5238095238095238
+          },
+          "2022": {
+            "aliasToInterface": 3,
+            "commits": 180,
+            "interfaceToAlias": 1,
+            "methodToProperty": 0,
+            "newInterfaces": 143,
+            "newObjectAliases": 74,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.6589861751152074
+          },
+          "2023": {
+            "aliasToInterface": 3,
+            "commits": 83,
+            "interfaceToAlias": 1,
+            "methodToProperty": 8,
+            "newInterfaces": 44,
+            "newObjectAliases": 44,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.5
+          },
+          "2024": {
+            "aliasToInterface": 1,
+            "commits": 175,
+            "interfaceToAlias": 3,
+            "methodToProperty": 1,
+            "newInterfaces": 147,
+            "newObjectAliases": 80,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.6475770925110133
+          },
+          "2025": {
+            "aliasToInterface": 1,
+            "commits": 106,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 61,
+            "newObjectAliases": 18,
+            "propertyToMethod": 6,
+            "newInterfaceShare": 0.7721518987341772
+          },
+          "2026": {
+            "aliasToInterface": 0,
+            "commits": 45,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 18,
+            "newObjectAliases": 4,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.8181818181818182
+          }
+        },
+        "first": "2021-01-22",
+        "singles": [
+          {
+            "counts": {
+              "aliasToInterface": 0,
+              "interfaceToAlias": 0,
+              "methodToProperty": 0,
+              "newInterfaces": 0,
+              "newObjectAliases": 0,
+              "propertyToMethod": 6
+            },
+            "date": "2025-08-04",
+            "hash": "eda62065484c6d02f1262230f93757743f6464b2",
+            "subject": "fix(client): `httpBatchLink` with custom transformed object at top level (#6878)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 1,
+              "interfaceToAlias": 0,
+              "methodToProperty": 0,
+              "newInterfaces": 0,
+              "newObjectAliases": 0,
+              "propertyToMethod": 0
+            },
+            "date": "2025-06-27",
+            "hash": "2bba173fc16ac36f68b2e9d007b7f03c0c18da15",
+            "subject": "fix(server): fix `MaxListenersExceededWarning` when socket is reused in fastify adapter (#6842)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 1,
+              "interfaceToAlias": 0,
+              "methodToProperty": 1,
+              "newInterfaces": 3,
+              "newObjectAliases": 1,
+              "propertyToMethod": 0
+            },
+            "date": "2024-04-30",
+            "hash": "01bb2eadebe880a91f31192b2d4e16bfd679d99a",
+            "subject": "chore(server): rewrite `resolveHTTPResponse` with Fetch (#5684)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 0,
+              "interfaceToAlias": 1,
+              "methodToProperty": 0,
+              "newInterfaces": 0,
+              "newObjectAliases": 4,
+              "propertyToMethod": 0
+            },
+            "date": "2024-02-08",
+            "hash": "765a5e71a5b84d54d6275ec93e4314d43feb10cf",
+            "subject": "chore(client): make nicer hover (#5442)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 0,
+              "interfaceToAlias": 2,
+              "methodToProperty": 0,
+              "newInterfaces": 0,
+              "newObjectAliases": 7,
+              "propertyToMethod": 0
+            },
+            "date": "2024-01-31",
+            "hash": "53c90b2f66f002e3797a043899f0c9fe34dededb",
+            "subject": "chore(breaking): mv transformer from `createTRPCClient()` to links (#5414)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 1,
+              "interfaceToAlias": 0,
+              "methodToProperty": 0,
+              "newInterfaces": 0,
+              "newObjectAliases": 0,
+              "propertyToMethod": 0
+            },
+            "date": "2023-11-23",
+            "hash": "14698d662a031048ed48b9a0c10b8cf5baf850f3",
+            "subject": "docs: update `wsLink` docs (#5094)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 0,
+              "interfaceToAlias": 0,
+              "methodToProperty": 6,
+              "newInterfaces": 0,
+              "newObjectAliases": 0,
+              "propertyToMethod": 0
+            },
+            "date": "2023-11-11",
+            "hash": "a69ae85035c667b9a8b39d326440a625fb56819d",
+            "subject": "chore(v11): remove some deprecated stuff (#5026)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 0,
+              "interfaceToAlias": 1,
+              "methodToProperty": 0,
+              "newInterfaces": 0,
+              "newObjectAliases": 1,
+              "propertyToMethod": 0
+            },
+            "date": "2023-10-26",
+            "hash": "8f8833e98be1608352ccc9cf789a0b794409d757",
+            "subject": "feat(client): allow for promises in wss url (#4959)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 0,
+              "interfaceToAlias": 0,
+              "methodToProperty": 2,
+              "newInterfaces": 2,
+              "newObjectAliases": 0,
+              "propertyToMethod": 0
+            },
+            "date": "2023-08-02",
+            "hash": "5f1aee28839fe9fbd19ee240d8af8beb706d2384",
+            "subject": "feat(v11): support react query v5 (#4662)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 2,
+              "interfaceToAlias": 0,
+              "methodToProperty": 0,
+              "newInterfaces": 2,
+              "newObjectAliases": 0,
+              "propertyToMethod": 0
+            },
+            "date": "2023-02-26",
+            "hash": "86e8a2c6221f210ccae28fc8f216c8d65bcbc5ef",
+            "subject": "Next merge 2023 02 26 (#3870)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 1,
+              "interfaceToAlias": 0,
+              "methodToProperty": 0,
+              "newInterfaces": 0,
+              "newObjectAliases": 0,
+              "propertyToMethod": 0
+            },
+            "date": "2022-10-08",
+            "hash": "6ab727adc397c663eed5e5bddad2913d84db01b8",
+            "subject": "feat(client): export logger types (#2927)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 2,
+              "interfaceToAlias": 0,
+              "methodToProperty": 0,
+              "newInterfaces": 5,
+              "newObjectAliases": 0,
+              "propertyToMethod": 0
+            },
+            "date": "2022-08-09",
+            "hash": "e62bbfc34854558f8d82d6d3019cfaf07885a8c9",
+            "subject": "refactor observable chain to transform in links (#2402)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 0,
+              "interfaceToAlias": 1,
+              "methodToProperty": 0,
+              "newInterfaces": 0,
+              "newObjectAliases": 2,
+              "propertyToMethod": 0
+            },
+            "date": "2022-04-14",
+            "hash": "b010d09d7c2cc067f98507ab1dd84e31e1eab166",
+            "subject": "Simplify tRPC request/response/message interfaces (#1780)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 0,
+              "interfaceToAlias": 1,
+              "methodToProperty": 0,
+              "newInterfaces": 3,
+              "newObjectAliases": 0,
+              "propertyToMethod": 0
+            },
+            "date": "2021-08-24",
+            "hash": "3d93e5845b20f51df2473a42f5902435483e3861",
+            "subject": "Improve handling of HTTP statuses & headers (#811)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 1,
+              "interfaceToAlias": 0,
+              "methodToProperty": 0,
+              "newInterfaces": 7,
+              "newObjectAliases": 2,
+              "propertyToMethod": 0
+            },
+            "date": "2021-06-20",
+            "hash": "179c233d7dc0e0ec65d86cf43654f02a4059d261",
+            "subject": "refactor to be JSON-RPC 2.0 compliant (#532)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 2,
+              "interfaceToAlias": 0,
+              "methodToProperty": 0,
+              "newInterfaces": 2,
+              "newObjectAliases": 2,
+              "propertyToMethod": 0
+            },
+            "date": "2021-06-10",
+            "hash": "2fda0e8246aa0fc9563b5116fadb4d1f632ca594",
+            "subject": "v7 - prep for websockets, remove deprecated stuff (#476)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 0,
+              "interfaceToAlias": 1,
+              "methodToProperty": 0,
+              "newInterfaces": 3,
+              "newObjectAliases": 4,
+              "propertyToMethod": 0
+            },
+            "date": "2021-06-09",
+            "hash": "7d53e21002f294fcdb3e038e599acd51a956a1c8",
+            "subject": "add links + procedure call batching (#461)"
+          }
+        ],
+        "singlesCount": 17,
+        "window": {
+          "aliasToInterface": 3,
+          "commits": 361,
+          "interfaceToAlias": 4,
+          "methodToProperty": 7,
+          "newInterfaces": 232,
+          "newObjectAliases": 109,
+          "propertyToMethod": 6,
+          "newInterfaceShare": 0.6803519061583577
+        }
+      },
+      "keywordCommits": [
+        {
+          "body": "This PR contains the following updates:\n\n| Package | Change |\n[Age](https://docs.renovatebot.com/merge-confidence/) |\n[Confidence](https://docs.renovatebot.com/merge-confidence/) |\n|---|---|---|---|\n| [effect](https://effect.website)\n([source](https://redirect.github.com/Effect-TS/effect/tree/HEAD/packages/effect))\n| [`3.19.19` →\n`3.20.0`](https://renovatebot.com/diffs/npm/effect/3.19.19/3.20.0) |\n![age](https://developer.mend.io/api/mc/badges/age/npm/effect/3.20.0?slim=true)\n|\n![confidence](https://developer.mend.io/api/mc/badges/confidence/npm/effect/3.19.19/3.20.0?slim=true)\n|\n\n---\n\n### Release Notes\n\n<details>\n<summary>Effect-TS/effect (effect)</summary>\n\n###\n[`v3.20.0`](https://redirect.github.com/Effect-TS/effect/blob/HEAD/packages/effect/CHANGELOG.md#3200)\n\n[Compare\nSource](https://redirect.github.com/Effect-TS/effect/compare/effect@3.19.19...effect@3.20.0)\n\n##### Minor Changes\n\n- [#&#8203;6124](https://redirect.github.com/Effect-TS/effect/pull/6124)\n[`8798a84`](https://redirect.github.com/Effect-TS/effect/commit/8798a843218e6c0c0d3a8eee83360880e370b4da)\nThanks [@&#8203;mikearnaldi](https://redirect.github.com/mikearnaldi)! -\nFix scheduler task draining to isolate `AsyncLocalStorage` across\nfibers.\n\n##### Patch Changes\n\n- [#&#8203;6107](https://redirect.github.com/Effect-TS/effect/pull/6107)\n[`fc82e81`](https://redirect.github.com/Effect-TS/effect/commit/fc82e81448bd9136a37580139ce46a2c61b11b54)\nThanks [@&#8203;gcanti](https://redirect.github.com/gcanti)! - Backport\n`Types.VoidIfEmpty` to 3.x\n\n- [#&#8203;6088](https://redirect.github.com/Effect-TS/effect/pull/6088)\n[`82996bc`](https://redirect.github.com/Effect-TS/effect/commit/82996bce8debffcb44feb98bb862cf2662bd56b7)\nThanks\n[@&#8203;taylorOntologize](https://redirect.github.com/taylorOntologize)!\n- Schema: fix `Schema.omit` producing wrong result on Struct with\n`optionalWith({ default })` and index signatures\n\n`getIndexSignatures` now handles `Transformation` AST nodes by\ndelegating to `ast.to`, matching th",
+          "date": "2026-03-16",
+          "hash": "a9fe48f15fb826aa4d5079c8901994063d0e9bfa",
+          "matched": "index signature",
+          "subject": "fix(deps): update dependency effect to v3.20.0 (#7257)",
+          "url": "https://github.com/trpc/trpc/commit/a9fe48f15fb826aa4d5079c8901994063d0e9bfa"
+        }
+      ],
+      "scopes": [
+        "packages/client/src",
+        "packages/next/src",
+        "packages/openapi/src",
+        "packages/react/src",
+        "packages/react-query/src",
+        "packages/server/src",
+        "packages/tanstack-react-query/src",
+        "packages/upgrade/src"
+      ],
+      "sha": "796700d8653b3832409fff997e6f5789519b9ea7",
+      "windowOnly": false
+    },
+    "vite": {
+      "adoption": [
+        {
+          "body": ".eslintrc.cjs\neslint.config.js",
+          "date": "2024-05-27",
+          "files": [
+            ".eslintrc.cjs",
+            "eslint.config.js"
+          ],
+          "hash": "8f167653ede5d61f9d08ffa86c91e218557199ae",
+          "lines": [
+            "-    '@typescript-eslint/consistent-type-definitions': 'off',",
+            "+      '@typescript-eslint/consistent-type-definitions': 'off',"
+          ],
+          "subject": "chore: move to eslint flat config (#16743)",
+          "term": "consistent-type-definitions",
+          "url": "https://github.com/vitejs/vite/commit/8f167653ede5d61f9d08ffa86c91e218557199ae"
+        },
+        {
+          "body": ".eslintrc.cjs",
+          "date": "2023-07-15",
+          "files": [
+            ".eslintrc.cjs"
+          ],
+          "hash": "45c6f3b7601afcb8fccf25864703ee6b50a10da8",
+          "lines": [
+            "+    '@typescript-eslint/consistent-type-definitions': 'off',"
+          ],
+          "subject": "chore(deps): update `@typescript-eslint/*` dependencies to v6.0.0 (#13817)",
+          "term": "consistent-type-definitions",
+          "url": "https://github.com/vitejs/vite/commit/45c6f3b7601afcb8fccf25864703ee6b50a10da8"
+        }
+      ],
+      "churn": {
+        "all": {
+          "aliasToInterface": 0,
+          "commits": 4605,
+          "interfaceToAlias": 0,
+          "methodToProperty": 1,
+          "newInterfaces": 390,
+          "newObjectAliases": 40,
+          "propertyToMethod": 2,
+          "newInterfaceShare": 0.9069767441860465
+        },
+        "bulk": [],
+        "byYear": {
+          "2020": {
+            "aliasToInterface": 0,
+            "commits": 816,
+            "interfaceToAlias": 0,
+            "methodToProperty": 1,
+            "newInterfaces": 164,
+            "newObjectAliases": 2,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.9879518072289156
+          },
+          "2021": {
+            "aliasToInterface": 0,
+            "commits": 1031,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 29,
+            "newObjectAliases": 3,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.90625
+          },
+          "2022": {
+            "aliasToInterface": 0,
+            "commits": 787,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 34,
+            "newObjectAliases": 4,
+            "propertyToMethod": 1,
+            "newInterfaceShare": 0.8947368421052632
+          },
+          "2023": {
+            "aliasToInterface": 0,
+            "commits": 662,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 14,
+            "newObjectAliases": 2,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.875
+          },
+          "2024": {
+            "aliasToInterface": 0,
+            "commits": 526,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 114,
+            "newObjectAliases": 18,
+            "propertyToMethod": 1,
+            "newInterfaceShare": 0.8636363636363636
+          },
+          "2025": {
+            "aliasToInterface": 0,
+            "commits": 388,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 17,
+            "newObjectAliases": 7,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.7083333333333334
+          },
+          "2026": {
+            "aliasToInterface": 0,
+            "commits": 395,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 18,
+            "newObjectAliases": 4,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.8181818181818182
+          }
+        },
+        "first": "2020-04-20",
+        "singles": [
+          {
+            "counts": {
+              "aliasToInterface": 0,
+              "interfaceToAlias": 0,
+              "methodToProperty": 0,
+              "newInterfaces": 8,
+              "newObjectAliases": 3,
+              "propertyToMethod": 1
+            },
+            "date": "2024-11-07",
+            "hash": "78dc4902ffef7f316e84d21648b04dc62dd0ae0a",
+            "subject": "feat: use a single transport for fetchModule and HMR support (#18362)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 0,
+              "interfaceToAlias": 0,
+              "methodToProperty": 0,
+              "newInterfaces": 1,
+              "newObjectAliases": 0,
+              "propertyToMethod": 1
+            },
+            "date": "2022-07-11",
+            "hash": "26bcdc3186807bb6f3817119cd7e64ae8308a057",
+            "subject": "feat: expose server resolved urls (#8986)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 0,
+              "interfaceToAlias": 0,
+              "methodToProperty": 1,
+              "newInterfaces": 0,
+              "newObjectAliases": 0,
+              "propertyToMethod": 0
+            },
+            "date": "2020-05-28",
+            "hash": "801951e28a92aaf7437647094081825ec308e645",
+            "subject": "feat: support aliasing directories"
+          }
+        ],
+        "singlesCount": 3,
+        "window": {
+          "aliasToInterface": 0,
+          "commits": 1474,
+          "interfaceToAlias": 0,
+          "methodToProperty": 0,
+          "newInterfaces": 159,
+          "newObjectAliases": 30,
+          "propertyToMethod": 1,
+          "newInterfaceShare": 0.8412698412698413
+        }
+      },
+      "keywordCommits": [
+        {
+          "body": "",
+          "date": "2025-01-23",
+          "hash": "bc851e31d88cb26a2cba3fa46763bcd368e8df36",
+          "matched": "type to interface",
+          "subject": "fix: change ResolvedConfig type to interface to allow extending it (#19210)",
+          "url": "https://github.com/vitejs/vite/commit/bc851e31d88cb26a2cba3fa46763bcd368e8df36"
+        }
+      ],
+      "scopes": [
+        "packages/vite/src",
+        "src"
+      ],
+      "sha": "3b72997d42e7dd2b31898d0e68461e3025e836b6",
+      "windowOnly": false
+    },
+    "astro": {
+      "adoption": [
+        {
+          "body": "eslint.config.mjs",
+          "date": "2025-10-27",
+          "files": [
+            "eslint.config.mjs"
+          ],
+          "hash": "372b7c357f84c263ea815f2276e27cb08e720532",
+          "lines": [
+            "-\t\t\t'@typescript-eslint/consistent-type-definitions': 'off',"
+          ],
+          "subject": "feat(language-tools): Match monorepo coding style and cleanup",
+          "term": "consistent-type-definitions",
+          "url": "https://github.com/withastro/astro/commit/372b7c357f84c263ea815f2276e27cb08e720532"
+        },
+        {
+          "body": "eslint.config.mjs",
+          "date": "2024-08-08",
+          "files": [
+            "eslint.config.mjs"
+          ],
+          "hash": "47d362ed7461a35a36fb0fab89cd295c180aff40",
+          "lines": [
+            "+\t\t\t'@typescript-eslint/consistent-type-definitions': 'off',"
+          ],
+          "subject": "chore: match main repo linting config and fix linting issues",
+          "term": "consistent-type-definitions",
+          "url": "https://github.com/withastro/astro/commit/47d362ed7461a35a36fb0fab89cd295c180aff40"
+        },
+        {
+          "body": ".eslintrc.cjs\neslint.config.js",
+          "date": "2024-04-15",
+          "files": [
+            ".eslintrc.cjs",
+            "eslint.config.js"
+          ],
+          "hash": "6ebd81dbc45d4acae6b099583916bb91236e668e",
+          "lines": [
+            "-    '@typescript-eslint/consistent-type-definitions': 'off',",
+            "+\t\t\t'@typescript-eslint/consistent-type-definitions': 'off',"
+          ],
+          "subject": "lint: upgrade eslint to version 9 (#10730)",
+          "term": "consistent-type-definitions",
+          "url": "https://github.com/withastro/astro/commit/6ebd81dbc45d4acae6b099583916bb91236e668e"
+        },
+        {
+          "body": ".eslintrc.cjs",
+          "date": "2023-07-03",
+          "files": [
+            ".eslintrc.cjs"
+          ],
+          "hash": "2fea174303ca60f4765c6294d99ebc7a19e73403",
+          "lines": [
+            "+    '@typescript-eslint/consistent-type-definitions': 'off',"
+          ],
+          "subject": "feat: use typescript-eslint@v6's reworked configs (#7425)",
+          "term": "consistent-type-definitions",
+          "url": "https://github.com/withastro/astro/commit/2fea174303ca60f4765c6294d99ebc7a19e73403"
+        },
+        {
+          "body": "* docs: fix readme\r\n\r\n* chore: scaffold prettier plugin\r\n\r\n* chore(prettier): switch to cjs\r\n\r\n* test(prettier): scaffold prettier tests\r\n\r\n* test(prettier): add simple prettier tests\r\n\r\n* feat(prettier): first pass\r\n\r\n* refactor: expose parser as CJS export\r\n\r\n* test(prettier): add long expression\r\n\r\n* refactor(prettier): use Astro parser + built-in prettier doc for prettier plugin\r\n\r\n* chore: remove parser from git\r\n\r\n* chore: add prettier-plugin-astro `build` to workflow\r\n\r\n* chore: update package-lock\r\n\r\n* chore: do not build prettier-plugin-astro\r\n\r\n* fix: update engines\r\n\r\n* chore: remove NPM restriction\r\n\r\n* chore: fix workflow paths\r\n\r\n* chore: update build script\r\n\r\n* test: fix prettier expr test\r\n\r\n* chore: fix parser build on windows\r\n\r\n* refactor: add parser tsconfig, extending base config\r\n\r\n* chore: relax ban-ts-comment\r\n\r\n* chore: fix lint issue\r\n\r\nCo-authored-by: Nate Moore <nate@skypack.dev>\n\ntsconfig.json",
+          "date": "2021-04-21",
+          "files": [
+            "* test(prettier): add simple prettier tests\r",
+            "* feat(prettier): first pass\r",
+            "* refactor: expose parser as CJS export\r",
+            "* test(prettier): add long expression\r",
+            "* refactor(prettier): use Astro parser + built-in prettier doc for prettier plugin\r",
+            "* chore: remove parser from git\r",
+            "* chore: add prettier-plugin-astro `build` to workflow\r",
+            "* chore: update package-lock\r",
+            "* chore: do not build prettier-plugin-astro\r",
+            "* fix: update engines\r",
+            "* chore: remove NPM restriction\r",
+            "* chore: fix workflow paths\r",
+            "* chore: update build script\r",
+            "* test: fix prettier expr test\r",
+            "* chore: fix parser build on windows\r",
+            "* refactor: add parser tsconfig, extending base config\r",
+            "* chore: relax ban-ts-comment\r",
+            "* chore: fix lint issue\r",
+            "Co-authored-by: Nate Moore <nate@skypack.dev>",
+            "tsconfig.json"
+          ],
+          "hash": "54409a0702e4fe41e44420db9c603124207ecb20",
+          "lines": [
+            "-    // \"strictFunctionTypes\": true,                 /* Enable strict checking of function types. */"
+          ],
+          "subject": "Prettier support for `.astro` files (#106)",
+          "term": "strictFunctionTypes",
+          "url": "https://github.com/withastro/astro/commit/54409a0702e4fe41e44420db9c603124207ecb20"
+        },
+        {
+          "body": "tsconfig.json",
+          "date": "2021-03-15",
+          "files": [
+            "tsconfig.json"
+          ],
+          "hash": "af6b029e95e9c98e6fb9c642915d461b8d7f448e",
+          "lines": [
+            "+    // \"strictFunctionTypes\": true,                 /* Enable strict checking of function types. */"
+          ],
+          "subject": "initial commit",
+          "term": "strictFunctionTypes",
+          "url": "https://github.com/withastro/astro/commit/af6b029e95e9c98e6fb9c642915d461b8d7f448e"
+        }
+      ],
+      "churn": {
+        "all": {
+          "aliasToInterface": 8,
+          "commits": 4702,
+          "interfaceToAlias": 7,
+          "methodToProperty": 3,
+          "newInterfaces": 949,
+          "newObjectAliases": 247,
+          "propertyToMethod": 3,
+          "newInterfaceShare": 0.7934782608695652
+        },
+        "bulk": [],
+        "byYear": {
+          "2021": {
+            "aliasToInterface": 1,
+            "commits": 473,
+            "interfaceToAlias": 0,
+            "methodToProperty": 1,
+            "newInterfaces": 299,
+            "newObjectAliases": 23,
+            "propertyToMethod": 1,
+            "newInterfaceShare": 0.9285714285714286
+          },
+          "2022": {
+            "aliasToInterface": 0,
+            "commits": 966,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 148,
+            "newObjectAliases": 25,
+            "propertyToMethod": 2,
+            "newInterfaceShare": 0.8554913294797688
+          },
+          "2023": {
+            "aliasToInterface": 0,
+            "commits": 1014,
+            "interfaceToAlias": 2,
+            "methodToProperty": 0,
+            "newInterfaces": 101,
+            "newObjectAliases": 90,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.5287958115183246
+          },
+          "2024": {
+            "aliasToInterface": 1,
+            "commits": 945,
+            "interfaceToAlias": 3,
+            "methodToProperty": 0,
+            "newInterfaces": 129,
+            "newObjectAliases": 66,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.6615384615384615
+          },
+          "2025": {
+            "aliasToInterface": 1,
+            "commits": 538,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 113,
+            "newObjectAliases": 18,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.8625954198473282
+          },
+          "2026": {
+            "aliasToInterface": 5,
+            "commits": 766,
+            "interfaceToAlias": 2,
+            "methodToProperty": 2,
+            "newInterfaces": 159,
+            "newObjectAliases": 25,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.8641304347826086
+          }
+        },
+        "first": "2021-03-15",
+        "singles": [
+          {
+            "counts": {
+              "aliasToInterface": 1,
+              "interfaceToAlias": 0,
+              "methodToProperty": 0,
+              "newInterfaces": 0,
+              "newObjectAliases": 0,
+              "propertyToMethod": 0
+            },
+            "date": "2026-04-06",
+            "hash": "5557dcabbfe70ae06cd39d96f5b52102a740a148",
+            "subject": "feat: erasableSyntaxOnly (#15719)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 0,
+              "interfaceToAlias": 1,
+              "methodToProperty": 0,
+              "newInterfaces": 1,
+              "newObjectAliases": 0,
+              "propertyToMethod": 0
+            },
+            "date": "2026-02-05",
+            "hash": "c546563f361343b2494ebfb1c06ef3101a4d083c",
+            "subject": "feat: better adapter type (#15412)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 1,
+              "interfaceToAlias": 1,
+              "methodToProperty": 0,
+              "newInterfaces": 26,
+              "newObjectAliases": 8,
+              "propertyToMethod": 0
+            },
+            "date": "2026-01-30",
+            "hash": "955edb9f6d806d23942655cdabb60decb9cb491c",
+            "subject": "feat: Astro v6 (#14383)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 0,
+              "interfaceToAlias": 0,
+              "methodToProperty": 2,
+              "newInterfaces": 0,
+              "newObjectAliases": 0,
+              "propertyToMethod": 0
+            },
+            "date": "2026-01-07",
+            "hash": "b1379466e8c6ded9fbcc3687c7faca4c2d3472b2",
+            "subject": "feat: deduplicate context types (#15122)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 3,
+              "interfaceToAlias": 0,
+              "methodToProperty": 0,
+              "newInterfaces": 3,
+              "newObjectAliases": 0,
+              "propertyToMethod": 0
+            },
+            "date": "2026-01-05",
+            "hash": "bf18385551e7fafe834a76d4067dfd534283f2ee",
+            "subject": "Update image-size (#15105)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 1,
+              "interfaceToAlias": 0,
+              "methodToProperty": 0,
+              "newInterfaces": 0,
+              "newObjectAliases": 0,
+              "propertyToMethod": 0
+            },
+            "date": "2025-09-03",
+            "hash": "bbd964def3325f0185d255eb43fb47c19726991f",
+            "subject": "chore: update astro e2e deps (#14304)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 0,
+              "interfaceToAlias": 1,
+              "methodToProperty": 0,
+              "newInterfaces": 67,
+              "newObjectAliases": 21,
+              "propertyToMethod": 0
+            },
+            "date": "2024-11-28",
+            "hash": "c50882daf67666694cd4bd1b3a594db547cf0bc4",
+            "subject": "Merge pull request #12551 from withastro/next"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 0,
+              "interfaceToAlias": 1,
+              "methodToProperty": 0,
+              "newInterfaces": 0,
+              "newObjectAliases": 0,
+              "propertyToMethod": 0
+            },
+            "date": "2024-06-18",
+            "hash": "9a08d74bc00ae2c3bc254f99580a22ce4df1d002",
+            "subject": "fix(astro): prevent ESM imports being passed directly to getImage (#11279)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 1,
+              "interfaceToAlias": 0,
+              "methodToProperty": 0,
+              "newInterfaces": 1,
+              "newObjectAliases": 0,
+              "propertyToMethod": 0
+            },
+            "date": "2024-06-14",
+            "hash": "fd9da98b19c52a0d72bcc8c896c82650e14e6ed4",
+            "subject": "feat: refine container APIs for renderers (#11251)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 0,
+              "interfaceToAlias": 1,
+              "methodToProperty": 0,
+              "newInterfaces": 0,
+              "newObjectAliases": 3,
+              "propertyToMethod": 0
+            },
+            "date": "2024-04-24",
+            "hash": "7b4f2840203fe220758934f1366485f788727f0d",
+            "subject": "feat(toolbar): Toolbar API improvements (#10665)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 0,
+              "interfaceToAlias": 1,
+              "methodToProperty": 0,
+              "newInterfaces": 0,
+              "newObjectAliases": 0,
+              "propertyToMethod": 0
+            },
+            "date": "2023-06-21",
+            "hash": "459b5bd05f562238f7250520efe3cf0fa156bb45",
+            "subject": "feat: SSR `split` mode (#7220)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 0,
+              "interfaceToAlias": 1,
+              "methodToProperty": 0,
+              "newInterfaces": 0,
+              "newObjectAliases": 0,
+              "propertyToMethod": 0
+            },
+            "date": "2023-04-13",
+            "hash": "8539eb1643864ae7e0f5a080915cd75535f7101b",
+            "subject": "Support tsconfig aliases in CSS `@import` (#6816)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 0,
+              "interfaceToAlias": 0,
+              "methodToProperty": 0,
+              "newInterfaces": 0,
+              "newObjectAliases": 0,
+              "propertyToMethod": 1
+            },
+            "date": "2022-05-31",
+            "hash": "d145b8689c5658671a496ffee070b428438effc3",
+            "subject": "Chore: remove rss helper from `getStaticPaths` (#3462)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 0,
+              "interfaceToAlias": 0,
+              "methodToProperty": 0,
+              "newInterfaces": 0,
+              "newObjectAliases": 0,
+              "propertyToMethod": 1
+            },
+            "date": "2022-04-07",
+            "hash": "d1f292199ce309c55c57827a8de0409bd73bb3e8",
+            "subject": "Update JSDoc comments that get shown in editor (#2999)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 0,
+              "interfaceToAlias": 0,
+              "methodToProperty": 1,
+              "newInterfaces": 0,
+              "newObjectAliases": 0,
+              "propertyToMethod": 1
+            },
+            "date": "2021-12-22",
+            "hash": "6ddd7678ffb6598ae6e263706813cb5e94535f02",
+            "subject": "Use accessible indentation (#2253)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 1,
+              "interfaceToAlias": 0,
+              "methodToProperty": 0,
+              "newInterfaces": 1,
+              "newObjectAliases": 0,
+              "propertyToMethod": 0
+            },
+            "date": "2021-04-23",
+            "hash": "510e7920d267e8181f255d3b321bbfda11417d33",
+            "subject": "Add RSS generation (#123)"
+          }
+        ],
+        "singlesCount": 16,
+        "window": {
+          "aliasToInterface": 7,
+          "commits": 2467,
+          "interfaceToAlias": 5,
+          "methodToProperty": 2,
+          "newInterfaces": 429,
+          "newObjectAliases": 125,
+          "propertyToMethod": 0,
+          "newInterfaceShare": 0.7743682310469314
+        }
+      },
+      "keywordCommits": [
+        {
+          "body": "* Add --no-lock flag to astro dev for running multiple dev servers\n\nAdds an opt-in --no-lock flag that skips checking and writing the dev\nserver lock file, so a new instance can run alongside an already-running\none instead of erroring. The new instance is untracked by astro dev\nstop/status/logs. Rejects --background (including agent-auto-detected\nbackground mode) and --force combined with --no-lock, since both rely on\nthe lock file.\n\n* Fix type errors: Pick<Flags, K> doesn't work with yargs-parser's index signature\n\nyargs-parser's Arguments type only exposes flags through an index signature\n([argName: string]: any), not as explicitly declared properties. TypeScript's\nPick<T, K> requires an explicit property on T, so Pick<Flags, 'lock'> (etc.)\nfailed to type-check even though direct property access (flags.lock) works\nfine. Switched the three new helper functions to accept Flags directly,\nmatching how the rest of the CLI already types its flag parameters.\n\n* Rename --no-lock flag to --ignore-lock\n\n* Remove --port from changeset example",
+          "date": "2026-07-15",
+          "hash": "7db6420d482fc649886148acaf13e5fbf809db87",
+          "matched": "index signature",
+          "subject": "Add --ignore-lock flag to run multiple dev servers (#17331)",
+          "url": "https://github.com/withastro/astro/commit/7db6420d482fc649886148acaf13e5fbf809db87"
+        },
+        {
+          "body": "* fix(routing): detect param mismatch in dynamic redirect destinations (#16482)\n\n* fix: use method shorthand for eslint object-shorthand rule\n\n---------\n\nCo-authored-by: Matthew Phillips <matthew@matthewphillips.info>",
+          "date": "2026-05-21",
+          "hash": "ace96ba5024129cbeb9d8e75134f4f8bdf42a57a",
+          "matched": "method shorthand",
+          "subject": "Fix misleading error when redirect has more dynamic params than destination (#16831)",
+          "url": "https://github.com/withastro/astro/commit/ace96ba5024129cbeb9d8e75134f4f8bdf42a57a"
+        }
+      ],
+      "scopes": [
+        "packages/astro/src",
+        "src"
+      ],
+      "sha": "9050e3819c51b0383cced278c278bc6f45c63468",
+      "windowOnly": false
+    },
+    "excalidraw": {
+      "adoption": [],
+      "churn": {
+        "all": {
+          "aliasToInterface": 3,
+          "commits": 3234,
+          "interfaceToAlias": 0,
+          "methodToProperty": 0,
+          "newInterfaces": 219,
+          "newObjectAliases": 365,
+          "propertyToMethod": 0,
+          "newInterfaceShare": 0.375
+        },
+        "bulk": [],
+        "byYear": {
+          "2020": {
+            "aliasToInterface": 1,
+            "commits": 1039,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 41,
+            "newObjectAliases": 49,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.45555555555555555
+          },
+          "2021": {
+            "aliasToInterface": 0,
+            "commits": 696,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 9,
+            "newObjectAliases": 18,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.3333333333333333
+          },
+          "2022": {
+            "aliasToInterface": 0,
+            "commits": 454,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 8,
+            "newObjectAliases": 12,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.4
+          },
+          "2023": {
+            "aliasToInterface": 1,
+            "commits": 349,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 91,
+            "newObjectAliases": 135,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.4026548672566372
+          },
+          "2024": {
+            "aliasToInterface": 1,
+            "commits": 240,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 36,
+            "newObjectAliases": 27,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.5714285714285714
+          },
+          "2025": {
+            "aliasToInterface": 0,
+            "commits": 239,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 11,
+            "newObjectAliases": 42,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.20754716981132076
+          },
+          "2026": {
+            "aliasToInterface": 0,
+            "commits": 217,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 23,
+            "newObjectAliases": 82,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.21904761904761905
+          }
+        },
+        "first": "2020-01-02",
+        "singles": [
+          {
+            "counts": {
+              "aliasToInterface": 1,
+              "interfaceToAlias": 0,
+              "methodToProperty": 0,
+              "newInterfaces": 2,
+              "newObjectAliases": 3,
+              "propertyToMethod": 0
+            },
+            "date": "2024-03-08",
+            "hash": "2382fad4f6a3a5b85b304b41ae88d0d235c55901",
+            "subject": "feat: store library to IndexedDB & support storage adapters (#7655)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 1,
+              "interfaceToAlias": 0,
+              "methodToProperty": 0,
+              "newInterfaces": 11,
+              "newObjectAliases": 0,
+              "propertyToMethod": 0
+            },
+            "date": "2023-11-23",
+            "hash": "c7ee46e7f8a738b8003701b9089525c3aefa1204",
+            "subject": "feat: wireframe-to-code (#7334)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 1,
+              "interfaceToAlias": 0,
+              "methodToProperty": 0,
+              "newInterfaces": 2,
+              "newObjectAliases": 0,
+              "propertyToMethod": 0
+            },
+            "date": "2020-05-23",
+            "hash": "6512ede9cacb4d2d3fdcf720c4cd4a9241b3326e",
+            "subject": "Optimize undo history (#1632)"
+          }
+        ],
+        "singlesCount": 3,
+        "window": {
+          "aliasToInterface": 2,
+          "commits": 785,
+          "interfaceToAlias": 0,
+          "methodToProperty": 0,
+          "newInterfaces": 145,
+          "newObjectAliases": 240,
+          "propertyToMethod": 0,
+          "newInterfaceShare": 0.37662337662337664
+        }
+      },
+      "keywordCommits": [],
+      "scopes": [
+        "packages/excalidraw",
+        "packages/element/src",
+        "packages/common/src",
+        "packages/math/src",
+        "packages/utils/src",
+        "src"
+      ],
+      "sha": "4c00f31ddcc20086bac1020428819fe0b9a30bce",
+      "windowOnly": false
+    },
+    "next.js": {
+      "adoption": [
+        {
+          "error": "warning: lazy fetching disabled; some objects may not be available\nfatal: could not fetch 644d902d8e04414fe34e2934a0761ba5811ce980 from promisor remote\n",
+          "term": "consistent-type-definitions"
+        },
+        {
+          "error": "warning: lazy fetching disabled; some objects may not be available\nfatal: could not fetch 644d902d8e04414fe34e2934a0761ba5811ce980 from promisor remote\n",
+          "term": "method-signature-style"
+        },
+        {
+          "error": "warning: lazy fetching disabled; some objects may not be available\nfatal: could not fetch 644d902d8e04414fe34e2934a0761ba5811ce980 from promisor remote\n",
+          "term": "useConsistentTypeDefinitions"
+        },
+        {
+          "error": "warning: lazy fetching disabled; some objects may not be available\nfatal: could not fetch 644d902d8e04414fe34e2934a0761ba5811ce980 from promisor remote\n",
+          "term": "useConsistentMethodSignatures"
+        },
+        {
+          "error": "warning: lazy fetching disabled; some objects may not be available\nfatal: could not fetch 644d902d8e04414fe34e2934a0761ba5811ce980 from promisor remote\n",
+          "term": "interface-over-type-literal"
+        },
+        {
+          "error": "warning: lazy fetching disabled; some objects may not be available\nfatal: could not fetch 644d902d8e04414fe34e2934a0761ba5811ce980 from promisor remote\n",
+          "term": "strictFunctionTypes"
+        }
+      ],
+      "churn": {
+        "all": {
+          "aliasToInterface": 15,
+          "commits": 5321,
+          "interfaceToAlias": 4,
+          "methodToProperty": 2,
+          "newInterfaces": 575,
+          "newObjectAliases": 772,
+          "propertyToMethod": 0,
+          "newInterfaceShare": 0.4268745360059391
+        },
+        "bulk": [],
+        "byYear": {
+          "2023": {
+            "aliasToInterface": 0,
+            "commits": 378,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 22,
+            "newObjectAliases": 35,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.38596491228070173
+          },
+          "2024": {
+            "aliasToInterface": 3,
+            "commits": 1711,
+            "interfaceToAlias": 2,
+            "methodToProperty": 2,
+            "newInterfaces": 190,
+            "newObjectAliases": 221,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.46228710462287104
+          },
+          "2025": {
+            "aliasToInterface": 12,
+            "commits": 1868,
+            "interfaceToAlias": 1,
+            "methodToProperty": 0,
+            "newInterfaces": 246,
+            "newObjectAliases": 285,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.4632768361581921
+          },
+          "2026": {
+            "aliasToInterface": 0,
+            "commits": 1364,
+            "interfaceToAlias": 1,
+            "methodToProperty": 0,
+            "newInterfaces": 117,
+            "newObjectAliases": 231,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.33620689655172414
+          }
+        },
+        "first": "2023-10-11",
+        "singles": [
+          {
+            "counts": {
+              "aliasToInterface": 0,
+              "interfaceToAlias": 1,
+              "methodToProperty": 0,
+              "newInterfaces": 0,
+              "newObjectAliases": 4,
+              "propertyToMethod": 0
+            },
+            "date": "2026-09-17",
+            "hash": "5d9ab72cef8a66641e88edad2bdae51a71cddf1e",
+            "subject": "Add `next upgrade --ai` and security vulnerability coverage (#98562)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 1,
+              "interfaceToAlias": 0,
+              "methodToProperty": 0,
+              "newInterfaces": 0,
+              "newObjectAliases": 0,
+              "propertyToMethod": 0
+            },
+            "date": "2025-10-29",
+            "hash": "1e53071f778ac79f78979e497fad40c13dee759f",
+            "subject": "Allow inspecting dev server on default port with `next dev --inspect` (#85037)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 6,
+              "interfaceToAlias": 0,
+              "methodToProperty": 0,
+              "newInterfaces": 3,
+              "newObjectAliases": 0,
+              "propertyToMethod": 0
+            },
+            "date": "2025-03-18",
+            "hash": "84fde91e03918344c5d356986914ab68a5083462",
+            "subject": "Update cache handler interface (#76687)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 5,
+              "interfaceToAlias": 0,
+              "methodToProperty": 0,
+              "newInterfaces": 2,
+              "newObjectAliases": 0,
+              "propertyToMethod": 0
+            },
+            "date": "2025-02-05",
+            "hash": "d70cac3eb4dee1d1361629d1b4c765365f184e26",
+            "subject": "[Error Overlay] Comprehensive refinement (#75471)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 0,
+              "interfaceToAlias": 1,
+              "methodToProperty": 0,
+              "newInterfaces": 2,
+              "newObjectAliases": 0,
+              "propertyToMethod": 0
+            },
+            "date": "2025-01-23",
+            "hash": "f4177614a0d034c32d73fd85f739a8dce45b750b",
+            "subject": "Split entrypoint/route handling into separate dev and prod versions (#75169)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 1,
+              "interfaceToAlias": 0,
+              "methodToProperty": 0,
+              "newInterfaces": 1,
+              "newObjectAliases": 0,
+              "propertyToMethod": 0
+            },
+            "date": "2024-10-23",
+            "hash": "3265c95d0b90aa76f50c109abd83e567ea14b4e5",
+            "subject": "Fix race condition when setting client reference manifests (#71741)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 0,
+              "interfaceToAlias": 0,
+              "methodToProperty": 2,
+              "newInterfaces": 0,
+              "newObjectAliases": 1,
+              "propertyToMethod": 0
+            },
+            "date": "2024-10-11",
+            "hash": "490704430b3825410e92b80150a76cf42e593eb1",
+            "subject": "Add source map support for server components/actions in the browser (#71042)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 0,
+              "interfaceToAlias": 2,
+              "methodToProperty": 0,
+              "newInterfaces": 0,
+              "newObjectAliases": 6,
+              "propertyToMethod": 0
+            },
+            "date": "2024-10-04",
+            "hash": "a20f75093dd02a82663fa834d7ca3ecc8b0c45b9",
+            "subject": "refactor: added more strict app segment config validation (#70480)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 1,
+              "interfaceToAlias": 0,
+              "methodToProperty": 0,
+              "newInterfaces": 9,
+              "newObjectAliases": 0,
+              "propertyToMethod": 0
+            },
+            "date": "2024-03-10",
+            "hash": "1e26cceff435e35f1fc9ac8cfda79cdfe2a013d1",
+            "subject": "refactor(error-overlay): unify Pages/App router error overlay source (#62939)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 1,
+              "interfaceToAlias": 0,
+              "methodToProperty": 0,
+              "newInterfaces": 0,
+              "newObjectAliases": 0,
+              "propertyToMethod": 0
+            },
+            "date": "2024-03-06",
+            "hash": "4c62c3002ec8ccae1cca194ba80dc892248d2bba",
+            "subject": "refactor(error-overlay): improve server code for webpack/Turbopack middleware (#62396)"
+          }
+        ],
+        "singlesCount": 10,
+        "window": {
+          "aliasToInterface": 15,
+          "commits": 5321,
+          "interfaceToAlias": 4,
+          "methodToProperty": 2,
+          "newInterfaces": 575,
+          "newObjectAliases": 772,
+          "propertyToMethod": 0,
+          "newInterfaceShare": 0.4268745360059391
+        }
+      },
+      "keywordCommits": [
+        {
+          "body": "When traversing the route tree in collectPrefetchHints, we use keys from\nthe FlightRouterState to look up corresponding entries in the seed data\nobject. Usually these two structures agree, but there are subtle cases\nlike notFound() where the router state contains keys that don't exist in\nthe seed data. TypeScript doesn't catch this because the `in` operator\nnarrows the key to `string`, which is assignable to the seed data\nobject's index signature — but the lookup returns `undefined` rather\nthan `null`.\n\nEventually the plan is to converge these into a single data structure so\nthis kind of mismatch can't happen structurally. For now, coalesce\nundefined to null with `?? null`, matching the pattern already used in\nppr-navigations.ts and segment-cache/cache.ts on the client.\n\n## Test plan\n\n- Added regression test: page with `notFound()` + `generateStaticParams`\nunder `prefetchInlining`\n- Verified the build crashes without the fix and passes with it\n- All existing prefetch-inlining tests continue to pass\n\n<!-- NEXT_JS_LLM_PR -->",
+          "date": "2026-04-15",
+          "hash": "f765823edda520806fb459177886ba8386ee94b1",
+          "matched": "index signature",
+          "subject": "prefetchInlining: fix build crash on notFound() pages (#92806)",
+          "url": "https://github.com/vercel/next.js/commit/f765823edda520806fb459177886ba8386ee94b1"
+        },
+        {
+          "body": "## What?\n\nWhen a webpack/turbopack loader produces broken code, error messages now\ndisplay **both** the original source and the generated code with source\nmap information, making it much easier to debug loader issues.\n\n## Why?\n\nPreviously, when loaders returned invalid code, error messages only\nshowed the original source file (after source-map remapping). Users had\nno way to see what the loader actually generated, making it hard to\ndiagnose why the code failed to parse. Showing both sides gives full\ncontext about what went wrong.\n\n## How?\n\n### Turbopack Core (`turbopack-core`)\n\n- **`Source::description()`** — New method on the `Source` trait\nproviding human-readable descriptions of where code comes from.\nImplemented across all source types (`FileSource`, `VirtualSource`,\n`WebpackLoadersProcessedAsset`, `PostCssTransformedAsset`, etc.),\nproducing chains like `\"loaders [sass-loader] transform of file content\nof ./styles.scss\"`.\n- **`AdditionalIssueSource`** — New struct to hold a labeled source\nlocation. The `Issue` trait gains an `additional_sources()` method so\nissues can expose supplementary code frames.\n- **`GeneratedCodeSource`** — A wrapper that strips `GenerateSourceMap`\nsupport from a source, ensuring the *generated* code is displayed as-is\nrather than being remapped back to the original.\n- **`IssueSource::to_generated_code_source()`** — Helper that detects\nsources implementing `GenerateSourceMap` and wraps them in\n`GeneratedCodeSource` for display. Used by `AnalyzeIssue` and\n`ParsingIssue` to automatically attach generated code frames.\n\n### Error Formatting\n\n- **`turbopack-cli-utils`** — Renders additional sources in CLI issue\noutput.\n- **`format-issue.ts`** — Renders additional sources in the browser\nerror overlay. Extracted `formatSourceCodeFrame()` helper to deduplicate\ncode-frame rendering between primary and additional sources.\n- Long-line truncation (e.g. minified CSS from SCSS) is handled natively\nby the Rust-based `codeFrameColumns` implementation.\n\n#",
+          "date": "2026-03-16",
+          "hash": "261922df82272dd44ec18f2042173b7797526fda",
+          "matched": "interfaces to Type",
+          "subject": "Show generated code from loaders in parse error messages (#89898)",
+          "url": "https://github.com/vercel/next.js/commit/261922df82272dd44ec18f2042173b7797526fda"
+        },
+        {
+          "body": "### What?\n\nuse type alias to avoid repeating",
+          "date": "2025-01-28",
+          "hash": "060d9e815ddb32eeabd8e280da3bba142fe8870c",
+          "matched": "type alias to",
+          "subject": "Turbopack: use type alias (#75300)",
+          "url": "https://github.com/vercel/next.js/commit/060d9e815ddb32eeabd8e280da3bba142fe8870c"
+        },
+        {
+          "body": "",
+          "date": "2019-04-26",
+          "hash": "b963863106f5596fe49eb125ba6041e84ce5f6c5",
+          "matched": "Prefer type over",
+          "subject": "Prefer type over interface (#7164)",
+          "url": "https://github.com/vercel/next.js/commit/b963863106f5596fe49eb125ba6041e84ce5f6c5"
+        }
+      ],
+      "scopes": [
+        "packages/next/src/agent-feedback",
+        "packages/next/src/api",
+        "packages/next/src/bin",
+        "packages/next/src/build",
+        "packages/next/src/cli",
+        "packages/next/src/client",
+        "packages/next/src/diagnostics",
+        "packages/next/src/experimental",
+        "packages/next/src/export",
+        "packages/next/src/lib",
+        "packages/next/src/next-devtools",
+        "packages/next/src/pages",
+        "packages/next/src/server",
+        "packages/next/src/shared",
+        "packages/next/src/telemetry",
+        "packages/next/src/trace",
+        "packages/next/bin",
+        "packages/next/build",
+        "packages/next/cli",
+        "packages/next/client",
+        "packages/next/export",
+        "packages/next/lib",
+        "packages/next/pages",
+        "packages/next/server",
+        "packages/next/shared",
+        "packages/next/telemetry",
+        "packages/next/trace",
+        "packages/next/next-server",
+        "packages/next/types"
+      ],
+      "sha": "d8bfc3c994670c367e6e31853b78f42e8b7fba85",
+      "windowOnly": true
+    },
+    "vscode": {
+      "adoption": [
+        {
+          "error": "warning: lazy fetching disabled; some objects may not be available\nfatal: could not fetch 631c1d09ac845432f82971a35d3c912cb7b9006a from promisor remote\n",
+          "term": "consistent-type-definitions"
+        },
+        {
+          "error": "warning: lazy fetching disabled; some objects may not be available\nfatal: could not fetch 631c1d09ac845432f82971a35d3c912cb7b9006a from promisor remote\n",
+          "term": "method-signature-style"
+        },
+        {
+          "error": "warning: lazy fetching disabled; some objects may not be available\nfatal: could not fetch 631c1d09ac845432f82971a35d3c912cb7b9006a from promisor remote\n",
+          "term": "useConsistentTypeDefinitions"
+        },
+        {
+          "error": "warning: lazy fetching disabled; some objects may not be available\nfatal: could not fetch 631c1d09ac845432f82971a35d3c912cb7b9006a from promisor remote\n",
+          "term": "useConsistentMethodSignatures"
+        },
+        {
+          "error": "warning: lazy fetching disabled; some objects may not be available\nfatal: could not fetch 631c1d09ac845432f82971a35d3c912cb7b9006a from promisor remote\n",
+          "term": "interface-over-type-literal"
+        },
+        {
+          "error": "warning: lazy fetching disabled; some objects may not be available\nfatal: could not fetch 631c1d09ac845432f82971a35d3c912cb7b9006a from promisor remote\n",
+          "term": "strictFunctionTypes"
+        }
+      ],
+      "churn": {
+        "all": {
+          "aliasToInterface": 0,
+          "commits": 862,
+          "interfaceToAlias": 1,
+          "methodToProperty": 0,
+          "newInterfaces": 115,
+          "newObjectAliases": 12,
+          "propertyToMethod": 1,
+          "newInterfaceShare": 0.905511811023622
+        },
+        "bulk": [],
+        "byYear": {
+          "2023": {
+            "aliasToInterface": 0,
+            "commits": 43,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 2,
+            "newObjectAliases": 0,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 1
+          },
+          "2024": {
+            "aliasToInterface": 0,
+            "commits": 252,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 42,
+            "newObjectAliases": 2,
+            "propertyToMethod": 1,
+            "newInterfaceShare": 0.9545454545454546
+          },
+          "2025": {
+            "aliasToInterface": 0,
+            "commits": 464,
+            "interfaceToAlias": 1,
+            "methodToProperty": 0,
+            "newInterfaces": 60,
+            "newObjectAliases": 8,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.8823529411764706
+          },
+          "2026": {
+            "aliasToInterface": 0,
+            "commits": 103,
+            "interfaceToAlias": 0,
+            "methodToProperty": 0,
+            "newInterfaces": 11,
+            "newObjectAliases": 2,
+            "propertyToMethod": 0,
+            "newInterfaceShare": 0.8461538461538461
+          }
+        },
+        "first": "2023-10-12",
+        "singles": [
+          {
+            "counts": {
+              "aliasToInterface": 0,
+              "interfaceToAlias": 1,
+              "methodToProperty": 0,
+              "newInterfaces": 1,
+              "newObjectAliases": 0,
+              "propertyToMethod": 0
+            },
+            "date": "2025-06-26",
+            "hash": "488d6df7955ca02076fd1da3fb8cbdf2a252a407",
+            "subject": "Implements edit source tracking through proposed API (#252430)"
+          },
+          {
+            "counts": {
+              "aliasToInterface": 0,
+              "interfaceToAlias": 0,
+              "methodToProperty": 0,
+              "newInterfaces": 0,
+              "newObjectAliases": 0,
+              "propertyToMethod": 1
+            },
+            "date": "2024-05-27",
+            "hash": "d309e11579e3bfe877014834384e9f502e4996ad",
+            "subject": "Remove brackets from comments, strings and regexes before evaluating the indentation (#210641)"
+          }
+        ],
+        "singlesCount": 2,
+        "window": {
+          "aliasToInterface": 0,
+          "commits": 862,
+          "interfaceToAlias": 1,
+          "methodToProperty": 0,
+          "newInterfaces": 115,
+          "newObjectAliases": 12,
+          "propertyToMethod": 1,
+          "newInterfaceShare": 0.905511811023622
+        }
+      },
+      "keywordCommits": [
+        {
+          "body": "* agents welcome: add theme selection step after sign-in\n\nAfter signing in (or for first-launch signed-in users after clicking\nGet Started), show a theme selection step with 4 theme preview cards\n(Dark 2026, Dark HC, Light 2026, Light HC). Theme is applied live on\ncard click. Continue button dismisses the overlay.\n\nExternal sign-in via onDidChangeDefaultAccount now transitions to the\ntheme step instead of auto-completing.\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>\n\n* agents welcome: theme importer restructure and environment improvements\n\n- Rename vsCodeThemeImporter folder to vscode, merge interface and service\n- Rename hostExtensionsPath to hostExtensionsHome returning URI\n- Move host environment paths to common environmentService\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>\n\n* agents welcome: address PR review feedback\n\n- Compare both id and label in theme extension matching\n- Move VS Code theme radio inside the radiogroup for accessibility\n- Add touch/tap support (Gesture.addTarget + TouchEventType.Tap)\n- Add touch-action: manipulation to theme cards and VS Code theme radio\n- Fix JSDoc for hostUserHome and importVSCodeTheme\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>\n\n* agents welcome: preview/import API for VS Code theme importer\n\n- Add previewVSCodeTheme() that installs from host location temporarily\n  and returns IDisposable to uninstall on dispose\n- importVSCodeTheme() now: installs from host (preview), copies extension\n  to agents app extensions dir, then replaces install from copied location\n- Walkthrough uses preview on select, import on Continue, dispose on Escape\n- Address PR feedback: touch support, accessibility, theme matching\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>\n\n* address PR feedback: fix preview flow and use INativeEnvironmentService\n\n- Apply theme in preview even when no extension install is needed\n- Return no-op disposable when theme is",
+          "date": "2026-04-30",
+          "hash": "f2ccb575ffbb14a33ce3ef531a2fe2612b67889c",
+          "matched": "merge interface",
+          "subject": "Agents welcome: preview/import API for VS Code theme importer (#313454)",
+          "url": "https://github.com/microsoft/vscode/commit/f2ccb575ffbb14a33ce3ef531a2fe2612b67889c"
+        },
+        {
+          "body": "* agents welcome: add theme selection step after sign-in\n\nAfter signing in (or for first-launch signed-in users after clicking\nGet Started), show a theme selection step with 4 theme preview cards\n(Dark 2026, Dark HC, Light 2026, Light HC). Theme is applied live on\ncard click. Continue button dismisses the overlay.\n\nExternal sign-in via onDidChangeDefaultAccount now transitions to the\ntheme step instead of auto-completing.\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>\n\n* agents welcome: theme importer restructure and environment improvements\n\n- Rename vsCodeThemeImporter folder to vscode, merge interface and service\n- Rename hostExtensionsPath to hostExtensionsHome returning URI\n- Move host environment paths to common environmentService\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>\n\n---------\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",
+          "date": "2026-04-30",
+          "hash": "6cacf81c02899252f9445bd4d854a437b57ac629",
+          "matched": "merge interface",
+          "subject": "Agents welcome: theme selection step (#313333)",
+          "url": "https://github.com/microsoft/vscode/commit/6cacf81c02899252f9445bd4d854a437b57ac629"
+        },
+        {
+          "body": "",
+          "date": "2019-11-15",
+          "hash": "efe0e246b7ebe9eedfaf3ac01ee349712daba528",
+          "matched": "strictFunctionTypes",
+          "subject": "enable strictFunctionTypes in VS Code codebase #81574",
+          "url": "https://github.com/microsoft/vscode/commit/efe0e246b7ebe9eedfaf3ac01ee349712daba528"
+        },
+        {
+          "body": "For #81574\r\n\r\nSee #84669 for details of the problem around strict function types. This change converts `SyncActionDescriptor` to use a static `create` function. This allows us to make the `create` function generic so that it can take the correct types for strictFunctionTypes",
+          "date": "2019-11-15",
+          "hash": "36a8322ae8c969640b7853ce50b8d580cc35c2f1",
+          "matched": "strictFunctionTypes",
+          "subject": "Convert SyncActionDescriptor to use a `create` function (#84878)",
+          "url": "https://github.com/microsoft/vscode/commit/36a8322ae8c969640b7853ce50b8d580cc35c2f1"
+        },
+        {
+          "body": "",
+          "date": "2019-10-18",
+          "hash": "5727722320da5c83a0706c4a21355171b511b4f2",
+          "matched": "strictFunctionTypes",
+          "subject": "enable strictFunctionTypes in VS Code codebase #81574",
+          "url": "https://github.com/microsoft/vscode/commit/5727722320da5c83a0706c4a21355171b511b4f2"
+        },
+        {
+          "body": "",
+          "date": "2019-10-17",
+          "hash": "26cb1c811c7c9d6da1490dfb65b4e4f695f86116",
+          "matched": "strictFunctionTypes",
+          "subject": "strictFunctionTypes refs #81574",
+          "url": "https://github.com/microsoft/vscode/commit/26cb1c811c7c9d6da1490dfb65b4e4f695f86116"
+        },
+        {
+          "body": "",
+          "date": "2019-10-16",
+          "hash": "4ccccc25c4902550428f6f9e3bd0a48766493b22",
+          "matched": "strictFunctionTypes",
+          "subject": "strictFunctionTypes work, #81574",
+          "url": "https://github.com/microsoft/vscode/commit/4ccccc25c4902550428f6f9e3bd0a48766493b22"
+        },
+        {
+          "body": "This reverts commit 7f5a4a3f5bee5594ee31002d28a4d68c1a3bac78.",
+          "date": "2019-10-13",
+          "hash": "a30e88aca126b9a02414ad79fb3626a5d4dd47f5",
+          "matched": "strictFunctionTypes",
+          "subject": "Revert \"Fix strictFunctionTypes errors in terminal proxy\"",
+          "url": "https://github.com/microsoft/vscode/commit/a30e88aca126b9a02414ad79fb3626a5d4dd47f5"
+        },
+        {
+          "body": "For #81574",
+          "date": "2019-10-07",
+          "hash": "e4ec1518816c38c933885032607162cb575e09a6",
+          "matched": "strictFunctionTypes",
+          "subject": "Fixes more issues related to strictFunctionTypes",
+          "url": "https://github.com/microsoft/vscode/commit/e4ec1518816c38c933885032607162cb575e09a6"
+        },
+        {
+          "body": "#81574",
+          "date": "2019-10-07",
+          "hash": "5fe0604806c04f58cf2f0cf7cdb7011fba7e0095",
+          "matched": "strictFunctionTypes",
+          "subject": "enable strictFunctionTypes",
+          "url": "https://github.com/microsoft/vscode/commit/5fe0604806c04f58cf2f0cf7cdb7011fba7e0095"
+        },
+        {
+          "body": "This reverts commit 4fe8b82907bcd0e1dd88143d56acf7aca4267cd2.",
+          "date": "2019-10-07",
+          "hash": "3ba1fe28a03af2365393fb1feb28514622f26371",
+          "matched": "strictFunctionTypes",
+          "subject": "Revert \"Fix customView.ts for strictFunctionTypes\"",
+          "url": "https://github.com/microsoft/vscode/commit/3ba1fe28a03af2365393fb1feb28514622f26371"
+        },
+        {
+          "body": "Part of #81574",
+          "date": "2019-10-07",
+          "hash": "4fe8b82907bcd0e1dd88143d56acf7aca4267cd2",
+          "matched": "strictFunctionTypes",
+          "subject": "Fix customView.ts for strictFunctionTypes",
+          "url": "https://github.com/microsoft/vscode/commit/4fe8b82907bcd0e1dd88143d56acf7aca4267cd2"
+        },
+        {
+          "body": "Part of #81574",
+          "date": "2019-10-05",
+          "hash": "7f5a4a3f5bee5594ee31002d28a4d68c1a3bac78",
+          "matched": "strictFunctionTypes",
+          "subject": "Fix strictFunctionTypes errors in terminal proxy",
+          "url": "https://github.com/microsoft/vscode/commit/7f5a4a3f5bee5594ee31002d28a4d68c1a3bac78"
+        },
+        {
+          "body": "Part of #81574",
+          "date": "2019-10-04",
+          "hash": "a0c6566f87c49dcfe8e79e642d75009ba0628877",
+          "matched": "strictFunctionTypes",
+          "subject": "Fix strictFunctionTypes errors in terminalService",
+          "url": "https://github.com/microsoft/vscode/commit/a0c6566f87c49dcfe8e79e642d75009ba0628877"
+        },
+        {
+          "body": "Part of #81574",
+          "date": "2019-10-04",
+          "hash": "4ddddcfb6deb98ffc109369fc859b4df8b81d558",
+          "matched": "strictFunctionTypes",
+          "subject": "Fix strictFunctionTypes errors in terminalInstance",
+          "url": "https://github.com/microsoft/vscode/commit/4ddddcfb6deb98ffc109369fc859b4df8b81d558"
+        },
+        {
+          "body": "#76442",
+          "date": "2019-07-09",
+          "hash": "8e86602c75e96957f52588b9a6e7c38df8602125",
+          "matched": "index signature",
+          "subject": "Adding explicit index signature types",
+          "url": "https://github.com/microsoft/vscode/commit/8e86602c75e96957f52588b9a6e7c38df8602125"
+        },
+        {
+          "body": "#76442",
+          "date": "2019-07-09",
+          "hash": "f3b0ce602fadc0f31e943965a43bb64096c1b85b",
+          "matched": "index signature",
+          "subject": "Add index signatures",
+          "url": "https://github.com/microsoft/vscode/commit/f3b0ce602fadc0f31e943965a43bb64096c1b85b"
+        },
+        {
+          "body": "#76442",
+          "date": "2019-07-02",
+          "hash": "45ccecfcee407fdfca7dfaec54505369c242a524",
+          "matched": "index signature",
+          "subject": "Add explicit index signature",
+          "url": "https://github.com/microsoft/vscode/commit/45ccecfcee407fdfca7dfaec54505369c242a524"
+        }
+      ],
+      "scopes": [
+        "src/vs/editor/common"
+      ],
+      "sha": "959031245ebb1fe077e0d512e1397c0ae82006e4",
+      "windowOnly": true
+    }
+  },
+  "windowDays": 1095
+}

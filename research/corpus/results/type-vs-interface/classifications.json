@@ -1,0 +1,913 @@
+{
+  "codebook": "scripts/tvi-sample.cjs (header comment)",
+  "labeller": "first rater: the corpus agent, reading each worksheet block and the code around it",
+  "labels": [
+    {
+      "callPath": "AstroCookies.set declares string | Record<string, any> but turns numbers and booleans into strings through toString()",
+      "category": "harmless-mismatch",
+      "id": "astro:packages/astro/src/core/cookies/cookies.ts:171:TS2416",
+      "member": "AstroCookiesInterface.set",
+      "notes": ""
+    },
+    {
+      "callPath": "TypedEventEmitter<Events extends EventMap> only uses keyof Events and Events[E]",
+      "category": "widen-consumer",
+      "id": "astro:packages/astro/src/core/module-loader/runner.ts:22:TS2344",
+      "member": "LoaderEvents",
+      "notes": "",
+      "repair": "Events extends { [E in keyof Events]: (...args: any[]) => void }"
+    },
+    {
+      "callPath": "AppEventBus<Events extends AppEventPayloadMap> only uses keyof Events and Events[K] as an argument list",
+      "category": "widen-consumer",
+      "id": "excalidraw:packages/common/src/appEventBus.test.ts:19:TS2344",
+      "member": "TestEvents",
+      "notes": "",
+      "repair": "Events extends { [K in keyof Events]: unknown[] }"
+    },
+    {
+      "callPath": "nothing calls through DeltaContainer; through it a caller could hand squash another kind of container (it reads delta.delta and its own fields) or call applyTo with any extra arguments (AppStateDelta needs the elements map)",
+      "category": "latent-unsoundness",
+      "id": "excalidraw:packages/element/src/delta.ts:1269:TS2416",
+      "member": "DeltaContainer.inverse",
+      "notes": "the interface is only an implements contract"
+    },
+    {
+      "callPath": "nothing calls through DeltaContainer; through it a caller could hand squash another kind of container (it reads delta.delta and its own fields) or call applyTo with any extra arguments (AppStateDelta needs the elements map)",
+      "category": "latent-unsoundness",
+      "id": "excalidraw:packages/element/src/delta.ts:1390:TS2416",
+      "member": "DeltaContainer.applyTo",
+      "notes": "the interface is only an implements contract"
+    },
+    {
+      "callPath": "nothing calls through DeltaContainer; through it a caller could hand squash another kind of container (it reads delta.delta and its own fields) or call applyTo with any extra arguments (AppStateDelta needs the elements map)",
+      "category": "latent-unsoundness",
+      "id": "excalidraw:packages/element/src/delta.ts:1556:TS2416",
+      "member": "DeltaContainer.squash",
+      "notes": "the interface is only an implements contract"
+    },
+    {
+      "callPath": "nothing calls through DeltaContainer; through it a caller could hand squash another kind of container (it reads delta.delta and its own fields) or call applyTo with any extra arguments (AppStateDelta needs the elements map)",
+      "category": "latent-unsoundness",
+      "id": "excalidraw:packages/element/src/delta.ts:557:TS2416",
+      "member": "DeltaContainer.inverse",
+      "notes": "the interface is only an implements contract"
+    },
+    {
+      "callPath": "nothing calls through DeltaContainer; through it a caller could hand squash another kind of container (it reads delta.delta and its own fields) or call applyTo with any extra arguments (AppStateDelta needs the elements map)",
+      "category": "latent-unsoundness",
+      "id": "excalidraw:packages/element/src/delta.ts:562:TS2416",
+      "member": "DeltaContainer.squash",
+      "notes": "the interface is only an implements contract"
+    },
+    {
+      "callPath": "nothing calls through DeltaContainer; through it a caller could hand squash another kind of container (it reads delta.delta and its own fields) or call applyTo with any extra arguments (AppStateDelta needs the elements map)",
+      "category": "latent-unsoundness",
+      "id": "excalidraw:packages/element/src/delta.ts:634:TS2416",
+      "member": "DeltaContainer.applyTo",
+      "notes": "the interface is only an implements contract"
+    },
+    {
+      "callPath": "the same AppEventBus constraint",
+      "category": "widen-consumer",
+      "id": "excalidraw:packages/excalidraw/components/App.tsx:662:TS2344",
+      "member": "ExcalidrawImperativeAPIEventMap",
+      "notes": "",
+      "repair": "Events extends { [K in keyof Events]: unknown[] }"
+    },
+    {
+      "callPath": "S extends Schema = BlankSchema: the empty BlankSchema, now an interface, no longer satisfies Schema's index signature",
+      "category": "empty-or-default",
+      "id": "hono:src/adapter/cloudflare-pages/handler.ts:39:TS2344",
+      "member": "BlankSchema",
+      "notes": "repair: keep BlankSchema (and Schema) as aliases; Biome leaves the empty alias alone, so its fix adds none of these",
+      "repair": "keep the alias"
+    },
+    {
+      "callPath": "Endpoint, now an interface, isn't assignable to the template-literal index signature TypeScript relates Schema's string index signature to",
+      "category": "other",
+      "id": "hono:src/client/types.ts:307:TS2344",
+      "member": "Endpoint",
+      "notes": "an index-signature requirement inside a conditional type",
+      "repair": "keep Endpoint an alias"
+    },
+    {
+      "callPath": "S extends Schema = BlankSchema: the empty BlankSchema, now an interface, no longer satisfies Schema's index signature",
+      "category": "empty-or-default",
+      "id": "hono:src/hono.ts:18:TS2344",
+      "member": "BlankSchema",
+      "notes": "repair: keep BlankSchema (and Schema) as aliases; Biome leaves the empty alias alone, so its fix adds none of these",
+      "repair": "keep the alias"
+    },
+    {
+      "callPath": "S extends Schema = BlankSchema: the empty BlankSchema, now an interface, no longer satisfies Schema's index signature",
+      "category": "empty-or-default",
+      "id": "hono:src/preset/quick.ts:15:TS2344",
+      "member": "BlankSchema",
+      "notes": "repair: keep BlankSchema (and Schema) as aliases; Biome leaves the empty alias alone, so its fix adds none of these",
+      "repair": "keep the alias"
+    },
+    {
+      "callPath": "S extends Schema = BlankSchema: the empty BlankSchema, now an interface, no longer satisfies Schema's index signature",
+      "category": "empty-or-default",
+      "id": "hono:src/preset/tiny.ts:13:TS2344",
+      "member": "BlankSchema",
+      "notes": "repair: keep BlankSchema (and Schema) as aliases; Biome leaves the empty alias alone, so its fix adds none of these",
+      "repair": "keep the alias"
+    },
+    {
+      "callPath": "S extends Schema = BlankSchema: the empty BlankSchema, now an interface, no longer satisfies Schema's index signature",
+      "category": "empty-or-default",
+      "id": "hono:src/types.ts:130:TS2344",
+      "member": "BlankSchema",
+      "notes": "repair: keep BlankSchema (and Schema) as aliases; Biome leaves the empty alias alone, so its fix adds none of these",
+      "repair": "keep the alias"
+    },
+    {
+      "callPath": "querystring's stringify serializes every own key, and its index signature limits the values to primitives",
+      "category": "consumer-needs-index",
+      "id": "next.js:packages/next/src/build/entries.ts:195:TS2345",
+      "member": "EdgeAppRouteLoaderQuery",
+      "notes": "Node's own type, which the repo can't widen",
+      "repair": "keep the alias, or stringify({ ...options })"
+    },
+    {
+      "callPath": "querystring's stringify serializes every own key, and its index signature limits the values to primitives",
+      "category": "consumer-needs-index",
+      "id": "next.js:packages/next/src/build/entries.ts:216:TS2345",
+      "member": "MiddlewareLoaderOptions",
+      "notes": "Node's own type, which the repo can't widen",
+      "repair": "keep the alias, or stringify({ ...options })"
+    },
+    {
+      "callPath": "querystring's stringify serializes every own key, and its index signature limits the values to primitives",
+      "category": "consumer-needs-index",
+      "id": "next.js:packages/next/src/build/entries.ts:235:TS2345",
+      "member": "EdgeFunctionLoaderOptions",
+      "notes": "Node's own type, which the repo can't widen",
+      "repair": "keep the alias, or stringify({ ...options })"
+    },
+    {
+      "callPath": "querystring's stringify serializes every own key, and its index signature limits the values to primitives",
+      "category": "consumer-needs-index",
+      "id": "next.js:packages/next/src/build/entries.ts:312:TS2345",
+      "member": "ClientPagesLoaderOptions",
+      "notes": "Node's own type, which the repo can't widen",
+      "repair": "keep the alias, or stringify({ ...options })"
+    },
+    {
+      "callPath": "querystring's stringify serializes every own key, and its index signature limits the values to primitives",
+      "category": "consumer-needs-index",
+      "id": "next.js:packages/next/src/build/webpack/loaders/next-route-loader/index.ts:121:TS2345",
+      "member": "RouteLoaderPagesOptions",
+      "notes": "Node's own type, which the repo can't widen",
+      "repair": "keep the alias, or stringify({ ...options })"
+    },
+    {
+      "callPath": "querystring's stringify serializes every own key, and its index signature limits the values to primitives",
+      "category": "consumer-needs-index",
+      "id": "next.js:packages/next/src/build/webpack/loaders/next-route-loader/index.ts:132:TS2345",
+      "member": "RouteLoaderPagesAPIOptions",
+      "notes": "Node's own type, which the repo can't widen",
+      "repair": "keep the alias, or stringify({ ...options })"
+    },
+    {
+      "callPath": "parse(query) as MetadataRouteLoaderOptions, from ParsedUrlQuery",
+      "category": "cast",
+      "id": "next.js:packages/next/src/build/webpack/plugins/flight-client-entry-plugin.ts:1271:TS2352",
+      "member": "MetadataRouteLoaderOptions",
+      "notes": "",
+      "repair": "keep the alias, or cast through unknown"
+    },
+    {
+      "callPath": "fetch's HeadersInit reads every key",
+      "category": "consumer-needs-index",
+      "id": "next.js:packages/next/src/client/components/router-reducer/fetch-server-response.ts:754:TS2322",
+      "member": "RequestHeaders",
+      "notes": "",
+      "repair": "keep the alias, or spread into a Record"
+    },
+    {
+      "callPath": "createDebugChannel(requestHeaders: Record<string, string>) reads one header by a constant key",
+      "category": "widen-consumer",
+      "id": "next.js:packages/next/src/client/components/router-reducer/fetch-server-response.ts:885:TS2345",
+      "member": "RequestHeaders",
+      "notes": "",
+      "repair": "type the parameter as the headers it reads (or RequestHeaders)"
+    },
+    {
+      "callPath": "the same createDebugChannel",
+      "category": "widen-consumer",
+      "id": "next.js:packages/next/src/client/components/router-reducer/fetch-server-response.ts:897:TS2345",
+      "member": "RequestHeaders",
+      "notes": "",
+      "repair": "the same"
+    },
+    {
+      "callPath": "the IncomingMessage reader reads only req.url and req.headers, which a NodeNextRequest also has",
+      "category": "harmless-mismatch",
+      "id": "next.js:packages/next/src/experimental/testmode/server.ts:59:TS2345",
+      "member": "TestRequestReader.url / header",
+      "notes": ""
+    },
+    {
+      "callPath": "the implementation declares socket: Socket for the interface's Duplex and only hands it to ws's handleUpgrade, which takes a Duplex",
+      "category": "harmless-mismatch",
+      "id": "next.js:packages/next/src/server/dev/hot-reloader-turbopack.ts:1539:TS2322",
+      "member": "NextJsHotReloaderInterface.onHMR",
+      "notes": "a TODO above it says the types should match"
+    },
+    {
+      "callPath": "the telemetry payload's meta: { [key: string]: unknown } is only serialized with JSON.stringify",
+      "category": "widen-consumer",
+      "id": "next.js:packages/next/src/telemetry/storage.ts:353:TS2322",
+      "member": "AnonymousMeta",
+      "notes": "",
+      "repair": "meta: object"
+    },
+    {
+      "callPath": "the same TS2339 at this line before the fix; only the printed member changed",
+      "category": "pre-existing",
+      "id": "radix:packages/react/slider/src/slider.tsx:390:TS2339",
+      "member": "SliderImpl props",
+      "notes": "addedByFileAndCode is 0 for Radix"
+    },
+    {
+      "callPath": "getPeakChartValue<T extends Record<string, unknown>>(data: T[], dataKey: keyof T) only reads point[dataKey]",
+      "category": "widen-consumer",
+      "id": "supabase:apps/studio/components/interfaces/DiskManagement/ComputeAndDiskUsageCharts.utils.ts:110:TS2345",
+      "member": "ComputeUsageChartDatum",
+      "notes": "",
+      "repair": "T extends object"
+    },
+    {
+      "callPath": "datum as EdgeFunctionChartDatum, from ChartLineTick",
+      "category": "cast",
+      "id": "supabase:apps/studio/components/interfaces/Functions/EdgeFunctionOverview/EdgeFunctionMetricTooltipDetails.tsx:88:TS2352",
+      "member": "EdgeFunctionChartDatum",
+      "notes": "",
+      "repair": "keep the alias, or cast through unknown"
+    },
+    {
+      "callPath": "ChartLine's ChartLineTick is a shared chart row read by data keys passed as strings, with values limited to string | number",
+      "category": "consumer-needs-index",
+      "id": "supabase:apps/studio/components/interfaces/Functions/EdgeFunctionOverview/EdgeFunctionTimeSeriesChartCard.tsx:62:TS2322",
+      "member": "EdgeFunctionChartDatum",
+      "notes": "",
+      "repair": "keep the alias"
+    },
+    {
+      "callPath": "the link returns next(op)'s results; Observable<T> is used covariantly, which its method-typed pipe allowed",
+      "category": "deliberate-bivariance",
+      "id": "trpc:packages/client/src/links/internals/dedupeLink.ts:15:TS2322",
+      "member": "Observable.pipe",
+      "notes": "the fix merged pipe's overloads into an intersection of function types"
+    },
+    {
+      "callPath": "op.context (OperationContext, Record<string, unknown>) as ActionContext",
+      "category": "cast",
+      "id": "trpc:packages/next/src/app-dir/create-action-hook.tsx:109:TS2352",
+      "member": "ActionContext",
+      "notes": "",
+      "repair": "keep the alias, or cast through unknown"
+    },
+    {
+      "callPath": "the context option is OperationContext, a bag of arbitrary keys every link reads and writes",
+      "category": "consumer-needs-index",
+      "id": "trpc:packages/next/src/app-dir/create-action-hook.tsx:193:TS2322",
+      "member": "ActionContext",
+      "notes": "",
+      "repair": "keep the alias"
+    },
+    {
+      "callPath": "a middleware built for meta: object is used on a procedure with a narrower Meta, which it reads through a cast",
+      "category": "deliberate-bivariance",
+      "id": "trpc:packages/server/src/adapters/next-app-dir.test.ts:78:TS2345",
+      "member": "MiddlewareBuilder.unstable_pipe",
+      "notes": "builders compose across context types"
+    },
+    {
+      "callPath": "mergeWithoutOverrides<TType extends Record<string, unknown>> only copies keys it gets from for...in",
+      "category": "widen-consumer",
+      "id": "trpc:packages/server/src/unstable-core-do-not-import/procedureBuilder.ts:533:TS2345",
+      "member": "AnyProcedureBuilderDef",
+      "notes": "",
+      "repair": "TType extends object"
+    },
+    {
+      "callPath": "the same: the listener only goes to innerEmitter.off",
+      "category": "harmless-mismatch",
+      "id": "vite:packages/vite/src/node/server/hmr.ts:1162:TS2322",
+      "member": "HotChannel.off",
+      "notes": ""
+    },
+    {
+      "callPath": "the implementation declares listener: () => void for an interface's Function and only passes it on to channel.off, which removes by identity",
+      "category": "harmless-mismatch",
+      "id": "vite:packages/vite/src/node/server/hmr.ts:287:TS2322",
+      "member": "HotChannel.off",
+      "notes": ""
+    },
+    {
+      "callPath": "each shortcut's action is called with the server it was bound for; the array type mixes dev and preview shortcuts",
+      "category": "deliberate-bivariance",
+      "id": "vite:packages/vite/src/node/shortcuts.ts:49:TS2322",
+      "member": "CLIShortcut.action",
+      "notes": ""
+    },
+    {
+      "callPath": "the same array, through concat",
+      "category": "deliberate-bivariance",
+      "id": "vite:packages/vite/src/node/shortcuts.ts:71:TS2769",
+      "member": "CLIShortcut.action",
+      "notes": ""
+    },
+    {
+      "callPath": "a registry of options with different value types, typed IEditorOption<EditorOption, unknown>; each compute gets its own option's value by id",
+      "category": "deliberate-bivariance",
+      "id": "vscode:src/vs/editor/common/config/editorOptions.ts:5842:TS2322",
+      "member": "IEditorOption.compute",
+      "notes": ""
+    },
+    {
+      "callPath": "the implementation hands the range to the tree, which calls range.getStartPosition(), a Range method a plain IRange lacks; every caller found passes a Range",
+      "category": "latent-unsoundness",
+      "id": "vscode:src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsImpl.ts:103:TS2416",
+      "member": "IBracketPairsTextModelPart.getBracketPairsInRange",
+      "notes": ""
+    },
+    {
+      "callPath": "the same tree call",
+      "category": "latent-unsoundness",
+      "id": "vscode:src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsImpl.ts:109:TS2416",
+      "member": "IBracketPairsTextModelPart.getBracketPairsInRangeWithMinIndentation",
+      "notes": ""
+    },
+    {
+      "callPath": "the tree's getBracketsInRange reads only the four IRange fields",
+      "category": "harmless-mismatch",
+      "id": "vscode:src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsImpl.ts:115:TS2416",
+      "member": "IBracketPairsTextModelPart.getBracketsInRange",
+      "notes": ""
+    },
+    {
+      "callPath": "TextModel.isValidRange declares range: Range but reads only the four IRange fields",
+      "category": "harmless-mismatch",
+      "id": "vscode:src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/bracketPairsTree.ts:172:TS2345",
+      "member": "ITextModel.isValidRange",
+      "notes": "cascades from TextModel.isValidRange"
+    },
+    {
+      "callPath": "SmallImmutableSet.getEmpty() infers unknown; the set only ever holds numbers keyed by the identity provider",
+      "category": "harmless-mismatch",
+      "id": "vscode:src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/brackets.ts:23:TS2345",
+      "member": "IDenseKeyProvider.getKey",
+      "notes": "getEmpty<number>() fixes it"
+    },
+    {
+      "callPath": "TextModel.isValidRange declares range: Range but reads only the four IRange fields",
+      "category": "harmless-mismatch",
+      "id": "vscode:src/vs/editor/common/model/editStack.ts:414:TS2345",
+      "member": "ITextModel.isValidRange",
+      "notes": "cascades from TextModel.isValidRange"
+    },
+    {
+      "callPath": "TextModel.isValidRange declares range: Range but reads only the four IRange fields",
+      "category": "harmless-mismatch",
+      "id": "vscode:src/vs/editor/common/model/textModel.ts:1074:TS2416",
+      "member": "ITextModel.isValidRange",
+      "notes": "the declaration the other eight follow from"
+    },
+    {
+      "callPath": "declares wordSeparators: string and passes it to SearchParams, which takes string | null",
+      "category": "harmless-mismatch",
+      "id": "vscode:src/vs/editor/common/model/textModel.ts:1224:TS2416",
+      "member": "ITextModel.findNextMatch",
+      "notes": ""
+    },
+    {
+      "callPath": "the same",
+      "category": "harmless-mismatch",
+      "id": "vscode:src/vs/editor/common/model/textModel.ts:1256:TS2416",
+      "member": "ITextModel.findPreviousMatch",
+      "notes": ""
+    },
+    {
+      "callPath": "declares mutable arrays for readonly ones and only reads them",
+      "category": "harmless-mismatch",
+      "id": "vscode:src/vs/editor/common/model/textModel.ts:1691:TS2322",
+      "member": "IModelDecorationsChangeAccessor.deltaDecorations",
+      "notes": ""
+    },
+    {
+      "callPath": "the interface allows null tokens; the implementation hands them to setPartial, which reads tokens.length; the one caller (viewportSemanticTokens.ts) passes an array",
+      "category": "latent-unsoundness",
+      "id": "vscode:src/vs/editor/common/model/textModel.ts:291:TS2322",
+      "member": "ITokenizationTextModelPart.setPartialSemanticTokens",
+      "notes": ""
+    },
+    {
+      "callPath": "the getter's type, through the same getBracketPairsInRange",
+      "category": "latent-unsoundness",
+      "id": "vscode:src/vs/editor/common/model/textModel.ts:294:TS2322",
+      "member": "IBracketPairsTextModelPart.getBracketPairsInRange",
+      "notes": ""
+    },
+    {
+      "callPath": "TextModel.isValidRange declares range: Range but reads only the four IRange fields",
+      "category": "harmless-mismatch",
+      "id": "vscode:src/vs/editor/common/model/textModel.ts:363:TS2345",
+      "member": "ITextModel.isValidRange",
+      "notes": "cascades from TextModel.isValidRange"
+    },
+    {
+      "callPath": "TextModel.isValidRange declares range: Range but reads only the four IRange fields",
+      "category": "harmless-mismatch",
+      "id": "vscode:src/vs/editor/common/model/tokens/tokenizationTextModelPart.ts:226:TS2345",
+      "member": "ITextModel.isValidRange",
+      "notes": "cascades from TextModel.isValidRange"
+    },
+    {
+      "callPath": "the declaration behind textModel.ts:291",
+      "category": "latent-unsoundness",
+      "id": "vscode:src/vs/editor/common/model/tokens/tokenizationTextModelPart.ts:242:TS2416",
+      "member": "ITokenizationTextModelPart.setPartialSemanticTokens",
+      "notes": ""
+    },
+    {
+      "callPath": "TextModel.isValidRange declares range: Range but reads only the four IRange fields",
+      "category": "harmless-mismatch",
+      "id": "vscode:src/vs/editor/common/model/tokens/tokenizerSyntaxTokenBackend.ts:113:TS2345",
+      "member": "ITextModel.isValidRange",
+      "notes": "cascades from TextModel.isValidRange"
+    },
+    {
+      "callPath": "TextModel.isValidRange declares range: Range but reads only the four IRange fields",
+      "category": "harmless-mismatch",
+      "id": "vscode:src/vs/editor/common/model/tokens/treeSitter/treeSitterTokenizationImpl.ts:58:TS2345",
+      "member": "ITextModel.isValidRange",
+      "notes": "cascades from TextModel.isValidRange"
+    },
+    {
+      "callPath": "TextModel.isValidRange declares range: Range but reads only the four IRange fields",
+      "category": "harmless-mismatch",
+      "id": "vscode:src/vs/editor/common/services/modelService.ts:44:TS2345",
+      "member": "ITextModel.isValidRange",
+      "notes": "cascades from TextModel.isValidRange"
+    },
+    {
+      "callPath": "TextModel.isValidRange declares range: Range but reads only the four IRange fields",
+      "category": "harmless-mismatch",
+      "id": "vscode:src/vs/editor/common/services/modelService.ts:451:TS2322",
+      "member": "ITextModel.isValidRange",
+      "notes": "cascades from TextModel.isValidRange"
+    },
+    {
+      "callPath": "the declaration: _model is unused",
+      "category": "harmless-mismatch",
+      "id": "vscode:src/vs/editor/common/viewModel/modelLineProjection.ts:142:TS2416",
+      "member": "IModelLineProjection.getViewLineMinColumn",
+      "notes": ""
+    },
+    {
+      "callPath": "the same as line 59",
+      "category": "harmless-mismatch",
+      "id": "vscode:src/vs/editor/common/viewModel/modelLineProjection.ts:364:TS2322",
+      "member": "IModelLineProjection.getViewLinesData",
+      "notes": ""
+    },
+    {
+      "callPath": "the declaration: _result is unused",
+      "category": "harmless-mismatch",
+      "id": "vscode:src/vs/editor/common/viewModel/modelLineProjection.ts:401:TS2416",
+      "member": "IModelLineProjection.getViewLinesData",
+      "notes": ""
+    },
+    {
+      "callPath": "HiddenModelLineProjection.getViewLinesData ignores its result array and throws 'Not supported'",
+      "category": "harmless-mismatch",
+      "id": "vscode:src/vs/editor/common/viewModel/modelLineProjection.ts:59:TS2322",
+      "member": "IModelLineProjection.getViewLinesData",
+      "notes": ""
+    },
+    {
+      "callPath": "ModelLineProjection.getViewLineMinColumn declares an ITextModel and never reads it",
+      "category": "harmless-mismatch",
+      "id": "vscode:src/vs/editor/common/viewModel/modelLineProjection.ts:61:TS2322",
+      "member": "IModelLineProjection.getViewLineMinColumn",
+      "notes": ""
+    },
+    {
+      "callPath": "the same",
+      "category": "harmless-mismatch",
+      "id": "vscode:src/vs/editor/common/viewModel/modelLineProjection.ts:85:TS2322",
+      "member": "IModelLineProjection.getViewLineMinColumn",
+      "notes": ""
+    },
+    {
+      "callPath": "ViewModelLinesFromProjectedModel.setHiddenAreas maps the array without mutating it",
+      "category": "harmless-mismatch",
+      "id": "vscode:src/vs/editor/common/viewModel/viewModelImpl.ts:108:TS2322",
+      "member": "IViewModelLines.setHiddenAreas",
+      "notes": ""
+    },
+    {
+      "callPath": "ViewModelLinesFromModelAsIs.setHiddenAreas returns false without reading the array",
+      "category": "harmless-mismatch",
+      "id": "vscode:src/vs/editor/common/viewModel/viewModelImpl.ts:96:TS2322",
+      "member": "IViewModelLines.setHiddenAreas",
+      "notes": ""
+    },
+    {
+      "callPath": "the declaration: returns false",
+      "category": "harmless-mismatch",
+      "id": "vscode:src/vs/editor/common/viewModel/viewModelLines.ts:1156:TS2416",
+      "member": "IViewModelLines.setHiddenAreas",
+      "notes": ""
+    },
+    {
+      "callPath": "the declaration: maps without mutating",
+      "category": "harmless-mismatch",
+      "id": "vscode:src/vs/editor/common/viewModel/viewModelLines.ts:178:TS2416",
+      "member": "IViewModelLines.setHiddenAreas",
+      "notes": ""
+    },
+    {
+      "callPath": "zodSchema is typed as a schema of unknown but is a tuple schema here, so the length check always gets an array",
+      "category": "deliberate-bivariance",
+      "id": "zod:packages/zod/src/v4/classic/from-json-schema.ts:748:TS2345",
+      "member": "$ZodCheckInternals.check",
+      "notes": "check registry typed over a base"
+    },
+    {
+      "callPath": "zodSchema is typed as a schema of unknown but is a tuple schema here, so the length check always gets an array",
+      "category": "deliberate-bivariance",
+      "id": "zod:packages/zod/src/v4/classic/from-json-schema.ts:751:TS2345",
+      "member": "$ZodCheckInternals.check",
+      "notes": "check registry typed over a base"
+    },
+    {
+      "callPath": "_stringFormat and _stringbool only call `new Class(def)`, so each init gets the subclass's own instance",
+      "category": "deliberate-bivariance",
+      "id": "zod:packages/zod/src/v4/classic/schemas.ts:1081:TS2345",
+      "member": "$constructor.init",
+      "notes": "subclass constructor passed where the core constructor is expected"
+    },
+    {
+      "callPath": "properties() passes a check typed over the shape to this.check(); the library relies on bivariance to accept it on any object schema",
+      "category": "deliberate-bivariance",
+      "id": "zod:packages/zod/src/v4/classic/schemas.ts:2853:TS2345",
+      "member": "$ZodCheckInternals.check",
+      "notes": "the looseness instanceof.test.ts pins"
+    },
+    {
+      "callPath": "_stringFormat and _stringbool only call `new Class(def)`, so each init gets the subclass's own instance",
+      "category": "deliberate-bivariance",
+      "id": "zod:packages/zod/src/v4/classic/schemas.ts:2892:TS2322",
+      "member": "$constructor.init",
+      "notes": ""
+    },
+    {
+      "callPath": "_stringFormat and _stringbool only call `new Class(def)`, so each init gets the subclass's own instance",
+      "category": "deliberate-bivariance",
+      "id": "zod:packages/zod/src/v4/classic/schemas.ts:2893:TS2322",
+      "member": "$constructor.init",
+      "notes": ""
+    },
+    {
+      "callPath": "_stringFormat and _stringbool only call `new Class(def)`, so each init gets the subclass's own instance",
+      "category": "deliberate-bivariance",
+      "id": "zod:packages/zod/src/v4/classic/schemas.ts:2894:TS2322",
+      "member": "$constructor.init",
+      "notes": ""
+    },
+    {
+      "callPath": "the test pins that a schema of string satisfies the general $ZodCustom",
+      "category": "deliberate-bivariance",
+      "id": "zod:packages/zod/src/v4/classic/tests/assignability.test.ts:124:TS1360",
+      "member": "$ZodCheckInternals.check",
+      "notes": "schema types are meant to be covariant"
+    },
+    {
+      "callPath": "the same covariance, reported through refine's return type",
+      "category": "deliberate-bivariance",
+      "id": "zod:packages/zod/src/v4/classic/tests/assignability.test.ts:125:TS1360",
+      "member": "$ZodCheckInternals.check",
+      "notes": ""
+    },
+    {
+      "callPath": "z.object({ a: z.string() }).check(...z.properties({ a: z.literal('x'), b: z.literal('y') })): the check's payload type promises b, which the object schema doesn't declare",
+      "category": "real-unsoundness",
+      "id": "zod:packages/zod/src/v4/classic/tests/instanceof.test.ts:94:TS2345",
+      "member": "$ZodCheckInternals.check",
+      "notes": "the comment above it calls this known looseness that compiles and fails at parse time; the check reports an issue rather than crashing"
+    },
+    {
+      "callPath": "the same call with a: z.string(); the safeParse that follows expects an invalid_value issue at b",
+      "category": "real-unsoundness",
+      "id": "zod:packages/zod/src/v4/classic/tests/instanceof.test.ts:98:TS2345",
+      "member": "$ZodCheckInternals.check",
+      "notes": "pinned on purpose"
+    },
+    {
+      "callPath": "z.looseObject({}).check(z.property('a', z.string())) parses { a: 1 }: the check's payload type says a is a string",
+      "category": "real-unsoundness",
+      "id": "zod:packages/zod/src/v4/classic/tests/issue-schema.test.ts:90:TS2345",
+      "member": "$ZodCheckInternals.check",
+      "notes": "the test exercises the failing path on purpose; the check validates a itself and reports an issue"
+    },
+    {
+      "callPath": "the def is built at T = unknown and cast back to $ZodCheckOverwrite<T>; tx only ever gets the schema's own output",
+      "category": "deliberate-bivariance",
+      "id": "zod:packages/zod/src/v4/core/api.ts:1169:TS2322",
+      "member": "$ZodCheckOverwriteDef.tx",
+      "notes": ""
+    },
+    {
+      "callPath": "_stringFormat and _stringbool only call `new Class(def)`, so each init gets the subclass's own instance",
+      "category": "deliberate-bivariance",
+      "id": "zod:packages/zod/src/v4/mini/schemas.ts:1952:TS2322",
+      "member": "$constructor.init",
+      "notes": ""
+    },
+    {
+      "callPath": "_stringFormat and _stringbool only call `new Class(def)`, so each init gets the subclass's own instance",
+      "category": "deliberate-bivariance",
+      "id": "zod:packages/zod/src/v4/mini/schemas.ts:1953:TS2322",
+      "member": "$constructor.init",
+      "notes": ""
+    },
+    {
+      "callPath": "_stringFormat and _stringbool only call `new Class(def)`, so each init gets the subclass's own instance",
+      "category": "deliberate-bivariance",
+      "id": "zod:packages/zod/src/v4/mini/schemas.ts:1954:TS2322",
+      "member": "$constructor.init",
+      "notes": ""
+    },
+    {
+      "callPath": "_stringFormat and _stringbool only call `new Class(def)`, so each init gets the subclass's own instance",
+      "category": "deliberate-bivariance",
+      "id": "zod:packages/zod/src/v4/mini/schemas.ts:562:TS2345",
+      "member": "$constructor.init",
+      "notes": ""
+    },
+    {
+      "callPath": "the test pins that a schema of string satisfies the general $ZodCustom",
+      "category": "deliberate-bivariance",
+      "id": "zod:packages/zod/src/v4/mini/tests/assignability.test.ts:92:TS1360",
+      "member": "$ZodCheckInternals.check",
+      "notes": ""
+    }
+  ],
+  "secondRater": {
+    "astro:packages/astro/src/core/module-loader/runner.ts:22:TS2344": {
+      "category": "widen-consumer",
+      "kind": "index",
+      "why": "TypedEventEmitter only uses `keyof Events` and `Events[E]`, so constraining it with a mapped type over its own keys (`{ [K in keyof Events]: (...args: any[]) => void }`) keeps every check."
+    },
+    "excalidraw:packages/element/src/delta.ts:1269:TS2416": {
+      "category": "latent-unsoundness",
+      "kind": "method",
+      "why": "DeltaContainer is only ever used in `implements` clauses, so nothing calls applyTo through it, but ElementsDelta.applyTo treats its second argument as a SceneElementsMap snapshot (passed to createApplier), so an arbitrary `unknown` option that the interface's `...options: unknown[]` admits would be mishandled."
+    },
+    "excalidraw:packages/element/src/delta.ts:1556:TS2416": {
+      "category": "latent-unsoundness",
+      "kind": "method",
+      "why": "ElementsDelta.squash destructures `added`, `removed` and `updated` and iterates them, which an arbitrary DeltaContainer (say an AppStateDelta) lacks, but no value is ever typed as DeltaContainer, so no path in the repo hands it one."
+    },
+    "excalidraw:packages/excalidraw/components/App.tsx:662:TS2344": {
+      "category": "widen-consumer",
+      "kind": "index",
+      "why": "AppEventBus only indexes Events by `keyof Events` and spreads `Events[K]` as argument tuples, so a mapped-type constraint over its own keys (`{ [K in keyof Events]: unknown[] }`) keeps every check."
+    },
+    "hono:src/adapter/cloudflare-pages/handler.ts:39:TS2344": {
+      "category": "empty-or-default",
+      "kind": "index",
+      "why": "BlankSchema is an empty alias used as the default of `S extends Schema`, an index-signature type, and the empty interface no longer satisfies that constraint."
+    },
+    "hono:src/hono.ts:18:TS2344": {
+      "category": "empty-or-default",
+      "kind": "index",
+      "why": "BlankSchema is an empty alias used as the default of `S extends Schema`, an index-signature type, and the empty interface no longer satisfies that constraint."
+    },
+    "hono:src/preset/tiny.ts:13:TS2344": {
+      "category": "empty-or-default",
+      "kind": "index",
+      "why": "BlankSchema is an empty alias used as the default of `S extends Schema`, an index-signature type, and the empty interface no longer satisfies that constraint."
+    },
+    "next.js:packages/next/src/build/entries.ts:195:TS2345": {
+      "category": "consumer-needs-index",
+      "kind": "index",
+      "why": "The consumer is Node's querystring.stringify, a query-string serializer that walks arbitrary keys, so keep the alias or build a Record at the call site."
+    },
+    "next.js:packages/next/src/build/entries.ts:216:TS2345": {
+      "category": "consumer-needs-index",
+      "kind": "index",
+      "why": "The consumer is Node's querystring.stringify, a query-string serializer that walks arbitrary keys, so keep the alias or build a Record at the call site."
+    },
+    "next.js:packages/next/src/build/entries.ts:235:TS2345": {
+      "category": "consumer-needs-index",
+      "kind": "index",
+      "why": "The consumer is Node's querystring.stringify, a query-string serializer that walks arbitrary keys, so keep the alias or build a Record at the call site."
+    },
+    "next.js:packages/next/src/build/webpack/loaders/next-route-loader/index.ts:121:TS2345": {
+      "category": "consumer-needs-index",
+      "kind": "index",
+      "why": "The consumer is querystring.stringify, a query-string serializer that needs a Dict with an index signature."
+    },
+    "next.js:packages/next/src/build/webpack/loaders/next-route-loader/index.ts:132:TS2345": {
+      "category": "consumer-needs-index",
+      "kind": "index",
+      "why": "The consumer is querystring.stringify, a query-string serializer that needs a Dict with an index signature."
+    },
+    "next.js:packages/next/src/build/webpack/plugins/flight-client-entry-plugin.ts:1271:TS2352": {
+      "category": "cast",
+      "kind": "index",
+      "why": "`parse(query) as MetadataRouteLoaderOptions` asserts from ParsedUrlQuery (an index-signature Dict) to the converted interface, which TypeScript now rejects."
+    },
+    "next.js:packages/next/src/client/components/router-reducer/fetch-server-response.ts:754:TS2322": {
+      "category": "consumer-needs-index",
+      "kind": "index",
+      "why": "RequestHeaders is passed as `headers` in RequestInit (HeadersInit), a headers bag that fetch iterates key by key."
+    },
+    "next.js:packages/next/src/client/components/router-reducer/fetch-server-response.ts:885:TS2345": {
+      "category": "widen-consumer",
+      "kind": "index",
+      "why": "createDebugChannel takes Record<string, string> but reads only `requestHeaders[NEXT_REQUEST_ID_HEADER]`, so widening its parameter to an object with that one named key keeps every check."
+    },
+    "next.js:packages/next/src/client/components/router-reducer/fetch-server-response.ts:897:TS2345": {
+      "category": "widen-consumer",
+      "kind": "index",
+      "why": "createDebugChannel reads only the NEXT_REQUEST_ID_HEADER key, so widening its parameter to an object with that one named key keeps every check."
+    },
+    "next.js:packages/next/src/experimental/testmode/server.ts:59:TS2345": {
+      "category": "real-unsoundness",
+      "kind": "method",
+      "why": "Path: NextNodeServer.revalidate calls this.getRequestHandler(), which is wrapped by wrapRequestHandlerNode when experimentalTestProxy is set, with `new NodeNextRequest(...)`, so withRequest hands a NodeNextRequest to a reader typed TestRequestReader<IncomingMessage>; the reader copes because it reads only `url` and `headers[name]`, and NodeNextRequest has both."
+    },
+    "next.js:packages/next/src/telemetry/storage.ts:353:TS2322": {
+      "category": "widen-consumer",
+      "kind": "index",
+      "why": "Payload.meta is typed `{ [key: string]: unknown }`, but postNextTelemetryPayload only passes it to JSON.stringify, so `object` (as its sibling `fields` is already typed) keeps every check."
+    },
+    "radix:packages/react/slider/src/slider.tsx:390:TS2339": {
+      "category": "pre-existing",
+      "kind": "method",
+      "why": "The rest type only lacks `style` if PrimitiveSpanProps was dropped as an invalid interface base (a mock with property-style members and a valid span-props base gives no error, while an invalid base reproduces this exact message), so the error is independent of the rewrite and only the printed member syntax (onHomeKeyDown/onEndKeyDown) changed."
+    },
+    "supabase:apps/studio/components/interfaces/Functions/EdgeFunctionOverview/EdgeFunctionMetricTooltipDetails.tsx:88:TS2352": {
+      "category": "cast",
+      "kind": "index",
+      "why": "`datum as EdgeFunctionChartDatum` asserts from ChartLineTick, an index-signature type, to the converted interface, and neither is now assignable to the other."
+    },
+    "supabase:apps/studio/components/interfaces/Functions/EdgeFunctionOverview/EdgeFunctionTimeSeriesChartCard.tsx:62:TS2322": {
+      "category": "widen-consumer",
+      "kind": "index",
+      "why": "ChartLine only reads rows through the keys its own props name (xKey, dataKey, dataKeys), so making it generic (`T extends object`, with those props typed `keyof T`) keeps every check and would also remove the tooltip cast; this is a judgment call, since keeping the index signature also works."
+    },
+    "trpc:packages/next/src/app-dir/create-action-hook.tsx:109:TS2352": {
+      "category": "cast",
+      "kind": "index",
+      "why": "`op.context as ActionContext` asserts from OperationContext (Record<string, unknown>) to the converted interface, which TypeScript now rejects."
+    },
+    "trpc:packages/next/src/app-dir/create-action-hook.tsx:193:TS2322": {
+      "category": "consumer-needs-index",
+      "kind": "index",
+      "why": "The value goes into the operation's `context`, an OperationContext bag (Record<string, unknown>) shared across links, so the index signature is the point."
+    },
+    "trpc:packages/server/src/adapters/next-app-dir.test.ts:78:TS2345": {
+      "category": "deliberate-bivariance",
+      "kind": "method",
+      "why": "MiddlewareBuilder is a container of middlewares that is meant to be usable on any procedure with a narrower context or meta (a standalone middleware built over `meta: object` and `input: unknown` is handed to `.use()` on a Meta procedure); only unstable_pipe's parameter position makes it invariant, and procedures then call the stored middleware with values it covers, so a fix needs variance annotations or keeping the method."
+    },
+    "trpc:packages/server/src/unstable-core-do-not-import/procedureBuilder.ts:533:TS2345": {
+      "category": "widen-consumer",
+      "kind": "index",
+      "why": "mergeWithoutOverrides<TType extends Record<string, unknown>> only copies obj1 and loops over the overrides' own keys typed `keyof TType`, so the constraint `T extends object` keeps every check."
+    },
+    "vite:packages/vite/src/node/server/hmr.ts:287:TS2322": {
+      "category": "harmless-mismatch",
+      "kind": "method",
+      "why": "The normalized `off` implementation declares `fn: () => void` where NormalizedHotChannel.off takes `Function`, but it never calls fn: it only passes it to channel.off or uses it as a WeakMap key, so it handles any Function, and typing the parameter as Function is the whole fix."
+    },
+    "vite:packages/vite/src/node/shortcuts.ts:71:TS2769": {
+      "category": "latent-unsoundness",
+      "kind": "method",
+      "why": "The local customShortcuts array is widened to CLIShortcut<ViteDevServer | PreviewServer>, which admits calling a dev-only action such as restartServerWithUrls with a PreviewServer, but every action is only ever called with the bound `server` (BASE_DEV vs BASE_PREVIEW is picked by isDev), so no path passes the wrong server."
+    },
+    "vscode:src/vs/editor/common/config/editorOptions.ts:5842:TS2322": {
+      "category": "deliberate-bivariance",
+      "kind": "method",
+      "why": "editorOptionsRegistry is a registry of IEditorOption<K, V> typed over the base IEditorOption<EditorOption, unknown>; each option's compute gets the value stored under its own id by a runtime invariant the types don't express, so a fix needs a design change."
+    },
+    "vscode:src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsImpl.ts:109:TS2416": {
+      "category": "latent-unsoundness",
+      "kind": "method",
+      "why": "The implementation passes `range` to bracketPairsTree.getBracketPairsInRange, which calls range.getStartPosition() and getEndPosition(), methods a plain IRange lacks, but the only caller (guidesTextModelPart, confirmed by a code search at the pinned commit) passes `new Range(...)`."
+    },
+    "vscode:src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/brackets.ts:23:TS2345": {
+      "category": "latent-unsoundness",
+      "kind": "method",
+      "why": "`SmallImmutableSet.getEmpty()` infers T = unknown, so `add` demands an IDenseKeyProvider<unknown>, and identityKeyProvider, which returns its value as the key, would mishandle a non-number, but the only values added are numeric OpeningBracketIds."
+    },
+    "vscode:src/vs/editor/common/model/editStack.ts:414:TS2345": {
+      "category": "harmless-mismatch",
+      "kind": "method",
+      "why": "TextModel.isValidRange declares the Range class where ITextModel has IRange, but _isValidRange reads only startLineNumber, startColumn, endLineNumber and endColumn, and every in-repo caller passes a Range or Selection anyway."
+    },
+    "vscode:src/vs/editor/common/model/textModel.ts:1256:TS2416": {
+      "category": "real-unsoundness",
+      "kind": "method",
+      "why": "Path: FindModel's previous-match code (and MultiCursor's) calls ITextModel.findPreviousMatch(..., wholeWord ? wordSeparators : null, ...), handing null to TextModel's `wordSeparators: string`; it copes because the value goes straight to SearchParams, which is typed string | null and checks for null."
+    },
+    "vscode:src/vs/editor/common/model/textModel.ts:363:TS2345": {
+      "category": "harmless-mismatch",
+      "kind": "method",
+      "why": "This is the same isValidRange(Range) vs IRange mismatch, and the implementation reads only the four IRange fields, so it handles every IRange; correcting the declaration is the whole fix."
+    },
+    "vscode:src/vs/editor/common/model/tokens/tokenizerSyntaxTokenBackend.ts:113:TS2345": {
+      "category": "harmless-mismatch",
+      "kind": "method",
+      "why": "This is the same isValidRange(Range) vs IRange mismatch, and the implementation reads only the four IRange fields, so it handles every IRange; correcting the declaration is the whole fix."
+    },
+    "vscode:src/vs/editor/common/services/modelService.ts:44:TS2345": {
+      "category": "harmless-mismatch",
+      "kind": "method",
+      "why": "This is the same isValidRange(Range) vs IRange mismatch, and the implementation reads only the four IRange fields, so it handles every IRange; correcting the declaration is the whole fix."
+    },
+    "vscode:src/vs/editor/common/viewModel/viewModelLines.ts:1156:TS2416": {
+      "category": "harmless-mismatch",
+      "kind": "method",
+      "why": "ViewModelLinesFromModelAsIs.setHiddenAreas declares a mutable Range[] where the interface has a readonly one, but it ignores the parameter and returns false."
+    },
+    "zod:packages/zod/src/v4/classic/from-json-schema.ts:748:TS2345": {
+      "category": "deliberate-bivariance",
+      "kind": "method",
+      "why": "Checks are typed over their own input (HasLength) and attached to a schema typed over a base (ZodType, whose output is unknown); the right values arrive by runtime invariants (zodSchema was just built as a tuple, and minLength's default `when` guard skips values without a length), which the types don't express."
+    },
+    "zod:packages/zod/src/v4/classic/schemas.ts:2892:TS2322": {
+      "category": "deliberate-bivariance",
+      "kind": "method",
+      "why": "_stringbool takes a registry of constructors typed over the core bases ($constructor<$ZodCodec>), and the classic subclass's `init(inst: ZodCodec)` is the subclass init(inst) pattern: `new` only ever passes init an instance of its own class."
+    },
+    "zod:packages/zod/src/v4/classic/schemas.ts:2894:TS2322": {
+      "category": "deliberate-bivariance",
+      "kind": "method",
+      "why": "This is the same constructor registry: ZodString is passed where $constructor<$ZodString> is expected, and the subclass `init(inst: ZodString)` is safe only because each constructor inits its own instances."
+    },
+    "zod:packages/zod/src/v4/classic/tests/instanceof.test.ts:98:TS2345": {
+      "category": "real-unsoundness",
+      "kind": "method",
+      "why": "Path: this test runs a z.properties check typed for { a: string; b: 'y' } on z.object({ a }) and parses { a: 'ok' }, so the check receives a payload missing `b` (a looseness the test's own comment pins as deliberate); the implementation copes by reporting invalid_value at ['b']."
+    }
+  },
+  "agreement": {
+    "method": {
+      "coarse": {
+        "kappa": 0.55,
+        "same": 16
+      },
+      "disagreements": [
+        {
+          "first": "harmless-mismatch",
+          "id": "next.js:packages/next/src/experimental/testmode/server.ts:59:TS2345",
+          "second": "real-unsoundness"
+        },
+        {
+          "first": "deliberate-bivariance",
+          "id": "vite:packages/vite/src/node/shortcuts.ts:71:TS2769",
+          "second": "latent-unsoundness"
+        },
+        {
+          "first": "harmless-mismatch",
+          "id": "vscode:src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/brackets.ts:23:TS2345",
+          "second": "latent-unsoundness"
+        },
+        {
+          "first": "harmless-mismatch",
+          "id": "vscode:src/vs/editor/common/model/textModel.ts:1256:TS2416",
+          "second": "real-unsoundness"
+        }
+      ],
+      "kappa": 0.73,
+      "n": 20,
+      "same": 16
+    },
+    "index": {
+      "coarse": {
+        "kappa": 0.89,
+        "same": 19
+      },
+      "disagreements": [
+        {
+          "first": "consumer-needs-index",
+          "id": "supabase:apps/studio/components/interfaces/Functions/EdgeFunctionOverview/EdgeFunctionTimeSeriesChartCard.tsx:62:TS2322",
+          "second": "widen-consumer"
+        }
+      ],
+      "kappa": 0.93,
+      "n": 20,
+      "same": 19
+    }
+  }
+}
