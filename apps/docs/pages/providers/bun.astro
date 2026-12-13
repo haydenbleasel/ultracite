@@ -26,12 +26,13 @@ import { providerLogos } from "../../lib/logos";
 // Bun release yet: recheck the rule counts, the version floor and the
 // limitations when they are. The rule counts were recounted on this date
 // from the presets on main at adda298c (Oxlint 1.96.0), as ultracite/bun
-// passes them on. The rest was last checked on 2026-12-05 on Bun
-// 1.4.6-canary.1+67ca0d85b with a packed build of this branch:
-// `bun lint --print-config`, the rule catalog, the limitations' output, the
-// formatter and type-aware examples, and Oxlint 1.96.0 and Oxfmt 0.80.0
-// against Bun on the benchmark's 420 files. The timings are older
-// (lib/benchmarks).
+// passes them on, and checked the same day on Bun 1.5.0-canary.1+a67f047b7
+// with a packed build of this branch: `bun lint --print-config` for core,
+// Jest and Vitest, the rule catalog, the output of the jsdoc, language
+// server and scripts limitations, and Oxlint 1.97.0 and Oxfmt 0.81.0 against
+// Bun on the benchmark's 420 files. The other limitations' output and the
+// formatter and type-aware examples were last checked on 2026-12-05, on Bun
+// 1.4.6-canary.1+67ca0d85b. The timings are older (lib/benchmarks).
 const lastModified = "2026-12-13";
 const large = runFor(420);
 const command = "bunx ultracite@latest init --linter bun";

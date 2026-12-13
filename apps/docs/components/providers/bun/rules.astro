@@ -10,8 +10,11 @@ import SectionHeading from "../../home/section-heading.astro";
 // which Oxlint 1.95.0 added and Bun doesn't have. Oxlint 1.96.0 added a
 // jsdoc rule to core, and the five padding-around-* rules the Jest and
 // Vitest presets each turned on, which Bun doesn't have either.
-// `bun lint --print-config` (Bun 1.4.6-canary.1+67ca0d85b, on 2026-12-05) on
-// a TypeScript file under core alone reported the same 455.
+// `bun lint --print-config` (Bun 1.5.0-canary.1+a67f047b7, the same day)
+// reports the same 455 on a TypeScript file under core alone, and 56 and 62
+// for the Jest and Vitest presets' rules, hoisted out of their test-file
+// overrides, which --print-config leaves out. Given either preset without
+// ultracite/bun, that Bun exits with code 2 and names its five padding rules.
 const native = [
   {
     bun: 455,
@@ -48,7 +51,8 @@ const jsPlugins = [
 // `bun` scope and 65 in `bun:test` are Bun's own; the count was 1,021 before
 // Bun added its `json` and `markdown` rules), and
 // `bun lint --print-config` on a TypeScript file in a project with no config:
-// 75 rules on, 51 of them warnings.
+// 75 rules on, 51 of them warnings. Bun 1.5.0-canary.1+a67f047b7 gave the same
+// figures on 2026-12-13.
 const stats = [
   { label: "Rules in bun lint, 94 of them Bun’s own", value: "1,048" },
   {
@@ -184,7 +188,7 @@ const width = (count: number): string => `${(count / scale) * 100}%`;
         <span class="text-foreground font-medium">
           Same rules, same report.
         </span>{" "}
-        On the benchmark project’s 420 files, Oxlint 1.88 and{" "}
+        On the benchmark project’s 420 files, Oxlint 1.97 and{" "}
         <code class="font-mono text-sm">bun lint</code> reported the same{" "}
         {bunParity.lintProblems} problems, line for line, through the same{" "}
         <code class="font-mono text-sm">oxlint.config.ts</code>, and Oxfmt and{" "}

@@ -15,7 +15,11 @@ import Terminal from "../../landing/terminal.astro";
 // versions are the ones Bun's migration guides name on main (still 1.87 and
 // 0.72 on 2026-12-13). The rules left out are recounted from the presets on
 // main at adda298c, on Oxlint 1.96.0, which added one jsdoc rule to core and
-// five padding-around-* rules each to the Jest and Vitest presets.
+// five padding-around-* rules each to the Jest and Vitest presets. The same
+// day, Bun 1.5.0-canary.1+a67f047b7 printed the jsdoc and --lsp output again
+// (the jsdoc error is now followed by a line the card doesn't show, "Everything
+// else was linted. Use --allow-unsupported to make this a warning."), and
+// `ultracite doctor` printed the scripts warning.
 const limits: {
   body: string;
   output?: string;
