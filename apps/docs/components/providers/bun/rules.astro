@@ -5,21 +5,23 @@ import SectionHeading from "../../home/section-heading.astro";
 // Rules set to "error" per Oxlint preset (packages/cli/config/oxlint, counted
 // with overrides for jest and vitest, which scope theirs to test files), and
 // the same count once ultracite/bun's defineConfig has passed the preset on.
-// Recounted 2026-12-05 from the presets on main at e5bff751. The rule core
+// Recounted 2026-12-13 from the presets on main at adda298c. The rule core
 // loses beside jsdoc's is typescript/no-unsafe-class-instance-assignment,
-// which Oxlint 1.95.0 added and Bun doesn't have. `bun lint --print-config`
-// (Bun 1.4.6-canary.1+67ca0d85b, the same day) on a TypeScript file under
-// core alone reports the same 455.
+// which Oxlint 1.95.0 added and Bun doesn't have. Oxlint 1.96.0 added a
+// jsdoc rule to core, and the five padding-around-* rules the Jest and
+// Vitest presets each turned on, which Bun doesn't have either.
+// `bun lint --print-config` (Bun 1.4.6-canary.1+67ca0d85b, on 2026-12-05) on
+// a TypeScript file under core alone reported the same 455.
 const native = [
   {
     bun: 455,
-    missing: "19 jsdoc and 1 newer rule",
+    missing: "20 jsdoc and 1 newer rule",
     name: "core",
-    oxlint: 475,
+    oxlint: 476,
   },
   { bun: 106, name: "react", oxlint: 106 },
-  { bun: 62, name: "vitest", oxlint: 62 },
-  { bun: 56, name: "jest", oxlint: 56 },
+  { bun: 62, missing: "5 newer rules", name: "vitest", oxlint: 67 },
+  { bun: 56, missing: "5 newer rules", name: "jest", oxlint: 61 },
   { bun: 0, missing: "all 45", name: "vue", oxlint: 45 },
   { bun: 34, name: "solid", oxlint: 34 },
   { bun: 34, name: "qwik", oxlint: 34 },

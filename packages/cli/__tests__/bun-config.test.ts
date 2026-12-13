@@ -171,6 +171,22 @@ describe("ultracite/bun defineConfig", () => {
 
     expect(dropped).toEqual({
       core: ["jsdoc/*", "typescript/no-unsafe-class-instance-assignment"],
+      jest: [
+        "jest/padding-around-after-each-blocks",
+        "jest/padding-around-all",
+        "jest/padding-around-before-all-blocks",
+        "jest/padding-around-before-each-blocks",
+        "jest/padding-around-describe-blocks",
+        "jest/padding-around-expect-groups",
+      ],
+      vitest: [
+        "vitest/padding-around-after-each-blocks",
+        "vitest/padding-around-all",
+        "vitest/padding-around-before-all-blocks",
+        "vitest/padding-around-before-each-blocks",
+        "vitest/padding-around-describe-blocks",
+        "vitest/padding-around-expect-groups",
+      ],
       vue: ["vue/*"],
     });
   });
