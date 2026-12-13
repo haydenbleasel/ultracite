@@ -11,7 +11,7 @@ One of Ultracite's best features is that it's zero-config out of the box — you
 
 Ultracite provides framework-specific configurations that you can extend in addition to the base `core` configuration. This allows you to add framework-specific linting rules without bloating the base config or dealing with irrelevant rules.
 
-The concept is the same across all supported linters — pull in the `core` preset, then layer on any framework presets you need — though the exact syntax differs per linter (Biome uses an `extends` array, while ESLint and Oxlint use imports; each [provider page](/providers) shows its config files). For example, if you're using Biome with React and Next.js, you can pull in the following presets:
+The concept is the same across all supported linters — pull in the `core` preset, then layer on any framework presets you need — though the exact syntax differs per linter (Biome uses an `extends` array, while ESLint, Oxlint and Vite+ use imports; each [provider page](/providers) shows its config files). For example, if you're using Biome with React and Next.js, you can pull in the following presets:
 
 ```jsonc title="biome.jsonc"
 {
@@ -26,6 +26,30 @@ The concept is the same across all supported linters — pull in the `core` pres
 On Oxlint, `init` writes `oxlint.config.ts` and `oxfmt.config.ts` in an ES module package (`"type": "module"` in `package.json`) and `oxlint.config.mts` and `oxfmt.config.mts` otherwise, because Node only loads ES module syntax from a `.ts` file in an ES module package. `init` never changes `"type"`.
 
 For the opt-in presets, such as the JS plugins that bring Oxlint closer to the ESLint preset, see [Optional Presets](/docs/presets).
+
+### Vite+'s config file
+
+[Vite+](/docs/setup#vite) reads Oxlint's settings from the `lint` block of `vite.config.ts` and Oxfmt's from the `fmt` block, so `init --linter vite-plus` puts the presets there and writes no `oxlint.config.ts` or `oxfmt.config.ts`:
+
+```ts title="vite.config.ts"
+import ultraciteFmt from "ultracite/oxfmt";
+import core from "ultracite/oxlint/core";
+import react from "ultracite/oxlint/react";
+import { defineConfig } from "vite-plus";
+
+export default defineConfig({
+  lint: {
+    env: core.env,
+    extends: [core, react],
+    ignorePatterns: core.ignorePatterns,
+  },
+  fmt: {
+    ...ultraciteFmt,
+  },
+});
+```
+
+Where this page shows a setting in `oxlint.config.ts`, such as `rules` or `overrides`, put it in the `lint` block. Put Oxfmt settings in the `fmt` block, after the `...ultraciteFmt` spread, so yours win.
 
 ## Default Configuration
 
@@ -116,6 +140,10 @@ overrides: [
 ```
 
 With type-aware linting on, a string passed to `setTimeout`, a thrown literal and a promise rejected with a literal are each reported twice in TypeScript files: by the base rule (`no-implied-eval`, `no-throw-literal`, `prefer-promise-reject-errors`) and by its type-aware version. In JavaScript files only the thrown literal is reported twice, since `core` turns the other two type-aware rules off there, unless the `typed-javascript` preset turns them back on. Both halves stay on, because the base rule covers projects without type-aware linting and the type-aware one also catches values that aren't literals, such as `throw response`.
+
+### Vite+
+
+Vite+ runs the same type-aware rules from `core` on the type-aware engine it bundles, not on `oxlint-tsgolint`, so there's nothing to install. `init --type-aware` sets `lint.options.typeAware` in `vite.config.ts`.
 
 ## Safe Fixes (Biome)
 
@@ -457,4 +485,4 @@ How this differs from the Oxlint route:
 
 ## Rule Reference
 
-Every rule each preset sets, and why some are off, is in the presets' source on GitHub: [Oxlint](https://github.com/haydenbleasel/ultracite/tree/main/packages/cli/config/oxlint), [Biome](https://github.com/haydenbleasel/ultracite/tree/main/packages/cli/config/biome) and [ESLint](https://github.com/haydenbleasel/ultracite/tree/main/packages/cli/config/eslint).
+Every rule each preset sets, and why some are off, is in the presets' source on GitHub: [Oxlint](https://github.com/haydenbleasel/ultracite/tree/main/packages/cli/config/oxlint) (which Vite+ uses too), [Biome](https://github.com/haydenbleasel/ultracite/tree/main/packages/cli/config/biome) and [ESLint](https://github.com/haydenbleasel/ultracite/tree/main/packages/cli/config/eslint).

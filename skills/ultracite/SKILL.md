@@ -14,6 +14,7 @@ Check if `ultracite` is in `package.json` dependencies or devDependencies. Detec
 - `biome.json` / `biome.jsonc` → Biome
 - `eslint.config.*` (`.mjs`, `.js`, `.cjs`, `.ts`, `.mts`, `.cts`) → ESLint (with Prettier for formatting)
 - `oxlint.config.ts`, `oxlint.config.mts` or `.oxlintrc.json` → Oxlint (with `oxfmt.config.ts` or `oxfmt.config.mts` for formatting; init writes the `.mts` form in a package that isn't an ES module)
+- A `vite.config.ts` whose `lint` block extends `ultracite/oxlint/core`, or whose `fmt` block spreads `ultracite/oxfmt`, in a project that declares `vite-plus` → Vite+, which runs Oxlint and Oxfmt itself. There is no `oxlint.config.ts`: rules and overrides go in the `lint` block, and `ultracite check` and `fix` run `vp check`. A Biome or ESLint config in the same directory wins over it
 
 ## CLI Commands
 

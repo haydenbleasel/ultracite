@@ -7,6 +7,8 @@ seo:
 
 Ultracite's core and framework presets are on when you run `init`. The presets on this page are opt-in: each adds rules that suit some projects and not others, and most run through Oxlint's JS plugin API, which is slower than Oxlint's native rules. The JS plugin, TSDoc, anti-slop, `@shadcn/lint`, landmines and typed JavaScript presets are for Oxlint; the gdp-ts preset works with Oxlint and ESLint.
 
+[Vite+](/docs/setup#vite) runs Oxlint, so `--js-plugins` works there too. Pass `--linter vite-plus` where the commands below say `--linter oxlint`, and where a config below is `oxlint.config.ts`, put the same imports and `extends` entries in the `lint` block of `vite.config.ts`.
+
 ## ESLint Parity
 
 The core preset — and the `react`, `next`, and `tanstack` framework presets — run entirely on Oxlint's native, Rust-powered rules for maximum speed. If you want to close the remaining gap with the ESLint preset, Ultracite ships an opt-in `js-plugins` preset that runs [`eslint-plugin-github`](https://github.com/github/eslint-plugin-github), [`eslint-plugin-sonarjs`](https://github.com/SonarSource/eslint-plugin-sonarjs), and [`oxlint-plugin-react-doctor`](https://www.npmjs.com/package/oxlint-plugin-react-doctor) through Oxlint's JS plugin support. TSDoc syntax and public API documentation checks are available as separate, explicitly selected plugins below; they are not added to the full preset, so existing users do not gain new dependencies when upgrading.

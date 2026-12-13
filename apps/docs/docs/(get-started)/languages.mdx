@@ -79,6 +79,10 @@ Oxlint is a JavaScript and TypeScript linter — that's it. For framework files 
 
 Oxfmt targets Prettier-style formatting breadth and is much wider than Oxlint. Its docs list JavaScript, JSX, TypeScript, TSX, JSON, JSONC, JSON5, YAML, TOML, HTML, Angular, Vue, CSS, SCSS, Less, Markdown, MDX, GraphQL, Ember, and Handlebars as supported. Svelte currently lands in the partial/experimental bucket across the Oxc stack. Astro files are formatted through a copy of `prettier-plugin-astro` that ships with Oxfmt and needs `@astrojs/compiler-rs` installed, which `init` sets up for Astro projects (see [Formatting Astro files](/docs/configuration#formatting-astro-files-oxfmt)).
 
+### Vite+
+
+[Vite+](/providers/vite-plus) runs Oxlint and Oxfmt themselves, at the versions it bundles, so read the Oxlint and Oxfmt columns for a Vite+ project.
+
 ### ESLint
 
 Core ESLint only parses JavaScript (and JSX with `ecmaFeatures.jsx`). Everything else — TypeScript, Vue, Svelte, Astro, JSON, YAML, Markdown, HTML, CSS — requires a custom parser or dedicated plugin (`@typescript-eslint`, `eslint-plugin-vue`, `@eslint/json`, `@eslint/markdown`, `@eslint/css`, etc.). That plugin ecosystem is by far the largest of any tool on this page, but it comes with more configuration surface area. Ultracite's ESLint preset lints JavaScript and TypeScript modules and inline scripts in HTML, plus Vue, Svelte, and Astro files through their framework presets. It doesn't lint JSON, Markdown, or YAML; Prettier formats those.
@@ -99,10 +103,11 @@ Solid and Qwik get the same `jsx-a11y` rules as React, with two limits. The rule
 
 ## Choosing a toolchain
 
-Three quick rules of thumb:
+Four quick rules of thumb:
 
 - If your project is primarily **JavaScript, TypeScript, JSON, CSS, and GraphQL**, Biome gives you the tightest, fastest single-binary experience.
 - If you need the **widest language coverage** or rely on language-specific ecosystem rules (e.g. deep Vue, Svelte, or Astro tooling), ESLint + Prettier + Stylelint is still the most complete option.
 - If **raw lint speed** on a large JS/TS codebase matters most, Oxlint + Oxfmt is the fastest of the three. Pair it with Stylelint if you also need CSS linting.
+- If your project already runs on **Vite+**, stay on it: it covers the same languages as Oxlint + Oxfmt, with the presets in your `vite.config.ts`.
 
 See the individual provider pages ([Biome](/providers/biome), [ESLint](/providers/eslint), [Oxlint](/providers/oxlint), [Vite+](/providers/vite-plus)) for Ultracite-specific setup details.

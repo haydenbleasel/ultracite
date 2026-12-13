@@ -56,6 +56,7 @@ See the [CLI reference](https://ultracite.ai/) for the full, current list of opt
 - **Biome** — All-in-one formatting and linting in a single fast binary.
 - **ESLint + Prettier + Stylelint** — The most mature ecosystem with the largest plugin support.
 - **Oxlint + Oxfmt** — Rust-based tooling that runs dramatically faster than ESLint, part of the Oxc ecosystem.
+- **Vite+** — Oxlint and Oxfmt as Vite+ bundles them, with the presets added to your `vite.config.ts`.
 
 ## Key Features
 

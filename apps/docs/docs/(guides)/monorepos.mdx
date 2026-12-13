@@ -95,11 +95,42 @@ export default [...root, ...react, ...tanstack];
 
 ESLint also uses the config nearest each file, so the workspace config spreads the root config before its presets. The presets come from the root package and the root config sits in another package, which core's `import-x` rules would flag. `init` disables only the rules that apply: none for a directory without its own `package.json`, and not `import-x/no-extraneous-dependencies` when the workspace lists `ultracite` as a dependency.
 
+### Vite+
+
+[Vite+](/docs/setup#vite) checks the whole workspace with the root `vite.config.ts`, so there are no workspace configs to write, and `init --linter vite-plus` stops when you pass `--workspace-framework`. Run `init` from the workspace root, then scope a framework preset to one workspace with `lint.overrides`:
+
+```ts title="vite.config.ts"
+import ultraciteFmt from "ultracite/oxfmt";
+import core from "ultracite/oxlint/core";
+import react from "ultracite/oxlint/react";
+import { defineConfig } from "vite-plus";
+
+export default defineConfig({
+  lint: {
+    env: core.env,
+    extends: [core],
+    ignorePatterns: core.ignorePatterns,
+    overrides: [
+      {
+        files: ["apps/web/**"],
+        plugins: react.plugins,
+        rules: react.rules,
+      },
+    ],
+  },
+  fmt: {
+    ...ultraciteFmt,
+  },
+});
+```
+
+An override takes a preset's `plugins` and `rules`, not the preset itself, since only the top-level `extends` takes a preset.
+
 ## Adding scripts
 
 Because Ultracite's underlying tools are fast (especially the Rust-based Biome and Oxlint), you can run a single root script rather than creating separate scripts in each package.
 
-`ultracite init` adds `check` and `fix` scripts to your root `package.json`. If you set Ultracite up by hand, add them yourself:
+`ultracite init` adds `check` and `fix` scripts to your root `package.json`, except on Vite+, which has `vp check`. If you set Ultracite up by hand, add them yourself:
 
 ```json title="package.json"
 {

@@ -17,6 +17,8 @@ npx ultracite init --integrations husky lint-staged
 
 Or select them interactively when prompted. In a project that's already set up, this keeps its current linter and your changes to its configs.
 
+A [Vite+](/docs/setup#vite) project that `vp create` set up already has a pre-commit hook, which runs `vp staged` with the presets in your `vite.config.ts`. An interactive `init` that finds it (`.vite-hooks/pre-commit`) doesn't ask about Git hooks. Pass `--integrations` if you want one of the tools below as well.
+
 ## Supported Tools
 
 Every hook runs the `ultracite` installed in your project rather than downloading the latest release, so commits use the version your lockfile pins. The command depends on your package manager: `npx ultracite fix` (npm), `yarn ultracite fix`, `pnpm exec ultracite fix`, `bunx ultracite fix`, `deno run -A npm:ultracite fix`, `nub exec ultracite fix`, or `aube exec ultracite fix`. The examples below use npm.

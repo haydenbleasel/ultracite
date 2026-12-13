@@ -29,6 +29,14 @@ npx ultracite upgrade
 
 If the versions already line up, the stale rule usually comes from your own overrides — check your `biome.jsonc` (or ESLint/Oxlint config) for a rule that was renamed or moved between linter releases.
 
+## "Vite+ resolves incompatible tools: …"
+
+Vite+ pins one exact Oxlint and one exact Oxfmt, and Ultracite's presets name rules that older releases don't have. `init --linter vite-plus` and `ultracite doctor` read the versions your project resolves and stop with this message when one is older than this Ultracite release supports. The message names the tool, its version and the range it needs, such as `oxlint 1.94.0 (requires ^1.96.0)`. Update Vite+ to a release that bundles a new enough Oxlint and Oxfmt; [the Vite+ page](/providers/vite-plus) names the first one that does. If your `package.json` pins `oxlint` or `oxfmt` itself, update or remove that pin.
+
+## "`biome.json` takes precedence over Vite+ for ultracite check and fix."
+
+With a Biome or ESLint config in the same directory as your `vite.config.ts`, `ultracite check` and `fix` run that linter and not Vite+. So `init --linter vite-plus` names the file and stops before it edits your Vite config. Move or remove the file, then run `init` again.
+
 ## "I installed Ultracite, but VS Code still uses my old linter."
 
 Ensure you removed or turned off your old configs. For example, if you have leftover `.eslintrc`, `.prettierrc`, or `biome.jsonc` files from a previous setup, VS Code extensions might still pick them up and cause duplicate diagnostics.

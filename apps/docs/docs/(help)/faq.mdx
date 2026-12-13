@@ -24,6 +24,10 @@ If you prefer to stay in the ESLint ecosystem — for example, because you rely 
 
 It depends on the provider. With the default Oxlint + Oxfmt, Oxlint lints JavaScript and TypeScript (including JSX/TSX and the scripts in Vue, Svelte, and Astro files) and Oxfmt formats a much wider set, including JSON, CSS, SCSS, Less, HTML, Markdown, YAML, and GraphQL. Biome lints and formats JavaScript, TypeScript, JSON, CSS, GraphQL, and HTML. With ESLint, Prettier formats most file types and Stylelint lints CSS, SCSS, and Less. See the [Languages](/docs/languages) page for a full breakdown per provider.
 
+## Should I use Vite+ or Oxlint?
+
+They run the same rules. Vite+ bundles Oxlint and Oxfmt and reads their settings from `vite.config.ts`, so `init --linter vite-plus` adds Ultracite's presets to that file and installs neither tool. Pick Vite+ if your project already runs on it and you'd rather keep one config and one `vp check`. Pick Oxlint if you aren't on Vite+, want `--workspace-framework` to write a config for each workspace, or want new Oxlint rules as soon as Ultracite turns them on: a Vite+ project gets them when Vite+ ships that Oxlint. A check through Vite+ also takes a little longer. See [Vite+](/providers/vite-plus) for the measurements and the details.
+
 ## How often is Ultracite updated?
 
 Ultracite is updated as needed, often following the release cycles of Oxlint, Oxfmt, and Biome. Since those tools add rules frequently, you might see frequent minor releases to Ultracite. These updates can bring new rules, bug fixes, or adjustments to defaults. `init` doesn't pin Ultracite to an exact version, so `package.json` typically records a `^x.y.z` range. Your lockfile keeps installs reproducible, and you pick up new releases when you update dependencies or run `npx ultracite upgrade`.
