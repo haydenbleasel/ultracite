@@ -24,7 +24,7 @@ If you prefer to stay in the ESLint ecosystem — for example, because you rely 
 
 It depends on the provider. With the default Oxlint + Oxfmt, Oxlint lints JavaScript and TypeScript (including JSX/TSX and the scripts in Vue, Svelte, and Astro files) and Oxfmt formats a much wider set, including JSON, CSS, SCSS, Less, HTML, Markdown, YAML, and GraphQL. Bun's `bun lint` and `bun fmt` cover the same ground as Oxlint and Oxfmt. Biome lints and formats JavaScript, TypeScript, JSON, CSS, GraphQL, and HTML. With ESLint, Prettier formats most file types and Stylelint lints CSS, SCSS, and Less. See the [Languages](/docs/languages) page for a full breakdown per provider.
 
-## Q: Should I use Bun or Oxlint?
+## Should I use Bun or Oxlint?
 
 They run the same configs. `bun lint` is a native reimplementation of Oxlint and `bun fmt` of Oxfmt, both built into Bun, so the Bun provider uses Ultracite's Oxlint presets and Oxfmt settings and installs nothing but `ultracite`. Pick Bun if your project already runs on a Bun that has them (1.4.6 or later) and you'd rather not install the Oxc toolchain. Pick Oxlint if you need the `jsdoc/*` or `vue/*` rules, which Bun doesn't have, or want new Oxlint rules as soon as Ultracite turns them on: Bun's rules are a snapshot of one Oxlint release, so it can lag behind. Either way, your editor runs Oxlint and Oxfmt, because Bun has no language server. See [Bun](/providers/bun) for the details.
 
