@@ -698,7 +698,7 @@ describe("initialize", () => {
     expect(installedPackages).toContain("@interfere/landmines@^0.4.0");
     expect(installedPackages).toContain("@shadcn/lint@^0.2.5");
     expect(installedPackages).toContain("eslint-plugin-github@6.1.2");
-    expect(installedPackages).toContain("eslint-plugin-jsdoc@^65.7.3");
+    expect(installedPackages).toContain("eslint-plugin-jsdoc@^65.8.1");
     expect(installedPackages).toContain("eslint-plugin-sonarjs@^4.2.3");
     expect(installedPackages).toContain("eslint-plugin-tsdoc@^0.5.4");
     expect(installedPackages).toContain("oxlint-plugin-react-doctor@^0.9.23");

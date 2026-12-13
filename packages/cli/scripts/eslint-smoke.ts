@@ -75,6 +75,22 @@ const typedModule = `${legacyVar}
 export const read = (input: string): unknown => JSON.parse(input);
 `;
 
+// A `has()` check followed by `get()` of the same key, which
+// unicorn/prefer-map-get reports once it knows `map` is a Map.
+const mapEntry = `export const readEntry = (
+  map: Map<string, number>,
+  key: string
+): number => {
+  if (map.has(key)) {
+    const entry = map.get(key);
+
+    return entry ?? 0;
+  }
+
+  return 0;
+};
+`;
+
 // A `.catch()` that isn't on a promise, like Zod's parse fallback (#854).
 const schemaFallback = `declare const schema: { catch: (value: string) => string };
 export const name = (): string => schema.catch("anonymous");
@@ -1057,6 +1073,12 @@ export const usePage = () =>
         expect: [],
         forbid: ["unicorn/prefer-await"],
       },
+      "src/map-entry.ts": {
+        // Reported only with types: checkTypeInformation runs the same code
+        // without them and expects nothing.
+        content: mapEntry,
+        expect: ["unicorn/prefer-map-get"],
+      },
       "src/refresh.ts": {
         content: `export const refresh = (url: string): Promise<unknown> =>
   fetch(url).then((response) => response.json());
@@ -1412,14 +1434,38 @@ const listenersWithoutTypes = (rule: Rule.RuleModule): number => {
 };
 
 /**
+ * Marked rules that register their listeners without a TypeScript program
+ * and then report nothing, so the listener count would take them for rules
+ * that work from the syntax tree. Each maps to code the rule reports with
+ * types, which the type-aware fixture checks.
+ */
+const silentWithoutTypes = new Map([["unicorn/prefer-map-get", mapEntry]]);
+
+// The reports a rule makes on a TypeScript file without type information.
+const reportsWithoutTypes = (rule: Rule.RuleModule, code: string): number =>
+  new Linter({ configType: "flat" }).verify(
+    code,
+    [
+      {
+        files: ["**/*.ts"],
+        languageOptions: { parser: typescriptParser },
+        plugins: { probe: { rules: { rule } } },
+        rules: { "probe/rule": "error" },
+      },
+    ],
+    "probe.ts"
+  ).length;
+
+/**
  * Plugins mark the rules that read types `meta.docs.requiresTypeChecking`.
  * Some of those also work from the syntax tree; the rest register no
- * listeners without a TypeScript program, so in core they would be on but do
- * nothing. Core must run only the first kind, and the SonarJS and Unicorn
- * rules the type-aware preset adds must be the second, apart from the ones
- * the unicorn rules keep out of core on purpose because they are only
- * accurate with types. (typescript-eslint's split follows its own
- * `disable-type-checked` list instead.)
+ * listeners without a TypeScript program, or report nothing from the ones
+ * they register, so in core they would be on but do nothing. Core must run
+ * only the first kind, and the SonarJS and Unicorn rules the type-aware
+ * preset adds must be the second, apart from the ones the unicorn rules keep
+ * out of core on purpose because they are only accurate with types.
+ * (typescript-eslint's split follows its own `disable-type-checked` list
+ * instead.)
  */
 const checkTypeInformation = async (tempRoot: string): Promise<string[]> => {
   // SAFETY: the ESLint preset's unicorn module exports the rules it runs only
@@ -1465,7 +1511,15 @@ const checkTypeInformation = async (tempRoot: string): Promise<string[]> => {
       "requiresTypeChecking" in docs &&
       docs.requiresTypeChecking === true;
 
-    return rule && marked ? listenersWithoutTypes(rule) === 0 : undefined;
+    if (!(rule && marked)) {
+      return undefined;
+    }
+
+    const sample = silentWithoutTypes.get(ruleId);
+
+    return sample === undefined
+      ? listenersWithoutTypes(rule) === 0
+      : reportsWithoutTypes(rule, sample) === 0;
   };
 
   const failures: string[] = [];

@@ -22,6 +22,11 @@ const overrideRules = {
   // reported by this rule as a concise body and by arrow-body-style as a
   // block, and the two fixes undo each other.
   "unicorn/consistent-arrow-return-style": "off",
+  // checkNamePlacement (v81) stays at its default, off. It reports the
+  // `name = "ValidationError"` class field, which the rule and oxlint's
+  // version of it accept, and wants the name defined on the prototype in a
+  // static block.
+  "unicorn/custom-error-definition": "error",
   // Renamed from unicorn/prefer-dom-node-dataset in v65.
   "unicorn/dom-node-dataset": "off",
   // Reports nothing at its defaults: date checking is off upstream, and
@@ -43,6 +48,11 @@ const overrideRules = {
   // no ESLint version.
   "unicorn/no-barrel-files": "off",
   "unicorn/no-keyword-prefix": "off",
+  // Reports every `\u…` and `\x…` escape that isn't a named constant of its
+  // own, and has no fix. Translation strings and test expectations write
+  // them inline: one of the research codebases got 1,412 reports, nearly all
+  // in its translation files.
+  "unicorn/no-magic-escape-sequences": "off",
   // Its fixer wraps the inner ternary in parentheses that Prettier strips,
   // so every `fix` run ping-pongs. eslint-config-prettier turns it off for
   // the same reason; the core `no-nested-ternary` still reports.
@@ -53,10 +63,20 @@ const overrideRules = {
   // checkUnknownCalls is set; this keeps the check v77 ran. Known pure
   // helpers such as defineConfig() and React's memo() stay allowed.
   "unicorn/no-top-level-side-effects": ["error", { checkUnknownCalls: true }],
+  // Asks for a `for…of` over a two-element array literal to be written out
+  // as two statements. unicorn ships it off, because the loop is often the
+  // point: all seven reports in this CLI were tests that run the same
+  // checks over two cases.
+  "unicorn/no-two-element-array-literal-loop": "off",
   // Off: it duplicates `no-else-return`, and its fix flattens an `else if`
   // chain into separate guards, which `no-else-return` (with its default
   // `allowElseIf`, as in oxlint) keeps.
   "unicorn/no-useless-else": "off",
+  // Also report a push or unshift that spreads a ternary between an array
+  // and `[]`, as in items.push(...(enabled ? [first] : [])), which an `if`
+  // says plainly. Off by default upstream. oxlint's version of the rule has
+  // no such option, so this is ESLint-only.
+  "unicorn/no-useless-spread": ["error", { checkConditionalPushSpreads: true }],
   // Upstream already skips call arguments in TypeScript files, since a
   // required `T | undefined` parameter needs an explicit `undefined` (#851).
   // Matches oxlint, which skips them everywhere.

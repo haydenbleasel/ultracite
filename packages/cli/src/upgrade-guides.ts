@@ -248,7 +248,7 @@ const TYPE_CHECKED_RULES = {
     "unused-named-groups",
     "values-not-convertible-to-numbers",
   ],
-  unicorn: ["no-non-function-verb-prefix"],
+  unicorn: ["no-non-function-verb-prefix", "prefer-map-get"],
   vitest: ["prefer-describe-function-title", "unbound-method"],
 } as const;
 
