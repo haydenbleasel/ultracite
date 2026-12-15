@@ -3,18 +3,20 @@
 // react next` wrote into an empty `defineConfig({})`, with the rule count
 // each preset brings, beside what init and `ultracite doctor` printed for the
 // project. Run for real on 2026-12-05 with Vite+ 1.9.0 and Ultracite 8.3.2
-// with Vite+ support, ahead of its release; doctor's "Ultracite is installed"
-// line, which carries the version, is left out. Counts are rules set to
-// "error" in packages/cli/config/oxlint/<preset>, recounted the same day and
-// again on 2026-12-13 from main at adda298c, where core has the rule Oxlint
-// 1.96.0 added (Vite+ 1.9.0 pins that release).
+// with Vite+ support, ahead of its release, and again on 2026-12-14 with
+// Vite+ 1.10.0 from main at 95ce7885, which printed the same but for the
+// Vite+ version; doctor's "Ultracite is installed" line, which carries the
+// version, is left out. Counts are rules set to "error" in
+// packages/cli/config/oxlint/<preset>, recounted on 2026-12-14 from the same
+// commit, where core has the two jsdoc rules Oxlint 1.97.0 added (Vite+
+// 1.10.0 pins that release).
 import AnnotatedCode from "../../landing/annotated-code.astro";
 import Terminal from "../../landing/terminal.astro";
 
 const PRESETS = ["core", "react", "next"];
 
 const ruleCounts = new Map([
-  ["core", 476],
+  ["core", 478],
   ["next", 21],
   ["react", 106],
 ]);
@@ -56,7 +58,7 @@ const notes = new Map(
 );
 
 const checks = [
-  "vp is installed (vp v1.9.0)",
+  "vp is installed (vp v1.10.0)",
   "Vite+ resolves compatible versions of Oxlint and Oxfmt.",
   "vite.config.ts applies the Ultracite lint and fmt presets.",
   "vite.config.ts declares the environments the core preset needs",

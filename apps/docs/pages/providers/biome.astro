@@ -37,8 +37,9 @@ import { providerLogos } from "../../lib/logos";
 // noJsxPropsBind turned off (#888), on Biome 2.6.8 and 2.6.9: the rules
 // Ultracite turns on and the examples. The catalog figures are still Biome
 // 2.6.8's. On 2026-12-13 the FAQ took Oxlint's core count up to 476, with
-// the rule Oxlint 1.96.0 added; nothing of Biome's was rechecked.
-const lastModified = "2026-12-13";
+// the rule Oxlint 1.96.0 added, and on 2026-12-14 up to 478, with the two
+// Oxlint 1.97.0 added; nothing of Biome's was rechecked.
+const lastModified = "2026-12-14";
 const command = "npx ultracite@latest init --linter biome";
 const small = runFor(42);
 const large = runFor(420);
@@ -65,7 +66,7 @@ const faqs: FaqItem[] = [
     question: "Do I still need Prettier?",
   },
   {
-    answer: `Both are native and fast. In our benchmark, Biome checked 42 files in ${formatMs(small.ms.biome)} to Oxlint’s ${formatMs(small.ms.oxlint)}, because it lints and formats in one process; at 420 files the two were close, ${formatMs(large.ms.biome)} to Oxlint’s ${formatMs(large.ms.oxlint)}. Pick Biome for one tool and one config file with sorting built in. Pick Oxlint for more rules (476 in its core preset to Biome’s 349), ESLint’s rule names and plugins, and type-aware rules on typescript-go.`,
+    answer: `Both are native and fast. In our benchmark, Biome checked 42 files in ${formatMs(small.ms.biome)} to Oxlint’s ${formatMs(small.ms.oxlint)}, because it lints and formats in one process; at 420 files the two were close, ${formatMs(large.ms.biome)} to Oxlint’s ${formatMs(large.ms.oxlint)}. Pick Biome for one tool and one config file with sorting built in. Pick Oxlint for more rules (478 in its core preset to Biome’s 349), ESLint’s rule names and plugins, and type-aware rules on typescript-go.`,
     question: "Should I use Biome or Oxlint?",
   },
   {

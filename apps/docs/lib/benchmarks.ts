@@ -52,7 +52,7 @@ export const eslintTypeAwareMs = 15_113.2;
 // and 572.0 type-aware.
 export const vitePlus = {
   /** The first Vite+ whose bundled Oxlint is one Ultracite supports. */
-  minVersion: "1.9.0",
+  minVersion: "1.10.0",
   /** What both projects reported on the 420 files, rule for rule. */
   parity: { lintProblems: 480, unformattedFiles: 240 },
   runs: [
