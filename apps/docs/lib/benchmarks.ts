@@ -105,7 +105,9 @@ export const typeAware = {
 // build of the Bun provider's branch (the Bun session had 540 and 240), and
 // again on 2026-12-13 with Bun 1.5.0-canary.1+a67f047b7, Oxlint 1.97.0 (what
 // the benchmark project installs) and Oxfmt 0.81.0, on main's presets for
-// Oxlint 1.96.0: the same 480 and 242.
+// Oxlint 1.96.0: the same 480 and 242. And once more on 2026-12-14 with that
+// Bun, Oxlint 1.98.0 and Oxfmt 0.82.0, on main's presets at 95ce7885, whose
+// two new jsdoc rules report nothing in the project: 480 and 242 again.
 export const bunParity = { lintProblems: 480, unformattedFiles: 242 };
 
 // The linters and formatters on their own on the 420-file project, without
