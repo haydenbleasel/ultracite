@@ -10,10 +10,10 @@
  * smoke test lints every framework preset without type information, so a new
  * unmarked rule fails there.
  *
- * @param {string} prefix The plugin's rule prefix, such as `jest`.
- * @param {{ rules: Record<string, { meta?: { docs?: { requiresTypeChecking?: boolean } } }> }} plugin The plugin, whose rule metadata marks type-checked rules.
- * @param {Record<string, unknown>} rules The preset's rules for this plugin.
- * @param {string[]} [unmarked] Unprefixed names of unmarked type-checked rules.
+ * @param {string} prefix - The plugin's rule prefix, such as `jest`.
+ * @param {{ rules: Record<string, { meta?: { docs?: { requiresTypeChecking?: boolean } } }> }} plugin - The plugin, whose rule metadata marks type-checked rules.
+ * @param {Record<string, unknown>} rules - The preset's rules for this plugin.
+ * @param {string[]} [unmarked] - Unprefixed names of unmarked type-checked rules.
  */
 export const splitTypeChecked = (prefix, plugin, rules, unmarked = []) => {
   const typeCheckedNames = new Set(

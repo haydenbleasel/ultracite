@@ -16,7 +16,7 @@ import {
  * and page filename exceptions follow, since these configs come after core's
  * and would otherwise switch the filename rule back on for `+page.svelte`.
  *
- * @param {string[]} files Globs for the component files.
+ * @param {string[]} files - Globs for the component files.
  */
 const componentScripts = (files) => [
   {

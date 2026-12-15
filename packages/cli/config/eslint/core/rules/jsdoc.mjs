@@ -9,8 +9,13 @@ const config = {
   "jsdoc/check-tag-names": "error",
   "jsdoc/empty-tags": "error",
   "jsdoc/implements-on-classes": "error",
+  // Off with the oxlint preset, where the rule's fix still rewrites Solid's
+  // `/*@once*/` and `/* @refresh reload */` (oxc-project/oxc#31293).
+  "jsdoc/no-bad-blocks": "off",
   "jsdoc/no-blank-blocks": "error",
   "jsdoc/no-defaults": "error",
+  "jsdoc/require-asterisk-prefix": "error",
+  "jsdoc/require-hyphen-before-param-description": "error",
   "jsdoc/require-param": "off",
   "jsdoc/require-param-description": "error",
   "jsdoc/require-param-name": "error",

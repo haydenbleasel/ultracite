@@ -6,4 +6,4 @@ Add [Vite+](https://viteplus.dev/guide) as a toolchain. `ultracite init --linter
 
 The linter question of an interactive `init` now lists every toolchain. Vite+ is greyed out, with what is missing beside it, in a project that has no `vite-plus` or no `vite.config.ts`, and Bun is listed as coming soon.
 
-Requires vite-plus >= 1.9.0, the first release that bundles an Oxlint this version supports.
+Requires vite-plus >= 1.10.0, the first release that bundles an Oxlint this version supports.

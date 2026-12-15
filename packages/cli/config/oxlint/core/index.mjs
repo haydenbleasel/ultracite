@@ -348,8 +348,14 @@ export default defineConfig({
     "jsdoc/check-tag-names": "error",
     "jsdoc/empty-tags": "error",
     "jsdoc/implements-on-classes": "error",
+    // Its fix rewrites Solid's `/*@once*/` and `/* @refresh reload */` as
+    // JSDoc blocks, which Solid's compiler and solid-refresh then ignore
+    // (oxc-project/oxc#31293).
+    "jsdoc/no-bad-blocks": "off",
     "jsdoc/no-blank-blocks": "error",
     "jsdoc/no-defaults": "error",
+    "jsdoc/require-asterisk-prefix": "error",
+    "jsdoc/require-hyphen-before-param-description": "error",
     "jsdoc/require-param": "off",
     "jsdoc/require-param-description": "error",
     "jsdoc/require-param-name": "error",

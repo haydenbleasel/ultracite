@@ -35,7 +35,7 @@ import process from "node:process";
 // The Vite+ release this runs against. Vite+ pins exact versions of Oxlint
 // and oxfmt, and init refuses a Vite+ whose versions are below Ultracite's
 // peer ranges, so raise this with the toolchain (see AGENTS.md).
-const VITE_PLUS_VERSION = "1.9.0";
+const VITE_PLUS_VERSION = "1.10.0";
 
 // `--verbose` prints what every command printed, not only the failing ones.
 const verbose = process.argv.includes("--verbose");

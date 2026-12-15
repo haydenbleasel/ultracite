@@ -422,11 +422,11 @@ describe("Vite+ toolchain compatibility", () => {
     const vitePlus = path.join(project, "node_modules", "vite-plus");
 
     const files = {
-      [path.join(vitePlus, "package.json")]: '{"version":"1.9.0"}',
+      [path.join(vitePlus, "package.json")]: '{"version":"1.10.0"}',
       [path.join(vitePlus, "node_modules", "oxfmt", "package.json")]:
-        '{"version":"0.81.0"}',
+        '{"version":"0.82.0"}',
       [path.join(vitePlus, "node_modules", "oxlint", "package.json")]:
-        '{"version":"1.96.0"}',
+        '{"version":"1.97.0"}',
     };
 
     try {
