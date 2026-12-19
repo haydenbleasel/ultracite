@@ -30,6 +30,16 @@ const MAX_LINES = 45;
 const LIST_ITEM_RE = /^(?:- |\d+\. )/u;
 
 describe("rules content", () => {
+  test("the CLI and standalone skill carry the repository's full MIT notice", () => {
+    const license = readFileSync(path.join(repoRoot, "license.md"), "utf-8");
+
+    for (const dir of ["packages/cli", "skills/ultracite"]) {
+      expect(
+        readFileSync(path.join(repoRoot, dir, "license.md"), "utf-8")
+      ).toBe(license);
+    }
+  });
+
   test("tells agents how to run the project's installed CLI", () => {
     const rules = getRules("pnpm exec ultracite", "Biome");
 

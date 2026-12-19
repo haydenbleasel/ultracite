@@ -72,6 +72,8 @@ Community leaders will follow these Community Impact Guidelines in determining t
 
 This Code of Conduct is adapted from the [Contributor Covenant][homepage], version 2.0, available at https://www.contributor-covenant.org/version/2/0/code_of_conduct.html.
 
+The [original text](https://github.com/EthicalSource/contributor_covenant/blob/9f4bf04c96d34b7100a6a3a9cc13d91e3092ba50/README.md#license) is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Ultracite added its reporting contact and adjusted the formatting.
+
 Community Impact Guidelines were inspired by [Mozilla's code of conduct enforcement ladder](https://github.com/mozilla/diversity).
 
 [homepage]: https://www.contributor-covenant.org

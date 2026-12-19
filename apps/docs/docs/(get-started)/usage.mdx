@@ -84,6 +84,8 @@ npx ultracite fix --codex
 
 Ultracite checks the config before autofix. If a nested or dynamic config first reveals SonarJS in a lint report, Ultracite stops before handing that report to the agent. Any edits already made stay in place.
 
+**Before using an agent**, check your provider's data settings and your project's rules for sharing code. The agent CLI runs on your computer and may send file paths, source code and diagnostics to its service. Use plain `npx ultracite fix` to skip the agent.
+
 The flow: Ultracite runs its normal autofix pass, collects the remaining (unfixable) diagnostics, and then invokes the agent once per affected file with the full, untruncated diagnostics — including rule help text and documentation URLs. After each agent run, Ultracite re-lints the file and only marks an issue fixed if the diagnostic actually cleared. If any diagnostics survive, the agent gets up to two more attempts on that file, each with the fresh post-edit diagnostics and feedback on what the previous edit did: an issue that's still reported calls for a different approach, and a new one for finishing the fix. The command exits non-zero if any issues remain, matching the plain `fix` contract.
 
 Requirements and behavior:

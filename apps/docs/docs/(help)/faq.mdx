@@ -14,6 +14,14 @@ Compared to ESLint + Prettier, Oxlint and Biome are faster thanks to their Rust 
 
 In short: Oxlint / Biome / ESLint / Bun is the engine (linter / formatter), Ultracite is the configuration.
 
+## What license does Ultracite use?
+
+Ultracite ships under the MIT license. If you redistribute it, keep the copyright and permission notice with your copy. See [Licenses and notices](/docs/notices) for the full text and the separate terms for third-party code and assets.
+
+## Does Ultracite send my code to an AI service?
+
+Plain `ultracite check` and `ultracite fix` run your local tools. With [`--claude` or `--codex`](/docs/usage#ai-powered-fixing), the agent may send diagnostics and source files to its provider. The docs assistant sends questions and attached code to OpenAI. The [privacy notice](/docs/privacy) explains what goes with a question and how to clear the chat.
+
 ## Do I still need ESLint or Prettier if I use Ultracite?
 
 It depends on which provider you choose. With the default Oxlint + Oxfmt provider (or the Biome or Bun provider), Ultracite replaces the functionality of ESLint and Prettier for your JavaScript / TypeScript code — you do not need to run them at all, and it's recommended to remove those configs to avoid conflicts (init does this automatically). Ultracite's output will cover most of the formatting and linting that those tools did, usually with equivalent or stricter rules.

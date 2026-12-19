@@ -1,0 +1,42 @@
+---
+title: Privacy
+description: Learn what Ultracite shares with Cloudflare and OpenAI when you browse the docs or use the assistant, and how to clear your chat.
+---
+
+Effective December 19, 2026
+
+Hayden Bleasel maintains Ultracite and this site. You can read and search the docs without an account. For a privacy question or a request to review, correct or delete information, email [hello@haydenbleasel.com](mailto:hello@haydenbleasel.com). Include the page and approximate time so I can look into the request. Please leave out passwords, keys and private code.
+
+## Browsing and search
+
+[Cloudflare](https://www.cloudflare.com/privacypolicy/) serves the site and helps protect it from abuse. It processes connection and request information such as your IP address, the page you request, the time and your browser. The site uses your IP address to limit repeated requests to the assistant.
+
+The maintainer can use Cloudflare Workers logs to investigate failures. Logs can include request details, response status and errors. The Worker is configured to redact query strings from request URLs in these logs. If the assistant fails, error details may still include material you submitted. Cloudflare documents a [maximum of seven days for Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/). This limit applies specifically to those logs.
+
+[Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/) provides traffic and performance measurements such as page views, referrers and load times. Cloudflare says it measures these without analytics cookies or fingerprinting. Ultracite doesn't build cross-site advertising profiles or change its behavior in response to a Do Not Track signal.
+
+Your browser can save display preferences such as the theme and search preview in local storage. Clear site data in your browser to reset them. Ordinary documentation search runs in your browser. Choosing the assistant from search fills in a question for you to review.
+
+## Asking the assistant
+
+When you send a question or select a suggested question, your browser sends the current page path, your question, any attached code and recent conversation turns to the site's Cloudflare Worker. The Worker uses the page path to find relevant documentation and sends the conversation and documentation context to OpenAI to generate an answer. **Keep secrets, personal information and confidential code out of the chat.**
+
+The assistant holds the conversation in memory in your tab. Use **Clear conversation** or reload the page to clear the local chat. Closing the panel keeps it available. Clearing the chat cannot recall requests already sent.
+
+The site requests that OpenAI disable response storage with `store: false`. Under [OpenAI's API data controls](https://developers.openai.com/api/docs/guides/your-data), default abuse monitoring logs may still include prompts and answers for up to 30 days, with exceptions for legal or safety reasons.
+
+## Other services
+
+The homepage loads profile photos for quoted posts from [X](https://x.com/en/privacy). Your browser sends X an image request that includes your IP address. The site omits the referring page from these requests.
+
+Loading a video on the Biome page connects your browser to [YouTube](https://policies.google.com/privacy). The embedded player uses YouTube’s privacy-enhanced mode. You can read the page without loading it.
+
+The assistant's support link opens GitHub with a random conversation ID in the URL. The link leaves out the chat text. Information you post to [GitHub issues](https://github.com/haydenbleasel/ultracite/issues) is public. If you open a page in an external AI service, its own privacy terms apply.
+
+## Running Ultracite
+
+The website assistant is separate from the CLI. Running `ultracite fix --claude` or `--codex` gives the selected agent access to diagnostics and project files. Post-edit hooks can also return linter output to the agent. Check the agent's settings before using these features with sensitive projects.
+
+## Changes to this notice
+
+Material changes will appear on this page with a new effective date.

@@ -1457,7 +1457,12 @@ function prepareSubjects() {
     const mirrorAgrees =
       JSON.stringify(readTree(mirrorDir)) === JSON.stringify(after);
     rmSync(mirrorDir, { recursive: true, force: true });
-    writeStoredTree(join(SUBJECTS_DIR, "c", "ask"), overlay);
+    // Keep the license with the overlay if it is copied on its own. In an
+    // experiment this writes the same bytes already in the project.
+    writeStoredTree(join(SUBJECTS_DIR, "c", "ask"), {
+      ...overlay,
+      LICENSE: tree.LICENSE,
+    });
     const linked = tscOutput(proj, join(root, "node_modules/.bin/tsc"));
     const bareDir = scratch("ask-c-bare");
     writeTree(bareDir, { ...tree, ...overlay });

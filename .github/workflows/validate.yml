@@ -168,6 +168,14 @@ jobs:
       - name: Check linting and formatting
         run: bun run check
 
+      - name: Verify the distributed CLI and skill licenses
+        working-directory: packages/cli
+        run: |
+          bun pm pack --quiet --destination "$RUNNER_TEMP"
+          for notice in package/license.md package/skills/ultracite/license.md; do
+            tar -xOzf "$RUNNER_TEMP"/ultracite-*.tgz "$notice" | cmp - ../../license.md
+          done
+
   types:
     runs-on: ubuntu-24.04
 
@@ -207,6 +215,15 @@ jobs:
 
       - name: Build docs
         run: bun run build --filter docs
+
+      - name: Verify website notices and the standalone skill license
+        run: |
+          site=apps/docs/dist/client
+          tar -xOzf "$site/.well-known/agent-skills/ultracite.tar.gz" license.md | cmp - license.md
+          cmp "$site/notices/ultracite.txt" license.md
+          for notice in client fonts gnu-bash katex lucide research; do
+            test -s "$site/notices/$notice.txt"
+          done
 
   validate-configs:
     runs-on: ubuntu-24.04

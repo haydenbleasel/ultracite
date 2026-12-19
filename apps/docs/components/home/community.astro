@@ -1,44 +1,38 @@
 ---
 import { NEW_TAB_HINT_ID } from "blume/core/new-tab.ts";
 
-import { getTweet } from "../../lib/get-tweet";
+import Icon from "./icon.astro";
 import SectionHeading from "./section-heading.astro";
 
-// Hand-picked testimonials, fetched at build time. The first is featured
-// large. `name` overrides the fetched display name (Joel's carries an emoji),
-// and `text` the fetched body, for a long note the syndication endpoint
-// truncates.
-const entries: {
-  featured?: boolean;
-  id: string;
-  name?: string;
-  text?: string;
-}[] = [
-  { featured: true, id: "1937342910519038142" },
-  { id: "2028943177831604429", name: "Joel Hooks" },
-  { id: "1976732830487958011" },
+// Keep these paired with the original posts. X's syndication endpoint
+// sometimes refuses build requests, which used to hide the entire section.
+const quotes = [
+  {
+    avatar:
+      "https://pbs.twimg.com/profile_images/1593304942210478080/TUYae5z7_200x200.jpg",
+    featured: true,
+    handle: "shadcn",
+    name: "shadcn",
+    text: "I’ve switched to Ultracite for most of my projects now. Can recommend.",
+    url: "https://x.com/shadcn/status/1937342910519038142",
+  },
+  {
+    avatar:
+      "https://pbs.twimg.com/profile_images/2125259309520965632/PXqoOF3x_200x200.jpg",
+    handle: "julianbenegas8",
+    name: "JB",
+    text: "thanks for building Ultracite @haydenbleasel, it's awesome.",
+    url: "https://x.com/julianbenegas8/status/1976732830487958011",
+  },
+  {
+    avatar:
+      "https://pbs.twimg.com/profile_images/1896711404381732864/PrDnDmii_200x200.jpg",
+    handle: "joelhooks",
+    name: "Joel Hooks",
+    text: "i can't work under the iron gauntlet of @haydenbleasel's ultracite, but you can be fuckin sure i make these robots conform",
+    url: "https://x.com/joelhooks/status/2028943177831604429",
+  },
 ];
-
-// A tweet that fails to load (rate limit, network) is skipped; when none load,
-// the quotes are dropped and only the sponsors remain.
-const fetched = await Promise.all(entries.map((entry) => getTweet(entry.id)));
-
-const quotes = fetched.flatMap((tweet, index) => {
-  const entry = entries[index];
-
-  if (!(tweet && entry)) {
-    return [];
-  }
-
-  return [
-    {
-      ...tweet,
-      featured: entry.featured,
-      name: entry.name ?? tweet.name,
-      text: entry.text ?? tweet.text,
-    },
-  ];
-});
 
 const sponsors = [
   {
@@ -66,68 +60,61 @@ const sponsors = [
 ---
 
 <section aria-labelledby="hp-community" class="border-border border-b">
-  <div class="hp-frame border-border mx-auto max-w-7xl border-x">
-    {quotes.length > 0 && (
-      <>
-        <SectionHeading id="hp-community" title="Set the bar on day one" />
-        <div class="border-border bg-border grid gap-px border-t bg-clip-padding lg:grid-cols-12">
-          {quotes.map((quote) => (
-            <figure
-              class:list={[
-                "bg-background m-0 flex flex-col justify-between gap-10 p-6 sm:p-10",
-                quote.featured ? "lg:col-span-6" : "lg:col-span-3",
-              ]}
-            >
-              <blockquote class="m-0" lang={quote.lang ?? undefined}>
-                <p
-                  class:list={[
-                    "relative font-medium text-pretty before:absolute before:-translate-x-full before:content-['“'] after:content-['”']",
-                    quote.featured
-                      ? "max-w-[34ch] text-2xl/9 tracking-[-0.02em] sm:text-[1.75rem]/10"
-                      : "text-xl/8 tracking-[-0.015em]",
-                  ]}
-                >
-                  {quote.text}
-                </p>
-              </blockquote>
-              <figcaption>
-                <a
-                  aria-describedby={NEW_TAB_HINT_ID}
-                  class="group flex w-fit items-center gap-3"
-                  href={quote.url}
-                  rel="noopener noreferrer"
-                  target="_blank"
-                >
-                  {quote.avatar && (
-                    <img
-                      alt=""
-                      class="size-10 rounded-full outline-1 -outline-offset-1 outline-black/10"
-                      height="40"
-                      loading="lazy"
-                      src={quote.avatar}
-                      width="40"
-                    />
-                  )}
-                  <span class="flex flex-col text-sm/5">
-                    <span class="font-medium group-hover:underline">
-                      {quote.name}
-                    </span>
-                    <span class="text-muted-foreground">@{quote.handle}</span>
-                  </span>
-                </a>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </>
-    )}
-    <div
-      class:list={[
-        "flex flex-wrap items-center justify-between gap-x-10 gap-y-6 px-4 py-8 sm:px-6 lg:px-10",
-        quotes.length > 0 && "border-border border-t",
-      ]}
-    >
-      <p class="text-sm/6 font-medium">Sponsored by</p>
+  <div class="hp-frame border-border @container mx-auto max-w-7xl border-x">
+    <SectionHeading id="hp-community" title="Set the bar on day one" />
+    <div class="border-border bg-border grid gap-px border-t bg-clip-padding @3xl:grid-cols-2 @5xl:grid-cols-4">
+      {quotes.map((quote) => (
+        <a
+          aria-describedby={NEW_TAB_HINT_ID}
+          class:list={[
+            "bg-background hover:bg-muted focus-visible:bg-muted min-w-0 focus-visible:-outline-offset-2 motion-safe:transition-[background-color] motion-safe:duration-200 motion-safe:ease-out",
+            quote.featured && "@3xl:col-span-2",
+          ]}
+          href={quote.url}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          <figure class="m-0 flex h-full flex-col justify-between gap-10 p-6 @xl:py-8 @6xl:p-10">
+            <blockquote cite={quote.url} class="m-0">
+              <p
+                class:list={[
+                  "relative font-medium text-pretty before:absolute before:-translate-x-full before:content-['“'] after:content-['”']",
+                  quote.featured
+                    ? "max-w-[34ch] text-2xl/9 tracking-[-0.02em] @3xl:text-[1.75rem]/10"
+                    : "max-w-[40ch] text-xl/8 tracking-[-0.015em]",
+                ]}
+              >
+                {quote.text}
+              </p>
+            </blockquote>
+            <figcaption class="flex items-center gap-3">
+              <img
+                alt=""
+                class="size-10 shrink-0 rounded-full outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
+                height="40"
+                loading="lazy"
+                referrerpolicy="no-referrer"
+                src={quote.avatar}
+                width="40"
+              />
+              <div class="min-w-0 flex-1 text-base/6 sm:text-sm/5">
+                <p class="font-medium">{quote.name}</p>
+                <p class="text-muted-foreground">@{quote.handle}</p>
+              </div>
+              <Icon class="text-muted-foreground size-5 shrink-0" name="x" />
+              <span class="sr-only">View post on X</span>
+            </figcaption>
+          </figure>
+        </a>
+      ))}
+    </div>
+    <div class="border-border flex flex-wrap items-center justify-between gap-x-10 gap-y-6 border-t px-4 py-8 sm:px-6 lg:px-10">
+      <h2
+        class="font-sans text-sm/6 font-medium tracking-normal"
+        id="hp-sponsors"
+      >
+        Sponsored by
+      </h2>
       <ul class="flex flex-wrap items-center gap-x-12 gap-y-6" role="list">
         {sponsors.slice(0, 2).map((sponsor) => (
           <li>

@@ -1,3 +1,12 @@
+import {
+  copyFile,
+  mkdir,
+  readdir,
+  readFile,
+  writeFile,
+} from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+
 import { defineConfig } from "blume";
 import { openai } from "blume/ai";
 import { cloudflare } from "blume/deploy";
@@ -40,7 +49,10 @@ export default defineConfig({
   ai: {
     assistant: {
       enabled: true,
-      provider: openai({ model: "gpt-6-luna" }),
+      provider: openai({
+        model: "gpt-6-luna",
+        providerOptions: { openai: { store: false } },
+      }),
       suggestions: [
         {
           icon: "terminal",
@@ -95,13 +107,15 @@ export default defineConfig({
 
   // Also the homepage's meta description (pages/index.astro) and llms.txt.
   description:
-    "Ultracite is the linter and formatter for agentic development. A zero-config preset for Oxlint, Biome, and ESLint that keeps agent-written code consistent and type-safe.",
+    "Ultracite gives developers and coding agents the same lint rules and formatting defaults with zero-config presets for Oxlint, Biome and ESLint.",
 
   // The site footer on docs pages (the homepage renders its own). The GitHub
   // icon comes from `github` below; X sits beside it.
   footer: {
     copyright: `© ${new Date().getFullYear()} Ultracite. MIT licensed.`,
     links: [
+      { href: "/docs/privacy", label: "Privacy" },
+      { href: "/docs/notices", label: "Licenses and notices" },
       { href: "https://www.npmjs.com/package/ultracite", label: "npm" },
       { href: "https://github.com/sponsors/haydenbleasel", label: "Sponsor" },
       {
@@ -119,6 +133,55 @@ export default defineConfig({
   },
 
   integrations: [
+    {
+      hooks: {
+        "astro:config:setup": ({ injectScript }) => {
+          const script = fileURLToPath(
+            new URL("lib/assistant-privacy.ts", import.meta.url)
+          );
+
+          injectScript("page", `import ${JSON.stringify(script)};`);
+        },
+        "astro:build:setup": ({ updateConfig }) => {
+          // Astro builds all Vite environments in a single server build.
+          updateConfig({
+            environments: {
+              client: {
+                build: { license: { fileName: "notices/client.txt" } },
+              },
+            },
+          });
+        },
+        "astro:build:done": async ({ dir }) => {
+          // Publish the same texts that travel with the code samples.
+          const notices = new URL("notices/", dir);
+
+          const licenses = new URL(
+            "../../research/corpus/examples/licenses/",
+            import.meta.url
+          );
+
+          const names = await readdir(licenses);
+
+          const texts = await Promise.all(
+            names
+              .toSorted()
+              .map(
+                async (name) =>
+                  `## ${name}\n\n${await readFile(new URL(name, licenses), "utf-8")}`
+              )
+          );
+
+          await mkdir(notices, { recursive: true });
+          await copyFile(
+            new URL("../../license.md", import.meta.url),
+            new URL("ultracite.txt", notices)
+          );
+          await writeFile(new URL("research.txt", notices), texts.join("\n\n"));
+        },
+      },
+      name: "site-notices",
+    },
     // Each research post's share card (pages/research/_og-card.png.ts),
     // rendered at build from the post's frontmatter, and the research RSS
     // feed (pages/research/_rss.xml.ts). pages/ only routes .astro files, so

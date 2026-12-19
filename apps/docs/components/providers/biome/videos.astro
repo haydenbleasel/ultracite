@@ -4,7 +4,7 @@ import { NEW_TAB_HINT_ID } from "blume/core/new-tab.ts";
 import SectionHeading from "../../home/section-heading.astro";
 
 // Community walkthroughs of moving a real project from ESLint and Prettier to
-// Ultracite's Biome preset, embedded the way Blume's YouTube component does.
+// Ultracite's Biome preset. Keep each player inert until the reader opts in.
 const videos = [
   {
     channel: "Better Stack",
@@ -34,16 +34,25 @@ const videos = [
     >
       {videos.map((video) => (
         <li class="rounded-blume border-border bg-code flex min-w-0 flex-col overflow-hidden border">
-          <div class="bg-panel aspect-video w-full">
-            <iframe
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowfullscreen
-              class="size-full"
-              loading="lazy"
-              referrerpolicy="strict-origin-when-cross-origin"
-              src={`https://www.youtube-nocookie.com/embed/${video.id}`}
-              title={video.title}
-            />
+          <div class="bg-panel text-panel-foreground grid aspect-video w-full place-items-center">
+            <a
+              aria-label={`Load YouTube video by ${video.channel}`}
+              class="border-panel-border rounded-blume border px-4 py-2 text-sm font-medium hover:underline"
+              data-youtube-player
+              href={`https://www.youtube.com/watch?v=${video.id}`}
+            >
+              Load YouTube video
+            </a>
+            <template>
+              <iframe
+                allow="encrypted-media; picture-in-picture; fullscreen"
+                allowfullscreen
+                class="size-full"
+                referrerpolicy="strict-origin-when-cross-origin"
+                src={`https://www.youtube-nocookie.com/embed/${video.id}`}
+                title={video.title}
+              />
+            </template>
           </div>
           <p class="border-border flex flex-col gap-1 border-t px-5 py-4">
             <span class="text-[15px]/6 font-medium text-pretty">
@@ -64,3 +73,26 @@ const videos = [
     </ul>
   </div>
 </section>
+
+<script>
+  document.addEventListener("click", (event) => {
+    if (
+      !(event.target instanceof Element) ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+
+    const link = event.target.closest("[data-youtube-player]");
+    const template = link?.nextElementSibling;
+
+    if (link && template instanceof HTMLTemplateElement) {
+      event.preventDefault();
+      link.replaceWith(template.content);
+      template.parentElement?.querySelector("iframe")?.focus();
+    }
+  });
+</script>

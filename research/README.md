@@ -10,6 +10,10 @@ The harnesses and verified sources behind the posts at `/research`. A post's num
 
 Each harness keeps one post's output under `results/<topic>/`. The first topic is `cognitive-complexity`; set `RESEARCH_TOPIC` to write somewhere else.
 
+## Dataset credit
+
+The React effects, filename and type declaration studies use [AIDev](https://huggingface.co/datasets/hao-li/AIDev) by Hao Li, Haoxiang Zhang and Ahmed E. Hassan under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We sampled and filtered pull requests and commits, classified changes and published aggregate results. The code in each patch remains subject to its source project's terms.
+
 ## Safety rules
 
 - Clone measured repos shallowly (`git clone --depth 1`, sparse where possible) into the gitignored `corpus/repos/`.
