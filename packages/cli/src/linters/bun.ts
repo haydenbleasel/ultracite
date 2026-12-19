@@ -48,14 +48,25 @@ const BUN_LINT_COMMAND_RE = /^ {2}lint\s/mu;
 
 const BUN_LINT_USAGE = "Usage: bun lint";
 
+// `      --no-script        Run the linter even if the project has a lint
+// script`, in the help's list of options.
+const NO_SCRIPT_OPTION_RE = /^\s+--no-script\s/mu;
+
 /**
  * Whether the Bun on PATH has `bun lint` and `bun fmt`, with the
  * `--no-script` flag spawnBun relies on. A Bun without the linter, which is
  * every release before 1.5.0 (oven-sh/bun#46438), runs the project's `lint`
  * script for `bun lint`, even with `--help`. So the command
  * list in `bun --help` is checked first, and only a Bun that lists `lint` is
- * asked for `bun lint --help --all`. That reaches the linter whatever
- * scripts the project has, and is the only help that lists the flag.
+ * asked for the linter's help. Bun 1.5.0 prints that whatever scripts the
+ * project has, but the question goes through spawnBun like every other run,
+ * so it doesn't depend on that: were the help ever to run a `lint` script
+ * that is `ultracite check`, each check would start another.
+ *
+ * The help is searched, not matched from its first character, and on both
+ * streams, so a Bun that prints a banner ahead of it or sends it to stderr
+ * still passes. The flag has to be in its list of options, since a Bun from
+ * before the flag can name it in an error about being passed it.
  */
 export const hasBunLint = (): boolean => {
   const commands = spawnSync("bun", ["--help"], { stdio: "pipe" }).stdout ?? "";
@@ -64,11 +75,13 @@ export const hasBunLint = (): boolean => {
     return false;
   }
 
-  const help =
-    spawnSync("bun", ["lint", "--help", "--all"], { stdio: "pipe" }).stdout ??
-    "";
+  const { stderr, stdout } = spawnBun("lint", ["--help", "--all"], {
+    stdio: "pipe",
+  });
 
-  return help.startsWith(BUN_LINT_USAGE) && help.includes(NO_SCRIPT);
+  const help = `${stdout ?? ""}${stderr ?? ""}`;
+
+  return help.includes(BUN_LINT_USAGE) && NO_SCRIPT_OPTION_RE.test(help);
 };
 
 /** What `bun --version` prints, or null when Bun doesn't run. */

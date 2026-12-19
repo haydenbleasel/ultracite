@@ -118,6 +118,7 @@ const v7Guide: UpgradeGuide = {
 interface Harness {
   addDevDependency: ReturnType<typeof mock>;
   addEslintPeerOverrides: ReturnType<typeof mock>;
+  addMissingOxlintEnv: ReturnType<typeof mock>;
   findInstalledPackage: ReturnType<typeof mock>;
   migrateWithAgent: ReturnType<typeof mock>;
   spawnSync: ReturnType<typeof mock>;
@@ -218,9 +219,14 @@ const setup = (options: SetupOptions = {}): Harness => {
       Promise.resolve({ devDependencies: projectDependencies })
     ),
   }));
+
+  const addMissingOxlintEnv = mock((_options?: { bun?: boolean }) =>
+    Promise.resolve(envConfig)
+  );
+
   mock.module("../src/linters/oxlint", () => ({
     ...realOxlintLinter,
-    addMissingOxlintEnv: mock(() => Promise.resolve(envConfig)),
+    addMissingOxlintEnv,
   }));
   mock.module("../src/linters/biome", () => ({
     ...realBiomeLinter,
@@ -239,6 +245,7 @@ const setup = (options: SetupOptions = {}): Harness => {
   return {
     addDevDependency,
     addEslintPeerOverrides,
+    addMissingOxlintEnv,
     findInstalledPackage,
     migrateWithAgent,
     spawnSync,
@@ -483,6 +490,24 @@ describe("getToolchainPackages", () => {
       expect.stringMatching(/^eslint-plugin-sonarjs@/u),
     ]);
   });
+
+  // `init --linter bun --type-aware` with an editor installs oxlint-tsgolint
+  // for the editor's type-aware rules. Left behind, it runs against an
+  // Oxlint newer than the one it was released with.
+  test("bun keeps an installed oxlint-tsgolint in step with oxlint", async () => {
+    const { getToolchainPackages } = await loadUpgrade();
+
+    expect(
+      getToolchainPackages(
+        "bun",
+        new Set(["oxfmt", "oxlint", "oxlint-tsgolint"])
+      )
+    ).toEqual([
+      `oxfmt@${OXLINT_TOOLCHAIN_DEV_DEPENDENCIES.oxfmt}`,
+      `oxlint@${OXLINT_TOOLCHAIN_DEV_DEPENDENCIES.oxlint}`,
+      `oxlint-tsgolint@${OXLINT_TOOLCHAIN_DEV_DEPENDENCIES["oxlint-tsgolint"]}`,
+    ]);
+  });
 });
 
 describe("upgrade", () => {
@@ -494,21 +519,62 @@ describe("upgrade", () => {
   });
 
   test("says so when it adds env to an Oxlint config", async () => {
-    setup({
+    const harness = setup({
       envConfig: "oxlint.config.ts",
       linter: "oxlint",
       versions: [installed(runningVersion), installed(runningVersion)],
     });
+
     info.mockClear();
 
     const { upgrade } = await loadUpgrade();
 
     await expect(upgrade({ pm: "npm" })).resolves.toBe(0);
+    expect(harness.addMissingOxlintEnv.mock.calls).toEqual([[{ bun: false }]]);
     expect(
       info.mock.calls.some(([message]) =>
-        String(message).includes("Added `env` to oxlint.config.ts")
+        String(message).includes(
+          "Added `env` to oxlint.config.ts. Oxlint doesn't inherit it"
+        )
       )
     ).toBe(true);
+  });
+
+  // `bun lint` reads the same config and doesn't inherit `env` either. The
+  // config stays a Bun one: its `defineConfig` import is what tells the two
+  // providers apart.
+  test("adds env to a Bun project's config as a Bun config", async () => {
+    const harness = setup({
+      envConfig: "oxlint.config.ts",
+      linter: "bun",
+      versions: [installed(runningVersion), installed(runningVersion)],
+    });
+
+    info.mockClear();
+
+    const { upgrade } = await loadUpgrade();
+
+    await expect(upgrade({ pm: "npm" })).resolves.toBe(0);
+    expect(harness.addMissingOxlintEnv.mock.calls).toEqual([[{ bun: true }]]);
+    expect(
+      info.mock.calls.some(([message]) =>
+        String(message).includes(
+          "Added `env` to oxlint.config.ts. `bun lint` doesn't inherit it"
+        )
+      )
+    ).toBe(true);
+  });
+
+  test("leaves env alone on a linter that doesn't read an Oxlint config", async () => {
+    const harness = setup({
+      envConfig: "oxlint.config.ts",
+      versions: [installed(runningVersion), installed(runningVersion)],
+    });
+
+    const { upgrade } = await loadUpgrade();
+
+    await expect(upgrade({ pm: "npm" })).resolves.toBe(0);
+    expect(harness.addMissingOxlintEnv).not.toHaveBeenCalled();
   });
 
   test("says so when it sets the classic JSX runtime in a Biome config", async () => {

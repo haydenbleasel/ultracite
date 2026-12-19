@@ -266,14 +266,14 @@ export const getToolchainPackages = (
     }
 
     case "bun": {
-      // Bun itself isn't an npm dependency. oxlint and oxfmt are there only
-      // for the editor extensions, so they're refreshed when the project
-      // has them, like the JS plugins Bun runs.
+      // Bun itself isn't an npm dependency. oxlint, oxfmt and
+      // oxlint-tsgolint are there only for the editor extensions, so
+      // they're refreshed when the project has them, like the JS plugins
+      // Bun runs.
       pinInstalled(
         packages,
         Object.entries({
-          oxfmt: OXLINT_TOOLCHAIN_DEV_DEPENDENCIES.oxfmt,
-          oxlint: OXLINT_TOOLCHAIN_DEV_DEPENDENCIES.oxlint,
+          ...OXLINT_TOOLCHAIN_DEV_DEPENDENCIES,
           ...OXLINT_JS_PLUGIN_DEV_DEPENDENCIES,
         }),
         projectDependencies
@@ -451,16 +451,12 @@ const syncToolchain = async (
     Boolean(vitePlus)
   );
 
+  // A Bun or Vite+ project may have no toolchain packages at all.
   if (packages.length === 0) {
     return;
   }
 
   await overrideEslintPeers(packageManager, packages);
-
-  // A Bun project may have no toolchain packages at all.
-  if (packages.length === 0) {
-    return;
-  }
 
   const s = spinner();
   s.start(
@@ -531,12 +527,16 @@ const updateConfiguration = async (
 
 const syncStandaloneConfig = async (linter: Linter): Promise<void> => {
   // Configs init wrote before it declared `env` lint without the globals two
-  // security rules depend on, and nothing fails to say so.
-  const envConfig = linter === "oxlint" ? await addMissingOxlintEnv() : null;
+  // security rules depend on, and nothing fails to say so. `bun lint` reads
+  // the same config and doesn't inherit `env` either.
+  const envConfig =
+    linter === "oxlint" || linter === "bun"
+      ? await addMissingOxlintEnv({ bun: linter === "bun" })
+      : null;
 
   if (envConfig) {
     log.info(
-      `Added \`env\` to ${envConfig}. Oxlint doesn't inherit it through \`extends\`, so \`no-implied-eval\` and \`no-eval\` were missing string timers and \`window.eval\`.`
+      `Added \`env\` to ${envConfig}. ${linter === "bun" ? "`bun lint`" : "Oxlint"} doesn't inherit it through \`extends\`, so \`no-implied-eval\` and \`no-eval\` were missing string timers and \`window.eval\`.`
     );
   }
 

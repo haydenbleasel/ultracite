@@ -2194,6 +2194,18 @@ const setupIntegrations = async ({
       quiet,
       huskyHookMode(integrations, linter)
     );
+  } else if (linter !== "bun" && (await husky.hasBunStagedSection())) {
+    // A project that was on Bun keeps a hook that runs `ultracite fix
+    // --staged`, and Husky needn't be picked again for init to run. Only
+    // Bun's linter and formatter take the flag the way the hook needs.
+    const mode = huskyHookMode(integrations, linter);
+    await husky.update(pmInfo.name, mode);
+
+    if (!quiet) {
+      log.info(
+        `Updated the Ultracite section of .husky/pre-commit. It ran \`ultracite fix --staged\`, which leaves finding the staged files to Bun. ${mode === LINT_STAGED ? "It now runs lint-staged." : "It now passes them to `ultracite fix` itself."}`
+      );
+    }
   }
 
   if (integrations.includes("lefthook")) {

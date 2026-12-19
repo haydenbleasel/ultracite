@@ -12,7 +12,11 @@ import {
   isOxlintReporterArg,
   toStylelintTargets,
 } from "../linter-args";
-import { assertBunCanLint, spawnBun } from "../linters/bun";
+import {
+  assertBunCanLint,
+  bunFileSelectionArgs,
+  spawnBun,
+} from "../linters/bun";
 import type { VitePlusSetup } from "../linters/vite-plus-config";
 import {
   readVitePlusCheckSettings,
@@ -371,16 +375,21 @@ const oxlintTools: OxlintTools = {
   lint: (args) => runPipedCommand("oxlint", args),
 };
 
-const bunTools: OxlintTools = {
+// `selection` is the flags that pick files from Git (`--staged`, `--changed`).
+// `bun lint` gets them with the rest of the passthrough; `bun fmt` gets them
+// here, so it writes to the files the linter worked on and no others.
+const bunTools = (selection: string[]): OxlintTools => ({
   format: (args) =>
-    readPiped("bun fmt", spawnBun("fmt", args, { maxBuffer: PIPED_MAX_BUFFER }))
-      .stdout,
+    readPiped(
+      "bun fmt",
+      spawnBun("fmt", [...selection, ...args], { maxBuffer: PIPED_MAX_BUFFER })
+    ).stdout,
   lint: (args) =>
     readPiped(
       "bun lint",
       spawnBun("lint", args, { maxBuffer: PIPED_MAX_BUFFER })
     ),
-};
+});
 
 // Lint fixes first, then the formatter, matching the plain `fix` path: a
 // fixer can insert unformatted code and oxfmt is not a diagnostic source, so
@@ -475,7 +484,11 @@ const oxlintAdapter: LinterAdapter = {
 const runBunPass = (files: string[], passthrough: string[]): Diagnostic[] => {
   assertBunCanLint();
 
-  return runOxlintPass(bunTools, files, passthrough);
+  return runOxlintPass(
+    bunTools(bunFileSelectionArgs(passthrough)),
+    files,
+    passthrough
+  );
 };
 
 const bunAdapter: LinterAdapter = {

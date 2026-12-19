@@ -2738,6 +2738,30 @@ export default defineConfig({ rules: {} });
     expect(lacksCoreEnv(content)).toBe(false);
   });
 
+  // `ultracite upgrade` on a Bun project: the config is the same file with
+  // `defineConfig` from ultracite/bun, and has to stay that way, or the
+  // project is detected as an Oxlint one from then on.
+  test("adds env to a Bun config and leaves it a Bun config", async () => {
+    const bunConfig = configWithoutEnv.replace(
+      'import { defineConfig } from "oxlint";',
+      'import { defineConfig } from "ultracite/bun";'
+    );
+
+    const project = mockProject({ "./oxlint.config.ts": bunConfig });
+
+    expect(bunConfig).not.toBe(configWithoutEnv);
+
+    await expect(addMissingOxlintEnv({ bun: true })).resolves.toBe(
+      "oxlint.config.ts"
+    );
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toContain("env: core.env,");
+    expect(content).toContain('import { defineConfig } from "ultracite/bun";');
+    expect(content).not.toContain('from "oxlint"');
+    expect(content).toContain("extends: [core, react],");
+  });
+
   test("writes nothing when env is already declared", async () => {
     const project = mockProject({
       "./oxlint.config.ts": configWithoutEnv.replace(

@@ -945,6 +945,167 @@ describe("initialize", () => {
     }
   );
 
+  const HUSKY_HOOK_PATH = "./.husky/pre-commit";
+
+  // A project that was on Bun keeps `ultracite fix --staged` in its hook,
+  // and Husky needn't be chosen again when init changes the linter. Oxlint
+  // and ESLint reject the flag, so every commit would fail.
+  test.each([
+    ["oxlint", [], "xargs -0 npx ultracite fix"],
+    ["eslint", [], "xargs -0 npx ultracite fix"],
+    ["biome", [], "xargs -0 npx ultracite fix"],
+    ["oxlint", ["lint-staged"], "\nnpx lint-staged\n"],
+  ] as const)(
+    "moving off Bun to %s with %j rewrites the staged hook",
+    async (linter, integrations, command) => {
+      const hook =
+        'echo "before"\n# ultracite\n#!/bin/sh\nnpx ultracite fix --staged\n# ultracite end\nnpm test\n';
+
+      const written = new Map<string, string>();
+      const info = mock((_message: string) => {});
+
+      mock.module("node:fs/promises", () => ({
+        access: mock((filePath: string) =>
+          filePath === HUSKY_HOOK_PATH
+            ? Promise.resolve()
+            : Promise.reject(new Error("ENOENT"))
+        ),
+        mkdir: mock(() => Promise.resolve()),
+        readFile: mock((filePath: string) =>
+          Promise.resolve(
+            filePath === HUSKY_HOOK_PATH ? hook : '{"name": "test"}'
+          )
+        ),
+        rm: mock(() => Promise.resolve()),
+        writeFile: mock((filePath: string, content: string) => {
+          written.set(String(filePath), content);
+
+          return Promise.resolve();
+        }),
+      }));
+      mock.module("@clack/prompts", () => ({
+        cancel: mock(noop),
+        confirm: mock(() => Promise.resolve(false)),
+        intro: mock(noop),
+        isCancel: mock(() => false),
+        log: {
+          error: mock(noop),
+          info,
+          success: mock(noop),
+          warn: mock(noop),
+        },
+        multiselect: mock(() => Promise.resolve([])),
+        outro: mock(noop),
+        spinner: mock(() => ({
+          message: mock(noop),
+          start: mock(noop),
+          stop: mock(noop),
+        })),
+      }));
+      mockFileSystem({ [HUSKY_HOOK_PATH]: hook });
+
+      try {
+        await initialize({
+          agents: [],
+          editors: [],
+          frameworks: [],
+          hooks: [],
+          integrations: [...integrations],
+          linter,
+          pm: "npm",
+          skipInstall: true,
+        });
+      } finally {
+        restoreFileSystemMock();
+      }
+
+      const rewritten = written.get("./.husky/pre-commit") ?? "";
+      expect(rewritten).toContain(command);
+      expect(rewritten).not.toContain("--staged");
+      // The project's own commands on either side stay.
+      expect(rewritten.startsWith('echo "before"\n# ultracite\n')).toBe(true);
+      expect(rewritten.endsWith("# ultracite end\nnpm test\n")).toBe(true);
+      expect(info.mock.calls.flat()).toContainEqual(
+        expect.stringContaining(
+          "Updated the Ultracite section of .husky/pre-commit"
+        )
+      );
+    }
+  );
+
+  test.each([
+    // Still on Bun: the hook is the right one.
+    [
+      "bun",
+      "# ultracite\n#!/bin/sh\nnpx ultracite fix --staged\n# ultracite end\n",
+    ],
+    // Not init's section, so not init's to change.
+    ["oxlint", "npx ultracite fix --staged\n"],
+    ["oxlint", "# ultracite\n#!/bin/sh\nnpx lint-staged\n# ultracite end\n"],
+  ] as const)(
+    "init for %s without Husky leaves the hook %j alone",
+    async (linter, hook) => {
+      const written = new Map<string, string>();
+
+      mock.module("node:fs/promises", () => ({
+        access: mock((filePath: string) =>
+          filePath === HUSKY_HOOK_PATH
+            ? Promise.resolve()
+            : Promise.reject(new Error("ENOENT"))
+        ),
+        mkdir: mock(() => Promise.resolve()),
+        readFile: mock((filePath: string) =>
+          Promise.resolve(
+            filePath === HUSKY_HOOK_PATH ? hook : '{"name": "test"}'
+          )
+        ),
+        rm: mock(() => Promise.resolve()),
+        writeFile: mock((filePath: string, content: string) => {
+          written.set(String(filePath), content);
+
+          return Promise.resolve();
+        }),
+      }));
+      mock.module("@clack/prompts", () => ({
+        cancel: mock(noop),
+        confirm: mock(() => Promise.resolve(false)),
+        intro: mock(noop),
+        isCancel: mock(() => false),
+        log: {
+          error: mock(noop),
+          info: mock(noop),
+          success: mock(noop),
+          warn: mock(noop),
+        },
+        multiselect: mock(() => Promise.resolve([])),
+        outro: mock(noop),
+        spinner: mock(() => ({
+          message: mock(noop),
+          start: mock(noop),
+          stop: mock(noop),
+        })),
+      }));
+      mockFileSystem({ [HUSKY_HOOK_PATH]: hook });
+
+      try {
+        await initialize({
+          agents: [],
+          editors: [],
+          frameworks: [],
+          hooks: [],
+          integrations: [],
+          linter,
+          pm: "npm",
+          skipInstall: true,
+        });
+      } finally {
+        restoreFileSystemMock();
+      }
+
+      expect(written.has("./.husky/pre-commit")).toBe(false);
+    }
+  );
+
   test("completes successfully with minimal options", async () => {
     const mockLog = {
       error: mock(noop),

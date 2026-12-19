@@ -59,7 +59,7 @@ The `fix` command runs the linter and auto-fixes issues:
 npx ultracite fix
 ```
 
-With Oxlint, `fix` runs `oxlint --fix` and then Oxfmt. Oxlint applies fixes in one pass, and some fixes only become possible once another has been applied, so when the first pass reports anything `fix` runs Oxlint once more before formatting. If that second pass still reports something, `fix` checks the formatted files once without fixing, and that is the report and exit code you get, so it never lists a problem it has just fixed.
+With Oxlint, `fix` runs `oxlint --fix` and then Oxfmt. Oxlint applies fixes in one pass, and some fixes only become possible once another has been applied, so when the first pass reports anything `fix` runs Oxlint once more before formatting. If that second pass still reports something, `fix` checks the formatted files once without fixing, and that is the report and exit code you get, so it never lists a problem it has just fixed. With Bun, `fix` does the same with `bun lint --fix` and `bun fmt`, since `bun lint` applies fixes one pass at a time too.
 
 You can also apply unsafe fixes (fixes that may change code behavior):
 

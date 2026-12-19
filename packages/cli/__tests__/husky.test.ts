@@ -734,6 +734,79 @@ describe("husky", () => {
       );
     });
 
+    // What init asks before it rewrites the hook of a project that has
+    // left Bun.
+    test.each(["npm", "pnpm", "yarn", "bun"] as const)(
+      "recognises the section it writes for Bun with %s",
+      async (packageManager) => {
+        const written = mockProject({});
+        await husky.create(packageManager, "bun");
+        const hook = written.get("./.husky/pre-commit") ?? "";
+        restoreFileSystemMock();
+
+        mockProject({
+          "./.husky/pre-commit": `echo "before"\n${hook}npm test\n`,
+        });
+
+        const found = await husky.hasBunStagedSection();
+        restoreFileSystemMock();
+
+        expect(hook).toContain("ultracite fix --staged\n");
+        expect(found).toBe(true);
+      }
+    );
+
+    test("recognises Bun's section in a hook with CRLF line endings", async () => {
+      mockProject({
+        "./.husky/pre-commit":
+          "# ultracite\r\n#!/bin/sh\r\nnpx ultracite fix --staged\r\n# ultracite end\r\n",
+      });
+
+      const found = await husky.hasBunStagedSection();
+      restoreFileSystemMock();
+
+      expect(found).toBe(true);
+    });
+
+    test.each<[name: string, hook: string | null]>([
+      ["no hook", null],
+      [
+        "the lint-staged section",
+        "# ultracite\n#!/bin/sh\nnpx lint-staged\n# ultracite end\n",
+      ],
+      // A command the project wrote for itself isn't init's to rewrite.
+      ["a --staged run outside the section", "npx ultracite fix --staged\n"],
+      [
+        "a --staged run after the section",
+        "# ultracite\n#!/bin/sh\nnpx lint-staged\n# ultracite end\nnpx ultracite fix --staged\n",
+      ],
+      [
+        "another command with --staged in the section",
+        "# ultracite\n#!/bin/sh\nnpx biome check --staged\n# ultracite end\n",
+      ],
+    ])("doesn't take %s for Bun's section", async (_name, hook) => {
+      mockProject(hook === null ? {} : { "./.husky/pre-commit": hook });
+
+      const found = await husky.hasBunStagedSection();
+      restoreFileSystemMock();
+
+      expect(found).toBe(false);
+    });
+
+    test("doesn't take the standalone section for Bun's", async () => {
+      const written = mockProject({});
+      await husky.create("npm", "script");
+      const hook = written.get("./.husky/pre-commit") ?? "";
+      restoreFileSystemMock();
+
+      mockProject({ "./.husky/pre-commit": hook });
+
+      const found = await husky.hasBunStagedSection();
+      restoreFileSystemMock();
+
+      expect(found).toBe(false);
+    });
+
     test("replaces the section of a CRLF hook instead of appending another", async () => {
       const written = mockProject({
         "./.husky/pre-commit":

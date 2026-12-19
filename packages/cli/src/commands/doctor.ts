@@ -706,9 +706,10 @@ const missingEnvAdvice = (
  * a config that extends core has to declare it. Configs init wrote before it
  * did so lint without the browser and Node globals, which two security rules
  * depend on. Skipped for a config that doesn't extend core and one it can't
- * read.
+ * read. `bun lint` reads the same config and doesn't inherit `env` either,
+ * so `tool` is the one the message names.
  */
-const checkOxlintEnv = (): DiagnosticCheck | null => {
+const checkOxlintEnv = (tool: string): DiagnosticCheck | null => {
   const found = findNearestFile(oxlintConfigNames);
 
   if (!found || !TS_CONFIG_RE.test(found.fileName)) {
@@ -730,7 +731,7 @@ const checkOxlintEnv = (): DiagnosticCheck | null => {
 
     if (env.kind === "missing") {
       return {
-        message: `${found.fileName} extends the core preset but sets no \`env\` of its own, which Oxlint doesn't inherit through \`extends\`. Without it \`no-implied-eval\` misses \`setTimeout("code")\` and \`no-eval\` misses \`window.eval\`. ${missingEnvAdvice(env, found)}`,
+        message: `${found.fileName} extends the core preset but sets no \`env\` of its own, which ${tool} doesn't inherit through \`extends\`. Without it \`no-implied-eval\` misses \`setTimeout("code")\` and \`no-eval\` misses \`window.eval\`. ${missingEnvAdvice(env, found)}`,
         name: OXLINT_ENV_CHECK,
         status: "warn",
       };
@@ -750,9 +751,9 @@ const checkOxlintEnv = (): DiagnosticCheck | null => {
 // check fails on one it can't (beside another Oxlint config, say, or a .ts
 // one in a CommonJS package) and says how to fix it, and upgrade leaves
 // those for init.
-const checkOxlintConfigAndEnv = (): DiagnosticCheck[] => {
+const checkOxlintConfigAndEnv = (tool: string): DiagnosticCheck[] => {
   const config = checkOxlintConfig();
-  const env = config.status === "fail" ? null : checkOxlintEnv();
+  const env = config.status === "fail" ? null : checkOxlintEnv(tool);
 
   return env ? [config, env] : [config];
 };
@@ -1078,7 +1079,7 @@ const getChecksForLinter = (linter: Linter): CheckEntry[] => {
           fn: () => checkToolVersion("oxlint", true),
           name: "Oxlint version",
         },
-        { fn: checkOxlintConfigAndEnv, name: OXLINT_CHECK },
+        { fn: () => checkOxlintConfigAndEnv("Oxlint"), name: OXLINT_CHECK },
         {
           fn: () => checkToolInstallation("oxfmt", true),
           name: "oxfmt installation",
@@ -1099,7 +1100,10 @@ const getChecksForLinter = (linter: Linter): CheckEntry[] => {
     case "bun": {
       checks.push(
         { fn: checkBunInstallation, name: BUN_CHECK },
-        { fn: checkOxlintConfig, name: OXLINT_CHECK },
+        {
+          fn: () => checkOxlintConfigAndEnv("`bun lint`"),
+          name: OXLINT_CHECK,
+        },
         { fn: checkOxfmtConfig, name: OXFMT_CHECK },
         { fn: checkBunFormatConfig, name: BUN_FORMAT_CONFIG_CHECK },
         { fn: checkBunfig, name: BUNFIG_CHECK },

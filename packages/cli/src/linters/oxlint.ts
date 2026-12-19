@@ -2190,8 +2190,12 @@ export const oxlint = {
  * in the config is carried over the way init carries it. Anything update
  * would do more to than add a property (migrating .oxlintrc.json, renaming
  * the file, replacing a config it can't read) is left for `ultracite init`.
+ * `bun` says the config is the Bun provider's, which keeps its
+ * `defineConfig` import where it is.
  */
-export const addMissingOxlintEnv = async (): Promise<string | null> => {
+export const addMissingOxlintEnv = async (
+  opts: Pick<OxlintOptions, "bun"> = {}
+): Promise<string | null> => {
   const paths = resolveOxlintConfigPath();
 
   if (
@@ -2209,5 +2213,5 @@ export const addMissingOxlintEnv = async (): Promise<string | null> => {
     return null;
   }
 
-  return (await oxlint.update()) ? fileName(paths.target) : null;
+  return (await oxlint.update(opts)) ? fileName(paths.target) : null;
 };

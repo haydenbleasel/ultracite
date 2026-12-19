@@ -596,7 +596,7 @@ describe("agent-fix linter adapters", () => {
           };
         }
 
-        if (args[1] === "--help") {
+        if (args.includes("--help")) {
           return {
             status: 0,
             stdout:
@@ -619,7 +619,7 @@ describe("agent-fix linter adapters", () => {
 
     expect(mockSpawn.mock.calls.map(([cmd, args]) => [cmd, ...args])).toEqual([
       ["bun", "--help"],
-      ["bun", "lint", "--help", "--all"],
+      ["bun", "lint", "--no-script", "--help", "--all"],
       // The first fix pass reports, so a second follows, as with Oxlint.
       ["bun", "lint", "--no-script", "--fix-dangerously", "src/bad.ts"],
       ["bun", "lint", "--no-script", "--fix-dangerously", "src/bad.ts"],
@@ -634,6 +634,52 @@ describe("agent-fix linter adapters", () => {
       rule: "no-eval",
     });
     expect(getLinterAdapter("bun").name).toBe("Bun");
+  });
+
+  // `fix --claude --staged`: bun lint gets the flag with the passthrough,
+  // and bun fmt has to get it too, or it formats every file in the project.
+  test("bun adapter formats only the files bun lint was pointed at", () => {
+    resetBunCapabilityCache();
+
+    const mockSpawn = mock(
+      (_cmd: string, args: string[], _opts: SpawnSyncOptions) => {
+        if (args[0] === "--help") {
+          return {
+            status: 0,
+            stdout: "Commands:\n  lint     Lint JavaScript and TypeScript",
+          };
+        }
+
+        if (args.includes("--help")) {
+          return {
+            status: 0,
+            stdout:
+              "Usage: bun lint [flags]\n      --no-script  Run the linter even if the project has a lint script",
+          };
+        }
+
+        // A clean report from the linter, and nothing from the formatter.
+        return {
+          status: 0,
+          stdout: args[0] === "lint" ? '{ "diagnostics": [] }' : "",
+        };
+      }
+    );
+
+    mock.module("../src/spawn-sync", () => ({ spawnSync: mockSpawn }));
+
+    getLinterAdapter("bun").fixAndCollect([], ["--staged", "--type-aware"]);
+    getLinterAdapter("bun").fixAndCollect([], ["--changed=origin/main"]);
+
+    const formatCalls = mockSpawn.mock.calls
+      .map(([, args]) => args)
+      .filter(([tool]) => tool === "fmt");
+
+    // The flags that pick files, and none of the linter's own.
+    expect(formatCalls).toEqual([
+      ["fmt", "--no-script", "--staged", "--write", "."],
+      ["fmt", "--no-script", "--changed=origin/main", "--write", "."],
+    ]);
   });
 
   test("bun adapter fails with a setup error when Bun has no bun lint", () => {

@@ -2101,7 +2101,11 @@ const mockBunProject = ({
 const bunOxlintConfig = `import { defineConfig } from "ultracite/bun";
 import core from "ultracite/oxlint/core";
 
-export default defineConfig({ extends: [core] });
+export default defineConfig({
+  env: core.env,
+  extends: [core],
+  ignorePatterns: core.ignorePatterns,
+});
 `;
 
 const bunOxfmtConfig = `import { defineConfig } from "ultracite/bun";
@@ -2133,11 +2137,32 @@ describe("doctor for Bun", () => {
     expect(checks.map((check) => check.name)).toEqual([
       "Bun installation",
       "Oxlint configuration",
+      "Oxlint environment",
       "oxfmt configuration",
       "Bun formatter configuration",
       "Ultracite dependency",
       "Conflicting tools",
     ]);
+  });
+
+  // `bun lint` doesn't carry `env` through `extends` any more than Oxlint
+  // does: without it, on Bun 1.5.0, `no-implied-eval` and `no-eval` report
+  // nothing for a string timer and `window.eval`.
+  test("warns about a Bun config that extends core without env", () => {
+    mockBunProject({
+      files: {
+        ...bunProjectFiles,
+        "oxlint.config.ts": bunOxlintConfig.replace("  env: core.env,\n", ""),
+      },
+    });
+
+    const check = checkNamed("Oxlint environment");
+
+    expect(check?.status).toBe("warn");
+    expect(check?.message).toContain(
+      "sets no `env` of its own, which `bun lint` doesn't inherit through `extends`"
+    );
+    expect(check?.message).toContain("Run `ultracite upgrade`");
   });
 
   test("fails a Bun without bun lint", () => {

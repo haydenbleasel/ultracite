@@ -36,7 +36,7 @@ const mockBunSpawn = (
         return { status: 0, stdout: BUN_HELP };
       }
 
-      return args[1] === "--help"
+      return args.includes("--help")
         ? { status: 0, stdout: BUN_LINT_HELP }
         : run(args);
     }
@@ -802,7 +802,7 @@ describe("check", () => {
 
     expect(mockSpawn.mock.calls.map(([cmd, args]) => [cmd, ...args])).toEqual([
       ["bun", "--help"],
-      ["bun", "lint", "--help", "--all"],
+      ["bun", "lint", "--no-script", "--help", "--all"],
       [
         "bun",
         "fmt",
@@ -826,7 +826,7 @@ describe("check", () => {
 
     expect(mockSpawn.mock.calls.map(([, args]) => args)).toEqual([
       ["--help"],
-      ["lint", "--help", "--all"],
+      ["lint", "--no-script", "--help", "--all"],
       [
         "fmt",
         "--no-script",
@@ -861,6 +861,57 @@ describe("check", () => {
 
     expect(() => check()).toThrow("bun fmt exited with code 1");
     expect(mockSpawn.mock.calls.at(-1)?.[1][0]).toBe("lint");
+  });
+
+  // The help is found wherever Bun prints it, so a release that leads with
+  // a banner, or prints help to stderr, is still one Ultracite can run.
+  test.each<[name: string, help: { stderr?: string; stdout?: string }]>([
+    [
+      "after a banner",
+      { stdout: `bun lint v1.6.0 (abc1234)\n\n${BUN_LINT_HELP}` },
+    ],
+    ["on stderr", { stderr: BUN_LINT_HELP, stdout: "" }],
+  ])("accepts bun lint's help %s", (_name, help) => {
+    resetBunCapabilityCache();
+
+    mock.module("../src/spawn-sync", () => ({
+      spawnSync: mock((_cmd: string, args: string[]) => {
+        if (args[0] === "--help") {
+          return { status: 0, stdout: BUN_HELP };
+        }
+
+        return args.includes("--help") ? { status: 0, ...help } : { status: 0 };
+      }),
+    }));
+    mock.module("../src/utils", () => ({
+      detectLinter: mock(() => "bun"),
+    }));
+
+    expect(() => check()).not.toThrow();
+  });
+
+  // The probe passes --no-script itself, so a Bun without the flag can name
+  // it in an error. Only the help's list of options counts.
+  test("fails with a setup error when Bun only names --no-script in an error", () => {
+    resetBunCapabilityCache();
+
+    mock.module("../src/spawn-sync", () => ({
+      spawnSync: mock((_cmd: string, args: string[]) =>
+        args[0] === "--help"
+          ? { status: 0, stdout: BUN_HELP }
+          : {
+              status: 1,
+              stderr:
+                "error: Invalid option '--no-script'\n\nUsage: bun lint [flags]\n      --threads <n>",
+              stdout: "",
+            }
+      ),
+    }));
+    mock.module("../src/utils", () => ({
+      detectLinter: mock(() => "bun"),
+    }));
+
+    expect(() => check()).toThrow(UltraciteSetupError);
   });
 
   // spawnBun relies on --no-script, which came after bun lint itself.
