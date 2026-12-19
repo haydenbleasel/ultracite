@@ -838,10 +838,12 @@ const checkBunFormatConfig = (): DiagnosticCheck | null => {
   }
 
   if (isBunConfig(found.path)) {
+    // The import is resolved from where the config is, which in a workspace
+    // that inherits the root's config isn't where doctor was run.
     const unresolved =
       importsOxfmt(found.path) &&
-      !findInstalledPackage("oxfmt") &&
-      !isYarnPnp();
+      !findInstalledPackage("oxfmt", found.dir) &&
+      !isYarnPnp(found.dir);
 
     return unresolved
       ? {

@@ -285,6 +285,26 @@ export default defineConfig({ extends: [core] });
       "in a template a `from` function tags",
       "const example = from`ultracite/bun`;",
     ],
+    // A type is gone by the time the config runs, so it says nothing about
+    // whose defineConfig the config calls.
+    [
+      "that only brings in a type",
+      'import type { defineConfig as BunDefineConfig } from "ultracite/bun";',
+    ],
+    [
+      "of the module's types",
+      'import type * as BunTypes from "ultracite/bun";',
+    ],
+    ["of a default type", 'import type Bun from "ultracite/bun";'],
+    [
+      "of a type, with a comment in it",
+      'import type /* Bun\'s */ { defineConfig as D } from "ultracite/bun";',
+    ],
+    [
+      "that re-exports a type",
+      'export type { defineConfig as BunDefineConfig } from "ultracite/bun";',
+    ],
+    ["that re-exports its types", 'export type * from "ultracite/bun";'],
   ])(
     "doesn't take a Bun import %s for a Bun config",
     async (_name, comment) => {
@@ -382,6 +402,21 @@ export default defineConfig({ extends: [core] });
     [
       "with a comment before the module name",
       'import { defineConfig } from /* Bun */ "ultracite/bun";',
+    ],
+    // `type` is the name of a value here, not the keyword.
+    [
+      "of a value named type",
+      'import type, { defineConfig } from "ultracite/bun";',
+    ],
+    ["of nothing but a value named type", 'import type from "ultracite/bun";'],
+    // The type is beside a value the config runs.
+    [
+      "beside a type from Oxlint",
+      'import type { OxlintConfig } from "oxlint";\nimport { defineConfig } from "ultracite/bun";',
+    ],
+    [
+      "with a type among its names",
+      'import { defineConfig, type defineConfig as D } from "ultracite/bun";',
     ],
   ])("takes a Bun import %s for a Bun config", async (_name, source) => {
     const { detectLinter, isBunConfig } = await loadRealUtils();

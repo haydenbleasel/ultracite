@@ -23,6 +23,7 @@ import {
   identifierName,
   parseConfigModule,
   readModuleImports,
+  readModuleSpecifiers,
   readModuleStrings,
   renderEntries,
   renderImport,
@@ -1994,13 +1995,41 @@ const finishRcMigration = async (
 const isDefineConfig = (specifier: ImportSpecifierText): boolean =>
   specifier.imported === "defineConfig";
 
-// An import of the other provider's defineConfig, by name, under another
-// name or as the module (`import * as ox`), written for the provider init is
+// A stretch of a file and the text to put in its place.
+interface TextEdit {
+  start: number;
+  end: number;
+  text: string;
+}
+
+const NEEDS_ESCAPING_RE = /['\\]/u;
+
+// A module name written in place of the one at `start` to `end`, in the
+// quotes that one has. The string is replaced where the parser found it:
+// searching the import for its text could land on the same words in a comment
+// beside it, and misses a name written with an escape.
+const renameSpecifier = (
+  contents: string,
+  { end, start }: Pick<TextEdit, "end" | "start">,
+  name: string
+): TextEdit => ({
+  end,
+  start,
+  text:
+    contents[start] === "'" && !NEEDS_ESCAPING_RE.test(name)
+      ? `'${name}'`
+      : JSON.stringify(name),
+});
+
+// What moves an import of the other provider's defineConfig, by name, under
+// another name or as the module (`import * as ox`), to the provider init is
 // setting up. Null for any other import.
 const retargetDefineConfigImport = (
-  { namedSpecifiers, namespaceLocal, source, typeOnly }: ModuleImport,
+  contents: string,
+  moduleImport: ModuleImport,
   bun: boolean
-): string | null => {
+): TextEdit | null => {
+  const { namedSpecifiers, namespaceLocal, source, typeOnly } = moduleImport;
   const defineConfig = namedSpecifiers.filter(isDefineConfig);
 
   if (
@@ -2011,57 +2040,85 @@ const retargetDefineConfigImport = (
     return null;
   }
 
-  return [
-    ...(defineConfig.length > 0
-      ? renderDefineConfigImports(
-          bun,
-          namedSpecifiers
-            .filter((specifier) => !isDefineConfig(specifier))
-            .map((specifier) => specifier.text),
-          defineConfig.map((specifier) => specifier.text)
-        )
-      : []),
-    ...(namespaceLocal
-      ? [
-          renderNamespaceImport(
-            bun ? BUN_CONFIG_MODULE : "oxlint",
-            namespaceLocal
-          ),
-        ]
-      : []),
-  ]
-    .filter(Boolean)
-    .join("\n");
+  // Everything the import names moves, so only the module's name changes,
+  // and whatever else is in the declaration, a comment among its names say,
+  // stays as written.
+  if (defineConfig.length === namedSpecifiers.length) {
+    return renameSpecifier(
+      contents,
+      { end: moduleImport.sourceEnd, start: moduleImport.sourceStart },
+      bun ? BUN_CONFIG_MODULE : "oxlint"
+    );
+  }
+
+  // The other names it imports are Oxlint's own and stay there, so the
+  // import is written again as two.
+  return {
+    end: moduleImport.declarationEnd,
+    start: moduleImport.start,
+    text: renderDefineConfigImports(
+      bun,
+      namedSpecifiers
+        .filter((specifier) => !isDefineConfig(specifier))
+        .map((specifier) => specifier.text),
+      defineConfig.map((specifier) => specifier.text)
+    )
+      .filter(Boolean)
+      .join("\n"),
+  };
 };
 
-// A nested config that extends the root config imports it by file name, and
-// init moves a root oxlint.config.ts in a "commonjs" package to .mts (see
-// resolveEsmConfigPath). An import of the name the root no longer has,
-// written with the one it has now. Null for any other import.
-const repointRootConfigImport = (
-  contents: string,
-  { declarationEnd, source, start }: ModuleImport,
-  configPath: string
-): string | null => {
-  const imported = path.posix.join(path.posix.dirname(configPath), source);
+// A nested config that extends the root config names it by file, and init
+// moves a root oxlint.config.ts in a "commonjs" package to .mts (see
+// resolveEsmConfigPath). Whether a module name in the config at `configPath`
+// is the name the root no longer has.
+const namesRenamedRoot = (source: string, configPath: string): boolean =>
+  source.startsWith(".") &&
+  path.posix.join(path.posix.dirname(configPath), source) ===
+    fileName(oxlintTsConfigPath) &&
+  !exists(oxlintTsConfigPath) &&
+  exists(oxlintMtsConfigPath);
 
-  if (
-    !source.startsWith(".") ||
-    imported !== fileName(oxlintTsConfigPath) ||
-    exists(oxlintTsConfigPath) ||
-    !exists(oxlintMtsConfigPath)
-  ) {
-    return null;
+// What update would do with the root config: the plan it would write, or why
+// it would leave the config as it is. Nothing is written or logged here.
+const planRootUpdate = async (opts?: OxlintOptions) => {
+  const paths = resolveOxlintConfigPath();
+  const configFile = fileName(paths.target);
+  const existingFile = fileName(paths.existing ?? paths.target);
+
+  if (paths.conflict) {
+    return {
+      refusal: `Both ${fileName(oxlintTsConfigPath)} and ${fileName(oxlintMtsConfigPath)} exist, and Oxlint won't load either, so they were left unchanged. Delete one and re-run \`ultracite init\`.`,
+    };
   }
 
-  const declaration = contents.slice(start, declarationEnd);
-  const at = declaration.lastIndexOf(source);
+  const rc = await readOxlintRc();
 
-  if (at === -1) {
-    return null;
+  // Writing the TS config next to an .oxlintrc.json that can't be migrated
+  // would leave Oxlint unable to load either.
+  if (rc?.kind === "invalid") {
+    return {
+      refusal: `Could not parse ${rc.file}, so the Oxlint config was left unchanged. Oxlint won't run with both ${rc.file} and ${configFile}; fix its syntax and re-run \`ultracite init\` to migrate it.`,
+    };
   }
 
-  return `${declaration.slice(0, at)}${source.slice(0, -"ts".length)}mts${declaration.slice(at + source.length)}`;
+  const current = readCurrentConfig(
+    paths.existing ? await readFile(paths.existing, "utf-8") : null
+  );
+
+  const plan =
+    current.kind === "config"
+      ? planUpdate(current, rc?.config ?? null, opts)
+      : current;
+
+  // A config update can't carry over as written (one that doesn't parse,
+  // say, which Oxlint can't load either) is left for the user to fix
+  // rather than discarded.
+  if (plan.kind !== "plan") {
+    return { refusal: describeRefusal(plan, existingFile) };
+  }
+
+  return { configFile, existingFile, paths, plan, rc, refusal: null };
 };
 
 const workspaceConfigNames = [
@@ -2162,6 +2219,16 @@ export const oxlint = {
     exists(oxlintMtsConfigPath) ||
     findOxlintRcFile() !== null,
   /**
+   * Whether update would leave the root config as it is, for one of the
+   * reasons it warns about. Init asks before it sets anything else up, since
+   * a root config it can't rewrite stays on the provider it has.
+   */
+  leavesRootConfig: async (opts?: OxlintOptions): Promise<boolean> => {
+    const { refusal } = await planRootUpdate(opts);
+
+    return refusal !== null;
+  },
+  /**
    * The Oxlint config modules in folders below the root, as project-relative
    * paths with forward slashes: a workspace's, and one in any other folder,
    * which the linter reads as a nested config just the same. Best-effort, like
@@ -2169,8 +2236,11 @@ export const oxlint = {
    */
   findNestedConfigs: async (): Promise<string[]> => {
     try {
+      // A link to a folder isn't followed: it can lead out of the project,
+      // to a config init has no business rewriting.
       const found = await fastGlob(NESTED_CONFIG_PATTERNS, {
         absolute: false,
+        followSymbolicLinks: false,
         ignore: NESTED_CONFIG_IGNORES,
       });
 
@@ -2188,9 +2258,10 @@ export const oxlint = {
    * init wrote, leaving the rest of the file as written. Its `defineConfig`
    * import follows the provider: Oxlint and Bun share config files, so a
    * nested config kept on a switch would otherwise still be detected as the
-   * other one. Its import of the root config follows a root that was renamed.
-   * Only the imports are read, so the file can export its config any way it
-   * likes. Returns whether the file changed.
+   * other one. Wherever it names the root config, in an import, a re-export
+   * or an `import()`, the name follows a root that was renamed. Only those
+   * are read, so the file can export its config any way it likes. Returns
+   * whether the file changed.
    */
   retargetWorkspaceConfig: async (
     configPath: string,
@@ -2207,35 +2278,36 @@ export const oxlint = {
 
     const contents = await readFile(target, "utf-8");
 
-    const edits = (readModuleImports(contents) ?? []).flatMap(
-      (moduleImport) => {
-        const text =
-          retargetDefineConfigImport(moduleImport, bun) ??
-          repointRootConfigImport(contents, moduleImport, configPath);
-
-        return text === null
-          ? []
-          : [
-              {
-                end: moduleImport.declarationEnd,
-                start: moduleImport.start,
-                text,
-              },
-            ];
-      }
-    );
+    const edits = [
+      ...(readModuleImports(contents) ?? []).flatMap(
+        (moduleImport) =>
+          retargetDefineConfigImport(contents, moduleImport, bun) ?? []
+      ),
+      ...(readModuleSpecifiers(contents) ?? [])
+        .filter((specifier) => namesRenamedRoot(specifier.value, configPath))
+        .map((specifier) =>
+          renameSpecifier(
+            contents,
+            specifier,
+            `${specifier.value.slice(0, -"ts".length)}mts`
+          )
+        ),
+    ];
 
     if (edits.length === 0) {
       return false;
     }
 
-    // Each import is replaced where it stands, the last one first so the
-    // positions before it still hold. Searching for its text instead would
-    // take a comment above or beside it along, could land on the same words
-    // in a string further up, and reads a name like `$$` as a pattern.
+    // Each edit is made where it stands, the last one in the file first so
+    // the positions before it still hold. Searching for an import's text
+    // instead would take a comment above or beside it along, could land on
+    // the same words in a string further up, and reads a name like `$$` as a
+    // pattern.
     let retargeted = contents;
 
-    for (const { end: editEnd, start: editStart, text } of edits.toReversed()) {
+    for (const { end: editEnd, start: editStart, text } of edits.toSorted(
+      (a, b) => b.start - a.start
+    )) {
       retargeted = `${retargeted.slice(0, editStart)}${text}${retargeted.slice(editEnd)}`;
     }
 
@@ -2245,47 +2317,15 @@ export const oxlint = {
   },
   // Resolves false when it left the config unchanged, having warned why.
   update: async (opts?: OxlintOptions): Promise<boolean> => {
-    const paths = resolveOxlintConfigPath();
-    const configFile = fileName(paths.target);
-    const existingFile = fileName(paths.existing ?? paths.target);
+    const planned = await planRootUpdate(opts);
 
-    if (paths.conflict) {
-      log.warn(
-        `Both ${fileName(oxlintTsConfigPath)} and ${fileName(oxlintMtsConfigPath)} exist, and Oxlint won't load either, so they were left unchanged. Delete one and re-run \`ultracite init\`.`
-      );
+    if (planned.refusal !== null) {
+      log.warn(planned.refusal);
 
       return false;
     }
 
-    const rc = await readOxlintRc();
-
-    // Writing the TS config next to an .oxlintrc.json that can't be migrated
-    // would leave Oxlint unable to load either.
-    if (rc?.kind === "invalid") {
-      log.warn(
-        `Could not parse ${rc.file}, so the Oxlint config was left unchanged. Oxlint won't run with both ${rc.file} and ${configFile}; fix its syntax and re-run \`ultracite init\` to migrate it.`
-      );
-
-      return false;
-    }
-
-    const current = readCurrentConfig(
-      paths.existing ? await readFile(paths.existing, "utf-8") : null
-    );
-
-    const plan =
-      current.kind === "config"
-        ? planUpdate(current, rc?.config ?? null, opts)
-        : current;
-
-    // A config update can't carry over as written (one that doesn't parse,
-    // say, which Oxlint can't load either) is left for the user to fix
-    // rather than discarded.
-    if (plan.kind !== "plan") {
-      log.warn(describeRefusal(plan, existingFile));
-
-      return false;
-    }
+    const { configFile, existingFile, paths, plan, rc } = planned;
 
     const { addTypeAware, bindings, existing, existingOptions, jsPlugins } =
       plan;

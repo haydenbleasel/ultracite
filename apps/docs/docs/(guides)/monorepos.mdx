@@ -59,7 +59,7 @@ export default defineConfig({
 });
 ```
 
-Oxlint uses the config nearest each file instead of merging it with the root one. Extending the root config brings in its presets, rules and JS plugins, but not its `env`, `ignorePatterns` or `settings`, so the workspace config repeats the ones the root config sets. If you add `settings` to the root config later, add `settings: root.settings` here too. In a workspace whose `package.json` doesn't set `"type": "module"`, the file is `oxlint.config.mts`. When `init` renames the root config to `oxlint.config.mts`, which it does in a `"type": "commonjs"` package, it updates the import of it in each nested config.
+Oxlint uses the config nearest each file instead of merging it with the root one. Extending the root config brings in its presets, rules and JS plugins, but not its `env`, `ignorePatterns` or `settings`, so the workspace config repeats the ones the root config sets. If you add `settings` to the root config later, add `settings: root.settings` here too. In a workspace whose `package.json` doesn't set `"type": "module"`, the file is `oxlint.config.mts`. When `init` renames the root config to `oxlint.config.mts`, which it does in a `"type": "commonjs"` package, it updates that name in each nested config that has it in an import, a re-export or an `import()`. It finds the nested configs the way a switch to Bun does, described below, so a config in a folder that search skips still names the file that is gone, and so does one that builds the name instead of writing it out. Update those by hand, or pass `--workspace-framework` for the folder again.
 
 ### Bun
 
@@ -81,7 +81,11 @@ export default defineConfig({
 });
 ```
 
-As on Oxlint, add `settings: root.settings` once the root config sets `settings`. Switching the repository between `--linter oxlint` and `--linter bun` rewrites that import in every `oxlint.config.ts` and `oxlint.config.mts` below the root, in a workspace package or in any other folder, whether or not you pass `--workspace-framework` again. Nothing else in the file changes, and it doesn't matter how the file builds its export. `init` looks for them everywhere except `node_modules`, `dist`, `build` and `.next`, and in folders whose name starts with a dot. When it can't rewrite the root config and says so, it leaves the nested ones on the root's provider too, and writes a new workspace config for that provider.
+As on Oxlint, add `settings: root.settings` once the root config sets `settings`. Switching the repository between `--linter oxlint` and `--linter bun` rewrites that import in every `oxlint.config.ts` and `oxlint.config.mts` below the root, in a workspace package or in any other folder, whether or not you pass `--workspace-framework` again. Nothing else in the file changes, and it doesn't matter how the file builds its export. `init` looks for them everywhere except `node_modules`, `dist`, `build` and `.next`, and in folders whose name starts with a dot, and it doesn't follow a link to a folder.
+
+A nested config that imports `defineConfig` from neither package, one that exports a plain object for instance, has no import for `init` to rewrite. `ultracite check` run from its folder goes on reading it as an Oxlint config, so wrap its export in `defineConfig` from `ultracite/bun` yourself.
+
+When `init` can't rewrite the root config, the project stays on the provider that config is written for. `init` says so, and sets up everything else for that provider too: the formatter config, the packages, the nested configs, a new workspace config and the Git hook.
 
 ### Biome
 

@@ -668,6 +668,13 @@ const OXFMT_MODULE_NAME = "oxfmt";
 // `from` as the last word of the code before a string.
 const FROM_RE = /(?<![\p{ID_Continue}$])from\s*$/u;
 
+// The end of an import or re-export that only brings in types, which is gone
+// by the time the file runs: `import type { A } from`, `import type * as a
+// from`, `import type A from`, and each after `export`. `import type from`
+// is a value that happens to be named `type`.
+const TYPE_FROM_RE =
+  /(?<![\p{ID_Continue}$.])(?:import|export)\s+type\s*(?:\{[^}]*\}|\*(?:\s*as\s+[\p{ID_Start}$_][\p{ID_Continue}$]*)?|\s[\p{ID_Start}$_][\p{ID_Continue}$]*)\s*from\s*$/u;
+
 const QUOTES = new Set(['"', "'", "`"]);
 
 // Where the line that `start` is on ends: at any of JavaScript's four line
@@ -721,11 +728,12 @@ const commentEnd = (source: string, start: number): number | null => {
 };
 
 /**
- * The module names a source file's `from` clauses name. A string is read
- * whole, so the `//` of a URL in one opens no comment, and an import written
- * out inside one isn't an import.
+ * The module names a source file's `from` clauses name, with or without the
+ * ones that only bring in types. A string is read whole, so the `//` of a URL
+ * in one opens no comment, and an import written out inside one isn't an
+ * import.
  */
-const importSources = (source: string): Set<string> => {
+const importSources = (source: string, types: boolean): Set<string> => {
   const sources = new Set<string>();
   // The code since the last string, comments left out.
   let code: string[] = [];
@@ -744,7 +752,9 @@ const importSources = (source: string): Set<string> => {
       const end = stringEnd(source, index);
       code.push(source.slice(from, index));
 
-      if (quote !== "`" && FROM_RE.test(code.join(" "))) {
+      const clause = quote === "`" ? "" : code.join(" ");
+
+      if (FROM_RE.test(clause) && (types || !TYPE_FROM_RE.test(clause))) {
         sources.add(source.slice(index + 1, end - 1));
       }
 
@@ -759,26 +769,36 @@ const importSources = (source: string): Set<string> => {
   return sources;
 };
 
-const fileImportsFrom = (filePath: string, moduleName: string): boolean => {
+const fileImportsFrom = (
+  filePath: string,
+  moduleName: string,
+  types: boolean
+): boolean => {
   try {
-    return importSources(readFileSync(filePath, "utf-8")).has(moduleName);
+    return importSources(readFileSync(filePath, "utf-8"), types).has(
+      moduleName
+    );
   } catch {
     return false;
   }
 };
 
-/** Whether an Oxlint or oxfmt config file was written for the Bun provider. */
+/**
+ * Whether an Oxlint or oxfmt config file was written for the Bun provider:
+ * it takes a value from `ultracite/bun`, which is the `defineConfig` it runs.
+ * A type imported from there says nothing about which one that is.
+ */
 export const isBunConfig = (configPath: string): boolean =>
-  fileImportsFrom(configPath, BUN_CONFIG_MODULE_NAME);
+  fileImportsFrom(configPath, BUN_CONFIG_MODULE_NAME, false);
 
 /**
- * Whether an oxfmt config imports from the `oxfmt` package. `bun fmt` supplies
- * that module to the config it loads, but the type checker needs the package
- * installed to resolve the import. An `.oxfmtrc.json`, or a module that
- * exports a plain object, imports nothing from it.
+ * Whether an oxfmt config imports from the `oxfmt` package, a type included.
+ * `bun fmt` supplies that module to the config it loads, but the type checker
+ * needs the package installed to resolve the import. An `.oxfmtrc.json`, or a
+ * module that exports a plain object, imports nothing from it.
  */
 export const importsOxfmt = (configPath: string): boolean =>
-  fileImportsFrom(configPath, OXFMT_MODULE_NAME);
+  fileImportsFrom(configPath, OXFMT_MODULE_NAME, true);
 
 export const findStandaloneLinterConfig = (startDir = process.cwd()) => {
   // Precedence is per-directory: the nearest directory wins, and within a

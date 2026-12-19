@@ -2276,6 +2276,29 @@ ${bunOxfmtConfig}`;
     });
   });
 
+  // A workspace that inherits the root's formatter config: the import is
+  // resolved from the root, where the config is, whatever the workspace has
+  // installed for itself.
+  test.each([
+    ["only the workspace has", "node_modules/oxfmt/package.json", "warn"],
+    ["the root has", "../node_modules/oxfmt/package.json", "pass"],
+  ] as const)(
+    "resolves a kept oxfmt import from the config's folder when %s oxfmt",
+    (_name, oxfmtManifest, status) => {
+      const { "oxfmt.config.ts": _generated, ...rest } = bunProjectFiles;
+
+      mockBunProject({
+        files: {
+          ...rest,
+          "../oxfmt.config.ts": bunOxfmtConfigWithType,
+          [oxfmtManifest]: '{ "name": "oxfmt", "version": "0.82.0" }',
+        },
+      });
+
+      expect(checkNamed("Bun formatter configuration")?.status).toBe(status);
+    }
+  );
+
   // None imports from oxfmt, so none has an import the type checker can't
   // resolve. The second takes Ultracite's preset, which does import oxfmt,
   // and `bun fmt` loads it all the same. Whether a config has the preset is

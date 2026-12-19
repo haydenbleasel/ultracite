@@ -2340,6 +2340,73 @@ export default defineConfig({
   });
 });
 
+// Init asks this before it sets up a project that is on the other of Oxlint
+// and Bun, so the answer has to be the one update gives, with nothing done.
+describe("oxlint.leavesRootConfig", () => {
+  test.each([
+    [
+      "takes a preset through a namespace",
+      {
+        "./oxlint.config.ts": `import { defineConfig } from "oxlint";
+import * as core from "ultracite/oxlint/core";
+
+export default defineConfig({ extends: [core.default] });
+`,
+      },
+    ],
+    [
+      "doesn't parse",
+      { "./oxlint.config.ts": "export default defineConfig({\n" },
+    ],
+    [
+      "is there under both names",
+      {
+        "./oxlint.config.mts": "export default {};\n",
+        "./oxlint.config.ts": "export default {};\n",
+      },
+    ],
+    [
+      "sits beside an .oxlintrc.json that doesn't parse",
+      {
+        "./.oxlintrc.json": "{ rules: ",
+        "./oxlint.config.ts": "export default {};\n",
+      },
+    ],
+  ])(
+    "is true for a config that %s, as update is false",
+    async (_name, files) => {
+      const project = mockProject({
+        "package.json": '{ "type": "module" }',
+        ...files,
+      });
+
+      expect(await oxlint.leavesRootConfig({ bun: true })).toBe(true);
+      // Asking changes nothing and says nothing.
+      expect(project.writeFile).not.toHaveBeenCalled();
+      expect(project.rm).not.toHaveBeenCalled();
+      expect(project.warn).not.toHaveBeenCalled();
+
+      expect(await oxlint.update({ bun: true })).toBe(false);
+      expect(project.warn).toHaveBeenCalledTimes(1);
+    }
+  );
+
+  test("is false for a config update rewrites", async () => {
+    const project = mockProject({
+      "./oxlint.config.ts": `import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+
+export default defineConfig({ extends: [core] });
+`,
+      "package.json": '{ "type": "module" }',
+    });
+
+    expect(await oxlint.leavesRootConfig({ bun: true })).toBe(false);
+    expect(project.writeFile).not.toHaveBeenCalled();
+    expect(await oxlint.update({ bun: true })).toBe(true);
+  });
+});
+
 describe("oxlint config for the Bun provider", () => {
   const oxlintConfig = `import { defineConfig } from "oxlint";
 import core from "ultracite/oxlint/core";

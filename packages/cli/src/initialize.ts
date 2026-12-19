@@ -2071,6 +2071,46 @@ interface InitializeContext {
   workspaces: WorkspaceFrameworks[];
 }
 
+const providerNames = { bun: "Bun", oxlint: "Oxlint" } as const;
+
+// Oxlint and Bun share the root config, and a project runs whichever of them
+// that config imports defineConfig from. Where init can't rewrite it, setting
+// up the one asked for would leave the linter on one provider and the
+// formatter config, the packages, the hooks and the editor settings on the
+// other. So the run sets up the provider the config is on, and says so.
+const settleProvider = async (
+  context: InitializeContext
+): Promise<InitializeContext> => {
+  const { selections } = context;
+  const { frameworks, jsPlugins, linter, typeAware, vitePlus } = selections;
+
+  if (vitePlus || !runsOxlintConfig(linter) || !(await oxlint.exists())) {
+    return context;
+  }
+
+  const asked = linter === "bun" ? "bun" : "oxlint";
+  const current = rootConfigProvider();
+
+  const rewritable =
+    current === asked ||
+    !(await oxlint.leavesRootConfig({
+      bun: asked === "bun",
+      frameworks,
+      jsPlugins,
+      typeAware,
+    }));
+
+  if (rewritable) {
+    return context;
+  }
+
+  log.warn(
+    `Staying on ${providerNames[current]}: init can't rewrite the root Oxlint config for ${providerNames[asked]}, for the reason it gives below. The rest is set up for ${providerNames[current]} too, so the project runs one of the two.`
+  );
+
+  return { ...context, selections: { ...selections, linter: current } };
+};
+
 // The linter `check` and `fix` will run now that the configs are written.
 // They run the one whose config is nearest, Biome before ESLint before Oxlint
 // in one folder, so a kept config can win. So can a root Oxlint config that
@@ -2329,9 +2369,10 @@ const setupIntegrations = async (
 };
 
 const setupProject = async (context: InitializeContext): Promise<void> => {
-  const active = await setupLinting(context);
-  await setupSelectedFiles(context);
-  await setupIntegrations(context, active);
+  const settled = await settleProvider(context);
+  const active = await setupLinting(settled);
+  await setupSelectedFiles(settled);
+  await setupIntegrations(settled, active);
 };
 
 const completeInitialization = ({

@@ -525,6 +525,84 @@ export default defineConfig({
   });
 });
 
+// ultracite/bun exports defineConfig and nothing else, so a namespace the
+// kept code reads a type from can't move there.
+const typedNamespaceOxfmtConfig = (imports: string) => `${imports}
+import ultracite from "ultracite/oxfmt";
+
+type Options = fmt.FormatOptions;
+
+const shared: Options = fmt.defineConfig({ semi: false });
+
+export default defineConfig({
+  ...ultracite,
+  ...shared,
+});
+`;
+
+const typeOnlyNamespaceOxfmtConfig = (imports: string) => `${imports}
+import ultracite from "ultracite/oxfmt";
+
+type Options = fmt.FormatOptions;
+
+const shared: Options = { semi: false };
+
+export default defineConfig({
+  ...ultracite,
+  ...shared,
+});
+`;
+
+describe("a namespace import of oxfmt that the config reads a type from", () => {
+  test("stays on oxfmt when the config moves to Bun", async () => {
+    const project = mockOxfmtProject({
+      "./oxfmt.config.ts": typedNamespaceOxfmtConfig(
+        'import { defineConfig } from "oxfmt";\nimport * as fmt from "oxfmt";'
+      ),
+    });
+
+    await oxfmt.update({ bun: true });
+
+    expect(project.writeFile.mock.calls[0]?.[1]).toBe(
+      typedNamespaceOxfmtConfig(
+        'import * as fmt from "oxfmt";\nimport { defineConfig } from "ultracite/bun";'
+      )
+    );
+  });
+
+  test("stays when a type is all the config reads from it", async () => {
+    const project = mockOxfmtProject({
+      "./oxfmt.config.ts": typeOnlyNamespaceOxfmtConfig(
+        'import { defineConfig } from "oxfmt";\nimport * as fmt from "oxfmt";'
+      ),
+    });
+
+    await oxfmt.update({ bun: true });
+
+    expect(project.writeFile.mock.calls[0]?.[1]).toBe(
+      typeOnlyNamespaceOxfmtConfig(
+        'import * as fmt from "oxfmt";\nimport { defineConfig } from "ultracite/bun";'
+      )
+    );
+  });
+
+  test("is written back as it was on Oxlint", async () => {
+    const onOxfmt = typedNamespaceOxfmtConfig(
+      'import { defineConfig } from "oxfmt";\nimport * as fmt from "oxfmt";'
+    );
+
+    const project = mockOxfmtProject({
+      "./oxfmt.config.ts": typedNamespaceOxfmtConfig(
+        'import * as fmt from "oxfmt";\nimport { defineConfig } from "ultracite/bun";'
+      ),
+    });
+
+    await oxfmt.update();
+
+    expect(project.writeFile.mock.calls[0]?.[1]).toBe(onOxfmt);
+  });
+});
+
 describe("another name for an oxfmt config's defineConfig", () => {
   // Left on oxfmt, the config would only type check with oxfmt installed,
   // which a Bun project doesn't need.

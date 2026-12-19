@@ -31,8 +31,18 @@ export interface ModuleImport {
   // The local name of an `import * as name` binding.
   namespaceLocal: string | null;
   source: string;
+  // Where the string that names the module is, quotes included.
+  sourceStart: number;
+  sourceEnd: number;
   text: string;
   typeOnly: boolean;
+}
+
+// A string that names another module, and where it is, quotes included.
+export interface ModuleSpecifier {
+  start: number;
+  end: number;
+  value: string;
 }
 
 export interface ModuleStatement {
@@ -231,6 +241,21 @@ const isNode = (value: unknown): value is ASTNode =>
   typeof value === "object" &&
   "type" in value &&
   typeof value.type === "string";
+
+// Calls `visit` with each node directly under `node`.
+const eachChild = (node: ASTNode, visit: (child: ASTNode) => void): void => {
+  for (const [key, value] of Object.entries(node)) {
+    if (nonCodeKeys.has(key)) {
+      continue;
+    }
+
+    for (const child of Array.isArray(value) ? value : [value]) {
+      if (isNode(child)) {
+        visit(child);
+      }
+    }
+  }
+};
 
 // The names a declaration's pattern binds: `a`, `{ a, b: [c] }`, `...rest`.
 const patternNames = (node: ASTNode | null | undefined): string[] => {
@@ -712,6 +737,8 @@ const readImport = (
     namedSpecifiers,
     namespaceLocal,
     source: node.source.value,
+    sourceEnd: node.source.end ?? 0,
+    sourceStart: node.source.start ?? 0,
     text: statementText(source, node, afterLine, next),
     typeOnly: node.importKind === "type",
   };
@@ -815,22 +842,71 @@ export const readModuleStrings = (source: string): string[] | null => {
       strings.push(node.value.cooked ?? node.value.raw);
     }
 
-    for (const [key, value] of Object.entries(node)) {
-      if (nonCodeKeys.has(key)) {
-        continue;
-      }
-
-      for (const child of Array.isArray(value) ? value : [value]) {
-        if (isNode(child)) {
-          visit(child);
-        }
-      }
-    }
+    eachChild(node, visit);
   };
 
   visit(program);
 
   return strings;
+};
+
+// What a node names another module with, for the nodes that name one.
+const specifierOf = (node: ASTNode): ASTNode | null | undefined => {
+  switch (node.type) {
+    case "ExportAllDeclaration":
+    case "ExportNamedDeclaration":
+    case "ImportDeclaration": {
+      return node.source;
+    }
+
+    case "TSImportType": {
+      return node.argument;
+    }
+
+    case "CallExpression": {
+      return node.callee.type === "Import" ? node.arguments[0] : null;
+    }
+
+    default: {
+      return null;
+    }
+  }
+};
+
+/**
+ * Every string a module names another one with: in its imports and
+ * re-exports, in an `import()`, and in the `import("…")` of a type. A name
+ * that is built rather than written out, in a template say, isn't among them.
+ * Null when the source doesn't parse.
+ */
+export const readModuleSpecifiers = (
+  source: string
+): ModuleSpecifier[] | null => {
+  const program = parseProgram(source);
+
+  if (!program) {
+    return null;
+  }
+
+  const specifiers: ModuleSpecifier[] = [];
+
+  const visit = (node: ASTNode): void => {
+    const specifier = specifierOf(node);
+
+    if (specifier?.type === "StringLiteral") {
+      specifiers.push({
+        end: specifier.end ?? 0,
+        start: specifier.start ?? 0,
+        value: specifier.value,
+      });
+    }
+
+    eachChild(node, visit);
+  };
+
+  visit(program);
+
+  return specifiers;
 };
 
 /**

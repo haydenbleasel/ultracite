@@ -1050,6 +1050,109 @@ export default defineConfig({ extends: [${preset}] });
     }
   );
 
+  // Oxlint and Bun share the root config, so a project stays on the one that
+  // config is written for when init can't rewrite it. The formatter config
+  // and the packages have to be that provider's too: left on the one asked
+  // for, an Astro project kept on Oxlint has no Astro formatting, and one
+  // kept on Bun gets an option `bun fmt` has no use for.
+  test.each([
+    [
+      "Bun",
+      "bun",
+      "oxlint",
+      'import * as core from "ultracite/oxlint/core";',
+      "core.default",
+      "Oxlint",
+    ],
+    [
+      "Oxlint",
+      "oxlint",
+      "ultracite/bun",
+      'import * as core from "ultracite/oxlint/core";',
+      "core.default",
+      "Bun",
+    ],
+    [
+      "Bun",
+      "bun",
+      "oxlint",
+      'import core from "ultracite/oxlint/core";',
+      "core",
+      null,
+    ],
+    [
+      "Oxlint",
+      "oxlint",
+      "ultracite/bun",
+      'import core from "ultracite/oxlint/core";',
+      "core",
+      null,
+    ],
+  ] as const)(
+    "a switch to %s (--linter %s) from a root config on %s that reads %s",
+    async (_name, linter, from, presetImport, preset, stays) => {
+      const warnings: string[] = [];
+
+      const root = `import { defineConfig } from "${from}";
+${presetImport}
+
+export default defineConfig({ extends: [${preset}] });
+`;
+
+      const written = mockInitProject(
+        {
+          "./oxlint.config.ts": root,
+          // The root config as findNearestFile looks it up.
+          [nodePath.join(process.cwd(), "oxlint.config.ts")]: root,
+        },
+        [],
+        warnings
+      );
+
+      try {
+        await initialize({
+          agents: [],
+          editors: [],
+          frameworks: ["astro"],
+          hooks: [],
+          integrations: [],
+          linter,
+          pm: "npm",
+          skipInstall: true,
+        });
+      } finally {
+        restoreFileSystemMock();
+        mock.module("fast-glob", () => ({
+          default: mock(() => Promise.resolve([])),
+        }));
+      }
+
+      const provider = stays ?? (linter === "bun" ? "Bun" : "Oxlint");
+      // The mock package isn't an ES module one, so a new config is an .mts.
+      const formatter = written.get("./oxfmt.config.mts") ?? "";
+      const manifest = written.get("package.json") ?? "";
+
+      expect(written.has("./oxlint.config.ts")).toBe(stays === null);
+      expect(formatter).toContain(
+        `import { defineConfig } from "${provider === "Bun" ? "ultracite/bun" : "oxfmt"}";`
+      );
+      // Oxfmt formats .astro files with this set, and `bun fmt` skips them.
+      expect(formatter.includes("astro:")).toBe(provider === "Oxlint");
+      expect(manifest.includes('"@astrojs/compiler-rs"')).toBe(
+        provider === "Oxlint"
+      );
+      expect(
+        warnings.filter((warning) => warning.startsWith("Staying on"))
+      ).toEqual(
+        stays === null
+          ? []
+          : [
+              `Staying on ${stays}: init can't rewrite the root Oxlint config for ${stays === "Bun" ? "Oxlint" : "Bun"}, for the reason it gives below. The rest is set up for ${stays} too, so the project runs one of the two.`,
+            ]
+      );
+    }
+  );
+
   // An interactive run can keep the old linter's config, and `check` and
   // `fix` then go on running that linter. The hook has to work with it.
   test("the Husky hook of a move to Bun that keeps the ESLint config passes the staged files itself", async () => {
@@ -2488,7 +2591,8 @@ const mockMonorepo = (
 // it writes.
 const mockInitProject = (
   files: Record<string, string>,
-  integrations: string[] = []
+  integrations: string[] = [],
+  warnings: string[] = []
 ) => {
   const written = new Map<string, string>();
 
@@ -2518,7 +2622,9 @@ const mockInitProject = (
       error: mock(noop),
       info: mock(noop),
       success: mock(noop),
-      warn: mock(noop),
+      warn: mock((message: string) => {
+        warnings.push(message);
+      }),
     },
     multiselect: mock((prompt: { message: string }) =>
       Promise.resolve(
