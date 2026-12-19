@@ -76,6 +76,9 @@ export default defineConfig({
     // with and without the typed-javascript preset.
     "packages/cli/__tests__/fixtures/type-aware-javascript",
     "packages/cli/__tests__/fixtures/type-aware-typed-javascript",
+    // Deliberately uses `var`, `==` and a focused test so the test can assert
+    // the real `bun lint` reports them through ultracite/bun.
+    "packages/cli/__tests__/fixtures/bun-lint",
     // Blog research harnesses (see research/README.md). The fixtures are
     // third-party code, deliberately complex cases and agent output, and the
     // results are generated. The scripts aren't shipped, and lint autofixes
