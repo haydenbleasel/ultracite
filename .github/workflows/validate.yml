@@ -221,8 +221,13 @@ jobs:
           site=apps/docs/dist/client
           tar -xOzf "$site/.well-known/agent-skills/ultracite.tar.gz" license.md | cmp - license.md
           cmp "$site/notices/ultracite.txt" license.md
-          for notice in client fonts gnu-bash katex lucide research; do
+          for notice in gnu-bash research; do
             test -s "$site/notices/$notice.txt"
+          done
+          # Blume writes the browser licenses, icons, KaTeX and font notices
+          # that /docs/notices points to.
+          for section in Lucide Feather KaTeX "KaTeX fonts" Inter "Geist Mono" Licenses; do
+            grep -qx "#\{1,2\} $section" "$site/third-party-notices.txt"
           done
 
   validate-configs:
