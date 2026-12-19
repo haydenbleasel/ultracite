@@ -5,7 +5,6 @@ import {
   readFile,
   writeFile,
 } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
 
 import { defineConfig } from "blume";
 import { openai } from "blume/ai";
@@ -48,6 +47,12 @@ export default defineConfig({
   // Worker's environment.
   ai: {
     assistant: {
+      // Shown above the input for the whole conversation, and read out as the
+      // input's description.
+      disclosure: {
+        link: { href: "/docs/privacy", label: "Privacy" },
+        text: "OpenAI receives your question, attached code and recent chat. Leave out secrets and private code.",
+      },
       enabled: true,
       provider: openai({
         model: "gpt-6-luna",
@@ -135,23 +140,6 @@ export default defineConfig({
   integrations: [
     {
       hooks: {
-        "astro:config:setup": ({ injectScript }) => {
-          const script = fileURLToPath(
-            new URL("lib/assistant-privacy.ts", import.meta.url)
-          );
-
-          injectScript("page", `import ${JSON.stringify(script)};`);
-        },
-        "astro:build:setup": ({ updateConfig }) => {
-          // Astro builds all Vite environments in a single server build.
-          updateConfig({
-            environments: {
-              client: {
-                build: { license: { fileName: "notices/client.txt" } },
-              },
-            },
-          });
-        },
         "astro:build:done": async ({ dir }) => {
           // Publish the same texts that travel with the code samples.
           const notices = new URL("notices/", dir);
