@@ -2244,6 +2244,38 @@ describe("doctor for Bun", () => {
     });
   });
 
+  // init keeps what else a config imports from oxfmt when it moves
+  // defineConfig to ultracite/bun, and a Bun project has no oxfmt unless it
+  // was installed for an editor.
+  const bunOxfmtConfigWithType = `import type { FormatOptions } from "oxfmt";
+${bunOxfmtConfig}`;
+
+  test("warns about an import kept from an oxfmt that isn't installed", () => {
+    mockBunProject({
+      files: { ...bunProjectFiles, "oxfmt.config.ts": bunOxfmtConfigWithType },
+    });
+
+    expect(checkNamed("Bun formatter configuration")).toEqual({
+      message:
+        "oxfmt.config.ts imports defineConfig from ultracite/bun and something else from oxfmt, which isn't installed. `bun fmt` loads it, but it only type checks with oxfmt installed — install oxfmt, or take that import out",
+      name: "Bun formatter configuration",
+      status: "warn",
+    });
+  });
+
+  test("passes an import kept from an oxfmt that is installed", () => {
+    mockBunProject({
+      files: { ...bunProjectFiles, "oxfmt.config.ts": bunOxfmtConfigWithType },
+      installed: { oxfmt: "0.82.0" },
+    });
+
+    expect(checkNamed("Bun formatter configuration")).toEqual({
+      message: "oxfmt.config.ts imports defineConfig from ultracite/bun",
+      name: "Bun formatter configuration",
+      status: "pass",
+    });
+  });
+
   // None imports from oxfmt, so none has an import the type checker can't
   // resolve. The second takes Ultracite's preset, which does import oxfmt,
   // and `bun fmt` loads it all the same. Whether a config has the preset is

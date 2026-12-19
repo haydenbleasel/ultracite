@@ -656,12 +656,28 @@ export const findNearestFile = (
 // the Oxlint one, but imports `defineConfig` from ultracite/bun (see
 // config/bun/index.mjs), which is what tells the two apart.
 //
-// A config switched by hand often keeps the other provider's import commented
-// out, so the patterns are matched against the source without its comments.
-// This runs on every check and fix, which is why it scans the file instead of
-// parsing it.
-const BUN_CONFIG_IMPORT_RE = /\bfrom\s*["']ultracite\/bun["']/u;
-const OXFMT_IMPORT_RE = /\bfrom\s*["']oxfmt["']/u;
+// So the question is which modules a config imports from. It is asked on
+// every check and fix, which is why the file is scanned instead of parsed.
+// The scan takes a module name only from a string that follows `from`. A
+// config switched by hand often keeps the other provider's import commented
+// out, and neither a comment nor the words inside another string import
+// anything.
+const BUN_CONFIG_MODULE_NAME = "ultracite/bun";
+const OXFMT_MODULE_NAME = "oxfmt";
+
+// `from` as the last word of the code before a string.
+const FROM_RE = /(?<![\p{ID_Continue}$])from\s*$/u;
+
+const QUOTES = new Set(['"', "'", "`"]);
+
+// Where the line that `start` is on ends: at any of JavaScript's four line
+// terminators, since each of them ends a `//` comment.
+const lineEnd = (source: string, start: number): number => {
+  const terminator = /[\n\r\u2028\u2029]/gu;
+  terminator.lastIndex = start;
+
+  return terminator.exec(source)?.index ?? source.length;
+};
 
 // Where the string that opens at `start` ends. One left open ends with its
 // line, unless it is a template literal.
@@ -676,7 +692,7 @@ const stringEnd = (source: string, start: number): number => {
       return index + 1;
     }
 
-    if (char === "\n" && quote !== "`") {
+    if ((char === "\n" || char === "\r") && quote !== "`") {
       return index;
     }
 
@@ -691,53 +707,61 @@ const stringEnd = (source: string, start: number): number => {
 const commentEnd = (source: string, start: number): number | null => {
   const opener = source.slice(start, start + 2);
 
-  if (opener !== "//" && opener !== "/*") {
+  if (opener === "//") {
+    return lineEnd(source, start);
+  }
+
+  if (opener !== "/*") {
     return null;
   }
 
-  const end =
-    opener === "//"
-      ? source.indexOf("\n", start)
-      : source.indexOf("*/", start + 2);
+  const end = source.indexOf("*/", start + 2);
 
-  if (end === -1) {
-    return source.length;
-  }
-
-  return opener === "//" ? end : end + 2;
+  return end === -1 ? source.length : end + 2;
 };
 
-const QUOTES = new Set(['"', "'", "`"]);
-
-// The source with each comment replaced by a space. A string is kept whole,
-// so the `//` of a URL in one opens no comment.
-const withoutComments = (source: string): string => {
-  const kept: string[] = [];
-  let index = 0;
+/**
+ * The module names a source file's `from` clauses name. A string is read
+ * whole, so the `//` of a URL in one opens no comment, and an import written
+ * out inside one isn't an import.
+ */
+const importSources = (source: string): Set<string> => {
+  const sources = new Set<string>();
+  // The code since the last string, comments left out.
+  let code: string[] = [];
   let from = 0;
+  let index = 0;
 
   while (index < source.length) {
     const comment = commentEnd(source, index);
+    const quote = source[index] ?? "";
 
     if (comment !== null) {
-      kept.push(source.slice(from, index));
+      code.push(source.slice(from, index));
       from = comment;
       index = comment;
-    } else if (QUOTES.has(source[index] ?? "")) {
-      index = stringEnd(source, index);
+    } else if (QUOTES.has(quote)) {
+      const end = stringEnd(source, index);
+      code.push(source.slice(from, index));
+
+      if (quote !== "`" && FROM_RE.test(code.join(" "))) {
+        sources.add(source.slice(index + 1, end - 1));
+      }
+
+      code = [];
+      from = end;
+      index = end;
     } else {
       index += 1;
     }
   }
 
-  kept.push(source.slice(from));
-
-  return kept.join(" ");
+  return sources;
 };
 
-const fileMatches = (filePath: string, pattern: RegExp): boolean => {
+const fileImportsFrom = (filePath: string, moduleName: string): boolean => {
   try {
-    return pattern.test(withoutComments(readFileSync(filePath, "utf-8")));
+    return importSources(readFileSync(filePath, "utf-8")).has(moduleName);
   } catch {
     return false;
   }
@@ -745,7 +769,7 @@ const fileMatches = (filePath: string, pattern: RegExp): boolean => {
 
 /** Whether an Oxlint or oxfmt config file was written for the Bun provider. */
 export const isBunConfig = (configPath: string): boolean =>
-  fileMatches(configPath, BUN_CONFIG_IMPORT_RE);
+  fileImportsFrom(configPath, BUN_CONFIG_MODULE_NAME);
 
 /**
  * Whether an oxfmt config imports from the `oxfmt` package. `bun fmt` supplies
@@ -754,7 +778,7 @@ export const isBunConfig = (configPath: string): boolean =>
  * exports a plain object, imports nothing from it.
  */
 export const importsOxfmt = (configPath: string): boolean =>
-  fileMatches(configPath, OXFMT_IMPORT_RE);
+  fileImportsFrom(configPath, OXFMT_MODULE_NAME);
 
 export const findStandaloneLinterConfig = (startDir = process.cwd()) => {
   // Precedence is per-directory: the nearest directory wins, and within a

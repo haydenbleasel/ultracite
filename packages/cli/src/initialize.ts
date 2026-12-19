@@ -81,6 +81,8 @@ import {
   eslintConfigNames,
   editPackageJson,
   exists,
+  findNearestFile,
+  isBunConfig,
   isJsonObject,
   legacyEslintConfigNames,
   oxfmtConfigNames,
@@ -947,6 +949,14 @@ const workspaceConfigWriters = {
   }
 >;
 
+// Which of the two providers that share the Oxlint config the root one is
+// written for, as it stands on disk.
+const rootConfigProvider = (): "bun" | "oxlint" => {
+  const root = findNearestFile(oxlintConfigNames);
+
+  return root && isBunConfig(root.path) ? "bun" : "oxlint";
+};
+
 // The presets a linter's configs extend: Bun uses Oxlint's.
 const presetLinter = (linter: Linter): Exclude<Linter, "bun"> =>
   linter === "bun" ? "oxlint" : linter;
@@ -981,7 +991,7 @@ const retargetOtherNestedConfigs = async (
 
   if (retargeted.length > 0 && !quiet) {
     log.info(
-      `Updated the defineConfig import in ${retargeted.join(", ")} to match the root config.`
+      `Updated the imports of ${retargeted.join(", ")} to match the root config.`
     );
   }
 };
@@ -991,16 +1001,24 @@ const retargetOtherNestedConfigs = async (
 // and the linters run directly see the same rules as `ultracite check`.
 //
 // `followsRoot` is false when init left the root Oxlint config as it was (see
-// upsertOxlintConfig). That config is still on its old provider, so the
-// nested ones stay with it instead of moving to one the root isn't on.
+// upsertOxlintConfig). That config is still on the provider it had, so the
+// nested ones stay with it instead of moving to one the root isn't on, and a
+// new workspace config is written for the root's provider, not the one asked
+// for: it extends the root, and `check` run from its folder goes by it.
 export const upsertWorkspaceConfigs = async (
   linter: Linter,
   workspaces: WorkspaceFrameworks[],
   quiet = false,
   followsRoot = true
 ) => {
-  const writer = workspaceConfigWriters[linter];
-  const retargets = followsRoot && runsOxlintConfig(linter);
+  const sharesRoot = runsOxlintConfig(linter);
+
+  const writer =
+    workspaceConfigWriters[
+      sharesRoot && !followsRoot ? rootConfigProvider() : linter
+    ];
+
+  const retargets = followsRoot && sharesRoot;
 
   await Promise.all(
     workspaces.map(async (workspace) => {
@@ -1020,7 +1038,7 @@ export const upsertWorkspaceConfigs = async (
         );
 
         log.warn(
-          `${existing} already exists, so ${retargeted ? "only its defineConfig import was updated" : "it was left unchanged"}. Add ${presets.join(", ")} to it yourself.`
+          `${existing} already exists, so ${retargeted ? "only its imports were updated to match the root config" : "it was left unchanged"}. Add ${presets.join(", ")} to it yourself.`
         );
 
         return;
@@ -2053,6 +2071,36 @@ interface InitializeContext {
   workspaces: WorkspaceFrameworks[];
 }
 
+// The linter `check` and `fix` will run now that the configs are written.
+// They run the one whose config is nearest, Biome before ESLint before Oxlint
+// in one folder, so a kept config can win. So can a root Oxlint config that
+// init left on the other of Oxlint and Bun.
+const resolveActiveLinter = (
+  linter: Linter,
+  removedStaleSetup: boolean,
+  rootConfigWritten: boolean
+): Linter => {
+  const active =
+    removedStaleSetup && rootConfigWritten
+      ? linter
+      : (detectToolchain().linter ?? linter);
+
+  // A root config left as it was has been warned about already, with what to
+  // change in it.
+  if (
+    active !== linter &&
+    !(runsOxlintConfig(active) && runsOxlintConfig(linter))
+  ) {
+    log.warn(
+      `The other linters' setup was left in place, so \`ultracite check\` will run ${active} instead of ${linter}. Remove its config to switch.`
+    );
+  }
+
+  return active;
+};
+
+// Resolves to the linter `check` and `fix` will run once init is done, which
+// isn't the one asked for when another linter's config was kept and wins.
 const setupLinting = async ({
   changes,
   install,
@@ -2060,7 +2108,7 @@ const setupLinting = async ({
   quiet,
   selections,
   workspaces,
-}: InitializeContext): Promise<void> => {
+}: InitializeContext): Promise<Linter> => {
   const { frameworks, jsPlugins, linter, typeAware, vitePlus } = selections;
 
   if (vitePlus && workspaces.length > 0) {
@@ -2172,15 +2220,11 @@ const setupLinting = async ({
 
   await upsertWorkspaceConfigs(linter, workspaces, quiet, rootConfigWritten);
 
-  // check and fix run the linter whose config is nearest, Biome before
-  // ESLint before Oxlint in one folder, so a kept config can win.
-  const active = changes.removeStaleSetup ? linter : detectToolchain().linter;
-
-  if (active && active !== linter) {
-    log.warn(
-      `The other linters' setup was left in place, so \`ultracite check\` will run ${active} instead of ${linter}. Remove its config to switch.`
-    );
-  }
+  return resolveActiveLinter(
+    linter,
+    changes.removeStaleSetup,
+    rootConfigWritten
+  );
 };
 
 const setupSelectedFiles = async ({
@@ -2231,7 +2275,8 @@ const setupSelectedFiles = async ({
 
 // lint-staged runs the hook when it's selected. Otherwise a Bun project
 // lets `bun lint --staged` and `bun fmt --staged` pick the staged files,
-// and the rest use the hook's own script.
+// and the rest use the hook's own script. `linter` is the one `fix` will run,
+// not the one init was asked for: `fix` refuses `--staged` on any other.
 const huskyHookMode = (
   integrations: readonly (typeof options.integrations)[number][],
   linter: Linter
@@ -2243,13 +2288,11 @@ const huskyHookMode = (
   return linter === "bun" ? "bun" : "script";
 };
 
-const setupIntegrations = async ({
-  install,
-  pmInfo,
-  quiet,
-  selections,
-}: InitializeContext): Promise<void> => {
-  const { integrations, linter } = selections;
+const setupIntegrations = async (
+  { install, pmInfo, quiet, selections }: InitializeContext,
+  linter: Linter
+): Promise<void> => {
+  const { integrations } = selections;
 
   if (integrations.includes("husky")) {
     await initializePrecommitHook(
@@ -2286,9 +2329,9 @@ const setupIntegrations = async ({
 };
 
 const setupProject = async (context: InitializeContext): Promise<void> => {
-  await setupLinting(context);
+  const active = await setupLinting(context);
   await setupSelectedFiles(context);
-  await setupIntegrations(context);
+  await setupIntegrations(context, active);
 };
 
 const completeInitialization = ({

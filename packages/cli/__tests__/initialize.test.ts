@@ -994,6 +994,90 @@ export default defineConfig({ extends: [${preset}] });
     }
   );
 
+  // `fix` refuses `--staged` on every linter but Bun and Biome, so the hook
+  // that leaves the staged files to Bun is only right when Bun is what `fix`
+  // will run. A root config init couldn't move is still Oxlint's. This file
+  // stubs detectLinter, so each case says what the project would be detected
+  // as once init has run.
+  test.each([
+    [
+      "one it can't rewrite",
+      'import * as core from "ultracite/oxlint/core";',
+      "core.default",
+      "oxlint",
+      "xargs -0 npx ultracite fix",
+    ],
+    [
+      "one it can",
+      'import core from "ultracite/oxlint/core";',
+      "core",
+      "bun",
+      "\nnpx ultracite fix --staged\n",
+    ],
+  ] as const)(
+    "the Husky hook of a switch to Bun with a root config that is %s",
+    async (_name, presetImport, preset, detected, command) => {
+      const written = mockInitProject({
+        "./oxlint.config.ts": `import { defineConfig } from "oxlint";
+${presetImport}
+
+export default defineConfig({ extends: [${preset}] });
+`,
+      });
+
+      mockDetectLinter.mockImplementation(() => detected);
+
+      try {
+        await initialize({
+          agents: [],
+          editors: [],
+          frameworks: [],
+          hooks: [],
+          integrations: ["husky"],
+          linter: "bun",
+          pm: "npm",
+          skipInstall: true,
+        });
+      } finally {
+        mockDetectLinter.mockImplementation(() => null);
+        restoreFileSystemMock();
+        mock.module("fast-glob", () => ({
+          default: mock(() => Promise.resolve([])),
+        }));
+      }
+
+      expect(written.get("./.husky/pre-commit")).toContain(command);
+    }
+  );
+
+  // An interactive run can keep the old linter's config, and `check` and
+  // `fix` then go on running that linter. The hook has to work with it.
+  test("the Husky hook of a move to Bun that keeps the ESLint config passes the staged files itself", async () => {
+    const written = mockInitProject(
+      { "./eslint.config.mjs": "export default [];\n" },
+      ["husky"]
+    );
+
+    mockDetectLinter.mockImplementation(() => "eslint");
+
+    try {
+      await initialize({ linter: "bun", skipInstall: true });
+    } finally {
+      mockDetectLinter.mockImplementation(() => null);
+      restoreFileSystemMock();
+      mock.module("fast-glob", () => ({
+        default: mock(() => Promise.resolve([])),
+      }));
+    }
+
+    const hook = written.get("./.husky/pre-commit") ?? "";
+
+    // The ESLint config was kept, and the Bun configs were still written.
+    expect(written.has("./oxlint.config.mts")).toBe(true);
+    expect(hook).toContain("xargs -0 npx ultracite fix");
+    expect(hook).not.toContain("--staged");
+  });
+
   const HUSKY_HOOK_PATH = "./.husky/pre-commit";
 
   // A project that was on Bun keeps `ultracite fix --staged` in its hook,
@@ -2399,8 +2483,13 @@ const mockMonorepo = (
   return { info, warn, written };
 };
 
-// A project holding `files` for a whole init run. Returns what it writes.
-const mockInitProject = (files: Record<string, string>) => {
+// A project holding `files` for a whole init run, in which an interactive
+// run picks `integrations` and turns every other question down. Returns what
+// it writes.
+const mockInitProject = (
+  files: Record<string, string>,
+  integrations: string[] = []
+) => {
   const written = new Map<string, string>();
 
   mock.module("node:fs/promises", () => ({
@@ -2431,7 +2520,11 @@ const mockInitProject = (files: Record<string, string>) => {
       success: mock(noop),
       warn: mock(noop),
     },
-    multiselect: mock(() => Promise.resolve([])),
+    multiselect: mock((prompt: { message: string }) =>
+      Promise.resolve(
+        prompt.message.startsWith("Would you like any") ? integrations : []
+      )
+    ),
     outro: mock(noop),
     spinner: mock(() => ({
       message: mock(noop),
@@ -4015,7 +4108,7 @@ export default defineConfig({ extends: [core.default] });
         });
         expect(info.mock.calls).toEqual([
           [
-            "Updated the defineConfig import in apps/api/oxlint.config.mts, apps/web/oxlint.config.ts, scripts/oxlint.config.ts to match the root config.",
+            "Updated the imports of apps/api/oxlint.config.mts, apps/web/oxlint.config.ts, scripts/oxlint.config.ts to match the root config.",
           ],
         ]);
         expect(warn).not.toHaveBeenCalled();
@@ -4038,12 +4131,12 @@ export default defineConfig({ extends: [core.default] });
       });
       expect(warn.mock.calls).toEqual([
         [
-          "apps/web/oxlint.config.ts already exists, so only its defineConfig import was updated. Add ultracite/oxlint/react to it yourself.",
+          "apps/web/oxlint.config.ts already exists, so only its imports were updated to match the root config. Add ultracite/oxlint/react to it yourself.",
         ],
       ]);
       expect(info.mock.calls).toEqual([
         [
-          "Updated the defineConfig import in apps/api/oxlint.config.ts to match the root config.",
+          "Updated the imports of apps/api/oxlint.config.ts to match the root config.",
         ],
       ]);
     });
@@ -4069,6 +4162,82 @@ export default defineConfig({ extends: [core.default] });
       expect(warn.mock.calls).toEqual([
         [
           "apps/web/oxlint.config.ts already exists, so it was left unchanged. Add ultracite/oxlint/react to it yourself.",
+        ],
+      ]);
+    });
+
+    // A workspace config written for the provider init was asked for would
+    // extend a root config that is still on the other one, and `check` run
+    // from the workspace's folder would pick a different linter from the
+    // one the root runs.
+    test.each([
+      ["bun", "oxlint", oxlintWorkspace],
+      ["oxlint", "ultracite/bun", bunWorkspace],
+    ] as const)(
+      "asked for %s under a root config left on %s, a new workspace config is written for the root's provider",
+      async (linter, rootModule, root) => {
+        const rootConfig = root("core");
+
+        const { written } = mockMonorepo({
+          "./oxlint.config.ts": rootConfig,
+          [nodePath.join(process.cwd(), "oxlint.config.ts")]: rootConfig,
+          "package.json": '{ "type": "module" }',
+        });
+
+        await upsertWorkspaceConfigs(
+          linter,
+          [{ dir: "apps/docs", frameworks: ["react"] }],
+          true,
+          false
+        );
+
+        expect([...written.keys()]).toEqual(["./apps/docs/oxlint.config.ts"]);
+        expect(written.get("./apps/docs/oxlint.config.ts")).toStartWith(
+          `import { defineConfig } from "${rootModule}";\n`
+        );
+      }
+    );
+
+    test("a new workspace config is written for the provider asked for when the root follows", async () => {
+      const rootConfig = oxlintWorkspace("core");
+
+      const { written } = mockMonorepo({
+        "./oxlint.config.ts": rootConfig,
+        [nodePath.join(process.cwd(), "oxlint.config.ts")]: rootConfig,
+        "package.json": '{ "type": "module" }',
+      });
+
+      await upsertWorkspaceConfigs(
+        "bun",
+        [{ dir: "apps/docs", frameworks: ["react"] }],
+        true
+      );
+
+      expect([...written.keys()]).toEqual(["./apps/docs/oxlint.config.ts"]);
+      expect(written.get("./apps/docs/oxlint.config.ts")).toStartWith(
+        'import { defineConfig } from "ultracite/bun";\n'
+      );
+    });
+
+    // A root oxlint.config.ts in a "commonjs" package moves to .mts, and the
+    // nested configs import the root by its file name.
+    test("nested configs follow a root config that was renamed", async () => {
+      const { info, written } = mockMonorepo({
+        "./apps/web/oxlint.config.mts": bunWorkspace("react"),
+        "./oxlint.config.mts": bunWorkspace("core"),
+      });
+
+      await upsertWorkspaceConfigs("bun", []);
+
+      expect(Object.fromEntries(written)).toEqual({
+        "./apps/web/oxlint.config.mts": bunWorkspace("react").replace(
+          "../../oxlint.config.ts",
+          "../../oxlint.config.mts"
+        ),
+      });
+      expect(info.mock.calls).toEqual([
+        [
+          "Updated the imports of apps/web/oxlint.config.mts to match the root config.",
         ],
       ]);
     });

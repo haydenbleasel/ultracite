@@ -833,6 +833,34 @@ export const readModuleStrings = (source: string): string[] | null => {
   return strings;
 };
 
+/**
+ * A module's import declarations, or null when the source doesn't parse.
+ * Unlike parseConfigModule it asks nothing of the default export, so it reads
+ * a config that builds its export in a way init can't rewrite.
+ */
+export const readModuleImports = (source: string): ModuleImport[] | null => {
+  const program = parseProgram(source);
+
+  if (program?.type !== "Program") {
+    return null;
+  }
+
+  const imports: ModuleImport[] = [];
+  let afterLine = 0;
+
+  for (const [index, node] of program.body.entries()) {
+    if (node.type === "ImportDeclaration") {
+      imports.push(
+        readImport(source, node, afterLine, program.body[index + 1])
+      );
+    }
+
+    afterLine = endLine(node);
+  }
+
+  return imports;
+};
+
 export const parseConfigModule = (
   source: string,
   { readCallbacks = false } = {}

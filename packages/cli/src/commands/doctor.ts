@@ -826,6 +826,10 @@ const checkBunInstallation = (): DiagnosticCheck => {
 // else does. A config that imports nothing from it (an .oxfmtrc.json, or a
 // module exporting a plain object, with or without Ultracite's preset) has no
 // such import to resolve, so there is nothing to say about it here.
+//
+// init keeps whatever else a config imports from oxfmt, a type for one, when
+// it moves defineConfig to ultracite/bun. That import still needs the
+// package, which a Bun project only has when it was installed for an editor.
 const checkBunFormatConfig = (): DiagnosticCheck | null => {
   const found = findNearestFile(oxfmtConfigNames);
 
@@ -834,11 +838,22 @@ const checkBunFormatConfig = (): DiagnosticCheck | null => {
   }
 
   if (isBunConfig(found.path)) {
-    return {
-      message: `${found.fileName} imports defineConfig from ultracite/bun`,
-      name: BUN_FORMAT_CONFIG_CHECK,
-      status: "pass",
-    };
+    const unresolved =
+      importsOxfmt(found.path) &&
+      !findInstalledPackage("oxfmt") &&
+      !isYarnPnp();
+
+    return unresolved
+      ? {
+          message: `${found.fileName} imports defineConfig from ultracite/bun and something else from oxfmt, which isn't installed. \`bun fmt\` loads it, but it only type checks with oxfmt installed — install oxfmt, or take that import out`,
+          name: BUN_FORMAT_CONFIG_CHECK,
+          status: "warn",
+        }
+      : {
+          message: `${found.fileName} imports defineConfig from ultracite/bun`,
+          name: BUN_FORMAT_CONFIG_CHECK,
+          status: "pass",
+        };
   }
 
   if (!importsOxfmt(found.path)) {

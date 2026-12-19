@@ -535,6 +535,194 @@ import { defineConfig } from "oxlint";
     expect(written.size).toBe(0);
   });
 
+  // The import is replaced where it stands, so what sits around it stays.
+  test("keeps the comments above and beside a retargeted import", async () => {
+    const config = `// The web app's rules.
+import { defineConfig } from "oxlint"; // from the root's provider
+
+import root from "../../oxlint.config.ts";
+
+export default defineConfig({ extends: [root] });
+`;
+
+    const written = mockProject({ "./apps/web/oxlint.config.ts": config });
+
+    expect(
+      await oxlint.retargetWorkspaceConfig("apps/web/oxlint.config.ts", {
+        bun: true,
+      })
+    ).toBe(true);
+    expect(written.get("./apps/web/oxlint.config.ts")).toBe(
+      config.replace('"oxlint"', '"ultracite/bun"')
+    );
+  });
+
+  // `$$` in a replacement is how String.replace spells one `$`, and it is a
+  // name a binding can have.
+  test("keeps a namespace named $$ under that name", async () => {
+    const config = `import * as $$ from "oxlint";
+
+export default $$.defineConfig({});
+`;
+
+    const written = mockProject({ "./apps/web/oxlint.config.ts": config });
+
+    expect(
+      await oxlint.retargetWorkspaceConfig("apps/web/oxlint.config.ts", {
+        bun: true,
+      })
+    ).toBe(true);
+    expect(written.get("./apps/web/oxlint.config.ts")).toBe(
+      `import * as $$ from "ultracite/bun";
+
+export default $$.defineConfig({});
+`
+    );
+  });
+
+  test("retargets the import, not the same words in a string above it", async () => {
+    const config = `const note = \`import { defineConfig } from "oxlint";\`;
+import { defineConfig } from "oxlint";
+
+export default defineConfig({ rules: {} });
+`;
+
+    const written = mockProject({ "./apps/web/oxlint.config.ts": config });
+
+    expect(
+      await oxlint.retargetWorkspaceConfig("apps/web/oxlint.config.ts", {
+        bun: true,
+      })
+    ).toBe(true);
+    expect(written.get("./apps/web/oxlint.config.ts")).toBe(
+      `const note = \`import { defineConfig } from "oxlint";\`;
+import { defineConfig } from "ultracite/bun";
+
+export default defineConfig({ rules: {} });
+`
+    );
+  });
+
+  // Only the imports are read, so a config init couldn't rewrite as a whole
+  // still follows the provider.
+  test.each([
+    [
+      "exports a name",
+      `import { defineConfig as dc } from "oxlint";
+
+import root from "../../oxlint.config.ts";
+
+const config = dc({ extends: [root] });
+
+export default config;
+`,
+    ],
+    [
+      "has no default export",
+      `import { defineConfig } from "oxlint";
+
+export const config = defineConfig({});
+`,
+    ],
+  ])("retargets a config that %s", async (_name, config) => {
+    const written = mockProject({ "./apps/web/oxlint.config.ts": config });
+
+    expect(
+      await oxlint.retargetWorkspaceConfig("apps/web/oxlint.config.ts", {
+        bun: true,
+      })
+    ).toBe(true);
+    expect(written.get("./apps/web/oxlint.config.ts")).toBe(
+      config.replace('"oxlint"', '"ultracite/bun"')
+    );
+  });
+
+  test("leaves a config that doesn't parse alone", async () => {
+    const written = mockProject({
+      "./apps/web/oxlint.config.ts":
+        'import { defineConfig } from "oxlint";\nexport default defineConfig({\n',
+    });
+
+    expect(
+      await oxlint.retargetWorkspaceConfig("apps/web/oxlint.config.ts", {
+        bun: true,
+      })
+    ).toBe(false);
+    expect(written.size).toBe(0);
+  });
+
+  // init moves a root oxlint.config.ts in a "commonjs" package to .mts, and
+  // a nested config that extends the root imports it by that file name.
+  const nestedConfig = `import { defineConfig } from "oxlint";
+
+// The root's rules come first.
+import root from "../../oxlint.config.ts"; // the project's
+import shared from "../oxlint.config.ts";
+
+export default defineConfig({ extends: [root, shared] });
+`;
+
+  test("follows a root config that was renamed to .mts", async () => {
+    const written = mockProject({
+      "./apps/web/oxlint.config.ts": nestedConfig,
+      "./oxlint.config.mts": "export default {};\n",
+    });
+
+    expect(
+      await oxlint.retargetWorkspaceConfig("apps/web/oxlint.config.ts")
+    ).toBe(true);
+    // The import of apps/oxlint.config.ts is someone else's file.
+    expect(written.get("./apps/web/oxlint.config.ts")).toBe(
+      nestedConfig.replace(
+        '"../../oxlint.config.ts"',
+        '"../../oxlint.config.mts"'
+      )
+    );
+  });
+
+  test("moves the root import and the defineConfig import in one go", async () => {
+    const written = mockProject({
+      "./apps/web/oxlint.config.ts": nestedConfig,
+      "./oxlint.config.mts": "export default {};\n",
+    });
+
+    expect(
+      await oxlint.retargetWorkspaceConfig("apps/web/oxlint.config.ts", {
+        bun: true,
+      })
+    ).toBe(true);
+    expect(written.get("./apps/web/oxlint.config.ts")).toBe(
+      nestedConfig
+        .replace('"oxlint"', '"ultracite/bun"')
+        .replace('"../../oxlint.config.ts"', '"../../oxlint.config.mts"')
+    );
+  });
+
+  test.each([
+    ["is still there", { "./oxlint.config.ts": "export default {};\n" }],
+    ["has no .mts beside it", {}],
+    [
+      "is there under both names",
+      {
+        "./oxlint.config.mts": "export default {};\n",
+        "./oxlint.config.ts": "export default {};\n",
+      },
+    ],
+  ])(
+    "leaves the import of a root oxlint.config.ts that %s",
+    async (_name, root) => {
+      const written = mockProject({
+        "./apps/web/oxlint.config.ts": nestedConfig,
+        ...root,
+      });
+
+      expect(
+        await oxlint.retargetWorkspaceConfig("apps/web/oxlint.config.ts")
+      ).toBe(false);
+      expect(written.size).toBe(0);
+    }
+  );
+
   test("adds react-doctor add-ons when the root config selects it", async () => {
     const written = mockProject({
       "./oxlint.config.ts":

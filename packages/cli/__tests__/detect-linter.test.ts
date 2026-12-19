@@ -266,6 +266,25 @@ export default defineConfig({ extends: [core] });
       "in a block comment that opens after code",
       'const docs = "https://bun.com/docs/lint"; /*\nimport { defineConfig } from "ultracite/bun";\n*/',
     ],
+    // The words of an import inside a string import nothing.
+    ["written out in a string", "const example = 'from \"ultracite/bun\"';"],
+    [
+      "written out in a string with escaped quotes",
+      String.raw`const example = "import { defineConfig } from \"ultracite/bun\";";`,
+    ],
+    [
+      "written out in a template literal",
+      'const example = `import { defineConfig } from "ultracite/bun";`;',
+    ],
+    [
+      "as the value of a `from` key",
+      'const example = { from: "ultracite/bun" };',
+    ],
+    // A template literal is never a module name: this calls a function.
+    [
+      "in a template a `from` function tags",
+      "const example = from`ultracite/bun`;",
+    ],
   ])(
     "doesn't take a Bun import %s for a Bun config",
     async (_name, comment) => {
@@ -346,6 +365,24 @@ export default defineConfig({ extends: [core] });
       "below a string left open on its line",
       'const broken = "oops;\nimport { defineConfig } from "ultracite/bun";',
     ],
+    // A lone carriage return and the two Unicode separators end a line, and
+    // with it a `//` comment, as much as a line feed does.
+    [
+      "below a comment a lone carriage return ends",
+      '// note\rimport { defineConfig } from "ultracite/bun";',
+    ],
+    [
+      "below a comment a line separator ends",
+      '// note\u2028import { defineConfig } from "ultracite/bun";',
+    ],
+    [
+      "below a comment a paragraph separator ends",
+      '// note\u2029import { defineConfig } from "ultracite/bun";',
+    ],
+    [
+      "with a comment before the module name",
+      'import { defineConfig } from /* Bun */ "ultracite/bun";',
+    ],
   ])("takes a Bun import %s for a Bun config", async (_name, source) => {
     const { detectLinter, isBunConfig } = await loadRealUtils();
     const configPath = path.join(cwd, "oxlint.config.ts");
@@ -390,6 +427,10 @@ export default defineConfig({ extends: [core] });
     ],
     [
       '/*\nimport { defineConfig } from "oxfmt";\n*/\nexport default {};\n',
+      false,
+    ],
+    [
+      "const example = 'import { format } from \"oxfmt\";';\nexport default {};\n",
       false,
     ],
     ['{ "semi": false }\n', false],

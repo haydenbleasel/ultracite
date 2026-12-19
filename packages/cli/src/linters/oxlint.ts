@@ -1,4 +1,5 @@
 import { readFile, rm } from "node:fs/promises";
+import path from "node:path";
 
 import { log } from "@clack/prompts";
 import fastGlob from "fast-glob";
@@ -21,6 +22,7 @@ import {
   arrayEntries,
   identifierName,
   parseConfigModule,
+  readModuleImports,
   readModuleStrings,
   renderEntries,
   renderImport,
@@ -32,6 +34,7 @@ import type {
   ConfigEntry,
   ConfigModule,
   ImportSpecifierText,
+  ModuleImport,
   RenderedEntry,
 } from "./config-module";
 
@@ -1991,6 +1994,76 @@ const finishRcMigration = async (
 const isDefineConfig = (specifier: ImportSpecifierText): boolean =>
   specifier.imported === "defineConfig";
 
+// An import of the other provider's defineConfig, by name, under another
+// name or as the module (`import * as ox`), written for the provider init is
+// setting up. Null for any other import.
+const retargetDefineConfigImport = (
+  { namedSpecifiers, namespaceLocal, source, typeOnly }: ModuleImport,
+  bun: boolean
+): string | null => {
+  const defineConfig = namedSpecifiers.filter(isDefineConfig);
+
+  if (
+    typeOnly ||
+    source !== (bun ? "oxlint" : BUN_CONFIG_MODULE) ||
+    (namespaceLocal === null && defineConfig.length === 0)
+  ) {
+    return null;
+  }
+
+  return [
+    ...(defineConfig.length > 0
+      ? renderDefineConfigImports(
+          bun,
+          namedSpecifiers
+            .filter((specifier) => !isDefineConfig(specifier))
+            .map((specifier) => specifier.text),
+          defineConfig.map((specifier) => specifier.text)
+        )
+      : []),
+    ...(namespaceLocal
+      ? [
+          renderNamespaceImport(
+            bun ? BUN_CONFIG_MODULE : "oxlint",
+            namespaceLocal
+          ),
+        ]
+      : []),
+  ]
+    .filter(Boolean)
+    .join("\n");
+};
+
+// A nested config that extends the root config imports it by file name, and
+// init moves a root oxlint.config.ts in a "commonjs" package to .mts (see
+// resolveEsmConfigPath). An import of the name the root no longer has,
+// written with the one it has now. Null for any other import.
+const repointRootConfigImport = (
+  contents: string,
+  { declarationEnd, source, start }: ModuleImport,
+  configPath: string
+): string | null => {
+  const imported = path.posix.join(path.posix.dirname(configPath), source);
+
+  if (
+    !source.startsWith(".") ||
+    imported !== fileName(oxlintTsConfigPath) ||
+    exists(oxlintTsConfigPath) ||
+    !exists(oxlintMtsConfigPath)
+  ) {
+    return null;
+  }
+
+  const declaration = contents.slice(start, declarationEnd);
+  const at = declaration.lastIndexOf(source);
+
+  if (at === -1) {
+    return null;
+  }
+
+  return `${declaration.slice(0, at)}${source.slice(0, -"ts".length)}mts${declaration.slice(at + source.length)}`;
+};
+
 const workspaceConfigNames = [
   "oxlint.config.ts",
   "oxlint.config.mts",
@@ -2111,11 +2184,13 @@ export const oxlint = {
       .map((name) => `${dir}/${name}`)
       .find((configPath) => exists(`./${configPath}`)) ?? null,
   /**
-   * Point an existing workspace config's `defineConfig` import at the
-   * provider init is writing for, leaving the rest of the file as written.
-   * The Oxlint and Bun providers share config files, so a workspace config
-   * kept on a switch would otherwise still be detected as the other one.
-   * Returns whether the file changed.
+   * Bring an existing nested config's imports in line with the root config
+   * init wrote, leaving the rest of the file as written. Its `defineConfig`
+   * import follows the provider: Oxlint and Bun share config files, so a
+   * nested config kept on a switch would otherwise still be detected as the
+   * other one. Its import of the root config follows a root that was renamed.
+   * Only the imports are read, so the file can export its config any way it
+   * likes. Returns whether the file changed.
    */
   retargetWorkspaceConfig: async (
     configPath: string,
@@ -2131,60 +2206,37 @@ export const oxlint = {
     }
 
     const contents = await readFile(target, "utf-8");
-    const parsed = parseConfigModule(contents);
 
-    if (parsed.kind !== "module") {
-      return false;
-    }
+    const edits = (readModuleImports(contents) ?? []).flatMap(
+      (moduleImport) => {
+        const text =
+          retargetDefineConfigImport(moduleImport, bun) ??
+          repointRootConfigImport(contents, moduleImport, configPath);
 
-    const from = bun ? "oxlint" : BUN_CONFIG_MODULE;
-
-    // Every import that binds the other provider's defineConfig: by name,
-    // under another name, or as the module (`import * as ox`).
-    const defineConfigImports = parsed.module.imports.filter(
-      (moduleImport) =>
-        !moduleImport.typeOnly &&
-        moduleImport.source === from &&
-        (moduleImport.namespaceLocal !== null ||
-          moduleImport.namedSpecifiers.some(isDefineConfig))
+        return text === null
+          ? []
+          : [
+              {
+                end: moduleImport.declarationEnd,
+                start: moduleImport.start,
+                text,
+              },
+            ];
+      }
     );
 
-    if (defineConfigImports.length === 0) {
+    if (edits.length === 0) {
       return false;
     }
 
+    // Each import is replaced where it stands, the last one first so the
+    // positions before it still hold. Searching for its text instead would
+    // take a comment above or beside it along, could land on the same words
+    // in a string further up, and reads a name like `$$` as a pattern.
     let retargeted = contents;
 
-    for (const {
-      namedSpecifiers,
-      namespaceLocal,
-      text,
-    } of defineConfigImports) {
-      const defineConfig = namedSpecifiers.filter(isDefineConfig);
-
-      const replacement = [
-        ...(defineConfig.length > 0
-          ? renderDefineConfigImports(
-              bun,
-              namedSpecifiers
-                .filter((specifier) => !isDefineConfig(specifier))
-                .map((specifier) => specifier.text),
-              defineConfig.map((specifier) => specifier.text)
-            )
-          : []),
-        ...(namespaceLocal
-          ? [
-              renderNamespaceImport(
-                bun ? BUN_CONFIG_MODULE : "oxlint",
-                namespaceLocal
-              ),
-            ]
-          : []),
-      ]
-        .filter(Boolean)
-        .join("\n");
-
-      retargeted = retargeted.replace(text, replacement);
+    for (const { end: editEnd, start: editStart, text } of edits.toReversed()) {
+      retargeted = `${retargeted.slice(0, editStart)}${text}${retargeted.slice(editEnd)}`;
     }
 
     await writeProjectFile(target, retargeted);
