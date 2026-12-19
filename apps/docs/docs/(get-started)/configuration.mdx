@@ -301,6 +301,29 @@ export default [
 
 In the same way, `files: ["**/*.html"]` now names templates, so it no longer reaches the inline scripts of an HTML file. They're linted as a block of their own: settings for them, such as extra browser globals, need `files: ["**/*.html/*.htm"]`.
 
+### Scoping Playwright's Rules to Your Tests (ESLint)
+
+The `playwright` preset applies to every `.test` and `.spec` file, the files Playwright runs when it has no config. A project that also runs Vitest, Jest or `node:test` names its tests the same way, and Playwright's rules misread them: `playwright/require-hook`, for example, reports every top-level `describe()` and `it()`. `scopePlaywright()` applies the preset to the files you give it instead:
+
+```js title="eslint.config.mjs"
+import core from "ultracite/eslint/core";
+import { scopePlaywright } from "ultracite/eslint/playwright";
+import vitest from "ultracite/eslint/vitest";
+
+export default [
+  ...core,
+  ...vitest,
+  ...scopePlaywright({
+    basePath: import.meta.dirname,
+    files: ["e2e/**/*.{test,spec}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"],
+  }),
+];
+```
+
+`ultracite init` writes this for you. It reads `testDir` and `testMatch` from each `playwright.config` file as text, including those of each project in `projects`, and leaves the config unscoped, with a warning, when it can't: when a value comes from a variable or a function call, or the config spreads another one in. A `testMatch` that is a regular expression has no glob form, so its tests are matched with Playwright's default pattern instead. Once the entry is written, init leaves it as it is, so update `files` yourself when your Playwright config moves its tests.
+
+`basePath` is the folder the patterns start from. Keep it as `import.meta.dirname`: a workspace config that spreads this one into its own then still applies Playwright's rules to the same files.
+
 ### Sorting Object Keys
 
 Ultracite doesn't sort object keys. The sorting rules fix what they find, so `ultracite fix` would reorder every object, and key order can change what code does: the bytes `JSON.stringify` writes, the order a loop visits keys, which entry of an `exports` map wins, and what TypeScript infers for an options object. [The research post](/research/sort-keys) has the cases we measured.

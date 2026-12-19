@@ -1391,6 +1391,63 @@ const checkPreset = async (
   return failures;
 };
 
+// What `ultracite init` writes for a project that runs Vitest beside
+// Playwright: scopePlaywright() keeps Playwright's rules on the project's
+// Playwright tests, so the Vitest file gets none of the ones the whole
+// preset's glob gives it (require-hook reports its top-level describe()).
+const checkScopedPlaywright = async (tempRoot: string): Promise<string[]> => {
+  const name = "playwright-scoped";
+
+  // SAFETY: the Playwright preset exports scopePlaywright(), which takes the
+  // base path and patterns and returns the preset's config objects.
+  const { scopePlaywright } = (await import(
+    path.join(here, "../config/eslint/playwright/eslint.config.mjs")
+  )) as {
+    scopePlaywright: (options: {
+      basePath?: string;
+      files: string[];
+    }) => Linter.Config[];
+  };
+
+  return await checkPreset(tempRoot, name, {
+    files: {
+      "e2e/home.spec.ts": {
+        content: `import { expect, test } from "@playwright/test";
+
+test.beforeEach(async ({}, testInfo) => {
+  await Promise.resolve(testInfo.title);
+});
+
+test("shows the title", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForTimeout(500);
+  await expect(page).toHaveTitle("Home");
+});
+`,
+        expect: ["playwright/no-wait-for-timeout"],
+        forbid: ["no-empty-pattern"],
+      },
+      "src/sum.test.ts": {
+        content: `import { describe, expect, it } from "vitest";
+
+describe("sum", () => {
+  it("adds", () => {
+    expect(1 + 1).toBe(2);
+  });
+});
+`,
+        expect: [],
+        forbid: ["playwright/"],
+      },
+    },
+    presets: ["vitest"],
+    userConfig: scopePlaywright({
+      basePath: path.join(tempRoot, name),
+      files: ["e2e/**/*.spec.ts"],
+    }),
+  });
+};
+
 const isEnabled = (entry: Linter.RuleEntry | undefined): boolean => {
   const severity = Array.isArray(entry) ? entry[0] : entry;
 
@@ -1610,6 +1667,12 @@ const main = async () => {
       console.log(`${presetFailures.length === 0 ? "✓" : "✗"} eslint/${name}`);
       failures.push(...presetFailures);
     }
+
+    const scopedFailures = await checkScopedPlaywright(tempRoot);
+    console.log(
+      `${scopedFailures.length === 0 ? "✓" : "✗"} eslint/playwright scoped with scopePlaywright()`
+    );
+    failures.push(...scopedFailures);
 
     const typeFailures = await checkTypeInformation(tempRoot);
     console.log(

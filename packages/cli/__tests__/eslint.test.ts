@@ -1,4 +1,5 @@
-import { describe, expect, mock, test } from "bun:test";
+import { afterEach, describe, expect, mock, test } from "bun:test";
+import nodePath from "node:path";
 
 import { eslint } from "../src/linters/eslint";
 
@@ -545,5 +546,215 @@ export default [...core, ...typeAware];
     expect(content).toContain(
       'import nestjsTypeAware from "ultracite/eslint/nestjs/type-aware";'
     );
+  });
+});
+
+// Playwright configs at the given paths, relative to the project root, for
+// the Playwright preset's file detection to find.
+const mockPlaywrightConfigs = (configs: string[]) => {
+  const glob = mock((_patterns: string[], _options: { cwd: string }) =>
+    Promise.resolve(configs)
+  );
+
+  mock.module("fast-glob", () => ({ default: glob }));
+
+  return glob;
+};
+
+const restoreFastGlob = () => {
+  // The preload's mock: no files.
+  mock.module("fast-glob", () => ({
+    default: Object.assign(
+      mock(() => Promise.resolve([])),
+      { sync: mock(() => []) }
+    ),
+  }));
+};
+
+const PLAYWRIGHT_CONFIG = nodePath.join(".", "playwright.config.ts");
+
+describe("eslint scopes the Playwright preset", () => {
+  afterEach(restoreFastGlob);
+
+  test("scopes it to the files playwright.config tests", async () => {
+    const project = mockProject({
+      [PLAYWRIGHT_CONFIG]: `import { defineConfig } from "@playwright/test";
+
+export default defineConfig({ testDir: "./e2e" });
+`,
+    });
+
+    mockPlaywrightConfigs(["playwright.config.ts"]);
+
+    await eslint.create({ frameworks: ["vitest", "playwright"] });
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toBe(`import core from "ultracite/eslint/core";
+import vitest from "ultracite/eslint/vitest";
+import { scopePlaywright } from "ultracite/eslint/playwright";
+
+export default [
+  ...core,
+  ...vitest,
+  ...scopePlaywright({
+    basePath: import.meta.dirname,
+    files: ["e2e/**/*.{test,spec}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"],
+  }),
+];
+`);
+    expect(project.warn).not.toHaveBeenCalled();
+  });
+
+  test("puts each pattern on its own line when they don't fit on one", async () => {
+    const project = mockProject({
+      [PLAYWRIGHT_CONFIG]: `export default {
+  testDir: "e2e",
+  projects: [{ name: "chromium" }, { name: "mobile", testMatch: "**/*.mobile.ts" }],
+};
+`,
+    });
+
+    mockPlaywrightConfigs(["playwright.config.ts"]);
+
+    await eslint.create({ frameworks: ["playwright"] });
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toContain(`  ...scopePlaywright({
+    basePath: import.meta.dirname,
+    files: [
+      "e2e/**/*.{test,spec}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}",
+      "e2e/**/*.mobile.ts",
+    ],
+  }),
+`);
+  });
+
+  test("keeps the whole preset when there's no playwright.config", async () => {
+    const project = mockProject({});
+
+    mockPlaywrightConfigs([]);
+
+    await eslint.create({ frameworks: ["playwright"] });
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toContain(
+      'import playwright from "ultracite/eslint/playwright";'
+    );
+    expect(content).toContain("  ...playwright,\n");
+    expect(project.warn).not.toHaveBeenCalled();
+  });
+
+  test("keeps the whole preset and says so when playwright.config can't be read", async () => {
+    const project = mockProject({
+      [PLAYWRIGHT_CONFIG]: `export default defineConfig({ testDir: path.join(__dirname, "e2e") });`,
+    });
+
+    mockPlaywrightConfigs(["playwright.config.ts"]);
+
+    await eslint.create({ frameworks: ["playwright"] });
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toContain("  ...playwright,\n");
+    expect(project.warn.mock.calls[0]?.[0]).toContain(
+      "Couldn't tell from playwright.config.ts which files are Playwright tests, so eslint.config.mjs runs Playwright's rules on every .test and .spec file"
+    );
+  });
+
+  test("scopes the whole preset in an existing config", async () => {
+    const project = mockProject({
+      "./eslint.config.mjs": `import core from "ultracite/eslint/core";
+import playwright from "ultracite/eslint/playwright";
+
+export default [...core, ...playwright, { rules: { "no-console": "off" } }];
+`,
+      [PLAYWRIGHT_CONFIG]: `export default { testDir: "tests" };`,
+    });
+
+    mockPlaywrightConfigs(["playwright.config.ts"]);
+
+    await eslint.update();
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toBe(`import core from "ultracite/eslint/core";
+import { scopePlaywright } from "ultracite/eslint/playwright";
+
+export default [
+  ...core,
+  ...scopePlaywright({
+    basePath: import.meta.dirname,
+    files: ["tests/**/*.{test,spec}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"],
+  }),
+  { rules: { "no-console": "off" } },
+];
+`);
+  });
+
+  test("keeps a scoped entry as written and doesn't add the preset again", async () => {
+    const source = `import core from "ultracite/eslint/core";
+import { scopePlaywright } from "ultracite/eslint/playwright";
+
+export default [
+  ...core,
+  ...scopePlaywright({
+    basePath: import.meta.dirname,
+    files: ["e2e/**/*.spec.ts", "smoke/**"],
+  }),
+];
+`;
+
+    const project = mockProject({ "./eslint.config.mjs": source });
+    const glob = mockPlaywrightConfigs(["playwright.config.ts"]);
+
+    await eslint.update({ frameworks: ["playwright"] });
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toBe(source);
+    expect(glob).not.toHaveBeenCalled();
+  });
+
+  test("leaves a config that imports the preset and scopePlaywright together", async () => {
+    const project = mockProject({
+      "./eslint.config.mjs": `import core from "ultracite/eslint/core";
+import playwright, { scopePlaywright } from "ultracite/eslint/playwright";
+
+export default [...core, ...scopePlaywright({ files: ["e2e/**"] })];
+`,
+    });
+
+    await eslint.update({ frameworks: ["react"] });
+
+    expect(project.writeFile).not.toHaveBeenCalled();
+    expect(project.warn.mock.calls[0]?.[0]).toContain("left unchanged");
+  });
+
+  test("scopes a workspace's preset to its own tests", async () => {
+    const project = mockProject({
+      "./eslint.config.mjs": `import core from "ultracite/eslint/core";
+
+export default [...core];
+`,
+      [nodePath.join("apps/web", "playwright.config.ts")]:
+        `export default { testDir: "e2e" };`,
+    });
+
+    const glob = mockPlaywrightConfigs(["playwright.config.ts"]);
+
+    await eslint.createWorkspace({
+      dir: "apps/web",
+      frameworks: ["playwright"],
+    });
+
+    const [[writtenPath, content]] = project.writeFile.mock.calls;
+    expect(writtenPath).toBe("./apps/web/eslint.config.mjs");
+    expect(glob.mock.calls[0]?.[1].cwd).toBe("apps/web");
+    expect(content).toContain(
+      'import { scopePlaywright } from "ultracite/eslint/playwright";'
+    );
+    expect(content).toContain(`  ...root,
+  ...scopePlaywright({
+    basePath: import.meta.dirname,
+    files: ["e2e/**/*.{test,spec}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"],
+  }),
+`);
   });
 });

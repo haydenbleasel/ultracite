@@ -3,6 +3,7 @@ import { readFile, rm } from "node:fs/promises";
 import { log } from "@clack/prompts";
 
 import type { options } from "../data/options";
+import { findPlaywrightTestFiles } from "../playwright-test-files";
 import type { PackageJson } from "../schemas";
 import {
   canHoldEsmConfig,
@@ -85,6 +86,62 @@ const configIsTypeAware = async (configPath: string): Promise<boolean> => {
   }
 };
 
+const PLAYWRIGHT_PRESET = "playwright";
+
+const PLAYWRIGHT_SOURCE = `ultracite/eslint/${PLAYWRIGHT_PRESET}`;
+
+// The Playwright preset's export that applies it to given files only.
+const SCOPE_PLAYWRIGHT = "scopePlaywright";
+
+const PRINT_WIDTH = 80;
+
+const presetImport = (preset: string, playwrightFiles: string[] | null) =>
+  preset === PLAYWRIGHT_PRESET && playwrightFiles
+    ? `import { ${SCOPE_PLAYWRIGHT} } from "${PLAYWRIGHT_SOURCE}";`
+    : `import ${presetIdentifier(preset)} from "ultracite/eslint/${preset}";`;
+
+// The Playwright preset scoped to the project's own test files, written the
+// way Prettier and Oxfmt print it inside the exported array. The patterns
+// start from the config's folder, so they still match when a workspace config
+// spreads this one.
+const scopedPlaywrightEntry = (files: string[]): string => {
+  const quoted = files.map((file) => JSON.stringify(file));
+  const inline = `    files: [${quoted.join(", ")}],`;
+
+  const filesProperty =
+    inline.length <= PRINT_WIDTH
+      ? inline
+      : `    files: [\n${quoted.map((file) => `      ${file},`).join("\n")}\n    ],`;
+
+  return `...${SCOPE_PLAYWRIGHT}({\n    basePath: import.meta.dirname,\n${filesProperty}\n  })`;
+};
+
+const presetEntry = (preset: string, playwrightFiles: string[] | null) =>
+  preset === PLAYWRIGHT_PRESET && playwrightFiles
+    ? scopedPlaywrightEntry(playwrightFiles)
+    : `...${presetIdentifier(preset)}`;
+
+// The files to scope the Playwright preset to, from the project's
+// playwright.config files, or null to keep the preset's own glob. That glob is
+// what Playwright matches when a project has no config, but a config that
+// can't be read could keep its tests anywhere, so that case is reported.
+const findPlaywrightFiles = async (
+  dir: string,
+  configName: string
+): Promise<string[] | null> => {
+  const found = await findPlaywrightTestFiles(dir);
+
+  if (found.kind === "unreadable") {
+    const config = dir === "." ? found.config : `${dir}/${found.config}`;
+
+    log.warn(
+      `Couldn't tell from ${config} which files are Playwright tests, so ${configName} runs Playwright's rules on every .test and .spec file, other test runners' included. To limit them to your Playwright tests, replace \`...playwright\` with \`...scopePlaywright({ basePath: import.meta.dirname, files: [...] })\`, imported from "${PLAYWRIGHT_SOURCE}".`
+    );
+  }
+
+  return found.kind === "found" ? found.files : null;
+};
+
 const getEslintConfigPath = (): string | null => {
   for (const path of eslintConfigPaths) {
     if (exists(path)) {
@@ -116,12 +173,16 @@ interface EslintExtras {
   presets: string[];
   // Imports of presets the config only uses inside an entry of its own.
   scopedImports: { local: string; text: string }[];
+  // Whether an entry applies the Playwright preset through scopePlaywright(),
+  // which is carried over as written in place of the whole preset.
+  scopesPlaywright: boolean;
   statements: string[];
 }
 
 const generateEslintConfig = (
   frameworks: string[],
   typeAware: boolean,
+  playwrightFiles: string[] | null,
   extras?: EslintExtras
 ): string => {
   // The type-aware preset goes straight after core, which it extends, so
@@ -132,13 +193,16 @@ const generateEslintConfig = (
     ...withTypeAwareAddOns(frameworks.map(validateFrameworkName), typeAware),
   ];
 
-  const identifiers = new Set(presets.map(presetIdentifier));
+  const identifiers = new Set(
+    presets.map((preset) =>
+      preset === PLAYWRIGHT_PRESET && playwrightFiles
+        ? SCOPE_PLAYWRIGHT
+        : presetIdentifier(preset)
+    )
+  );
 
   const imports = [
-    ...presets.map(
-      (preset) =>
-        `import ${presetIdentifier(preset)} from "ultracite/eslint/${preset}";`
-    ),
+    ...presets.map((preset) => presetImport(preset, playwrightFiles)),
     // A scoped preset that is now listed too is imported once, above.
     ...(extras?.scopedImports ?? [])
       .filter(({ local }) => !identifiers.has(local))
@@ -152,7 +216,7 @@ const generateEslintConfig = (
     [
       ...presets.map((preset) => ({
         comment: null,
-        text: `...${presetIdentifier(preset)}`,
+        text: presetEntry(preset, playwrightFiles),
       })),
       ...(extras?.entries ?? []),
     ],
@@ -191,6 +255,16 @@ const readUltraciteConfig = (config: ConfigModule): ExistingConfig => {
     const preset = ULTRACITE_PRESET_RE.exec(moduleImport.source)?.groups
       ?.preset;
 
+    // The import is regenerated from the preset alone, which would drop the
+    // other names it brings in (`import playwright, { scopePlaywright }`).
+    if (
+      preset &&
+      moduleImport.defaultLocal &&
+      moduleImport.namedSpecifiers.length > 0
+    ) {
+      return { kind: "unreadable" };
+    }
+
     if (preset && moduleImport.defaultLocal && !moduleImport.typeOnly) {
       presetLocals.set(moduleImport.defaultLocal, preset);
       presetImports.set(moduleImport.defaultLocal, moduleImport);
@@ -199,7 +273,21 @@ const readUltraciteConfig = (config: ConfigModule): ExistingConfig => {
     }
   }
 
-  if (presetLocals.size === 0) {
+  const scopePlaywrightLocals = new Set(
+    config.imports.flatMap((moduleImport) =>
+      moduleImport.source === PLAYWRIGHT_SOURCE
+        ? moduleImport.namedSpecifiers
+            .filter(({ imported }) => imported === SCOPE_PLAYWRIGHT)
+            .map(({ local }) => local)
+        : []
+    )
+  );
+
+  const scopesPlaywright = config.entries.some((entry) =>
+    entry.names.some((name) => scopePlaywrightLocals.has(name))
+  );
+
+  if (presetLocals.size === 0 && !scopesPlaywright) {
     return { kind: "foreign" };
   }
 
@@ -244,6 +332,7 @@ const readUltraciteConfig = (config: ConfigModule): ExistingConfig => {
       imports: otherImports,
       presets,
       scopedImports,
+      scopesPlaywright,
       statements: config.statements.map((statement) => statement.text),
     },
     kind: "carried",
@@ -309,6 +398,7 @@ const generateWorkspaceConfig = (
   rootConfigImport: string,
   frameworks: string[],
   typeAware: boolean,
+  playwrightFiles: string[] | null,
   workspacePackage: PackageJson | undefined
 ): string => {
   const presets = withTypeAwareAddOns(
@@ -317,18 +407,16 @@ const generateWorkspaceConfig = (
   );
 
   const imports = presets
-    .map(
-      (preset) =>
-        `import ${presetIdentifier(preset)} from "ultracite/eslint/${preset}";`
-    )
+    .map((preset) => presetImport(preset, playwrightFiles))
     .join("\n");
 
-  const entries = renderEntries(
-    [rootConfigIdentifier, ...presets.map(presetIdentifier)].map((name) => ({
+  const entries = renderEntries([
+    { comment: null, text: `...${rootConfigIdentifier}` },
+    ...presets.map((preset) => ({
       comment: null,
-      text: `...${name}`,
-    }))
-  );
+      text: presetEntry(preset, playwrightFiles),
+    })),
+  ]);
 
   return `${getWorkspaceDirective(workspacePackage)}${imports}
 
@@ -344,9 +432,16 @@ ${entries}
 
 export const eslint = {
   create: async (opts?: EslintOptions) => {
+    const frameworks = opts?.frameworks ?? [];
+
+    const playwrightFiles = frameworks.includes(PLAYWRIGHT_PRESET)
+      ? await findPlaywrightFiles(".", defaultConfigPath.slice(2))
+      : null;
+
     const config = generateEslintConfig(
-      opts?.frameworks ?? [],
-      opts?.typeAware ?? false
+      frameworks,
+      opts?.typeAware ?? false,
+      playwrightFiles
     );
 
     await writeProjectFile(defaultConfigPath, config);
@@ -361,12 +456,17 @@ export const eslint = {
     const rootConfigPath = getEslintConfigPath() ?? defaultConfigPath;
     const configPath = `${dir}/eslint.config.mjs`;
 
+    const playwrightFiles = frameworks.includes(PLAYWRIGHT_PRESET)
+      ? await findPlaywrightFiles(dir, configPath)
+      : null;
+
     await writeProjectFile(
       `./${configPath}`,
       generateWorkspaceConfig(
         `${pathToRoot(dir)}/${rootConfigPath.slice(2)}`,
         frameworks,
         await configIsTypeAware(rootConfigPath),
+        playwrightFiles,
         readWorkspacePackageJson(dir)
       )
     );
@@ -429,15 +529,32 @@ export const eslint = {
     // was there.
     const existingPresets = extras?.presets ?? [];
 
+    // A config that already scopes the Playwright preset keeps that entry as
+    // written, since its files may be the user's own.
     const frameworks = [
       ...new Set([...existingPresets, ...(opts?.frameworks ?? [])]),
-    ].filter((preset) => preset !== "core" && !isTypeAwarePreset(preset));
+    ].filter(
+      (preset) =>
+        preset !== "core" &&
+        !isTypeAwarePreset(preset) &&
+        !(extras?.scopesPlaywright && preset === PLAYWRIGHT_PRESET)
+    );
 
     const typeAware =
       opts?.typeAware === true || existingPresets.some(isTypeAwarePreset);
 
-    const config = generateEslintConfig(frameworks, typeAware, extras);
     const targetPath = resolveTargetPath(existingPath);
+
+    const playwrightFiles = frameworks.includes(PLAYWRIGHT_PRESET)
+      ? await findPlaywrightFiles(".", targetPath.slice(2))
+      : null;
+
+    const config = generateEslintConfig(
+      frameworks,
+      typeAware,
+      playwrightFiles,
+      extras
+    );
 
     await writeProjectFile(targetPath, config);
 

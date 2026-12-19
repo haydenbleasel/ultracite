@@ -146,7 +146,7 @@ const sameLineComment = (
     : null;
 };
 
-const unwrapExpression = (node: ASTNode): ASTNode => {
+export const unwrapExpression = (node: ASTNode): ASTNode => {
   let current = node;
 
   while (
@@ -161,7 +161,7 @@ const unwrapExpression = (node: ASTNode): ASTNode => {
   return current;
 };
 
-const propertyKey = (node: ASTNode): string | null => {
+export const propertyKey = (node: ASTNode): string | null => {
   if (node.type !== "ObjectProperty" && node.type !== "ObjectMethod") {
     return null;
   }
