@@ -14,8 +14,8 @@ const BUN_LINT_COMMAND_RE = /^ {2}lint\s/mu;
 
 /**
  * Whether `bun --help` lists `lint` as a command. A Bun without the linter,
- * which includes every release build so far, runs a package.json `lint`
- * script for `bun lint`, even with `--help`, so this is checked first.
+ * which is every release before 1.5.0, runs a package.json `lint` script for
+ * `bun lint`, even with `--help`, so this is checked first.
  */
 export const listsBunLintCommand = (helpOutput: string): boolean =>
   BUN_LINT_COMMAND_RE.test(helpOutput);
@@ -57,7 +57,7 @@ export const acceptsBunLinter = (initHelp: string): boolean =>
 export interface BunOnPath {
   /** Why the Bun provider can't run here, when it can't. */
   missing?: string;
-  /** `bun --revision`, such as `1.4.4-canary.1+9510e7415`. */
+  /** `bun --revision`, such as `1.5.0+9749a871a`. */
   revision?: string;
 }
 
