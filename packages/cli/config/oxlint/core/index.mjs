@@ -112,6 +112,14 @@ export default defineConfig({
     "no-alert": "error",
     "no-array-constructor": "error",
     "no-async-promise-executor": "error",
+    // On, though most loops it reports have to stay sequential (pagination,
+    // retries, polling, ordered writes): about two-thirds in the floating
+    // promises research (/research/floating-promises), and see #906. It was
+    // turned on after an `await` in a loop over independent work, in a web
+    // project where it was off, added about two minutes to a process. A loop
+    // that is sequential on purpose costs a disable comment saying why; a
+    // missed one can cost minutes. The rule takes no options, so it can't be
+    // narrowed to the loops that tend to be parallelizable.
     "no-await-in-loop": "error",
     "no-bitwise": "error",
     "no-caller": "error",
