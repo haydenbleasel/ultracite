@@ -27,6 +27,7 @@ import type { LeftForReview, RetryIssues } from "./prompt";
 import { createRenderer } from "./renderer";
 import type { FileGroup } from "./renderer";
 import { AGENT_TIMEOUT_MS, runAgent } from "./run-agent";
+import { assertAgentConfig, assertAgentDiagnostics } from "./sonarjs";
 import type { Diagnostic, LinterAdapter } from "./types";
 
 const MS_PER_MINUTE = 60_000;
@@ -88,22 +89,28 @@ const verifySafely = (
     return { error: "the file no longer exists.", remaining: null };
   }
 
+  let allRemaining: Diagnostic[];
+
   try {
-    const allRemaining = adapter.verify(file, passthrough);
-
-    // Single-file verify runs can still surface diagnostics for other files
-    // (e.g. project-level rules); only this file's results matter here.
-    const remaining = recordSourceLines(
-      allRemaining.filter((diagnostic) => diagnostic.file === file)
-    );
-
-    return { error: null, remaining };
+    allRemaining = adapter.verify(file, passthrough);
   } catch (error) {
     return {
       error: error instanceof Error ? error.message : String(error),
       remaining: null,
     };
   }
+
+  // A blocked report must stop the run. Treating it like a failed verify
+  // would let refreshAndFixFileGroup fall back to the original diagnostics.
+  assertAgentDiagnostics(allRemaining);
+
+  // Single-file verify runs can still surface diagnostics for other files
+  // (e.g. project-level rules); only this file's results matter here.
+  const remaining = recordSourceLines(
+    allRemaining.filter((diagnostic) => diagnostic.file === file)
+  );
+
+  return { error: null, remaining };
 };
 
 interface FileFixContext {
@@ -429,6 +436,8 @@ export const runAgentFix = async ({
   passthrough,
   vitePlus,
 }: AgentFixOptions): Promise<void> => {
+  assertAgentConfig(linter, files, passthrough, vitePlus);
+
   const agentAdapter = agentAdapters[agent];
   const linterAdapter = getLinterAdapter(linter, vitePlus);
 
@@ -443,6 +452,7 @@ export const runAgentFix = async ({
 
   try {
     diagnostics = linterAdapter.fixAndCollect(files, passthrough);
+    assertAgentDiagnostics(diagnostics);
   } catch (error) {
     autofixSpinner.stop("Autofix failed.");
     throw error;

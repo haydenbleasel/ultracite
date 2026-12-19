@@ -10,6 +10,7 @@ import {
 import {
   eslintIgnoredFileArgs,
   isOxlintReporterArg,
+  namedLinterConfig,
   toStylelintTargets,
 } from "../linter-args";
 import {
@@ -149,7 +150,6 @@ const JS_PLUGIN_PACKAGES = new Map([
   ["github", "eslint-plugin-github"],
   ["jsdoc-js", "eslint-plugin-jsdoc"],
   ["react-doctor", "oxlint-plugin-react-doctor"],
-  ["sonarjs", "eslint-plugin-sonarjs"],
   ["tsdoc", "eslint-plugin-tsdoc"],
 ]);
 
@@ -174,9 +174,6 @@ const jsPlugins = new Map<string, JsPlugin | null>();
 // The path each directory's plugins resolve from, by directory.
 const pluginBases = new Map<string, string>();
 
-// `-c path`, `--config path` or `--config=path`.
-const CONFIG_FLAG_RE = /^(?:-c|--config)(?:=(?<path>.+))?$/u;
-
 /**
  * Oxlint resolves a config's `jsPlugins` from the config file, so a file's
  * plugins are loaded from the config Oxlint lints it with: the one `-c`
@@ -185,16 +182,10 @@ const CONFIG_FLAG_RE = /^(?:-c|--config)(?:=(?<path>.+))?$/u;
  * up to the filesystem root. Without one, from the working directory.
  */
 const pluginBase = (file: string, passthrough: string[]): string => {
-  const flag = passthrough.findIndex((arg) => CONFIG_FLAG_RE.test(arg));
-
-  const named =
-    flag === -1
-      ? undefined
-      : (CONFIG_FLAG_RE.exec(passthrough[flag] ?? "")?.groups?.path ??
-        passthrough[flag + 1]);
+  const named = namedLinterConfig(passthrough);
 
   if (named) {
-    return path.resolve(named);
+    return named;
   }
 
   const dir = passthrough.includes("--disable-nested-config")

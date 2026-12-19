@@ -820,6 +820,35 @@ export const parseProgram = (source: string): ASTNode | null => {
   }
 };
 
+/** Blank comment spans without changing source offsets or string literals. */
+export const withoutModuleComments = (source: string): string => {
+  const program = parseProgram(source);
+
+  if (!program) {
+    return source;
+  }
+
+  const text = source.split("");
+
+  const visit = (node: ASTNode): void => {
+    for (const comments of [
+      node.leadingComments,
+      node.innerComments,
+      node.trailingComments,
+    ]) {
+      for (const { start, end } of comments ?? []) {
+        text.fill(" ", start ?? 0, end ?? 0);
+      }
+    }
+
+    eachChild(node, visit);
+  };
+
+  visit(program);
+
+  return text.join("");
+};
+
 /**
  * Every string a config module's code holds: its string literals, import
  * sources and the text of its template literals. A comment isn't code, so a

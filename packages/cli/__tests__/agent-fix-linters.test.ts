@@ -432,9 +432,9 @@ describe("agent-fix linter adapters", () => {
     const stdout = JSON.stringify({
       diagnostics: [
         {
-          code: "sonarjs(todo-tag)",
+          code: "github(a11y-no-generic-link-text)",
           filename: "src/a.ts",
-          message: 'Complete the task associated to this "TODO" comment.',
+          message: "Use descriptive link text.",
         },
         {
           code: "react-doctor(no-barrel-import)",
@@ -442,7 +442,7 @@ describe("agent-fix linter adapters", () => {
           message: "Import from a barrel file",
         },
         {
-          code: "sonarjs(not-a-rule)",
+          code: "github(not-a-rule)",
           filename: "src/a.ts",
           message: "unknown rule",
         },
@@ -475,11 +475,11 @@ describe("agent-fix linter adapters", () => {
     // the config is named there for `bun test` at the repo root to find them.
     const config = path.join(import.meta.dir, "..", "oxlint.config.ts");
 
-    const [todo, barrel, unknownRule, otherPlugin, jsdoc, tsdoc] =
+    const [link, barrel, unknownRule, otherPlugin, jsdoc, tsdoc] =
       getLinterAdapter("oxlint").fixAndCollect([], ["-c", config]);
 
-    expect(todo.help).toBe('Track uses of "TODO" tags');
-    expect(todo.url).toContain("sonarsource.github.io/rspec");
+    expect(link.help).toBe("disallow generic link text");
+    expect(link.url).toContain("github/eslint-plugin-github");
     expect(barrel.help).toContain("Import from the direct path");
     expect(barrel.url).toBeUndefined();
     expect(unknownRule.help).toBeUndefined();
@@ -501,15 +501,15 @@ describe("agent-fix linter adapters", () => {
       "ultracite-without-plugins"
     );
 
-    const todo = {
-      code: "sonarjs(todo-tag)",
-      message: 'Complete the task associated to this "TODO" comment.',
+    const link = {
+      code: "github(a11y-no-generic-link-text)",
+      message: "Use descriptive link text.",
     };
 
     const stdout = JSON.stringify({
       diagnostics: [
-        { ...todo, filename: path.join(elsewhere, "src", "a.ts") },
-        { ...todo, filename: "src/a.ts" },
+        { ...link, filename: path.join(elsewhere, "src", "a.ts") },
+        { ...link, filename: "src/a.ts" },
       ],
     });
 
@@ -528,7 +528,7 @@ describe("agent-fix linter adapters", () => {
       const [far, near] = getLinterAdapter("oxlint").fixAndCollect([], []);
 
       expect(far.help).toBeUndefined();
-      expect(near.help).toBe('Track uses of "TODO" tags');
+      expect(near.help).toBe("disallow generic link text");
 
       // `-c` makes Oxlint lint every file with that config.
       const [farNamed, nearNamed] = getLinterAdapter("oxlint").fixAndCollect(

@@ -59,7 +59,7 @@ This formats every file and applies the safe fixes. Commit it on its own, then a
 
 ## 4. Fix What's Left, or Migrate Progressively
 
-`npx ultracite check` now reports what's left. On a small project, fix it in one go, with your agent doing the work:
+`npx ultracite check` now reports what's left. If you use SonarJS, including through Ultracite's ESLint core preset, review those issues yourself. Otherwise, you can use [AI-powered fixing](/docs/usage#ai-powered-fixing) on a small project.
 
 ```bash title="Terminal"
 npx ultracite fix --claude
@@ -136,7 +136,7 @@ To keep a rule on for new files, turn it off only for the files that fail it tod
 Every week or two, pick a few overrides and remove them, one pull request each:
 
 1. Remove the override, or for ESLint, start with one rule's suppressions: fix that rule's problems, then run `npx ultracite check --prune-suppressions` to drop the entries that no longer match anything.
-2. Run `npx ultracite fix` to apply that rule's safe fixes, then `npx ultracite fix --claude` (or `--codex`) to have your agent fix the rest, one file at a time, each fix checked by re-running the linter.
+2. Run `npx ultracite fix` to apply that rule's safe fixes. Review the rest yourself or, if your config doesn't use SonarJS, run `npx ultracite fix --claude` or `--codex` to have your agent fix them one file at a time.
 3. Review and merge.
 
 Start with the rules that have autofixes, which clear in one run, and with the ones that catch bugs, such as [floating promises](/research/floating-promises) and unsafe [`any`](/research/type-escape-hatches), before style rules. Your agent can run a whole batch from a prompt like:

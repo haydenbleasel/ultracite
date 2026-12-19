@@ -154,8 +154,14 @@ program
   .description(
     "Run linter and fix files. Unknown options are passed to the underlying linter."
   )
-  .option("--claude", "Fix remaining issues with the Claude Code CLI")
-  .option("--codex", "Fix remaining issues with the Codex CLI")
+  .option(
+    "--claude",
+    "Fix remaining issues with the Claude Code CLI (disabled with SonarJS)"
+  )
+  .option(
+    "--codex",
+    "Fix remaining issues with the Codex CLI (disabled with SonarJS)"
+  )
   .option(
     "--hook",
     "Fix only the file an agent hook payload on stdin names (used by agent hooks)"

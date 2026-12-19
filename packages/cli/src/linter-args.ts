@@ -118,7 +118,7 @@ const hasExtension = (file: string, extensions: string[]): boolean => {
 const hasStyleExtension = (file: string): boolean =>
   hasExtension(file, styleExtensions);
 
-const isDirectory = (file: string): boolean => {
+export const isDirectory = (file: string): boolean => {
   try {
     return statSync(file).isDirectory();
   } catch {
@@ -243,6 +243,23 @@ export const eslintIgnoredFileArgs = (
     : [];
 
 export type FixAgent = "claude" | "codex";
+
+const CONFIG_FLAG_RE = /^(?:-c|--config)(?:=(?<path>.+))?$/u;
+
+/** The config the linter will use in place of its usual file lookup. */
+export const namedLinterConfig = (
+  passthrough: string[]
+): string | undefined => {
+  const flag = passthrough.findIndex((arg) => CONFIG_FLAG_RE.test(arg));
+
+  const named =
+    flag === -1
+      ? undefined
+      : (CONFIG_FLAG_RE.exec(passthrough[flag] ?? "")?.groups?.path ??
+        passthrough[flag + 1]);
+
+  return named ? path.resolve(named) : undefined;
+};
 
 // A Map, not a plain object: passthrough can contain arbitrary user tokens
 // (everything before a `--` separator), and an object lookup would resolve

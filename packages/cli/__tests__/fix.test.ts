@@ -18,6 +18,7 @@ import { fix, HOOK_FEEDBACK_EXIT_CODE } from "../src/commands/fix";
 import { resetBunCapabilityCache } from "../src/linters/bun";
 import { LinterExitError, STYLELINT_MISSING_MESSAGE } from "../src/run-command";
 import type { SpawnSyncOptions } from "../src/spawn-sync";
+import type { Linter } from "../src/utils";
 import { mockFileSystem, restoreFileSystemMock } from "./mock-fs";
 
 // mock.restore() does not undo mock.module(), and namespace imports are live
@@ -1202,13 +1203,17 @@ const oxlintReport = (entries: [file: string, code: string][]): string =>
 const mockAgentEnvironment = ({
   agentOk = true,
   agentOutputs = [],
+  configs = {},
   files = ["src/bad.ts"],
+  linter = "oxlint",
   oxlintOutputs,
 }: {
   agentOk?: boolean;
   /** The agent's final message on each run; empty once these run out. */
   agentOutputs?: string[];
+  configs?: Record<string, string>;
   files?: string[];
+  linter?: Linter;
   oxlintOutputs: string[];
 }) => {
   let collectCalls = 0;
@@ -1243,7 +1248,7 @@ const mockAgentEnvironment = ({
 
   mock.module("../src/spawn-sync", () => ({ spawnSync: mockSpawn }));
   mock.module("../src/utils", () => ({
-    detectLinter: mock(() => "oxlint"),
+    detectLinter: mock(() => linter),
   }));
   mock.module("../src/agent-fix/run-agent", () => ({
     AGENT_TIMEOUT_MS: 600_000,
@@ -1261,10 +1266,19 @@ const mockAgentEnvironment = ({
   }));
 
   // Verification checks the file still exists before re-linting it.
-  mockFileSystem(Object.fromEntries(files.map((file) => [file, ""])));
+  mockFileSystem({
+    ...Object.fromEntries(files.map((file) => [file, ""])),
+    ...configs,
+  });
 
   return { mockRunAgent, mockSpawn, outro };
 };
+
+const selectedJsPluginConfig = (
+  name: string
+) => `import { selectJsPlugins } from "ultracite/oxlint/js-plugins";
+const jsPlugins = selectJsPlugins(["${name}"]);
+export default { extends: [jsPlugins] };`;
 
 describe("fix with an agent", () => {
   afterEach(() => {
@@ -1644,6 +1658,171 @@ describe("fix with an agent", () => {
 
     expect(mockRunAgent).toHaveBeenCalledTimes(1);
     expect(biomeCalls).toBe(2);
+  });
+
+  const fullPreset = `import plugins from "ultracite/oxlint/js-plugins";
+export default { extends: [plugins] };`;
+
+  test.each(["claude", "codex"] as const)(
+    "refuses --%s before probing the agent or autofixing an ESLint core project",
+    async (agent) => {
+      const { mockSpawn } = mockAgentEnvironment({
+        configs: {
+          [path.resolve("eslint.config.mjs")]:
+            'import core from "ultracite/eslint/core"; export default [...core];',
+        },
+        linter: "eslint",
+        oxlintOutputs: [],
+      });
+
+      await expect(fix([], [], { agent })).rejects.toThrow(
+        /SonarJS.*Run `ultracite fix`/u
+      );
+      expect(mockSpawn).not.toHaveBeenCalled();
+    }
+  );
+
+  test.each([
+    ["oxlint", "oxlint.config.ts", fullPreset],
+    ["bun", "oxlint.config.ts", selectedJsPluginConfig("sonarjs")],
+    ["oxlint", ".oxlintrc.json", '{"jsPlugins":["eslint-plugin-sonarjs"]}'],
+    [
+      "eslint",
+      "eslint.config.cjs",
+      'const alias = require("eslint-plugin-sonarjs"); module.exports = [{ plugins: { alias } }];',
+    ],
+  ] as const)("blocks SonarJS on %s in %s", async (linter, file, source) => {
+    const { mockSpawn } = mockAgentEnvironment({
+      configs: { [path.resolve(file)]: source },
+      linter,
+      oxlintOutputs: [],
+    });
+
+    await expect(fix([], [], { agent: "codex" })).rejects.toThrow("SonarJS");
+    expect(mockSpawn).not.toHaveBeenCalled();
+  });
+
+  test("checks the Vite+ lint block for SonarJS", async () => {
+    const { mockSpawn } = mockAgentEnvironment({
+      configs: {
+        [path.resolve("package.json")]:
+          '{"devDependencies":{"vite-plus":"1.9.0"}}',
+        [path.resolve("vite.config.ts")]:
+          `import core from "ultracite/oxlint/core";
+import { selectJsPlugins } from "ultracite/oxlint/js-plugins";
+const jsPlugins = selectJsPlugins(["sonarjs"]);
+export default { lint: { extends: [core, jsPlugins] } };`,
+      },
+      oxlintOutputs: [],
+    });
+
+    await expect(fix([], [], { agent: "claude" })).rejects.toThrow("SonarJS");
+    expect(mockSpawn).not.toHaveBeenCalled();
+  });
+
+  test("follows a workspace's import of the root ESLint config", async () => {
+    const { mockSpawn } = mockAgentEnvironment({
+      configs: {
+        [path.resolve("eslint.config.mjs")]:
+          'import core from "ultracite/eslint/core"; export default [...core];',
+        [path.resolve("app/eslint.config.mjs")]:
+          'import root from "../eslint.config.mjs"; export default [...root];',
+      },
+      linter: "eslint",
+      oxlintOutputs: [],
+    });
+
+    await expect(fix(["app/main.ts"], [], { agent: "codex" })).rejects.toThrow(
+      "SonarJS"
+    );
+    expect(mockSpawn).not.toHaveBeenCalled();
+  });
+
+  test("checks ESLint plugins passed on the command line", async () => {
+    const { mockSpawn } = mockAgentEnvironment({
+      linter: "eslint",
+      oxlintOutputs: [],
+    });
+
+    await expect(
+      fix([], ["--plugin", "sonarjs"], { agent: "claude" })
+    ).rejects.toThrow("SonarJS");
+    expect(mockSpawn).not.toHaveBeenCalled();
+  });
+
+  test("checks nested targets and respects an explicit config in either direction", async () => {
+    const { mockSpawn } = mockAgentEnvironment({
+      configs: {
+        [path.resolve("oxlint.config.ts")]: "export default {};",
+        [path.resolve("src/oxlint.config.ts")]: fullPreset,
+      },
+      oxlintOutputs: ['{"diagnostics":[]}'],
+    });
+
+    const options = { agent: "codex" } as const;
+
+    await expect(fix(["src/bad.ts"], [], options)).rejects.toThrow("SonarJS");
+    await expect(
+      fix([], ["-c", "src/oxlint.config.ts"], options)
+    ).rejects.toThrow("SonarJS");
+    expect(mockSpawn).not.toHaveBeenCalled();
+
+    await fix(["src/bad.ts"], ["--config=oxlint.config.ts"], options);
+    expect(mockSpawn.mock.calls[0][0]).toBe("codex");
+  });
+
+  test("allows other JS plugins even when SonarJS is installed and mentioned in a comment", async () => {
+    const { mockRunAgent } = mockAgentEnvironment({
+      configs: {
+        [path.resolve("package.json")]:
+          '{"devDependencies":{"eslint-plugin-sonarjs":"4.2.3"}}',
+        [path.resolve("oxlint.config.ts")]:
+          `// "eslint-plugin-sonarjs"\n// selectJsPlugins(["sonarjs"])\n${selectedJsPluginConfig("github")}`,
+      },
+      oxlintOutputs: [oxlintDiagnostics, '{"diagnostics":[]}'],
+    });
+
+    await fix([], [], { agent: "claude" });
+    expect(mockRunAgent).toHaveBeenCalledTimes(1);
+  });
+
+  test("plain fix still runs when the config uses SonarJS", () => {
+    const { mockSpawn } = mockAgentEnvironment({
+      configs: { [path.resolve("oxlint.config.ts")]: fullPreset },
+      oxlintOutputs: [],
+    });
+
+    fix([]);
+    expect(mockSpawn.mock.calls.map(([cmd]) => cmd)).toEqual([
+      "oxlint",
+      "oxfmt",
+    ]);
+  });
+
+  test("stops the entire batch if a dynamic config reports SonarJS on a later file", async () => {
+    const { mockRunAgent } = mockAgentEnvironment({
+      oxlintOutputs: [
+        oxlintReport([
+          ["src/a.ts", "eslint(no-eval)"],
+          ["src/b.ts", "sonarjs(todo-tag)"],
+        ]),
+      ],
+    });
+
+    await expect(fix([], [], { agent: "codex" })).rejects.toThrow("SonarJS");
+    expect(mockRunAgent).not.toHaveBeenCalled();
+  });
+
+  test("stops before a retry when verification first reports SonarJS", async () => {
+    const { mockRunAgent } = mockAgentEnvironment({
+      oxlintOutputs: [
+        oxlintDiagnostics,
+        oxlintReport([["src/bad.ts", "sonarjs/todo-tag"]]),
+      ],
+    });
+
+    await expect(fix([], [], { agent: "claude" })).rejects.toThrow("SonarJS");
+    expect(mockRunAgent).toHaveBeenCalledTimes(1);
   });
 });
 
