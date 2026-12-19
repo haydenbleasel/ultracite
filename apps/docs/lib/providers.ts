@@ -4,9 +4,9 @@
 
 export type ProviderId = "eslint" | "biome" | "bun" | "oxlint";
 
-// Everything with a card on /providers. Beside the providers above, that is
-// Vite+, which runs Oxlint and Oxfmt from vite.config.ts and so has no config
-// files of its own below.
+// Everything `init --linter` sets up, each with a card on /providers. Beside
+// the providers above, that is Vite+, which runs Oxlint and Oxfmt from the
+// project's vite.config.ts.
 export type ToolchainId = ProviderId | "vite-plus";
 
 export interface ConfigFile {
@@ -18,6 +18,12 @@ export interface ConfigFile {
 export interface Provider {
   configFiles: ConfigFile[];
   id: ProviderId;
+  name: string;
+}
+
+export interface Toolchain {
+  configFiles: ConfigFile[];
+  id: ToolchainId;
   name: string;
 }
 
@@ -138,3 +144,38 @@ export default { ...config };`,
     name: "Oxlint + Oxfmt",
   },
 ];
+
+// Vite+ has no config files of its own: init merges the presets into the
+// vite.config.ts the project already has (linters/vite-plus.ts). This is
+// what it makes of an empty `defineConfig({})`, with the presets on one line,
+// which is how init writes a list this short.
+const vitePlus: Toolchain = {
+  configFiles: [
+    {
+      code: (presets: string[]) => `import ultraciteFmt from "ultracite/oxfmt";
+${presets
+  .toSorted()
+  .map((preset) => `import ${preset} from "ultracite/oxlint/${preset}";`)
+  .join("\n")}
+import { defineConfig } from "vite-plus";
+
+export default defineConfig({
+  lint: {
+    env: core.env,
+    extends: [${presets.join(", ")}],
+    ignorePatterns: core.ignorePatterns,
+  },
+  fmt: {
+    ...ultraciteFmt,
+  },
+});`,
+      lang: "typescript",
+      name: "vite.config.ts",
+    },
+  ],
+  id: "vite-plus",
+  name: "Vite+",
+};
+
+// The providers and Vite+: the tabs of the homepage's setup section.
+export const toolchains: Toolchain[] = [...providers, vitePlus];
