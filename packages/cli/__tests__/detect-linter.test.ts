@@ -200,4 +200,300 @@ describe("detectLinter (real implementation)", () => {
       restoreFileSystemMock();
     }
   });
+
+  // The Bun provider writes the Oxlint provider's files; only the import of
+  // defineConfig tells them apart.
+  test("detects Bun from an oxlint config that imports ultracite/bun", async () => {
+    const { detectLinter } = await loadRealUtils();
+    mockFileSystem({
+      [path.join(cwd, "oxlint.config.ts")]:
+        `import { defineConfig } from "ultracite/bun";
+import core from "ultracite/oxlint/core";
+
+export default defineConfig({ extends: [core] });
+`,
+    });
+
+    try {
+      expect(detectLinter()).toBe("bun");
+    } finally {
+      restoreFileSystemMock();
+    }
+  });
+
+  test("detects Oxlint from an oxlint config that imports oxlint", async () => {
+    const { detectLinter } = await loadRealUtils();
+    mockFileSystem({
+      [path.join(cwd, "oxlint.config.mts")]:
+        `import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+
+export default defineConfig({ extends: [core] });
+`,
+    });
+
+    try {
+      expect(detectLinter()).toBe("oxlint");
+    } finally {
+      restoreFileSystemMock();
+    }
+  });
+
+  // A config switched by hand often keeps the other import, commented out.
+  test.each([
+    ["after //", '// import { defineConfig } from "ultracite/bun";'],
+    [
+      "after an indented //",
+      '  // import { defineConfig } from "ultracite/bun";',
+    ],
+    [
+      "in a one-line block comment",
+      '/* import { defineConfig } from "ultracite/bun"; */',
+    ],
+    [
+      "in a starred block comment",
+      '/**\n * import { defineConfig } from "ultracite/bun";\n */',
+    ],
+    [
+      "over several commented lines",
+      '// import {\n//   defineConfig,\n// } from "ultracite/bun";',
+    ],
+    [
+      "in a block comment without stars",
+      '/*\nimport { defineConfig } from "ultracite/bun";\n*/',
+    ],
+    [
+      "in a block comment that opens after code",
+      'const docs = "https://bun.com/docs/lint"; /*\nimport { defineConfig } from "ultracite/bun";\n*/',
+    ],
+    // The words of an import inside a string import nothing.
+    ["written out in a string", "const example = 'from \"ultracite/bun\"';"],
+    [
+      "written out in a string with escaped quotes",
+      String.raw`const example = "import { defineConfig } from \"ultracite/bun\";";`,
+    ],
+    [
+      "written out in a template literal",
+      'const example = `import { defineConfig } from "ultracite/bun";`;',
+    ],
+    [
+      "as the value of a `from` key",
+      'const example = { from: "ultracite/bun" };',
+    ],
+    // A template literal is never a module name: this calls a function.
+    [
+      "in a template a `from` function tags",
+      "const example = from`ultracite/bun`;",
+    ],
+    // A type is gone by the time the config runs, so it says nothing about
+    // whose defineConfig the config calls.
+    [
+      "that only brings in a type",
+      'import type { defineConfig as BunDefineConfig } from "ultracite/bun";',
+    ],
+    [
+      "of the module's types",
+      'import type * as BunTypes from "ultracite/bun";',
+    ],
+    ["of a default type", 'import type Bun from "ultracite/bun";'],
+    [
+      "of a type, with a comment in it",
+      'import type /* Bun\'s */ { defineConfig as D } from "ultracite/bun";',
+    ],
+    [
+      "that re-exports a type",
+      'export type { defineConfig as BunDefineConfig } from "ultracite/bun";',
+    ],
+    ["that re-exports its types", 'export type * from "ultracite/bun";'],
+  ])(
+    "doesn't take a Bun import %s for a Bun config",
+    async (_name, comment) => {
+      const { detectLinter, isBunConfig } = await loadRealUtils();
+      const configPath = path.join(cwd, "oxlint.config.ts");
+
+      mockFileSystem({
+        [configPath]: `${comment}
+import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+
+export default defineConfig({ extends: [core] });
+`,
+      });
+
+      try {
+        expect(isBunConfig(configPath)).toBe(false);
+        expect(detectLinter()).toBe("oxlint");
+      } finally {
+        restoreFileSystemMock();
+      }
+    }
+  );
+
+  test.each([
+    ["on one line", 'import { defineConfig } from "ultracite/bun";'],
+    ["with single quotes", "import { defineConfig } from 'ultracite/bun';"],
+    [
+      "over several lines",
+      'import {\n  defineConfig,\n} from "ultracite/bun";',
+    ],
+    [
+      "with CRLF line endings",
+      'import {\r\n  defineConfig,\r\n} from "ultracite/bun";\r\n',
+    ],
+    [
+      "under another name",
+      'import { defineConfig as dc } from "ultracite/bun";',
+    ],
+    [
+      "with a comment after it",
+      'import { defineConfig } from "ultracite/bun"; // not from "oxlint"',
+    ],
+    [
+      "with a comment inside it",
+      'import { defineConfig /* Bun\'s */ } from "ultracite/bun";',
+    ],
+    [
+      "after a closed comment on its line",
+      '/* Bun */ import { defineConfig } from "ultracite/bun";',
+    ],
+    [
+      "below the Oxlint import it replaced",
+      '// import { defineConfig } from "oxlint";\nimport { defineConfig } from "ultracite/bun";',
+    ],
+    [
+      "after another statement on its line",
+      'import core from "ultracite/oxlint/core"; import { defineConfig } from "ultracite/bun";',
+    ],
+    // The `//` and `/*` are inside strings, so no comment hides the import.
+    [
+      "after a URL in a string",
+      'const docs = "https://bun.com/docs/lint"; import { defineConfig } from "ultracite/bun";',
+    ],
+    [
+      "below a glob in a string",
+      "const files = ['src/**/*.ts'];\nimport { defineConfig } from \"ultracite/bun\";",
+    ],
+    [
+      "below a template literal with a comment opener in it",
+      'const note = `a /* b`;\nimport { defineConfig } from "ultracite/bun";',
+    ],
+    [
+      "below an apostrophe in a comment",
+      '// Bun\'s config\nimport { defineConfig } from "ultracite/bun";',
+    ],
+    [
+      "below a string left open on its line",
+      'const broken = "oops;\nimport { defineConfig } from "ultracite/bun";',
+    ],
+    // A lone carriage return and the two Unicode separators end a line, and
+    // with it a `//` comment, as much as a line feed does.
+    [
+      "below a comment a lone carriage return ends",
+      '// note\rimport { defineConfig } from "ultracite/bun";',
+    ],
+    [
+      "below a comment a line separator ends",
+      '// note\u2028import { defineConfig } from "ultracite/bun";',
+    ],
+    [
+      "below a comment a paragraph separator ends",
+      '// note\u2029import { defineConfig } from "ultracite/bun";',
+    ],
+    [
+      "with a comment before the module name",
+      'import { defineConfig } from /* Bun */ "ultracite/bun";',
+    ],
+    // `type` is the name of a value here, not the keyword.
+    [
+      "of a value named type",
+      'import type, { defineConfig } from "ultracite/bun";',
+    ],
+    ["of nothing but a value named type", 'import type from "ultracite/bun";'],
+    // The type is beside a value the config runs.
+    [
+      "beside a type from Oxlint",
+      'import type { OxlintConfig } from "oxlint";\nimport { defineConfig } from "ultracite/bun";',
+    ],
+    [
+      "with a type among its names",
+      'import { defineConfig, type defineConfig as D } from "ultracite/bun";',
+    ],
+  ])("takes a Bun import %s for a Bun config", async (_name, source) => {
+    const { detectLinter, isBunConfig } = await loadRealUtils();
+    const configPath = path.join(cwd, "oxlint.config.ts");
+
+    mockFileSystem({
+      [configPath]: `${source}\n\nexport default defineConfig({});\n`,
+    });
+
+    try {
+      expect(isBunConfig(configPath)).toBe(true);
+      expect(detectLinter()).toBe("bun");
+    } finally {
+      restoreFileSystemMock();
+    }
+  });
+
+  test("a config that can't be read isn't a Bun config", async () => {
+    const { isBunConfig } = await loadRealUtils();
+
+    mockFileSystem({});
+
+    try {
+      expect(isBunConfig(path.join(cwd, "oxlint.config.ts"))).toBe(false);
+    } finally {
+      restoreFileSystemMock();
+    }
+  });
+
+  test.each([
+    ['import { defineConfig } from "oxfmt";\n', true],
+    [
+      'import {\n  defineConfig,\n  type FormatOptions,\n} from "oxfmt";\n',
+      true,
+    ],
+    [
+      '// import { defineConfig } from "oxfmt";\nimport { defineConfig } from "ultracite/bun";\n',
+      false,
+    ],
+    [
+      'import ultracite from "ultracite/oxfmt";\n\nexport default { ...ultracite };\n',
+      false,
+    ],
+    [
+      '/*\nimport { defineConfig } from "oxfmt";\n*/\nexport default {};\n',
+      false,
+    ],
+    [
+      "const example = 'import { format } from \"oxfmt\";';\nexport default {};\n",
+      false,
+    ],
+    ['{ "semi": false }\n', false],
+  ])("importsOxfmt(%j) is %s", async (source, expected) => {
+    const { importsOxfmt } = await loadRealUtils();
+    const configPath = path.join(cwd, "oxfmt.config.ts");
+
+    mockFileSystem({ [configPath]: source });
+
+    try {
+      expect(importsOxfmt(configPath)).toBe(expected);
+    } finally {
+      restoreFileSystemMock();
+    }
+  });
+
+  // bunfig.toml configures Bun's installer and test runner too, so it never
+  // says which linter a project uses.
+  test("doesn't take a bunfig.toml for a linter config", async () => {
+    const { detectLinter } = await loadRealUtils();
+    mockFileSystem({
+      [path.join(cwd, "bunfig.toml")]: "[lint]\n[fmt]\n",
+    });
+
+    try {
+      expect(detectLinter()).toBeNull();
+    } finally {
+      restoreFileSystemMock();
+    }
+  });
 });

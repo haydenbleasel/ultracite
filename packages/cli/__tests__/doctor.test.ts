@@ -10,6 +10,7 @@ import type { DiagnosticCheck } from "../src/commands/doctor";
 import {
   eslintCoreDevDependencies,
   eslintFrameworkDevDependencies,
+  MIN_BUN_VERSION,
   toolchainPeerRanges,
 } from "../src/dependencies";
 import type { SpawnSyncOptions } from "../src/spawn-sync";
@@ -24,6 +25,7 @@ mock.module("../src/spawn-sync", () => ({
 const ULTRACITE_PACKAGE_JSON = JSON.stringify({
   exports: {
     "./biome/*": "./config/biome/*/biome.jsonc",
+    "./bun": { default: "./config/bun/index.mjs" },
     "./eslint/*": "./config/eslint/*/eslint.config.mjs",
     "./oxlint/*": { default: "./config/oxlint/*/index.mjs" },
   },
@@ -2003,5 +2005,394 @@ describe("doctor on a Vite+ setup", () => {
 
     expect(toolchain).toMatchObject({ status: "fail" });
     expect(toolchain?.message).toContain("oxlint 1.0.0");
+  });
+});
+
+// A Bun project: `files` maps the project files that exist (relative to the
+// project root) to their contents, `bunLint` is whether the Bun on PATH has
+// `bun lint`, and `bunVersion` what it says its version is. node_modules holds
+// ultracite and `installed`.
+const mockBunProject = ({
+  bunLint = true,
+  files,
+  installed = {},
+  bunVersion = bunLint ? "1.4.4-canary.1" : "1.4.4",
+}: {
+  bunLint?: boolean;
+  files: Record<string, string>;
+  installed?: Record<string, string>;
+  bunVersion?: string;
+}) => {
+  mock.module("../src/spawn-sync", () => ({
+    spawnSync: mock((_cmd: string, args: string[], _opts: SpawnSyncOptions) => {
+      if (args[0] === "--version") {
+        return { status: 0, stdout: `${bunVersion}\n` };
+      }
+
+      // Bun 1.4.4 has `bun fmt` but no `bun lint`.
+      if (args[0] === "--help") {
+        return {
+          status: 0,
+          stdout: bunLint
+            ? "Commands:\n  lint     Lint JavaScript and TypeScript\n  fmt      Format"
+            : "Commands:\n  fmt      Format",
+        };
+      }
+
+      return bunLint
+        ? {
+            status: 0,
+            stdout:
+              "Usage: bun lint [flags]\n      --no-script  Run the linter even if the project has a lint script",
+          }
+        : { status: 1, stderr: 'error: Script not found "lint"' };
+    }),
+  }));
+
+  const projectFile = (path: string): string | undefined => {
+    const p = toPosixPath(path);
+
+    const name = Object.keys(files).find(
+      (file) => p === toPosixPath(nodePath.join(process.cwd(), file))
+    );
+
+    return name === undefined ? undefined : files[name];
+  };
+
+  const installedManifest = (path: string): string | undefined => {
+    const p = toPosixPath(path);
+
+    for (const [name, version] of Object.entries(installed)) {
+      if (p.endsWith(`node_modules/${name}/package.json`)) {
+        return JSON.stringify({ name, version });
+      }
+    }
+
+    return p.endsWith("node_modules/ultracite/package.json")
+      ? ULTRACITE_PACKAGE_JSON
+      : undefined;
+  };
+
+  // The installed ultracite has every file its exports point at.
+  const exists = (path: string): boolean =>
+    projectFile(path) !== undefined ||
+    installedManifest(path) !== undefined ||
+    toPosixPath(path).includes("node_modules/ultracite/");
+
+  mock.module("node:fs", () => ({
+    accessSync: mock((path: string) => {
+      if (!exists(path)) {
+        throw new Error("ENOENT");
+      }
+    }),
+    existsSync: mock(exists),
+    readFileSync: mock((path: string) => {
+      const contents = projectFile(path) ?? installedManifest(path);
+
+      if (contents === undefined) {
+        throw new Error("ENOENT");
+      }
+
+      return contents;
+    }),
+  }));
+};
+
+const bunOxlintConfig = `import { defineConfig } from "ultracite/bun";
+import core from "ultracite/oxlint/core";
+
+export default defineConfig({
+  env: core.env,
+  extends: [core],
+  ignorePatterns: core.ignorePatterns,
+});
+`;
+
+const bunOxfmtConfig = `import { defineConfig } from "ultracite/bun";
+import ultracite from "ultracite/oxfmt";
+
+export default defineConfig({ ...ultracite });
+`;
+
+const bunProjectFiles = {
+  "oxfmt.config.ts": bunOxfmtConfig,
+  "oxlint.config.ts": bunOxlintConfig,
+  "package.json": JSON.stringify({
+    devDependencies: { ultracite: "1.0.0" },
+    scripts: { check: "ultracite check" },
+    type: "module",
+  }),
+};
+
+const checkNamed = (name: string) =>
+  runDiagnostics("bun").find((check) => check.name === name);
+
+describe("doctor for Bun", () => {
+  test("passes a Bun project set up by init", () => {
+    mockBunProject({ files: bunProjectFiles });
+
+    const checks = runDiagnostics("bun");
+
+    expect(checks.filter((check) => check.status !== "pass")).toEqual([]);
+    expect(checks.map((check) => check.name)).toEqual([
+      "Bun installation",
+      "Oxlint configuration",
+      "Oxlint environment",
+      "oxfmt configuration",
+      "Bun formatter configuration",
+      "Ultracite dependency",
+      "Conflicting tools",
+    ]);
+  });
+
+  // `bun lint` doesn't carry `env` through `extends` any more than Oxlint
+  // does: without it, on Bun 1.5.0, `no-implied-eval` and `no-eval` report
+  // nothing for a string timer and `window.eval`.
+  test("warns about a Bun config that extends core without env", () => {
+    mockBunProject({
+      files: {
+        ...bunProjectFiles,
+        "oxlint.config.ts": bunOxlintConfig.replace("  env: core.env,\n", ""),
+      },
+    });
+
+    const check = checkNamed("Oxlint environment");
+
+    expect(check?.status).toBe("warn");
+    expect(check?.message).toContain(
+      "sets no `env` of its own, which `bun lint` doesn't inherit through `extends`"
+    );
+    expect(check?.message).toContain("Run `ultracite upgrade`");
+  });
+
+  test("fails a Bun without bun lint", () => {
+    mockBunProject({ bunLint: false, files: bunProjectFiles });
+
+    expect(checkNamed("Bun installation")).toMatchObject({
+      message: expect.stringContaining(
+        "Bun 1.4.4 is too old for the Bun provider"
+      ),
+      status: "fail",
+    });
+  });
+
+  // Bun 1.4.5 was cut from 1.4.4 with a few fixes picked onto it, and has no
+  // bun lint, so a version at the minimum doesn't prove the linter is there.
+  test("fails a Bun at the minimum without bun lint without calling it too old", () => {
+    mockBunProject({
+      bunLint: false,
+      bunVersion: MIN_BUN_VERSION,
+      files: bunProjectFiles,
+    });
+
+    const check = checkNamed("Bun installation");
+
+    expect(check?.status).toBe("fail");
+    expect(check?.message).toContain(
+      `Bun ${MIN_BUN_VERSION} has no \`bun lint\` with the \`--no-script\` flag`
+    );
+    expect(check?.message).not.toContain("too old");
+  });
+
+  // Measured on Bun 1.5.0: `bun lint` and `bun fmt` load a .ts config with ES
+  // module syntax whatever "type" package.json sets. Node doesn't, so the
+  // Oxlint provider fails this check, and here it is a warning for the tools
+  // an editor extension starts.
+  test("warns, rather than fails, about .ts configs in a CommonJS package", () => {
+    mockBunProject({
+      files: {
+        ...bunProjectFiles,
+        "package.json": JSON.stringify({
+          devDependencies: { ultracite: "1.0.0" },
+          scripts: { check: "ultracite check" },
+          type: "commonjs",
+        }),
+      },
+    });
+
+    expect(checkNamed("Oxlint configuration")).toEqual({
+      message:
+        'oxlint.config.ts loads in `bun lint`, but not in the oxlint an editor extension runs, because package.json sets "type": "commonjs" — run `ultracite init` to rename it to oxlint.config.mts',
+      name: "Oxlint configuration",
+      status: "warn",
+    });
+    expect(checkNamed("oxfmt configuration")).toEqual({
+      message:
+        'oxfmt.config.ts loads in `bun fmt`, but not in the oxfmt an editor extension runs, because package.json sets "type": "commonjs" — run `ultracite init` to rename it to oxfmt.config.mts',
+      name: "oxfmt configuration",
+      status: "warn",
+    });
+    // The config loads, so what it declares is still checked.
+    expect(checkNamed("Oxlint environment")?.status).toBe("pass");
+  });
+
+  // Measured on Bun 1.5.0: `bun fmt` loads this config with no oxfmt in
+  // node_modules, and tsc reports TS2307 for the import.
+  test("warns when the oxfmt config only type checks with oxfmt installed", () => {
+    mockBunProject({
+      files: {
+        ...bunProjectFiles,
+        "oxfmt.config.ts": bunOxfmtConfig.replace("ultracite/bun", "oxfmt"),
+      },
+    });
+
+    expect(checkNamed("Bun formatter configuration")).toEqual({
+      message:
+        "oxfmt.config.ts imports from oxfmt instead of ultracite/bun. `bun fmt` loads it, but it only type checks with oxfmt installed — run `ultracite init` to update it",
+      name: "Bun formatter configuration",
+      status: "warn",
+    });
+  });
+
+  // init keeps what else a config imports from oxfmt when it moves
+  // defineConfig to ultracite/bun, and a Bun project has no oxfmt unless it
+  // was installed for an editor.
+  const bunOxfmtConfigWithType = `import type { FormatOptions } from "oxfmt";
+${bunOxfmtConfig}`;
+
+  test("warns about an import kept from an oxfmt that isn't installed", () => {
+    mockBunProject({
+      files: { ...bunProjectFiles, "oxfmt.config.ts": bunOxfmtConfigWithType },
+    });
+
+    expect(checkNamed("Bun formatter configuration")).toEqual({
+      message:
+        "oxfmt.config.ts imports defineConfig from ultracite/bun and something else from oxfmt, which isn't installed. `bun fmt` loads it, but it only type checks with oxfmt installed — install oxfmt, or take that import out",
+      name: "Bun formatter configuration",
+      status: "warn",
+    });
+  });
+
+  test("passes an import kept from an oxfmt that is installed", () => {
+    mockBunProject({
+      files: { ...bunProjectFiles, "oxfmt.config.ts": bunOxfmtConfigWithType },
+      installed: { oxfmt: "0.82.0" },
+    });
+
+    expect(checkNamed("Bun formatter configuration")).toEqual({
+      message: "oxfmt.config.ts imports defineConfig from ultracite/bun",
+      name: "Bun formatter configuration",
+      status: "pass",
+    });
+  });
+
+  // A workspace that inherits the root's formatter config: the import is
+  // resolved from the root, where the config is, whatever the workspace has
+  // installed for itself.
+  test.each([
+    ["only the workspace has", "node_modules/oxfmt/package.json", "warn"],
+    ["the root has", "../node_modules/oxfmt/package.json", "pass"],
+  ] as const)(
+    "resolves a kept oxfmt import from the config's folder when %s oxfmt",
+    (_name, oxfmtManifest, status) => {
+      const { "oxfmt.config.ts": _generated, ...rest } = bunProjectFiles;
+
+      mockBunProject({
+        files: {
+          ...rest,
+          "../oxfmt.config.ts": bunOxfmtConfigWithType,
+          [oxfmtManifest]: '{ "name": "oxfmt", "version": "0.82.0" }',
+        },
+      });
+
+      expect(checkNamed("Bun formatter configuration")?.status).toBe(status);
+    }
+  );
+
+  // None imports from oxfmt, so none has an import the type checker can't
+  // resolve. The second takes Ultracite's preset, which does import oxfmt,
+  // and `bun fmt` loads it all the same. Whether a config has the preset is
+  // the oxfmt configuration check's to say.
+  test.each([
+    [".oxfmtrc.json", "{}"],
+    [
+      "oxfmt.config.ts",
+      'import ultracite from "ultracite/oxfmt";\n\nexport default { ...ultracite };\n',
+    ],
+    [
+      "oxfmt.config.ts",
+      '// import { defineConfig } from "oxfmt";\nexport default { semi: false };\n',
+    ],
+  ])(
+    "has nothing to say about an %s without an oxfmt import",
+    (fileName, contents) => {
+      const { "oxfmt.config.ts": _generated, ...rest } = bunProjectFiles;
+
+      mockBunProject({ files: { ...rest, [fileName]: contents } });
+
+      const names = runDiagnostics("bun").map((check) => check.name);
+
+      expect(names).toContain("oxfmt configuration");
+      expect(names).not.toContain("Bun formatter configuration");
+    }
+  );
+
+  test("warns about bunfig.toml settings the editors don't see", () => {
+    mockBunProject({
+      files: {
+        ...bunProjectFiles,
+        "bunfig.toml":
+          '[install]\nexact = true\n\n[lint.rules]\n"no-console" = "off"\n\n[fmt]\nsemi = false\n',
+      },
+    });
+
+    expect(checkNamed("bunfig.toml")).toMatchObject({
+      message: expect.stringContaining("[lint] and [fmt]"),
+      status: "warn",
+    });
+  });
+
+  test("warns about a lint script that bun lint would run instead", () => {
+    mockBunProject({
+      files: {
+        ...bunProjectFiles,
+        "package.json": JSON.stringify({
+          devDependencies: { ultracite: "1.0.0" },
+          scripts: { fmt: "bun fmt", lint: "next lint" },
+        }),
+      },
+    });
+
+    expect(checkNamed("Bun scripts")).toMatchObject({
+      message: expect.stringContaining(
+        '`bun lint` runs the package.json "lint" script (`next lint`) instead'
+      ),
+      status: "warn",
+    });
+  });
+
+  test("checks the oxlint and oxfmt the editors use only when installed", () => {
+    mockBunProject({
+      files: bunProjectFiles,
+      installed: { oxlint: "1.85.0" },
+    });
+
+    expect(checkNamed("oxlint version")).toMatchObject({ status: "fail" });
+    expect(checkNamed("oxfmt version")).toBeUndefined();
+  });
+
+  // Bun loads the config's JS plugins from node_modules like Oxlint does.
+  test("checks the JS plugins the Bun config loads", () => {
+    mockBunProject({
+      files: {
+        ...bunProjectFiles,
+        "oxlint.config.ts": bunOxlintConfig.replace(
+          'import core from "ultracite/oxlint/core";',
+          [
+            'import core from "ultracite/oxlint/core";',
+            'import { selectJsPlugins } from "ultracite/oxlint/js-plugins";',
+            'const jsPlugins = selectJsPlugins(["react-doctor"]);',
+          ].join("\n")
+        ),
+      },
+      installed: { "oxlint-plugin-react-doctor": "0.9.18" },
+    });
+
+    expect(checkNamed("oxlint-plugin-react-doctor version")).toMatchObject({
+      message: expect.stringContaining(
+        "oxlint-plugin-react-doctor 0.9.18 is older"
+      ),
+      status: "fail",
+    });
   });
 });

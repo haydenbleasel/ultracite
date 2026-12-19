@@ -1,6 +1,8 @@
 import { readFile, rm } from "node:fs/promises";
+import path from "node:path";
 
 import { log } from "@clack/prompts";
+import fastGlob from "fast-glob";
 import { stripComments } from "jsonc-parser";
 import { z } from "zod";
 
@@ -15,17 +17,27 @@ import {
 } from "../utils";
 import { pathToRoot, readWorkspacePackageJson } from "../workspace-frameworks";
 import type { WorkspaceFrameworks } from "../workspace-frameworks";
+import { BUN_CONFIG_MODULE } from "./bun";
 import {
   arrayEntries,
   identifierName,
   parseConfigModule,
+  readModuleImports,
+  readModuleSpecifiers,
   readModuleStrings,
   renderEntries,
   renderImport,
   renderJsonProperty,
+  renderNamespaceImport,
   renderJsonValue,
 } from "./config-module";
-import type { ConfigEntry, ConfigModule, RenderedEntry } from "./config-module";
+import type {
+  ConfigEntry,
+  ConfigModule,
+  ImportSpecifierText,
+  ModuleImport,
+  RenderedEntry,
+} from "./config-module";
 
 // Written as .ts in an ES module package and .mts otherwise; an existing
 // config keeps its name (see resolveEsmConfigPath).
@@ -93,9 +105,14 @@ const fullPresetJsPlugins = [
 ] as const satisfies readonly OxlintSelectableJsPlugin[];
 
 interface OxlintOptions {
+  /** Write the config for the Bun provider (see config/bun/index.mjs). */
+  bun?: boolean;
   frameworks?: (typeof options.frameworks)[number][];
   jsPlugins?: OxlintJsPlugin[];
-  /** Run the type-aware rules (needs oxlint-tsgolint installed). */
+  /**
+   * Run the type-aware rules (Oxlint needs oxlint-tsgolint installed; Bun
+   * gets types from `bun check`).
+   */
   typeAware?: boolean;
 }
 
@@ -270,6 +287,12 @@ type OxlintProperty = RenderedEntry & { key: string | null };
 // the regenerated file as written.
 interface OxlintExtras {
   danglingComments: string[];
+  // The other names the config has for its provider's defineConfig, which the
+  // code init carries over may call: a second name for it (`defineConfig as
+  // dc`), and the module it comes from as a whole (`import * as ox`). They
+  // follow the provider, as defineConfig does.
+  defineConfigAliases: string[];
+  defineConfigNamespaces: string[];
   extendsEntries: UserExtends;
   imports: string[];
   overrides: Partial<Record<OverridableProperty, PropertyOverride>>;
@@ -294,6 +317,8 @@ interface OxlintExtras {
 
 const emptyExtras = (): OxlintExtras => ({
   danglingComments: [],
+  defineConfigAliases: [],
+  defineConfigNamespaces: [],
   extendsEntries: {
     after: new Map(),
     leading: [],
@@ -652,11 +677,42 @@ ${renderEntries(properties, extras.danglingComments)}`,
   };
 };
 
+// A Bun config imports defineConfig from ultracite/bun, so it loads (and
+// type checks) without oxlint installed. Anything else the project imports
+// from oxlint stays on its own import. `defineConfig` is the specifiers that
+// name it: `defineConfig` itself and any `defineConfig as other`. `namespaces`
+// are the names bound to the module as a whole, which defineConfig is the one
+// thing to read from.
+const renderDefineConfigImports = (
+  bun: boolean,
+  oxlintSpecifiers: string[] = [],
+  defineConfig: string[] = ["defineConfig"],
+  namespaces: string[] = []
+): string[] => {
+  const namespaceImports = namespaces.map((local) =>
+    renderNamespaceImport(bun ? BUN_CONFIG_MODULE : "oxlint", local)
+  );
+
+  if (!bun) {
+    return [
+      renderImport("oxlint", [...defineConfig, ...oxlintSpecifiers]),
+      ...namespaceImports,
+    ];
+  }
+
+  return [
+    oxlintSpecifiers.length > 0 ? renderImport("oxlint", oxlintSpecifiers) : "",
+    renderImport(BUN_CONFIG_MODULE, defineConfig),
+    ...namespaceImports,
+  ];
+};
+
 const generateConfigContent = (
   extendsList: string[],
   jsPlugins: OxlintJsPlugin[] = [],
   extras: OxlintExtras = emptyExtras(),
   typeAware = false,
+  bun = false,
   bindings?: PresetBindings
 ) => {
   const { body, selection, presetImports } = renderOxlintConfig(
@@ -668,12 +724,23 @@ const generateConfigContent = (
   );
 
   const imports = [
-    renderImport("oxlint", ["defineConfig", ...extras.oxlintSpecifiers]),
+    ...renderDefineConfigImports(
+      bun,
+      extras.oxlintSpecifiers,
+      ["defineConfig", ...extras.defineConfigAliases],
+      // One the config only called for its default export has nothing left
+      // to read it, now that the export calls defineConfig.
+      extras.defineConfigNamespaces.filter((local) =>
+        extras.usedNames.has(local)
+      )
+    ),
     ...presetImports.map(({ defaultLocal, named, source }) =>
       renderImport(source, named, defaultLocal)
     ),
     ...extras.imports,
-  ].join("\n");
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   const statements = extras.statements.join("\n\n");
 
@@ -908,28 +975,53 @@ const readExistingConfig = (
   for (const moduleImport of config.imports) {
     const preset = toUltracitePreset(moduleImport.source);
 
+    // The import of the provider's defineConfig, regenerated for whichever
+    // provider init is writing for. The other names it gives defineConfig go
+    // there too. Anything else it takes from oxlint is the project's, and
+    // stays an import from oxlint.
     if (
-      moduleImport.typeOnly ||
-      (!preset && moduleImport.source !== "oxlint")
+      !moduleImport.typeOnly &&
+      (moduleImport.source === BUN_CONFIG_MODULE ||
+        moduleImport.source === "oxlint")
     ) {
+      const named = moduleImport.namedSpecifiers.filter(
+        (specifier) => specifier.local !== "defineConfig"
+      );
+
+      // ultracite/bun exports defineConfig and nothing else.
+      const aliases = named.filter(
+        (specifier) =>
+          moduleImport.source === BUN_CONFIG_MODULE ||
+          specifier.imported === "defineConfig"
+      );
+
+      extras.defineConfigAliases.push(
+        ...aliases.map((specifier) => specifier.text)
+      );
+      extras.oxlintSpecifiers.push(
+        ...named
+          .filter((specifier) => !aliases.includes(specifier))
+          .map((specifier) => specifier.text)
+      );
+
+      if (moduleImport.namespaceLocal) {
+        extras.defineConfigNamespaces.push(moduleImport.namespaceLocal);
+      }
+
+      reserve(
+        moduleImport.namespaceLocal,
+        ...named.map((specifier) => specifier.local)
+      );
+      continue;
+    }
+
+    if (moduleImport.typeOnly || !preset) {
       extras.imports.push(moduleImport.text);
       reserve(
         moduleImport.defaultLocal,
         moduleImport.namespaceLocal,
         ...moduleImport.namedSpecifiers.map((specifier) => specifier.local)
       );
-      continue;
-    }
-
-    if (moduleImport.source === "oxlint") {
-      const oxlintSpecifiers = moduleImport.namedSpecifiers.filter(
-        (specifier) => specifier.local !== "defineConfig"
-      );
-
-      extras.oxlintSpecifiers.push(
-        ...oxlintSpecifiers.map((specifier) => specifier.text)
-      );
-      reserve(...oxlintSpecifiers.map((specifier) => specifier.local));
       continue;
     }
 
@@ -1826,7 +1918,8 @@ const readInheritedProperties = (
 const generateWorkspaceConfigContent = (
   rootConfigImport: string,
   presets: string[],
-  inherited: readonly (typeof inheritedProperties)[number][]
+  inherited: readonly (typeof inheritedProperties)[number][],
+  bun: boolean
 ): string => {
   const inherit = (property: (typeof inheritedProperties)[number]): string =>
     inherited.includes(property)
@@ -1834,14 +1927,16 @@ const generateWorkspaceConfigContent = (
       : "";
 
   const imports = [
-    renderImport("oxlint", ["defineConfig"]),
+    ...renderDefineConfigImports(bun),
     ...presets
       .toSorted(compareImportSources)
       .map(
         (preset) =>
           `import ${getOxlintConfigIdentifier(preset)} from "${preset}";`
       ),
-  ].join("\n");
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   const extendsEntries = [
     rootConfigIdentifier,
@@ -1894,11 +1989,157 @@ const finishRcMigration = async (
   }
 };
 
+// `defineConfig` under whatever name a file imports it: a retargeted
+// workspace config is otherwise kept as written, so `defineConfig as dc` has
+// to stay `dc`.
+const isDefineConfig = (specifier: ImportSpecifierText): boolean =>
+  specifier.imported === "defineConfig";
+
+// A stretch of a file and the text to put in its place.
+interface TextEdit {
+  start: number;
+  end: number;
+  text: string;
+}
+
+const NEEDS_ESCAPING_RE = /['\\]/u;
+
+// A module name written in place of the one at `start` to `end`, in the
+// quotes that one has. The string is replaced where the parser found it:
+// searching the import for its text could land on the same words in a comment
+// beside it, and misses a name written with an escape.
+const renameSpecifier = (
+  contents: string,
+  { end, start }: Pick<TextEdit, "end" | "start">,
+  name: string
+): TextEdit => ({
+  end,
+  start,
+  text:
+    contents[start] === "'" && !NEEDS_ESCAPING_RE.test(name)
+      ? `'${name}'`
+      : JSON.stringify(name),
+});
+
+// What moves an import of the other provider's defineConfig, by name, under
+// another name or as the module (`import * as ox`), to the provider init is
+// setting up. Null for any other import.
+const retargetDefineConfigImport = (
+  contents: string,
+  moduleImport: ModuleImport,
+  bun: boolean
+): TextEdit | null => {
+  const { namedSpecifiers, namespaceLocal, source, typeOnly } = moduleImport;
+  const defineConfig = namedSpecifiers.filter(isDefineConfig);
+
+  if (
+    typeOnly ||
+    source !== (bun ? "oxlint" : BUN_CONFIG_MODULE) ||
+    (namespaceLocal === null && defineConfig.length === 0)
+  ) {
+    return null;
+  }
+
+  // Everything the import names moves, so only the module's name changes,
+  // and whatever else is in the declaration, a comment among its names say,
+  // stays as written.
+  if (defineConfig.length === namedSpecifiers.length) {
+    return renameSpecifier(
+      contents,
+      { end: moduleImport.sourceEnd, start: moduleImport.sourceStart },
+      bun ? BUN_CONFIG_MODULE : "oxlint"
+    );
+  }
+
+  // The other names it imports are Oxlint's own and stay there, so the
+  // import is written again as two.
+  return {
+    end: moduleImport.declarationEnd,
+    start: moduleImport.start,
+    text: renderDefineConfigImports(
+      bun,
+      namedSpecifiers
+        .filter((specifier) => !isDefineConfig(specifier))
+        .map((specifier) => specifier.text),
+      defineConfig.map((specifier) => specifier.text)
+    )
+      .filter(Boolean)
+      .join("\n"),
+  };
+};
+
+// A nested config that extends the root config names it by file, and init
+// moves a root oxlint.config.ts in a "commonjs" package to .mts (see
+// resolveEsmConfigPath). Whether a module name in the config at `configPath`
+// is the name the root no longer has.
+const namesRenamedRoot = (source: string, configPath: string): boolean =>
+  source.startsWith(".") &&
+  path.posix.join(path.posix.dirname(configPath), source) ===
+    fileName(oxlintTsConfigPath) &&
+  !exists(oxlintTsConfigPath) &&
+  exists(oxlintMtsConfigPath);
+
+// What update would do with the root config: the plan it would write, or why
+// it would leave the config as it is. Nothing is written or logged here.
+const planRootUpdate = async (opts?: OxlintOptions) => {
+  const paths = resolveOxlintConfigPath();
+  const configFile = fileName(paths.target);
+  const existingFile = fileName(paths.existing ?? paths.target);
+
+  if (paths.conflict) {
+    return {
+      refusal: `Both ${fileName(oxlintTsConfigPath)} and ${fileName(oxlintMtsConfigPath)} exist, and Oxlint won't load either, so they were left unchanged. Delete one and re-run \`ultracite init\`.`,
+    };
+  }
+
+  const rc = await readOxlintRc();
+
+  // Writing the TS config next to an .oxlintrc.json that can't be migrated
+  // would leave Oxlint unable to load either.
+  if (rc?.kind === "invalid") {
+    return {
+      refusal: `Could not parse ${rc.file}, so the Oxlint config was left unchanged. Oxlint won't run with both ${rc.file} and ${configFile}; fix its syntax and re-run \`ultracite init\` to migrate it.`,
+    };
+  }
+
+  const current = readCurrentConfig(
+    paths.existing ? await readFile(paths.existing, "utf-8") : null
+  );
+
+  const plan =
+    current.kind === "config"
+      ? planUpdate(current, rc?.config ?? null, opts)
+      : current;
+
+  // A config update can't carry over as written (one that doesn't parse,
+  // say, which Oxlint can't load either) is left for the user to fix
+  // rather than discarded.
+  if (plan.kind !== "plan") {
+    return { refusal: describeRefusal(plan, existingFile) };
+  }
+
+  return { configFile, existingFile, paths, plan, rc, refusal: null };
+};
+
 const workspaceConfigNames = [
   "oxlint.config.ts",
   "oxlint.config.mts",
   ...oxlintRcFiles,
 ] as const;
+
+// Every Oxlint config module in a folder below the root. The folders left out
+// are the ones the tsconfig scan leaves out.
+const NESTED_CONFIG_PATTERNS = [
+  "*/**/oxlint.config.ts",
+  "*/**/oxlint.config.mts",
+];
+
+const NESTED_CONFIG_IGNORES = [
+  "**/node_modules/**",
+  "**/dist/**",
+  "**/build/**",
+  "**/.next/**",
+];
 
 export const oxlint = {
   create: async (opts?: OxlintOptions) => {
@@ -1918,16 +2159,17 @@ export const oxlint = {
         extendsList,
         opts?.jsPlugins,
         emptyExtras(),
-        opts?.typeAware
+        opts?.typeAware,
+        opts?.bun
       )
     );
   },
   // Oxlint doesn't merge a nested config with the root one, so a workspace
   // config extends the root config and adds the workspace's presets.
-  createWorkspace: async ({
-    dir,
-    frameworks,
-  }: WorkspaceFrameworks): Promise<string> => {
+  createWorkspace: async (
+    { dir, frameworks }: WorkspaceFrameworks,
+    { bun = false }: Pick<OxlintOptions, "bun"> = {}
+  ): Promise<string> => {
     const root = resolveOxlintConfigPath();
     const rootConfigPath = root.existing ?? root.target;
 
@@ -1965,7 +2207,8 @@ export const oxlint = {
       generateWorkspaceConfigContent(
         `${pathToRoot(dir)}/${fileName(rootConfigPath)}`,
         presets,
-        readInheritedProperties(rootContents)
+        readInheritedProperties(rootContents),
+        bun
       )
     );
 
@@ -1975,53 +2218,114 @@ export const oxlint = {
     exists(oxlintTsConfigPath) ||
     exists(oxlintMtsConfigPath) ||
     findOxlintRcFile() !== null,
+  /**
+   * Whether update would leave the root config as it is, for one of the
+   * reasons it warns about. Init asks before it sets anything else up, since
+   * a root config it can't rewrite stays on the provider it has.
+   */
+  leavesRootConfig: async (opts?: OxlintOptions): Promise<boolean> => {
+    const { refusal } = await planRootUpdate(opts);
+
+    return refusal !== null;
+  },
+  /**
+   * The Oxlint config modules in folders below the root, as project-relative
+   * paths with forward slashes: a workspace's, and one in any other folder,
+   * which the linter reads as a nested config just the same. Best-effort, like
+   * the tsconfig scan: a project that can't be scanned gives none.
+   */
+  findNestedConfigs: async (): Promise<string[]> => {
+    try {
+      // A link to a folder isn't followed: it can lead out of the project,
+      // to a config init has no business rewriting.
+      const found = await fastGlob(NESTED_CONFIG_PATTERNS, {
+        absolute: false,
+        followSymbolicLinks: false,
+        ignore: NESTED_CONFIG_IGNORES,
+      });
+
+      return found.toSorted();
+    } catch {
+      return [];
+    }
+  },
   findWorkspaceConfig: (dir: string): string | null =>
     workspaceConfigNames
       .map((name) => `${dir}/${name}`)
       .find((configPath) => exists(`./${configPath}`)) ?? null,
+  /**
+   * Bring an existing nested config's imports in line with the root config
+   * init wrote, leaving the rest of the file as written. Its `defineConfig`
+   * import follows the provider: Oxlint and Bun share config files, so a
+   * nested config kept on a switch would otherwise still be detected as the
+   * other one. Wherever it names the root config, in an import, a re-export
+   * or an `import()`, the name follows a root that was renamed. Only those
+   * are read, so the file can export its config any way it likes. Returns
+   * whether the file changed.
+   */
+  retargetWorkspaceConfig: async (
+    configPath: string,
+    { bun = false }: Pick<OxlintOptions, "bun"> = {}
+  ): Promise<boolean> => {
+    const target = `./${configPath}`;
+
+    if (
+      oxlintRcFiles.some((file) => configPath.endsWith(file)) ||
+      !exists(target)
+    ) {
+      return false;
+    }
+
+    const contents = await readFile(target, "utf-8");
+
+    const edits = [
+      ...(readModuleImports(contents) ?? []).flatMap(
+        (moduleImport) =>
+          retargetDefineConfigImport(contents, moduleImport, bun) ?? []
+      ),
+      ...(readModuleSpecifiers(contents) ?? [])
+        .filter((specifier) => namesRenamedRoot(specifier.value, configPath))
+        .map((specifier) =>
+          renameSpecifier(
+            contents,
+            specifier,
+            `${specifier.value.slice(0, -"ts".length)}mts`
+          )
+        ),
+    ];
+
+    if (edits.length === 0) {
+      return false;
+    }
+
+    // Each edit is made where it stands, the last one in the file first so
+    // the positions before it still hold. Searching for an import's text
+    // instead would take a comment above or beside it along, could land on
+    // the same words in a string further up, and reads a name like `$$` as a
+    // pattern.
+    let retargeted = contents;
+
+    for (const { end: editEnd, start: editStart, text } of edits.toSorted(
+      (a, b) => b.start - a.start
+    )) {
+      retargeted = `${retargeted.slice(0, editStart)}${text}${retargeted.slice(editEnd)}`;
+    }
+
+    await writeProjectFile(target, retargeted);
+
+    return true;
+  },
   // Resolves false when it left the config unchanged, having warned why.
   update: async (opts?: OxlintOptions): Promise<boolean> => {
-    const paths = resolveOxlintConfigPath();
-    const configFile = fileName(paths.target);
-    const existingFile = fileName(paths.existing ?? paths.target);
+    const planned = await planRootUpdate(opts);
 
-    if (paths.conflict) {
-      log.warn(
-        `Both ${fileName(oxlintTsConfigPath)} and ${fileName(oxlintMtsConfigPath)} exist, and Oxlint won't load either, so they were left unchanged. Delete one and re-run \`ultracite init\`.`
-      );
+    if (planned.refusal !== null) {
+      log.warn(planned.refusal);
 
       return false;
     }
 
-    const rc = await readOxlintRc();
-
-    // Writing the TS config next to an .oxlintrc.json that can't be migrated
-    // would leave Oxlint unable to load either.
-    if (rc?.kind === "invalid") {
-      log.warn(
-        `Could not parse ${rc.file}, so the Oxlint config was left unchanged. Oxlint won't run with both ${rc.file} and ${configFile}; fix its syntax and re-run \`ultracite init\` to migrate it.`
-      );
-
-      return false;
-    }
-
-    const current = readCurrentConfig(
-      paths.existing ? await readFile(paths.existing, "utf-8") : null
-    );
-
-    const plan =
-      current.kind === "config"
-        ? planUpdate(current, rc?.config ?? null, opts)
-        : current;
-
-    // A config update can't carry over as written (one that doesn't parse,
-    // say, which Oxlint can't load either) is left for the user to fix
-    // rather than discarded.
-    if (plan.kind !== "plan") {
-      log.warn(describeRefusal(plan, existingFile));
-
-      return false;
-    }
+    const { configFile, existingFile, paths, plan, rc } = planned;
 
     const { addTypeAware, bindings, existing, existingOptions, jsPlugins } =
       plan;
@@ -2039,6 +2343,7 @@ export const oxlint = {
         jsPlugins,
         existing.extras,
         addTypeAware,
+        opts?.bun,
         bindings
       )
     );
@@ -2095,8 +2400,12 @@ export const oxlint = {
  * in the config is carried over the way init carries it. Anything update
  * would do more to than add a property (migrating .oxlintrc.json, renaming
  * the file, replacing a config it can't read) is left for `ultracite init`.
+ * `bun` says the config is the Bun provider's, which keeps its
+ * `defineConfig` import where it is.
  */
-export const addMissingOxlintEnv = async (): Promise<string | null> => {
+export const addMissingOxlintEnv = async (
+  opts: Pick<OxlintOptions, "bun"> = {}
+): Promise<string | null> => {
   const paths = resolveOxlintConfigPath();
 
   if (
@@ -2114,5 +2423,5 @@ export const addMissingOxlintEnv = async (): Promise<string | null> => {
     return null;
   }
 
-  return (await oxlint.update()) ? fileName(paths.target) : null;
+  return (await oxlint.update(opts)) ? fileName(paths.target) : null;
 };

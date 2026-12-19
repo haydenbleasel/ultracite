@@ -17,8 +17,9 @@ import {
 } from "../config-resolution";
 import type { InstalledPackage } from "../config-resolution";
 import { getConfiguredPlugins, pluginRuleSources } from "../configured-plugins";
-import { toolchainPeerRanges } from "../dependencies";
+import { MIN_BUN_VERSION, toolchainPeerRanges } from "../dependencies";
 import type { ToolchainPackageName } from "../dependencies";
+import { hasBunLint, isBunTooOld, readBunVersion } from "../linters/bun";
 import { readCoreEnv } from "../linters/oxlint";
 import type { CoreEnv, EnvBlocker } from "../linters/oxlint";
 import { vitePlusCompatibilityError } from "../linters/vite-plus";
@@ -31,6 +32,8 @@ import {
   biomeConfigNames,
   eslintConfigNames,
   findNearestFile,
+  importsOxfmt,
+  isBunConfig,
   legacyEslintConfigNames,
   oxfmtConfigNames,
   oxlintConfigNames,
@@ -54,6 +57,10 @@ const BIOME_JSX_RUNTIME_CHECK = "Biome JSX runtime";
 const OXLINT_CHECK = "Oxlint configuration";
 const OXLINT_ENV_CHECK = "Oxlint environment";
 const OXFMT_CHECK = "oxfmt configuration";
+const BUN_CHECK = "Bun installation";
+const BUN_FORMAT_CONFIG_CHECK = "Bun formatter configuration";
+const BUNFIG_CHECK = "bunfig.toml";
+const BUN_SCRIPTS_CHECK = "Bun scripts";
 const ULTRACITE_DEP_CHECK = "Ultracite dependency";
 const CONFLICTING_TOOLS_CHECK = "Conflicting tools";
 const PLUGIN_VERSIONS_CHECK = "Plugin versions";
@@ -542,6 +549,8 @@ const findConflictingConfigs = (
 ): string[] => names.filter((name) => existsSync(path.join(dir, name)));
 
 interface OxcConfigCheck {
+  // In a Bun project, the Bun command that reads the config (`bun lint`).
+  bunCommand: string | null;
   checkName: string;
   // The base name of the TS config, e.g. "oxlint.config".
   configName: string;
@@ -552,6 +561,7 @@ interface OxcConfigCheck {
 }
 
 const checkOxcConfig = ({
+  bunCommand,
   checkName,
   configName,
   names,
@@ -600,12 +610,20 @@ const checkOxcConfig = ({
   }
 
   // Node can't load ES module syntax from a .ts file in a CommonJS package.
+  // Bun can, so a Bun project's own runs are fine and only what Node runs is
+  // left without the config: the tool the editor extension starts.
   if (found.fileName === tsName && packageType === "commonjs") {
-    return {
-      message: `${tsName} can't load because package.json sets "type": "commonjs" — run \`ultracite init\` to rename it to ${mtsName}`,
-      name: checkName,
-      status: "fail",
-    };
+    return bunCommand
+      ? {
+          message: `${tsName} loads in \`${bunCommand}\`, but not in the ${tool} an editor extension runs, because package.json sets "type": "commonjs" — run \`ultracite init\` to rename it to ${mtsName}`,
+          name: checkName,
+          status: "warn",
+        }
+      : {
+          message: `${tsName} can't load because package.json sets "type": "commonjs" — run \`ultracite init\` to rename it to ${mtsName}`,
+          name: checkName,
+          status: "fail",
+        };
   }
 
   try {
@@ -633,8 +651,9 @@ const checkOxcConfig = ({
   }
 };
 
-const checkOxlintConfig = (): DiagnosticCheck =>
+const checkOxlintConfig = (bunCommand: string | null): DiagnosticCheck =>
   checkOxcConfig({
+    bunCommand,
     checkName: OXLINT_CHECK,
     configName: "oxlint.config",
     names: oxlintConfigNames,
@@ -700,9 +719,10 @@ const missingEnvAdvice = (
  * a config that extends core has to declare it. Configs init wrote before it
  * did so lint without the browser and Node globals, which two security rules
  * depend on. Skipped for a config that doesn't extend core and one it can't
- * read.
+ * read. `bun lint` reads the same config and doesn't inherit `env` either,
+ * so `tool` is the one the message names.
  */
-const checkOxlintEnv = (): DiagnosticCheck | null => {
+const checkOxlintEnv = (tool: string): DiagnosticCheck | null => {
   const found = findNearestFile(oxlintConfigNames);
 
   if (!found || !TS_CONFIG_RE.test(found.fileName)) {
@@ -724,7 +744,7 @@ const checkOxlintEnv = (): DiagnosticCheck | null => {
 
     if (env.kind === "missing") {
       return {
-        message: `${found.fileName} extends the core preset but sets no \`env\` of its own, which Oxlint doesn't inherit through \`extends\`. Without it \`no-implied-eval\` misses \`setTimeout("code")\` and \`no-eval\` misses \`window.eval\`. ${missingEnvAdvice(env, found)}`,
+        message: `${found.fileName} extends the core preset but sets no \`env\` of its own, which ${tool} doesn't inherit through \`extends\`. Without it \`no-implied-eval\` misses \`setTimeout("code")\` and \`no-eval\` misses \`window.eval\`. ${missingEnvAdvice(env, found)}`,
         name: OXLINT_ENV_CHECK,
         status: "warn",
       };
@@ -744,21 +764,175 @@ const checkOxlintEnv = (): DiagnosticCheck | null => {
 // check fails on one it can't (beside another Oxlint config, say, or a .ts
 // one in a CommonJS package) and says how to fix it, and upgrade leaves
 // those for init.
-const checkOxlintConfigAndEnv = (): DiagnosticCheck[] => {
-  const config = checkOxlintConfig();
-  const env = config.status === "fail" ? null : checkOxlintEnv();
+const checkOxlintConfigAndEnv = (
+  tool: string,
+  bunCommand: string | null = null
+): DiagnosticCheck[] => {
+  const config = checkOxlintConfig(bunCommand);
+  const env = config.status === "fail" ? null : checkOxlintEnv(tool);
 
   return env ? [config, env] : [config];
 };
 
-const checkOxfmtConfig = (): DiagnosticCheck =>
+const checkOxfmtConfig = (bunCommand: string | null): DiagnosticCheck =>
   checkOxcConfig({
+    bunCommand,
     checkName: OXFMT_CHECK,
     configName: "oxfmt.config",
     names: oxfmtConfigNames,
     presetMarker: "ultracite/oxfmt",
     tool: "oxfmt",
   });
+
+// ---------------------------------------------------------------------------
+// Bun checks
+// ---------------------------------------------------------------------------
+
+// Bun isn't a dependency of the project, so it's checked by what it can do:
+// a Bun without `bun lint` reports a missing "lint" script, and an early
+// canary has no `--no-script` flag to run it with. Only a version below the
+// minimum is called too old (see isBunTooOld).
+const checkBunInstallation = (): DiagnosticCheck => {
+  const installed = readBunVersion();
+
+  if (installed === null) {
+    return {
+      message: `Bun is not installed — the Bun provider needs Bun ${MIN_BUN_VERSION} or later`,
+      name: BUN_CHECK,
+      status: "fail",
+    };
+  }
+
+  if (!hasBunLint()) {
+    return {
+      message: isBunTooOld(installed)
+        ? `Bun ${installed} is too old for the Bun provider, which needs Bun ${MIN_BUN_VERSION} or later — upgrade with \`bun upgrade\``
+        : `Bun ${installed} has no \`bun lint\` with the \`--no-script\` flag the Bun provider runs it with: \`bun --help\` lists no \`lint\` command, or \`bun lint --help --all\` lists no \`--no-script\` — switch to a Bun build that has both`,
+      name: BUN_CHECK,
+      status: "fail",
+    };
+  }
+
+  return {
+    message: `Bun ${installed} is installed and has \`bun lint\` and \`bun fmt\``,
+    name: BUN_CHECK,
+    status: "pass",
+  };
+};
+
+// The Bun provider's oxfmt config imports defineConfig from ultracite/bun, so
+// it type checks without oxfmt installed. One that imports from oxfmt itself
+// doesn't: `bun fmt` supplies that module to the config it loads, and nothing
+// else does. A config that imports nothing from it (an .oxfmtrc.json, or a
+// module exporting a plain object, with or without Ultracite's preset) has no
+// such import to resolve, so there is nothing to say about it here.
+//
+// init keeps whatever else a config imports from oxfmt, a type for one, when
+// it moves defineConfig to ultracite/bun. That import still needs the
+// package, which a Bun project only has when it was installed for an editor.
+const checkBunFormatConfig = (): DiagnosticCheck | null => {
+  const found = findNearestFile(oxfmtConfigNames);
+
+  if (!found) {
+    return null;
+  }
+
+  if (isBunConfig(found.path)) {
+    // The import is resolved from where the config is, which in a workspace
+    // that inherits the root's config isn't where doctor was run.
+    const unresolved =
+      importsOxfmt(found.path) &&
+      !findInstalledPackage("oxfmt", found.dir) &&
+      !isYarnPnp(found.dir);
+
+    return unresolved
+      ? {
+          message: `${found.fileName} imports defineConfig from ultracite/bun and something else from oxfmt, which isn't installed. \`bun fmt\` loads it, but it only type checks with oxfmt installed — install oxfmt, or take that import out`,
+          name: BUN_FORMAT_CONFIG_CHECK,
+          status: "warn",
+        }
+      : {
+          message: `${found.fileName} imports defineConfig from ultracite/bun`,
+          name: BUN_FORMAT_CONFIG_CHECK,
+          status: "pass",
+        };
+  }
+
+  if (!importsOxfmt(found.path)) {
+    return null;
+  }
+
+  return {
+    message: `${found.fileName} imports from oxfmt instead of ultracite/bun. \`bun fmt\` loads it, but it only type checks with oxfmt installed — run \`ultracite init\` to update it`,
+    name: BUN_FORMAT_CONFIG_CHECK,
+    status: "warn",
+  };
+};
+
+const BUNFIG_SECTION_RE = /^\s*\[{1,2}(?<section>lint|fmt)(?:\.|\])/gmu;
+
+// Bun applies bunfig.toml's [lint] and [fmt] sections on top of the oxlint
+// and oxfmt configs, but the editor extensions only read those configs, so
+// settings kept in bunfig.toml make the editor and `ultracite check` disagree.
+const checkBunfig = (): DiagnosticCheck | null => {
+  const bunfigPath = path.join(process.cwd(), "bunfig.toml");
+
+  if (!existsSync(bunfigPath)) {
+    return null;
+  }
+
+  const sections = [
+    ...new Set(
+      [...readFileSync(bunfigPath, "utf-8").matchAll(BUNFIG_SECTION_RE)].map(
+        (match) => `[${match.groups?.section ?? ""}]`
+      )
+    ),
+  ];
+
+  if (sections.length === 0) {
+    return null;
+  }
+
+  return {
+    message: `bunfig.toml has ${sections.join(" and ")} settings, which Bun applies on top of oxlint.config.ts and oxfmt.config.ts but editors don't read — move them into those files`,
+    name: BUNFIG_CHECK,
+    status: "warn",
+  };
+};
+
+// `bun lint` and `bun fmt` run a package.json script of the same name, when
+// there is one, instead of linting or formatting. `ultracite check` and `fix`
+// aren't affected, but typing `bun lint` would run the other tool.
+const checkBunScripts = (): DiagnosticCheck | null => {
+  const scripts = readPackageJsonSync(
+    path.join(process.cwd(), "package.json")
+  )?.scripts;
+
+  const shadowing = (["lint", "fmt"] as const).filter((name) => {
+    const script = scripts?.[name];
+
+    return (
+      script !== undefined &&
+      !script.includes("ultracite") &&
+      !script.includes(`bun ${name}`)
+    );
+  });
+
+  if (shadowing.length === 0) {
+    return null;
+  }
+
+  const runs = shadowing.map(
+    (name) =>
+      `\`bun ${name}\` runs the package.json "${name}" script (\`${scripts?.[name] ?? ""}\`)`
+  );
+
+  return {
+    message: `${runs.join(" and ")} instead of Bun's own tool, unless you pass \`--no-script\` — \`ultracite check\` and \`ultracite fix\` always run Bun's`,
+    name: BUN_SCRIPTS_CHECK,
+    status: "warn",
+  };
+};
 
 // ---------------------------------------------------------------------------
 // Shared checks
@@ -947,7 +1121,7 @@ const getChecksForLinter = (linter: Linter): CheckEntry[] => {
           fn: () => checkToolVersion("oxlint", true),
           name: "Oxlint version",
         },
-        { fn: checkOxlintConfigAndEnv, name: OXLINT_CHECK },
+        { fn: () => checkOxlintConfigAndEnv("Oxlint"), name: OXLINT_CHECK },
         {
           fn: () => checkToolInstallation("oxfmt", true),
           name: "oxfmt installation",
@@ -956,7 +1130,36 @@ const getChecksForLinter = (linter: Linter): CheckEntry[] => {
           fn: () => checkToolVersion("oxfmt", true),
           name: "oxfmt version",
         },
-        { fn: checkOxfmtConfig, name: OXFMT_CHECK },
+        { fn: () => checkOxfmtConfig(null), name: OXFMT_CHECK },
+        {
+          fn: () => checkPluginVersions(linter),
+          name: PLUGIN_VERSIONS_CHECK,
+        }
+      );
+      break;
+    }
+
+    case "bun": {
+      checks.push(
+        { fn: checkBunInstallation, name: BUN_CHECK },
+        {
+          fn: () => checkOxlintConfigAndEnv("`bun lint`", "bun lint"),
+          name: OXLINT_CHECK,
+        },
+        { fn: () => checkOxfmtConfig("bun fmt"), name: OXFMT_CHECK },
+        { fn: checkBunFormatConfig, name: BUN_FORMAT_CONFIG_CHECK },
+        { fn: checkBunfig, name: BUNFIG_CHECK },
+        { fn: checkBunScripts, name: BUN_SCRIPTS_CHECK },
+        // Only installed for the editor extensions, which run them on the
+        // same configs.
+        {
+          fn: () => checkToolVersion("oxlint", false),
+          name: "Oxlint version",
+        },
+        {
+          fn: () => checkToolVersion("oxfmt", false),
+          name: "oxfmt version",
+        },
         {
           fn: () => checkPluginVersions(linter),
           name: PLUGIN_VERSIONS_CHECK,

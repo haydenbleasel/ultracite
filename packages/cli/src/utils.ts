@@ -1,4 +1,10 @@
-import { accessSync, lstatSync, mkdirSync, realpathSync } from "node:fs";
+import {
+  accessSync,
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+} from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
@@ -348,7 +354,7 @@ export const validateFrameworkName = (name: string): string => {
   return name;
 };
 
-export type Linter = "biome" | "eslint" | "oxlint";
+export type Linter = "biome" | "bun" | "eslint" | "oxlint";
 
 // Canonical config file-name lists for each tool. These are the single source
 // of truth shared by the linter writers, the init migration step, and doctor.ts
@@ -646,10 +652,159 @@ export const findNearestFile = (
   };
 };
 
+// The Bun provider writes the same oxlint.config.ts and oxfmt.config.ts as
+// the Oxlint one, but imports `defineConfig` from ultracite/bun (see
+// config/bun/index.mjs), which is what tells the two apart.
+//
+// So the question is which modules a config imports from. It is asked on
+// every check and fix, which is why the file is scanned instead of parsed.
+// The scan takes a module name only from a string that follows `from`. A
+// config switched by hand often keeps the other provider's import commented
+// out, and neither a comment nor the words inside another string import
+// anything.
+const BUN_CONFIG_MODULE_NAME = "ultracite/bun";
+const OXFMT_MODULE_NAME = "oxfmt";
+
+// `from` as the last word of the code before a string.
+const FROM_RE = /(?<![\p{ID_Continue}$])from\s*$/u;
+
+// The end of an import or re-export that only brings in types, which is gone
+// by the time the file runs: `import type { A } from`, `import type * as a
+// from`, `import type A from`, and each after `export`. `import type from`
+// is a value that happens to be named `type`.
+const TYPE_FROM_RE =
+  /(?<![\p{ID_Continue}$.])(?:import|export)\s+type\s*(?:\{[^}]*\}|\*(?:\s*as\s+[\p{ID_Start}$_][\p{ID_Continue}$]*)?|\s[\p{ID_Start}$_][\p{ID_Continue}$]*)\s*from\s*$/u;
+
+const QUOTES = new Set(['"', "'", "`"]);
+
+// Where the line that `start` is on ends: at any of JavaScript's four line
+// terminators, since each of them ends a `//` comment.
+const lineEnd = (source: string, start: number): number => {
+  const terminator = /[\n\r\u2028\u2029]/gu;
+  terminator.lastIndex = start;
+
+  return terminator.exec(source)?.index ?? source.length;
+};
+
+// Where the string that opens at `start` ends. One left open ends with its
+// line, unless it is a template literal.
+const stringEnd = (source: string, start: number): number => {
+  const quote = source[start];
+  let index = start + 1;
+
+  while (index < source.length) {
+    const char = source[index];
+
+    if (char === quote) {
+      return index + 1;
+    }
+
+    if ((char === "\n" || char === "\r") && quote !== "`") {
+      return index;
+    }
+
+    index += char === "\\" ? 2 : 1;
+  }
+
+  return source.length;
+};
+
+// Where the comment that opens at `start` ends, or null when no comment opens
+// there.
+const commentEnd = (source: string, start: number): number | null => {
+  const opener = source.slice(start, start + 2);
+
+  if (opener === "//") {
+    return lineEnd(source, start);
+  }
+
+  if (opener !== "/*") {
+    return null;
+  }
+
+  const end = source.indexOf("*/", start + 2);
+
+  return end === -1 ? source.length : end + 2;
+};
+
+/**
+ * The module names a source file's `from` clauses name, with or without the
+ * ones that only bring in types. A string is read whole, so the `//` of a URL
+ * in one opens no comment, and an import written out inside one isn't an
+ * import.
+ */
+const importSources = (source: string, types: boolean): Set<string> => {
+  const sources = new Set<string>();
+  // The code since the last string, comments left out.
+  let code: string[] = [];
+  let from = 0;
+  let index = 0;
+
+  while (index < source.length) {
+    const comment = commentEnd(source, index);
+    const quote = source[index] ?? "";
+
+    if (comment !== null) {
+      code.push(source.slice(from, index));
+      from = comment;
+      index = comment;
+    } else if (QUOTES.has(quote)) {
+      const end = stringEnd(source, index);
+      code.push(source.slice(from, index));
+
+      const clause = quote === "`" ? "" : code.join(" ");
+
+      if (FROM_RE.test(clause) && (types || !TYPE_FROM_RE.test(clause))) {
+        sources.add(source.slice(index + 1, end - 1));
+      }
+
+      code = [];
+      from = end;
+      index = end;
+    } else {
+      index += 1;
+    }
+  }
+
+  return sources;
+};
+
+const fileImportsFrom = (
+  filePath: string,
+  moduleName: string,
+  types: boolean
+): boolean => {
+  try {
+    return importSources(readFileSync(filePath, "utf-8"), types).has(
+      moduleName
+    );
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Whether an Oxlint or oxfmt config file was written for the Bun provider:
+ * it takes a value from `ultracite/bun`, which is the `defineConfig` it runs.
+ * A type imported from there says nothing about which one that is.
+ */
+export const isBunConfig = (configPath: string): boolean =>
+  fileImportsFrom(configPath, BUN_CONFIG_MODULE_NAME, false);
+
+/**
+ * Whether an oxfmt config imports from the `oxfmt` package, a type included.
+ * `bun fmt` supplies that module to the config it loads, but the type checker
+ * needs the package installed to resolve the import. An `.oxfmtrc.json`, or a
+ * module that exports a plain object, imports nothing from it.
+ */
+export const importsOxfmt = (configPath: string): boolean =>
+  fileImportsFrom(configPath, OXFMT_MODULE_NAME, true);
+
 export const findStandaloneLinterConfig = (startDir = process.cwd()) => {
   // Precedence is per-directory: the nearest directory wins, and within a
   // directory Biome beats ESLint beats Oxlint — the concatenated name list
-  // preserves that order at every level of the walk.
+  // preserves that order at every level of the walk. Bun shares Oxlint's
+  // config files and is told apart by their contents.
   const found = findNearestFile(
     [...biomeConfigNames, ...eslintConfigNames, ...oxlintConfigNames],
     startDir
@@ -667,7 +822,9 @@ export const findStandaloneLinterConfig = (startDir = process.cwd()) => {
     return { ...found, linter: "eslint" as const };
   }
 
-  return { ...found, linter: "oxlint" as const };
+  return isBunConfig(found.path)
+    ? { ...found, linter: "bun" as const }
+    : { ...found, linter: "oxlint" as const };
 };
 
 export const detectLinter = (startDir = process.cwd()): Linter | null =>

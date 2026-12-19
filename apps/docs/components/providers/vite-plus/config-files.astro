@@ -1,8 +1,8 @@
 ---
 // The whole Vite+ setup: what `ultracite init --linter vite-plus --frameworks
-// react next` wrote into an empty `defineConfig({})`, with the rule count
-// each preset brings, beside what init and `ultracite doctor` printed for the
-// project. Run for real on 2026-12-05 with Vite+ 1.9.0 and Ultracite 8.3.2
+// react next` wrote into an empty `defineConfig({})` (rendered by
+// lib/providers.ts, as on the homepage), with the rule count each preset
+// brings, beside what init and `ultracite doctor` printed for the project. Run for real on 2026-12-05 with Vite+ 1.9.0 and Ultracite 8.3.2
 // with Vite+ support, ahead of its release, and again on 2026-12-14 with
 // Vite+ 1.10.0 from main at 95ce7885, which printed the same but for the
 // Vite+ version; doctor's "Ultracite is installed" line, which carries the
@@ -10,6 +10,7 @@
 // packages/cli/config/oxlint/<preset>, recounted on 2026-12-14 from the same
 // commit, where core has the two jsdoc rules Oxlint 1.97.0 added (Vite+
 // 1.10.0 pins that release).
+import { toolchains } from "../../../lib/providers";
 import AnnotatedCode from "../../landing/annotated-code.astro";
 import Terminal from "../../landing/terminal.astro";
 
@@ -27,22 +28,8 @@ for (const count of ruleCounts.values()) {
   totalRules += count;
 }
 
-const config = `import ultraciteFmt from "ultracite/oxfmt";
-import core from "ultracite/oxlint/core";
-import next from "ultracite/oxlint/next";
-import react from "ultracite/oxlint/react";
-import { defineConfig } from "vite-plus";
-
-export default defineConfig({
-  lint: {
-    env: core.env,
-    extends: [core, react, next],
-    ignorePatterns: core.ignorePatterns,
-  },
-  fmt: {
-    ...ultraciteFmt,
-  },
-});`;
+const vitePlus = toolchains.find((toolchain) => toolchain.id === "vite-plus");
+const config = vitePlus?.configFiles[0]?.code(PRESETS) ?? "";
 
 // The import line of each preset gets its rule count.
 const notes = new Map(

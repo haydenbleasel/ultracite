@@ -11,7 +11,7 @@ import type {
 } from "../../../../packages/cli/src/data/options";
 import { editors } from "../../lib/editors";
 import { editorLogos, providerLogos } from "../../lib/logos";
-import { providers } from "../../lib/providers";
+import { toolchains } from "../../lib/providers";
 import SectionHeading from "./section-heading.astro";
 
 // A representative preset set, written exactly as `ultracite init` writes it
@@ -19,9 +19,10 @@ import SectionHeading from "./section-heading.astro";
 // no client-side highlighter.
 const PRESETS = ["core", "react", "next"];
 
-// oxlint first: it's the recommended engine and the default tab.
+// oxlint first: it's the recommended engine and the default tab. Vite+, which
+// keeps its settings in the project's vite.config.ts, is the last one.
 const rank = (id: string): number => (id === "oxlint" ? 0 : 1);
-const ordered = providers.toSorted((a, b) => rank(a.id) - rank(b.id));
+const ordered = toolchains.toSorted((a, b) => rank(a.id) - rank(b.id));
 const defaultProvider = ordered[0]?.id;
 
 const frameworkNames = {

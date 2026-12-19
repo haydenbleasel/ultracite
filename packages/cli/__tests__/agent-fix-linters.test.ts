@@ -1,8 +1,11 @@
-import { afterEach, describe, expect, mock, test } from "bun:test";
+import { afterEach, describe, expect, mock, spyOn, test } from "bun:test";
 import path from "node:path";
 import process from "node:process";
 
 import { getLinterAdapter } from "../src/agent-fix/linters";
+import { UltraciteSetupError } from "../src/config-resolution";
+import { resetBunCapabilityCache } from "../src/linters/bun";
+import type { SpawnSyncOptions } from "../src/spawn-sync";
 import { mockFileSystem, restoreFileSystemMock } from "./mock-fs";
 
 const oxlintJson = JSON.stringify({
@@ -19,6 +22,43 @@ const oxlintJson = JSON.stringify({
   ],
   number_of_files: 1,
 });
+
+interface ToolOutput {
+  status: number;
+  stderr?: string;
+  stdout: string;
+}
+
+// A Bun that passes the capability check, with the given result for each
+// `bun fmt` and `bun lint` run.
+const mockBunTools = (tools: { fmt: ToolOutput; lint: ToolOutput }) => {
+  resetBunCapabilityCache();
+
+  const spawn = mock(
+    (_cmd: string, args: string[], _opts: SpawnSyncOptions): ToolOutput => {
+      if (args[0] === "--help") {
+        return {
+          status: 0,
+          stdout: "Commands:\n  lint     Lint JavaScript and TypeScript",
+        };
+      }
+
+      if (args.includes("--help")) {
+        return {
+          status: 0,
+          stdout:
+            "Usage: bun lint [flags]\n      --no-script  Run the linter even if the project has a lint script",
+        };
+      }
+
+      return args[0] === "fmt" ? tools.fmt : tools.lint;
+    }
+  );
+
+  mock.module("../src/spawn-sync", () => ({ spawnSync: spawn }));
+
+  return spawn;
+};
 
 const biomeJson = JSON.stringify({
   command: "check",
@@ -578,6 +618,216 @@ describe("agent-fix linter adapters", () => {
       []
     );
     expect(getLinterAdapter("oxlint").verify("notes.md", [])).toEqual([]);
+  });
+
+  // bun lint reads the Oxlint config and prints oxlint's JSON report.
+  test("bun adapter runs the Oxlint passes through bun lint and bun fmt", () => {
+    resetBunCapabilityCache();
+
+    const mockSpawn = mock(
+      (_cmd: string, args: string[], _opts: SpawnSyncOptions) => {
+        if (args[0] === "--help") {
+          return {
+            status: 0,
+            stdout: "Commands:\n  lint     Lint JavaScript and TypeScript",
+          };
+        }
+
+        if (args.includes("--help")) {
+          return {
+            status: 0,
+            stdout:
+              "Usage: bun lint [flags]\n      --no-script  Run the linter even if the project has a lint script",
+          };
+        }
+
+        return args[0] === "lint"
+          ? { status: 1, stdout: oxlintJson }
+          : { status: 0, stdout: "" };
+      }
+    );
+
+    mock.module("../src/spawn-sync", () => ({ spawnSync: mockSpawn }));
+
+    const diagnostics = getLinterAdapter("bun").fixAndCollect(
+      ["src/bad.ts"],
+      ["--unsafe"]
+    );
+
+    expect(mockSpawn.mock.calls.map(([cmd, args]) => [cmd, ...args])).toEqual([
+      ["bun", "--help"],
+      ["bun", "lint", "--no-script", "--help", "--all"],
+      // The first fix pass reports, so a second follows, as with Oxlint.
+      ["bun", "lint", "--no-script", "--fix-dangerously", "src/bad.ts"],
+      ["bun", "lint", "--no-script", "--fix-dangerously", "src/bad.ts"],
+      ["bun", "fmt", "--no-script", "--write", "src/bad.ts"],
+      ["bun", "lint", "--no-script", "-f", "json", "src/bad.ts"],
+    ]);
+
+    expect(diagnostics).toHaveLength(1);
+    expect(diagnostics[0]).toMatchObject({
+      file: "src/bad.ts",
+      line: 4,
+      rule: "no-eval",
+    });
+    expect(getLinterAdapter("bun").name).toBe("Bun");
+  });
+
+  // `fix --claude --staged`: bun lint gets the flag with the passthrough,
+  // and bun fmt has to get it too, or it formats every file in the project.
+  test("bun adapter formats only the files bun lint was pointed at", () => {
+    resetBunCapabilityCache();
+
+    const mockSpawn = mock(
+      (_cmd: string, args: string[], _opts: SpawnSyncOptions) => {
+        if (args[0] === "--help") {
+          return {
+            status: 0,
+            stdout: "Commands:\n  lint     Lint JavaScript and TypeScript",
+          };
+        }
+
+        if (args.includes("--help")) {
+          return {
+            status: 0,
+            stdout:
+              "Usage: bun lint [flags]\n      --no-script  Run the linter even if the project has a lint script",
+          };
+        }
+
+        // A clean report from the linter, and nothing from the formatter.
+        return {
+          status: 0,
+          stdout: args[0] === "lint" ? '{ "diagnostics": [] }' : "",
+        };
+      }
+    );
+
+    mock.module("../src/spawn-sync", () => ({ spawnSync: mockSpawn }));
+
+    getLinterAdapter("bun").fixAndCollect([], ["--staged", "--type-aware"]);
+    getLinterAdapter("bun").fixAndCollect([], ["--changed=origin/main"]);
+
+    const formatCalls = mockSpawn.mock.calls
+      .map(([, args]) => args)
+      .filter(([tool]) => tool === "fmt");
+
+    // The flags that pick files, and none of the linter's own.
+    expect(formatCalls).toEqual([
+      ["fmt", "--no-script", "--staged", "--write", "."],
+      ["fmt", "--no-script", "--changed=origin/main", "--write", "."],
+    ]);
+  });
+
+  // The formatter's exit code is kept until the linter has reported. With a
+  // config it can't load, `bun fmt` exits 1 and the linter finds nothing, and
+  // the run must not end as "no issues remaining".
+  test("bun adapter stops on a bun fmt failure the linter doesn't explain", () => {
+    mockBunTools({
+      fmt: {
+        status: 1,
+        stderr: "error: Cannot load the configuration file oxfmt.config.ts",
+        stdout: "",
+      },
+      lint: { status: 0, stdout: '{ "diagnostics": [] }' },
+    });
+
+    const written: string[] = [];
+
+    const stderr = spyOn(process.stderr, "write").mockImplementation(
+      (chunk) => {
+        written.push(String(chunk));
+
+        return true;
+      }
+    );
+
+    try {
+      expect(() =>
+        getLinterAdapter("bun").fixAndCollect(["src/a.ts"], [])
+      ).toThrow("bun fmt exited with code 1");
+    } finally {
+      stderr.mockRestore();
+    }
+
+    expect(written.join("")).toContain("Cannot load the configuration file");
+  });
+
+  // A file that doesn't parse fails both tools. The linter reports it as a
+  // fatal diagnostic, which is the agent's to repair, so the pass goes on.
+  test("bun adapter hands a file bun fmt couldn't parse to the agent", () => {
+    mockBunTools({
+      fmt: { status: 2, stderr: "error: Unexpected token", stdout: "" },
+      lint: {
+        status: 1,
+        stdout: JSON.stringify({
+          diagnostics: [
+            {
+              filename: "src/broken.ts",
+              labels: [
+                { span: { column: 24, length: 1, line: 1, offset: 23 } },
+              ],
+              message: "Unexpected token",
+              severity: "error",
+            },
+          ],
+        }),
+      },
+    });
+
+    const diagnostics = getLinterAdapter("bun").fixAndCollect(
+      ["src/broken.ts"],
+      []
+    );
+
+    expect(diagnostics).toMatchObject([
+      { fatal: true, file: "src/broken.ts", message: "Unexpected token" },
+    ]);
+  });
+
+  // After the agent's repairs, the formatter runs once more over the same
+  // files, and whatever it still fails on ends the run.
+  test.each([
+    [0, []],
+    [2, ["--staged"]],
+  ])("bun adapter formats again after a repair (exit %i)", (status, flags) => {
+    const spawn = mockBunTools({
+      fmt: { status, stdout: "" },
+      lint: { status: 0, stdout: '{ "diagnostics": [] }' },
+    });
+
+    const stderr = spyOn(process.stderr, "write").mockImplementation(
+      () => true
+    );
+
+    const retry = () =>
+      getLinterAdapter("bun").retryFormatting?.(["src/broken.ts"], flags);
+
+    try {
+      if (status === 0) {
+        expect(retry).not.toThrow();
+      } else {
+        expect(retry).toThrow(`bun fmt exited with code ${status}`);
+      }
+    } finally {
+      stderr.mockRestore();
+    }
+
+    expect(spawn.mock.calls.map(([, args]) => args)).toEqual([
+      ["fmt", "--no-script", ...flags, "--write", "src/broken.ts"],
+    ]);
+  });
+
+  test("bun adapter fails with a setup error when Bun has no bun lint", () => {
+    resetBunCapabilityCache();
+
+    mock.module("../src/spawn-sync", () => ({
+      spawnSync: mock(() => ({ status: 1, stderr: "Script not found" })),
+    }));
+
+    expect(() => getLinterAdapter("bun").verify("src/bad.ts", [])).toThrow(
+      UltraciteSetupError
+    );
   });
 
   test("biome adapter runs check --write with the JSON reporter and parses diagnostics", () => {

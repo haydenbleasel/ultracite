@@ -15,6 +15,7 @@ import { log } from "@clack/prompts";
 import type { AgentAdapter } from "../src/agent-fix/agents";
 import * as runAgentModule from "../src/agent-fix/run-agent";
 import { fix, HOOK_FEEDBACK_EXIT_CODE } from "../src/commands/fix";
+import { resetBunCapabilityCache } from "../src/linters/bun";
 import { LinterExitError, STYLELINT_MISSING_MESSAGE } from "../src/run-command";
 import type { SpawnSyncOptions } from "../src/spawn-sync";
 import { mockFileSystem, restoreFileSystemMock } from "./mock-fs";
@@ -1098,6 +1099,58 @@ describe("fix", () => {
     expect(args).toContain("src/my file.ts");
   });
 
+  // A hook written for Bun runs `ultracite fix --staged`. With another
+  // linter's config beside Bun's, that linter runs instead: it exits on the
+  // flag, and its formatter, which is never given it, rewrites every file in
+  // the project. So nothing may run.
+  test.each([
+    ["oxlint", "--staged", "Oxlint and Oxfmt can't pick files with --staged"],
+    ["oxlint", "--changed", "Oxlint and Oxfmt can't pick files with --changed"],
+    [
+      "eslint",
+      "--changed=origin/main",
+      "ESLint and Prettier can't pick files with --changed,",
+    ],
+  ])("refuses %s %s before any tool runs", (linter, flag, message) => {
+    const mockSpawn = mock(() => ({ status: 0 }));
+
+    mock.module("../src/spawn-sync", () => ({ spawnSync: mockSpawn }));
+    mock.module("../src/utils", () => ({
+      detectLinter: mock(() => linter),
+    }));
+
+    expect(() => fix([], [flag])).toThrow(message);
+    expect(() => fix([], [flag], { agent: "claude" })).toThrow(message);
+    expect(mockSpawn).not.toHaveBeenCalled();
+  });
+
+  // Biome picks the files itself, as Bun's tools do.
+  test("passes --staged on to Biome", () => {
+    const mockSpawn = mock(
+      (_cmd: string, _args: string[], _opts: SpawnSyncOptions) => ({
+        status: 0,
+      })
+    );
+
+    mock.module("../src/spawn-sync", () => ({ spawnSync: mockSpawn }));
+    mock.module("../src/utils", () => ({
+      detectLinter: mock(() => "biome"),
+    }));
+
+    fix([], ["--staged"]);
+
+    expect(mockSpawn.mock.calls.map(([cmd, args]) => [cmd, ...args])).toEqual([
+      [
+        "biome",
+        "check",
+        "--write",
+        "--no-errors-on-unmatched",
+        "--staged",
+        "./",
+      ],
+    ]);
+  });
+
   // A biome.jsonc extending ultracite, with no ultracite in node_modules: Biome
   // would fail here with an opaque "module not found", so we stop first.
   test("fails before running biome when its extends cannot be resolved", () => {
@@ -1930,6 +1983,24 @@ export default { fmt, lint: { env: core.env, extends: [core] } };
     ]);
   });
 
+  // `vp check` has no such flag, so the run would be split, and `vp fmt`
+  // would format the whole project while `vp lint` exited on it.
+  test("refuses --staged before vp runs", () => {
+    const mockSpawn = mockVp(0);
+
+    mockFileSystem(vitePlusProject);
+
+    try {
+      expect(() => fix([], ["--staged"])).toThrow(
+        "Vite+ can't pick files with --staged, so nothing was changed."
+      );
+    } finally {
+      restoreFileSystemMock();
+    }
+
+    expect(mockSpawn).not.toHaveBeenCalled();
+  });
+
   test("turns --unsafe into vp's --fix-dangerously", () => {
     const mockSpawn = mockVp(0);
 
@@ -1980,5 +2051,381 @@ export default { fmt, lint: { env: core.env, extends: [core] } };
       write.mockRestore();
       restoreFileSystemMock();
     }
+  });
+});
+
+interface BunLintPass {
+  status: number | null;
+  stderr?: string;
+  stdout?: string;
+}
+
+// What Bun 1.5.0 prints for a file with nothing to report, and for one it
+// fixed and has nothing left to say about.
+const BUN_CLEAN = "✓ No problems in 1 file [24.33ms]";
+const BUN_FIXED = "✓ No problems in 1 file, fixed 1 [24.33ms]";
+const BUN_FIXED_COUNT = "Fixed 1 problem in 1 file";
+
+const bunCleanPass: BunLintPass = { status: 0, stdout: BUN_CLEAN };
+
+const BUN_LINT_HELP =
+  "Usage: bun lint [flags]\n      --no-script  Run the linter even if the project has a lint script";
+
+// A Bun with `bun lint`, whose `bun lint` returns each of `passes` in turn
+// (the last one from then on). `bun fmt` succeeds.
+const mockBun = (passes: BunLintPass[] = [bunCleanPass]) => {
+  resetBunCapabilityCache();
+
+  let pass = 0;
+
+  const mockSpawn = mock(
+    (_cmd: string, args: string[], _opts: SpawnSyncOptions) => {
+      if (args[0] === "--help") {
+        return {
+          status: 0,
+          stdout: "Commands:\n  lint     Lint JavaScript and TypeScript",
+        };
+      }
+
+      if (args.includes("--help")) {
+        return { status: 0, stdout: BUN_LINT_HELP };
+      }
+
+      if (args[0] !== "lint") {
+        return { status: 0, stderr: "", stdout: "Finished\n" };
+      }
+
+      const result = passes[Math.min(pass, passes.length - 1)];
+      pass += 1;
+
+      return result ?? { status: 0 };
+    }
+  );
+
+  mock.module("../src/spawn-sync", () => ({ spawnSync: mockSpawn }));
+  mock.module("../src/utils", () => ({
+    detectLinter: mock(() => "bun"),
+  }));
+
+  return mockSpawn;
+};
+
+// The two calls of the capability check that every Bun run starts with.
+const BUN_PROBE = [["--help"], ["lint", "--no-script", "--help", "--all"]];
+
+describe("fix with Bun", () => {
+  afterEach(() => {
+    mock.restore();
+  });
+
+  test("runs one bun lint --fix pass that reports nothing, then bun fmt", () => {
+    const mockSpawn = mockBun();
+    const write = spyOn(process.stdout, "write").mockImplementation(() => true);
+
+    try {
+      fix(["src/a.ts", "Dockerfile"], ["--type-aware"]);
+
+      expect(mockSpawn.mock.calls.map(([cmd, args]) => [cmd, ...args])).toEqual(
+        [
+          ["bun", "--help"],
+          ["bun", "lint", "--no-script", "--help", "--all"],
+          ["bun", "lint", "--no-script", "--fix", "--type-aware", "src/a.ts"],
+          [
+            "bun",
+            "fmt",
+            "--no-script",
+            "--write",
+            "--no-error-on-unmatched-pattern",
+            "src/a.ts",
+            "Dockerfile",
+          ],
+        ]
+      );
+
+      // The pass is captured, and printed as it was.
+      expect(mockSpawn.mock.calls[2]?.[2].stdio).toBe("pipe");
+      expect(write.mock.calls).toEqual([[`${BUN_CLEAN}\n`]]);
+    } finally {
+      write.mockRestore();
+    }
+  });
+
+  // What the Bun provider's husky hook runs: both tools fix only the staged
+  // files and stage them again.
+  test("fixes and formats only the staged files with --staged", () => {
+    const mockSpawn = mockBun();
+
+    fix([], ["--staged"]);
+
+    expect(mockSpawn.mock.calls.map(([, args]) => args)).toEqual([
+      ...BUN_PROBE,
+      ["lint", "--no-script", "--fix", "--staged", "."],
+      [
+        "fmt",
+        "--no-script",
+        "--write",
+        "--no-error-on-unmatched-pattern",
+        "--staged",
+        ".",
+      ],
+    ]);
+  });
+
+  test("converts --unsafe to --fix-dangerously for bun lint", () => {
+    const mockSpawn = mockBun();
+
+    fix([], ["--unsafe"]);
+
+    // After the two capability probe calls.
+    const lintCall = mockSpawn.mock.calls.at(2);
+    expect(lintCall?.[1]).toEqual([
+      "lint",
+      "--no-script",
+      "--fix-dangerously",
+      ".",
+    ]);
+  });
+
+  // `bun lint --fix` prints a diagnostic that another rule's fix settled and
+  // exits 1 for a file it has left clean, as Oxlint does.
+  test("runs a second bun lint pass when the first reports, and returns the second's result", () => {
+    const mockSpawn = mockBun([
+      { status: 1, stderr: BUN_FIXED_COUNT, stdout: "src/a.ts:1:1 stale" },
+      { status: 0, stderr: BUN_FIXED_COUNT, stdout: BUN_FIXED },
+    ]);
+
+    const stdout = spyOn(process.stdout, "write").mockImplementation(
+      () => true
+    );
+
+    const stderr = spyOn(process.stderr, "write").mockImplementation(
+      () => true
+    );
+
+    try {
+      expect(() => fix(["src/a.ts"])).not.toThrow();
+
+      const [first, second, format] = mockSpawn.mock.calls.slice(2);
+      expect(mockSpawn.mock.calls).toHaveLength(5);
+      expect(first?.[2].stdio).toBe("pipe");
+      expect(second?.[1]).toEqual(first?.[1]);
+      expect(format?.[1][0]).toBe("fmt");
+
+      // The first pass's stale report is never printed.
+      expect(stdout.mock.calls).toEqual([[`${BUN_FIXED}\n`]]);
+      expect(stderr.mock.calls).toEqual([[`${BUN_FIXED_COUNT}\n`]]);
+    } finally {
+      stdout.mockRestore();
+      stderr.mockRestore();
+    }
+  });
+
+  test("checks once more, after bun fmt, when the second pass still reports", () => {
+    const mockSpawn = mockBun([
+      { status: 1, stdout: "src/a.ts:1:1 stale" },
+      { status: 1, stdout: "src/a.ts:2:1 stale too" },
+      { status: 1, stdout: "src/a.ts:3:7 no-var" },
+    ]);
+
+    const write = spyOn(process.stdout, "write").mockImplementation(() => true);
+
+    try {
+      expect(() => fix([], ["--staged", "--unsafe"])).toThrow(
+        "bun lint exited with code 1"
+      );
+
+      const fixing = ["lint", "--no-script", "--fix-dangerously", "--staged"];
+
+      expect(mockSpawn.mock.calls.map(([, args]) => args)).toEqual([
+        ...BUN_PROBE,
+        [...fixing, "."],
+        [...fixing, "."],
+        [
+          "fmt",
+          "--no-script",
+          "--write",
+          "--no-error-on-unmatched-pattern",
+          "--staged",
+          ".",
+        ],
+        // The check pass keeps the file selection and changes nothing.
+        ["lint", "--no-script", "--staged", "."],
+      ]);
+
+      // Neither fixing pass is printed; the check pass prints for itself.
+      expect(mockSpawn.mock.calls.at(-1)?.[2].stdio).toBe("inherit");
+      expect(write).not.toHaveBeenCalled();
+    } finally {
+      write.mockRestore();
+    }
+  });
+
+  test.each<[name: string, pass: BunLintPass]>([
+    ["its summary", { status: 0, stdout: BUN_CLEAN }],
+    [
+      "its summary and count of fixes",
+      { status: 0, stderr: BUN_FIXED_COUNT, stdout: BUN_FIXED },
+    ],
+    [
+      "several files",
+      {
+        status: 0,
+        stderr: "Fixed 12 problems in 3 files",
+        stdout: "✓ No problems in 40 files, fixed 12 [1.02s]",
+      },
+    ],
+    // Under an agent Bun prints no summary.
+    ["only the count of fixes", { status: 0, stderr: BUN_FIXED_COUNT }],
+    ["nothing at all", { status: 0, stderr: "", stdout: "" }],
+    ["no staged files", { status: 0, stderr: "No staged files to lint" }],
+    ["no changed files", { status: 0, stderr: "No changed files to lint" }],
+    [
+      "its summary in colour",
+      {
+        status: 0,
+        stdout:
+          "\u001B[32m✓\u001B[0m No problems\u001B[2m in 1 file \u001B[0m\u001B[2m[\u001B[1m26.25ms\u001B[0m\u001B[2m]\u001B[0m\u001B[0m",
+      },
+    ],
+    [
+      "a JSON report with no diagnostics",
+      { status: 0, stdout: '{ "diagnostics": [],\n  "number_of_files": 1 }' },
+    ],
+  ])(
+    "takes %s from bun lint as a pass with nothing to report",
+    (_name, pass) => {
+      const mockSpawn = mockBun([pass, { status: 1, stdout: "unexpected" }]);
+
+      const stdout = spyOn(process.stdout, "write").mockImplementation(
+        () => true
+      );
+
+      const stderr = spyOn(process.stderr, "write").mockImplementation(
+        () => true
+      );
+
+      try {
+        expect(() => fix(["src/a.ts"])).not.toThrow();
+
+        expect(
+          mockSpawn.mock.calls.slice(2).map(([, args]) => args[0])
+        ).toEqual(["lint", "fmt"]);
+      } finally {
+        stdout.mockRestore();
+        stderr.mockRestore();
+      }
+    }
+  );
+
+  test("runs the second pass for warnings, which leave bun lint's exit code at 0", () => {
+    const mockSpawn = mockBun([
+      { status: 0, stdout: "src/a.ts:1:1: warning no-console" },
+    ]);
+
+    fix(["src/a.ts"]);
+
+    expect(mockSpawn.mock.calls.slice(2).map(([, args]) => args[0])).toEqual([
+      "lint",
+      "lint",
+      "fmt",
+      "lint",
+    ]);
+  });
+
+  // With --staged, Bun leaves a staged file that has unstaged changes too as
+  // it is, says so and exits 2. Only a fixing pass says it, so that pass is
+  // the result.
+  test("ends at a fixing pass bun lint gave up on, and prints it", () => {
+    const refusal =
+      "error: src/a.ts has both staged and unstaged changes, so it was not fixed";
+
+    const mockSpawn = mockBun([
+      { status: 2, stderr: refusal, stdout: "src/a.ts:3:7 no-var" },
+    ]);
+
+    const stdout = spyOn(process.stdout, "write").mockImplementation(
+      () => true
+    );
+
+    const stderr = spyOn(process.stderr, "write").mockImplementation(
+      () => true
+    );
+
+    try {
+      let thrown: unknown;
+
+      try {
+        fix([], ["--staged"]);
+      } catch (error) {
+        thrown = error;
+      }
+
+      expect(thrown).toBeInstanceOf(LinterExitError);
+      expect(thrown).toHaveProperty("exitCode", 2);
+
+      // One fixing pass, no check pass, and the formatter still runs.
+      expect(mockSpawn.mock.calls.slice(2).map(([, args]) => args[0])).toEqual([
+        "lint",
+        "fmt",
+      ]);
+
+      expect(stdout.mock.calls).toEqual([["src/a.ts:3:7 no-var\n"]]);
+      expect(stderr.mock.calls).toEqual([[`${refusal}\n`]]);
+    } finally {
+      stdout.mockRestore();
+      stderr.mockRestore();
+    }
+  });
+
+  test("still formats when bun lint leaves problems behind", () => {
+    const mockSpawn = mockBun([{ status: 1, stdout: "src/a.ts:3:7 no-var" }]);
+
+    expect(() => fix([])).toThrow("bun lint exited with code 1");
+
+    expect(mockSpawn.mock.calls.slice(2).map(([, args]) => args[0])).toEqual([
+      "lint",
+      "lint",
+      "fmt",
+      "lint",
+    ]);
+  });
+
+  test("hands the agent the check pass's report from a hook, not a fixing pass's", () => {
+    mockBun([
+      { status: 1, stdout: "src/a.ts:1:1 stale" },
+      { status: 1, stdout: "src/a.ts:2:1 stale too" },
+      { status: 1, stdout: "src/a.ts:3:7 no-var" },
+    ]);
+
+    const write = spyOn(process.stdout, "write").mockImplementation(() => true);
+
+    try {
+      expect(() => fix(["src/a.ts"], [], { report: "context" })).not.toThrow();
+
+      const [[printed]] = write.mock.calls;
+
+      const context: string = JSON.parse(String(printed)).hookSpecificOutput
+        .additionalContext;
+
+      expect(context).toContain("src/a.ts:3:7 no-var");
+      expect(context).not.toContain("stale");
+    } finally {
+      write.mockRestore();
+    }
+  });
+
+  test("exits with the hook feedback code when bun lint fails in a hook", () => {
+    mockBun([{ status: 1, stdout: "src/a.ts:3:7 no-var" }]);
+
+    let thrown: unknown;
+
+    try {
+      fix(["src/a.ts"], [], { report: "stderr" });
+    } catch (error) {
+      thrown = error;
+    }
+
+    expect(thrown).toBeInstanceOf(LinterExitError);
+    expect(thrown).toHaveProperty("exitCode", HOOK_FEEDBACK_EXIT_CODE);
   });
 });

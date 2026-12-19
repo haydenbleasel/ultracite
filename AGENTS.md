@@ -6,7 +6,7 @@ Guide for coding agents working in this repository. The generated code standards
 
 Ultracite is a zero-config linting and formatting preset for JS/TS projects, published to npm as `ultracite`. It ships:
 
-- **Presets** for three linter backends: Oxlint + Oxfmt (recommended), Biome, and ESLint + Prettier + Stylelint, each with core and per-framework variants.
+- **Presets** for three linter backends: Oxlint + Oxfmt (recommended), Biome, and ESLint + Prettier + Stylelint, each with core and per-framework variants. A fourth provider, Bun, runs the Oxlint and Oxfmt presets with `bun lint` and `bun fmt`.
 - **A CLI** (`ultracite init | check | fix | doctor | upgrade`) that installs the toolchain, writes config files, wires editors, git hooks, and AI agent rules, and shells out to the chosen linter.
 - **An agent skill** (`skills/ultracite`) that ships inside the npm package.
 
@@ -21,14 +21,14 @@ packages/cli/                 The published `ultracite` package
   src/ensure-node-engine.ts   The version check: an upgrade message on a Node.js too old to load the CLI
   src/commands/               check, fix, doctor, upgrade
   src/initialize.ts           `ultracite init` orchestration (prompts + flags)
-  src/linters/                One adapter per tool: biome, eslint, oxlint, oxfmt, prettier, stylelint, plus Vite+ (vite-plus*.ts)
+  src/linters/                One adapter per tool: biome, eslint, oxlint, oxfmt, prettier, stylelint, plus Vite+ (vite-plus*.ts); bun.ts spawns `bun lint`/`bun fmt`
   src/integrations/           husky, lefthook, lint-staged, pre-commit
   src/agent-fix/              `fix --claude` / `fix --codex`: hand remaining diagnostics to an agent CLI
   src/data/                   Static tables: agents, editors, hooks, options, providers, rules (AGENTS.md template)
   src/dependencies.ts         Toolchain versions + peer ranges read from package.json; what `init` installs
   config/                     The presets (see "Presets" below)
   __tests__/                  bun:test suite, one file per source module, plus lint-for-real fixtures
-  scripts/                    generate-dts, copy-skill, compare-rule-parity, vendor-anti-slop, and the Biome, ESLint, Stylelint and Vite+ smoke tests
+  scripts/                    generate-dts, copy-skill, compare-rule-parity, vendor-anti-slop, sync-bun-rules, and the Biome, ESLint, Stylelint and Vite+ smoke tests
   build.ts                    Bun.build -> dist/ (index.js is the bin; it loads cli.js and a shared chunk. Minified ESM, deps external)
 apps/docs/                    Docs + marketing site (blume on Astro, deployed to Cloudflare Workers)
   docs/**/*.mdx               Documentation content; meta.ts files order the sidebar
@@ -48,7 +48,7 @@ tmp/                          Gitignored scratch area for hand-testing the CLI a
 
 ## Toolchain
 
-- **Bun 1.4.x** is the package manager, test runner, script runner, and bundler. Never use npm/yarn/pnpm here. Lockfile is `bun.lock`.
+- **Bun 1.5.x** is the package manager, test runner, script runner, and bundler. Never use npm/yarn/pnpm here. Lockfile is `bun.lock`.
 - **Turbo** fans out `build`, `test`, `types`, `dev` across workspaces.
 - **TypeScript** type checks run through `bun check` (Bun's built-in checker, 1.4.3+), not `tsc`. It reports what `tsc` from the TypeScript 7 version bundled with Bun reports (`bun -p process.versions.typescript`), so upgrading Bun can change the checker version. `bun run types` at the root.
 - **The repo lints itself with Oxlint + Oxfmt** via `oxlint.config.ts` and `oxfmt.config.ts` at the root, which extend the shipped core, react, astro and anti-slop presets. Do not run Biome, ESLint or Prettier on repo source; those tools are dev dependencies only so the presets can be validated.
@@ -97,10 +97,15 @@ config/biome/<preset>/biome.jsonc     ->  "extends": ["ultracite/biome/<preset>"
 config/oxfmt/index.mjs                ->  "ultracite/oxfmt"
 config/prettier/prettier.config.mjs   ->  "ultracite/prettier"
 config/stylelint/stylelint.config.mjs ->  "ultracite/stylelint"
+config/bun/index.mjs                  ->  "ultracite/bun" (the Bun provider's defineConfig)
 config/shared/ignores.mjs             ->  canonical ignore list for every tool
 ```
 
 Presets: `core` plus framework variants (`angular`, `astro`, `cypress`, `drizzle`, `jest`, `nestjs`, `next`, `playwright`, `qwik`, `react`, `react-native`, `remix`, `solid`, `storybook`, `svelte`, `tanstack`, `turborepo`, `vitest`, `vue`; `cypress` and `storybook` only have rules on ESLint, and `drizzle`, `playwright`, `react-native` and `turborepo` only on ESLint and Biome), for oxlint and eslint also `gdp` (opt-in, never added by init), for oxlint also `js-plugins`, `next/js-plugins`, `anti-slop`, `shadcn`, `landmines` and `typed-javascript` (opt-in, never added by init), and for eslint and biome `type-aware`, plus `<framework>/type-aware` add-ons on eslint for frameworks whose plugins have type-aware rules.
+
+### The Bun provider
+
+`bun lint` and `bun fmt` reimplement oxlint and oxfmt and read their configs, so Bun has no presets of its own. Its configs are the Oxlint provider's, with `defineConfig` imported from `ultracite/bun`, which is also how `detectLinter` tells the two apart (`isBunConfig` in `utils.ts`, a scan for the module names that follow `from`, not a parse, because it runs on every check; a comment, the text of another string or an `import type` imports nothing). A nested config names its provider the same way, so a switch between `--linter oxlint` and `--linter bun` rewrites that import in every Oxlint config module below the root (`oxlint.findNestedConfigs`, a glob, since `--workspace-framework` takes any folder), not only the ones `--workspace-framework` names. `oxlint.retargetWorkspaceConfig` reads only the file's imports and edits each module name where the parser found it, so the export can be built any way and the comments stay; it also repoints a root config that init renamed to `.mts`, wherever the file names it (`readModuleSpecifiers`). A project is on whichever provider its root config is written for, so init asks `oxlint.leavesRootConfig` before it sets anything up (`settleProvider` in `initialize.ts`) and, for a root config it can't rewrite, runs as the provider that config is on, with a warning. Don't add a step that follows the linter init was asked for after that point. The Husky hook is written for the linter `fix` will run (`setupLinting` resolves to it), which is another one again when an interactive run keeps a Biome or ESLint config. The other names a config has for `defineConfig` (`defineConfig as dc`, `import * as ox`) move with it in both adapters, except a namespace of `oxfmt` that the kept code reads more than `defineConfig` from, which stays on `oxfmt` (`readsAnotherMember` in `linters/oxfmt.ts`); the Oxlint adapter moves its namespace regardless, because there the provider's `defineConfig` is what drops the rules Bun lacks. Bun supplies `oxlint` and `oxfmt`, with `defineConfig` and nothing else, to the config it loads, so a config that imports from them loads under `bun lint` and `bun fmt` with neither installed. It doesn't type check, though, and the Oxlint config's import is what picks the provider. That `defineConfig` drops the rules Bun doesn't implement from extended presets, using the rule list in `config/bun/rules.mjs`. Bun's rules are a fixed snapshot of oxlint's, so a toolchain bump that enables a rule Bun lacks shows up in the dropped-rules snapshot in `__tests__/bun-config.test.ts`; re-run `bun run packages/cli/scripts/sync-bun-rules.ts [path-to-bun]` after a Bun upgrade. The same test file lints `__tests__/fixtures/bun-lint` with the Bun running the tests, so the suite needs a Bun that has `bun lint` (1.5.0 or later). `bun lint`/`bun fmt` run a package.json `lint`/`fmt` script instead when there is one, unless they're passed `--no-script`, so spawn them through `spawnBun` in `src/linters/bun.ts`, which adds it, never `spawnSync("bun", ...)`. Both tools take `--staged` and `--changed`, which `check` and `fix` forward to `bun fmt` as well as `bun lint` (`bunFileSelectionArgs`); the Husky integration's hook for a Bun project is just `ultracite fix --staged`, which init rewrites when the project moves to another linter (`husky.hasBunStagedSection`). Oxlint and ESLint exit on those flags and their formatters never get them, so on those linters and on Vite+ `fix` refuses them before running anything (`assertGitSelectionSupported`); Biome takes them itself. The agent path keeps `bun fmt`'s result and stops on a failure the lint report doesn't explain with a fatal diagnostic (`checkFormatter` in `agent-fix/linters.ts`), as it does for `vp fmt`. `bun lint --fix` applies fixes one pass at a time and prints diagnostics a fix has settled, as Oxlint does, so `fix` gives it the same passes (`runOxlintConfigFix` in `commands/fix.ts`); `bun lint` doesn't inherit `env` through `extends` either, so doctor's and upgrade's `env` check covers Bun.
 
 ### Rules for changing rules
 
@@ -117,6 +122,7 @@ Presets: `core` plus framework variants (`angular`, `astro`, `cypress`, `drizzle
 
 - `config/oxlint/**/index.d.mts` and `config/oxfmt/index.d.mts`: gitignored, and written by `packages/cli/scripts/generate-dts.ts` on `bun install` (the root `prepare` script) and on every build (`prebuild`). They ship in the npm package through `files`. Run `bun run generate` after changing a preset if you need fresh types without a build; the tests and `bun run types` read them. Each default export is declared with the type TypeScript infers for the preset's `defineConfig()` call, so the build fails if that call doesn't type-check (a plain shared object spread into it needs a JSDoc `@satisfies`, as `react/jsx-a11y.mjs` has). The script uses the `typescript` package's JS API, so check that it still exists before moving that devDependency to TypeScript 7.
 - `config/biome/core/biome.jsonc` -> `files.includes`: synced from `shared/ignores.mjs` by the same script.
+- `config/bun/rules.mjs` and `rules.d.mts`: every rule name `bun lint` knows, written by `packages/cli/scripts/sync-bun-rules.ts`.
 - `config/oxlint/anti-slop/plugin.mjs` and `plugin.d.mts`: a vendored bundle of https://github.com/dmmulroy/anti-slop. Re-vendor with `bun run packages/cli/scripts/vendor-anti-slop.ts [ref]` and bump `PINNED_REF`; then update the rule list in `anti-slop/index.mjs`.
 - `packages/cli/skills/`: gitignored copy of `skills/ultracite`, refreshed by `prepack`. Edit `skills/ultracite` at the repo root.
 
@@ -195,6 +201,7 @@ Some rules are off, or missing, only until a linter or plugin changes. Nothing e
 
 - Runner is `bun:test`. Files live in `packages/cli/__tests__/<module>.test.ts`, one per source module. Root `bunfig.toml` preloads `packages/cli/__tests__/preload.ts`, so `bun test` works from the root or from `packages/cli`.
 - The preload globally mocks `node:fs`, `fast-glob` and `find-workspaces`. `mock.module` in Bun is global and does not restore, so use `mockFileSystem` / `restoreFileSystemMock` from `__tests__/mock-fs.ts` and restore at the end of the test. Real implementations are stashed on `globalThis.__realReadFileSync`, `__realReaddirSync`, `__realSpawnSync`.
+- On Bun 1.5.0, the first `mock.module("node:fs")` in a test file (`mockFileSystem`) can unload a source module an earlier test file loaded, and a later `mock.module` of that module no longer reaches the code already linked to it. It failed the Bun tests in `check.test.ts` on Windows only, where `check` kept the previous test's `detectLinter`. In a describe block whose tests re-mock `../src/utils`, keep the ones that call `mockFileSystem` last, as `check.test.ts` and `fix.test.ts` do. Bun 1.4.5 doesn't do this.
 - `ULTRACITE_TEST=true` stops `cli.ts` from parsing argv on import.
 - `__tests__/fixtures/*` are small projects that get linted **for real** with the workspace `oxlint` binary (see `lintFixture` in `oxlint-config.test.ts`). Use this pattern when a change must prove a plugin loads or a rule fires. Fixtures are excluded from repo linting in `oxlint.config.ts`; add new ones there with a comment.
 - Tests that touch paths must pass on Windows (CI runs the suite there). Use `path.join` and compare against `path.sep`-aware expectations.

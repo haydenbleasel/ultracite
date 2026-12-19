@@ -9,6 +9,7 @@ import { spawnSync } from "../spawn-sync";
 import { exists, updatePackageJson, writeProjectFile } from "../utils";
 import {
   chainScript,
+  isGeneratedUltraciteFixCommand,
   localBinCommand,
   ultraciteFixCommand,
 } from "./project-command";
@@ -88,16 +89,58 @@ const runsLintStaged = (line: string): boolean =>
 const renderSection = (hookScript: string): string =>
   `${ULTRACITE_MARKER}\n${hookScript}${ULTRACITE_END_MARKER}`;
 
+const STAGED_FLAG = " --staged";
+
+// `bun lint --staged` and `bun fmt --staged` find the staged files and stage
+// the ones they fix again themselves. A staged file with unstaged changes too
+// isn't fixed: Bun names it and exits 2, which stops the commit.
+const createBunStagedHookScript = (fixCommand: string) => `#!/bin/sh
+${fixCommand}${STAGED_FLAG}
+`;
+
+// Whether a line of the hook is the one createBunStagedHookScript writes.
+const isBunStagedLine = (line: string): boolean => {
+  const command = line.trim();
+
+  return (
+    command.endsWith(STAGED_FLAG) &&
+    isGeneratedUltraciteFixCommand(command.slice(0, -STAGED_FLAG.length))
+  );
+};
+
+/**
+ * How the hook finds the staged files: through lint-staged, through Bun's own
+ * `--staged` mode (the Bun provider), or with the shell script above.
+ */
+export type HuskyHookMode = "bun" | "lint-staged" | "script";
+
 // Hooks run the project's installed tools: `yarn dlx` does not exist in
 // Yarn 1 (so every commit failed there) and `pnpm dlx` downloads the latest
 // release instead of the version the project pins.
 const createHookScript = (
   packageManager: PackageManagerName,
-  useLintStaged: boolean
-): string =>
-  useLintStaged
-    ? createLintStagedHookScript(localBinCommand(packageManager, "lint-staged"))
-    : createStandaloneHookScript(ultraciteFixCommand(packageManager));
+  mode: HuskyHookMode
+): string => {
+  switch (mode) {
+    case "bun": {
+      return createBunStagedHookScript(ultraciteFixCommand(packageManager));
+    }
+
+    case "lint-staged": {
+      return createLintStagedHookScript(
+        localBinCommand(packageManager, "lint-staged")
+      );
+    }
+
+    case "script": {
+      return createStandaloneHookScript(ultraciteFixCommand(packageManager));
+    }
+
+    default: {
+      throw new Error(`Unknown hook mode: ${String(mode satisfies never)}`);
+    }
+  }
+};
 
 const findSectionEnd = (lines: string[], markerIndex: number): number => {
   // Sections written by current versions carry an explicit end marker
@@ -130,15 +173,41 @@ const findSectionEnd = (lines: string[], markerIndex: number): number => {
 };
 
 export const husky = {
-  create: async (packageManager: PackageManagerName, useLintStaged = false) => {
+  create: async (
+    packageManager: PackageManagerName,
+    mode: HuskyHookMode = "script"
+  ) => {
     await mkdir(".husky", { recursive: true });
 
     await writeProjectFile(
       path,
-      `${renderSection(createHookScript(packageManager, useLintStaged))}\n`
+      `${renderSection(createHookScript(packageManager, mode))}\n`
     );
   },
   exists: () => exists(path),
+  /**
+   * Whether the hook's Ultracite section is the Bun provider's, which leaves
+   * finding the staged files to `bun lint --staged` and `bun fmt --staged`.
+   * On any other linter that section fails every commit (Oxlint and ESLint
+   * reject the flag) or leaves its fixes out of it (Biome doesn't stage them
+   * again), so init rewrites it when a project moves off Bun.
+   */
+  hasBunStagedSection: async (): Promise<boolean> => {
+    if (!exists(path)) {
+      return false;
+    }
+
+    const contents = await readFile(path, "utf-8");
+    const lines = contents.split(/\r?\n/u);
+    const markerIndex = lines.indexOf(ULTRACITE_MARKER);
+
+    return (
+      markerIndex !== -1 &&
+      lines
+        .slice(markerIndex, findSectionEnd(lines, markerIndex))
+        .some(isBunStagedLine)
+    );
+  },
   init: (packageManager: PackageManagerName) => {
     // Set up the git hooks infrastructure by running plain `husky` — NOT
     // `husky init`, which unconditionally overwrites .husky/pre-commit with
@@ -174,12 +243,13 @@ export const husky = {
       },
     });
   },
-  update: async (packageManager: PackageManagerName, useLintStaged = false) => {
+  update: async (
+    packageManager: PackageManagerName,
+    mode: HuskyHookMode = "script"
+  ) => {
     const existingContents = await readFile(path, "utf-8");
 
-    const section = renderSection(
-      createHookScript(packageManager, useLintStaged)
-    );
+    const section = renderSection(createHookScript(packageManager, mode));
 
     // CRLF line endings would break the shell script anyway; splitting on
     // both lets the marker be found so a re-run replaces the section instead
@@ -207,7 +277,7 @@ export const husky = {
 
     // A hook that already runs lint-staged runs Ultracite's task with it;
     // a section of our own would run lint-staged a second time per commit.
-    if (useLintStaged && lines.some(runsLintStaged)) {
+    if (mode === "lint-staged" && lines.some(runsLintStaged)) {
       return;
     }
 

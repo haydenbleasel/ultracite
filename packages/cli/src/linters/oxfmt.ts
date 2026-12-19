@@ -7,10 +7,12 @@ import type { options } from "../data/options";
 import type { JsonObject } from "../data/types";
 import { parseJsoncStrict } from "../schemas";
 import { exists, resolveEsmConfigPath, writeProjectFile } from "../utils";
+import { BUN_CONFIG_MODULE } from "./bun";
 import {
   parseConfigModule,
   renderEntries,
   renderImport,
+  renderNamespaceImport,
   renderJsonProperty,
   renderJsonValue,
 } from "./config-module";
@@ -37,6 +39,8 @@ type Framework = (typeof options.frameworks)[number];
 interface OxfmtOptions {
   // The major versions of Astro the project depends on.
   astroMajorVersions?: number[];
+  /** Write the config for the Bun provider (see config/bun/index.mjs). */
+  bun?: boolean;
   frameworks?: Framework[];
 }
 
@@ -72,7 +76,17 @@ const frameworkProperties: Partial<
 // the regenerated file as written.
 interface OxfmtExtras {
   danglingComments: string[];
+  // The other names the config has for its provider's defineConfig, which the
+  // code init carries over may call: a second name for it (`defineConfig as
+  // dc`), and the module it comes from as a whole (`import * as fmt`). They
+  // follow the provider, as defineConfig does.
+  defineConfigAliases: string[];
+  defineConfigNamespaces: string[];
   imports: string[];
+  // The names bound to oxfmt as a whole that the code carried over reads
+  // something other than defineConfig from. They stay oxfmt's (see
+  // readsAnotherMember).
+  oxfmtNamespaces: string[];
   oxfmtSpecifiers: string[];
   properties: OxfmtProperty[];
   statements: string[];
@@ -81,12 +95,33 @@ interface OxfmtExtras {
 
 const emptyExtras = (): OxfmtExtras => ({
   danglingComments: [],
+  defineConfigAliases: [],
+  defineConfigNamespaces: [],
   imports: [],
+  oxfmtNamespaces: [],
   oxfmtSpecifiers: [],
   properties: [],
   statements: [],
   ultraciteLocal: "ultracite",
 });
+
+// A read of a member off a name: `fmt.FormatOptions`, `fmt.defineConfig`.
+const MEMBER_READ_RE =
+  /(?<![\p{ID_Continue}$.])(?<object>[\p{ID_Start}$_][\p{ID_Continue}$]*)\s*\.\s*(?<member>[\p{ID_Start}$_][\p{ID_Continue}$]*)/gu;
+
+// Whether code reads anything but defineConfig off a namespace import of
+// oxfmt: a type such as `fmt.FormatOptions`, or `fmt.format`. ultracite/bun
+// exports defineConfig and nothing else, so a namespace moved there would
+// leave that read with nothing to resolve to. It stays oxfmt's instead, like
+// the other names a config imports from oxfmt. A formatter config's
+// defineConfig returns its argument in both modules, so a call made through
+// the namespace comes to the same thing. The text is searched, not the
+// parsed code, because a type position is a read too.
+const readsAnotherMember = (code: string, local: string): boolean =>
+  [...code.matchAll(MEMBER_READ_RE)].some(
+    (match) =>
+      match.groups?.object === local && match.groups.member !== "defineConfig"
+  );
 
 // The options the selected frameworks need. A value the project already sets
 // for one of these, such as `astro: false`, is kept instead.
@@ -100,15 +135,57 @@ export const getOxfmtFrameworkEntries = (
     return property && !existingKeys.has(property.key) ? [property] : [];
   });
 
+// A Bun config imports defineConfig from ultracite/bun, so it loads (and
+// type checks) without oxfmt installed. Anything else the project imports
+// from oxfmt stays on its own import. `namespaces` are the names bound to the
+// module as a whole, which a config reads defineConfig from, and
+// `oxfmtNamespaces` the ones it reads more than that from.
+const renderDefineConfigImports = (
+  bun: boolean,
+  {
+    defineConfigAliases,
+    defineConfigNamespaces,
+    oxfmtNamespaces,
+    oxfmtSpecifiers,
+  }: OxfmtExtras
+): string[] => {
+  const defineConfig = ["defineConfig", ...defineConfigAliases];
+
+  const namespaceImports = defineConfigNamespaces.map((local) =>
+    renderNamespaceImport(bun ? BUN_CONFIG_MODULE : "oxfmt", local)
+  );
+
+  const oxfmtNamespaceImports = oxfmtNamespaces.map((local) =>
+    renderNamespaceImport("oxfmt", local)
+  );
+
+  if (!bun) {
+    return [
+      renderImport("oxfmt", [...defineConfig, ...oxfmtSpecifiers]),
+      ...oxfmtNamespaceImports,
+      ...namespaceImports,
+    ];
+  }
+
+  return [
+    oxfmtSpecifiers.length > 0 ? renderImport("oxfmt", oxfmtSpecifiers) : "",
+    ...oxfmtNamespaceImports,
+    renderImport(BUN_CONFIG_MODULE, defineConfig),
+    ...namespaceImports,
+  ];
+};
+
 const generateConfigContent = (
   extras: OxfmtExtras = emptyExtras(),
   opts: OxfmtOptions = {}
 ) => {
   const imports = [
-    renderImport("oxfmt", ["defineConfig", ...extras.oxfmtSpecifiers]),
+    ...renderDefineConfigImports(opts.bun ?? false, extras),
     `import ${extras.ultraciteLocal} from "${ULTRACITE_OXFMT}";`,
     ...extras.imports,
-  ].join("\n");
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   const statements = extras.statements.join("\n\n");
 
@@ -142,14 +219,47 @@ const readExistingConfig = (config: ConfigModule): OxfmtExtras | null => {
   const extras = emptyExtras();
 
   for (const moduleImport of config.imports) {
-    if (moduleImport.typeOnly) {
-      extras.imports.push(moduleImport.text);
-    } else if (moduleImport.source === "oxfmt") {
+    // The import of the provider's defineConfig, regenerated for whichever
+    // provider init is writing for. The other names it gives defineConfig go
+    // there too. Anything else it takes from oxfmt is the project's, and
+    // stays an import from oxfmt.
+    if (
+      !moduleImport.typeOnly &&
+      (moduleImport.source === BUN_CONFIG_MODULE ||
+        moduleImport.source === "oxfmt")
+    ) {
+      const named = moduleImport.namedSpecifiers.filter(
+        (specifier) => specifier.local !== "defineConfig"
+      );
+
+      // ultracite/bun exports defineConfig and nothing else.
+      const aliases = named.filter(
+        (specifier) =>
+          moduleImport.source === BUN_CONFIG_MODULE ||
+          specifier.imported === "defineConfig"
+      );
+
+      extras.defineConfigAliases.push(
+        ...aliases.map((specifier) => specifier.text)
+      );
       extras.oxfmtSpecifiers.push(
-        ...moduleImport.namedSpecifiers
-          .filter((specifier) => specifier.local !== "defineConfig")
+        ...named
+          .filter((specifier) => !aliases.includes(specifier))
           .map((specifier) => specifier.text)
       );
+
+      if (moduleImport.namespaceLocal) {
+        (moduleImport.source === "oxfmt"
+          ? extras.oxfmtNamespaces
+          : extras.defineConfigNamespaces
+        ).push(moduleImport.namespaceLocal);
+      }
+
+      continue;
+    }
+
+    if (moduleImport.typeOnly) {
+      extras.imports.push(moduleImport.text);
     } else if (
       moduleImport.source === ULTRACITE_OXFMT &&
       moduleImport.defaultLocal
@@ -164,6 +274,11 @@ const readExistingConfig = (config: ConfigModule): OxfmtExtras | null => {
     ...config.statements.map((statement) => statement.text)
   );
 
+  // The names the code carried over reads.
+  const usedNames = new Set(
+    config.statements.flatMap((statement) => statement.names)
+  );
+
   for (const entry of config.entries) {
     if (entry.spreadOf !== extras.ultraciteLocal) {
       extras.properties.push({
@@ -171,8 +286,33 @@ const readExistingConfig = (config: ConfigModule): OxfmtExtras | null => {
         key: entry.key,
         text: entry.text,
       });
+
+      for (const name of entry.names) {
+        usedNames.add(name);
+      }
     }
   }
+
+  const carried = [
+    ...extras.statements,
+    ...extras.properties.map((property) => property.text),
+  ].join("\n");
+
+  // A namespace of oxfmt stays oxfmt's when the code carried over reads more
+  // than defineConfig from it. The rest follow the provider, unless the
+  // config only called one for its default export: nothing is left to read
+  // that one, now that the export calls defineConfig.
+  const oxfmtNamespaces = extras.oxfmtNamespaces.filter((local) =>
+    readsAnotherMember(carried, local)
+  );
+
+  extras.defineConfigNamespaces = [
+    ...extras.defineConfigNamespaces,
+    ...extras.oxfmtNamespaces.filter(
+      (local) => !oxfmtNamespaces.includes(local)
+    ),
+  ].filter((local) => usedNames.has(local));
+  extras.oxfmtNamespaces = oxfmtNamespaces;
 
   extras.danglingComments.push(...config.danglingComments);
 

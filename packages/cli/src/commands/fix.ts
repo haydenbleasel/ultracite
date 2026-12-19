@@ -1,4 +1,5 @@
 import process from "node:process";
+import { stripVTControlCharacters } from "node:util";
 
 import { log } from "@clack/prompts";
 import { z } from "zod";
@@ -19,6 +20,11 @@ import {
   toStylelintTargets,
 } from "../linter-args";
 import type { FixAgent } from "../linter-args";
+import {
+  assertBunCanLint,
+  bunFileSelectionArgs,
+  spawnBun,
+} from "../linters/bun";
 import { runVitePlusCheck } from "../linters/vite-plus-runner";
 import {
   exitOnCommandFailure,
@@ -57,12 +63,14 @@ interface FixIo {
 const printed = (text: string | undefined): text is string =>
   text !== undefined && text.trim() !== "";
 
-const runTool = (command: string, args: string[], io: FixIo) => {
-  const result = spawnSync(command, args, { stdio: io.stdio });
+const collectOutput = (result: SpawnSyncResult, io: FixIo) => {
   io.collected?.push(...[result.stdout, result.stderr].filter(printed));
 
   return result;
 };
+
+const runTool = (command: string, args: string[], io: FixIo) =>
+  collectOutput(spawnSync(command, args, { stdio: io.stdio }), io);
 
 // ESLint has no unsafe tier of fixes and rejects an unknown --unsafe flag, so
 // it's dropped rather than failing the whole run.
@@ -171,10 +179,60 @@ const CAPTURE_MAX_BUFFER = 512 * 1024 * 1024;
 const OXLINT_CLEAN_LINE_RE =
   /^(?:Found 0 warnings and 0 errors\.|Finished in \S+ on \d+ files?\b.*)$/u;
 
+// What `bun lint` prints when it has nothing to report: its summary, which
+// counts the fixes a fixing pass made, the count of fixes it also prints to
+// stderr, and the line for a `--staged` or `--changed` run that selects no
+// files. Under an agent it prints only the last two.
+const BUN_LINT_CLEAN_LINE_RE =
+  /^(?:✓ No problems in \d+ files?(?:, fixed \d+)? \[[^\]]+\]|Fixed \d+ problems? in \d+ files?|No (?:staged|changed) files to lint)$/u;
+
+// Bun's code for a run that found lint problems. Above it, the run itself
+// failed.
+const BUN_LINT_PROBLEMS_EXIT_CODE = 1;
+
 const LINE_BREAK_RE = /\r?\n/u;
 
-const isCleanLine = (line: string): boolean =>
-  line.trim() === "" || OXLINT_CLEAN_LINE_RE.test(line.trim());
+/**
+ * The linter behind an Oxlint config: Oxlint, or Bun's own `bun lint`, which
+ * reads the same config, takes the same flags and applies fixes the same
+ * way, one pass at a time.
+ */
+interface OxlintRunner {
+  /**
+   * Whether a fixing pass failed in a way that only a fixing pass reports,
+   * so that it is the result and no other pass follows it.
+   */
+  gaveUp?: (result: SpawnSyncResult) => boolean;
+  /** Whether a line is one the linter prints with nothing to report. */
+  isCleanLine: (line: string) => boolean;
+  /** What a failure is reported as. */
+  name: string;
+  run: (args: string[], options: SpawnSyncOptions) => SpawnSyncResult;
+}
+
+const oxlintRunner: OxlintRunner = {
+  isCleanLine: (line) => OXLINT_CLEAN_LINE_RE.test(line),
+  name: "Oxlint",
+  run: (args, options) => spawnSync("oxlint", args, options),
+};
+
+const bunLintRunner: OxlintRunner = {
+  // `bun lint --fix --staged` leaves a staged file that has unstaged changes
+  // too as it is, says so and exits 2. A pass that only checks lints the
+  // file and never mentions it, so the check pass can't stand in for this
+  // one. Bun exits 2 for a config it can't run as well, which no pass gets
+  // past.
+  gaveUp: ({ status }) =>
+    status !== null && status > BUN_LINT_PROBLEMS_EXIT_CODE,
+  // With colours forced on, the summary is printed with them even to a pipe.
+  isCleanLine: (line) =>
+    BUN_LINT_CLEAN_LINE_RE.test(stripVTControlCharacters(line).trim()),
+  name: "bun lint",
+  run: (args, options) => spawnBun("lint", args, options),
+};
+
+const isBlankOrClean = (line: string, linter: OxlintRunner): boolean =>
+  line.trim() === "" || linter.isCleanLine(line.trim());
 
 // The JSON reporter (`-f json`) prints one object. With nothing to report,
 // its `diagnostics` array is empty.
@@ -199,20 +257,24 @@ const isCleanJsonReport = (stdout: string): boolean => {
 // Exit code 0 alone isn't enough: warnings leave it at 0, and so does a
 // reporter chosen with `-f` whose output isn't recognised here. Either gets
 // the second pass, which prints as it always has.
-const reportedNothing = (result: SpawnSyncResult): boolean => {
+const reportedNothing = (
+  result: SpawnSyncResult,
+  linter: OxlintRunner
+): boolean => {
   if (result.status !== 0) {
     return false;
   }
 
   const stdout = result.stdout ?? "";
   const stderr = result.stderr ?? "";
+  const isClean = (line: string): boolean => isBlankOrClean(line, linter);
 
-  if (!stderr.split(LINE_BREAK_RE).every(isCleanLine)) {
+  if (!stderr.split(LINE_BREAK_RE).every(isClean)) {
     return false;
   }
 
   return (
-    stdout.split(LINE_BREAK_RE).every(isCleanLine) || isCleanJsonReport(stdout)
+    stdout.split(LINE_BREAK_RE).every(isClean) || isCleanJsonReport(stdout)
   );
 };
 
@@ -248,12 +310,44 @@ const OXLINT_FIX_FLAGS = new Set([
 ]);
 
 /**
+ * Whether a captured fixing pass is the result of the fix. One with nothing
+ * to report is: its output is printed as it was. One that failed in a way no
+ * later pass changes ends the fix here by throwing.
+ */
+const settlesFix = (
+  result: SpawnSyncResult,
+  linter: OxlintRunner,
+  io: FixIo
+): boolean => {
+  if (reportedNothing(result, linter)) {
+    replay(result, io);
+
+    return true;
+  }
+
+  // A pass that never started (the linter isn't installed) fails the same
+  // way every time. One that was killed is followed by the next: that is
+  // also how output too large to capture ends, and the check pass streams.
+  if (result.error) {
+    exitOnCommandFailure(linter.name, result);
+  }
+
+  if (linter.gaveUp?.(result)) {
+    replay(result, io);
+    exitOnCommandFailure(linter.name, result);
+  }
+
+  return false;
+};
+
+/**
  * Oxlint applies fixes in a single pass, and one pass isn't always enough.
  * Some fixes only become possible once another has run (two imports of a
  * module are merged, then the merged import is split into values and types),
  * and when the fix that ran also settles what another rule reported, Oxlint
  * still prints that rule's diagnostic and exits non-zero for a file that is
  * now clean. So a first pass that reports anything is followed by a second.
+ * `bun lint` does both of these as well, and gets the same passes.
  *
  * Both are captured, not streamed, so a stale diagnostic never reaches the
  * user. A pass with nothing to report is the result: its output is printed
@@ -263,6 +357,7 @@ const OXLINT_FIX_FLAGS = new Set([
  * true, and runOxlintCheck reports once the formatter has run.
  */
 const runOxlintFixPasses = (
+  linter: OxlintRunner,
   files: string[],
   passthrough: string[],
   io: FixIo
@@ -283,49 +378,24 @@ const runOxlintFixPasses = (
     ...targets,
   ];
 
-  const first = spawnSync("oxlint", args, {
-    maxBuffer: CAPTURE_MAX_BUFFER,
-    stdio: "pipe",
-  });
+  const fixingPass = (): SpawnSyncResult =>
+    linter.run(args, { maxBuffer: CAPTURE_MAX_BUFFER, stdio: "pipe" });
 
-  if (reportedNothing(first)) {
-    replay(first, io);
-
+  if (settlesFix(fixingPass(), linter, io)) {
     return false;
   }
 
-  // A pass that never started (Oxlint isn't installed) fails the same way
-  // every time. One that was killed is followed by the next: that is also
-  // how output too large to capture ends, and the check pass streams.
-  if (first.error) {
-    exitOnCommandFailure("Oxlint", first);
-  }
-
-  const second = spawnSync("oxlint", args, {
-    maxBuffer: CAPTURE_MAX_BUFFER,
-    stdio: "pipe",
-  });
-
-  if (reportedNothing(second)) {
-    replay(second, io);
-
-    return false;
-  }
-
-  if (second.error) {
-    exitOnCommandFailure("Oxlint", second);
-  }
-
-  return true;
+  return !settlesFix(fixingPass(), linter, io);
 };
 
 /**
  * The pass that reports when two fixing passes still had something to say.
  * It only checks, so everything it prints is true of the files as they are,
- * and it runs after oxfmt, so the positions it prints are the ones in the
- * formatted file. Its output and exit code are the result of the fix.
+ * and it runs after the formatter, so the positions it prints are the ones
+ * in the formatted file. Its output and exit code are the result of the fix.
  */
 const runOxlintCheck = (
+  linter: OxlintRunner,
   files: string[],
   passthrough: string[],
   io: FixIo
@@ -337,8 +407,8 @@ const runOxlintCheck = (
     ...toOxlintTargets(files),
   ];
 
-  const result = runTool("oxlint", args, io);
-  exitOnCommandFailure("Oxlint", result);
+  const result = collectOutput(linter.run(args, { stdio: io.stdio }), io);
+  exitOnCommandFailure(linter.name, result);
 };
 
 const runOxfmtFix = (
@@ -357,6 +427,61 @@ const runOxfmtFix = (
 
   const result = runTool("oxfmt", args, io);
   exitOnCommandFailure("oxfmt", result);
+};
+
+// Bun reads the Oxlint and oxfmt configs and takes their flags, so its
+// steps are Oxlint's and oxfmt's with `bun lint` (bunLintRunner) and `bun
+// fmt` swapped in.
+const runBunFmtFix = (
+  files: string[],
+  passthrough: string[],
+  io: FixIo
+): void => {
+  const args = [
+    "--write",
+    "--no-error-on-unmatched-pattern",
+    ...passthrough,
+    ...(files.length > 0 ? files : ["."]),
+  ];
+
+  const result = collectOutput(spawnBun("fmt", args, { stdio: io.stdio }), io);
+  exitOnCommandFailure("bun fmt", result);
+};
+
+/**
+ * The steps of a fix on an Oxlint config: up to two fixing passes of the
+ * linter, then the formatter, then at most one pass of the linter that only
+ * checks. The formatter follows the last pass that can change a file, so it
+ * is the last thing to touch one. The check pass runs only when the second
+ * fixing pass still reported something, and comes after the formatter so
+ * that what it reports, positions included, describes the files as they
+ * were left. It runs in a `finally`, so a failing formatter doesn't stop it
+ * and its own failure is the one thrown: the linter's comes before the
+ * formatter's, as it did when the linter ran first.
+ */
+const runOxlintConfigFix = (
+  linter: OxlintRunner,
+  format: () => void,
+  files: string[],
+  passthrough: string[],
+  io: FixIo
+): void => {
+  let unsettled = false;
+
+  runSteps([
+    () => {
+      unsettled = runOxlintFixPasses(linter, files, passthrough, io);
+    },
+    () => {
+      try {
+        format();
+      } finally {
+        if (unsettled) {
+          runOxlintCheck(linter, files, passthrough, io);
+        }
+      }
+    },
+  ]);
 };
 
 interface FixOptions {
@@ -401,36 +526,36 @@ const runLinterFixes = (
       break;
     }
 
-    // Up to two fixing Oxlint passes, then oxfmt, then at most one Oxlint
-    // pass that only checks. The formatter follows the last pass that can
-    // change a file, so it is the last thing to touch one. The check pass
-    // runs only when the second fixing pass still reported something, and
-    // comes after the formatter so that what it reports, positions included,
-    // describes the files as they were left. It runs in a `finally`, so a
-    // failing formatter doesn't stop it and its own failure is the one
-    // thrown: Oxlint's comes before oxfmt's, as it did when Oxlint ran first.
     case "oxlint": {
-      let unsettled = false;
+      runOxlintConfigFix(
+        oxlintRunner,
+        () => runOxfmtFix(files, [], io),
+        files,
+        passthrough,
+        io
+      );
+      break;
+    }
 
-      runSteps([
-        () => {
-          unsettled = runOxlintFixPasses(files, passthrough, io);
-        },
-        () => {
-          try {
-            runOxfmtFix(files, [], io);
-          } finally {
-            if (unsettled) {
-              runOxlintCheck(files, passthrough, io);
-            }
-          }
-        },
-      ]);
+    case "bun": {
+      assertBunCanLint();
+      runOxlintConfigFix(
+        bunLintRunner,
+        () => runBunFmtFix(files, bunFileSelectionArgs(passthrough), io),
+        files,
+        passthrough,
+        io
+      );
+      break;
+    }
+
+    case "biome": {
+      runBiomeFix(files, passthrough, io);
       break;
     }
 
     default: {
-      runBiomeFix(files, passthrough, io);
+      throw new Error(`Unknown linter: ${String(linter satisfies never)}`);
     }
   }
 };
@@ -444,6 +569,34 @@ const eslintPassthrough = (passthrough: string[], hook: boolean): string[] =>
   hook
     ? [...passthrough, "--rule", "unused-imports/no-unused-imports:off"]
     : passthrough;
+
+// `--staged` and `--changed` pick the files to work on from Git. `bun lint`,
+// `bun fmt` and Biome do that themselves. Oxlint and ESLint exit on the flag,
+// and the formatter that runs beside them never sees it, so it would rewrite
+// every file in the project before the run failed. A hook written for Bun
+// gets here when another linter's config sits beside Bun's and wins. The run
+// stops before anything is written.
+const assertGitSelectionSupported = (
+  tools: string,
+  passthrough: string[]
+): void => {
+  const [selection] = bunFileSelectionArgs(passthrough);
+
+  if (!selection) {
+    return;
+  }
+
+  const [flag] = selection.split("=");
+
+  throw new UltraciteSetupError(
+    `${tools} can't pick files with ${flag}, so nothing was changed. Pass the files to fix instead, as lint-staged does. If a Git hook runs this command, run \`ultracite init\` again to write one for this linter.`
+  );
+};
+
+const TOOLS_WITHOUT_GIT_SELECTION = {
+  eslint: "ESLint and Prettier",
+  oxlint: "Oxlint and Oxfmt",
+} as const;
 
 // The plain path stays synchronous (and throws synchronously); only agent
 // mode returns a promise. The command action awaits either shape.
@@ -468,6 +621,13 @@ export const fix = (
     linter === "eslint"
       ? eslintPassthrough(dropUnsupportedUnsafe(linterArgs), hook)
       : linterArgs;
+
+  if (linter === "eslint" || linter === "oxlint") {
+    assertGitSelectionSupported(
+      vitePlus ? "Vite+" : TOOLS_WITHOUT_GIT_SELECTION[linter],
+      passthrough
+    );
+  }
 
   if (agent) {
     const options = { agent, files: normalizedFiles, linter, passthrough };

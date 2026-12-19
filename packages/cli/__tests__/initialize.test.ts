@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, mock, test } from "bun:test";
+import { afterAll, afterEach, describe, expect, mock, test } from "bun:test";
 import nodePath from "node:path";
 import process from "node:process";
 
@@ -30,6 +30,7 @@ import {
   upsertPrettierConfig,
   upsertStylelintConfig,
   upsertTsConfig,
+  upsertWorkspaceConfigs,
   validateInitializeFlags,
 } from "../src/initialize";
 import * as utils from "../src/utils";
@@ -86,6 +87,50 @@ mock.module("fast-glob", () => ({
 // noop function to satisfy linter
 const noop = () => {
   // intentionally empty mock
+};
+
+// Run installDependencies for the Bun provider and return the names of the
+// packages it installed.
+const installBun = async (
+  typeAware: boolean,
+  jsPlugins: Parameters<typeof installDependencies>[6],
+  withEditors: boolean
+): Promise<string[]> => {
+  const installedPackages: string[] = [];
+
+  mock.module("nypm", () => ({
+    addDevDependency: mock((pkg: string | string[]) => {
+      installedPackages.push(...(Array.isArray(pkg) ? pkg : [pkg]));
+
+      return Promise.resolve();
+    }),
+    detectPackageManager: mock(() =>
+      Promise.resolve({ name: "npm", warnings: [] })
+    ),
+    dlxCommand: mock(() => "npx ultracite fix"),
+    removeDependency: mock(() => Promise.resolve()),
+  }));
+  mock.module("@clack/prompts", () => ({
+    spinner: mock(() => ({
+      message: mock(noop),
+      start: mock(noop),
+      stop: mock(noop),
+    })),
+  }));
+
+  await installDependencies(
+    npmPm,
+    "bun",
+    true,
+    true,
+    typeAware,
+    [],
+    jsPlugins,
+    false,
+    withEditors
+  );
+
+  return installedPackages.map((pkg) => pkg.slice(0, pkg.lastIndexOf("@")));
 };
 
 mock.module("@clack/prompts", () => ({
@@ -770,6 +815,532 @@ describe("initialize", () => {
       `oxlint-tsgolint@${OXLINT_TOOLCHAIN_DEV_DEPENDENCIES["oxlint-tsgolint"]}`
     );
   });
+
+  test("sets up the Bun provider on the Oxlint and oxfmt configs", async () => {
+    const installedPackages: string[] = [];
+    const written = new Map<string, string>();
+    const warn = mock((_message: string) => {});
+
+    mock.module("node:fs/promises", () => ({
+      access: mock(() => Promise.reject(new Error("ENOENT"))),
+      mkdir: mock(() => Promise.resolve()),
+      readFile: mock(() => Promise.resolve('{"name": "test"}')),
+      rm: mock(() => Promise.resolve()),
+      writeFile: mock((filePath: string, content: string) => {
+        written.set(String(filePath), content);
+
+        return Promise.resolve();
+      }),
+    }));
+    mock.module("@clack/prompts", () => ({
+      cancel: mock(noop),
+      confirm: mock(() => Promise.resolve(false)),
+      intro: mock(noop),
+      isCancel: mock(() => false),
+      log: { error: mock(noop), info: mock(noop), success: mock(noop), warn },
+      multiselect: mock(() => Promise.resolve([])),
+      outro: mock(noop),
+      select: mock(() => Promise.resolve("bun")),
+      spinner: mock(() => ({
+        message: mock(noop),
+        start: mock(noop),
+        stop: mock(noop),
+      })),
+    }));
+    mock.module("nypm", () => ({
+      addDevDependency: mock((pkg: string | string[]) => {
+        installedPackages.push(...(Array.isArray(pkg) ? pkg : [pkg]));
+
+        return Promise.resolve();
+      }),
+      detectPackageManager: mock(() =>
+        Promise.resolve({ name: "npm", warnings: [] })
+      ),
+      dlxCommand: mock(() => "npx ultracite fix"),
+      removeDependency: mock(() => Promise.resolve()),
+    }));
+
+    await initialize({
+      agents: [],
+      editors: [],
+      frameworks: ["vue"],
+      hooks: [],
+      integrations: [],
+      linter: "bun",
+      pm: "npm",
+      skipInstall: false,
+      "type-aware": true,
+    });
+
+    expect(installedPackages).toEqual([expect.stringMatching(/^ultracite@/u)]);
+    expect(written.get("./oxlint.config.mts")).toContain(
+      'import { defineConfig } from "ultracite/bun";'
+    );
+    expect(written.get("./oxlint.config.mts")).toContain(
+      'import vue from "ultracite/oxlint/vue";'
+    );
+    expect(written.get("./oxlint.config.mts")).toContain(
+      "options: { typeAware: true },"
+    );
+    expect(written.get("./oxfmt.config.mts")).toContain(
+      'import { defineConfig } from "ultracite/bun";'
+    );
+    expect(warn.mock.calls.flat()).toContainEqual(
+      expect.stringContaining("Bun has no Vue rules")
+    );
+  });
+
+  test.each([
+    [["husky"], "npx ultracite fix --staged"],
+    [["husky", "lint-staged"], "npx lint-staged"],
+  ] as const)(
+    "a Bun project with %j gets a hook that runs %s",
+    async (integrations, command) => {
+      const written = new Map<string, string>();
+
+      mock.module("node:fs/promises", () => ({
+        access: mock(() => Promise.reject(new Error("ENOENT"))),
+        mkdir: mock(() => Promise.resolve()),
+        readFile: mock(() => Promise.resolve('{"name": "test"}')),
+        rm: mock(() => Promise.resolve()),
+        writeFile: mock((filePath: string, content: string) => {
+          written.set(String(filePath), content);
+
+          return Promise.resolve();
+        }),
+      }));
+      mock.module("@clack/prompts", () => ({
+        cancel: mock(noop),
+        confirm: mock(() => Promise.resolve(false)),
+        intro: mock(noop),
+        isCancel: mock(() => false),
+        log: {
+          error: mock(noop),
+          info: mock(noop),
+          success: mock(noop),
+          warn: mock(noop),
+        },
+        multiselect: mock(() => Promise.resolve([])),
+        outro: mock(noop),
+        spinner: mock(() => ({
+          message: mock(noop),
+          start: mock(noop),
+          stop: mock(noop),
+        })),
+      }));
+
+      await initialize({
+        agents: [],
+        editors: [],
+        frameworks: [],
+        hooks: [],
+        integrations: [...integrations],
+        linter: "bun",
+        pm: "npm",
+        skipInstall: true,
+      });
+
+      const hook = written.get("./.husky/pre-commit") ?? "";
+      expect(hook).toContain(`\n${command}\n`);
+      expect(hook).not.toContain("git diff");
+    }
+  );
+
+  // Init can't rewrite a root config that takes a preset through a namespace
+  // import, and says so. The root is then still an Oxlint config, and a
+  // nested config moved to Bun would extend it from the other provider.
+  test.each([
+    [
+      "one it can't rewrite",
+      'import * as core from "ultracite/oxlint/core";',
+      "core.default",
+      false,
+    ],
+    ["one it can", 'import core from "ultracite/oxlint/core";', "core", true],
+  ] as const)(
+    "a switch to Bun with a root config that is %s",
+    async (_name, presetImport, preset, moves) => {
+      const written = mockInitProject({
+        "./apps/web/oxlint.config.ts": oxlintWorkspace("react"),
+        "./oxlint.config.ts": `import { defineConfig } from "oxlint";
+${presetImport}
+
+export default defineConfig({ extends: [${preset}] });
+`,
+      });
+
+      try {
+        await initialize({
+          agents: [],
+          editors: [],
+          frameworks: [],
+          hooks: [],
+          integrations: [],
+          linter: "bun",
+          pm: "npm",
+          skipInstall: true,
+        });
+      } finally {
+        restoreFileSystemMock();
+        mock.module("fast-glob", () => ({
+          default: mock(() => Promise.resolve([])),
+        }));
+      }
+
+      expect(written.has("./oxlint.config.ts")).toBe(moves);
+      expect(written.get("./apps/web/oxlint.config.ts")).toBe(
+        moves ? bunWorkspace("react") : undefined
+      );
+    }
+  );
+
+  // `fix` refuses `--staged` on every linter but Bun and Biome, so the hook
+  // that leaves the staged files to Bun is only right when Bun is what `fix`
+  // will run. A root config init couldn't move is still Oxlint's. This file
+  // stubs detectLinter, so each case says what the project would be detected
+  // as once init has run.
+  test.each([
+    [
+      "one it can't rewrite",
+      'import * as core from "ultracite/oxlint/core";',
+      "core.default",
+      "oxlint",
+      "xargs -0 npx ultracite fix",
+    ],
+    [
+      "one it can",
+      'import core from "ultracite/oxlint/core";',
+      "core",
+      "bun",
+      "\nnpx ultracite fix --staged\n",
+    ],
+  ] as const)(
+    "the Husky hook of a switch to Bun with a root config that is %s",
+    async (_name, presetImport, preset, detected, command) => {
+      const written = mockInitProject({
+        "./oxlint.config.ts": `import { defineConfig } from "oxlint";
+${presetImport}
+
+export default defineConfig({ extends: [${preset}] });
+`,
+      });
+
+      mockDetectLinter.mockImplementation(() => detected);
+
+      try {
+        await initialize({
+          agents: [],
+          editors: [],
+          frameworks: [],
+          hooks: [],
+          integrations: ["husky"],
+          linter: "bun",
+          pm: "npm",
+          skipInstall: true,
+        });
+      } finally {
+        mockDetectLinter.mockImplementation(() => null);
+        restoreFileSystemMock();
+        mock.module("fast-glob", () => ({
+          default: mock(() => Promise.resolve([])),
+        }));
+      }
+
+      expect(written.get("./.husky/pre-commit")).toContain(command);
+    }
+  );
+
+  // Oxlint and Bun share the root config, so a project stays on the one that
+  // config is written for when init can't rewrite it. The formatter config
+  // and the packages have to be that provider's too: left on the one asked
+  // for, an Astro project kept on Oxlint has no Astro formatting, and one
+  // kept on Bun gets an option `bun fmt` has no use for.
+  test.each([
+    [
+      "Bun",
+      "bun",
+      "oxlint",
+      'import * as core from "ultracite/oxlint/core";',
+      "core.default",
+      "Oxlint",
+    ],
+    [
+      "Oxlint",
+      "oxlint",
+      "ultracite/bun",
+      'import * as core from "ultracite/oxlint/core";',
+      "core.default",
+      "Bun",
+    ],
+    [
+      "Bun",
+      "bun",
+      "oxlint",
+      'import core from "ultracite/oxlint/core";',
+      "core",
+      null,
+    ],
+    [
+      "Oxlint",
+      "oxlint",
+      "ultracite/bun",
+      'import core from "ultracite/oxlint/core";',
+      "core",
+      null,
+    ],
+  ] as const)(
+    "a switch to %s (--linter %s) from a root config on %s that reads %s",
+    async (_name, linter, from, presetImport, preset, stays) => {
+      const warnings: string[] = [];
+
+      const root = `import { defineConfig } from "${from}";
+${presetImport}
+
+export default defineConfig({ extends: [${preset}] });
+`;
+
+      const written = mockInitProject(
+        {
+          "./oxlint.config.ts": root,
+          // The root config as findNearestFile looks it up.
+          [nodePath.join(process.cwd(), "oxlint.config.ts")]: root,
+        },
+        [],
+        warnings
+      );
+
+      try {
+        await initialize({
+          agents: [],
+          editors: [],
+          frameworks: ["astro"],
+          hooks: [],
+          integrations: [],
+          linter,
+          pm: "npm",
+          skipInstall: true,
+        });
+      } finally {
+        restoreFileSystemMock();
+        mock.module("fast-glob", () => ({
+          default: mock(() => Promise.resolve([])),
+        }));
+      }
+
+      const provider = stays ?? (linter === "bun" ? "Bun" : "Oxlint");
+      // The mock package isn't an ES module one, so a new config is an .mts.
+      const formatter = written.get("./oxfmt.config.mts") ?? "";
+      const manifest = written.get("package.json") ?? "";
+
+      expect(written.has("./oxlint.config.ts")).toBe(stays === null);
+      expect(formatter).toContain(
+        `import { defineConfig } from "${provider === "Bun" ? "ultracite/bun" : "oxfmt"}";`
+      );
+      // Oxfmt formats .astro files with this set, and `bun fmt` skips them.
+      expect(formatter.includes("astro:")).toBe(provider === "Oxlint");
+      expect(manifest.includes('"@astrojs/compiler-rs"')).toBe(
+        provider === "Oxlint"
+      );
+      expect(
+        warnings.filter((warning) => warning.startsWith("Staying on"))
+      ).toEqual(
+        stays === null
+          ? []
+          : [
+              `Staying on ${stays}: init can't rewrite the root Oxlint config for ${stays === "Bun" ? "Oxlint" : "Bun"}, for the reason it gives below. The rest is set up for ${stays} too, so the project runs one of the two.`,
+            ]
+      );
+    }
+  );
+
+  // An interactive run can keep the old linter's config, and `check` and
+  // `fix` then go on running that linter. The hook has to work with it.
+  test("the Husky hook of a move to Bun that keeps the ESLint config passes the staged files itself", async () => {
+    const written = mockInitProject(
+      { "./eslint.config.mjs": "export default [];\n" },
+      ["husky"]
+    );
+
+    mockDetectLinter.mockImplementation(() => "eslint");
+
+    try {
+      await initialize({ linter: "bun", skipInstall: true });
+    } finally {
+      mockDetectLinter.mockImplementation(() => null);
+      restoreFileSystemMock();
+      mock.module("fast-glob", () => ({
+        default: mock(() => Promise.resolve([])),
+      }));
+    }
+
+    const hook = written.get("./.husky/pre-commit") ?? "";
+
+    // The ESLint config was kept, and the Bun configs were still written.
+    expect(written.has("./oxlint.config.mts")).toBe(true);
+    expect(hook).toContain("xargs -0 npx ultracite fix");
+    expect(hook).not.toContain("--staged");
+  });
+
+  const HUSKY_HOOK_PATH = "./.husky/pre-commit";
+
+  // A project that was on Bun keeps `ultracite fix --staged` in its hook,
+  // and Husky needn't be chosen again when init changes the linter. Oxlint
+  // and ESLint reject the flag, so every commit would fail.
+  test.each([
+    ["oxlint", [], "xargs -0 npx ultracite fix"],
+    ["eslint", [], "xargs -0 npx ultracite fix"],
+    ["biome", [], "xargs -0 npx ultracite fix"],
+    ["oxlint", ["lint-staged"], "\nnpx lint-staged\n"],
+  ] as const)(
+    "moving off Bun to %s with %j rewrites the staged hook",
+    async (linter, integrations, command) => {
+      const hook =
+        'echo "before"\n# ultracite\n#!/bin/sh\nnpx ultracite fix --staged\n# ultracite end\nnpm test\n';
+
+      const written = new Map<string, string>();
+      const info = mock((_message: string) => {});
+
+      mock.module("node:fs/promises", () => ({
+        access: mock((filePath: string) =>
+          filePath === HUSKY_HOOK_PATH
+            ? Promise.resolve()
+            : Promise.reject(new Error("ENOENT"))
+        ),
+        mkdir: mock(() => Promise.resolve()),
+        readFile: mock((filePath: string) =>
+          Promise.resolve(
+            filePath === HUSKY_HOOK_PATH ? hook : '{"name": "test"}'
+          )
+        ),
+        rm: mock(() => Promise.resolve()),
+        writeFile: mock((filePath: string, content: string) => {
+          written.set(String(filePath), content);
+
+          return Promise.resolve();
+        }),
+      }));
+      mock.module("@clack/prompts", () => ({
+        cancel: mock(noop),
+        confirm: mock(() => Promise.resolve(false)),
+        intro: mock(noop),
+        isCancel: mock(() => false),
+        log: {
+          error: mock(noop),
+          info,
+          success: mock(noop),
+          warn: mock(noop),
+        },
+        multiselect: mock(() => Promise.resolve([])),
+        outro: mock(noop),
+        spinner: mock(() => ({
+          message: mock(noop),
+          start: mock(noop),
+          stop: mock(noop),
+        })),
+      }));
+      mockFileSystem({ [HUSKY_HOOK_PATH]: hook });
+
+      try {
+        await initialize({
+          agents: [],
+          editors: [],
+          frameworks: [],
+          hooks: [],
+          integrations: [...integrations],
+          linter,
+          pm: "npm",
+          skipInstall: true,
+        });
+      } finally {
+        restoreFileSystemMock();
+      }
+
+      const rewritten = written.get("./.husky/pre-commit") ?? "";
+      expect(rewritten).toContain(command);
+      expect(rewritten).not.toContain("--staged");
+      // The project's own commands on either side stay.
+      expect(rewritten.startsWith('echo "before"\n# ultracite\n')).toBe(true);
+      expect(rewritten.endsWith("# ultracite end\nnpm test\n")).toBe(true);
+      expect(info.mock.calls.flat()).toContainEqual(
+        expect.stringContaining(
+          "Updated the Ultracite section of .husky/pre-commit"
+        )
+      );
+    }
+  );
+
+  test.each([
+    // Still on Bun: the hook is the right one.
+    [
+      "bun",
+      "# ultracite\n#!/bin/sh\nnpx ultracite fix --staged\n# ultracite end\n",
+    ],
+    // Not init's section, so not init's to change.
+    ["oxlint", "npx ultracite fix --staged\n"],
+    ["oxlint", "# ultracite\n#!/bin/sh\nnpx lint-staged\n# ultracite end\n"],
+  ] as const)(
+    "init for %s without Husky leaves the hook %j alone",
+    async (linter, hook) => {
+      const written = new Map<string, string>();
+
+      mock.module("node:fs/promises", () => ({
+        access: mock((filePath: string) =>
+          filePath === HUSKY_HOOK_PATH
+            ? Promise.resolve()
+            : Promise.reject(new Error("ENOENT"))
+        ),
+        mkdir: mock(() => Promise.resolve()),
+        readFile: mock((filePath: string) =>
+          Promise.resolve(
+            filePath === HUSKY_HOOK_PATH ? hook : '{"name": "test"}'
+          )
+        ),
+        rm: mock(() => Promise.resolve()),
+        writeFile: mock((filePath: string, content: string) => {
+          written.set(String(filePath), content);
+
+          return Promise.resolve();
+        }),
+      }));
+      mock.module("@clack/prompts", () => ({
+        cancel: mock(noop),
+        confirm: mock(() => Promise.resolve(false)),
+        intro: mock(noop),
+        isCancel: mock(() => false),
+        log: {
+          error: mock(noop),
+          info: mock(noop),
+          success: mock(noop),
+          warn: mock(noop),
+        },
+        multiselect: mock(() => Promise.resolve([])),
+        outro: mock(noop),
+        spinner: mock(() => ({
+          message: mock(noop),
+          start: mock(noop),
+          stop: mock(noop),
+        })),
+      }));
+      mockFileSystem({ [HUSKY_HOOK_PATH]: hook });
+
+      try {
+        await initialize({
+          agents: [],
+          editors: [],
+          frameworks: [],
+          hooks: [],
+          integrations: [],
+          linter,
+          pm: "npm",
+          skipInstall: true,
+        });
+      } finally {
+        restoreFileSystemMock();
+      }
+
+      expect(written.has("./.husky/pre-commit")).toBe(false);
+    }
+  );
 
   test("completes successfully with minimal options", async () => {
     const mockLog = {
@@ -1949,6 +2520,132 @@ describe("initialize", () => {
   });
 });
 
+const oxlintWorkspace = (
+  preset: string
+) => `import { defineConfig } from "oxlint";
+import ${preset} from "ultracite/oxlint/${preset}";
+
+import root from "../../oxlint.config.ts";
+
+export default defineConfig({ extends: [root, ${preset}] });
+`;
+
+const bunWorkspace = (preset: string) =>
+  oxlintWorkspace(preset).replace('"oxlint"', '"ultracite/bun"');
+
+const NESTED_OXLINT_CONFIG_RE = /^\.\/(?<path>.+\/oxlint\.config\.m?ts)$/u;
+
+// What a scan of the project for nested Oxlint config modules finds.
+const nestedConfigsIn = (files: Record<string, string>) => () =>
+  Promise.resolve(
+    Object.keys(files).flatMap((file) => {
+      const nested = NESTED_OXLINT_CONFIG_RE.exec(file)?.groups?.path;
+
+      return nested ? [nested] : [];
+    })
+  );
+
+// A monorepo holding `files`, scanned for nested configs by `scan`.
+const mockMonorepo = (
+  files: Record<string, string>,
+  scan: () => Promise<string[]> = nestedConfigsIn(files)
+) => {
+  const written = new Map<string, string>();
+  const info = mock((_message: string) => {});
+  const warn = mock((_message: string) => {});
+
+  mock.module("node:fs/promises", () => ({
+    access: mock((filePath: string) =>
+      filePath in files
+        ? Promise.resolve()
+        : Promise.reject(new Error("ENOENT"))
+    ),
+    mkdir: mock(() => Promise.resolve()),
+    readFile: mock((filePath: string) =>
+      filePath in files
+        ? Promise.resolve(files[filePath])
+        : Promise.reject(new Error("ENOENT"))
+    ),
+    writeFile: mock((filePath: string, content: string) => {
+      written.set(String(filePath), content);
+
+      return Promise.resolve();
+    }),
+  }));
+  mock.module("@clack/prompts", () => ({
+    log: { error: mock(noop), info, success: mock(noop), warn },
+    spinner: mock(() => ({
+      message: mock(noop),
+      start: mock(noop),
+      stop: mock(noop),
+    })),
+  }));
+  mock.module("fast-glob", () => ({ default: mock(scan) }));
+  mockFileSystem(files);
+
+  return { info, warn, written };
+};
+
+// A project holding `files` for a whole init run, in which an interactive
+// run picks `integrations` and turns every other question down. Returns what
+// it writes.
+const mockInitProject = (
+  files: Record<string, string>,
+  integrations: string[] = [],
+  warnings: string[] = []
+) => {
+  const written = new Map<string, string>();
+
+  mock.module("node:fs/promises", () => ({
+    access: mock((filePath: string) =>
+      filePath in files
+        ? Promise.resolve()
+        : Promise.reject(new Error("ENOENT"))
+    ),
+    mkdir: mock(() => Promise.resolve()),
+    readFile: mock((filePath: string) =>
+      Promise.resolve(files[filePath] ?? '{"name": "test", "type": "module"}')
+    ),
+    rm: mock(() => Promise.resolve()),
+    writeFile: mock((filePath: string, content: string) => {
+      written.set(String(filePath), content);
+
+      return Promise.resolve();
+    }),
+  }));
+  mock.module("@clack/prompts", () => ({
+    cancel: mock(noop),
+    confirm: mock(() => Promise.resolve(false)),
+    intro: mock(noop),
+    isCancel: mock(() => false),
+    log: {
+      error: mock(noop),
+      info: mock(noop),
+      success: mock(noop),
+      warn: mock((message: string) => {
+        warnings.push(message);
+      }),
+    },
+    multiselect: mock((prompt: { message: string }) =>
+      Promise.resolve(
+        prompt.message.startsWith("Would you like any") ? integrations : []
+      )
+    ),
+    outro: mock(noop),
+    spinner: mock(() => ({
+      message: mock(noop),
+      start: mock(noop),
+      stop: mock(noop),
+    })),
+  }));
+  mock.module("fast-glob", () => ({
+    default: mock(nestedConfigsIn(files)),
+  }));
+  mockFileSystem(files);
+
+  return written;
+};
+
 describe("helper functions", () => {
   // Note: We don't call mock.restore() here because it causes issues
   // with module re-loading when the tests transition between each other
@@ -2374,6 +3071,46 @@ describe("helper functions", () => {
       installedPackages.length = 0;
       await installDependencies(npmPm, "oxlint", true, true, false, ["react"]);
       expect(installedPackages).not.toContain(compiler);
+
+      // `bun fmt` doesn't format .astro files, so a Bun project doesn't turn
+      // on Oxfmt's Astro formatting, even with editors set up.
+      installedPackages.length = 0;
+      await installDependencies(
+        npmPm,
+        "bun",
+        true,
+        true,
+        false,
+        ["astro"],
+        [],
+        false,
+        true
+      );
+      expect(installedPackages).toContain(
+        `oxfmt@${OXLINT_TOOLCHAIN_DEV_DEPENDENCIES.oxfmt}`
+      );
+      expect(installedPackages).not.toContain(compiler);
+    });
+
+    // Bun lints and formats with its own tools, so it needs oxlint and oxfmt
+    // (and oxlint-tsgolint, for type-aware rules) only for the editor
+    // extensions, but the JS plugins it loads from node_modules.
+    test("installs only what the Bun provider uses", async () => {
+      expect(await installBun(true, [], false)).toEqual(["ultracite"]);
+      expect(await installBun(false, [], true)).toEqual([
+        "ultracite",
+        "oxlint",
+        "oxfmt",
+      ]);
+      expect(await installBun(true, [], true)).toEqual([
+        "ultracite",
+        "oxlint",
+        "oxfmt",
+        "oxlint-tsgolint",
+      ]);
+      expect(
+        await installBun(false, ["anti-slop", "eslint-plugin-sonarjs"], false)
+      ).toEqual(["ultracite", "eslint-plugin-sonarjs"]);
     });
 
     test("updates package.json with oxlint-tsgolint when type-aware and install is false", async () => {
@@ -3211,7 +3948,7 @@ describe("helper functions", () => {
         })),
       }));
 
-      await upsertOxlintConfig(["react"]);
+      expect(await upsertOxlintConfig(["react"])).toBe(true);
       expect(mockWriteFile).toHaveBeenCalled();
     });
 
@@ -3248,12 +3985,34 @@ describe("helper functions", () => {
       }));
 
       try {
-        await upsertOxlintConfig();
+        expect(await upsertOxlintConfig()).toBe(true);
       } finally {
         restoreFileSystemMock();
       }
 
       expect(mockWriteFile).toHaveBeenCalled();
+    });
+
+    // What init goes on to do with the nested configs depends on this.
+    test("resolves false for a config it leaves as it was", async () => {
+      const { warn, written } = mockMonorepo({
+        "./oxlint.config.ts": `import { defineConfig } from "oxlint";
+import * as core from "ultracite/oxlint/core";
+
+export default defineConfig({ extends: [core.default] });
+`,
+      });
+
+      try {
+        expect(await upsertOxlintConfig([], false, [], false, true)).toBe(
+          false
+        );
+      } finally {
+        restoreFileSystemMock();
+      }
+
+      expect(written.size).toBe(0);
+      expect(warn).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -3416,6 +4175,227 @@ describe("helper functions", () => {
 
       await upsertOxfmtConfig();
       expect(mockWriteFile).toHaveBeenCalled();
+    });
+  });
+
+  describe("upsertWorkspaceConfigs", () => {
+    afterEach(() => {
+      restoreFileSystemMock();
+      mock.module("fast-glob", () => ({
+        default: mock(() => Promise.resolve([])),
+      }));
+    });
+
+    // Init's root config has just moved, and `--workspace-framework` wasn't
+    // passed again: no workspace is named, and every nested config still has
+    // to follow, whether its folder is a workspace package or not. One left
+    // behind takes the presets the other provider's way.
+    test.each([
+      ["bun", oxlintWorkspace, bunWorkspace],
+      ["oxlint", bunWorkspace, oxlintWorkspace],
+    ] as const)(
+      "a switch to %s reaches every nested config",
+      async (linter, before, after) => {
+        const { info, warn, written } = mockMonorepo({
+          "./apps/api/oxlint.config.mts": before("vitest"),
+          "./apps/web/oxlint.config.ts": before("react"),
+          "./oxlint.config.ts": before("core"),
+          "./packages/ui/.oxlintrc.json": "{}",
+          "./scripts/oxlint.config.ts": before("core"),
+        });
+
+        await upsertWorkspaceConfigs(linter, []);
+
+        // The root config is init's to write, before this.
+        expect(Object.fromEntries(written)).toEqual({
+          "./apps/api/oxlint.config.mts": after("vitest"),
+          "./apps/web/oxlint.config.ts": after("react"),
+          "./scripts/oxlint.config.ts": after("core"),
+        });
+        expect(info.mock.calls).toEqual([
+          [
+            "Updated the imports of apps/api/oxlint.config.mts, apps/web/oxlint.config.ts, scripts/oxlint.config.ts to match the root config.",
+          ],
+        ]);
+        expect(warn).not.toHaveBeenCalled();
+      }
+    );
+
+    test("a workspace named on the command line is handled once, with its own message", async () => {
+      const { info, warn, written } = mockMonorepo({
+        "./apps/api/oxlint.config.ts": oxlintWorkspace("vitest"),
+        "./apps/web/oxlint.config.ts": oxlintWorkspace("react"),
+      });
+
+      await upsertWorkspaceConfigs("bun", [
+        { dir: "apps/web", frameworks: ["react"] },
+      ]);
+
+      expect(Object.fromEntries(written)).toEqual({
+        "./apps/api/oxlint.config.ts": bunWorkspace("vitest"),
+        "./apps/web/oxlint.config.ts": bunWorkspace("react"),
+      });
+      expect(warn.mock.calls).toEqual([
+        [
+          "apps/web/oxlint.config.ts already exists, so only its imports were updated to match the root config. Add ultracite/oxlint/react to it yourself.",
+        ],
+      ]);
+      expect(info.mock.calls).toEqual([
+        [
+          "Updated the imports of apps/api/oxlint.config.ts to match the root config.",
+        ],
+      ]);
+    });
+
+    // Init warned that it left the root config as it was, so the root is
+    // still on its old provider and the nested configs stay with it. Moved,
+    // they would extend a root config written for the other provider.
+    test("leaves every nested config alone when the root config was left unchanged", async () => {
+      const { info, warn, written } = mockMonorepo({
+        "./apps/api/oxlint.config.ts": oxlintWorkspace("vitest"),
+        "./apps/web/oxlint.config.ts": oxlintWorkspace("react"),
+      });
+
+      await upsertWorkspaceConfigs(
+        "bun",
+        [{ dir: "apps/web", frameworks: ["react"] }],
+        false,
+        false
+      );
+
+      expect(written.size).toBe(0);
+      expect(info).not.toHaveBeenCalled();
+      expect(warn.mock.calls).toEqual([
+        [
+          "apps/web/oxlint.config.ts already exists, so it was left unchanged. Add ultracite/oxlint/react to it yourself.",
+        ],
+      ]);
+    });
+
+    // A workspace config written for the provider init was asked for would
+    // extend a root config that is still on the other one, and `check` run
+    // from the workspace's folder would pick a different linter from the
+    // one the root runs.
+    test.each([
+      ["bun", "oxlint", oxlintWorkspace],
+      ["oxlint", "ultracite/bun", bunWorkspace],
+    ] as const)(
+      "asked for %s under a root config left on %s, a new workspace config is written for the root's provider",
+      async (linter, rootModule, root) => {
+        const rootConfig = root("core");
+
+        const { written } = mockMonorepo({
+          "./oxlint.config.ts": rootConfig,
+          [nodePath.join(process.cwd(), "oxlint.config.ts")]: rootConfig,
+          "package.json": '{ "type": "module" }',
+        });
+
+        await upsertWorkspaceConfigs(
+          linter,
+          [{ dir: "apps/docs", frameworks: ["react"] }],
+          true,
+          false
+        );
+
+        expect([...written.keys()]).toEqual(["./apps/docs/oxlint.config.ts"]);
+        expect(written.get("./apps/docs/oxlint.config.ts")).toStartWith(
+          `import { defineConfig } from "${rootModule}";\n`
+        );
+      }
+    );
+
+    test("a new workspace config is written for the provider asked for when the root follows", async () => {
+      const rootConfig = oxlintWorkspace("core");
+
+      const { written } = mockMonorepo({
+        "./oxlint.config.ts": rootConfig,
+        [nodePath.join(process.cwd(), "oxlint.config.ts")]: rootConfig,
+        "package.json": '{ "type": "module" }',
+      });
+
+      await upsertWorkspaceConfigs(
+        "bun",
+        [{ dir: "apps/docs", frameworks: ["react"] }],
+        true
+      );
+
+      expect([...written.keys()]).toEqual(["./apps/docs/oxlint.config.ts"]);
+      expect(written.get("./apps/docs/oxlint.config.ts")).toStartWith(
+        'import { defineConfig } from "ultracite/bun";\n'
+      );
+    });
+
+    // A root oxlint.config.ts in a "commonjs" package moves to .mts, and the
+    // nested configs import the root by its file name.
+    test("nested configs follow a root config that was renamed", async () => {
+      const { info, written } = mockMonorepo({
+        "./apps/web/oxlint.config.mts": bunWorkspace("react"),
+        "./oxlint.config.mts": bunWorkspace("core"),
+      });
+
+      await upsertWorkspaceConfigs("bun", []);
+
+      expect(Object.fromEntries(written)).toEqual({
+        "./apps/web/oxlint.config.mts": bunWorkspace("react").replace(
+          "../../oxlint.config.ts",
+          "../../oxlint.config.mts"
+        ),
+      });
+      expect(info.mock.calls).toEqual([
+        [
+          "Updated the imports of apps/web/oxlint.config.mts to match the root config.",
+        ],
+      ]);
+    });
+
+    test("configs already on the provider are left alone, without a message", async () => {
+      const { info, written } = mockMonorepo({
+        "./apps/web/oxlint.config.ts": bunWorkspace("react"),
+      });
+
+      await upsertWorkspaceConfigs("bun", []);
+
+      expect(written.size).toBe(0);
+      expect(info).not.toHaveBeenCalled();
+    });
+
+    test("says nothing with --quiet", async () => {
+      const { info, written } = mockMonorepo({
+        "./apps/web/oxlint.config.ts": oxlintWorkspace("react"),
+      });
+
+      await upsertWorkspaceConfigs("bun", [], true);
+
+      expect(written.get("./apps/web/oxlint.config.ts")).toBe(
+        bunWorkspace("react")
+      );
+      expect(info).not.toHaveBeenCalled();
+    });
+
+    // Their workspace configs are their own files, and an Oxlint config
+    // left in a workspace is the project's to keep or remove.
+    test.each(["biome", "eslint"] as const)(
+      "leaves nested Oxlint configs alone on %s",
+      async (linter) => {
+        const { written } = mockMonorepo({
+          "./apps/web/oxlint.config.ts": bunWorkspace("react"),
+        });
+
+        await upsertWorkspaceConfigs(linter, []);
+
+        expect(written.size).toBe(0);
+      }
+    );
+
+    test("a project that can't be scanned changes nothing", async () => {
+      const { written } = mockMonorepo(
+        { "./apps/web/oxlint.config.ts": oxlintWorkspace("react") },
+        () => Promise.reject(new Error("EACCES: permission denied"))
+      );
+
+      await upsertWorkspaceConfigs("bun", []);
+
+      expect(written.size).toBe(0);
     });
   });
 
@@ -4129,7 +5109,7 @@ describe("init flag validation", () => {
 
     await expect(result).rejects.toBeInstanceOf(UltraciteSetupError);
     await expect(result).rejects.toThrow(
-      'Unknown --linter value "Biome". Valid values: biome, eslint, oxlint, vite-plus.'
+      'Unknown --linter value "Biome". Valid values: biome, bun, eslint, oxlint, vite-plus.'
     );
     expect(mockAddDep).not.toHaveBeenCalled();
     expect(mockRm).not.toHaveBeenCalled();
@@ -4179,14 +5159,20 @@ describe("init flag validation", () => {
     ).not.toThrow();
   });
 
-  test("rejects --js-plugins with a linter other than Oxlint", () => {
+  test("rejects --js-plugins with a linter other than Oxlint or Bun", () => {
     for (const linter of ["biome", "eslint"]) {
       expect(() =>
         validateInitializeFlags({ "js-plugins": ["anti-slop"], linter })
       ).toThrow(
-        `--js-plugins only works with Oxlint, but the linter is "${linter}". Pass --linter oxlint to use JS plugins.`
+        `--js-plugins only works with Oxlint or Bun, but the linter is "${linter}". Pass --linter oxlint or --linter bun to use JS plugins.`
       );
     }
+  });
+
+  test("accepts --js-plugins with Bun, which runs the Oxlint config", () => {
+    expect(() =>
+      validateInitializeFlags({ "js-plugins": ["anti-slop"], linter: "bun" })
+    ).not.toThrow();
   });
 
   test("rejects --js-plugins on a project that keeps another linter", async () => {
@@ -4221,7 +5207,7 @@ describe("init flag validation", () => {
 
       await expect(result).rejects.toBeInstanceOf(UltraciteSetupError);
       await expect(result).rejects.toThrow(
-        '--js-plugins only works with Oxlint, but the linter is "biome".'
+        '--js-plugins only works with Oxlint or Bun, but the linter is "biome".'
       );
     } finally {
       mockDetectLinter.mockImplementation(() => null);
@@ -4659,6 +5645,40 @@ describe("init questions", () => {
     expect(removed).toContain("./.eslintrc.json");
   });
 
+  // Bun reads the Oxlint and oxfmt configs, and bunfig.toml holds Bun's
+  // install and test settings, so none of them is another linter's setup.
+  test("keeps the Oxlint setup and bunfig.toml when switching to Bun", async () => {
+    recordingPrompts();
+
+    const { removed, written } = mockProject({
+      "biome.jsonc": "{}",
+      "bunfig.toml": "[install]\nexact = true\n",
+      "oxfmt.config.ts": "export default {};",
+      "oxlint.config.ts": "export default {};",
+      "package.json": JSON.stringify({
+        devDependencies: {
+          "@biomejs/biome": "2.0.0",
+          oxfmt: "0.71.0",
+          oxlint: "1.86.0",
+          "oxlint-tsgolint": "7.0.0",
+        },
+      }),
+    });
+
+    try {
+      await migrateLinterConfig("bun", true);
+    } finally {
+      restoreProject();
+    }
+
+    expect(removed).toEqual(["./biome.jsonc"]);
+    expect(
+      Object.keys(
+        JSON.parse(written.get("package.json") ?? "{}").devDependencies
+      )
+    ).toEqual(["oxfmt", "oxlint", "oxlint-tsgolint"]);
+  });
+
   test("leaves tsconfig files alone without type-aware linting", async () => {
     recordingPrompts();
 
@@ -5073,13 +6093,13 @@ export default defineConfig({});
     }
   );
 
-  test("lists every toolchain in the linter question, with Bun as coming soon", async () => {
+  test("lists every toolchain in the linter question", async () => {
     expect(await offeredLinters(vitePlusProject(emptyConfig))).toEqual([
       "oxlint",
       "biome",
       "eslint",
       "vite-plus",
-      "bun: coming soon",
+      "bun",
     ]);
   });
 
@@ -5105,27 +6125,34 @@ export default defineConfig({});
         "biome",
         "eslint",
         `vite-plus: ${hint}`,
-        "bun: coming soon",
+        "bun",
       ]);
     }
   );
 
-  test("refuses Bun as the answer to the linter question", async () => {
+  test("writes the Bun configs when Bun is the answer to the linter question", async () => {
     recordingPrompts(false, "bun");
 
-    const { written } = mockProject({ "package.json": '{"name":"app"}' });
-    const result = initialize({ skipInstall: true });
+    const { written } = mockProject({
+      "package.json": '{"name":"app","type":"module"}',
+    });
 
     try {
-      await expect(result).rejects.toBeInstanceOf(UltraciteSetupError);
-      await expect(result).rejects.toThrow(
-        "Ultracite doesn't support Bun's linter and formatter yet."
-      );
+      await initialize({ skipInstall: true });
     } finally {
       restoreProject();
     }
 
-    expect([...written.keys()]).toEqual([]);
+    expect(standaloneConfigs(written)).toEqual([
+      "./oxlint.config.ts",
+      "./oxfmt.config.ts",
+    ]);
+
+    for (const file of standaloneConfigs(written)) {
+      expect(written.get(file)).toContain(
+        'import { defineConfig } from "ultracite/bun";'
+      );
+    }
   });
 
   test("merges the presets when Vite+ is the answer to the linter question", async () => {
@@ -5151,7 +6178,7 @@ export default defineConfig({});
       })
     ).not.toThrow();
     expect(() => validateInitializeFlags({ linter: "viteplus" })).toThrow(
-      'Unknown --linter value "viteplus". Valid values: biome, eslint, oxlint, vite-plus.'
+      'Unknown --linter value "viteplus". Valid values: biome, bun, eslint, oxlint, vite-plus.'
     );
   });
 });

@@ -2340,6 +2340,305 @@ export default defineConfig({
   });
 });
 
+// Init asks this before it sets up a project that is on the other of Oxlint
+// and Bun, so the answer has to be the one update gives, with nothing done.
+describe("oxlint.leavesRootConfig", () => {
+  test.each([
+    [
+      "takes a preset through a namespace",
+      {
+        "./oxlint.config.ts": `import { defineConfig } from "oxlint";
+import * as core from "ultracite/oxlint/core";
+
+export default defineConfig({ extends: [core.default] });
+`,
+      },
+    ],
+    [
+      "doesn't parse",
+      { "./oxlint.config.ts": "export default defineConfig({\n" },
+    ],
+    [
+      "is there under both names",
+      {
+        "./oxlint.config.mts": "export default {};\n",
+        "./oxlint.config.ts": "export default {};\n",
+      },
+    ],
+    [
+      "sits beside an .oxlintrc.json that doesn't parse",
+      {
+        "./.oxlintrc.json": "{ rules: ",
+        "./oxlint.config.ts": "export default {};\n",
+      },
+    ],
+  ])(
+    "is true for a config that %s, as update is false",
+    async (_name, files) => {
+      const project = mockProject({
+        "package.json": '{ "type": "module" }',
+        ...files,
+      });
+
+      expect(await oxlint.leavesRootConfig({ bun: true })).toBe(true);
+      // Asking changes nothing and says nothing.
+      expect(project.writeFile).not.toHaveBeenCalled();
+      expect(project.rm).not.toHaveBeenCalled();
+      expect(project.warn).not.toHaveBeenCalled();
+
+      expect(await oxlint.update({ bun: true })).toBe(false);
+      expect(project.warn).toHaveBeenCalledTimes(1);
+    }
+  );
+
+  test("is false for a config update rewrites", async () => {
+    const project = mockProject({
+      "./oxlint.config.ts": `import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+
+export default defineConfig({ extends: [core] });
+`,
+      "package.json": '{ "type": "module" }',
+    });
+
+    expect(await oxlint.leavesRootConfig({ bun: true })).toBe(false);
+    expect(project.writeFile).not.toHaveBeenCalled();
+    expect(await oxlint.update({ bun: true })).toBe(true);
+  });
+});
+
+describe("oxlint config for the Bun provider", () => {
+  const oxlintConfig = `import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+import react from "ultracite/oxlint/react";
+
+export default defineConfig({
+  env: core.env,
+  extends: [core, react],
+  ignorePatterns: core.ignorePatterns,
+  rules: {
+    eqeqeq: "off",
+  },
+});
+`;
+
+  test("imports defineConfig from ultracite/bun", async () => {
+    const project = mockProject({ "package.json": '{"type": "module"}' });
+
+    await oxlint.create({ bun: true, frameworks: ["react"] });
+
+    const [[filePath, content]] = project.writeFile.mock.calls;
+    expect(filePath).toBe("./oxlint.config.ts");
+    expect(content).toStartWith(`import { defineConfig } from "ultracite/bun";
+import core from "ultracite/oxlint/core";
+import react from "ultracite/oxlint/react";
+`);
+    expect(content).not.toContain('from "oxlint"');
+  });
+
+  test("switches an Oxlint config to Bun, keeping what the project added", async () => {
+    const project = mockProject({
+      "./oxlint.config.ts": oxlintConfig.replace(
+        "import core",
+        'import type { OxlintConfig } from "oxlint";\nimport core'
+      ),
+      "package.json": '{"type": "module"}',
+    });
+
+    await oxlint.update({ bun: true });
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toContain('import { defineConfig } from "ultracite/bun";');
+    expect(content).toContain('import type { OxlintConfig } from "oxlint";');
+    expect(content).not.toContain('import { defineConfig } from "oxlint";');
+    expect(content).toContain("extends: [core, react],");
+    expect(content).toContain('eqeqeq: "off",');
+  });
+
+  test("switches a Bun config back to Oxlint", async () => {
+    const bunConfig = mockProject({
+      "./oxlint.config.ts": oxlintConfig,
+      "package.json": '{"type": "module"}',
+    });
+
+    await oxlint.update({ bun: true });
+    const [[, bunContent]] = bunConfig.writeFile.mock.calls;
+
+    const project = mockProject({
+      "./oxlint.config.ts": bunContent,
+      "package.json": '{"type": "module"}',
+    });
+
+    await oxlint.update();
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toBe(oxlintConfig);
+  });
+
+  test("keeps the project's other oxlint imports on their own import", async () => {
+    const project = mockProject({
+      "./oxlint.config.ts": oxlintConfig.replace(
+        "import { defineConfig } from",
+        "import { defineConfig, type DummyRule } from"
+      ),
+      "package.json": '{"type": "module"}',
+    });
+
+    await oxlint.update({ bun: true });
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toStartWith(`import { type DummyRule } from "oxlint";
+import { defineConfig } from "ultracite/bun";
+`);
+  });
+});
+
+// The statement is carried over as written, so the name it calls has to
+// stay bound, under whichever provider's import.
+const aliasedOxlintConfig = (
+  source: string
+) => `import { defineConfig, defineConfig as dc } from "${source}";
+import core from "ultracite/oxlint/core";
+
+const shared = dc({ rules: { eqeqeq: "off" } });
+
+export default defineConfig({
+  env: core.env,
+  extends: [
+    core,
+    shared,
+  ],
+  ignorePatterns: core.ignorePatterns,
+});
+`;
+
+describe("another name for a Bun config's defineConfig", () => {
+  test("moves to oxlint's import with the config", async () => {
+    const project = mockProject({
+      "./oxlint.config.ts": aliasedOxlintConfig("ultracite/bun"),
+      "package.json": '{"type": "module"}',
+    });
+
+    await oxlint.update();
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toBe(aliasedOxlintConfig("oxlint"));
+  });
+
+  test("stays on a Bun config that init writes again", async () => {
+    const project = mockProject({
+      "./oxlint.config.ts": aliasedOxlintConfig("ultracite/bun"),
+      "package.json": '{"type": "module"}',
+    });
+
+    await oxlint.update({ bun: true });
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toBe(aliasedOxlintConfig("ultracite/bun"));
+  });
+
+  test("stays beside the project's other oxlint imports", async () => {
+    const project = mockProject({
+      "./oxlint.config.ts": aliasedOxlintConfig("ultracite/bun").replace(
+        "import core",
+        'import { type DummyRule } from "oxlint";\nimport core'
+      ),
+      "package.json": '{"type": "module"}',
+    });
+
+    await oxlint.update({ bun: true });
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toStartWith(`import { type DummyRule } from "oxlint";
+import { defineConfig, defineConfig as dc } from "ultracite/bun";
+`);
+  });
+});
+
+// `import * as ox` binds the module the config reads defineConfig off, so it
+// goes where defineConfig goes.
+const namespacedOxlintConfig = (
+  source: string
+) => `import { defineConfig } from "${source}";
+import * as ox from "${source}";
+import core from "ultracite/oxlint/core";
+
+const shared = ox.defineConfig({ rules: { eqeqeq: "off" } });
+
+export default defineConfig({
+  env: core.env,
+  extends: [
+    core,
+    shared,
+  ],
+  ignorePatterns: core.ignorePatterns,
+});
+`;
+
+describe("a namespace import of the config's defineConfig module", () => {
+  test.each([
+    ["ultracite/bun", false, "oxlint"],
+    ["ultracite/bun", true, "ultracite/bun"],
+    ["oxlint", true, "ultracite/bun"],
+    ["oxlint", false, "oxlint"],
+  ])("written from %s with bun: %p imports %s", async (from, bun, to) => {
+    const project = mockProject({
+      "./oxlint.config.ts": namespacedOxlintConfig(from),
+      "package.json": '{"type": "module"}',
+    });
+
+    await oxlint.update({ bun });
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toBe(namespacedOxlintConfig(to));
+  });
+
+  // The export is written again as a call to defineConfig, so a namespace
+  // the config only used for that call would be an unused import.
+  test("is dropped when only the default export read it", async () => {
+    const project = mockProject({
+      "./oxlint.config.ts": `import * as bun from "ultracite/bun";
+import core from "ultracite/oxlint/core";
+
+export default bun.defineConfig({
+  extends: [core],
+});
+`,
+      "package.json": '{"type": "module"}',
+    });
+
+    await oxlint.update();
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toStartWith(`import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+
+export default defineConfig({
+`);
+  });
+});
+
+describe("another name for an Oxlint config's defineConfig", () => {
+  // Left on oxlint, the config would only type check with oxlint installed,
+  // which a Bun project doesn't need.
+  test("moves to Bun's import, and oxlint's types stay", async () => {
+    const project = mockProject({
+      "./oxlint.config.ts": aliasedOxlintConfig("oxlint").replace(
+        "{ defineConfig, defineConfig as dc }",
+        "{ defineConfig, type OxlintConfig, defineConfig as dc }"
+      ),
+      "package.json": '{"type": "module"}',
+    });
+
+    await oxlint.update({ bun: true });
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toStartWith(`import { type OxlintConfig } from "oxlint";
+import { defineConfig, defineConfig as dc } from "ultracite/bun";
+`);
+  });
+});
+
 describe("oxlint config file name", () => {
   const config = `import { defineConfig } from "oxlint";
 import core from "ultracite/oxlint/core";
@@ -2650,6 +2949,30 @@ export default defineConfig({ rules: {} });
     );
     expect(content).toContain('rules: { "no-console": "off" },');
     expect(lacksCoreEnv(content)).toBe(false);
+  });
+
+  // `ultracite upgrade` on a Bun project: the config is the same file with
+  // `defineConfig` from ultracite/bun, and has to stay that way, or the
+  // project is detected as an Oxlint one from then on.
+  test("adds env to a Bun config and leaves it a Bun config", async () => {
+    const bunConfig = configWithoutEnv.replace(
+      'import { defineConfig } from "oxlint";',
+      'import { defineConfig } from "ultracite/bun";'
+    );
+
+    const project = mockProject({ "./oxlint.config.ts": bunConfig });
+
+    expect(bunConfig).not.toBe(configWithoutEnv);
+
+    await expect(addMissingOxlintEnv({ bun: true })).resolves.toBe(
+      "oxlint.config.ts"
+    );
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toContain("env: core.env,");
+    expect(content).toContain('import { defineConfig } from "ultracite/bun";');
+    expect(content).not.toContain('from "oxlint"');
+    expect(content).toContain("extends: [core, react],");
   });
 
   test("writes nothing when env is already declared", async () => {

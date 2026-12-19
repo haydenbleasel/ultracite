@@ -1,5 +1,5 @@
 import { mock } from "bun:test";
-import {
+import _realFileSystem, {
   readdirSync as _realReaddirSync,
   readFileSync as _realReadFileSync,
 } from "node:fs";
@@ -17,6 +17,7 @@ import "nypm";
 // Typed globals for the real implementations captured below, so consumers
 // (mock-fs.ts, spawn-sync.test.ts) can read them without type assertions.
 declare global {
+  var __realFileSystem: typeof _realFileSystem;
   var __realReaddirSync: typeof _realReaddirSync;
   var __realReadFileSync: typeof _realReadFileSync;
   var __realSpawnSync: typeof _realSpawnSync;
@@ -26,6 +27,10 @@ declare global {
 globalThis.__realReaddirSync = _realReaddirSync;
 
 globalThis.__realReadFileSync = _realReadFileSync;
+
+// And a copy of the whole module, which the node:fs mocks are layered over
+// (see mock-fs.ts).
+globalThis.__realFileSystem = { ..._realFileSystem };
 
 // Capture the real spawn-sync adapter before any test file mocks the module,
 // so spawn-sync.test.ts can exercise the actual implementation regardless of

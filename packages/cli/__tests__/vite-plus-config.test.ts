@@ -94,4 +94,25 @@ export default { lint: { extends: [core] }, fmt };
       }
     }
   );
+
+  // A Bun config is an oxlint.config.ts too, but one written for `bun lint`,
+  // so unlike Oxlint's it isn't Vite+'s to run.
+  test("selects Bun beside an oxlint.config.ts written for Bun", () => {
+    try {
+      mockFileSystem({
+        [path.join(project, "oxlint.config.ts")]:
+          'import { defineConfig } from "ultracite/bun";\nexport default defineConfig({});\n',
+        [path.join(project, "package.json")]:
+          '{"devDependencies":{"vite-plus":"1.9.0"}}',
+        [path.join(project, "vite.config.ts")]: config,
+      });
+
+      expect(detectToolchain(project)).toEqual({
+        linter: "bun",
+        vitePlus: null,
+      });
+    } finally {
+      restoreFileSystemMock();
+    }
+  });
 });
