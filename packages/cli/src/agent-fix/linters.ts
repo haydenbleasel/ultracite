@@ -332,13 +332,25 @@ const parseOxlintDiagnostics = (
   return diagnostics;
 };
 
-const checkVitePlusFormatter = (
-  result: SpawnSyncResult | undefined,
+// A formatter run whose failure should stop the pass, under the name to
+// report it by.
+interface FormatterRun {
+  command: string;
+  result: SpawnSyncResult;
+}
+
+// A formatter that failed stops the run, with what it printed. The one
+// failure the agent can repair is a file that doesn't parse, which the linter
+// reports as a fatal diagnostic, so that one goes on to the agent.
+const checkFormatter = (
+  formatted: FormatterRun | null,
   diagnostics: Diagnostic[]
 ): void => {
-  if (!result || result.status === 0) {
+  if (!formatted || formatted.result.status === 0) {
     return;
   }
+
+  const { command, result } = formatted;
 
   if (result.status !== null && diagnostics.some(({ fatal }) => fatal)) {
     return;
@@ -350,28 +362,49 @@ const checkVitePlusFormatter = (
     process.stderr.write(`${output}\n`);
   }
 
-  exitOnCommandFailure("vp fmt", result);
+  exitOnCommandFailure(command, result);
 };
 
 const formatVitePlusTargets = (
   setup: VitePlusSetup,
   targets: string[],
   flags: string[]
-): SpawnSyncResult =>
-  spawnSync("vp", vitePlusFormatArgs(setup, targets, true, flags), {
+): FormatterRun => ({
+  command: "vp fmt",
+  result: spawnSync("vp", vitePlusFormatArgs(setup, targets, true, flags), {
     maxBuffer: PIPED_MAX_BUFFER,
-  });
+  }),
+});
+
+// Runs `vp fmt` when the run formats at all (`--no-fmt` and the config's own
+// settings can turn it off).
+const formatWithVitePlus = (
+  setup: VitePlusSetup,
+  steps: ReturnType<typeof vitePlusSteps> | null,
+  targets: string[]
+): FormatterRun | null =>
+  steps?.format
+    ? formatVitePlusTargets(setup, targets, steps.formatFlags)
+    : null;
 
 // The linter and formatter an Oxlint config pass runs: oxlint and oxfmt, or
 // `bun lint` and `bun fmt`, which read the same configs, take the same flags
 // and print the same JSON report.
 interface OxlintTools {
-  format: (args: string[]) => string;
+  /**
+   * Runs the formatter. Returns the run when a failure should stop the pass
+   * (see `checkFormatter`), and null otherwise.
+   */
+  format: (args: string[]) => FormatterRun | null;
   lint: (args: string[]) => PipedRun;
 }
 
 const oxlintTools: OxlintTools = {
-  format: (args) => runPiped("oxfmt", args),
+  format: (args) => {
+    runPiped("oxfmt", args);
+
+    return null;
+  },
   lint: (args) => runPipedCommand("oxlint", args),
 };
 
@@ -379,11 +412,17 @@ const oxlintTools: OxlintTools = {
 // `bun lint` gets them with the rest of the passthrough; `bun fmt` gets them
 // here, so it writes to the files the linter worked on and no others.
 const bunTools = (selection: string[]): OxlintTools => ({
-  format: (args) =>
-    readPiped(
-      "bun fmt",
-      spawnBun("fmt", [...selection, ...args], { maxBuffer: PIPED_MAX_BUFFER })
-    ).stdout,
+  format: (args) => {
+    const result = spawnBun("fmt", [...selection, ...args], {
+      maxBuffer: PIPED_MAX_BUFFER,
+    });
+
+    // Throws for a Bun that didn't start. An exit code is checked once the
+    // linter has said whether a file failed to parse.
+    readPiped("bun fmt", result);
+
+    return { command: "bun fmt", result };
+  },
   lint: (args) =>
     readPiped(
       "bun lint",
@@ -436,17 +475,12 @@ const runOxlintPass = (
     }
   }
 
-  const formatResult =
-    setup && steps?.format
-      ? formatVitePlusTargets(setup, targets, steps.formatFlags)
-      : undefined;
-
-  if (!setup) {
-    tools.format(["--write", ...targets]);
-  }
+  const formatted = vitePlus
+    ? formatWithVitePlus(vitePlus.setup, steps, targets)
+    : tools.format(["--write", ...targets]);
 
   if (steps && !steps.lint && !steps.typeCheck) {
-    checkVitePlusFormatter(formatResult, []);
+    checkFormatter(formatted, []);
 
     return [];
   }
@@ -468,7 +502,7 @@ const runOxlintPass = (
   ]);
 
   const diagnostics = parseOxlintDiagnostics(stdout, lintFlags);
-  checkVitePlusFormatter(formatResult, diagnostics);
+  checkFormatter(formatted, diagnostics);
 
   return diagnostics;
 };
@@ -494,6 +528,16 @@ const runBunPass = (files: string[], passthrough: string[]): Diagnostic[] => {
 const bunAdapter: LinterAdapter = {
   fixAndCollect: runBunPass,
   name: "Bun",
+  // `bun fmt` failed on a file that didn't parse, which went to the agent.
+  // Anything it still fails on is reported now.
+  retryFormatting: (files, passthrough) => {
+    const formatted = bunTools(bunFileSelectionArgs(passthrough)).format([
+      "--write",
+      ...toTargets(files, "."),
+    ]);
+
+    checkFormatter(formatted, []);
+  },
   verify: (file, passthrough) => runBunPass([file], passthrough),
 };
 
@@ -802,7 +846,7 @@ const vitePlusAdapter = (setup: VitePlusSetup): LinterAdapter => {
       );
 
       if (format) {
-        checkVitePlusFormatter(
+        checkFormatter(
           formatVitePlusTargets(setup, toTargets(files, "."), formatFlags),
           []
         );

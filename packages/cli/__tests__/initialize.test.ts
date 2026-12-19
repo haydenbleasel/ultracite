@@ -946,6 +946,54 @@ describe("initialize", () => {
     }
   );
 
+  // Init can't rewrite a root config that takes a preset through a namespace
+  // import, and says so. The root is then still an Oxlint config, and a
+  // nested config moved to Bun would extend it from the other provider.
+  test.each([
+    [
+      "one it can't rewrite",
+      'import * as core from "ultracite/oxlint/core";',
+      "core.default",
+      false,
+    ],
+    ["one it can", 'import core from "ultracite/oxlint/core";', "core", true],
+  ] as const)(
+    "a switch to Bun with a root config that is %s",
+    async (_name, presetImport, preset, moves) => {
+      const written = mockInitProject({
+        "./apps/web/oxlint.config.ts": oxlintWorkspace("react"),
+        "./oxlint.config.ts": `import { defineConfig } from "oxlint";
+${presetImport}
+
+export default defineConfig({ extends: [${preset}] });
+`,
+      });
+
+      try {
+        await initialize({
+          agents: [],
+          editors: [],
+          frameworks: [],
+          hooks: [],
+          integrations: [],
+          linter: "bun",
+          pm: "npm",
+          skipInstall: true,
+        });
+      } finally {
+        restoreFileSystemMock();
+        mock.module("fast-glob", () => ({
+          default: mock(() => Promise.resolve([])),
+        }));
+      }
+
+      expect(written.has("./oxlint.config.ts")).toBe(moves);
+      expect(written.get("./apps/web/oxlint.config.ts")).toBe(
+        moves ? bunWorkspace("react") : undefined
+      );
+    }
+  );
+
   const HUSKY_HOOK_PATH = "./.husky/pre-commit";
 
   // A project that was on Bun keeps `ultracite fix --staged` in its hook,
@@ -2298,11 +2346,22 @@ export default defineConfig({ extends: [root, ${preset}] });
 const bunWorkspace = (preset: string) =>
   oxlintWorkspace(preset).replace('"oxlint"', '"ultracite/bun"');
 
-// A monorepo holding `files`, whose workspace packages are found by
-// `findWorkspaces`.
+const NESTED_OXLINT_CONFIG_RE = /^\.\/(?<path>.+\/oxlint\.config\.m?ts)$/u;
+
+// What a scan of the project for nested Oxlint config modules finds.
+const nestedConfigsIn = (files: Record<string, string>) => () =>
+  Promise.resolve(
+    Object.keys(files).flatMap((file) => {
+      const nested = NESTED_OXLINT_CONFIG_RE.exec(file)?.groups?.path;
+
+      return nested ? [nested] : [];
+    })
+  );
+
+// A monorepo holding `files`, scanned for nested configs by `scan`.
 const mockMonorepo = (
   files: Record<string, string>,
-  findWorkspaces: () => { location: string }[]
+  scan: () => Promise<string[]> = nestedConfigsIn(files)
 ) => {
   const written = new Map<string, string>();
   const info = mock((_message: string) => {});
@@ -2334,21 +2393,59 @@ const mockMonorepo = (
       stop: mock(noop),
     })),
   }));
-  mock.module("find-workspaces", () => ({
-    findWorkspaces: mock(findWorkspaces),
-    findWorkspacesRoot: mock(() => null),
-  }));
+  mock.module("fast-glob", () => ({ default: mock(scan) }));
   mockFileSystem(files);
 
   return { info, warn, written };
 };
 
-const workspacesAt =
-  (...dirs: string[]) =>
-  () =>
-    dirs.map((dir) => ({
-      location: nodePath.join(process.cwd(), ...dir.split("/")),
-    }));
+// A project holding `files` for a whole init run. Returns what it writes.
+const mockInitProject = (files: Record<string, string>) => {
+  const written = new Map<string, string>();
+
+  mock.module("node:fs/promises", () => ({
+    access: mock((filePath: string) =>
+      filePath in files
+        ? Promise.resolve()
+        : Promise.reject(new Error("ENOENT"))
+    ),
+    mkdir: mock(() => Promise.resolve()),
+    readFile: mock((filePath: string) =>
+      Promise.resolve(files[filePath] ?? '{"name": "test", "type": "module"}')
+    ),
+    rm: mock(() => Promise.resolve()),
+    writeFile: mock((filePath: string, content: string) => {
+      written.set(String(filePath), content);
+
+      return Promise.resolve();
+    }),
+  }));
+  mock.module("@clack/prompts", () => ({
+    cancel: mock(noop),
+    confirm: mock(() => Promise.resolve(false)),
+    intro: mock(noop),
+    isCancel: mock(() => false),
+    log: {
+      error: mock(noop),
+      info: mock(noop),
+      success: mock(noop),
+      warn: mock(noop),
+    },
+    multiselect: mock(() => Promise.resolve([])),
+    outro: mock(noop),
+    spinner: mock(() => ({
+      message: mock(noop),
+      start: mock(noop),
+      stop: mock(noop),
+    })),
+  }));
+  mock.module("fast-glob", () => ({
+    default: mock(nestedConfigsIn(files)),
+  }));
+  mockFileSystem(files);
+
+  return written;
+};
 
 describe("helper functions", () => {
   // Note: We don't call mock.restore() here because it causes issues
@@ -3652,7 +3749,7 @@ describe("helper functions", () => {
         })),
       }));
 
-      await upsertOxlintConfig(["react"]);
+      expect(await upsertOxlintConfig(["react"])).toBe(true);
       expect(mockWriteFile).toHaveBeenCalled();
     });
 
@@ -3689,12 +3786,34 @@ describe("helper functions", () => {
       }));
 
       try {
-        await upsertOxlintConfig();
+        expect(await upsertOxlintConfig()).toBe(true);
       } finally {
         restoreFileSystemMock();
       }
 
       expect(mockWriteFile).toHaveBeenCalled();
+    });
+
+    // What init goes on to do with the nested configs depends on this.
+    test("resolves false for a config it leaves as it was", async () => {
+      const { warn, written } = mockMonorepo({
+        "./oxlint.config.ts": `import { defineConfig } from "oxlint";
+import * as core from "ultracite/oxlint/core";
+
+export default defineConfig({ extends: [core.default] });
+`,
+      });
+
+      try {
+        expect(await upsertOxlintConfig([], false, [], false, true)).toBe(
+          false
+        );
+      } finally {
+        restoreFileSystemMock();
+      }
+
+      expect(written.size).toBe(0);
+      expect(warn).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -3863,39 +3982,40 @@ describe("helper functions", () => {
   describe("upsertWorkspaceConfigs", () => {
     afterEach(() => {
       restoreFileSystemMock();
-      mock.module("find-workspaces", () => ({
-        findWorkspaces: mock(() => []),
-        findWorkspacesRoot: mock(() => null),
+      mock.module("fast-glob", () => ({
+        default: mock(() => Promise.resolve([])),
       }));
     });
 
     // Init's root config has just moved, and `--workspace-framework` wasn't
-    // passed again: no workspace is named, and every config still has to
-    // follow. One left behind takes the presets the other provider's way.
+    // passed again: no workspace is named, and every nested config still has
+    // to follow, whether its folder is a workspace package or not. One left
+    // behind takes the presets the other provider's way.
     test.each([
       ["bun", oxlintWorkspace, bunWorkspace],
       ["oxlint", bunWorkspace, oxlintWorkspace],
     ] as const)(
-      "a switch to %s reaches every workspace config",
+      "a switch to %s reaches every nested config",
       async (linter, before, after) => {
-        const { info, warn, written } = mockMonorepo(
-          {
-            "./apps/api/oxlint.config.mts": before("vitest"),
-            "./apps/web/oxlint.config.ts": before("react"),
-            "./packages/ui/.oxlintrc.json": "{}",
-          },
-          workspacesAt("apps/api", "apps/web", "packages/lib", "packages/ui")
-        );
+        const { info, warn, written } = mockMonorepo({
+          "./apps/api/oxlint.config.mts": before("vitest"),
+          "./apps/web/oxlint.config.ts": before("react"),
+          "./oxlint.config.ts": before("core"),
+          "./packages/ui/.oxlintrc.json": "{}",
+          "./scripts/oxlint.config.ts": before("core"),
+        });
 
         await upsertWorkspaceConfigs(linter, []);
 
+        // The root config is init's to write, before this.
         expect(Object.fromEntries(written)).toEqual({
           "./apps/api/oxlint.config.mts": after("vitest"),
           "./apps/web/oxlint.config.ts": after("react"),
+          "./scripts/oxlint.config.ts": after("core"),
         });
         expect(info.mock.calls).toEqual([
           [
-            "Updated the defineConfig import in apps/api/oxlint.config.mts, apps/web/oxlint.config.ts to match the root config.",
+            "Updated the defineConfig import in apps/api/oxlint.config.mts, apps/web/oxlint.config.ts, scripts/oxlint.config.ts to match the root config.",
           ],
         ]);
         expect(warn).not.toHaveBeenCalled();
@@ -3903,13 +4023,10 @@ describe("helper functions", () => {
     );
 
     test("a workspace named on the command line is handled once, with its own message", async () => {
-      const { info, warn, written } = mockMonorepo(
-        {
-          "./apps/api/oxlint.config.ts": oxlintWorkspace("vitest"),
-          "./apps/web/oxlint.config.ts": oxlintWorkspace("react"),
-        },
-        workspacesAt("apps/api", "apps/web")
-      );
+      const { info, warn, written } = mockMonorepo({
+        "./apps/api/oxlint.config.ts": oxlintWorkspace("vitest"),
+        "./apps/web/oxlint.config.ts": oxlintWorkspace("react"),
+      });
 
       await upsertWorkspaceConfigs("bun", [
         { dir: "apps/web", frameworks: ["react"] },
@@ -3931,11 +4048,35 @@ describe("helper functions", () => {
       ]);
     });
 
-    test("configs already on the provider are left alone, without a message", async () => {
-      const { info, written } = mockMonorepo(
-        { "./apps/web/oxlint.config.ts": bunWorkspace("react") },
-        workspacesAt("apps/web")
+    // Init warned that it left the root config as it was, so the root is
+    // still on its old provider and the nested configs stay with it. Moved,
+    // they would extend a root config written for the other provider.
+    test("leaves every nested config alone when the root config was left unchanged", async () => {
+      const { info, warn, written } = mockMonorepo({
+        "./apps/api/oxlint.config.ts": oxlintWorkspace("vitest"),
+        "./apps/web/oxlint.config.ts": oxlintWorkspace("react"),
+      });
+
+      await upsertWorkspaceConfigs(
+        "bun",
+        [{ dir: "apps/web", frameworks: ["react"] }],
+        false,
+        false
       );
+
+      expect(written.size).toBe(0);
+      expect(info).not.toHaveBeenCalled();
+      expect(warn.mock.calls).toEqual([
+        [
+          "apps/web/oxlint.config.ts already exists, so it was left unchanged. Add ultracite/oxlint/react to it yourself.",
+        ],
+      ]);
+    });
+
+    test("configs already on the provider are left alone, without a message", async () => {
+      const { info, written } = mockMonorepo({
+        "./apps/web/oxlint.config.ts": bunWorkspace("react"),
+      });
 
       await upsertWorkspaceConfigs("bun", []);
 
@@ -3944,10 +4085,9 @@ describe("helper functions", () => {
     });
 
     test("says nothing with --quiet", async () => {
-      const { info, written } = mockMonorepo(
-        { "./apps/web/oxlint.config.ts": oxlintWorkspace("react") },
-        workspacesAt("apps/web")
-      );
+      const { info, written } = mockMonorepo({
+        "./apps/web/oxlint.config.ts": oxlintWorkspace("react"),
+      });
 
       await upsertWorkspaceConfigs("bun", [], true);
 
@@ -3960,12 +4100,11 @@ describe("helper functions", () => {
     // Their workspace configs are their own files, and an Oxlint config
     // left in a workspace is the project's to keep or remove.
     test.each(["biome", "eslint"] as const)(
-      "leaves Oxlint workspace configs alone on %s",
+      "leaves nested Oxlint configs alone on %s",
       async (linter) => {
-        const { written } = mockMonorepo(
-          { "./apps/web/oxlint.config.ts": bunWorkspace("react") },
-          workspacesAt("apps/web")
-        );
+        const { written } = mockMonorepo({
+          "./apps/web/oxlint.config.ts": bunWorkspace("react"),
+        });
 
         await upsertWorkspaceConfigs(linter, []);
 
@@ -3973,12 +4112,10 @@ describe("helper functions", () => {
       }
     );
 
-    test("a workspace declaration that can't be read changes nothing", async () => {
+    test("a project that can't be scanned changes nothing", async () => {
       const { written } = mockMonorepo(
         { "./apps/web/oxlint.config.ts": oxlintWorkspace("react") },
-        () => {
-          throw new Error("Unexpected token in package.json");
-        }
+        () => Promise.reject(new Error("EACCES: permission denied"))
       );
 
       await upsertWorkspaceConfigs("bun", []);

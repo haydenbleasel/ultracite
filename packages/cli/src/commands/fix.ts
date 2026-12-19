@@ -570,6 +570,34 @@ const eslintPassthrough = (passthrough: string[], hook: boolean): string[] =>
     ? [...passthrough, "--rule", "unused-imports/no-unused-imports:off"]
     : passthrough;
 
+// `--staged` and `--changed` pick the files to work on from Git. `bun lint`,
+// `bun fmt` and Biome do that themselves. Oxlint and ESLint exit on the flag,
+// and the formatter that runs beside them never sees it, so it would rewrite
+// every file in the project before the run failed. A hook written for Bun
+// gets here when another linter's config sits beside Bun's and wins. The run
+// stops before anything is written.
+const assertGitSelectionSupported = (
+  tools: string,
+  passthrough: string[]
+): void => {
+  const [selection] = bunFileSelectionArgs(passthrough);
+
+  if (!selection) {
+    return;
+  }
+
+  const [flag] = selection.split("=");
+
+  throw new UltraciteSetupError(
+    `${tools} can't pick files with ${flag}, so nothing was changed. Pass the files to fix instead, as lint-staged does. If a Git hook runs this command, run \`ultracite init\` again to write one for this linter.`
+  );
+};
+
+const TOOLS_WITHOUT_GIT_SELECTION = {
+  eslint: "ESLint and Prettier",
+  oxlint: "Oxlint and Oxfmt",
+} as const;
+
 // The plain path stays synchronous (and throws synchronously); only agent
 // mode returns a promise. The command action awaits either shape.
 export const fix = (
@@ -593,6 +621,13 @@ export const fix = (
     linter === "eslint"
       ? eslintPassthrough(dropUnsupportedUnsafe(linterArgs), hook)
       : linterArgs;
+
+  if (linter === "eslint" || linter === "oxlint") {
+    assertGitSelectionSupported(
+      vitePlus ? "Vite+" : TOOLS_WITHOUT_GIT_SELECTION[linter],
+      passthrough
+    );
+  }
 
   if (agent) {
     const options = { agent, files: normalizedFiles, linter, passthrough };

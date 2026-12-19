@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import path from "node:path";
 import process from "node:process";
 
 import {
@@ -89,10 +90,7 @@ import {
   updatePackageJson,
   VITE_CONFIG,
 } from "./utils";
-import {
-  findWorkspaceDirs,
-  parseWorkspaceFrameworks,
-} from "./workspace-frameworks";
+import { parseWorkspaceFrameworks } from "./workspace-frameworks";
 import type { WorkspaceFrameworks } from "./workspace-frameworks";
 
 const ultraciteVersion = packageJson.version;
@@ -845,13 +843,15 @@ export const upsertEslintConfig = async (
   }
 };
 
+// Resolves false when an existing config was left as it was, which update
+// has then warned about.
 export const upsertOxlintConfig = async (
   frameworks?: (typeof options.frameworks)[number][],
   quiet = false,
   jsPlugins: OxlintJsPlugin[] = [],
   typeAware = false,
   bun = false
-) => {
+): Promise<boolean> => {
   const s = spinner();
 
   if (!quiet) {
@@ -879,7 +879,7 @@ export const upsertOxlintConfig = async (
       );
     }
 
-    return;
+    return updated;
   }
 
   if (!quiet) {
@@ -891,6 +891,8 @@ export const upsertOxlintConfig = async (
   if (!quiet) {
     s.stop("Oxlint configuration created.");
   }
+
+  return true;
 };
 
 export const upsertPrettierConfig = async (
@@ -949,26 +951,25 @@ const workspaceConfigWriters = {
 const presetLinter = (linter: Linter): Exclude<Linter, "bun"> =>
   linter === "bun" ? "oxlint" : linter;
 
-// A workspace's Oxlint config names its provider in its own defineConfig
-// import, so a switch between Oxlint and Bun has to reach every one of them,
-// not only the workspaces this run names. One left on the other provider's
-// import takes the presets as that provider does (`bun lint` exits 2 on a
-// rule it lacks, which only ultracite/bun's defineConfig leaves out), and
-// `check` run from inside its folder picks the other provider.
-const retargetOtherWorkspaceConfigs = async (
+// A nested Oxlint config names its provider in its own defineConfig import,
+// so a switch between Oxlint and Bun has to reach every one of them: the
+// workspaces this run names, the ones it doesn't, and a config in a folder
+// that isn't a workspace at all. One left on the other provider's import
+// takes the presets as that provider does (`bun lint` exits 2 on a rule it
+// lacks, which only ultracite/bun's defineConfig leaves out), and `check` run
+// from inside its folder picks the other provider.
+const retargetOtherNestedConfigs = async (
   linter: Linter,
   named: WorkspaceFrameworks[],
   quiet: boolean
 ): Promise<void> => {
   const namedDirs = new Set(named.map(({ dir }) => dir));
 
-  const configs = findWorkspaceDirs().flatMap((dir) => {
-    const existing = namedDirs.has(dir)
-      ? null
-      : oxlint.findWorkspaceConfig(dir);
+  const nested = await oxlint.findNestedConfigs();
 
-    return existing ? [existing] : [];
-  });
+  const configs = nested.filter(
+    (configPath) => !namedDirs.has(path.posix.dirname(configPath))
+  );
 
   const changed = await Promise.all(
     configs.map((configPath) =>
@@ -988,12 +989,18 @@ const retargetOtherWorkspaceConfigs = async (
 // Nested configs for workspaces with frameworks of their own. Each extends
 // the root config and adds the workspace's presets, so the editor extensions
 // and the linters run directly see the same rules as `ultracite check`.
+//
+// `followsRoot` is false when init left the root Oxlint config as it was (see
+// upsertOxlintConfig). That config is still on its old provider, so the
+// nested ones stay with it instead of moving to one the root isn't on.
 export const upsertWorkspaceConfigs = async (
   linter: Linter,
   workspaces: WorkspaceFrameworks[],
-  quiet = false
+  quiet = false,
+  followsRoot = true
 ) => {
   const writer = workspaceConfigWriters[linter];
+  const retargets = followsRoot && runsOxlintConfig(linter);
 
   await Promise.all(
     workspaces.map(async (workspace) => {
@@ -1003,7 +1010,7 @@ export const upsertWorkspaceConfigs = async (
         // Oxlint and Bun share config files, so a workspace config kept on a
         // switch between them still gets the new provider's defineConfig.
         const retargeted =
-          runsOxlintConfig(linter) &&
+          retargets &&
           (await oxlint.retargetWorkspaceConfig(existing, {
             bun: linter === "bun",
           }));
@@ -1033,8 +1040,8 @@ export const upsertWorkspaceConfigs = async (
     })
   );
 
-  if (runsOxlintConfig(linter)) {
-    await retargetOtherWorkspaceConfigs(linter, workspaces, quiet);
+  if (retargets) {
+    await retargetOtherNestedConfigs(linter, workspaces, quiet);
   }
 };
 
@@ -2118,6 +2125,9 @@ const setupLinting = async ({
     await upsertStylelintConfig(quiet);
   }
 
+  // False once init has left an existing root Oxlint config as it was.
+  let rootConfigWritten = true;
+
   if (viteConfig) {
     const updated = await writeVitePlusConfig(viteConfig);
 
@@ -2129,7 +2139,12 @@ const setupLinting = async ({
     // package.json's "type" to make them load, since that changes how
     // every .js file is loaded; outside an ES module package the configs
     // are written as .mts instead (see resolveEsmConfigPath).
-    await upsertOxlintConfig(frameworks, quiet, jsPlugins, typeAware);
+    rootConfigWritten = await upsertOxlintConfig(
+      frameworks,
+      quiet,
+      jsPlugins,
+      typeAware
+    );
     // Oxlint is only a linter, so we need oxfmt for formatting
     await upsertOxfmtConfig(allFrameworks, quiet);
   }
@@ -2137,7 +2152,13 @@ const setupLinting = async ({
   if (linter === "bun") {
     // `bun lint` and `bun fmt` read the Oxlint and oxfmt configs, written
     // to import defineConfig from ultracite/bun instead.
-    await upsertOxlintConfig(frameworks, quiet, jsPlugins, typeAware, true);
+    rootConfigWritten = await upsertOxlintConfig(
+      frameworks,
+      quiet,
+      jsPlugins,
+      typeAware,
+      true
+    );
     // `bun fmt` skips .astro files, so the config doesn't turn on oxfmt's
     // Astro formatting, which the editor extension would otherwise run.
     await upsertOxfmtConfig(undefined, quiet, true);
@@ -2149,7 +2170,7 @@ const setupLinting = async ({
     }
   }
 
-  await upsertWorkspaceConfigs(linter, workspaces, quiet);
+  await upsertWorkspaceConfigs(linter, workspaces, quiet, rootConfigWritten);
 
   // check and fix run the linter whose config is nearest, Biome before
   // ESLint before Oxlint in one folder, so a kept config can win.

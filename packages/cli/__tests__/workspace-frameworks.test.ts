@@ -1,12 +1,9 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
-import nodePath from "node:path";
-import process from "node:process";
 
 import { biome } from "../src/linters/biome";
 import { eslint } from "../src/linters/eslint";
 import { oxlint } from "../src/linters/oxlint";
 import {
-  findWorkspaceDirs,
   parseWorkspaceFrameworks,
   pathToRoot,
 } from "../src/workspace-frameworks";
@@ -42,49 +39,53 @@ afterEach(() => {
   restoreFileSystemMock();
 });
 
-const mockWorkspaces = (find: () => { location: string }[] | null) => {
-  mock.module("find-workspaces", () => ({
-    findWorkspaces: mock(find),
-    findWorkspacesRoot: mock(() => null),
-  }));
+// What fast-glob is asked for, and what it answers.
+const mockGlob = (find: () => Promise<string[]>) => {
+  const glob = mock((_patterns: string[], _options: { ignore: string[] }) =>
+    find()
+  );
+
+  mock.module("fast-glob", () => ({ default: glob }));
+
+  return glob;
 };
 
-describe("findWorkspaceDirs", () => {
+describe("oxlint.findNestedConfigs", () => {
   afterEach(() => {
-    mockWorkspaces(() => []);
+    mockGlob(() => Promise.resolve([]));
   });
 
-  test("gives each workspace as a project-relative path with forward slashes", () => {
-    mockWorkspaces(() => [
-      { location: nodePath.join(process.cwd(), "apps", "web") },
-      { location: nodePath.join(process.cwd(), "packages", "ui", "core") },
+  // A nested config is read by the linter wherever it is: in a workspace
+  // package, or in a folder that isn't one.
+  test("finds the config modules in every folder below the root", async () => {
+    const glob = mockGlob(() =>
+      Promise.resolve([
+        "packages/ui/oxlint.config.mts",
+        "apps/web/oxlint.config.ts",
+        "scripts/oxlint.config.ts",
+      ])
+    );
+
+    expect(await oxlint.findNestedConfigs()).toEqual([
+      "apps/web/oxlint.config.ts",
+      "packages/ui/oxlint.config.mts",
+      "scripts/oxlint.config.ts",
     ]);
 
-    expect(findWorkspaceDirs()).toEqual(["apps/web", "packages/ui/core"]);
-  });
+    const [[patterns, options]] = glob.mock.calls;
 
-  test("leaves out the project root and anything outside it", () => {
-    mockWorkspaces(() => [
-      { location: process.cwd() },
-      { location: nodePath.join(process.cwd(), "..", "elsewhere") },
-      { location: nodePath.join(process.cwd(), "apps", "web") },
+    // `*/` keeps the root config out, and installed packages aren't read.
+    expect(patterns).toEqual([
+      "*/**/oxlint.config.ts",
+      "*/**/oxlint.config.mts",
     ]);
-
-    expect(findWorkspaceDirs()).toEqual(["apps/web"]);
+    expect(options.ignore).toContain("**/node_modules/**");
   });
 
-  test("gives none for a project without workspaces", () => {
-    mockWorkspaces(() => null);
+  test("gives none for a project that can't be scanned", async () => {
+    mockGlob(() => Promise.reject(new Error("EACCES")));
 
-    expect(findWorkspaceDirs()).toEqual([]);
-  });
-
-  test("gives none when the workspace declaration can't be read", () => {
-    mockWorkspaces(() => {
-      throw new Error("Unexpected token in package.json");
-    });
-
-    expect(findWorkspaceDirs()).toEqual([]);
+    expect(await oxlint.findNestedConfigs()).toEqual([]);
   });
 });
 
@@ -459,6 +460,58 @@ export default defineConfig(dc({}) satisfies OxlintConfig);
 import { defineConfig, defineConfig as dc } from "ultracite/bun";
 
 export default defineConfig(dc({}) satisfies OxlintConfig);
+`);
+  });
+
+  // `import * as` binds the module, and the config reads defineConfig off it.
+  test("moves a workspace config's namespace import with it, and back", async () => {
+    const bunConfig = `import * as bun from "ultracite/bun";
+import react from "ultracite/oxlint/react";
+
+import root from "../../oxlint.config.ts";
+
+export default bun.defineConfig({ extends: [root, react] });
+`;
+
+    const written = mockProject({ "./apps/web/oxlint.config.ts": bunConfig });
+
+    expect(
+      await oxlint.retargetWorkspaceConfig("apps/web/oxlint.config.ts")
+    ).toBe(true);
+
+    const oxlintConfig = written.get("./apps/web/oxlint.config.ts");
+    expect(oxlintConfig).toBe(bunConfig.replace('"ultracite/bun"', '"oxlint"'));
+
+    const writtenBack = mockProject({
+      "./apps/web/oxlint.config.ts": oxlintConfig ?? "",
+    });
+
+    expect(
+      await oxlint.retargetWorkspaceConfig("apps/web/oxlint.config.ts", {
+        bun: true,
+      })
+    ).toBe(true);
+    expect(writtenBack.get("./apps/web/oxlint.config.ts")).toBe(bunConfig);
+  });
+
+  // One left behind would still mark the file as the other provider's.
+  test("moves a namespace import beside a named one", async () => {
+    const written = mockProject({
+      "./apps/web/oxlint.config.ts": `import * as bun from "ultracite/bun";
+import { defineConfig } from "ultracite/bun";
+
+const shared = bun.defineConfig({ rules: { eqeqeq: "off" } });
+
+export default defineConfig({ extends: [shared] });
+`,
+    });
+
+    expect(
+      await oxlint.retargetWorkspaceConfig("apps/web/oxlint.config.ts")
+    ).toBe(true);
+    expect(written.get("./apps/web/oxlint.config.ts"))
+      .toStartWith(`import * as bun from "oxlint";
+import { defineConfig } from "oxlint";
 `);
   });
 

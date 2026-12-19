@@ -1,7 +1,4 @@
 import path from "node:path";
-import process from "node:process";
-
-import { findWorkspaces } from "find-workspaces";
 
 import { UltraciteSetupError } from "./config-resolution";
 import { options } from "./data/options";
@@ -88,25 +85,6 @@ export const parseWorkspaceFrameworks = (
     dir,
     frameworks,
   }));
-};
-
-/**
- * The directories of the project's workspace packages, written the way
- * `WorkspaceFrameworks.dir` is. Best-effort, like detectFrameworks: a
- * workspace declaration that can't be read gives none.
- */
-export const findWorkspaceDirs = (): string[] => {
-  try {
-    return (findWorkspaces() ?? []).flatMap((workspace) => {
-      const dir = normalizeDir(
-        path.relative(process.cwd(), workspace.location)
-      );
-
-      return dir ? [dir] : [];
-    });
-  } catch {
-    return [];
-  }
 };
 
 /** The relative path from a workspace directory back to the project root. */

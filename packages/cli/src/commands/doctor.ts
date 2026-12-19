@@ -549,6 +549,8 @@ const findConflictingConfigs = (
 ): string[] => names.filter((name) => existsSync(path.join(dir, name)));
 
 interface OxcConfigCheck {
+  // In a Bun project, the Bun command that reads the config (`bun lint`).
+  bunCommand: string | null;
   checkName: string;
   // The base name of the TS config, e.g. "oxlint.config".
   configName: string;
@@ -559,6 +561,7 @@ interface OxcConfigCheck {
 }
 
 const checkOxcConfig = ({
+  bunCommand,
   checkName,
   configName,
   names,
@@ -607,12 +610,20 @@ const checkOxcConfig = ({
   }
 
   // Node can't load ES module syntax from a .ts file in a CommonJS package.
+  // Bun can, so a Bun project's own runs are fine and only what Node runs is
+  // left without the config: the tool the editor extension starts.
   if (found.fileName === tsName && packageType === "commonjs") {
-    return {
-      message: `${tsName} can't load because package.json sets "type": "commonjs" — run \`ultracite init\` to rename it to ${mtsName}`,
-      name: checkName,
-      status: "fail",
-    };
+    return bunCommand
+      ? {
+          message: `${tsName} loads in \`${bunCommand}\`, but not in the ${tool} an editor extension runs, because package.json sets "type": "commonjs" — run \`ultracite init\` to rename it to ${mtsName}`,
+          name: checkName,
+          status: "warn",
+        }
+      : {
+          message: `${tsName} can't load because package.json sets "type": "commonjs" — run \`ultracite init\` to rename it to ${mtsName}`,
+          name: checkName,
+          status: "fail",
+        };
   }
 
   try {
@@ -640,8 +651,9 @@ const checkOxcConfig = ({
   }
 };
 
-const checkOxlintConfig = (): DiagnosticCheck =>
+const checkOxlintConfig = (bunCommand: string | null): DiagnosticCheck =>
   checkOxcConfig({
+    bunCommand,
     checkName: OXLINT_CHECK,
     configName: "oxlint.config",
     names: oxlintConfigNames,
@@ -752,15 +764,19 @@ const checkOxlintEnv = (tool: string): DiagnosticCheck | null => {
 // check fails on one it can't (beside another Oxlint config, say, or a .ts
 // one in a CommonJS package) and says how to fix it, and upgrade leaves
 // those for init.
-const checkOxlintConfigAndEnv = (tool: string): DiagnosticCheck[] => {
-  const config = checkOxlintConfig();
+const checkOxlintConfigAndEnv = (
+  tool: string,
+  bunCommand: string | null = null
+): DiagnosticCheck[] => {
+  const config = checkOxlintConfig(bunCommand);
   const env = config.status === "fail" ? null : checkOxlintEnv(tool);
 
   return env ? [config, env] : [config];
 };
 
-const checkOxfmtConfig = (): DiagnosticCheck =>
+const checkOxfmtConfig = (bunCommand: string | null): DiagnosticCheck =>
   checkOxcConfig({
+    bunCommand,
     checkName: OXFMT_CHECK,
     configName: "oxfmt.config",
     names: oxfmtConfigNames,
@@ -805,9 +821,11 @@ const checkBunInstallation = (): DiagnosticCheck => {
 };
 
 // The Bun provider's oxfmt config imports defineConfig from ultracite/bun, so
-// it loads and type checks without oxfmt installed. One that imports nothing
-// (an .oxfmtrc.json, or a module exporting a plain object) loads without it
-// too, so there is nothing to say about it here.
+// it type checks without oxfmt installed. One that imports from oxfmt itself
+// doesn't: `bun fmt` supplies that module to the config it loads, and nothing
+// else does. A config that imports nothing from it (an .oxfmtrc.json, or a
+// module exporting a plain object, with or without Ultracite's preset) has no
+// such import to resolve, so there is nothing to say about it here.
 const checkBunFormatConfig = (): DiagnosticCheck | null => {
   const found = findNearestFile(oxfmtConfigNames);
 
@@ -828,7 +846,7 @@ const checkBunFormatConfig = (): DiagnosticCheck | null => {
   }
 
   return {
-    message: `${found.fileName} imports from oxfmt instead of ultracite/bun, so it needs oxfmt installed — run \`ultracite init\` to update it`,
+    message: `${found.fileName} imports from oxfmt instead of ultracite/bun. \`bun fmt\` loads it, but it only type checks with oxfmt installed — run \`ultracite init\` to update it`,
     name: BUN_FORMAT_CONFIG_CHECK,
     status: "warn",
   };
@@ -1095,7 +1113,7 @@ const getChecksForLinter = (linter: Linter): CheckEntry[] => {
           fn: () => checkToolVersion("oxfmt", true),
           name: "oxfmt version",
         },
-        { fn: checkOxfmtConfig, name: OXFMT_CHECK },
+        { fn: () => checkOxfmtConfig(null), name: OXFMT_CHECK },
         {
           fn: () => checkPluginVersions(linter),
           name: PLUGIN_VERSIONS_CHECK,
@@ -1108,10 +1126,10 @@ const getChecksForLinter = (linter: Linter): CheckEntry[] => {
       checks.push(
         { fn: checkBunInstallation, name: BUN_CHECK },
         {
-          fn: () => checkOxlintConfigAndEnv("`bun lint`"),
+          fn: () => checkOxlintConfigAndEnv("`bun lint`", "bun lint"),
           name: OXLINT_CHECK,
         },
-        { fn: checkOxfmtConfig, name: OXFMT_CHECK },
+        { fn: () => checkOxfmtConfig("bun fmt"), name: OXFMT_CHECK },
         { fn: checkBunFormatConfig, name: BUN_FORMAT_CONFIG_CHECK },
         { fn: checkBunfig, name: BUNFIG_CHECK },
         { fn: checkBunScripts, name: BUN_SCRIPTS_CHECK },

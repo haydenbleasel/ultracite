@@ -258,6 +258,14 @@ export default defineConfig({ extends: [core] });
       "over several commented lines",
       '// import {\n//   defineConfig,\n// } from "ultracite/bun";',
     ],
+    [
+      "in a block comment without stars",
+      '/*\nimport { defineConfig } from "ultracite/bun";\n*/',
+    ],
+    [
+      "in a block comment that opens after code",
+      'const docs = "https://bun.com/docs/lint"; /*\nimport { defineConfig } from "ultracite/bun";\n*/',
+    ],
   ])(
     "doesn't take a Bun import %s for a Bun config",
     async (_name, comment) => {
@@ -317,6 +325,27 @@ export default defineConfig({ extends: [core] });
       "after another statement on its line",
       'import core from "ultracite/oxlint/core"; import { defineConfig } from "ultracite/bun";',
     ],
+    // The `//` and `/*` are inside strings, so no comment hides the import.
+    [
+      "after a URL in a string",
+      'const docs = "https://bun.com/docs/lint"; import { defineConfig } from "ultracite/bun";',
+    ],
+    [
+      "below a glob in a string",
+      "const files = ['src/**/*.ts'];\nimport { defineConfig } from \"ultracite/bun\";",
+    ],
+    [
+      "below a template literal with a comment opener in it",
+      'const note = `a /* b`;\nimport { defineConfig } from "ultracite/bun";',
+    ],
+    [
+      "below an apostrophe in a comment",
+      '// Bun\'s config\nimport { defineConfig } from "ultracite/bun";',
+    ],
+    [
+      "below a string left open on its line",
+      'const broken = "oops;\nimport { defineConfig } from "ultracite/bun";',
+    ],
   ])("takes a Bun import %s for a Bun config", async (_name, source) => {
     const { detectLinter, isBunConfig } = await loadRealUtils();
     const configPath = path.join(cwd, "oxlint.config.ts");
@@ -357,6 +386,10 @@ export default defineConfig({ extends: [core] });
     ],
     [
       'import ultracite from "ultracite/oxfmt";\n\nexport default { ...ultracite };\n',
+      false,
+    ],
+    [
+      '/*\nimport { defineConfig } from "oxfmt";\n*/\nexport default {};\n',
       false,
     ],
     ['{ "semi": false }\n', false],

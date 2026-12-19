@@ -973,6 +973,9 @@ export const renderImport = (
   return `import ${clause} from "${source}";`;
 };
 
+export const renderNamespaceImport = (source: string, local: string): string =>
+  `import * as ${local} from "${source}";`;
+
 const IDENTIFIER_KEY_RE = /^[A-Za-z_$][\w$]*$/u;
 
 const renderKey = (key: string): string =>

@@ -81,7 +81,7 @@ export default defineConfig({
 });
 ```
 
-As on Oxlint, add `settings: root.settings` once the root config sets `settings`. Switching the repository between `--linter oxlint` and `--linter bun` rewrites that import in every workspace config, whether or not you pass `--workspace-framework` again.
+As on Oxlint, add `settings: root.settings` once the root config sets `settings`. Switching the repository between `--linter oxlint` and `--linter bun` rewrites that import in every `oxlint.config.ts` and `oxlint.config.mts` below the root, in a workspace package or in any other folder, whether or not you pass `--workspace-framework` again. `init` looks for them everywhere except `node_modules`, `dist`, `build` and `.next`, and in folders whose name starts with a dot. When it can't rewrite the root config and says so, it leaves the nested ones on the root's provider too.
 
 ### Biome
 

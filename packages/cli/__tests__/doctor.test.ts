@@ -2194,7 +2194,41 @@ describe("doctor for Bun", () => {
     expect(check?.message).not.toContain("too old");
   });
 
-  test("warns when the oxfmt config still needs oxfmt installed", () => {
+  // Measured on Bun 1.5.0: `bun lint` and `bun fmt` load a .ts config with ES
+  // module syntax whatever "type" package.json sets. Node doesn't, so the
+  // Oxlint provider fails this check, and here it is a warning for the tools
+  // an editor extension starts.
+  test("warns, rather than fails, about .ts configs in a CommonJS package", () => {
+    mockBunProject({
+      files: {
+        ...bunProjectFiles,
+        "package.json": JSON.stringify({
+          devDependencies: { ultracite: "1.0.0" },
+          scripts: { check: "ultracite check" },
+          type: "commonjs",
+        }),
+      },
+    });
+
+    expect(checkNamed("Oxlint configuration")).toEqual({
+      message:
+        'oxlint.config.ts loads in `bun lint`, but not in the oxlint an editor extension runs, because package.json sets "type": "commonjs" — run `ultracite init` to rename it to oxlint.config.mts',
+      name: "Oxlint configuration",
+      status: "warn",
+    });
+    expect(checkNamed("oxfmt configuration")).toEqual({
+      message:
+        'oxfmt.config.ts loads in `bun fmt`, but not in the oxfmt an editor extension runs, because package.json sets "type": "commonjs" — run `ultracite init` to rename it to oxfmt.config.mts',
+      name: "oxfmt configuration",
+      status: "warn",
+    });
+    // The config loads, so what it declares is still checked.
+    expect(checkNamed("Oxlint environment")?.status).toBe("pass");
+  });
+
+  // Measured on Bun 1.5.0: `bun fmt` loads this config with no oxfmt in
+  // node_modules, and tsc reports TS2307 for the import.
+  test("warns when the oxfmt config only type checks with oxfmt installed", () => {
     mockBunProject({
       files: {
         ...bunProjectFiles,
@@ -2204,14 +2238,16 @@ describe("doctor for Bun", () => {
 
     expect(checkNamed("Bun formatter configuration")).toEqual({
       message:
-        "oxfmt.config.ts imports from oxfmt instead of ultracite/bun, so it needs oxfmt installed — run `ultracite init` to update it",
+        "oxfmt.config.ts imports from oxfmt instead of ultracite/bun. `bun fmt` loads it, but it only type checks with oxfmt installed — run `ultracite init` to update it",
       name: "Bun formatter configuration",
       status: "warn",
     });
   });
 
-  // Neither imports anything, so neither needs oxfmt to load. Whether it
-  // has Ultracite's preset is the oxfmt configuration check's to say.
+  // None imports from oxfmt, so none has an import the type checker can't
+  // resolve. The second takes Ultracite's preset, which does import oxfmt,
+  // and `bun fmt` loads it all the same. Whether a config has the preset is
+  // the oxfmt configuration check's to say.
   test.each([
     [".oxfmtrc.json", "{}"],
     [
@@ -2222,16 +2258,19 @@ describe("doctor for Bun", () => {
       "oxfmt.config.ts",
       '// import { defineConfig } from "oxfmt";\nexport default { semi: false };\n',
     ],
-  ])("doesn't say %s needs oxfmt installed", (fileName, contents) => {
-    const { "oxfmt.config.ts": _generated, ...rest } = bunProjectFiles;
+  ])(
+    "has nothing to say about an %s without an oxfmt import",
+    (fileName, contents) => {
+      const { "oxfmt.config.ts": _generated, ...rest } = bunProjectFiles;
 
-    mockBunProject({ files: { ...rest, [fileName]: contents } });
+      mockBunProject({ files: { ...rest, [fileName]: contents } });
 
-    const names = runDiagnostics("bun").map((check) => check.name);
+      const names = runDiagnostics("bun").map((check) => check.name);
 
-    expect(names).toContain("oxfmt configuration");
-    expect(names).not.toContain("Bun formatter configuration");
-  });
+      expect(names).toContain("oxfmt configuration");
+      expect(names).not.toContain("Bun formatter configuration");
+    }
+  );
 
   test("warns about bunfig.toml settings the editors don't see", () => {
     mockBunProject({

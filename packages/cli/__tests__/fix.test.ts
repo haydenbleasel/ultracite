@@ -1099,6 +1099,58 @@ describe("fix", () => {
     expect(args).toContain("src/my file.ts");
   });
 
+  // A hook written for Bun runs `ultracite fix --staged`. With another
+  // linter's config beside Bun's, that linter runs instead: it exits on the
+  // flag, and its formatter, which is never given it, rewrites every file in
+  // the project. So nothing may run.
+  test.each([
+    ["oxlint", "--staged", "Oxlint and Oxfmt can't pick files with --staged"],
+    ["oxlint", "--changed", "Oxlint and Oxfmt can't pick files with --changed"],
+    [
+      "eslint",
+      "--changed=origin/main",
+      "ESLint and Prettier can't pick files with --changed,",
+    ],
+  ])("refuses %s %s before any tool runs", (linter, flag, message) => {
+    const mockSpawn = mock(() => ({ status: 0 }));
+
+    mock.module("../src/spawn-sync", () => ({ spawnSync: mockSpawn }));
+    mock.module("../src/utils", () => ({
+      detectLinter: mock(() => linter),
+    }));
+
+    expect(() => fix([], [flag])).toThrow(message);
+    expect(() => fix([], [flag], { agent: "claude" })).toThrow(message);
+    expect(mockSpawn).not.toHaveBeenCalled();
+  });
+
+  // Biome picks the files itself, as Bun's tools do.
+  test("passes --staged on to Biome", () => {
+    const mockSpawn = mock(
+      (_cmd: string, _args: string[], _opts: SpawnSyncOptions) => ({
+        status: 0,
+      })
+    );
+
+    mock.module("../src/spawn-sync", () => ({ spawnSync: mockSpawn }));
+    mock.module("../src/utils", () => ({
+      detectLinter: mock(() => "biome"),
+    }));
+
+    fix([], ["--staged"]);
+
+    expect(mockSpawn.mock.calls.map(([cmd, args]) => [cmd, ...args])).toEqual([
+      [
+        "biome",
+        "check",
+        "--write",
+        "--no-errors-on-unmatched",
+        "--staged",
+        "./",
+      ],
+    ]);
+  });
+
   // A biome.jsonc extending ultracite, with no ultracite in node_modules: Biome
   // would fail here with an opaque "module not found", so we stop first.
   test("fails before running biome when its extends cannot be resolved", () => {
@@ -1929,6 +1981,24 @@ export default { fmt, lint: { env: core.env, extends: [core] } };
         expect.objectContaining({ cwd: process.cwd(), stdio: "inherit" }),
       ],
     ]);
+  });
+
+  // `vp check` has no such flag, so the run would be split, and `vp fmt`
+  // would format the whole project while `vp lint` exited on it.
+  test("refuses --staged before vp runs", () => {
+    const mockSpawn = mockVp(0);
+
+    mockFileSystem(vitePlusProject);
+
+    try {
+      expect(() => fix([], ["--staged"])).toThrow(
+        "Vite+ can't pick files with --staged, so nothing was changed."
+      );
+    } finally {
+      restoreFileSystemMock();
+    }
+
+    expect(mockSpawn).not.toHaveBeenCalled();
   });
 
   test("turns --unsafe into vp's --fix-dangerously", () => {

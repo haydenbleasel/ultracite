@@ -656,20 +656,88 @@ export const findNearestFile = (
 // the Oxlint one, but imports `defineConfig` from ultracite/bun (see
 // config/bun/index.mjs), which is what tells the two apart.
 //
-// Both patterns find the `from "<module>"` of an import on a line of code. A
-// config switched by hand often keeps the other provider's import commented
-// out, so the text before `from` on its line can't open a comment (`//`, or
-// a `/*` that isn't closed again before it) or continue a block one (`*`).
-// These run on every check and fix, which is why they don't parse the file.
-const BUN_CONFIG_IMPORT_RE =
-  /^(?![ \t]*\*)(?:\/\*(?:(?!\*\/)[^\n])*\*\/|(?!\/\/|\/\*)[^\n])*\bfrom\s*["']ultracite\/bun["']/mu;
+// A config switched by hand often keeps the other provider's import commented
+// out, so the patterns are matched against the source without its comments.
+// This runs on every check and fix, which is why it scans the file instead of
+// parsing it.
+const BUN_CONFIG_IMPORT_RE = /\bfrom\s*["']ultracite\/bun["']/u;
+const OXFMT_IMPORT_RE = /\bfrom\s*["']oxfmt["']/u;
 
-const OXFMT_IMPORT_RE =
-  /^(?![ \t]*\*)(?:\/\*(?:(?!\*\/)[^\n])*\*\/|(?!\/\/|\/\*)[^\n])*\bfrom\s*["']oxfmt["']/mu;
+// Where the string that opens at `start` ends. One left open ends with its
+// line, unless it is a template literal.
+const stringEnd = (source: string, start: number): number => {
+  const quote = source[start];
+  let index = start + 1;
+
+  while (index < source.length) {
+    const char = source[index];
+
+    if (char === quote) {
+      return index + 1;
+    }
+
+    if (char === "\n" && quote !== "`") {
+      return index;
+    }
+
+    index += char === "\\" ? 2 : 1;
+  }
+
+  return source.length;
+};
+
+// Where the comment that opens at `start` ends, or null when no comment opens
+// there.
+const commentEnd = (source: string, start: number): number | null => {
+  const opener = source.slice(start, start + 2);
+
+  if (opener !== "//" && opener !== "/*") {
+    return null;
+  }
+
+  const end =
+    opener === "//"
+      ? source.indexOf("\n", start)
+      : source.indexOf("*/", start + 2);
+
+  if (end === -1) {
+    return source.length;
+  }
+
+  return opener === "//" ? end : end + 2;
+};
+
+const QUOTES = new Set(['"', "'", "`"]);
+
+// The source with each comment replaced by a space. A string is kept whole,
+// so the `//` of a URL in one opens no comment.
+const withoutComments = (source: string): string => {
+  const kept: string[] = [];
+  let index = 0;
+  let from = 0;
+
+  while (index < source.length) {
+    const comment = commentEnd(source, index);
+
+    if (comment !== null) {
+      kept.push(source.slice(from, index));
+      from = comment;
+      index = comment;
+    } else if (QUOTES.has(source[index] ?? "")) {
+      index = stringEnd(source, index);
+    } else {
+      index += 1;
+    }
+  }
+
+  kept.push(source.slice(from));
+
+  return kept.join(" ");
+};
 
 const fileMatches = (filePath: string, pattern: RegExp): boolean => {
   try {
-    return pattern.test(readFileSync(filePath, "utf-8"));
+    return pattern.test(withoutComments(readFileSync(filePath, "utf-8")));
   } catch {
     return false;
   }
@@ -680,9 +748,10 @@ export const isBunConfig = (configPath: string): boolean =>
   fileMatches(configPath, BUN_CONFIG_IMPORT_RE);
 
 /**
- * Whether an oxfmt config imports from the `oxfmt` package, which then has to
- * be installed for the config to load. An `.oxfmtrc.json`, or a module that
- * exports a plain object, imports nothing.
+ * Whether an oxfmt config imports from the `oxfmt` package. `bun fmt` supplies
+ * that module to the config it loads, but the type checker needs the package
+ * installed to resolve the import. An `.oxfmtrc.json`, or a module that
+ * exports a plain object, imports nothing from it.
  */
 export const importsOxfmt = (configPath: string): boolean =>
   fileMatches(configPath, OXFMT_IMPORT_RE);

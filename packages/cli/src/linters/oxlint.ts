@@ -1,6 +1,7 @@
 import { readFile, rm } from "node:fs/promises";
 
 import { log } from "@clack/prompts";
+import fastGlob from "fast-glob";
 import { stripComments } from "jsonc-parser";
 import { z } from "zod";
 
@@ -24,6 +25,7 @@ import {
   renderEntries,
   renderImport,
   renderJsonProperty,
+  renderNamespaceImport,
   renderJsonValue,
 } from "./config-module";
 import type {
@@ -281,9 +283,12 @@ type OxlintProperty = RenderedEntry & { key: string | null };
 // the regenerated file as written.
 interface OxlintExtras {
   danglingComments: string[];
-  // Other names a Bun config binds defineConfig to (`defineConfig as dc`),
-  // which the code init carries over may call.
+  // The other names the config has for its provider's defineConfig, which the
+  // code init carries over may call: a second name for it (`defineConfig as
+  // dc`), and the module it comes from as a whole (`import * as ox`). They
+  // follow the provider, as defineConfig does.
   defineConfigAliases: string[];
+  defineConfigNamespaces: string[];
   extendsEntries: UserExtends;
   imports: string[];
   overrides: Partial<Record<OverridableProperty, PropertyOverride>>;
@@ -309,6 +314,7 @@ interface OxlintExtras {
 const emptyExtras = (): OxlintExtras => ({
   danglingComments: [],
   defineConfigAliases: [],
+  defineConfigNamespaces: [],
   extendsEntries: {
     after: new Map(),
     leading: [],
@@ -670,19 +676,30 @@ ${renderEntries(properties, extras.danglingComments)}`,
 // A Bun config imports defineConfig from ultracite/bun, so it loads (and
 // type checks) without oxlint installed. Anything else the project imports
 // from oxlint stays on its own import. `defineConfig` is the specifiers that
-// name it: `defineConfig` itself and any `defineConfig as other`.
+// name it: `defineConfig` itself and any `defineConfig as other`. `namespaces`
+// are the names bound to the module as a whole, which defineConfig is the one
+// thing to read from.
 const renderDefineConfigImports = (
   bun: boolean,
   oxlintSpecifiers: string[] = [],
-  defineConfig: string[] = ["defineConfig"]
+  defineConfig: string[] = ["defineConfig"],
+  namespaces: string[] = []
 ): string[] => {
+  const namespaceImports = namespaces.map((local) =>
+    renderNamespaceImport(bun ? BUN_CONFIG_MODULE : "oxlint", local)
+  );
+
   if (!bun) {
-    return [renderImport("oxlint", [...defineConfig, ...oxlintSpecifiers])];
+    return [
+      renderImport("oxlint", [...defineConfig, ...oxlintSpecifiers]),
+      ...namespaceImports,
+    ];
   }
 
   return [
     oxlintSpecifiers.length > 0 ? renderImport("oxlint", oxlintSpecifiers) : "",
     renderImport(BUN_CONFIG_MODULE, defineConfig),
+    ...namespaceImports,
   ];
 };
 
@@ -703,10 +720,16 @@ const generateConfigContent = (
   );
 
   const imports = [
-    ...renderDefineConfigImports(bun, extras.oxlintSpecifiers, [
-      "defineConfig",
-      ...extras.defineConfigAliases,
-    ]),
+    ...renderDefineConfigImports(
+      bun,
+      extras.oxlintSpecifiers,
+      ["defineConfig", ...extras.defineConfigAliases],
+      // One the config only called for its default export has nothing left
+      // to read it, now that the export calls defineConfig.
+      extras.defineConfigNamespaces.filter((local) =>
+        extras.usedNames.has(local)
+      )
+    ),
     ...presetImports.map(({ defaultLocal, named, source }) =>
       renderImport(source, named, defaultLocal)
     ),
@@ -948,43 +971,53 @@ const readExistingConfig = (
   for (const moduleImport of config.imports) {
     const preset = toUltracitePreset(moduleImport.source);
 
-    // The Bun provider's defineConfig, regenerated for whichever provider
-    // init is writing for. A second name the config gives it goes there too,
-    // as one imported from oxlint does below.
-    if (!moduleImport.typeOnly && moduleImport.source === BUN_CONFIG_MODULE) {
-      const aliases = moduleImport.namedSpecifiers.filter(
+    // The import of the provider's defineConfig, regenerated for whichever
+    // provider init is writing for. The other names it gives defineConfig go
+    // there too. Anything else it takes from oxlint is the project's, and
+    // stays an import from oxlint.
+    if (
+      !moduleImport.typeOnly &&
+      (moduleImport.source === BUN_CONFIG_MODULE ||
+        moduleImport.source === "oxlint")
+    ) {
+      const named = moduleImport.namedSpecifiers.filter(
         (specifier) => specifier.local !== "defineConfig"
+      );
+
+      // ultracite/bun exports defineConfig and nothing else.
+      const aliases = named.filter(
+        (specifier) =>
+          moduleImport.source === BUN_CONFIG_MODULE ||
+          specifier.imported === "defineConfig"
       );
 
       extras.defineConfigAliases.push(
         ...aliases.map((specifier) => specifier.text)
       );
-      reserve(...aliases.map((specifier) => specifier.local));
+      extras.oxlintSpecifiers.push(
+        ...named
+          .filter((specifier) => !aliases.includes(specifier))
+          .map((specifier) => specifier.text)
+      );
+
+      if (moduleImport.namespaceLocal) {
+        extras.defineConfigNamespaces.push(moduleImport.namespaceLocal);
+      }
+
+      reserve(
+        moduleImport.namespaceLocal,
+        ...named.map((specifier) => specifier.local)
+      );
       continue;
     }
 
-    if (
-      moduleImport.typeOnly ||
-      (!preset && moduleImport.source !== "oxlint")
-    ) {
+    if (moduleImport.typeOnly || !preset) {
       extras.imports.push(moduleImport.text);
       reserve(
         moduleImport.defaultLocal,
         moduleImport.namespaceLocal,
         ...moduleImport.namedSpecifiers.map((specifier) => specifier.local)
       );
-      continue;
-    }
-
-    if (moduleImport.source === "oxlint") {
-      const oxlintSpecifiers = moduleImport.namedSpecifiers.filter(
-        (specifier) => specifier.local !== "defineConfig"
-      );
-
-      extras.oxlintSpecifiers.push(
-        ...oxlintSpecifiers.map((specifier) => specifier.text)
-      );
-      reserve(...oxlintSpecifiers.map((specifier) => specifier.local));
       continue;
     }
 
@@ -1964,6 +1997,20 @@ const workspaceConfigNames = [
   ...oxlintRcFiles,
 ] as const;
 
+// Every Oxlint config module in a folder below the root. The folders left out
+// are the ones the tsconfig scan leaves out.
+const NESTED_CONFIG_PATTERNS = [
+  "*/**/oxlint.config.ts",
+  "*/**/oxlint.config.mts",
+];
+
+const NESTED_CONFIG_IGNORES = [
+  "**/node_modules/**",
+  "**/dist/**",
+  "**/build/**",
+  "**/.next/**",
+];
+
 export const oxlint = {
   create: async (opts?: OxlintOptions) => {
     const extendsList = [getOxlintConfigPath("core")];
@@ -2041,6 +2088,24 @@ export const oxlint = {
     exists(oxlintTsConfigPath) ||
     exists(oxlintMtsConfigPath) ||
     findOxlintRcFile() !== null,
+  /**
+   * The Oxlint config modules in folders below the root, as project-relative
+   * paths with forward slashes: a workspace's, and one in any other folder,
+   * which the linter reads as a nested config just the same. Best-effort, like
+   * the tsconfig scan: a project that can't be scanned gives none.
+   */
+  findNestedConfigs: async (): Promise<string[]> => {
+    try {
+      const found = await fastGlob(NESTED_CONFIG_PATTERNS, {
+        absolute: false,
+        ignore: NESTED_CONFIG_IGNORES,
+      });
+
+      return found.toSorted();
+    } catch {
+      return [];
+    }
+  },
   findWorkspaceConfig: (dir: string): string | null =>
     workspaceConfigNames
       .map((name) => `${dir}/${name}`)
@@ -2074,33 +2139,55 @@ export const oxlint = {
 
     const from = bun ? "oxlint" : BUN_CONFIG_MODULE;
 
-    const defineConfigImport = parsed.module.imports.find(
+    // Every import that binds the other provider's defineConfig: by name,
+    // under another name, or as the module (`import * as ox`).
+    const defineConfigImports = parsed.module.imports.filter(
       (moduleImport) =>
         !moduleImport.typeOnly &&
         moduleImport.source === from &&
-        moduleImport.namedSpecifiers.some(isDefineConfig)
+        (moduleImport.namespaceLocal !== null ||
+          moduleImport.namedSpecifiers.some(isDefineConfig))
     );
 
-    if (!defineConfigImport) {
+    if (defineConfigImports.length === 0) {
       return false;
     }
 
-    const { namedSpecifiers } = defineConfigImport;
+    let retargeted = contents;
 
-    const replacement = renderDefineConfigImports(
-      bun,
-      namedSpecifiers
-        .filter((specifier) => !isDefineConfig(specifier))
-        .map((specifier) => specifier.text),
-      namedSpecifiers.filter(isDefineConfig).map((specifier) => specifier.text)
-    )
-      .filter(Boolean)
-      .join("\n");
+    for (const {
+      namedSpecifiers,
+      namespaceLocal,
+      text,
+    } of defineConfigImports) {
+      const defineConfig = namedSpecifiers.filter(isDefineConfig);
 
-    await writeProjectFile(
-      target,
-      contents.replace(defineConfigImport.text, replacement)
-    );
+      const replacement = [
+        ...(defineConfig.length > 0
+          ? renderDefineConfigImports(
+              bun,
+              namedSpecifiers
+                .filter((specifier) => !isDefineConfig(specifier))
+                .map((specifier) => specifier.text),
+              defineConfig.map((specifier) => specifier.text)
+            )
+          : []),
+        ...(namespaceLocal
+          ? [
+              renderNamespaceImport(
+                bun ? BUN_CONFIG_MODULE : "oxlint",
+                namespaceLocal
+              ),
+            ]
+          : []),
+      ]
+        .filter(Boolean)
+        .join("\n");
+
+      retargeted = retargeted.replace(text, replacement);
+    }
+
+    await writeProjectFile(target, retargeted);
 
     return true;
   },

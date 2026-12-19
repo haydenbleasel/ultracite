@@ -772,29 +772,6 @@ describe("check", () => {
     expect(args).toContain("src/my file.ts");
   });
 
-  // A biome.jsonc extending ultracite, with no ultracite in node_modules: Biome
-  // would fail here with an opaque "module not found", so we stop first.
-  test("fails before running biome when its extends cannot be resolved", () => {
-    const mockSpawn = mock(() => ({ status: 0 }));
-    mock.module("../src/spawn-sync", () => ({
-      spawnSync: mockSpawn,
-    }));
-    mock.module("../src/utils", () => ({
-      detectLinter: mock(() => "biome"),
-    }));
-    mockFileSystem({
-      [path.join(process.cwd(), "biome.jsonc")]:
-        '{"extends": ["ultracite/biome/core"]}',
-    });
-
-    try {
-      expect(() => check()).toThrow(/could not be resolved/u);
-      expect(mockSpawn).not.toHaveBeenCalled();
-    } finally {
-      restoreFileSystemMock();
-    }
-  });
-
   test("runs bun fmt --check, then bun lint, when the linter is bun", () => {
     const mockSpawn = mockBunSpawn();
 
@@ -992,6 +969,34 @@ describe("check", () => {
       `The Bun provider runs \`bun lint\` and \`bun fmt\`, and Bun ${MIN_BUN_VERSION} has no \`bun lint\` with the \`--no-script\` flag Ultracite runs it with.`
     );
     expect(() => check()).not.toThrow(/or later/u);
+  });
+
+  // A biome.jsonc extending ultracite, with no ultracite in node_modules: Biome
+  // would fail here with an opaque "module not found", so we stop first.
+  //
+  // Keep this the last test in the block. It is the first here to mock
+  // node:fs, and Bun 1.5.0 can then unload utils.ts when an earlier test file
+  // had loaded it (it does in CI on Windows), so a later mock of utils no
+  // longer reaches check.
+  test("fails before running biome when its extends cannot be resolved", () => {
+    const mockSpawn = mock(() => ({ status: 0 }));
+    mock.module("../src/spawn-sync", () => ({
+      spawnSync: mockSpawn,
+    }));
+    mock.module("../src/utils", () => ({
+      detectLinter: mock(() => "biome"),
+    }));
+    mockFileSystem({
+      [path.join(process.cwd(), "biome.jsonc")]:
+        '{"extends": ["ultracite/biome/core"]}',
+    });
+
+    try {
+      expect(() => check()).toThrow(/could not be resolved/u);
+      expect(mockSpawn).not.toHaveBeenCalled();
+    } finally {
+      restoreFileSystemMock();
+    }
   });
 });
 
