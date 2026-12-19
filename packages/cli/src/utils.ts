@@ -5,7 +5,7 @@ import {
   readFileSync,
   realpathSync,
 } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 
@@ -105,21 +105,24 @@ const getRealPathOfNearestExistingAncestor = (target: string): string => {
   }
 };
 
-export const assertWritableProjectPath = (filePath: string): void => {
+// Migration reads can copy a file into a different config. Check the source
+// against the same boundary as the destination before carrying anything over.
+export const projectPathRefusal = (
+  filePath: string,
+  action: "migrate" | "read" | "remove" | "write"
+): string | null => {
   const projectRoot = getRealPath(process.cwd());
   const targetPath = path.resolve(process.cwd(), filePath);
 
   if (!isInsidePath(targetPath, projectRoot)) {
-    throw new Error(`Refusing to write outside project: ${filePath}`);
+    return `Refusing to ${action} outside project: ${filePath}`;
   }
 
   const parentPath = path.dirname(targetPath);
   const realParentPath = getRealPathOfNearestExistingAncestor(parentPath);
 
   if (!isInsidePath(realParentPath, projectRoot)) {
-    throw new Error(
-      `Refusing to write through directory outside project: ${filePath}`
-    );
+    return `Refusing to ${action} through directory outside project: ${filePath}`;
   }
 
   try {
@@ -127,25 +130,45 @@ export const assertWritableProjectPath = (filePath: string): void => {
       // oxlint-disable-next-line anti-slop/no-runtime-typeof -- the test suites mock node:fs partially; when a mock omits lstatSync the symlink check is skipped
       typeof lstatSync === "function" ? lstatSync(targetPath) : undefined;
 
-    if (targetStats?.isSymbolicLink()) {
-      throw new Error(`Refusing to write through symbolic link: ${filePath}`);
+    // Agent instructions can link to another file in the project. Only
+    // reading may follow that link, and its target must still be in bounds.
+    if (action !== "read" && targetStats?.isSymbolicLink()) {
+      return `Refusing to ${action} through symbolic link: ${filePath}`;
     }
 
     const realTargetPath = getRealPath(targetPath);
 
     if (!isInsidePath(realTargetPath, projectRoot)) {
-      throw new Error(`Refusing to write outside project: ${filePath}`);
+      return `Refusing to ${action} outside project: ${filePath}`;
     }
   } catch (error) {
     // SAFETY: errors thrown by fs lstat/realpath calls carry the
     // ErrnoException `code` field; on any other Error the read yields
     // undefined, which safely rethrows below.
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-      return;
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+      throw error;
     }
-
-    throw error;
   }
+
+  return null;
+};
+
+export const assertWritableProjectPath = (filePath: string): void => {
+  const refusal = projectPathRefusal(filePath, "write");
+
+  if (refusal) {
+    throw new Error(refusal);
+  }
+};
+
+export const removeProjectFile = async (filePath: string): Promise<void> => {
+  const refusal = projectPathRefusal(filePath, "remove");
+
+  if (refusal) {
+    throw new Error(refusal);
+  }
+
+  await rm(filePath, { force: true });
 };
 
 export const writeProjectFile = async (
@@ -467,6 +490,23 @@ export interface EsmConfigPaths {
   existing: string | null;
   target: string;
 }
+
+// A migration can merge several rc files and rename the existing module.
+// If any input is unsafe, leave the whole set in place.
+export const configMigrationRefusal = (
+  paths: EsmConfigPaths,
+  rcFiles: readonly string[]
+): string | null => {
+  for (const input of [paths.existing ?? paths.target, ...rcFiles]) {
+    const refusal = projectPathRefusal(input, "migrate");
+
+    if (refusal) {
+      return refusal;
+    }
+  }
+
+  return null;
+};
 
 /**
  * Which of a TS config's two names (`name.ts` / `name.mts`) to read and

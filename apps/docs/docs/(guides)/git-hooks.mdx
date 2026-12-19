@@ -54,10 +54,11 @@ else
   git diff --cached --name-only -z --diff-filter=ACMR | xargs -0 npx ultracite fix || FORMAT_EXIT_CODE=$?
 
   # Re-stage the fully staged files; staging the others would add their
-  # unstaged changes to the commit
+  # unstaged changes to the commit. Git must treat names like [id].ts
+  # literally even after the option terminator.
   printf '%s\n' "$FULLY_STAGED" | while IFS= read -r file; do
     if [ -f "$file" ]; then
-      git add -- "$file"
+      git --literal-pathspecs add -- "$file"
     fi
   done
 

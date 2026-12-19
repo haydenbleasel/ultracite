@@ -341,7 +341,7 @@ describe("husky", () => {
       expect(writeCall[1]).not.toContain("git stash");
     });
 
-    test("standalone hook terminates git add options before filenames", async () => {
+    test("standalone hook passes literal filenames after git add options", async () => {
       const mockWriteFile = mock((_path: string, _content: string) =>
         Promise.resolve()
       );
@@ -356,7 +356,7 @@ describe("husky", () => {
       await husky.create("npm", "script");
 
       const [writeCall] = mockWriteFile.mock.calls;
-      expect(writeCall[1]).toContain('git add -- "$file"');
+      expect(writeCall[1]).toContain('git --literal-pathspecs add -- "$file"');
     });
   });
 
@@ -664,7 +664,7 @@ describe("husky", () => {
 
       const script = written.get("./.husky/pre-commit") ?? "";
       // Names with spaces or non-ASCII characters are read unquoted, a line
-      // each, so `git add -- "$file"` gets the real path
+      // each, so Git gets the real path
       expect(script).toContain(
         "STAGED_FILES=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR)"
       );
@@ -911,6 +911,21 @@ describe("husky", () => {
       expect(git(dir, "show", ":a.ts")).toBe("a\na2\nfixed\n");
       expect(await Bun.file(nodePath.join(dir, "b.ts")).text()).toBe("b\nb2\n");
       expect(git(dir, "diff", "--name-only")).toBe("b.ts\n");
+    });
+
+    test("re-staging a bracketed filename leaves matching paths alone", async () => {
+      await Bun.write(nodePath.join(dir, "[ab].ts"), "route\n");
+      await append(dir, "a.ts", "staged\n");
+      git(dir, "--literal-pathspecs", "add", "--", "[ab].ts", "a.ts");
+      await append(dir, "a.ts", "unstaged\n");
+      await append(dir, "b.ts", "unstaged\n");
+
+      const { exitCode } = runHook(dir);
+
+      expect(exitCode).toBe(0);
+      expect(git(dir, "show", ":[ab].ts")).toBe("route\nfixed\n");
+      expect(git(dir, "show", ":a.ts")).toBe("a\nstaged\n");
+      expect(git(dir, "show", ":b.ts")).toBe("b\n");
     });
 
     test("fixes a partially staged file but leaves the fix unstaged", async () => {

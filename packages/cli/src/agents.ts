@@ -1,5 +1,5 @@
 import { lstatSync, realpathSync } from "node:fs";
-import { readFile, rm } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import type { PackageManagerName } from "nypm";
@@ -11,7 +11,12 @@ import type { options } from "./data/options";
 import { providers } from "./data/providers";
 import { getRules, RULES_END, RULES_START } from "./data/rules";
 import { localBinCommand } from "./integrations/project-command";
-import { exists, writeProjectFile } from "./utils";
+import {
+  exists,
+  projectPathRefusal,
+  removeProjectFile,
+  writeProjectFile,
+} from "./utils";
 
 type AgentId = (typeof options.agents)[number];
 
@@ -246,14 +251,32 @@ const agentsFileTarget = (): string | null => {
   }
 };
 
-const holdsRules = async (filePath: string): Promise<boolean> => {
+const readInstructions = async (
+  filePath: string,
+  warnings: string[]
+): Promise<string | null> => {
+  const refusal = projectPathRefusal(filePath, "read");
+
+  if (refusal) {
+    warnings.push(refusal);
+
+    return null;
+  }
+
+  return await readFile(filePath, "utf-8");
+};
+
+const holdsRules = async (
+  filePath: string,
+  warnings: string[]
+): Promise<boolean> => {
   if (!exists(filePath) || isAgentsFile(filePath)) {
     return false;
   }
 
-  const contents = await readFile(filePath, "utf-8");
+  const contents = await readInstructions(filePath, warnings);
 
-  return contents.split(/\r?\n/u).some(isBlockStart);
+  return contents?.split(/\r?\n/u).some(isBlockStart) ?? false;
 };
 
 // Takes Ultracite's block out of a file an earlier version wrote the rules
@@ -267,7 +290,12 @@ const removeLegacyRules = async (
     return false;
   }
 
-  const existing = await readFile(filePath, "utf-8");
+  const existing = await readInstructions(filePath, warnings);
+
+  if (existing === null) {
+    return false;
+  }
+
   const remaining = replaceRulesBlock(existing, "");
 
   if (remaining === null) {
@@ -286,7 +314,7 @@ const removeLegacyRules = async (
   const nothingLeft = rest === "" || FRONTMATTER_ONLY_RE.test(rest);
 
   await (nothingLeft
-    ? rm(filePath, { force: true })
+    ? removeProjectFile(filePath)
     : writeProjectFile(filePath, `${rest}${eolOf(existing)}`));
 
   return true;
@@ -311,7 +339,11 @@ const importAgentsFile = async (
 
   const target = path.posix.relative(path.posix.dirname(filePath), AGENTS_FILE);
   const line = `@${target}`;
-  const existing = await readFile(filePath, "utf-8");
+  const existing = await readInstructions(filePath, warnings);
+
+  if (existing === null) {
+    return null;
+  }
 
   const imported = existing
     .split(/\r?\n/u)
@@ -497,7 +529,7 @@ export const writeAgentFiles = async (
   const legacy = await Promise.all(
     agents.map(async (agent) => {
       const found = await Promise.all(
-        (agent.legacyRules ?? []).map((file) => holdsRules(file))
+        (agent.legacyRules ?? []).map((file) => holdsRules(file, warnings))
       );
 
       return found.includes(true);
@@ -516,6 +548,8 @@ export const writeAgentFiles = async (
   return {
     created,
     files: [...new Set(touched.flatMap((setup) => setup.files))],
-    warnings: [...warnings, ...touched.flatMap((setup) => setup.warnings)],
+    warnings: [
+      ...new Set([...warnings, ...touched.flatMap((setup) => setup.warnings)]),
+    ],
   };
 };

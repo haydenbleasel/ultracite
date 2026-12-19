@@ -1115,10 +1115,14 @@ export const upsertOxfmtConfig = async (
       s.message("oxfmt configuration found, updating...");
     }
 
-    await oxfmt.update({ astroMajorVersions, bun, frameworks });
+    const updated = await oxfmt.update({ astroMajorVersions, bun, frameworks });
 
     if (!quiet) {
-      s.stop("oxfmt configuration updated.");
+      s.stop(
+        updated
+          ? "oxfmt configuration updated."
+          : "oxfmt configuration left unchanged."
+      );
     }
 
     return;

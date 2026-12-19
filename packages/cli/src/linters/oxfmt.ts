@@ -1,4 +1,4 @@
-import { readFile, rm } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 
 import { log } from "@clack/prompts";
 import { z } from "zod";
@@ -6,7 +6,13 @@ import { z } from "zod";
 import type { options } from "../data/options";
 import type { JsonObject } from "../data/types";
 import { parseJsoncStrict } from "../schemas";
-import { exists, resolveEsmConfigPath, writeProjectFile } from "../utils";
+import {
+  configMigrationRefusal,
+  exists,
+  removeProjectFile,
+  resolveEsmConfigPath,
+  writeProjectFile,
+} from "../utils";
 import { BUN_CONFIG_MODULE } from "./bun";
 import {
   parseConfigModule,
@@ -396,7 +402,7 @@ export const oxfmt = {
     exists(oxfmtTsConfigPath) ||
     exists(oxfmtMtsConfigPath) ||
     oxfmtRcPaths.some(exists),
-  update: async (opts?: OxfmtOptions) => {
+  update: async (opts?: OxfmtOptions): Promise<boolean> => {
     const paths = resolveOxfmtConfigPath();
     const configFile = fileName(paths.target);
 
@@ -405,7 +411,15 @@ export const oxfmt = {
         `Both ${fileName(oxfmtTsConfigPath)} and ${fileName(oxfmtMtsConfigPath)} exist, and oxfmt won't load either, so they were left unchanged. Delete one and re-run \`ultracite init\`.`
       );
 
-      return;
+      return false;
+    }
+
+    const refusal = configMigrationRefusal(paths, oxfmtRcPaths);
+
+    if (refusal) {
+      log.warn(refusal);
+
+      return false;
     }
 
     const rcPaths = oxfmtRcPaths.filter(exists);
@@ -427,7 +441,7 @@ export const oxfmt = {
           `Could not parse ${rcFile}, so the oxfmt config was left unchanged. oxfmt won't run with both ${rcFile} and ${configFile}; fix its syntax and re-run \`ultracite init\` to migrate it.`
         );
 
-        return;
+        return false;
       }
 
       rcConfigs.push(config);
@@ -440,7 +454,7 @@ export const oxfmt = {
         `Could not parse ${fileName(paths.existing ?? paths.target)}, so it was left unchanged. Fix its syntax and re-run \`ultracite init\`.`
       );
 
-      return;
+      return false;
     }
 
     for (const config of rcConfigs) {
@@ -457,9 +471,7 @@ export const oxfmt = {
       paths.existing && paths.existing !== paths.target ? paths.existing : null;
 
     await Promise.all(
-      [...rcPaths, ...(renamed ? [renamed] : [])].map((stalePath) =>
-        rm(stalePath, { force: true })
-      )
+      [...rcPaths, ...(renamed ? [renamed] : [])].map(removeProjectFile)
     );
 
     if (renamed) {
@@ -473,5 +485,7 @@ export const oxfmt = {
         `Moved the options from ${fileName(rcPath)} into ${configFile} and removed ${fileName(rcPath)}.`
       );
     }
+
+    return true;
   },
 };

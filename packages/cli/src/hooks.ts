@@ -1,4 +1,4 @@
-import { readFile, rm } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 
 import { log } from "@clack/prompts";
 import deepmerge from "deepmerge";
@@ -15,7 +15,12 @@ import {
   assertSupportedPackageManagerName,
   supportedPackageManagers,
 } from "./package-manager";
-import { exists, writeProjectFile } from "./utils";
+import {
+  exists,
+  projectPathRefusal,
+  removeProjectFile,
+  writeProjectFile,
+} from "./utils";
 
 const isJsonObject = (value: JsonValue | undefined): value is JsonObject =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -292,6 +297,14 @@ export const createHooks = (
       return;
     }
 
+    const refusal = projectPathRefusal(filePath, "migrate");
+
+    if (refusal) {
+      log.warn(refusal);
+
+      return;
+    }
+
     const existing = await readJson(filePath);
 
     if (!existing) {
@@ -310,7 +323,7 @@ export const createHooks = (
     }
 
     await (isJsonObject(pruned) && Object.keys(pruned).length === 0
-      ? rm(filePath, { force: true })
+      ? removeProjectFile(filePath)
       : writeProjectFile(filePath, `${JSON.stringify(pruned, null, 2)}\n`));
   };
 

@@ -1,4 +1,4 @@
-import { readFile, rm } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import { log } from "@clack/prompts";
@@ -10,7 +10,9 @@ import { options } from "../data/options";
 import type { JsonObject, JsonValue } from "../data/types";
 import { parseJsoncStrict, readPackageJsonSync } from "../schemas";
 import {
+  configMigrationRefusal,
   exists,
+  removeProjectFile,
   resolveEsmConfigPath,
   validateFrameworkName,
   writeProjectFile,
@@ -1977,7 +1979,7 @@ const finishRcMigration = async (
     return;
   }
 
-  await rm(`./${rc.file}`, { force: true });
+  await removeProjectFile(`./${rc.file}`);
   log.info(
     `Moved the settings from ${rc.file} into ${configFile} and removed ${rc.file}.`
   );
@@ -2090,6 +2092,12 @@ const planRootUpdate = async (opts?: OxlintOptions) => {
     return {
       refusal: `Both ${fileName(oxlintTsConfigPath)} and ${fileName(oxlintMtsConfigPath)} exist, and Oxlint won't load either, so they were left unchanged. Delete one and re-run \`ultracite init\`.`,
     };
+  }
+
+  const refusal = configMigrationRefusal(paths, oxlintRcFiles);
+
+  if (refusal) {
+    return { refusal };
   }
 
   const rc = await readOxlintRc();
@@ -2382,7 +2390,7 @@ export const oxlint = {
 
     // A .ts config in a "commonjs" package can't load, so it moved to .mts.
     if (paths.existing && paths.existing !== paths.target) {
-      await rm(paths.existing, { force: true });
+      await removeProjectFile(paths.existing);
       log.info(
         `Renamed ${fileName(paths.existing)} to ${configFile}: package.json sets "type": "commonjs", so Node can't load the ES module syntax of a .ts config.`
       );
