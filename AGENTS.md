@@ -48,7 +48,7 @@ tmp/                          Gitignored scratch area for hand-testing the CLI a
 
 ## Toolchain
 
-- **Bun 1.4.x** is the package manager, test runner, script runner, and bundler. Never use npm/yarn/pnpm here. Lockfile is `bun.lock`.
+- **Bun 1.5.x** is the package manager, test runner, script runner, and bundler. Never use npm/yarn/pnpm here. Lockfile is `bun.lock`.
 - **Turbo** fans out `build`, `test`, `types`, `dev` across workspaces.
 - **TypeScript** type checks run through `bun check` (Bun's built-in checker, 1.4.3+), not `tsc`. It reports what `tsc` from the TypeScript 7 version bundled with Bun reports (`bun -p process.versions.typescript`), so upgrading Bun can change the checker version. `bun run types` at the root.
 - **The repo lints itself with Oxlint + Oxfmt** via `oxlint.config.ts` and `oxfmt.config.ts` at the root, which extend the shipped core, react, astro and anti-slop presets. Do not run Biome, ESLint or Prettier on repo source; those tools are dev dependencies only so the presets can be validated.

@@ -26,8 +26,7 @@ jobs:
         # runs them all. benchmark/__tests__/workflow.test.ts fails when this
         # list stops covering a provider or command in benchmark/config.ts.
         # The Bun runner skips its benchmark, and says why in the summary,
-        # until the Bun this job installs has `bun lint` and the base build
-        # has `--linter bun`.
+        # when the base build has no `--linter bun` to compare against.
         include:
           - provider: oxlint
           - provider: biome
@@ -52,7 +51,7 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         name: Install Bun
         with:
-          bun-version: 1.4.4
+          bun-version: 1.5.0
 
       # Build + pack the PR (head) build under test.
       - name: Build and pack head
