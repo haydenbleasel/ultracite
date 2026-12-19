@@ -10,8 +10,6 @@ export interface ToolchainFact {
 }
 
 interface Props {
-  /** A word beside the mark, such as "Recommended". */
-  badge?: string;
   cta: string;
   facts: [ToolchainFact, ToolchainFact];
   /** The top row's cards, which are wider and set a size larger. */
@@ -23,16 +21,7 @@ interface Props {
   summary: string;
 }
 
-const {
-  badge,
-  cta,
-  facts,
-  featured = false,
-  href,
-  logo,
-  name,
-  summary,
-} = Astro.props;
+const { cta, facts, featured = false, href, logo, name, summary } = Astro.props;
 ---
 
 <a
@@ -42,20 +31,13 @@ const {
   ]}
   href={href}
 >
-  <span class="flex items-center justify-between gap-4">
-    <img
-      alt=""
-      class:list={["rounded-md", featured ? "size-9 lg:size-11" : "size-9"]}
-      height="44"
-      src={logo}
-      width="44"
-    />
-    {badge && (
-      <span class="bg-foreground text-background rounded-sm px-1.5 py-0.5 font-mono text-xs/5">
-        {badge}
-      </span>
-    )}
-  </span>
+  <img
+    alt=""
+    class:list={["rounded-md", featured ? "size-9 lg:size-11" : "size-9"]}
+    height="44"
+    src={logo}
+    width="44"
+  />
   <span class="flex flex-col gap-2">
     <span
       class:list={[

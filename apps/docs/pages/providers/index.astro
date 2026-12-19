@@ -66,8 +66,6 @@ const bunSessionOxlint = bunSession.runs
   .join(" and ");
 
 interface Toolchain {
-  /** "Recommended", on the default pick. */
-  badge?: string;
   cta: string;
   facts: [ToolchainFact, ToolchainFact];
   /** The top row, whose two cards are wider. */
@@ -87,7 +85,6 @@ const figures = (coreRules: number, check420: number): Toolchain["facts"] => [
 
 const toolchains: Toolchain[] = [
   {
-    badge: "Recommended",
     cta: "Ultracite for Oxlint",
     facts: figures(478, large.ms.oxlint),
     featured: true,
@@ -314,7 +311,6 @@ const faqs: FaqItem[] = [
             {featured.map((toolchain) => (
               <li class="flex">
                 <ToolchainCard
-                  badge={toolchain.badge}
                   cta={toolchain.cta}
                   facts={toolchain.facts}
                   featured
@@ -330,7 +326,6 @@ const faqs: FaqItem[] = [
             {others.map((toolchain) => (
               <li class="flex">
                 <ToolchainCard
-                  badge={toolchain.badge}
                   cta={toolchain.cta}
                   facts={toolchain.facts}
                   href={toolchain.href}
