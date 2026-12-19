@@ -12,11 +12,11 @@ import SectionHeading from "../../home/section-heading.astro";
 // Vitest presets each turned on, which Bun doesn't have either. Oxlint
 // 1.98.0 added two more jsdoc rules to core, so core went from 476 to 478
 // and what Bun runs stayed where it was.
-// `bun lint --print-config` (Bun 1.5.0-canary.1+a67f047b7, on 2026-12-13)
-// reports the same 455 on a TypeScript file under core alone, and 56 and 62
-// for the Jest and Vitest presets' rules, hoisted out of their test-file
-// overrides, which --print-config leaves out. Given either preset without
-// ultracite/bun, that Bun exits with code 2 and names its five padding rules.
+// `bun lint --print-config` (Bun 1.5.0, on 2026-12-18) reports the same 455
+// on a TypeScript file under core alone, and 56 and 62 for the Jest and
+// Vitest presets' rules, hoisted out of their test-file overrides, which
+// --print-config leaves out. Given either preset without ultracite/bun, that
+// Bun exits with code 2 and names its five padding rules.
 const native = [
   {
     bun: 455,
@@ -53,8 +53,7 @@ const jsPlugins = [
 // `bun` scope and 65 in `bun:test` are Bun's own; the count was 1,021 before
 // Bun added its `json` and `markdown` rules), and
 // `bun lint --print-config` on a TypeScript file in a project with no config:
-// 75 rules on, 51 of them warnings. Bun 1.5.0-canary.1+a67f047b7 gave the same
-// figures on 2026-12-13.
+// 75 rules on, 51 of them warnings. Counted on Bun 1.5.0 on 2026-12-18.
 const stats = [
   { label: "Rules in bun lint, 94 of them Bun’s own", value: "1,048" },
   {

@@ -13,6 +13,7 @@ import ToolchainCard from "../../components/providers/toolchain-card.astro";
 import type { ToolchainFact } from "../../components/providers/toolchain-card.astro";
 import {
   benchmarkMachine,
+  bunSession,
   formatMs,
   runFor,
   toolchainVersions,
@@ -36,18 +37,20 @@ const breadcrumbs: Crumb[] = [{ href: "/providers", name: "Providers" }];
 // Oxlint's core as ultracite/bun's defineConfig passes it on, set to "error"
 // (recounted 2026-12-14 from main at 95ce7885: the 22 jsdoc rules and
 // typescript/no-unsafe-class-instance-assignment left out, which gives the
-// 455 that `bun lint --print-config` reports on Bun
-// 1.5.0-canary.1+a67f047b7, checked on 2026-12-13). Rules that read types:
+// 455 that `bun lint --print-config` reports on Bun 1.5.0, checked on
+// 2026-12-18). Rules that read types:
 // Oxlint's type-aware rules in core (recounted 2026-12-05 from main at
 // 4784f864, on Oxlint 1.95.0, which added one), of which Bun runs all but
 // that one; Biome's type-aware preset; for ESLint, the 102 rules
 // ultracite/eslint/type-aware adds plus the 32 SonarJS rules in core that use
 // types when there are some.
-// Times are from lib/benchmarks (Bun's from an older session; see there),
-// re-run on 2026-11-18 with Ultracite 8.3.1 packed from main at 09156707,
-// before it was published (the versions the note under the table names). At
-// 420 files Biome came out 13 ms ahead of Oxlint, where the 2026-11-11
-// session had them 1 ms apart, so the FAQ says "close" rather than "level".
+// Times are from lib/benchmarks, re-run on 2026-11-18 with Ultracite 8.3.1
+// packed from main at 09156707, before it was published (the versions the
+// note under the table names). At 420 files Biome came out 13 ms ahead of
+// Oxlint, where the 2026-11-11 session had them 1 ms apart, so the FAQ says
+// "close" rather than "level". Bun's times are from a session of their own
+// on 2026-12-18 (lib/benchmarks), which timed Oxlint and Oxfmt beside it, and
+// the note under the table says so.
 // Vite+ runs the Oxlint presets as they are, so its rule counts are Oxlint's
 // (recounted on 2026-12-14 from main at 95ce7885: 478 in core). Its times are
 // from a session of their own on 2026-12-05 (lib/benchmarks), which timed
@@ -56,6 +59,11 @@ const small = runFor(42);
 const large = runFor(420);
 const vitePlusSmall = vitePlusRunFor(42);
 const vitePlusLarge = vitePlusRunFor(420);
+
+// What Oxlint took at each size in Bun's session: "335 ms and 346 ms".
+const bunSessionOxlint = bunSession.runs
+  .map((run) => formatMs(run.ms.oxlint))
+  .join(" and ");
 
 interface Toolchain {
   /** "Recommended", on the default pick. */
@@ -393,18 +401,19 @@ const faqs: FaqItem[] = [
         </table>
       </div>
       <p class="border-border text-muted-foreground border-t px-4 py-5 text-sm/6 text-pretty sm:px-6 lg:px-10">
-        Ultracite 8.3.1, and 8.0.1 with the Bun provider for Bun’s times. Times
-        are medians of five runs of{" "}
+        Ultracite 8.3.1. Times are medians of five runs of{" "}
         <code class="font-mono text-[13px]">ultracite check</code> on{" "}
         {benchmarkMachine} over the repo’s benchmark fixture, with{" "}
-        {toolchainVersions.oxlint}; {toolchainVersions.biome};{" "}
-        {toolchainVersions.eslint}; and {toolchainVersions.bun}. They include
-        starting Node and the CLI. Vite+ was timed the same way in a later
-        session, with Ultracite’s Vite+ support ahead of its release and{" "}
-        {vitePlus.versions}. The same two versions installed on their own took{" "}
-        {formatMs(vitePlusSmall.ms.oxlint)} and{" "}
-        {formatMs(vitePlusLarge.ms.oxlint)} in that session, so read Vite+’s
-        times against those.
+        {toolchainVersions.oxlint}; {toolchainVersions.biome}; and{" "}
+        {toolchainVersions.eslint}. They include starting Node and the CLI.
+        Vite+ was timed the same way in a later session, with Ultracite’s Vite+
+        support ahead of its release and {vitePlus.versions}. The same two
+        versions installed on their own took {formatMs(vitePlusSmall.ms.oxlint)}{" "}
+        and {formatMs(vitePlusLarge.ms.oxlint)} in that session, so read Vite+’s
+        times against those. Bun was timed the same way in a session of its own,
+        with Ultracite’s Bun provider ahead of its release and{" "}
+        {toolchainVersions.bun}. {bunSession.versions.oxlint} took{" "}
+        {bunSessionOxlint} in that session, so read Bun’s times against those.
       </p>
     </div>
   </section>

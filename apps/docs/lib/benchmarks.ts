@@ -11,14 +11,8 @@
 // files: Oxlint 335.0 to 339.3, Biome 318.8 to 328.3, ESLint 10,227.7 to
 // 10,384.3.
 //
-// The Bun numbers (`bun` below, and typeAware and toolOnlyMs) are
-// older: Ultracite 8.0.1 packed from main at 367d9085 with the Bun provider
-// added, on Bun 1.4.4-canary.1, from one session on the evening of
-// 2026-10-14 (machine load average about 4 from other apps) with TMPDIR
-// pointed at a near-empty directory, since `bun lint` slows down under a
-// parent directory with tens of thousands of entries, which macOS's own
-// TMPDIR had. Re-run all four engines in one session on the first stable Bun
-// with `bun lint` before the Bun provider ships.
+// Bun's numbers (`bun` below, and bunSession, typeAware and toolOnlyMs) are
+// from a later session of their own, described at bunSession.
 import type { ProviderId } from "./providers";
 
 export interface BenchmarkRun {
@@ -29,11 +23,11 @@ export interface BenchmarkRun {
 export const benchmarkRuns: BenchmarkRun[] = [
   {
     files: 42,
-    ms: { biome: 260.4, bun: 362.5, eslint: 3122.6, oxlint: 321.8 },
+    ms: { biome: 260.4, bun: 293.8, eslint: 3122.6, oxlint: 321.8 },
   },
   {
     files: 420,
-    ms: { biome: 323.3, bun: 370.1, eslint: 10_361, oxlint: 336 },
+    ms: { biome: 323.3, bun: 295.4, eslint: 10_361, oxlint: 336 },
   },
 ];
 
@@ -89,13 +83,48 @@ export const vitePlus = {
   versions: "Vite+ 1.9.0, which bundles Oxlint 1.96.0 and Oxfmt 0.81.0",
 };
 
+// Bun against Oxlint with Oxfmt, and Biome, from a session of their own on
+// 2026-12-18 on the same machine, through the harness as above: Ultracite
+// with the Bun provider (8.3.2 packed from the pull request's branch at
+// cfc4703c, ahead of its release), Bun 1.5.0 (1.5.0+9749a871a), the first
+// release with `bun lint`, Oxlint 1.98.0 with Oxfmt 0.82.0, and Biome 2.6.11.
+// TMPDIR pointed at a near-empty directory, since `bun lint` slows down under
+// a parent directory with tens of thousands of entries, which macOS's own
+// TMPDIR had. Bun's medians are `bun` in benchmarkRuns. The other two
+// engines' are here, for the Bun page's chart and the note under the
+// /providers table: Oxlint's are higher than in benchmarkRuns, which is an
+// earlier session and an older Oxlint, so compare Bun with the figures beside
+// it. Ranges, 42 files: Bun 287.2 to 298.2, Oxlint 328.6 to 341.3, Biome
+// 262.7 to 278.2. 420 files: Bun 294.0 to 298.8, Oxlint 341.1 to 366.0, Biome
+// 319.8 to 325.3. These are the session's second pass, the three engines
+// back to back with the 1-minute load average under 2.5. The first pass, over
+// all four engines in the half hour before, had medians inside those ranges
+// or a millisecond under (42 files: Oxlint 341.0, Biome 264.8; 420 files: Bun
+// 293.2, Oxlint 346.4, Biome 321.9), except Bun at 42 files, which read 315.5
+// after the wait for a quiet machine gave up at a load of 3.2. ESLint 10.17.0
+// with Prettier 3.10.3 and Stylelint 18.2.0 read 2,997.7 and 9,309.4 in that
+// pass. The Oxlint, Biome and ESLint figures in benchmarkRuns were left as
+// they were.
+export const bunSession = {
+  runs: [
+    { files: 42, ms: { biome: 265.2, oxlint: 335.1 } },
+    { files: 420, ms: { biome: 323.6, oxlint: 341.2 } },
+  ],
+  versions: {
+    biome: "Biome 2.6.11",
+    oxlint: "Oxlint 1.98.0 and Oxfmt 0.82.0",
+  },
+};
+
 // The same 420-file project with `options: { typeAware: true }`, as
 // `init --type-aware` writes it, in the Bun session: Oxlint with
-// oxlint-tsgolint 7.0.2004 against Bun, interleaved, median of five. Both
-// reported the same problems, rule for rule.
+// oxlint-tsgolint 7.1.2000 against Bun, interleaved, median of five. Both
+// reported the same problems, rule for rule and line for line (2,760 in the
+// 2026-10-14 session, on that day's presets). Ranges: Bun 332.9 to 371.9,
+// Oxlint 475.7 to 504.2. The first pass read 346.2 and 484.8.
 export const typeAware = {
-  ms: { bun: 431.5, oxlint: 623.1 },
-  problems: 2760,
+  ms: { bun: 338.6, oxlint: 478.1 },
+  problems: 2460,
 };
 
 // Oxlint and Oxfmt against `bun lint` and `bun fmt` through the same configs
@@ -107,25 +136,31 @@ export const typeAware = {
 // the benchmark project installs) and Oxfmt 0.81.0, on main's presets for
 // Oxlint 1.96.0: the same 480 and 242. And once more on 2026-12-14 with that
 // Bun, Oxlint 1.98.0 and Oxfmt 0.82.0, on main's presets at 95ce7885, whose
-// two new jsdoc rules report nothing in the project: 480 and 242 again.
+// two new jsdoc rules report nothing in the project: 480 and 242 again. And
+// on 2026-12-18 with Bun 1.5.0, the first release with `bun lint`, and the
+// same Oxlint and Oxfmt: 480 and 242.
 export const bunParity = { lintProblems: 480, unformattedFiles: 242 };
 
 // The linters and formatters on their own on the 420-file project, without
 // Node or the CLI around them (median of ten runs after two warmups), and
 // starting Node and the CLI alone (`ultracite --version`), Bun session.
+// Ranges: `bun fmt --check` 46.2 to 50.6, `bun lint` 40.2 to 43.5, startup
+// 178.6 to 193.3, Oxfmt 69.9 to 73.8, Oxlint 76.6 to 80.6. The first pass
+// read 48.0, 41.5, 73.7 and 80.6, and 218.5 for startup with two of its ten
+// samples over 300 ms; twelve more passes of ten read 182.7 to 188.8.
 export const toolOnlyMs = {
-  bunFmt: 64.3,
-  bunLint: 58.6,
-  cliStartup: 230.3,
-  oxfmt: 91.4,
-  oxlint: 99.8,
+  bunFmt: 48.4,
+  bunLint: 41.6,
+  cliStartup: 183.3,
+  oxfmt: 72,
+  oxlint: 78.4,
 };
 
 export const benchmarkMachine = "an Apple M1 Pro";
 
 export const toolchainVersions: Record<ProviderId, string> = {
   biome: "Biome 2.6.8",
-  bun: "Bun 1.4.4-canary.1",
+  bun: "Bun 1.5.0",
   eslint: "ESLint 10.15.0, Prettier 3.10.1 and Stylelint 18.0.0",
   oxlint: "Oxlint 1.94.0 and Oxfmt 0.79.0",
 };

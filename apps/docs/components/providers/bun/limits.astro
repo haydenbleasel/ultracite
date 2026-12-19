@@ -16,11 +16,12 @@ import Terminal from "../../landing/terminal.astro";
 // 0.72 on 2026-12-13). The rules left out are recounted from the presets on
 // main at 95ce7885, on Oxlint 1.98.0: 1.96.0 added one jsdoc rule to core and
 // five padding-around-* rules each to the Jest and Vitest presets, and 1.98.0
-// two more jsdoc rules to core. On 2026-12-13,
-// Bun 1.5.0-canary.1+a67f047b7 printed the jsdoc and --lsp output again
-// (the jsdoc error is now followed by a line the card doesn't show, "Everything
-// else was linted. Use --allow-unsupported to make this a warning."), and
-// `ultracite doctor` printed the scripts warning.
+// two more jsdoc rules to core. On 2026-12-18, Bun 1.5.0, the first release
+// with `bun lint`, printed each card's output again (the jsdoc error is
+// followed by a line the card doesn't show, "Everything else was linted. Use
+// --allow-unsupported to make this a warning."), left Tailwind classes alone
+// the same way, and still names Oxlint 1.87 and Oxfmt 0.72 in its migration
+// guides. Bun 1.4.5 printed the old-Bun lines that day.
 const limits: {
   body: string;
   output?: string;
@@ -93,7 +94,7 @@ error: bun lint does not support --lsp`,
         </p>
       </div>
       <div class="bg-muted/60 flex min-w-0 flex-col p-2 sm:p-6 lg:col-span-7 lg:p-10">
-        <Terminal class="flex-1" title="Bun 1.4.2">
+        <Terminal class="flex-1" title="Bun 1.4.5">
           <p class="text-panel-foreground mb-1 truncate">
             <span class="text-signal">$</span> bun lint
           </p>

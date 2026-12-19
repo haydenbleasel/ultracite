@@ -1,12 +1,13 @@
 ---
-import { agents } from "../../../lib/agents";
+import { agents, agentsFileReaderCount } from "../../../lib/agents";
 import Everywhere from "../everywhere.astro";
 
 // Excerpts of what `ultracite init --linter bun` writes for editors, which
 // are the Oxlint provider's settings (packages/cli/src/data/editors.ts), and
-// lines from a real `bunx ultracite check` under a coding agent on Bun
-// 1.4.4-canary.1, which prints Oxlint's compact agent format (the benchmark
-// fixture and the button component, help text left out).
+// lines from a real `bunx ultracite check` under a coding agent on Bun 1.5.0,
+// which prints Oxlint's compact agent format (the benchmark fixture and the
+// button component, each line's trailing `help:` text left out). Run on
+// 2026-12-18 with a packed build of the Bun provider: nine lines, five shown.
 const vscodeSettings = `{
   "[typescriptreact]": {
     "editor.defaultFormatter": "oxc.oxc-vscode"
@@ -21,7 +22,7 @@ const zedSettings = `"oxlint": {
   "initialization_options": {
     "settings": {
       "run": "onType",
-      "typeAware": true,
+      "typeAware": null,
       "unusedDisableDirectives": "deny"
     }
   }
@@ -39,15 +40,16 @@ const diagnostics = [
     rule: "unicorn(no-array-sort)",
   },
   {
+    location: "src/format.ts:42:6",
+    message:
+      "Prefer `String#replaceAll()` over `String#replace()` when using a regex with the global flag.",
+    rule: "unicorn(prefer-string-replace-all)",
+  },
+  {
     location: "src/store.ts:1:22",
     message:
       "Prefer using a top-level type-only import instead of inline type specifiers.",
     rule: "import(consistent-type-specifier-style)",
-  },
-  {
-    location: "src/utils.ts:5:54",
-    message: "Object keys should be sorted",
-    rule: "eslint(sort-keys)",
   },
   {
     location: "src/utils.ts:59:14",
@@ -70,13 +72,13 @@ const diagnostics = [
       title: "Your editor runs Oxlint",
     },
     {
-      body: "Zed’s Oxc extension checks each keystroke with the type-aware rules on. Keep rule changes in `oxlint.config.ts`: the extension doesn’t read `bunfig.toml`.",
+      body: "Zed’s Oxc extension checks each keystroke, with the type-aware rules too once your Oxlint config turns them on. Keep rule changes in `oxlint.config.ts`: the extension doesn’t read `bunfig.toml`.",
       code: { lang: "jsonc", path: ".zed/settings.json", text: zedSettings },
       eyebrow: "Zed",
       title: "Lint as you type",
     },
     {
-      body: `\`bun lint\` prints Oxlint’s compact format when a coding agent runs it, one line per problem. \`init\` also writes the rules into \`AGENTS.md\`, which all ${agents.length} agents read.`,
+      body: `\`bun lint\` prints Oxlint’s compact format when a coding agent runs it, one line per problem. \`init\` also writes the rules into \`AGENTS.md\`, which ${agentsFileReaderCount} of the ${agents.length} agents read.`,
       eyebrow: "Coding agents and CI",
       title: "Output written for agents",
     },

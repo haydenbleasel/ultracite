@@ -20,21 +20,16 @@ import TypeAware from "../../components/providers/bun/type-aware.astro";
 import { bunParity, formatMs, runFor, typeAware } from "../../lib/benchmarks";
 import { providerLogos } from "../../lib/logos";
 
-// Facts on this page were checked against Bun 1.4.4-canary.1+9510e7415,
-// Oxlint 1.88.0, Oxfmt 0.71.0 and Ultracite 8.0.1 with the Bun provider, ahead
-// of its release, on this date. Bun's linter and formatter aren't in a stable
-// Bun release yet: recheck the rule counts, the version floor and the
-// limitations when they are. The rule counts were recounted on this date
-// from the presets on main at 95ce7885 (Oxlint 1.98.0), as ultracite/bun
-// passes them on, and Oxlint 1.98.0 and Oxfmt 0.82.0 were run against Bun
-// 1.5.0-canary.1+a67f047b7 on the benchmark's 420 files, with a packed build
-// of this branch. Checked on that Bun on 2026-12-13: `bun lint
-// --print-config` for core, Jest and Vitest, the rule catalog, and the
-// output of the jsdoc, language server and scripts limitations. The other
-// limitations' output and the formatter and type-aware examples were last
-// checked on 2026-12-05, on Bun 1.4.6-canary.1+67ca0d85b. The timings are
-// older (lib/benchmarks).
-const lastModified = "2026-12-14";
+// Facts on this page were checked on this date against Bun 1.5.0
+// (1.5.0+9749a871a), the first release with `bun lint`, with Oxlint 1.98.0,
+// Oxfmt 0.82.0 and a packed build of Ultracite with the Bun provider, ahead
+// of its release: the version floor, `bun lint --print-config` for core, Jest
+// and Vitest, the rule catalog, each limitation's output, the formatter,
+// type-aware and agent-output examples, and both tools against Oxlint and
+// Oxfmt on the benchmark's 420 files. The rule counts are from the presets on
+// main at 95ce7885 (Oxlint 1.98.0), as ultracite/bun passes them on. The
+// timings are from a session that day (lib/benchmarks).
+const lastModified = "2026-12-18";
 const large = runFor(420);
 const command = "bunx ultracite@latest init --linter bun";
 
@@ -160,7 +155,7 @@ const nextSteps: NextStep[] = [
         ESLint
       </a>
       <span aria-hidden="true">·</span>
-      <span>Checked against Bun 1.4.4-canary.1</span>
+      <span>Checked against Bun 1.5.0</span>
     </Fragment>
     <ConfigFiles slot="visual" />
   </LandingHero>
