@@ -2426,6 +2426,68 @@ import { defineConfig } from "ultracite/bun";
   });
 });
 
+// The statement is carried over as written, so the name it calls has to
+// stay bound, under whichever provider's import.
+const aliasedOxlintConfig = (
+  source: string
+) => `import { defineConfig, defineConfig as dc } from "${source}";
+import core from "ultracite/oxlint/core";
+
+const shared = dc({ rules: { eqeqeq: "off" } });
+
+export default defineConfig({
+  env: core.env,
+  extends: [
+    core,
+    shared,
+  ],
+  ignorePatterns: core.ignorePatterns,
+});
+`;
+
+describe("another name for a Bun config's defineConfig", () => {
+  test("moves to oxlint's import with the config", async () => {
+    const project = mockProject({
+      "./oxlint.config.ts": aliasedOxlintConfig("ultracite/bun"),
+      "package.json": '{"type": "module"}',
+    });
+
+    await oxlint.update();
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toBe(aliasedOxlintConfig("oxlint"));
+  });
+
+  test("stays on a Bun config that init writes again", async () => {
+    const project = mockProject({
+      "./oxlint.config.ts": aliasedOxlintConfig("ultracite/bun"),
+      "package.json": '{"type": "module"}',
+    });
+
+    await oxlint.update({ bun: true });
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toBe(aliasedOxlintConfig("ultracite/bun"));
+  });
+
+  test("stays beside the project's other oxlint imports", async () => {
+    const project = mockProject({
+      "./oxlint.config.ts": aliasedOxlintConfig("ultracite/bun").replace(
+        "import core",
+        'import { type DummyRule } from "oxlint";\nimport core'
+      ),
+      "package.json": '{"type": "module"}',
+    });
+
+    await oxlint.update({ bun: true });
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toStartWith(`import { type DummyRule } from "oxlint";
+import { defineConfig, defineConfig as dc } from "ultracite/bun";
+`);
+  });
+});
+
 describe("oxlint config file name", () => {
   const config = `import { defineConfig } from "oxlint";
 import core from "ultracite/oxlint/core";

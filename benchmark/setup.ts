@@ -127,7 +127,7 @@ const runOrThrow = (
   args: string[],
   cwd: string,
   env?: NodeJS.ProcessEnv
-): void => {
+): RunResult => {
   const result = run(command, args, cwd, env);
 
   if (result.status !== 0) {
@@ -135,6 +135,8 @@ const runOrThrow = (
       `${label} failed (exit ${result.status}):\n${result.stdout}\n${result.stderr}`
     );
   }
+
+  return result;
 };
 
 const copyFixtures = (projectDir: string): void => {
@@ -222,10 +224,18 @@ export const prepareProject = (options: {
   );
 
   // A build from before the Bun provider has no `--linter bun`. Older builds
-  // don't reject an unknown linter either, so ask its help, not init.
+  // don't reject an unknown linter either, so ask its help, not init. A build
+  // that can't print its help is broken, not old, so that fails the run.
   if (
     provider === "bun" &&
-    !acceptsBunLinter(run("node", [ultraciteBin, "init", "--help"], dir).stdout)
+    !acceptsBunLinter(
+      runOrThrow(
+        "ultracite init --help",
+        "node",
+        [ultraciteBin, "init", "--help"],
+        dir
+      ).stdout
+    )
   ) {
     return undefined;
   }

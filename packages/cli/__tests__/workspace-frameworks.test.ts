@@ -1,9 +1,12 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
+import nodePath from "node:path";
+import process from "node:process";
 
 import { biome } from "../src/linters/biome";
 import { eslint } from "../src/linters/eslint";
 import { oxlint } from "../src/linters/oxlint";
 import {
+  findWorkspaceDirs,
   parseWorkspaceFrameworks,
   pathToRoot,
 } from "../src/workspace-frameworks";
@@ -37,6 +40,52 @@ const mockProject = (files: Record<string, string>) => {
 
 afterEach(() => {
   restoreFileSystemMock();
+});
+
+const mockWorkspaces = (find: () => { location: string }[] | null) => {
+  mock.module("find-workspaces", () => ({
+    findWorkspaces: mock(find),
+    findWorkspacesRoot: mock(() => null),
+  }));
+};
+
+describe("findWorkspaceDirs", () => {
+  afterEach(() => {
+    mockWorkspaces(() => []);
+  });
+
+  test("gives each workspace as a project-relative path with forward slashes", () => {
+    mockWorkspaces(() => [
+      { location: nodePath.join(process.cwd(), "apps", "web") },
+      { location: nodePath.join(process.cwd(), "packages", "ui", "core") },
+    ]);
+
+    expect(findWorkspaceDirs()).toEqual(["apps/web", "packages/ui/core"]);
+  });
+
+  test("leaves out the project root and anything outside it", () => {
+    mockWorkspaces(() => [
+      { location: process.cwd() },
+      { location: nodePath.join(process.cwd(), "..", "elsewhere") },
+      { location: nodePath.join(process.cwd(), "apps", "web") },
+    ]);
+
+    expect(findWorkspaceDirs()).toEqual(["apps/web"]);
+  });
+
+  test("gives none for a project without workspaces", () => {
+    mockWorkspaces(() => null);
+
+    expect(findWorkspaceDirs()).toEqual([]);
+  });
+
+  test("gives none when the workspace declaration can't be read", () => {
+    mockWorkspaces(() => {
+      throw new Error("Unexpected token in package.json");
+    });
+
+    expect(findWorkspaceDirs()).toEqual([]);
+  });
 });
 
 describe("parseWorkspaceFrameworks", () => {
@@ -358,6 +407,59 @@ export default defineConfig({ extends: [root, react], rules: { eqeqeq: "off" } }
       await oxlint.retargetWorkspaceConfig("apps/web/oxlint.config.ts")
     ).toBe(true);
     expect(writtenBack.get("./apps/web/oxlint.config.ts")).toBe(oxlintConfig);
+  });
+
+  // The rest of the file is kept as written, so the name it calls
+  // defineConfig by has to survive the move.
+  test("keeps the name a workspace config gives defineConfig", async () => {
+    const bunConfig = `import { defineConfig as dc } from "ultracite/bun";
+import react from "ultracite/oxlint/react";
+
+import root from "../../oxlint.config.ts";
+
+export default dc({ extends: [root, react] });
+`;
+
+    const written = mockProject({ "./apps/web/oxlint.config.ts": bunConfig });
+
+    expect(
+      await oxlint.retargetWorkspaceConfig("apps/web/oxlint.config.ts")
+    ).toBe(true);
+
+    const oxlintConfig = written.get("./apps/web/oxlint.config.ts");
+    expect(oxlintConfig).toBe(bunConfig.replace('"ultracite/bun"', '"oxlint"'));
+
+    const writtenBack = mockProject({
+      "./apps/web/oxlint.config.ts": oxlintConfig ?? "",
+    });
+
+    expect(
+      await oxlint.retargetWorkspaceConfig("apps/web/oxlint.config.ts", {
+        bun: true,
+      })
+    ).toBe(true);
+    expect(writtenBack.get("./apps/web/oxlint.config.ts")).toBe(bunConfig);
+  });
+
+  test("moves every name for defineConfig and leaves oxlint's other imports", async () => {
+    const written = mockProject({
+      "./apps/web/oxlint.config.ts": `import { defineConfig, type OxlintConfig, defineConfig as dc } from "oxlint";
+
+export default defineConfig(dc({}) satisfies OxlintConfig);
+`,
+    });
+
+    expect(
+      await oxlint.retargetWorkspaceConfig("apps/web/oxlint.config.ts", {
+        bun: true,
+      })
+    ).toBe(true);
+    expect(written.get("./apps/web/oxlint.config.ts"))
+      .toBe(`import { type OxlintConfig } from "oxlint";
+import { defineConfig, defineConfig as dc } from "ultracite/bun";
+
+export default defineConfig(dc({}) satisfies OxlintConfig);
+`);
   });
 
   test("leaves a workspace config that already targets the provider alone", async () => {

@@ -409,6 +409,62 @@ export default defineConfig({
   });
 });
 
+// The statement is carried over as written, so the name it calls has to
+// stay bound, under whichever provider's import.
+const aliasedOxfmtConfig = (
+  source: string
+) => `import { defineConfig, defineConfig as dc } from "${source}";
+import ultracite from "ultracite/oxfmt";
+
+const shared = dc({ semi: false });
+
+export default defineConfig({
+  ...ultracite,
+  ...shared,
+});
+`;
+
+describe("another name for a Bun config's defineConfig", () => {
+  test("moves to oxfmt's import with the config", async () => {
+    const project = mockOxfmtProject({
+      "./oxfmt.config.ts": aliasedOxfmtConfig("ultracite/bun"),
+    });
+
+    await oxfmt.update();
+
+    expect(project.writeFile.mock.calls[0]?.[1]).toBe(
+      aliasedOxfmtConfig("oxfmt")
+    );
+  });
+
+  test("stays on a Bun config that init writes again", async () => {
+    const project = mockOxfmtProject({
+      "./oxfmt.config.ts": aliasedOxfmtConfig("ultracite/bun"),
+    });
+
+    await oxfmt.update({ bun: true });
+
+    expect(project.writeFile.mock.calls[0]?.[1]).toBe(
+      aliasedOxfmtConfig("ultracite/bun")
+    );
+  });
+
+  test("is kept when it is the only name", async () => {
+    const project = mockOxfmtProject({
+      "./oxfmt.config.ts": aliasedOxfmtConfig("ultracite/bun").replace(
+        "{ defineConfig, defineConfig as dc }",
+        "{ defineConfig as dc }"
+      ),
+    });
+
+    await oxfmt.update();
+
+    expect(project.writeFile.mock.calls[0]?.[1]).toStartWith(
+      'import { defineConfig, defineConfig as dc } from "oxfmt";\n'
+    );
+  });
+});
+
 describe("oxfmt config file name", () => {
   const config = `import { defineConfig } from "oxfmt";
 import ultracite from "ultracite/oxfmt";

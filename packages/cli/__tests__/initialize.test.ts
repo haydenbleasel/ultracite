@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, mock, test } from "bun:test";
+import { afterAll, afterEach, describe, expect, mock, test } from "bun:test";
 import nodePath from "node:path";
 import process from "node:process";
 
@@ -30,6 +30,7 @@ import {
   upsertPrettierConfig,
   upsertStylelintConfig,
   upsertTsConfig,
+  upsertWorkspaceConfigs,
   validateInitializeFlags,
 } from "../src/initialize";
 import * as utils from "../src/utils";
@@ -2284,6 +2285,71 @@ describe("initialize", () => {
   });
 });
 
+const oxlintWorkspace = (
+  preset: string
+) => `import { defineConfig } from "oxlint";
+import ${preset} from "ultracite/oxlint/${preset}";
+
+import root from "../../oxlint.config.ts";
+
+export default defineConfig({ extends: [root, ${preset}] });
+`;
+
+const bunWorkspace = (preset: string) =>
+  oxlintWorkspace(preset).replace('"oxlint"', '"ultracite/bun"');
+
+// A monorepo holding `files`, whose workspace packages are found by
+// `findWorkspaces`.
+const mockMonorepo = (
+  files: Record<string, string>,
+  findWorkspaces: () => { location: string }[]
+) => {
+  const written = new Map<string, string>();
+  const info = mock((_message: string) => {});
+  const warn = mock((_message: string) => {});
+
+  mock.module("node:fs/promises", () => ({
+    access: mock((filePath: string) =>
+      filePath in files
+        ? Promise.resolve()
+        : Promise.reject(new Error("ENOENT"))
+    ),
+    mkdir: mock(() => Promise.resolve()),
+    readFile: mock((filePath: string) =>
+      filePath in files
+        ? Promise.resolve(files[filePath])
+        : Promise.reject(new Error("ENOENT"))
+    ),
+    writeFile: mock((filePath: string, content: string) => {
+      written.set(String(filePath), content);
+
+      return Promise.resolve();
+    }),
+  }));
+  mock.module("@clack/prompts", () => ({
+    log: { error: mock(noop), info, success: mock(noop), warn },
+    spinner: mock(() => ({
+      message: mock(noop),
+      start: mock(noop),
+      stop: mock(noop),
+    })),
+  }));
+  mock.module("find-workspaces", () => ({
+    findWorkspaces: mock(findWorkspaces),
+    findWorkspacesRoot: mock(() => null),
+  }));
+  mockFileSystem(files);
+
+  return { info, warn, written };
+};
+
+const workspacesAt =
+  (...dirs: string[]) =>
+  () =>
+    dirs.map((dir) => ({
+      location: nodePath.join(process.cwd(), ...dir.split("/")),
+    }));
+
 describe("helper functions", () => {
   // Note: We don't call mock.restore() here because it causes issues
   // with module re-loading when the tests transition between each other
@@ -3791,6 +3857,133 @@ describe("helper functions", () => {
 
       await upsertOxfmtConfig();
       expect(mockWriteFile).toHaveBeenCalled();
+    });
+  });
+
+  describe("upsertWorkspaceConfigs", () => {
+    afterEach(() => {
+      restoreFileSystemMock();
+      mock.module("find-workspaces", () => ({
+        findWorkspaces: mock(() => []),
+        findWorkspacesRoot: mock(() => null),
+      }));
+    });
+
+    // Init's root config has just moved, and `--workspace-framework` wasn't
+    // passed again: no workspace is named, and every config still has to
+    // follow. One left behind takes the presets the other provider's way.
+    test.each([
+      ["bun", oxlintWorkspace, bunWorkspace],
+      ["oxlint", bunWorkspace, oxlintWorkspace],
+    ] as const)(
+      "a switch to %s reaches every workspace config",
+      async (linter, before, after) => {
+        const { info, warn, written } = mockMonorepo(
+          {
+            "./apps/api/oxlint.config.mts": before("vitest"),
+            "./apps/web/oxlint.config.ts": before("react"),
+            "./packages/ui/.oxlintrc.json": "{}",
+          },
+          workspacesAt("apps/api", "apps/web", "packages/lib", "packages/ui")
+        );
+
+        await upsertWorkspaceConfigs(linter, []);
+
+        expect(Object.fromEntries(written)).toEqual({
+          "./apps/api/oxlint.config.mts": after("vitest"),
+          "./apps/web/oxlint.config.ts": after("react"),
+        });
+        expect(info.mock.calls).toEqual([
+          [
+            "Updated the defineConfig import in apps/api/oxlint.config.mts, apps/web/oxlint.config.ts to match the root config.",
+          ],
+        ]);
+        expect(warn).not.toHaveBeenCalled();
+      }
+    );
+
+    test("a workspace named on the command line is handled once, with its own message", async () => {
+      const { info, warn, written } = mockMonorepo(
+        {
+          "./apps/api/oxlint.config.ts": oxlintWorkspace("vitest"),
+          "./apps/web/oxlint.config.ts": oxlintWorkspace("react"),
+        },
+        workspacesAt("apps/api", "apps/web")
+      );
+
+      await upsertWorkspaceConfigs("bun", [
+        { dir: "apps/web", frameworks: ["react"] },
+      ]);
+
+      expect(Object.fromEntries(written)).toEqual({
+        "./apps/api/oxlint.config.ts": bunWorkspace("vitest"),
+        "./apps/web/oxlint.config.ts": bunWorkspace("react"),
+      });
+      expect(warn.mock.calls).toEqual([
+        [
+          "apps/web/oxlint.config.ts already exists, so only its defineConfig import was updated. Add ultracite/oxlint/react to it yourself.",
+        ],
+      ]);
+      expect(info.mock.calls).toEqual([
+        [
+          "Updated the defineConfig import in apps/api/oxlint.config.ts to match the root config.",
+        ],
+      ]);
+    });
+
+    test("configs already on the provider are left alone, without a message", async () => {
+      const { info, written } = mockMonorepo(
+        { "./apps/web/oxlint.config.ts": bunWorkspace("react") },
+        workspacesAt("apps/web")
+      );
+
+      await upsertWorkspaceConfigs("bun", []);
+
+      expect(written.size).toBe(0);
+      expect(info).not.toHaveBeenCalled();
+    });
+
+    test("says nothing with --quiet", async () => {
+      const { info, written } = mockMonorepo(
+        { "./apps/web/oxlint.config.ts": oxlintWorkspace("react") },
+        workspacesAt("apps/web")
+      );
+
+      await upsertWorkspaceConfigs("bun", [], true);
+
+      expect(written.get("./apps/web/oxlint.config.ts")).toBe(
+        bunWorkspace("react")
+      );
+      expect(info).not.toHaveBeenCalled();
+    });
+
+    // Their workspace configs are their own files, and an Oxlint config
+    // left in a workspace is the project's to keep or remove.
+    test.each(["biome", "eslint"] as const)(
+      "leaves Oxlint workspace configs alone on %s",
+      async (linter) => {
+        const { written } = mockMonorepo(
+          { "./apps/web/oxlint.config.ts": bunWorkspace("react") },
+          workspacesAt("apps/web")
+        );
+
+        await upsertWorkspaceConfigs(linter, []);
+
+        expect(written.size).toBe(0);
+      }
+    );
+
+    test("a workspace declaration that can't be read changes nothing", async () => {
+      const { written } = mockMonorepo(
+        { "./apps/web/oxlint.config.ts": oxlintWorkspace("react") },
+        () => {
+          throw new Error("Unexpected token in package.json");
+        }
+      );
+
+      await upsertWorkspaceConfigs("bun", []);
+
+      expect(written.size).toBe(0);
     });
   });
 

@@ -2202,9 +2202,35 @@ describe("doctor for Bun", () => {
       },
     });
 
-    expect(checkNamed("Bun formatter configuration")).toMatchObject({
+    expect(checkNamed("Bun formatter configuration")).toEqual({
+      message:
+        "oxfmt.config.ts imports from oxfmt instead of ultracite/bun, so it needs oxfmt installed — run `ultracite init` to update it",
+      name: "Bun formatter configuration",
       status: "warn",
     });
+  });
+
+  // Neither imports anything, so neither needs oxfmt to load. Whether it
+  // has Ultracite's preset is the oxfmt configuration check's to say.
+  test.each([
+    [".oxfmtrc.json", "{}"],
+    [
+      "oxfmt.config.ts",
+      'import ultracite from "ultracite/oxfmt";\n\nexport default { ...ultracite };\n',
+    ],
+    [
+      "oxfmt.config.ts",
+      '// import { defineConfig } from "oxfmt";\nexport default { semi: false };\n',
+    ],
+  ])("doesn't say %s needs oxfmt installed", (fileName, contents) => {
+    const { "oxfmt.config.ts": _generated, ...rest } = bunProjectFiles;
+
+    mockBunProject({ files: { ...rest, [fileName]: contents } });
+
+    const names = runDiagnostics("bun").map((check) => check.name);
+
+    expect(names).toContain("oxfmt configuration");
+    expect(names).not.toContain("Bun formatter configuration");
   });
 
   test("warns about bunfig.toml settings the editors don't see", () => {

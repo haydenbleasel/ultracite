@@ -78,11 +78,10 @@ export default defineConfig({
   env: root.env,
   extends: [root, react, tanstack],
   ignorePatterns: root.ignorePatterns,
-  settings: root.settings,
 });
 ```
 
-Switching the repository between `--linter oxlint` and `--linter bun` rewrites that import in the workspace configs too.
+As on Oxlint, add `settings: root.settings` once the root config sets `settings`. Switching the repository between `--linter oxlint` and `--linter bun` rewrites that import in every workspace config, whether or not you pass `--workspace-framework` again.
 
 ### Biome
 

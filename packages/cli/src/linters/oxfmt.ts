@@ -75,6 +75,9 @@ const frameworkProperties: Partial<
 // the regenerated file as written.
 interface OxfmtExtras {
   danglingComments: string[];
+  // Other names a Bun config binds defineConfig to (`defineConfig as dc`),
+  // which the code init carries over may call.
+  defineConfigAliases: string[];
   imports: string[];
   oxfmtSpecifiers: string[];
   properties: OxfmtProperty[];
@@ -84,6 +87,7 @@ interface OxfmtExtras {
 
 const emptyExtras = (): OxfmtExtras => ({
   danglingComments: [],
+  defineConfigAliases: [],
   imports: [],
   oxfmtSpecifiers: [],
   properties: [],
@@ -108,15 +112,18 @@ export const getOxfmtFrameworkEntries = (
 // from oxfmt stays on its own import.
 const renderDefineConfigImports = (
   bun: boolean,
-  oxfmtSpecifiers: string[]
+  oxfmtSpecifiers: string[],
+  aliases: string[]
 ): string[] => {
+  const defineConfig = ["defineConfig", ...aliases];
+
   if (!bun) {
-    return [renderImport("oxfmt", ["defineConfig", ...oxfmtSpecifiers])];
+    return [renderImport("oxfmt", [...defineConfig, ...oxfmtSpecifiers])];
   }
 
   return [
     oxfmtSpecifiers.length > 0 ? renderImport("oxfmt", oxfmtSpecifiers) : "",
-    renderImport(BUN_CONFIG_MODULE, ["defineConfig"]),
+    renderImport(BUN_CONFIG_MODULE, defineConfig),
   ];
 };
 
@@ -125,7 +132,11 @@ const generateConfigContent = (
   opts: OxfmtOptions = {}
 ) => {
   const imports = [
-    ...renderDefineConfigImports(opts.bun ?? false, extras.oxfmtSpecifiers),
+    ...renderDefineConfigImports(
+      opts.bun ?? false,
+      extras.oxfmtSpecifiers,
+      extras.defineConfigAliases
+    ),
     `import ${extras.ultraciteLocal} from "${ULTRACITE_OXFMT}";`,
     ...extras.imports,
   ]
@@ -165,8 +176,14 @@ const readExistingConfig = (config: ConfigModule): OxfmtExtras | null => {
 
   for (const moduleImport of config.imports) {
     // The Bun provider's defineConfig, regenerated for whichever provider
-    // init is writing for.
+    // init is writing for. A second name the config gives it goes there too,
+    // as one imported from oxfmt does below.
     if (!moduleImport.typeOnly && moduleImport.source === BUN_CONFIG_MODULE) {
+      extras.defineConfigAliases.push(
+        ...moduleImport.namedSpecifiers
+          .filter((specifier) => specifier.local !== "defineConfig")
+          .map((specifier) => specifier.text)
+      );
       continue;
     }
 

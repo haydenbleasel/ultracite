@@ -32,6 +32,7 @@ import {
   biomeConfigNames,
   eslintConfigNames,
   findNearestFile,
+  importsOxfmt,
   isBunConfig,
   legacyEslintConfigNames,
   oxfmtConfigNames,
@@ -804,7 +805,9 @@ const checkBunInstallation = (): DiagnosticCheck => {
 };
 
 // The Bun provider's oxfmt config imports defineConfig from ultracite/bun, so
-// it loads and type checks without oxfmt installed.
+// it loads and type checks without oxfmt installed. One that imports nothing
+// (an .oxfmtrc.json, or a module exporting a plain object) loads without it
+// too, so there is nothing to say about it here.
 const checkBunFormatConfig = (): DiagnosticCheck | null => {
   const found = findNearestFile(oxfmtConfigNames);
 
@@ -820,8 +823,12 @@ const checkBunFormatConfig = (): DiagnosticCheck | null => {
     };
   }
 
+  if (!importsOxfmt(found.path)) {
+    return null;
+  }
+
   return {
-    message: `${found.fileName} doesn't import defineConfig from ultracite/bun, so it needs oxfmt installed — run \`ultracite init\` to update it`,
+    message: `${found.fileName} imports from oxfmt instead of ultracite/bun, so it needs oxfmt installed — run \`ultracite init\` to update it`,
     name: BUN_FORMAT_CONFIG_CHECK,
     status: "warn",
   };

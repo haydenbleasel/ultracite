@@ -89,7 +89,10 @@ import {
   updatePackageJson,
   VITE_CONFIG,
 } from "./utils";
-import { parseWorkspaceFrameworks } from "./workspace-frameworks";
+import {
+  findWorkspaceDirs,
+  parseWorkspaceFrameworks,
+} from "./workspace-frameworks";
 import type { WorkspaceFrameworks } from "./workspace-frameworks";
 
 const ultraciteVersion = packageJson.version;
@@ -946,6 +949,42 @@ const workspaceConfigWriters = {
 const presetLinter = (linter: Linter): Exclude<Linter, "bun"> =>
   linter === "bun" ? "oxlint" : linter;
 
+// A workspace's Oxlint config names its provider in its own defineConfig
+// import, so a switch between Oxlint and Bun has to reach every one of them,
+// not only the workspaces this run names. One left on the other provider's
+// import takes the presets as that provider does (`bun lint` exits 2 on a
+// rule it lacks, which only ultracite/bun's defineConfig leaves out), and
+// `check` run from inside its folder picks the other provider.
+const retargetOtherWorkspaceConfigs = async (
+  linter: Linter,
+  named: WorkspaceFrameworks[],
+  quiet: boolean
+): Promise<void> => {
+  const namedDirs = new Set(named.map(({ dir }) => dir));
+
+  const configs = findWorkspaceDirs().flatMap((dir) => {
+    const existing = namedDirs.has(dir)
+      ? null
+      : oxlint.findWorkspaceConfig(dir);
+
+    return existing ? [existing] : [];
+  });
+
+  const changed = await Promise.all(
+    configs.map((configPath) =>
+      oxlint.retargetWorkspaceConfig(configPath, { bun: linter === "bun" })
+    )
+  );
+
+  const retargeted = configs.filter((_configPath, index) => changed[index]);
+
+  if (retargeted.length > 0 && !quiet) {
+    log.info(
+      `Updated the defineConfig import in ${retargeted.join(", ")} to match the root config.`
+    );
+  }
+};
+
 // Nested configs for workspaces with frameworks of their own. Each extends
 // the root config and adds the workspace's presets, so the editor extensions
 // and the linters run directly see the same rules as `ultracite check`.
@@ -993,6 +1032,10 @@ export const upsertWorkspaceConfigs = async (
       }
     })
   );
+
+  if (runsOxlintConfig(linter)) {
+    await retargetOtherWorkspaceConfigs(linter, workspaces, quiet);
+  }
 };
 
 export const upsertStylelintConfig = async (quiet = false) => {

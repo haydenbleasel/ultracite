@@ -655,16 +655,37 @@ export const findNearestFile = (
 // The Bun provider writes the same oxlint.config.ts and oxfmt.config.ts as
 // the Oxlint one, but imports `defineConfig` from ultracite/bun (see
 // config/bun/index.mjs), which is what tells the two apart.
-const BUN_CONFIG_IMPORT_RE = /\bfrom\s*["']ultracite\/bun["']/u;
+//
+// Both patterns find the `from "<module>"` of an import on a line of code. A
+// config switched by hand often keeps the other provider's import commented
+// out, so the text before `from` on its line can't open a comment (`//`, or
+// a `/*` that isn't closed again before it) or continue a block one (`*`).
+// These run on every check and fix, which is why they don't parse the file.
+const BUN_CONFIG_IMPORT_RE =
+  /^(?![ \t]*\*)(?:\/\*(?:(?!\*\/)[^\n])*\*\/|(?!\/\/|\/\*)[^\n])*\bfrom\s*["']ultracite\/bun["']/mu;
 
-/** Whether an Oxlint or oxfmt config file was written for the Bun provider. */
-export const isBunConfig = (configPath: string): boolean => {
+const OXFMT_IMPORT_RE =
+  /^(?![ \t]*\*)(?:\/\*(?:(?!\*\/)[^\n])*\*\/|(?!\/\/|\/\*)[^\n])*\bfrom\s*["']oxfmt["']/mu;
+
+const fileMatches = (filePath: string, pattern: RegExp): boolean => {
   try {
-    return BUN_CONFIG_IMPORT_RE.test(readFileSync(configPath, "utf-8"));
+    return pattern.test(readFileSync(filePath, "utf-8"));
   } catch {
     return false;
   }
 };
+
+/** Whether an Oxlint or oxfmt config file was written for the Bun provider. */
+export const isBunConfig = (configPath: string): boolean =>
+  fileMatches(configPath, BUN_CONFIG_IMPORT_RE);
+
+/**
+ * Whether an oxfmt config imports from the `oxfmt` package, which then has to
+ * be installed for the config to load. An `.oxfmtrc.json`, or a module that
+ * exports a plain object, imports nothing.
+ */
+export const importsOxfmt = (configPath: string): boolean =>
+  fileMatches(configPath, OXFMT_IMPORT_RE);
 
 export const findStandaloneLinterConfig = (startDir = process.cwd()) => {
   // Precedence is per-directory: the nearest directory wins, and within a

@@ -26,7 +26,12 @@ import {
   renderJsonProperty,
   renderJsonValue,
 } from "./config-module";
-import type { ConfigEntry, ConfigModule, RenderedEntry } from "./config-module";
+import type {
+  ConfigEntry,
+  ConfigModule,
+  ImportSpecifierText,
+  RenderedEntry,
+} from "./config-module";
 
 // Written as .ts in an ES module package and .mts otherwise; an existing
 // config keeps its name (see resolveEsmConfigPath).
@@ -276,6 +281,9 @@ type OxlintProperty = RenderedEntry & { key: string | null };
 // the regenerated file as written.
 interface OxlintExtras {
   danglingComments: string[];
+  // Other names a Bun config binds defineConfig to (`defineConfig as dc`),
+  // which the code init carries over may call.
+  defineConfigAliases: string[];
   extendsEntries: UserExtends;
   imports: string[];
   overrides: Partial<Record<OverridableProperty, PropertyOverride>>;
@@ -300,6 +308,7 @@ interface OxlintExtras {
 
 const emptyExtras = (): OxlintExtras => ({
   danglingComments: [],
+  defineConfigAliases: [],
   extendsEntries: {
     after: new Map(),
     leading: [],
@@ -660,18 +669,20 @@ ${renderEntries(properties, extras.danglingComments)}`,
 
 // A Bun config imports defineConfig from ultracite/bun, so it loads (and
 // type checks) without oxlint installed. Anything else the project imports
-// from oxlint stays on its own import.
+// from oxlint stays on its own import. `defineConfig` is the specifiers that
+// name it: `defineConfig` itself and any `defineConfig as other`.
 const renderDefineConfigImports = (
   bun: boolean,
-  oxlintSpecifiers: string[] = []
+  oxlintSpecifiers: string[] = [],
+  defineConfig: string[] = ["defineConfig"]
 ): string[] => {
   if (!bun) {
-    return [renderImport("oxlint", ["defineConfig", ...oxlintSpecifiers])];
+    return [renderImport("oxlint", [...defineConfig, ...oxlintSpecifiers])];
   }
 
   return [
     oxlintSpecifiers.length > 0 ? renderImport("oxlint", oxlintSpecifiers) : "",
-    renderImport(BUN_CONFIG_MODULE, ["defineConfig"]),
+    renderImport(BUN_CONFIG_MODULE, defineConfig),
   ];
 };
 
@@ -692,7 +703,10 @@ const generateConfigContent = (
   );
 
   const imports = [
-    ...renderDefineConfigImports(bun, extras.oxlintSpecifiers),
+    ...renderDefineConfigImports(bun, extras.oxlintSpecifiers, [
+      "defineConfig",
+      ...extras.defineConfigAliases,
+    ]),
     ...presetImports.map(({ defaultLocal, named, source }) =>
       renderImport(source, named, defaultLocal)
     ),
@@ -935,8 +949,17 @@ const readExistingConfig = (
     const preset = toUltracitePreset(moduleImport.source);
 
     // The Bun provider's defineConfig, regenerated for whichever provider
-    // init is writing for.
+    // init is writing for. A second name the config gives it goes there too,
+    // as one imported from oxlint does below.
     if (!moduleImport.typeOnly && moduleImport.source === BUN_CONFIG_MODULE) {
+      const aliases = moduleImport.namedSpecifiers.filter(
+        (specifier) => specifier.local !== "defineConfig"
+      );
+
+      extras.defineConfigAliases.push(
+        ...aliases.map((specifier) => specifier.text)
+      );
+      reserve(...aliases.map((specifier) => specifier.local));
       continue;
     }
 
@@ -1929,6 +1952,12 @@ const finishRcMigration = async (
   }
 };
 
+// `defineConfig` under whatever name a file imports it: a retargeted
+// workspace config is otherwise kept as written, so `defineConfig as dc` has
+// to stay `dc`.
+const isDefineConfig = (specifier: ImportSpecifierText): boolean =>
+  specifier.imported === "defineConfig";
+
 const workspaceConfigNames = [
   "oxlint.config.ts",
   "oxlint.config.mts",
@@ -2049,20 +2078,22 @@ export const oxlint = {
       (moduleImport) =>
         !moduleImport.typeOnly &&
         moduleImport.source === from &&
-        moduleImport.namedSpecifiers.some(
-          (specifier) => specifier.local === "defineConfig"
-        )
+        moduleImport.namedSpecifiers.some(isDefineConfig)
     );
 
     if (!defineConfigImport) {
       return false;
     }
 
-    const otherSpecifiers = defineConfigImport.namedSpecifiers
-      .filter((specifier) => specifier.local !== "defineConfig")
-      .map((specifier) => specifier.text);
+    const { namedSpecifiers } = defineConfigImport;
 
-    const replacement = renderDefineConfigImports(bun, otherSpecifiers)
+    const replacement = renderDefineConfigImports(
+      bun,
+      namedSpecifiers
+        .filter((specifier) => !isDefineConfig(specifier))
+        .map((specifier) => specifier.text),
+      namedSpecifiers.filter(isDefineConfig).map((specifier) => specifier.text)
+    )
       .filter(Boolean)
       .join("\n");
 

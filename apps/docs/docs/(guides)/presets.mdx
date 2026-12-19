@@ -378,4 +378,6 @@ Oxlint applies your config's `rules` first, then the `overrides` of each preset 
   });
   ```
 
+  On Bun, extend core instead. `ultracite/bun`'s `defineConfig` leaves out the rules Bun doesn't implement only from the presets a config extends, so a config that spreads core keeps core's `jsdoc` rules and `bun lint` exits with code 2.
+
 - **The preset's settings replace yours for JavaScript files.** With the preset extended, `"typescript/strict-boolean-expressions": "off"` in your `rules` turns the rule off for TypeScript files only, and options you set there stop at TypeScript files too. To change one of the preset's rules for JavaScript files, set it in your own `overrides`, as the [configuration guide](/docs/configuration#type-aware-rules) shows.

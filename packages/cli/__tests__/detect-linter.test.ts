@@ -239,6 +239,140 @@ export default defineConfig({ extends: [core] });
     }
   });
 
+  // A config switched by hand often keeps the other import, commented out.
+  test.each([
+    ["after //", '// import { defineConfig } from "ultracite/bun";'],
+    [
+      "after an indented //",
+      '  // import { defineConfig } from "ultracite/bun";',
+    ],
+    [
+      "in a one-line block comment",
+      '/* import { defineConfig } from "ultracite/bun"; */',
+    ],
+    [
+      "in a starred block comment",
+      '/**\n * import { defineConfig } from "ultracite/bun";\n */',
+    ],
+    [
+      "over several commented lines",
+      '// import {\n//   defineConfig,\n// } from "ultracite/bun";',
+    ],
+  ])(
+    "doesn't take a Bun import %s for a Bun config",
+    async (_name, comment) => {
+      const { detectLinter, isBunConfig } = await loadRealUtils();
+      const configPath = path.join(cwd, "oxlint.config.ts");
+
+      mockFileSystem({
+        [configPath]: `${comment}
+import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+
+export default defineConfig({ extends: [core] });
+`,
+      });
+
+      try {
+        expect(isBunConfig(configPath)).toBe(false);
+        expect(detectLinter()).toBe("oxlint");
+      } finally {
+        restoreFileSystemMock();
+      }
+    }
+  );
+
+  test.each([
+    ["on one line", 'import { defineConfig } from "ultracite/bun";'],
+    ["with single quotes", "import { defineConfig } from 'ultracite/bun';"],
+    [
+      "over several lines",
+      'import {\n  defineConfig,\n} from "ultracite/bun";',
+    ],
+    [
+      "with CRLF line endings",
+      'import {\r\n  defineConfig,\r\n} from "ultracite/bun";\r\n',
+    ],
+    [
+      "under another name",
+      'import { defineConfig as dc } from "ultracite/bun";',
+    ],
+    [
+      "with a comment after it",
+      'import { defineConfig } from "ultracite/bun"; // not from "oxlint"',
+    ],
+    [
+      "with a comment inside it",
+      'import { defineConfig /* Bun\'s */ } from "ultracite/bun";',
+    ],
+    [
+      "after a closed comment on its line",
+      '/* Bun */ import { defineConfig } from "ultracite/bun";',
+    ],
+    [
+      "below the Oxlint import it replaced",
+      '// import { defineConfig } from "oxlint";\nimport { defineConfig } from "ultracite/bun";',
+    ],
+    [
+      "after another statement on its line",
+      'import core from "ultracite/oxlint/core"; import { defineConfig } from "ultracite/bun";',
+    ],
+  ])("takes a Bun import %s for a Bun config", async (_name, source) => {
+    const { detectLinter, isBunConfig } = await loadRealUtils();
+    const configPath = path.join(cwd, "oxlint.config.ts");
+
+    mockFileSystem({
+      [configPath]: `${source}\n\nexport default defineConfig({});\n`,
+    });
+
+    try {
+      expect(isBunConfig(configPath)).toBe(true);
+      expect(detectLinter()).toBe("bun");
+    } finally {
+      restoreFileSystemMock();
+    }
+  });
+
+  test("a config that can't be read isn't a Bun config", async () => {
+    const { isBunConfig } = await loadRealUtils();
+
+    mockFileSystem({});
+
+    try {
+      expect(isBunConfig(path.join(cwd, "oxlint.config.ts"))).toBe(false);
+    } finally {
+      restoreFileSystemMock();
+    }
+  });
+
+  test.each([
+    ['import { defineConfig } from "oxfmt";\n', true],
+    [
+      'import {\n  defineConfig,\n  type FormatOptions,\n} from "oxfmt";\n',
+      true,
+    ],
+    [
+      '// import { defineConfig } from "oxfmt";\nimport { defineConfig } from "ultracite/bun";\n',
+      false,
+    ],
+    [
+      'import ultracite from "ultracite/oxfmt";\n\nexport default { ...ultracite };\n',
+      false,
+    ],
+    ['{ "semi": false }\n', false],
+  ])("importsOxfmt(%j) is %s", async (source, expected) => {
+    const { importsOxfmt } = await loadRealUtils();
+    const configPath = path.join(cwd, "oxfmt.config.ts");
+
+    mockFileSystem({ [configPath]: source });
+
+    try {
+      expect(importsOxfmt(configPath)).toBe(expected);
+    } finally {
+      restoreFileSystemMock();
+    }
+  });
+
   // bunfig.toml configures Bun's installer and test runner too, so it never
   // says which linter a project uses.
   test("doesn't take a bunfig.toml for a linter config", async () => {
