@@ -93,13 +93,6 @@ export const agentDirectory = {
     tagline:
       "Charm’s terminal coding agent that works with many model providers, with LSP context and MCP.",
   },
-  "cursor-cli": {
-    group: "terminal",
-    logo: "cursor",
-    maker: "Anysphere",
-    name: "Cursor CLI",
-    tagline: "The Cursor agent in your terminal, interactive or headless.",
-  },
   deepagents: {
     group: "framework",
     logo: "langchain",

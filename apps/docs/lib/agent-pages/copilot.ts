@@ -59,7 +59,7 @@ export const copilot: AgentPageContent = {
   metaDescription:
     "Set up Ultracite for GitHub Copilot: rules in AGENTS.md for the cloud agent, CLI and code review, and a postToolUse hook that fixes each file Copilot edits.",
   metaTitle: "Ultracite for GitHub Copilot — AGENTS.md and a post-edit hook",
-  related: ["claude", "codex", "cursor-cli"],
+  related: ["claude", "codex", "grok"],
   rules: {
     facts: [
       {

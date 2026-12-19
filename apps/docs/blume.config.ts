@@ -294,6 +294,8 @@ export default defineConfig({
     { from: "/agents/kimi-cli", to: "/agents/kimi-code" },
     { from: "/agents/mux", to: "/agents/xum" },
     { from: "/agents/snowflake-cortex", to: "/agents/snowflake-coco" },
+    // The Cursor CLI merged into Grok Build's CLI.
+    { from: "/agents/cursor-cli", to: "/agents/grok" },
     // Windsurf became Devin Desktop; the old editor page used its old id.
     { from: "/editors/windsurf", to: "/editors/devin" },
     // Release notes from the old site that search engines still request

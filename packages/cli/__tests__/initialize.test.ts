@@ -6194,16 +6194,22 @@ describe("normalizeInitializeFlags", () => {
 
     expect(
       normalizeInitializeFlags({
-        agents: ["mux", "amazon-q-cli", "kimi-cli", "snowflake-cortex"],
+        agents: [
+          "mux",
+          "amazon-q-cli",
+          "kimi-cli",
+          "snowflake-cortex",
+          "cursor-cli",
+        ],
         editors: ["windsurf"],
         hooks: ["windsurf"],
       })
     ).toMatchObject({
-      agents: ["xum", "kiro-cli", "kimi-code", "snowflake-coco"],
+      agents: ["xum", "kiro-cli", "kimi-code", "snowflake-coco", "grok"],
       editors: ["devin"],
       hooks: ["devin"],
     });
-    expect(prompts.warn).toHaveBeenCalledTimes(6);
+    expect(prompts.warn).toHaveBeenCalledTimes(7);
   });
 
   test("writes AGENTS.md for an agent it doesn't know, instead of stopping", () => {

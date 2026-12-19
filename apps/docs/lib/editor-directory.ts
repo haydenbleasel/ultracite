@@ -39,7 +39,7 @@ export const editorDirectory = {
       "Tencent’s AI IDE, built on VS Code, with a built-in agent and plugins for other editors.",
   },
   cursor: {
-    agent: "cursor-cli",
+    agent: "grok",
     maker: "Anysphere",
     name: "Cursor",
     tagline:

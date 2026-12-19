@@ -61,7 +61,7 @@ export const kiroCli: AgentPageContent = {
   metaDescription:
     "Set up Ultracite for Kiro CLI, formerly Amazon Q Developer CLI: AGENTS.md as always-on steering, a shell permission rule, and V3 workspace trust.",
   metaTitle: "Ultracite for Kiro CLI — AGENTS.md as always-on steering",
-  related: ["qoder", "copilot", "cursor-cli"],
+  related: ["qoder", "copilot", "grok"],
   rules: {
     facts: [
       {

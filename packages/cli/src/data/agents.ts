@@ -299,10 +299,6 @@ export const agents: Agent[] = [
     name: "Firebender",
   },
   {
-    id: "cursor-cli",
-    name: "Cursor CLI",
-  },
-  {
     id: "mistral-vibe",
     name: "Mistral Vibe",
   },
@@ -342,6 +338,9 @@ export const agents: Agent[] = [
       }),
       path: ".grok/hooks/ultracite.json",
     },
+    // The Cursor CLI merged into Grok Build's `grok` command after SpaceX
+    // renamed Cursor to Grok Build on 2026-11-30.
+    aliases: ["cursor-cli"],
     id: "grok",
     name: "Grok Build",
   },

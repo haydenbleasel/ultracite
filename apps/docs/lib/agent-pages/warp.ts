@@ -59,7 +59,7 @@ export const warp: AgentPageContent = {
   metaDescription:
     "Set up Ultracite for Warp: rules in AGENTS.md as a project rule, why a WARP.md in the same folder hides them, and a command allowlist entry for ultracite.",
   metaTitle: "Ultracite for Warp — Project rules, allowlists and WARP.md",
-  related: ["cursor-cli", "amp", "droid"],
+  related: ["grok", "amp", "droid"],
   rules: {
     facts: [
       {
