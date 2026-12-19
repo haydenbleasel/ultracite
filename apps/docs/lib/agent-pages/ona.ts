@@ -1,7 +1,7 @@
 import type { AgentPageContent } from "./types";
 
 export const ona: AgentPageContent = {
-  checked: { date: "2026-10-10" },
+  checked: { date: "2026-12-19" },
   faqs: [
     {
       answer:
@@ -10,8 +10,8 @@ export const ona: AgentPageContent = {
     },
     {
       answer:
-        "Ona announced in June 2026 that it was joining OpenAI as part of the Codex team, and the deal closed on August 10, 2026. Separately, Ona’s docs now point every new environment and Automation to Codex Agent; Ona Agent is deprecated.",
-      question: "What changed when Ona joined OpenAI?",
+        "Only to organizations that already use it. Ona Cloud shut down on October 31, 2026, new sign-ups are closed, and Ona pointed Ona Cloud users to Codex Cloud with a ChatGPT account. Existing organizations run Ona on runners in their own AWS or GCP account.",
+      question: "Is Ona still available?",
     },
     {
       answer:
@@ -32,20 +32,20 @@ export const ona: AgentPageContent = {
   headline: "Ona agents, with lint as a deterministic step",
   highlights: [
     {
-      body: "Ona Agent, Ona’s own harness for Anthropic models, is deprecated and no longer available on Ona Cloud, where existing Automations moved to Codex Agent automatically. Enterprise organizations with their own Anthropic model access can keep Ona Agent for now.",
-      title: "Codex is the agent now",
+      body: "Codex Agent, which runs the open-source Codex harness, is the agent Ona’s docs describe now. It runs on AWS or GCP runners in your own account, with OpenAI model access through an integration configured for the runner, and new sessions in the dashboard need the Enterprise plan.",
+      title: "Codex on your own runners",
     },
     {
       body: "Automation steps run in sequence in one environment: Prompt for work that needs judgment, Command for deterministic operations like `npm test`, then Pull request and Report. Ona’s guidance is to use commands for validation and prompts for changes.",
       title: "Prompts and commands in one Automation",
     },
     {
-      body: "Automations run manually, on a schedule, or on pull request events, which need the GitHub integration or a webhook. Run them on projects to reuse each project’s Dev Container and environment settings.",
+      body: "Automations run manually, on a schedule, or on pull request events, which need the GitHub integration or a webhook. They’re on the Enterprise plan. Run them on projects to reuse each project’s Dev Container and environment settings.",
       title: "Triggered by pull requests",
     },
   ],
   intro:
-    "Ona’s agents load `AGENTS.md` at the start of every session, and a nested `AGENTS.md` applies to its own part of the tree. There’s no post-edit hook: the agent runs `ultracite` when the rules tell it to, and an Automation’s Command step or a task in `.ona/config.yaml` runs the check without relying on it.",
+    "Ona’s agents load `AGENTS.md` at the start of every session, and a nested `AGENTS.md` applies to its own part of the tree. There’s no post-edit hook: the agent runs `ultracite` when the rules tell it to, and an Automation’s Command step or a task in `.ona/config.yaml` runs the check without relying on it. Ona Cloud shut down on October 31, 2026, so this is for organizations that run Ona on their own runners.",
   loop: {
     body: "In a conversation, the agent runs Ultracite because `AGENTS.md` tells it to. In an Automation, a Command step makes the check deterministic: it runs `npx ultracite check` after the Prompt step and before the Pull request step, in the same environment. A task in `.ona/config.yaml` puts the same check one click away in the session sidebar.",
     snippets: [
@@ -64,7 +64,7 @@ export const ona: AgentPageContent = {
     title: "Lint as a step, not a suggestion",
   },
   metaDescription:
-    "Set up Ultracite for Ona, now part of OpenAI: rules in AGENTS.md for its Codex agent, and ultracite check as a Command step in Automations.",
+    "Set up Ultracite for Ona: rules in AGENTS.md for its Codex agent on your own runners, and ultracite check as a Command step in Automations.",
   metaTitle: "Ultracite for Ona — AGENTS.md and lint steps in Automations",
   related: ["codex", "devin", "open-hands"],
   rules: {
@@ -72,7 +72,7 @@ export const ona: AgentPageContent = {
       {
         label: "Length",
         value:
-          "Ona recommends under 300 lines, and under 60 for most projects. Ultracite’s rules are about 120 lines.",
+          "Ona recommends under 300 lines, and under 60 for most projects. Ultracite’s block is about 35 lines.",
       },
       {
         label: "Nesting",
@@ -87,12 +87,12 @@ export const ona: AgentPageContent = {
       {
         label: "The agent",
         value:
-          "Codex Agent, which runs the open-source Codex harness, for all new environments and Automations.",
+          "Codex Agent, which runs the open-source Codex harness on an AWS or GCP runner, with OpenAI model access configured for that runner.",
       },
       {
         label: "Status",
         value:
-          "Ona joined OpenAI’s Codex team; the deal closed on August 10, 2026.",
+          "Part of OpenAI since August 10, 2026. Ona Cloud shut down on October 31, 2026, and new sign-ups are closed; existing organizations keep using Ona.",
       },
       {
         label: "Environment",
@@ -129,16 +129,36 @@ export const ona: AgentPageContent = {
       url: "https://ona.com/docs/ona/agents-md",
     },
     {
+      title: "Ona: Overview",
+      url: "https://ona.com/docs/ona/getting-started",
+    },
+    {
+      title: "Ona: Ona Cloud is shutting down on October 31, 2026",
+      url: "https://ona.com/stories/ona-core-shutdown",
+    },
+    {
+      title: "Ona: Billing",
+      url: "https://ona.com/docs/ona/billing/overview",
+    },
+    {
       title: "Ona: Ona is joining OpenAI",
       url: "https://ona.com/stories/ona-joins-openai",
     },
     {
-      title: "Ona: Ona Agent (deprecated)",
-      url: "https://ona.com/docs/ona/agents/overview",
+      title: "Ona: Codex Agent",
+      url: "https://ona.com/docs/ona/agents/codex",
+    },
+    {
+      title: "Ona: Runner infrastructure",
+      url: "https://ona.com/docs/ona/runners/overview",
     },
     {
       title: "Ona: Skills",
       url: "https://ona.com/docs/ona/agents/skills",
+    },
+    {
+      title: "Ona: Background automations",
+      url: "https://ona.com/docs/ona/automations/overview",
     },
     {
       title: "Ona: Configure Automations",

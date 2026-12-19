@@ -1,7 +1,7 @@
 import type { AgentPageContent } from "./types";
 
 export const openHands: AgentPageContent = {
-  checked: { date: "2026-10-10", version: "1.26.0" },
+  checked: { date: "2026-12-19", product: "Agent Canvas", version: "1.57.0" },
   faqs: [
     {
       answer:
@@ -25,6 +25,11 @@ export const openHands: AgentPageContent = {
     },
     {
       answer:
+        "The OpenHands CLI is no longer actively maintained, and the local GUI started with `openhands serve` is deprecated. For local work, OpenHands points to Agent Canvas: run `npm install -g @openhands/agent-canvas`, then `agent-canvas`, and it opens on `http://localhost:8000`. It reads the same `AGENTS.md`, skills and `.openhands/hooks.json`.",
+      question: "Can I still use the OpenHands CLI?",
+    },
+    {
+      answer:
         "Microagents are now skills. `.openhands/microagents/` still loads, but OpenHands recommends `AGENTS.md` for repository-wide guidance and `.agents/skills/` for skills.",
       question: "What happened to microagents and repo.md?",
     },
@@ -41,21 +46,21 @@ export const openHands: AgentPageContent = {
       title: "Nested files become path rules",
     },
     {
-      body: '`openhands --headless -t "…"` runs without the terminal UI, for scripts and CI. It always runs in `always-approve` mode, which can’t be changed, and `--json` streams every event as JSON Lines you can parse.',
-      title: "Headless runs approve everything",
+      body: "Agent Canvas can run Claude Code, Codex, Gemini CLI, Pi or OpenCode in place of its own agent, over the Agent Client Protocol. OpenHands then doesn’t load the project’s `AGENTS.md`, skills or path rules itself. Claude Code, Codex and Gemini CLI read the project’s instruction files from the working directory, as they do outside OpenHands.",
+      title: "Claude Code or Codex can be the agent",
     },
     {
-      body: "With OpenHands Cloud installed on a repository, label an issue `openhands` or start a comment with `@openhands`, and it opens a pull request when it’s done. Mention `@openhands` on a pull request to ask for updates.",
+      body: "Once OpenHands Cloud has access to a repository, label an issue `openhands` or start a comment with `@openhands`, and it opens a pull request when it’s done. Mention `@openhands` on a pull request to ask for updates.",
       title: "Issues and pull requests on GitHub",
     },
   ],
   intro:
-    "OpenHands puts the full root `AGENTS.md` into the agent’s initial system prompt. Ultracite doesn’t write an OpenHands hook, but OpenHands documents a Stop hook for this job: when the agent tries to finish, the hook runs your linter and keeps the agent working until it passes.",
+    "OpenHands puts the full root `AGENTS.md` into its agent’s initial system prompt, in Agent Canvas, OpenHands Cloud and OpenHands Enterprise alike. Ultracite doesn’t write an OpenHands hook, but OpenHands documents a Stop hook for this job: when the agent tries to finish, the hook runs your linter and keeps the agent working until it passes.",
   loop: {
-    body: "OpenHands hooks live in `.openhands/hooks.json` and work in the Cloud, the CLI and the local GUI. A `PostToolUse` hook can’t block there, so OpenHands’ own lint example uses a `Stop` hook; the snippets are that example with `ultracite check` swapped in. Ultracite doesn’t write them for you.",
+    body: "OpenHands hooks live in `.openhands/hooks.json` and work in Agent Canvas, OpenHands Cloud and OpenHands Enterprise. A `PostToolUse` hook can’t block there, so OpenHands’ own lint example uses a `Stop` hook. The snippets are that example with `ultracite check` swapped in and its report sent to stderr: when a hook exits 2 without a JSON reason, OpenHands hands stderr to the agent, so the agent sees what failed. Ultracite doesn’t write them for you.",
     snippets: [
       {
-        code: '#!/bin/bash\n# Stop hook: Don\'t let the agent stop if Ultracite finds problems\ncd "$OPENHANDS_PROJECT_DIR"\n\nif ! npx ultracite check 2>&1; then\n    echo \'{"decision": "deny", "reason": "Ultracite found problems. Please fix them before finishing."}\'\n    exit 2\nfi\nexit 0',
+        code: '#!/bin/bash\n# Stop hook: Don\'t let the agent stop if Ultracite finds problems\ncd "$OPENHANDS_PROJECT_DIR"\n\n# On exit 2, OpenHands passes stderr to the agent, so send the report there\nif ! npx ultracite check >&2; then\n    exit 2\nfi\nexit 0',
         lang: "bash",
         title: ".openhands/hooks/lint_check.sh",
       },
@@ -66,9 +71,9 @@ export const openHands: AgentPageContent = {
       },
     ],
     steps: [
-      "The agent edits files in its sandbox, with `AGENTS.md` in its system prompt.",
+      "The agent edits files in its workspace, with `AGENTS.md` in its system prompt.",
       "When it tries to finish, OpenHands runs the Stop hook, which runs `npx ultracite check`.",
-      "If the check fails, the hook prints a `deny` decision and exits 2, and the agent keeps working.",
+      "If the check fails, the hook exits 2. OpenHands hands the report to the agent, which keeps working.",
       "Once the check passes, the hook exits 0 and the agent finishes. Make the script executable with `chmod +x`.",
     ],
     title: "A Stop hook that waits for a clean check",
@@ -76,7 +81,7 @@ export const openHands: AgentPageContent = {
   metaDescription:
     "Set up Ultracite for OpenHands: rules in AGENTS.md, loaded into every conversation, and a Stop hook that holds the agent until ultracite check passes.",
   metaTitle: "Ultracite for OpenHands — AGENTS.md and a lint Stop hook",
-  related: ["devin", "jules", "ona"],
+  related: ["devin", "ona", "claude"],
   rules: {
     facts: [
       {
@@ -87,22 +92,22 @@ export const openHands: AgentPageContent = {
       {
         label: "Keep it short",
         value:
-          "Always-on content takes up context from the first message, so OpenHands suggests a concise `AGENTS.md`. Ultracite’s rules are about 120 lines.",
+          "Always-on content takes up context from the first message, so OpenHands suggests a concise `AGENTS.md`. Ultracite’s block is about 35 lines.",
       },
       {
         label: "Setup script",
         value:
-          "`.openhands/setup.sh` runs every time OpenHands starts work on the repo. Install dependencies there so `ultracite` is ready.",
+          "Agent Canvas doesn’t run `.openhands/setup.sh` for you: run `bash .openhands/setup.sh` in the conversation’s terminal to install dependencies. OpenHands Enterprise 1.113.0 and later run it before the agent’s first turn.",
       },
       {
         label: "Hooks file",
         value:
-          "`.openhands/hooks.json`, committed to the repo. Hooks are active the next time OpenHands works on it.",
+          "`.openhands/hooks.json` in the conversation’s working folder, committed to the repo. OpenHands doesn’t look in parent folders, so open the repo root as the workspace.",
       },
       {
         label: "Check it",
         value:
-          "In the CLI, `/skills` lists the loaded skills, hooks and MCP servers. In the Cloud, hook events show in the conversation log.",
+          "Each hook run shows in the conversation log, with whether it allowed or blocked the agent.",
       },
       {
         label: "Symlinks",
@@ -135,8 +140,24 @@ export const openHands: AgentPageContent = {
     "OpenHands loads project skills from `.agents/skills/`, where `init` installs the Ultracite skill, and from the legacy `.openhands/skills/`, where it also goes when the project has an `.openhands` folder. When both copies exist, the `.agents/skills/` one wins. Start a new conversation after adding it.",
   sources: [
     {
+      title: "OpenHands: Introduction",
+      url: "https://docs.openhands.dev/overview/introduction",
+    },
+    {
+      title: "OpenHands: Install Agent Canvas",
+      url: "https://docs.openhands.dev/openhands/usage/agent-canvas/setup",
+    },
+    {
+      title: "OpenHands: Agent Canvas ACP agents",
+      url: "https://docs.openhands.dev/openhands/usage/agent-canvas/acp-agents",
+    },
+    {
       title: "OpenHands: Skills overview",
       url: "https://docs.openhands.dev/overview/skills",
+    },
+    {
+      title: "OpenHands: Path-triggered rules",
+      url: "https://docs.openhands.dev/overview/skills/path",
     },
     {
       title: "OpenHands: Hooks",
@@ -147,16 +168,28 @@ export const openHands: AgentPageContent = {
       url: "https://docs.openhands.dev/openhands/usage/customization/repository",
     },
     {
-      title: "OpenHands: Headless mode",
-      url: "https://docs.openhands.dev/openhands/usage/cli/headless",
-    },
-    {
       title: "OpenHands Cloud: GitHub integration",
       url: "https://docs.openhands.dev/openhands/usage/cloud/github-installation",
     },
     {
+      title: "OpenHands CLI: README",
+      url: "https://github.com/OpenHands/OpenHands-CLI",
+    },
+    {
+      title: "Agent Canvas: Releases",
+      url: "https://github.com/OpenHands/OpenHands/releases",
+    },
+    {
       title: "OpenHands SDK: skill loading (source)",
       url: "https://github.com/OpenHands/software-agent-sdk/blob/main/openhands-sdk/openhands/sdk/skills/skill.py",
+    },
+    {
+      title: "OpenHands SDK: ACP agent (source)",
+      url: "https://github.com/OpenHands/software-agent-sdk/blob/main/openhands-sdk/openhands/sdk/agent/acp_agent.py",
+    },
+    {
+      title: "OpenHands SDK: hook results (source)",
+      url: "https://github.com/OpenHands/software-agent-sdk/blob/main/openhands-sdk/openhands/sdk/hooks/manager.py",
     },
   ],
 };

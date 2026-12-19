@@ -340,7 +340,7 @@ describe("initialize", () => {
         options: expect.arrayContaining([
           expect.objectContaining({
             label:
-              "Universal (creates AGENTS.md for Codex, Jules, Devin, and more)",
+              "Universal (creates AGENTS.md for Codex, Devin, Lovable, and more)",
             value: "universal",
           }),
           expect.objectContaining({

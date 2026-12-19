@@ -1,7 +1,8 @@
 // What the /agents index says about each agent `ultracite init` supports.
 // The CLI's table (packages/cli/src/data/agents.ts) decides which agents
 // exist and which files they get; this adds who makes each one and what it
-// is, checked against each product's own docs on 2026-10-10.
+// is, checked against each product's own docs on 2026-10-10 and for
+// acquisitions, renames and shutdowns on 2026-12-19.
 
 export type AgentGroup = "cloud" | "editor" | "framework" | "terminal";
 
@@ -16,13 +17,6 @@ export interface AgentEntry {
 }
 
 export const agentDirectory = {
-  adal: {
-    group: "terminal",
-    maker: "SylphAI",
-    name: "AdaL",
-    tagline:
-      "SylphAI’s terminal coding agent, also available as a desktop app.",
-  },
   aider: {
     group: "terminal",
     maker: "Aider-AI",
@@ -46,10 +40,10 @@ export const agentDirectory = {
   },
   augmentcode: {
     group: "editor",
-    maker: "Augment Code",
+    maker: "Harness",
     name: "Augment Code",
     tagline:
-      "Coding agent for VS Code and JetBrains, plus the Auggie CLI, built on a codebase context engine.",
+      "The Auggie CLI and VS Code and JetBrains extensions, built on a codebase context engine, now part of Harness.",
   },
   bob: {
     group: "editor",
@@ -67,10 +61,10 @@ export const agentDirectory = {
   },
   cline: {
     group: "editor",
-    maker: "Cline",
+    maker: "Replit",
     name: "Cline",
     tagline:
-      "Open-source coding agent for VS Code, also shipped as a CLI and an SDK.",
+      "Open-source coding agent for VS Code, JetBrains and the terminal, in maintenance mode since Replit acquired it.",
   },
   codex: {
     group: "terminal",
@@ -114,13 +108,6 @@ export const agentDirectory = {
     name: "Droid",
     tagline: "Factory’s coding agent CLI, run interactively or headless in CI.",
   },
-  firebender: {
-    group: "editor",
-    maker: "Firebender",
-    name: "Firebender",
-    tagline:
-      "Coding agent for Android Studio and other JetBrains IDEs, focused on Android.",
-  },
   fx: {
     group: "terminal",
     maker: "Vercel Labs",
@@ -133,7 +120,7 @@ export const agentDirectory = {
     maker: "Google",
     name: "Gemini CLI",
     tagline:
-      "Google’s open-source terminal agent for Gemini models, now for paid API and enterprise users.",
+      "Google’s open-source terminal agent, now for Code Assist enterprise licenses; Google points others to Antigravity CLI.",
   },
   goose: {
     group: "terminal",
@@ -144,30 +131,24 @@ export const agentDirectory = {
   },
   grok: {
     group: "terminal",
-    maker: "xAI",
+    maker: "SpaceXSI",
     name: "Grok Build",
     tagline:
-      "xAI’s open-source terminal coding agent, with Claude Code-compatible rules and hooks.",
-  },
-  jules: {
-    group: "cloud",
-    maker: "Google",
-    name: "Jules",
-    tagline:
-      "Google’s asynchronous agent that works on your repo in a cloud VM and opens pull requests.",
+      "SpaceXSI’s terminal coding agent, merged with the Cursor CLI, that reads Claude Code rules and hooks.",
   },
   junie: {
     group: "editor",
     maker: "JetBrains",
     name: "Junie",
-    tagline: "JetBrains’ coding agent for its IDEs, the terminal and CI.",
+    tagline:
+      "JetBrains’ coding agent, in Air inside JetBrains IDEs, in the terminal and in CI.",
   },
   "kilo-code": {
     group: "editor",
-    maker: "Kilo Code",
+    maker: "Anaconda",
     name: "Kilo Code",
     tagline:
-      "Open-source coding agent for VS Code, JetBrains and the terminal.",
+      "Open-source coding agent for VS Code, JetBrains, the terminal and desktop, acquired by Anaconda in July 2026.",
   },
   "kimi-code": {
     group: "terminal",
@@ -205,14 +186,14 @@ export const agentDirectory = {
     maker: "OpenAI",
     name: "Ona",
     tagline:
-      "Background coding agents in cloud dev environments, formerly Gitpod and now part of OpenAI.",
+      "OpenAI’s background coding agents on your own AWS or GCP runners, formerly Gitpod; the hosted Ona Cloud has closed.",
   },
   "open-hands": {
     group: "cloud",
-    maker: "All Hands AI",
+    maker: "OpenHands",
     name: "OpenHands",
     tagline:
-      "Open-source agent platform with a GUI, CLI, SDK and cloud that runs agents in sandboxes.",
+      "Open-source agent platform with the Agent Canvas workspace, an SDK and a cloud that runs agents in sandboxes.",
   },
   openclaw: {
     group: "terminal",

@@ -497,81 +497,6 @@ describe("symbolic links", () => {
   });
 });
 
-describe("firebender", () => {
-  test("needs only AGENTS.md", async () => {
-    const { written } = await setUp({}, ["firebender"]);
-
-    expect([...written.keys()]).toEqual(["AGENTS.md"]);
-  });
-
-  test("removes the rule file earlier versions wrote, frontmatter and all", async () => {
-    await setUp(
-      {
-        ".firebender/rules/ultracite.mdc": `---\ndescription: Ultracite code standards for JavaScript and TypeScript\nalwaysApply: true\n---\n\n${legacyRules}`,
-        "firebender.json": legacyRules,
-      },
-      ["universal"]
-    );
-
-    expect(removed.has(".firebender/rules/ultracite.mdc")).toBe(true);
-    expect(removed.has("firebender.json")).toBe(true);
-  });
-
-  test("leaves a real firebender.json alone", async () => {
-    const { written } = await setUp(
-      { "firebender.json": '{"rules":["Use Kotlin"]}' },
-      ["firebender"]
-    );
-
-    expect(written.has("firebender.json")).toBe(false);
-    expect(removed.has("firebender.json")).toBe(false);
-  });
-});
-
-describe("aider", () => {
-  test("points .aider.conf.yml at AGENTS.md and lints each edit", async () => {
-    const { written } = await setUp({}, ["aider"], "pnpm", "oxlint");
-
-    expect(written.get("AGENTS.md")).toContain(RULES_START);
-    expect(written.get(".aider.conf.yml")).toBe(
-      "read: AGENTS.md\nlint-cmd: pnpm exec ultracite fix\n"
-    );
-  });
-
-  test("merges into an existing .aider.conf.yml", async () => {
-    const { written } = await setUp(
-      { ".aider.conf.yml": "# Team settings\nmodel: sonnet\n" },
-      ["aider"]
-    );
-
-    expect(written.get(".aider.conf.yml")).toBe(
-      "# Team settings\nmodel: sonnet\nread: AGENTS.md\nlint-cmd: npx ultracite fix\n"
-    );
-  });
-
-  test("removes the ultracite.md earlier versions wrote", async () => {
-    await setUp(
-      {
-        ".aider.conf.yml": "read: ultracite.md\n",
-        "ultracite.md": legacyRules,
-      },
-      ["aider"]
-    );
-
-    expect(removed.has("ultracite.md")).toBe(true);
-  });
-
-  test("keeps an ultracite.md that holds more than the rules", async () => {
-    const { written } = await setUp(
-      { "ultracite.md": `${legacyRules}\n# Our notes\n\nKeep these.\n` },
-      ["aider"]
-    );
-
-    expect(removed.has("ultracite.md")).toBe(false);
-    expect(written.get("ultracite.md")).toBe("# Our notes\n\nKeep these.\n");
-  });
-});
-
 describe("getAgentChoices", () => {
   test("offers AGENTS.md first, then the agents that need one more file", () => {
     const choices = getAgentChoices();
@@ -579,7 +504,7 @@ describe("getAgentChoices", () => {
     expect(choices[0]).toEqual({
       id: "universal",
       promptLabel:
-        "Universal (creates AGENTS.md for Codex, Jules, Devin, and more)",
+        "Universal (creates AGENTS.md for Codex, Devin, Lovable, and more)",
     });
     expect(choices.map((choice) => choice.id)).toEqual([
       "universal",

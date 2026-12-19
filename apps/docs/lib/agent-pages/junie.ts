@@ -1,53 +1,58 @@
 import type { AgentPageContent } from "./types";
 
 export const junie: AgentPageContent = {
-  checked: { date: "2026-10-10", product: "Junie CLI", version: "26.10.5" },
+  checked: { date: "2026-12-19", product: "Junie CLI", version: "26.12.2" },
   faqs: [
     {
       answer:
-        "Yes. With no custom guidelines path, Junie uses `.junie/AGENTS.md` if it exists; otherwise it reads the project-root `AGENTS.md` together with `.junie/playbook.md` and any `.junie/rules/*.md`. `ultracite init --agents junie` writes Ultracite’s rules to the root file.",
+        "Yes. Junie uses `.junie/AGENTS.md` if it exists; otherwise it reads the project-root `AGENTS.md` together with `.junie/playbook.md` and any `.junie/rules/*.md`. That holds in Junie CLI and in JetBrains Air. `ultracite init --agents junie` writes Ultracite’s rules to the root file.",
       question: "Does Junie read AGENTS.md?",
     },
     {
       answer:
-        "Look for a `.junie/AGENTS.md`. In the IDE it’s used exclusively, so the root file is skipped; merge the two, or set the Guidelines path. In Junie CLI, also check that you trusted the project, since an untrusted project’s guidelines don’t load.",
+        "Look for a `.junie/AGENTS.md`. Junie uses it on its own, so the root file is skipped; merge the two, or point Junie at the root file. Junie CLI offers to create one when it first opens a project that has other agents’ instruction files. Also check that you trusted the project, since Junie doesn’t load an untrusted project’s guidelines.",
       question: "Why isn’t Junie following my AGENTS.md?",
     },
     {
       answer:
-        "Junie CLI does, in Early Access: `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PermissionRequest`, `Stop`, `StopFailure` and `SessionEnd`. There’s no event after a file edit, and Ultracite doesn’t configure Junie hooks.",
+        "Junie CLI does: `SessionStart`, `ModelResolve`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Stop`, `StopFailure`, `PermissionRequest` and `SessionEnd`. Hooks load from `~/.junie/config.json`, a `--config-location` file or an extension, never from the project’s own `.junie/config.json`, so Ultracite doesn’t configure Junie hooks. In Air, only `SessionStart`, `PreToolUse` and `SessionEnd` fire.",
       question: "Does Junie support hooks?",
     },
     {
       answer:
-        "Pick Always allow when Junie CLI asks, or add a `prefix` rule for `npx ultracite` under `executables` in `~/.junie/allowlist.json`. The IDE keeps its own list under Settings | Tools | Junie | Action Allowlist.",
+        "Pick Always allow when Junie CLI asks, or add a `prefix` rule for `npx ultracite` under `executables` in `~/.junie/allowlist.json`. Brave mode also skips the question: on Auto it approves commands a safety check judges safe, and on On it approves everything.",
       question: "How do I let Junie run ultracite without asking?",
     },
     {
       answer:
-        "Yes. Set `guidelines-location` in `~/.junie/config.json`, or in the project’s `.junie/config.json` once you trust the project. A relative path resolves from the folder that holds that `config.json`.",
+        "Yes. Set `guidelines-location` in `~/.junie/config.json`, or in the project’s `.junie/config.json` once you trust the project. A relative path resolves from the folder that holds that `config.json`. For one run, `--guidelines-filename` (or `JUNIE_GUIDELINES_FILENAME`) names a file in `.junie/` that Junie then uses on its own.",
       question: "Can I point Junie CLI at a different guidelines file?",
+    },
+    {
+      answer:
+        "JetBrains retired it. It’s off in 2026.3 IDEs, and on 2026.2 it stopped working on December 3, 2026. Junie now runs in JetBrains Air, which comes bundled with JetBrains IDEs from 2026.3, and JetBrains says your `.junie/` files carry over.",
+      question: "What happened to the Junie IDE plugin?",
     },
   ],
   headline: "Junie reads AGENTS.md unless .junie has its own",
   highlights: [
     {
-      body: "Junie CLI’s `Stop` hook (Early Access) runs before a task is submitted. Exit with code 2 and Junie feeds your stderr back to the agent and retries, up to 8 times in a row unless `JUNIE_STOP_HOOK_BLOCK_CAP` says otherwise. Hooks load from `~/.junie/config.json` or a `--config-location` file, never from the project’s own `.junie/config.json`, and Ultracite doesn’t set one up.",
-      title: "A Stop hook can hold the task open",
+      body: "Junie CLI fires `PostToolUse` after a tool call succeeds, with the file’s absolute path in `tool_input.file_path` for `Write` and `Edit`; edits made with `apply_patch` need that name in the matcher. Exit with code 2 and Junie sends your stderr to the agent as feedback. The hook has to live in `~/.junie/config.json` or a `--config-location` file, since Junie ignores hooks in the project’s `.junie/config.json`.",
+      title: "A PostToolUse hook can report back",
     },
     {
-      body: "An allowlist rule approves a command only when every command in it is allowed: each side of `&&`, anything inside `$(…)` or backticks, and process substitutions. A command spread over several lines always asks. Rules run top to bottom and the first match wins.",
+      body: "An allowlist rule approves a command only when every command in it is allowed: each side of `&&`, anything inside `$(…)` or backticks, and process substitutions. A command that spans several lines outside quotes always asks, and so does one with a part that reaches outside the project. Rules run top to bottom and the first match wins.",
       title: "Allowlists check every part of a command",
     },
     {
-      body: "In the IDE, Junie links each change to the diff viewer as it works. When the task is done, the Done panel lists every changed file, so you can revert files one by one before you accept or reject the result.",
-      title: "Review each file before you keep it",
+      body: "JetBrains Air connects to Junie over the Agent Client Protocol and loads the same `AGENTS.md`, `.junie/rules/` and skills as Junie CLI. Air’s sessions don’t fire `PostToolUse`, `Stop` or `PermissionRequest` hooks, so there the rules in `AGENTS.md` are the whole loop.",
+      title: "Air runs the same Junie in your IDE",
     },
   ],
   intro:
-    "Junie reads Ultracite’s rules from the project-root `AGENTS.md`, along with `.junie/rules/`, as long as there’s no `.junie/AGENTS.md` to take its place. It has no hook that runs after an edit, so Junie runs `ultracite fix` and `ultracite check` when the rules tell it to, once you approve the command or allowlist it.",
+    "Junie reads Ultracite’s rules from the project-root `AGENTS.md`, along with `.junie/rules/`, as long as there’s no `.junie/AGENTS.md` to take its place. That holds in Junie CLI and in JetBrains Air, which runs the same agent inside your IDE. Ultracite doesn’t set up a hook for Junie, so Junie runs `ultracite fix` and `ultracite check` when the rules tell it to, once you approve the command or allowlist it.",
   loop: {
-    body: "Junie has no event that fires after it edits a file: Junie CLI’s hooks, still in Early Access, fire on session start and end, prompts, tool calls before they run, permission requests and task completion. So the loop is the one in `AGENTS.md`, and an allowlist rule saves you approving each `ultracite` run.",
+    body: "Junie never runs hooks from a project’s own `.junie/config.json`, and Air’s sessions don’t fire `PostToolUse`, so Ultracite doesn’t set up a hook for Junie. The loop is the one in `AGENTS.md`, and in Junie CLI an allowlist rule saves you approving each `ultracite` run.",
     snippets: [
       {
         code: `{
@@ -67,21 +72,21 @@ export const junie: AgentPageContent = {
     steps: [
       "Junie edits files as it works through its plan.",
       "The rules in `AGENTS.md` tell it to run `npx ultracite fix`, which it does in the terminal.",
-      "Junie asks before running the command unless it’s on the Action Allowlist or Brave mode is on.",
+      "Junie asks before running the command unless it’s on the Action Allowlist or brave mode lets it through.",
       "It reads the output and fixes what `ultracite fix` couldn’t before handing the task back.",
     ],
     title: "Junie runs the checks AGENTS.md lists",
   },
   metaDescription:
-    "Set up Ultracite for JetBrains Junie: rules in AGENTS.md, why a .junie/AGENTS.md hides them, and an allowlist rule so Junie runs ultracite unprompted.",
+    "Set up Ultracite for JetBrains Junie in Junie CLI and Air: rules in AGENTS.md, why a .junie/AGENTS.md hides them, and an allowlist rule for ultracite.",
   metaTitle: "Ultracite for Junie — AGENTS.md rules for JetBrains’ agent",
-  related: ["firebender", "augmentcode", "zencoder"],
+  related: ["codex", "augmentcode", "zencoder"],
   rules: {
     facts: [
       {
         label: "One project file",
         value:
-          "With no custom path, the IDE uses `.junie/AGENTS.md` exclusively when it exists, so the root `AGENTS.md` and `.junie/rules/` are skipped.",
+          "When `.junie/AGENTS.md` exists, Junie uses it on its own, so the root `AGENTS.md` and `.junie/rules/` are skipped.",
       },
       {
         label: "Imports",
@@ -101,7 +106,7 @@ export const junie: AgentPageContent = {
       {
         label: "Trust",
         value:
-          "Junie CLI doesn’t load an untrusted project’s guidelines, skills or hooks. Non-interactive runs are always trusted, since they can’t ask.",
+          "Junie doesn’t load an untrusted project’s guidelines, skills or `.junie/config.json`. Headless runs don’t trust a project on their own: in CI, pass `--trust-project` or set `JUNIE_TRUST_PROJECT=true`.",
       },
       {
         label: "Config files",
@@ -111,7 +116,7 @@ export const junie: AgentPageContent = {
     ],
     lookup: [
       {
-        note: "A file set in Settings | Tools | Junie | Project Settings (IDE) or `guidelines-location` (CLI) replaces the defaults below.",
+        note: "A file set with `guidelines-location` in `config.json`, or with `--guidelines-filename`, replaces the defaults below.",
         path: "Guidelines path",
       },
       {
@@ -123,7 +128,7 @@ export const junie: AgentPageContent = {
         path: "AGENTS.md",
       },
       {
-        note: "The legacy location (or a `.junie/guidelines/` folder), still read as the last fallback.",
+        note: "The legacy location (or a `.junie/guidelines/` folder), used only when none of the above exist.",
         path: ".junie/guidelines.md",
       },
       {
@@ -135,23 +140,31 @@ export const junie: AgentPageContent = {
       "Junie takes one set of project guidelines, found in a fixed order, and Junie CLI adds your global file. The root `AGENTS.md` counts only when nothing ahead of it in that order exists.",
   },
   skills:
-    "Junie loads skills from `.junie/skills/` and `~/.junie/skills/`, and Junie CLI also reads `.agents/skills/` in a trusted project. When you choose Junie, `init` installs the Ultracite skill into `.junie/skills/` as well as `.agents/skills/`.",
+    "Junie loads skills from `.junie/skills/` and `.agents/skills/` in a trusted project, and from `~/.junie/skills/` and `~/.agents/skills/` in your home folder. Junie in Air reads the same folders. When you choose Junie, `init` installs the Ultracite skill into `.junie/skills/` as well as `.agents/skills/`, and `/skills` lists what Junie found.",
   sources: [
     {
       title: "Junie: Guidelines and memory",
       url: "https://junie.jetbrains.com/docs/guidelines-and-memory.html",
     },
     {
-      title: "Junie: Junie IDE plugin",
-      url: "https://junie.jetbrains.com/docs/junie-ide-plugin.html",
+      title: "Junie: Environment variables",
+      url: "https://junie.jetbrains.com/docs/environment-variables.html",
     },
     {
       title: "Junie: config.json",
       url: "https://junie.jetbrains.com/docs/junie-cli-configuration.html",
     },
     {
+      title: "Junie: Headless mode",
+      url: "https://junie.jetbrains.com/docs/junie-headless.html",
+    },
+    {
       title: "Junie: Hooks",
       url: "https://junie.jetbrains.com/docs/junie-cli-hooks.html",
+    },
+    {
+      title: "Junie: Quickstart",
+      url: "https://junie.jetbrains.com/docs/junie-cli.html",
     },
     {
       title: "Junie: Add commands to Action Allowlist",
@@ -160,6 +173,22 @@ export const junie: AgentPageContent = {
     {
       title: "Junie: Agent skills",
       url: "https://junie.jetbrains.com/docs/agent-skills.html",
+    },
+    {
+      title: "Junie: Junie in JetBrains Air",
+      url: "https://junie.jetbrains.com/docs/junie-in-air.html",
+    },
+    {
+      title: "Junie by JetBrains",
+      url: "https://junie.jetbrains.com/",
+    },
+    {
+      title: "JetBrains Air: Air in IDEs",
+      url: "https://www.jetbrains.com/help/air/air-in-ides-overview.html",
+    },
+    {
+      title: "Junie releases on GitHub",
+      url: "https://github.com/JetBrains/junie/releases",
     },
   ],
 };

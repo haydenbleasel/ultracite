@@ -27,7 +27,7 @@ When you run `npx ultracite init`, you'll be asked which agents you use:
 
 ```text
 ? Which agents do you use (optional)?
-  ◯ Universal (creates AGENTS.md for Codex, Jules, Devin, and more)
+  ◯ Universal (creates AGENTS.md for Codex, Devin, Lovable, and more)
   ◯ Claude Code (creates AGENTS.md, imported from your CLAUDE.md)
   ◯ Replit Agent (creates AGENTS.md and replit.md)
   ◯ Aider (creates AGENTS.md and .aider.conf.yml)
@@ -46,7 +46,7 @@ To set things up by hand, copy [the block](https://github.com/haydenbleasel/ultr
 
 Every agent reads the rules from `AGENTS.md`. Pass its ID to `--agents`, or `universal` to write `AGENTS.md` alone:
 
-Codex (`codex`), Jules (`jules`), Devin (`devin`), Lovable (`lovable`), Zencoder (`zencoder`), Ona (`ona`), OpenClaw (`openclaw`), Snowflake CoCo (`snowflake-coco`), Deep Agents (`deepagents`), Qoder (`qoder`), Kimi Code CLI (`kimi-code`), Xum (`xum`), Pi (`pi`), AdaL (`adal`), GitHub Copilot (`copilot`), Cline (`cline`), Amp (`amp`), OpenHands (`open-hands`), Junie (`junie`), Augment Code (`augmentcode`), IBM Bob (`bob`), Kilo Code (`kilo-code`), goose (`goose`), Warp (`warp`), Droid (`droid`), OpenCode (`opencode`), Crush (`crush`), Qwen Code (`qwen`), Kiro CLI (`kiro-cli`), Firebender (`firebender`), Mistral Vibe (`mistral-vibe`), Vercel Agent (`vercel`), fx (`fx`), Antigravity CLI (`antigravity`), Grok Build (`grok`), Claude Code (`claude`), Gemini CLI (`gemini`), Aider (`aider`) and Replit Agent (`replit`).
+Codex (`codex`), Devin (`devin`), Lovable (`lovable`), Zencoder (`zencoder`), Ona (`ona`), OpenClaw (`openclaw`), Snowflake CoCo (`snowflake-coco`), Deep Agents (`deepagents`), Qoder (`qoder`), Kimi Code CLI (`kimi-code`), Xum (`xum`), Pi (`pi`), GitHub Copilot (`copilot`), Cline (`cline`), Amp (`amp`), OpenHands (`open-hands`), Junie (`junie`), Augment Code (`augmentcode`), IBM Bob (`bob`), Kilo Code (`kilo-code`), goose (`goose`), Warp (`warp`), Droid (`droid`), OpenCode (`opencode`), Crush (`crush`), Qwen Code (`qwen`), Kiro CLI (`kiro-cli`), Mistral Vibe (`mistral-vibe`), Vercel Agent (`vercel`), fx (`fx`), Antigravity CLI (`antigravity`), Grok Build (`grok`), Claude Code (`claude`), Gemini CLI (`gemini`), Aider (`aider`) and Replit Agent (`replit`).
 
 ### Agents That Need One More Step
 
@@ -72,7 +72,7 @@ Aider lints every file it edits, so `lint-cmd` makes it run `ultracite fix` on e
 
 ### Upgrading From Per-Agent Files
 
-Earlier versions wrote the rules into each agent's own file: `.claude/CLAUDE.md`, `GEMINI.md`, `.firebender/rules/ultracite.mdc` and Aider's `ultracite.md`. Run `init` again and the rules move to `AGENTS.md`: `init` takes Ultracite's block out of those files, removes any file left with nothing else in it, and adds the import or settings the agent needs. That happens whenever one of those files still holds the rules, whichever agents you pick, because a leftover `.claude/CLAUDE.md` would stop Claude Code from reading `AGENTS.md`.
+Earlier versions wrote the rules into each agent's own file: `.claude/CLAUDE.md`, `GEMINI.md` and Aider's `ultracite.md`. Run `init` again and the rules move to `AGENTS.md`: `init` takes Ultracite's block out of those files, removes any file left with nothing else in it, and adds the import or settings the agent needs. That happens whenever one of those files still holds the rules, whichever agents you pick, because a leftover `.claude/CLAUDE.md` would stop Claude Code from reading `AGENTS.md`.
 
 ## Reusable Skills
 

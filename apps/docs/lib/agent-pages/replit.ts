@@ -59,7 +59,7 @@ export const replit: AgentPageContent = {
   metaDescription:
     "Set up Ultracite for Replit Agent: the rules copied into replit.md, the project file Agent reads, plus the Ultracite skill in .agents/skills.",
   metaTitle: "Ultracite for Replit Agent — Rules in replit.md",
-  related: ["lovable", "devin", "jules"],
+  related: ["lovable", "devin", "codex"],
   rules: {
     facts: [
       {

@@ -206,8 +206,6 @@ const upsertRulesBlock = async (
   return false;
 };
 
-const FRONTMATTER_ONLY_RE = /^---\r?\n[\s\S]*?\r?\n---$/u;
-
 // Symbolic links: writeProjectFile won't write through one, and removing one
 // would delete the user's link, so a linked file is never written or removed.
 const isSymlink = (filePath: string): boolean => {
@@ -280,8 +278,7 @@ const holdsRules = async (
 };
 
 // Takes Ultracite's block out of a file an earlier version wrote the rules
-// into, and removes the file when nothing else is left (Firebender's rule
-// file keeps only the frontmatter we wrote).
+// into, and removes the file when nothing else is left.
 const removeLegacyRules = async (
   filePath: string,
   warnings: string[]
@@ -311,9 +308,8 @@ const removeLegacyRules = async (
   }
 
   const rest = remaining.trim();
-  const nothingLeft = rest === "" || FRONTMATTER_ONLY_RE.test(rest);
 
-  await (nothingLeft
+  await (rest === ""
     ? removeProjectFile(filePath)
     : writeProjectFile(filePath, `${rest}${eolOf(existing)}`));
 

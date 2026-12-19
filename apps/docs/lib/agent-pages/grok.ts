@@ -1,53 +1,58 @@
 import type { AgentPageContent } from "./types";
 
 export const grok: AgentPageContent = {
-  checked: { date: "2026-10-10" },
+  checked: { date: "2026-12-19", version: "2.0.25" },
   faqs: [
     {
       answer:
-        "Yes. At startup it loads every `AGENTS.md` from the repo root down to the working directory, along with any `CLAUDE.md` in the same folders. Startup loading needs folder trust, so trust the project first.",
+        "Yes. It loads `AGENTS.md` from every folder between the repo root and the working directory, along with any `CLAUDE.md` or `CLAUDE.local.md` in the same folders, and the deeper files take precedence. Outside a git repo it reads only the working directory.",
       question: "Does Grok Build read AGENTS.md?",
     },
     {
       answer:
-        "Grok skips project hooks until you trust the folder. Run `/hooks-trust` in the session or start Grok with `--trust`, then open `/hooks` to see the hook in the list.",
+        "Grok skips project hooks until you trust the folder. Run `/hooks-trust` in the session or start Grok with `--trust`, then open `/hooks` to see the hook in the list. `grok inspect` lists the hooks Grok found for the folder too.",
       question: "Why isn’t the Ultracite hook running in Grok Build?",
     },
     {
       answer:
-        "Grok reads hooks from `.claude/settings.json` too, but a hook with the same event, command and matcher in several files runs once. The hooks `init` writes for Claude Code and Grok Build share all three, so a project with both runs `ultracite fix` once per edit.",
+        "Grok reads hooks from `.claude/settings.json` and `.cursor/hooks.json` as well as `.grok/hooks/`. Its docs don’t say whether a hook defined in more than one of those files runs once. Open `/hooks` to see every hook Grok loaded, and set `hooks = false` under `[compat.claude]` or `[compat.cursor]` in `~/.grok/config.toml` to stop reading one of the other files.",
       question: "Will Grok Build also run my Claude Code hook?",
     },
     {
       answer:
-        "The tool has already run, so nothing is blocked: Grok hands the hook’s full stderr to the model. That’s a change from earlier versions, where it was a recorded failure, and Grok’s docs warn that a checker using exit 2 for other reasons now reaches the model too.",
+        "Grok’s hooks docs define exit code 2 for two events: it denies a `PreToolUse` call and blocks a `UserPromptSubmit` prompt. They don’t say what it does on `PostToolUse`, where the tool has already run, so they don’t confirm that the model reads the hook’s stderr.",
       question: "What does exit code 2 mean for a Grok Build PostToolUse hook?",
     },
     {
       answer:
-        "Run `grok inspect`. It lists each instructions file Grok found, with its path and an approximate token count.",
+        "Run `grok inspect`. It lists each rules file Grok found, with its path and an approximate token count. In a session, `/context` lists the `AGENTS.md` and rules files that session loaded.",
       question: "How do I check which rules Grok Build loaded?",
     },
+    {
+      answer:
+        "Yes. Grok Build’s 2.x CLI combines the Grok CLI and the Cursor CLI (`agent`) in the `grok` command, and `cursor-agent update --channel grok` moves you over. Scripts that call `agent` keep working, and `init --agents cursor-cli` now sets up Grok Build.",
+      question: "I used the Cursor CLI. Does this page cover it?",
+    },
   ],
-  headline: "Grok Build edits, fixed before the next step",
+  headline: "A lint fix after every Grok Build edit",
   highlights: [
     {
-      body: "Grok skips a project’s hooks, startup instructions, skills and `.grok/config.toml` permission rules until you trust the folder. `/hooks-trust` or `--trust` grants them together and records it in `~/.grok/trusted_folders.toml`; headless runs need `--trust` or an earlier grant.",
-      title: "One trust grant covers rules and hooks",
+      body: "Grok skips a project’s hooks until you trust the folder. `/hooks-trust` or `--trust` grants it and records it in `~/.grok/trusted_folders.toml`, and the same grant covers the project’s MCP and LSP servers.",
+      title: "Project hooks wait for folder trust",
     },
     {
-      body: "Besides its own files, Grok reads `.claude/rules/` and `.cursor/rules/`, hooks from `.claude/settings.json` and `.cursor/hooks.json`, and permission rules from `.claude/settings.json`. Compatibility with each vendor is on by default and can be turned off in `~/.grok/config.toml`.",
+      body: "Besides its own files, Grok reads `CLAUDE.md`, `.claude/rules/` and `.cursor/rules/`, Claude Code’s skills, and hooks from `.claude/settings.json` and `.cursor/hooks.json`. Each source is on by default and can be turned off under `[compat.claude]` or `[compat.cursor]` in `~/.grok/config.toml`.",
       title: "Claude Code and Cursor setups carry over",
     },
     {
-      body: "`grok -p` runs one prompt and exits. For CI, Grok’s docs pair `--always-approve` with `--deny` rules: a deny always wins, and hooks still run in always-approve mode.",
+      body: "`grok -p` sends one prompt. For CI, Grok’s docs pair it with `--permission-mode dontAsk`, which silently denies anything without an explicit `--allow` rule, and a `--deny` rule always wins. A fresh checkout isn’t trusted yet, so add `--trust` for its hooks to run.",
       title: "Headless runs with hard limits",
     },
   ],
   intro:
-    "Grok Build reads Ultracite’s rules from `AGENTS.md`, alongside any `CLAUDE.md`, once you trust the folder. `init --hooks grok` adds a `PostToolUse` hook that runs `ultracite fix` on each file Grok edits, and Grok hands what’s left to the model in the same turn.",
+    "Grok Build reads Ultracite’s rules from `AGENTS.md`, alongside any `CLAUDE.md` in the same folders. `init --hooks grok` adds a `PostToolUse` hook that runs `ultracite fix` on each file Grok edits, once you trust the folder.",
   loop: {
-    body: "`init --hooks grok` writes `.grok/hooks/ultracite.json` in Claude Code’s hook format. Grok maps the `Write|Edit` matcher onto its own file tools, and when the hook exits with code 2, Grok gives the model its stderr along with the tool result. The allow rule below lets Grok run `npx ultracite` commands of its own without a prompt.",
+    body: "`init --hooks grok` writes `.grok/hooks/ultracite.json` in Claude Code’s hook format. Grok maps Claude Code tool names such as `Edit` onto its own tools, so the `Write|Edit` matcher applies to its file edits, and the hook fixes only the file Grok touched. The allow rule below lets Grok run `npx ultracite` commands of its own without a prompt.",
     snippets: [
       {
         code: '[permission]\nallow = ["Bash(npx ultracite *)"]',
@@ -56,100 +61,129 @@ export const grok: AgentPageContent = {
       },
     ],
     steps: [
-      "Grok edits a file, for example with `search_replace`, which the `Write|Edit` matcher covers.",
-      "In a trusted folder, Grok sends the event to the hook as JSON on stdin, and the hook runs `ultracite fix` on that file.",
-      "If nothing is left, the hook exits 0 and Grok carries on.",
-      "If problems remain, the hook prints them to stderr and exits 2, and the model reads them with the tool result before its next step.",
+      "Grok edits a file, and the `Write|Edit` matcher, mapped onto Grok’s own tool names, selects the hook.",
+      "In a trusted folder, Grok sends the event to the hook as JSON on stdin, and the hook runs `ultracite fix` on the file the event names.",
+      "Safe fixes and formatting are applied. If nothing is left, the hook exits 0 and Grok carries on.",
+      "If problems remain, the hook prints them to stderr and exits 2.",
     ],
     title: "A trusted hook after every file edit",
   },
   metaDescription:
-    "Set up Ultracite for Grok Build: rules in AGENTS.md, a PostToolUse hook in .grok/hooks that fixes each edit, and the folder trust both of them need.",
+    "Set up Ultracite for Grok Build: rules in AGENTS.md, a PostToolUse hook in .grok/hooks that fixes each edit, and the folder trust the hook needs.",
   metaTitle: "Ultracite for Grok Build — A hook on every file edit",
-  related: ["codex", "copilot", "droid"],
+  related: ["claude", "codex", "copilot"],
   rules: {
     facts: [
       {
         label: "File names",
         value:
-          "`AGENTS.md`, `Agents.md`, `AGENT.md`, `CLAUDE.md`, `Claude.md` and `CLAUDE.local.md`. Every match in a folder loads.",
+          "`AGENTS.md`, `Agents.md`, `AGENT.md`, `CLAUDE.md`, `Claude.md` and `CLAUDE.local.md`, plus every `*.md` file in `.grok/rules/`. Every match in a folder loads.",
       },
       {
         label: "Precedence",
         value:
-          "Files load from the root down, so the one nearest the working directory wins a conflict.",
+          "Files load from the root down, and deeper files take precedence on conflicts.",
       },
       {
         label: "Size",
-        value: "No cap and no truncation: each file loads in full.",
+        value:
+          "No cap: each file loads in full. Short, specific instructions are followed more reliably than long ones.",
       },
       {
         label: "Gitignore",
         value:
-          "Ignored files are skipped, which makes a gitignored `CLAUDE.local.md` a good place for personal notes.",
+          "Ignored files are skipped, so a gitignored `CLAUDE.local.md` doesn’t load.",
       },
       {
-        label: "Trust",
+        label: "Other rules folders",
         value:
-          "Project rules load at startup only in a trusted folder: `/hooks-trust`, `--trust` or the trust prompt.",
+          "Plain `*.md` files sitting directly in `.claude/rules/` and `.cursor/rules/` load in every session, with frontmatter such as `globs` stripped rather than applied. An `.mdc` rule in `.cursor/rules/` loads in full with `alwaysApply: true`, or as a pointer with `globs` or a `description`.",
       },
       {
         label: "Check it",
         value:
-          "`grok inspect` lists each rules file Grok found, with its path and approximate token count.",
+          "`grok inspect` lists each rules file Grok found, with its path and approximate token count. `/context` lists the ones a session loaded.",
       },
     ],
     lookup: [
       {
-        note: "Your rules for every project, then the `~/.claude/` and `~/.cursor/` equivalents while Claude and Cursor compatibility are on.",
-        path: "~/.grok/rules/*.md",
+        note: "Your global rules, loaded first.",
+        path: "~/.grok/",
       },
       {
-        note: "Every folder from the repo root down to the working directory, in that order. Needs folder trust.",
+        note: "Every folder from the repo root down to the working directory, in that order. Outside a git repo, only the working directory.",
         path: "AGENTS.md",
       },
       {
         note: "Loaded alongside `AGENTS.md` in the same folder, not instead of it.",
-        path: "CLAUDE.md, CLAUDE.local.md, .claude/CLAUDE.md",
+        path: "CLAUDE.md, Claude.md, CLAUDE.local.md",
       },
       {
-        note: "Scanned at each level too, along with `.claude/rules/` and `.cursor/rules/`.",
+        note: "Scanned at each level too, along with the plain `*.md` files in `.claude/rules/` and `.cursor/rules/`.",
         path: ".grok/rules/*.md",
       },
       {
-        note: "When Grok reads or edits files outside that chain, it notes the instruction files there and reads them when they apply.",
-        path: "Folders it visits later",
+        note: "A nested `AGENTS.md` applies to its own subtree, so each package in a monorepo can carry its own conventions.",
+        path: "packages/*/AGENTS.md",
       },
     ],
     summary:
-      "Grok Build loads every recognized instructions file from the repo root down to the working directory, so `AGENTS.md` and `CLAUDE.md` in the same folder both count. Deeper files come later in its context and win when instructions conflict.",
+      "Grok Build loads every recognized instructions file from the repo root down to the working directory, so `AGENTS.md` and `CLAUDE.md` in the same folder both count. Deeper files take precedence when instructions conflict.",
   },
   skills:
-    "Grok Build loads skills from `.grok/skills/`, `.claude/skills/` and `.cursor/skills/`, and scans `.agents/skills/` at each level between the working directory and the repo root, so it finds the Ultracite skill `init` installs there. Project skills load only in a trusted folder.",
+    "The `grok` CLI loads project skills from `.grok/skills/`, walked up to the repo root, and reads Claude Code’s skills as well, so it finds the copy `init` installs into `.claude/skills/` when you choose Claude Code too or the project already has a `.claude` folder. Its docs don’t list the project’s `.agents/skills/`, where `init` installs the skill for most agents; of the shared folders, it reads only `~/.agents/skills/` in your home folder.",
   sources: [
     {
-      title: "Grok Build: Project rules",
-      url: "https://docs.x.ai/build/features/project-rules",
+      title: "Grok Build: Cursor is now Grok Build",
+      url: "https://grok.com/news/cursor-is-now-grok-build",
     },
     {
-      title: "Grok Build: Hooks",
-      url: "https://docs.x.ai/build/features/hooks",
+      title: "Grok Build: The new Grok Build CLI",
+      url: "https://docs.grok.com/build/whats-new",
     },
     {
-      title: "grok-build user guide: Project rules (AGENTS.md)",
-      url: "https://github.com/xai-org/grok-build/blob/main/crates/codegen/xai-grok-pager/docs/user-guide/12-project-rules.md",
+      title: "Grok Build: AGENTS.md",
+      url: "https://docs.grok.com/build/features/project-rules",
     },
     {
-      title: "grok-build user guide: Hooks",
-      url: "https://github.com/xai-org/grok-build/blob/main/crates/codegen/xai-grok-pager/docs/user-guide/10-hooks.md",
+      title: "Grok Build: Terminal UI hooks",
+      url: "https://docs.grok.com/build/features/hooks",
     },
     {
-      title: "grok-build user guide: Permissions and safety",
-      url: "https://github.com/xai-org/grok-build/blob/main/crates/codegen/xai-grok-pager/docs/user-guide/22-permissions-and-safety.md",
+      title: "Grok Build: Skills, plugins and marketplaces",
+      url: "https://docs.grok.com/build/features/skills-plugins-marketplaces",
     },
     {
-      title: "grok-build user guide: Skills",
-      url: "https://github.com/xai-org/grok-build/blob/main/crates/codegen/xai-grok-pager/docs/user-guide/08-skills.md",
+      title: "Grok Build: Skills in the Agents Window",
+      url: "https://docs.grok.com/build/agents-window/skills",
+    },
+    {
+      title: "Grok Build: Permissions",
+      url: "https://docs.grok.com/build/features/permissions",
+    },
+    {
+      title: "Grok Build: Modes and commands",
+      url: "https://docs.grok.com/build/modes-and-commands",
+    },
+    {
+      title: "Grok Build: Headless and scripting",
+      url: "https://docs.grok.com/build/cli/headless-scripting",
+    },
+    {
+      title: "Grok Build: Enterprise deployments",
+      url: "https://docs.grok.com/build/enterprise",
+    },
+    {
+      title: "Grok Build: Settings reference",
+      url: "https://docs.grok.com/build/settings/reference",
+    },
+    {
+      title: "Grok Build: CLI reference",
+      url: "https://docs.grok.com/build/cli/reference",
+    },
+    {
+      title: "Grok Build changelog",
+      url: "https://grok.com/product/build/changelog",
     },
   ],
 };

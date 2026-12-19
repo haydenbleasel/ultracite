@@ -23,7 +23,6 @@ interface InstallUltraciteSkillOptions {
 // needs no entry; `.windsurf` is for projects set up before Windsurf became
 // Devin Desktop.
 const projectAgentDirectories = new Map([
-  [".adal", "adal"],
   [".augment", "augment"],
   [".bob", "bob"],
   [".claude", "claude-code"],
@@ -41,14 +40,13 @@ const projectAgentDirectories = new Map([
 
 // init agents that can't be counted on to find a skill in `.agents/skills`, by
 // CLI id and skills agent. They get the skill when chosen, even in a project
-// that doesn't have their directory yet. AdaL, IBM Bob, Claude Code and Qoder
-// read skills only from their own directory. Junie's documented locations are
+// that doesn't have their directory yet. IBM Bob, Claude Code and Qoder read
+// skills only from their own directory. Junie's documented locations are
 // `.junie/skills`; only its CLI also reads `.agents/skills`, and only in a
 // trusted project. Choosing Claude Code stopped creating `.claude` when its
 // rules moved to AGENTS.md, so the directory check above no longer covers it
 // (#902).
 const ownDirectoryAgents = new Map([
-  ["adal", "adal"],
   ["bob", "bob"],
   ["claude", "claude-code"],
   ["junie", "junie"],

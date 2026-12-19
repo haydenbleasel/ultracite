@@ -97,10 +97,6 @@ export const agents: Agent[] = [
     name: "Codex",
   },
   {
-    id: "jules",
-    name: "Jules",
-  },
-  {
     // Replit Agent reads only replit.md, which it also writes itself, so it
     // gets its own copy of the rules.
     id: "replit",
@@ -177,10 +173,6 @@ export const agents: Agent[] = [
     name: "Pi",
   },
   {
-    id: "adal",
-    name: "AdaL",
-  },
-  {
     hooks: {
       // The Copilot CLI and cloud agent read `.github/hooks/*.json` only in
       // this format (numeric `version`, camelCase events); VS Code maps it
@@ -237,8 +229,8 @@ export const agents: Agent[] = [
     name: "OpenHands",
   },
   {
-    // Gemini CLI reads GEMINI.md unless .gemini/settings.json names other
-    // context files.
+    // Gemini CLI reads GEMINI.md and the context files .gemini/settings.json
+    // names. Before 0.44.0 those names replaced GEMINI.md, so it stays listed.
     id: "gemini",
     legacyRules: ["GEMINI.md"],
     name: "Gemini CLI",
@@ -292,11 +284,6 @@ export const agents: Agent[] = [
     aliases: ["amazon-q-cli"],
     id: "kiro-cli",
     name: "Kiro CLI",
-  },
-  {
-    id: "firebender",
-    legacyRules: [".firebender/rules/ultracite.mdc", "firebender.json"],
-    name: "Firebender",
   },
   {
     id: "mistral-vibe",

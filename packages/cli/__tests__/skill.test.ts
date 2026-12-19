@@ -87,13 +87,13 @@ describe("installUltraciteSkill", () => {
   });
 
   test("installs for chosen agents that only read their own directory", () => {
-    // AdaL, IBM Bob and Qoder never read .agents/skills, and a project that
+    // IBM Bob and Qoder never read .agents/skills, and a project that
     // just chose them doesn't have their directory yet.
     const spawn = mockSpawn(0);
     mockFileSystem({ ".qoder": "" });
 
     installUltraciteSkill({
-      agents: ["codex", "adal", "bob", "qoder"],
+      agents: ["codex", "bob", "qoder"],
       packageManager: "npm",
       quiet: true,
     });
@@ -109,7 +109,6 @@ describe("installUltraciteSkill", () => {
         "--agent",
         "universal",
         "qoder",
-        "adal",
         "bob",
       ],
       { stdio: "pipe" }

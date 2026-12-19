@@ -66,7 +66,7 @@ export const antigravity: AgentPageContent = {
   metaDescription:
     "Set up Ultracite for Antigravity CLI: rules in AGENTS.md, loaded per folder as agy works, the skill in .agents/skills, and a permission to run ultracite.",
   metaTitle: "Ultracite for Antigravity CLI — Rules that load per folder",
-  related: ["gemini", "codex", "jules"],
+  related: ["gemini", "codex", "claude"],
   rules: {
     facts: [
       {

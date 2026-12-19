@@ -1,7 +1,7 @@
 import type { AgentPageContent } from "./types";
 
 export const kiloCode: AgentPageContent = {
-  checked: { date: "2026-10-10", version: "7.8.8" },
+  checked: { date: "2026-12-19", version: "7.10.0" },
   faqs: [
     {
       answer:
@@ -10,7 +10,7 @@ export const kiloCode: AgentPageContent = {
     },
     {
       answer:
-        "Only as a fallback. A project `CLAUDE.md` is used when no `AGENTS.md` turns up, and `~/.claude/CLAUDE.md` stands in for a missing `~/.config/kilo/AGENTS.md` until you’ve run the Claude Code migration.",
+        "Only as a fallback. A project `CLAUDE.md` is used when no `AGENTS.md` turns up, and `~/.claude/CLAUDE.md` stands in for a missing `~/.config/kilo/AGENTS.md` until you’ve run the Claude Code migration in Settings → Experimental.",
       question: "Does Kilo Code read CLAUDE.md?",
     },
     {
@@ -20,13 +20,18 @@ export const kiloCode: AgentPageContent = {
     },
     {
       answer:
-        "Shell commands ask by default unless they’re on Kilo’s short read-only list, such as `cat`, `grep` and `ls`. Allow `npx ultracite *` under `permission.bash`, then reload the VS Code window or start a new CLI session, since Kilo caches project config.",
+        "Shell commands ask by default unless they’re on Kilo’s short built-in allow list: read-only commands such as `cat`, `grep` and `ls`, plus a few file and build commands such as `mkdir`, `mv` and `tsc`. `npx` isn’t on it. Allow `npx ultracite *` under `permission.bash` in the project’s `kilo.jsonc`, then reload the VS Code window or start a new CLI session, since Kilo caches project config.",
       question: "Why does Kilo Code ask before running Ultracite?",
     },
     {
       answer:
         "The Kilo CLI is a fork of OpenCode and takes the same configuration options, but it reads `kilo.json` and `.kilo/`, not `.opencode/`. Move any OpenCode project config into `.kilo/` to keep it.",
       question: "Is the Kilo CLI the same as OpenCode?",
+    },
+    {
+      answer:
+        "Yes. Its site, `kilo.ai`, now calls it Kilo, and `kilocode.ai` redirects there; the docs still say Kilo Code. Anaconda acquired it on July 15, 2026 and says existing products, plans and support haven’t changed. `ultracite init --agents kilo-code` sets it up either way.",
+      question: "Is Kilo the same as Kilo Code?",
     },
   ],
   headline: "Kilo Code reads every AGENTS.md up to the root",
@@ -45,9 +50,9 @@ export const kiloCode: AgentPageContent = {
     },
   ],
   intro:
-    "Kilo Code puts every `AGENTS.md` from your working directory up to the repository root into context, in the VS Code extension and the CLI alike. Ultracite doesn’t add a Kilo plugin, so after an edit Kilo runs the `ultracite fix` the rules ask for; shell commands outside a short read-only list ask first unless you allow them.",
+    "Kilo Code puts every `AGENTS.md` from your working directory up to the repository root into context, in the VS Code extension and the CLI alike. Ultracite doesn’t add a Kilo plugin, so after an edit Kilo runs the `ultracite fix` the rules ask for; shell commands outside a short built-in allow list ask first unless you allow them.",
   loop: {
-    body: "Ultracite doesn’t install a Kilo plugin, so after an edit Kilo runs the commands in `AGENTS.md`. Kilo asks before shell commands that aren’t on its read-only list, so allow `npx ultracite` once in `kilo.jsonc`. Kilo plugins can handle `tool.execute.after` and rewrite a tool’s output, but Ultracite doesn’t ship one for Kilo yet.",
+    body: "Ultracite doesn’t install a Kilo plugin, so after an edit Kilo runs the commands in `AGENTS.md`. Kilo asks before shell commands that aren’t on its built-in allow list, so allow `npx ultracite` once in `kilo.jsonc`. Kilo plugins can handle `tool.execute.after` and rewrite a tool’s output, but Ultracite doesn’t ship one for Kilo yet.",
     snippets: [
       {
         code: `{
@@ -62,7 +67,7 @@ export const kiloCode: AgentPageContent = {
       },
     ],
     steps: [
-      "Kilo edits a file with its `edit` or `write` tool.",
+      "Kilo edits a file with its `edit`, `write` or `apply_patch` tool. In the JetBrains plugin, edits ask first by default.",
       "Following `AGENTS.md`, it runs `npx ultracite fix` through `bash`.",
       "Your `permission.bash` rules decide: the last matching pattern wins, and with no allow rule Kilo asks.",
       "Kilo reads what’s left and fixes it before moving on.",
@@ -139,24 +144,60 @@ export const kiloCode: AgentPageContent = {
       url: "https://kilo.ai/docs/customize/agents-md",
     },
     {
-      title: "Kilo Code source: default agent permissions",
-      url: "https://github.com/Kilo-Org/kilocode/blob/main/packages/opencode/src/kilocode/agent/index.ts",
+      title: "Kilo Code: Custom Rules",
+      url: "https://kilo.ai/docs/customize/custom-rules",
+    },
+    {
+      title: "Kilo Code: Skills",
+      url: "https://kilo.ai/docs/customize/skills",
+    },
+    {
+      title: "Kilo Code: Settings",
+      url: "https://kilo.ai/docs/getting-started/settings",
     },
     {
       title: "Kilo Code: Auto-Approving Actions",
       url: "https://kilo.ai/docs/getting-started/settings/auto-approving-actions",
     },
     {
+      title: "Kilo Code: Tools",
+      url: "https://kilo.ai/docs/automate/tools",
+    },
+    {
       title: "Kilo Code: Plugins",
       url: "https://kilo.ai/docs/automate/extending/plugins",
+    },
+    {
+      title: "Kilo Code: CLI",
+      url: "https://kilo.ai/docs/code-with-ai/platforms/cli",
     },
     {
       title: "Kilo Code: Code Reviews",
       url: "https://kilo.ai/docs/automate/code-reviews/overview",
     },
     {
+      title: "Kilo",
+      url: "https://kilo.ai/",
+    },
+    {
+      title: "Anaconda: Anaconda acquires Kilo Code",
+      url: "https://www.anaconda.com/press/anaconda-acquires-kilo-code",
+    },
+    {
+      title: "Kilo Code source: default agent permissions",
+      url: "https://github.com/Kilo-Org/kilocode/blob/main/packages/opencode/src/kilocode/agent/index.ts",
+    },
+    {
+      title: "Kilo Code source: .env read guard",
+      url: "https://github.com/Kilo-Org/kilocode/blob/main/packages/opencode/src/kilocode/permission/read.ts",
+    },
+    {
       title: "Kilo Code source: session instructions",
       url: "https://github.com/Kilo-Org/kilocode/blob/main/packages/opencode/src/session/instruction.ts",
+    },
+    {
+      title: "Kilo Code source: releases",
+      url: "https://github.com/Kilo-Org/kilocode/releases",
     },
   ],
 };

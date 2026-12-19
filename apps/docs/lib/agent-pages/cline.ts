@@ -1,7 +1,7 @@
 import type { AgentPageContent } from "./types";
 
 export const cline: AgentPageContent = {
-  checked: { date: "2026-10-10", version: "4.1.23" },
+  checked: { date: "2026-12-19", version: "4.1.30" },
   faqs: [
     {
       answer:
@@ -27,6 +27,11 @@ export const cline: AgentPageContent = {
       answer:
         "Yes. `.clinerules/` and `.cline/rules/` are both read in VS Code, the desktop app and the CLI, and combined into one set with `AGENTS.md`.",
       question: "Does Cline still read .clinerules?",
+    },
+    {
+      answer:
+        "Yes. Replit acquired Cline on December 16, 2026, and Cline is now in maintenance mode: it’s no longer under active development, and security fixes aren’t guaranteed. The extension and CLI still run on your machine with any model provider you connect. Cline credits, ClinePass and sign-in end on January 15, 2027, so connect your own provider before then. Switching providers leaves your rules alone.",
+      question: "Does Ultracite still work with Cline in maintenance mode?",
     },
   ],
   headline: "Cline lists AGENTS.md as a rule you can toggle",
@@ -92,6 +97,11 @@ export const cline: AgentPageContent = {
         value:
           "Rules without `paths` load for every request, so keep them short.",
       },
+      {
+        label: "Status",
+        value:
+          "In maintenance mode since Replit acquired Cline on December 16, 2026. The extension’s v4.1.30 and the CLI’s v3.0.77 shipped that day.",
+      },
     ],
     lookup: [
       {
@@ -119,7 +129,7 @@ export const cline: AgentPageContent = {
       "Cline combines every rule source it finds into one set: the root `AGENTS.md`, `.clinerules/` and `.cline/rules/`, other tools’ rules files and your global rules. Workspace rules win over global ones when they conflict.",
   },
   skills:
-    "Cline loads skills from `.agents/skills/`, as well as `.cline/skills/`, `.clinerules/skills/` and `.claude/skills/`, so it finds the Ultracite skill `init` installs. `cline config` lists the skills it found.",
+    "Cline loads skills from `.agents/skills/`, as well as `.cline/skills/`, `.clinerules/skills/` and `.claude/skills/`, so it finds the Ultracite skill `init` installs. A global skill with the same name wins over the project’s copy. `cline config` lists the skills it found.",
   sources: [
     {
       title: "Cline: Rules",
@@ -130,6 +140,10 @@ export const cline: AgentPageContent = {
       url: "https://docs.cline.bot/getting-started/config",
     },
     {
+      title: "Cline: Skills",
+      url: "https://docs.cline.bot/customization/skills",
+    },
+    {
       title: "Cline: Auto Approve & YOLO Mode",
       url: "https://docs.cline.bot/features/auto-approve",
     },
@@ -138,12 +152,36 @@ export const cline: AgentPageContent = {
       url: "https://docs.cline.bot/usage/cli-overview",
     },
     {
+      title: "Cline: .clineignore (hook setup)",
+      url: "https://docs.cline.bot/customization/clineignore",
+    },
+    {
+      title: "Cline: Cline is joining Replit",
+      url: "https://docs.cline.bot/joining-replit",
+    },
+    {
+      title: "Replit: Replit acquires Cline",
+      url: "https://replit.com/news/replit-acquires-cline",
+    },
+    {
+      title: "Cline source: security policy",
+      url: "https://github.com/cline/cline/blob/main/SECURITY.md",
+    },
+    {
+      title: "Cline source: releases",
+      url: "https://github.com/cline/cline/releases",
+    },
+    {
       title: "Cline source: hook examples",
       url: "https://github.com/cline/cline/blob/main/sdk/examples/hooks/README.md",
     },
     {
       title: "Cline source: config search paths",
       url: "https://github.com/cline/cline/blob/main/sdk/packages/shared/src/storage/paths.ts",
+    },
+    {
+      title: "Cline source: VS Code skill directories",
+      url: "https://github.com/cline/cline/blob/main/apps/vscode/src/core/storage/skill-directories.ts",
     },
   ],
 };

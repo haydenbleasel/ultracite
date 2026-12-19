@@ -296,6 +296,11 @@ export default defineConfig({
     { from: "/agents/snowflake-cortex", to: "/agents/snowflake-coco" },
     // The Cursor CLI merged into Grok Build's CLI.
     { from: "/agents/cursor-cli", to: "/agents/grok" },
+    // Retired agents: Jules and Firebender shut down, and AdaL became a video
+    // agent.
+    { from: "/agents/jules", to: "/agents" },
+    { from: "/agents/firebender", to: "/agents" },
+    { from: "/agents/adal", to: "/agents" },
     // Windsurf became Devin Desktop; the old editor page used its old id.
     { from: "/editors/windsurf", to: "/editors/devin" },
     // Release notes from the old site that search engines still request
