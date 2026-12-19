@@ -28,6 +28,9 @@ export default defineConfig({
     // Deliberately violates the @shadcn/lint rules so the plugin load test
     // can assert the design-system diagnostics actually fire.
     "packages/cli/__tests__/fixtures/shadcn-load",
+    // Breaks a Playwright rule in a Playwright test, next to a Vitest test the
+    // preset must leave alone, for the Playwright JS-plugin load test.
+    "packages/cli/__tests__/fixtures/playwright-load",
     // Deliberately violates the @interfere/landmines rules so the plugin load
     // test can assert their diagnostics actually fire.
     "packages/cli/__tests__/fixtures/landmines-load",

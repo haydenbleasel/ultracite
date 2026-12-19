@@ -239,15 +239,36 @@ export declare const selectJsPlugins: (
 };
 `;
 
+// playwright/js-plugins also exports scopePlaywright, which init writes to
+// apply the preset to the project's Playwright tests only. It returns the
+// preset with other files, so it is declared with the default export's type.
+const renderPlaywrightJsPluginsDeclaration = (
+  type: string
+) => `${renderDeclaration(type)}
+/**
+ * The preset applied to the given files only, so Playwright's rules stay out
+ * of another test runner's \`.test\` and \`.spec\` files. The patterns start
+ * from the folder of the config that extends the result.
+ */
+export declare const scopePlaywright: (options: {
+  files: string[];
+}) => typeof config;
+`;
+
+// The presets with named exports, and what declares them.
+const declarationRenderers = new Map([
+  ["oxlint/js-plugins", renderJsPluginsDeclaration],
+  ["oxlint/playwright/js-plugins", renderPlaywrightJsPluginsDeclaration],
+]);
+
 const writeDeclaration = async (preset: Preset) => {
   const type = inferDefaultExportType(preset);
   const declarationPath = path.join(preset.directory, "index.d.mts");
+  const render = declarationRenderers.get(preset.name) ?? renderDeclaration;
 
   const { code, errors } = await format(
     declarationPath,
-    preset.name === "oxlint/js-plugins"
-      ? renderJsPluginsDeclaration(type)
-      : renderDeclaration(type),
+    render(type),
     oxfmtPreset
   );
 

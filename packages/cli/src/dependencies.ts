@@ -33,6 +33,7 @@ export const oxlintJsPlugins = [
   "anti-slop",
   "eslint-plugin-github",
   "eslint-plugin-jsdoc",
+  "eslint-plugin-playwright",
   "eslint-plugin-sonarjs",
   "eslint-plugin-tsdoc",
   "oxlint-plugin-react-doctor",
@@ -89,6 +90,8 @@ export const OXLINT_JS_PLUGIN_DEV_DEPENDENCIES = {
   "@shadcn/lint": packageJson.devDependencies["@shadcn/lint"],
   "eslint-plugin-github": packageJson.devDependencies["eslint-plugin-github"],
   "eslint-plugin-jsdoc": packageJson.devDependencies["eslint-plugin-jsdoc"],
+  "eslint-plugin-playwright":
+    packageJson.devDependencies["eslint-plugin-playwright"],
   "eslint-plugin-sonarjs": packageJson.devDependencies["eslint-plugin-sonarjs"],
   "eslint-plugin-tsdoc": packageJson.devDependencies["eslint-plugin-tsdoc"],
   "oxlint-plugin-react-doctor":
@@ -338,6 +341,7 @@ const oxlintDependencyNames = new Set([
   "@shadcn/lint",
   "eslint-plugin-github",
   "eslint-plugin-jsdoc",
+  "eslint-plugin-playwright",
   "eslint-plugin-sonarjs",
   "eslint-plugin-tsdoc",
   "oxfmt",

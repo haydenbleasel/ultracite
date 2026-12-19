@@ -28,6 +28,9 @@ import jsPlugins, {
 import type { OxlintJsPluginName } from "../config/oxlint/js-plugins/index.mjs";
 import landmines from "../config/oxlint/landmines/index.mjs";
 import nextJsPlugins from "../config/oxlint/next/js-plugins/index.mjs";
+import playwrightJsPlugins, {
+  scopePlaywright,
+} from "../config/oxlint/playwright/js-plugins/index.mjs";
 import reactPreset from "../config/oxlint/react/index.mjs";
 import shadcn from "../config/oxlint/shadcn/index.mjs";
 import tanstackJsPlugins from "../config/oxlint/tanstack/js-plugins/index.mjs";
@@ -1909,6 +1912,68 @@ describe("oxlint shadcn config", () => {
       expect(flaggedBy(rule)).not.toContain("card.tsx");
       expect(flaggedBy(rule)).not.toContain("button.tsx");
     }
+  });
+});
+
+describe("oxlint Playwright JS-plugin config", () => {
+  test("lists every rule eslint-plugin-playwright registers, as the ESLint preset sets it", async () => {
+    const { default: plugin } = await import("eslint-plugin-playwright");
+
+    const [override] = playwrightJsPlugins.overrides;
+
+    expect(Object.keys(override?.rules ?? {}).toSorted()).toEqual(
+      Object.keys(plugin.rules)
+        .map((rule) => `playwright/${rule}`)
+        .toSorted()
+    );
+    expect(
+      Object.entries(override?.rules ?? {}).flatMap(([rule, severity]) =>
+        severity === "off" ? [rule] : []
+      )
+    ).toEqual([
+      "playwright/no-hooks",
+      "playwright/require-soft-assertions",
+      "playwright/require-tags",
+    ]);
+  });
+
+  test("applies the default export to Playwright's default testMatch", () => {
+    expect(playwrightJsPlugins.jsPlugins).toEqual([
+      { name: "playwright", specifier: "eslint-plugin-playwright" },
+    ]);
+    expect(playwrightJsPlugins.overrides.map(({ files }) => files)).toEqual([
+      ["**/*.{test,spec}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"],
+    ]);
+  });
+
+  test("scopePlaywright applies the same rules to the given files only", () => {
+    const scoped = scopePlaywright({ files: ["e2e/**/*.spec.ts"] });
+
+    expect(scoped.jsPlugins).toEqual(playwrightJsPlugins.jsPlugins);
+    expect(scoped.overrides).toEqual([
+      {
+        files: ["e2e/**/*.spec.ts"],
+        rules: playwrightJsPlugins.overrides[0]?.rules,
+      },
+    ]);
+  });
+
+  // The fixture scopes the preset to e2e, next to a Vitest test that
+  // Playwright's rules misread.
+  test("loads through oxlint and reports on the scoped files only", () => {
+    const { flaggedBy, output } = lintFixture("playwright-load", ".");
+
+    expect(output).not.toContain("Failed to parse oxlint configuration");
+    expect(output).not.toContain("Failed to load JS plugin");
+    expect(flaggedBy("playwright(no-wait-for-timeout)")).toEqual([
+      "home.spec.ts",
+    ]);
+    expect(
+      output
+        .split("\n")
+        .filter((line) => line.includes("playwright("))
+        .map((line) => path.basename(line.split(":")[0] ?? ""))
+    ).not.toContain("sum.test.ts");
   });
 });
 

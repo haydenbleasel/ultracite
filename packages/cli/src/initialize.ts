@@ -51,7 +51,7 @@ import { chainScript } from "./integrations/project-command";
 import { biome } from "./linters/biome";
 import { eslint } from "./linters/eslint";
 import { oxfmt } from "./linters/oxfmt";
-import { oxlint } from "./linters/oxlint";
+import { findOxlintPlaywrightFiles, oxlint } from "./linters/oxlint";
 import { prettier } from "./linters/prettier";
 import { stylelint } from "./linters/stylelint";
 import { planVitePlusConfig, writeVitePlusConfig } from "./linters/vite-plus";
@@ -283,6 +283,7 @@ const oxlintJsPluginHints: Partial<Record<OxlintJsPlugin, string>> = {
   "@shadcn/lint": "design-system rules for Tailwind v4 components",
   "anti-slop": "vendored opinionated preset, nothing to install",
   "eslint-plugin-jsdoc": "require docs for public TypeScript APIs",
+  "eslint-plugin-playwright": "Playwright's rules, on your Playwright tests",
   "eslint-plugin-tsdoc": "validate TSDoc syntax in TypeScript comments",
 };
 
@@ -2161,9 +2162,18 @@ const setupLinting = async ({
     );
   }
 
+  // Vite+'s merge is planned before anything is written, so it takes the
+  // Playwright tests read here rather than reading them itself.
   const viteConfig = vitePlus
     ? planVitePlusConfig(
-        { frameworks, jsPlugins, typeAware },
+        {
+          frameworks,
+          jsPlugins,
+          playwrightFiles: jsPlugins.includes("eslint-plugin-playwright")
+            ? await findOxlintPlaywrightFiles(".", "vite.config.ts")
+            : null,
+          typeAware,
+        },
         {
           astroMajorVersions: frameworks.includes("astro")
             ? await detectAstroMajorVersions()

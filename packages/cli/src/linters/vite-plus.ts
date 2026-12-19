@@ -256,11 +256,15 @@ const managedPluginList = (
     ...oxlintSelectionStatements(module).flatMap(
       ({ declaredNames }) => declaredNames
     ),
+    ...module.statements.flatMap(({ declaredNames, initCallee }) =>
+      initCallee === "scopePlaywright" ? declaredNames : []
+    ),
     ...module.imports.flatMap(({ source, defaultLocal, typeOnly }) =>
       !typeOnly &&
       defaultLocal &&
       [
         jsPluginsPreset,
+        "ultracite/oxlint/playwright/js-plugins",
         "ultracite/oxlint/shadcn",
         "ultracite/oxlint/landmines",
       ].includes(source)
@@ -624,21 +628,23 @@ const moduleEdits = (
   source: string,
   module: ConfigModule,
   imports: AddedImport[],
-  selection: RenderedLint["selection"]
+  statements: RenderedLint["statements"]
 ): Edit[] => {
   const edits: Edit[] = [];
 
-  if (selection) {
+  // The js-plugins selection and the scoped Playwright preset, each added
+  // ahead of the export or put in place of the one a previous run wrote.
+  for (const statement of statements) {
     const previous = module.statements.find(
       ({ declaredNames, initCallee }) =>
-        initCallee === "selectJsPlugins" &&
-        declaredNames.includes(selection.name)
+        initCallee === statement.callee &&
+        declaredNames.includes(statement.name)
     );
 
     if (!previous) {
-      edits.push(insert(module.exportStart, `${selection.text}\n\n`));
-    } else if (source.slice(previous.start, previous.end) !== selection.text) {
-      edits.push(replace(previous, selection.text));
+      edits.push(insert(module.exportStart, `${statement.text}\n\n`));
+    } else if (source.slice(previous.start, previous.end) !== statement.text) {
+      edits.push(replace(previous, statement.text));
     }
   }
 
@@ -781,7 +787,7 @@ export const mergeVitePlusConfig = (
   }
 
   const edits = [
-    ...moduleEdits(source, module, imports, rendered.selection),
+    ...moduleEdits(source, module, imports, rendered.statements),
     ...prepend(source, object, properties),
     ...(lintObject
       ? lintEdits(source, lintObject, lintEntries.entries, rendered, module, {

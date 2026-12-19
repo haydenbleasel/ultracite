@@ -8,6 +8,8 @@ import { z } from "zod";
 
 import { options } from "../data/options";
 import type { JsonObject, JsonValue } from "../data/types";
+import { findPlaywrightTestFiles } from "../playwright-test-files";
+import type { PlaywrightTestFiles } from "../playwright-test-files";
 import { parseJsoncStrict, readPackageJsonSync } from "../schemas";
 import {
   configMigrationRefusal,
@@ -67,6 +69,11 @@ const findOxlintRcFile = (): (typeof oxlintRcFiles)[number] | null =>
 const antiSlopPreset = "anti-slop";
 const landminesPlugin = "@interfere/landmines";
 const landminesPreset = "landmines";
+
+// eslint-plugin-playwright has a preset of its own too, at
+// ultracite/oxlint/playwright/js-plugins, which init scopes to the project's
+// Playwright tests with its scopePlaywright helper.
+const playwrightPlugin = "eslint-plugin-playwright";
 const shadcnPlugin = "@shadcn/lint";
 const shadcnPreset = "shadcn";
 
@@ -83,6 +90,7 @@ const oxlintSelectableJsPluginNames = [
 const oxlintJsPluginNames = [
   antiSlopPreset,
   landminesPlugin,
+  playwrightPlugin,
   shadcnPlugin,
   ...oxlintSelectableJsPluginNames,
 ] as const;
@@ -96,6 +104,7 @@ const isSelectableJsPlugin = (
 ): jsPlugin is OxlintSelectableJsPlugin =>
   jsPlugin !== antiSlopPreset &&
   jsPlugin !== landminesPlugin &&
+  jsPlugin !== playwrightPlugin &&
   jsPlugin !== shadcnPlugin;
 
 // The plugins the full js-plugins preset enables; the documentation plugins
@@ -111,6 +120,13 @@ interface OxlintOptions {
   bun?: boolean;
   frameworks?: (typeof options.frameworks)[number][];
   jsPlugins?: OxlintJsPlugin[];
+  /**
+   * The files to scope the Playwright JS-plugin preset to, read from the
+   * project's playwright.config files, for a config written without reading
+   * them first: Vite+'s merge into vite.config.ts. Oxlint's own create and
+   * update read them.
+   */
+  playwrightFiles?: string[] | null;
   /**
    * Run the type-aware rules (Oxlint needs oxlint-tsgolint installed; Bun
    * gets types from `bun check`).
@@ -155,7 +171,11 @@ const corePath = getOxlintConfigPath("core");
 const antiSlopPath = getOxlintConfigPath(antiSlopPreset);
 const jsPluginsPath = getOxlintConfigPath("js-plugins");
 const landminesPath = getOxlintConfigPath(landminesPreset);
+const playwrightJsPluginsPath = getOxlintConfigPath("playwright/js-plugins");
 const shadcnPath = getOxlintConfigPath(shadcnPreset);
+
+// The Playwright preset's helper that applies it to given files only.
+const SCOPE_PLAYWRIGHT = "scopePlaywright";
 
 // The js-plugins selection is bound to a `jsPlugins` const, mirroring the
 // full preset's default-import identifier, or to `ultraciteJsPlugins` when
@@ -178,6 +198,7 @@ const presetOrder = [
   ...reactDoctorFrameworkAddOns.map((framework) =>
     getOxlintConfigPath(`${framework}/js-plugins`)
   ),
+  playwrightJsPluginsPath,
   shadcnPath,
   landminesPath,
   antiSlopPath,
@@ -215,6 +236,10 @@ const resolvePresets = (
         resolved.add(getOxlintConfigPath(`${framework}/js-plugins`));
       }
     }
+  }
+
+  if (jsPlugins.includes(playwrightPlugin)) {
+    resolved.add(playwrightJsPluginsPath);
   }
 
   if (jsPlugins.includes(shadcnPlugin)) {
@@ -307,6 +332,10 @@ interface OxlintExtras {
   // The names the project's own imports and declarations bind, which a
   // generated import must not take.
   reservedIdentifiers: Set<string>;
+  // The const a previous run scoped the Playwright JS-plugin preset with
+  // (`const playwrightJsPlugins = scopePlaywright({ files })`), kept as
+  // written since its files may be the project's own.
+  scopedPlaywright: { name: string; text: string } | null;
   // Presets an older release's generated selection consts spread
   // (`...jsPlugins`), so a regenerated selection replaces them the way it
   // replaces an extend.
@@ -333,6 +362,7 @@ const emptyExtras = (): OxlintExtras => ({
   presetIdentifiers: new Map(),
   properties: [],
   reservedIdentifiers: new Set(),
+  scopedPlaywright: null,
   selectionPresets: new Set(),
   statements: [],
   usedNames: new Set(),
@@ -342,6 +372,7 @@ const emptyExtras = (): OxlintExtras => ({
 const generatedBindings = [
   "defineConfig",
   "jsPluginSettings",
+  SCOPE_PLAYWRIGHT,
   "selectJsPlugins",
 ];
 
@@ -495,12 +526,125 @@ const renderHoistedJsPlugins = (identifiers: string[]): string | null => {
   return `[\n${spreads.map((spread) => `    ${spread},`).join("\n")}\n  ]`;
 };
 
+// `const <name> = scopePlaywright({ files: [...] });`, wrapped the way oxfmt
+// prints it once it no longer fits on a line.
+const renderScopedPlaywright = (name: string, files: string[]): string => {
+  const quoted = files.map((file) => JSON.stringify(file));
+  const start = `const ${name} = ${SCOPE_PLAYWRIGHT}({`;
+  const inlineFiles = `files: [${quoted.join(", ")}]`;
+  const singleLine = `${start} ${inlineFiles} });`;
+
+  if (singleLine.length <= generatedLineWidth) {
+    return singleLine;
+  }
+
+  const filesProperty =
+    `  ${inlineFiles},`.length <= generatedLineWidth
+      ? `  ${inlineFiles},`
+      : `  files: [\n${quoted.map((file) => `    ${file},`).join("\n")}\n  ],`;
+
+  return `${start}\n${filesProperty}\n});`;
+};
+
+// A const the generated config declares ahead of its export: the js-plugins
+// selection, or the Playwright preset scoped to the project's tests. `callee`
+// is what its value is called with, which tells a previous one apart.
+export interface GeneratedStatement {
+  callee: string;
+  name: string;
+  text: string;
+}
+
+interface PresetImport {
+  defaultLocal: string | null;
+  named: string[];
+  source: string;
+}
+
+interface PlaywrightPreset {
+  // The import of the preset, if the config needs one.
+  presetImports: PresetImport[];
+  // The const that scopes it, if it's scoped.
+  statements: GeneratedStatement[];
+}
+
+// The js-plugins preset's import, given its default import (if any): the
+// helpers the generated config uses, plus any the project's own carried-over
+// code still uses from the preset (say, `settings: { ...jsPluginSettings }`
+// next to a preset it only imports).
+const planJsPluginsImport = (
+  defaultLocal: string | null,
+  helpers: string[],
+  extras: OxlintExtras
+): PresetImport[] => {
+  const named = jsPluginsHelpers.filter(
+    (helper) =>
+      helpers.includes(helper) ||
+      (extras.usedNames.has(helper) && !extras.reservedIdentifiers.has(helper))
+  );
+
+  return defaultLocal || named.length > 0
+    ? [{ defaultLocal, named, source: jsPluginsPath }]
+    : [];
+};
+
+/**
+ * The Playwright JS-plugin preset as the generated config writes it. An
+ * extended preset is scoped to the project's tests by a const: the one a
+ * previous run wrote, as written, or one for the files read from
+ * playwright.config. Without either it's extended whole, under the name it's
+ * imported as (`importedAs`), and so is it when the project binds
+ * `scopePlaywright` itself.
+ */
+const planPlaywrightPreset = (
+  extended: boolean,
+  identifier: string,
+  importedAs: string | null,
+  extras: OxlintExtras,
+  playwrightFiles: string[] | null
+): PlaywrightPreset => {
+  const ownHelper = extras.reservedIdentifiers.has(SCOPE_PLAYWRIGHT);
+
+  const newScope =
+    playwrightFiles && !ownHelper
+      ? {
+          name: identifier,
+          text: renderScopedPlaywright(identifier, playwrightFiles),
+        }
+      : null;
+
+  const scope = extended ? (extras.scopedPlaywright ?? newScope) : null;
+
+  // The project's own carried-over code may call the helper too.
+  const importsHelper =
+    scope !== null || (extras.usedNames.has(SCOPE_PLAYWRIGHT) && !ownHelper);
+
+  const defaultLocal = scope ? null : importedAs;
+
+  return {
+    presetImports:
+      defaultLocal || importsHelper
+        ? [
+            {
+              defaultLocal,
+              named: importsHelper ? [SCOPE_PLAYWRIGHT] : [],
+              source: playwrightJsPluginsPath,
+            },
+          ]
+        : [],
+    statements: scope ? [{ callee: SCOPE_PLAYWRIGHT, ...scope }] : [],
+  };
+};
+
 const renderOxlintConfig = (
   extendsList: string[],
   jsPlugins: OxlintJsPlugin[] = [],
   extras: OxlintExtras = emptyExtras(),
   typeAware = false,
-  bindings: PresetBindings = bindPresets(extendsList, jsPlugins, extras)
+  bindings: PresetBindings = bindPresets(extendsList, jsPlugins, extras),
+  // The files to scope the Playwright JS-plugin preset to, or null to
+  // extend its default export, which keeps the preset's own glob.
+  playwrightFiles: string[] | null = null
 ) => {
   // anti-slop, @shadcn/lint and landmines have their own presets, so they become plain
   // extends instead of selectJsPlugins entries.
@@ -514,15 +658,6 @@ const renderOxlintConfig = (
 
   const hasJsPluginSettings = needsJsPluginSettings(resolvedExtends, jsPlugins);
   const helpers = generatedHelpers(resolvedExtends, jsPlugins);
-
-  // The js-plugins helpers the generated config uses, plus any the
-  // project's own carried-over code still uses from the preset (say,
-  // `settings: { ...jsPluginSettings }` next to a preset it only imports).
-  const jsPluginsNamed = jsPluginsHelpers.filter(
-    (helper) =>
-      helpers.includes(helper) ||
-      (extras.usedNames.has(helper) && !extras.reservedIdentifiers.has(helper))
-  );
 
   // The full preset's default import when it's extended, or the one the
   // project imports without extending it (alongside a selection, say).
@@ -541,21 +676,26 @@ const renderOxlintConfig = (
 
   defaultImports.delete(jsPluginsPath);
 
-  const presetImports = [
+  // The Playwright preset's import is added below too, since it can carry
+  // the helper that scopes it.
+  const playwrightPreset = planPlaywrightPreset(
+    resolvedExtends.includes(playwrightJsPluginsPath),
+    identifierOf(playwrightJsPluginsPath),
+    defaultImports.get(playwrightJsPluginsPath) ?? null,
+    extras,
+    playwrightFiles
+  );
+
+  defaultImports.delete(playwrightJsPluginsPath);
+
+  const presetImports: PresetImport[] = [
     ...[...defaultImports].map(([source, defaultLocal]) => ({
       defaultLocal,
       named: [],
       source,
     })),
-    ...(jsPluginsDefault || jsPluginsNamed.length > 0
-      ? [
-          {
-            defaultLocal: jsPluginsDefault,
-            named: jsPluginsNamed,
-            source: jsPluginsPath,
-          },
-        ]
-      : []),
+    ...planJsPluginsImport(jsPluginsDefault, helpers, extras),
+    ...playwrightPreset.presetImports,
   ].toSorted((left, right) => compareImportSources(left.source, right.source));
 
   const pluginNames = npmJsPlugins.map(
@@ -574,10 +714,20 @@ const renderOxlintConfig = (
         )}\n]);`;
 
   // The selection is bound to a const so it can be both extended and
-  // hoisted onto the root config below.
-  const pluginSelection = hasJsPlugins
-    ? { name: identifierOf(jsPluginsPath), text: selection }
-    : null;
+  // hoisted onto the root config below, and so is the scoped Playwright
+  // preset.
+  const statements: GeneratedStatement[] = [
+    ...(hasJsPlugins
+      ? [
+          {
+            callee: "selectJsPlugins",
+            name: identifierOf(jsPluginsPath),
+            text: selection,
+          },
+        ]
+      : []),
+    ...playwrightPreset.statements,
+  ];
 
   const extendsEntries = resolvedExtends.map(identifierOf);
   const userExtends = extras.extendsEntries;
@@ -614,6 +764,7 @@ const renderOxlintConfig = (
   // selection when more than one is present).
   const hoistedJsPluginIdentifiers = [
     jsPluginsPath,
+    playwrightJsPluginsPath,
     shadcnPath,
     landminesPath,
   ].flatMap((preset) =>
@@ -675,7 +826,7 @@ ${renderEntries(properties, extras.danglingComments)}`,
     defaults,
     extendsEntries: allExtends,
     presetImports,
-    selection: pluginSelection,
+    statements,
   };
 };
 
@@ -715,14 +866,20 @@ const generateConfigContent = (
   extras: OxlintExtras = emptyExtras(),
   typeAware = false,
   bun = false,
-  bindings?: PresetBindings
+  bindings?: PresetBindings,
+  playwrightFiles: string[] | null = null
 ) => {
-  const { body, selection, presetImports } = renderOxlintConfig(
+  const {
+    body,
+    presetImports,
+    statements: generatedStatements,
+  } = renderOxlintConfig(
     extendsList,
     jsPlugins,
     extras,
     typeAware,
-    bindings
+    bindings,
+    playwrightFiles
   );
 
   const imports = [
@@ -744,10 +901,13 @@ const generateConfigContent = (
     .filter(Boolean)
     .join("\n");
 
-  const statements = extras.statements.join("\n\n");
+  const statements = [
+    ...generatedStatements.map(({ text }) => text),
+    ...extras.statements,
+  ].join("\n\n");
 
   return `${imports}
-${selection ? `\n${selection.text}\n` : ""}${statements ? `\n${statements}\n` : ""}
+${statements ? `\n${statements}\n` : ""}
 export default defineConfig({
 ${body}
 });
@@ -821,7 +981,11 @@ const legacySelectionConsts = new Set([
 ]);
 
 // Named imports the regenerated config declares itself.
-const generatedNamedImports = new Set(["jsPluginSettings", "selectJsPlugins"]);
+const generatedNamedImports = new Set([
+  "jsPluginSettings",
+  SCOPE_PLAYWRIGHT,
+  "selectJsPlugins",
+]);
 
 const GENERATED_JS_PLUGINS_RE =
   /^(?:\w+\.jsPlugins|\[(?:\.\.\.\w+\.jsPlugins,?)+\])$/u;
@@ -956,6 +1120,8 @@ const readExistingConfig = (
   // Whether `selectJsPlugins` is the js-plugins preset's helper; one the
   // project imports from its own module declares the project's own consts.
   let importsSelectJsPlugins = false;
+  // The same for the Playwright preset's `scopePlaywright`.
+  let importsScopePlaywright = false;
 
   const reserve = (...names: (string | null)[]) => {
     for (const name of names) {
@@ -1060,6 +1226,17 @@ const readExistingConfig = (
       importsSelectJsPlugins = true;
     }
 
+    if (
+      preset === playwrightJsPluginsPath &&
+      moduleImport.namedSpecifiers.some(
+        (specifier) =>
+          specifier.local === SCOPE_PLAYWRIGHT &&
+          specifier.imported === SCOPE_PLAYWRIGHT
+      )
+    ) {
+      importsScopePlaywright = true;
+    }
+
     const userSpecifiers = moduleImport.namedSpecifiers.filter(
       (specifier) => !generatedNamedImports.has(specifier.local)
     );
@@ -1089,6 +1266,26 @@ const readExistingConfig = (
   );
 
   for (const statement of config.statements) {
+    // The scoped Playwright preset stands for the preset in `extends`, as a
+    // selection stands for js-plugins, and is kept as written. A default
+    // import of the preset already holds that place.
+    const [declaredName] = statement.declaredNames;
+
+    if (
+      declaredName !== undefined &&
+      statement.declaredNames.length === 1 &&
+      statement.initCallee === SCOPE_PLAYWRIGHT &&
+      importsScopePlaywright &&
+      extras.scopedPlaywright === null &&
+      !extras.presetIdentifiers.has(playwrightJsPluginsPath)
+    ) {
+      extras.scopedPlaywright = { name: declaredName, text: statement.text };
+      extras.presetIdentifiers.set(playwrightJsPluginsPath, declaredName);
+      presetsByIdentifier.set(declaredName, playwrightJsPluginsPath);
+      presetBindings.set(declaredName, playwrightJsPluginsPath);
+      continue;
+    }
+
     const isGenerated =
       statement.declaredNames.length > 0 &&
       statement.declaredNames.every(
@@ -1178,6 +1375,16 @@ const readExistingConfig = (
   }
 
   extras.danglingComments.push(...config.danglingComments);
+
+  // A scoped Playwright preset the config doesn't extend is the project's
+  // own const, kept with the other statements.
+  if (extras.scopedPlaywright && !presets.includes(playwrightJsPluginsPath)) {
+    extras.statements.unshift(extras.scopedPlaywright.text);
+    extras.presetIdentifiers.delete(playwrightJsPluginsPath);
+    extras.usedNames.add(SCOPE_PLAYWRIGHT);
+    reserve(extras.scopedPlaywright.name);
+    extras.scopedPlaywright = null;
+  }
 
   // A preset an entry takes whole, itself or through the project's consts.
   const seen = new Set<string>();
@@ -1322,8 +1529,9 @@ const readConfigStrings = (contents: string): string[] => {
 
 /**
  * The npm JS plugins a config loads: a selectJsPlugins selection, the full
- * js-plugins preset, the React Doctor framework add-ons, the shadcn or
- * landmines preset, or a plugin package the config names itself in a string.
+ * js-plugins preset, the React Doctor framework add-ons, the Playwright,
+ * shadcn or landmines preset, or a plugin package the config names itself in
+ * a string.
  * A package only a comment names isn't loaded. anti-slop is vendored inside
  * Ultracite, so it never appears here.
  */
@@ -1358,6 +1566,15 @@ export const findLoadedJsPlugins = (
 
   if (presets.includes(getOxlintConfigPath(shadcnPreset))) {
     loaded.add(shadcnPlugin);
+  }
+
+  // The Playwright preset, extended whole or through scopePlaywright(),
+  // which an import of the preset is enough to count.
+  if (
+    presets.includes(playwrightJsPluginsPath) ||
+    strings.includes(playwrightJsPluginsPath)
+  ) {
+    loaded.add(playwrightPlugin);
   }
 
   // A config that registers landmines itself names the package, which the
@@ -1776,7 +1993,8 @@ export const renderEmbeddedOxlint = (
     plan.jsPlugins,
     existing.extras,
     plan.addTypeAware,
-    plan.bindings
+    plan.bindings,
+    opts.playwrightFiles ?? null
   );
 
   return { ...rendered, defaults: { ...rendered.defaults, jsPlugins: null } };
@@ -1921,21 +2139,42 @@ const generateWorkspaceConfigContent = (
   rootConfigImport: string,
   presets: string[],
   inherited: readonly (typeof inheritedProperties)[number][],
-  bun: boolean
+  bun: boolean,
+  // The workspace's Playwright tests, to scope the Playwright JS-plugin
+  // preset to, extended after the presets.
+  playwrightFiles: string[] | null = null
 ): string => {
   const inherit = (property: (typeof inheritedProperties)[number]): string =>
     inherited.includes(property)
       ? `  ${property}: ${rootConfigIdentifier}.${property},\n`
       : "";
 
+  const playwrightIdentifier = getOxlintConfigIdentifier(
+    playwrightJsPluginsPath
+  );
+
+  const presetImports = [
+    ...presets.map((preset) => ({
+      source: preset,
+      text: `import ${getOxlintConfigIdentifier(preset)} from "${preset}";`,
+    })),
+    ...(playwrightFiles
+      ? [
+          {
+            source: playwrightJsPluginsPath,
+            text: renderImport(playwrightJsPluginsPath, [SCOPE_PLAYWRIGHT]),
+          },
+        ]
+      : []),
+  ];
+
   const imports = [
     ...renderDefineConfigImports(bun),
-    ...presets
-      .toSorted(compareImportSources)
-      .map(
-        (preset) =>
-          `import ${getOxlintConfigIdentifier(preset)} from "${preset}";`
-      ),
+    ...presetImports
+      .toSorted((left, right) =>
+        compareImportSources(left.source, right.source)
+      )
+      .map(({ text }) => text),
   ]
     .filter(Boolean)
     .join("\n");
@@ -1943,7 +2182,12 @@ const generateWorkspaceConfigContent = (
   const extendsEntries = [
     rootConfigIdentifier,
     ...presets.map(getOxlintConfigIdentifier),
+    ...(playwrightFiles ? [playwrightIdentifier] : []),
   ];
+
+  const playwrightStatement = playwrightFiles
+    ? `${renderScopedPlaywright(playwrightIdentifier, playwrightFiles)}\n\n`
+    : "";
 
   const singleLineExtends = `  extends: [${extendsEntries.join(", ")}],`;
 
@@ -1960,7 +2204,7 @@ const generateWorkspaceConfigContent = (
 
 import ${rootConfigIdentifier} from "${rootConfigImport}";
 
-// Oxlint lints each file with its nearest config alone, so this extends the
+${playwrightStatement}// Oxlint lints each file with its nearest config alone, so this extends the
 // root config and repeats the properties that extends doesn't carry over.
 export default defineConfig({
 ${inherit("env")}${extendsBlock}
@@ -2149,6 +2393,43 @@ const NESTED_CONFIG_IGNORES = [
   "**/.next/**",
 ];
 
+/**
+ * The Playwright tests in `dir`, from its playwright.config files, for the
+ * config at `configName` to scope the Playwright JS-plugin preset to. Without
+ * them it extends the preset's default export, whose glob is what Playwright
+ * matches when a project has no config. A config that can't be read could
+ * keep its tests anywhere, though, so that case is reported.
+ */
+const readPlaywrightTests = async (
+  dir: string,
+  configName: string
+): Promise<PlaywrightTestFiles> => {
+  const found = await findPlaywrightTestFiles(dir);
+
+  if (found.kind === "unreadable") {
+    const config = dir === "." ? found.config : `${dir}/${found.config}`;
+
+    log.warn(
+      `Couldn't tell from ${config} which files are Playwright tests, so ${configName} runs Playwright's rules on every .test and .spec file, other test runners' included. To limit them to your Playwright tests, extend \`${SCOPE_PLAYWRIGHT}({ files: [...] })\` from "${playwrightJsPluginsPath}" in place of its default export.`
+    );
+  }
+
+  return found;
+};
+
+/**
+ * The files to scope the Playwright JS-plugin preset to in the config at
+ * `configName`, or null to extend its default export.
+ */
+export const findOxlintPlaywrightFiles = async (
+  dir: string,
+  configName: string
+): Promise<string[] | null> => {
+  const found = await readPlaywrightTests(dir, configName);
+
+  return found.kind === "found" ? found.files : null;
+};
+
 export const oxlint = {
   create: async (opts?: OxlintOptions) => {
     const extendsList = [getOxlintConfigPath("core")];
@@ -2161,14 +2442,22 @@ export const oxlint = {
       }
     }
 
+    const { target } = resolveOxlintConfigPath();
+
+    const playwrightFiles = opts?.jsPlugins?.includes(playwrightPlugin)
+      ? await findOxlintPlaywrightFiles(".", fileName(target))
+      : null;
+
     return await writeProjectFile(
-      resolveOxlintConfigPath().target,
+      target,
       generateConfigContent(
         extendsList,
         opts?.jsPlugins,
         emptyExtras(),
         opts?.typeAware,
-        opts?.bun
+        opts?.bun,
+        undefined,
+        playwrightFiles
       )
     );
   },
@@ -2210,13 +2499,29 @@ export const oxlint = {
     const type = (readWorkspacePackageJson(dir) ?? readPackageJsonSync())?.type;
     const configPath = `${dir}/oxlint.config.${type === "module" ? "ts" : "mts"}`;
 
+    // Oxlint matches the root's Playwright patterns from the folder of the
+    // config that lints a file, which for this workspace's files is this
+    // one, so a root that loads the Playwright preset has the workspace
+    // scope it to its own tests. A workspace with no Playwright config has
+    // none; one whose config can't be read takes the whole preset.
+    const playwrightTests = findLoadedJsPlugins(rootContents).includes(
+      playwrightPlugin
+    )
+      ? await readPlaywrightTests(dir, configPath)
+      : null;
+
+    if (playwrightTests?.kind === "unreadable") {
+      presets.push(playwrightJsPluginsPath);
+    }
+
     await writeProjectFile(
       `./${configPath}`,
       generateWorkspaceConfigContent(
         `${pathToRoot(dir)}/${fileName(rootConfigPath)}`,
         presets,
         readInheritedProperties(rootContents),
-        bun
+        bun,
+        playwrightTests?.kind === "found" ? playwrightTests.files : null
       )
     );
 
@@ -2344,6 +2649,17 @@ export const oxlint = {
       );
     }
 
+    // A Playwright preset the config already scopes stays as written; one
+    // it extends whole is scoped now, if playwright.config can be read.
+    const scopesPlaywright =
+      bindings.presets.includes(playwrightJsPluginsPath) &&
+      existing.extras.scopedPlaywright === null &&
+      !existing.extras.reservedIdentifiers.has(SCOPE_PLAYWRIGHT);
+
+    const playwrightFiles = scopesPlaywright
+      ? await findOxlintPlaywrightFiles(".", configFile)
+      : null;
+
     await writeProjectFile(
       paths.target,
       generateConfigContent(
@@ -2352,7 +2668,8 @@ export const oxlint = {
         existing.extras,
         addTypeAware,
         opts?.bun,
-        bindings
+        bindings,
+        playwrightFiles
       )
     );
 

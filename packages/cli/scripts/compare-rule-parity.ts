@@ -143,19 +143,43 @@ const getNativeOxlintRules = (): Set<string> => {
   return rules;
 };
 
+interface OxlintPreset {
+  overrides?: { files: string[]; rules?: Record<string, OxlintRuleEntry> }[];
+  rules?: Record<string, OxlintRuleEntry>;
+}
+
+// The rules the presets set at the top level, plus, for a surface that reads
+// them, the ones their overrides set for its file.
 const loadOxlintRules = async (
-  names: string[]
+  names: string[],
+  overridesFor: string | null
 ): Promise<Record<string, OxlintRuleEntry>> => {
   const mods = await Promise.all(
     names.map(
-      (name) => import(path.join(here, `../config/oxlint/${name}/index.mjs`))
+      (name) =>
+        // SAFETY: every oxlint preset's default export is an oxlint config.
+        import(
+          path.join(here, `../config/oxlint/${name}/index.mjs`)
+        ) as Promise<{
+          default: OxlintPreset;
+        }>
     )
   );
 
   const merged: Record<string, OxlintRuleEntry> = {};
 
-  for (const mod of mods) {
-    Object.assign(merged, mod.default.rules ?? {});
+  const appliesToFile = (files: string[]): boolean =>
+    overridesFor !== null &&
+    files.some((pattern) => new Bun.Glob(pattern).match(overridesFor));
+
+  for (const { default: preset } of mods) {
+    Object.assign(merged, preset.rules ?? {});
+
+    for (const override of preset.overrides ?? []) {
+      if (appliesToFile(override.files)) {
+        Object.assign(merged, override.rules ?? {});
+      }
+    }
   }
 
   return merged;
@@ -205,6 +229,10 @@ interface Surface {
   file: string;
   name: string;
   oxlintConfigs: string[];
+  // Compare only the rules with these prefixes, read from the Oxlint
+  // presets' overrides for the file too. For a plugin whose preset scopes its
+  // rules to some files, so core's settings for those files stay out of it.
+  only?: string[];
 }
 
 // The github/sonarjs/react-doctor rules live in the opt-in `js-plugins` oxlint
@@ -249,15 +277,22 @@ const surfaces: Surface[] = [
     name: "gdp (TypeScript)",
     oxlintConfigs: ["core", "js-plugins", "gdp"],
   },
+  {
+    eslintConfigs: ["core", "playwright"],
+    file: "e2e/home.spec.ts",
+    name: "playwright (spec file)",
+    only: ["playwright/"],
+    oxlintConfigs: ["core", "playwright", "playwright/js-plugins"],
+  },
 ];
 
 const nativeRules = getNativeOxlintRules();
 
-// ESLint plugins the js-plugins preset bridges into oxlint. Every rule they
+// ESLint plugins the JS plugin presets bridge into oxlint. Every rule they
 // have can run there, so a rule ESLint enables and oxlint doesn't list is a
 // gap in the preset, not a missing implementation. The exception is a rule
 // that needs type information, which the bridge doesn't provide.
-const bridgedPrefixes = ["github/", "sonarjs/", "react-doctor/"];
+const bridgedPrefixes = ["github/", "playwright/", "sonarjs/", "react-doctor/"];
 
 // Neither preset turns on every React Doctor rule, so its lists are compared
 // in both directions: a rule one linter lists and the other doesn't is drift.
@@ -285,12 +320,18 @@ const surfaceData = await Promise.all(
       surface.eslintConfigs,
       surface.file
     ),
-    oxlintRules: await loadOxlintRules(surface.oxlintConfigs),
+    oxlintRules: await loadOxlintRules(
+      surface.oxlintConfigs,
+      surface.only ? surface.file : null
+    ),
     surface,
   }))
 );
 
 for (const { eslintRules, oxlintRules, surface } of surfaceData) {
+  const compared = (name: string): boolean =>
+    surface.only?.some((prefix) => name.startsWith(prefix)) ?? true;
+
   // Effective ESLint state keyed by oxlint-normalized name. A rule counts
   // as enabled if the base rule or any prefixed twin (@typescript-eslint,
   // react-hooks, ...) is enabled — mirroring how oxlint applies base rules
@@ -299,6 +340,11 @@ for (const { eslintRules, oxlintRules, surface } of surfaceData) {
 
   for (const [name, entry] of Object.entries(eslintRules)) {
     const key = toOxlintName(name);
+
+    if (!compared(key)) {
+      continue;
+    }
+
     const enabled = entry[0] > 0;
     const options = JSON.stringify(entry.slice(1));
     const existing = eslintState.get(key);
@@ -316,6 +362,10 @@ for (const { eslintRules, oxlintRules, surface } of surfaceData) {
   const oxlintState = new Map<string, { enabled: boolean; options: string }>();
 
   for (const [name, entry] of Object.entries(oxlintRules)) {
+    if (!compared(name)) {
+      continue;
+    }
+
     const enabled = severityOf(entry) !== "off";
     const existing = oxlintState.get(name);
 

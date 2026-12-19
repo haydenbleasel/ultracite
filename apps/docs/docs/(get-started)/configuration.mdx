@@ -324,6 +324,8 @@ export default [
 
 `basePath` is the folder the patterns start from. Keep it as `import.meta.dirname`: a workspace config that spreads this one into its own then still applies Playwright's rules to the same files.
 
+On Oxlint, Playwright's rules come from an opt-in preset, which init scopes the same way. See [Playwright rules](/docs/presets#playwright-rules).
+
 ### Sorting Object Keys
 
 Ultracite doesn't sort object keys. The sorting rules fix what they find, so `ultracite fix` would reorder every object, and key order can change what code does: the bytes `JSON.stringify` writes, the order a loop visits keys, which entry of an `exports` map wins, and what TypeScript infers for an options object. [The research post](/research/sort-keys) has the cases we measured.

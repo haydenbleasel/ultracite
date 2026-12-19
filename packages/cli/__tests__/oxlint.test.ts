@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
+import nodePath from "node:path";
 
 import { format } from "oxfmt";
 
@@ -3396,5 +3397,327 @@ export default defineConfig({
 
     const [[, updated]] = project.writeFile.mock.calls;
     expect(updated).toBe(content);
+  });
+});
+
+const mockPlaywrightConfigs = (configs: string[]) => {
+  const glob = mock((_patterns: string[], _options: { cwd: string }) =>
+    Promise.resolve(configs)
+  );
+
+  mock.module("fast-glob", () => ({ default: glob }));
+
+  return glob;
+};
+
+const restoreFastGlob = () => {
+  // The preload's mock: no files.
+  mock.module("fast-glob", () => ({
+    default: Object.assign(
+      mock(() => Promise.resolve([])),
+      { sync: mock(() => []) }
+    ),
+  }));
+};
+
+const PLAYWRIGHT_CONFIG = nodePath.join(".", "playwright.config.ts");
+
+const E2E_PLAYWRIGHT_CONFIG = `import { defineConfig } from "@playwright/test";
+
+export default defineConfig({ testDir: "./e2e" });
+`;
+
+const SCOPED_PLAYWRIGHT_CONFIG = `import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+import playwright from "ultracite/oxlint/playwright";
+import { scopePlaywright } from "ultracite/oxlint/playwright/js-plugins";
+
+const playwrightJsPlugins = scopePlaywright({
+  files: ["e2e/**/*.{test,spec}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"],
+});
+
+export default defineConfig({
+  env: core.env,
+  extends: [core, playwright, playwrightJsPlugins],
+  ignorePatterns: core.ignorePatterns,
+  jsPlugins: playwrightJsPlugins.jsPlugins,
+});
+`;
+
+describe("oxlint scopes the Playwright JS-plugin preset", () => {
+  afterEach(restoreFastGlob);
+
+  test("scopes it to the files playwright.config tests", async () => {
+    const project = mockProject({ [PLAYWRIGHT_CONFIG]: E2E_PLAYWRIGHT_CONFIG });
+
+    mockPlaywrightConfigs(["playwright.config.ts"]);
+
+    await oxlint.create({
+      frameworks: ["playwright"],
+      jsPlugins: ["eslint-plugin-playwright"],
+    });
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toBe(SCOPED_PLAYWRIGHT_CONFIG);
+    expect(project.warn).not.toHaveBeenCalled();
+    expect(await formatConfig(content)).toBe(content);
+  });
+
+  test("writes each pattern on a line of its own once they don't fit on one", async () => {
+    const project = mockProject({
+      [PLAYWRIGHT_CONFIG]: `export default {
+  projects: [
+    { name: "web", testDir: "./apps/web/e2e" },
+    { name: "docs", testDir: "./apps/docs/e2e" },
+  ],
+};
+`,
+    });
+
+    mockPlaywrightConfigs(["playwright.config.ts"]);
+
+    await oxlint.create({ jsPlugins: ["eslint-plugin-playwright"] });
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toContain(`const playwrightJsPlugins = scopePlaywright({
+  files: [
+    "apps/web/e2e/**/*.{test,spec}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}",
+    "apps/docs/e2e/**/*.{test,spec}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}",
+  ],
+});`);
+    expect(await formatConfig(content)).toBe(content);
+  });
+
+  test("extends the whole preset when the project has no Playwright config", async () => {
+    const project = mockProject({});
+
+    await oxlint.create({ jsPlugins: ["eslint-plugin-playwright"] });
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toContain(
+      'import playwrightJsPlugins from "ultracite/oxlint/playwright/js-plugins";'
+    );
+    expect(content).toContain("extends: [core, playwrightJsPlugins],");
+    expect(content).toContain("jsPlugins: playwrightJsPlugins.jsPlugins,");
+    expect(content).not.toContain("scopePlaywright");
+    expect(project.warn).not.toHaveBeenCalled();
+  });
+
+  test("extends the whole preset and says so for a config it can't read", async () => {
+    const project = mockProject({
+      [PLAYWRIGHT_CONFIG]: `import path from "node:path";
+
+export default { testDir: path.join(import.meta.dirname, "e2e") };
+`,
+    });
+
+    mockPlaywrightConfigs(["playwright.config.ts"]);
+
+    await oxlint.create({ jsPlugins: ["eslint-plugin-playwright"] });
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toContain("extends: [core, playwrightJsPlugins],");
+    expect(content).not.toContain("scopePlaywright");
+    expect(project.warn).toHaveBeenCalledWith(
+      expect.stringContaining(
+        "Couldn't tell from playwright.config.ts which files are Playwright tests, so oxlint.config.mts runs Playwright's rules on every .test and .spec file"
+      )
+    );
+  });
+
+  test("doesn't read playwright.config without the Playwright plugin", async () => {
+    mockProject({});
+    const glob = mockPlaywrightConfigs(["playwright.config.ts"]);
+
+    await oxlint.create({ frameworks: ["playwright"] });
+
+    expect(glob).not.toHaveBeenCalled();
+  });
+
+  test("keeps a scoped preset as written when init runs again", async () => {
+    const config = SCOPED_PLAYWRIGHT_CONFIG.replace(
+      "e2e/**/*.{test,spec}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}",
+      "tests/e2e/**/*.spec.ts"
+    );
+
+    const project = mockProject({ "./oxlint.config.ts": config });
+    const glob = mockPlaywrightConfigs(["playwright.config.ts"]);
+
+    await oxlint.update({ frameworks: ["vitest"] });
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toBe(
+      config
+        .replace(
+          'import { scopePlaywright } from "ultracite/oxlint/playwright/js-plugins";',
+          'import { scopePlaywright } from "ultracite/oxlint/playwright/js-plugins";\nimport vitest from "ultracite/oxlint/vitest";'
+        )
+        .replace(
+          "extends: [core, playwright, playwrightJsPlugins]",
+          "extends: [core, vitest, playwright, playwrightJsPlugins]"
+        )
+    );
+    expect(glob).not.toHaveBeenCalled();
+  });
+
+  test("scopes a preset the config extends whole when init runs again", async () => {
+    const project = mockProject({
+      "./oxlint.config.ts": `import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+import playwright from "ultracite/oxlint/playwright";
+import playwrightJsPlugins from "ultracite/oxlint/playwright/js-plugins";
+
+export default defineConfig({
+  env: core.env,
+  extends: [core, playwright, playwrightJsPlugins],
+  ignorePatterns: core.ignorePatterns,
+  jsPlugins: playwrightJsPlugins.jsPlugins,
+});
+`,
+      [PLAYWRIGHT_CONFIG]: E2E_PLAYWRIGHT_CONFIG,
+    });
+
+    mockPlaywrightConfigs(["playwright.config.ts"]);
+
+    await oxlint.update();
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toBe(SCOPED_PLAYWRIGHT_CONFIG);
+  });
+
+  test("keeps a scoped preset the config doesn't extend as the project's own", async () => {
+    const config = `import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+import { scopePlaywright } from "ultracite/oxlint/playwright/js-plugins";
+
+const e2e = scopePlaywright({ files: ["e2e/**/*.spec.ts"] });
+
+export default defineConfig({
+  env: core.env,
+  extends: [core],
+  ignorePatterns: core.ignorePatterns,
+  overrides: e2e.overrides,
+});
+`;
+
+    const project = mockProject({ "./oxlint.config.ts": config });
+
+    await oxlint.update();
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toBe(config);
+  });
+
+  test("scopes a workspace's preset to its own tests", async () => {
+    const created = mockProject({
+      [PLAYWRIGHT_CONFIG]: E2E_PLAYWRIGHT_CONFIG,
+    });
+
+    mockPlaywrightConfigs(["playwright.config.ts"]);
+
+    await oxlint.create({
+      frameworks: ["playwright"],
+      jsPlugins: ["eslint-plugin-playwright"],
+    });
+
+    const [[rootPath, rootContent]] = created.writeFile.mock.calls;
+
+    const project = mockProject({
+      [rootPath]: rootContent,
+      [nodePath.join("apps/web", "playwright.config.ts")]:
+        'export default { testDir: "tests", testMatch: "**/*.e2e.ts" };\n',
+    });
+
+    const glob = mockPlaywrightConfigs(["playwright.config.ts"]);
+
+    await oxlint.createWorkspace({ dir: "apps/web", frameworks: ["react"] });
+
+    expect(glob.mock.calls[0]?.[1]).toMatchObject({ cwd: "apps/web" });
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toContain(
+      'import { scopePlaywright } from "ultracite/oxlint/playwright/js-plugins";'
+    );
+    expect(content).toContain(
+      'const playwrightJsPlugins = scopePlaywright({ files: ["tests/**/*.e2e.ts"] });'
+    );
+    expect(content).toContain("extends: [root, react, playwrightJsPlugins],");
+    expect(await formatConfig(content)).toBe(content);
+  });
+
+  test("leaves the preset out of a workspace with no Playwright config", async () => {
+    const project = mockProject({
+      "./oxlint.config.ts": SCOPED_PLAYWRIGHT_CONFIG,
+    });
+
+    const glob = mockPlaywrightConfigs([]);
+
+    await oxlint.createWorkspace({ dir: "apps/web", frameworks: ["react"] });
+
+    expect(glob).toHaveBeenCalled();
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).not.toContain("playwright");
+  });
+
+  test("extends the whole preset in a workspace whose config it can't read", async () => {
+    const project = mockProject({
+      "./oxlint.config.ts": SCOPED_PLAYWRIGHT_CONFIG,
+      [nodePath.join("apps/web", "playwright.config.ts")]:
+        "export default makeConfig();\n",
+    });
+
+    mockPlaywrightConfigs(["playwright.config.ts"]);
+
+    await oxlint.createWorkspace({ dir: "apps/web", frameworks: ["react"] });
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toContain(
+      'import playwrightJsPlugins from "ultracite/oxlint/playwright/js-plugins";'
+    );
+    expect(content).toContain("extends: [root, react, playwrightJsPlugins],");
+    expect(project.warn).toHaveBeenCalledWith(
+      expect.stringContaining(
+        "Couldn't tell from apps/web/playwright.config.ts which files are Playwright tests"
+      )
+    );
+  });
+
+  test("doesn't scope a workspace whose root doesn't load the plugin", async () => {
+    mockProject({
+      "./oxlint.config.ts": `import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+import playwright from "ultracite/oxlint/playwright";
+
+export default defineConfig({
+  env: core.env,
+  extends: [core, playwright],
+  ignorePatterns: core.ignorePatterns,
+});
+`,
+    });
+
+    const glob = mockPlaywrightConfigs(["playwright.config.ts"]);
+
+    await oxlint.createWorkspace({
+      dir: "apps/web",
+      frameworks: ["playwright"],
+    });
+
+    expect(glob).not.toHaveBeenCalled();
+  });
+
+  test("counts the plugin as loaded, scoped or whole", () => {
+    expect(findLoadedJsPlugins(SCOPED_PLAYWRIGHT_CONFIG)).toEqual([
+      "eslint-plugin-playwright",
+    ]);
+    expect(
+      findLoadedJsPlugins(`import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+import playwrightJsPlugins from "ultracite/oxlint/playwright/js-plugins";
+
+export default defineConfig({ extends: [core, playwrightJsPlugins] });
+`)
+    ).toEqual(["eslint-plugin-playwright"]);
   });
 });

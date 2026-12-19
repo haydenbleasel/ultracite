@@ -659,6 +659,11 @@ describe("initialize", () => {
             label: "eslint-plugin-jsdoc",
             value: "eslint-plugin-jsdoc",
           },
+          {
+            hint: "Playwright's rules, on your Playwright tests",
+            label: "eslint-plugin-playwright",
+            value: "eslint-plugin-playwright",
+          },
           { label: "eslint-plugin-sonarjs", value: "eslint-plugin-sonarjs" },
           {
             hint: "validate TSDoc syntax in TypeScript comments",

@@ -405,6 +405,56 @@ export default () => ({ lint: { extends: [core] }, fmt });
     expect(mergeVitePlusConfig(source, {}, {})).toBeNull();
   });
 
+  test("scopes the Playwright preset to the tests init read, and keeps it on a rerun", () => {
+    const merged = mergeVitePlusConfig(
+      `import { defineConfig } from "vite-plus";
+
+export default defineConfig({});
+`,
+      {
+        frameworks: ["playwright"],
+        jsPlugins: ["eslint-plugin-playwright"],
+        playwrightFiles: ["e2e/**/*.spec.ts"],
+      },
+      {}
+    );
+
+    if (!merged) {
+      throw new Error("expected a config with the Playwright preset");
+    }
+
+    expect(merged).toContain(
+      'import { scopePlaywright } from "ultracite/oxlint/playwright/js-plugins";'
+    );
+    expect(merged).toContain(
+      'const playwrightJsPlugins = scopePlaywright({ files: ["e2e/**/*.spec.ts"] });'
+    );
+    expect(merged).toContain(
+      "extends: [core, playwright, playwrightJsPlugins]"
+    );
+
+    // A rerun reads no tests of its own, and keeps the scope as written.
+    const edited = merged.replace("e2e/**/*.spec.ts", "tests/**/*.e2e.ts");
+
+    expect(
+      mergeVitePlusConfig(edited, { frameworks: ["playwright"] }, {})
+    ).toBe(edited);
+  });
+
+  test("extends the whole Playwright preset without the tests", () => {
+    const merged = mergeVitePlusConfig(
+      "export default {};",
+      { jsPlugins: ["eslint-plugin-playwright"] },
+      {}
+    );
+
+    expect(merged).toContain(
+      'import playwrightJsPlugins from "ultracite/oxlint/playwright/js-plugins";'
+    );
+    expect(merged).toContain("extends: [core, playwrightJsPlugins]");
+    expect(merged).not.toContain("scopePlaywright");
+  });
+
   test.each([
     "export default defineConfig(() => ({ lint: {} }));",
     "export default { ...shared, lint: {} };",
