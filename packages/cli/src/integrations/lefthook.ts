@@ -710,6 +710,10 @@ const addUltraciteJob = (
   return { changed: true };
 };
 
+const prepareScript = (existing: string | undefined) => ({
+  prepare: chainScript(existing, "lefthook install", /\blefthook\s+install\b/u),
+});
+
 export const lefthook = {
   // The config file update edits (or create writes), for messages.
   configPath: () => (findConfigPath() ?? defaultPath).slice(2),
@@ -718,6 +722,7 @@ export const lefthook = {
     await writeProjectFile(defaultPath, config);
   },
   exists: () => findConfigPath() !== undefined,
+  prepareScript,
   install: async (packageManager: PackageManager) => {
     await addDevDependency("lefthook", {
       corepack: false,
@@ -729,13 +734,7 @@ export const lefthook = {
     // already has (e.g. `svelte-kit sync`, or husky's).
     const packageJson = await readPackageJson();
     await updatePackageJson({
-      scripts: {
-        prepare: chainScript(
-          packageJson?.scripts?.prepare,
-          "lefthook install",
-          /\blefthook\s+install\b/u
-        ),
-      },
+      scripts: prepareScript(packageJson?.scripts?.prepare),
     });
 
     // Run the lefthook just installed, split so spawn gets a real binary and

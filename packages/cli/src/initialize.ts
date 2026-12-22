@@ -76,6 +76,7 @@ import { tsconfig } from "./tsconfig";
 import type { TsConfigUpdate } from "./tsconfig";
 import {
   addEslintPeerOverrides,
+  removeEslintPeerOverrides,
   biomeConfigNames,
   detectFrameworks,
   eslintConfigNames,
@@ -420,6 +421,10 @@ const prunePackageJsonForLinter = async (linter: Linter): Promise<boolean> => {
         manifest.devDependencies = Object.fromEntries(kept);
         changed = true;
       }
+    }
+
+    if (linter !== "eslint" && removeEslintPeerOverrides(manifest)) {
+      changed = true;
     }
 
     // Moving off ESLint + Prettier + Stylelint drops their package.json
@@ -1140,6 +1145,16 @@ export const upsertOxfmtConfig = async (
   }
 };
 
+// The devDependency --skip-install adds for a Git hook tool: none when the
+// project already has the tool, so its version stays as it is.
+const missingHookTool = (
+  manifest: Awaited<ReturnType<typeof readPackageJson>>,
+  name: string
+): Record<string, string> | undefined =>
+  (manifest?.devDependencies?.[name] ?? manifest?.dependencies?.[name])
+    ? undefined
+    : { [name]: "latest" };
+
 export const initializePrecommitHook = async (
   packageManager: PackageManager,
   install = true,
@@ -1160,7 +1175,7 @@ export const initializePrecommitHook = async (
     // sync`), as husky.install does.
     const existingPackageJson = await readPackageJson();
     await updatePackageJson({
-      devDependencies: { husky: "latest" },
+      devDependencies: missingHookTool(existingPackageJson, "husky"),
       scripts: {
         prepare: chainScript(
           existingPackageJson?.scripts?.prepare,
@@ -1215,11 +1230,15 @@ export const initializeLefthook = async (
   }
 
   // installing the tool is a required side effect that must run before the config exists()/update guard below
-  await (install
-    ? lefthook.install(packageManager)
-    : updatePackageJson({
-        devDependencies: { lefthook: "latest" },
-      }));
+  if (install) {
+    await lefthook.install(packageManager);
+  } else {
+    const existingPackageJson = await readPackageJson();
+    await updatePackageJson({
+      devDependencies: missingHookTool(existingPackageJson, "lefthook"),
+      scripts: lefthook.prepareScript(existingPackageJson?.scripts?.prepare),
+    });
+  }
 
   // Whichever lefthook config file name the project uses (lefthook.yml,
   // .lefthook.yaml, ...), or lefthook.yml when there is none yet.
@@ -1269,7 +1288,10 @@ export const initializeLintStaged = async (
   await (install
     ? lintStaged.install(packageManager)
     : updatePackageJson({
-        devDependencies: { "lint-staged": "latest" },
+        devDependencies: missingHookTool(
+          await readPackageJson(),
+          "lint-staged"
+        ),
       }));
 
   if (await lintStaged.exists()) {

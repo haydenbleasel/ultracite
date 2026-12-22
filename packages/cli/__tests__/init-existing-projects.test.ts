@@ -50,6 +50,49 @@ describe("init on a project with a setup of its own", () => {
     fs.rmSync(project, { force: true, recursive: true });
   });
 
+  test("drops the $eslint overrides with eslint, and keeps the project's own", () => {
+    write(
+      "package.json",
+      JSON.stringify({
+        devDependencies: { eslint: "^10.0.0" },
+        overrides: {
+          "eslint-plugin-jsx-a11y": { eslint: "$eslint" },
+          "eslint-plugin-react": { ".": "7.37.5", eslint: "$eslint" },
+          lodash: "4.17.21",
+        },
+      })
+    );
+    init("--linter", "biome");
+
+    expect(JSON.parse(read("package.json")).overrides).toEqual({
+      "eslint-plugin-react": "7.37.5",
+      lodash: "4.17.21",
+    });
+  });
+
+  test("keeps the versions of hook tools the project already has", () => {
+    write(
+      "package.json",
+      JSON.stringify({
+        devDependencies: { husky: "^8.0.3", "lint-staged": "^15.2.0" },
+      })
+    );
+    init("--linter", "oxlint", "--integrations", "husky", "lint-staged");
+
+    expect(JSON.parse(read("package.json")).devDependencies).toMatchObject({
+      husky: "^8.0.3",
+      "lint-staged": "^15.2.0",
+    });
+  });
+
+  test("adds lefthook's prepare script without an install", () => {
+    init("--linter", "oxlint", "--integrations", "lefthook");
+
+    const manifest = JSON.parse(read("package.json"));
+    expect(manifest.devDependencies.lefthook).toBe("latest");
+    expect(manifest.scripts.prepare).toBe("lefthook install");
+  });
+
   test("carries a Prettier config's options into the .mjs file", () => {
     write(
       "prettier.config.js",
@@ -140,6 +183,18 @@ describe("init on a project with a setup of its own", () => {
 
     expect(read("tsconfig.json")).not.toContain("strictNullChecks");
     expect(read("biome.jsonc")).toContain('"jsxRuntime": "reactClassic"');
+  });
+
+  test("merges into a lint-staged config written as a flow mapping", () => {
+    write(".lintstagedrc", '{ "*.md": markdownlint --fix }\n');
+    init("--linter", "oxlint", "--integrations", "lint-staged");
+
+    const content = read(".lintstagedrc");
+    expect(Bun.YAML.parse(content)).toHaveProperty(
+      ["*.md"],
+      "markdownlint --fix"
+    );
+    expect(content).toContain("ultracite fix");
   });
 
   test("writes biome and ESLint configs the way their formatters do", () => {

@@ -376,7 +376,15 @@ const updateYamlConfig = async (
   packageManager: PackageManagerName,
   key?: string
 ): Promise<void> => {
-  const doc = YAML.parseDocument(quoteGlobKeys(content));
+  // Valid YAML is read as it is: in a flow mapping (`{ "*.js": eslint }`),
+  // the brace isn't part of a glob.
+  const written = YAML.parseDocument(content);
+
+  const doc =
+    written.errors.length > 0
+      ? YAML.parseDocument(quoteGlobKeys(content))
+      : written;
+
   const root = key ? doc.get(key, true) : doc.contents;
 
   // An unparseable file, or one that isn't a mapping of globs to tasks, is

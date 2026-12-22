@@ -345,6 +345,60 @@ export const addEslintPeerOverrides = async (
 };
 
 /**
+ * Remove the overrides that point at a project's own ESLint (`"$eslint"`) once
+ * it no longer has one. npm crashes on a reference to a package the project
+ * doesn't depend on. Returns whether anything changed.
+ */
+export const removeEslintPeerOverrides = (packageJson: JsonObject): boolean => {
+  const dependsOnEslint = [
+    packageJson.dependencies,
+    packageJson.devDependencies,
+    packageJson.optionalDependencies,
+    packageJson.peerDependencies,
+  ].some(
+    (dependencies) => isJsonObject(dependencies) && "eslint" in dependencies
+  );
+
+  if (dependsOnEslint || !isJsonObject(packageJson.overrides)) {
+    return false;
+  }
+
+  const overrides: JsonObject = {};
+  let changed = false;
+
+  for (const [name, value] of Object.entries(packageJson.overrides)) {
+    if (!isJsonObject(value) || value.eslint !== ESLINT_PEER_OVERRIDE) {
+      overrides[name] = value;
+      continue;
+    }
+
+    changed = true;
+
+    const { eslint: _eslint, ...rest } = value;
+    const keys = Object.keys(rest);
+
+    // withEslintPeer moved a version override under ".".
+    if (keys.length === 1 && rest["."] !== undefined) {
+      overrides[name] = rest["."];
+    } else if (keys.length > 0) {
+      overrides[name] = rest;
+    }
+  }
+
+  if (!changed) {
+    return false;
+  }
+
+  if (Object.keys(overrides).length > 0) {
+    packageJson.overrides = overrides;
+  } else {
+    delete packageJson.overrides;
+  }
+
+  return true;
+};
+
+/**
  * The config writers generate ESM modules. Writing one into a JSON/YAML/TOML
  * rc file or a CommonJS module corrupts the config, so updates must check the
  * target can actually hold ESM before overwriting it in place.
