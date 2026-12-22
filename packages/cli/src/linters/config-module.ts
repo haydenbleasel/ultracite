@@ -69,6 +69,8 @@ export interface ConfigEntry {
   names: string[];
   // The names it takes its value from (see valueSources).
   sources: string[];
+  // The function an entry spreads the result of (`...scopePlaywright({})`).
+  spreadCallee: string | null;
   spreadOf: string | null;
   text: string;
   value: ASTNode | null;
@@ -83,6 +85,11 @@ interface EntryList {
 export interface ConfigModule {
   object: ConfigObject | null;
   exportStart: number;
+  // The comments above the export, and what a `satisfies` or `as` adds to the
+  // config (`valueSuffix`) and to the call it's passed to (`callSuffix`).
+  exportLeading: string;
+  callSuffix: string;
+  valueSuffix: string;
   // The comments above the first import, with the space after them.
   header: string;
   callee: string | null;
@@ -556,6 +563,12 @@ const readEntry = (
     key: propertyKey(node),
     names: readNames(node),
     sources: valueSources(node),
+    spreadCallee:
+      node.type === "SpreadElement" &&
+      node.argument.type === "CallExpression" &&
+      node.argument.callee.type === "Identifier"
+        ? node.argument.callee.name
+        : null,
     spreadOf:
       node.type === "SpreadElement" && node.argument.type === "Identifier"
         ? node.argument.name
@@ -614,8 +627,29 @@ const readContainer = (source: string, container: ContainerNode): EntryList => {
 
 type ConfigExport = Pick<
   ConfigModule,
-  "callee" | "container" | "danglingComments" | "entries" | "object"
+  | "callee"
+  | "callSuffix"
+  | "container"
+  | "danglingComments"
+  | "entries"
+  | "object"
+  | "valueSuffix"
 >;
+
+// The ` satisfies Config` or ` as Config` after an expression, as written.
+const typeSuffix = (source: string, node: ASTNode): string => {
+  if (node.type === "ParenthesizedExpression") {
+    return typeSuffix(source, node.expression);
+  }
+
+  if (node.type !== "TSSatisfiesExpression" && node.type !== "TSAsExpression") {
+    return "";
+  }
+
+  const operator = node.type === "TSAsExpression" ? "as" : "satisfies";
+
+  return `${typeSuffix(source, node.expression)} ${operator} ${textOf(source, node.typeAnnotation)}`;
+};
 
 const returnedExpression = (node: ASTNode): ASTNode => {
   if (
@@ -650,6 +684,8 @@ const readConfigExport = (
   if (node.type === "ObjectExpression" || node.type === "ArrayExpression") {
     return {
       callee: null,
+      callSuffix: "",
+      valueSuffix: typeSuffix(source, declaration),
       object: node.type === "ObjectExpression" ? node : null,
       container: node.type === "ObjectExpression" ? "object" : "array",
       ...readContainer(source, node),
@@ -676,6 +712,8 @@ const readConfigExport = (
   ) {
     return {
       callee,
+      callSuffix: typeSuffix(source, declaration),
+      valueSuffix: onlyArgument ? typeSuffix(source, onlyArgument) : "",
       object: argument.type === "ObjectExpression" ? argument : null,
       container: argument.type === "ObjectExpression" ? "object" : "array",
       ...readContainer(source, argument),
@@ -684,6 +722,8 @@ const readConfigExport = (
 
   return {
     callee,
+    callSuffix: typeSuffix(source, declaration),
+    valueSuffix: "",
     object: null,
     container: "arguments",
     ...readEntries(source, node.arguments, startLine(node)),
@@ -1020,6 +1060,7 @@ export const parseConfigModule = (
   const statements: ModuleStatement[] = [];
   let configExport: ConfigExport | null = null;
   let exportStart = 0;
+  let exportLeading = "";
   let afterLine = 0;
 
   for (const [index, node] of program.body.entries()) {
@@ -1030,6 +1071,7 @@ export const parseConfigModule = (
     } else if (node.type === "ExportDefaultDeclaration") {
       configExport = readConfigExport(source, node.declaration, readCallbacks);
       exportStart = node.start ?? 0;
+      exportLeading = source.slice(leadingStart(node, afterLine), exportStart);
     } else {
       statements.push(readStatement(source, node, afterLine, next));
     }
@@ -1046,11 +1088,37 @@ export const parseConfigModule = (
     module: {
       ...configExport,
       exportStart,
+      exportLeading,
       header: readHeader(source, program.body[0]),
       imports,
       statements,
     },
   };
+};
+
+const DEFAULT_EXPORT_NAME_RE = /^export\s+default\s+(?<name>[\w$]+)\s*;?\s*$/mu;
+
+/**
+ * Whether a config init can't regenerate is still built on Ultracite's: one
+ * that imports a module starting with `source` and holds its export in a
+ * const, say. It's the project's own work, so it's left alone rather than
+ * replaced. One that only passes the import on has nothing to lose.
+ */
+export const buildsOnUltracite = (
+  contents: string,
+  source: string
+): boolean => {
+  const imports = (readModuleImports(contents) ?? []).filter(
+    (moduleImport) =>
+      !moduleImport.typeOnly && moduleImport.source.startsWith(source)
+  );
+
+  const exported = DEFAULT_EXPORT_NAME_RE.exec(contents)?.groups?.name;
+
+  return (
+    imports.length > 0 &&
+    !imports.some(({ defaultLocal }) => defaultLocal === exported)
+  );
 };
 
 export const objectExpression = (node: ASTNode | null): ConfigObject | null => {

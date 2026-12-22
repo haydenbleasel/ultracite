@@ -13,6 +13,7 @@ import {
   writeProjectFile,
 } from "../utils";
 import {
+  buildsOnUltracite,
   parseConfigModule,
   renderEntries,
   stringArrayValues,
@@ -64,15 +65,20 @@ interface PrettierOptions {
 // carried over into the regenerated file as written.
 interface PrettierExtras {
   callee: string | null;
+  callSuffix: string;
   danglingComments: string[];
   entries: RenderedEntry[];
+  exportLeading: string;
   imports: string[];
   // A plugins value init can't merge into (not a list of strings); kept as
   // written instead of the generated list.
   pluginsOverride: RenderedEntry | null;
   plugins: string[];
   statements: string[];
+  // Ultracite's spread, with any comments it has.
+  spread: RenderedEntry;
   ultraciteLocal: string;
+  valueSuffix: string;
 }
 
 // oxlint-disable-next-line complexity -- refactor when next touched: one conditional per plugin and option the generated Prettier config can include
@@ -111,7 +117,7 @@ const generatePrettierConfig = (
 
   const entries = renderEntries(
     [
-      { comment: null, text: `...${ultraciteLocal}` },
+      extras?.spread ?? { comment: null, text: `...${ultraciteLocal}` },
       extras?.pluginsOverride ?? {
         comment: null,
         text: `plugins: [${plugins.map((plugin) => `"${plugin}"`).join(", ")}]`,
@@ -121,11 +127,11 @@ const generatePrettierConfig = (
     extras?.danglingComments
   );
 
-  const config = `{\n${entries}\n}`;
+  const config = `{\n${entries}\n}${extras?.valueSuffix ?? ""}`;
 
   return `${imports}
 ${statements ? `\n${statements}\n` : ""}
-export default ${extras?.callee ? `${extras.callee}(${config})` : config};
+${extras?.exportLeading ?? ""}export default ${extras?.callee ? `${extras.callee}(${config})${extras.callSuffix}` : config};
 `;
 };
 
@@ -150,19 +156,24 @@ const readUltraciteConfig = (config: ConfigModule): PrettierExtras | null => {
 
   const extras: PrettierExtras = {
     callee: config.callee,
+    callSuffix: config.callSuffix,
     danglingComments: config.danglingComments,
     entries: [],
+    exportLeading: config.exportLeading,
     imports: config.imports
       .filter((moduleImport) => moduleImport !== ultraciteImport)
       .map((moduleImport) => moduleImport.text),
     plugins: [],
     pluginsOverride: null,
+    spread: { comment: null, text: `...${ultraciteLocal}` },
     statements: config.statements.map((statement) => statement.text),
     ultraciteLocal,
+    valueSuffix: config.valueSuffix,
   };
 
   for (const entry of config.entries) {
     if (entry.spreadOf === ultraciteLocal) {
+      extras.spread = { comment: entry.comment, text: entry.text };
       continue;
     }
 
@@ -242,6 +253,14 @@ export const prettier = {
 
     const existing =
       parsed.kind === "module" ? readUltraciteConfig(parsed.module) : null;
+
+    if (!existing && buildsOnUltracite(contents, ULTRACITE_PRETTIER)) {
+      log.warn(
+        `${fileName} uses Ultracite's Prettier config in a form init can't update, so it was left unchanged. Export the options as an object that spreads it (\`export default { ...ultracite, semi: false }\`) and re-run \`ultracite init\` to have init update it.`
+      );
+
+      return;
+    }
 
     // Only a config file that can hold the generated ESM module is updated in
     // place; JSON/YAML/TOML/CJS configs move to a module file instead, and

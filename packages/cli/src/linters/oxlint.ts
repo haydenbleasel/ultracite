@@ -24,6 +24,7 @@ import type { WorkspaceFrameworks } from "../workspace-frameworks";
 import { BUN_CONFIG_MODULE } from "./bun";
 import {
   arrayEntries,
+  buildsOnUltracite,
   identifierName,
   findConfigWrapper,
   parseConfigModule,
@@ -139,7 +140,7 @@ interface OxlintOptions {
 // Equivalent to passing --type-aware on every run, so `ultracite check` and
 // the editor extension run core's typed rules once oxlint-tsgolint is there.
 const typeAwareOptions = "{ typeAware: true }";
-const TYPE_AWARE_RE = /\btypeAware\s*:\s*true\b/u;
+const TYPE_AWARE_RE = /\btypeAware["']?\s*:\s*true\b/u;
 
 const oxlintJsPluginConfig = {
   "eslint-plugin-github": { name: "github" },
@@ -315,6 +316,7 @@ type OxlintProperty = RenderedEntry & { key: string | null };
 // Everything in an existing config that isn't Ultracite's: carried over into
 // the regenerated file as written.
 interface OxlintExtras {
+  callSuffix: string;
   danglingComments: string[];
   // The other names the config has for its provider's defineConfig, which the
   // code init carries over may call: a second name for it (`defineConfig as
@@ -322,6 +324,7 @@ interface OxlintExtras {
   // follow the provider, as defineConfig does.
   defineConfigAliases: string[];
   defineConfigNamespaces: string[];
+  exportLeading: string;
   extendsEntries: UserExtends;
   // The comments above the config's first import.
   header: string;
@@ -333,6 +336,8 @@ interface OxlintExtras {
   // project's own references to it still resolve.
   presetIdentifiers: Map<string, string>;
   properties: OxlintProperty[];
+  // The comments on the properties init regenerates.
+  propertyComments: Map<string, Pick<ConfigEntry, "comment" | "leading">>;
   // The names the project's own imports and declarations bind, which a
   // generated import must not take.
   reservedIdentifiers: Set<string>;
@@ -348,12 +353,15 @@ interface OxlintExtras {
   // The names the code carried over reads, such as a preset's in
   // `...fullPlugins.rules`. Property keys, comments and strings don't count.
   usedNames: Set<string>;
+  valueSuffix: string;
 }
 
 const emptyExtras = (): OxlintExtras => ({
+  callSuffix: "",
   danglingComments: [],
   defineConfigAliases: [],
   defineConfigNamespaces: [],
+  exportLeading: "",
   extendsEntries: {
     after: new Map(),
     leading: [],
@@ -366,11 +374,13 @@ const emptyExtras = (): OxlintExtras => ({
   oxlintSpecifiers: [],
   presetIdentifiers: new Map(),
   properties: [],
+  propertyComments: new Map(),
   reservedIdentifiers: new Set(),
   scopedPlaywright: null,
   selectionPresets: new Set(),
   statements: [],
   usedNames: new Set(),
+  valueSuffix: "",
 });
 
 // The names the generated config binds besides the presets.
@@ -795,12 +805,22 @@ const renderOxlintConfig = (
     hoistedJsPlugins: hoistedJsPluginIdentifiers,
   };
 
+  // A property init writes, under the comments the config had on it.
+  const withComments = (property: string, value: string): RenderedEntry => {
+    const comments = extras.propertyComments.get(property);
+
+    return {
+      comment: comments?.comment ?? null,
+      text: `${comments?.leading ?? ""}${property}: ${value}`,
+    };
+  };
+
   const generatedProperty = (
     property: OverridableProperty,
     value: string | null
   ): RenderedEntry | null =>
     renderOverride(extras.overrides[property], generated) ??
-    (value === null ? null : { comment: null, text: `${property}: ${value}` });
+    (value === null ? null : withComments(property, value));
 
   // oxlint doesn't carry `env` through `extends` either: without it the
   // browser globals core declares are unknown, so rules such as
@@ -826,7 +846,7 @@ const renderOxlintConfig = (
   ].filter((property) => property !== null);
 
   return {
-    body: `${envProperty ? `${renderEntries([envProperty])}\n` : ""}  extends: ${extendsValue},
+    body: `${envProperty ? `${renderEntries([envProperty])}\n` : ""}${renderEntries([withComments("extends", extendsValue)])}
 ${renderEntries(properties, extras.danglingComments)}`,
     defaults,
     extendsEntries: allExtends,
@@ -915,9 +935,9 @@ const generateConfigContent = (
     extras.header,
     `${imports}
 ${statements ? `\n${statements}\n` : ""}
-export default defineConfig({
+${extras.exportLeading}export default defineConfig({
 ${body}
-});
+}${extras.valueSuffix})${extras.callSuffix};
 `
   );
 };
@@ -1113,6 +1133,9 @@ const readExistingConfig = (
 
   const extras = emptyExtras();
   extras.header = config.header;
+  extras.exportLeading = config.exportLeading;
+  extras.callSuffix = config.callSuffix;
+  extras.valueSuffix = config.valueSuffix;
   const presets: string[] = [];
   let order: string[] = [];
   const presetsByIdentifier = new Map<string, string>();
@@ -1341,6 +1364,13 @@ const readExistingConfig = (
     compact(entry.valueText) === `${coreIdentifier}.${property}`;
 
   for (const entry of config.entries) {
+    if (entry.key && (entry.comment || entry.leading.trim())) {
+      extras.propertyComments.set(entry.key, {
+        comment: entry.comment,
+        leading: entry.leading,
+      });
+    }
+
     if (entry.key === "extends") {
       const elements = arrayEntries(source, entry.value);
 
@@ -1753,6 +1783,7 @@ type UpdateRefusal =
   | { kind: "namespace"; local: string; source: string }
   | ({ kind: "spread" } & SpreadAhead)
   | { kind: "unparseable" }
+  | { kind: "unreadable" }
   | { callee: string; kind: "wrapper" };
 
 interface CarriedConfig {
@@ -1794,6 +1825,10 @@ const readCurrentConfig = (
   }
 
   const existing = config ? readExistingConfig(contents, config) : null;
+
+  if (!existing && buildsOnUltracite(contents, "ultracite/oxlint/")) {
+    return { kind: "unreadable" };
+  }
 
   const wrapper = config && existing ? findConfigWrapper(config) : null;
 
@@ -2038,6 +2073,10 @@ const describeRefusal = (refusal: UpdateRefusal, file: string): string => {
         : "a spread or computed key";
 
       return `${file} has ${spread} ahead of \`${key}\`. init writes \`${key}\` ahead of everything it carries over, which would put the spread after it and let the spread override it, so ${file} was left unchanged. Move the spread below \`env\`, \`extends\`, \`ignorePatterns\`, \`jsPlugins\` and \`settings\`, taking out of the object it spreads in any of those it shouldn't override, and re-run \`ultracite init\`.`;
+    }
+
+    case "unreadable": {
+      return `${file} uses Ultracite's presets in a form init can't update, so it was left unchanged. Export the config as an object (\`export default defineConfig({ extends: [core] })\`) and re-run \`ultracite init\`.`;
     }
 
     case "wrapper": {

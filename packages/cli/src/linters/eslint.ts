@@ -17,6 +17,7 @@ import { pathToRoot, readWorkspacePackageJson } from "../workspace-frameworks";
 import type { WorkspaceFrameworks } from "../workspace-frameworks";
 import { parseConfigModule, renderEntries, withHeader } from "./config-module";
 import type {
+  ConfigEntry,
   ConfigModule,
   ModuleImport,
   RenderedEntry,
@@ -166,10 +167,14 @@ interface EslintOptions {
 // over into the regenerated file as written.
 interface EslintExtras {
   callee: string | null;
+  callSuffix: string;
   container: "arguments" | "array";
   danglingComments: string[];
   entries: RenderedEntry[];
+  exportLeading: string;
   imports: string[];
+  // The comments on the entries that spread a preset.
+  presetComments: Map<string, Pick<ConfigEntry, "comment" | "leading">>;
   // The presets the export lists, in the order it lists them.
   presets: string[];
   // Imports of presets the config only uses inside an entry of its own.
@@ -177,7 +182,11 @@ interface EslintExtras {
   // Whether an entry applies the Playwright preset through scopePlaywright(),
   // which is carried over as written in place of the whole preset.
   scopesPlaywright: boolean;
+  // That entry and its import, when it's the only one: they hold the preset's
+  // place in the list. `presets` then has the Playwright preset too.
+  scopedPlaywright: { entry: string; importText: string } | null;
   statements: string[];
+  valueSuffix: string;
 }
 
 // Prettier puts a list of spreads on one line when it fits, so `ultracite
@@ -188,7 +197,12 @@ const inlinePresets = (
   playwrightFiles: string[] | null,
   extras?: EslintExtras
 ): string | null => {
-  if (extras?.entries.length || extras?.danglingComments.length) {
+  if (
+    extras?.entries.length ||
+    extras?.danglingComments.length ||
+    extras?.presetComments.size ||
+    extras?.scopedPlaywright
+  ) {
     return null;
   }
 
@@ -196,11 +210,61 @@ const inlinePresets = (
 
   const list = `[${presets
     .map((preset) => presetEntry(preset, playwrightFiles))
-    .join(", ")}]`;
+    .join(", ")}]${extras?.valueSuffix ?? ""}`;
 
-  const line = `export default ${callee ? `${callee}(${list})` : list};`;
+  const line = `export default ${callee ? `${callee}(${list})${extras.callSuffix}` : list};`;
 
   return line.includes("\n") || line.length > PRINT_WIDTH ? null : list;
+};
+
+interface RenderedPreset {
+  entry: RenderedEntry;
+  identifier: string;
+  importText: string;
+}
+
+// One preset as the config imports and lists it, keeping what an existing
+// config wrote for it.
+const renderPreset = (
+  preset: string,
+  playwrightFiles: string[] | null,
+  extras?: EslintExtras
+): RenderedPreset => {
+  const scoped =
+    preset === PLAYWRIGHT_PRESET ? (extras?.scopedPlaywright ?? null) : null;
+
+  const comments = extras?.presetComments.get(preset);
+  const text = scoped?.entry ?? presetEntry(preset, playwrightFiles);
+
+  return {
+    entry: {
+      comment: comments?.comment ?? null,
+      text: `${comments?.leading ?? ""}${text}`,
+    },
+    identifier:
+      scoped || (preset === PLAYWRIGHT_PRESET && playwrightFiles)
+        ? SCOPE_PLAYWRIGHT
+        : presetIdentifier(preset),
+    importText: scoped?.importText ?? presetImport(preset, playwrightFiles),
+  };
+};
+
+// What the config exports: the list, on one line when it fits, or the call
+// the existing config passed it to.
+const renderExport = (
+  inline: string | null,
+  entries: string,
+  extras?: EslintExtras
+): string => {
+  if (extras?.container === "arguments") {
+    return `${extras.callee ?? ""}(\n${entries}\n)${extras.callSuffix}`;
+  }
+
+  const list = inline ?? `[\n${entries}\n]${extras?.valueSuffix ?? ""}`;
+
+  return extras?.callee
+    ? `${extras.callee}(${list})${extras.callSuffix}`
+    : list;
 };
 
 const generateEslintConfig = (
@@ -217,16 +281,14 @@ const generateEslintConfig = (
     ...withTypeAwareAddOns(frameworks.map(validateFrameworkName), typeAware),
   ];
 
-  const identifiers = new Set(
-    presets.map((preset) =>
-      preset === PLAYWRIGHT_PRESET && playwrightFiles
-        ? SCOPE_PLAYWRIGHT
-        : presetIdentifier(preset)
-    )
+  const rendered = presets.map((preset) =>
+    renderPreset(preset, playwrightFiles, extras)
   );
 
+  const identifiers = new Set(rendered.map(({ identifier }) => identifier));
+
   const imports = [
-    ...presets.map((preset) => presetImport(preset, playwrightFiles)),
+    ...rendered.map(({ importText }) => importText),
     // A scoped preset that is now listed too is imported once, above.
     ...(extras?.scopedImports ?? [])
       .filter(({ local }) => !identifiers.has(local))
@@ -237,28 +299,19 @@ const generateEslintConfig = (
   const statements = extras?.statements.join("\n\n") ?? "";
 
   const entries = renderEntries(
-    [
-      ...presets.map((preset) => ({
-        comment: null,
-        text: presetEntry(preset, playwrightFiles),
-      })),
-      ...(extras?.entries ?? []),
-    ],
+    [...rendered.map(({ entry }) => entry), ...(extras?.entries ?? [])],
     extras?.danglingComments
   );
 
-  let config =
-    inlinePresets(presets, playwrightFiles, extras) ?? `[\n${entries}\n]`;
-
-  if (extras?.container === "arguments") {
-    config = `${extras.callee ?? ""}(\n${entries}\n)`;
-  } else if (extras?.callee) {
-    config = `${extras.callee}(${config})`;
-  }
+  const config = renderExport(
+    inlinePresets(presets, playwrightFiles, extras),
+    entries,
+    extras
+  );
 
   return `${imports}
 ${statements ? `\n${statements}\n` : ""}
-export default ${config};
+${extras?.exportLeading ?? ""}export default ${config};
 `;
 };
 
@@ -270,6 +323,47 @@ type ExistingConfig =
   | { extras: EslintExtras; kind: "carried" }
   | { kind: "foreign" }
   | { kind: "unreadable" };
+
+// The one entry that scopes the Playwright preset, through an import of
+// nothing else: it holds that preset's place in the list. Null for anything
+// more, which is carried over as the project's own entries.
+const findPlacedPlaywright = (
+  config: ConfigModule,
+  scopePlaywrightLocals: ReadonlySet<string>
+): { entry: ConfigEntry; importText: string } | null => {
+  const [entry, ...others] = config.entries.filter(({ names }) =>
+    names.some((name) => scopePlaywrightLocals.has(name))
+  );
+
+  const scopedImport = config.imports.find(
+    ({ defaultLocal, namedSpecifiers, source }) =>
+      source === PLAYWRIGHT_SOURCE &&
+      defaultLocal === null &&
+      namedSpecifiers.length === 1
+  );
+
+  return entry?.spreadCallee &&
+    scopePlaywrightLocals.has(entry.spreadCallee) &&
+    others.length === 0 &&
+    scopedImport
+    ? { entry, importText: scopedImport.text }
+    : null;
+};
+
+const readPresetComments = (
+  entries: ConfigEntry[],
+  presetOf: (entry: ConfigEntry) => string | undefined
+): EslintExtras["presetComments"] =>
+  new Map(
+    entries.flatMap((entry) => {
+      const preset = presetOf(entry);
+      const { comment, leading } = entry;
+
+      return preset && (comment || leading.trim())
+        ? [[preset, { comment, leading }] as const]
+        : [];
+    })
+  );
 
 const readUltraciteConfig = (config: ConfigModule): ExistingConfig => {
   const presetLocals = new Map<string, string>();
@@ -325,8 +419,15 @@ const readUltraciteConfig = (config: ConfigModule): ExistingConfig => {
   // config only uses inside an entry (`{ files, extends: [vitest] }`) is
   // scoped by the user and stays that way: its import is carried over and
   // it isn't added to the whole project.
-  const presetOf = (entry: ConfigModule["entries"][number]) =>
+  const ownPresetOf = (entry: ConfigEntry) =>
     presetLocals.get(entry.spreadOf ?? entry.identifier ?? "");
+
+  const placed = [...presetLocals.values()].includes(PLAYWRIGHT_PRESET)
+    ? null
+    : findPlacedPlaywright(config, scopePlaywrightLocals);
+
+  const presetOf = (entry: ConfigEntry) =>
+    entry === placed?.entry ? PLAYWRIGHT_PRESET : ownPresetOf(entry);
 
   const presets = [
     ...new Set(config.entries.flatMap((entry) => presetOf(entry) ?? [])),
@@ -347,6 +448,7 @@ const readUltraciteConfig = (config: ConfigModule): ExistingConfig => {
   return {
     extras: {
       callee: config.callee,
+      callSuffix: config.callSuffix,
       container: config.container,
       danglingComments: config.danglingComments,
       entries: config.entries.flatMap((entry) =>
@@ -354,11 +456,18 @@ const readUltraciteConfig = (config: ConfigModule): ExistingConfig => {
           ? [{ comment: entry.comment, text: entry.text }]
           : []
       ),
-      imports: otherImports,
+      exportLeading: config.exportLeading,
+      imports: otherImports.filter((text) => text !== placed?.importText),
+      presetComments: readPresetComments(config.entries, presetOf),
       presets,
       scopedImports,
+      scopedPlaywright: placed && {
+        entry: placed.entry.text.slice(placed.entry.leading.length),
+        importText: placed.importText,
+      },
       scopesPlaywright,
       statements: config.statements.map((statement) => statement.text),
+      valueSuffix: config.valueSuffix,
     },
     kind: "carried",
   };
@@ -572,7 +681,11 @@ export const eslint = {
       (preset) =>
         preset !== "core" &&
         !isTypeAwarePreset(preset) &&
-        !(extras?.scopesPlaywright && preset === PLAYWRIGHT_PRESET)
+        !(
+          extras?.scopesPlaywright &&
+          !extras.scopedPlaywright &&
+          preset === PLAYWRIGHT_PRESET
+        )
     );
 
     const typeAware =
@@ -580,9 +693,10 @@ export const eslint = {
 
     const targetPath = resolveTargetPath(existingPath, extras !== undefined);
 
-    const playwrightFiles = frameworks.includes(PLAYWRIGHT_PRESET)
-      ? await findPlaywrightFiles(".", targetPath.slice(2))
-      : null;
+    const playwrightFiles =
+      frameworks.includes(PLAYWRIGHT_PRESET) && !extras?.scopedPlaywright
+        ? await findPlaywrightFiles(".", targetPath.slice(2))
+        : null;
 
     const config = generateEslintConfig(
       frameworks,

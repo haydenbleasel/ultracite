@@ -15,6 +15,7 @@ import {
 } from "../utils";
 import { BUN_CONFIG_MODULE } from "./bun";
 import {
+  buildsOnUltracite,
   findConfigWrapper,
   parseConfigModule,
   renderEntries,
@@ -83,6 +84,7 @@ const frameworkProperties: Partial<
 // Everything in an existing config that isn't Ultracite's: carried over into
 // the regenerated file as written.
 interface OxfmtExtras {
+  callSuffix: string;
   danglingComments: string[];
   // The other names the config has for its provider's defineConfig, which the
   // code init carries over may call: a second name for it (`defineConfig as
@@ -90,6 +92,7 @@ interface OxfmtExtras {
   // follow the provider, as defineConfig does.
   defineConfigAliases: string[];
   defineConfigNamespaces: string[];
+  exportLeading: string;
   // The comments above the config's first import.
   header: string;
   imports: string[];
@@ -99,21 +102,28 @@ interface OxfmtExtras {
   oxfmtNamespaces: string[];
   oxfmtSpecifiers: string[];
   properties: OxfmtProperty[];
+  // The comments on Ultracite's spread.
+  spreadComments: { comment: string | null; leading: string };
   statements: string[];
   ultraciteLocal: string;
+  valueSuffix: string;
 }
 
 const emptyExtras = (): OxfmtExtras => ({
+  callSuffix: "",
   danglingComments: [],
   defineConfigAliases: [],
   defineConfigNamespaces: [],
+  exportLeading: "",
   header: "",
   imports: [],
   oxfmtNamespaces: [],
   oxfmtSpecifiers: [],
   properties: [],
+  spreadComments: { comment: null, leading: "" },
   statements: [],
   ultraciteLocal: "ultracite",
+  valueSuffix: "",
 });
 
 // A read of a member off a name: `fmt.FormatOptions`, `fmt.defineConfig`.
@@ -207,7 +217,10 @@ const generateConfigContent = (
 
   const entries = renderEntries(
     [
-      { comment: null, text: `...${extras.ultraciteLocal}` },
+      {
+        comment: extras.spreadComments.comment,
+        text: `${extras.spreadComments.leading}...${extras.ultraciteLocal}`,
+      },
       ...frameworkEntries,
       ...extras.properties,
     ],
@@ -218,9 +231,9 @@ const generateConfigContent = (
     extras.header,
     `${imports}
 ${statements ? `\n${statements}\n` : ""}
-export default defineConfig({
+${extras.exportLeading}export default defineConfig({
 ${entries}
-});
+}${extras.valueSuffix})${extras.callSuffix};
 `
   );
 };
@@ -232,6 +245,9 @@ const readExistingConfig = (config: ConfigModule): OxfmtExtras | null => {
 
   const extras = emptyExtras();
   extras.header = config.header;
+  extras.exportLeading = config.exportLeading;
+  extras.callSuffix = config.callSuffix;
+  extras.valueSuffix = config.valueSuffix;
 
   for (const moduleImport of config.imports) {
     // The import of the provider's defineConfig, regenerated for whichever
@@ -295,7 +311,12 @@ const readExistingConfig = (config: ConfigModule): OxfmtExtras | null => {
   );
 
   for (const entry of config.entries) {
-    if (entry.spreadOf !== extras.ultraciteLocal) {
+    if (entry.spreadOf === extras.ultraciteLocal) {
+      extras.spreadComments = {
+        comment: entry.comment,
+        leading: entry.leading,
+      };
+    } else {
       extras.properties.push({
         comment: entry.comment,
         key: entry.key,
@@ -375,7 +396,8 @@ const mergeRcConfig = (rc: JsonObject, extras: OxfmtExtras): void => {
 type ExistingOxfmtConfig =
   | { callee: string; kind: "wrapper" }
   | { extras: OxfmtExtras; kind: "config" }
-  | { kind: "unparseable" };
+  | { kind: "unparseable" }
+  | { kind: "unreadable" };
 
 const readExistingOxfmtConfig = async (
   configPath: string | null
@@ -384,7 +406,8 @@ const readExistingOxfmtConfig = async (
     return { extras: emptyExtras(), kind: "config" };
   }
 
-  const parsed = parseConfigModule(await readFile(configPath, "utf-8"));
+  const contents = await readFile(configPath, "utf-8");
+  const parsed = parseConfigModule(contents);
 
   if (parsed.kind === "unparseable") {
     return { kind: "unparseable" };
@@ -400,6 +423,10 @@ const readExistingOxfmtConfig = async (
 
   if (wrapper) {
     return { callee: wrapper, kind: "wrapper" };
+  }
+
+  if (!extras && buildsOnUltracite(contents, ULTRACITE_OXFMT)) {
+    return { kind: "unreadable" };
   }
 
   if (!extras) {
@@ -471,6 +498,14 @@ export const oxfmt = {
     if (current.kind === "unparseable") {
       log.warn(
         `Could not parse ${fileName(paths.existing ?? paths.target)}, so it was left unchanged. Fix its syntax and re-run \`ultracite init\`.`
+      );
+
+      return false;
+    }
+
+    if (current.kind === "unreadable") {
+      log.warn(
+        `${fileName(paths.existing ?? paths.target)} uses Ultracite's oxfmt config in a form init can't update, so it was left unchanged. Export the options as an object that spreads it (\`export default defineConfig({ ...ultracite, semi: false })\`) and re-run \`ultracite init\`.`
       );
 
       return false;

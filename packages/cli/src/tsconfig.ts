@@ -9,7 +9,7 @@ import type { ModificationOptions } from "jsonc-parser";
 import type { z } from "zod";
 
 import { isDirectory } from "./linter-args";
-import { parseJsonc, tsConfigSchema } from "./schemas";
+import { detectJsonFormatting, parseJsonc, tsConfigSchema } from "./schemas";
 import { exists, writeProjectFile } from "./utils";
 
 /**
@@ -245,10 +245,7 @@ const planTsConfigUpdate = async (
 
     // Use jsonc-parser's modify to preserve comments
     const modifyOptions: ModificationOptions = {
-      formattingOptions: {
-        insertSpaces: true,
-        tabSize: 2,
-      },
+      formattingOptions: detectJsonFormatting(existingContents),
     };
 
     const edits = modify(

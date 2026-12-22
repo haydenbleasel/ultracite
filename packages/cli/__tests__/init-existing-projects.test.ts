@@ -263,4 +263,118 @@ describe("init on a project with a setup of its own", () => {
       "export default [...core, ...react];"
     );
   });
+
+  test("leaves a config that exports a const as written", () => {
+    const configs = {
+      "oxfmt.config.mts":
+        'import { defineConfig } from "oxfmt";\nimport ultracite from "ultracite/oxfmt";\n\nconst config = defineConfig({ ...ultracite, semi: false });\n\nexport default config;\n',
+      "oxlint.config.mts":
+        'import { defineConfig } from "oxlint";\nimport core from "ultracite/oxlint/core";\n\nconst config = defineConfig({ extends: [core], rules: { "no-eval": "off" } });\n\nexport default config;\n',
+      "prettier.config.mjs":
+        'import ultracite from "ultracite/prettier";\n\nconst config = { ...ultracite, semi: false };\n\nexport default config;\n',
+    };
+
+    for (const [file, content] of Object.entries(configs)) {
+      write(file, content);
+    }
+
+    expect(init("--linter", "oxlint", "--agents", "claude")).toContain(
+      "left unchanged"
+    );
+    expect(read("oxlint.config.mts")).toBe(configs["oxlint.config.mts"]);
+    expect(read("oxfmt.config.mts")).toBe(configs["oxfmt.config.mts"]);
+
+    write("prettier.config.mjs", configs["prettier.config.mjs"]);
+    init("--linter", "eslint");
+    expect(read("prettier.config.mjs")).toBe(configs["prettier.config.mjs"]);
+  });
+
+  test("keeps the comments and types around a config's export", () => {
+    const eslintConfig = `import core from "ultracite/eslint/core";
+import react from "ultracite/eslint/react";
+import type { Linter } from "eslint";
+
+/** The project's config. */
+export default [
+  // the base
+  ...core,
+  ...react, // for the app
+] satisfies Linter.Config[];
+`;
+
+    const prettierConfig = `import ultracite from "ultracite/prettier";
+import type { Config } from "prettier";
+
+// Why semi is off
+export default {
+  // the base
+  ...ultracite,
+  plugins: ["prettier-plugin-tailwindcss"],
+  semi: false,
+} satisfies Config;
+`;
+
+    write("eslint.config.ts", eslintConfig);
+    write("prettier.config.mts", prettierConfig);
+    init("--linter", "eslint");
+    expect(read("eslint.config.ts")).toBe(eslintConfig);
+    expect(read("prettier.config.mts")).toBe(prettierConfig);
+  });
+
+  test("keeps the comments in Oxlint and oxfmt configs", () => {
+    const oxlintConfig = `import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+
+// Shared with the editor
+export default defineConfig({
+  // extends doesn't carry env
+  env: core.env,
+  // the base
+  extends: [core],
+  ignorePatterns: core.ignorePatterns, // the defaults
+});
+`;
+
+    const oxfmtConfig = `import { defineConfig } from "oxfmt";
+import ultracite from "ultracite/oxfmt";
+
+// Why semi is off
+export default defineConfig({
+  // the base
+  ...ultracite,
+  semi: false,
+});
+`;
+
+    write("oxlint.config.mts", oxlintConfig);
+    write("oxfmt.config.mts", oxfmtConfig);
+    init("--linter", "oxlint");
+    expect(read("oxlint.config.mts")).toBe(oxlintConfig);
+    expect(read("oxfmt.config.mts")).toBe(oxfmtConfig);
+  });
+
+  test("keeps a scoped Playwright preset in its place on a rerun", () => {
+    const frameworks = ["react", "playwright", "astro"];
+    write("playwright.config.ts", 'export default { testDir: "e2e" };\n');
+    init("--linter", "eslint", "--frameworks", ...frameworks);
+
+    const first = read("eslint.config.mjs");
+    expect(first).toContain("scopePlaywright(");
+    init("--linter", "eslint", "--frameworks", ...frameworks);
+    expect(read("eslint.config.mjs")).toBe(first);
+  });
+
+  test("sees type-aware linting turned on in a migrated .oxlintrc.json", () => {
+    write(".oxlintrc.json", '{ "options": { "typeAware": true } }\n');
+    write(
+      "tsconfig.json",
+      '{\n\t"compilerOptions": {\n\t\t"module": "esnext"\n\t}\n}\n'
+    );
+    expect(init("--linter", "oxlint", "--type-aware")).not.toContain(
+      "type-aware linting wasn't turned on"
+    );
+    expect(read("tsconfig.json")).toBe(
+      '{\n\t"compilerOptions": {\n\t\t"module": "esnext",\n\t\t"strictNullChecks": true\n\t}\n}\n'
+    );
+  });
 });
