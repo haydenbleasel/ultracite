@@ -176,6 +176,33 @@ describe("issues left for review", () => {
     expect(result?.explanation).toBe("");
   });
 
+  test.each([
+    ["1-3", [0, 1, 2]],
+    ["#1 and #3", [0, 2]],
+    ["1, 2, and 3", [0, 1, 2]],
+    ["2 (the TODO on line 3)", [1]],
+    ["2 (a TODO), 3 (its twin)", [1, 2]],
+    ["1. The TODO on line 3 is still true", [0]],
+  ])("reads the issue numbers in %j", (numbers, indexes) => {
+    const three = [issues[0], issues[1], issues[2]];
+
+    expect(
+      parseLeftForReview(`Left for review: ${numbers}`, three)?.issues
+    ).toEqual(indexes.map((index) => three[index]));
+  });
+
+  test("reads the last line when an earlier one heads the explanation", () => {
+    const result = parseLeftForReview(
+      "Left for review:\n- the TODO is still true\n\nLeft for review: 2",
+      issues
+    );
+
+    expect(result?.issues).toEqual([issues[1]]);
+    expect(result?.explanation).toBe(
+      "Left for review:\n- the TODO is still true"
+    );
+  });
+
   test("returns null without the line or without a valid issue number", () => {
     expect(parseLeftForReview("Fixed both issues.", issues)).toBeNull();
     expect(parseLeftForReview("Left for review: none", issues)).toBeNull();

@@ -7,8 +7,15 @@ import type { Diagnostic } from "./types";
 const HASH_LENGTH = 8;
 
 const LEFT_FOR_REVIEW_LABEL = "Left for review";
-const LEFT_FOR_REVIEW_RE = /^\W*left for review\W*:(?<numbers>.*)$/imu;
-const ISSUE_NUMBER_RE = /\d+/gu;
+const LEFT_FOR_REVIEW_RE = /^\W*left for review\W*:(?<numbers>.*)$/gimu;
+const PARENTHETICAL_RE = /\([^)]*\)/gu;
+
+// The numbers and ranges a line opens with (`1, 3-5 and 7`). Any later number
+// is part of the explanation.
+const ISSUE_LIST_RE =
+  /^\W*(?:issues?\s+)?(?<list>#?\d+(?:(?:\s*[-–,&]\s*|\s+|\s*,?\s*and\s+)#?\d+)*)/iu;
+
+const ISSUE_RANGE_RE = /(?<from>\d+)(?:\s*[-–]\s*#?(?<to>\d+))?/gu;
 
 const formatIssue = (diagnostic: Diagnostic, index: number): string =>
   `${index + 1}. line ${diagnostic.line}, col ${diagnostic.column} — ${diagnostic.rule}: ${diagnostic.message}`;
@@ -147,23 +154,35 @@ export const parseLeftForReview = (
   message: string,
   issues: Diagnostic[]
 ): LeftForReview | null => {
-  const match = LEFT_FOR_REVIEW_RE.exec(message);
+  // The prompt asks for the line at the end. An earlier one may only head the
+  // explanation.
+  const match = [...message.matchAll(LEFT_FOR_REVIEW_RE)].at(-1);
 
   if (!match?.groups) {
     return null;
   }
 
-  const numbers = new Set(
-    (match.groups.numbers.match(ISSUE_NUMBER_RE) ?? []).map(Number)
-  );
+  const list =
+    ISSUE_LIST_RE.exec(match.groups.numbers.replaceAll(PARENTHETICAL_RE, ""))
+      ?.groups?.list ?? "";
 
-  const left = issues.filter((_, index) => numbers.has(index + 1));
+  const ranges = [...list.matchAll(ISSUE_RANGE_RE)].map(({ groups }) => ({
+    from: Number(groups?.from),
+    to: Number(groups?.to ?? groups?.from),
+  }));
+
+  const left = issues.filter((_, index) =>
+    ranges.some(({ from, to }) => index + 1 >= from && index + 1 <= to)
+  );
 
   if (left.length === 0) {
     return null;
   }
 
-  return { explanation: message.replace(match[0], "").trim(), issues: left };
+  const before = message.slice(0, match.index);
+  const after = message.slice(match.index + match[0].length);
+
+  return { explanation: `${before}${after}`.trim(), issues: left };
 };
 
 /**

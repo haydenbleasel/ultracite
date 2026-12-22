@@ -342,7 +342,11 @@ describe("agent-fix linter adapters", () => {
     expect(fixCall[0]).toBe("oxlint");
     expect(fixCall[1]).toEqual(["--fix", "."]);
     expect(oxfmtCall[0]).toBe("oxfmt");
-    expect(oxfmtCall[1]).toEqual(["--write", "."]);
+    expect(oxfmtCall[1]).toEqual([
+      "--write",
+      "--no-error-on-unmatched-pattern",
+      ".",
+    ]);
     expect(collectCall[0]).toBe("oxlint");
     expect(collectCall[1]).toEqual(["-f", "json", "."]);
 
@@ -380,7 +384,7 @@ describe("agent-fix linter adapters", () => {
     expect(mockSpawn.mock.calls.map(([cmd, args]) => [cmd, args])).toEqual([
       ["oxlint", fixArgs],
       ["oxlint", fixArgs],
-      ["oxfmt", ["--write", "src/bad.ts"]],
+      ["oxfmt", ["--write", "--no-error-on-unmatched-pattern", "src/bad.ts"]],
       ["oxlint", ["--type-aware", "-f", "json", "src/bad.ts"]],
     ]);
     // What's handed to the agent still comes from the report-only pass.
@@ -410,7 +414,7 @@ describe("agent-fix linter adapters", () => {
     });
 
     const mockSpawn = mock((cmd: string) => ({
-      status: 1,
+      status: cmd === "oxlint" ? 1 : 0,
       stdout: cmd === "oxlint" ? stdout : "",
     }));
 
@@ -465,7 +469,7 @@ describe("agent-fix linter adapters", () => {
     });
 
     const mockSpawn = mock((cmd: string) => ({
-      status: 1,
+      status: cmd === "oxlint" ? 1 : 0,
       stdout: cmd === "oxlint" ? stdout : "",
     }));
 
@@ -515,7 +519,7 @@ describe("agent-fix linter adapters", () => {
 
     mock.module("../src/spawn-sync", () => ({
       spawnSync: mock((cmd: string) => ({
-        status: 1,
+        status: cmd === "oxlint" ? 1 : 0,
         stdout: cmd === "oxlint" ? stdout : "",
       })),
     }));
@@ -576,7 +580,11 @@ describe("agent-fix linter adapters", () => {
 
     const [fixCall, oxfmtCall, collectCall] = mockSpawn.mock.calls;
     expect(fixCall[1]).toEqual(["--fix", "src/a.ts"]);
-    expect(oxfmtCall[1]).toEqual(["--write", "src/a.ts"]);
+    expect(oxfmtCall[1]).toEqual([
+      "--write",
+      "--no-error-on-unmatched-pattern",
+      "src/a.ts",
+    ]);
     expect(collectCall[1]).toEqual(["-f", "json", "src/a.ts"]);
   });
 
@@ -605,7 +613,7 @@ describe("agent-fix linter adapters", () => {
   test("oxlint adapter reports no issues for a path it has no files to lint", () => {
     // A Markdown file, or one the config ignores, gets a notice ahead of the JSON.
     const mockSpawn = mock((cmd: string) => ({
-      status: 1,
+      status: cmd === "oxlint" ? 1 : 0,
       stdout:
         cmd === "oxlint"
           ? 'No files found to lint. Please check your paths and ignore patterns.\n{ "diagnostics": [],\n  "number_of_files": 0 }\n'
@@ -660,7 +668,14 @@ describe("agent-fix linter adapters", () => {
       // The first fix pass reports, so a second follows, as with Oxlint.
       ["bun", "lint", "--no-script", "--fix-dangerously", "src/bad.ts"],
       ["bun", "lint", "--no-script", "--fix-dangerously", "src/bad.ts"],
-      ["bun", "fmt", "--no-script", "--write", "src/bad.ts"],
+      [
+        "bun",
+        "fmt",
+        "--no-script",
+        "--write",
+        "--no-error-on-unmatched-pattern",
+        "src/bad.ts",
+      ],
       ["bun", "lint", "--no-script", "-f", "json", "src/bad.ts"],
     ]);
 
@@ -714,8 +729,22 @@ describe("agent-fix linter adapters", () => {
 
     // The flags that pick files, and none of the linter's own.
     expect(formatCalls).toEqual([
-      ["fmt", "--no-script", "--staged", "--write", "."],
-      ["fmt", "--no-script", "--changed=origin/main", "--write", "."],
+      [
+        "fmt",
+        "--no-script",
+        "--staged",
+        "--write",
+        "--no-error-on-unmatched-pattern",
+        ".",
+      ],
+      [
+        "fmt",
+        "--no-script",
+        "--changed=origin/main",
+        "--write",
+        "--no-error-on-unmatched-pattern",
+        ".",
+      ],
     ]);
   });
 
@@ -814,7 +843,14 @@ describe("agent-fix linter adapters", () => {
     }
 
     expect(spawn.mock.calls.map(([, args]) => args)).toEqual([
-      ["fmt", "--no-script", ...flags, "--write", "src/broken.ts"],
+      [
+        "fmt",
+        "--no-script",
+        ...flags,
+        "--write",
+        "--no-error-on-unmatched-pattern",
+        "src/broken.ts",
+      ],
     ]);
   });
 
@@ -1111,7 +1147,53 @@ describe("agent-fix linter adapters", () => {
     mock.module("../src/spawn-sync", () => ({ spawnSync: mockSpawn }));
 
     expect(() => getLinterAdapter("eslint").fixAndCollect([], [])).toThrow(
-      "Failed to run prettier"
+      "prettier isn't installed in this project"
     );
+  });
+
+  test.each([
+    ["oxlint", "oxfmt"],
+    ["eslint", "prettier"],
+  ] as const)("%s adapter stops when %s fails", (linter, formatter) => {
+    const mockSpawn = mock((cmd: string) =>
+      cmd === formatter
+        ? { status: 2, stderr: "bad.json: unexpected end", stdout: "" }
+        : { status: 0, stdout: "{}" }
+    );
+
+    mock.module("../src/spawn-sync", () => ({ spawnSync: mockSpawn }));
+
+    const stderr = spyOn(process.stderr, "write").mockReturnValue(true);
+
+    try {
+      expect(() => getLinterAdapter(linter).fixAndCollect([], [])).toThrow(
+        `${formatter} exited with code 2`
+      );
+    } finally {
+      stderr.mockRestore();
+    }
+  });
+
+  test.each([
+    ["oxlint", ["-f", "unix"]],
+    ["oxlint", ["--format=unix"]],
+    ["biome", ["--reporter=summary"]],
+    ["biome", ["--reporter", "summary"]],
+  ] as const)("%s adapter drops %j from the JSON report", (linter, flags) => {
+    const mockSpawn = mock((_cmd: string, _args: string[]) => ({
+      status: 0,
+      stdout: "{}",
+    }));
+
+    mock.module("../src/spawn-sync", () => ({ spawnSync: mockSpawn }));
+    getLinterAdapter(linter).fixAndCollect([], [...flags]);
+
+    const report = mockSpawn.mock.calls.at(-1)?.[1] ?? [];
+
+    for (const flag of flags) {
+      expect(report.filter((arg) => arg === flag && arg !== "-f")).toEqual([]);
+    }
+
+    expect(report.join(" ")).toContain("json");
   });
 });

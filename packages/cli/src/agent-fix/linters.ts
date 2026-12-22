@@ -9,6 +9,7 @@ import {
 } from "../config-resolution";
 import {
   eslintIgnoredFileArgs,
+  oxlintIgnoredFileArgs,
   isOxlintReporterArg,
   namedLinterConfig,
   toStylelintTargets,
@@ -57,6 +58,10 @@ const readPiped = (
   // An optional tool that isn't installed is skipped, as in the plain fix flow.
   if (optional && result.errorCode === "ENOENT") {
     return { status: 0, stdout: "" };
+  }
+
+  if (result.errorCode === "ENOENT") {
+    exitOnCommandFailure(command, result);
   }
 
   if (result.error) {
@@ -383,18 +388,22 @@ const formatWithVitePlus = (
 // and print the same JSON report.
 interface OxlintTools {
   /**
-   * Runs the formatter. Returns the run when a failure should stop the pass
-   * (see `checkFormatter`), and null otherwise.
+   * Runs the formatter. A failure should stop the pass (see
+   * `checkFormatter`).
    */
-  format: (args: string[]) => FormatterRun | null;
+  format: (args: string[]) => FormatterRun;
   lint: (args: string[]) => PipedRun;
 }
 
 const oxlintTools: OxlintTools = {
   format: (args) => {
-    runPiped("oxfmt", args);
+    const result = spawnSync("oxfmt", args, { maxBuffer: PIPED_MAX_BUFFER });
 
-    return null;
+    // As for `bun fmt` below: a missing oxfmt throws here, and an exit code
+    // is checked once Oxlint has said whether a file failed to parse.
+    readPiped("oxfmt", result);
+
+    return { command: "oxfmt", result };
   },
   lint: (args) => runPipedCommand("oxlint", args),
 };
@@ -420,6 +429,14 @@ const bunTools = (selection: string[]): OxlintTools => ({
       spawnBun("lint", args, { maxBuffer: PIPED_MAX_BUFFER })
     ),
 });
+
+// An explicit file the formatter does not format (a Dockerfile, or a .svelte
+// file for `bun fmt`) is an error without the flag, as in the plain fix.
+const formatterArgs = (files: string[]): string[] => [
+  "--write",
+  "--no-error-on-unmatched-pattern",
+  ...toTargets(files, "."),
+];
 
 // Lint fixes first, then the formatter, matching the plain `fix` path: a
 // fixer can insert unformatted code and oxfmt is not a diagnostic source, so
@@ -456,7 +473,7 @@ const runOxlintPass = (
   const lint = (flags: string[]): PipedRun =>
     setup
       ? runPipedCommand("vp", vitePlusLintArgs(setup, flags, targets))
-      : tools.lint([...flags, ...targets]);
+      : tools.lint([...flags, ...oxlintIgnoredFileArgs(files), ...targets]);
 
   if (!steps || steps.lint) {
     const fixFlags = [hasUnsafe ? "--fix-dangerously" : "--fix", ...lintFlags];
@@ -468,7 +485,7 @@ const runOxlintPass = (
 
   const formatted = vitePlus
     ? formatWithVitePlus(vitePlus.setup, steps, targets)
-    : tools.format(["--write", ...targets]);
+    : tools.format(formatterArgs(files));
 
   if (steps && !steps.lint && !steps.typeCheck) {
     checkFormatter(formatted, []);
@@ -476,14 +493,12 @@ const runOxlintPass = (
     return [];
   }
 
-  const reportFlags = steps
-    ? lintFlags.filter(
-        (flag, index) => !isOxlintReporterArg(flag, lintFlags[index - 1])
-      )
-    : lintFlags;
+  // A user-supplied format flag would override the JSON reporter, or be an
+  // error next to it, and break the parser.
+  const reportFlags = lintFlags.filter(
+    (flag, index) => !isOxlintReporterArg(flag, lintFlags[index - 1])
+  );
 
-  // The JSON reporter goes after the passthrough so a user-supplied format
-  // flag can't override it and break the parser.
   const { stdout } = lint([
     ...(steps && !steps.lint
       ? vitePlusTypeCheckFlags(reportFlags)
@@ -502,6 +517,9 @@ const oxlintAdapter: LinterAdapter = {
   fixAndCollect: (files, passthrough) =>
     runOxlintPass(oxlintTools, files, passthrough),
   name: "Oxlint",
+  retryFormatting: (files) => {
+    checkFormatter(oxlintTools.format(formatterArgs(files)), []);
+  },
   verify: (file, passthrough) =>
     runOxlintPass(oxlintTools, [file], passthrough),
 };
@@ -522,10 +540,9 @@ const bunAdapter: LinterAdapter = {
   // `bun fmt` failed on a file that didn't parse, which went to the agent.
   // Anything it still fails on is reported now.
   retryFormatting: (files, passthrough) => {
-    const formatted = bunTools(bunFileSelectionArgs(passthrough)).format([
-      "--write",
-      ...toTargets(files, "."),
-    ]);
+    const formatted = bunTools(bunFileSelectionArgs(passthrough)).format(
+      formatterArgs(files)
+    );
 
     checkFormatter(formatted, []);
   },
@@ -687,13 +704,17 @@ const runBiomePass = (files: string[], passthrough: string[]): Diagnostic[] => {
     );
   }
 
-  // The JSON reporter goes after the passthrough so a user-supplied reporter
-  // flag can't override it and break the parser.
+  // Biome takes one reporter, and the parser needs the JSON one.
   const stdout = runPiped("biome", [
     "check",
     "--write",
     "--no-errors-on-unmatched",
-    ...passthrough,
+    ...passthrough.filter(
+      (flag, index) =>
+        flag !== "--reporter" &&
+        !flag.startsWith("--reporter=") &&
+        (passthrough[index - 1] !== "--reporter" || flag.startsWith("-"))
+    ),
     "--reporter=json",
     ...toTargets(files, "./"),
   ]);
@@ -763,9 +784,21 @@ const parseEslintDiagnostics = (stdout: string): Diagnostic[] => {
   return diagnostics;
 };
 
+const runPrettier = (files: string[]): FormatterRun => {
+  const result = spawnSync(
+    "prettier",
+    ["--write", "--ignore-unknown", ...toTargets(files, ".")],
+    { maxBuffer: PIPED_MAX_BUFFER }
+  );
+
+  readPiped("prettier", result);
+
+  return { command: "prettier", result };
+};
+
 /**
  * Stylelint and Prettier run as plain autofix steps — their issues are not
- * handed to the agent in v1. The order matches the plain fix flow: ESLint,
+ * handed to the agent in v1, though a Prettier failure stops the pass. The order matches the plain fix flow: ESLint,
  * then Stylelint, then Prettier, so every fixer's output gets formatted. A
  * final report-only ESLint pass collects the diagnostics so their line
  * numbers reflect the formatted file.
@@ -789,7 +822,7 @@ const runEslintPass = (
     );
   }
 
-  runPiped("prettier", ["--write", ...targets]);
+  const formatted = runPrettier(files);
 
   // The JSON reporter goes after the passthrough so a user-supplied format
   // flag can't override it and break the parser.
@@ -801,12 +834,18 @@ const runEslintPass = (
     ...targets,
   ]);
 
-  return parseEslintDiagnostics(stdout);
+  const diagnostics = parseEslintDiagnostics(stdout);
+  checkFormatter(formatted, diagnostics);
+
+  return diagnostics;
 };
 
 const eslintAdapter: LinterAdapter = {
   fixAndCollect: runEslintPass,
   name: "ESLint",
+  retryFormatting: (files) => {
+    checkFormatter(runPrettier(files), []);
+  },
   verify: (file, passthrough) => runEslintPass([file], passthrough),
 };
 
