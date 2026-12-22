@@ -17,6 +17,7 @@ import { z } from "zod";
 import type { Framework } from "./data/options";
 import type { JsonObject, JsonValue } from "./data/types";
 import { eslintPluginTurboPeerRange } from "./dependencies";
+import { UltraciteSetupError } from "./errors";
 import {
   detectJsonFormatting,
   packageJsonSchema,
@@ -221,7 +222,9 @@ export const editPackageJson = async (
     !packageJson ||
     !packageJsonSchema.safeParse(packageJson).success
   ) {
-    throw new Error("Failed to parse package.json: file is missing or invalid");
+    throw new UltraciteSetupError(
+      "Failed to parse package.json: file is missing or invalid"
+    );
   }
 
   if (edit(packageJson) === false) {

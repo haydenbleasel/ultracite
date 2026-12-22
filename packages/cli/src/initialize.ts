@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 
@@ -93,6 +94,7 @@ import {
   stylelintConfigNames,
   updatePackageJson,
   VITE_CONFIG,
+  writeProjectFile,
 } from "./utils";
 import { parseWorkspaceFrameworks } from "./workspace-frameworks";
 import type { WorkspaceFrameworks } from "./workspace-frameworks";
@@ -445,6 +447,30 @@ const prunePackageJsonForLinter = async (linter: Linter): Promise<boolean> => {
   });
 };
 
+// Runs `installPackages` with the other linters' packages already out of
+// package.json, putting it back as it was if the install fails. Returns
+// whether there was anything to take out.
+const installWithoutStalePackages = async (
+  linter: Linter,
+  prune: boolean,
+  installPackages: () => Promise<void>
+): Promise<boolean> => {
+  const before = prune ? await readFile("package.json", "utf-8") : null;
+  const pruned = prune && (await prunePackageJsonForLinter(linter));
+
+  try {
+    await installPackages();
+  } catch (error) {
+    if (pruned && before !== null) {
+      await writeProjectFile("package.json", before);
+    }
+
+    throw error;
+  }
+
+  return pruned;
+};
+
 /** The other linters' config files in the project root. */
 const staleLinterConfigFiles = (linter: Linter): string[] => {
   const candidates: string[] = [];
@@ -499,7 +525,9 @@ export const findStaleLinterSetup = async (
 
 export const migrateLinterConfig = async (
   linter: Linter,
-  quiet = false
+  quiet = false,
+  // package.json was already pruned, before the install.
+  alreadyPruned = false
 ): Promise<void> => {
   const s = spinner();
 
@@ -516,7 +544,8 @@ export const migrateLinterConfig = async (
     prunePackageJsonForLinter(linter),
   ]);
 
-  const changed = removedFiles.some(Boolean) || prunedPackageJson;
+  const changed =
+    removedFiles.some(Boolean) || prunedPackageJson || alreadyPruned;
 
   if (!quiet) {
     s.stop(
@@ -2231,17 +2260,26 @@ const setupLinting = async ({
   // These steps read-modify-write the shared package.json and emit ordered
   // installer progress, so they must run sequentially; parallelizing would
   // race on package.json and scramble output.
-  await installDependencies(
-    pmInfo,
+  //
+  // The other linters' packages go first, so the lockfile the install writes
+  // matches the package.json init leaves behind.
+  const pruned = await installWithoutStalePackages(
     linter,
-    install,
-    quiet,
-    typeAware,
-    allFrameworks,
-    jsPlugins,
-    vitePlus,
-    selections.editorConfig.length > 0 ||
-      selections.selectedEditorFiles.length > 0
+    install && changes.removeStaleSetup,
+    async () => {
+      await installDependencies(
+        pmInfo,
+        linter,
+        install,
+        quiet,
+        typeAware,
+        allFrameworks,
+        jsPlugins,
+        vitePlus,
+        selections.editorConfig.length > 0 ||
+          selections.selectedEditorFiles.length > 0
+      );
+    }
   );
 
   if (linter === "eslint") {
@@ -2251,7 +2289,7 @@ const setupLinting = async ({
   await upsertTsConfig(changes.tsconfigUpdates, quiet);
 
   if (changes.removeStaleSetup) {
-    await migrateLinterConfig(linter, quiet);
+    await migrateLinterConfig(linter, quiet, pruned);
   }
 
   // Create config for selected linter
