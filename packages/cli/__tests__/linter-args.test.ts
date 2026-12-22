@@ -7,6 +7,7 @@ import {
   extractAgentFlags,
   extractHookFlag,
   normalizeFileArgs,
+  oxlintIgnoredFileArgs,
   splitLinterArgs,
   toOxlintTargets,
   toStylelintTargets,
@@ -408,6 +409,7 @@ describe("eslintIgnoredFileArgs", () => {
   test("silences ignored-file warnings for explicit targets", () => {
     expect(eslintIgnoredFileArgs(["README.md", "src/a.ts"], [])).toEqual([
       "--no-warn-ignored",
+      "--no-error-on-unmatched-pattern",
     ]);
   });
 
@@ -416,7 +418,30 @@ describe("eslintIgnoredFileArgs", () => {
   });
 
   test("leaves the choice to a user who passes either flag", () => {
-    expect(eslintIgnoredFileArgs(["a.ts"], ["--warn-ignored"])).toEqual([]);
-    expect(eslintIgnoredFileArgs(["a.ts"], ["--no-warn-ignored"])).toEqual([]);
+    expect(eslintIgnoredFileArgs(["a.ts"], ["--warn-ignored"])).toEqual([
+      "--no-error-on-unmatched-pattern",
+    ]);
+    expect(eslintIgnoredFileArgs(["a.ts"], ["--no-warn-ignored"])).toEqual([
+      "--no-error-on-unmatched-pattern",
+    ]);
+  });
+});
+
+describe("oxlintIgnoredFileArgs", () => {
+  test("lets a target that exists match nothing, but not a mistyped one", () => {
+    mock.module("node:fs", () => ({
+      ...defaultFileSystemMock,
+      existsSync: (file: string) => file === "gen/a.ts",
+    }));
+
+    try {
+      expect(oxlintIgnoredFileArgs(["gen/a.ts"])).toEqual([
+        "--no-error-on-unmatched-pattern",
+      ]);
+      expect(oxlintIgnoredFileArgs(["gen/a.ts", "gne/a.ts"])).toEqual([]);
+      expect(oxlintIgnoredFileArgs([])).toEqual([]);
+    } finally {
+      mock.module("node:fs", () => defaultFileSystemMock);
+    }
   });
 });

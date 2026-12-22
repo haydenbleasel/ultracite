@@ -8,6 +8,7 @@ import {
 } from "../config-resolution";
 import {
   eslintIgnoredFileArgs,
+  oxlintIgnoredFileArgs,
   expandGlobTargets,
   normalizeFileArgs,
   toOxlintTargets,
@@ -113,7 +114,7 @@ const runOxlintCheck = (files: string[], passthrough: string[]): void => {
     return;
   }
 
-  const args = [...passthrough, ...targets];
+  const args = [...oxlintIgnoredFileArgs(files), ...passthrough, ...targets];
 
   const result = spawnSync("oxlint", args, {
     stdio: "inherit",
@@ -148,9 +149,13 @@ const runBunLintCheck = (files: string[], passthrough: string[]): void => {
     return;
   }
 
-  const result = spawnBun("lint", [...passthrough, ...targets], {
-    stdio: "inherit",
-  });
+  const result = spawnBun(
+    "lint",
+    [...oxlintIgnoredFileArgs(files), ...passthrough, ...targets],
+    {
+      stdio: "inherit",
+    }
+  );
 
   exitOnCommandFailure("bun lint", result);
 };

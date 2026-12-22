@@ -219,6 +219,16 @@ export const toOxlintTargets = (files: string[]): string[] => {
   );
 };
 
+/**
+ * Oxlint and `bun lint` exit 1 when the config ignores every target, which
+ * an agent's hook or a pre-commit run then reports as a problem. Targets that
+ * exist get the flag that makes that a pass. A mistyped path still fails.
+ */
+export const oxlintIgnoredFileArgs = (files: string[]): string[] =>
+  files.length > 0 && files.every((file) => existsSync(file))
+    ? ["--no-error-on-unmatched-pattern"]
+    : [];
+
 export const isOxlintReporterArg = (flag: string, previous?: string): boolean =>
   flag.startsWith("-f") ||
   flag === "--format" ||
@@ -229,17 +239,23 @@ export const isOxlintReporterArg = (flag: string, previous?: string): boolean =>
  * ESLint warns about every explicit file no config covers (a README, a
  * package.json), which a pre-commit hook passing all staged files hits on
  * every commit. Those warnings are dropped for explicit targets, unless the
- * user chose either way.
+ * user chose either way. A folder or glob with no files ESLint lints (only
+ * CSS) is an error of its own; Prettier runs on the same targets and reports
+ * the ones that don't exist.
  */
 export const eslintIgnoredFileArgs = (
   files: string[],
   passthrough: string[]
 ): string[] =>
-  files.length > 0 &&
-  !passthrough.some(
-    (arg) => arg === "--warn-ignored" || arg === "--no-warn-ignored"
-  )
-    ? ["--no-warn-ignored"]
+  files.length > 0
+    ? [
+        ...(passthrough.some(
+          (arg) => arg === "--warn-ignored" || arg === "--no-warn-ignored"
+        )
+          ? []
+          : ["--no-warn-ignored"]),
+        "--no-error-on-unmatched-pattern",
+      ]
     : [];
 
 export type FixAgent = "claude" | "codex";

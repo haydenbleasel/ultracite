@@ -14,6 +14,7 @@ import {
 import type { HookReport } from "../hook-input";
 import {
   eslintIgnoredFileArgs,
+  oxlintIgnoredFileArgs,
   expandGlobTargets,
   normalizeFileArgs,
   toOxlintTargets,
@@ -374,6 +375,7 @@ const runOxlintFixPasses = (
 
   const args = [
     hasUnsafe ? "--fix-dangerously" : "--fix",
+    ...oxlintIgnoredFileArgs(files),
     ...filteredPassthrough,
     ...targets,
   ];
@@ -401,6 +403,7 @@ const runOxlintCheck = (
   io: FixIo
 ): void => {
   const args = [
+    ...oxlintIgnoredFileArgs(files),
     ...passthrough.filter(
       (arg) => arg !== UNSAFE_FLAG && !OXLINT_FIX_FLAGS.has(arg)
     ),
