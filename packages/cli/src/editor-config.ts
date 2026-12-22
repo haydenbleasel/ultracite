@@ -91,7 +91,7 @@ export const createEditorConfig = (
       ? (extensionId: string) => installExtension(extensionClis, extensionId)
       : undefined,
 
-    update: async () => {
+    update: async (): Promise<boolean> => {
       const doesExist = exists(editor.config.path);
 
       if (!doesExist) {
@@ -100,10 +100,15 @@ export const createEditorConfig = (
           `${JSON.stringify(content, null, 2)}\n`
         );
 
-        return;
+        return true;
       }
 
-      const existingContents = await readFile(editor.config.path, "utf-8");
+      const fileContents = await readFile(editor.config.path, "utf-8");
+
+      // An empty settings file is one with no settings, as VS Code reads it.
+      const existingContents =
+        fileContents.trim() === "" ? "{}\n" : fileContents;
+
       const existingConfig = parseJsoncStrict(existingContents, settingsSchema);
 
       // A settings file with a syntax error must not be rewritten: the parser
@@ -113,7 +118,7 @@ export const createEditorConfig = (
           `Could not parse ${editor.config.path}; fix its syntax and re-run \`ultracite init\` to add the Ultracite settings.`
         );
 
-        return;
+        return false;
       }
 
       // Edit the document setting by setting so the user's comments and
@@ -132,6 +137,8 @@ export const createEditorConfig = (
       }
 
       await writeProjectFile(editor.config.path, contents);
+
+      return true;
     },
   };
 };

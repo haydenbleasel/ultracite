@@ -197,6 +197,29 @@ describe("init on a project with a setup of its own", () => {
     expect(content).toContain("ultracite fix");
   });
 
+  test("fills in an empty editor settings file", () => {
+    write(".vscode/settings.json", "");
+    init("--linter", "oxlint", "--editors", "vscode");
+
+    expect(JSON.parse(read(".vscode/settings.json"))).toHaveProperty([
+      "editor.formatOnSave",
+    ]);
+  });
+
+  test("finds an AGENTS.md import in the middle of a sentence", () => {
+    write("CLAUDE.md", "Read @AGENTS.md first.\n");
+    init("--linter", "oxlint", "--agents", "claude");
+
+    expect(read("CLAUDE.md")).toBe("Read @AGENTS.md first.\n");
+  });
+
+  test("still adds the import when AGENTS.md is only named in code", () => {
+    write("CLAUDE.md", "Imports look like `@AGENTS.md`.\n");
+    init("--linter", "oxlint", "--agents", "claude");
+
+    expect(read("CLAUDE.md")).toEndWith("\n\n@AGENTS.md\n");
+  });
+
   test("writes biome and ESLint configs the way their formatters do", () => {
     init("--linter", "biome", "--frameworks", "react");
     expect(read("biome.jsonc")).toContain(

@@ -96,6 +96,23 @@ describe("mergeAgentSettings", () => {
     );
   });
 
+  test("keeps the language an Ultracite lint command is for", () => {
+    expect(
+      merge(
+        'lint-cmd:\n  - "js: yarn ultracite fix"\n  - "python: ruff"\nread: AGENTS.md\n'
+      )
+    ).toBe(
+      'lint-cmd:\n  - "js: npx ultracite fix"\n  - "python: ruff"\nread: AGENTS.md\n'
+    );
+  });
+
+  test("keeps a lint command that chains Ultracite with another tool", () => {
+    const existing =
+      "read: AGENTS.md\nlint-cmd: npx tsc && npx ultracite check\n";
+
+    expect(merge(existing)).toBe(existing);
+  });
+
   test("refuses a read that isn't a file name or a list", () => {
     expect(() => merge("read:\n  file: AGENTS.md\n")).toThrow(
       "Expected read in .aider.conf.yml to be a file name or a list of them."

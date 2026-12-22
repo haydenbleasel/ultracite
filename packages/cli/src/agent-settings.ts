@@ -22,6 +22,18 @@ type Strings = z.infer<typeof stringsSchema>;
 const mentionsUltracite = (command: string): boolean =>
   command.includes("ultracite");
 
+// `js: npx ultracite fix`: Aider runs a command for one language when it
+// starts with that language's name.
+const LANGUAGE_PREFIX_RE = /^[\w+#.-]+:\s+/u;
+const SHELL_OPERATOR_RE = /[&|;]/u;
+
+// Ultracite's command as it is now, in place of an older one. A command the
+// user chained with one of their own is theirs.
+const upgradeCommand = (command: string, fixCommand: string): string =>
+  mentionsUltracite(command) && !SHELL_OPERATOR_RE.test(command)
+    ? `${LANGUAGE_PREFIX_RE.exec(command)?.[0] ?? ""}${fixCommand}`
+    : command;
+
 const expectStrings = (
   parsed: ReturnType<typeof stringsSchema.safeParse>,
   key: readonly string[],
@@ -72,15 +84,13 @@ const nextLint = (current: Strings, fixCommand: string): Strings | null => {
 
   const commands = [current].flat();
 
-  const next = commands.map((command) =>
-    mentionsUltracite(command) ? fixCommand : command
-  );
+  const next = commands.map((command) => upgradeCommand(command, fixCommand));
 
   if (JSON.stringify(commands) === JSON.stringify(next)) {
     return null;
   }
 
-  return Array.isArray(current) ? next : fixCommand;
+  return Array.isArray(current) ? next : (next[0] ?? fixCommand);
 };
 
 const mergeYaml = (

@@ -316,6 +316,9 @@ const removeLegacyRules = async (
   return true;
 };
 
+// Fenced code blocks and code spans.
+const CODE_RE = /```[\s\S]*?(?:```|$)|`[^`\n]*`/gu;
+
 // Adds an `@AGENTS.md` import to the first of the agent's own instructions
 // files that exists, unless it already has one or one of them is AGENTS.md
 // through a link. Returns the file it changed.
@@ -341,9 +344,13 @@ const importAgentsFile = async (
     return null;
   }
 
+  // An import works anywhere in the text, except in code.
   const imported = existing
-    .split(/\r?\n/u)
-    .some((text) => [line, `@./${target}`].includes(text.trim()));
+    .replaceAll(CODE_RE, "")
+    .split(/[\s()]+/u)
+    .some((word) =>
+      [line, `@./${target}`].includes(word.replace(/[.,;:!?]+$/u, ""))
+    );
 
   if (imported) {
     return null;

@@ -704,10 +704,14 @@ export const upsertEditorConfig = async (
       s.message(`${editor.config.path} found, updating...`);
     }
 
-    await editorConfig.update();
+    const updated = await editorConfig.update();
 
     if (!quiet) {
-      s.stop(`${editor.config.path} updated.`);
+      s.stop(
+        updated
+          ? `${editor.config.path} updated.`
+          : `${editor.config.path} left unchanged.`
+      );
     }
 
     return;
