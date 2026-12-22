@@ -8,6 +8,7 @@ import { applyEdits, modify } from "jsonc-parser";
 import type { ModificationOptions } from "jsonc-parser";
 import type { z } from "zod";
 
+import { isDirectory } from "./linter-args";
 import { parseJsonc, tsConfigSchema } from "./schemas";
 import { exists, writeProjectFile } from "./utils";
 
@@ -63,12 +64,15 @@ const extendsCandidates = (base: string): string[] => [
   path.join(base, "tsconfig.json"),
 ];
 
+// A package or folder name also names the directory, which isn't the config.
+const isConfigFile = (candidate: string): boolean =>
+  exists(candidate) && !isDirectory(candidate);
+
 const resolveExtends = (specifier: string, fromDir: string): string | null => {
   if (specifier.startsWith(".") || path.isAbsolute(specifier)) {
     return (
-      extendsCandidates(path.resolve(fromDir, specifier)).find((candidate) =>
-        exists(candidate)
-      ) ?? null
+      extendsCandidates(path.resolve(fromDir, specifier)).find(isConfigFile) ??
+      null
     );
   }
 
@@ -77,7 +81,7 @@ const resolveExtends = (specifier: string, fromDir: string): string | null => {
   while (true) {
     const found = extendsCandidates(
       path.join(dir, "node_modules", specifier)
-    ).find((candidate) => exists(candidate));
+    ).find(isConfigFile);
 
     if (found) {
       return found;

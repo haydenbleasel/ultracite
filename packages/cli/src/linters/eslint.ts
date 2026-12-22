@@ -4,6 +4,7 @@ import { log } from "@clack/prompts";
 
 import type { options } from "../data/options";
 import { findPlaywrightTestFiles } from "../playwright-test-files";
+import { readPackageJsonSync } from "../schemas";
 import type { PackageJson } from "../schemas";
 import {
   canHoldEsmConfig,
@@ -14,7 +15,7 @@ import {
 } from "../utils";
 import { pathToRoot, readWorkspacePackageJson } from "../workspace-frameworks";
 import type { WorkspaceFrameworks } from "../workspace-frameworks";
-import { parseConfigModule, renderEntries } from "./config-module";
+import { parseConfigModule, renderEntries, withHeader } from "./config-module";
 import type {
   ConfigModule,
   ModuleImport,
@@ -179,6 +180,29 @@ interface EslintExtras {
   statements: string[];
 }
 
+// Prettier puts a list of spreads on one line when it fits, so `ultracite
+// check` passes on the file init wrote. Null when the list holds anything else
+// or needs more lines.
+const inlinePresets = (
+  presets: string[],
+  playwrightFiles: string[] | null,
+  extras?: EslintExtras
+): string | null => {
+  if (extras?.entries.length || extras?.danglingComments.length) {
+    return null;
+  }
+
+  const callee = extras?.callee;
+
+  const list = `[${presets
+    .map((preset) => presetEntry(preset, playwrightFiles))
+    .join(", ")}]`;
+
+  const line = `export default ${callee ? `${callee}(${list})` : list};`;
+
+  return line.includes("\n") || line.length > PRINT_WIDTH ? null : list;
+};
+
 const generateEslintConfig = (
   frameworks: string[],
   typeAware: boolean,
@@ -223,7 +247,8 @@ const generateEslintConfig = (
     extras?.danglingComments
   );
 
-  let config = `[\n${entries}\n]`;
+  let config =
+    inlinePresets(presets, playwrightFiles, extras) ?? `[\n${entries}\n]`;
 
   if (extras?.container === "arguments") {
     config = `${extras.callee ?? ""}(\n${entries}\n)`;
@@ -347,7 +372,7 @@ const USES_ULTRACITE_PRESET_RE = /["']ultracite\/eslint\//u;
 // hold the generated ES module, so it gets the default .mjs file (or .mts,
 // from .cts), and the stale file is removed so ESLint doesn't resolve it
 // over the new one.
-const resolveTargetPath = (existingPath: string): string => {
+const resolveTargetPath = (existingPath: string, carried: boolean): string => {
   if (existingPath.endsWith(".ts") && !existingPath.endsWith(".cts")) {
     return existingPath;
   }
@@ -356,7 +381,17 @@ const resolveTargetPath = (existingPath: string): string => {
     return "./eslint.config.mts";
   }
 
-  return canHoldEsmConfig(existingPath) ? existingPath : defaultConfigPath;
+  // With no "type" in package.json, Node loads a .js file by its syntax, so
+  // a config that is an ES module already works, and a nested config may
+  // import it by name.
+  const loadsAsEsm =
+    carried &&
+    existingPath.endsWith(".js") &&
+    readPackageJsonSync()?.type === undefined;
+
+  return loadsAsEsm || canHoldEsmConfig(existingPath)
+    ? existingPath
+    : defaultConfigPath;
 };
 
 const warnReplaced = (fileName: string): void => {
@@ -543,7 +578,7 @@ export const eslint = {
     const typeAware =
       opts?.typeAware === true || existingPresets.some(isTypeAwarePreset);
 
-    const targetPath = resolveTargetPath(existingPath);
+    const targetPath = resolveTargetPath(existingPath, extras !== undefined);
 
     const playwrightFiles = frameworks.includes(PLAYWRIGHT_PRESET)
       ? await findPlaywrightFiles(".", targetPath.slice(2))
@@ -556,7 +591,12 @@ export const eslint = {
       extras
     );
 
-    await writeProjectFile(targetPath, config);
+    await writeProjectFile(
+      targetPath,
+      parsed.kind === "module" && extras
+        ? withHeader(parsed.module.header, config)
+        : config
+    );
 
     if (existingPath !== targetPath) {
       await rm(existingPath, { force: true });

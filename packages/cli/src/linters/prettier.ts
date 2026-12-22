@@ -16,6 +16,7 @@ import {
   parseConfigModule,
   renderEntries,
   stringArrayValues,
+  withHeader,
 } from "./config-module";
 import type { ConfigModule, RenderedEntry } from "./config-module";
 
@@ -185,6 +186,10 @@ const readUltraciteConfig = (config: ConfigModule): PrettierExtras | null => {
 
 const defaultConfigFile = defaultConfigPath.slice(2);
 
+const SCRIPT_CONFIG_RE = /\.[cm]?[jt]s$/u;
+const TYPESCRIPT_CONFIG_RE = /\.[cm]?ts$/u;
+const BARE_PRESET_RE = /^\s*(?<quote>["']?)ultracite\/prettier\k<quote>\s*$/u;
+
 const warnReplaced = (source: string, target = defaultConfigFile): void => {
   log.warn(
     `Replaced ${source} with ${target}, which builds on Ultracite's Prettier config. Its previous options were not carried over; recover anything you need from version control.`
@@ -225,24 +230,9 @@ export const prettier = {
     const fileName = existingPath.slice(2);
     const contents = await readFile(existingPath, "utf-8");
 
-    // Only a config file that can hold the generated ESM module is updated in
-    // place; JSON/YAML/TOML/CJS configs get the default .mjs file instead,
-    // and the stale file is removed so Prettier's config resolution doesn't
-    // keep picking it up over the new one.
-    if (!canHoldEsmConfig(existingPath)) {
-      await writeProjectFile(defaultConfigPath, generatePrettierConfig(opts));
-      await rm(existingPath, { force: true });
-
-      if (!contents.includes(ULTRACITE_PRETTIER)) {
-        warnReplaced(fileName);
-      }
-
-      return;
-    }
-
     const parsed = parseConfigModule(contents);
 
-    if (parsed.kind === "unparseable") {
+    if (parsed.kind === "unparseable" && SCRIPT_CONFIG_RE.test(fileName)) {
       log.warn(
         `Could not parse ${fileName}, so it was left unchanged. Fix its syntax and re-run \`ultracite init\`.`
       );
@@ -253,13 +243,35 @@ export const prettier = {
     const existing =
       parsed.kind === "module" ? readUltraciteConfig(parsed.module) : null;
 
-    if (!existing) {
-      warnReplaced(fileName, fileName);
+    // Only a config file that can hold the generated ESM module is updated in
+    // place; JSON/YAML/TOML/CJS configs move to a module file instead, and
+    // the stale file is removed so Prettier's config resolution doesn't keep
+    // picking it up over the new one.
+    let targetPath = existingPath;
+
+    if (!canHoldEsmConfig(existingPath)) {
+      targetPath =
+        existing && TYPESCRIPT_CONFIG_RE.test(fileName)
+          ? "./prettier.config.mts"
+          : defaultConfigPath;
     }
 
+    // A config that only names the preset had no options to lose.
+    if (!existing && !BARE_PRESET_RE.test(contents)) {
+      warnReplaced(fileName, targetPath.slice(2));
+    }
+
+    const config = generatePrettierConfig(opts, existing ?? undefined);
+
     await writeProjectFile(
-      existingPath,
-      generatePrettierConfig(opts, existing ?? undefined)
+      targetPath,
+      parsed.kind === "module" && existing
+        ? withHeader(parsed.module.header, config)
+        : config
     );
+
+    if (targetPath !== existingPath) {
+      await rm(existingPath, { force: true });
+    }
   },
 };

@@ -184,6 +184,22 @@ const getUpdatedExtends = (
   return newExtends;
 };
 
+const PRINT_WIDTH = 80;
+
+// Biome's own formatting: `extends` goes on one line when it fits, so
+// `ultracite check` passes on the file init wrote.
+const renderConfig = (config: { extends: string[] }): string => {
+  const json = JSON.stringify(config, null, 2);
+  const entries = config.extends.map((entry) => JSON.stringify(entry));
+  const line = `  "extends": [${entries.join(", ")}]`;
+
+  return `${
+    line.length < PRINT_WIDTH
+      ? json.replace(/^ {2}"extends": \[[^\]]*\]/mu, () => line)
+      : json
+  }\n`;
+};
+
 export const biome = {
   create: async (opts?: BiomeOptions) => {
     const configPath = getBiomeConfigPath();
@@ -220,7 +236,7 @@ export const biome = {
       config.vcs = { root: vcsRoot };
     }
 
-    await writeProjectFile(configPath, `${JSON.stringify(config, null, 2)}\n`);
+    await writeProjectFile(configPath, renderConfig(config));
     await ensureIgnoreFile(vcsRoot);
   },
   // A nested config can only inherit the root config through extends, and
@@ -269,10 +285,7 @@ export const biome = {
       root: false,
     };
 
-    await writeProjectFile(
-      `./${configPath}`,
-      `${JSON.stringify(config, null, 2)}\n`
-    );
+    await writeProjectFile(`./${configPath}`, renderConfig(config));
 
     return configPath;
   },

@@ -643,7 +643,12 @@ const moduleEdits = (
 
     if (!previous) {
       edits.push(insert(module.exportStart, `${statement.text}\n\n`));
-    } else if (source.slice(previous.start, previous.end) !== statement.text) {
+    } else if (
+      // A statement kept as written includes the comments above it, which
+      // `start` and `end` leave out.
+      previous.text !== statement.text &&
+      source.slice(previous.start, previous.end) !== statement.text
+    ) {
       edits.push(replace(previous, statement.text));
     }
   }

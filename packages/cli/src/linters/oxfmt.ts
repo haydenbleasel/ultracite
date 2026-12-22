@@ -15,12 +15,14 @@ import {
 } from "../utils";
 import { BUN_CONFIG_MODULE } from "./bun";
 import {
+  findConfigWrapper,
   parseConfigModule,
   renderEntries,
   renderImport,
   renderNamespaceImport,
   renderJsonProperty,
   renderJsonValue,
+  withHeader,
 } from "./config-module";
 import type { ConfigModule, RenderedEntry } from "./config-module";
 
@@ -88,6 +90,8 @@ interface OxfmtExtras {
   // follow the provider, as defineConfig does.
   defineConfigAliases: string[];
   defineConfigNamespaces: string[];
+  // The comments above the config's first import.
+  header: string;
   imports: string[];
   // The names bound to oxfmt as a whole that the code carried over reads
   // something other than defineConfig from. They stay oxfmt's (see
@@ -103,6 +107,7 @@ const emptyExtras = (): OxfmtExtras => ({
   danglingComments: [],
   defineConfigAliases: [],
   defineConfigNamespaces: [],
+  header: "",
   imports: [],
   oxfmtNamespaces: [],
   oxfmtSpecifiers: [],
@@ -209,12 +214,15 @@ const generateConfigContent = (
     extras.danglingComments
   );
 
-  return `${imports}
+  return withHeader(
+    extras.header,
+    `${imports}
 ${statements ? `\n${statements}\n` : ""}
 export default defineConfig({
 ${entries}
 });
-`;
+`
+  );
 };
 
 const readExistingConfig = (config: ConfigModule): OxfmtExtras | null => {
@@ -223,6 +231,7 @@ const readExistingConfig = (config: ConfigModule): OxfmtExtras | null => {
   }
 
   const extras = emptyExtras();
+  extras.header = config.header;
 
   for (const moduleImport of config.imports) {
     // The import of the provider's defineConfig, regenerated for whichever
@@ -364,6 +373,7 @@ const mergeRcConfig = (rc: JsonObject, extras: OxfmtExtras): void => {
 };
 
 type ExistingOxfmtConfig =
+  | { callee: string; kind: "wrapper" }
   | { extras: OxfmtExtras; kind: "config" }
   | { kind: "unparseable" };
 
@@ -382,6 +392,15 @@ const readExistingOxfmtConfig = async (
 
   const extras =
     parsed.kind === "module" ? readExistingConfig(parsed.module) : null;
+
+  const wrapper =
+    parsed.kind === "module" && extras
+      ? findConfigWrapper(parsed.module)
+      : null;
+
+  if (wrapper) {
+    return { callee: wrapper, kind: "wrapper" };
+  }
 
   if (!extras) {
     log.warn(
@@ -452,6 +471,14 @@ export const oxfmt = {
     if (current.kind === "unparseable") {
       log.warn(
         `Could not parse ${fileName(paths.existing ?? paths.target)}, so it was left unchanged. Fix its syntax and re-run \`ultracite init\`.`
+      );
+
+      return false;
+    }
+
+    if (current.kind === "wrapper") {
+      log.warn(
+        `${fileName(paths.existing ?? paths.target)} passes its config through \`${current.callee}\`, which init can't carry over, so it was left unchanged. Export the config with \`defineConfig\` and re-run \`ultracite init\`.`
       );
 
       return false;

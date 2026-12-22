@@ -83,6 +83,8 @@ interface EntryList {
 export interface ConfigModule {
   object: ConfigObject | null;
   exportStart: number;
+  // The comments above the first import, with the space after them.
+  header: string;
   callee: string | null;
   danglingComments: string[];
   entries: ConfigEntry[];
@@ -966,6 +968,44 @@ export const readModuleImports = (source: string): ModuleImport[] | null => {
   return imports;
 };
 
+// What a file opens with, such as a license or `// @ts-check`.
+const readHeader = (source: string, first: ASTNode | undefined): string => {
+  const header =
+    first?.type === "ImportDeclaration"
+      ? source.slice(0, first.start ?? 0)
+      : "";
+
+  return header.trim() === "" ? "" : header;
+};
+
+/**
+ * The function a config is passed through when it isn't `defineConfig`. The
+ * generated file calls `defineConfig`, so it would drop what that one does.
+ */
+export const findConfigWrapper = ({
+  callee,
+  imports,
+}: ConfigModule): string | null => {
+  const isDefineConfig =
+    callee === null ||
+    callee === "defineConfig" ||
+    callee.endsWith(".defineConfig") ||
+    imports.some(({ namedSpecifiers }) =>
+      namedSpecifiers.some(
+        ({ imported, local }) => imported === "defineConfig" && local === callee
+      )
+    );
+
+  return isDefineConfig ? null : callee;
+};
+
+/**
+ * Puts a config's header back on top of the file regenerated from it. An
+ * import that is carried over as written brings the comments above it along.
+ */
+export const withHeader = (header: string, config: string): string =>
+  config.includes(header.trim()) ? config : `${header}${config}`;
+
 export const parseConfigModule = (
   source: string,
   { readCallbacks = false } = {}
@@ -1003,7 +1043,13 @@ export const parseConfigModule = (
 
   return {
     kind: "module",
-    module: { ...configExport, exportStart, imports, statements },
+    module: {
+      ...configExport,
+      exportStart,
+      header: readHeader(source, program.body[0]),
+      imports,
+      statements,
+    },
   };
 };
 

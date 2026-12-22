@@ -347,7 +347,7 @@ export default [...core, overrides];
 
     const [[, content]] = project.writeFile.mock.calls;
     expect(content).toBe(
-      'import core from "ultracite/eslint/core";\n\nexport default [\n  ...core,\n];\n'
+      'import core from "ultracite/eslint/core";\n\nexport default [...core];\n'
     );
     expect(project.warn.mock.calls[0]?.[0]).toContain(
       "Replaced eslint.config.mjs"
@@ -396,13 +396,7 @@ import react from "ultracite/eslint/react";
 import jest from "ultracite/eslint/jest";
 import jestTypeAware from "ultracite/eslint/jest/type-aware";
 
-export default [
-  ...core,
-  ...typeAware,
-  ...react,
-  ...jest,
-  ...jestTypeAware,
-];
+export default [...core, ...typeAware, ...react, ...jest, ...jestTypeAware];
 `);
   });
 
@@ -416,11 +410,7 @@ export default [
 import typeAware from "ultracite/eslint/type-aware";
 import turborepo from "ultracite/eslint/turborepo";
 
-export default [
-  ...core,
-  ...typeAware,
-  ...turborepo,
-];
+export default [...core, ...typeAware, ...turborepo];
 `);
   });
 
@@ -640,7 +630,7 @@ export default [
     expect(content).toContain(
       'import playwright from "ultracite/eslint/playwright";'
     );
-    expect(content).toContain("  ...playwright,\n");
+    expect(content).toContain("export default [...core, ...playwright];");
     expect(project.warn).not.toHaveBeenCalled();
   });
 
@@ -654,7 +644,7 @@ export default [
     await eslint.create({ frameworks: ["playwright"] });
 
     const [[, content]] = project.writeFile.mock.calls;
-    expect(content).toContain("  ...playwright,\n");
+    expect(content).toContain("export default [...core, ...playwright];");
     expect(project.warn.mock.calls[0]?.[0]).toContain(
       "Couldn't tell from playwright.config.ts which files are Playwright tests, so eslint.config.mjs runs Playwright's rules on every .test and .spec file"
     );

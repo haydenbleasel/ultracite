@@ -465,6 +465,23 @@ export default defineConfig({});
   });
 });
 
+test("a re-run doesn't repeat the comment above the scoped Playwright preset", () => {
+  const options = {
+    frameworks: ["playwright" as const],
+    jsPlugins: ["eslint-plugin-playwright" as const],
+    playwrightFiles: ["e2e/**/*.spec.ts"],
+  };
+
+  const merged = mergeVitePlusConfig(
+    'import { defineConfig } from "vite-plus";\n\n// https://vite.dev/config/\nexport default defineConfig({});\n',
+    options,
+    {}
+  );
+
+  expect(merged).toContain("scopePlaywright({");
+  expect(mergeVitePlusConfig(merged ?? "", options, {})).toBe(merged);
+});
+
 describe("Vite+ toolchain compatibility", () => {
   const project = path.resolve("workspace", "project");
 

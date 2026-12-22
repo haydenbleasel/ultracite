@@ -25,6 +25,7 @@ import { BUN_CONFIG_MODULE } from "./bun";
 import {
   arrayEntries,
   identifierName,
+  findConfigWrapper,
   parseConfigModule,
   readModuleImports,
   readModuleSpecifiers,
@@ -34,6 +35,7 @@ import {
   renderJsonProperty,
   renderNamespaceImport,
   renderJsonValue,
+  withHeader,
 } from "./config-module";
 import type {
   ConfigEntry,
@@ -321,6 +323,8 @@ interface OxlintExtras {
   defineConfigAliases: string[];
   defineConfigNamespaces: string[];
   extendsEntries: UserExtends;
+  // The comments above the config's first import.
+  header: string;
   imports: string[];
   overrides: Partial<Record<OverridableProperty, PropertyOverride>>;
   oxlintSpecifiers: string[];
@@ -356,6 +360,7 @@ const emptyExtras = (): OxlintExtras => ({
     presetComments: new Map(),
     trailing: [],
   },
+  header: "",
   imports: [],
   overrides: {},
   oxlintSpecifiers: [],
@@ -906,12 +911,15 @@ const generateConfigContent = (
     ...extras.statements,
   ].join("\n\n");
 
-  return `${imports}
+  return withHeader(
+    extras.header,
+    `${imports}
 ${statements ? `\n${statements}\n` : ""}
 export default defineConfig({
 ${body}
 });
-`;
+`
+  );
 };
 
 // A string literal in whichever quotes the project's formatter writes.
@@ -1104,6 +1112,7 @@ const readExistingConfig = (
   }
 
   const extras = emptyExtras();
+  extras.header = config.header;
   const presets: string[] = [];
   let order: string[] = [];
   const presetsByIdentifier = new Map<string, string>();
@@ -1735,14 +1744,16 @@ const readOxlintRc = async (): Promise<OxlintRc> => {
  * Why update leaves a config's contents unchanged: they don't parse, they
  * import a preset with `import * as` (see findNamespacePresetImport), they
  * spread in an object ahead of a property update writes (see
- * findSpreadAhead), or they declare a name the generated config declares
+ * findSpreadAhead), they pass the config through a function of their own, or
+ * they declare a name the generated config declares
  * too, which would then be declared twice.
  */
 type UpdateRefusal =
   | { kind: "clash"; name: string }
   | { kind: "namespace"; local: string; source: string }
   | ({ kind: "spread" } & SpreadAhead)
-  | { kind: "unparseable" };
+  | { kind: "unparseable" }
+  | { callee: string; kind: "wrapper" };
 
 interface CarriedConfig {
   existing: ExistingConfig;
@@ -1783,6 +1794,12 @@ const readCurrentConfig = (
   }
 
   const existing = config ? readExistingConfig(contents, config) : null;
+
+  const wrapper = config && existing ? findConfigWrapper(config) : null;
+
+  if (wrapper) {
+    return { callee: wrapper, kind: "wrapper" };
+  }
 
   const spreadAhead =
     config && existing ? findSpreadAhead(config.entries) : null;
@@ -2021,6 +2038,10 @@ const describeRefusal = (refusal: UpdateRefusal, file: string): string => {
         : "a spread or computed key";
 
       return `${file} has ${spread} ahead of \`${key}\`. init writes \`${key}\` ahead of everything it carries over, which would put the spread after it and let the spread override it, so ${file} was left unchanged. Move the spread below \`env\`, \`extends\`, \`ignorePatterns\`, \`jsPlugins\` and \`settings\`, taking out of the object it spreads in any of those it shouldn't override, and re-run \`ultracite init\`.`;
+    }
+
+    case "wrapper": {
+      return `${file} passes its config through \`${refusal.callee}\`, which init can't carry over, so it was left unchanged. Export the config with \`defineConfig\` and re-run \`ultracite init\`.`;
     }
 
     default: {
