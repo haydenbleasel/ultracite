@@ -1595,6 +1595,27 @@ export default defineConfig({
     );
   });
 
+  test("fails a TypeScript that typescript-eslint can't load", () => {
+    mockInstalledVersions({ eslint: "10.9.1", typescript: "7.1.2" });
+
+    expect(versionCheck("eslint", "typescript")).toBeUndefined();
+    expect(
+      findCheck(runDiagnostics("eslint"), "TypeScript version")
+    ).toMatchObject({
+      message: expect.stringContaining("npm:@typescript/typescript6"),
+      status: "fail",
+    });
+    expect(
+      findCheck(runDiagnostics("oxlint"), "TypeScript version")
+    ).toBeUndefined();
+
+    mockInstalledVersions({ eslint: "10.9.1", typescript: "6.0.2" });
+
+    expect(
+      findCheck(runDiagnostics("eslint"), "TypeScript version")
+    ).toBeUndefined();
+  });
+
   test("fails eslint releases that can't load the presets", () => {
     mockInstalledVersions({ eslint: "10.8.1", prettier: "3.8.1" });
 

@@ -28,6 +28,7 @@ import type { VitePlusSetup } from "../linters/vite-plus-config";
 import { biomeConfigSchema, readPackageJsonSync } from "../schemas";
 import { spawnSync } from "../spawn-sync";
 import { usesClassicJsxRuntime } from "../tsconfig";
+import { installedTypescriptProblem } from "../typescript-version";
 import {
   biomeConfigNames,
   eslintConfigNames,
@@ -63,6 +64,7 @@ const BUNFIG_CHECK = "bunfig.toml";
 const BUN_SCRIPTS_CHECK = "Bun scripts";
 const ULTRACITE_DEP_CHECK = "Ultracite dependency";
 const CONFLICTING_TOOLS_CHECK = "Conflicting tools";
+const TYPESCRIPT_CHECK = "TypeScript version";
 const PLUGIN_VERSIONS_CHECK = "Plugin versions";
 const DOCTOR_COMPLETE = "Doctor complete";
 export const DOCTOR_FAILED = "Doctor checks failed";
@@ -1070,6 +1072,16 @@ interface CheckEntry {
   name: string;
 }
 
+// The core preset loads typescript-eslint, so a TypeScript it can't load on
+// stops every run, whatever the rest of the setup looks like.
+const checkEslintTypescript = (): DiagnosticCheck | null => {
+  const problem = installedTypescriptProblem();
+
+  return problem
+    ? { message: problem, name: TYPESCRIPT_CHECK, status: "fail" }
+    : null;
+};
+
 const getChecksForLinter = (linter: Linter): CheckEntry[] => {
   const checks: CheckEntry[] = [];
 
@@ -1100,6 +1112,7 @@ const getChecksForLinter = (linter: Linter): CheckEntry[] => {
           name: "ESLint version",
         },
         { fn: checkEslintConfig, name: ESLINT_CHECK },
+        { fn: checkEslintTypescript, name: TYPESCRIPT_CHECK },
         {
           fn: () => checkToolInstallation("prettier", true),
           name: "Prettier installation",

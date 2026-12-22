@@ -29,6 +29,21 @@ npx ultracite upgrade
 
 If the versions already line up, the stale rule usually comes from your own overrides — check your `biome.jsonc` (or ESLint/Oxlint config) for a rule that was renamed or moved between linter releases.
 
+## "typescript-eslint doesn't support TypeScript 7…"
+
+ESLint reads TypeScript through typescript-eslint, which needs a compiler API that TypeScript 7 doesn't have, so every ESLint run stops with an error. `ultracite init` and `ultracite doctor` say so when your project has TypeScript 7 and uses the ESLint provider. TypeScript 6's API [is published under a second name](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-6.0) for this, and the two can be installed side by side:
+
+```json title="package.json"
+{
+  "devDependencies": {
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
+  }
+}
+```
+
+ESLint then loads TypeScript 6, and `tsc` is still TypeScript 7. The other providers don't use typescript-eslint, so they aren't affected.
+
 ## "The Bun provider runs `bun lint` and `bun fmt`, which need Bun 1.5.0 or later."
 
 `bun lint` is new in Bun 1.5.0 (1.4.4 and 1.4.5 have only `bun fmt`). An older Bun takes `lint` for a `package.json` script, and runs yours or fails with `Script not found "lint"`. Ultracite also runs both tools with `--no-script`, which some early canary builds of `bun lint` don't have. So Ultracite checks `bun --help` first, without running any script, and stops with this message. Upgrade Bun with `bun upgrade` (or the installer you used), then check with `npx ultracite doctor`, which reports the Bun it finds. In CI, raise the Bun version in your setup step, such as `bun-version` for `oven-sh/setup-bun`.

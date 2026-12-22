@@ -5,6 +5,7 @@ import { detectPackageManager } from "nypm";
 import type { PackageManager, PackageManagerName } from "nypm";
 
 import { UltraciteSetupError } from "./config-resolution";
+import { npmTypescriptConflict } from "./typescript-version";
 import { findNearestFile, isMonorepo } from "./utils";
 
 export const supportedPackageManagers = [
@@ -144,13 +145,15 @@ export const installFailedError = (
   const npmPeerConflict =
     packageManager.name === "npm" && output.includes("ERESOLVE");
 
+  const npmAdvice =
+    npmTypescriptConflict(output) ??
+    "npm refused a package whose peer dependency range leaves out a version the project has. Setting `legacy-peer-deps=true` in `.npmrc` lets npm install it anyway.";
+
   return new UltraciteSetupError(
     [
       `${packageManager.name} couldn't install the packages.`,
       output.trim(),
-      npmPeerConflict
-        ? "npm refused a package whose peer dependency range leaves out a version the project has. Setting `legacy-peer-deps=true` in `.npmrc` lets npm install it anyway."
-        : "",
+      npmPeerConflict ? npmAdvice : "",
       `Fix the problem above, then run \`${retryCommand}\` again.`,
     ]
       .filter(Boolean)

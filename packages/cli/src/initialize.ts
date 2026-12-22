@@ -74,6 +74,7 @@ import {
 } from "./skill";
 import { tsconfig } from "./tsconfig";
 import type { TsConfigUpdate } from "./tsconfig";
+import { projectTypescriptProblem } from "./typescript-version";
 import {
   addEslintPeerOverrides,
   removeEslintPeerOverrides,
@@ -2170,6 +2171,14 @@ const resolveActiveLinter = (
   return active;
 };
 
+const warnAboutTypescript = async (): Promise<void> => {
+  const problem = await projectTypescriptProblem();
+
+  if (problem) {
+    log.warn(problem);
+  }
+};
+
 // Resolves to the linter `check` and `fix` will run once init is done, which
 // isn't the one asked for when another linter's config was kept and wins.
 const setupLinting = async ({
@@ -2234,6 +2243,10 @@ const setupLinting = async ({
     selections.editorConfig.length > 0 ||
       selections.selectedEditorFiles.length > 0
   );
+
+  if (linter === "eslint") {
+    await warnAboutTypescript();
+  }
 
   await upsertTsConfig(changes.tsconfigUpdates, quiet);
 
