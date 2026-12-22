@@ -1,10 +1,25 @@
-import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  setDefaultTimeout,
+  test,
+} from "bun:test";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
 // Run init in a separate process, on real files, so each test covers what a
 // project that already has a setup ends up with.
 const fs = globalThis.__realFileSystem;
+
+// Starting a process on a busy Windows runner can take seconds. The run gives
+// up before the test does, so a hung init fails by name rather than as a bare
+// test timeout.
+const SUBPROCESS_TIMEOUT_MS = 20_000;
+const TEST_TIMEOUT_MS = 30_000;
+
+setDefaultTimeout(TEST_TIMEOUT_MS);
 
 describe("init on a project with a setup of its own", () => {
   let project = "";
@@ -33,8 +48,25 @@ describe("init on a project with a setup of its own", () => {
         "npm",
         ...args,
       ],
-      { cwd: project, env: { ...process.env, ULTRACITE_TEST: "" } }
+      {
+        cwd: project,
+        // Setting up Husky runs `npx husky`, which downloads Husky when the
+        // project hasn't installed it. Offline, npx fails straight away, and
+        // init carries on as it does outside a Git repository.
+        env: {
+          ...process.env,
+          ULTRACITE_TEST: "",
+          npm_config_offline: "true",
+        },
+        timeout: SUBPROCESS_TIMEOUT_MS,
+      }
     );
+
+    if (result.exitedDueToTimeout) {
+      throw new Error(
+        `init ${args.join(" ")} did not finish within ${SUBPROCESS_TIMEOUT_MS}ms`
+      );
+    }
 
     expect(result.exitCode).toBe(0);
 
