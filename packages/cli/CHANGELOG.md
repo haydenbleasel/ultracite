@@ -1,3 +1,48 @@
+## 8.4.1
+
+### Patch Changes
+
+- 078e4f7: `fix --claude` and `fix --codex` no longer fail in a Bun project on files `bun fmt` doesn't format, such as `.svelte` files or a `Dockerfile`.
+- 078e4f7: `fix --claude` and `fix --codex` now fail when Oxfmt or Prettier fails, instead of reporting that no issues remain.
+- 078e4f7: `fix --claude` and `fix --codex` read the agent's "Left for review" line correctly when it holds a range (`1-3`), has a number in its explanation, or follows an earlier line that starts the same way.
+- a02b741: `fix --claude` and `fix --codex` print the linter's own error when it can't run, for an unknown rule in the config or an unknown flag, instead of "Failed to parse JSON output" and a stack trace.
+- 078e4f7: `fix --claude` and `fix --codex` say which tool isn't installed instead of printing a stack trace.
+- 078e4f7: `fix --claude` and `fix --codex` no longer crash when they're passed a reporter flag, such as `-f unix` on Oxlint or `--reporter=summary` on Biome.
+- 3b2349b: `check` and `fix` no longer fail on Oxlint and Bun when the config ignores every file they're given. `ultracite fix --hook` reported a problem to the agent each time it edited an ignored file. A path that doesn't exist still fails.
+- eff7abb: `doctor` finds a `prettier` or `stylelint` key in a parent `package.json`, so it no longer fails in a workspace whose root holds the config.
+- 3b2349b: `check` and `fix` no longer fail on ESLint with "all files matched are ignored" when a folder or glob holds only CSS.
+- 71ae15d: `init` and `doctor` say when a project's TypeScript is too new for ESLint. typescript-eslint can't load on TypeScript 7, so every ESLint run crashed while `init` reported success and `doctor` found nothing wrong. Both now explain how to install [TypeScript 6's API beside TypeScript 7](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-6.0), and so does the error for an npm install that fails over it, which used to suggest `legacy-peer-deps`.
+- 21dc56f: The Husky hook leaves submodules alone. Committing a submodule update ran `ultracite fix` on the whole submodule, which rewrote its files and could block the commit. Re-run `init` to update an existing hook.
+- 7e2bb75: `init` warns about a `.gemini/settings.json`, `.aider.conf.yml` or other agent settings file it can't parse and finishes the setup, instead of stopping partway. It also keeps the flags on an Aider lint command such as `npx ultracite fix --unsafe`.
+- fabfaf0: `init` recognises an `@AGENTS.md` import in the middle of a sentence, so it doesn't add a second one to `CLAUDE.md`.
+- fabfaf0: `init` keeps the language prefix on an Ultracite command in Aider's `lint-cmd` (`js: npx ultracite fix`), and leaves a command chained with another tool as it is.
+- 76ba90e: `init` run in a package of a repository that already has a Biome config writes a nested config (`"root": false`) that extends it. It wrote a second root config, which made Biome refuse to run from the repository root.
+- 76ba90e: `init --workspace-framework` with Biome reads the workspace's own `jsx` setting. A workspace that compiles JSX with the classic runtime (`"jsx": "react"`) lost its React imports to `ultracite fix`.
+- ef9a0bf: `init` writes `biome.jsonc` and `eslint.config.mjs` the way their formatters do, so `ultracite check` doesn't report the files it just wrote.
+- ef9a0bf: `init` keeps the comments at the top of an ESLint, Prettier, Oxlint or Oxfmt config, such as `// @ts-check`, when it updates the file.
+- ef9a0bf: `init` leaves an Oxlint or Oxfmt config that is passed through a function other than `defineConfig` unchanged, with a warning, instead of dropping the function.
+- 3525b0f: `init` leaves a Prettier, Oxlint or oxfmt config alone when it builds on Ultracite's in a form it can't update, such as `const config = { ...ultracite, semi: false }; export default config`, and says so. It used to replace the file and drop the project's options.
+- 7e2bb75: `init` moves VS Code settings to the new linter when a project changes provider. Switching to ESLint left each language formatting with the Biome or Oxc extension. It also keeps the actions of an `editor.codeActionsOnSave` that is a list.
+- fabfaf0: `init` fills in an empty editor settings file, such as `.vscode/settings.json`, and no longer says it updated a settings file it couldn't parse.
+- ef9a0bf: `init` leaves an `eslint.config.js` that already works as an ES module in its file instead of renaming it to `eslint.config.mjs`, so nested configs that import it keep working.
+- e5031e7: `init` removes the `"$eslint"` entries from npm's `overrides` when a project moves from ESLint to another linter. Left behind, they could crash the next `npm install`.
+- 3525b0f: Re-running `init` with ESLint keeps `scopePlaywright(...)` in its place among the presets instead of moving it to the end.
+- 3525b0f: Re-running `init` keeps the comments above a config's `export default` and beside its presets, and a `satisfies` or `as` type on the export. It dropped them from ESLint, Prettier, Oxlint and oxfmt configs.
+- e5031e7: `init --skip-install` keeps the versions of Husky, Lefthook and lint-staged a project already has instead of replacing them with `latest`.
+- e5031e7: `init --skip-install` adds Lefthook's `prepare` script, as a normal `init` does.
+- e5031e7: `init` no longer corrupts a `.lintstagedrc` written as a YAML flow mapping (`{ "*.js": eslint --fix }`).
+- ba66414: `init` in a folder without a `package.json` prints the problem without a stack trace.
+- ef9a0bf: `init` keeps the options of a Prettier config that has to move to another file, such as `prettier.config.js` to `prettier.config.mjs`, and warns when it can't carry them over.
+- ba66414: `init` no longer leaves the lockfile out of date when a project changes linter. It took the previous linter's packages out of `package.json` after installing, so the next `bun install --frozen-lockfile` or `pnpm install --frozen-lockfile`, which CI runs, failed.
+- ef9a0bf: `init` resolves a `tsconfig.json` that extends a package by its name alone (`"extends": "@acme/tsconfig"`), so it respects the `strictNullChecks` and `jsx` settings it inherits.
+- 3525b0f: `init --type-aware` no longer warns that type-aware linting is off when an `.oxlintrc.json` it migrated has it on, and adds `strictNullChecks` to a `tsconfig.json` in the file's own indentation.
+- ef9a0bf: Re-running `init` on Vite+ no longer repeats the comment above the scoped Playwright preset.
+- 921c8ec: The `--js-plugins` help lists `eslint-plugin-playwright`, and its error and the bundled skill say that it works with Vite+ as well as Oxlint and Bun.
+- a19ae30: The agent skill says that `init --yes` keeps the linter a project already uses.
+- a02b741: `upgrade` run in a workspace package installs in the folder that has the linter config, rather than adding the toolchain to the package. `doctor` run there finds the Ultracite the root lists instead of warning that it's missing.
+- a02b741: `upgrade` no longer takes a CI step named `ultracite lint` for the `lint` command v7 removed.
+- eff7abb: `upgrade --version v7 --claude` is refused before anything is installed, as `--version 7` is.
+
 ## 8.4.0
 
 ### Minor Changes
