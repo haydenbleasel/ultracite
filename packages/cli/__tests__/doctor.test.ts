@@ -936,6 +936,30 @@ export default defineConfig({
     }
   });
 
+  test("finds the Ultracite a workspace's root lists", () => {
+    const root = nodePath.dirname(process.cwd());
+
+    const messageFor = (rootPackage: string) => {
+      mockFileSystem({
+        [nodePath.join(process.cwd(), "package.json")]: '{ "name": "web" }',
+        [nodePath.join(root, "package.json")]: rootPackage,
+        [nodePath.join(root, "oxlint.config.ts")]: oxlintConfigWithEnv(""),
+      });
+
+      return findCheck(runDiagnostics("oxlint"), "Ultracite dependency")
+        ?.message;
+    };
+
+    try {
+      expect(
+        messageFor('{ "devDependencies": { "ultracite": "8.4.0" } }')
+      ).toContain("8.4.0");
+      expect(messageFor("{}")).not.toContain("8.4.0");
+    } finally {
+      restoreFileSystemMock();
+    }
+  });
+
   test("finds .mts configs", () => {
     mock.module("node:fs", () => ({
       accessSync: mock(() => {}),

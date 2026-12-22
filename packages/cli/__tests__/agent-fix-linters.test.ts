@@ -610,6 +610,20 @@ describe("agent-fix linter adapters", () => {
     );
   });
 
+  test("shows the linter's own error when it couldn't run", () => {
+    mock.module("../src/spawn-sync", () => ({
+      spawnSync: mock(() => ({
+        status: 1,
+        stderr: "Found an unknown key `nope`.\n",
+        stdout: "",
+      })),
+    }));
+
+    expect(() => getLinterAdapter("biome").fixAndCollect([], [])).toThrow(
+      "biome couldn't run:\n\nFound an unknown key `nope`."
+    );
+  });
+
   test("oxlint adapter reports no issues for a path it has no files to lint", () => {
     // A Markdown file, or one the config ignores, gets a notice ahead of the JSON.
     const mockSpawn = mock((cmd: string) => ({

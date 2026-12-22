@@ -955,6 +955,30 @@ const checkBunScripts = (): DiagnosticCheck | null => {
 // Shared checks
 // ---------------------------------------------------------------------------
 
+const declaredUltracite = (
+  pkgJson: ReturnType<typeof readPackageJsonSync>
+): string | undefined =>
+  pkgJson?.dependencies?.ultracite ??
+  pkgJson?.devDependencies?.ultracite ??
+  pkgJson?.peerDependencies?.ultracite;
+
+// A workspace uses the Ultracite its root lists, as it uses the root's config.
+const findParentUltracite = (dir: string): string | undefined => {
+  const parent = path.dirname(dir);
+
+  const found =
+    parent === dir ? null : findNearestFile(["package.json"], parent);
+
+  if (!found) {
+    return undefined;
+  }
+
+  return (
+    declaredUltracite(readPackageJsonSync(found.path)) ??
+    findParentUltracite(found.dir)
+  );
+};
+
 const checkUltraciteDependency = (
   linter: Linter,
   dir = process.cwd()
@@ -979,10 +1003,7 @@ const checkUltraciteDependency = (
     };
   }
 
-  const version =
-    pkgJson.dependencies?.ultracite ||
-    pkgJson.devDependencies?.ultracite ||
-    pkgJson.peerDependencies?.ultracite;
+  const version = declaredUltracite(pkgJson) ?? findParentUltracite(dir);
 
   // Being listed in package.json isn't enough: the generated configs are
   // resolved out of the project's node_modules by Biome/ESLint/Oxlint

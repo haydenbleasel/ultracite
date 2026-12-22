@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, mock, test } from "bun:test";
+import { afterAll, describe, expect, mock, spyOn, test } from "bun:test";
 import path from "node:path";
 import process from "node:process";
 
@@ -983,5 +983,28 @@ describe("upgrade", () => {
     await expect(
       upgrade({ agent: "claude", pm: "npm", skipSelf: true })
     ).rejects.toThrow(realDoctor.DOCTOR_FAILED);
+  });
+});
+
+describe("upgrade in a workspace package", () => {
+  test("moves to the folder that has the linter config", async () => {
+    const root = path.dirname(process.cwd());
+    const chdir = spyOn(process, "chdir").mockImplementation(() => {});
+
+    setup({
+      linter: "oxlint",
+      versions: [installed(runningVersion), installed(runningVersion)],
+    });
+    mockFileSystem({ [path.join(root, "oxlint.config.ts")]: "" });
+
+    try {
+      const { upgrade } = await loadUpgrade();
+
+      await expect(upgrade({ pm: "npm" })).resolves.toBe(0);
+      expect(chdir.mock.calls).toEqual([[root]]);
+    } finally {
+      restoreFileSystemMock();
+      chdir.mockRestore();
+    }
   });
 });

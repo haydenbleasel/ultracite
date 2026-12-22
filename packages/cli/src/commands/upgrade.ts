@@ -42,7 +42,11 @@ import { spawnSync } from "../spawn-sync";
 import { migrateWithAgent } from "../upgrade-agent";
 import { findPendingGuides } from "../upgrade-guides";
 import type { UpgradeGuide } from "../upgrade-guides";
-import { addEslintPeerOverrides, exists } from "../utils";
+import {
+  addEslintPeerOverrides,
+  exists,
+  findStandaloneLinterConfig,
+} from "../utils";
 import type { Linter } from "../utils";
 import { DOCTOR_FAILED, reportDiagnostics, runDiagnostics } from "./doctor";
 
@@ -552,6 +556,25 @@ const syncStandaloneConfig = async (linter: Linter): Promise<void> => {
   }
 };
 
+// A workspace package linted by a config above it takes its linter from there
+// too, so the upgrade runs in the folder that has the config. Installed from
+// the package, the new versions would land beside the ones that config uses.
+const moveToConfigFolder = (): void => {
+  const dir = findStandaloneLinterConfig()?.dir;
+
+  if (!dir || path.relative(process.cwd(), dir) === "") {
+    return;
+  }
+
+  // A Vite+ project below that config is upgraded where it is.
+  if (detectToolchain().vitePlus) {
+    return;
+  }
+
+  process.chdir(dir);
+  log.info(`Upgrading in ${dir}, which has the linter config.`);
+};
+
 /** Runs the upgrade and resolves with the process exit code to use. */
 export const upgrade = async (
   options: UpgradeOptions = {}
@@ -562,6 +585,8 @@ export const upgrade = async (
   assertVersionSpec(version);
   assertUpgradeSupported(version);
   assertAgentUpgradeSupported(version, options.agent);
+
+  moveToConfigFolder();
 
   const { linter, vitePlus } = detectToolchain();
 

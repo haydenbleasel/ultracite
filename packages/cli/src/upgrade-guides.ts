@@ -73,6 +73,12 @@ const UNSCOPED_PRESET_RE =
 
 const REMOVED_COMMAND_RE = /\bultracite\s+(?:lint|format)\b/u;
 
+// A workflow step's name says what it does, and runs nothing.
+const YAML_NAME_RE = /^\s*(?:-\s+)?name:.*$/gmu;
+
+const runsRemovedCommand = (source: string): boolean =>
+  REMOVED_COMMAND_RE.test(source.replaceAll(YAML_NAME_RE, ""));
+
 // The rule v7's ESLint and Stylelint presets loaded Prettier through.
 const PRETTIER_RULE_RE = /["']prettier\/prettier["']/u;
 const TYPE_AWARE_OPTION_RE = /typeAware["']?\s*:\s*true/u;
@@ -366,7 +372,7 @@ const guideChecks: GuideCheck[] = [
     applies: ({ biomeConfig, commandSources }) =>
       extendsList(biomeConfig).some((entry) =>
         UNSCOPED_PRESET_RE.test(entry)
-      ) || commandSources.some((source) => REMOVED_COMMAND_RE.test(source)),
+      ) || commandSources.some(runsRemovedCommand),
     content: v7Guide,
     version: 7,
   },

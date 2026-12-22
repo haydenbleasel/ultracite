@@ -47,6 +47,7 @@ const PIPED_MAX_BUFFER = 512 * 1024 * 1024;
 interface PipedRun {
   /** The exit code: non-zero when the linter reported something. */
   status: number;
+  stderr: string;
   stdout: string;
 }
 
@@ -57,7 +58,7 @@ const readPiped = (
 ): PipedRun => {
   // An optional tool that isn't installed is skipped, as in the plain fix flow.
   if (optional && result.errorCode === "ENOENT") {
-    return { status: 0, stdout: "" };
+    return { status: 0, stderr: "", stdout: "" };
   }
 
   if (result.errorCode === "ENOENT") {
@@ -74,7 +75,11 @@ const readPiped = (
     );
   }
 
-  return { status: result.status, stdout: String(result.stdout ?? "") };
+  return {
+    status: result.status,
+    stderr: String(result.stderr ?? ""),
+    stdout: String(result.stdout ?? ""),
+  };
 };
 
 const runPipedCommand = (
@@ -100,12 +105,23 @@ const runPiped = (
  * caller, so a payload that doesn't match degrades to empty diagnostics
  * instead of crashing.
  */
-const parseJsonOutput = <T>(command: string, stdout: string): T => {
+const parseJsonOutput = <T>(
+  command: string,
+  { stderr, stdout }: Pick<PipedRun, "stderr" | "stdout">
+): T => {
   try {
     // SAFETY: T is a reporter schema whose fields are all optional and
     // defaulted downstream, so an unexpected payload can't be misused.
     return JSON.parse(stdout) as T;
   } catch {
+    // A linter that rejects its config or a flag explains it on stderr and
+    // reports nothing.
+    if (stderr.trim()) {
+      throw new UltraciteSetupError(
+        `${command} couldn't run:\n\n${stderr.trim()}`
+      );
+    }
+
     throw new Error(
       `Failed to parse JSON output from ${command}: ${stdout.slice(0, STDERR_TAIL_LENGTH) || "(empty output)"}`
     );
@@ -288,13 +304,13 @@ const stripOxlintNotice = (stdout: string): string => {
 };
 
 const parseOxlintDiagnostics = (
-  stdout: string,
+  run: PipedRun,
   passthrough: string[]
 ): Diagnostic[] => {
-  const parsed = parseJsonOutput<OxlintReport>(
-    "oxlint",
-    stripOxlintNotice(stdout)
-  );
+  const parsed = parseJsonOutput<OxlintReport>("oxlint", {
+    stderr: run.stderr,
+    stdout: stripOxlintNotice(run.stdout),
+  });
 
   const diagnostics: Diagnostic[] = [];
 
@@ -499,7 +515,7 @@ const runOxlintPass = (
     (flag, index) => !isOxlintReporterArg(flag, lintFlags[index - 1])
   );
 
-  const { stdout } = lint([
+  const run = lint([
     ...(steps && !steps.lint
       ? vitePlusTypeCheckFlags(reportFlags)
       : reportFlags),
@@ -507,7 +523,7 @@ const runOxlintPass = (
     "json",
   ]);
 
-  const diagnostics = parseOxlintDiagnostics(stdout, lintFlags);
+  const diagnostics = parseOxlintDiagnostics(run, lintFlags);
   checkFormatter(formatted, diagnostics);
 
   return diagnostics;
@@ -664,8 +680,8 @@ const explainBiomeRule = (category: string): string | undefined => {
   return help;
 };
 
-const parseBiomeDiagnostics = (stdout: string): Diagnostic[] => {
-  const parsed = parseJsonOutput<BiomeReport>("biome", stdout);
+const parseBiomeDiagnostics = (run: PipedRun): Diagnostic[] => {
+  const parsed = parseJsonOutput<BiomeReport>("biome", run);
   const diagnostics: Diagnostic[] = [];
 
   for (const diagnostic of parsed.diagnostics ?? []) {
@@ -705,7 +721,7 @@ const runBiomePass = (files: string[], passthrough: string[]): Diagnostic[] => {
   }
 
   // Biome takes one reporter, and the parser needs the JSON one.
-  const stdout = runPiped("biome", [
+  const run = runPipedCommand("biome", [
     "check",
     "--write",
     "--no-errors-on-unmatched",
@@ -719,7 +735,7 @@ const runBiomePass = (files: string[], passthrough: string[]): Diagnostic[] => {
     ...toTargets(files, "./"),
   ]);
 
-  return parseBiomeDiagnostics(stdout);
+  return parseBiomeDiagnostics(run);
 };
 
 const biomeAdapter: LinterAdapter = {
@@ -753,8 +769,8 @@ interface EslintReport {
   results?: EslintResult[];
 }
 
-const parseEslintDiagnostics = (stdout: string): Diagnostic[] => {
-  const parsed = parseJsonOutput<EslintReport>("eslint", stdout);
+const parseEslintDiagnostics = (run: PipedRun): Diagnostic[] => {
+  const parsed = parseJsonOutput<EslintReport>("eslint", run);
   const rulesMeta = parsed.metadata?.rulesMeta ?? {};
   const diagnostics: Diagnostic[] = [];
 
@@ -826,7 +842,7 @@ const runEslintPass = (
 
   // The JSON reporter goes after the passthrough so a user-supplied format
   // flag can't override it and break the parser.
-  const stdout = runPiped("eslint", [
+  const run = runPipedCommand("eslint", [
     ...ignoredFileArgs,
     ...passthrough,
     "-f",
@@ -834,7 +850,7 @@ const runEslintPass = (
     ...targets,
   ]);
 
-  const diagnostics = parseEslintDiagnostics(stdout);
+  const diagnostics = parseEslintDiagnostics(run);
   checkFormatter(formatted, diagnostics);
 
   return diagnostics;

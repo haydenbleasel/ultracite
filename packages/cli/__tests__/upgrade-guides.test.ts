@@ -81,6 +81,21 @@ describe("findPendingGuides", () => {
     ).toEqual([7]);
   });
 
+  test("takes a workflow step's name for a name", () => {
+    expect(
+      versionsFor({
+        commandSources: [
+          "steps:\n  - name: ultracite lint\n    run: npx ultracite check\n",
+        ],
+      })
+    ).toEqual([]);
+    expect(
+      versionsFor({
+        commandSources: ["steps:\n  - name: Lint\n    run: ultracite lint\n"],
+      })
+    ).toEqual([7]);
+  });
+
   test("needs v6 for the single v5 preset", () => {
     expect(versionsFor({ biomeConfig: { extends: ["ultracite"] } })).toEqual([
       6,
