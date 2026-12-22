@@ -423,12 +423,19 @@ const updateSettings = async (
     ? await readFile(settings.path, "utf-8")
     : "";
 
-  const merged = mergeAgentSettings(
-    existing,
-    settings,
-    AGENTS_FILE,
-    fixCommand
-  );
+  let merged: string;
+
+  // A file with a syntax error is left for the user to fix, and the rest of
+  // the setup still runs.
+  try {
+    merged = mergeAgentSettings(existing, settings, AGENTS_FILE, fixCommand);
+  } catch (error) {
+    warnings.push(
+      `${error instanceof Error ? error.message : String(error)} It was left unchanged; fix it and re-run \`ultracite init\` so ${agent.name} reads ${AGENTS_FILE}.`
+    );
+
+    return false;
+  }
 
   if (merged === existing) {
     return false;

@@ -10,6 +10,7 @@ import { isNode, isScalar, isSeq, parseDocument, YAMLSeq } from "yaml";
 import { z } from "zod";
 
 import type { AgentSettings } from "./data/agents";
+import { isGeneratedUltraciteFixCommand } from "./integrations/project-command";
 
 // Earlier versions wrote Aider's rules to this file, which nothing loaded.
 const LEGACY_RULES_PATH = "ultracite.md";
@@ -19,20 +20,20 @@ const stringsSchema = z.union([z.string(), z.array(z.string())]).nullish();
 
 type Strings = z.infer<typeof stringsSchema>;
 
-const mentionsUltracite = (command: string): boolean =>
-  command.includes("ultracite");
-
 // `js: npx ultracite fix`: Aider runs a command for one language when it
 // starts with that language's name.
 const LANGUAGE_PREFIX_RE = /^[\w+#.-]+:\s+/u;
-const SHELL_OPERATOR_RE = /[&|;]/u;
 
-// Ultracite's command as it is now, in place of an older one. A command the
-// user chained with one of their own is theirs.
-const upgradeCommand = (command: string, fixCommand: string): string =>
-  mentionsUltracite(command) && !SHELL_OPERATOR_RE.test(command)
-    ? `${LANGUAGE_PREFIX_RE.exec(command)?.[0] ?? ""}${fixCommand}`
+// Ultracite's command as it is now, in place of one init wrote before. A
+// command the user added flags to, or chained with one of their own, is
+// theirs.
+const upgradeCommand = (command: string, fixCommand: string): string => {
+  const prefix = LANGUAGE_PREFIX_RE.exec(command)?.[0] ?? "";
+
+  return isGeneratedUltraciteFixCommand(command.slice(prefix.length))
+    ? `${prefix}${fixCommand}`
     : command;
+};
 
 const expectStrings = (
   parsed: ReturnType<typeof stringsSchema.safeParse>,

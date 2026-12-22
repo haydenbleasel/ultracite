@@ -40,6 +40,23 @@ const vscodeBaseConfig = {
 const ASTRO_FORMATTER = "astro-build.astro-vscode";
 const BIOME_FORMATTER = "biomejs.biome";
 const OXC_FORMATTER = "oxc.oxc-vscode";
+
+/**
+ * What VS Code settings init wrote for one linter leave behind when a project
+ * moves to another: a formatter for each language, which overrides the default
+ * one, and the linter's actions on save.
+ */
+export const vscodeProviderFormatters: readonly string[] = [
+  BIOME_FORMATTER,
+  OXC_FORMATTER,
+];
+
+export const vscodeProviderActions: readonly string[] = [
+  "source.fixAll.biome",
+  "source.fixAll.oxc",
+  "source.organizeImports.biome",
+];
+
 const VSCODE_SETTINGS_PATH = ".vscode/settings.json";
 
 // VS Code Biome configuration

@@ -413,4 +413,52 @@ export default defineConfig({
       '{\n\t"compilerOptions": {\n\t\t"module": "esnext",\n\t\t"strictNullChecks": true\n\t}\n}\n'
     );
   });
+
+  test("moves the editor off the previous linter's formatter", () => {
+    init("--linter", "oxlint", "--editors", "vscode");
+
+    const before = JSON.parse(read(".vscode/settings.json"));
+    write(
+      ".vscode/settings.json",
+      JSON.stringify({
+        ...before,
+        "[python]": { "editor.defaultFormatter": "charliermarsh.ruff" },
+      })
+    );
+    init("--linter", "eslint", "--editors", "vscode");
+
+    const settings = read(".vscode/settings.json");
+    expect(settings).not.toContain("oxc");
+    expect(settings).toContain("charliermarsh.ruff");
+    expect(settings).toContain("source.fixAll.eslint");
+  });
+
+  test("keeps a list of code actions on save", () => {
+    write(
+      ".vscode/settings.json",
+      '{ "editor.codeActionsOnSave": ["source.fixAll.stylelint"] }\n'
+    );
+    init("--linter", "oxlint", "--editors", "vscode");
+    expect(
+      JSON.parse(read(".vscode/settings.json"))["editor.codeActionsOnSave"]
+    ).toEqual({
+      "source.fixAll.oxc": "explicit",
+      "source.fixAll.stylelint": "explicit",
+    });
+  });
+
+  test("carries on past an agent settings file it can't parse", () => {
+    write(".gemini/settings.json", '{ "context": ');
+    expect(
+      init("--linter", "oxlint", "--agents", "gemini", "--hooks", "claude")
+    ).toContain("Couldn't parse .gemini/settings.json");
+    expect(read(".gemini/settings.json")).toBe('{ "context": ');
+    expect(has(".claude/settings.json")).toBe(true);
+  });
+
+  test("keeps the flags on an Aider lint command", () => {
+    write(".aider.conf.yml", 'lint-cmd: "js: npx ultracite fix --unsafe"\n');
+    init("--linter", "oxlint", "--agents", "aider");
+    expect(read(".aider.conf.yml")).toContain("js: npx ultracite fix --unsafe");
+  });
 });

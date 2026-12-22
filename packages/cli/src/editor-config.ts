@@ -4,13 +4,20 @@ import { log } from "@clack/prompts";
 import { applyEdits, modify } from "jsonc-parser";
 import { z } from "zod";
 
-import { editors } from "./data/editors";
+import {
+  editors,
+  vscodeProviderActions,
+  vscodeProviderFormatters,
+} from "./data/editors";
 import type { ProviderId } from "./data/providers";
 import type { JsonObject, JsonValue } from "./data/types";
 import { detectJsonFormatting, parseJsoncStrict } from "./schemas";
 import { spawnSync } from "./spawn-sync";
 import type { SpawnSyncResult } from "./spawn-sync";
 import { exists, isJsonObject, writeProjectFile } from "./utils";
+
+const CODE_ACTIONS = "editor.codeActionsOnSave";
+const DEFAULT_FORMATTER = "editor.defaultFormatter";
 
 const settingsSchema = z.record(z.string(), z.json());
 
@@ -24,10 +31,58 @@ const collectSettings = (
   Object.entries(content).flatMap(([key, value]) => {
     const current = isJsonObject(existing) ? existing[key] : undefined;
 
+    // VS Code also takes a list of the actions to run.
+    if (key === CODE_ACTIONS && Array.isArray(current) && isJsonObject(value)) {
+      const actions = Object.fromEntries(
+        current.map((action) => [String(action), "explicit"])
+      );
+
+      return [
+        [[...parentPath, key], { ...actions, ...value }] satisfies [
+          string[],
+          JsonValue,
+        ],
+      ];
+    }
+
     return isJsonObject(value) && isJsonObject(current)
       ? collectSettings(current, value, [...parentPath, key])
       : [[[...parentPath, key], value] satisfies [string[], JsonValue]];
   });
+
+// The settings init wrote for another linter that `content` doesn't replace, as
+// JSON paths to remove: a language's formatter would override the default one
+// this linter uses, and the other linter's fixes would still run on save.
+const findStaleSettings = (
+  existing: JsonObject,
+  content: JsonObject
+): string[][] => {
+  const languages = Object.entries(existing).flatMap(([key, value]) => {
+    if (!(key.startsWith("[") && isJsonObject(value)) || key in content) {
+      return [];
+    }
+
+    const formatter = value[DEFAULT_FORMATTER];
+
+    if (!vscodeProviderFormatters.some((name) => name === formatter)) {
+      return [];
+    }
+
+    return [Object.keys(value).length === 1 ? [key] : [key, DEFAULT_FORMATTER]];
+  });
+
+  const current = existing[CODE_ACTIONS];
+  const wanted = content[CODE_ACTIONS];
+
+  const actions =
+    isJsonObject(current) && isJsonObject(wanted)
+      ? vscodeProviderActions
+          .filter((action) => action in current && !(action in wanted))
+          .map((action) => [CODE_ACTIONS, action])
+      : [];
+
+  return [...languages, ...actions];
+};
 
 // What an editor with no launcher on PATH reports, so the caller asks the user
 // to install the extension by hand, as it does for a failed install.
@@ -125,6 +180,17 @@ export const createEditorConfig = (
       // formatting survive.
       const formattingOptions = detectJsonFormatting(existingContents);
       let contents = existingContents;
+
+      const staleSettings = isJsonObject(content[CODE_ACTIONS])
+        ? findStaleSettings(existingConfig, content)
+        : [];
+
+      for (const settingPath of staleSettings) {
+        contents = applyEdits(
+          contents,
+          modify(contents, settingPath, undefined, { formattingOptions })
+        );
+      }
 
       for (const [settingPath, value] of collectSettings(
         existingConfig,
