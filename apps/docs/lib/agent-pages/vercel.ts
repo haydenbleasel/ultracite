@@ -65,7 +65,7 @@ export const vercel: AgentPageContent = {
       {
         label: "Size limit",
         value:
-          "50 KB for all guidelines combined. Ultracite’s rules are about 5 KB.",
+          "50 KB for all guidelines combined. Ultracite’s rules are about 2 KB.",
       },
       {
         label: "Context, not orders",

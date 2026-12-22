@@ -65,7 +65,7 @@ export const codex: AgentPageContent = {
       {
         label: "Size limit",
         value:
-          "Codex stops adding files once the combined size reaches `project_doc_max_bytes`, 32 KiB by default. Ultracite’s rules are about 5 KB.",
+          "Codex stops adding files once the combined size reaches `project_doc_max_bytes`, 32 KiB by default. Ultracite’s rules are about 2 KB.",
       },
       {
         label: "One per directory",

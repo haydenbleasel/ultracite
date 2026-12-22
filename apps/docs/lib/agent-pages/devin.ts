@@ -77,7 +77,7 @@ export const devin: AgentPageContent = {
       {
         label: "Size",
         value:
-          "The first 16 KiB of each `AGENTS.md` loads automatically; past that, Devin gets a truncation notice. Ultracite’s rules take about 5 KB.",
+          "The first 16 KiB of each `AGENTS.md` loads automatically; past that, Devin gets a truncation notice. Ultracite’s rules take about 2 KB.",
       },
       {
         label: "Blueprints",

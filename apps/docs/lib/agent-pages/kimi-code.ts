@@ -25,7 +25,7 @@ export const kimiCode: AgentPageContent = {
     },
     {
       answer:
-        "No. Past 32 KiB in total it warns that the files are large, but it still loads everything. Ultracite’s rules are about 5 KB.",
+        "No. Past 32 KiB in total it warns that the files are large, but it still loads everything. Ultracite’s rules are about 2 KB.",
       question: "Does Kimi Code CLI truncate long AGENTS.md files?",
     },
   ],

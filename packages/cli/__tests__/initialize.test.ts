@@ -5169,7 +5169,7 @@ describe("init flag validation", () => {
       expect(() =>
         validateInitializeFlags({ "js-plugins": ["anti-slop"], linter })
       ).toThrow(
-        `--js-plugins only works with Oxlint or Bun, but the linter is "${linter}". Pass --linter oxlint or --linter bun to use JS plugins.`
+        `--js-plugins only works with Oxlint, Bun or Vite+, but the linter is "${linter}". Pass --linter oxlint, --linter bun or --linter vite-plus to use JS plugins.`
       );
     }
   });
@@ -5212,7 +5212,7 @@ describe("init flag validation", () => {
 
       await expect(result).rejects.toBeInstanceOf(UltraciteSetupError);
       await expect(result).rejects.toThrow(
-        '--js-plugins only works with Oxlint or Bun, but the linter is "biome".'
+        '--js-plugins only works with Oxlint, Bun or Vite+, but the linter is "biome".'
       );
     } finally {
       mockDetectLinter.mockImplementation(() => null);

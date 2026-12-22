@@ -84,7 +84,7 @@ export const antigravity: EditorPageContent = {
       title: "Global skills live in different places",
     },
     {
-      body: "Antigravity cuts any rule file past 24,000 bytes, and global and `always_on` rules, `AGENTS.md` included, share a 20,000-token budget. Past it, the largest files become pointers the agent reads on demand. Ultracite’s rules are about 5 KB.",
+      body: "Antigravity cuts any rule file past 24,000 bytes, and global and `always_on` rules, `AGENTS.md` included, share a 20,000-token budget. Past it, the largest files become pointers the agent reads on demand. Ultracite’s rules are about 2 KB.",
       title: "Rules have a size budget",
     },
   ],

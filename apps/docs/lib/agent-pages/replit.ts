@@ -75,7 +75,7 @@ export const replit: AgentPageContent = {
       {
         label: "Size",
         value:
-          "No strict limit, but very large files may not be fully processed. Ultracite’s section is about 120 lines.",
+          "No strict limit, but very large files may not be fully processed. Ultracite’s section is about 35 lines.",
       },
       {
         label: "Starting over",

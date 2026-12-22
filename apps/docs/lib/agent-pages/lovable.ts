@@ -75,7 +75,7 @@ export const lovable: AgentPageContent = {
       {
         label: "Knowledge limits",
         value:
-          "10,000 characters each for workspace and project knowledge. Ultracite’s rules run about 5,000, so `AGENTS.md` is the better home.",
+          "10,000 characters each for workspace and project knowledge. Ultracite’s rules run about 2,200, but `init` can update them in `AGENTS.md`, so that’s the better home.",
       },
       {
         label: "Conflicts",

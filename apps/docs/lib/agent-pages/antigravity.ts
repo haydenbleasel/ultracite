@@ -25,7 +25,7 @@ export const antigravity: AgentPageContent = {
     },
     {
       answer:
-        "No. Antigravity truncates a rule file past 24,000 bytes and gives global and always-on rules a shared 20,000-token budget; Ultracite’s rules are about 5 KB. Past the budget, the largest files turn into pointers the agent reads on demand.",
+        "No. Antigravity truncates a rule file past 24,000 bytes and gives global and always-on rules a shared 20,000-token budget; Ultracite’s rules are about 2 KB. Past the budget, the largest files turn into pointers the agent reads on demand.",
       question: "Is Ultracite’s AGENTS.md too big for Antigravity?",
     },
   ],
@@ -72,7 +72,7 @@ export const antigravity: AgentPageContent = {
       {
         label: "Per-file limit",
         value:
-          "24,000 bytes per rule file, after includes; anything past that is cut. Ultracite’s rules are about 5 KB.",
+          "24,000 bytes per rule file, after includes; anything past that is cut. Ultracite’s rules are about 2 KB.",
       },
       {
         label: "Total budget",

@@ -70,4 +70,4 @@ BENCH_PROVIDERS=oxlint BENCH_COMMANDS=check BENCH_SAMPLES=3 \
 
 ## Notes
 
-- The ESLint project installs a few packages `ultracite init --linter eslint` does not currently record (the `stylelint-config-*` packages its stylelint config extends, and `storybook`, a required peer of `eslint-plugin-storybook`). See [`setup.ts`](./setup.ts). This is benchmark-only setup so the ESLint toolchain actually runs; it does not change what ultracite ships.
+- The ESLint project also installs the packages its Stylelint config loads and `storybook`, a required peer of `eslint-plugin-storybook`, because a base build from before `ultracite init --linter eslint` recorded them would fail without them. See [`setup.ts`](./setup.ts). This is benchmark-only setup so the ESLint toolchain actually runs; it does not change what ultracite ships.

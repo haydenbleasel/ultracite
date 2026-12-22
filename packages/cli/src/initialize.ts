@@ -198,7 +198,7 @@ const assertJsPluginsMatchLinter = (
   }
 
   throw new UltraciteSetupError(
-    `--js-plugins only works with Oxlint or Bun, but the linter is "${linter}". Pass --linter oxlint or --linter bun to use JS plugins.`
+    `--js-plugins only works with Oxlint, Bun or Vite+, but the linter is "${linter}". Pass --linter oxlint, --linter bun or --linter vite-plus to use JS plugins.`
   );
 };
 

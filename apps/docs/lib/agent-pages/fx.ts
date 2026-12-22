@@ -77,7 +77,7 @@ export const fx: AgentPageContent = {
       {
         label: "Size",
         value:
-          "64 KiB per file and 128 KiB in total by default. Ultracite’s rules take about 5 KB.",
+          "64 KiB per file and 128 KiB in total by default. Ultracite’s rules take about 2 KB.",
       },
       {
         label: "Raise the limits",
