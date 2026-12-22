@@ -59,7 +59,7 @@ cd apps/docs
 bun dev
 ```
 
-Documentation content is in `apps/docs/docs/` as MDX files; the `meta.ts` file in each folder controls sidebar order. The changelog page is generated from GitHub releases at build time, so it is empty in local development unless `GITHUB_TOKEN` is set.
+Documentation content is in `apps/docs/docs/` as MDX files; the `meta.ts` file in each folder controls sidebar order. The changelog page is generated from GitHub releases at build time, so it is empty in local development when that fetch fails, for example offline or past GitHub's rate limit for requests without a `GITHUB_TOKEN`.
 
 ## Changesets
 

@@ -75,7 +75,7 @@ export const vercel: AgentPageContent = {
       {
         label: "What to write",
         value:
-          "Vercel suggests guidelines cover what a linter can’t enforce. Ultracite’s rules end with a section on exactly that.",
+          "Vercel suggests guidelines cover what a linter can’t enforce. Ultracite’s block covers how to run the linter and fix what it reports, so add guidelines like that yourself.",
       },
       {
         label: "One per directory",

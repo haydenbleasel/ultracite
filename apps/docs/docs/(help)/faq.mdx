@@ -30,7 +30,7 @@ If you prefer to stay in the ESLint ecosystem — for example, because you rely 
 
 ## What about my non-JS/TS files? Does Ultracite handle those?
 
-It depends on the provider. With the default Oxlint + Oxfmt, Oxlint lints JavaScript and TypeScript (including JSX/TSX and the scripts in Vue, Svelte, and Astro files) and Oxfmt formats a much wider set, including JSON, CSS, SCSS, Less, HTML, Markdown, YAML, and GraphQL. Bun's `bun lint` and `bun fmt` cover the same ground as Oxlint and Oxfmt, except that `bun fmt` doesn't format `.astro` files. Biome lints and formats JavaScript, TypeScript, JSON, CSS, GraphQL, and HTML. With ESLint, Prettier formats most file types and Stylelint lints CSS, SCSS, and Less. See the [Languages](/docs/languages) page for a full breakdown per provider.
+It depends on the provider. With the default Oxlint + Oxfmt, Oxlint lints JavaScript and TypeScript (including JSX/TSX and the scripts in Vue, Svelte, and Astro files) and Oxfmt formats a much wider set, including JSON, CSS, SCSS, Less, HTML, Markdown, YAML, and GraphQL. Bun's `bun lint` and `bun fmt` cover the same ground as Oxlint and Oxfmt, except that `bun fmt` doesn't format `.astro` files. Biome lints and formats JavaScript, TypeScript, JSON, CSS, SCSS, GraphQL, HTML, Markdown, and YAML. With ESLint, Prettier formats most file types and Stylelint lints CSS, SCSS, and Less. See the [Languages](/docs/languages) page for a full breakdown per provider.
 
 ## Should I use Bun or Oxlint?
 
@@ -42,7 +42,7 @@ They run the same rules. Vite+ bundles Oxlint and Oxfmt and reads their settings
 
 ## How often is Ultracite updated?
 
-Ultracite is updated as needed, often following the release cycles of Oxlint, Oxfmt, and Biome. Since those tools add rules frequently, you might see frequent minor releases to Ultracite. These updates can bring new rules, bug fixes, or adjustments to defaults. `init` doesn't pin Ultracite to an exact version, so `package.json` typically records a `^x.y.z` range. Your lockfile keeps installs reproducible, and you pick up new releases when you update dependencies or run `npx ultracite upgrade`.
+Ultracite is updated as needed, often following the release cycles of Oxlint, Oxfmt, and Biome. Since those tools add rules frequently, you might see frequent minor releases to Ultracite. These updates can bring new rules, bug fixes, or adjustments to defaults. `init` installs the release you ran, and your package manager decides how `package.json` records it: npm writes a `^x.y.z` range, while pnpm and Bun write the exact version. Run `npx ultracite upgrade` to move to a new release.
 
 It's a good idea to watch the Ultracite repo for releases or check the [Releases](https://github.com/haydenbleasel/ultracite/releases) page. When updating Ultracite, read the release notes: occasionally a new rule is enabled that could surface new warnings in your project (which is a good thing for catching issues, but you should be aware of it).
 

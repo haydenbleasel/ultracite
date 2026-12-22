@@ -66,7 +66,7 @@ bunx ultracite init \
 - `--type-aware` — Enable type-aware linting (ESLint and Biome: extend their `type-aware` preset; Oxlint: installs `oxlint-tsgolint` and sets `typeAware`; Bun: sets `typeAware`, with types from `bun check`), and turn on `strictNullChecks` in tsconfig files
 - `--install-skill` — Install the reusable Ultracite skill after setup
 - `--skip-install` — Skip dependency installation
-- `--yes`, `-y` — Take the defaults without prompting (automatic when `CI=true` or there's no terminal); defaults to `oxlint` when `--linter` is omitted
+- `--yes`, `-y` — Take the defaults without prompting (automatic when `CI=true` or there's no terminal); without `--linter`, keeps the linter the project already uses, or picks `oxlint` when there is none
 - `--quiet` — Only print warnings and errors
 
 Init creates config that extends Ultracite presets:

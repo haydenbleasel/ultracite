@@ -29,16 +29,27 @@ export interface Toolchain {
 
 // linters/oxlint.ts puts the extends array on one line while it fits oxfmt's
 // 80-column print width, and one entry per line beyond that.
-const OXLINT_LINE_WIDTH = 80;
+const PRINT_WIDTH = 80;
 
 const oxlintExtends = (presets: string[]): string => {
   const singleLine = `  extends: [${presets.join(", ")}],`;
 
-  if (singleLine.length <= OXLINT_LINE_WIDTH) {
+  if (singleLine.length <= PRINT_WIDTH) {
     return singleLine;
   }
 
   return `  extends: [\n${presets.map((preset) => `    ${preset},`).join("\n")}\n  ],`;
+};
+
+// linters/eslint.ts does the same with the exported array, for Prettier.
+const eslintExport = (presets: string[]): string => {
+  const singleLine = `export default [${presets.map((preset) => `...${preset}`).join(", ")}];`;
+
+  if (singleLine.length <= PRINT_WIDTH) {
+    return singleLine;
+  }
+
+  return `export default [\n${presets.map((preset) => `  ...${preset},`).join("\n")}\n];`;
 };
 
 // The Oxlint and oxfmt configs, which the Oxlint and Bun providers both
@@ -111,9 +122,7 @@ export const providers: Provider[] = [
           )
           .join("\n")}
 
-export default [
-  ${presets.map((preset) => `...${preset}`).join(",\n  ")},
-];`,
+${eslintExport(presets)}`,
         lang: "javascript",
         name: "eslint.config.mjs",
       },
