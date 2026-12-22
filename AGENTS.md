@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Guide for coding agents working in this repository. The generated code standards that Ultracite itself enforces live in `.claude/CLAUDE.md`; this file covers how the repo is put together and how to change it safely.
+Guide for coding agents working in this repository. The code standards Ultracite ships live in `skills/ultracite/references/code-standards.md`; this file covers how the repo is put together and how to change it safely.
 
 ## What this is
 
@@ -52,6 +52,7 @@ tmp/                          Gitignored scratch area for hand-testing the CLI a
 - **Turbo** fans out `build`, `test`, `types`, `dev` across workspaces.
 - **TypeScript** type checks run through `bun check` (Bun's built-in checker, 1.4.3+), not `tsc`. It reports what `tsc` from the TypeScript 7 version bundled with Bun reports (`bun -p process.versions.typescript`), so upgrading Bun can change the checker version. `bun run types` at the root.
 - **The repo lints itself with Oxlint + Oxfmt** via `oxlint.config.ts` and `oxfmt.config.ts` at the root, which extend the shipped core, react, astro and anti-slop presets. Do not run Biome, ESLint or Prettier on repo source; those tools are dev dependencies only so the presets can be validated.
+- Don't leave TODO or FIXME comments in new code. For an existing one, do the task, delete it if it's done, or leave it; never reword it to get past the linter.
 - The published CLI must run on **Node 22.22.2+, Node 24.15+ and Bun**, on Linux and Windows (`engines` in `packages/cli/package.json`). That floor is what `eslint-plugin-jsdoc`, which every ESLint setup installs, declares; 22.18 is the first Node 22 that loads the `oxlint.config.ts` init writes. Check a new runtime dependency's `engines` against the floor. `dependencies.test.ts` checks the `engines` of every package `init` installs (with an allowlist for framework plugins that declare more), and CI starts the built CLI on each runtime, including the floor versions. On a Node major below the lowest one in `engines`, where the CLI's dependencies stop loading, the bin prints an upgrade message and exits 1 before it imports anything else (`src/ensure-node-engine.ts`; CI checks it on Node 20). Every other runtime is let through, including releases outside `engines` and any Bun, which reports a Node version of its own, so don't widen the check to the whole range. Keep `index.ts` and `ensure-node-engine.ts` free of imports that need a newer Node. It spawns the linters rather than bundling them, so keep new runtime dependencies to a minimum and avoid Bun-only APIs in `src/`. (Scripts, tests and `build.ts` may use Bun APIs.)
 
 ## Commands
@@ -132,7 +133,7 @@ Presets: `core` plus framework variants (`angular`, `astro`, `cypress`, `drizzle
 2. Add the framework to `src/data/options.ts` and, for ESLint, the plugin versions to `src/dependencies.ts` (`eslintFrameworkDevDependencies`).
 3. Make sure each linter adapter in `src/linters/` extends the new preset when the framework is selected, and add tests in the matching `__tests__` file. Add a fixture to `packages/cli/scripts/biome-smoke.ts` (it fails for a preset without one) and, for an ESLint preset with rules, to `eslint-smoke.ts`; both load the preset with the installed linter and check that its rules report.
 4. Run `bun run validate:configs`; the parity script must pass or get an allowlisted, justified exception.
-5. Document it in `apps/docs/docs/languages.mdx` and the provider pages.
+5. Document it in `apps/docs/docs/(get-started)/languages.mdx` and the provider pages.
 
 ### Oxlint JS plugins
 
@@ -221,7 +222,7 @@ Some rules are off, or missing, only until a linter or plugin changes. Nothing e
 
 - Built with `blume` (an Astro-based docs framework) as a **server** build with the Cloudflare adapter. Every page is still prerendered; the small generated Worker exists so content routes honour `Accept: text/markdown`.
 - Content is `docs/**/*.mdx`; sidebar order comes from `meta.ts` in each folder. The changelog page is generated from GitHub releases at build time.
-- Redirects: paths under `/`, `/docs/*` and `/changelog/*` must be declared in `blume.config.ts` (the Worker never reads `_redirects`). Everything else goes in `public/_redirects`.
+- Redirects: declare every redirect in `blume.config.ts`, as exact paths. Blume doesn't take wildcards, and the Worker answers every page path without reading `public/_redirects`.
 - Keep the site fully static Astro. Do not introduce React or client-side component libraries.
 - Blume writes a Markdown copy of every custom page from its rendered `<main>` for `llms.txt`, `llms-full.txt` and `Accept: text/markdown`. Mark anything that means nothing as text, such as calls to action, color legends and code annotations, with `data-blume-visibility="web"`, and put `aria-hidden="true"` on decorative numbers a list already provides.
 - Deploy is `wrangler deploy --config dist/server/wrangler.json` after `blume build`; CI handles it.
