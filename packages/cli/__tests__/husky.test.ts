@@ -645,7 +645,7 @@ describe("husky", () => {
 
       const script = written.get("./.husky/pre-commit") ?? "";
       expect(script).toContain(
-        "git diff --cached --name-only -z --diff-filter=ACMR | xargs -0 pnpm exec ultracite fix || FORMAT_EXIT_CODE=$?"
+        "git diff --cached --name-only -z --ignore-submodules=all --diff-filter=ACMR | xargs -0 pnpm exec ultracite fix || FORMAT_EXIT_CODE=$?"
       );
       // The empty check guards xargs, which runs the command once with no
       // arguments (fixing the whole project) on empty input with GNU xargs
@@ -666,7 +666,7 @@ describe("husky", () => {
       // Names with spaces or non-ASCII characters are read unquoted, a line
       // each, so Git gets the real path
       expect(script).toContain(
-        "STAGED_FILES=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR)"
+        "STAGED_FILES=$(git -c core.quotePath=false diff --cached --name-only --ignore-submodules=all --diff-filter=ACMR)"
       );
       // Partially staged files are found before the fix runs
       expect(script.indexOf("UNSTAGED_FILES=$(")).toBeLessThan(

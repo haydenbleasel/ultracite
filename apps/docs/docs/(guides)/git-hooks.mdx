@@ -33,7 +33,7 @@ Re-running `ultracite init` updates a hook it wrote earlier instead of adding a 
 # ultracite
 #!/bin/sh
 # Fix only the staged files
-STAGED_FILES=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR)
+STAGED_FILES=$(git -c core.quotePath=false diff --cached --name-only --ignore-submodules=all --diff-filter=ACMR)
 if [ -z "$STAGED_FILES" ]; then
   echo "No staged files to format"
 else
@@ -51,7 +51,7 @@ else
   # Run the fixer on the staged files, capturing the exit code so we can
   # still re-stage and report
   FORMAT_EXIT_CODE=0
-  git diff --cached --name-only -z --diff-filter=ACMR | xargs -0 npx ultracite fix || FORMAT_EXIT_CODE=$?
+  git diff --cached --name-only -z --ignore-submodules=all --diff-filter=ACMR | xargs -0 npx ultracite fix || FORMAT_EXIT_CODE=$?
 
   # Re-stage the fully staged files; staging the others would add their
   # unstaged changes to the commit. Git must treat names like [id].ts

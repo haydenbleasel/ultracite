@@ -23,7 +23,9 @@ ${lintStagedCommand}
 // user left out. The fix itself gets its file list from `git diff -z` through
 // `xargs -0`, so names with spaces or non-ASCII characters stay intact; the
 // empty check comes first because GNU xargs runs the command once with no
-// arguments on empty input, which would fix the whole project. No early
+// arguments on empty input, which would fix the whole project. A submodule is
+// listed as its folder, which the fixer would rewrite, so both lists leave
+// submodules out. No early
 // `exit 0`: commands a user keeps after the ultracite section must still run
 // when nothing is staged (e.g. `git commit --amend` or an empty commit). A
 // fix failure still exits non-zero to block the commit. Husky runs the hook
@@ -31,7 +33,7 @@ ${lintStagedCommand}
 // no match, the fix itself) carries its own `||`.
 const createStandaloneHookScript = (command: string) => `#!/bin/sh
 # Fix only the staged files
-STAGED_FILES=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR)
+STAGED_FILES=$(git -c core.quotePath=false diff --cached --name-only --ignore-submodules=all --diff-filter=ACMR)
 if [ -z "$STAGED_FILES" ]; then
   echo "No staged files to format"
 else
@@ -49,7 +51,7 @@ else
   # Run the fixer on the staged files, capturing the exit code so we can
   # still re-stage and report
   FORMAT_EXIT_CODE=0
-  git diff --cached --name-only -z --diff-filter=ACMR | xargs -0 ${command} || FORMAT_EXIT_CODE=$?
+  git diff --cached --name-only -z --ignore-submodules=all --diff-filter=ACMR | xargs -0 ${command} || FORMAT_EXIT_CODE=$?
 
   # Re-stage the fully staged files; staging the others would add their
   # unstaged changes to the commit. Git must treat names like [id].ts
