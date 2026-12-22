@@ -2127,6 +2127,23 @@ const bunProjectFiles = {
 const checkNamed = (name: string) =>
   runDiagnostics("bun").find((check) => check.name === name);
 
+test("doctor finds the Prettier and Stylelint keys of a parent package.json", () => {
+  const root = nodePath.dirname(process.cwd());
+
+  mockFileSystem({
+    [nodePath.join(process.cwd(), "package.json")]: "{}",
+    [nodePath.join(root, "package.json")]: '{"prettier":{},"stylelint":{}}',
+  });
+
+  try {
+    const messages = runDiagnostics("eslint").map(({ message }) => message);
+    expect(messages).toContain("Prettier configuration found (package.json)");
+    expect(messages).toContain("Stylelint configuration found (package.json)");
+  } finally {
+    restoreFileSystemMock();
+  }
+});
+
 describe("doctor for Bun", () => {
   test("passes a Bun project set up by init", () => {
     mockBunProject({ files: bunProjectFiles });

@@ -898,6 +898,9 @@ describe("upgrade", () => {
       upgrade({ agent: "claude", pm: "npm", version: "7" })
     ).rejects.toThrow("`--claude` needs Ultracite 8 or later");
     await expect(
+      upgrade({ agent: "claude", pm: "npm", version: "v7" })
+    ).rejects.toThrow("`--claude` needs Ultracite 8 or later");
+    await expect(
       upgrade({ agent: "codex", pm: "npm", version: "7.12.4" })
     ).rejects.toThrow("`--codex` needs Ultracite 8 or later");
     expect(harness.addDevDependency).not.toHaveBeenCalled();

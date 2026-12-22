@@ -84,7 +84,7 @@ const assertVersionSpec = (version: string): void => {
 // The first major whose `upgrade` takes --claude and --codex. The hand-off
 // passes the flag on to the release it installs, and older ones reject it.
 const FIRST_AGENT_UPGRADE_MAJOR = 8;
-const VERSION_MAJOR_RE = /^(?<major>\d+)/u;
+const VERSION_MAJOR_RE = /^v?(?<major>\d+)/u;
 
 const assertAgentUpgradeSupported = (
   version: string,

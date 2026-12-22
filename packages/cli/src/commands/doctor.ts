@@ -478,11 +478,26 @@ const checkEslintConfig = (): DiagnosticCheck => {
 };
 
 // The Prettier/Stylelint writers treat a matching package.json key as a
-// valid existing config, so doctor must too.
+// valid existing config, so doctor must too. Both tools look for the key in
+// every folder up from the file, so a workspace uses the root's.
 const hasPackageJsonKey = (key: "prettier" | "stylelint"): boolean => {
-  const pkgJson = readPackageJsonSync(path.join(process.cwd(), "package.json"));
+  let dir = process.cwd();
 
-  return pkgJson?.[key] !== undefined;
+  while (true) {
+    const pkgJson = readPackageJsonSync(path.join(dir, "package.json"));
+
+    if (pkgJson?.[key] !== undefined) {
+      return true;
+    }
+
+    const parent = path.dirname(dir);
+
+    if (parent === dir) {
+      return false;
+    }
+
+    dir = parent;
+  }
 };
 
 const checkPrettierConfig = (): DiagnosticCheck => {
