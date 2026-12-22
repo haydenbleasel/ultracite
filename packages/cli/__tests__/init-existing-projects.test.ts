@@ -364,6 +364,42 @@ export default defineConfig({
     expect(read("eslint.config.mjs")).toBe(first);
   });
 
+  test("keeps the classic JSX runtime in a Biome workspace config", () => {
+    write("apps/web/package.json", '{ "name": "web" }\n');
+    write(
+      "apps/web/tsconfig.json",
+      '{ "compilerOptions": { "jsx": "react" } }'
+    );
+    init("--linter", "biome", "--workspace-framework", "apps/web=react");
+    expect(JSON.parse(read("apps/web/biome.jsonc"))).toMatchObject({
+      javascript: { jsxRuntime: "reactClassic" },
+      root: false,
+    });
+  });
+
+  test("nests a Biome config below the repository's own", () => {
+    fs.mkdirSync(path.join(project, ".git"));
+    write("biome.jsonc", '{ "extends": ["ultracite/biome/core"] }\n');
+    write("apps/web/package.json", '{ "name": "web" }\n');
+
+    const root = project;
+    project = path.join(root, "apps", "web");
+
+    try {
+      init("--linter", "biome", "--frameworks", "react");
+      expect(JSON.parse(read("biome.jsonc"))).toMatchObject({
+        extends: [
+          "ultracite/biome/core",
+          "../../biome.jsonc",
+          "ultracite/biome/react",
+        ],
+        root: false,
+      });
+    } finally {
+      project = root;
+    }
+  });
+
   test("sees type-aware linting turned on in a migrated .oxlintrc.json", () => {
     write(".oxlintrc.json", '{ "options": { "typeAware": true } }\n');
     write(

@@ -7,6 +7,7 @@ import { applyEdits, modify } from "jsonc-parser";
 import type { z } from "zod";
 
 import type { options } from "../data/options";
+import type { JsonObject } from "../data/types";
 import {
   biomeConfigSchema,
   detectJsonFormatting,
@@ -16,6 +17,7 @@ import { usesClassicJsxRuntime } from "../tsconfig";
 import {
   biomeConfigNames,
   exists,
+  findNearestFile,
   validateFrameworkName,
   writeProjectFile,
 } from "../utils";
@@ -188,7 +190,7 @@ const PRINT_WIDTH = 80;
 
 // Biome's own formatting: `extends` goes on one line when it fits, so
 // `ultracite check` passes on the file init wrote.
-const renderConfig = (config: { extends: string[] }): string => {
+const renderConfig = (config: JsonObject & { extends: string[] }): string => {
   const json = JSON.stringify(config, null, 2);
   const entries = config.extends.map((entry) => JSON.stringify(entry));
   const line = `  "extends": [${entries.join(", ")}]`;
@@ -198,6 +200,76 @@ const renderConfig = (config: { extends: string[] }): string => {
       ? json.replace(/^ {2}"extends": \[[^\]]*\]/mu, () => line)
       : json
   }\n`;
+};
+
+interface NestedConfigOptions {
+  dir: string;
+  presets: string[];
+  rootConfigPath: string | null;
+  rootFileName: string;
+  toRoot: string;
+}
+
+// A nested config can only inherit the root config through extends, and
+// "//" (which inherits all of it) can't be combined with other entries.
+// Extending the root config by path applies its own settings but not what
+// it extends, so the nested config repeats the root's extends first, then
+// the root config, then its own presets.
+const renderNestedConfig = async ({
+  dir,
+  presets,
+  rootConfigPath,
+  rootFileName,
+  toRoot,
+}: NestedConfigOptions): Promise<string> => {
+  const rootConfig = rootConfigPath
+    ? parseJsoncStrict(
+        await readFile(rootConfigPath, "utf-8"),
+        biomeConfigSchema
+      )
+    : null;
+
+  // Relative entries are rebased onto the nested folder; package specifiers
+  // resolve the same from anywhere in the project.
+  const rootExtends = [rootConfig?.extends ?? [biomeCoreConfig]]
+    .flat()
+    .filter((ext) => ext !== ROOT_CONFIG_EXTENDS)
+    .map((ext) => {
+      if (ext.startsWith("./")) {
+        return `${toRoot}/${ext.slice(2)}`;
+      }
+
+      return ext.startsWith("../") ? `${toRoot}/${ext}` : ext;
+    });
+
+  const jsxRuntime = usesClassicJsxRuntime(dir) ? CLASSIC_JSX_RUNTIME : null;
+
+  const config = {
+    $schema: `${toRoot}/node_modules/@biomejs/biome/configuration_schema.json`,
+    extends: [
+      ...new Set([...rootExtends, `${toRoot}/${rootFileName}`, ...presets]),
+    ],
+    root: false,
+  };
+
+  return renderConfig(
+    jsxRuntime ? { ...config, javascript: { jsxRuntime } } : config
+  );
+};
+
+// The config of the project this package belongs to, when init runs in a
+// package of a repository that already has one. Biome refuses to run with a
+// second root config below the first.
+const findParentConfig = (): ReturnType<typeof findNearestFile> => {
+  const parent = nodePath.dirname(process.cwd());
+  const gitRoot = exists(".git") ? undefined : findGitRoot(parent);
+  const found = gitRoot ? findNearestFile(biomeConfigNames, parent) : null;
+
+  return found &&
+    gitRoot &&
+    !nodePath.relative(gitRoot, found.dir).startsWith("..")
+    ? found
+    : null;
 };
 
 export const biome = {
@@ -216,6 +288,26 @@ export const biome = {
         const name = validateFrameworkName(framework);
         extendsList.push(`ultracite/biome/${name}`);
       }
+    }
+
+    const parentConfig = findParentConfig();
+
+    if (parentConfig) {
+      await writeProjectFile(
+        configPath,
+        await renderNestedConfig({
+          dir: ".",
+          presets: extendsList,
+          rootConfigPath: parentConfig.path,
+          rootFileName: parentConfig.fileName,
+          toRoot: nodePath
+            .relative(process.cwd(), parentConfig.dir)
+            .split(nodePath.sep)
+            .join("/"),
+        })
+      );
+
+      return;
     }
 
     const vcsRoot = findVcsRoot();
@@ -239,53 +331,25 @@ export const biome = {
     await writeProjectFile(configPath, renderConfig(config));
     await ensureIgnoreFile(vcsRoot);
   },
-  // A nested config can only inherit the root config through extends, and
-  // "//" (which inherits all of it) can't be combined with other entries.
-  // Extending the root config by path applies its own settings but not what
-  // it extends, so the workspace config repeats the root's extends first,
-  // then the root config, then the workspace's presets.
   createWorkspace: async ({
     dir,
     frameworks,
   }: WorkspaceFrameworks): Promise<string> => {
-    const toRoot = pathToRoot(dir);
     const rootConfigPath = getBiomeConfigPath();
-
-    const rootConfig = exists(rootConfigPath)
-      ? parseJsoncStrict(
-          await readFile(rootConfigPath, "utf-8"),
-          biomeConfigSchema
-        )
-      : null;
-
-    // Relative entries are rebased onto the workspace; package specifiers
-    // resolve the same from anywhere in the project.
-    const rootExtends = [rootConfig?.extends ?? [biomeCoreConfig]]
-      .flat()
-      .filter((ext) => ext !== ROOT_CONFIG_EXTENDS)
-      .map((ext) => {
-        if (ext.startsWith("./")) {
-          return `${toRoot}/${ext.slice(2)}`;
-        }
-
-        return ext.startsWith("../") ? `${toRoot}/${ext}` : ext;
-      });
-
     const configPath = `${dir}/biome.jsonc`;
 
-    const config = {
-      $schema: `${toRoot}/node_modules/@biomejs/biome/configuration_schema.json`,
-      extends: [
-        ...rootExtends,
-        `${toRoot}/${rootConfigPath.slice(2)}`,
-        ...frameworks.map(
+    await writeProjectFile(
+      `./${configPath}`,
+      await renderNestedConfig({
+        dir,
+        presets: frameworks.map(
           (framework) => `ultracite/biome/${validateFrameworkName(framework)}`
         ),
-      ],
-      root: false,
-    };
-
-    await writeProjectFile(`./${configPath}`, renderConfig(config));
+        rootConfigPath: exists(rootConfigPath) ? rootConfigPath : null,
+        rootFileName: rootConfigPath.slice(2),
+        toRoot: pathToRoot(dir),
+      })
+    );
 
     return configPath;
   },
