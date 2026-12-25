@@ -55,7 +55,7 @@ const ownDirectoryAgents = new Map([
 
 /**
  * The skills agents to install to: `universal` (`.agents/skills`, read by
- * Codex, Cursor, GitHub Copilot, Gemini CLI, Amp, Cline, OpenCode and more),
+ * Codex, Grok Build Desktop, GitHub Copilot, Gemini CLI, Amp, Cline, OpenCode and more),
  * each agent above whose directory the project has, and each chosen agent
  * that only reads its own directory. Naming them keeps `skills add --yes` from
  * falling back to "all agents" when it detects none, which also wrote a

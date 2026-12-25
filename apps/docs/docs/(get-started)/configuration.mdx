@@ -532,7 +532,7 @@ How this differs from the Oxlint route:
 - The check always runs on TypeScript 7: `@effect/tsgo`'s own build of your installed TypeScript 7 version when it ships one, else its latest stable build. Your project has to type-check there.
 - `ultracite check` and `ultracite fix` don't see these diagnostics, and Effect's fixes are only available in the editor.
 - Without an Effect preset in `extends`, Oxlint's type-aware mode is off, so core's type-aware rules, such as `typescript/no-floating-promises`, stop running. To keep them, keep `oxlint-tsgolint` installed and set `options: { typeAware: true }` in `oxlint.config.ts`, as `init --type-aware` does (see [Type-Aware Rules](#type-aware-rules)).
-- Editors that take a language server command can run `effect-tsgo tsc --lsp --stdio`. VS Code and Cursor resolve the workspace's `typescript` package instead, so showing the diagnostics there means replacing `typescript` with a TypeScript 7 version `@effect/tsgo` supports, patching it on `prepare` (which refuses other versions, like the Oxlint patch), and installing the TypeScript 7 extension. `npx effect-tsgo setup` walks through it; pick only the "TypeScript language service" integration.
+- Editors that take a language server command can run `effect-tsgo tsc --lsp --stdio`. VS Code and Grok Build Desktop resolve the workspace's `typescript` package instead, so showing the diagnostics there means replacing `typescript` with a TypeScript 7 version `@effect/tsgo` supports, patching it on `prepare` (which refuses other versions, like the Oxlint patch), and installing the TypeScript 7 extension. `npx effect-tsgo setup` walks through it; pick only the "TypeScript language service" integration.
 
 ## Rule Reference
 

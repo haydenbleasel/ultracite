@@ -2,12 +2,12 @@ import type { EditorPageContent } from "./types";
 
 export const cursor: EditorPageContent = {
   afterInit: [
-    "If `init` couldn’t run `cursor`, install the Oxc extension from the Extensions view (Cmd+Shift+X), or Biome’s if you picked Biome.",
+    "If `init` couldn’t run `grok-build` or `cursor`, install the Oxc extension from the editor’s Extensions view (Cmd+Shift+X), or Biome’s if you picked Biome.",
     "With `--hooks cursor`, open Customize → Hooks and check that `afterFileEdit` is listed.",
-    "Save a file: Oxfmt formats it and Oxlint’s safe fixes apply.",
+    "Save a file in the editor: Oxfmt formats it and Oxlint’s safe fixes apply.",
   ],
   agent: {
-    body: "Cursor merges every rule that applies, team rules first, then project rules, then user rules, and `AGENTS.md` counts as a project rule with no frontmatter. Since 0.44 the agent reads linter errors to fix issues. The `afterFileEdit` hook from `--hooks cursor` fixes and formats each file the agent edits, but Cursor defines no output for that event, so the agent never sees what the hook printed.",
+    body: "Grok Build merges every rule that applies, team rules first, then project rules, then user rules, and reads `AGENTS.md` and `CLAUDE.md` as plain Markdown. The `afterFileEdit` hook from `--hooks cursor` fixes and formats each file the agent edits, but the docs define no output for that event, so the agent never sees what the hook printed. In the editor, the agent reads linter errors to fix issues, as it has since Cursor 0.44.",
     lookup: [
       {
         note: "Set in the dashboard on Team and Enterprise plans. They take precedence, and enforced ones can’t be turned off.",
@@ -18,7 +18,7 @@ export const cursor: EditorPageContent = {
         path: ".cursor/rules/*.mdc",
       },
       {
-        note: "Plain Markdown at the project root, applied as a rule without frontmatter. This is where `init` writes Ultracite’s rules.",
+        note: "Plain Markdown at the project root, applied without frontmatter. This is where `init` writes how to use Ultracite.",
         path: "AGENTS.md",
       },
       {
@@ -35,57 +35,57 @@ export const cursor: EditorPageContent = {
       },
     ],
     steps: [
-      "The agent edits a file and writes it to disk, and Cursor fires `afterFileEdit` with the file’s path.",
-      "`npx ultracite fix --hook` fixes and formats that one file. If problems remain, the hook fails; Cursor logs it in the Hooks output channel and the agent carries on.",
-      "The Oxc, Biome or ESLint extension reports what’s left as linter errors, as it does for your own edits.",
-      "The agent reads those linter errors and fixes what it can, so the lint loop runs through the editor, not the hook.",
+      "The agent edits a file and writes it to disk, and Grok Build fires `afterFileEdit` with the file’s path.",
+      "`npx ultracite fix --hook` fixes and formats that one file. If problems remain, the hook fails; Grok Build logs it in the Hooks output channel and the agent carries on.",
+      "In the editor, the Oxc, Biome or ESLint extension reports what’s left as linter errors, as it does for your own edits.",
+      "The agent reads those linter errors and fixes what it can. The docs don’t say whether an agent in the Agents Window sees them, so ask it to run `npx ultracite check` there.",
     ],
     title: "The hook fixes, the agent reads the lints",
   },
   checked: {
-    date: "2026-10-10",
-    version: "3.24",
+    date: "2026-12-24",
+    version: "3.36",
   },
   faqs: [
     {
       answer:
-        "Run `npx ultracite init --editors cursor`. It writes `.vscode/settings.json` with Oxfmt (`oxc.oxc-vscode`) as the formatter and `source.fixAll.oxc` on save, and installs the Oxc extension with `cursor --install-extension` when it creates the file.",
-      question: "How do I format on save with Oxlint in Cursor?",
+        "Yes. Cursor became the Grok Build desktop app on November 30, 2026. It still reads `.vscode/settings.json` and `.cursor/hooks.json`, so a project you set up for Cursor needs no changes, and Ultracite’s ID for it is still `cursor`. The `grok` ID is for Grok Build’s terminal agent, which has its own hook file.",
+      question: "Is this the page for Cursor?",
     },
     {
       answer:
-        "No. Cursor installs extensions from Open VSX, through its own proxy that scans them first. The Oxc, Biome, ESLint and Prettier extensions Ultracite uses are on Open VSX under the same IDs.",
-      question: "Does Cursor use the VS Code Marketplace?",
+        "Run `npx ultracite init --editors cursor`. It writes `.vscode/settings.json` with Oxfmt (`oxc.oxc-vscode`) as the formatter and `source.fixAll.oxc` on save, and installs the Oxc extension with the app’s launcher when it creates the file.",
+      question: "How do I format on save with Oxlint in Grok Build Desktop?",
     },
     {
       answer:
-        "`init` installs it only when it creates `.vscode/settings.json`, and only if `cursor` is on your PATH (on macOS, run `Shell Command: Install 'cursor' command`). On a team plan, an allowed extensions list or install cooldown can block or delay it. Install it from the Extensions view instead.",
-      question: "Why didn’t the Biome extension install in Cursor?",
+        "No. It installs extensions from Open VSX, through its own proxy that scans them first. The Oxc, Biome, ESLint and Prettier extensions Ultracite uses are on Open VSX under the same IDs.",
+      question: "Does Grok Build Desktop use the VS Code Marketplace?",
     },
     {
       answer:
-        "Yes. Cursor applies `AGENTS.md` at the project root as plain-Markdown rules alongside `.cursor/rules`, and nested `AGENTS.md` files apply to their folder. It reads `CLAUDE.md` the same way.",
-      question: "Does Cursor read AGENTS.md?",
+        "`init` installs it only when it creates `.vscode/settings.json`, and only if `grok-build` or `cursor` is on your PATH. On a team plan, an allowed extensions list or install cooldown can block or delay it. Install it from the editor’s Extensions view instead.",
+      question: "Why didn’t the extension install?",
     },
     {
       answer:
-        "No. Cursor defines no output for `afterFileEdit`, so the hook fixes and formats the file and stops there. The agent finds what’s left through the linter errors it reads in the editor.",
-      question: "Does the Cursor hook tell the agent what’s left to fix?",
+        "No. The docs define no output for `afterFileEdit`, so the hook fixes and formats the file and stops there. In the editor, the agent finds what’s left through the linter errors it reads.",
+      question: "Does the hook tell the agent what’s left to fix?",
     },
     {
       answer:
-        "Project hooks only run in a trusted workspace. Workspace trust is off by default in Cursor, so this only matters if you’ve set `security.workspace.trust.enabled`; then trust the folder.",
-      question: "Why isn’t my Cursor hook running?",
+        "Open Customize → Hooks, which lists the hooks files that failed to load and why. If you’ve turned on `security.workspace.trust.enabled`, which is off by default, trust the folder too: project hooks only run in a trusted workspace.",
+      question: "Why isn’t my hook running?",
     },
   ],
-  headline: "Oxlint in Cursor, on save and after agent edits",
+  headline: "Oxlint in Grok Build Desktop, formerly Cursor",
   highlights: [
     {
-      body: "Cursor fires `afterTabFileEdit` for Tab completions and `afterFileEdit` only for the agent, so Ultracite’s hook doesn’t touch what you accept from Tab. Format on save covers those edits when you save the file.",
+      body: "Grok Build fires `afterTabFileEdit` for Tab completions and `afterFileEdit` only for the agent, so Ultracite’s hook doesn’t touch what you accept from Tab. Format on save covers those edits when you save the file.",
       title: "Tab edits skip the hook",
     },
     {
-      body: "With Third-Party Imports on, the default, Cursor also loads hooks from `.claude/settings.json` and runs every matching hook from every source. A project set up with `--hooks claude` as well as `--hooks cursor` can run Ultracite twice after one edit.",
+      body: "With “Include Third-Party Plugins, Skills, and Other Configs” on, the default, Grok Build also loads hooks from `.claude/settings.json` and runs every matching hook from every source. A project set up with `--hooks claude` as well as `--hooks cursor` can run Ultracite twice after one edit.",
       title: "Claude Code hooks run too",
     },
     {
@@ -94,27 +94,32 @@ export const cursor: EditorPageContent = {
     },
   ],
   intro:
-    "`ultracite init --editors cursor` writes `.vscode/settings.json`, so Cursor formats on save and applies your linter’s safe fixes, and installs the extension from Open VSX with the `cursor` launcher. Cursor’s agent applies `AGENTS.md` as a rule and reads linter errors to fix issues. `--hooks cursor` adds an `afterFileEdit` hook that fixes each file the agent edits, but nothing the hook prints reaches the agent.",
+    "Cursor is now the Grok Build desktop app, and `ultracite init --editors cursor` still sets it up. It writes `.vscode/settings.json`, so the editor formats on save and applies your linter’s safe fixes, and installs the extension from Open VSX. `--hooks cursor` adds an `afterFileEdit` hook that fixes each file the agent edits, but nothing the hook prints reaches the agent.",
   metaDescription:
-    "Ultracite writes .vscode/settings.json for Cursor, installs the Oxc, Biome or ESLint extension from Open VSX, and adds an afterFileEdit hook for agent edits.",
-  metaTitle: "Ultracite for Cursor — Open VSX, AGENTS.md and afterFileEdit",
+    "Set up Ultracite in Grok Build Desktop, formerly Cursor: format on save, your linter’s extension from Open VSX, and an afterFileEdit hook for agent edits.",
+  metaTitle: "Ultracite for Grok Build Desktop, formerly Cursor",
   related: ["vscode", "devin", "zed"],
   setup: {
     facts: [
       {
         label: "Extensions",
         value:
-          "From Open VSX, through Cursor’s own proxy (`marketplace.cursorapi.com`), which scans each extension before offering it. `oxc.oxc-vscode`, `biomejs.biome`, `dbaeumer.vscode-eslint` and `esbenp.prettier-vscode` are all there.",
+          "From Open VSX, through the app’s own proxy (`marketplace.cursorapi.com`), which scans each extension before offering it. `oxc.oxc-vscode`, `biomejs.biome`, `dbaeumer.vscode-eslint` and `esbenp.prettier-vscode` are all there.",
       },
       {
         label: "Launcher",
         value:
-          "`cursor`, which takes `--install-extension` like VS Code’s `code`. On macOS, `Shell Command: Install 'cursor' command` puts it on your PATH.",
+          "`grok-build` or `cursor`, the same script under two names, which takes `--install-extension` like VS Code’s `code`. The Linux package puts both on your PATH. On macOS, use the Command Palette’s `Shell Command: Install` item.",
       },
       {
         label: "Workspace settings",
         value:
-          "Cursor is built on VS Code and reads `.vscode/settings.json`. The agent asks for your approval before it edits workspace settings.",
+          "Version 3.36 is built on VS Code 1.151 and reads `.vscode/settings.json`. The agent asks for your approval before it edits workspace settings.",
+      },
+      {
+        label: "Two windows",
+        value:
+          "VS Code extensions belong to the editor. The Agents Window, for running many agents at once, is a separate interface; `Open IDE` in its Command Palette opens the workspace in the editor.",
       },
       {
         label: "Workspace trust",
@@ -126,34 +131,55 @@ export const cursor: EditorPageContent = {
         value:
           "Admins can limit installs to approved publishers or extension IDs (`AllowedExtensions`) and set an install cooldown for new versions. Either can block or delay the extension `init` installs.",
       },
-      {
-        label: "Hooks",
-        value:
-          "Cursor reloads `.cursor/hooks.json` when it changes. The Hooks tab in Customize and the Hooks output channel show what ran and any errors.",
-      },
     ],
     summary:
-      "Cursor reads `.vscode/settings.json` as VS Code does, but installs extensions from Open VSX through its own proxy, and team admins can restrict which ones install.",
-    title: "Where Cursor gets its extensions",
+      "The editor reads `.vscode/settings.json` as VS Code does, but installs extensions from Open VSX through its own proxy, and team admins can restrict which ones install.",
+    title: "What carried over from Cursor",
   },
   sources: [
     {
-      title: "Cursor Help: Extensions",
-      url: "https://cursor.com/help/customization/extensions",
-    },
-    { title: "Cursor: Rules", url: "https://cursor.com/docs/rules" },
-    {
-      title: "Cursor Help: Rules and CLAUDE.md",
-      url: "https://cursor.com/help/customization/rules",
-    },
-    { title: "Cursor: Hooks", url: "https://cursor.com/docs/hooks" },
-    {
-      title: "Cursor: Third Party Hooks",
-      url: "https://cursor.com/docs/reference/third-party-hooks",
+      title: "Grok Build: Cursor is now Grok Build",
+      url: "https://grok.com/news/cursor-is-now-grok-build",
     },
     {
-      title: "Cursor: Agent Security",
-      url: "https://cursor.com/docs/agent/security",
+      title: "Grok Build Desktop 3.36 downloads",
+      url: "https://grok.com/product/download",
+    },
+    {
+      title: "Grok Build: Agents Window",
+      url: "https://docs.grok.com/build/agents-window/agent/agents-window",
+    },
+    {
+      title: "Grok Build: VS Code migration",
+      url: "https://docs.grok.com/build/agents-window/configuration/migrations/vscode",
+    },
+    {
+      title: "Grok Build Help: Extensions",
+      url: "https://docs.grok.com/build/agents-window/help/customization/extensions",
+    },
+    {
+      title: "Grok Build: Rules",
+      url: "https://docs.grok.com/build/agents-window/rules",
+    },
+    {
+      title: "Grok Build Help: Rules and CLAUDE.md",
+      url: "https://docs.grok.com/build/agents-window/help/customization/rules",
+    },
+    {
+      title: "Grok Build: Hooks",
+      url: "https://docs.grok.com/build/agents-window/hooks",
+    },
+    {
+      title: "Grok Build: Third Party Hooks",
+      url: "https://docs.grok.com/build/agents-window/reference/third-party-hooks",
+    },
+    {
+      title: "Grok Build: Agent Security",
+      url: "https://docs.grok.com/build/agents-window/agent/security",
+    },
+    {
+      title: "Grok Build changelog",
+      url: "https://grok.com/product/build/changelog",
     },
     {
       title: "Cursor 0.44 changelog",

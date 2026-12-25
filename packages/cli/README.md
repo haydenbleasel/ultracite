@@ -71,7 +71,7 @@ Hundreds of preconfigured rules tuned for modern JavaScript and TypeScript. It w
 
 ### 🤖 AI-Ready
 
-Generate ruleset and context files for a wide range of AI agents — Claude Code, GitHub Copilot, Cursor, Gemini, and many more — so humans and models share one consistent style.
+Generate ruleset and context files for a wide range of AI agents — Claude Code, GitHub Copilot, Grok Build, Gemini, and many more — so humans and models share one consistent style.
 
 ### 🏗️ Monorepo Ready
 

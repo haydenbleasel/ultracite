@@ -325,7 +325,7 @@ describe("installing editor extensions", () => {
 
   test.each([
     ["vscode", "code"],
-    ["cursor", "cursor"],
+    ["cursor", "grok-build"],
     ["devin", "devin-desktop"],
     ["codebuddy", "buddy"],
     ["antigravity", "antigravity-ide"],
@@ -375,10 +375,22 @@ describe("installing editor extensions", () => {
     ]);
   });
 
-  test("reports a failed install when the launcher isn't on PATH", () => {
-    const spawn = mockSpawn({ cursor: missing });
+  test("falls back to the cursor launcher from before the rename", () => {
+    const spawn = mockSpawn({ "grok-build": missing });
 
-    const result = createEditorConfig("cursor").extension?.("biomejs.biome");
+    const result = createEditorConfig("cursor").extension?.("oxc.oxc-vscode");
+
+    expect(result?.status).toBe(0);
+    expect(spawn.mock.calls.map(([command]) => command)).toEqual([
+      "grok-build",
+      "cursor",
+    ]);
+  });
+
+  test("reports a failed install when the launcher isn't on PATH", () => {
+    const spawn = mockSpawn({ kiro: missing });
+
+    const result = createEditorConfig("kiro").extension?.("biomejs.biome");
 
     expect(result).toEqual(missing);
     expect(spawn).toHaveBeenCalledTimes(1);

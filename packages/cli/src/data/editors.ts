@@ -308,7 +308,11 @@ export const editors: Editor[] = [
   },
   {
     config: {
-      extensionClis: ["cursor"],
+      // Cursor became the Grok Build desktop app on 2026-11-30, with a
+      // `grok-build` launcher beside `cursor`; earlier installs have only
+      // `cursor`. The ID stays `cursor`: `grok` is the terminal agent, and
+      // the app still reads .cursor.
+      extensionClis: ["grok-build", "cursor"],
       getContent: getVscodeConfig,
       path: VSCODE_SETTINGS_PATH,
     },
@@ -322,7 +326,7 @@ export const editors: Editor[] = [
       path: ".cursor/hooks.json",
     },
     id: "cursor",
-    name: "Cursor",
+    name: "Grok Build Desktop",
   },
   {
     aliases: ["windsurf"],

@@ -21,7 +21,7 @@ describe("editedFilesFromHookPayload", () => {
     expect(editedFilesFromHookPayload(payload)).toEqual(["/repo/src/a.ts"]);
   });
 
-  test("reads file_path from Cursor's afterFileEdit", () => {
+  test("reads file_path from Grok Build Desktop's afterFileEdit", () => {
     const payload = JSON.stringify({
       edits: [{ new_string: "b", old_string: "a" }],
       file_path: "/repo/src/b.ts",
@@ -531,7 +531,7 @@ describe("hookFeedsAgent", () => {
     ).toBe(true);
   });
 
-  test("is false for Cursor, the Copilot CLI and unknown payloads", () => {
+  test("is false for Grok Build Desktop, the Copilot CLI and unknown payloads", () => {
     expect(
       hookFeedsAgent(
         JSON.stringify({

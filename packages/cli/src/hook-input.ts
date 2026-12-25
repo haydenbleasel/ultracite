@@ -15,8 +15,8 @@ import { isInsidePath } from "./utils";
 const filePathSchema = z.string().optional();
 
 // The fields hosts put an edited file's path in: `file_path` (Claude Code,
-// Cursor, Windsurf), `filePath` (VS Code's edit tools and CodeBuddy) and
-// `path` (the Copilot CLI's `create` and `edit`).
+// Grok Build Desktop, Windsurf), `filePath` (VS Code's edit tools and
+// CodeBuddy) and `path` (the Copilot CLI's `create` and `edit`).
 const pathFieldsSchema = z.looseObject({
   filePath: filePathSchema,
   file_path: filePathSchema,
@@ -145,7 +145,7 @@ const patchPathsIn = (input: JsonValue | null): string[] =>
 
 /**
  * The files an agent's post-edit hook payload names: Claude Code sends
- * `tool_input.file_path`, Cursor's `afterFileEdit` sends `file_path`,
+ * `tool_input.file_path`, Grok Build Desktop's `afterFileEdit` `file_path`,
  * Windsurf sends `tool_info.file_path`, VS Code and CodeBuddy send
  * `tool_input.filePath`, the Copilot CLI `toolArgs.path`, and Codex and
  * Devin an `apply_patch` patch in `tool_input`.
@@ -202,10 +202,11 @@ export const editedFilesFromHookPayload = (payload: string): string[] => {
 };
 
 // The hosts that hand a post-edit hook's stderr to the agent when the hook
-// exits with 2: Claude Code, CodeBuddy, Codex, VS Code, Deep Agents and Grok Build send a
-// `PostToolUse` payload, and Windsurf's Cascade a `post_write_code` one. Cursor's `afterFileEdit` has
-// no way to reach the agent (and reads 2 as "block"), and the Copilot CLI only
-// shows a hook's stderr to the user, so neither is listed.
+// exits with 2: Claude Code, CodeBuddy, Codex, VS Code, Deep Agents and Grok
+// Build send a `PostToolUse` payload, and Windsurf's Cascade a
+// `post_write_code` one. Grok Build Desktop's (formerly Cursor's)
+// `afterFileEdit` has no way to reach the agent (and reads 2 as "block"), and
+// the Copilot CLI only shows a hook's stderr to the user, so neither is listed.
 const feedbackPayloadSchema = z.union([
   z.looseObject({ hook_event_name: z.literal("PostToolUse") }),
   z.looseObject({ agent_action_name: z.literal("post_write_code") }),

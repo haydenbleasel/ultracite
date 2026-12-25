@@ -40,10 +40,10 @@ export const editorDirectory = {
   },
   cursor: {
     agent: "grok",
-    maker: "Anysphere",
-    name: "Cursor",
+    maker: "SpaceXSI",
+    name: "Grok Build Desktop",
     tagline:
-      "The AI code editor built on VS Code, with an agent that edits across your codebase.",
+      "SpaceXSI’s AI code editor, formerly Cursor, built on VS Code, with an agent that edits across your codebase.",
   },
   devin: {
     agent: "devin",
