@@ -41,16 +41,22 @@ const isBuiltinRule = (name) =>
 const isSupportedRule = (name) =>
   supportedRules.has(name) || !isBuiltinRule(name);
 
+// Settings Bun's copy of a rule can't take. Its `requireCatchParameter`
+// reports every `catch` without a parameter, even one that throws nothing.
+const bunRuleSettings = new Map([["preserve-caught-error", "error"]]);
+
 const isConfigObject = (entry) => entry === Object(entry);
 
 // A copy of a preset (or an override inside one) without the built-in rules
-// and plugins Bun doesn't implement.
+// and plugins Bun doesn't implement, and with the settings it can take.
 const forBun = (config) => {
   const copy = { ...config };
 
   if (copy.rules) {
     copy.rules = Object.fromEntries(
-      Object.entries(copy.rules).filter(([name]) => isSupportedRule(name))
+      Object.entries(copy.rules)
+        .filter(([name]) => isSupportedRule(name))
+        .map(([name, setting]) => [name, bunRuleSettings.get(name) ?? setting])
     );
   }
 

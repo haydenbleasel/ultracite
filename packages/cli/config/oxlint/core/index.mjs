@@ -295,7 +295,10 @@ export default defineConfig({
     "prefer-rest-params": "error",
     "prefer-spread": "error",
     "prefer-template": "error",
-    "preserve-caught-error": "error",
+    // Reports a `catch` with no parameter that throws a new error too. Without
+    // this, `fix` deletes an unused `catch (error)` binding, and the report that
+    // the original error is lost goes with it.
+    "preserve-caught-error": ["error", { requireCatchParameter: true }],
     radix: "error",
     "require-await": "error",
     "require-unicode-regexp": "error",

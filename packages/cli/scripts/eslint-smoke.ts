@@ -396,9 +396,32 @@ if (title === "") {
         content: `${legacyVar}export default legacy;\n`,
         expect: ["no-var"],
       },
+      "src/lost-cause.ts": {
+        content: `export const parseBody = (text: string): unknown => {
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error("Invalid JSON");
+  }
+};
+`,
+        expect: ["preserve-caught-error"],
+      },
       "src/pages/BadPage.ts": {
         content: "export const page = 1;\n",
         expect: ["github/filenames-match-regex"],
+      },
+      "src/optional-binding.ts": {
+        content: `export const parseSettings = (text: string): unknown => {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+};
+`,
+        expect: [],
+        forbid: ["preserve-caught-error"],
       },
       "src/pages/[slug].json.ts": {
         content: "export const page = 1;\n",

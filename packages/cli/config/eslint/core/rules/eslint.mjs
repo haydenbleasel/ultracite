@@ -60,6 +60,10 @@ const overrideRules = {
     { decoration: ["*"], terms: ["todo", "fixme", "xxx", "@todo"] },
   ],
   "one-var": ["error", "never"],
+  // Reports a `catch` with no parameter that throws a new error too. Without
+  // this, `fix` deletes an unused `catch (error)` binding, and the report that
+  // the original error is lost goes with it.
+  "preserve-caught-error": ["error", { requireCatchParameter: true }],
   // https://github.com/eslint/eslint/issues/11542
   "sort-imports": "off",
   // Off, as in oxlint: sorting can change behavior where key order is

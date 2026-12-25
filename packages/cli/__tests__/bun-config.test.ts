@@ -206,6 +206,13 @@ describe("ultracite/bun defineConfig", () => {
     });
   });
 
+  test("leaves out an option Bun's copy of a rule reads differently", () => {
+    expect(core.rules).toMatchObject({
+      "preserve-caught-error": ["error", { requireCatchParameter: true }],
+    });
+    expect(forBun(core).rules?.["preserve-caught-error"]).toBe("error");
+  });
+
   // An unsupported rule the project turns on itself is its own call. Like
   // oxlint, Bun skips it unless the project also lists its plugin, and then
   // reports it as unsupported.

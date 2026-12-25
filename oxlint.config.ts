@@ -60,6 +60,9 @@ export default defineConfig({
     // Deliberately leaves a promise chain unhandled so the test can assert
     // catch-or-return fires once prefer-await-to-then is off.
     "packages/cli/__tests__/fixtures/promise-chains",
+    // Deliberately throws errors without their cause so the test can assert
+    // preserve-caught-error reports them with and without a catch parameter.
+    "packages/cli/__tests__/fixtures/lost-causes",
     // Deliberately leave an image without alt text and put click handlers on
     // divs so the Solid and Qwik tests can assert the jsx-a11y rules fire.
     "packages/cli/__tests__/fixtures/solid-a11y",

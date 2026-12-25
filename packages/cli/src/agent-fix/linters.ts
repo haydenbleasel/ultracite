@@ -113,17 +113,19 @@ const parseJsonOutput = <T>(
     // SAFETY: T is a reporter schema whose fields are all optional and
     // defaulted downstream, so an unexpected payload can't be misused.
     return JSON.parse(stdout) as T;
-  } catch {
+  } catch (error) {
     // A linter that rejects its config or a flag explains it on stderr and
     // reports nothing.
     if (stderr.trim()) {
       throw new UltraciteSetupError(
-        `${command} couldn't run:\n\n${stderr.trim()}`
+        `${command} couldn't run:\n\n${stderr.trim()}`,
+        { cause: error }
       );
     }
 
     throw new Error(
-      `Failed to parse JSON output from ${command}: ${stdout.slice(0, STDERR_TAIL_LENGTH) || "(empty output)"}`
+      `Failed to parse JSON output from ${command}: ${stdout.slice(0, STDERR_TAIL_LENGTH) || "(empty output)"}`,
+      { cause: error }
     );
   }
 };

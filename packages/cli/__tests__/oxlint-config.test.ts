@@ -795,6 +795,17 @@ describe("oxlint core config", () => {
     ]);
   });
 
+  // `fix` deletes an unused catch binding, so a rule that only looked at
+  // clauses with one would stop reporting the lost error.
+  test("reports a new error that loses the caught one, with or without a binding", () => {
+    const { flaggedBy } = lintFixture("lost-causes");
+
+    expect(flaggedBy("eslint(preserve-caught-error)")).toEqual([
+      "no-parameter.ts",
+      "unused-parameter.ts",
+    ]);
+  });
+
   // #854: prefer-await-to-then matches `.catch()` by name, so it flagged
   // Zod's parse fallback and is off. catch-or-return still reports a promise
   // chain that nothing handles.
