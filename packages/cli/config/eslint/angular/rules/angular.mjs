@@ -12,7 +12,15 @@ const baseRules = Object.fromEntries(
   availableKeys.map((key) => [`@angular-eslint/${key}`, "error"])
 );
 
-const overrideRules = {};
+const overrideRules = {
+  // By default the rule assumes that any function a reactive context calls
+  // might read a signal. This looks inside the ones declared in the same file
+  // instead, so an effect whose helper reads no signal is reported too.
+  "@angular-eslint/reactive-context-must-read-signal": [
+    "error",
+    { followLocalCalls: true },
+  ],
+};
 
 // The type-checked rules run in the type-aware add-on. These call the type
 // checker without marking themselves `requiresTypeChecking`.

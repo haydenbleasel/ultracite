@@ -257,7 +257,61 @@ export class UserCard {
       },
     },
     presets: ["angular"],
-    typeAware: {},
+    typeAware: {
+      // The fixture has no @angular/core installed, and the rule reads the
+      // types of its signals.
+      "src/angular-core.d.ts": {
+        content: `declare module "@angular/core" {
+  export interface Signal<T> {
+    (): T;
+  }
+
+  export interface WritableSignal<T> extends Signal<T> {
+    set(value: T): void;
+  }
+
+  export function effect(run: () => void): void;
+  export function signal<T>(value: T): WritableSignal<T>;
+}
+`,
+        expect: [],
+      },
+      "src/log-ready.ts": {
+        // Reported only with followLocalCalls: the effect reads no signal,
+        // and the rule has to look inside the helper to know.
+        content: `import { effect } from "@angular/core";
+
+const report = (): void => {
+  console.log("ready");
+};
+
+export const logReady = (): void => {
+  effect(() => {
+    report();
+  });
+};
+`,
+        expect: ["@angular-eslint/reactive-context-must-read-signal"],
+      },
+      "src/log-count.ts": {
+        content: `import { effect, signal } from "@angular/core";
+
+export const count = signal(0);
+
+const report = (): void => {
+  console.log(count());
+};
+
+export const logCount = (): void => {
+  effect(() => {
+    report();
+  });
+};
+`,
+        expect: [],
+        forbid: ["@angular-eslint/reactive-context-must-read-signal"],
+      },
+    },
   },
   "angular-user-rules": {
     // A rule the project's config turns on without `files` runs on templates
@@ -475,6 +529,15 @@ export const View = ({ name }: { readonly name: string }) => <p>{name}</p>;
 });
 `,
         expect: ["cypress/no-unnecessary-waiting"],
+      },
+      "src/menu.cy.ts": {
+        content: `describe("menu", () => {
+  it("opens", () => {
+    cy.get("button").trigger("click");
+  });
+});
+`,
+        expect: ["cypress/prefer-cypress-actions"],
       },
       "src/logout.cy.js": {
         content: `describe("logout", () => {
@@ -1164,6 +1227,19 @@ export const usePage = () =>
         content: mapEntry,
         expect: ["unicorn/prefer-map-get"],
       },
+      "src/price.ts": {
+        // Both report only with types.
+        content: `const parsed = JSON.parse("{}");
+
+export const discounted = parsed.price * 2;
+
+export const label = ({ name }: { name: string; price: number }) => name;
+`,
+        expect: [
+          "@typescript-eslint/no-unsafe-operand",
+          "@typescript-eslint/no-unused-destructure-type-properties",
+        ],
+      },
       "src/refresh.ts": {
         content: `export const refresh = (url: string): Promise<unknown> =>
   fetch(url).then((response) => response.json());
@@ -1320,6 +1396,21 @@ const title: string = "Home";
 `,
         expect: [],
         forbid: ["vue/multi-word-component-names"],
+      },
+      "src/components/user-menu.vue": {
+        content: `<script lang="ts">
+export default {
+  mounted() {
+    this.$el.focus();
+  },
+};
+</script>
+
+<template>
+  <nav tabindex="-1">Menu</nav>
+</template>
+`,
+        expect: ["vue/no-dollar-el"],
       },
       "src/components/user-avatar.vue": {
         // The accessibility plugin's rules: an image with no alt text, a

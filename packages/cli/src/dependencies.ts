@@ -334,7 +334,6 @@ export const buildOxfmtFrameworkDevDependencies = (
  * plugins' peer ranges.
  */
 export const eslintPeerOverridePackages: readonly string[] = [
-  "@tanstack/eslint-plugin-start",
   "eslint-plugin-jsx-a11y",
   "eslint-plugin-react",
   "eslint-plugin-react-native",

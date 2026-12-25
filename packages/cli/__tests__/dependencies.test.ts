@@ -312,11 +312,11 @@ describe("eslintPeerOverridePackages", () => {
     expect(
       eslintPeerOverridesFor([
         "eslint@^10.12.0",
-        "@tanstack/eslint-plugin-start@^0.1.0",
+        "eslint-plugin-jsx-a11y@^6.10.2",
         "eslint-plugin-react@^7.37.5",
         "eslint-plugin-react-hooks@^7.1.1",
       ])
-    ).toEqual(["@tanstack/eslint-plugin-start", "eslint-plugin-react"]);
+    ).toEqual(["eslint-plugin-jsx-a11y", "eslint-plugin-react"]);
     expect(eslintPeerOverridesFor(["eslint-plugin-jsx-a11y"])).toEqual([
       "eslint-plugin-jsx-a11y",
     ]);
