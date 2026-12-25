@@ -33,11 +33,12 @@ import { defineConfig } from "oxlint";
 // `landmines/<rule>`. 0.1 split the same rules across four plugins with ids
 // such as `landmines-style/no-comments`, which no longer load.
 //
-// The preset turns on 22 of the plugin's 34 rules, all at "error": the ten
-// 0.1 shipped, and twelve of the thirteen correctness and suspicious rules
-// added since, the two categories upstream's recommended config turns on.
-// The other twelve are listed "off", each with its reason. Some of the rules
-// that are on reach well beyond tests:
+// The preset turns on 25 of the plugin's 34 rules, all at "error": the ten
+// 0.1 shipped, the thirteen correctness and suspicious rules added since (the
+// two categories upstream's recommended config turns on), and
+// no-inline-hex-encoding and test-dir-only-cross-functional. The other nine
+// are listed "off", each with its reason. Some of the rules that are on reach
+// well beyond tests:
 //
 // - landmines/no-comments leaves no way to write the comment core's no-empty
 //   and no-fallthrough accept as an escape, so restructure the code instead.
@@ -59,10 +60,14 @@ import { defineConfig } from "oxlint";
 //   already run as vitest/no-conditional-expect and jest/no-conditional-expect,
 //   so a project that extends one of them gets two reports for one `expect`.
 //   It stays on for the runners those presets don't cover.
+// - landmines/no-inline-hex-encoding also reports a project's one shared hex
+//   helper. `Uint8Array.prototype.toHex()`, the other fix it names, isn't in
+//   Node 22 or 24, so list that helper in the rule's `allow` map.
 //
 // no-cold-import-in-test, no-cold-start-in-test, no-conditional-expect,
-// no-fixed-sleep, no-flake-masking, no-imported-mutation, no-parameter-branch,
-// no-shared-signal, no-styling-class-assertion, no-unsignaled-poll and
+// no-fixed-sleep, no-flake-masking, no-imported-mutation,
+// no-inline-hex-encoding, no-parameter-branch, no-shared-signal,
+// no-styling-class-assertion, no-test-doubles, no-unsignaled-poll and
 // strict-msw take an `allow` map of file path to exact violation count, for
 // adopting them in an existing codebase.
 export default defineConfig({
@@ -94,20 +99,13 @@ export default defineConfig({
     // first.
     "landmines/no-github-scripts": "off",
     "landmines/no-imported-mutation": "error",
-    // Reports the shared helper its own message recommends, and the other fix
-    // it offers, `Uint8Array.prototype.toHex()`, isn't in Node 22 or 24.
-    "landmines/no-inline-hex-encoding": "off",
+    "landmines/no-inline-hex-encoding": "error",
     "landmines/no-parameter-branch": "error",
     // Layout policy: three sibling modules that share the text before their
     // first hyphen have to move into a folder of that name, so `my-account.ts`,
     // `my-library.ts` and `my-videos.ts` are told to become a `my/` folder.
     "landmines/no-prefix-cluster": "off",
-    // Says Vitest ignores `maxWorkers` in a named project and to delete it.
-    // Vitest documents a project's `fileParallelism: false` as shorthand for
-    // `maxWorkers: 1`, and the rule also reports the root config's
-    // `maxWorkers` when the root has a `test.name`
-    // (https://github.com/interfere-inc/landmines/issues/59).
-    "landmines/no-project-max-workers": "off",
+    "landmines/no-project-max-workers": "error",
     // Repository policy: no code in any folder named `scripts`, including
     // `src/scripts`.
     "landmines/no-scripts-directory": "off",
@@ -129,9 +127,7 @@ export default defineConfig({
     // alongside that rule; turn it on if you want the style.
     "landmines/padding-between-statements": "off",
     "landmines/strict-msw": "error",
-    // Reports a unit test in a `test/` directory, including the local `test/`
-    // directory colocated-tests tells you to move a detached test into.
-    "landmines/test-dir-only-cross-functional": "off",
+    "landmines/test-dir-only-cross-functional": "error",
     "landmines/test-file-names": "error",
   },
 });

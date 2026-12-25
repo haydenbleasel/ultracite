@@ -752,7 +752,7 @@ describe("initialize", () => {
       skipInstall: false,
     });
 
-    expect(installedPackages).toContain("@interfere/landmines@^0.4.0");
+    expect(installedPackages).toContain("@interfere/landmines@^0.5.0");
     expect(installedPackages).toContain("@shadcn/lint@^0.2.5");
     expect(installedPackages).toContain("eslint-plugin-github@6.1.2");
     expect(installedPackages).toContain("eslint-plugin-jsdoc@^65.10.0");

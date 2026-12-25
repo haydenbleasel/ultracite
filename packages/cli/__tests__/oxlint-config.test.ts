@@ -1713,7 +1713,9 @@ describe("oxlint landmines config", () => {
     "landmines/no-fixed-sleep",
     "landmines/no-flake-masking",
     "landmines/no-imported-mutation",
+    "landmines/no-inline-hex-encoding",
     "landmines/no-parameter-branch",
+    "landmines/no-project-max-workers",
     "landmines/no-self-container-query",
     "landmines/no-shared-signal",
     "landmines/no-silent-catch",
@@ -1723,12 +1725,14 @@ describe("oxlint landmines config", () => {
     "landmines/no-unsignaled-poll",
     "landmines/package-exports",
     "landmines/strict-msw",
+    "landmines/test-dir-only-cross-functional",
     "landmines/test-file-names",
   ];
 
   // no-silent-catch skips test files, and takes any file below a directory
-  // named `test`, `tests`, `__tests__` or `e2e` for one. Every committed
-  // fixture sits below `__tests__`, so it is checked from a copy instead.
+  // named `test`, `tests`, `__tests__` or `e2e` in its repository for one.
+  // Every committed fixture sits below `__tests__`, so it is checked from a
+  // copy instead.
   const SKIPS_FIXTURES = "landmines/no-silent-catch";
 
   test("declares the @interfere/landmines package as one JS plugin", async () => {
@@ -1796,9 +1800,7 @@ describe("oxlint landmines config", () => {
 
   // settings.ts discards a promise behind an empty rejection handler. Linted
   // from the system temp directory, where no parent directory looks like a
-  // test directory, the rule reports it. If the first assertion fails, the
-  // rule has stopped reading the whole path: drop SKIPS_FIXTURES and this
-  // test, since the loop above then covers it.
+  // test directory, the rule reports it.
   test("no-silent-catch reports a file outside a test directory", async () => {
     const fixtureDir = path.join(
       import.meta.dirname,
