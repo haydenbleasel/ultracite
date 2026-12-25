@@ -35,7 +35,6 @@ apps/docs/                    Docs + marketing site (blume on Astro, deployed to
   blog/*.mdx                  Research posts (served at /research), each with a page in pages/research (see "Research posts" below)
   pages/                      Custom .astro routes: the homepage, landing pages, the research index and posts
   blume.config.ts             Site config, content sources, redirects under /docs/*
-packages/typescript-config/   Shared tsconfig bases (private)
 skills/ultracite/             Source of the agent skill; copied into packages/cli/skills on pack
 benchmark/                    PR-time performance regression gate for check/fix across all providers
 research/                     Research harnesses: verified bibliography, real-codebase corpus, agent fix experiment (see research/README.md)
@@ -131,7 +130,7 @@ Presets: `core` plus framework variants (`angular`, `astro`, `cypress`, `drizzle
 
 1. Add `config/oxlint/<name>/index.mjs`, `config/eslint/<name>/eslint.config.mjs` and `config/biome/<name>/biome.jsonc`.
 2. Add the framework to `src/data/options.ts` and, for ESLint, the plugin versions to `src/dependencies.ts` (`eslintFrameworkDevDependencies`).
-3. Make sure each linter adapter in `src/linters/` extends the new preset when the framework is selected, and add tests in the matching `__tests__` file. Add a fixture to `packages/cli/scripts/biome-smoke.ts` (it fails for a preset without one) and, for an ESLint preset with rules, to `eslint-smoke.ts`; both load the preset with the installed linter and check that its rules report.
+3. Make sure each linter adapter in `src/linters/` extends the new preset when the framework is selected, and add tests in the matching `__tests__` file. Add a fixture to `packages/cli/scripts/biome-smoke.ts` and `eslint-smoke.ts`, which fail for a preset without one; both load the preset with the installed linter and check that its rules report.
 4. Run `bun run validate:configs`; the parity script must pass or get an allowlisted, justified exception.
 5. Document it in `apps/docs/docs/(get-started)/languages.mdx` and the provider pages.
 

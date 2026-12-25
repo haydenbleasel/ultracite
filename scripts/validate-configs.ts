@@ -16,10 +16,6 @@ const steps = [
     title: "Linting fixtures with every Biome preset",
   },
   {
-    script: path.join(scriptsDir, "validate-eslint.ts"),
-    title: "Validating ESLint configs",
-  },
-  {
     script: path.join(cliScriptsDir, "eslint-smoke.ts"),
     title: "Linting fixtures with every ESLint preset",
   },

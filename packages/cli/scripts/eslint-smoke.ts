@@ -12,7 +12,14 @@
  * committed) so bun's test runner never collects the `*.test.*` fixtures and
  * the repo's own linter never sees the deliberate violations.
  */
-import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readdir,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
@@ -1638,6 +1645,19 @@ const checkUseBeforeDefineExtension = async (): Promise<string[]> => {
 };
 
 const main = async () => {
+  const entries = await readdir(path.join(here, "../config/eslint"));
+
+  const missing = entries.filter(
+    (dir) => !(dir.startsWith(".") || dir in presets)
+  );
+
+  if (missing.length > 0) {
+    console.error(
+      `✗ No fixture for ${missing.map((dir) => `eslint/${dir}`).join(", ")} in eslint-smoke.ts`
+    );
+    process.exit(1);
+  }
+
   const tempRoot = await mkdtemp(path.join(os.tmpdir(), "ultracite-eslint-"));
   const failures: string[] = [];
   const previousCwd = process.cwd();
