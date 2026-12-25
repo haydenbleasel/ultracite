@@ -2715,7 +2715,13 @@ describe("fix from a hook on a project with SonarJS", () => {
       mockFileSystem(eslintCoreConfig);
 
       const { error, stderr, stdout } = runHook(report);
-      const output = report === "stderr" ? stderr : stdout;
+
+      // The context is printed as JSON, which escapes a Windows path's
+      // backslashes, so read it the way the agent does.
+      const output: string =
+        report === "stderr"
+          ? stderr
+          : JSON.parse(stdout).hookSpecificOutput.additionalContext;
 
       expect(output).toContain(
         `${path.join("src", "a.ts")}:3:7 error no-var: Unexpected var.`
