@@ -81,7 +81,7 @@ export const droid: AgentPageContent = {
   },
   metaDescription:
     "Set up Ultracite for Factory’s Droid: rules in AGENTS.md up to the git root, a permission rule so ultracite runs unprompted, and what Droid’s hooks can do.",
-  metaTitle: "Ultracite for Droid — Lint rules, autonomy and hooks",
+  metaTitle: "Factory Droid linting: AGENTS.md and hooks | Ultracite",
   related: ["amp", "codex", "grok"],
   rules: {
     facts: [

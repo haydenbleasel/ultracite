@@ -65,7 +65,7 @@ export const xum: AgentPageContent = {
   },
   metaDescription:
     "Set up Ultracite for Xum, Coder’s app formerly called Mux: rules in AGENTS.md, a Tool: section on the edit tool, and setup for parallel workspaces.",
-  metaTitle: "Ultracite for Xum — AGENTS.md across parallel workspaces",
+  metaTitle: "Xum linting across parallel workspaces | Ultracite",
   related: ["warp", "amp", "devin"],
   rules: {
     facts: [

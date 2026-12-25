@@ -53,7 +53,7 @@ export const mistralVibe: AgentPageContent = {
   },
   metaDescription:
     "Set up Ultracite for Mistral Vibe: rules in AGENTS.md, loaded from your folder up to the one you trusted, with deeper AGENTS.md files added as Vibe reads.",
-  metaTitle: "Ultracite for Mistral Vibe — Rules that load in trusted folders",
+  metaTitle: "Mistral Vibe linting with AGENTS.md | Ultracite",
   related: ["kimi-code", "qwen", "crush"],
   rules: {
     facts: [

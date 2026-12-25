@@ -93,7 +93,7 @@ export const trae: EditorPageContent = {
     "`ultracite init --editors trae` writes `.vscode/settings.json`, so Trae’s IDE window formats on save and applies safe fixes through the Oxc, Biome or ESLint extension. Trae’s agent reads `AGENTS.md` only after you switch it on, and its Auto Fix Lints setting has it fix the code style issues it finds.",
   metaDescription:
     "Ultracite writes .vscode/settings.json so Trae formats and fixes on save with Oxlint, Biome or ESLint, and shows what Trae’s agent needs to read AGENTS.md.",
-  metaTitle: "Ultracite for Trae — IDE window, AGENTS.md and the sandbox",
+  metaTitle: "Trae format on save: Oxlint, Biome or ESLint | Ultracite",
   related: ["codebuddy", "cursor", "vscode"],
   setup: {
     facts: [

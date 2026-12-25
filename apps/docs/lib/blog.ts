@@ -36,6 +36,11 @@ export interface PostFrontmatter {
   /** Lint rules the post is about, as their config names. */
   rules?: string[];
   /**
+   * A shorter title for the `<title>` tag, when the headline with
+   * " — Ultracite" after it runs past the 60 characters search results show.
+   */
+  searchTitle?: string;
+  /**
    * A shorter description for meta tags and search results, which cut off
    * past 160 characters. Required when `description` is longer than that.
    */
@@ -71,6 +76,8 @@ export interface Post {
   /** Each harness's report of the post's method and findings, on GitHub. */
   results: Link[];
   rules: string[];
+  /** The title search results show: `searchTitle`, else `title`. */
+  searchTitle: string;
   slug: string;
   /** The description search results show: `summary`, else `description`. */
   summary: string;
@@ -272,6 +279,7 @@ const toPost = (path: string, data: PostFrontmatter): Post => {
     readingMinutes: countMinutes(source),
     results: toResults(file, slug, data.results),
     rules: data.rules ?? [],
+    searchTitle: data.searchTitle ?? requireText(file, "title", data.title),
     slug,
     summary: toSummary(file, description, data.summary),
     title: requireText(file, "title", data.title),

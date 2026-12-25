@@ -65,7 +65,7 @@ export const ona: AgentPageContent = {
   },
   metaDescription:
     "Set up Ultracite for Ona: rules in AGENTS.md for its Codex agent on your own runners, and ultracite check as a Command step in Automations.",
-  metaTitle: "Ultracite for Ona — AGENTS.md and lint steps in Automations",
+  metaTitle: "Ona linting: AGENTS.md and Automations | Ultracite",
   related: ["codex", "devin", "open-hands"],
   rules: {
     facts: [

@@ -92,7 +92,7 @@ export const antigravity: EditorPageContent = {
     "`ultracite init --editors antigravity` writes `.vscode/settings.json`, so Antigravity IDE formats on save and applies safe fixes through Oxc, Biome or ESLint, and installs the extension from Open VSX with `antigravity-ide`. Its agent loads `AGENTS.md` folder by folder, and its edit tools can aim at the lint errors your extension reports, by ID.",
   metaDescription:
     "Ultracite writes .vscode/settings.json for Antigravity IDE and installs Oxc, Biome or ESLint from Open VSX; its agent reads AGENTS.md in every folder.",
-  metaTitle: "Ultracite for Antigravity IDE — Format on save, AGENTS.md rules",
+  metaTitle: "Antigravity IDE format on save and linting | Ultracite",
   related: ["vscode", "kiro", "cursor"],
   setup: {
     facts: [

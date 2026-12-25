@@ -84,7 +84,7 @@ export const bob: EditorPageContent = {
     "`ultracite init --editors bob` writes `.vscode/settings.json`, so IBM Bob formats on save and applies safe fixes through the Oxc, Biome or ESLint extension from Open VSX. Bob’s agent follows `AGENTS.md` by default, and after each write it sees the new errors and warnings the editor reports.",
   metaDescription:
     "Ultracite writes .vscode/settings.json so IBM Bob formats and fixes on save with Oxlint, Biome or ESLint from Open VSX, and Bob’s agent follows AGENTS.md.",
-  metaTitle: "Ultracite for IBM Bob — Open VSX, workspace trust and @problems",
+  metaTitle: "IBM Bob format on save and linting | Ultracite",
   related: ["kiro", "cursor", "vscode"],
   setup: {
     facts: [

@@ -58,7 +58,7 @@ export const goose: AgentPageContent = {
   },
   metaDescription:
     "Set up Ultracite for goose: rules in AGENTS.md, which goose loads from the git root down to your folder, and how its approval modes and hooks affect linting.",
-  metaTitle: "Ultracite for goose — AGENTS.md hints, modes and hooks",
+  metaTitle: "goose linting: AGENTS.md and approval modes | Ultracite",
   related: ["crush", "open-hands", "codex"],
   rules: {
     facts: [

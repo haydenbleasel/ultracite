@@ -65,7 +65,7 @@ export const devin: AgentPageContent = {
   },
   metaDescription:
     "Set up Ultracite for Devin: rules in AGENTS.md, lint commands in the blueprint, and CI failures Devin fixes from the pull request.",
-  metaTitle: "Ultracite for Devin — Lint commands Devin knows up front",
+  metaTitle: "Devin linting: AGENTS.md, blueprints and CI | Ultracite",
   related: ["codex", "open-hands", "replit"],
   rules: {
     facts: [

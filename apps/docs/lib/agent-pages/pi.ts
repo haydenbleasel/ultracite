@@ -53,7 +53,7 @@ export const pi: AgentPageContent = {
   },
   metaDescription:
     "Set up Ultracite for Pi: one context file per folder from the filesystem root down, AGENTS.md ahead of CLAUDE.md, and tool calls that run without approvals.",
-  metaTitle: "Ultracite for Pi — AGENTS.md from every folder above you",
+  metaTitle: "Pi coding agent linting with AGENTS.md | Ultracite",
   related: ["crush", "aider", "mistral-vibe"],
   rules: {
     facts: [

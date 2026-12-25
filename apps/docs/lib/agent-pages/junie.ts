@@ -79,7 +79,7 @@ export const junie: AgentPageContent = {
   },
   metaDescription:
     "Set up Ultracite for JetBrains Junie in Junie CLI and Air: rules in AGENTS.md, why a .junie/AGENTS.md hides them, and an allowlist rule for ultracite.",
-  metaTitle: "Ultracite for Junie — AGENTS.md rules for JetBrains’ agent",
+  metaTitle: "Junie linting: AGENTS.md for JetBrains’ agent | Ultracite",
   related: ["codex", "augmentcode", "zencoder"],
   rules: {
     facts: [

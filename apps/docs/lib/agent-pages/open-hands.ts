@@ -80,7 +80,7 @@ export const openHands: AgentPageContent = {
   },
   metaDescription:
     "Set up Ultracite for OpenHands: rules in AGENTS.md, loaded into every conversation, and a Stop hook that holds the agent until ultracite check passes.",
-  metaTitle: "Ultracite for OpenHands — AGENTS.md and a lint Stop hook",
+  metaTitle: "OpenHands linting: AGENTS.md and a Stop hook | Ultracite",
   related: ["devin", "ona", "claude"],
   rules: {
     facts: [

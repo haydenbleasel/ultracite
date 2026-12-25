@@ -93,7 +93,7 @@ export const vscode: EditorPageContent = {
     "`ultracite init --editors vscode` writes `.vscode/settings.json`, so VS Code formats with your toolchain’s extension and applies its fixes when you save, and installs that extension with `code --install-extension`. GitHub Copilot reads Ultracite’s rules from `AGENTS.md`, and `init --hooks copilot` adds a hook that fixes each file it edits.",
   metaDescription:
     "Ultracite writes .vscode/settings.json so VS Code formats and fixes on save with Oxlint, Biome or ESLint, and GitHub Copilot follows AGENTS.md.",
-  metaTitle: "Ultracite for VS Code — fixes on save and after Copilot edits",
+  metaTitle: "VS Code format on save: Oxlint, Biome or ESLint | Ultracite",
   related: ["cursor", "devin", "zed"],
   setup: {
     facts: [

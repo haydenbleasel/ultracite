@@ -58,7 +58,7 @@ export const crush: AgentPageContent = {
   },
   metaDescription:
     "Set up Ultracite for Crush: rules in AGENTS.md, loaded with your other context files from the folder Crush starts in, plus LSP diagnostics after every edit.",
-  metaTitle: "Ultracite for Crush — Rules and diagnostics in every edit",
+  metaTitle: "Crush linting: AGENTS.md and LSP diagnostics | Ultracite",
   related: ["pi", "aider", "mistral-vibe"],
   rules: {
     facts: [

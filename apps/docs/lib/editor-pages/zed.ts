@@ -87,7 +87,7 @@ export const zed: EditorPageContent = {
     "`ultracite init --editors zed` writes `.zed/settings.json`, so Zed formats on save and applies safe fixes through your toolchain’s language server: Oxc’s, Biome’s, or ESLint’s with Prettier. Zed Agent reads `AGENTS.md` and can check its own edits against the same language servers.",
   metaDescription:
     "Ultracite writes .zed/settings.json so Zed formats and fixes on save with Oxlint and Oxfmt, Biome, or ESLint and Prettier, and Zed Agent sees the lint errors.",
-  metaTitle: "Ultracite for Zed — Oxlint, Biome or ESLint on save",
+  metaTitle: "Zed format on save: Oxlint, Biome or ESLint | Ultracite",
   related: ["vscode", "cursor", "devin"],
   setup: {
     facts: [

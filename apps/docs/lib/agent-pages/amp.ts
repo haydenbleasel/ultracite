@@ -53,7 +53,7 @@ export const amp: AgentPageContent = {
   },
   metaDescription:
     "Set up Ultracite for Amp: rules in AGENTS.md from your folder up to $HOME, lint commands it runs without prompts, and dependencies ready in orbs.",
-  metaTitle: "Ultracite for Amp — Lint rules in every thread and orb",
+  metaTitle: "Amp linting: AGENTS.md in every thread | Ultracite",
   related: ["codex", "droid", "pi"],
   rules: {
     facts: [

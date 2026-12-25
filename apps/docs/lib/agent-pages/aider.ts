@@ -71,7 +71,7 @@ export const aider: AgentPageContent = {
   },
   metaDescription:
     "Set up Ultracite for Aider: AGENTS.md loads as a read-only file, and lint-cmd runs ultracite fix on every file Aider edits, then hands leftovers to the model.",
-  metaTitle: "Ultracite for Aider — Every edit linted, fixed and committed",
+  metaTitle: "Aider lint-cmd setup: fix every edit | Ultracite",
   related: ["codex", "crush", "pi"],
   rules: {
     facts: [

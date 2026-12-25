@@ -65,7 +65,7 @@ export const fx: AgentPageContent = {
   },
   metaDescription:
     "Set up Ultracite for fx, the Vercel Labs coding agent: rules in AGENTS.md, a permission rule for npx ultracite, and the size limits fx puts on instructions.",
-  metaTitle: "Ultracite for fx — Rules from AGENTS.md, run in your shell",
+  metaTitle: "fx coding agent linting with AGENTS.md | Ultracite",
   related: ["pi", "crush", "codex"],
   rules: {
     facts: [

@@ -59,7 +59,7 @@ export const claude: AgentPageContent = {
   },
   metaDescription:
     "Set up Ultracite for Claude Code: rules in AGENTS.md, imported from CLAUDE.md when you have one, and a PostToolUse hook that fixes every edit.",
-  metaTitle: "Ultracite for Claude Code — Lint every edit Claude makes",
+  metaTitle: "Claude Code lint hook: fix every edit | Ultracite",
   related: ["codex", "opencode", "copilot"],
   rules: {
     facts: [

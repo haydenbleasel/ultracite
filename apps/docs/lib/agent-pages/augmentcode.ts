@@ -62,7 +62,7 @@ export const augmentcode: AgentPageContent = {
   },
   metaDescription:
     "Set up Ultracite for Augment Code and the Auggie CLI: rules in AGENTS.md, nested files per folder, rule types, and what Auggie’s PostToolUse hooks can do.",
-  metaTitle: "Ultracite for Augment Code — AGENTS.md, nested rules and Auggie",
+  metaTitle: "Augment Code linting: AGENTS.md and Auggie hooks | Ultracite",
   related: ["zencoder", "junie", "cline"],
   rules: {
     facts: [

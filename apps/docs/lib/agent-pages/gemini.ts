@@ -69,7 +69,7 @@ export const gemini: AgentPageContent = {
   },
   metaDescription:
     "Set up Ultracite for Gemini CLI: init adds AGENTS.md to context.fileName in .gemini/settings.json, and a policy lets Gemini run ultracite without asking.",
-  metaTitle: "Ultracite for Gemini CLI — AGENTS.md via context.fileName",
+  metaTitle: "Gemini CLI linting with AGENTS.md | Ultracite",
   related: ["antigravity", "qwen", "codex"],
   rules: {
     facts: [

@@ -65,7 +65,7 @@ export const kimiCode: AgentPageContent = {
   },
   metaDescription:
     "Set up Ultracite for Kimi Code CLI: rules in AGENTS.md, loaded from the git root to your folder, with deeper AGENTS.md files flagged as Kimi reaches them.",
-  metaTitle: "Ultracite for Kimi Code CLI — Rules from every AGENTS.md",
+  metaTitle: "Kimi Code CLI linting with AGENTS.md | Ultracite",
   related: ["qwen", "mistral-vibe", "crush"],
   rules: {
     facts: [

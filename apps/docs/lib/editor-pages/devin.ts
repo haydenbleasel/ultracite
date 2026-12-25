@@ -93,7 +93,7 @@ export const devin: EditorPageContent = {
     "`ultracite init --editors devin` writes `.vscode/settings.json`, so Devin Desktop formats on save and applies your linter’s safe fixes, and installs the extension from its Open VSX mirror with the `devin-desktop` launcher. Since 3.9.19 its only agent is Devin Local, which loads `AGENTS.md`, and `--hooks devin` hands it what `ultracite fix` couldn’t fix after each edit.",
   metaDescription:
     "Ultracite sets up Devin Desktop, formerly Windsurf, to format and fix on save with Oxlint, Biome or ESLint. Devin Local reads AGENTS.md and fixes lint errors.",
-  metaTitle: "Ultracite for Devin Desktop — formerly Windsurf, now Devin Local",
+  metaTitle: "Windsurf (Devin Desktop) format on save | Ultracite",
   related: ["cursor", "vscode", "zed"],
   setup: {
     facts: [

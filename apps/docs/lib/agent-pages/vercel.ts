@@ -58,7 +58,7 @@ export const vercel: AgentPageContent = {
   },
   metaDescription:
     "How Vercel Agent’s Code Review uses Ultracite’s AGENTS.md as guidelines and tests its fixes against your builds, tests and linters before posting.",
-  metaTitle: "Ultracite for Vercel Agent — AGENTS.md in Code Review",
+  metaTitle: "Vercel Agent code review with AGENTS.md | Ultracite",
   related: ["copilot", "devin", "codex"],
   rules: {
     facts: [

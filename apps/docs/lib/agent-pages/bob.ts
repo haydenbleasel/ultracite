@@ -53,7 +53,7 @@ export const bob: AgentPageContent = {
   },
   metaDescription:
     "Set up Ultracite for IBM Bob: rules in AGENTS.md for Bob IDE and Bob Shell, where they load among .bob/rules, and why Bob’s PostToolUse hook can’t report back.",
-  metaTitle: "Ultracite for IBM Bob — AGENTS.md in Bob IDE and Bob Shell",
+  metaTitle: "IBM Bob linting: AGENTS.md in the IDE and Shell | Ultracite",
   related: ["cline", "kilo-code", "qoder"],
   rules: {
     facts: [

@@ -68,7 +68,7 @@ export const qoder: AgentPageContent = {
   },
   metaDescription:
     "Set up Ultracite for Qoder: rules in AGENTS.md for Qoder IDE and Qoder CLI, how they mix with .qoder/rules, and a permission rule so ultracite runs unprompted.",
-  metaTitle: "Ultracite for Qoder — AGENTS.md in Qoder IDE and Qoder CLI",
+  metaTitle: "Qoder linting: AGENTS.md in the IDE and CLI | Ultracite",
   related: ["qwen", "kiro-cli", "augmentcode"],
   rules: {
     facts: [

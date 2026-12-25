@@ -60,7 +60,7 @@ export const deepagents: AgentPageContent = {
   },
   metaDescription:
     "Set up Ultracite for Deep Agents: dcode reads the root AGENTS.md every session and runs a hook that fixes each edit; SDK agents load AGENTS.md via memory=.",
-  metaTitle: "Ultracite for Deep Agents — Rules for dcode and the SDK",
+  metaTitle: "Deep Agents lint hook and AGENTS.md | Ultracite",
   related: ["open-hands", "pi", "codex"],
   rules: {
     facts: [

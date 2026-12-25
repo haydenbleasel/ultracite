@@ -76,7 +76,7 @@ export const kiloCode: AgentPageContent = {
   },
   metaDescription:
     "Set up Ultracite for Kilo Code: rules in AGENTS.md from your folder up to the repo root, a bash permission for ultracite, and how plugins and reviews fit.",
-  metaTitle: "Ultracite for Kilo Code — AGENTS.md, permissions and REVIEW.md",
+  metaTitle: "Kilo Code linting: AGENTS.md and permissions | Ultracite",
   related: ["opencode", "cline", "copilot"],
   rules: {
     facts: [

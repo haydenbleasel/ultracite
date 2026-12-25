@@ -65,7 +65,7 @@ export const snowflakeCoco: AgentPageContent = {
   },
   metaDescription:
     "Set up Ultracite for Snowflake CoCo (formerly Cortex Code): rules in AGENTS.md, approvals for npx ultracite, and why Claude Code hooks need care there.",
-  metaTitle: "Ultracite for Snowflake CoCo — Rules in AGENTS.md",
+  metaTitle: "Snowflake CoCo linting with AGENTS.md | Ultracite",
   related: ["kiro-cli", "codex", "droid"],
   rules: {
     facts: [

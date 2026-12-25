@@ -94,7 +94,7 @@ export const kiro: EditorPageContent = {
     "`ultracite init --editors kiro` writes `.vscode/settings.json` and installs your toolchain’s extension from Open VSX through the `kiro` launcher, so Kiro formats on save and applies safe fixes as VS Code would. Kiro’s agent always loads `AGENTS.md` as steering, but IDE 1.0 removed its `diagnostics` tool, so `#problems` or `ultracite check` is how lint errors reach it.",
   metaDescription:
     "Ultracite writes .vscode/settings.json for Kiro and installs Oxc, Biome or ESLint from Open VSX. Kiro’s agent loads AGENTS.md; #problems shows it lint errors.",
-  metaTitle: "Ultracite for Kiro — Open VSX extensions, AGENTS.md steering",
+  metaTitle: "Kiro format on save: Oxlint, Biome or ESLint | Ultracite",
   related: ["vscode", "antigravity", "cursor"],
   setup: {
     facts: [

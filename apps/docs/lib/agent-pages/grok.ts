@@ -70,7 +70,7 @@ export const grok: AgentPageContent = {
   },
   metaDescription:
     "Set up Ultracite for Grok Build: rules in AGENTS.md, a PostToolUse hook in .grok/hooks that fixes each edit, and the folder trust the hook needs.",
-  metaTitle: "Ultracite for Grok Build — A hook on every file edit",
+  metaTitle: "Grok Build lint hook: fix every edit | Ultracite",
   related: ["claude", "codex", "copilot"],
   rules: {
     facts: [

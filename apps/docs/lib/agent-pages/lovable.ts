@@ -58,7 +58,7 @@ export const lovable: AgentPageContent = {
   },
   metaDescription:
     "Set up Ultracite for Lovable: a root AGENTS.md pushed through Git sync, which Lovable always reads, and ultracite check in CI on the synced repo.",
-  metaTitle: "Ultracite for Lovable — Rules through Git sync, checks in CI",
+  metaTitle: "Lovable linting: AGENTS.md and checks in CI | Ultracite",
   related: ["replit", "vercel", "devin"],
   rules: {
     facts: [

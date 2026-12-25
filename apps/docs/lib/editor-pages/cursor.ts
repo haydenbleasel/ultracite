@@ -97,7 +97,7 @@ export const cursor: EditorPageContent = {
     "Cursor is now the Grok Build desktop app, and `ultracite init --editors cursor` still sets it up. It writes `.vscode/settings.json`, so the editor formats on save and applies your linter’s safe fixes, and installs the extension from Open VSX. `--hooks cursor` adds a `postToolUse` hook that fixes each file the agent edits and tells the agent what’s left.",
   metaDescription:
     "Set up Ultracite in Grok Build Desktop, formerly Cursor: format on save, your linter’s extension from Open VSX, and a hook that fixes agent edits.",
-  metaTitle: "Ultracite for Grok Build Desktop, formerly Cursor",
+  metaTitle: "Cursor (Grok Build Desktop) format on save | Ultracite",
   related: ["vscode", "devin", "zed"],
   setup: {
     facts: [

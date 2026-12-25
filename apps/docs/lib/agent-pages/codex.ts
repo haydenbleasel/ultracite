@@ -58,7 +58,7 @@ export const codex: AgentPageContent = {
   },
   metaDescription:
     "Set up Ultracite for Codex: rules in AGENTS.md, a hook that fixes every apply_patch edit, and fix --codex to hand leftovers to codex exec.",
-  metaTitle: "Ultracite for Codex — AGENTS.md, hooks and code review",
+  metaTitle: "Codex lint hook: fix every apply_patch edit | Ultracite",
   related: ["claude", "opencode", "grok"],
   rules: {
     facts: [

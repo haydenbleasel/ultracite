@@ -63,7 +63,7 @@ export const cline: AgentPageContent = {
   },
   metaDescription:
     "Set up Ultracite for Cline: rules in the root AGENTS.md, shown in the Rules panel with a toggle, and how auto-approve and hook scripts affect linting.",
-  metaTitle: "Ultracite for Cline — AGENTS.md rules, toggles and hooks",
+  metaTitle: "Cline linting: AGENTS.md, auto-approve and hooks | Ultracite",
   related: ["kilo-code", "copilot", "augmentcode"],
   rules: {
     facts: [

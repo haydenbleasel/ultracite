@@ -84,7 +84,7 @@ export const codebuddy: EditorPageContent = {
     "`ultracite init --editors codebuddy` writes `.vscode/settings.json`, so CodeBuddy formats on save and applies safe fixes through the Oxc, Biome or ESLint extension from Open VSX. `--hooks codebuddy` adds a `PostToolUse` hook, and what `ultracite fix` leaves behind goes back to the agent. The agent reads `AGENTS.md` only when the project has no `CODEBUDDY.md`.",
   metaDescription:
     "Ultracite sets up CodeBuddy to format and fix on save with Oxlint, Biome or ESLint, and adds a PostToolUse hook that sends leftover lint errors to the agent.",
-  metaTitle: "Ultracite for CodeBuddy — PostToolUse hook, Open VSX, AGENTS.md",
+  metaTitle: "CodeBuddy lint hook and format on save | Ultracite",
   related: ["trae", "cursor", "devin"],
   setup: {
     facts: [

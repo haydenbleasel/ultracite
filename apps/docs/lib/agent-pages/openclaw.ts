@@ -65,7 +65,7 @@ export const openclaw: AgentPageContent = {
   },
   metaDescription:
     "How OpenClaw loads a project’s AGENTS.md next to its own workspace files, how to point an agent at your repo, and how it runs Ultracite’s checks.",
-  metaTitle: "Ultracite for OpenClaw — Project rules for a personal agent",
+  metaTitle: "OpenClaw linting: AGENTS.md in your repo | Ultracite",
   related: ["goose", "pi", "deepagents"],
   rules: {
     facts: [

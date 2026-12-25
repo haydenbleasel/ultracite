@@ -68,7 +68,7 @@ export const zencoder: AgentPageContent = {
   },
   metaDescription:
     "Set up Ultracite for Zencoder: rules in AGENTS.md now that custom rules are gone, and a Zenflow verification script that runs ultracite check after each turn.",
-  metaTitle: "Ultracite for Zencoder — AGENTS.md and Zenflow verification",
+  metaTitle: "Zencoder linting: AGENTS.md and Zenflow | Ultracite",
   related: ["augmentcode", "junie", "kilo-code"],
   rules: {
     facts: [
