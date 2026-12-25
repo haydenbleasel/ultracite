@@ -6,7 +6,8 @@ import nodePath from "node:path";
 import type { PackageManager } from "nypm";
 
 import { husky } from "../src/integrations/husky";
-import { mockFileSystem, restoreFileSystemMock } from "./mock-fs";
+import { restoreFileSystemMock } from "./mock-fs";
+import { mockProject } from "./mock-project";
 
 const npmPm: PackageManager = { command: "npm", name: "npm" };
 
@@ -23,31 +24,6 @@ mock.module("nypm", () => ({
   dlxCommand: mock((_pm: string, pkg: string) => `npx ${pkg}`),
   removeDependency: mock(() => Promise.resolve()),
 }));
-
-// A project whose files are exactly `files`; returns what gets written.
-const mockProject = (files: Record<string, string>) => {
-  const written = new Map<string, string>();
-
-  mock.module("node:fs/promises", () => ({
-    access: mock((path: string) =>
-      path in files ? Promise.resolve() : Promise.reject(new Error("ENOENT"))
-    ),
-    mkdir: mock(() => Promise.resolve()),
-    readFile: mock((path: string) =>
-      path in files
-        ? Promise.resolve(files[path])
-        : Promise.reject(new Error("ENOENT"))
-    ),
-    writeFile: mock((path: string, content: string) => {
-      written.set(path, content);
-
-      return Promise.resolve();
-    }),
-  }));
-  mockFileSystem(files);
-
-  return written;
-};
 
 const countMarkers = (script: string | undefined): number =>
   (script ?? "").split("\n").filter((line) => line === "# ultracite").length;

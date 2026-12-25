@@ -6,7 +6,8 @@ import YAML from "yaml";
 
 import { lefthook } from "../src/integrations/lefthook";
 import { stagedFileExtensions } from "../src/integrations/staged-files";
-import { mockFileSystem, restoreFileSystemMock } from "./mock-fs";
+import { restoreFileSystemMock } from "./mock-fs";
+import { mockProject } from "./mock-project";
 
 const stagedGlob =
   "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,json,jsonc,css,scss,less,vue,svelte,astro,html,md,mdx,yaml,yml,graphql,gql}";
@@ -49,30 +50,6 @@ mock.module("nypm", () => ({
   }),
   removeDependency: mock(() => Promise.resolve()),
 }));
-
-// A project whose files are exactly `files`; returns what gets written.
-const mockProject = (files: Record<string, string>) => {
-  const written = new Map<string, string>();
-
-  mock.module("node:fs/promises", () => ({
-    access: mock((path: string) =>
-      path in files ? Promise.resolve() : Promise.reject(new Error("ENOENT"))
-    ),
-    readFile: mock((path: string) =>
-      path in files
-        ? Promise.resolve(files[path])
-        : Promise.reject(new Error("ENOENT"))
-    ),
-    writeFile: mock((path: string, content: string) => {
-      written.set(path, content);
-
-      return Promise.resolve();
-    }),
-  }));
-  mockFileSystem(files);
-
-  return written;
-};
 
 // The pre-commit jobs of a written lefthook config.
 const preCommitJobs = (config: string | undefined) =>

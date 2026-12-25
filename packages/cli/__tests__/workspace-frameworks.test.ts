@@ -7,33 +7,8 @@ import {
   parseWorkspaceFrameworks,
   pathToRoot,
 } from "../src/workspace-frameworks";
-import { mockFileSystem, restoreFileSystemMock } from "./mock-fs";
-
-// A project with the given files, keyed by the paths the code reads them at
-// (`./` prefixed for existence checks and async reads). Returns the files
-// written.
-const mockProject = (files: Record<string, string>) => {
-  const written = new Map<string, string>();
-
-  mock.module("node:fs/promises", () => ({
-    access: mock((path: string) =>
-      path in files ? Promise.resolve() : Promise.reject(new Error("ENOENT"))
-    ),
-    readFile: mock((path: string) =>
-      path in files
-        ? Promise.resolve(files[path])
-        : Promise.reject(new Error("ENOENT"))
-    ),
-    writeFile: mock((path: string, content: string) => {
-      written.set(path, content);
-
-      return Promise.resolve();
-    }),
-  }));
-  mockFileSystem(files);
-
-  return written;
-};
+import { restoreFileSystemMock } from "./mock-fs";
+import { mockProject } from "./mock-project";
 
 afterEach(() => {
   restoreFileSystemMock();

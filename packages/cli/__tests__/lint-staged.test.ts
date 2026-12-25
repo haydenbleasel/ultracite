@@ -5,7 +5,8 @@ import type { PackageManager } from "nypm";
 import YAML from "yaml";
 
 import { lintStaged } from "../src/integrations/lint-staged";
-import { mockFileSystem, restoreFileSystemMock } from "./mock-fs";
+import { restoreFileSystemMock } from "./mock-fs";
+import { mockProject } from "./mock-project";
 
 const npmPm = { command: "npm", name: "npm" } satisfies PackageManager;
 
@@ -28,30 +29,6 @@ mock.module("nypm", () => ({
   dlxCommand: mock(() => "npx ultracite fix"),
   removeDependency: mock(() => Promise.resolve()),
 }));
-
-// A project whose files are exactly `files`; returns what gets written.
-const mockProject = (files: Record<string, string>) => {
-  const written = new Map<string, string>();
-
-  mock.module("node:fs/promises", () => ({
-    access: mock((path: string) =>
-      path in files ? Promise.resolve() : Promise.reject(new Error("ENOENT"))
-    ),
-    readFile: mock((path: string) =>
-      path in files
-        ? Promise.resolve(files[path])
-        : Promise.reject(new Error("ENOENT"))
-    ),
-    writeFile: mock((path: string, content: string) => {
-      written.set(path, content);
-
-      return Promise.resolve();
-    }),
-  }));
-  mockFileSystem(files);
-
-  return written;
-};
 
 describe("lintStaged", () => {
   beforeEach(() => {
@@ -1474,7 +1451,8 @@ lint-staged:
       // Tab-indented with CRLF line endings, which the write has to keep.
       const packageJson = JSON.stringify(
         {
-          // oxlint-disable-next-line sort-keys -- the legacy glob must come first, or replacing it in place looks the same as appending
+          // The legacy glob must come first, or replacing it in place looks the
+          // same as appending.
           "lint-staged": {
             [LEGACY_PATTERN]: ["npx ultracite fix"],
             "*.py": ["ruff check"],

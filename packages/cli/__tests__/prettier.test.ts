@@ -1,6 +1,7 @@
 import { describe, expect, mock, test } from "bun:test";
 
 import { prettier } from "../src/linters/prettier";
+import { mockConfigProject } from "./mock-project";
 
 mock.module("node:fs/promises", () => ({
   access: mock(() => Promise.reject(new Error("ENOENT"))),
@@ -216,50 +217,9 @@ describe("prettier linter", () => {
   });
 });
 
-// A project whose files are given as path → contents; every other path is
-// missing. Returns the mocks that record writes, removals and warnings.
-const mockProject = (files: Record<string, string>) => {
-  const writeFile = mock((_path: string, _content: string) =>
-    Promise.resolve()
-  );
-
-  const rm = mock((_path: string) => Promise.resolve());
-  const warn = mock((_message: string) => {});
-  const has = (filePath: string) => String(filePath) in files;
-
-  const read = (filePath: string) => {
-    if (!has(filePath)) {
-      throw new Error("ENOENT");
-    }
-
-    return files[String(filePath)];
-  };
-
-  mock.module("node:fs/promises", () => ({
-    readFile: mock((filePath: string) => Promise.resolve(read(filePath))),
-    rm,
-    writeFile,
-  }));
-  mock.module("node:fs", () => ({
-    accessSync: mock((filePath: string) => {
-      read(filePath);
-    }),
-    existsSync: mock(() => false),
-    lstatSync: mock(() => ({ isSymbolicLink: () => false })),
-    mkdirSync: mock(() => {}),
-    readFileSync: mock(read),
-    realpathSync: mock((filePath: string) => filePath),
-  }));
-  mock.module("@clack/prompts", () => ({
-    log: { error: mock(), info: mock(), success: mock(), warn },
-  }));
-
-  return { rm, warn, writeFile };
-};
-
 describe("prettier update keeps user content", () => {
   test("keeps options and plugins added to an Ultracite config", async () => {
-    const project = mockProject({
+    const project = mockConfigProject({
       "./prettier.config.mjs": `import config from "ultracite/prettier";
 
 export default {
@@ -286,7 +246,7 @@ export default {
   });
 
   test("replaces a config that doesn't build on Ultracite's and says so", async () => {
-    const project = mockProject({
+    const project = mockConfigProject({
       "./prettier.config.mjs": "export default { semi: false };\n",
     });
 
@@ -302,7 +262,7 @@ export default {
   test("moves a package.json key to prettier.config.mjs", async () => {
     const packageJson = '{"name": "app", "prettier": {"semi": false}}';
 
-    const project = mockProject({
+    const project = mockConfigProject({
       "./package.json": packageJson,
       "package.json": packageJson,
     });
@@ -320,7 +280,7 @@ export default {
   });
 
   test("replaces a JSON .prettierrc and removes it", async () => {
-    const project = mockProject({ "./.prettierrc": '{ "semi": false }' });
+    const project = mockConfigProject({ "./.prettierrc": '{ "semi": false }' });
 
     await prettier.update();
 
@@ -332,7 +292,7 @@ export default {
 
 describe("prettier config precedence", () => {
   test("replaces the .prettierrc.json Prettier loads before prettier.config.mjs", async () => {
-    const project = mockProject({
+    const project = mockConfigProject({
       "./.prettierrc.json": '{ "semi": false }',
       "./prettier.config.mjs":
         'import config from "ultracite/prettier";\n\nexport default { ...config };\n',

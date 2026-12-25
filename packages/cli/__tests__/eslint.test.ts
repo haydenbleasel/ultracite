@@ -2,6 +2,7 @@ import { afterEach, describe, expect, mock, test } from "bun:test";
 import nodePath from "node:path";
 
 import { eslint } from "../src/linters/eslint";
+import { mockConfigProject } from "./mock-project";
 
 mock.module("node:fs/promises", () => ({
   access: mock(() => Promise.reject(new Error("ENOENT"))),
@@ -129,50 +130,9 @@ describe("eslint linter", () => {
   });
 });
 
-// A project whose files are given as path → contents; every other path is
-// missing. Returns the mocks that record writes, removals and warnings.
-const mockProject = (files: Record<string, string>) => {
-  const writeFile = mock((_path: string, _content: string) =>
-    Promise.resolve()
-  );
-
-  const rm = mock((_path: string) => Promise.resolve());
-  const warn = mock((_message: string) => {});
-  const has = (filePath: string) => String(filePath) in files;
-
-  const read = (filePath: string) => {
-    if (!has(filePath)) {
-      throw new Error("ENOENT");
-    }
-
-    return files[String(filePath)];
-  };
-
-  mock.module("node:fs/promises", () => ({
-    readFile: mock((filePath: string) => Promise.resolve(read(filePath))),
-    rm,
-    writeFile,
-  }));
-  mock.module("node:fs", () => ({
-    accessSync: mock((filePath: string) => {
-      read(filePath);
-    }),
-    existsSync: mock(() => false),
-    lstatSync: mock(() => ({ isSymbolicLink: () => false })),
-    mkdirSync: mock(() => {}),
-    readFileSync: mock(read),
-    realpathSync: mock((filePath: string) => filePath),
-  }));
-  mock.module("@clack/prompts", () => ({
-    log: { error: mock(), info: mock(), success: mock(), warn },
-  }));
-
-  return { rm, warn, writeFile };
-};
-
 describe("eslint update keeps user content", () => {
   test("keeps existing presets, extra config objects and imports", async () => {
-    const project = mockProject({
+    const project = mockConfigProject({
       "./eslint.config.mjs": `import core from "ultracite/eslint/core";
 import react from "ultracite/eslint/react";
 import storybook from "eslint-plugin-storybook";
@@ -210,7 +170,7 @@ export default [
   });
 
   test("keeps a defineConfig wrapper", async () => {
-    const project = mockProject({
+    const project = mockConfigProject({
       "./eslint.config.mjs": `import { defineConfig } from "eslint/config";
 import core from "ultracite/eslint/core";
 
@@ -228,7 +188,7 @@ export default defineConfig([...core, { rules: { eqeqeq: "off" } }]);
   });
 
   test("reads presets passed to defineConfig without a spread", async () => {
-    const project = mockProject({
+    const project = mockConfigProject({
       "./eslint.config.mjs": `import { defineConfig, globalIgnores } from "eslint/config";
 import core from "ultracite/eslint/core";
 import react from "ultracite/eslint/react";
@@ -270,7 +230,7 @@ export default [
 ];
 `;
 
-    const project = mockProject({ "./eslint.config.mjs": source });
+    const project = mockConfigProject({ "./eslint.config.mjs": source });
 
     await eslint.update();
 
@@ -309,7 +269,7 @@ export default defineConfig([{ extends: [core], rules: { eqeqeq: "off" } }]);
     ];
 
     for (const source of sources) {
-      const project = mockProject({ "./eslint.config.mjs": source });
+      const project = mockConfigProject({ "./eslint.config.mjs": source });
 
       // oxlint-disable-next-line no-await-in-loop -- each shape is checked in turn against its own mock project
       await eslint.update({ frameworks: ["react"] });
@@ -320,7 +280,7 @@ export default defineConfig([{ extends: [core], rules: { eqeqeq: "off" } }]);
   });
 
   test("keeps a TypeScript config in its file in a CommonJS package", async () => {
-    const project = mockProject({
+    const project = mockConfigProject({
       "./eslint.config.ts": `import type { Linter } from "eslint";
 import core from "ultracite/eslint/core";
 
@@ -339,7 +299,7 @@ export default [...core, overrides];
   });
 
   test("replaces a config that doesn't use Ultracite and says so", async () => {
-    const project = mockProject({
+    const project = mockConfigProject({
       "./eslint.config.mjs": "export default [{ rules: {} }];\n",
     });
 
@@ -355,7 +315,7 @@ export default [...core, overrides];
   });
 
   test("leaves a config it can't parse unchanged", async () => {
-    const project = mockProject({
+    const project = mockConfigProject({
       "./eslint.config.mjs": "export default [...core,",
     });
 
@@ -371,7 +331,7 @@ describe("eslint config precedence", () => {
     const config =
       'import core from "ultracite/eslint/core";\n\nexport default [\n  ...core,\n];\n';
 
-    const project = mockProject({
+    const project = mockConfigProject({
       "./eslint.config.js": config,
       "./eslint.config.mjs": config,
       "package.json": '{"type": "module"}',
@@ -385,7 +345,7 @@ describe("eslint config precedence", () => {
 
 describe("eslint type-aware presets", () => {
   test("adds the type-aware preset after core and add-ons after their frameworks", async () => {
-    const project = mockProject({});
+    const project = mockConfigProject({});
 
     await eslint.create({ frameworks: ["react", "jest"], typeAware: true });
 
@@ -401,7 +361,7 @@ export default [...core, ...typeAware, ...react, ...jest, ...jestTypeAware];
   });
 
   test("adds the turborepo preset without a type-aware add-on", async () => {
-    const project = mockProject({});
+    const project = mockConfigProject({});
 
     await eslint.create({ frameworks: ["turborepo"], typeAware: true });
 
@@ -415,7 +375,7 @@ export default [...core, ...typeAware, ...turborepo];
   });
 
   test("leaves type-aware presets out by default", async () => {
-    const project = mockProject({});
+    const project = mockConfigProject({});
 
     await eslint.create({ frameworks: ["vitest"] });
 
@@ -424,7 +384,7 @@ export default [...core, ...typeAware, ...turborepo];
   });
 
   test("keeps a type-aware config type-aware without the option", async () => {
-    const project = mockProject({
+    const project = mockConfigProject({
       "./eslint.config.mjs": `import core from "ultracite/eslint/core";
 import typeAware from "ultracite/eslint/type-aware";
 import vitest from "ultracite/eslint/vitest";
@@ -462,7 +422,7 @@ export default [
   });
 
   test("makes an existing config type-aware when asked", async () => {
-    const project = mockProject({
+    const project = mockConfigProject({
       "./eslint.config.mjs": `import core from "ultracite/eslint/core";
 import angular from "ultracite/eslint/angular";
 
@@ -494,7 +454,7 @@ export default [
   });
 
   test("gives a workspace config the add-ons of a type-aware root config", async () => {
-    const project = mockProject({
+    const project = mockConfigProject({
       "./eslint.config.mjs": `import core from "ultracite/eslint/core";
 import typeAware from "ultracite/eslint/type-aware";
 
@@ -522,7 +482,7 @@ export default [
   });
 
   test("recognises a type-aware root config written with single quotes", async () => {
-    const project = mockProject({
+    const project = mockConfigProject({
       "./eslint.config.mjs": `import core from 'ultracite/eslint/core';
 import typeAware from 'ultracite/eslint/type-aware';
 
@@ -567,7 +527,7 @@ describe("eslint scopes the Playwright preset", () => {
   afterEach(restoreFastGlob);
 
   test("scopes it to the files playwright.config tests", async () => {
-    const project = mockProject({
+    const project = mockConfigProject({
       [PLAYWRIGHT_CONFIG]: `import { defineConfig } from "@playwright/test";
 
 export default defineConfig({ testDir: "./e2e" });
@@ -596,7 +556,7 @@ export default [
   });
 
   test("puts each pattern on its own line when they don't fit on one", async () => {
-    const project = mockProject({
+    const project = mockConfigProject({
       [PLAYWRIGHT_CONFIG]: `export default {
   testDir: "e2e",
   projects: [{ name: "chromium" }, { name: "mobile", testMatch: "**/*.mobile.ts" }],
@@ -620,7 +580,7 @@ export default [
   });
 
   test("keeps the whole preset when there's no playwright.config", async () => {
-    const project = mockProject({});
+    const project = mockConfigProject({});
 
     mockPlaywrightConfigs([]);
 
@@ -635,7 +595,7 @@ export default [
   });
 
   test("keeps the whole preset and says so when playwright.config can't be read", async () => {
-    const project = mockProject({
+    const project = mockConfigProject({
       [PLAYWRIGHT_CONFIG]: `export default defineConfig({ testDir: path.join(__dirname, "e2e") });`,
     });
 
@@ -651,7 +611,7 @@ export default [
   });
 
   test("scopes the whole preset in an existing config", async () => {
-    const project = mockProject({
+    const project = mockConfigProject({
       "./eslint.config.mjs": `import core from "ultracite/eslint/core";
 import playwright from "ultracite/eslint/playwright";
 
@@ -692,7 +652,7 @@ export default [
 ];
 `;
 
-    const project = mockProject({ "./eslint.config.mjs": source });
+    const project = mockConfigProject({ "./eslint.config.mjs": source });
     const glob = mockPlaywrightConfigs(["playwright.config.ts"]);
 
     await eslint.update({ frameworks: ["playwright"] });
@@ -703,7 +663,7 @@ export default [
   });
 
   test("leaves a config that imports the preset and scopePlaywright together", async () => {
-    const project = mockProject({
+    const project = mockConfigProject({
       "./eslint.config.mjs": `import core from "ultracite/eslint/core";
 import playwright, { scopePlaywright } from "ultracite/eslint/playwright";
 
@@ -718,7 +678,7 @@ export default [...core, ...scopePlaywright({ files: ["e2e/**"] })];
   });
 
   test("scopes a workspace's preset to its own tests", async () => {
-    const project = mockProject({
+    const project = mockConfigProject({
       "./eslint.config.mjs": `import core from "ultracite/eslint/core";
 
 export default [...core];
