@@ -11,6 +11,7 @@ import { openai } from "blume/ai";
 import { cloudflare } from "blume/deploy";
 import { filesystem, githubReleases } from "blume/sources";
 
+import { codeTheme } from "./lib/code-theme";
 import { latestVersion } from "./lib/latest-version";
 
 export default defineConfig({
@@ -202,9 +203,9 @@ export default defineConfig({
     text: "Ultracite",
   },
 
-  // Syntax highlighting: Shiki's Vitesse pair.
+  // Syntax highlighting: Shiki's Vitesse pair, adjusted for contrast.
   markdown: {
-    code: { theme: { dark: "vitesse-dark", light: "vitesse-light" } },
+    code: { theme: codeTheme },
   },
 
   navigation: {
