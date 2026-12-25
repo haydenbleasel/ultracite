@@ -55,7 +55,7 @@ bunx ultracite init \
 
 **Flags:**
 
-- `--pm` — `npm` | `yarn` | `pnpm` | `bun` | `deno` | `nub` | `aube`
+- `--pm` — `npm` | `yarn` | `pnpm` | `bun` | `deno` | `nub` | `aube` | `upm`
 - `--linter` — `oxlint` (recommended) | `biome` | `eslint` | `bun` | `vite-plus`. `vite-plus` is for a Vite+ project (`vite-plus` declared, static `vite.config.ts`): it merges the Oxlint and Oxfmt presets into the config's `lint` and `fmt` blocks instead of writing `oxlint.config.ts` and `oxfmt.config.ts`. Vite+ bundles both tools, so none is installed, and `check`/`fix` run `vp check`
 - `--editors` — `universal` (writes `.vscode/settings.json` for every VS Code-based editor) | `vscode` | `cursor` (Grok Build Desktop, formerly Cursor) | `devin` | `codebuddy` | `antigravity` | `bob` | `kiro` | `trae` | `zed`
 - `--agents` — every choice writes instructions for running Ultracite to `AGENTS.md`. `universal` writes only that; `claude`, `gemini`, `aider` and `replit` also add the import, settings or copy that agent needs to read them; IDs like `codex`, `copilot`, `cline`, `amp` and `opencode` (36 agents supported) need nothing more

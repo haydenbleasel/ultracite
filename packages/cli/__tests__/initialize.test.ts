@@ -1605,6 +1605,36 @@ export default defineConfig({ extends: [${preset}] });
     expect(mockAddDep.mock.calls[0]?.[1].packageManager.command).toBe("aube");
   });
 
+  test("accepts upm as an explicit package manager", async () => {
+    const mockAddDep = mock(
+      (
+        _packages: string[],
+        _options: { packageManager: { command: string } }
+      ) => Promise.resolve()
+    );
+
+    mock.module("nypm", () => ({
+      addDevDependency: mockAddDep,
+      detectPackageManager: mock(() => Promise.resolve()),
+      dlxCommand: mock(() => "upm dlx ultracite fix"),
+      removeDependency: mock(() => Promise.resolve()),
+    }));
+
+    await initialize({
+      agents: [],
+      editors: [],
+      frameworks: [],
+      hooks: [],
+      integrations: [],
+      linter: "biome",
+      pm: "upm",
+      quiet: true,
+    });
+
+    expect(mockAddDep).toHaveBeenCalled();
+    expect(mockAddDep.mock.calls[0]?.[1].packageManager.command).toBe("upm");
+  });
+
   test("installs dependencies when skipInstall is false", async () => {
     const mockAddDep = mock(() => Promise.resolve());
 

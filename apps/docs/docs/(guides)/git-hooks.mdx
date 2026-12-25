@@ -21,7 +21,9 @@ A [Vite+](/docs/setup#vite) project that `vp create` set up already has a pre-co
 
 ## Supported Tools
 
-Every hook runs the `ultracite` installed in your project rather than downloading the latest release, so commits use the version your lockfile pins. The command depends on your package manager: `npx ultracite fix` (npm), `yarn ultracite fix`, `pnpm exec ultracite fix`, `bunx ultracite fix`, `deno run -A npm:ultracite fix`, `nub exec ultracite fix`, or `aube exec ultracite fix`. The examples below use npm.
+Every hook runs the `ultracite` installed in your project rather than downloading the latest release, so commits use the version your lockfile pins. The command depends on your package manager: `npx ultracite fix` (npm), `yarn ultracite fix`, `pnpm exec ultracite fix`, `bunx ultracite fix`, `deno run -A npm:ultracite fix`, `nub exec ultracite fix`, `aube exec ultracite fix`, or `upm exec ultracite fix`. The examples below use npm.
+
+upm doesn't run the `prepare` script on install, which is what sets up Husky and Lefthook in a new clone. Run `upm run prepare` once after cloning.
 
 Re-running `ultracite init` updates a hook it wrote earlier instead of adding a second one, and leaves commands you wrote yourself alone. That includes hooks from before v8, which ran `ultracite fix` on the whole project and matched fewer file types, and ones that used `pnpm dlx` or `yarn dlx`.
 

@@ -35,7 +35,16 @@ const mockMonorepo = (isMonorepo: boolean) => {
 
 describe("isSupportedPackageManagerName", () => {
   test("accepts every supported package manager", () => {
-    for (const name of ["npm", "yarn", "pnpm", "bun", "deno", "nub", "aube"]) {
+    for (const name of [
+      "npm",
+      "yarn",
+      "pnpm",
+      "bun",
+      "deno",
+      "nub",
+      "aube",
+      "upm",
+    ]) {
       expect(isSupportedPackageManagerName(name)).toBe(true);
     }
   });
@@ -48,7 +57,7 @@ describe("isSupportedPackageManagerName", () => {
 describe("assertSupportedPackageManagerName", () => {
   test("throws a descriptive error for unknown names", () => {
     expect(() => assertSupportedPackageManagerName("node")).toThrow(
-      'Unsupported package manager "node". Supported package managers: npm, yarn, pnpm, bun, deno, nub, aube.'
+      'Unsupported package manager "node". Supported package managers: npm, yarn, pnpm, bun, deno, nub, aube, upm.'
     );
   });
 });

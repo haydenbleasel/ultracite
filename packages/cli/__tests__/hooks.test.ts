@@ -701,6 +701,28 @@ describe("createHooks", () => {
       );
     });
 
+    test("create runs upm exec for upm projects", async () => {
+      const mockWriteFile = mock((_path: string, _content: string) =>
+        Promise.resolve()
+      );
+
+      mock.module("node:fs/promises", () => ({
+        access: mock(() => Promise.reject(new Error("ENOENT"))),
+        mkdir: mock(() => Promise.resolve()),
+        readFile: mock(() => Promise.resolve("")),
+        writeFile: mockWriteFile,
+      }));
+
+      const hooks = createHooks("claude", "upm");
+      await hooks.create();
+
+      const [writeCall] = mockWriteFile.mock.calls;
+      const content = JSON.parse(writeCall[1]);
+      expect(content.hooks.PostToolUse[0].hooks[0].command).toBe(
+        "upm exec ultracite fix --skip=correctness/noUnusedImports --hook"
+      );
+    });
+
     test("create writes .claude/settings.json with correct structure", async () => {
       const mockWriteFile = mock((_path: string, _content: string) =>
         Promise.resolve()

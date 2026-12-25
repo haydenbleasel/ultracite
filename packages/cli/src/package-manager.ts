@@ -26,6 +26,7 @@ export const supportedPackageManagers = [
   "deno",
   "nub",
   "aube",
+  "upm",
 ] as const satisfies readonly PackageManagerName[];
 
 // Widened view of the list so `.includes` can take an arbitrary string.
@@ -178,7 +179,8 @@ export const getRootInstallOptions = (
   // npm's `--workspaces` installs in every workspace package — for a root
   // dev dependency we want the default (no flag), so the npm root install
   // doesn't fail with "No workspaces found!" when patterns match nothing.
-  // pnpm, nub and aube get --workspace-root, and Yarn 1 gets -W.
+  // pnpm, nub and aube get --workspace-root, and Yarn 1 gets -W. upm gets no
+  // flag, since it adds to the root unless it's told otherwise.
   if (!isMonorepo() || packageManager.name === "npm") {
     return { packageManager, workspace: false };
   }

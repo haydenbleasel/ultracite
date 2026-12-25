@@ -17,6 +17,7 @@ describe("localBinCommand", () => {
     ["deno", "deno run -A npm:ultracite fix"],
     ["nub", "nub exec ultracite fix"],
     ["aube", "aube exec ultracite fix"],
+    ["upm", "upm exec ultracite fix"],
   ] as const)(
     "runs the installed binary with %s",
     (packageManager, expected) => {
