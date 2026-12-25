@@ -349,13 +349,18 @@ export const eslintPeerOverridesFor = (specs: readonly string[]): string[] =>
 
 /**
  * Packages init adds to a project directly whose `typescript` peer range
- * stops before TypeScript 7, though the plugins that need them run on it. npm
- * refuses to install them next to TypeScript 7, now or when the project moves
- * to it, so npm projects get an `overrides` entry for them too. A test checks
- * this list against the installed packages' peer ranges.
+ * leaves out a TypeScript they run on. npm refuses to install them next to
+ * it, now or when the project moves to it, so npm projects get an `overrides`
+ * entry for them too. Tests check this list against the installed packages'
+ * peer ranges.
  */
 export const typescriptPeerOverridePackages: readonly string[] = [
+  // Stops before TypeScript 7, though the Oxlint JS plugins that need it run
+  // there.
   "@typescript-eslint/utils",
+  // Asks for TypeScript 6 since 1.6.28, though its rules report the same on
+  // 5.6 and 5.9: https://github.com/vitest-dev/eslint-plugin-vitest/issues/985
+  "@vitest/eslint-plugin",
 ];
 
 /** The packages among `name@version` specs whose TypeScript peer npm rejects. */

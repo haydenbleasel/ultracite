@@ -374,9 +374,9 @@ export const addEslintPeerOverrides = async (
 };
 
 /**
- * The same for packages whose `typescript` peer range stops before
- * TypeScript 7. A project that doesn't depend on TypeScript is left alone:
- * npm picks a version the package takes, and can't resolve `"$typescript"`.
+ * The same for packages whose `typescript` peer range leaves out a version
+ * they run on. A project that doesn't depend on TypeScript is left alone: npm
+ * picks a version the package takes, and can't resolve `"$typescript"`.
  */
 export const addTypescriptPeerOverrides = async (
   packageNames: readonly string[]

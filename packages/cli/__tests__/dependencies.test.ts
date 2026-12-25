@@ -252,21 +252,39 @@ describe("undeclaredPluginDependencies", () => {
   });
 });
 
+const excludesTypescript = (name: string, version: string): boolean => {
+  const range = installedManifest(name).peerDependencies?.typescript;
+
+  return range !== undefined && !Bun.semver.satisfies(version, range);
+};
+
 describe("typescriptPeerOverridePackages", () => {
-  test("lists every package an Oxlint setup installs whose typescript peer range excludes TypeScript 7", () => {
-    const names = oxlintJsPlugins
+  // ESLint setups can't move to TypeScript 7 yet whatever npm says, because
+  // typescript-eslint doesn't run on it. Oxlint setups can.
+  test("lists every package whose typescript peer range excludes a TypeScript its setup runs on", () => {
+    const oxlintNames = oxlintJsPlugins
       .filter(isOxlintNpmJsPlugin)
       .flatMap((jsPlugin) =>
         Object.keys(oxlintJsPluginDevDependencies(jsPlugin))
       );
 
-    const behind = names.filter((name) => {
-      const range = installedManifest(name).peerDependencies?.typescript;
+    const eslintNames = [
+      ...Object.keys(eslintCoreDevDependencies),
+      ...Object.values(eslintFrameworkDevDependencies).flatMap((deps) =>
+        Object.keys(deps)
+      ),
+    ];
 
-      return range !== undefined && !Bun.semver.satisfies("7.0.0", range);
-    });
+    const behind = new Set([
+      ...oxlintNames.filter((name) => excludesTypescript(name, "7.0.0")),
+      ...[...oxlintNames, ...eslintNames].filter((name) =>
+        excludesTypescript(name, "5.9.3")
+      ),
+    ]);
 
-    expect(behind).toEqual([...typescriptPeerOverridePackages]);
+    expect([...behind].toSorted()).toEqual(
+      [...typescriptPeerOverridePackages].toSorted()
+    );
   });
 
   test("picks the listed packages out of name@version specs", () => {
@@ -275,8 +293,9 @@ describe("typescriptPeerOverridePackages", () => {
         "eslint-plugin-drizzle@^0.2.3",
         "@typescript-eslint/utils@^8.75.0",
         "@typescript-eslint/parser@^8.75.0",
+        "@vitest/eslint-plugin@^1.6.28",
       ])
-    ).toEqual(["@typescript-eslint/utils"]);
+    ).toEqual(["@typescript-eslint/utils", "@vitest/eslint-plugin"]);
   });
 });
 

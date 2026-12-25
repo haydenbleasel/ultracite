@@ -154,8 +154,8 @@ export const resolvePackageManager = async (
 };
 
 /**
- * npm rejects packages whose peer range hasn't caught up with ESLint 10 or
- * TypeScript 7, and it checks the whole tree on every install, so the project
+ * npm rejects packages whose peer range leaves out the project's ESLint or
+ * TypeScript, and it checks the whole tree on every install, so the project
  * overrides their peer before anything is installed.
  */
 export const overridePeers = async (
