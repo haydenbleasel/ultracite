@@ -1,5 +1,3 @@
-/* eslint-disable n/no-unpublished-import, n/no-extraneous-import, import-x/no-extraneous-dependencies, id-length */
-
 import qwikPlugin from "eslint-plugin-qwik";
 
 import { typeCheckedRules } from "../rules/qwik.mjs";

@@ -71,7 +71,6 @@ const configFiles = [
 ];
 
 const isJsonObject = (value: JsonValue | undefined): value is JsonObject =>
-  // oxlint-disable-next-line anti-slop/no-runtime-typeof -- decoding a user's lint-staged config, which may be any JSON/YAML value
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 const mentionsUltracite = (config: JsonValue): boolean =>

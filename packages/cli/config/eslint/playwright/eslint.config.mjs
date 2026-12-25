@@ -1,5 +1,3 @@
-/* eslint-disable n/no-unpublished-import, n/no-extraneous-import, import-x/no-extraneous-dependencies */
-
 import playwrightPlugin from "eslint-plugin-playwright";
 
 import playwrightRules from "./rules/playwright.mjs";

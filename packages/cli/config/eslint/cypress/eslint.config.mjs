@@ -1,5 +1,3 @@
-/* eslint-disable n/no-unpublished-import, n/no-extraneous-import, import-x/no-extraneous-dependencies, id-length */
-
 import cypressPlugin from "eslint-plugin-cypress";
 
 import cypressRules from "./rules/cypress.mjs";

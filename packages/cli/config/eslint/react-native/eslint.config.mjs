@@ -1,5 +1,3 @@
-/* eslint-disable n/no-unpublished-import, n/no-extraneous-import, import-x/no-extraneous-dependencies */
-
 import { fixupPluginRules } from "@eslint/compat";
 import reactNativeMetaPlugin from "@react-native/eslint-plugin";
 import reactNativePlugin from "eslint-plugin-react-native";

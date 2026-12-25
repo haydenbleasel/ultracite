@@ -1,5 +1,3 @@
-/* eslint-disable n/no-unpublished-import, n/no-extraneous-import, import-x/no-extraneous-dependencies, id-length */
-
 import gdpTsPlugin from "@gdp-ts/core/lint/plugin";
 
 // gdp-ts (https://github.com/rauchg/gdp-ts) makes authorization checks

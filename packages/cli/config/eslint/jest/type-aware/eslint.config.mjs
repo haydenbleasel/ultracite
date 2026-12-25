@@ -1,5 +1,3 @@
-/* eslint-disable n/no-unpublished-import, n/no-extraneous-import, import-x/no-extraneous-dependencies, id-length */
-
 import jestPlugin from "eslint-plugin-jest";
 
 import { typeCheckedRules } from "../rules/jest.mjs";

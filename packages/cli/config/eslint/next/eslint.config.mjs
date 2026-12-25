@@ -1,5 +1,3 @@
-/* eslint-disable n/no-unpublished-import, n/no-extraneous-import, import-x/no-extraneous-dependencies, id-length */
-
 import nextPlugin from "@next/eslint-plugin-next";
 import reactDoctor from "eslint-plugin-react-doctor";
 

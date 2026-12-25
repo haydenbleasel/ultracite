@@ -1,5 +1,3 @@
-/* eslint-disable n/no-unpublished-import, n/no-extraneous-import, import-x/no-extraneous-dependencies, id-length */
-
 import vitestPlugin from "@vitest/eslint-plugin";
 
 import { typeCheckedRules } from "../rules/vitest.mjs";

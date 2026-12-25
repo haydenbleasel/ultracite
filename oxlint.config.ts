@@ -10,12 +10,7 @@ export default defineConfig({
   env: core.env,
   extends: [core, react, astro, antislop],
   ignorePatterns: [
-    "packages/design-system/components/ui",
-    "packages/design-system/components/kibo-ui",
-    "packages/design-system/lib/utils.ts",
-    "packages/design-system/hooks/use-mobile.ts",
     "packages/cli/config/biome",
-    "test",
     "benchmark/fixtures",
     "benchmark/.work",
     // Vendored anti-slop oxlint plugin (generated bundle plus its

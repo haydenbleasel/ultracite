@@ -1,5 +1,3 @@
-/* eslint-disable n/no-unpublished-import, n/no-extraneous-import, import-x/no-extraneous-dependencies, id-length */
-
 import typescript from "@typescript-eslint/eslint-plugin";
 import * as typescriptParser from "@typescript-eslint/parser";
 import { configs } from "eslint-plugin-astro";

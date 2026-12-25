@@ -176,7 +176,7 @@ describe("findPlaywrightTestFiles", () => {
 
   test("combines the test files of every config, in path order", async () => {
     mockConfigs({
-      // oxlint-disable-next-line sort-keys -- the glob's order, which the result doesn't follow
+      // The glob's order, which the result doesn't follow.
       "playwright.config.ts": `export default { testDir: "e2e" };`,
       "apps/web/playwright-ct.config.ts": `export default { testDir: "src", testMatch: "**/*.ct.tsx" };`,
       "apps/web/playwright.config.ts": `export default { testDir: "e2e" };`,

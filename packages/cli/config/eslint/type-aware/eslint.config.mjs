@@ -1,5 +1,3 @@
-/* eslint-disable n/no-unpublished-import, n/no-extraneous-import, import-x/no-extraneous-dependencies, id-length */
-
 import { typeAwareBaseRules } from "../core/rules/eslint-typescript.mjs";
 import { typeCheckedRules as sonarjsTypeCheckedRules } from "../core/rules/sonarjs.mjs";
 import { typeCheckedRules } from "../core/rules/typescript.mjs";

@@ -1,5 +1,3 @@
-/* eslint-disable n/no-unpublished-import, n/no-extraneous-import, import-x/no-extraneous-dependencies, id-length */
-
 import { plugin as nestjsTyped } from "@darraghor/eslint-plugin-nestjs-typed";
 
 import { typeCheckedRules } from "../rules/nestjs.mjs";

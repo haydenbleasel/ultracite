@@ -1,5 +1,3 @@
-/* eslint-disable n/no-unpublished-import, n/no-extraneous-import, import-x/no-extraneous-dependencies */
-
 import turboPlugin from "eslint-plugin-turbo";
 
 import turboRules from "./rules/turbo.mjs";

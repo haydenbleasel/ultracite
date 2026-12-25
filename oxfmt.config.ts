@@ -8,10 +8,6 @@ export default defineConfig({
   // "jsx") is oxfmt's default.
   astro: true,
   ignorePatterns: [
-    "packages/design-system/components/ui",
-    "packages/design-system/components/kibo-ui",
-    "packages/design-system/lib/utils.ts",
-    "packages/design-system/hooks/use-mobile.ts",
     "packages/cli/config/biome",
     "benchmark/fixtures",
     "benchmark/.work",

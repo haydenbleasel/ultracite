@@ -1,5 +1,3 @@
-/* eslint-disable n/no-unpublished-import, n/no-extraneous-import, import-x/no-extraneous-dependencies */
-
 import drizzlePlugin from "eslint-plugin-drizzle";
 
 import drizzleRules from "./rules/drizzle.mjs";

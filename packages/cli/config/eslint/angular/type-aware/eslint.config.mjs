@@ -1,5 +1,3 @@
-/* eslint-disable n/no-unpublished-import, n/no-extraneous-import, import-x/no-extraneous-dependencies, id-length */
-
 import angularPlugin from "@angular-eslint/eslint-plugin";
 
 import { typeCheckedRules } from "../rules/angular.mjs";
