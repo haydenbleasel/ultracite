@@ -5,10 +5,10 @@ seo:
   title: "Install and set up for Oxlint, Biome, ESLint or Vite+"
 ---
 
-Ultracite can be installed with all major package managers. You'll need Node.js 22.22.2 or later, or 24.15 or later (or Bun), and a project with a `package.json` file. If you're new to Ultracite, the [introduction](/docs) covers what it is and which toolchains it supports.
+Ultracite can be installed with all major package managers. You'll need Node.js 22.18 or later (or Bun), and a project with a `package.json` file. If you're new to Ultracite, the [introduction](/docs) covers what it is and which toolchains it supports.
 
 :::note
-Two ESLint framework plugins declare a newer Node.js than Ultracite: `@darraghor/eslint-plugin-nestjs-typed`, which the `nestjs` preset uses, asks for Node.js 24, and `eslint-plugin-astro`, which the `astro` preset uses, for 22.22.3 or 24.16. Both run on older versions, and npm and pnpm only warn, but Yarn 1 refuses to install them.
+Some packages an ESLint setup installs declare a newer Node.js than Ultracite. `eslint-plugin-jsdoc` and Stylelint, which every ESLint setup uses, ask for Node.js 22.22.2 or 24.15. `eslint-plugin-astro`, which the `astro` preset uses, asks for 22.22.3 or 24.16, `@react-native/eslint-plugin`, which the `react-native` preset uses, for 24.3 on Node.js 24, and `@darraghor/eslint-plugin-nestjs-typed`, which the `nestjs` preset uses, for 24. They all run on Node.js 22.18 and 24.0, and npm and pnpm only warn, but Yarn 1 refuses to install them.
 :::
 
 ## Installation

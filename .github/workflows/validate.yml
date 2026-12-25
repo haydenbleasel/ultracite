@@ -20,10 +20,10 @@ jobs:
     strategy:
       matrix:
         # node-22 and node-24 run each line's latest release. The -floor
-        # entries run the lowest versions the engines field in
-        # packages/cli/package.json allows; dependencies.test.ts keeps them
-        # in step with it. node-too-old is a major below all of them, which
-        # can't load the CLI and has to be told so.
+        # entries run the lowest version of each line that the engines field
+        # in packages/cli/package.json allows; dependencies.test.ts keeps
+        # them in step with it. node-too-old is a major below all of them,
+        # which can't load the CLI and has to be told so.
         runtime:
           [node-22, node-24, node-22-floor, node-24-floor, node-too-old, bun]
         include:
@@ -32,9 +32,9 @@ jobs:
           - runtime: node-24
             node-version: 24.x
           - runtime: node-22-floor
-            node-version: 22.22.2
+            node-version: 22.18.0
           - runtime: node-24-floor
-            node-version: 24.15.0
+            node-version: 24.0.0
           - runtime: node-too-old
             node-version: 20.x
 
@@ -66,6 +66,15 @@ jobs:
       - name: Run the built CLI
         if: matrix.runtime != 'node-too-old'
         run: ${{ matrix.runtime == 'bun' && 'bun' || 'node' }} packages/cli/dist/index.js --version
+
+      # Some of the plugins an ESLint setup installs declare a newer Node.js
+      # than Ultracite but run on its floor. Lint with every preset there, so
+      # a release that stops running fails here first.
+      - name: Lint with the ESLint and Stylelint presets
+        if: endsWith(matrix.runtime, '-floor')
+        run: |
+          node packages/cli/scripts/eslint-smoke.ts
+          node packages/cli/scripts/stylelint-smoke.ts
 
       # A Node.js too old to load the CLI has to get the upgrade message and
       # exit code 1, not a crash from inside a dependency. Nothing else runs

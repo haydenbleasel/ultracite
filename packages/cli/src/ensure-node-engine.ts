@@ -16,9 +16,9 @@ interface RuntimeVersions {
  *
  * Only a major below the lowest one in `engines.node` is refused, which is
  * where the CLI's own dependencies stop loading (execa 10 needs
- * `Set.prototype.union`, new in Node 22). The exact floor inside a supported
- * major is what a lint plugin declares, and the CLI runs below it, so those
- * releases and the majors between two supported ones are let through.
+ * `Set.prototype.union`, new in Node 22). The exact floor inside that major
+ * is the first release that loads the `oxlint.config.ts` init writes, and the
+ * CLI itself runs below it, so those releases are let through.
  *
  * Bun is never refused: the Node.js version it reports is a compatibility
  * number that says nothing about what it can load (Bun 1.3 reports 24.3.0).

@@ -12,12 +12,12 @@ const lowestMajor = minVersion(packageJson.engines.node)?.major ?? 0;
 
 describe("getUnsupportedNodeMessage", () => {
   test("returns null for a supported Node 22 version", () => {
-    expect(getUnsupportedNodeMessage({ node: "22.22.2" })).toBeNull();
+    expect(getUnsupportedNodeMessage({ node: "22.18.0" })).toBeNull();
     expect(getUnsupportedNodeMessage({ node: "22.23.5" })).toBeNull();
   });
 
   test("returns null for a supported Node 24 version", () => {
-    expect(getUnsupportedNodeMessage({ node: "24.15.0" })).toBeNull();
+    expect(getUnsupportedNodeMessage({ node: "24.0.0" })).toBeNull();
     expect(getUnsupportedNodeMessage({ node: "24.16.0" })).toBeNull();
   });
 
@@ -42,10 +42,10 @@ describe("getUnsupportedNodeMessage", () => {
     ).toBeNull();
   });
 
-  // The floor inside a major comes from a lint plugin's engines; the CLI
-  // loads below it, and did before this check existed.
+  // The floor inside the major is the first release that loads the
+  // oxlint.config.ts init writes; the CLI itself loads below it.
   test("lets a release outside engines.node run when its major can load the CLI", () => {
-    for (const node of ["22.18.0", "23.11.1", "24.0.0", "24.14.1"]) {
+    for (const node of ["22.12.0", "22.17.1"]) {
       expect(getUnsupportedNodeMessage({ node })).toBeNull();
     }
   });

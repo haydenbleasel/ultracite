@@ -342,20 +342,27 @@ describe("eslintPeerOverridePackages", () => {
   });
 });
 
-// The lowest Node versions Ultracite's engines range allows, one per line:
-// "^22.22.2 || >=24.15.0" gives 22.22.2 and 24.15.0.
+// The lowest version of each Node line Ultracite's engines range allows: the
+// one it names, and the first release of the LTS line after it.
 const ENGINE_FLOOR_RE = /\d+\.\d+\.\d+/gu;
-const nodeFloors = packageJson.engines.node.match(ENGINE_FLOOR_RE) ?? [];
+
+const nodeFloors = [
+  ...(packageJson.engines.node.match(ENGINE_FLOOR_RE) ?? []),
+  "24.0.0",
+];
 
 // Packages init installs whose own engines field asks for more than
-// Ultracite's floor, with why that's accepted.
+// Ultracite's floor. Only ESLint setups install them, and they run on it: CI
+// lints with every ESLint and Stylelint preset on each floor. Ultracite
+// doesn't declare what they do, because npm quietly gives a project below
+// `engines` an old Ultracite release instead, whichever linter it uses.
 const enginesAllowlist = {
-  // Declares Node 24 since 7.3, when its build moved to TypeScript 7; it runs
-  // on Node 22 (checked on 22.18). Only the ESLint NestJS preset installs it.
   "@darraghor/eslint-plugin-nestjs-typed": "needs Node 24",
-  // Declares ^22.22.3 || ^24.16.0 in 3.2, a patch above the floor; it lints
-  // .astro files on Node 22.18. Only the ESLint Astro preset installs it.
+  "@react-native/eslint-plugin": "needs Node 24.3 on that line",
   "eslint-plugin-astro": "needs Node 22.22.3 or 24.16",
+  "eslint-plugin-jsdoc": "needs Node 22.22.2 or 24.15",
+  stylelint: "needs Node 22.22.2 or 24.15",
+  "stylelint-config-standard": "needs Node 22.22.2 or 24.15",
 } satisfies Record<string, string>;
 
 describe("Node engines floor", () => {
@@ -372,7 +379,7 @@ describe("Node engines floor", () => {
       )
     );
 
-    expect(nodeFloors.length).toBeGreaterThan(0);
+    expect(nodeFloors.length).toBeGreaterThan(1);
 
     for (const floor of nodeFloors) {
       expect(Bun.semver.satisfies(floor, packageJson.engines.node)).toBe(true);

@@ -356,7 +356,7 @@ export default defineConfig({
       ],
       // The Node floor `engines` declares in packages/cli/package.json; the
       // CLI runs on Bun too.
-      softwareRequirements: "Node.js 22.22.2+ or 24.15+, or Bun",
+      softwareRequirements: "Node.js 22.18+, or Bun",
       softwareVersion: latestVersion,
     },
     // twitter:site and twitter:creator on every page.
