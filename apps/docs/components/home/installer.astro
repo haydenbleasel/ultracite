@@ -1,5 +1,4 @@
 ---
-import { latestVersion } from "../../lib/latest-version";
 import Icon from "./icon.astro";
 
 interface Props {
@@ -26,12 +25,10 @@ const terminal = command ?? "npx ultracite@latest init";
 // keep the plain field. The generic install can also be copied as a prompt to
 // paste into a coding agent, which picks the presets by reading the project.
 // The field shows it on one truncated line; Copy copies it as written.
-const [major] = latestVersion.split(".");
-
 const prompt = command
   ? undefined
   : [
-      `Install Ultracite v${major} in this project and enable the presets that match its stack. The setup docs are at https://www.ultracite.ai/docs/setup.`,
+      "Install the latest version of Ultracite in this project and enable the presets that match its stack. The setup docs are at https://www.ultracite.ai/docs/setup.",
       "",
       "1. Inspect the project first: the package manager (from the lockfile), any existing ESLint, Prettier, Stylelint, Biome or Oxlint config, the frameworks and test runners in package.json (React, Next.js, Vue, Svelte, Astro, Angular, Jest, Vitest, Storybook and so on), the workspaces if it's a monorepo, the editor and agent folders that exist (.vscode, .cursor, .zed, .claude and so on), and any git hook tools (husky, lefthook, lint-staged).",
       "2. Run `npx ultracite@latest init --yes` (or the pnpm, Yarn or Bun equivalent) with flags for what you found: `--pm`, `--linter` (keep the linter the project already uses, otherwise oxlint), `--frameworks`, `--workspace-framework <path>=<framework>` for a framework only one workspace uses, `--editors`, `--agents` (include yourself), `--hooks` for yourself if you're supported, `--integrations` for the git hook tools already in use, and `--install-skill`. `init --help` lists the accepted values.",

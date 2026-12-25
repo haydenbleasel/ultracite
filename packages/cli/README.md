@@ -11,10 +11,10 @@ Ultracite helps you and your AI models write consistent, type-safe code without 
 ## Quick Start
 
 ```sh
-npx ultracite init
+npx ultracite@latest init
 ```
 
-The interactive setup guides you through choosing your formatter/linter, framework, editor, and AI agents, then installs and configures everything for you. Re-run it any time to adjust your setup.
+The interactive setup guides you through choosing your formatter/linter, framework, editor, and AI agents, then installs and configures everything for you. Run `npx ultracite init` again any time to adjust your setup.
 
 > Prefer a different package manager? Ultracite detects yours automatically, or you can run it with `pnpm dlx`, `yarn dlx`, or `bunx`.
 

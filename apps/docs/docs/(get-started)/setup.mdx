@@ -16,7 +16,7 @@ Two ESLint framework plugins declare a newer Node.js than Ultracite: `@darraghor
 The easiest way to get started is to run Ultracite's `init` script, which will install the necessary packages and set up the config files for you. In your project directory, run:
 
 ```package-install
-npx ultracite init
+npx ultracite@latest init
 ```
 
 You can optionally pass the following flags to the `init` command:
@@ -49,7 +49,7 @@ Every prompt, including the skill one, is skipped when you pass `--yes` or any o
 [Vite+](https://viteplus.dev/guide) runs Oxlint and Oxfmt itself, from the `lint` and `fmt` blocks of `vite.config.ts`. With `--linter vite-plus`, init adds the Ultracite presets to those blocks instead of writing `oxlint.config.ts` and `oxfmt.config.ts`. Run it from the directory that holds your `vite.config.ts`:
 
 ```bash title="Terminal"
-npx ultracite init --linter vite-plus --yes
+npx ultracite@latest init --linter vite-plus --yes
 ```
 
 An interactive run lists Vite+ with the other linters. You can pick it when the directory has a `vite.config.ts` and the project or workspace declares `vite-plus`; anywhere else it is greyed out, with what is missing beside it. Running init again recognizes a config it has already merged and stays on Vite+, with or without the flag.
@@ -67,13 +67,13 @@ If `vp create` set up a pre-commit hook, it already runs `vp staged` and applies
 For tools that need to call Ultracite programmatically (like scaffolding CLIs), pass `--yes` to skip the prompts and `--quiet` to drop the progress output:
 
 ```bash title="Terminal"
-npx ultracite init --yes --quiet --pm npm
+npx ultracite@latest init --yes --quiet --pm npm
 ```
 
 `init` takes the defaults on its own when the `CI` environment variable is `true` or `1`, or when there's no terminal to answer prompts in, so it never waits for input in a pipeline:
 
 ```bash title="Terminal"
-CI=true npx ultracite init --pm npm
+CI=true npx ultracite@latest init --pm npm
 ```
 
 With `--yes`, Ultracite will:
@@ -89,7 +89,7 @@ With `--quiet`, it leaves out the intro banner, spinners, and progress messages.
 You can combine `--yes` with `--linter` to specify a toolchain:
 
 ```bash title="Terminal"
-npx ultracite init --yes --linter eslint --pm npm
+npx ultracite@latest init --yes --linter eslint --pm npm
 ```
 
 ### Editor Extensions
