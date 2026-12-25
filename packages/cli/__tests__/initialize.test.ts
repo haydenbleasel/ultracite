@@ -33,6 +33,7 @@ import {
   upsertTsConfig,
   upsertWorkspaceConfigs,
   validateInitializeFlags,
+  findStaleLinterSetup,
 } from "../src/initialize";
 import * as utils from "../src/utils";
 import { mockFileSystem, restoreFileSystemMock } from "./mock-fs";
@@ -3356,6 +3357,26 @@ describe("helper functions", () => {
         name: "nub",
       });
     });
+  });
+
+  test("findStaleLinterSetup lists what a JS plugin brought in", async () => {
+    mockFileSystem({});
+    mock.module("node:fs/promises", () => ({
+      readFile: mock(() =>
+        Promise.resolve(
+          '{ "devDependencies": { "@typescript-eslint/utils": "^8.75.0", "eslint-plugin-drizzle": "^0.2.3", "typescript": "^7.1.0" } }'
+        )
+      ),
+    }));
+
+    try {
+      expect(await findStaleLinterSetup("biome")).toEqual([
+        "@typescript-eslint/utils (devDependencies)",
+        "eslint-plugin-drizzle (devDependencies)",
+      ]);
+    } finally {
+      restoreFileSystemMock();
+    }
   });
 
   describe("migrateLinterConfig", () => {

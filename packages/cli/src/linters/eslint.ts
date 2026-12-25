@@ -3,6 +3,7 @@ import { readFile, rm } from "node:fs/promises";
 import { log } from "@clack/prompts";
 
 import type { options } from "../data/options";
+import { withLineEndingsOf } from "../line-endings";
 import { findPlaywrightTestFiles } from "../playwright-test-files";
 import { readPackageJsonSync } from "../schemas";
 import type { PackageJson } from "../schemas";
@@ -707,9 +708,12 @@ export const eslint = {
 
     await writeProjectFile(
       targetPath,
-      parsed.kind === "module" && extras
-        ? withHeader(parsed.module.header, config)
-        : config
+      withLineEndingsOf(
+        parsed.kind === "module" && extras
+          ? withHeader(parsed.module.header, config)
+          : config,
+        source
+      )
     );
 
     if (existingPath !== targetPath) {

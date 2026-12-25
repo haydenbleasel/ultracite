@@ -36,12 +36,13 @@ const defaultPath = "./lefthook.yml";
 const configNames = ["lefthook", ".lefthook", ".config/lefthook"];
 const configExtensions = [".yml", ".yaml", ".json", ".jsonc", ".toml"];
 
-const configPaths = configExtensions.flatMap((extension) =>
+/** Every config file Lefthook reads, in its order. */
+export const lefthookConfigPaths = configExtensions.flatMap((extension) =>
   configNames.map((name) => `./${name}${extension}`)
 );
 
 const findConfigPath = (): string | undefined =>
-  configPaths.find((file) => exists(file));
+  lefthookConfigPaths.find((file) => exists(file));
 
 const isYamlPath = (file: string): boolean =>
   file.endsWith(".yml") || file.endsWith(".yaml");

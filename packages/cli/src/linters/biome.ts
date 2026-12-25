@@ -18,6 +18,7 @@ import {
   biomeConfigNames,
   exists,
   findNearestFile,
+  isInsidePath,
   validateFrameworkName,
   writeProjectFile,
 } from "../utils";
@@ -265,11 +266,7 @@ const findParentConfig = (): ReturnType<typeof findNearestFile> => {
   const gitRoot = exists(".git") ? undefined : findGitRoot(parent);
   const found = gitRoot ? findNearestFile(biomeConfigNames, parent) : null;
 
-  return found &&
-    gitRoot &&
-    !nodePath.relative(gitRoot, found.dir).startsWith("..")
-    ? found
-    : null;
+  return found && gitRoot && isInsidePath(found.dir, gitRoot) ? found : null;
 };
 
 export const biome = {

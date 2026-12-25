@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { readFile } from "node:fs/promises";
+import { readFile, rm } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 
@@ -354,48 +354,6 @@ const buildInitDevDependencies = (
   return devDependencies;
 };
 
-const removeProjectFile = async (filePath: string): Promise<boolean> => {
-  const normalizedPath = filePath.startsWith("./") ? filePath : `./${filePath}`;
-
-  if (!exists(normalizedPath)) {
-    return false;
-  }
-
-  const { rm } = await import("node:fs/promises");
-  await rm(normalizedPath, { force: true });
-
-  return true;
-};
-
-// The devDependencies of the linters other than `linter`, minus any the
-// selected linter also needs.
-const otherLinterDependencyNames = (linter: Linter): Set<string> => {
-  const dependencyNamesToRemove = new Set<string>();
-
-  for (const [tool, dependencyNames] of Object.entries(
-    dependencyNamesByLinter
-  )) {
-    if (tool !== linter) {
-      for (const dependencyName of dependencyNames) {
-        dependencyNamesToRemove.add(dependencyName);
-      }
-    }
-  }
-
-  // Dependencies shared between linters must survive the prune when the
-  // selected linter needs them.
-  for (const dependencyName of dependencyNamesByLinter[linter]) {
-    dependencyNamesToRemove.delete(dependencyName);
-  }
-
-  // storybook is only in the eslint set as a required peer of
-  // eslint-plugin-storybook, but it's a user-facing tool the project may use
-  // independently of linting — never prune it.
-  dependencyNamesToRemove.delete("storybook");
-
-  return dependencyNamesToRemove;
-};
-
 // What init installed only because an Oxlint JS plugin the project has
 // requires it, once the project moves to a linter that doesn't. Without the
 // plugin, the project has the package for a reason of its own. An ESLint
@@ -410,19 +368,46 @@ const staleOxlintPluginDependencies = (
       )
     : [];
 
+// The devDependencies of the project that only linters other than `linter`
+// need.
+const staleDevDependencies = (
+  linter: Linter,
+  devDependencyNames: readonly string[]
+): string[] => {
+  const stale = new Set<string>(
+    Object.values(dependencyNamesByLinter).flatMap((names) => [...names])
+  );
+
+  // Dependencies shared between linters must survive the prune when the
+  // selected linter needs them.
+  for (const name of dependencyNamesByLinter[linter]) {
+    stale.delete(name);
+  }
+
+  // storybook is only in the eslint set as a required peer of
+  // eslint-plugin-storybook, but it's a user-facing tool the project may use
+  // independently of linting — never prune it.
+  stale.delete("storybook");
+
+  for (const name of staleOxlintPluginDependencies(
+    linter,
+    devDependencyNames
+  )) {
+    stale.add(name);
+  }
+
+  return devDependencyNames.filter((name) => stale.has(name));
+};
+
 // The package.json config keys moving off ESLint + Prettier + Stylelint
-// removes.
+// removes. An ESLint setup's writers update them instead.
 const otherLinterPackageJsonKeys = (linter: Linter): string[] =>
   linter === "eslint" ? [] : ["prettier", "stylelint"];
 
 const prunePackageJsonForLinter = async (linter: Linter): Promise<boolean> => {
-  const packageJsonObject = await readPackageJson();
-
-  if (!packageJsonObject) {
+  if (!(await readPackageJson())) {
     return false;
   }
-
-  const dependencyNamesToRemove = otherLinterDependencyNames(linter);
 
   return await editPackageJson((manifest) => {
     let changed = false;
@@ -433,23 +418,23 @@ const prunePackageJsonForLinter = async (linter: Linter): Promise<boolean> => {
     const { devDependencies } = manifest;
 
     if (isJsonObject(devDependencies)) {
-      const pluginDependencies = staleOxlintPluginDependencies(
-        linter,
-        Object.keys(devDependencies)
-      );
+      const stale = staleDevDependencies(linter, Object.keys(devDependencies));
 
-      const kept = Object.entries(devDependencies).filter(
-        ([dependencyName]) =>
-          !dependencyNamesToRemove.has(dependencyName) &&
-          !pluginDependencies.includes(dependencyName)
-      );
-
-      if (kept.length !== Object.keys(devDependencies).length) {
-        manifest.devDependencies = Object.fromEntries(kept);
+      if (stale.length > 0) {
+        manifest.devDependencies = Object.fromEntries(
+          Object.entries(devDependencies).filter(
+            ([name]) => !stale.includes(name)
+          )
+        );
         changed = true;
       }
 
-      if (removeTypescriptPeerOverrides(manifest, pluginDependencies)) {
+      if (
+        removeTypescriptPeerOverrides(
+          manifest,
+          typescriptPeerOverridesFor(stale)
+        )
+      ) {
         changed = true;
       }
     }
@@ -458,17 +443,11 @@ const prunePackageJsonForLinter = async (linter: Linter): Promise<boolean> => {
       changed = true;
     }
 
-    // Moving off ESLint + Prettier + Stylelint drops their package.json
-    // configs too (otherLinterPackageJsonKeys lists them); staying on it,
-    // their writers update them instead.
-    if (linter !== "eslint" && "prettier" in manifest) {
-      delete manifest.prettier;
-      changed = true;
-    }
-
-    if (linter !== "eslint" && "stylelint" in manifest) {
-      delete manifest.stylelint;
-      changed = true;
+    for (const key of otherLinterPackageJsonKeys(linter)) {
+      if (key in manifest) {
+        Reflect.deleteProperty(manifest, key);
+        changed = true;
+      }
     }
 
     return changed;
@@ -483,7 +462,12 @@ const installWithoutStalePackages = async (
   prune: boolean,
   installPackages: () => Promise<void>
 ): Promise<boolean> => {
-  const before = prune ? await readFile("package.json", "utf-8") : null;
+  // Without a package.json there is nothing to put back, and the package
+  // manager writes one.
+  const before = prune
+    ? await readFile("package.json", "utf-8").catch(() => null)
+    : null;
+
   const pruned = prune && (await prunePackageJsonForLinter(linter));
 
   try {
@@ -536,13 +520,12 @@ export const findStaleLinterSetup = async (
 ): Promise<string[]> => {
   const packageJsonObject = await readPackageJson();
   const devDependencies = Object.keys(packageJsonObject?.devDependencies ?? {});
-  const dependencyNamesToRemove = otherLinterDependencyNames(linter);
 
   return [
     ...staleLinterConfigFiles(linter),
-    ...devDependencies
-      .filter((name) => dependencyNamesToRemove.has(name))
-      .map((name) => `${name} (devDependencies)`),
+    ...staleDevDependencies(linter, devDependencies).map(
+      (name) => `${name} (devDependencies)`
+    ),
     ...otherLinterPackageJsonKeys(linter)
       .filter(
         (key) => packageJsonObject !== undefined && key in packageJsonObject
@@ -565,15 +548,14 @@ export const migrateLinterConfig = async (
 
   // Removing stale config files and pruning package.json touch different
   // files, so run them together instead of one after the other.
-  const [removedFiles, prunedPackageJson] = await Promise.all([
-    Promise.all(
-      staleLinterConfigFiles(linter).map((file) => removeProjectFile(file))
-    ),
+  const staleFiles = staleLinterConfigFiles(linter);
+
+  const [prunedPackageJson] = await Promise.all([
     prunePackageJsonForLinter(linter),
+    ...staleFiles.map((file) => rm(`./${file}`, { force: true })),
   ]);
 
-  const changed =
-    removedFiles.some(Boolean) || prunedPackageJson || alreadyPruned;
+  const changed = staleFiles.length > 0 || prunedPackageJson || alreadyPruned;
 
   if (!quiet) {
     s.stop(

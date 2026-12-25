@@ -389,6 +389,18 @@ describe("readProjectState", () => {
     ]);
   });
 
+  test("reads every config file lint-staged and Lefthook do", () => {
+    mockFileSystem({
+      [inRepo("lint-staged.config.ts")]: "ultracite format",
+      [inRepo(".config", "lefthook.json")]: "ultracite lint",
+    });
+
+    expect(readProjectState(repo).commandSources).toEqual([
+      "ultracite format",
+      "ultracite lint",
+    ]);
+  });
+
   test("reads the ESLint config and the dependencies", () => {
     mockFileSystem({
       [inRepo("eslint.config.mjs")]:

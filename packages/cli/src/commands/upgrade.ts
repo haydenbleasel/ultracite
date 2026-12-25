@@ -170,10 +170,8 @@ const resolvePackageManager = async (
   return normalizePackageManager(detected);
 };
 
-const collectProjectDependencyNames = async (
-  manifest?: string
-): Promise<Set<string>> => {
-  const pkg = await readPackageJson(manifest);
+const collectProjectDependencyNames = async (): Promise<Set<string>> => {
+  const pkg = await readPackageJson();
 
   return new Set([
     ...Object.keys(pkg?.dependencies ?? {}),
@@ -335,8 +333,7 @@ const updateSelf = async (
   packageManager: PackageManager,
   version: string
 ): Promise<InstalledPackage | null> => {
-  const cwd = installOptions?.cwd;
-  const previous = findInstalledPackage(PACKAGE_NAME, cwd)?.manifest.version;
+  const previous = findInstalledPackage(PACKAGE_NAME)?.manifest.version;
 
   const s = spinner();
   s.start(
@@ -351,7 +348,7 @@ const updateSelf = async (
     s
   );
 
-  const installed = findInstalledPackage(PACKAGE_NAME, cwd);
+  const installed = findInstalledPackage(PACKAGE_NAME);
   const current = installed?.manifest.version;
 
   if (!current) {
@@ -382,8 +379,7 @@ const updateSelf = async (
 const handOffToInstalled = (
   installed: InstalledPackage,
   requestedPackageManager: string | undefined,
-  agent: FixAgent | undefined,
-  cwd?: string
+  agent: FixAgent | undefined
 ): number | null => {
   const bin = resolveInstalledBin(installed);
 
@@ -418,7 +414,7 @@ const handOffToInstalled = (
       ...(requestedPackageManager ? ["--pm", requestedPackageManager] : []),
       ...(agent ? [`--${agent}`] : []),
     ],
-    cwd ? { cwd, stdio: "inherit" } : { stdio: "inherit" }
+    { stdio: "inherit" }
   );
 
   if (result.error) {
@@ -453,9 +449,7 @@ const syncToolchain = async (
   // A JS plugin the Oxlint config loads counts as used even when package.json
   // doesn't list it (another package or a monorepo root brought it in), so
   // upgrade reinstalls every plugin doctor checks.
-  const projectDependencies = await collectProjectDependencyNames(
-    vitePlus ? path.join(vitePlus.dir, "package.json") : undefined
-  );
+  const projectDependencies = await collectProjectDependencyNames();
 
   if (linter === "oxlint" || linter === "bun") {
     for (const plugin of vitePlus
@@ -577,14 +571,10 @@ const syncStandaloneConfig = async (linter: Linter): Promise<void> => {
 // too, so the upgrade runs in the folder that has the config. Installed from
 // the package, the new versions would land beside the ones that config uses.
 const moveToConfigFolder = (): void => {
-  const dir = findStandaloneLinterConfig()?.dir;
+  const dir =
+    detectToolchain().vitePlus?.dir ?? findStandaloneLinterConfig()?.dir;
 
   if (!dir || path.relative(process.cwd(), dir) === "") {
-    return;
-  }
-
-  // A Vite+ project below that config is upgraded where it is.
-  if (detectToolchain().vitePlus) {
     return;
   }
 
@@ -628,10 +618,6 @@ export const upgrade = async (
     ...getRootInstallOptions(packageManager),
   };
 
-  if (vitePlus) {
-    installOptions.cwd = vitePlus.dir;
-  }
-
   if (linter === "eslint") {
     await overridePeers(packageManager, await collectProjectDependencyNames());
   }
@@ -640,7 +626,7 @@ export const upgrade = async (
     const newer = await updateSelf(installOptions, packageManager, version);
 
     const handOffStatus = newer
-      ? handOffToInstalled(newer, options.pm, options.agent, installOptions.cwd)
+      ? handOffToInstalled(newer, options.pm, options.agent)
       : null;
 
     if (handOffStatus !== null) {

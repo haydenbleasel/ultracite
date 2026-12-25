@@ -18,6 +18,7 @@ import {
   writeProjectFile,
 } from "../utils";
 import {
+  applyTextEdits,
   arrayEntries,
   arrayExpression,
   identifierName,
@@ -27,6 +28,7 @@ import {
   renderImport,
 } from "./config-module";
 import type {
+  TextEdit,
   ConfigEntry,
   ConfigModule,
   ConfigObject,
@@ -55,22 +57,16 @@ type OxfmtOptions = Parameters<typeof getOxfmtFrameworkEntries>[0];
 
 type RenderedLint = NonNullable<ReturnType<typeof renderEmbeddedOxlint>>;
 
-interface Edit {
-  end: number;
-  start: number;
-  text: string;
-}
-
 const replace = (
   node: { start?: number | null; end?: number | null },
   text: string
-): Edit => ({
+): TextEdit => ({
   end: node.end ?? 0,
   start: node.start ?? 0,
   text,
 });
 
-const insert = (start: number, text: string): Edit => ({
+const insert = (start: number, text: string): TextEdit => ({
   end: start,
   start,
   text,
@@ -93,7 +89,7 @@ const prependEntries = (
   firstEntry: Span | undefined,
   properties: string[],
   pad: string
-): Edit[] => {
+): TextEdit[] => {
   if (properties.length === 0) {
     return [];
   }
@@ -144,7 +140,7 @@ const prepend = (
   source: string,
   object: ConfigObject,
   properties: string[]
-): Edit[] =>
+): TextEdit[] =>
   prependEntries(source, object, object.properties[0], properties, " ");
 
 type LiteralKind = "array" | "object";
@@ -159,7 +155,7 @@ const spreadAhead = (
   entry: ConfigEntry | undefined,
   generated: string,
   kind: LiteralKind
-): Edit[] => {
+): TextEdit[] => {
   const spread = `...${generated}`;
   const code = entry?.valueText?.replaceAll(/\s/gu, "") ?? "";
 
@@ -225,7 +221,7 @@ const importsPluginHelper = (module: ConfigModule, name: string): boolean =>
       )
   );
 
-const removeEntry = (source: string, entry: ConfigEntry): Edit => {
+const removeEntry = (source: string, entry: ConfigEntry): TextEdit => {
   const comma = /^[\t ]*,/u.exec(source.slice(entry.end));
   const end = entry.end + (comma?.[0].length ?? 0);
   const start = entry.start - entry.leading.length;
@@ -284,7 +280,7 @@ const settingsEdits = (
   settings: ConfigEntry | undefined,
   module: ConfigModule,
   addSettings: boolean
-): Edit[] => {
+): TextEdit[] => {
   if (
     !settings?.value ||
     (settings.valueText === "jsPluginSettings" && addSettings)
@@ -333,7 +329,7 @@ const coreValueEdits = (
   byKey: ReadonlyMap<string | null, ConfigEntry>,
   defaults: RenderedLint["defaults"],
   applied: boolean
-): Edit[] =>
+): TextEdit[] =>
   applied
     ? []
     : [
@@ -353,7 +349,7 @@ const lintEdits = (
   { defaults, extendsEntries }: RenderedLint,
   module: ConfigModule,
   { applied, typeAware }: { applied: boolean; typeAware?: boolean }
-): Edit[] => {
+): TextEdit[] => {
   const byKey = new Map(entries.map((entry) => [entry.key, entry]));
 
   const missing = Object.entries(defaults).flatMap(([key, value]) =>
@@ -484,7 +480,10 @@ const inImportOrder = (imports: ModuleImport[]): boolean =>
 // of: it can be a file header, or a `/// <reference>` that has to stay first.
 // Any other config gets them together after its last import, for `ultracite
 // fix` to sort.
-const importEdits = (module: ConfigModule, added: AddedImport[]): Edit[] => {
+const importEdits = (
+  module: ConfigModule,
+  added: AddedImport[]
+): TextEdit[] => {
   const imports = added.toSorted((left, right) =>
     compareImportSources(left.source, right.source)
   );
@@ -630,8 +629,8 @@ const moduleEdits = (
   module: ConfigModule,
   imports: AddedImport[],
   statements: RenderedLint["statements"]
-): Edit[] => {
-  const edits: Edit[] = [];
+): TextEdit[] => {
+  const edits: TextEdit[] = [];
 
   // The js-plugins selection and the scoped Playwright preset, each added
   // ahead of the export or put in place of the one a previous run wrote.
@@ -659,20 +658,6 @@ const moduleEdits = (
   }
 
   return edits;
-};
-
-const applyEdits = (source: string, edits: Edit[]): string => {
-  const eol = source.includes("\r\n") ? "\r\n" : "\n";
-
-  return edits
-    .toSorted((left, right) => right.start - left.start || right.end - left.end)
-    .reduce(
-      (text, { start, end, text: replacement }) =>
-        text.slice(0, start) +
-        replacement.replaceAll(/\r?\n/gu, eol) +
-        text.slice(end),
-      source
-    );
 };
 
 const withoutUnusedPluginHelpers = (source: string): string | null => {
@@ -734,7 +719,7 @@ const withoutUnusedPluginHelpers = (source: string): string | null => {
     }
   }
 
-  return applyEdits(source, edits);
+  return applyTextEdits(source, edits);
 };
 
 export const mergeVitePlusConfig = (
@@ -804,7 +789,7 @@ export const mergeVitePlusConfig = (
     ...format.edits,
   ];
 
-  return withoutUnusedPluginHelpers(applyEdits(source, edits));
+  return withoutUnusedPluginHelpers(applyTextEdits(source, edits));
 };
 
 export const vitePlusCompatibilityError = (dir: string): string | null => {

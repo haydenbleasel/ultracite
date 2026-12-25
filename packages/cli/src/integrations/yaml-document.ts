@@ -1,5 +1,7 @@
 import YAML from "yaml";
 
+import { withLineEndingsOf } from "../line-endings";
+
 // A mapping key line followed (past blank and comment lines) by the first
 // item of a block sequence under it: compares where the dash sits relative
 // to the key. Only `\r?` may match a carriage return, otherwise CRLF comment
@@ -37,9 +39,7 @@ export const renderYamlDocument = (
     lineWidth: 0,
   });
 
-  return original.includes("\r\n")
-    ? rendered.replaceAll(/\r?\n/gu, "\r\n")
-    : rendered;
+  return withLineEndingsOf(rendered, original);
 };
 
 /** A node that holds a value itself, and so isn't an alias. */

@@ -3,6 +3,7 @@ import { readFile, rm } from "node:fs/promises";
 import { log } from "@clack/prompts";
 
 import type { options } from "../data/options";
+import { withLineEndingsOf } from "../line-endings";
 import { readPackageJsonSync } from "../schemas";
 import {
   canHoldEsmConfig,
@@ -284,9 +285,12 @@ export const prettier = {
 
     await writeProjectFile(
       targetPath,
-      parsed.kind === "module" && existing
-        ? withHeader(parsed.module.header, config)
-        : config
+      withLineEndingsOf(
+        parsed.kind === "module" && existing
+          ? withHeader(parsed.module.header, config)
+          : config,
+        contents
+      )
     );
 
     if (targetPath !== existingPath) {

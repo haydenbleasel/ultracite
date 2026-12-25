@@ -18,6 +18,7 @@ import type { Framework } from "./data/options";
 import type { JsonObject, JsonValue } from "./data/types";
 import { eslintPluginTurboPeerRange } from "./dependencies";
 import { UltraciteSetupError } from "./errors";
+import { withLineEndingsOf } from "./line-endings";
 import {
   detectJsonFormatting,
   jsonObjectSchema,
@@ -194,10 +195,13 @@ export const isJsonObject = (
 
 /** `value` as JSON, with the indentation and line endings of `original`. */
 export const renderJsonLike = (value: JsonValue, original: string): string => {
-  const { eol = "\n", insertSpaces, tabSize } = detectJsonFormatting(original);
+  const { insertSpaces, tabSize } = detectJsonFormatting(original);
   const indent = insertSpaces ? tabSize : "\t";
 
-  return `${JSON.stringify(value, null, indent)}\n`.replaceAll("\n", eol);
+  return withLineEndingsOf(
+    `${JSON.stringify(value, null, indent)}\n`,
+    original
+  );
 };
 
 /**

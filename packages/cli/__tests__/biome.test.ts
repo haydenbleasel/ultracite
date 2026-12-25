@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, mock, test } from "bun:test";
+import { beforeEach, describe, expect, mock, spyOn, test } from "bun:test";
 import nodePath from "node:path";
 import process from "node:process";
 
@@ -97,7 +97,7 @@ const mockProjectFiles = (present: (path: string) => boolean) => {
         throw new Error("ENOENT");
       }
     }),
-    existsSync: mock(() => false),
+    existsSync: mock(present),
     readFileSync: mock(() => "{}"),
   }));
 
@@ -353,6 +353,29 @@ describe("biome", () => {
       expect(JSON.parse(mockWriteFile.mock.calls[0][1]).vcs).toEqual({
         root: "..",
       });
+    });
+
+    test("extends a parent config in a folder whose name starts with dots", async () => {
+      const root = nodePath.resolve("/repo");
+      const parent = nodePath.join(root, "..apps");
+
+      const cwd = spyOn(process, "cwd").mockReturnValue(
+        nodePath.join(parent, "web")
+      );
+
+      const mockWriteFile = mockProjectFiles(
+        (path) =>
+          path === nodePath.join(root, ".git") ||
+          path === nodePath.join(parent, "biome.json")
+      );
+
+      try {
+        await biome.create();
+      } finally {
+        cwd.mockRestore();
+      }
+
+      expect(JSON.parse(mockWriteFile.mock.calls[0][1]).root).toBe(false);
     });
 
     test("writes a .gitignore outside any repository", async () => {

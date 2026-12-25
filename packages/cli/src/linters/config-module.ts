@@ -2,6 +2,7 @@ import { parseModule } from "magicast";
 import type { ASTNode } from "magicast";
 
 import type { JsonValue } from "../data/types";
+import { eolOf } from "../line-endings";
 
 /**
  * Reads a generated JS/TS config module (oxlint.config.ts, eslint.config.mjs,
@@ -1240,3 +1241,33 @@ export const renderJsonProperty = (
   comment: null,
   text: `${renderKey(key)}: ${renderJsonValue(value, indent)}`,
 });
+
+/** A stretch of a file and the text to put in its place. */
+export interface TextEdit {
+  end: number;
+  start: number;
+  text: string;
+}
+
+/**
+ * `source` with each edit made where it stands, in the file's own line
+ * endings. The last one in the file goes first, so the positions before it
+ * still hold. Searching for the text to replace instead could land on the
+ * same words in a comment or a string further up.
+ */
+export const applyTextEdits = (
+  source: string,
+  edits: readonly TextEdit[]
+): string => {
+  const eol = eolOf(source);
+
+  return edits
+    .toSorted((left, right) => right.start - left.start || right.end - left.end)
+    .reduce(
+      (text, { start, end, text: replacement }) =>
+        text.slice(0, start) +
+        replacement.replaceAll(/\r?\n/gu, eol) +
+        text.slice(end),
+      source
+    );
+};

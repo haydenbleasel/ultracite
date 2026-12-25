@@ -789,38 +789,6 @@ describe("upgrade", () => {
     expect(options).toEqual({ stdio: "inherit" });
   });
 
-  test("installs, resolves and runs the upgraded CLI from the Vite+ root", async () => {
-    const dir = path.resolve("workspace");
-
-    const harness = setup({
-      versions: [installed("8.3.1"), installed("99.0.0")],
-      vitePlus: {
-        configPath: path.join(dir, "vite.config.ts"),
-        dir,
-        fmt: true,
-        lint: true,
-      },
-    });
-
-    const { upgrade } = await loadUpgrade();
-
-    await expect(upgrade({ pm: "npm" })).resolves.toBe(0);
-
-    expect(harness.addDevDependency).toHaveBeenCalledWith(
-      ["ultracite@latest"],
-      expect.objectContaining({ cwd: dir })
-    );
-    expect(harness.findInstalledPackage.mock.calls).toEqual([
-      ["ultracite", dir],
-      ["ultracite", dir],
-    ]);
-    expect(harness.spawnSync).toHaveBeenCalledWith(
-      process.execPath,
-      expect.arrayContaining(["upgrade", "--skip-self"]),
-      { cwd: dir, stdio: "inherit" }
-    );
-  });
-
   test("lets the handed-off CLI detect the package manager when --pm wasn't passed", async () => {
     const harness = setup({
       versions: [installed("7.4.2"), installed("99.0.0")],
@@ -1041,6 +1009,35 @@ describe("upgrade in a workspace package", () => {
       expect(chdir.mock.calls).toEqual([[root]]);
     } finally {
       restoreFileSystemMock();
+      chdir.mockRestore();
+    }
+  });
+
+  test("moves to the folder that has the Vite+ config", async () => {
+    const dir = path.dirname(process.cwd());
+    const chdir = spyOn(process, "chdir").mockImplementation(() => {});
+
+    const harness = setup({
+      versions: [installed("8.3.1"), installed("99.0.0")],
+      vitePlus: {
+        configPath: path.join(dir, "vite.config.ts"),
+        dir,
+        fmt: true,
+        lint: true,
+      },
+    });
+
+    try {
+      const { upgrade } = await loadUpgrade();
+
+      await expect(upgrade({ pm: "npm" })).resolves.toBe(0);
+      expect(chdir.mock.calls).toEqual([[dir]]);
+      expect(harness.spawnSync).toHaveBeenCalledWith(
+        process.execPath,
+        expect.arrayContaining(["upgrade", "--skip-self"]),
+        { stdio: "inherit" }
+      );
+    } finally {
       chdir.mockRestore();
     }
   });

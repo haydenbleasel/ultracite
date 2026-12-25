@@ -11,6 +11,11 @@ import v5Guide from "../../../skills/ultracite/references/upgrades/v5.md" with {
 import v6Guide from "../../../skills/ultracite/references/upgrades/v6.md" with { type: "text" };
 import v7Guide from "../../../skills/ultracite/references/upgrades/v7.md" with { type: "text" };
 import v8Guide from "../../../skills/ultracite/references/upgrades/v8.md" with { type: "text" };
+import { lefthookConfigPaths } from "./integrations/lefthook";
+import {
+  lintStagedConfigFiles,
+  packageYamlPaths,
+} from "./integrations/lint-staged";
 import {
   biomeConfigNames,
   eslintConfigNames,
@@ -414,19 +419,9 @@ const readFolder = (folder: string): string[] => {
 // config, Git hooks, and CI workflows.
 const COMMAND_FILES = [
   "package.json",
-  ".lintstagedrc",
-  ".lintstagedrc.json",
-  ".lintstagedrc.yaml",
-  ".lintstagedrc.yml",
-  ".lintstagedrc.js",
-  ".lintstagedrc.mjs",
-  ".lintstagedrc.cjs",
-  "lint-staged.config.js",
-  "lint-staged.config.mjs",
-  "lint-staged.config.cjs",
-  "lefthook.yml",
-  "lefthook.yaml",
-  ".lefthook.yml",
+  ...packageYamlPaths,
+  ...lintStagedConfigFiles,
+  ...lefthookConfigPaths,
   ".pre-commit-config.yaml",
 ];
 

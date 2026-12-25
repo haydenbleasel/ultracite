@@ -8,6 +8,7 @@ import { z } from "zod";
 
 import { options } from "../data/options";
 import type { JsonObject, JsonValue } from "../data/types";
+import { withLineEndingsOf } from "../line-endings";
 import { findPlaywrightTestFiles } from "../playwright-test-files";
 import type { PlaywrightTestFiles } from "../playwright-test-files";
 import {
@@ -28,6 +29,7 @@ import { pathToRoot, readWorkspacePackageJson } from "../workspace-frameworks";
 import type { WorkspaceFrameworks } from "../workspace-frameworks";
 import { BUN_CONFIG_MODULE } from "./bun";
 import {
+  applyTextEdits,
   arrayEntries,
   buildsOnUltracite,
   identifierName,
@@ -44,6 +46,7 @@ import {
   withHeader,
 } from "./config-module";
 import type {
+  TextEdit,
   ConfigEntry,
   ConfigModule,
   ImportSpecifierText,
@@ -2318,13 +2321,6 @@ const finishRcMigration = async (
 const isDefineConfig = (specifier: ImportSpecifierText): boolean =>
   specifier.imported === "defineConfig";
 
-// A stretch of a file and the text to put in its place.
-interface TextEdit {
-  start: number;
-  end: number;
-  text: string;
-}
-
 const NEEDS_ESCAPING_RE = /['\\]/u;
 
 // A module name written in place of the one at `start` to `end`, in the
@@ -2431,9 +2427,11 @@ const planRootUpdate = async (opts?: OxlintOptions) => {
     };
   }
 
-  const current = readCurrentConfig(
-    paths.existing ? await readFile(paths.existing, "utf-8") : null
-  );
+  const contents = paths.existing
+    ? await readFile(paths.existing, "utf-8")
+    : null;
+
+  const current = readCurrentConfig(contents);
 
   const plan =
     current.kind === "config"
@@ -2447,7 +2445,15 @@ const planRootUpdate = async (opts?: OxlintOptions) => {
     return { refusal: describeRefusal(plan, existingFile) };
   }
 
-  return { configFile, existingFile, paths, plan, rc, refusal: null };
+  return {
+    configFile,
+    contents: contents ?? "",
+    existingFile,
+    paths,
+    plan,
+    rc,
+    refusal: null,
+  };
 };
 
 const workspaceConfigNames = [
@@ -2688,20 +2694,7 @@ export const oxlint = {
       return false;
     }
 
-    // Each edit is made where it stands, the last one in the file first so
-    // the positions before it still hold. Searching for an import's text
-    // instead would take a comment above or beside it along, could land on
-    // the same words in a string further up, and reads a name like `$$` as a
-    // pattern.
-    let retargeted = contents;
-
-    for (const { end: editEnd, start: editStart, text } of edits.toSorted(
-      (a, b) => b.start - a.start
-    )) {
-      retargeted = `${retargeted.slice(0, editStart)}${text}${retargeted.slice(editEnd)}`;
-    }
-
-    await writeProjectFile(target, retargeted);
+    await writeProjectFile(target, applyTextEdits(contents, edits));
 
     return true;
   },
@@ -2715,7 +2708,7 @@ export const oxlint = {
       return false;
     }
 
-    const { configFile, existingFile, paths, plan, rc } = planned;
+    const { configFile, contents, existingFile, paths, plan, rc } = planned;
 
     const { addTypeAware, bindings, existing, existingOptions, jsPlugins } =
       plan;
@@ -2739,14 +2732,17 @@ export const oxlint = {
 
     await writeProjectFile(
       paths.target,
-      generateConfigContent(
-        plan.newExtends,
-        jsPlugins,
-        existing.extras,
-        addTypeAware,
-        opts?.bun,
-        bindings,
-        playwrightFiles
+      withLineEndingsOf(
+        generateConfigContent(
+          plan.newExtends,
+          jsPlugins,
+          existing.extras,
+          addTypeAware,
+          opts?.bun,
+          bindings,
+          playwrightFiles
+        ),
+        contents
       )
     );
 

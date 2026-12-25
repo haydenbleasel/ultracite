@@ -4,6 +4,7 @@ import { log } from "@clack/prompts";
 
 import type { options } from "../data/options";
 import type { JsonObject } from "../data/types";
+import { withLineEndingsOf } from "../line-endings";
 import { jsonObjectSchema, parseJsoncStrict } from "../schemas";
 import {
   configMigrationRefusal,
@@ -392,7 +393,7 @@ const mergeRcConfig = (rc: JsonObject, extras: OxfmtExtras): void => {
 
 type ExistingOxfmtConfig =
   | { callee: string; kind: "wrapper" }
-  | { extras: OxfmtExtras; kind: "config" }
+  | { contents: string; extras: OxfmtExtras; kind: "config" }
   | { kind: "unparseable" }
   | { kind: "unreadable" };
 
@@ -400,7 +401,7 @@ const readExistingOxfmtConfig = async (
   configPath: string | null
 ): Promise<ExistingOxfmtConfig> => {
   if (!configPath) {
-    return { extras: emptyExtras(), kind: "config" };
+    return { contents: "", extras: emptyExtras(), kind: "config" };
   }
 
   const contents = await readFile(configPath, "utf-8");
@@ -432,7 +433,7 @@ const readExistingOxfmtConfig = async (
     );
   }
 
-  return { extras: extras ?? emptyExtras(), kind: "config" };
+  return { contents, extras: extras ?? emptyExtras(), kind: "config" };
 };
 
 export const oxfmt = {
@@ -522,7 +523,10 @@ export const oxfmt = {
 
     await writeProjectFile(
       paths.target,
-      generateConfigContent(current.extras, opts)
+      withLineEndingsOf(
+        generateConfigContent(current.extras, opts),
+        current.contents
+      )
     );
 
     // A .ts config in a "commonjs" package can't load, so it moved to .mts.

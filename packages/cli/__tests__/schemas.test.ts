@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
+import { z } from "zod";
+
 import {
   biomeConfigSchema,
   detectJsonFormatting,
@@ -31,6 +33,12 @@ describe("parsePackageJson", () => {
 });
 
 describe("parseJsoncStrict", () => {
+  test("reads past a byte order mark", () => {
+    expect(parseJsoncStrict('\uFEFF{ "name": "app" }', z.json())).toEqual({
+      name: "app",
+    });
+  });
+
   test("accepts comments and trailing commas", () => {
     expect(
       parseJsoncStrict(

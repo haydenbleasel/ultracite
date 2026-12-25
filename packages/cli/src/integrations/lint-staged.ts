@@ -29,7 +29,7 @@ import { stagedFileExtensions } from "./staged-files";
 import { renderYamlDocument, replaceYamlStrings } from "./yaml-document";
 
 const packageJsonPath = "./package.json";
-const packageYamlPaths = ["./package.yaml", "./package.yml"];
+export const packageYamlPaths = ["./package.yaml", "./package.yml"];
 const LINT_STAGED_KEY = "lint-staged";
 
 // lint-staged matches a glob without a slash against each file's basename,
@@ -58,7 +58,7 @@ const createLintStagedConfig = (packageManager: PackageManagerName) => ({
 // with localeCompare, and hands all of that directory's files to the first
 // one, so a config we create next to an existing one would silently disable
 // it. A dedicated file also beats a package.json "lint-staged" key.
-const configFiles = [
+export const lintStagedConfigFiles = [
   "./.lintstagedrc",
   "./.lintstagedrc.cjs",
   "./.lintstagedrc.cts",
@@ -676,7 +676,7 @@ export const lintStaged = {
     await createFallbackConfig(packageManager);
   },
   exists: async () => {
-    if (configFiles.some((file) => exists(file))) {
+    if (lintStagedConfigFiles.some((file) => exists(file))) {
       return true;
     }
 
@@ -696,7 +696,9 @@ export const lintStaged = {
   update: async (packageManager: PackageManagerName) => {
     // Update the config lint-staged actually uses: a dedicated file wins
     // over package.json, which wins over package.yaml.
-    const existingConfigFile = configFiles.find((file) => exists(file));
+    const existingConfigFile = lintStagedConfigFiles.find((file) =>
+      exists(file)
+    );
 
     if (existingConfigFile) {
       await handleConfigFileUpdate(existingConfigFile, packageManager);

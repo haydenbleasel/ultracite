@@ -5,6 +5,8 @@ import { parse } from "jsonc-parser";
 import type { FormattingOptions, ParseError } from "jsonc-parser";
 import { z } from "zod";
 
+import { eolOf } from "./line-endings";
+
 // -- Package.json --
 
 export const packageJsonSchema = z.looseObject({
@@ -105,18 +107,24 @@ export const tsConfigSchema = z.looseObject({
   extends: z.union([z.string(), z.array(z.string())]).optional(),
 });
 
+const BYTE_ORDER_MARK_RE = /^\uFEFF/u;
+
 /**
  * Parse a JSONC document that is about to be edited and written back. Unlike
  * `parse`, which recovers what it can from a broken document, this returns
  * undefined on any syntax error: writing back a partial recovery would drop
- * whatever came after the error.
+ * whatever came after the error. A byte order mark isn't one: npm and the
+ * linters read past it.
  */
 export const parseJsoncStrict = <T>(
   content: string,
   schema: z.ZodType<T>
 ): T | undefined => {
   const errors: ParseError[] = [];
-  const parsed = parse(content, errors, { allowTrailingComma: true });
+
+  const parsed = parse(content.replace(BYTE_ORDER_MARK_RE, ""), errors, {
+    allowTrailingComma: true,
+  });
 
   if (errors.length > 0) {
     return undefined;
@@ -135,7 +143,7 @@ const INDENTED_LINE_RE = /^(?<indent>[ \t]+)\S/mu;
  */
 export const detectJsonFormatting = (content: string): FormattingOptions => {
   const indent = INDENTED_LINE_RE.exec(content)?.groups?.indent ?? "  ";
-  const eol = content.includes("\r\n") ? "\r\n" : "\n";
+  const eol = eolOf(content);
 
   return indent.startsWith("\t")
     ? { eol, insertSpaces: false, tabSize: 1 }

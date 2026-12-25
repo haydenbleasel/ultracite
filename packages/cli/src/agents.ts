@@ -11,6 +11,7 @@ import type { options } from "./data/options";
 import { providers } from "./data/providers";
 import { getRules, RULES_END, RULES_START } from "./data/rules";
 import { localBinCommand } from "./integrations/project-command";
+import { eolOf, withLineEndingsOf } from "./line-endings";
 import {
   exists,
   isInsidePath,
@@ -121,7 +122,7 @@ export const replaceRulesBlock = (
   existing: string,
   rules: string
 ): string | null => {
-  const eol = existing.includes("\r\n") ? "\r\n" : "\n";
+  const eol = eolOf(existing);
   const lines = existing.split(/\r?\n/u);
   const blocks: [number, number][] = [];
 
@@ -167,11 +168,6 @@ export const replaceRulesBlock = (
   return output.join(eol);
 };
 
-const withLineEndings = (text: string, eol: string): string =>
-  eol === "\n" ? text : text.replaceAll(/\r?\n/gu, eol);
-
-const eolOf = (text: string): string => (text.includes("\r\n") ? "\r\n" : "\n");
-
 // Adds Ultracite's block to `filePath`, or replaces the one it has, below the
 // file's own content. Returns whether the file is new.
 const upsertRulesBlock = async (
@@ -195,13 +191,10 @@ const upsertRulesBlock = async (
     return false;
   }
 
-  const eol = eolOf(existing);
   const kept = existing.trimEnd();
   await writeProjectFile(
     filePath,
-    kept === ""
-      ? withLineEndings(rules, eol)
-      : `${kept}${eol}${eol}${withLineEndings(rules, eol)}`
+    withLineEndingsOf(kept === "" ? rules : `${kept}\n\n${rules}`, existing)
   );
 
   return false;
