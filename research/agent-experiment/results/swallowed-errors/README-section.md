@@ -67,7 +67,7 @@ node scripts/report-tables.cjs > results/swallowed-errors/tables.md
 
 **Harness changes made with this topic:**
 
-- the mirror's opt-in v7 revision, with v1 to v6 unchanged. It matches the CLI at 7e557534. Main has since refactored `agent-fix/linters.ts` and changed `agent-fix/sonarjs.ts`, with the prompt and the retry loop untouched, so on a later checkout the source check stops the self-test and new runs. Run them at that commit, or write the next revision;
+- the mirror's opt-in v7 revision, with v1 to v6 unchanged. It matches the CLI at 7e557534. Main has since refactored `agent-fix/linters.ts` and changed `agent-fix/sonarjs.ts`, and `prompt.ts` now has the reworded rule itself, so on a later checkout the source check stops the self-test and new runs. Run them at that commit, or write the next revision;
 - SonarJS loaded only when used, in `scripts/lib.cjs`, `corpus/scripts/tools.cjs` and `corpus/scripts/census-plugin.cjs`;
 - `run-one.mjs` accepts v7;
 - `scripts/topics/swallowed-errors.cjs`, `scripts/swe-report-oracle.cjs`, `scripts/swe-hint-oracle.cjs` and `scripts/swe-dispatch-oracle.cjs` are new.

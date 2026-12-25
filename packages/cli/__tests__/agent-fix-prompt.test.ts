@@ -78,6 +78,10 @@ describe("agent-fix prompt", () => {
       "Don't turn a conditional or lazy load (a `require` or `import()` inside a branch or a function) into a static import"
     );
     expect(prompt).not.toContain("will not clear it");
+    // Agents clear an empty catch with a comment, whatever failures it hides.
+    expect(prompt).toContain(
+      "An empty `catch` is only fixed by a comment when carrying on is right whichever step in the block fails"
+    );
     expect(prompt).toContain("the minimal change can be no change");
     expect(prompt).toContain("needs changes outside this file");
     expect(prompt).toContain("Don't run the linter or other commands");
