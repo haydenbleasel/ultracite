@@ -1,3 +1,4 @@
+import { claudePostToolUseHook } from "./claude-hook";
 import type { HooksConfig } from "./types";
 
 /**
@@ -46,21 +47,7 @@ export const agents: Agent[] = [
     // Claude Code reads AGENTS.md only when the project has no CLAUDE.md of
     // its own; a CLAUDE.md that imports AGENTS.md loads both.
     hooks: {
-      getContent: (command) => ({
-        hooks: {
-          PostToolUse: [
-            {
-              hooks: [
-                {
-                  command,
-                  type: "command",
-                },
-              ],
-              matcher: "Write|Edit",
-            },
-          ],
-        },
-      }),
+      getContent: claudePostToolUseHook("Write|Edit"),
       path: ".claude/settings.json",
     },
     id: "claude",
@@ -76,21 +63,7 @@ export const agents: Agent[] = [
       // and `Edit` are only matcher aliases), with the patch text in
       // `tool_input.command`. A PostToolUse hook that exits 2 replaces the
       // tool result the model reads with its stderr.
-      getContent: (command) => ({
-        hooks: {
-          PostToolUse: [
-            {
-              hooks: [
-                {
-                  command,
-                  type: "command",
-                },
-              ],
-              matcher: "apply_patch",
-            },
-          ],
-        },
-      }),
+      getContent: claudePostToolUseHook("apply_patch"),
       path: ".codex/hooks.json",
     },
     id: "codex",
@@ -134,21 +107,7 @@ export const agents: Agent[] = [
       // Claude Code's format, names its file tools `Write` and `Edit` in hook
       // payloads, and appends a PostToolUse hook's stderr to the tool result
       // the model sees when the hook exits with code 2.
-      getContent: (command) => ({
-        hooks: {
-          PostToolUse: [
-            {
-              hooks: [
-                {
-                  command,
-                  type: "command",
-                },
-              ],
-              matcher: "Write|Edit",
-            },
-          ],
-        },
-      }),
+      getContent: claudePostToolUseHook("Write|Edit"),
       path: ".deepagents/hooks.json",
     },
     id: "deepagents",
@@ -307,22 +266,7 @@ export const agents: Agent[] = [
       // Code's format, maps `Write|Edit` onto its own file tools, and hands a
       // PostToolUse hook's stderr to the model when it exits with code 2.
       // Project hooks run once the user trusts them with /hooks-trust.
-      getContent: (command) => ({
-        hooks: {
-          PostToolUse: [
-            {
-              hooks: [
-                {
-                  command,
-                  timeout: 30,
-                  type: "command",
-                },
-              ],
-              matcher: "Write|Edit",
-            },
-          ],
-        },
-      }),
+      getContent: claudePostToolUseHook("Write|Edit", 30),
       path: ".grok/hooks/ultracite.json",
     },
     // The Cursor CLI merged into Grok Build's `grok` command after SpaceX

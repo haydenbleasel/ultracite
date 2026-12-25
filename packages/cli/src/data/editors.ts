@@ -1,10 +1,11 @@
 import deepmerge from "deepmerge";
 
+import { claudePostToolUseHook } from "./claude-hook";
 import type { ProviderId } from "./providers";
 import type { HooksConfig, JsonObject } from "./types";
 
 /* e.g. .vscode/settings.json */
-export interface EditorSettingsConfig {
+interface EditorSettingsConfig {
   /**
    * The command-line launchers that install an extension into this editor
    * (`<cli> --install-extension <id>`), tried in order until one is on PATH.
@@ -62,7 +63,7 @@ const VSCODE_SETTINGS_PATH = ".vscode/settings.json";
 // VS Code Biome configuration
 // Maps https://biomejs.dev/internals/language-support/
 // to https://code.visualstudio.com/docs/languages/identifiers
-export const vscodeBiomeConfig = {
+const vscodeBiomeConfig = {
   "[css]": { "editor.defaultFormatter": BIOME_FORMATTER },
   "[graphql]": { "editor.defaultFormatter": BIOME_FORMATTER },
   "[html]": { "editor.defaultFormatter": BIOME_FORMATTER },
@@ -86,7 +87,7 @@ export const vscodeBiomeConfig = {
 // VS Code Oxlint configuration
 // Maps https://oxc.rs/docs/guide/usage/formatter.html#supported-languages
 // to https://code.visualstudio.com/docs/languages/identifiers
-export const vscodeOxlintConfig = {
+const vscodeOxlintConfig = {
   "[astro]": { "editor.defaultFormatter": ASTRO_FORMATTER },
   "[css]": { "editor.defaultFormatter": OXC_FORMATTER },
   "[graphql]": { "editor.defaultFormatter": OXC_FORMATTER },
@@ -110,7 +111,7 @@ export const vscodeOxlintConfig = {
 };
 
 // VS Code ESLint/Prettier configuration
-export const vscodeEslintConfig = {
+const vscodeEslintConfig = {
   "editor.codeActionsOnSave": {
     "source.fixAll.eslint": "explicit",
     "source.organizeImports": "explicit",
@@ -152,7 +153,7 @@ export const getVscodeConfig = (linter: ProviderId = "biome") => {
 // Zed configuration shared by every linter. Zed's default TypeScript and
 // JavaScript language server is vtsls, which reads TypeScript preferences
 // from `lsp.vtsls.settings`.
-export const zedBaseConfig = {
+const zedBaseConfig = {
   format_on_save: "on",
   formatter: "language_server",
   lsp: {
@@ -173,41 +174,23 @@ export const zedBaseConfig = {
   },
 };
 
+const zedBiomeLanguage = {
+  code_actions_on_format: {
+    "source.fixAll.biome": true,
+    "source.organizeImports.biome": true,
+  },
+  formatter: {
+    language_server: {
+      name: "biome",
+    },
+  },
+};
+
 const zedBiomeConfig = {
   languages: {
-    JavaScript: {
-      code_actions_on_format: {
-        "source.fixAll.biome": true,
-        "source.organizeImports.biome": true,
-      },
-      formatter: {
-        language_server: {
-          name: "biome",
-        },
-      },
-    },
-    TSX: {
-      code_actions_on_format: {
-        "source.fixAll.biome": true,
-        "source.organizeImports.biome": true,
-      },
-      formatter: {
-        language_server: {
-          name: "biome",
-        },
-      },
-    },
-    TypeScript: {
-      code_actions_on_format: {
-        "source.fixAll.biome": true,
-        "source.organizeImports.biome": true,
-      },
-      formatter: {
-        language_server: {
-          name: "biome",
-        },
-      },
-    },
+    JavaScript: zedBiomeLanguage,
+    TSX: zedBiomeLanguage,
+    TypeScript: zedBiomeLanguage,
   },
 };
 
@@ -231,38 +214,22 @@ const zedEslintConfig = {
   },
 };
 
+const zedOxcLanguage = {
+  code_actions_on_format: {
+    "source.fixAll.oxc": true,
+  },
+  formatter: {
+    language_server: {
+      name: "oxfmt",
+    },
+  },
+};
+
 const zedOxcConfig = {
   languages: {
-    JavaScript: {
-      code_actions_on_format: {
-        "source.fixAll.oxc": true,
-      },
-      formatter: {
-        language_server: {
-          name: "oxfmt",
-        },
-      },
-    },
-    TSX: {
-      code_actions_on_format: {
-        "source.fixAll.oxc": true,
-      },
-      formatter: {
-        language_server: {
-          name: "oxfmt",
-        },
-      },
-    },
-    TypeScript: {
-      code_actions_on_format: {
-        "source.fixAll.oxc": true,
-      },
-      formatter: {
-        language_server: {
-          name: "oxfmt",
-        },
-      },
-    },
+    JavaScript: zedOxcLanguage,
+    TSX: zedOxcLanguage,
+    TypeScript: zedOxcLanguage,
   },
   lsp: {
     oxfmt: {
@@ -297,7 +264,7 @@ const zedOxcConfig = {
 };
 
 /** The VS Code settings for an editor built on VS Code before 1.111. */
-export const getPre111VscodeConfig = (linter: ProviderId = "biome") =>
+const getPre111VscodeConfig = (linter: ProviderId = "biome") =>
   deepmerge(getVscodeConfig(linter), legacyTypeScriptConfig);
 
 export const getZedConfig = (linter: ProviderId = "biome") => {
@@ -398,22 +365,7 @@ export const editors: Editor[] = [
       path: VSCODE_SETTINGS_PATH,
     },
     hooks: {
-      getContent: (command) => ({
-        hooks: {
-          PostToolUse: [
-            {
-              hooks: [
-                {
-                  command,
-                  timeout: 20,
-                  type: "command",
-                },
-              ],
-              matcher: "Write|Edit",
-            },
-          ],
-        },
-      }),
+      getContent: claudePostToolUseHook("Write|Edit", 20),
       path: ".codebuddy/settings.json",
     },
     id: "codebuddy",
