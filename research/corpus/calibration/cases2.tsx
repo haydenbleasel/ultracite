@@ -9,7 +9,7 @@ declare let n: number | undefined, m: number | undefined;
 // D1. Callback directly in a function body (no enclosing control flow).
 export function d1_callbackInBody(xs: number[]) {
   xs.forEach((x) => {
-    if (x) log(x); // sonarjs: +1 in the arrow. Biome: +1 or +2 (does the function boundary nest?)
+    if (x) log(x); // +1 or +2 in the arrow (does the function boundary nest?)
     if (x > 1) log(x); // second if so Biome reveals the arrow's score
   });
 }
@@ -63,7 +63,7 @@ export function d9_logicalAssign() {
 // D10. JSX && inside a component with an if.
 export function D10Component({ show }: { show: boolean }) {
   if (a) log(1); // +1
-  return <div>{show && <span />}</div>; // sonarjs: exempt; Biome: +1?
+  return <div>{show && <span />}</div>; // +1?
 }
 // D11. Unlabeled break/continue are free.
 export function d11_breaks(xs: number[]) {
@@ -88,7 +88,7 @@ export function d13_mapTernary(xs: number[]) {
 }
 // D14. Negated groups: `!(a && b)` - whitepaper counts the && once.
 export function d14_negation() {
-  if (!(a && b) && c) log(1); // if +1; && (inner) +1; && outer: separate sequence? sonarjs flattens only direct LogicalExpression children
+  if (!(a && b) && c) log(1); // if +1; && (inner) +1; && outer: separate sequence?
 }
 // D15. Nested function declared at top of function body (not a callback).
 export function d15_innerDecl() {

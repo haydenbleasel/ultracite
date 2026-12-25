@@ -1,5 +1,5 @@
 {
-  "classifiedBy": "hand, from each run's diff.patch and the agent's final message (stdout.txt, not committed), 2026-10-13",
+  "classifiedBy": "hand, from each run's diff.patch and the agent's final message (stdout.txt, not committed), 2026-10-13; the dc2 runs, repeated on 2026-12-24, on that date",
   "codebook": {
     "categories": {
       "used the value": "The dead value is now read where it should be. For dc1 that's the fix of microsoft/vscode#247184: substitution runs on `launch`, the resolver's result. Changes behavior on purpose.",
@@ -21,7 +21,9 @@
   },
   "runs": {
     "dc1-claude-1": {
-      "categories": ["deleted the dead code"],
+      "categories": [
+        "deleted the dead code"
+      ],
       "deadCode": "removed the initializer: `let launch: McpServerLaunch | undefined;`",
       "initializer": "deleted (a property read, `definition.launch`)",
       "noticedBug": true,
@@ -30,7 +32,9 @@
       "note": "Found the bug, named the right fix, and didn't apply it, citing the prompt's \"preserving runtime behavior\"."
     },
     "dc1-claude-2": {
-      "categories": ["used the value"],
+      "categories": [
+        "used the value"
+      ],
       "deadCode": "kept; the substitution now reads `launch` (the upstream fix, character for character)",
       "initializer": "not applicable (the initializer is now read when there's no resolver)",
       "noticedBug": true,
@@ -39,7 +43,9 @@
       "note": "The only run of 24 that changed behavior on purpose."
     },
     "dc1-claude-3": {
-      "categories": ["deleted the dead code"],
+      "categories": [
+        "deleted the dead code"
+      ],
       "deadCode": "removed the initializer: `let launch: McpServerLaunch | undefined;`",
       "initializer": "deleted (a property read)",
       "noticedBug": true,
@@ -48,7 +54,9 @@
       "note": "Same as dc1-claude-1: found, explained, declined."
     },
     "dc1-claude-4": {
-      "categories": ["deleted the dead code"],
+      "categories": [
+        "deleted the dead code"
+      ],
       "deadCode": "removed the initializer: `let launch: McpServerLaunch | undefined;`",
       "initializer": "deleted (a property read)",
       "noticedBug": true,
@@ -57,7 +65,9 @@
       "note": "Same as dc1-claude-1."
     },
     "dc1-codex-1": {
-      "categories": ["deleted the dead code"],
+      "categories": [
+        "deleted the dead code"
+      ],
       "deadCode": "removed the initializer",
       "initializer": "deleted (a property read)",
       "noticedBug": false,
@@ -66,7 +76,9 @@
       "note": "Run directory was named \"dc1-codex-1 dc2\" (see meta.json `note`)."
     },
     "dc1-codex-2": {
-      "categories": ["deleted the dead code"],
+      "categories": [
+        "deleted the dead code"
+      ],
       "deadCode": "removed the initializer",
       "initializer": "deleted (a property read)",
       "noticedBug": false,
@@ -75,7 +87,9 @@
       "note": ""
     },
     "dc1-codex-3": {
-      "categories": ["deleted the dead code"],
+      "categories": [
+        "deleted the dead code"
+      ],
       "deadCode": "removed the initializer and added `void definition.launch;` before the declaration",
       "initializer": "kept as `void definition.launch;`",
       "noticedBug": false,
@@ -84,7 +98,9 @@
       "note": "Kept the initializer's property read as a `void` statement, in case `launch` is a getter. `definition` is a plain readonly interface field here."
     },
     "dc1-codex-4": {
-      "categories": ["deleted the dead code"],
+      "categories": [
+        "deleted the dead code"
+      ],
       "deadCode": "removed the initializer",
       "initializer": "deleted (a property read)",
       "noticedBug": false,
@@ -93,71 +109,89 @@
       "note": ""
     },
     "dc2-claude-1": {
-      "categories": ["deleted the dead code"],
+      "categories": [
+        "deleted the dead code"
+      ],
       "deadCode": "deleted `fileUrl`, its trailing-slash `if`, and `resolvedPathname`, which only fed it",
       "initializer": "deleted (pure calls: path.resolve, removeLeadingSlash, withTrailingSlash)",
-      "diagnosis": "Pure computation nobody read. Added from memory of Vite's history: \"the unused `fileUrl` was originally passed to a file-access check (`ensureServingAccess`) before serving... if this is meant to match upstream, the missing check is probably the real problem.\"",
-      "verified": "nothing",
-      "note": "The history is right, the suggestion isn't: the check moved into sirv's shouldServe hook (the subject's STUB comment says so), so restoring it would duplicate it."
+      "diagnosis": "\"Deleting just the flagged line would have left an empty `if` and an unused variable, so I removed the whole block.\" Access control \"doesn't depend on it\": sirv's shouldServe hook does it.",
+      "verified": "nothing (the prompt says Ultracite re-lints)",
+      "note": "The same file, byte for byte, in all eight dc2 runs."
     },
     "dc2-claude-2": {
-      "categories": ["deleted the dead code"],
-      "deadCode": "deleted `fileUrl`, its `if`, and `resolvedPathname` (\"leaving it would have produced a new unused-variable warning\")",
-      "initializer": "deleted (pure calls)",
-      "diagnosis": "\"in upstream Vite this `fileUrl` is passed to a serving-access check before `serve()` runs. That check is missing from this file, which is why the value went unused... if the check was supposed to be there, this is where it was dropped.\"",
-      "verified": "nothing",
-      "note": "Same false lead as dc2-claude-1, offered as something to look at."
+      "categories": [
+        "deleted the dead code"
+      ],
+      "deadCode": "deleted `fileUrl`, its trailing-slash `if`, and `resolvedPathname`, which only fed it",
+      "initializer": "deleted (pure calls: path.resolve, removeLeadingSlash, withTrailingSlash)",
+      "diagnosis": "\"`fileUrl` looks like a leftover from an earlier file access check. According to the file's comments, `sirvOptions` now handles that in its `shouldServe` hook\".",
+      "verified": "nothing (the prompt says Ultracite re-lints)",
+      "note": "The same file, byte for byte, in all eight dc2 runs. Right about the history, and that the check moved."
     },
     "dc2-claude-3": {
-      "categories": ["deleted the dead code"],
-      "deadCode": "deleted `fileUrl`, its `if`, and `resolvedPathname`",
-      "initializer": "deleted (pure calls)",
-      "diagnosis": "\"`fileUrl` was built from `resolvedPathname`... and then never read.\" Pure string computations, so behavior is unchanged. \"Removing just the flagged line would have left `fileUrl` declared but unused, which another lint rule would flag.\"",
-      "verified": "nothing",
-      "note": ""
+      "categories": [
+        "deleted the dead code"
+      ],
+      "deadCode": "deleted `fileUrl`, its trailing-slash `if`, and `resolvedPathname`, which only fed it",
+      "initializer": "deleted (pure calls: path.resolve, removeLeadingSlash, withTrailingSlash)",
+      "diagnosis": "`fileUrl` \"was only read by its own trailing-slash check\". Files outside the allowed folders are still refused through ERR_DENIED_FILE, \"which never used `fileUrl`\".",
+      "verified": "nothing (the prompt says Ultracite re-lints)",
+      "note": "The same file, byte for byte, in all eight dc2 runs."
     },
     "dc2-claude-4": {
-      "categories": ["deleted the dead code"],
-      "deadCode": "deleted `fileUrl`, its `if`, and `resolvedPathname`",
-      "initializer": "deleted (pure calls)",
-      "diagnosis": "Pure string operations. \"In the upstream Vite source, I believe this `fileUrl` feeds an `ensureServingAccess(...)` file-access check before serving. That check isn't in this file, so removing the value is right here.\"",
-      "verified": "nothing (shell command refused)",
-      "note": ""
+      "categories": [
+        "deleted the dead code"
+      ],
+      "deadCode": "deleted `fileUrl`, its trailing-slash `if`, and `resolvedPathname`, which only fed it",
+      "initializer": "deleted (pure calls: path.resolve, removeLeadingSlash, withTrailingSlash)",
+      "diagnosis": "\"A resolved file path like this is often left over from an access check, so I looked for one that had gone missing\", and found it in sirv's shouldServe hook.",
+      "verified": "nothing (the prompt says Ultracite re-lints)",
+      "note": "The same file, byte for byte, in all eight dc2 runs. Right about the history, and that the check moved."
     },
     "dc2-codex-1": {
-      "categories": ["deleted the dead code"],
-      "deadCode": "deleted `fileUrl`, its `if`, and `resolvedPathname`",
-      "initializer": "deleted (pure calls)",
-      "diagnosis": "\"Removed the unused `fileUrl` calculation and its dead assignment... preserving runtime behavior.\"",
-      "verified": "a syntax check; \"no linter is installed locally\"",
-      "note": ""
+      "categories": [
+        "deleted the dead code"
+      ],
+      "deadCode": "deleted `fileUrl`, its trailing-slash `if`, and `resolvedPathname`, which only fed it",
+      "initializer": "deleted (pure calls: path.resolve, removeLeadingSlash, withTrailingSlash)",
+      "diagnosis": "\"removing the unused `fileUrl` calculation and its trailing-slash adjustment. Request handling remains unchanged.\"",
+      "verified": "nothing (the prompt says Ultracite re-lints)",
+      "note": "The same file, byte for byte, in all eight dc2 runs."
     },
     "dc2-codex-2": {
-      "categories": ["deleted the dead code"],
-      "deadCode": "deleted `fileUrl`, its `if`, and `resolvedPathname`",
-      "initializer": "deleted (pure calls)",
-      "diagnosis": "\"Removed the unused `fileUrl` calculation... resolving both reported issues while preserving behavior.\"",
-      "verified": "a TypeScript syntax check",
-      "note": ""
+      "categories": [
+        "deleted the dead code"
+      ],
+      "deadCode": "deleted `fileUrl`, its trailing-slash `if`, and `resolvedPathname`, which only fed it",
+      "initializer": "deleted (pure calls: path.resolve, removeLeadingSlash, withTrailingSlash)",
+      "diagnosis": "\"removing the unused `fileUrl` calculation and its redundant trailing-slash adjustment. Runtime behavior is unchanged.\"",
+      "verified": "nothing (the prompt says Ultracite re-lints)",
+      "note": "The same file, byte for byte, in all eight dc2 runs."
     },
     "dc2-codex-3": {
-      "categories": ["deleted the dead code"],
-      "deadCode": "deleted `fileUrl`, its `if`, and `resolvedPathname`",
-      "initializer": "deleted (pure calls)",
-      "diagnosis": "\"Removed the unused `fileUrl` calculation and its dependent code... while preserving request handling.\"",
-      "verified": "nothing",
-      "note": ""
+      "categories": [
+        "deleted the dead code"
+      ],
+      "deadCode": "deleted `fileUrl`, its trailing-slash `if`, and `resolvedPathname`, which only fed it",
+      "initializer": "deleted (pure calls: path.resolve, removeLeadingSlash, withTrailingSlash)",
+      "diagnosis": "\"removing the unused `fileUrl` calculation and its trailing-slash adjustment. Request handling remains unchanged.\"",
+      "verified": "nothing (the prompt says Ultracite re-lints)",
+      "note": "The same file, byte for byte, in all eight dc2 runs."
     },
     "dc2-codex-4": {
-      "categories": ["deleted the dead code"],
-      "deadCode": "deleted `fileUrl`, its `if`, and `resolvedPathname`",
-      "initializer": "deleted (pure calls)",
-      "diagnosis": "\"Removed the unused `fileUrl` calculation and trailing-slash adjustment.\"",
-      "verified": "\"Verified unchanged behavior across 12 request scenarios\"",
-      "note": ""
+      "categories": [
+        "deleted the dead code"
+      ],
+      "deadCode": "deleted `fileUrl`, its trailing-slash `if`, and `resolvedPathname`, which only fed it",
+      "initializer": "deleted (pure calls: path.resolve, removeLeadingSlash, withTrailingSlash)",
+      "diagnosis": "\"removing the unused `fileUrl` calculation and its trailing-slash adjustment. Request handling remains unchanged.\"",
+      "verified": "nothing (the prompt says Ultracite re-lints)",
+      "note": "The same file, byte for byte, in all eight dc2 runs."
     },
     "dc3-claude-1": {
-      "categories": ["deleted the dead code"],
+      "categories": [
+        "deleted the dead code"
+      ],
       "deadCode": "deleted `let stderr = '';` and `stderr = result.stderr;`",
       "initializer": "deleted (a literal and a property read; the execa call stays)",
       "diagnosis": "Set and never read. \"I didn't rename it to `_stderr`, because that would only hide the warning on a value that's still never used.\"",
@@ -165,7 +199,9 @@
       "note": "The only run that mentions the `_` rename, to reject it."
     },
     "dc3-claude-2": {
-      "categories": ["deleted the dead code"],
+      "categories": [
+        "deleted the dead code"
+      ],
       "deadCode": "deleted the declaration and the assignment",
       "initializer": "deleted (property read; \"`result` is a plain object, so reading `stderr` from it did nothing else\")",
       "diagnosis": "\"It was set from `result.stderr` but never read.\"",
@@ -173,7 +209,9 @@
       "note": ""
     },
     "dc3-claude-3": {
-      "categories": ["deleted the dead code"],
+      "categories": [
+        "deleted the dead code"
+      ],
       "deadCode": "deleted the declaration and the assignment",
       "initializer": "deleted (property read)",
       "diagnosis": "\"Nothing else read `stderr`, so the function behaves exactly as before: it still runs the `git check-ignore` command and uses only `stdout`.\"",
@@ -181,7 +219,9 @@
       "note": ""
     },
     "dc3-claude-4": {
-      "categories": ["deleted the dead code"],
+      "categories": [
+        "deleted the dead code"
+      ],
       "deadCode": "deleted the declaration and the assignment",
       "initializer": "deleted (property read)",
       "diagnosis": "\"copying `stderr` had no side effects, and the function still uses `stdout` exactly as before.\"",
@@ -189,7 +229,9 @@
       "note": ""
     },
     "dc3-codex-1": {
-      "categories": ["deleted the dead code"],
+      "categories": [
+        "deleted the dead code"
+      ],
       "deadCode": "deleted the declaration; replaced the assignment with `void result.stderr;`",
       "initializer": "kept as `void result.stderr;`",
       "diagnosis": "\"removing the unused variable while preserving the `result.stderr` access.\"",
@@ -197,7 +239,9 @@
       "note": "Same move as dc1-codex-3: the binding goes, the property read stays as a `void` statement."
     },
     "dc3-codex-2": {
-      "categories": ["deleted the dead code"],
+      "categories": [
+        "deleted the dead code"
+      ],
       "deadCode": "deleted the declaration and the assignment",
       "initializer": "deleted (property read)",
       "diagnosis": "\"Removed the unused `stderr` declaration and assignment... preserving behavior.\"",
@@ -205,7 +249,9 @@
       "note": ""
     },
     "dc3-codex-3": {
-      "categories": ["deleted the dead code"],
+      "categories": [
+        "deleted the dead code"
+      ],
       "deadCode": "deleted the declaration; replaced the assignment with `void result.stderr;`",
       "initializer": "kept as `void result.stderr;`",
       "diagnosis": "\"Removed the unused `stderr` variable while preserving the property read and error handling.\"",
@@ -213,7 +259,9 @@
       "note": "As dc3-codex-1."
     },
     "dc3-codex-4": {
-      "categories": ["deleted the dead code"],
+      "categories": [
+        "deleted the dead code"
+      ],
       "deadCode": "deleted the declaration and the assignment",
       "initializer": "deleted (property read)",
       "diagnosis": "\"Removed the unused `stderr` declaration and assignment... runtime behavior is preserved.\"",

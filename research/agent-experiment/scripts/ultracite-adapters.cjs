@@ -509,32 +509,23 @@ function stripOxlintNotice(stdout) {
 }
 
 // linters.ts (v2): the plugins the js-plugins preset bridges, by the name their rules carry.
+// The CLI looked up SonarJS's rules too until v7. No run is given that plugin's reports, so it
+// is left out here whatever the revision.
 // Ultracite loads them from the project being linted; the run directory has no node_modules, so
 // here they come from this repo's, which is where the harness's Oxlint loads them from too.
 const JS_PLUGIN_PACKAGES = new Map([
   ["github", "eslint-plugin-github"],
   ["react-doctor", "oxlint-plugin-react-doctor"],
-  ["sonarjs", "eslint-plugin-sonarjs"],
 ]);
 // linters.ts (v4, f23eb8e8): the jsdoc and tsdoc JS plugins too, in the CLI's order.
 const JS_PLUGIN_PACKAGES_V4 = new Map([
   ["github", "eslint-plugin-github"],
   ["jsdoc-js", "eslint-plugin-jsdoc"],
   ["react-doctor", "oxlint-plugin-react-doctor"],
-  ["sonarjs", "eslint-plugin-sonarjs"],
   ["tsdoc", "eslint-plugin-tsdoc"],
 ]);
-// linters.ts (v7, a3344cf4): SonarJS's rules never reach an agent, so their help isn't looked up.
-const JS_PLUGIN_PACKAGES_V7 = new Map([
-  ["github", "eslint-plugin-github"],
-  ["jsdoc-js", "eslint-plugin-jsdoc"],
-  ["react-doctor", "oxlint-plugin-react-doctor"],
-  ["tsdoc", "eslint-plugin-tsdoc"],
-]);
-const jsPluginPackageMap = () => {
-  if (isV7()) return JS_PLUGIN_PACKAGES_V7;
-  return atLeastV4() ? JS_PLUGIN_PACKAGES_V4 : JS_PLUGIN_PACKAGES;
-};
+const jsPluginPackageMap = () =>
+  atLeastV4() ? JS_PLUGIN_PACKAGES_V4 : JS_PLUGIN_PACKAGES;
 /** The JS plugins this revision looks rule help up for, as [rule prefix, package] pairs. */
 const jsPluginPackages = () => [...jsPluginPackageMap()];
 const jsPlugins = new Map();

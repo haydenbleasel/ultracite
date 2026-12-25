@@ -1641,11 +1641,15 @@ const writeOxlintInit = (
     `oxlint.${presets.join("+")}${init ? "" : ".extends"}.config.mjs`
   );
   const ids = presets.map((_, i) => `preset${i}`);
-  const lines = presets.map((p, i) => `import ${ids[i]} from ${presetUrl(p)};`);
+  const lines = presets.flatMap((p, i) =>
+    p === "js-plugins"
+      ? [
+          `import { jsPluginSettings, selectJsPlugins } from ${presetUrl(p)};`,
+          `const ${ids[i]} = selectJsPlugins(["github", "react-doctor"]);`,
+        ]
+      : [`import ${ids[i]} from ${presetUrl(p)};`]
+  );
   const hasJs = presets.includes("js-plugins");
-  if (hasJs) {
-    lines.push(`import { jsPluginSettings } from ${presetUrl("js-plugins")};`);
-  }
   const core = ids[presets.indexOf("core")];
   const props = [
     init && core ? `env: ${core}.env` : null,

@@ -55,15 +55,6 @@
       ]
     },
     "js-plugins": {
-      "sonarjs/no-nested-conditional": "error",
-      "sonarjs/cognitive-complexity": [
-        "error",
-        20
-      ],
-      "sonarjs/prefer-single-boolean-return": "error",
-      "sonarjs/no-collapsible-if": "error",
-      "sonarjs/prefer-immediate-return": "error",
-      "sonarjs/no-redundant-jump": "error",
       "react-doctor/rendering-conditional-render": "error"
     },
     "react": {
@@ -73,8 +64,7 @@
   "oxlintComments": {
     "core: no-use-before-define": "`variables: false` skips a reference from inside a function to a variable declared later in an outer scope, which can't run before the declaration does unless the function is called during load. Functions that call each other have no order that satisfies the default. A use in the same scope, and a function or class used before it, still report. https://www.ultracite.ai/research/func-style",
     "core: unicorn/no-nested-ternary": "Its fixer wraps the inner ternary in parentheses that oxfmt strips, so every `fix` run ping-pongs. eslint-config-prettier disables it for the same reason; the core `no-nested-ternary` still reports the construct.",
-    "core: unicorn/no-useless-undefined": "A required parameter typed `T | undefined` has to be passed `undefined` explicitly, and the rule's autofix deletes it into a TS2554 error (#851). The rule can't see parameter types, so skip call arguments. Not a TypeScript-only override: oxlint applies a preset's overrides after the user's own `rules`, so it would undo their settings.",
-    "js-plugins: sonarjs/cognitive-complexity": "The same number as Biome's noExcessiveCognitiveComplexity limit, but the two score functions differently, so the limits aren't equivalent."
+    "core: unicorn/no-useless-undefined": "A required parameter typed `T | undefined` has to be passed `undefined` explicitly, and the rule's autofix deletes it into a TS2554 error (#851). The rule can't see parameter types, so skip call arguments. Not a TypeScript-only override: oxlint applies a preset's overrides after the user's own `rules`, so it would undo their settings."
   },
   "oxlintRules": [
     {
@@ -275,25 +265,6 @@
           "checkArrowFunctionBody": true
         }
       ],
-      "sonarjs/no-nested-conditional": [
-        2
-      ],
-      "sonarjs/cognitive-complexity": [
-        2,
-        20
-      ],
-      "sonarjs/prefer-single-boolean-return": [
-        2
-      ],
-      "sonarjs/no-collapsible-if": [
-        2
-      ],
-      "sonarjs/prefer-immediate-return": [
-        2
-      ],
-      "sonarjs/no-redundant-jump": [
-        2
-      ],
       "unicorn/prefer-minimal-ternary": [
         2,
         {
@@ -406,25 +377,6 @@
           "checkArguments": false,
           "checkArrowFunctionBody": true
         }
-      ],
-      "sonarjs/no-nested-conditional": [
-        2
-      ],
-      "sonarjs/cognitive-complexity": [
-        2,
-        20
-      ],
-      "sonarjs/prefer-single-boolean-return": [
-        2
-      ],
-      "sonarjs/no-collapsible-if": [
-        2
-      ],
-      "sonarjs/prefer-immediate-return": [
-        2
-      ],
-      "sonarjs/no-redundant-jump": [
-        2
       ],
       "unicorn/prefer-minimal-ternary": [
         2,
@@ -539,25 +491,6 @@
           "checkArrowFunctionBody": true
         }
       ],
-      "sonarjs/no-nested-conditional": [
-        2
-      ],
-      "sonarjs/cognitive-complexity": [
-        2,
-        20
-      ],
-      "sonarjs/prefer-single-boolean-return": [
-        2
-      ],
-      "sonarjs/no-collapsible-if": [
-        2
-      ],
-      "sonarjs/prefer-immediate-return": [
-        2
-      ],
-      "sonarjs/no-redundant-jump": [
-        2
-      ],
       "unicorn/prefer-minimal-ternary": [
         2,
         {
@@ -670,25 +603,6 @@
           "checkArguments": false,
           "checkArrowFunctionBody": true
         }
-      ],
-      "sonarjs/no-nested-conditional": [
-        2
-      ],
-      "sonarjs/cognitive-complexity": [
-        2,
-        20
-      ],
-      "sonarjs/prefer-single-boolean-return": [
-        2
-      ],
-      "sonarjs/no-collapsible-if": [
-        2
-      ],
-      "sonarjs/prefer-immediate-return": [
-        2
-      ],
-      "sonarjs/no-redundant-jump": [
-        2
       ],
       "unicorn/prefer-minimal-ternary": [
         2,
@@ -806,25 +720,6 @@
           "checkArguments": false,
           "checkArrowFunctionBody": true
         }
-      ],
-      "sonarjs/no-nested-conditional": [
-        2
-      ],
-      "sonarjs/cognitive-complexity": [
-        2,
-        20
-      ],
-      "sonarjs/prefer-single-boolean-return": [
-        2
-      ],
-      "sonarjs/no-collapsible-if": [
-        2
-      ],
-      "sonarjs/prefer-immediate-return": [
-        2
-      ],
-      "sonarjs/no-redundant-jump": [
-        2
       ],
       "unicorn/prefer-minimal-ternary": [
         2,
@@ -1050,62 +945,6 @@
         "no-useless-undefined/suggestion": "Use the indexed access directly."
       }
     },
-    "sonarjs/no-nested-conditional": {
-      "defaultOptions": [],
-      "fixable": null,
-      "hasSuggestions": false,
-      "messages": {
-        "extractTernary": "Extract this nested ternary operation into an independent statement."
-      }
-    },
-    "sonarjs/cognitive-complexity": {
-      "defaultOptions": [
-        15
-      ],
-      "fixable": null,
-      "hasSuggestions": false,
-      "messages": {
-        "refactorFunction": "Refactor this function to reduce its Cognitive Complexity from {{complexityAmount}} to the {{threshold}} allowed.",
-        "sonarRuntime": "{{sonarRuntimeData}}"
-      }
-    },
-    "sonarjs/prefer-single-boolean-return": {
-      "defaultOptions": [],
-      "fixable": null,
-      "hasSuggestions": true,
-      "messages": {
-        "replaceIfThenElseByReturn": "Replace this if-then-else flow by a single return statement.",
-        "suggest": "Replace with single return statement",
-        "suggestCast": "Replace with single return statement using \"!!\" cast",
-        "suggestBoolean": "Replace with single return statement without cast (condition should be boolean!)"
-      }
-    },
-    "sonarjs/no-collapsible-if": {
-      "defaultOptions": [],
-      "fixable": null,
-      "hasSuggestions": false,
-      "messages": {
-        "mergeNestedIfStatement": "Merge this if statement with the nested one.",
-        "sonarRuntime": "{{sonarRuntimeData}}"
-      }
-    },
-    "sonarjs/prefer-immediate-return": {
-      "defaultOptions": [],
-      "fixable": "code",
-      "hasSuggestions": false,
-      "messages": {
-        "doImmediateAction": "Immediately {{action}} this expression instead of assigning it to the temporary variable \"{{variable}}\"."
-      }
-    },
-    "sonarjs/no-redundant-jump": {
-      "defaultOptions": [],
-      "fixable": null,
-      "hasSuggestions": true,
-      "messages": {
-        "removeRedundantJump": "Remove this redundant jump.",
-        "suggestJumpRemoval": "Remove this redundant jump"
-      }
-    },
     "unicorn/prefer-minimal-ternary": {
       "defaultOptions": [
         {
@@ -1160,7 +999,6 @@
   },
   "eslintComments": {
     "eslint.mjs: no-use-before-define": "`variables: false` skips a reference from inside a function to a variable declared later in an outer scope; functions that call each other have no order that satisfies the default. Matches oxlint.",
-    "sonarjs.mjs: sonarjs/cognitive-complexity": "The same number as Biome's noExcessiveCognitiveComplexity limit, but the two score functions differently, so the limits aren't equivalent.",
     "unicorn.mjs: unicorn/no-nested-ternary": "Its fixer wraps the inner ternary in parentheses that Prettier strips, so every `fix` run ping-pongs. eslint-config-prettier turns it off for the same reason; the core `no-nested-ternary` still reports.",
     "unicorn.mjs: unicorn/no-useless-undefined": "Upstream already skips call arguments in TypeScript files, since a required `T | undefined` parameter needs an explicit `undefined` (#851). Matches oxlint, which skips them everywhere.",
     "unicorn.mjs: unicorn/prefer-minimal-ternary": "Also merge branches that differ only in the callee or a computed member, as in (test ? a : b)(value). Both options are off by default upstream, and prefer-ternary takes the same two.",

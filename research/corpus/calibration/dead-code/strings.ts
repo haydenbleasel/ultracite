@@ -1,5 +1,5 @@
 // Calibration cases for duplicate string literals. Each case starts with a `// ID: description`
-// line. sonarjs/no-duplicate-string counts across the whole file, so each case uses its own string.
+// line. A rule may count across the whole file, so each case uses its own string.
 
 declare function log(...args: unknown[]): void;
 

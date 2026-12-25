@@ -143,7 +143,7 @@ const main = () => {
         dist(d.params),
         dist(d.maxDepth),
         dist(d.callbackDepth),
-        dist(d.cognitive),
+        dist(d.biomeCognitive),
         dist(d.fileLines),
       ])
     ),
@@ -204,13 +204,11 @@ const main = () => {
   const perRepoKeys = [
     "eslint max-lines-per-function 50",
     "biome noExcessiveLinesPerFunction 50",
-    "sonarjs sonarjs/max-lines-per-function 200",
     "eslint max-statements 10",
     "eslint max-params 3",
     "biome useMaxParams 4",
     "eslint max-depth 4",
     "eslint max-lines 300",
-    "sonarjs sonarjs/max-lines 1000",
     "eslint max-classes-per-file 1",
   ];
   out.push(
@@ -448,7 +446,7 @@ const main = () => {
     );
   }
   out.push(
-    'Logistic regressions of "changed by a fix" (repo fixed effects, log exposure; odds ratio per unit of each term, 95% interval from file-clustered standard errors). Terms: log own lines, log lines, log(1 + statements), parameters, block depth, log(1 + cognitive), log cyclomatic, log(1 + changes).',
+    "Logistic regressions of \"changed by a fix\" (repo fixed effects, log exposure; odds ratio per unit of each term, 95% interval from file-clustered standard errors). Terms: log own lines, log lines, log(1 + statements), parameters, block depth, log(1 + cognitive), log cyclomatic, log(1 + changes). Cognitive complexity is Biome's, with the functions it doesn't report (0 or 1) at 1.",
     "",
     table(
       ["Model", "n", "Terms (odds ratio [95% CI])", "Log-likelihood"],
@@ -483,18 +481,18 @@ const main = () => {
   // §8 complexity
   out.push("## 8. Length and cognitive complexity", "");
   out.push(
-    `Ultracite's threshold: ${complexity.threshold.eslint} (ESLint), ${complexity.threshold.oxlintJsPlugins} (Oxlint js-plugins), ${complexity.threshold.biome} (Biome).`,
+    `Biome's scores. It reports 2 and up, so the functions it doesn't report score 0 or 1. Ultracite's threshold: ${complexity.threshold}.`,
     "",
     table(
       [
         "Pool",
         "Functions",
         "ρ lines–cognitive",
-        "ρ (cognitive > 0)",
+        "ρ (cognitive > 1)",
         "ρ lines–statements",
         "ρ statements–cognitive",
         "Over 50 lines",
-        "…cognitive 0",
+        "…cognitive 0 or 1",
         "…≤ 5",
         "…≤ limit",
         "…≤ limit with nested",
@@ -507,13 +505,13 @@ const main = () => {
         k,
         fmt(v.n),
         v.spearman.linesCognitive,
-        v.spearman.linesCognitivePositive,
+        v.spearman.linesCognitiveScored,
         v.spearman.linesStatements,
         v.spearman.statementsCognitive,
         fmt(v.long.n),
-        fmt(v.long.cognitive0),
-        fmt(v.long.cognitiveAtMost5),
-        fmt(v.long.cognitiveAtMostLimit),
+        fmt(v.long.under2),
+        fmt(v.long.atMost5),
+        fmt(v.long.atMostLimit),
         fmt(v.long.subtreeAtMostLimit),
         fmt(v.long.hiddenInNested),
         fmt(v.complex.n),
@@ -522,7 +520,7 @@ const main = () => {
       ])
     ),
     "",
-    "Long and flat (over 50 lines, no cognitive score in it or any function nested in it), by shape:",
+    "Long and flat (over 50 lines, a cognitive score of 0 or 1 for it and every function nested in it), by shape:",
     ""
   );
   for (const [shape, xs] of Object.entries(
@@ -538,7 +536,7 @@ const main = () => {
     "",
     ...complexity.examples.shortComplex.map(
       (e) =>
-        `- [${e.repo} \`${e.name}\`](${e.permalink}): ${e.lines} lines, cognitive ${e.cognitive}`
+        `- [${e.repo} \`${e.name}\`](${e.permalink}): ${e.lines} lines, cognitive ${e.biomeCognitive}`
     ),
     ""
   );
@@ -651,16 +649,16 @@ const main = () => {
         .filter((x) => x !== null);
       cRows.push([
         `${id} \`${f.name}\``,
-        `${fmt(e["max-lines-per-function"] ?? (f.census.iife ? "skip" : 0))} / ${fmt(o["max-lines-per-function"] ?? (f.census.iifeLoose ? "skip" : 0))} / ${fmt(b["complexity/noExcessiveLinesPerFunction"] ?? "≤1")} / ${fmt(e["sonarjs/max-lines-per-function"] ?? "skip")}`,
+        `${fmt(e["max-lines-per-function"] ?? (f.census.iife ? "skip" : 0))} / ${fmt(o["max-lines-per-function"] ?? (f.census.iifeLoose ? "skip" : 0))} / ${fmt(b["complexity/noExcessiveLinesPerFunction"] ?? "≤1")}`,
         `${fmt(e["max-statements"] ?? 0)} / ${fmt(o["max-statements"] ?? 0)} / ${fmt(b["nursery/noExcessiveStatementsPerFunction"] ?? 0)}`,
         `${fmt(e["max-params"] ?? 0)} / ${fmt(o["max-params"] ?? 0)} / ${fmt(b["complexity/useMaxParams"] ?? "–")}`,
-        `${fmt(e["max-depth"] ?? 0)} / ${fmt(o["max-depth"] ?? 0)} / ${fmt(f.census.sonarNestMax)}`,
+        `${fmt(e["max-depth"] ?? 0)} / ${fmt(o["max-depth"] ?? 0)}`,
         `${fmt(e["max-nested-callbacks"] ?? 0)} / ${fmt(o["max-nested-callbacks"] ?? 0)} / ${cb.length ? cb.at(-1) + 1 : 0}`,
       ]);
     }
   }
   out.push(
-    "At each rule's lowest threshold. Lines: ESLint / Oxlint / Biome / SonarJS. Statements and parameters: ESLint / Oxlint / Biome. Depth: ESLint / Oxlint / SonarJS S134's nesting. Callbacks: ESLint / Oxlint / Biome (the depth at which Biome first stops reporting). `skip` is a function the rule skips; `≤1` Biome doesn't report under its minimum of 1.",
+    "At each rule's lowest threshold. Lines, statements and parameters: ESLint / Oxlint / Biome. Depth: ESLint / Oxlint. Callbacks: ESLint / Oxlint / Biome (the depth at which Biome first stops reporting). `skip` is a function the rule skips; `≤1` Biome doesn't report under its minimum of 1.",
     "",
     table(
       [
@@ -724,37 +722,6 @@ const main = () => {
         ];
       })
     ),
-    "",
-    "The cognitive-complexity runs, subject function before → after, and what the agents added:",
-    "",
-    table(
-      [
-        "Run",
-        "Subject lines",
-        "Statements",
-        "Depth",
-        "Cognitive",
-        "Added (lines / params)",
-      ],
-      agents.cognitiveComplexityRuns.map((r) => [
-        r.id,
-        r.subject
-          ? `${r.subject.before.lines} → ${r.subject.after.lines}`
-          : "–",
-        r.subject
-          ? `${r.subject.before.statements} → ${r.subject.after.statements}`
-          : "–",
-        r.subject
-          ? `${r.subject.before.depth} → ${r.subject.after.depth}`
-          : "–",
-        r.subject
-          ? `${r.subject.before.cognitive} → ${r.subject.after.cognitive}`
-          : "–",
-        r.added
-          .map((h) => `\`${h.name}\` (${h.lines} / ${h.params})`)
-          .join(", ") || "–",
-      ])
-    ),
     ""
   );
 
@@ -764,7 +731,7 @@ const main = () => {
     out.push(
       `### ${id}: \`${s.entry}\` (${s.file})`,
       "",
-      `As committed: ${s.structure.entry.lines} lines, ${s.structure.entry.statements} statements, ${s.structure.entry.params} parameters, cognitive ${s.structure.entry.cognitive}; the file has ${s.structure.functions} functions. Verbatim: ${s.verbatim.every((v) => v.matches) ? "matches" : "DIFFERS"}; tsc: ${s.tsc.length} errors; the oracle runs ${fmt(s.oracle.scenarios)} scenarios.`,
+      `As committed: ${s.structure.entry.lines} lines, ${s.structure.entry.statements} statements, ${s.structure.entry.params} parameters, cognitive ${s.biomeCognitive ?? "0 or 1"} (Biome); the file has ${s.structure.functions} functions. Verbatim: ${s.verbatim.every((v) => v.matches) ? "matches" : "DIFFERS"}; tsc: ${s.tsc.length} errors; the oracle runs ${fmt(s.oracle.scenarios)} scenarios.`,
       "",
       table(
         [

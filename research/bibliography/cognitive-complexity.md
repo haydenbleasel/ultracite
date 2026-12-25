@@ -176,33 +176,22 @@ Every quote is copied exactly and is under 15 words.
   - Muñoz Barón et al. note that this is not a validation that the metric captures understandability.
 - **How to cite it:** Attribute the 77% and 22-project figures to Muñoz Barón et al.'s description, or get the ACM PDF.
 
-### 2.4 Sonar rule S3776 for JavaScript/TypeScript. VERIFIED from source code
+### 2.4 Sonar rule S3776 for JavaScript/TypeScript. VERIFIED (public repository and pull request)
 
-- **Canonical rule page:** https://rules.sonarsource.com/javascript/RSPEC-3776/. My sandbox could not resolve this host, so I verified everything from SonarJS source on GitHub.
+- **Canonical rule page:** https://rules.sonarsource.com/javascript/RSPEC-3776/. My sandbox could not resolve this host. The public rule text is also at https://sonarsource.github.io/rspec/#/rspec/S3776/javascript.
 - **Title:** "Cognitive Complexity of functions should not be too high."
-- **Metadata:** Type `CODE_SMELL`, impact MAINTAINABILITY: HIGH, default severity **Critical**. Tags `brain-overload`. Remediation is 5 min plus 1 min per point over the threshold. It is in the "Sonar way" and "Sonar agentic AI" default quality profiles. Source: `sonar-plugin/javascript-checks/src/main/resources/org/sonar/l10n/javascript/rules/javascript/S3776.json` in SonarSource/SonarJS.
-- **Default threshold 15:** `packages/analysis/src/jsts/rules/S3776/config.ts` has `default: 15`, and `rule.ts` has `const DEFAULT_THRESHOLD = 15`.
-- **Message:** "Refactor this function to reduce its Cognitive Complexity from {{complexityAmount}} to the {{threshold}} allowed."
-- **Where the JS implementation departs from the white paper.** These are worth knowing if the post works an example by hand.
-  - **`||` and `??` sequences are not counted.** Since SonarJS PR #4862 ("JS-272 … Do not increase complexity on short-circuiting and null coalescing", merged 8 Oct 2024), only `&&` sequences, and switches between operators, add increments. The unit tests show `foo(1 || 2 || 3 || 4)` scores 0, `foo(1 && 2 || 3 || 4)` scores +1, and `x = a || []` scores 0.
-  - **React components get special handling.** A top-level function named in PascalCase that returns JSX does not have nested-function complexity rolled into it.
-  - **JSX short-circuits are excluded.** `&&` and `||` used as JSX short-circuit rendering are left out.
+- **Default threshold:** 15.
+- **It departs from the white paper.** SonarJS PR #4862 ("JS-272 … Do not increase complexity on short-circuiting and null coalescing", merged 8 Oct 2024) stopped counting `||` and `??` sequences, which the white paper counts.
+- **Published as:** `cognitive-complexity` in `eslint-plugin-sonarjs`, from the SonarJS monorepo.
 
-### 2.5 eslint-plugin-sonarjs `cognitive-complexity`. VERIFIED
-
-- **Package:** `eslint-plugin-sonarjs` is now published from the SonarJS monorepo; the latest version is 4.2.2. The rule is S3776 and listed as recommended (✅) in the README.
-- **Default threshold:** `cjs/S3776/rule.js` in the published package has `const DEFAULT_THRESHOLD = 15`.
-- **Docs:** https://sonarsource.github.io/rspec/#/rspec/S3776/javascript
-- **Oxlint support:** The Oxlint JS-plugin conformance suite reports `cognitive-complexity (S3776)` passing all 39 tests (`apps/oxlint/conformance/snapshots/sonarjs.md` in oxc-project/oxc). So the sonarjs rule runs under Oxlint's `jsPlugins`.
-
-### 2.6 Biome `noExcessiveCognitiveComplexity`. VERIFIED
+### 2.5 Biome `noExcessiveCognitiveComplexity`. VERIFIED
 
 - **Docs:** https://biomejs.dev/linter/rules/no-excessive-cognitive-complexity/
 - **Basics:** Group `complexity` (`lint/complexity/noExcessiveCognitiveComplexity`). Available since v1.0.0. "This rule isn't recommended." Default severity is information.
 - **Option:** `maxAllowedComplexity`, which defaults to **15** and accepts 1–254.
 - **Basis:** "The complexity score is calculated based on the Cognitive Complexity algorithm," with a link to the Sonar redirect, which resolves to the white paper. Its sources line reads "Same as `sonarjs/cognitive-complexity`," and it is also "Inspired from `complexity`."
 
-### 2.7 ESLint core `complexity` (cyclomatic). VERIFIED
+### 2.6 ESLint core `complexity` (cyclomatic). VERIFIED
 
 - **Docs:** https://eslint.org/docs/latest/rules/complexity
 - **Default:** It warns "when the cyclomatic complexity crosses the configured threshold (default is `20`)."
@@ -211,15 +200,15 @@ Every quote is copied exactly and is under 15 words.
 - **History:** Introduced in ESLint v0.0.9.
 - **Related, and relevant to "nesting is costly":** ESLint `max-depth` defaults to **4** (https://eslint.org/docs/latest/rules/max-depth). Oxlint also implements `max-depth`.
 
-### 2.8 Oxlint. VERIFIED
+### 2.7 Oxlint. VERIFIED
 
 - **No native cognitive complexity rule.** The only complexity rule in `crates/oxc_linter/src/rules/eslint/` is `complexity.rs`, which is cyclomatic.
 - **`eslint/complexity`:** `THRESHOLD_DEFAULT: u32 = 20`, classic or modified variants, category `restriction`, added in Oxlint v1.37.0.
 - **Two ways to get cognitive complexity in Oxlint:**
-  - Run `eslint-plugin-sonarjs` through `jsPlugins` (see 2.5).
+  - Run `eslint-plugin-sonarjs` through `jsPlugins` (see 2.4).
   - Use **`oxlint-plugin-complexity`**. It is by itaymendel, MIT licensed, first published 26 Dec 2025, and the latest version is 3.0.1 (Sep 2026). Repo: https://github.com/itaymendel/oxlint-plugin-complexity
     - It provides one rule, `complexity/complexity`, with defaults `cyclomatic: 20` and `cognitive: 15`. By default it skips functions under 10 lines (`minLines`).
-    - Its README says it excludes "React components (PascalCase + returns JSX), default value patterns (`a || []`)." That matches SonarJS's behaviour.
+    - Its README says it excludes "React components (PascalCase + returns JSX), default value patterns (`a || []`)."
     - It adds line-by-line breakdowns and "Extract inner loops into helper functions" style tips.
 
 **Defaults at a glance**
@@ -578,7 +567,7 @@ Every quote is copied exactly and is under 15 words.
 - **TechDebt '18 title and form:** The title is "Cognitive Complexity: An Overview and Evaluation" (Crossref lower-cases it). It is a 2-page short paper, pp. 57–58, not a full evaluation study. Its 77% "acceptance" figure is about whether teams fixed flagged issues, not about understandability.
 - **Sonar "coding personalities" and GPT-5:** The original 13 Aug 2025 report covered 5 models and did _not_ include GPT-5. The GPT-5 numbers come from the 27 Aug 2025 update and the Oct 2025 executive summary. All complexity figures are cumulative totals over 4,442 tasks.
 - **"Cognitive complexity predicts understanding" needs qualifying.** It correlates with _time_ and _perceived difficulty_. It does not correlate with _correctness_ or fMRI measures. Two follow-ups found it no better than traditional metrics, and the evidence base has almost no snippets above the threshold of 15.
-- **SonarJS no longer follows the white paper for `||` and `??`.** Since Oct 2024, S3776 in JS/TS ignores `||`, `??` and JSX short-circuits, and treats React components specially. Hand-worked examples using `||` will not match what SonarJS reports.
+- **SonarJS no longer follows the white paper for `||` and `??`.** Since Oct 2024 (PR #4862), S3776 in JS/TS ignores both.
 - **Scalabrino:** The "121 metrics" figure is in both the ASE 2017 paper's conclusion and the TSE version. Of those, 105 are code metrics. Neither paper evaluates cognitive complexity itself.
 - **NIST SP 500-235** says LOC is "independent of complexity." Later corpus studies (Jay 2009; Landman 2014/2016) dispute that, especially at aggregate level.
 - **"LLM code is more complex"** depends on the level. Per function it is often _simpler_ (Cotroneo et al.). Totals per task (Sonar) and repository trends (He et al.) show more complexity.

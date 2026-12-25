@@ -57,12 +57,14 @@ const oxlintPresetNames = () =>
     .filter((e) => e.isDirectory())
     .map((e) => e.name)
     .sort();
-const oxlintPreset = async (name) =>
-  (
-    await import(
-      pathToFileURL(join(lib.CLI, "config/oxlint", name, "index.mjs")).href
-    )
-  ).default;
+const oxlintPreset = async (name) => {
+  const preset = await import(
+    pathToFileURL(join(lib.CLI, "config/oxlint", name, "index.mjs")).href
+  );
+  return name === "js-plugins"
+    ? preset.selectJsPlugins(lib.JS_PLUGINS)
+    : preset.default;
+};
 
 const oxlintInventory = async () => {
   const catalogue = oxlintCatalogue();
@@ -163,7 +165,6 @@ const eslintPluginMeta = async () => {
   for (const [prefix, name] of [
     ["jsx-a11y/", "eslint-plugin-jsx-a11y"],
     ["github/", "eslint-plugin-github"],
-    ["sonarjs/", "eslint-plugin-sonarjs"],
     ["react/", "eslint-plugin-react"],
     ["react-doctor/", "eslint-plugin-react-doctor"],
     ["astro/", "eslint-plugin-astro"],

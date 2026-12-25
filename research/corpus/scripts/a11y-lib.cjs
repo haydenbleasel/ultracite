@@ -10,7 +10,6 @@
 //   astro/jsx-a11y/*            ESLint astro preset (eslint-plugin-astro wraps jsx-a11y)
 //   a11y/*                      Biome's a11y group (core preset)
 //   github/a11y-*               ESLint core and Oxlint js-plugins (eslint-plugin-github)
-//   sonarjs table/object rules  ESLint core and Oxlint js-plugins (S5256, S5257, S5260, S5264)
 //   react/button-has-type       ESLint and Oxlint react (Biome files the same check under a11y);
 //                               svelte/button-has-type in the ESLint svelte preset
 //   react-doctor/*              the rules react-doctor itself files under "Accessibility"
@@ -100,12 +99,6 @@ const checkPinned = () => {
 };
 
 // ── which rules are accessibility rules ────────────────────────────────
-const SONAR_A11Y = new Set([
-  "sonarjs/no-table-as-layout",
-  "sonarjs/object-alt-content",
-  "sonarjs/table-header",
-  "sonarjs/table-header-reference",
-]);
 // Biome files the button-type check under a11y; React and Svelte file it under their own plugins.
 const REACT_A11Y = new Set(["react/button-has-type", "svelte/button-has-type"]);
 
@@ -150,7 +143,7 @@ const isA11yRule = (rawName) => {
   if (/^github\/a11y-/.test(name)) {
     return true;
   }
-  if (SONAR_A11Y.has(name) || REACT_A11Y.has(name)) {
+  if (REACT_A11Y.has(name)) {
     return true;
   }
   if (name.startsWith("react-doctor/")) {
@@ -171,9 +164,6 @@ const familyOf = (rawName) => {
   }
   if (name.startsWith("github/")) {
     return "github";
-  }
-  if (name.startsWith("sonarjs/")) {
-    return "sonarjs";
   }
   if (name.startsWith("react-doctor/")) {
     return "react-doctor";
@@ -338,7 +328,6 @@ const toolVersions = () => ({
     ULTRACITE
   ),
   "eslint-plugin-github": versionOf("eslint-plugin-github", CLI),
-  "eslint-plugin-sonarjs": versionOf("eslint-plugin-sonarjs", CLI),
   "eslint-plugin-astro": versionOf("eslint-plugin-astro", CLI),
   "eslint-plugin-svelte": versionOf("eslint-plugin-svelte", CLI),
   "eslint-plugin-vue": versionOf("eslint-plugin-vue", CLI),
@@ -356,10 +345,12 @@ const toolVersions = () => ({
 // ── Oxlint ─────────────────────────────────────────────────────────────
 // The root config `ultracite init` writes for a React project (packages/cli/src/linters/oxlint.ts):
 // `env: core.env`, `extends` core and react (plus js-plugins, with its jsPlugins and settings
-// re-declared on the root, when selected) and `ignorePatterns: core.ignorePatterns`. With
+// re-declared on the root, when selected) and `ignorePatterns: core.ignorePatterns`. js-plugins is
+// used for its GitHub and React Doctor plugins only (JS_PLUGINS). With
 // `init: false` only `extends` is written, as rule-census.cjs does; use that for copies under out/,
 // which core's ignorePatterns would skip. `extra` adds root keys (the component-mapping experiment
 // adds `settings["jsx-a11y"]`).
+const JS_PLUGINS = ["github", "react-doctor"];
 const writeOxlintRoot = (
   name,
   presets,
@@ -373,10 +364,16 @@ const writeOxlintRoot = (
       pathToFileURL(join(CLI, "config/oxlint", p, "index.mjs")).href
     );
   const ids = presets.map((_, i) => `preset${i}`);
-  const lines = presets.map((p, i) => `import ${ids[i]} from ${url(p)};`);
   const hasJs = presets.includes("js-plugins");
+  const lines = presets.map((p, i) =>
+    p === "js-plugins"
+      ? `import { jsPluginSettings, selectJsPlugins } from ${url(p)};`
+      : `import ${ids[i]} from ${url(p)};`
+  );
   if (hasJs) {
-    lines.push(`import { jsPluginSettings } from ${url("js-plugins")};`);
+    lines.push(
+      `const ${ids[presets.indexOf("js-plugins")]} = selectJsPlugins(${JSON.stringify(JS_PLUGINS)});`
+    );
   }
   const core = ids[presets.indexOf("core")];
   const settings = extra.settings
@@ -759,13 +756,13 @@ module.exports = {
   CONCEPTS,
   EXAMPLES_DIR,
   HERE,
+  JS_PLUGINS,
   ORIGINAL,
   OUT_DIR,
   PINNED,
   REPOS,
   REPO_KIND,
   RESULTS_DIR,
-  SONAR_A11Y,
   TMP_DIR,
   TOPIC,
   ULTRACITE,

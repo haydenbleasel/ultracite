@@ -1,14 +1,15 @@
 // The inventory: every conditional expression in every repo (source and tests apart), the ternary
 // trees they form, where each nested ternary sits, how its tests and branches look, every
 // TypeScript conditional type, every if/else chain and guard chain, and the cognitive complexity
-// of every function. The real ESLint rules run in the same pass (nested-ternaries-lib.cjs
-// `inventory`), with inline config ignored (raw) and, for files with a disable directive, honoured
-// (reported). The census checks that ESLint's no-nested-ternary reports exactly the conditionals
-// the inventory predicts (a conditional whose consequent or alternate is a conditional), that
-// unicorn/no-nested-ternary reports exactly its predicted leaves, and that sonarjs reports exactly
-// the conditionals with an unbroken conditional ancestor.
+// of every function (Biome's, nested-ternaries-lib.cjs `scoreCognitive`). The real ESLint rules run
+// in the same pass as the inventory (`inventory`), with inline config ignored (raw) and, for files
+// with a disable directive, honoured (reported). The census checks that ESLint's no-nested-ternary
+// reports exactly the conditionals the inventory predicts (a conditional whose consequent or
+// alternate is a conditional), and that unicorn/no-nested-ternary reports exactly its predicted
+// leaves.
 //
-// Usage: node --max-old-space-size=12288 research/corpus/scripts/nested-ternaries-census.cjs [--repos a,b]
+// Usage: node --max-old-space-size=12288 research/corpus/scripts/nested-ternaries-census.cjs [--repos a,b] [--scores]
+// --scores replaces only the cognitive complexity in the stored census.json.
 // Writes out/nested-ternaries/census/<repo>.{trees,functions,files,eslint,ifs,indirect}.jsonl and
 // results/nested-ternaries/census.json.
 "use strict";
@@ -48,7 +49,6 @@ const predictions = (inv) => {
   }
   const eslintNNT = [];
   const unicornNNT = [];
-  const sonar = [];
   for (const c of inv.conditionals) {
     const kids = childrenOf.get(c.id) ?? [];
     if (kids.some((k) => k.slot === "consequent" || k.slot === "alternate")) {
@@ -69,14 +69,11 @@ const predictions = (inv) => {
         unicornNNT.push(`${node.line}:${node.column}:deep`);
       }
     }
-    if (c.sonarNested) {
-      sonar.push(`${c.line}:${c.column}`);
-    }
   }
-  return { eslintNNT, sonar, unicornNNT };
+  return { eslintNNT, unicornNNT };
 };
 
-const measureRepo = (name) => {
+const measureRepo = async (name) => {
   const repo = lib.getRepo(name);
   const files = lib.filesOf(name);
   const trees = [];
@@ -86,8 +83,9 @@ const measureRepo = (name) => {
   const ifRows = [];
   const indirect = [];
   const errors = [];
-  const check = { eslintNNT: [0, 0], sonar: [0, 0], unicornNNT: [0, 0] };
+  const check = { eslintNNT: [0, 0], unicornNNT: [0, 0] };
   const mismatches = [];
+  const functionsOf = new Map(); // rel -> { functions }, for the scores
   for (const { rel, test } of files) {
     const text = readFileSync(join(repo.root, rel), "utf8");
     const r = lib.inventory(text, rel);
@@ -106,9 +104,6 @@ const measureRepo = (name) => {
       eslintNNT: r.eslint
         .filter((m) => m.rule === "no-nested-ternary")
         .map((m) => `${m.line}:${m.column}`),
-      sonar: r.eslint
-        .filter((m) => m.rule === "sonarjs/no-nested-conditional")
-        .map((m) => `${m.line}:${m.column}`),
       unicornNNT: r.eslint
         .filter((m) => m.rule === "unicorn/no-nested-ternary")
         .map(
@@ -125,6 +120,7 @@ const measureRepo = (name) => {
         mismatches.push({ actual: a, file: rel, predicted: p, rule: k });
       }
     }
+    functionsOf.set(rel, { functions: r.functions });
     const nestedFns = new Set(r.trees.map((t) => t.fn));
     for (const t of r.trees) {
       const fn = t.fn === null ? null : r.functions[t.fn];
@@ -132,7 +128,6 @@ const measureRepo = (name) => {
         file: rel,
         test,
         ...t,
-        fnCognitive: fn ? fn.cognitive : (r.fileCognitive ?? 0),
         fnLines: fn ? fn.endLine - fn.line + 1 : null,
         fnName: fn ? fn.name : null,
       });
@@ -143,7 +138,6 @@ const measureRepo = (name) => {
       const hasGuard = r.guards.some((g) => g.fn === f.index);
       const ownConds = r.conditionals.filter((c) => c.fn === f.index).length;
       fnRows.push({
-        cognitive: f.cognitive,
         conditionals: ownConds,
         file: rel,
         guardChains: hasGuard,
@@ -167,7 +161,6 @@ const measureRepo = (name) => {
           file: rel,
           line: c.line,
           path: c.path,
-          sonarNested: c.sonarNested,
           test,
           viaFunction: c.viaFunction,
         });
@@ -197,6 +190,16 @@ const measureRepo = (name) => {
     for (const m of reported ?? r.eslint) {
       eslintRows.push({ file: rel, mode: "reported", test, ...m });
     }
+  }
+  // Biome doesn't report a function that scored 0 or 1; one with a conditional of its own scored 1.
+  await lib.scoreCognitive(name, repo.root, functionsOf);
+  const scoreOf = (file, index) =>
+    functionsOf.get(file).functions[index].cognitive;
+  for (const t of trees) {
+    t.fnCognitive = t.fn === null ? null : scoreOf(t.file, t.fn);
+  }
+  for (const f of fnRows) {
+    f.cognitive = scoreOf(f.file, f.index) ?? (f.conditionals > 0 ? 1 : null);
   }
   return {
     check,
@@ -282,7 +285,7 @@ const summarise = ({
       withNestedCognitive: distribution(
         fnRows.filter((f) => f.nestedTernaries > 0).map((f) => f.cognitive)
       ),
-      withNestedOver20: fnRows.filter(
+      withNestedCognitiveOver20: fnRows.filter(
         (f) => f.nestedTernaries > 0 && f.cognitive > 20
       ).length,
       withoutNestedCognitive: distribution(
@@ -310,7 +313,6 @@ const summarise = ({
       ternaryShaped: ifRows.filter((i) => i.ternaryShaped).length,
     },
     indirect: {
-      sonarNested: indirect.filter((i) => i.sonarNested).length,
       total: indirect.length,
       viaFunction: indirect.filter((i) => i.viaFunction).length,
     },
@@ -376,7 +378,7 @@ const summarise = ({
   };
 };
 
-const main = () => {
+const main = async () => {
   const names = lib.selectedRepos(lib.ALL);
   lib.checkPinned(names);
   const previous = lib.readJson(join(lib.RESULTS_DIR, "census.json"), {
@@ -386,11 +388,12 @@ const main = () => {
     generated: new Date().toISOString(),
     note: "See the header of nested-ternaries-census.cjs and nested-ternaries-lib.cjs. A ternary tree is a maximal group of conditional expressions joined through a direct test, consequent or alternate (parentheses aren't nodes; a TypeScript wrapper ends the tree); `nested` counts trees with two or more conditionals. Shapes: chain (all nesting in the alternate), consequent, test, mixed. Positions are the root's parent once TypeScript wrappers are peeled. Rewrite classes: early-return (a return argument or an arrow's concise body), let-if (a variable initializer with an identifier), if-statement (an assignment or expression statement), extraction (anything else). Test shapes: lookup (one discriminant compared with string or number literals), switch (one discriminant, other constants), thresholds (one subject compared with < or >), unrelated. Leaf risks (for eager evaluation): pure, jsx, reads (member reads), effects (calls, new, assignments), await, throws (an IIFE that throws).",
     repos: { ...previous.repos },
+    scoredWith: lib.scoredWith(),
     tools: lib.toolVersions(),
   };
   for (const name of names) {
     const t0 = Date.now();
-    const m = measureRepo(name);
+    const m = await measureRepo(name);
     for (const [k, rows] of Object.entries({
       eslint: m.eslintRows,
       files: m.fileRows,
@@ -466,7 +469,12 @@ const main = () => {
       out.pooled[set][test ? "tests" : "source"] = summarise(rows);
     }
   }
-  lib.writeJson(join(lib.RESULTS_DIR, "census.json"), out);
+  lib.writeJson(
+    join(lib.RESULTS_DIR, "census.json"),
+    lib.flag("scores")
+      ? { ...lib.mergeScores(previous, out), scoredWith: out.scoredWith }
+      : out
+  );
   const p = out.pooled.external.source;
   console.log(
     `external source: ${p.files} files, ${p.lines} lines, ${p.conditionals} conditionals, nested ${p.nested.total} (${p.nestedPer10k}/10k); ${JSON.stringify(p.nested.byRewrite)}`
@@ -476,5 +484,8 @@ const main = () => {
 module.exports = { predictions };
 
 if (require.main === module) {
-  main();
+  main().catch((e) => {
+    console.error(e);
+    process.exitCode = 1;
+  });
 }

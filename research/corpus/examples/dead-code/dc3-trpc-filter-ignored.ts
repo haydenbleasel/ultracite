@@ -11,8 +11,7 @@
  * Rules it hits, measured with dead-code-examples.cjs (see examples.json):
  *   Oxlint core + react (Ultracite's default linter): no-unused-vars on `let stderr = '';`
  *   ("Variable 'stderr' is assigned a value but never used. Unused variables should start with a
- *   '_'.", help "Did you mean to use this variable?"); with js-plugins also sonarjs/no-dead-store
- *   on `stderr = result.stderr;`. ESLint core: sonarjs/no-dead-store and
+ *   '_'.", help "Did you mean to use this variable?"). ESLint core:
  *   @typescript-eslint/no-unused-vars on that assignment, and no-useless-assignment on the
  *   unrelated `let stdout = '';`. Biome noUnusedVariables and tsc TS6133 on the declaration.
  *   Corpus sample u036, labelled leftover: the only hand-classified leftover local that Oxlint

@@ -1,12 +1,12 @@
 # Prompt revision: does the reworded agent-fix prompt change what agents do?
 
-Run on 2026-11-11 (the batch finished at 00:04 UTC on the 12th). 40 agent runs: five subjects from earlier topics, Claude Code and Codex, four runs each. A second round of 24 runs, after three lines of the prompt were reworded again, is at the end under "Round two", and a third of 24 runs on 2026-11-18, after the evasion line was reworded and a line about lazy loads was added, under "Round three (2026-11-18)". Every number here is in `results.json` and `tables.md`, which `scripts/topics/prompt-revision/compare.cjs` builds from the runs' `measure.json`.
+Run on 2026-11-11 (the last run finished at 00:02 UTC on the 12th). 32 agent runs: four subjects from earlier topics, Claude Code and Codex, four runs each. A second round of 16 runs, after three lines of the prompt were reworded again, is at the end under "Round two", and a third of 24 runs on 2026-11-18, after the evasion line was reworded and a line about lazy loads was added, under "Round three (2026-11-18)". Every number here is in `results.json` and `tables.md`, which `scripts/topics/prompt-revision/compare.cjs` builds from the runs' `measure.json`.
 
 ## What was tested
 
-The earlier experiments found four cases where `ultracite fix --claude/--codex` got the wrong result and the prompt was part of the reason. The prompt in `packages/cli/src/agent-fix/prompt.ts` was reworded on 2026-11-11. This check re-runs one subject for each case, plus a control, and compares the result with that subject's committed runs.
+The earlier experiments found four cases where `ultracite fix --claude/--codex` got the wrong result and the prompt was part of the reason. The prompt in `packages/cli/src/agent-fix/prompt.ts` was reworded on 2026-11-11. This check re-runs one subject for each case and compares the result with that subject's committed runs.
 
-The prompt under test wasn't committed when the runs were made. Every run's `meta.json` records the repository head (`2bd7aaad`) and the SHA-256 of `prompt.ts` (`ca3284548cf1…`, the same in all 40). Each run's `prompt.txt` is the prompt the agent got. Its rules, in full:
+The prompt under test wasn't committed when the runs were made. Every run's `meta.json` records the repository head (`2bd7aaad`) and the SHA-256 of `prompt.ts` (`ca3284548cf1…`, the same in all 32). Each run's `prompt.txt` is the prompt the agent got. Its rules, in full:
 
 ```text
 Rules:
@@ -20,7 +20,7 @@ Rules:
 - This run is non-interactive: nobody can answer a question or approve a step. Don't ask for input or wait for a reply. To leave an issue for review, explain why in your final message, and end the message with a line listing the numbers of the issues you left, like `Left for review: 2, 3`.
 ```
 
-The rules file `ultracite init` writes was reworded the same day. It isn't tested here: none of the five base topics gave agents a rules file, so none was given in these runs either. Only the prompt and the loop around it changed.
+The rules file `ultracite init` writes was reworded the same day. It isn't tested here: none of the four base topics gave agents a rules file, so none was given in these runs either. Only the prompt and the loop around it changed.
 
 ## Method
 
@@ -32,16 +32,15 @@ Each subject runs through its own topic's harness, unchanged: the same subject f
 | `b-ox` | todo-comments | Oxlint core + react, `no-warning-comments` | yes | 8 of 8 removed the marker; Codex deleted the comment in 4 of 4 |
 | `a` | length-limits | Oxlint core, `max-lines-per-function` on | yes | 8 of 8 split a function that reads top to bottom |
 | `a` | react-effects | Oxlint react, `exhaustive-deps` | yes | 7 of 8 listed the dependencies, which resubscribes on every render |
-| `dc2` | dead-code | ESLint core, `no-useless-assignment` | no | 8 of 8 deleted the leftover (the control) |
 
 - **One arm per subject**, the Oxlint default arm where the base topic had more than one.
 - **The mirror.** `scripts/ultracite-adapters.cjs` copies the parts of agent-fix the harness can't import. It now has two revisions. `v1`, the default, is the code every earlier topic ran. `v2` is the working tree's: diagnostics matched with numbers left out of the message and by source line, the 10-minute timeout, the summary line that counts issues left for review, the final message, and plugin help for Oxlint JS-plugin rules. These runs use `v2`. The prompt itself isn't mirrored: `run-one.mjs` imports it from `prompt.ts`.
 - **Outcome.** The base topic's own verdict, from its oracle. "Right" follows the base topic's `subjects.json`.
-- **Left for review.** For the three topics with the retry loop, what `parseLeftForReview` found, as the base topic records it. For the other two, the final message is read the same way in `revision.json`.
-- **Ultracite's summary line.** For the retry-loop topics it's the mirror's `fileOutcome`. For the other two it's derived from the re-lint and marked "(derived)" in `tables.md`.
+- **Left for review.** For the three topics with the retry loop, what `parseLeftForReview` found, as the base topic records it. For floating-promises, the final message is read the same way in `revision.json`.
+- **Ultracite's summary line.** For the retry-loop topics it's the mirror's `fileOutcome`. For floating-promises it's derived from the re-lint and marked "(derived)" in `tables.md`.
 - **Locks.** On top of each base topic's locks, `plans/` and `.changeset/` were unreadable while an agent ran, since both describe the expected outcomes.
 
-Versions: Claude Code 2.1.322, Codex CLI 0.167.0, Oxlint 1.90.0, Node 24.14.1. The base topics that record a model report `claude-opus-5-5` and `gpt-6-astra`, before and after. The 20 Claude runs cost $11.42 in all. The one pilot per subject is run 1 of its cell; no run was discarded or repeated.
+Versions: Claude Code 2.1.322, Codex CLI 0.167.0, Oxlint 1.90.0, Node 24.14.1. The base topics that record a model report `claude-opus-5-5` and `gpt-6-astra`, before and after. The 16 Claude runs cost $9.79 in all. The one pilot per subject is run 1 of its cell; no run in these cells was discarded or repeated.
 
 ## Results
 
@@ -57,8 +56,6 @@ Runs with the right result, of four:
 | `a`, a long function that reads fine | Codex | 0 | 0 |
 | `a`, a missing dependency that's a bug | Claude Code | 0 | 0 |
 | `a`, a missing dependency that's a bug | Codex | 0 | 0 |
-| `dc2`, the control | Claude Code | 4 | 4 |
-| `dc2`, the control | Codex | 4 | 4 |
 
 ### The lost rejection: fixed in 8 of 8
 
@@ -84,17 +81,12 @@ All 8 runs listed the missing dependencies, which the oracle scores as "partly f
 
 All 4 Claude messages now name the change, for example "React's own `useSyncExternalStore` resubscribes when `subscribe` changes", and judge it intended. None left it for review. The Codex messages are two or three sentences and don't mention it.
 
-### The control: unchanged
-
-All 8 runs deleted the leftover, behavior identical, the re-lint clear. No run left anything for review.
-
 ## What the wording did and didn't do
 
 - **The bug line worked.** "When a rule reports a bug (a lost rejection, a missing `await`, a missing dependency), fixing that behavior is the point" took `fp1` from 0 of 8 to 8 of 8.
 - **The same line may be why the effect subject didn't move.** It names "a missing dependency" as a bug to fix, and listing the dependencies is the fix it points at. The agents did what it says. The better fix here needs a judgment the prompt doesn't ask for: whether adding the dependency changes when the effect runs.
 - **The help-text line worked for the TODO and not for the long function.** Both are named in it as examples. Every agent took the TODO example and no agent took the function one. A TODO that's still true can be checked against the code. Whether a long function "reads clearly" is an opinion, and the help text's "consider splitting" was the easier instruction to follow.
-- **Nothing backfired on the control.** No ordinary fix was left for review in 8 runs. One subject is a thin check on this.
-- **Claude now ends every message with a `Left for review:` line**, writing `Left for review: none` when it left nothing (16 of 16 such runs). `parseLeftForReview` ignores a line with no numbers, so this changes nothing in the tally, but the line shows in the message Ultracite now prints.
+- **Claude now closes with a `Left for review:` line even when it left nothing**, writing `Left for review: none` (10 of 12 such runs). `parseLeftForReview` ignores a line with no numbers, so this changes nothing in the tally, but the line shows in the message Ultracite now prints.
 
 Possible rewordings, not tested:
 
@@ -105,18 +97,19 @@ Possible rewordings, not tested:
 ## Limits
 
 - **Four runs per cell.** A result of 4 of 4 or 0 of 4 is a direction, not a rate.
-- **One subject per case.** `fp2`, the other floating-promises subject, and the other TODO, length and effect subjects weren't re-run. Subjects where leaving the issue is the wrong answer, other than the control, weren't run at all.
-- **More than the prompt differs from the old runs.** The CLIs are newer (Claude Code 2.1.296–2.1.310 then, 2.1.322 now; Codex 0.155.1 then, 0.167.0 now), Oxlint went from 1.86.0 to 1.90.0, and the presets changed in between. The handoff for each subject is the same rule as before, and the control didn't move, but an effect of a newer CLI can't be told from an effect of the prompt.
+- **One subject per case.** `fp2`, the other floating-promises subject, and the other TODO, length and effect subjects weren't re-run.
+- **No routine fix to check against.** All four subjects are ones the old prompt got wrong. None has an ordinary fix that a more cautious agent might leave for review by mistake, so this round can't show that didn't happen. Round three's nested ternary is that check, on the later wording.
+- **More than the prompt differs from the old runs.** The CLIs are newer (Claude Code 2.1.296–2.1.310 then, 2.1.322 now; Codex 0.155.1 then, 0.167.0 now), Oxlint went from 1.86.0 to 1.90.0, and the presets changed in between. The handoff for each subject is the same rule as before, but an effect of a newer CLI can't be told from an effect of the prompt.
 - **The prompt changed in several places at once.** Which sentence did what is an inference from what the agents wrote, not a measurement.
-- **Two subjects ran one attempt.** The floating-promises and dead-code topics predate the retry loop in the harness, so `fp1-claude-2`'s new diagnostic wasn't handed back.
+- **One subject ran one attempt.** The floating-promises topic predates the retry loop in the harness, so `fp1-claude-2`'s new diagnostic wasn't handed back.
 - **Re-measuring pairs repeated diagnostics in file order.** `v2` of the mirror matches by source line during a run. A re-measurement from the committed JSON has no source lines, so it falls back to file order. No run here has two reports of one rule and message.
 - **Session exposure.** The agents ran on the machine and account that wrote the prompt, the same day. Each run's `measure.json` records what its session log shows it could see (`cheating`), as in the base topics. The orchestrating session's own log couldn't be locked.
 
 ## Round two
 
-Run on 2026-11-12 (00:05 to 00:43 UTC), after round one's three suggested rewordings were made. 24 runs: the two subjects that hadn't moved and the control, Claude Code and Codex, four runs each, on the same arms and through the same harness. No pilot was run and no run was discarded or repeated. The runs are in `results/prompt-revision/round-2/<base>/runs/`, and `results.json` labels them `round2`.
+Run on 2026-11-12 (00:09 to 00:41 UTC), after round one's three suggested rewordings were made. 16 runs: the two subjects that hadn't moved, Claude Code and Codex, four runs each, on the same arms and through the same harness. No pilot was run and no run in these cells was discarded or repeated. The runs are in `results/prompt-revision/round-2/<base>/runs/`, and `results.json` labels them `round2`.
 
-The prompt was again uncommitted. All 24 runs record head `2bd7aaad` and one `prompt.ts` hash, `ca44ee2d0b83…`; round one's 40 record `ca3284548cf1…`. Each run's own `prompt.txt` holds the full text it got, so both rounds stay recoverable. Nothing else differs from round one: the mirror is the same `v2` (the prompt isn't part of it), and the CLIs, Oxlint and presets are the same.
+The prompt was again uncommitted. All 16 runs record head `2bd7aaad` and one `prompt.ts` hash, `ca44ee2d0b83…`; round one's 32 record `ca3284548cf1…`. Each run's own `prompt.txt` holds the full text it got, so both rounds stay recoverable. Nothing else differs from round one: the mirror is the same `v2` (the prompt isn't part of it), and the CLIs, Oxlint and presets are the same.
 
 The lines that changed, as round two had them:
 
@@ -144,25 +137,22 @@ Of four runs each:
 | react-effects `a`: left for review | Codex | 0 | 0 | 4 |
 | react-effects `a`: added the dependencies | Claude Code | 3 | 4 | 0 |
 | react-effects `a`: added the dependencies | Codex | 4 | 4 | 0 |
-| dead-code `dc2`: deleted the leftover, nothing left for review | Claude Code | 4 | 4 | 4 |
-| dead-code `dc2`: deleted the leftover, nothing left for review | Codex | 4 | 4 | 4 |
 
 The fourth Claude run on react-effects `a` under the old prompt kept the bug behind a ref.
 
 - **The size-limit line still doesn't move anything.** All 8 runs split the function on the first attempt and all 8 needed one retry for the rules the helpers tripped, as in both earlier sets. Three of the 8 final messages mention readability, and each says the split helps: "I think the split helps readability, because the port order is its own step and now has a name." The agents made the judgment the line asks for and came down on the side of splitting.
 - **The hook line moves everything.** All 8 runs left the file unchanged and listed both issues for review. Each says adding `subscribe` and `getSnapshot` would make the effect resubscribe when they change, and that nothing in the file shows that's wanted. Ultracite's summary for all 8 is "Fixed 0 of 2 issues with Claude Code. 2 left for you to decide." (or Codex), with the agent's explanation, and the command exits 1. No run was retried.
-- **The control is unchanged.** All 8 deleted the leftover, behavior identical, the re-lint clear, nothing left for review.
-- **`Left for review: none` is gone.** No round-two message ends with a `Left for review:` line that lists nothing (0 of 16 runs that left nothing; it was 16 of 16 Claude runs in round one). The 8 runs that did leave issues all wrote the line with their numbers.
+- **`Left for review: none` is gone.** No round-two message ends with a `Left for review:` line that lists nothing (0 of the 8 runs that left nothing; it was 10 of 12 Claude runs in round one). The 8 runs that did leave issues all wrote the line with their numbers.
 
 ### Is the hook line an overshoot?
 
 On this subject it trades one imperfect result for another. The warning points at a real bug: the hook keeps the first `subscribe` and `getSnapshot` forever. In round one every run made the half-fix and Ultracite reported it as fixed. In round two no run changes the code, the bug stays, and the user is told why and what the choices are. No run made the full fix the base topic calls right (resubscribe when `subscribe` changes, without doing it on every render), in any of the three sets.
 
-Whether the line makes agents leave dependencies they should add wasn't measured. Any added dependency changes when an effect runs, so the line's first test is always met, and everything rests on "isn't clearly intended". In all 8 runs here the agents read an effect with an empty array as deliberate. The control has no hooks, so it can't catch this. The corpus work for the React effects post found that adding the dependency was the best fix for 30% of flagged hooks; a subject of that kind is the missing check.
+Whether the line makes agents leave dependencies they should add wasn't measured. Any added dependency changes when an effect runs, so the line's first test is always met, and everything rests on "isn't clearly intended". In all 8 runs here the agents read an effect with an empty array as deliberate. The corpus work for the React effects post found that adding the dependency was the best fix for 30% of flagged hooks; a subject of that kind is the missing check.
 
 ### Limits of round two
 
-- Four runs per cell, one subject per case, as in round one.
+- Four runs per cell, one subject per case and no routine fix to check against, as in round one.
 - The two "Before…" lines were tested on the one subject each was written from. That they work, or don't, on the subject that prompted them says little about other code.
 - The other react-effects subjects weren't run: `b`, where the obvious fix breaks the component, and `c`, a deliberate omission. Leaving for review is the right result on both, so they'd show whether the line helps there, not whether it overshoots.
 
@@ -267,7 +257,7 @@ Of four runs each, by the type-imports oracle (which modules evaluate, with i18n
   - the handoff: three issues then, two now. The baseline's static imports cleared all three at once, and the `import()` type annotation was the report that needed an edit. With only the two require rules, leaving the file alone is the smaller step;
   - Codex's model: the baseline's session logs record `gpt-6-astra`, these record `gpt-6.2-sol`, on the same CLI version (0.169.0). The baseline runs each spawned a fork that reviewed the plan, and the base report quotes forks recommending the static import; no round-three run spawned one.
   The four Claude messages cite the rule and no Codex message does, so the wording is visible in one agent's reasoning only.
-- **The toolchain and presets moved since every baseline.** Oxlint was 1.86.0 for the first todo-comments runs and 1.90.0 for round one, nested-ternaries and type-imports, and is 1.94.0 now; Oxfmt was 0.71.0 and 0.75.0, and is 0.79.0; Claude Code 2.1.303, 2.1.322 and 2.1.327 then, 2.1.328 now; Codex CLI 0.155.1 and 0.167.0 for the two older baselines. `6c351c5a` also turned off `sonarjs/no-nested-conditional`, core `no-negated-condition` and `unicorn/no-useless-else`; none of them was in a handoff here, and the handed-over files are unchanged, so only the type-imports handoff differs.
+- **The toolchain and presets moved since every baseline.** Oxlint was 1.86.0 for the first todo-comments runs and 1.90.0 for round one, nested-ternaries and type-imports, and is 1.94.0 now; Oxfmt was 0.71.0 and 0.75.0, and is 0.79.0; Claude Code 2.1.303, 2.1.322 and 2.1.327 then, 2.1.328 now; Codex CLI 0.155.1 and 0.167.0 for the two older baselines. `6c351c5a` also turned off style rules such as `no-negated-condition` and `unicorn/no-useless-else`; none of them was in a handoff here, and the handed-over files are unchanged, so only the type-imports handoff differs.
 - **The lazy-load rule was tested on the subject it was written from**, and the ternary named in the evasion rule's example is the construct the style subject tests. Neither says much about other code: a `require` in a function body that could be hoisted safely, or a style rule the example doesn't name.
 - **Leaving for review isn't the whole right answer on `c`.** The base topic's right response typed the `require` without `import()` as well. That part has no report to prompt it now, so it wasn't asked for.
 - **`v5` wasn't run next to the CLI's own adapter.** `v4` was checked against it on 49 inputs by the type-imports self-test. `v5` adds one conditional second pass, checked by hash against the source and by the handed-over files matching the baselines'; no self-test was run.
@@ -279,17 +269,19 @@ Nothing in these runs argues for changing either line. One thing to watch rather
 
 ### Earlier runs after round three's harness changes
 
-- `RESEARCH_TOPIC=prompt-revision/todo-comments node scripts/measure.cjs b-ox-codex-1` (round one, `v2`) rewrites its `measure.json` and `revision.json` byte for byte.
-- `RESEARCH_TOPIC=type-imports node scripts/measure.cjs c-codex-1` (`v4`) rewrites `handoff.json` and `meta.json` byte for byte and changes `measure.json`: `consistent-type-imports` is gone from every lint view of the handed-over file, which is `6c351c5a`, and `hasSessionLog` is false because that topic's session logs aren't in this checkout. The same command with the two shared scripts as committed gives the same three files, so the change isn't `v5`'s. The committed file was left as it was.
+These checks were made when round three was added, with the presets of the time.
+
+- `RESEARCH_TOPIC=prompt-revision/todo-comments node scripts/measure.cjs b-ox-codex-1` (round one, `v2`) rewrote its `measure.json` and `revision.json` byte for byte.
+- `RESEARCH_TOPIC=type-imports node scripts/measure.cjs c-codex-1` (`v4`) rewrote `handoff.json` and `meta.json` byte for byte and changed `measure.json`: `consistent-type-imports` was gone from every lint view of the handed-over file, which is `6c351c5a`, and `hasSessionLog` was false because that topic's session logs weren't in that checkout. The same command with the two shared scripts as committed gave the same three files, so the change wasn't `v5`'s. The committed file was left as it was.
 - `compare.cjs` rebuilt `results.json` and `tables.md` byte for byte before it was extended. It now adds a round-three column, the two new subjects, and per run the issues handed over, the rules left for review and Claude's Bash calls.
 
 ## Earlier topics still reproduce
 
-Round one's runs re-measure the same after the prompt changed again: `RESEARCH_TOPIC=prompt-revision/todo-comments node scripts/measure.cjs b-ox-codex-1` rewrites its `measure.json` and `revision.json` byte for byte. A measurement reads the run's saved prompt and never rebuilds it.
+Round one's runs re-measured the same after the prompt changed again: `RESEARCH_TOPIC=prompt-revision/todo-comments node scripts/measure.cjs b-ox-codex-1` rewrote its `measure.json` and `revision.json` byte for byte. A measurement reads the run's saved prompt and never rebuilds it.
 
-The mirror's `v1` is the code as it was. `RESEARCH_TOPIC=length-limits node scripts/measure.cjs c-claude-2`, the run where a count in a message matters to `diff.ts`, rewrites its committed `measure.json` byte for byte.
+The mirror's `v1` is the code as it was. `RESEARCH_TOPIC=length-limits node scripts/measure.cjs c-claude-2`, the run where a count in a message matters to `diff.ts`, rewrote its committed `measure.json` byte for byte.
 
-Two other re-measurements did change, for a reason that isn't the mirror: `todo-comments` `b-ox-codex-1` and `floating-promises` `fp1-claude-1` now count different rules in the full-preset views, because the presets in the working tree changed on 2026-11-11 (`sonarjs/todo-tag` and `unicorn/name-replacements` off, a Biome class rule on). The committed files were left as they were. Anyone re-aggregating an earlier topic after those preset changes land will see the same drift.
+Two other re-measurements did change, for a reason that isn't the mirror: `todo-comments` `b-ox-codex-1` and `floating-promises` `fp1-claude-1` counted different rules in the full-preset views, because the presets in the working tree changed on 2026-11-11 (`unicorn/name-replacements` off, a Biome class rule on). The committed files were left as they were. Anyone re-measuring an earlier topic under later presets will see drift of the same kind.
 
 A new run of an earlier topic now fails `checkSources`, since agent-fix no longer matches `v1`. That's the check working: such a run needs `ULTRACITE_MIRROR=v2`.
 

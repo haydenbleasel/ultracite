@@ -6,11 +6,9 @@
 //   unused      the union, per repo, of Oxlint's no-unused-vars (Ultracite's default rule) and
 //               ESLint's @typescript-eslint/no-unused-vars / no-unused-vars (which also reports
 //               `_`-prefixed names), deduplicated by file, line and name
-//   dead-store  the union of sonarjs/no-dead-store (Oxlint js-plugins) and ESLint's
-//               no-useless-assignment, minus sites already in `unused`
+//   dead-store  ESLint's no-useless-assignment, minus sites already in `unused`
 //   clone       the detector's outermost function-level clone classes in source (Type-2, which
-//               includes Type-1; 4 per repo), and the sonarjs/no-identical-functions,
-//               no-duplicated-branches and no-all-duplicated-branches hits (3 per repo)
+//               includes Type-1)
 //   export      every export the unused-export analysis found unreferenced (seeded sample of 25
 //               where a repo has more), and every unreferenced file
 // Each site is annotated with what Oxlint, ESLint, Biome and TypeScript say on its line.
@@ -36,7 +34,7 @@ const { getRepo } = require("./collect-files.cjs");
 const { nameOf } = require("./dead-code-linters.cjs");
 
 const SEED = Number(lib.arg("seed", "20261012"));
-const PER = { clone: 7, "dead-store": 8, export: 25, unused: 12 };
+const PER = { clone: 4, "dead-store": 8, export: 25, unused: 12 };
 const KINDS = ["unused", "dead-store", "clone", "export"];
 
 const rng = (seed) => {
@@ -120,27 +118,18 @@ const populations = (name) => {
     }
   }
   const dead = new Map();
-  for (const d of [
-    ...src.census
-      .filter((h) => h.rule === "sonarjs/no-dead-store")
-      .map((h) => ({ ...h, label: "oxlint sonarjs/no-dead-store" })),
-    ...src.eslint
-      .filter((h) => h.rule === "no-useless-assignment")
-      .map((h) => ({ ...h, label: "eslint no-useless-assignment" })),
-  ]) {
+  for (const d of src.eslint.filter(
+    (h) => h.rule === "no-useless-assignment"
+  )) {
     const k = key(d);
     if (unused.has(k)) {
-      unused.get(k).rules.push(d.label);
-      continue;
-    }
-    if (dead.has(k)) {
-      dead.get(k).rules.push(d.label);
-    } else {
+      unused.get(k).rules.push("eslint no-useless-assignment");
+    } else if (!dead.has(k)) {
       dead.set(k, {
         file: d.file,
         line: d.line,
         name: nameOf(d.message),
-        rules: [d.label],
+        rules: ["eslint no-useless-assignment"],
       });
     }
   }
@@ -167,27 +156,6 @@ const populations = (name) => {
       name: m[0].name,
       origin: "detector (function, Type-2)",
       size: m.length,
-    });
-  }
-  for (const h of src.census.filter((x) =>
-    [
-      "sonarjs/no-identical-functions",
-      "sonarjs/no-duplicated-branches",
-      "sonarjs/no-all-duplicated-branches",
-    ].includes(x.rule)
-  )) {
-    const original = /line (\d+)/.exec(h.message)?.[1];
-    clones.push({
-      file: h.file,
-      line: h.line,
-      members: [
-        ...(original ? [{ file: h.file, line: Number(original) }] : []),
-        { file: h.file, line: h.line },
-      ],
-      message: h.message,
-      name: null,
-      origin: h.rule,
-      size: original ? 2 : 1,
     });
   }
   // exports
@@ -297,23 +265,7 @@ const worksheet = () => {
     const pops = populations(name);
     totals[name] = Object.fromEntries(KINDS.map((k) => [k, pops[k].length]));
     for (const kind of KINDS) {
-      // Clones are stratified: detector classes and the sonarjs rules' hits are drawn separately.
-      const picked = (
-        kind === "clone"
-          ? [
-              ...sample(
-                pops.clone.filter((c) => c.origin.startsWith("detector")),
-                4,
-                random
-              ),
-              ...sample(
-                pops.clone.filter((c) => !c.origin.startsWith("detector")),
-                3,
-                random
-              ),
-            ]
-          : sample(pops[kind], PER[kind], random)
-      ).sort(byPos);
+      const picked = sample(pops[kind], PER[kind], random).sort(byPos);
       for (const s of picked) {
         const id = `${kind[0]}${String(sites.filter((x) => x.kind === kind).length + 1).padStart(3, "0")}`;
         sites.push({
@@ -379,7 +331,7 @@ const writeSheets = (sites) => {
         lines.push("", "```", context(root, s.file, s.line, 12, 14), "```");
       } else if (kind === "clone") {
         lines.push(
-          `Origin: ${s.origin}${s.message ? ` — ${s.message}` : ""}. Members: ${s.size}${s.exact === true ? " (all members token-identical)" : s.exact === false ? " (identifiers or literals differ)" : ""}`
+          `Origin: ${s.origin}. Members: ${s.size}${s.exact === true ? " (all members token-identical)" : s.exact === false ? " (identifiers or literals differ)" : ""}`
         );
         for (const m of (s.members ?? []).slice(0, 4)) {
           const span = m.endLine ? Math.min(40, m.endLine - m.line + 2) : 16;
@@ -418,15 +370,21 @@ const writeSheets = (sites) => {
 // ── second rater ───────────────────────────────────────────────────────
 const PER_KIND = Number(lib.arg("per-kind", "20"));
 const SEED2 = Number(lib.arg("seed2", "7"));
+// Once a second pass is stored, its own ids are the subset; before that, a seeded draw.
 const subset = () => {
   const { sites } = JSON.parse(
     readFileSync(join(lib.RESULTS_DIR, "sample.json"), "utf8")
   );
+  const rated = readJson(
+    join(lib.RESULTS_DIR, "classifications.json")
+  )?.secondRater;
   const random = rng(SEED2);
   const picked = {};
   for (const kind of KINDS) {
     const ids = sites.filter((s) => s.kind === kind).map((s) => s.id);
-    picked[kind] = sample(ids, PER_KIND, random).sort();
+    const stored = ids.filter((id) => rated?.[id]);
+    picked[kind] =
+      stored.length > 0 ? stored : sample(ids, PER_KIND, random).sort();
   }
   return picked;
 };

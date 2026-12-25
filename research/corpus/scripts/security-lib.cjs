@@ -131,161 +131,6 @@ const GITHUB = {
     "HTML string literals and templates that interpolate without escaping",
   ],
 };
-// eslint-plugin-sonarjs: every non-deprecated rule whose description is about security.
-const SONARJS = {
-  "aws-apigateway-public-api": ["cloud", "AWS CDK: API Gateway without auth"],
-  "aws-ec2-rds-dms-public": ["cloud", "AWS CDK: public network access"],
-  "aws-ec2-unencrypted-ebs-volume": ["cloud", "AWS CDK: unencrypted EBS"],
-  "aws-efs-unencrypted": ["cloud", "AWS CDK: unencrypted EFS"],
-  "aws-iam-all-privileges": ["cloud", "AWS CDK: IAM *:* privileges"],
-  "aws-iam-all-resources-accessible": ["cloud", "AWS CDK: IAM all resources"],
-  "aws-iam-privilege-escalation": [
-    "cloud",
-    "AWS CDK: IAM privilege escalation",
-  ],
-  "aws-iam-public-access": ["cloud", "AWS CDK: public resource policies"],
-  "aws-opensearchservice-domain": ["cloud", "AWS CDK: unencrypted OpenSearch"],
-  "aws-rds-unencrypted-databases": ["cloud", "AWS CDK: unencrypted RDS"],
-  "aws-restricted-ip-admin-access": [
-    "cloud",
-    "AWS CDK: admin ports open to 0.0.0.0/0",
-  ],
-  "aws-s3-bucket-granted-access": ["cloud", "AWS CDK: S3 public grants"],
-  "aws-s3-bucket-insecure-http": ["cloud", "AWS CDK: S3 without HTTPS-only"],
-  "aws-s3-bucket-public-access": ["cloud", "AWS CDK: S3 public access"],
-  "aws-s3-bucket-versioning": ["cloud", "AWS CDK: S3 versioning off"],
-  "aws-sagemaker-unencrypted-notebook": [
-    "cloud",
-    "AWS CDK: unencrypted SageMaker",
-  ],
-  "aws-sns-unencrypted-topics": ["cloud", "AWS CDK: unencrypted SNS"],
-  "aws-sqs-unencrypted-queue": ["cloud", "AWS CDK: unencrypted SQS"],
-  "code-eval": [
-    "code-injection",
-    "eval, Function (including a local alias) and node:vm called with a non-literal argument, and dynamic javascript: URLs",
-  ],
-  "content-length": [
-    "http-headers",
-    "body-parser/multer/formidable without size limits",
-  ],
-  "content-security-policy": [
-    "http-headers",
-    "helmet CSP disabled or weakened",
-  ],
-  "cookie-no-httponly": [
-    "cookies",
-    "httpOnly: false passed to cookie-session, express-session, csurf or the cookies package (not Express res.cookie)",
-  ],
-  cors: [
-    "cross-origin",
-    "cors() from the cors package, '*' set in an http.createServer callback, Express handlers reflecting the Origin header",
-  ],
-  csrf: ["cross-origin", "csurf disabled or unsafe methods ignored"],
-  "disabled-auto-escaping": [
-    "xss",
-    "template engines with auto-escaping turned off",
-  ],
-  "disabled-resource-integrity": [
-    "xss",
-    "type-aware: <script> created without an integrity attribute",
-  ],
-  "dompurify-unsafe-config": ["xss", "DOMPurify configs that allow bypass"],
-  "dynamically-constructed-templates": [
-    "injection",
-    "server-side template engines compiling non-literal templates",
-  ],
-  "encryption-secure-mode": ["crypto", "ECB / no-padding cipher modes"],
-  "file-permissions": [
-    "file-system",
-    "x.chmod*/process.umask member calls with world-accessible modes (not named imports)",
-  ],
-  "file-uploads": [
-    "file-system",
-    "formidable/multer without upload restrictions",
-  ],
-  "hardcoded-secret-signatures": [
-    "secrets",
-    "string literals matching known secret formats (keys, tokens)",
-  ],
-  hashing: ["crypto", "MD5/SHA-1 and other weak hashes via crypto"],
-  "insecure-cookie": [
-    "cookies",
-    "secure: false passed to the same cookie libraries as cookie-no-httponly",
-  ],
-  "insecure-jwt-token": ["crypto", "jsonwebtoken with the none algorithm"],
-  "link-with-target-blank": [
-    "tabnabbing",
-    "window.open(url, '_blank') without noopener in the features",
-  ],
-  "no-angular-bypass-sanitization": [
-    "framework",
-    "Angular DomSanitizer bypassSecurityTrust*",
-  ],
-  "no-clear-text-protocols": [
-    "transport",
-    "http://, ftp://, telnet:// URLs (example.com and localhost excluded) and clear-text clients",
-  ],
-  "no-hardcoded-ip": [
-    "secrets",
-    "IP-address literals; loopback, unspecified and documentation addresses are excluded unless written as full-length IPv6",
-  ],
-  "no-hardcoded-passwords": [
-    "secrets",
-    "string literals (entropy ≥ 3 bits/char) under password-like names, and password= in literals",
-  ],
-  "no-hardcoded-secrets": [
-    "secrets",
-    "high-entropy string literals assigned to secret-like names",
-  ],
-  "no-mime-sniff": ["http-headers", "helmet noSniff disabled"],
-  "no-os-command-from-path": [
-    "injection",
-    "child_process commands resolved through PATH",
-  ],
-  "no-referrer-policy": [
-    "http-headers",
-    "helmet referrerPolicy set to an unsafe value",
-  ],
-  "no-session-cookies-on-static-assets": [
-    "cookies",
-    "session middleware before static files",
-  ],
-  "no-weak-cipher": ["crypto", "DES/RC4 and other weak ciphers"],
-  "no-weak-keys": ["crypto", "short RSA/EC keys"],
-  "post-message": [
-    "cross-origin",
-    "type-aware: message listeners without origin checks",
-  ],
-  "production-debug": ["http-headers", "errorhandler / debug features enabled"],
-  "pseudo-random": ["randomness", "every Math.random() call"],
-  "publicly-writable-directories": [
-    "file-system",
-    "/tmp and similar paths in literals",
-  ],
-  "review-blockchain-mnemonic": ["secrets", "hardcoded wallet seed phrases"],
-  "session-regeneration": [
-    "cross-origin",
-    "passport login without session regeneration",
-  ],
-  "slow-regex": ["redos", "regexes vulnerable to catastrophic backtracking"],
-  "sql-queries": [
-    "injection",
-    "SQL built by concatenation or templates and passed to a known driver's query (pg, mysql, mysql2, sequelize, …)",
-  ],
-  "strict-transport-security": [
-    "http-headers",
-    "helmet HSTS disabled or too short",
-  ],
-  "super-linear-regex": ["redos", "regexes with super-linear backtracking"],
-  "unverified-certificate": ["crypto", "rejectUnauthorized: false"],
-  "unverified-hostname": [
-    "crypto",
-    "checkServerIdentity that accepts any host",
-  ],
-  "weak-ssl": ["crypto", "SSLv3/TLS 1.0/1.1"],
-  "x-powered-by": ["http-headers", "Express without disabling x-powered-by"],
-  "xml-parser-xxe": ["injection", "libxmljs parsing with external entities"],
-};
 // Biome: the security group, plus noDocumentCookie (suspicious) and the nursery rules that
 // cover the same sinks.
 const BIOME = {
@@ -346,13 +191,20 @@ const reactDoctorSecurity = async () => {
 const importFile = async (path) =>
   (await import(pathToFileURL(path).href)).default;
 
+// The js-plugins preset is used for two of its plugins only (research/README.md, "Tools").
+const JS_PLUGINS = ["github", "react-doctor"];
+
 const severityOn = (value) => {
   const s = Array.isArray(value) ? value[0] : value;
   return !["off", 0, undefined].includes(s);
 };
 
-const oxlintPreset = async (name) =>
-  importFile(join(CLI, "config/oxlint", name, "index.mjs"));
+const oxlintPreset = async (name) => {
+  const mod = await import(
+    pathToFileURL(join(CLI, "config/oxlint", name, "index.mjs")).href
+  );
+  return name === "js-plugins" ? mod.selectJsPlugins(JS_PLUGINS) : mod.default;
+};
 
 const eslintRules = async (relPath) => {
   const config = await importFile(join(CLI, "config/eslint", relPath));
@@ -413,11 +265,6 @@ const toolVersions = () => ({
   "oxlint-tsgolint": versionOf("oxlint-tsgolint", dirname(oxlintPkgPath)),
   eslint: versionOf("eslint", CLI),
   "@typescript-eslint/parser": versionOf("@typescript-eslint/parser", CLI),
-  "eslint-plugin-sonarjs (ESLint)": versionOf("eslint-plugin-sonarjs", CLI),
-  "eslint-plugin-sonarjs (Oxlint JS plugin)": versionOf(
-    "eslint-plugin-sonarjs",
-    ULTRACITE
-  ),
   "eslint-plugin-react": versionOf("eslint-plugin-react", CLI),
   "eslint-plugin-github": versionOf("eslint-plugin-github", CLI),
   "eslint-plugin-unicorn": versionOf("eslint-plugin-unicorn", CLI),
@@ -453,10 +300,10 @@ module.exports = {
   ESLINT_CORE,
   GITHUB,
   HERE,
+  JS_PLUGINS,
   OUT_DIR,
   REACT,
   RESULTS_DIR,
-  SONARJS,
   TOPIC,
   TYPESCRIPT,
   ULTRACITE,

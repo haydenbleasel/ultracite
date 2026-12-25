@@ -1,6 +1,6 @@
 // Calibration cases with hand-computed expectations. Comments give the Cognitive Complexity
 // whitepaper (G. Ann Campbell, SonarSource, 2017-2023) increments; the analysis compares what
-// eslint-plugin-sonarjs and Biome actually report.
+// Biome actually reports.
 /* eslint-disable */
 declare const log: (x: unknown) => void;
 declare const cond: boolean;
@@ -147,7 +147,7 @@ export function c12_level1() {
   }
 }
 
-// C13. JSX short-circuit: sonarjs ignores `cond && <X/>`.
+// C13. JSX short-circuit: does `cond && <X/>` count?
 export function C13Component({ show, items }: { show: boolean; items: string[] }) {
   return (
     <div>
@@ -184,7 +184,7 @@ export const c16_object = {
 [1, 2].map((x) => (x > 1 ? x : 0)); // top-level callback +1
 
 // C17. Function expression assigned in a nested if inside a function: does the IIFE / inner
-// function get nesting from its parent's control flow? (sonarjs: separate, starts at 0)
+// function get nesting from its parent's control flow? (or is it separate, starting at 0?)
 export function c17_parent() {
   if (cond) { // +1
     if (cond) { // +2

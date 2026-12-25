@@ -107,24 +107,20 @@ export function BeforeInteractiveScript(props: Props): JSX.Element {
         }
 
         return (
-          <script
-            nonce={nonce}
-          >
+          <script nonce={nonce}>
             {`(self.__next_s=self.__next_s||[]).push(${htmlEscapeJsonString(
-                JSON.stringify([0, { ...restProps, id }])
-              )})`}
+              JSON.stringify([0, { ...restProps, id }])
+            )})`}
           </script>
         )
       } else {
   // ── end verbatim (L338-L349, ReactDOM.preload, omitted) ──
   // ── verbatim: packages/next/src/client/script.tsx L350-L360 ──
         return (
-          <script
-            nonce={nonce}
-          >
+          <script nonce={nonce}>
             {`(self.__next_s=self.__next_s||[]).push(${htmlEscapeJsonString(
-                JSON.stringify([src, { ...restProps, id }])
-              )})`}
+              JSON.stringify([src, { ...restProps, id }])
+            )})`}
           </script>
         )
       }

@@ -1,5 +1,6 @@
-// Runs analyze.cjs for every repo in repos.json (in parallel, bounded), then biome-crosscheck.cjs
-// for every repo. Usage: node run-all.cjs [--concurrency 4] [--only name,name]
+// Runs analyze.cjs for every repo in repos.json (in parallel, bounded), then the Oxlint side check,
+// the calibration cases, the examples and the results.
+// Usage: node run-all.cjs [--concurrency 4] [--only name,name]
 "use strict";
 
 const { spawn } = require("node:child_process");
@@ -58,20 +59,12 @@ async function pool(items, fn) {
   const order = [...names].sort((a, b) =>
     a === "next.js" ? -1 : b === "next.js" ? 1 : 0
   );
-  if (!args.includes("--biome-only"))
-    await pool(order, (n) => runScript("analyze.cjs", n));
-  if (!args.includes("--no-biome")) {
-    await pool(names, (n) =>
-      runScript("biome-crosscheck.cjs", n).catch((e) =>
-        console.error(e.message)
-      )
-    );
-    // oxlint parity reuses the config-free mirror that biome-crosscheck creates.
-    await pool(names, (n) =>
-      runScript("oxlint-parity.cjs", n).catch((e) => console.error(e.message))
-    );
-  }
-  // Calibration cases (our own fixtures) through both implementations.
+  await pool(order, (n) => runScript("analyze.cjs", n));
+  // oxlint parity reuses the config-free mirror that analyze.cjs gives Biome.
+  await pool(names, (n) =>
+    runScript("oxlint-parity.cjs", n).catch((e) => console.error(e.message))
+  );
+  // Calibration cases (our own fixtures).
   await runScript(
     "analyze.cjs",
     "--files",
@@ -79,11 +72,9 @@ async function pool(items, fn) {
     join(__dirname, "../calibration"),
     ...CALIBRATION_FILES
   );
-  await runScript("biome-crosscheck.cjs", "calibration");
   await runScript("extract-examples.cjs");
   await runScript("aggregate.cjs");
   await runScript("report-tables.cjs");
-  // biome-crosscheck prints a large summary; aggregate.cjs builds results.json afterwards.
 })().catch((error) => {
   console.error(error);
   process.exitCode = 1;

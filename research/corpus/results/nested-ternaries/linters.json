@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-12T05:26:13.699Z",
-  "note": "See the header of nested-ternaries-linters.cjs. Views: eslint/* from the census pass (Ultracite's options), oxlint/* each rule alone (sonarjs through Oxlint's JS plugins), biome/* each rule alone. unitCounts: trees (or indirect nestings) each view flags in raw mode. perTree: how many reports a flagged tree gets. disagreements: units one view flags and the other doesn't, with the reason from the inventory.",
+  "note": "See the header of nested-ternaries-linters.cjs. Views: eslint/* from the census pass (Ultracite's options), oxlint/* each rule alone, biome/* each rule alone. unitCounts: trees (or indirect nestings) each view flags in raw mode. perTree: how many reports a flagged tree gets. disagreements: units one view flags and the other doesn't, with the reason from the inventory.",
   "repos": {
     "hono": {
       "neutralised": {
@@ -14,8 +14,6 @@
           "raw": {
             "biome/style/noUselessElse": 50,
             "eslint/unicorn/prefer-ternary": 49,
-            "oxlint/sonarjs/no-nested-conditional": 40,
-            "eslint/sonarjs/no-nested-conditional": 40,
             "oxlint/no-nested-ternary": 29,
             "biome/style/noNestedTernary": 29,
             "eslint/no-nested-ternary": 29,
@@ -37,8 +35,6 @@
           "reported": {
             "biome/style/noUselessElse": 50,
             "eslint/unicorn/prefer-ternary": 49,
-            "oxlint/sonarjs/no-nested-conditional": 40,
-            "eslint/sonarjs/no-nested-conditional": 40,
             "oxlint/no-nested-ternary": 29,
             "biome/style/noNestedTernary": 29,
             "eslint/no-nested-ternary": 29,
@@ -85,36 +81,8 @@
             "onlyBSignatures": {},
             "onlyBExamples": []
           },
-          "eslint/no-nested-ternary vs eslint/sonarjs": {
-            "both": 25,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 6,
-            "onlyBSignatures": {
-              "indirect:alternate:TemplateLiteral": 4,
-              "indirect:alternate:LogicalExpression": 1,
-              "indirect:consequent:CallExpression": 1
-            },
-            "onlyBExamples": [
-              "src/jsx/streaming.ts:5",
-              "src/jsx/dom/render.ts:10",
-              "src/utils/url.ts:9",
-              "src/jsx/components.ts:3",
-              "src/router/linear-router/router.ts:0"
-            ]
-          },
           "eslint/unicorn vs oxlint/unicorn": {
             "both": 22,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
-          "eslint/sonarjs vs oxlint/sonarjs": {
-            "both": 31,
             "onlyA": 0,
             "onlyASignatures": {},
             "onlyAExamples": [],
@@ -132,11 +100,6 @@
             "1": 21,
             "2": 4
           },
-          "eslint/sonarjs": {
-            "1": 24,
-            "2": 5,
-            "3": 2
-          },
           "eslint/unicorn": {
             "1": 20,
             "2": 2
@@ -144,11 +107,6 @@
           "oxlint/no-nested-ternary": {
             "1": 21,
             "2": 4
-          },
-          "oxlint/sonarjs": {
-            "1": 24,
-            "2": 5,
-            "3": 2
           },
           "oxlint/unicorn": {
             "1": 20,
@@ -158,10 +116,8 @@
         "unitCounts": {
           "biome/noNestedTernary": 25,
           "eslint/no-nested-ternary": 25,
-          "eslint/sonarjs": 31,
           "eslint/unicorn": 22,
           "oxlint/no-nested-ternary": 25,
-          "oxlint/sonarjs": 31,
           "oxlint/unicorn": 22,
           "all": 31,
           "withDirectNesting": 25
@@ -218,25 +174,7 @@
             "onlyBSignatures": {},
             "onlyBExamples": []
           },
-          "eslint/no-nested-ternary vs eslint/sonarjs": {
-            "both": 0,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
           "eslint/unicorn vs oxlint/unicorn": {
-            "both": 0,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
-          "eslint/sonarjs vs oxlint/sonarjs": {
             "both": 0,
             "onlyA": 0,
             "onlyASignatures": {},
@@ -249,19 +187,15 @@
         "perTree": {
           "biome/noNestedTernary": {},
           "eslint/no-nested-ternary": {},
-          "eslint/sonarjs": {},
           "eslint/unicorn": {},
           "oxlint/no-nested-ternary": {},
-          "oxlint/sonarjs": {},
           "oxlint/unicorn": {}
         },
         "unitCounts": {
           "biome/noNestedTernary": 0,
           "eslint/no-nested-ternary": 0,
-          "eslint/sonarjs": 0,
           "eslint/unicorn": 0,
           "oxlint/no-nested-ternary": 0,
-          "oxlint/sonarjs": 0,
           "oxlint/unicorn": 0,
           "all": 0,
           "withDirectNesting": 0
@@ -284,8 +218,6 @@
             "biome/style/noUselessElse": 52,
             "oxlint/no-else-return": 29,
             "eslint/no-else-return": 29,
-            "oxlint/sonarjs/no-nested-conditional": 27,
-            "eslint/sonarjs/no-nested-conditional": 27,
             "oxlint/no-nested-ternary": 26,
             "biome/style/noNestedTernary": 26,
             "eslint/no-nested-ternary": 26,
@@ -305,8 +237,6 @@
             "biome/style/noUselessElse": 52,
             "oxlint/no-else-return": 29,
             "eslint/no-else-return": 29,
-            "oxlint/sonarjs/no-nested-conditional": 27,
-            "eslint/sonarjs/no-nested-conditional": 27,
             "oxlint/no-nested-ternary": 26,
             "biome/style/noNestedTernary": 26,
             "eslint/no-nested-ternary": 26,
@@ -350,26 +280,8 @@
             "onlyBSignatures": {},
             "onlyBExamples": []
           },
-          "eslint/no-nested-ternary vs eslint/sonarjs": {
-            "both": 24,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
           "eslint/unicorn vs oxlint/unicorn": {
             "both": 23,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
-          "eslint/sonarjs vs oxlint/sonarjs": {
-            "both": 24,
             "onlyA": 0,
             "onlyASignatures": {},
             "onlyAExamples": [],
@@ -387,11 +299,6 @@
             "1": 22,
             "2": 2
           },
-          "eslint/sonarjs": {
-            "1": 22,
-            "2": 1,
-            "3": 1
-          },
           "eslint/unicorn": {
             "1": 22,
             "2": 1
@@ -399,11 +306,6 @@
           "oxlint/no-nested-ternary": {
             "1": 22,
             "2": 2
-          },
-          "oxlint/sonarjs": {
-            "1": 22,
-            "2": 1,
-            "3": 1
           },
           "oxlint/unicorn": {
             "1": 22,
@@ -413,10 +315,8 @@
         "unitCounts": {
           "biome/noNestedTernary": 24,
           "eslint/no-nested-ternary": 24,
-          "eslint/sonarjs": 24,
           "eslint/unicorn": 23,
           "oxlint/no-nested-ternary": 24,
-          "oxlint/sonarjs": 24,
           "oxlint/unicorn": 23,
           "all": 25,
           "withDirectNesting": 24
@@ -426,8 +326,6 @@
       "tests": {
         "byLinterRule": {
           "raw": {
-            "oxlint/sonarjs/no-nested-conditional": 8,
-            "eslint/sonarjs/no-nested-conditional": 8,
             "oxlint/no-nested-ternary": 6,
             "biome/style/noNestedTernary": 6,
             "eslint/no-nested-ternary": 6,
@@ -443,8 +341,6 @@
             "biome/style/noNegationElse": 1
           },
           "reported": {
-            "oxlint/sonarjs/no-nested-conditional": 8,
-            "eslint/sonarjs/no-nested-conditional": 8,
             "oxlint/no-nested-ternary": 6,
             "biome/style/noNestedTernary": 6,
             "eslint/no-nested-ternary": 6,
@@ -488,32 +384,8 @@
             "onlyBSignatures": {},
             "onlyBExamples": []
           },
-          "eslint/no-nested-ternary vs eslint/sonarjs": {
-            "both": 4,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 2,
-            "onlyBSignatures": {
-              "indirect:alternate:CallExpression": 1,
-              "indirect:alternate:BinaryExpression": 1
-            },
-            "onlyBExamples": [
-              "packages/zod/src/v4/core/tests/compile-differential.test.ts:3",
-              "packages/zod/src/v4/core/tests/email-regex.test.ts:0"
-            ]
-          },
           "eslint/unicorn vs oxlint/unicorn": {
             "both": 3,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
-          "eslint/sonarjs vs oxlint/sonarjs": {
-            "both": 6,
             "onlyA": 0,
             "onlyASignatures": {},
             "onlyAExamples": [],
@@ -531,19 +403,11 @@
             "1": 2,
             "2": 2
           },
-          "eslint/sonarjs": {
-            "1": 4,
-            "2": 2
-          },
           "eslint/unicorn": {
             "1": 3
           },
           "oxlint/no-nested-ternary": {
             "1": 2,
-            "2": 2
-          },
-          "oxlint/sonarjs": {
-            "1": 4,
             "2": 2
           },
           "oxlint/unicorn": {
@@ -553,10 +417,8 @@
         "unitCounts": {
           "biome/noNestedTernary": 4,
           "eslint/no-nested-ternary": 4,
-          "eslint/sonarjs": 6,
           "eslint/unicorn": 3,
           "oxlint/no-nested-ternary": 4,
-          "oxlint/sonarjs": 6,
           "oxlint/unicorn": 3,
           "all": 6,
           "withDirectNesting": 4
@@ -584,11 +446,9 @@
             "biome/style/noUselessElse": 3,
             "oxlint/no-nested-ternary": 2,
             "oxlint/unicorn/no-nested-ternary": 2,
-            "oxlint/sonarjs/no-nested-conditional": 2,
             "biome/style/noNestedTernary": 2,
             "eslint/no-nested-ternary": 2,
             "eslint/unicorn/no-nested-ternary": 2,
-            "eslint/sonarjs/no-nested-conditional": 2,
             "oxlint/no-else-return": 2,
             "eslint/no-else-return": 2,
             "eslint/unicorn/prefer-logical-operator-over-ternary": 1
@@ -603,11 +463,9 @@
             "biome/style/noUselessElse": 3,
             "oxlint/no-nested-ternary": 2,
             "oxlint/unicorn/no-nested-ternary": 2,
-            "oxlint/sonarjs/no-nested-conditional": 2,
             "biome/style/noNestedTernary": 2,
             "eslint/no-nested-ternary": 2,
             "eslint/unicorn/no-nested-ternary": 2,
-            "eslint/sonarjs/no-nested-conditional": 2,
             "oxlint/no-else-return": 2,
             "eslint/no-else-return": 2,
             "eslint/unicorn/prefer-logical-operator-over-ternary": 1
@@ -640,25 +498,7 @@
             "onlyBSignatures": {},
             "onlyBExamples": []
           },
-          "eslint/no-nested-ternary vs eslint/sonarjs": {
-            "both": 2,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
           "eslint/unicorn vs oxlint/unicorn": {
-            "both": 2,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
-          "eslint/sonarjs vs oxlint/sonarjs": {
             "both": 2,
             "onlyA": 0,
             "onlyASignatures": {},
@@ -675,16 +515,10 @@
           "eslint/no-nested-ternary": {
             "1": 2
           },
-          "eslint/sonarjs": {
-            "1": 2
-          },
           "eslint/unicorn": {
             "1": 2
           },
           "oxlint/no-nested-ternary": {
-            "1": 2
-          },
-          "oxlint/sonarjs": {
             "1": 2
           },
           "oxlint/unicorn": {
@@ -694,10 +528,8 @@
         "unitCounts": {
           "biome/noNestedTernary": 2,
           "eslint/no-nested-ternary": 2,
-          "eslint/sonarjs": 2,
           "eslint/unicorn": 2,
           "oxlint/no-nested-ternary": 2,
-          "oxlint/sonarjs": 2,
           "oxlint/unicorn": 2,
           "all": 2,
           "withDirectNesting": 2
@@ -713,11 +545,9 @@
             "biome/style/noNegationElse": 12,
             "oxlint/no-nested-ternary": 10,
             "oxlint/unicorn/no-nested-ternary": 10,
-            "oxlint/sonarjs/no-nested-conditional": 10,
             "biome/style/noNestedTernary": 10,
             "eslint/no-nested-ternary": 10,
             "eslint/unicorn/no-nested-ternary": 10,
-            "eslint/sonarjs/no-nested-conditional": 10,
             "oxlint/unicorn/prefer-ternary": 3
           },
           "reported": {
@@ -727,11 +557,9 @@
             "biome/style/noNegationElse": 12,
             "oxlint/no-nested-ternary": 10,
             "oxlint/unicorn/no-nested-ternary": 10,
-            "oxlint/sonarjs/no-nested-conditional": 10,
             "biome/style/noNestedTernary": 10,
             "eslint/no-nested-ternary": 10,
             "eslint/unicorn/no-nested-ternary": 10,
-            "eslint/sonarjs/no-nested-conditional": 10,
             "oxlint/unicorn/prefer-ternary": 3
           }
         },
@@ -762,25 +590,7 @@
             "onlyBSignatures": {},
             "onlyBExamples": []
           },
-          "eslint/no-nested-ternary vs eslint/sonarjs": {
-            "both": 5,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
           "eslint/unicorn vs oxlint/unicorn": {
-            "both": 5,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
-          "eslint/sonarjs vs oxlint/sonarjs": {
             "both": 5,
             "onlyA": 0,
             "onlyASignatures": {},
@@ -801,22 +611,12 @@
             "2": 3,
             "3": 1
           },
-          "eslint/sonarjs": {
-            "1": 1,
-            "2": 3,
-            "3": 1
-          },
           "eslint/unicorn": {
             "1": 1,
             "2": 3,
             "3": 1
           },
           "oxlint/no-nested-ternary": {
-            "1": 1,
-            "2": 3,
-            "3": 1
-          },
-          "oxlint/sonarjs": {
             "1": 1,
             "2": 3,
             "3": 1
@@ -830,10 +630,8 @@
         "unitCounts": {
           "biome/noNestedTernary": 5,
           "eslint/no-nested-ternary": 5,
-          "eslint/sonarjs": 5,
           "eslint/unicorn": 5,
           "oxlint/no-nested-ternary": 5,
-          "oxlint/sonarjs": 5,
           "oxlint/unicorn": 5,
           "all": 5,
           "withDirectNesting": 5
@@ -860,8 +658,6 @@
             "oxlint/no-negated-condition": 39,
             "oxlint/unicorn/no-negated-condition": 39,
             "biome/style/noNegationElse": 39,
-            "oxlint/sonarjs/no-nested-conditional": 33,
-            "eslint/sonarjs/no-nested-conditional": 33,
             "oxlint/no-nested-ternary": 28,
             "biome/style/noNestedTernary": 28,
             "eslint/no-nested-ternary": 28,
@@ -879,8 +675,6 @@
             "oxlint/no-negated-condition": 39,
             "oxlint/unicorn/no-negated-condition": 39,
             "biome/style/noNegationElse": 39,
-            "oxlint/sonarjs/no-nested-conditional": 33,
-            "eslint/sonarjs/no-nested-conditional": 33,
             "oxlint/no-nested-ternary": 28,
             "biome/style/noNestedTernary": 28,
             "eslint/no-nested-ternary": 28,
@@ -917,33 +711,8 @@
             "onlyBSignatures": {},
             "onlyBExamples": []
           },
-          "eslint/no-nested-ternary vs eslint/sonarjs": {
-            "both": 24,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 3,
-            "onlyBSignatures": {
-              "indirect:consequent:CallExpression": 2,
-              "indirect:consequent:TemplateLiteral": 1
-            },
-            "onlyBExamples": [
-              "packages/vite/src/node/config.ts:19",
-              "packages/vite/src/node/plugins/worker.ts:10",
-              "packages/vite/src/node/plugins/css.ts:17"
-            ]
-          },
           "eslint/unicorn vs oxlint/unicorn": {
             "both": 24,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
-          "eslint/sonarjs vs oxlint/sonarjs": {
-            "both": 27,
             "onlyA": 0,
             "onlyASignatures": {},
             "onlyAExamples": [],
@@ -961,11 +730,6 @@
             "1": 20,
             "2": 4
           },
-          "eslint/sonarjs": {
-            "1": 22,
-            "2": 4,
-            "3": 1
-          },
           "eslint/unicorn": {
             "1": 22,
             "2": 2
@@ -973,11 +737,6 @@
           "oxlint/no-nested-ternary": {
             "1": 20,
             "2": 4
-          },
-          "oxlint/sonarjs": {
-            "1": 22,
-            "2": 4,
-            "3": 1
           },
           "oxlint/unicorn": {
             "1": 22,
@@ -987,10 +746,8 @@
         "unitCounts": {
           "biome/noNestedTernary": 24,
           "eslint/no-nested-ternary": 24,
-          "eslint/sonarjs": 27,
           "eslint/unicorn": 24,
           "oxlint/no-nested-ternary": 24,
-          "oxlint/sonarjs": 27,
           "oxlint/unicorn": 24,
           "all": 32,
           "withDirectNesting": 24
@@ -1041,25 +798,7 @@
             "onlyBSignatures": {},
             "onlyBExamples": []
           },
-          "eslint/no-nested-ternary vs eslint/sonarjs": {
-            "both": 0,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
           "eslint/unicorn vs oxlint/unicorn": {
-            "both": 0,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
-          "eslint/sonarjs vs oxlint/sonarjs": {
             "both": 0,
             "onlyA": 0,
             "onlyASignatures": {},
@@ -1072,19 +811,15 @@
         "perTree": {
           "biome/noNestedTernary": {},
           "eslint/no-nested-ternary": {},
-          "eslint/sonarjs": {},
           "eslint/unicorn": {},
           "oxlint/no-nested-ternary": {},
-          "oxlint/sonarjs": {},
           "oxlint/unicorn": {}
         },
         "unitCounts": {
           "biome/noNestedTernary": 0,
           "eslint/no-nested-ternary": 0,
-          "eslint/sonarjs": 0,
           "eslint/unicorn": 0,
           "oxlint/no-nested-ternary": 0,
-          "oxlint/sonarjs": 0,
           "oxlint/unicorn": 0,
           "all": 0,
           "withDirectNesting": 0
@@ -1111,8 +846,6 @@
             "oxlint/no-negated-condition": 46,
             "oxlint/unicorn/no-negated-condition": 46,
             "biome/style/noNegationElse": 45,
-            "oxlint/sonarjs/no-nested-conditional": 41,
-            "eslint/sonarjs/no-nested-conditional": 41,
             "oxlint/no-nested-ternary": 32,
             "biome/style/noNestedTernary": 32,
             "eslint/no-nested-ternary": 32,
@@ -1134,8 +867,6 @@
             "oxlint/no-negated-condition": 46,
             "oxlint/unicorn/no-negated-condition": 46,
             "biome/style/noNegationElse": 45,
-            "oxlint/sonarjs/no-nested-conditional": 41,
-            "eslint/sonarjs/no-nested-conditional": 41,
             "oxlint/no-nested-ternary": 32,
             "biome/style/noNestedTernary": 32,
             "eslint/no-nested-ternary": 32,
@@ -1177,37 +908,8 @@
             "onlyBSignatures": {},
             "onlyBExamples": []
           },
-          "eslint/no-nested-ternary vs eslint/sonarjs": {
-            "both": 32,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 6,
-            "onlyBSignatures": {
-              "indirect:alternate:TemplateLiteral": 2,
-              "indirect:consequent:TemplateLiteral": 2,
-              "indirect:alternate:TemplateLiteral indirect:consequent:TemplateLiteral": 1,
-              "indirect:consequent:BinaryExpression": 1
-            },
-            "onlyBExamples": [
-              "packages/astro/src/core/app/node.ts:10",
-              "packages/astro/src/core/errors/errors-data.ts:1",
-              "packages/astro/src/core/middleware/vite-plugin.ts:2",
-              "packages/astro/src/runtime/server/jsx.ts:2",
-              "packages/astro/src/runtime/server/render/script.ts:0"
-            ]
-          },
           "eslint/unicorn vs oxlint/unicorn": {
             "both": 30,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
-          "eslint/sonarjs vs oxlint/sonarjs": {
-            "both": 38,
             "onlyA": 0,
             "onlyASignatures": {},
             "onlyAExamples": [],
@@ -1223,19 +925,11 @@
           "eslint/no-nested-ternary": {
             "1": 32
           },
-          "eslint/sonarjs": {
-            "1": 37,
-            "4": 1
-          },
           "eslint/unicorn": {
             "1": 30
           },
           "oxlint/no-nested-ternary": {
             "1": 32
-          },
-          "oxlint/sonarjs": {
-            "1": 37,
-            "4": 1
           },
           "oxlint/unicorn": {
             "1": 30
@@ -1244,10 +938,8 @@
         "unitCounts": {
           "biome/noNestedTernary": 32,
           "eslint/no-nested-ternary": 32,
-          "eslint/sonarjs": 38,
           "eslint/unicorn": 30,
           "oxlint/no-nested-ternary": 32,
-          "oxlint/sonarjs": 38,
           "oxlint/unicorn": 30,
           "all": 39,
           "withDirectNesting": 32
@@ -1265,11 +957,9 @@
             "eslint/unicorn/prefer-minimal-ternary": 3,
             "oxlint/no-nested-ternary": 1,
             "oxlint/unicorn/no-nested-ternary": 1,
-            "oxlint/sonarjs/no-nested-conditional": 1,
             "biome/style/noNestedTernary": 1,
             "eslint/no-nested-ternary": 1,
-            "eslint/unicorn/no-nested-ternary": 1,
-            "eslint/sonarjs/no-nested-conditional": 1
+            "eslint/unicorn/no-nested-ternary": 1
           },
           "reported": {
             "eslint/unicorn/prefer-ternary": 42,
@@ -1281,11 +971,9 @@
             "biome/suppressions/unused": 2,
             "oxlint/no-nested-ternary": 1,
             "oxlint/unicorn/no-nested-ternary": 1,
-            "oxlint/sonarjs/no-nested-conditional": 1,
             "biome/style/noNestedTernary": 1,
             "eslint/no-nested-ternary": 1,
-            "eslint/unicorn/no-nested-ternary": 1,
-            "eslint/sonarjs/no-nested-conditional": 1
+            "eslint/unicorn/no-nested-ternary": 1
           }
         },
         "conditionalLevel": {
@@ -1315,25 +1003,7 @@
             "onlyBSignatures": {},
             "onlyBExamples": []
           },
-          "eslint/no-nested-ternary vs eslint/sonarjs": {
-            "both": 1,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
           "eslint/unicorn vs oxlint/unicorn": {
-            "both": 1,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
-          "eslint/sonarjs vs oxlint/sonarjs": {
             "both": 1,
             "onlyA": 0,
             "onlyASignatures": {},
@@ -1350,16 +1020,10 @@
           "eslint/no-nested-ternary": {
             "1": 1
           },
-          "eslint/sonarjs": {
-            "1": 1
-          },
           "eslint/unicorn": {
             "1": 1
           },
           "oxlint/no-nested-ternary": {
-            "1": 1
-          },
-          "oxlint/sonarjs": {
             "1": 1
           },
           "oxlint/unicorn": {
@@ -1369,10 +1033,8 @@
         "unitCounts": {
           "biome/noNestedTernary": 1,
           "eslint/no-nested-ternary": 1,
-          "eslint/sonarjs": 1,
           "eslint/unicorn": 1,
           "oxlint/no-nested-ternary": 1,
-          "oxlint/sonarjs": 1,
           "oxlint/unicorn": 1,
           "all": 1,
           "withDirectNesting": 1
@@ -1392,8 +1054,6 @@
         "byLinterRule": {
           "raw": {
             "eslint/unicorn/prefer-ternary": 198,
-            "oxlint/sonarjs/no-nested-conditional": 188,
-            "eslint/sonarjs/no-nested-conditional": 188,
             "eslint/unicorn/prefer-minimal-ternary": 146,
             "oxlint/no-nested-ternary": 140,
             "biome/style/noNestedTernary": 140,
@@ -1413,8 +1073,6 @@
           },
           "reported": {
             "eslint/unicorn/prefer-ternary": 197,
-            "oxlint/sonarjs/no-nested-conditional": 188,
-            "eslint/sonarjs/no-nested-conditional": 188,
             "eslint/unicorn/prefer-minimal-ternary": 146,
             "oxlint/no-nested-ternary": 140,
             "biome/style/noNestedTernary": 140,
@@ -1459,43 +1117,8 @@
             "onlyBSignatures": {},
             "onlyBExamples": []
           },
-          "eslint/no-nested-ternary vs eslint/sonarjs": {
-            "both": 114,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 27,
-            "onlyBSignatures": {
-              "indirect:alternate:CallExpression": 5,
-              "indirect:alternate:BinaryExpression": 5,
-              "indirect:consequent:BinaryExpression": 5,
-              "indirect:consequent:CallExpression": 5,
-              "indirect:alternate:BinaryExpression indirect:alternate:CallExpression indirect:consequent:CallExpression": 2,
-              "indirect:consequent:LogicalExpression": 1,
-              "indirect:test:MemberExpression": 1,
-              "indirect:consequent:TemplateLiteral": 1,
-              "direct:test": 1,
-              "indirect:alternate:LogicalExpression": 1
-            },
-            "onlyBExamples": [
-              "packages/element/src/shape.ts:0",
-              "packages/excalidraw/components/App.text.ts:4",
-              "packages/excalidraw/actions/actionProperties.tsx:4",
-              "packages/element/src/elbowArrow.ts:41",
-              "packages/element/src/elbowArrow.ts:43"
-            ]
-          },
           "eslint/unicorn vs oxlint/unicorn": {
             "both": 114,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
-          "eslint/sonarjs vs oxlint/sonarjs": {
-            "both": 141,
             "onlyA": 0,
             "onlyASignatures": {},
             "onlyAExamples": [],
@@ -1517,13 +1140,6 @@
             "6": 1,
             "8": 1
           },
-          "eslint/sonarjs": {
-            "1": 107,
-            "2": 29,
-            "3": 3,
-            "6": 1,
-            "8": 1
-          },
           "eslint/unicorn": {
             "1": 96,
             "2": 18
@@ -1531,13 +1147,6 @@
           "oxlint/no-nested-ternary": {
             "1": 98,
             "2": 14,
-            "6": 1,
-            "8": 1
-          },
-          "oxlint/sonarjs": {
-            "1": 107,
-            "2": 29,
-            "3": 3,
             "6": 1,
             "8": 1
           },
@@ -1549,10 +1158,8 @@
         "unitCounts": {
           "biome/noNestedTernary": 114,
           "eslint/no-nested-ternary": 114,
-          "eslint/sonarjs": 141,
           "eslint/unicorn": 114,
           "oxlint/no-nested-ternary": 114,
-          "oxlint/sonarjs": 141,
           "oxlint/unicorn": 114,
           "all": 160,
           "withDirectNesting": 115
@@ -1563,8 +1170,6 @@
         "byLinterRule": {
           "raw": {
             "eslint/unicorn/prefer-minimal-ternary": 6,
-            "oxlint/sonarjs/no-nested-conditional": 4,
-            "eslint/sonarjs/no-nested-conditional": 4,
             "eslint/unicorn/prefer-ternary": 4,
             "oxlint/no-nested-ternary": 1,
             "oxlint/unicorn/no-nested-ternary": 1,
@@ -1574,8 +1179,6 @@
           },
           "reported": {
             "eslint/unicorn/prefer-minimal-ternary": 6,
-            "oxlint/sonarjs/no-nested-conditional": 4,
-            "eslint/sonarjs/no-nested-conditional": 4,
             "eslint/unicorn/prefer-ternary": 4,
             "oxlint/no-nested-ternary": 1,
             "oxlint/unicorn/no-nested-ternary": 1,
@@ -1611,32 +1214,8 @@
             "onlyBSignatures": {},
             "onlyBExamples": []
           },
-          "eslint/no-nested-ternary vs eslint/sonarjs": {
-            "both": 1,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 2,
-            "onlyBSignatures": {
-              "direct:test indirect:consequent:Property:broken": 1,
-              "indirect:consequent:TemplateLiteral": 1
-            },
-            "onlyBExamples": [
-              "packages/excalidraw/tests/helpers/api.ts:2",
-              "packages/excalidraw/tests/test-utils.ts:3"
-            ]
-          },
           "eslint/unicorn vs oxlint/unicorn": {
             "both": 1,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
-          "eslint/sonarjs vs oxlint/sonarjs": {
-            "both": 3,
             "onlyA": 0,
             "onlyASignatures": {},
             "onlyAExamples": [],
@@ -1652,19 +1231,11 @@
           "eslint/no-nested-ternary": {
             "1": 1
           },
-          "eslint/sonarjs": {
-            "1": 2,
-            "2": 1
-          },
           "eslint/unicorn": {
             "1": 1
           },
           "oxlint/no-nested-ternary": {
             "1": 1
-          },
-          "oxlint/sonarjs": {
-            "1": 2,
-            "2": 1
           },
           "oxlint/unicorn": {
             "1": 1
@@ -1673,10 +1244,8 @@
         "unitCounts": {
           "biome/noNestedTernary": 1,
           "eslint/no-nested-ternary": 1,
-          "eslint/sonarjs": 3,
           "eslint/unicorn": 1,
           "oxlint/no-nested-ternary": 1,
-          "oxlint/sonarjs": 3,
           "oxlint/unicorn": 1,
           "all": 3,
           "withDirectNesting": 2
@@ -1700,8 +1269,6 @@
             "oxlint/no-negated-condition": 314,
             "oxlint/unicorn/no-negated-condition": 314,
             "biome/style/noNegationElse": 308,
-            "oxlint/sonarjs/no-nested-conditional": 233,
-            "eslint/sonarjs/no-nested-conditional": 233,
             "oxlint/no-nested-ternary": 186,
             "biome/style/noNestedTernary": 186,
             "eslint/no-nested-ternary": 186,
@@ -1725,8 +1292,6 @@
             "oxlint/no-negated-condition": 314,
             "oxlint/unicorn/no-negated-condition": 314,
             "biome/style/noNegationElse": 308,
-            "oxlint/sonarjs/no-nested-conditional": 233,
-            "eslint/sonarjs/no-nested-conditional": 233,
             "oxlint/no-nested-ternary": 186,
             "biome/style/noNestedTernary": 186,
             "eslint/no-nested-ternary": 186,
@@ -1772,42 +1337,8 @@
             "onlyBSignatures": {},
             "onlyBExamples": []
           },
-          "eslint/no-nested-ternary vs eslint/sonarjs": {
-            "both": 164,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 29,
-            "onlyBSignatures": {
-              "indirect:consequent:TemplateLiteral": 16,
-              "indirect:alternate:TemplateLiteral": 5,
-              "indirect:consequent:CallExpression": 2,
-              "indirect:test:LogicalExpression": 1,
-              "indirect:alternate:LogicalExpression": 1,
-              "indirect:consequent:BinaryExpression indirect:consequent:TemplateLiteral": 1,
-              "indirect:alternate:CallExpression": 1,
-              "indirect:consequent:BinaryExpression": 1,
-              "indirect:consequent:MemberExpression": 1
-            },
-            "onlyBExamples": [
-              "packages/next/src/build/webpack/plugins/next-types-plugin/index.ts:5",
-              "packages/next/src/build/webpack/loaders/next-style-loader/index.ts:3",
-              "packages/next/src/build/webpack/loaders/next-style-loader/index.ts:7",
-              "packages/next/src/build/webpack/loaders/next-style-loader/index.ts:11",
-              "packages/next/src/build/adapter/build-complete.ts:50"
-            ]
-          },
           "eslint/unicorn vs oxlint/unicorn": {
             "both": 160,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
-          "eslint/sonarjs vs oxlint/sonarjs": {
-            "both": 193,
             "onlyA": 0,
             "onlyASignatures": {},
             "onlyAExamples": [],
@@ -1827,12 +1358,6 @@
             "2": 14,
             "3": 4
           },
-          "eslint/sonarjs": {
-            "1": 162,
-            "2": 23,
-            "3": 7,
-            "4": 1
-          },
           "eslint/unicorn": {
             "1": 155,
             "2": 5
@@ -1842,12 +1367,6 @@
             "2": 14,
             "3": 4
           },
-          "oxlint/sonarjs": {
-            "1": 162,
-            "2": 23,
-            "3": 7,
-            "4": 1
-          },
           "oxlint/unicorn": {
             "1": 155,
             "2": 5
@@ -1856,10 +1375,8 @@
         "unitCounts": {
           "biome/noNestedTernary": 164,
           "eslint/no-nested-ternary": 164,
-          "eslint/sonarjs": 193,
           "eslint/unicorn": 160,
           "oxlint/no-nested-ternary": 164,
-          "oxlint/sonarjs": 193,
           "oxlint/unicorn": 160,
           "all": 216,
           "withDirectNesting": 164
@@ -1904,25 +1421,7 @@
             "onlyBSignatures": {},
             "onlyBExamples": []
           },
-          "eslint/no-nested-ternary vs eslint/sonarjs": {
-            "both": 0,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
           "eslint/unicorn vs oxlint/unicorn": {
-            "both": 0,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
-          "eslint/sonarjs vs oxlint/sonarjs": {
             "both": 0,
             "onlyA": 0,
             "onlyASignatures": {},
@@ -1935,19 +1434,15 @@
         "perTree": {
           "biome/noNestedTernary": {},
           "eslint/no-nested-ternary": {},
-          "eslint/sonarjs": {},
           "eslint/unicorn": {},
           "oxlint/no-nested-ternary": {},
-          "oxlint/sonarjs": {},
           "oxlint/unicorn": {}
         },
         "unitCounts": {
           "biome/noNestedTernary": 0,
           "eslint/no-nested-ternary": 0,
-          "eslint/sonarjs": 0,
           "eslint/unicorn": 0,
           "oxlint/no-nested-ternary": 0,
-          "oxlint/sonarjs": 0,
           "oxlint/unicorn": 0,
           "all": 0,
           "withDirectNesting": 0
@@ -1976,8 +1471,6 @@
             "eslint/unicorn/prefer-minimal-ternary": 39,
             "biome/style/noNegationElse": 37,
             "biome/parse": 37,
-            "oxlint/sonarjs/no-nested-conditional": 21,
-            "eslint/sonarjs/no-nested-conditional": 21,
             "oxlint/no-nested-ternary": 18,
             "biome/style/noNestedTernary": 18,
             "eslint/no-nested-ternary": 18,
@@ -1999,8 +1492,6 @@
             "eslint/unicorn/prefer-minimal-ternary": 39,
             "biome/style/noNegationElse": 37,
             "biome/parse": 37,
-            "oxlint/sonarjs/no-nested-conditional": 21,
-            "eslint/sonarjs/no-nested-conditional": 21,
             "oxlint/no-nested-ternary": 18,
             "biome/style/noNestedTernary": 18,
             "eslint/no-nested-ternary": 18,
@@ -2039,30 +1530,8 @@
             "onlyBSignatures": {},
             "onlyBExamples": []
           },
-          "eslint/no-nested-ternary vs eslint/sonarjs": {
-            "both": 16,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 1,
-            "onlyBSignatures": {
-              "indirect:alternate:BinaryExpression": 1
-            },
-            "onlyBExamples": [
-              "src/vs/editor/common/diff/defaultLinesDiffComputer/algorithms/diffAlgorithm.ts:1"
-            ]
-          },
           "eslint/unicorn vs oxlint/unicorn": {
             "both": 7,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
-          "eslint/sonarjs vs oxlint/sonarjs": {
-            "both": 17,
             "onlyA": 0,
             "onlyASignatures": {},
             "onlyAExamples": [],
@@ -2080,21 +1549,11 @@
             "1": 15,
             "3": 1
           },
-          "eslint/sonarjs": {
-            "1": 14,
-            "2": 2,
-            "3": 1
-          },
           "eslint/unicorn": {
             "1": 7
           },
           "oxlint/no-nested-ternary": {
             "1": 15,
-            "3": 1
-          },
-          "oxlint/sonarjs": {
-            "1": 14,
-            "2": 2,
             "3": 1
           },
           "oxlint/unicorn": {
@@ -2104,10 +1563,8 @@
         "unitCounts": {
           "biome/noNestedTernary": 16,
           "eslint/no-nested-ternary": 16,
-          "eslint/sonarjs": 17,
           "eslint/unicorn": 7,
           "oxlint/no-nested-ternary": 16,
-          "oxlint/sonarjs": 17,
           "oxlint/unicorn": 7,
           "all": 17,
           "withDirectNesting": 16
@@ -2146,25 +1603,7 @@
             "onlyBSignatures": {},
             "onlyBExamples": []
           },
-          "eslint/no-nested-ternary vs eslint/sonarjs": {
-            "both": 0,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
           "eslint/unicorn vs oxlint/unicorn": {
-            "both": 0,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
-          "eslint/sonarjs vs oxlint/sonarjs": {
             "both": 0,
             "onlyA": 0,
             "onlyASignatures": {},
@@ -2177,19 +1616,15 @@
         "perTree": {
           "biome/noNestedTernary": {},
           "eslint/no-nested-ternary": {},
-          "eslint/sonarjs": {},
           "eslint/unicorn": {},
           "oxlint/no-nested-ternary": {},
-          "oxlint/sonarjs": {},
           "oxlint/unicorn": {}
         },
         "unitCounts": {
           "biome/noNestedTernary": 0,
           "eslint/no-nested-ternary": 0,
-          "eslint/sonarjs": 0,
           "eslint/unicorn": 0,
           "oxlint/no-nested-ternary": 0,
-          "oxlint/sonarjs": 0,
           "oxlint/unicorn": 0,
           "all": 0,
           "withDirectNesting": 0
@@ -2214,11 +1649,9 @@
             "eslint/unicorn/prefer-minimal-ternary": 2,
             "oxlint/no-nested-ternary": 1,
             "oxlint/unicorn/no-nested-ternary": 1,
-            "oxlint/sonarjs/no-nested-conditional": 1,
             "biome/style/noNestedTernary": 1,
             "eslint/no-nested-ternary": 1,
             "eslint/unicorn/no-nested-ternary": 1,
-            "eslint/sonarjs/no-nested-conditional": 1,
             "eslint/unicorn/prefer-ternary": 1
           },
           "reported": {
@@ -2228,11 +1661,9 @@
             "eslint/unicorn/prefer-minimal-ternary": 2,
             "oxlint/no-nested-ternary": 1,
             "oxlint/unicorn/no-nested-ternary": 1,
-            "oxlint/sonarjs/no-nested-conditional": 1,
             "biome/style/noNestedTernary": 1,
             "eslint/no-nested-ternary": 1,
             "eslint/unicorn/no-nested-ternary": 1,
-            "eslint/sonarjs/no-nested-conditional": 1,
             "eslint/unicorn/prefer-ternary": 1
           }
         },
@@ -2263,25 +1694,7 @@
             "onlyBSignatures": {},
             "onlyBExamples": []
           },
-          "eslint/no-nested-ternary vs eslint/sonarjs": {
-            "both": 1,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
           "eslint/unicorn vs oxlint/unicorn": {
-            "both": 1,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
-          "eslint/sonarjs vs oxlint/sonarjs": {
             "both": 1,
             "onlyA": 0,
             "onlyASignatures": {},
@@ -2298,16 +1711,10 @@
           "eslint/no-nested-ternary": {
             "1": 1
           },
-          "eslint/sonarjs": {
-            "1": 1
-          },
           "eslint/unicorn": {
             "1": 1
           },
           "oxlint/no-nested-ternary": {
-            "1": 1
-          },
-          "oxlint/sonarjs": {
             "1": 1
           },
           "oxlint/unicorn": {
@@ -2317,10 +1724,8 @@
         "unitCounts": {
           "biome/noNestedTernary": 1,
           "eslint/no-nested-ternary": 1,
-          "eslint/sonarjs": 1,
           "eslint/unicorn": 1,
           "oxlint/no-nested-ternary": 1,
-          "oxlint/sonarjs": 1,
           "oxlint/unicorn": 1,
           "all": 1,
           "withDirectNesting": 1
@@ -2359,25 +1764,7 @@
             "onlyBSignatures": {},
             "onlyBExamples": []
           },
-          "eslint/no-nested-ternary vs eslint/sonarjs": {
-            "both": 0,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
           "eslint/unicorn vs oxlint/unicorn": {
-            "both": 0,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
-          "eslint/sonarjs vs oxlint/sonarjs": {
             "both": 0,
             "onlyA": 0,
             "onlyASignatures": {},
@@ -2390,19 +1777,15 @@
         "perTree": {
           "biome/noNestedTernary": {},
           "eslint/no-nested-ternary": {},
-          "eslint/sonarjs": {},
           "eslint/unicorn": {},
           "oxlint/no-nested-ternary": {},
-          "oxlint/sonarjs": {},
           "oxlint/unicorn": {}
         },
         "unitCounts": {
           "biome/noNestedTernary": 0,
           "eslint/no-nested-ternary": 0,
-          "eslint/sonarjs": 0,
           "eslint/unicorn": 0,
           "oxlint/no-nested-ternary": 0,
-          "oxlint/sonarjs": 0,
           "oxlint/unicorn": 0,
           "all": 0,
           "withDirectNesting": 0
@@ -2426,8 +1809,6 @@
             "oxlint/unicorn/no-negated-condition": 16,
             "biome/style/noNegationElse": 16,
             "biome/style/noUselessElse": 16,
-            "oxlint/sonarjs/no-nested-conditional": 15,
-            "eslint/sonarjs/no-nested-conditional": 15,
             "oxlint/no-nested-ternary": 14,
             "biome/style/noNestedTernary": 14,
             "eslint/no-nested-ternary": 14,
@@ -2446,8 +1827,6 @@
             "oxlint/unicorn/no-negated-condition": 16,
             "biome/style/noNegationElse": 16,
             "biome/style/noUselessElse": 16,
-            "oxlint/sonarjs/no-nested-conditional": 15,
-            "eslint/sonarjs/no-nested-conditional": 15,
             "oxlint/no-nested-ternary": 14,
             "biome/style/noNestedTernary": 14,
             "eslint/no-nested-ternary": 14,
@@ -2488,30 +1867,8 @@
             "onlyBSignatures": {},
             "onlyBExamples": []
           },
-          "eslint/no-nested-ternary vs eslint/sonarjs": {
-            "both": 12,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 1,
-            "onlyBSignatures": {
-              "indirect:consequent:BinaryExpression": 1
-            },
-            "onlyBExamples": [
-              "packages/react/slider/src/slider.tsx:29"
-            ]
-          },
           "eslint/unicorn vs oxlint/unicorn": {
             "both": 11,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
-          "eslint/sonarjs vs oxlint/sonarjs": {
-            "both": 13,
             "onlyA": 0,
             "onlyASignatures": {},
             "onlyAExamples": [],
@@ -2529,19 +1886,11 @@
             "1": 11,
             "3": 1
           },
-          "eslint/sonarjs": {
-            "1": 12,
-            "3": 1
-          },
           "eslint/unicorn": {
             "1": 11
           },
           "oxlint/no-nested-ternary": {
             "1": 11,
-            "3": 1
-          },
-          "oxlint/sonarjs": {
-            "1": 12,
             "3": 1
           },
           "oxlint/unicorn": {
@@ -2551,10 +1900,8 @@
         "unitCounts": {
           "biome/noNestedTernary": 12,
           "eslint/no-nested-ternary": 12,
-          "eslint/sonarjs": 13,
           "eslint/unicorn": 11,
           "oxlint/no-nested-ternary": 12,
-          "oxlint/sonarjs": 13,
           "oxlint/unicorn": 11,
           "all": 15,
           "withDirectNesting": 12
@@ -2593,25 +1940,7 @@
             "onlyBSignatures": {},
             "onlyBExamples": []
           },
-          "eslint/no-nested-ternary vs eslint/sonarjs": {
-            "both": 0,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
           "eslint/unicorn vs oxlint/unicorn": {
-            "both": 0,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
-          "eslint/sonarjs vs oxlint/sonarjs": {
             "both": 0,
             "onlyA": 0,
             "onlyASignatures": {},
@@ -2624,19 +1953,15 @@
         "perTree": {
           "biome/noNestedTernary": {},
           "eslint/no-nested-ternary": {},
-          "eslint/sonarjs": {},
           "eslint/unicorn": {},
           "oxlint/no-nested-ternary": {},
-          "oxlint/sonarjs": {},
           "oxlint/unicorn": {}
         },
         "unitCounts": {
           "biome/noNestedTernary": 0,
           "eslint/no-nested-ternary": 0,
-          "eslint/sonarjs": 0,
           "eslint/unicorn": 0,
           "oxlint/no-nested-ternary": 0,
-          "oxlint/sonarjs": 0,
           "oxlint/unicorn": 0,
           "all": 0,
           "withDirectNesting": 0
@@ -2663,9 +1988,7 @@
             "oxlint/unicorn/prefer-ternary": 8,
             "biome/style/noUselessElse": 6,
             "oxlint/unicorn/no-nested-ternary": 5,
-            "oxlint/sonarjs/no-nested-conditional": 5,
             "eslint/unicorn/no-nested-ternary": 5,
-            "eslint/sonarjs/no-nested-conditional": 5,
             "oxlint/no-nested-ternary": 4,
             "biome/style/noNestedTernary": 4,
             "eslint/no-nested-ternary": 4,
@@ -2682,9 +2005,7 @@
             "oxlint/unicorn/prefer-ternary": 8,
             "biome/style/noUselessElse": 6,
             "oxlint/unicorn/no-nested-ternary": 5,
-            "oxlint/sonarjs/no-nested-conditional": 5,
             "eslint/unicorn/no-nested-ternary": 5,
-            "eslint/sonarjs/no-nested-conditional": 5,
             "oxlint/no-nested-ternary": 4,
             "biome/style/noNestedTernary": 4,
             "eslint/no-nested-ternary": 4,
@@ -2720,25 +2041,7 @@
             "onlyBSignatures": {},
             "onlyBExamples": []
           },
-          "eslint/no-nested-ternary vs eslint/sonarjs": {
-            "both": 4,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
           "eslint/unicorn vs oxlint/unicorn": {
-            "both": 4,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
-          "eslint/sonarjs vs oxlint/sonarjs": {
             "both": 4,
             "onlyA": 0,
             "onlyASignatures": {},
@@ -2755,20 +2058,12 @@
           "eslint/no-nested-ternary": {
             "1": 4
           },
-          "eslint/sonarjs": {
-            "1": 3,
-            "2": 1
-          },
           "eslint/unicorn": {
             "1": 3,
             "2": 1
           },
           "oxlint/no-nested-ternary": {
             "1": 4
-          },
-          "oxlint/sonarjs": {
-            "1": 3,
-            "2": 1
           },
           "oxlint/unicorn": {
             "1": 3,
@@ -2778,10 +2073,8 @@
         "unitCounts": {
           "biome/noNestedTernary": 4,
           "eslint/no-nested-ternary": 4,
-          "eslint/sonarjs": 4,
           "eslint/unicorn": 4,
           "oxlint/no-nested-ternary": 4,
-          "oxlint/sonarjs": 4,
           "oxlint/unicorn": 4,
           "all": 4,
           "withDirectNesting": 4
@@ -2840,25 +2133,7 @@
             "onlyBSignatures": {},
             "onlyBExamples": []
           },
-          "eslint/no-nested-ternary vs eslint/sonarjs": {
-            "both": 0,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
           "eslint/unicorn vs oxlint/unicorn": {
-            "both": 0,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
-          "eslint/sonarjs vs oxlint/sonarjs": {
             "both": 0,
             "onlyA": 0,
             "onlyASignatures": {},
@@ -2871,19 +2146,15 @@
         "perTree": {
           "biome/noNestedTernary": {},
           "eslint/no-nested-ternary": {},
-          "eslint/sonarjs": {},
           "eslint/unicorn": {},
           "oxlint/no-nested-ternary": {},
-          "oxlint/sonarjs": {},
           "oxlint/unicorn": {}
         },
         "unitCounts": {
           "biome/noNestedTernary": 0,
           "eslint/no-nested-ternary": 0,
-          "eslint/sonarjs": 0,
           "eslint/unicorn": 0,
           "oxlint/no-nested-ternary": 0,
-          "oxlint/sonarjs": 0,
           "oxlint/unicorn": 0,
           "all": 0,
           "withDirectNesting": 0
@@ -2902,8 +2173,6 @@
       "source": {
         "byLinterRule": {
           "raw": {
-            "oxlint/sonarjs/no-nested-conditional": 785,
-            "eslint/sonarjs/no-nested-conditional": 785,
             "oxlint/no-nested-ternary": 684,
             "biome/style/noNestedTernary": 684,
             "eslint/no-nested-ternary": 684,
@@ -2926,8 +2195,6 @@
             "eslint/no-unneeded-ternary": 6
           },
           "reported": {
-            "oxlint/sonarjs/no-nested-conditional": 785,
-            "eslint/sonarjs/no-nested-conditional": 785,
             "oxlint/no-nested-ternary": 684,
             "biome/style/noNestedTernary": 684,
             "eslint/no-nested-ternary": 684,
@@ -2977,45 +2244,8 @@
             "onlyBSignatures": {},
             "onlyBExamples": []
           },
-          "eslint/no-nested-ternary vs eslint/sonarjs": {
-            "both": 474,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 52,
-            "onlyBSignatures": {
-              "indirect:consequent:TemplateLiteral": 18,
-              "indirect:alternate:TemplateLiteral": 13,
-              "indirect:alternate:TemplateLiteral indirect:consequent:TemplateLiteral": 7,
-              "indirect:alternate:BinaryExpression": 3,
-              "indirect:alternate:MemberExpression": 3,
-              "indirect:consequent:MemberExpression": 2,
-              "indirect:alternate:CallExpression": 1,
-              "indirect:alternate:TemplateLiteral indirect:consequent:JSXExpressionContainer:broken indirect:consequent:TemplateLiteral": 1,
-              "indirect:consequent:CallExpression": 1,
-              "indirect:alternate:JSXExpressionContainer:broken indirect:alternate:TemplateLiteral indirect:consequent:TemplateLiteral": 1,
-              "indirect:consequent:BinaryExpression": 1,
-              "indirect:alternate:JSXExpressionContainer:broken indirect:alternate:TemplateLiteral indirect:consequent:JSXExpressionContainer:broken": 1
-            },
-            "onlyBExamples": [
-              "apps/studio/components/interfaces/Advisors/AdvisorRules.utils.tsx:1",
-              "apps/studio/components/grid/components/header/filter/FilterPopoverPrimitive.tsx:0",
-              "apps/studio/components/interfaces/Database/Publications/PublicationsList.tsx:3",
-              "apps/studio/components/interfaces/BranchManagement/Overview.tsx:3",
-              "apps/studio/components/interfaces/Auth/Users/UserOverview.tsx:3"
-            ]
-          },
           "eslint/unicorn vs oxlint/unicorn": {
             "both": 441,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
-          "eslint/sonarjs vs oxlint/sonarjs": {
-            "both": 526,
             "onlyA": 0,
             "onlyASignatures": {},
             "onlyAExamples": [],
@@ -3043,15 +2273,6 @@
             "6": 2,
             "7": 1
           },
-          "eslint/sonarjs": {
-            "1": 361,
-            "2": 113,
-            "3": 27,
-            "4": 13,
-            "5": 8,
-            "6": 3,
-            "7": 1
-          },
           "eslint/unicorn": {
             "1": 400,
             "2": 32,
@@ -3068,15 +2289,6 @@
             "6": 2,
             "7": 1
           },
-          "oxlint/sonarjs": {
-            "1": 361,
-            "2": 113,
-            "3": 27,
-            "4": 13,
-            "5": 8,
-            "6": 3,
-            "7": 1
-          },
           "oxlint/unicorn": {
             "1": 396,
             "2": 36,
@@ -3088,10 +2300,8 @@
         "unitCounts": {
           "biome/noNestedTernary": 474,
           "eslint/no-nested-ternary": 474,
-          "eslint/sonarjs": 526,
           "eslint/unicorn": 441,
           "oxlint/no-nested-ternary": 474,
-          "oxlint/sonarjs": 526,
           "oxlint/unicorn": 441,
           "all": 583,
           "withDirectNesting": 474
@@ -3140,25 +2350,7 @@
             "onlyBSignatures": {},
             "onlyBExamples": []
           },
-          "eslint/no-nested-ternary vs eslint/sonarjs": {
-            "both": 0,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
           "eslint/unicorn vs oxlint/unicorn": {
-            "both": 0,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
-          "eslint/sonarjs vs oxlint/sonarjs": {
             "both": 0,
             "onlyA": 0,
             "onlyASignatures": {},
@@ -3171,19 +2363,15 @@
         "perTree": {
           "biome/noNestedTernary": {},
           "eslint/no-nested-ternary": {},
-          "eslint/sonarjs": {},
           "eslint/unicorn": {},
           "oxlint/no-nested-ternary": {},
-          "oxlint/sonarjs": {},
           "oxlint/unicorn": {}
         },
         "unitCounts": {
           "biome/noNestedTernary": 0,
           "eslint/no-nested-ternary": 0,
-          "eslint/sonarjs": 0,
           "eslint/unicorn": 0,
           "oxlint/no-nested-ternary": 0,
-          "oxlint/sonarjs": 0,
           "oxlint/unicorn": 0,
           "all": 0,
           "withDirectNesting": 0
@@ -3239,25 +2427,7 @@
             "onlyBSignatures": {},
             "onlyBExamples": []
           },
-          "eslint/no-nested-ternary vs eslint/sonarjs": {
-            "both": 0,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
           "eslint/unicorn vs oxlint/unicorn": {
-            "both": 0,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
-          "eslint/sonarjs vs oxlint/sonarjs": {
             "both": 0,
             "onlyA": 0,
             "onlyASignatures": {},
@@ -3270,19 +2440,15 @@
         "perTree": {
           "biome/noNestedTernary": {},
           "eslint/no-nested-ternary": {},
-          "eslint/sonarjs": {},
           "eslint/unicorn": {},
           "oxlint/no-nested-ternary": {},
-          "oxlint/sonarjs": {},
           "oxlint/unicorn": {}
         },
         "unitCounts": {
           "biome/noNestedTernary": 0,
           "eslint/no-nested-ternary": 0,
-          "eslint/sonarjs": 0,
           "eslint/unicorn": 0,
           "oxlint/no-nested-ternary": 0,
-          "oxlint/sonarjs": 0,
           "oxlint/unicorn": 0,
           "all": 0,
           "withDirectNesting": 0
@@ -3327,25 +2493,7 @@
             "onlyBSignatures": {},
             "onlyBExamples": []
           },
-          "eslint/no-nested-ternary vs eslint/sonarjs": {
-            "both": 0,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
           "eslint/unicorn vs oxlint/unicorn": {
-            "both": 0,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
-          "eslint/sonarjs vs oxlint/sonarjs": {
             "both": 0,
             "onlyA": 0,
             "onlyASignatures": {},
@@ -3358,19 +2506,15 @@
         "perTree": {
           "biome/noNestedTernary": {},
           "eslint/no-nested-ternary": {},
-          "eslint/sonarjs": {},
           "eslint/unicorn": {},
           "oxlint/no-nested-ternary": {},
-          "oxlint/sonarjs": {},
           "oxlint/unicorn": {}
         },
         "unitCounts": {
           "biome/noNestedTernary": 0,
           "eslint/no-nested-ternary": 0,
-          "eslint/sonarjs": 0,
           "eslint/unicorn": 0,
           "oxlint/no-nested-ternary": 0,
-          "oxlint/sonarjs": 0,
           "oxlint/unicorn": 0,
           "all": 0,
           "withDirectNesting": 0
@@ -3427,9 +2571,6 @@
       "Unexpected nested ternary expression without parentheses. | help: Add parentheses around the nested ternary expression.": 768,
       "Unexpected deeply nested ternary expression. | help: Avoid nesting ternary expressions for more than one level.": 172
     },
-    "oxlint/sonarjs/no-nested-conditional": {
-      "Extract this nested ternary operation into an independent statement.": 1414
-    },
     "biome/style/noNestedTernary": {
       "Do not nest ternary expressions.": 1182
     },
@@ -3442,9 +2583,6 @@
     "eslint/unicorn/no-nested-ternary": {
       "Nested ternary expression should be parenthesized.": 768,
       "Do not nest ternary expressions.": 172
-    },
-    "eslint/sonarjs/no-nested-conditional": {
-      "Extract this nested ternary operation into an independent statement.": 1414
     },
     "eslint/unicorn/prefer-logical-operator-over-ternary": {
       "Prefer using a logical operator over a ternary.": 154
@@ -3486,8 +2624,6 @@
             "biome/style/noUselessElse": 932,
             "oxlint/no-negated-condition": 591,
             "oxlint/unicorn/no-negated-condition": 591,
-            "oxlint/sonarjs/no-nested-conditional": 585,
-            "eslint/sonarjs/no-nested-conditional": 585,
             "biome/style/noNegationElse": 577,
             "oxlint/unicorn/prefer-ternary": 496,
             "oxlint/no-else-return": 488,
@@ -3512,8 +2648,6 @@
             "biome/style/noUselessElse": 932,
             "oxlint/no-negated-condition": 591,
             "oxlint/unicorn/no-negated-condition": 591,
-            "oxlint/sonarjs/no-nested-conditional": 585,
-            "eslint/sonarjs/no-nested-conditional": 585,
             "biome/style/noNegationElse": 577,
             "oxlint/unicorn/prefer-ternary": 496,
             "oxlint/no-else-return": 488,
@@ -3562,48 +2696,8 @@
             "onlyBSignatures": {},
             "onlyBExamples": []
           },
-          "eslint/no-nested-ternary vs eslint/sonarjs": {
-            "both": 401,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 72,
-            "onlyBSignatures": {
-              "indirect:consequent:TemplateLiteral": 20,
-              "indirect:alternate:TemplateLiteral": 11,
-              "indirect:consequent:CallExpression": 10,
-              "indirect:consequent:BinaryExpression": 7,
-              "indirect:alternate:CallExpression": 6,
-              "indirect:alternate:BinaryExpression": 6,
-              "indirect:alternate:LogicalExpression": 3,
-              "indirect:alternate:BinaryExpression indirect:alternate:CallExpression indirect:consequent:CallExpression": 2,
-              "indirect:alternate:TemplateLiteral indirect:consequent:TemplateLiteral": 1,
-              "indirect:consequent:LogicalExpression": 1,
-              "indirect:test:MemberExpression": 1,
-              "direct:test": 1,
-              "indirect:test:LogicalExpression": 1,
-              "indirect:consequent:BinaryExpression indirect:consequent:TemplateLiteral": 1,
-              "indirect:consequent:MemberExpression": 1
-            },
-            "onlyBExamples": [
-              "hono/src/jsx/streaming.ts:5",
-              "hono/src/jsx/dom/render.ts:10",
-              "hono/src/utils/url.ts:9",
-              "hono/src/jsx/components.ts:3",
-              "hono/src/router/linear-router/router.ts:0"
-            ]
-          },
           "eslint/unicorn vs oxlint/unicorn": {
             "both": 382,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
-          "eslint/sonarjs vs oxlint/sonarjs": {
-            "both": 473,
             "onlyA": 0,
             "onlyASignatures": {},
             "onlyAExamples": [],
@@ -3627,14 +2721,6 @@
             "6": 1,
             "8": 1
           },
-          "eslint/sonarjs": {
-            "1": 390,
-            "2": 64,
-            "3": 15,
-            "4": 2,
-            "6": 1,
-            "8": 1
-          },
           "eslint/unicorn": {
             "1": 354,
             "2": 28
@@ -3646,14 +2732,6 @@
             "6": 1,
             "8": 1
           },
-          "oxlint/sonarjs": {
-            "1": 390,
-            "2": 64,
-            "3": 15,
-            "4": 2,
-            "6": 1,
-            "8": 1
-          },
           "oxlint/unicorn": {
             "1": 354,
             "2": 28
@@ -3662,10 +2740,8 @@
         "unitCounts": {
           "biome/noNestedTernary": 401,
           "eslint/no-nested-ternary": 401,
-          "eslint/sonarjs": 473,
           "eslint/unicorn": 382,
           "oxlint/no-nested-ternary": 401,
-          "oxlint/sonarjs": 473,
           "oxlint/unicorn": 382,
           "all": 522,
           "withDirectNesting": 402
@@ -3676,8 +2752,6 @@
         "byLinterRule": {
           "raw": {
             "eslint/unicorn/prefer-ternary": 144,
-            "oxlint/sonarjs/no-nested-conditional": 23,
-            "eslint/sonarjs/no-nested-conditional": 23,
             "biome/style/noUselessElse": 19,
             "oxlint/no-nested-ternary": 18,
             "biome/style/noNestedTernary": 18,
@@ -3694,8 +2768,6 @@
           },
           "reported": {
             "eslint/unicorn/prefer-ternary": 144,
-            "oxlint/sonarjs/no-nested-conditional": 23,
-            "eslint/sonarjs/no-nested-conditional": 23,
             "biome/style/noUselessElse": 19,
             "oxlint/no-nested-ternary": 18,
             "biome/style/noNestedTernary": 18,
@@ -3739,36 +2811,8 @@
             "onlyBSignatures": {},
             "onlyBExamples": []
           },
-          "eslint/no-nested-ternary vs eslint/sonarjs": {
-            "both": 11,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 4,
-            "onlyBSignatures": {
-              "indirect:alternate:CallExpression": 1,
-              "indirect:alternate:BinaryExpression": 1,
-              "direct:test indirect:consequent:Property:broken": 1,
-              "indirect:consequent:TemplateLiteral": 1
-            },
-            "onlyBExamples": [
-              "zod/packages/zod/src/v4/core/tests/compile-differential.test.ts:3",
-              "zod/packages/zod/src/v4/core/tests/email-regex.test.ts:0",
-              "excalidraw/packages/excalidraw/tests/helpers/api.ts:2",
-              "excalidraw/packages/excalidraw/tests/test-utils.ts:3"
-            ]
-          },
           "eslint/unicorn vs oxlint/unicorn": {
             "both": 10,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
-          "eslint/sonarjs vs oxlint/sonarjs": {
-            "both": 15,
             "onlyA": 0,
             "onlyASignatures": {},
             "onlyAExamples": [],
@@ -3788,11 +2832,6 @@
             "2": 5,
             "3": 1
           },
-          "eslint/sonarjs": {
-            "1": 8,
-            "2": 6,
-            "3": 1
-          },
           "eslint/unicorn": {
             "1": 6,
             "2": 3,
@@ -3801,11 +2840,6 @@
           "oxlint/no-nested-ternary": {
             "1": 5,
             "2": 5,
-            "3": 1
-          },
-          "oxlint/sonarjs": {
-            "1": 8,
-            "2": 6,
             "3": 1
           },
           "oxlint/unicorn": {
@@ -3817,10 +2851,8 @@
         "unitCounts": {
           "biome/noNestedTernary": 11,
           "eslint/no-nested-ternary": 11,
-          "eslint/sonarjs": 15,
           "eslint/unicorn": 10,
           "oxlint/no-nested-ternary": 11,
-          "oxlint/sonarjs": 15,
           "oxlint/unicorn": 10,
           "all": 15,
           "withDirectNesting": 12
@@ -3833,8 +2865,6 @@
         "byLinterRule": {
           "raw": {
             "eslint/unicorn/prefer-ternary": 2184,
-            "oxlint/sonarjs/no-nested-conditional": 1391,
-            "eslint/sonarjs/no-nested-conditional": 1391,
             "oxlint/no-negated-condition": 1297,
             "oxlint/unicorn/no-negated-condition": 1297,
             "biome/style/noUselessElse": 1225,
@@ -3859,8 +2889,6 @@
           },
           "reported": {
             "eslint/unicorn/prefer-ternary": 2183,
-            "oxlint/sonarjs/no-nested-conditional": 1391,
-            "eslint/sonarjs/no-nested-conditional": 1391,
             "oxlint/no-negated-condition": 1297,
             "oxlint/unicorn/no-negated-condition": 1297,
             "biome/style/noUselessElse": 1225,
@@ -3912,52 +2940,8 @@
             "onlyBSignatures": {},
             "onlyBExamples": []
           },
-          "eslint/no-nested-ternary vs eslint/sonarjs": {
-            "both": 892,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 125,
-            "onlyBSignatures": {
-              "indirect:consequent:TemplateLiteral": 38,
-              "indirect:alternate:TemplateLiteral": 24,
-              "indirect:consequent:CallExpression": 11,
-              "indirect:consequent:BinaryExpression": 9,
-              "indirect:alternate:BinaryExpression": 9,
-              "indirect:alternate:TemplateLiteral indirect:consequent:TemplateLiteral": 8,
-              "indirect:alternate:CallExpression": 7,
-              "indirect:alternate:LogicalExpression": 3,
-              "indirect:consequent:MemberExpression": 3,
-              "indirect:alternate:MemberExpression": 3,
-              "indirect:alternate:BinaryExpression indirect:alternate:CallExpression indirect:consequent:CallExpression": 2,
-              "indirect:consequent:LogicalExpression": 1,
-              "indirect:test:MemberExpression": 1,
-              "direct:test": 1,
-              "indirect:test:LogicalExpression": 1,
-              "indirect:consequent:BinaryExpression indirect:consequent:TemplateLiteral": 1,
-              "indirect:alternate:TemplateLiteral indirect:consequent:JSXExpressionContainer:broken indirect:consequent:TemplateLiteral": 1,
-              "indirect:alternate:JSXExpressionContainer:broken indirect:alternate:TemplateLiteral indirect:consequent:TemplateLiteral": 1,
-              "indirect:alternate:JSXExpressionContainer:broken indirect:alternate:TemplateLiteral indirect:consequent:JSXExpressionContainer:broken": 1
-            },
-            "onlyBExamples": [
-              "hono/src/jsx/streaming.ts:5",
-              "hono/src/jsx/dom/render.ts:10",
-              "hono/src/utils/url.ts:9",
-              "hono/src/jsx/components.ts:3",
-              "hono/src/router/linear-router/router.ts:0"
-            ]
-          },
           "eslint/unicorn vs oxlint/unicorn": {
             "both": 839,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
-          "eslint/sonarjs vs oxlint/sonarjs": {
-            "both": 1017,
             "onlyA": 0,
             "onlyASignatures": {},
             "onlyAExamples": [],
@@ -3987,16 +2971,6 @@
             "7": 1,
             "8": 1
           },
-          "eslint/sonarjs": {
-            "1": 767,
-            "2": 178,
-            "3": 43,
-            "4": 15,
-            "5": 8,
-            "6": 4,
-            "7": 1,
-            "8": 1
-          },
           "eslint/unicorn": {
             "1": 769,
             "2": 61,
@@ -4014,16 +2988,6 @@
             "7": 1,
             "8": 1
           },
-          "oxlint/sonarjs": {
-            "1": 767,
-            "2": 178,
-            "3": 43,
-            "4": 15,
-            "5": 8,
-            "6": 4,
-            "7": 1,
-            "8": 1
-          },
           "oxlint/unicorn": {
             "1": 765,
             "2": 65,
@@ -4035,10 +2999,8 @@
         "unitCounts": {
           "biome/noNestedTernary": 892,
           "eslint/no-nested-ternary": 892,
-          "eslint/sonarjs": 1017,
           "eslint/unicorn": 839,
           "oxlint/no-nested-ternary": 892,
-          "oxlint/sonarjs": 1017,
           "oxlint/unicorn": 839,
           "all": 1125,
           "withDirectNesting": 893
@@ -4050,8 +3012,6 @@
           "raw": {
             "eslint/unicorn/prefer-ternary": 164,
             "biome/style/noUselessElse": 31,
-            "oxlint/sonarjs/no-nested-conditional": 23,
-            "eslint/sonarjs/no-nested-conditional": 23,
             "oxlint/unicorn/prefer-ternary": 23,
             "oxlint/no-negated-condition": 22,
             "oxlint/unicorn/no-negated-condition": 22,
@@ -4069,8 +3029,6 @@
           "reported": {
             "eslint/unicorn/prefer-ternary": 164,
             "biome/style/noUselessElse": 31,
-            "oxlint/sonarjs/no-nested-conditional": 23,
-            "eslint/sonarjs/no-nested-conditional": 23,
             "oxlint/unicorn/prefer-ternary": 23,
             "oxlint/no-negated-condition": 22,
             "oxlint/unicorn/no-negated-condition": 22,
@@ -4114,36 +3072,8 @@
             "onlyBSignatures": {},
             "onlyBExamples": []
           },
-          "eslint/no-nested-ternary vs eslint/sonarjs": {
-            "both": 11,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 4,
-            "onlyBSignatures": {
-              "indirect:alternate:CallExpression": 1,
-              "indirect:alternate:BinaryExpression": 1,
-              "direct:test indirect:consequent:Property:broken": 1,
-              "indirect:consequent:TemplateLiteral": 1
-            },
-            "onlyBExamples": [
-              "zod/packages/zod/src/v4/core/tests/compile-differential.test.ts:3",
-              "zod/packages/zod/src/v4/core/tests/email-regex.test.ts:0",
-              "excalidraw/packages/excalidraw/tests/helpers/api.ts:2",
-              "excalidraw/packages/excalidraw/tests/test-utils.ts:3"
-            ]
-          },
           "eslint/unicorn vs oxlint/unicorn": {
             "both": 10,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
-          "eslint/sonarjs vs oxlint/sonarjs": {
-            "both": 15,
             "onlyA": 0,
             "onlyASignatures": {},
             "onlyAExamples": [],
@@ -4163,11 +3093,6 @@
             "2": 5,
             "3": 1
           },
-          "eslint/sonarjs": {
-            "1": 8,
-            "2": 6,
-            "3": 1
-          },
           "eslint/unicorn": {
             "1": 6,
             "2": 3,
@@ -4176,11 +3101,6 @@
           "oxlint/no-nested-ternary": {
             "1": 5,
             "2": 5,
-            "3": 1
-          },
-          "oxlint/sonarjs": {
-            "1": 8,
-            "2": 6,
             "3": 1
           },
           "oxlint/unicorn": {
@@ -4192,10 +3112,8 @@
         "unitCounts": {
           "biome/noNestedTernary": 11,
           "eslint/no-nested-ternary": 11,
-          "eslint/sonarjs": 15,
           "eslint/unicorn": 10,
           "oxlint/no-nested-ternary": 11,
-          "oxlint/sonarjs": 15,
           "oxlint/unicorn": 10,
           "all": 15,
           "withDirectNesting": 12
@@ -4207,8 +3125,6 @@
       "source": {
         "byLinterRule": {
           "raw": {
-            "oxlint/sonarjs/no-nested-conditional": 806,
-            "eslint/sonarjs/no-nested-conditional": 806,
             "oxlint/no-negated-condition": 706,
             "oxlint/unicorn/no-negated-condition": 706,
             "oxlint/no-nested-ternary": 703,
@@ -4231,8 +3147,6 @@
             "eslint/no-unneeded-ternary": 6
           },
           "reported": {
-            "oxlint/sonarjs/no-nested-conditional": 806,
-            "eslint/sonarjs/no-nested-conditional": 806,
             "oxlint/no-negated-condition": 706,
             "oxlint/unicorn/no-negated-condition": 706,
             "oxlint/no-nested-ternary": 703,
@@ -4282,45 +3196,8 @@
             "onlyBSignatures": {},
             "onlyBExamples": []
           },
-          "eslint/no-nested-ternary vs eslint/sonarjs": {
-            "both": 491,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 53,
-            "onlyBSignatures": {
-              "indirect:consequent:TemplateLiteral": 18,
-              "indirect:alternate:TemplateLiteral": 13,
-              "indirect:alternate:TemplateLiteral indirect:consequent:TemplateLiteral": 7,
-              "indirect:alternate:BinaryExpression": 3,
-              "indirect:alternate:MemberExpression": 3,
-              "indirect:consequent:BinaryExpression": 2,
-              "indirect:consequent:MemberExpression": 2,
-              "indirect:alternate:CallExpression": 1,
-              "indirect:alternate:TemplateLiteral indirect:consequent:JSXExpressionContainer:broken indirect:consequent:TemplateLiteral": 1,
-              "indirect:consequent:CallExpression": 1,
-              "indirect:alternate:JSXExpressionContainer:broken indirect:alternate:TemplateLiteral indirect:consequent:TemplateLiteral": 1,
-              "indirect:alternate:JSXExpressionContainer:broken indirect:alternate:TemplateLiteral indirect:consequent:JSXExpressionContainer:broken": 1
-            },
-            "onlyBExamples": [
-              "radix/packages/react/slider/src/slider.tsx:29",
-              "supabase/apps/studio/components/interfaces/Advisors/AdvisorRules.utils.tsx:1",
-              "supabase/apps/studio/components/grid/components/header/filter/FilterPopoverPrimitive.tsx:0",
-              "supabase/apps/studio/components/interfaces/Database/Publications/PublicationsList.tsx:3",
-              "supabase/apps/studio/components/interfaces/BranchManagement/Overview.tsx:3"
-            ]
-          },
           "eslint/unicorn vs oxlint/unicorn": {
             "both": 457,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
-          "eslint/sonarjs vs oxlint/sonarjs": {
-            "both": 544,
             "onlyA": 0,
             "onlyASignatures": {},
             "onlyAExamples": [],
@@ -4348,15 +3225,6 @@
             "6": 2,
             "7": 1
           },
-          "eslint/sonarjs": {
-            "1": 377,
-            "2": 114,
-            "3": 28,
-            "4": 13,
-            "5": 8,
-            "6": 3,
-            "7": 1
-          },
           "eslint/unicorn": {
             "1": 415,
             "2": 33,
@@ -4373,15 +3241,6 @@
             "6": 2,
             "7": 1
           },
-          "oxlint/sonarjs": {
-            "1": 377,
-            "2": 114,
-            "3": 28,
-            "4": 13,
-            "5": 8,
-            "6": 3,
-            "7": 1
-          },
           "oxlint/unicorn": {
             "1": 411,
             "2": 37,
@@ -4393,10 +3252,8 @@
         "unitCounts": {
           "biome/noNestedTernary": 491,
           "eslint/no-nested-ternary": 491,
-          "eslint/sonarjs": 544,
           "eslint/unicorn": 457,
           "oxlint/no-nested-ternary": 491,
-          "oxlint/sonarjs": 544,
           "oxlint/unicorn": 457,
           "all": 603,
           "withDirectNesting": 491
@@ -4457,25 +3314,7 @@
             "onlyBSignatures": {},
             "onlyBExamples": []
           },
-          "eslint/no-nested-ternary vs eslint/sonarjs": {
-            "both": 0,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
           "eslint/unicorn vs oxlint/unicorn": {
-            "both": 0,
-            "onlyA": 0,
-            "onlyASignatures": {},
-            "onlyAExamples": [],
-            "onlyB": 0,
-            "onlyBSignatures": {},
-            "onlyBExamples": []
-          },
-          "eslint/sonarjs vs oxlint/sonarjs": {
             "both": 0,
             "onlyA": 0,
             "onlyASignatures": {},
@@ -4488,19 +3327,15 @@
         "perTree": {
           "biome/noNestedTernary": {},
           "eslint/no-nested-ternary": {},
-          "eslint/sonarjs": {},
           "eslint/unicorn": {},
           "oxlint/no-nested-ternary": {},
-          "oxlint/sonarjs": {},
           "oxlint/unicorn": {}
         },
         "unitCounts": {
           "biome/noNestedTernary": 0,
           "eslint/no-nested-ternary": 0,
-          "eslint/sonarjs": 0,
           "eslint/unicorn": 0,
           "oxlint/no-nested-ternary": 0,
-          "oxlint/sonarjs": 0,
           "oxlint/unicorn": 0,
           "all": 0,
           "withDirectNesting": 0

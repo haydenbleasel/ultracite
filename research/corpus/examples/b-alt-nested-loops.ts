@@ -6,9 +6,8 @@
  * Permalink: https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/i18n/utils.ts#L117-L146
  * Function:  computePreferredLocaleList (declaration, 30 lines)
  * Scores (measured in place, at the commit above):
- *   sonarjs/cognitive-complexity (eslint-plugin-sonarjs 4.2.2): 37
- *   ESLint core complexity, variant "classic" (eslint 10.12.0): 11
- *   Biome complexity/noExcessiveCognitiveComplexity (@biomejs/biome 2.5.15): 38
+ *   Biome complexity/noExcessiveCognitiveComplexity (@biomejs/biome 2.6.11): 38
+ *   ESLint core complexity, variant "classic" (eslint 10.17.0): 11
  * The function body (lines 117-146) is copied verbatim.
  * Anything marked as a stub or wrapper is not part of the original source.
  *

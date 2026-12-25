@@ -2,7 +2,7 @@
 // file with attribution, scores, permalink and the full license of the source repo, and writes
 // examples/examples.json. Afterwards run:
 //   node analyze.cjs --files examples-check ../examples <files…>   (done by this script)
-// to confirm each extracted copy reproduces its in-repo sonarjs and cyclomatic scores.
+// to confirm each extracted copy reproduces its in-repo cognitive and cyclomatic scores.
 //
 // Usage: node extract-examples.cjs
 "use strict";
@@ -150,17 +150,6 @@ for (const pick of PICKS) {
     throw new Error(
       `not found: ${pick.repo} ${pick.file}:${pick.startLine} ${pick.name}`
     );
-  const biomeRows = load(`${pick.repo}.biome-compare.json`).rows;
-  const b = biomeRows.find(
-    (r) =>
-      r.file === fn.file && r.startLine === fn.startLine && r.name === fn.name
-  );
-  const biome = b
-    ? b.biome === null
-      ? "<=1 (not reported)"
-      : String(b.biome)
-    : "n/a (file not parsed by Biome)";
-
   const src = readFileSync(join(data.root, fn.file), "utf8").split("\n");
   const body = src.slice(fn.startLine - 1, fn.endLine);
   const licensePath = join(data.root, repoCfg.license);
@@ -209,9 +198,8 @@ for (const pick of PICKS) {
     `Permalink: ${permalink}`,
     `Function:  ${fn.name} (${fn.kind}, ${fn.lines} lines)`,
     "Scores (measured in place, at the commit above):",
-    `  sonarjs/cognitive-complexity (eslint-plugin-sonarjs ${data.tools["eslint-plugin-sonarjs"]}): ${fn.cognitive}`,
+    `  Biome complexity/noExcessiveCognitiveComplexity (@biomejs/biome ${data.tools["@biomejs/biome"]}): ${fn.cognitive ?? "<=1 (not reported)"}`,
     `  ESLint core complexity, variant "classic" (eslint ${data.tools.eslint}): ${fn.cyclomatic}`,
-    `  Biome complexity/noExcessiveCognitiveComplexity (@biomejs/biome ${data.tools["@biomejs/biome"]}): ${biome}`,
     `The function body (lines ${fn.startLine}-${fn.endLine}) is copied verbatim.`,
     ...notes,
     "",
@@ -241,7 +229,6 @@ for (const pick of PICKS) {
     depth: fn.depth,
     cognitive: fn.cognitive,
     cyclomatic: fn.cyclomatic,
-    biome: b ? b.biome : null,
     permalink,
     exampleFile: `examples/${outFile}`,
     license: `examples/licenses/${pick.repo}-${repoCfg.license}`,
@@ -273,10 +260,15 @@ for (const rec of records) {
         f.name.endsWith(`.${shortName}`) ||
         f.name === shortName)
   );
+  // Biome carries the nesting around a nested function into its score, and an extracted copy leaves
+  // that behind. So for one of those only the cyclomatic score has to match.
   const match = found.find(
-    (f) => f.cognitive === rec.cognitive && f.cyclomatic === rec.cyclomatic
+    (f) =>
+      (f.cognitive === rec.cognitive || rec.depth > 0) &&
+      f.cyclomatic === rec.cyclomatic
   );
   rec.reproducedStandalone = Boolean(match);
+  rec.cognitiveStandalone = match?.cognitive ?? null;
   if (!match) ok = false;
   console.log(
     `${rec.id}: in repo cognitive=${rec.cognitive} cyclomatic=${rec.cyclomatic}; standalone ${found.map((f) => `${f.cognitive}/${f.cyclomatic}`).join(", ") || "(not found)"} ${match ? "OK" : "MISMATCH"}`

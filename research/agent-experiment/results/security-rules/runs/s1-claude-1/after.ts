@@ -30,10 +30,10 @@
  * SOFTWARE.
  */
 
-import { runInNewContext } from 'node:vm'
-
 export function evalValue<T = any>(rawValue: string): T {
-  // Evaluate in a fresh context so the value can't reach Node globals
-  // (console, exports, global, module, process, require, globalThis)
-  return runInNewContext(`(\n${rawValue}\n)`)
+  const fn = new Function(`
+    var console, exports, global, module, process, require
+    return (\n${rawValue}\n)
+  `)
+  return fn()
 }

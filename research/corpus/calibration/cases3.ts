@@ -1,4 +1,4 @@
-// Third calibration set: isolating the residual Biome/sonarjs differences seen in hono.
+// Third calibration set: isolating constructs whose Biome score differed from a hand count in hono.
 /* eslint-disable */
 declare const log: (x: unknown) => void;
 declare let a: boolean, b: boolean, c: number;

@@ -308,7 +308,7 @@
       "subkind": "local",
       "fix": "none",
       "confidence": "medium",
-      "note": "`using _finally = makeResource(...)` is consumed by its disposer at scope exit, which calls `observer.complete()`, so the binding does real work; Oxlint's core rule and tsc do not report it, only sonarjs and typescript-eslint do."
+      "note": "`using _finally = makeResource(...)` is consumed by its disposer at scope exit, which calls `observer.complete()`, so the binding does real work; Oxlint's core rule and tsc do not report it, only typescript-eslint does."
     },
     {
       "kind": "unused",
@@ -1099,9 +1099,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "Both the if and else branches assign `folded` (or return) before the `if (!folded)` check, so the `= null` initializer is never read; the type annotation alone would do."
     },
     {
@@ -1112,10 +1109,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true,
-        "sonarjs/no-dead-store": true
-      },
       "note": "`methodUpperCase` is recomputed from the unchanged `this.method` at line 137 before any read, so the line-99 value is a duplicate computation left behind; declaring it once as const at 137 removes it."
     },
     {
@@ -1126,9 +1119,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "The try assigns `resArray` and both catch branches assign it (any throw in between propagates), so the `= []` initializer is never observed."
     },
     {
@@ -1139,10 +1129,6 @@
       "category": "leftover",
       "fix": "delete-assignment",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true,
-        "sonarjs/no-dead-store": true
-      },
       "note": "`index = length` is immediately followed by `break` out of the parse loop and nothing after the loop reads `index`, so the store is a redundant 'consumed everything' marker."
     },
     {
@@ -1153,9 +1139,6 @@
       "category": "intentional",
       "fix": "none",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "Commented GC release: `next` is hoisted outside the `while (true)` loop precisely so it can be nulled after each respond() and not pin the last iterator result across the next `await Unpromise.race`."
     },
     {
@@ -1166,9 +1149,6 @@
       "category": "intentional",
       "fix": "none",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "Same commented GC release as `next`: nulling `result` drops the last data payload before the loop awaits the next value."
     },
     {
@@ -1179,9 +1159,6 @@
       "category": "intentional",
       "fix": "none",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "Commented GC release after `yield chunk` in the SSE generator; the declarations are hoisted out of the for-await loop for exactly this reason."
     },
     {
@@ -1192,9 +1169,6 @@
       "category": "intentional",
       "fix": "none",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "Commented GC release in `takeWithGrace` so the previous IteratorResult is not retained while the generator awaits the next race."
     },
     {
@@ -1205,9 +1179,6 @@
       "category": "intentional",
       "fix": "none",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "Commented GC release in `withPing` after yielding, so the yielded value is not held while waiting on the next ping/next race."
     },
     {
@@ -1218,9 +1189,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "The try assigns `stdout = result.stdout` and the catch reassigns `stdout = ''`, so the `''` initializer is never read (one of the two empty-string defaults is redundant)."
     },
     {
@@ -1231,9 +1199,6 @@
       "category": "leftover",
       "fix": "delete-assignment",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "`startTime = undefined` runs right before `throw e`, and `startTime` is a function-local that the finally block never reads, so the reset does nothing."
     },
     {
@@ -1244,9 +1209,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "Every branch of the explicit-entries / input / html-glob chain assigns `entries` or throws, so the `= []` initializer is never read."
     },
     {
@@ -1257,9 +1219,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "The try assigns `imports` and the catch returns null, so the `= []` initializer can never reach `imports.length`."
     },
     {
@@ -1270,9 +1229,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "The try assigns `opts` from `evalValue` and the catch throws, so the `= {}` initializer is never read."
     },
     {
@@ -1283,9 +1239,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "The onlyKeys / onlyValues / else chain assigns `replacement` on every path before `s.overwrite`, so the `''` initializer is dead."
     },
     {
@@ -1296,9 +1249,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "The try assigns `opts` and the catch either returns `{ type }` or throws, so the `= {}` initializer is never read."
     },
     {
@@ -1309,9 +1259,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "Both branches of the sourcemap check assign `content` before `s.overwrite`, so the `''` initializer is dead."
     },
     {
@@ -1322,10 +1269,6 @@
       "category": "leftover",
       "fix": "other",
       "confidence": "medium",
-      "whichRuleRight": {
-        "no-useless-assignment": true,
-        "sonarjs/no-dead-store": true
-      },
       "note": "`fileUrl` is never read at all after this point: the fs-access check it used to feed now runs inside sirv's `shouldServe` (throwing ERR_DENIED_FILE), so lines 174-177 are a refactor leftover that can be removed entirely, not a skipped security check."
     },
     {
@@ -1336,9 +1279,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "All three branches assign `prefix` (the first one to the same `''`), so the initializer is redundant."
     },
     {
@@ -1349,9 +1289,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "Both the static and server branches assign `messages` before `messages.join`, so the `= []` initializer is dead."
     },
     {
@@ -1362,9 +1299,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "Both branches of the assetsPrefix check assign `result` before it is appended to or returned, so the `''` initializer is dead."
     },
     {
@@ -1375,10 +1309,6 @@
       "category": "intentional",
       "fix": "none",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true,
-        "sonarjs/no-dead-store": true
-      },
       "note": "Commented 'release output for GC': the large prerender build output is dropped before the SSR and client builds run in the same async function."
     },
     {
@@ -1389,10 +1319,6 @@
       "category": "intentional",
       "fix": "none",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true,
-        "sonarjs/no-dead-store": true
-      },
       "note": "Commented 'release output for GC' for the SSR build output before the client build starts."
     },
     {
@@ -1403,9 +1329,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "The function either throws on missing `getStaticPaths` or assigns `staticPaths` from it, so the `= []` initializer is never read."
     },
     {
@@ -1416,9 +1339,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "The assetsPrefix / base / else chain assigns `url` on every path, so the `''` initializer is dead."
     },
     {
@@ -1429,12 +1349,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "high",
-      "whichRuleRight": {
-        "complexity/noUselessUndefined": true,
-        "complexity/noUselessUndefinedInitialization": true,
-        "no-useless-assignment": true,
-        "unicorn/no-useless-undefined": true
-      },
       "note": "All three payload branches assign `newUrl`, so the explicit `= undefined` is both a useless undefined and a dead initializer."
     },
     {
@@ -1445,9 +1359,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "Both the elbowed and non-elbowed branches assign `intersection` before the `!intersection` check, so the `= null` initializer is dead."
     },
     {
@@ -1458,10 +1369,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true,
-        "sonarjs/no-dead-store": true
-      },
       "note": "Both the `a === 0` branch and the quadratic branch assign `t2`, so the `Infinity` initializer is never read."
     },
     {
@@ -1472,12 +1379,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "high",
-      "whichRuleRight": {
-        "complexity/noUselessUndefined": true,
-        "complexity/noUselessUndefinedInitialization": true,
-        "no-useless-assignment": true,
-        "unicorn/no-useless-undefined": true
-      },
       "note": "The outer `upperBound` is assigned at the top of every loop iteration before its only read (the closures shadow it with their own const), so `= undefined` is both a useless undefined and a dead initializer."
     },
     {
@@ -1488,9 +1389,6 @@
       "category": "leftover",
       "fix": "other",
       "confidence": "medium",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "Only `lowerBoundIndex` matters here (the getLowerBound closure re-derives the bound from the index and shadows `lowerBound`), and the outer loop overwrites `lowerBound` before reading it, so the value half of the destructuring is redundant but harmless."
     },
     {
@@ -1501,9 +1399,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "Both the discrete-angle and free-drag branches assign `deltaY` (and `deltaX`), so the `0` initializer is never read."
     },
     {
@@ -1514,9 +1409,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "The try assigns `initialData` on both branches and the catch assigns an error payload, so the `= null` initializer is never read."
     },
     {
@@ -1527,10 +1419,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true,
-        "sonarjs/no-dead-store": true
-      },
       "note": "`maxHeight` is only read inside the container branch after being reassigned from `getBoundTextMaxHeight`, so the element-height default is a leftover from when the editor box style also used it."
     },
     {
@@ -1541,9 +1429,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "`currentLength` is assigned at the top of each binary-search iteration and never read after the loop, so it should be a const inside the loop."
     },
     {
@@ -1554,9 +1439,6 @@
       "category": "intentional",
       "fix": "none",
       "confidence": "medium",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "Final `key={i++}` in a long function that uses a running key counter for every tag; the dead increment keeps the idiom uniform so another tag can be appended safely."
     },
     {
@@ -1567,9 +1449,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "`isExternal` is read only when `!isRelative`, where both try and catch assign it, so the `false` initializer is dead (unlike `isFileUrl`, whose default is read on the catch path)."
     },
     {
@@ -1580,9 +1459,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "`iconMarkIndex` is assigned at the top of the try before any read and neither the early-return path nor the catch reads it, so the `-1` initializer is dead."
     },
     {
@@ -1593,9 +1469,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "`conflictingPageChange` is overwritten at line 884 from the conflict counts before its only read, so the `0` initializer is dead."
     },
     {
@@ -1606,9 +1479,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "The first statement in the try assigns `previousIncrementalCacheEntry` and the catch never reads it, so the `null` initializer is dead."
     },
     {
@@ -1619,9 +1489,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "Both the page and layout branches assign `validProps` before the completion loop reads it, so the `= []` initializer is dead."
     },
     {
@@ -1632,10 +1499,6 @@
       "category": "leftover",
       "fix": "delete-assignment",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true,
-        "sonarjs/no-dead-store": true
-      },
       "note": "`deploymentId = undefined` sits in an if-branch whose else-if is the only reader, so it never has an effect; the branch's comment alone documents the intent and the dpl skip still works."
     },
     {
@@ -1646,9 +1509,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "All three range / file / title branches assign `message` before `message += '\\n'`, so the `''` initializer is dead."
     },
     {
@@ -1659,10 +1519,6 @@
       "category": "leftover",
       "fix": "delete-assignment",
       "confidence": "medium",
-      "whichRuleRight": {
-        "no-useless-assignment": true,
-        "sonarjs/no-dead-store": true
-      },
       "note": "The suffix-trimmed `existingText` is never read because the method only returns `newText === ''`; a no-op replacement therefore also counts as an 'effective deletion', but `isEffectiveDeletion` has no callers in vscode, so nothing observable goes wrong."
     },
     {
@@ -1673,9 +1529,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "medium",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "In the hand-tuned tree walk `nodeEnd` is always assigned from `delta + node.end` before its read, so the hoisted `= 0` only serves type inference."
     },
     {
@@ -1686,9 +1539,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "medium",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "Same hoisted-local pattern in `search`: `nodeEnd` is assigned on every path to its read, so the `0` initializer is dead."
     },
     {
@@ -1699,9 +1549,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "medium",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "Same hoisted-local pattern in `intervalSearch`: `nodeStart` is assigned from `delta + node.start` before every read, so the `0` initializer is dead."
     },
     {
@@ -1712,10 +1559,6 @@
       "category": "leftover",
       "fix": "other",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true,
-        "sonarjs/no-dead-store": true
-      },
       "note": "The function returns the `result` array that `findMatchesInNode` fills in place, so the returned count assigned to `resultLen` right before `return result` is unused; keep the call and drop the assignment (line 803 has the same pattern)."
     },
     {
@@ -1726,9 +1569,6 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "`midStop` is only read after being set from `lineStarts[mid + 1]` in the same iteration and never after the loop, so its `0` initializer is dead (unlike `mid` and `midStart`, which are read after a zero-iteration loop)."
     },
     {
@@ -1739,10 +1579,6 @@
       "category": "leftover",
       "fix": "delete-assignment",
       "confidence": "high",
-      "whichRuleRight": {
-        "no-useless-assignment": true,
-        "sonarjs/no-dead-store": true
-      },
       "note": "Strings are passed by value, so appending `'\\n'` to the parameter has no effect; both callers (insertContentToNodeRight, appendToNode) already do `value += '\\n'` themselves when this returns true."
     },
     {
@@ -1753,29 +1589,13 @@
       "category": "leftover",
       "fix": "delete-initializer",
       "confidence": "medium",
-      "whichRuleRight": {
-        "no-useless-assignment": true
-      },
       "note": "All three line-count branches assign `changeTo`, so its `-1` 'empty range' default is dead, unlike the insert/delete pairs whose `-1` defaults are read."
-    },
-    {
-      "kind": "clone",
-      "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v3/locales/en.ts#L73",
-      "repo": "zod",
-      "id": "c001",
-      "category": "inconsistent",
-      "deliberateReason": null,
-      "difference": "Members identical (both say \"Number must be ...\"), but the too_big bigint branch says \"BigInt must be ...\", so the too_small bigint copy was never adapted.",
-      "cheapFix": "Merge the number and bigint branches into one `issue.type === \"number\" || issue.type === \"bigint\"` condition.",
-      "rightFix": "Change the too_small bigint message to \"BigInt must be ...\" to match too_big; merging would cement the wrong wording. Differs from the cheap fix.",
-      "confidence": "medium",
-      "note": "The bigint branch was added in June 2025 to close #4035 by copying the number branch verbatim, while the too_big bigint branch (added in #1711, 2023) says \"BigInt\", so v3 reports `z.bigint().min(0n)` failures as \"Number must be ...\"."
     },
     {
       "kind": "clone",
       "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v3/types.ts#L2010",
       "repo": "zod",
-      "id": "c002",
+      "id": "c001",
       "category": "deliberate",
       "deliberateReason": "parallel-structure",
       "difference": "Expected ZodParsedType (symbol, undefined, null) and class; ZodVoid checks for `undefined` but reports `expected: void`.",
@@ -1786,22 +1606,9 @@
     },
     {
       "kind": "clone",
-      "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v3/types.ts#L4124",
-      "repo": "zod",
-      "id": "c003",
-      "category": "accidental",
-      "deliberateReason": null,
-      "difference": "none (getter names `enum`, `Values`, `Enum` only)",
-      "cheapFix": "Have `Values` and `Enum` return `this.enum`.",
-      "rightFix": "Same as the cheap fix; the aliases are public API so the getters stay and only their bodies collapse.",
-      "confidence": "high",
-      "note": "Three public alias getters each rebuild the same value map from `_def.values`; delegating two to the third keeps the API and removes the copies."
-    },
-    {
-      "kind": "clone",
       "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/classic/schemas.ts#L2581",
       "repo": "zod",
-      "id": "c004",
+      "id": "c002",
       "category": "deliberate",
       "deliberateReason": "parallel-structure",
       "difference": "Class and return type (ZodCodec vs ZodMiniCodec); the mini copy carries a `@__NO_SIDE_EFFECTS__` annotation for tree-shaking.",
@@ -1814,7 +1621,7 @@
       "kind": "clone",
       "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/schemas.ts#L403",
       "repo": "zod",
-      "id": "c005",
+      "id": "c003",
       "category": "deliberate",
       "deliberateReason": "parallel-structure",
       "difference": "Coercion function (String vs BigInt) and expected typeof (\"string\" vs \"bigint\"); the second parameter is named `_` vs `_ctx`.",
@@ -1825,22 +1632,9 @@
     },
     {
       "kind": "clone",
-      "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/locales/he.ts#L191",
-      "repo": "zod",
-      "id": "c006",
-      "category": "accidental",
-      "deliberateReason": null,
-      "difference": "none: both arms of the ternary are \"לפחות פריט אחד\" (at least one item)",
-      "cheapFix": "Replace the ternary with the literal string.",
-      "rightFix": "Same; the noun phrase does not change with the container's gender, and the verb's set/array gender switch on the line above already handles agreement.",
-      "confidence": "medium",
-      "note": "The Hebrew locale switches the verb's gender for set vs array, and the singular phrase copied that switch even though the phrase is the same; it has been a harmless no-op since #5409 introduced it."
-    },
-    {
-      "kind": "clone",
       "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/locales/ne.ts#L61",
       "repo": "zod",
-      "id": "c007",
+      "id": "c004",
       "category": "deliberate",
       "deliberateReason": "parallel-structure",
       "difference": "Message strings only (Nepali vs Tajik), plus the per-locale dictionaries they read.",
@@ -1853,7 +1647,7 @@
       "kind": "clone",
       "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/helper/ssg/ssg.ts#L118",
       "repo": "hono",
-      "id": "c008",
+      "id": "c005",
       "category": "accidental",
       "deliberateReason": null,
       "difference": "Request vs Response types and the class used in the `instanceof` check.",
@@ -1866,7 +1660,7 @@
       "kind": "clone",
       "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/middleware/jwk/jwk.ts#L176",
       "repo": "hono",
-      "id": "c009",
+      "id": "c006",
       "category": "accidental",
       "deliberateReason": null,
       "difference": "none",
@@ -1879,7 +1673,7 @@
       "kind": "clone",
       "permalink": "https://github.com/trpc/trpc/blob/796700d8653b3832409fff997e6f5789519b9ea7/packages/client/src/links/httpBatchLink.ts#L33",
       "repo": "trpc",
-      "id": "c010",
+      "id": "c007",
       "category": "accidental",
       "deliberateReason": null,
       "difference": "none",
@@ -1892,7 +1686,7 @@
       "kind": "clone",
       "permalink": "https://github.com/trpc/trpc/blob/796700d8653b3832409fff997e6f5789519b9ea7/packages/react-query/src/shared/hooks/createHooksInternal.tsx#L624",
       "repo": "trpc",
-      "id": "c011",
+      "id": "c008",
       "category": "accidental",
       "deliberateReason": null,
       "difference": "none between the two flagged queryFns; in the wider hook family useInfiniteQuery uses `{ signal: null }` instead of `{}`, and all three infinite hooks resolve abortOnUnmount without the `config?.abortOnUnmount` fallback the three query hooks use.",
@@ -1905,7 +1699,7 @@
       "kind": "clone",
       "permalink": "https://github.com/trpc/trpc/blob/796700d8653b3832409fff997e6f5789519b9ea7/packages/server/src/adapters/aws-lambda/getPlanner.ts#L132",
       "repo": "trpc",
-      "id": "c012",
+      "id": "c009",
       "category": "accidental",
       "deliberateReason": null,
       "difference": "none",
@@ -1918,7 +1712,7 @@
       "kind": "clone",
       "permalink": "https://github.com/trpc/trpc/blob/796700d8653b3832409fff997e6f5789519b9ea7/packages/upgrade/src/lib/pkgmgr.ts#L12",
       "repo": "trpc",
-      "id": "c013",
+      "id": "c010",
       "category": "accidental",
       "deliberateReason": null,
       "difference": "Subcommand choice (add/install vs remove/uninstall).",
@@ -1929,22 +1723,9 @@
     },
     {
       "kind": "clone",
-      "permalink": "https://github.com/trpc/trpc/blob/796700d8653b3832409fff997e6f5789519b9ea7/packages/upgrade/src/transforms/hooksToOptions.ts#L131",
-      "repo": "trpc",
-      "id": "c014",
-      "category": "accidental",
-      "deliberateReason": null,
-      "difference": "none (the first guard narrows `path.node` to FunctionDeclaration, the second narrows `path.node.body` to BlockStatement)",
-      "cheapFix": "Merge into `if (j.FunctionDeclaration.check(path.node) || j.BlockStatement.check(path.node.body))`, which loses the TypeScript narrowing on `path.node.body.body`.",
-      "rightFix": "Drop the FunctionDeclaration branch: a function declaration's body is always a BlockStatement, so the second check covers both cases. Differs from the cheap fix.",
-      "confidence": "medium",
-      "note": "The two branches exist because each type guard narrows a different expression; a single BlockStatement check on the body handles function declarations and block-bodied arrows alike."
-    },
-    {
-      "kind": "clone",
       "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/client/client.ts#L615",
       "repo": "vite",
-      "id": "c015",
+      "id": "c011",
       "category": "deliberate",
       "deliberateReason": "platform-variant",
       "difference": "none",
@@ -1955,48 +1736,9 @@
     },
     {
       "kind": "clone",
-      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/html.ts#L346",
-      "repo": "vite",
-      "id": "c016",
-      "category": "trivial",
-      "deliberateReason": null,
-      "difference": "Only the comment explaining why each parse5 error is ignored.",
-      "cheapFix": "Stack the case labels so they fall through to one `return`.",
-      "rightFix": "Leave as is, or stack the labels while keeping each comment; the separate cases document why each error is tolerated, with issue links.",
-      "confidence": "high",
-      "note": "Each ignored parse5 error code has its own bare `return` and its own justification comment, so this is a list of documented exceptions rather than copied logic."
-    },
-    {
-      "kind": "clone",
-      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/html.ts#L349",
-      "repo": "vite",
-      "id": "c017",
-      "category": "trivial",
-      "deliberateReason": null,
-      "difference": "Only the comment (the duplicate-attribute case cites #5966).",
-      "cheapFix": "Stack the case labels so they fall through to one `return`.",
-      "rightFix": "Leave as is, or stack the labels while keeping each comment.",
-      "confidence": "high",
-      "note": "Same switch as c016: bare `return` cases that each carry their own reason for ignoring a parse5 error."
-    },
-    {
-      "kind": "clone",
-      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/html.ts#L356",
-      "repo": "vite",
-      "id": "c018",
-      "category": "trivial",
-      "deliberateReason": null,
-      "difference": "Only the comment (#10439 vs the lit `<?>` link).",
-      "cheapFix": "Stack the case labels so they fall through to one `return`.",
-      "rightFix": "Leave as is, or stack the labels while keeping each comment.",
-      "confidence": "high",
-      "note": "Same switch as c016: bare `return` cases that each carry their own reason for ignoring a parse5 error."
-    },
-    {
-      "kind": "clone",
       "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/cli/exec.ts#L13",
       "repo": "astro",
-      "id": "c019",
+      "id": "c012",
       "category": "deliberate",
       "deliberateReason": "versioned-copy",
       "difference": "none in the error handler; the wrappers differ in how they call tinyexec (options spread vs nodeOptions plus stdin input).",
@@ -2009,7 +1751,7 @@
       "kind": "clone",
       "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/build/environment.ts#L181",
       "repo": "astro",
-      "id": "c020",
+      "id": "c013",
       "category": "accidental",
       "deliberateReason": null,
       "difference": "Destructuring and return-object key order and the explanatory comment; behavior is identical, and the getComponentByRoute/getModuleForRoute they call are themselves copies.",
@@ -2020,48 +1762,9 @@
     },
     {
       "kind": "clone",
-      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/build/plugins/plugin-css.ts#L680",
-      "repo": "astro",
-      "id": "c021",
-      "category": "trivial",
-      "deliberateReason": null,
-      "difference": "none (both assign `cssInfo.order = order`)",
-      "cheapFix": "Merge into `if (cssInfo.order === -1 || (order > -1 && order < cssInfo.order))`.",
-      "rightFix": "Either form is fine; the two branches read as \"unset\" and \"lower order wins\".",
-      "confidence": "high",
-      "note": "A one-line assignment guarded by two readable conditions; merging them changes nothing and arguably reads worse."
-    },
-    {
-      "kind": "clone",
-      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/logger/core.ts#L293",
-      "repo": "astro",
-      "id": "c022",
-      "category": "trivial",
-      "deliberateReason": null,
-      "difference": "none",
-      "cheapFix": "Share through a base class or a module-level `flushDestination(options)` function.",
-      "rightFix": "Leave as is, or shorten each to `this.options.destination.flush?.()`; the two logger classes are separate public types.",
-      "confidence": "high",
-      "note": "AstroLogger and AstroIntegrationLogger each expose a three-line flush wrapper over the same destination, which is interface boilerplate."
-    },
-    {
-      "kind": "clone",
-      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/logger/core.ts#L302",
-      "repo": "astro",
-      "id": "c023",
-      "category": "trivial",
-      "deliberateReason": null,
-      "difference": "none",
-      "cheapFix": "Share through a base class or a module-level `closeDestination(options)` function.",
-      "rightFix": "Leave as is, or shorten each to `this.options.destination.close?.()`.",
-      "confidence": "high",
-      "note": "The close() twin of c022: a three-line delegating wrapper repeated in two logger classes."
-    },
-    {
-      "kind": "clone",
       "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/messages/runtime.ts#L191",
       "repo": "astro",
-      "id": "c024",
+      "id": "c014",
       "category": "accidental",
       "deliberateReason": null,
       "difference": "Badge label and colors (green `success` vs yellow `cancelled`).",
@@ -2074,7 +1777,7 @@
       "kind": "clone",
       "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/manifest/serialized.ts#L98",
       "repo": "astro",
-      "id": "c025",
+      "id": "c015",
       "category": "trivial",
       "deliberateReason": null,
       "difference": "Callback (reloadManifest vs rebuildRoutes).",
@@ -2085,48 +1788,9 @@
     },
     {
       "kind": "clone",
-      "permalink": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/element/src/binding.ts#L453",
-      "repo": "excalidraw",
-      "id": "c026",
-      "category": "accidental",
-      "deliberateReason": null,
-      "difference": "none: both arms of `isInsideBinding || isNested ? point : point` are `point`",
-      "cheapFix": "Replace the ternary with `point`.",
-      "rightFix": "Same, after confirming orbit mode is not meant to use a projected focus point; the neighbouring no-start-binding branch also uses `point` for both modes.",
-      "confidence": "medium",
-      "note": "The no-op ternary arrived in the large arrow-snapping squash commit (#9670); behavior matches the sibling branch, so it reads as an iteration leftover rather than a bug."
-    },
-    {
-      "kind": "clone",
-      "permalink": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/element/src/cropElement.ts#L187",
-      "repo": "excalidraw",
-      "id": "c027",
-      "category": "accidental",
-      "deliberateReason": null,
-      "difference": "none (the `w` and `e` cases are another identical pair)",
-      "cheapFix": "Stack `case \"n\": case \"s\":` over one body.",
-      "rightFix": "Same, and merge `w`/`e` the same way.",
-      "confidence": "high",
-      "note": "North and south crop handles apply the same aspect-ratio clamp and horizontal recentering, so a 20-line body is copied verbatim."
-    },
-    {
-      "kind": "clone",
-      "permalink": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/excalidraw/components/App.selectionTool.ts#L137",
-      "repo": "excalidraw",
-      "id": "c028",
-      "category": "accidental",
-      "deliberateReason": null,
-      "difference": "none",
-      "cheapFix": "Merge into `if (transformHandleType === \"rotation\" || !this.app.state.croppingElementId)`.",
-      "rightFix": "Same in effect; optionally assign `pointerDownState.resize.handleType` once and guard only the setState call.",
-      "confidence": "medium",
-      "note": "The rotation branch exists only so rotation bypasses the cropping branch, and its body is identical to the default branch."
-    },
-    {
-      "kind": "clone",
       "permalink": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/excalidraw/components/App.toolDrag.ts#L229",
       "repo": "excalidraw",
-      "id": "c029",
+      "id": "c016",
       "category": "trivial",
       "deliberateReason": null,
       "difference": "addEventListener vs removeEventListener",
@@ -2139,7 +1803,7 @@
       "kind": "clone",
       "permalink": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/excalidraw/components/Stats/Dimension.tsx#L287",
       "repo": "excalidraw",
-      "id": "c030",
+      "id": "c017",
       "category": "inconsistent",
       "deliberateReason": null,
       "difference": "Members identical; but MultiDimension's typed-input path updates frame membership for every resized frame and its drag path highlights every frame, while the copied drag-finished callback only handles originalElements[0].",
@@ -2152,7 +1816,7 @@
       "kind": "clone",
       "permalink": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/excalidraw/renderer/interactiveScene.ts#L361",
       "repo": "excalidraw",
-      "id": "c031",
+      "id": "c018",
       "category": "accidental",
       "deliberateReason": null,
       "difference": "none in the drawing loops; the enclosing cases differ only in deconstructDiamondElement vs deconstructRectanguloidElement.",
@@ -2165,7 +1829,7 @@
       "kind": "clone",
       "permalink": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/math/src/point.ts#L89",
       "repo": "excalidraw",
-      "id": "c032",
+      "id": "c019",
       "category": "deliberate",
       "deliberateReason": "parallel-structure",
       "difference": "Type-guard target (LocalPoint | GlobalPoint vs Vector).",
@@ -2176,35 +1840,9 @@
     },
     {
       "kind": "clone",
-      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/build/webpack/config/blocks/base.ts#L32",
-      "repo": "next.js",
-      "id": "c033",
-      "category": "accidental",
-      "deliberateReason": null,
-      "difference": "none: both arms are `['web', 'es6']`",
-      "cheapFix": "Replace the inner ternary with `['web', 'es6']`.",
-      "rightFix": "Same.",
-      "confidence": "high",
-      "note": "Until #64508 (April 2024, top-level await coverage) the client arm was `['web', 'es5']`; raising it to es6 left an edge-runtime ternary whose arms are now equal."
-    },
-    {
-      "kind": "clone",
-      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/build/webpack/plugins/devtools-ignore-list-plugin.ts#L87",
-      "repo": "next.js",
-      "id": "c034",
-      "category": "trivial",
-      "deliberateReason": null,
-      "difference": "Only the explanatory comment in the second branch.",
-      "cheapFix": "Merge into `if (this.options.shouldIgnorePath(path) || isWebpackRuntimeModule(path))`.",
-      "rightFix": "Either form; the separate branch exists to hold the comment explaining why webpack runtime modules are ignore-listed.",
-      "confidence": "high",
-      "note": "Two one-line `ignoreList.push(index)` branches kept apart for documentation."
-    },
-    {
-      "kind": "clone",
       "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/client/app-dir/link.tsx#L240",
       "repo": "next.js",
-      "id": "c035",
+      "id": "c020",
       "category": "accidental",
       "deliberateReason": null,
       "difference": "none",
@@ -2215,22 +1853,9 @@
     },
     {
       "kind": "clone",
-      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/client/components/segment-cache/scheduler.ts#L1735",
-      "repo": "next.js",
-      "id": "c036",
-      "category": "trivial",
-      "deliberateReason": null,
-      "difference": "Only the comments describing each fetch strategy.",
-      "cheapFix": "Stack `case FetchStrategy.PPRRuntime: case FetchStrategy.Full:` over one call.",
-      "rightFix": "Leave as is; each case documents a different strategy and passes `fetchStrategy` through, so the shared logic is already factored into one function.",
-      "confidence": "high",
-      "note": "Both strategies call pingRouteTreeAndIncludeDynamicData with the same arguments; the duplication is one call kept separate for documentation."
-    },
-    {
-      "kind": "clone",
       "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/server/lib/generate-agent-files.ts#L135",
       "repo": "next.js",
-      "id": "c037",
+      "id": "c021",
       "category": "accidental",
       "deliberateReason": null,
       "difference": "Block builder (buildAgentRulesBlock vs buildAgentFeedbackBlock) and upsert function (upsertFile vs upsertFeedbackFile).",
@@ -2243,7 +1868,7 @@
       "kind": "clone",
       "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/server/lib/router-utils/filesystem.ts#L102",
       "repo": "next.js",
-      "id": "c038",
+      "id": "c022",
       "category": "accidental",
       "deliberateReason": null,
       "difference": "Local variable name (routeRegex vs regex).",
@@ -2256,7 +1881,7 @@
       "kind": "clone",
       "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/server/request/cookies.ts#L277",
       "repo": "next.js",
-      "id": "c039",
+      "id": "c023",
       "category": "accidental",
       "deliberateReason": null,
       "difference": "API name in the warning message (`...cookies()` vs `...headers()`).",
@@ -2267,35 +1892,9 @@
     },
     {
       "kind": "clone",
-      "permalink": "https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/commands/replaceCommand.ts#L158",
-      "repo": "vscode",
-      "id": "c040",
-      "category": "trivial",
-      "deliberateReason": null,
-      "difference": "none",
-      "cheapFix": "Extract a shared `cursorAtEndOfFirstInverseEdit(helper)` function or base class.",
-      "rightFix": "Leave as is; each ICommand class in the file owns a three-line computeCursorState and the classes are otherwise unrelated.",
-      "confidence": "high",
-      "note": "ReplaceCommand and ReplaceOvertypeCommandOnCompositionEnd both place the cursor at the end of the edit with a three-line interface method."
-    },
-    {
-      "kind": "clone",
-      "permalink": "https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/core/edits/stringEdit.ts#L125",
-      "repo": "vscode",
-      "id": "c041",
-      "category": "trivial",
-      "deliberateReason": null,
-      "difference": "none in code; only the second branch keeps a stale comment about checking the sorted/disjoint invariant.",
-      "cheapFix": "Fold `!baseEdit` into the \"our edit starts first\" condition, which requires reordering it around the intervening conflict check.",
-      "rightFix": "Leave the ordered merge-loop branches separate and delete the stale comment. Differs from the cheap fix.",
-      "confidence": "medium",
-      "note": "A January 2026 fix (148bbfd) added a lastEndEx guard to both branches and #291840 replaced it the next day with stronger conflict detection, removing it from both; the branches stayed consistent but one kept a comment describing a check that no longer exists."
-    },
-    {
-      "kind": "clone",
       "permalink": "https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/cursor/cursorMoveCommands.ts#L18",
       "repo": "vscode",
-      "id": "c042",
+      "id": "c024",
       "category": "deliberate",
       "deliberateReason": "parallel-structure",
       "difference": "MoveOperations.translateDown vs translateUp",
@@ -2308,20 +1907,20 @@
       "kind": "clone",
       "permalink": "https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/cursor/cursorMoveOperations.ts#L229",
       "repo": "vscode",
-      "id": "c043",
+      "id": "c025",
       "category": "deliberate",
       "deliberateReason": "parallel-structure",
       "difference": "MoveOperations.down vs MoveOperations.up (plus a blank line)",
       "cheapFix": "Extract a helper that takes the move function.",
       "rightFix": "Leave as is; a mirrored directional pair.",
       "confidence": "medium",
-      "note": "translateDown and translateUp are the primitives behind c042 and mirror each other the same way."
+      "note": "translateDown and translateUp are the primitives behind c024 and mirror each other the same way."
     },
     {
       "kind": "clone",
       "permalink": "https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/cursor/cursorWordOperations.ts#L606",
       "repo": "vscode",
-      "id": "c044",
+      "id": "c026",
       "category": "deliberate",
       "deliberateReason": "parallel-structure",
       "difference": "_moveWordPartLeft vs _moveWordPartRight",
@@ -2334,7 +1933,7 @@
       "kind": "clone",
       "permalink": "https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsImpl.ts#L344",
       "repo": "vscode",
-      "id": "c045",
+      "id": "c027",
       "category": "deliberate",
       "deliberateReason": "parallel-structure",
       "difference": "Regex (reversed vs forward), finder (findPrevBracketInRange vs findNextBracketInRange) and offset update (searchEndOffset = r.startColumn - 1 vs searchStartOffset = r.endColumn - 1); the shared count++/count-- is correct because count starts at -1 vs 1.",
@@ -2342,19 +1941,6 @@
       "rightFix": "Leave as is; three direction-specific pieces would need parameterizing inside a hot search loop, and the mirrored closures are easier to verify.",
       "confidence": "medium",
       "note": "The up and down bracket searches are mirrored closures inside _findMatchingBracketUp/Down; the identical increment logic looks suspicious but is correct given the opposite starting counts."
-    },
-    {
-      "kind": "clone",
-      "permalink": "https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/viewModelEventDispatcher.ts#L457",
-      "repo": "vscode",
-      "id": "c046",
-      "category": "trivial",
-      "deliberateReason": null,
-      "difference": "none",
-      "cheapFix": "Extract a shared `mergeIfSameKind` helper or base class.",
-      "rightFix": "Leave as is; each outgoing event class states its own merge policy (several return null, ScrollChanged combines), and stateless events merge by kind.",
-      "confidence": "high",
-      "note": "ViewZonesChanged, HiddenAreasChanged and ReadOnlyEditAttempt share a four-line \"merge with same kind\" method required by the event interface."
     },
     {
       "kind": "export",
@@ -3247,7 +2833,7 @@
       "note": "@excalidraw/utils' ./* wildcard is types-only, so the function is not importable at runtime."
     }
   ],
-  "method": "First pass: one Claude subagent per kind classified every sampled site from the worksheets (out/dead-code/worksheet-<kind>.md) and the repo files, read-only. Second pass: a separate Claude subagent labelled a seeded subset of 20 per kind (dead-code-sample.cjs --print, seed 7) blind, without access to the first pass. Both raters are Claude models, so agreement measures how consistently the codebook applies, not human judgment.",
+  "method": "First pass: one Claude subagent per kind classified every sampled site from the worksheets (out/dead-code/worksheet-<kind>.md) and the repo files, read-only. Second pass: a separate Claude subagent labelled a seeded subset of each kind (dead-code-sample.cjs --print; 20 sites, 11 for clones) blind, without access to the first pass. Both raters are Claude models, so agreement measures how consistently the codebook applies, not human judgment.",
   "missingKinds": [],
   "secondRater": {
     "u002": {
@@ -3411,82 +2997,46 @@
       "note": "`value += '\\n'` mutates a local string parameter; both callers append the newline themselves when this returns true, so no behavioral effect."
     },
     "c001": {
-      "category": "inconsistent",
-      "note": "bigint too_small branch copies the number message (\"Number must be\") while the too_big bigint branch says \"BigInt must be\"; stale copy-paste label."
-    },
-    "c002": {
       "category": "deliberate",
       "note": "Per-class `_parse` for symbol/undefined/null/void in frozen v3; parallel structure across primitive classes."
     },
-    "c006": {
-      "category": "trivial",
-      "note": "Ternary returns the same Hebrew phrase for set and array (the noun is masculine either way); a harmless no-op conditional."
-    },
-    "c007": {
+    "c004": {
       "category": "deliberate",
       "note": "One error-map function per locale file (ne vs tg)."
     },
-    "c008": {
+    "c005": {
       "category": "deliberate",
       "note": "Parallel before-request/after-response hook combinators typed per hook kind (Request vs Response instanceof); sharing would need a generic with a constructor parameter."
     },
-    "c009": {
+    "c006": {
       "category": "accidental",
       "note": "Token-identical unauthorizedResponse in jwk and jwt middleware (comments included); jwk already depends on jwt utilities, so this could be shared."
     },
-    "c011": {
+    "c008": {
       "category": "accidental",
       "note": "Identical infinite-query queryFn closures in usePrefetchInfiniteQuery and useSuspenseInfiniteQuery; the useInfiniteQuery copy has already drifted (`{ signal: null }` vs `{}`)."
     },
-    "c017": {
-      "category": "trivial",
-      "note": "Separate `return` cases in a switch, each with its own documented reason; idiomatic."
-    },
-    "c018": {
-      "category": "trivial",
-      "note": "Same switch: separate documented `return` cases for different parser error codes."
-    },
-    "c020": {
+    "c013": {
       "category": "deliberate",
       "note": "Build and production environments' tryRewrite mirror each other on purpose, with comments cross-referencing each other."
     },
-    "c021": {
-      "category": "trivial",
-      "note": "Two one-line `cssInfo.order = order` branches that could be merged with `||`; tiny."
-    },
-    "c022": {
-      "category": "trivial",
-      "note": "Three-line flush delegation repeated in two logger classes."
-    },
-    "c023": {
-      "category": "trivial",
-      "note": "Three-line close delegation repeated in two logger classes."
-    },
-    "c024": {
+    "c014": {
       "category": "trivial",
       "note": "Small badge-message formatters (success/cancelled) differing only in colour and label; not worth a helper."
     },
-    "c025": {
+    "c015": {
       "category": "trivial",
       "note": "Three watcher.on lines wiring a different callback in each plugin's configureServer."
     },
-    "c028": {
-      "category": "trivial",
-      "note": "Rotation and default branches both setState and set the handle type; the cropping exception in between makes the explicit ordering readable."
-    },
-    "c035": {
+    "c020": {
       "category": "accidental",
       "note": "Token-identical isModifiedEvent in app-router and pages-router Link; could live in a shared util."
     },
-    "c036": {
-      "category": "deliberate",
-      "note": "PPRRuntime and Full cases make the same call but are documented as distinct strategies, and fetchStrategy is passed through."
-    },
-    "c037": {
+    "c021": {
       "category": "accidental",
       "note": "writeAgentFiles and writeAgentFeedbackFiles differ only in block builder and upsert function; the remove path in the same file is already parameterised."
     },
-    "c044": {
+    "c026": {
       "category": "deliberate",
       "note": "Mirrored left/right word-part delete pair, the same parallel structure used throughout WordOperations."
     },
@@ -3621,32 +3171,32 @@
         "debug-wip": 0,
         "bug": 0,
         "false-positive": 0,
-        "intentional": 8.6,
-        "leftover": 91.4,
+        "intentional": 8.5,
+        "leftover": 91.5,
         "unclear": 0
       }
     },
     "clone": {
-      "n": 46,
+      "n": 27,
       "unweighted": {
-        "accidental": 20,
+        "accidental": 13,
         "deliberate": 11,
-        "inconsistent": 2,
-        "trivial": 13,
+        "inconsistent": 1,
+        "trivial": 2,
         "unclear": 0
       },
       "unweightedPct": {
-        "accidental": 43.5,
-        "deliberate": 23.9,
-        "inconsistent": 4.3,
-        "trivial": 28.3,
+        "accidental": 48.1,
+        "deliberate": 40.7,
+        "inconsistent": 3.7,
+        "trivial": 7.4,
         "unclear": 0
       },
       "weightedPct": {
-        "accidental": 40.7,
-        "deliberate": 28.4,
-        "inconsistent": 5.1,
-        "trivial": 25.9,
+        "accidental": 38.7,
+        "deliberate": 51,
+        "inconsistent": 3.9,
+        "trivial": 6.5,
         "unclear": 0
       }
     },
@@ -3754,66 +3304,42 @@
     },
     "clone": {
       "coarse": {
-        "kappa": 0.5,
-        "same": 15
+        "kappa": 0.49,
+        "same": 8
       },
       "disagreements": [
         {
           "first": "accidental",
-          "id": "c006",
-          "second": "trivial"
-        },
-        {
-          "first": "accidental",
-          "id": "c008",
+          "id": "c005",
           "second": "deliberate"
         },
         {
           "first": "accidental",
-          "id": "c020",
+          "id": "c013",
           "second": "deliberate"
         },
         {
           "first": "accidental",
-          "id": "c024",
+          "id": "c014",
           "second": "trivial"
-        },
-        {
-          "first": "accidental",
-          "id": "c028",
-          "second": "trivial"
-        },
-        {
-          "first": "trivial",
-          "id": "c036",
-          "second": "deliberate"
         }
       ],
       "ids": [
         "c001",
-        "c002",
+        "c004",
+        "c005",
         "c006",
-        "c007",
         "c008",
-        "c009",
-        "c011",
-        "c017",
-        "c018",
+        "c013",
+        "c014",
+        "c015",
         "c020",
         "c021",
-        "c022",
-        "c023",
-        "c024",
-        "c025",
-        "c028",
-        "c035",
-        "c036",
-        "c037",
-        "c044"
+        "c026"
       ],
       "kappa": 0.57,
-      "n": 20,
-      "same": 14
+      "n": 11,
+      "same": 8
     },
     "export": {
       "coarse": {

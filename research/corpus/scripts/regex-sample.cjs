@@ -1,7 +1,7 @@
 // The hand classification of regex reports.
 //
 //   --worksheet  draws the seeded sample (frozen in results/regex/sample.json; --resample draws
-//                again): 82 reports in source files of the twelve external repos, from the census's
+//                again): 70 reports in source files of the twelve external repos, from the census's
 //                ESLint pass (the same reports Oxlint and Biome make for these rules), stratified, with
 //                repos taken round-robin inside each stratum:
 //                  U0 14  require-unicode-regexp, the regex unchanged by `u` on every input tested
@@ -12,10 +12,12 @@
 //                  GN 10  prefer-named-capture-group, no group is ever read
 //                  GO  6  prefer-named-capture-group, groups consumed by split or by code this
 //                         analysis can't follow
-//                  RS 12  sonarjs/super-linear-regex
 //                and writes out/regex/worksheet.md (with the automatic facts, for rater 1) and
 //                worksheet-blind.md (the code, the regex and the report only)
-//   --print      the blind subset for the second rater (36, seeded)
+//                The packets the raters labelled had an eighth stratum, 12 reports from SonarJS's rule
+//                on super-linear regexes (4 of them in the blind subset). It isn't part of the sample
+//                any more, so --resample doesn't draw the frozen one again.
+//   --print      the blind subset for the second rater (32, seeded)
 //   --compute    reads out/regex/labels-rater1.json and labels-rater2.json and writes
 //                results/regex/classifications.json: both raters, shares weighted by each stratum's
 //                population, agreement and Cohen's kappa
@@ -33,10 +35,6 @@
 //                but its meaning is obvious where it's read) | keep-capturing (the capture is
 //                needed as is: split output, a replacement or a consumer elsewhere; naming adds
 //                nothing) | unknown
-//   redos        real (super-linear on input an attacker or user controls, of unbounded length) |
-//                bounded (super-linear in principle, but the input is trusted, short or bounded
-//                where it's read) | not-super-linear (the regex runs in linear time on any input) |
-//                unknown
 //   notes        one line
 //
 // Usage: REGEX_TMP=<scratch> node research/corpus/scripts/regex-sample.cjs --worksheet | --print | --compute
@@ -47,10 +45,10 @@ const { join } = require("node:path");
 const lib = require("./regex-lib.cjs");
 
 const SEED = 20_261_129;
-const QUOTAS = { GI: 12, GN: 10, GO: 6, RS: 12, U0: 14, UD: 8, US: 8, UX: 12 };
+const QUOTAS = { GI: 12, GN: 10, GO: 6, U0: 14, UD: 8, US: 8, UX: 12 };
 const BLIND_SEED = 29;
-const BLIND_N = 36;
-const FIELDS = ["uSafe", "groups", "redos"];
+const BLIND_N = 32;
+const FIELDS = ["uSafe", "groups"];
 const REPOS = [...lib.CORE, ...lib.REACT];
 const SAMPLE_JSON = join(lib.RESULTS_DIR, "sample.json");
 const rng = (seed) => {
@@ -75,9 +73,6 @@ const shuffle = (xs, random) => {
 // every source report, with its stratum
 const population = () => {
   const flags = new Map();
-  const redos = new Map(
-    lib.readJsonl(join(lib.OUT_DIR, "redos.jsonl")).map((r) => [r.id, r])
-  );
   for (const n of REPOS) {
     for (const r of lib.readJsonl(join(lib.OUT_DIR, "flags", `${n}.jsonl`))) {
       flags.set(r.id, r);
@@ -166,15 +161,6 @@ const population = () => {
           stratum: s,
         });
       }
-      if (rules.has("sonarjs/super-linear-regex") && redos.has(r.id)) {
-        items.push({
-          id: `${r.id}|RS`,
-          regex: r.id,
-          repo: n,
-          rule: "sonarjs/super-linear-regex",
-          stratum: "RS",
-        });
-      }
     }
   }
   return items;
@@ -245,15 +231,11 @@ const worksheet = (sample) => {
       flags.set(r.id, r);
     }
   }
-  const redos = new Map(
-    lib.readJsonl(join(lib.OUT_DIR, "redos.jsonl")).map((r) => [r.id, r])
-  );
   const full = [];
   const blind = [];
   for (const item of sample) {
     const r = rows.get(item.regex);
     const fl = flags.get(item.regex);
-    const rd = redos.get(item.regex);
     const reports = r.eslint
       .filter((m) => m.rule === item.rule)
       .map((m) => `${m.line}:${m.column + 1} ${m.message}`);
@@ -290,15 +272,9 @@ const worksheet = (sample) => {
         `- Pattern not resolved (${fl.status}${fl.patternSource ? `, ${fl.patternSource}` : ""})${fl.placeholderU !== undefined ? `; static parts with u: ${fl.placeholderU ?? "parse"}` : ""}`
       );
     }
-    if (rd) {
-      facts.push(
-        `- scslre: ${rd.reports.map((x) => `${x.type}${x.exponential ? " (exponential)" : ""} pump ${JSON.stringify(x.pick)} at ${x.quant}`).join("; ")}`,
-        `- Pump test: ${rd.verdict}${rd.pump?.series ? `, ${rd.pump.series.at(-1).ms} ms at n=${rd.pump.series.at(-1).n}, exponent ${rd.pump.exponent}` : ""}`
-      );
-    }
     const question = [
       "",
-      `Label: uSafe ${item.rule === "require-unicode-regexp" ? "(required)" : "(n/a)"}, groups ${item.rule === "prefer-named-capture-group" ? "(required)" : "(n/a)"}, redos ${item.rule === "sonarjs/super-linear-regex" ? "(required)" : "(n/a)"}, notes`,
+      `Label: uSafe ${item.rule === "require-unicode-regexp" ? "(required)" : "(n/a)"}, groups ${item.rule === "prefer-named-capture-group" ? "(required)" : "(n/a)"}, notes`,
       "",
     ];
     full.push([...head, ...facts.filter(Boolean), ...question].join("\n"));
@@ -308,7 +284,7 @@ const worksheet = (sample) => {
     [
       `# Regex reports: hand classification worksheet${blindMode ? " (blind)" : ""}`,
       "",
-      'Codebook: see the header of research/corpus/scripts/regex-sample.cjs. For each item, give `uSafe`, `groups` and `redos` ("n/a" where the rule isn\'t the item\'s) and a one-line note. Labels go in a JSON object keyed by item id: { "<id>": { "uSafe": …, "groups": …, "redos": …, "notes": … } }.',
+      'Codebook: see the header of research/corpus/scripts/regex-sample.cjs. For each item, give `uSafe` and `groups` ("n/a" where the rule isn\'t the item\'s) and a one-line note. Labels go in a JSON object keyed by item id: { "<id>": { "uSafe": …, "groups": …, "notes": … } }.',
       "",
     ].join("\n");
   lib.writeFileSync(
@@ -415,7 +391,7 @@ const main = () => {
         rater1: r1[s.id] ?? null,
         rater2: r2[s.id] ?? null,
       })),
-      note: "Rater 1, a fork of the measuring session, labelled all items from the worksheet with the automatic facts (what `u` and `v` do, the differential test's first difference, the escape fix, the group reads, scslre's report and the pump test). Rater 2, a separate subagent working blind (the code, the regex and the report only), labelled the subset. Shares are rater 1's, weighted by each stratum's population (sample.json).",
+      note: "Rater 1, a fork of the measuring session, labelled all items from the worksheet with the automatic facts (what `u` and `v` do, the differential test's first difference, the escape fix, the group reads, scslre's report and the pump test). Rater 2, a separate subagent working blind (the code, the regex and the report only), labelled the subset. The packets also held 12 reports from SonarJS's rule on super-linear regexes, 4 of them in the blind subset; those items and their labels aren't here. Shares are rater 1's, weighted by each stratum's population (sample.json).",
       shares: {},
       strata: frozen.strata,
     };

@@ -14,12 +14,14 @@
 //
 // Usage (from the repo root):
 //   node research/corpus/scripts/rule-census.cjs --topic <slug>
-//     [--presets core,react]        Oxlint presets under packages/cli/config/oxlint (default core,react)
+//     [--presets core,react]        Oxlint presets under packages/cli/config/oxlint (default core,react);
+//                                   js-plugins stands for its GitHub and React Doctor plugins
 //     [--focus rule,rule]           rules to tabulate in the Markdown summary and keep per-hit rows for
 //     [--repos name,name]           subset of repos.json (default: all)
 //     [--modes reported,raw]        which runs to do (default: both)
 //     [--files jsx]                 only the JSX files (.tsx, .jsx) of each repo; line counts and
 //                                   hits per 10,000 lines are then per JSX line (default: all files)
+//     [--tables]                    only write rule-census.md again, from the stored rule-census.json
 //
 // Extra repo lists: with CORPUS_REPO_LISTS=repos-accessibility.json (see collect-files.cjs), the
 // repos in that list are available too, after the ones in repos.json. Unset, nothing changes.
@@ -105,13 +107,22 @@ const catalogue = new Map(
 const presetPath = (name) =>
   join(ULTRACITE, "packages/cli/config/oxlint", name, "index.mjs");
 
+// The js-plugins preset is used for two of its plugins only (research/README.md, "Tools").
+const JS_PLUGINS = ["github", "react-doctor"];
+const loadPreset = async (name) => {
+  const mod = await import(pathToFileURL(presetPath(name)).href);
+  return name === "js-plugins" ? mod.selectJsPlugins(JS_PLUGINS) : mod.default;
+};
+
 const writeCensusConfig = () => {
   mkdirSync(OUT_DIR, { recursive: true });
   const file = join(OUT_DIR, "oxlint.config.mjs");
-  const imports = PRESETS.map(
-    (name, i) =>
-      `import preset${i} from ${JSON.stringify(pathToFileURL(presetPath(name)).href)};`
-  ).join("\n");
+  const imports = PRESETS.map((name, i) => {
+    const url = JSON.stringify(pathToFileURL(presetPath(name)).href);
+    return name === "js-plugins"
+      ? `import { selectJsPlugins } from ${url};\nconst preset${i} = selectJsPlugins(${JSON.stringify(JS_PLUGINS)});`
+      : `import preset${i} from ${url};`;
+  }).join("\n");
   const extendsList = PRESETS.map((_, i) => `preset${i}`).join(", ");
   writeFileSync(
     file,
@@ -125,8 +136,7 @@ const writeCensusConfig = () => {
 const enabledRules = async () => {
   const rules = {};
   for (const name of PRESETS) {
-    const mod = await import(pathToFileURL(presetPath(name)).href);
-    Object.assign(rules, mod.default.rules ?? {});
+    Object.assign(rules, (await loadPreset(name)).rules ?? {});
   }
   const severity = (value) => (Array.isArray(value) ? value[0] : value);
   return Object.keys(rules)
@@ -477,7 +487,14 @@ const renderTables = (result) => {
   return out.join("\n");
 };
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+if (args.includes("--tables")) {
+  const stored = JSON.parse(
+    readFileSync(join(RESULTS_DIR, "rule-census.json"), "utf8")
+  );
+  writeFileSync(join(RESULTS_DIR, "rule-census.md"), renderTables(stored));
+} else {
+  main().catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
+}

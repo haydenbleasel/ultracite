@@ -1044,7 +1044,6 @@ Items 5.1–5.3 are order sensitivity in LLMs, for context only; 5.4–5.8 are s
 
 - **Oxlint core** (`config/oxlint/core/index.mjs`): `"sort-keys": "error"`, default options; `"sort-imports": "off"` ("Rely on oxfmt `sortImports` instead"); `"sort-vars": "error"`. Oxlint 1.86.0 classes the rule as `style` with `conditional_fix`, so `oxlint --fix` (and `ultracite fix`) applies it.
 - **Oxlint TanStack:** `"sort-keys": "off"` for all files. The comment says "The TanStack ESLint plugins'" `*-property-order` rules "enforce the inference-safe order instead." (the source splits this over two comment lines); in Oxlint only `react-doctor/tanstack-start-route-property-order` exists, in the opt-in `tanstack/js-plugins` preset (see the notes for Hayden).
-- **Oxlint js-plugins:** `"sonarjs/shorthand-property-grouping": "off"` ("Conflicts with sort-keys.").
 - **ESLint core:** `sort-keys` comes from `@eslint/js` `configs.all` as `"error"` with default options (resolved: `"error"`); `sort-imports` off (citing eslint/eslint#11542); `sort-vars` `"error"`. ESLint's rule has no fix.
 - **ESLint TanStack:** `"sort-keys": "off"` for all JS/TS files; every `@tanstack/eslint-plugin-query` and `-router` rule is on, including `mutation-property-order`, `infinite-query-property-order` and `create-route-property-order`.
 - **ESLint React:** `"react/jsx-sort-props": "off"`.

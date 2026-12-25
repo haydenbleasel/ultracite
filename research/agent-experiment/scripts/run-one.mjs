@@ -424,7 +424,7 @@ for (const extra of runFiles) {
 }
 const runFileNames = new Set(runFiles.map((f) => f.name));
 
-// The diagnostics the agent sees: the topic's lint (cognitive-complexity: sonarjs at 15,
+// The diagnostics the agent sees: the topic's lint (cognitive-complexity: Biome's rule at 15,
 // nothing else), in the shape Ultracite's adapter for that linter produces. A topic whose lint
 // isn't ESLint supplies its own `toDiagnostics` (added with the dead-code topic, whose dc3 goes
 // through Oxlint).

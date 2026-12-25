@@ -1,4 +1,4 @@
-// A four-way chain, as a ternary, an else-if chain, early returns and a switch: what sonarjs scores each.
+// A four-way chain, as a ternary, an else-if chain, early returns, a switch and a lookup, for the complexity each one scores.
 export const ternary = (n: number): string => (n === 1 ? "one" : n === 2 ? "two" : n === 3 ? "three" : "many");
 export const elseIf = (n: number): string => {
   let out: string;

@@ -306,7 +306,7 @@ Each entry also records:
 |---|---|
 | Claude Code | 2.1.296, model `claude-opus-5-5`, effort `xhigh` (the account's default) |
 | Codex | 0.155.1, model `gpt-6-astra`, reasoning `xhigh` (the account's default); workspace-write sandbox |
-| Lint | Oxlint 1.86.0 (sonarjs 4.2.2, github 6.1.2 and react-doctor 0.9.16 as js-plugins), ESLint 10.12.0 with typescript-eslint 8.71.0, eslint-plugin-import-x 4.17.1, eslint-import-resolver-typescript 4.4.5 and eslint-plugin-unicorn 77.0.0, Biome 2.5.15, TypeScript 6.0.3 |
+| Lint | Oxlint 1.86.0 (github 6.1.2 and react-doctor 0.9.16 as js-plugins), ESLint 10.12.0 with typescript-eslint 8.71.0, eslint-plugin-import-x 4.17.1, eslint-import-resolver-typescript 4.4.5 and eslint-plugin-unicorn 77.0.0, Biome 2.5.15, TypeScript 6.0.3 |
 | Oracle | Node 24.14.1 |
 | Ultracite | HEAD `2752cddb` throughout; `prompt.ts`, `agents.ts` and the copied adapter code unchanged |
 

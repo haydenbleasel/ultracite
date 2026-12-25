@@ -231,7 +231,7 @@ const CONFIG_TEXT = {
     `import react from ${presetUrl("react")};`,
     `import { jsPluginSettings, selectJsPlugins } from ${presetUrl("js-plugins")};`,
     "",
-    'const jsPlugins = selectJsPlugins(["github", "sonarjs", "react-doctor"]);',
+    'const jsPlugins = selectJsPlugins(["github", "react-doctor"]);',
     "",
     "export default defineConfig({",
     "  env: core.env,",
@@ -2462,10 +2462,6 @@ function toolVersions() {
       "eslint-plugin-github",
       REPO
     ),
-    "eslint-plugin-sonarjs (Oxlint js-plugin, root)": versionOf(
-      "eslint-plugin-sonarjs",
-      REPO
-    ),
     typescript: ts.version,
     react: "19.3.0 (Bun store)",
   };
@@ -2624,10 +2620,11 @@ async function aggregate() {
     ).handoff.given;
   }
   const rules = a11yRules();
+  const stored = lib.storedResults();
   const results = {
     generatedAt: new Date().toISOString(),
     topic: lib.TOPIC,
-    tools: toolVersions(),
+    tools: stored?.tools ?? toolVersions(),
     rules: {
       handoff:
         "Ultracite's adapter for the arm's linter (packages/cli/src/agent-fix/linters.ts, mirrored in scripts/ultracite-adapters.cjs and checked against the CLI by the self-test), run on the project as `ultracite fix` runs it: the fix pass, the formatter, then the lint. No filter: the subjects lint clean apart from the barrier.",
@@ -2640,7 +2637,7 @@ async function aggregate() {
         "oxlint core+react":
           "the root config `ultracite init` writes for React: env, extends [core, react], ignorePatterns",
         "oxlint core+react+js-plugins":
-          "init's config with all three js-plugins: selectJsPlugins([github, sonarjs, react-doctor]), jsPlugins and jsPluginSettings on the root",
+          "init's config with the js-plugins preset's GitHub and React Doctor plugins: selectJsPlugins([github, react-doctor]), jsPlugins and jsPluginSettings on the root",
         "eslint core+react":
           "Ultracite's ESLint core and react presets (the shared ignores block dropped)",
         "biome core":
@@ -2666,7 +2663,7 @@ async function aggregate() {
         "not fixed": "the handed-over rules still fire and the barrier remains",
       },
     },
-    harness: driftCheck(ids),
+    harness: stored?.harness ?? driftCheck(ids),
     subjects: subjects.map(({ path, ...s }) => s),
     handoffs,
     oracleSelfTest: selfTestResult && {
@@ -2676,7 +2673,7 @@ async function aggregate() {
       mirrorFailures: selfTestResult.mirrorCheck.cases.filter((c) => !c.pass)
         .length,
     },
-    mutantMatrix: await mutantMatrix(selfTestResult),
+    mutantMatrix: stored?.mutantMatrix ?? (await mutantMatrix(selfTestResult)),
     runs: rows,
     summary: {
       overall: summarize(rows),

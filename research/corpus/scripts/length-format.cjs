@@ -30,7 +30,6 @@ const LIMITS = {
   fileLines: [300, 500, 1000],
   lines: [50, 100],
   linesCode: [50],
-  sonarLines: [200],
 };
 
 const main = () => {
@@ -110,8 +109,6 @@ const main = () => {
             lines: [b.lines, a.lines],
             linesCode: [b.linesCode, a.linesCode],
             params: [b.paramsEslint, a.paramsEslint],
-            sonarExempt: b.iifeSonar || b.sonarReactExempt,
-            sonarLines: [b.sonarLines, a.sonarLines],
             emptyStatements: [b.own.emptyStatements, a.own.emptyStatements],
             statements: [b.statements, a.statements],
             test: fr.test,
@@ -171,9 +168,7 @@ const main = () => {
               };
               continue;
             }
-            const eligible = rs.filter((r) =>
-              field === "sonarLines" ? !r.sonarExempt : !r.iife
-            );
+            const eligible = rs.filter((r) => !r.iife);
             const over = (r, k) => (r[field][k] ?? 0) > t;
             s.limits[`${field}>${t}`] = {
               after: eligible.filter((r) => over(r, 1)).length,

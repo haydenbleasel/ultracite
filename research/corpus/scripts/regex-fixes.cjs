@@ -373,8 +373,6 @@ const SUGGESTION_RULES = new Set([
   "unicorn/prefer-regexp-test",
   "unicorn/prefer-unicode-code-point-escapes",
   "unicorn/prefer-regexp-exec",
-  "sonarjs/no-misleading-character-class",
-  "sonarjs/no-regex-spaces",
 ]);
 // The pattern and flags of a regex expression's text: a literal, or a RegExp call with static
 // arguments (parsed, never evaluated).

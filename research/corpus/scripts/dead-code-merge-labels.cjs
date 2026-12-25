@@ -1,7 +1,8 @@
 // Assembles results/dead-code/classifications.json from the hand classification passes: the
 // first rater's labels per kind (out/dead-code/labels-<kind>.json) and the blind second rater's
-// subset (out/dead-code/labels-second.json), with the codebooks. Then computes shares per kind,
-// unweighted and weighted by each repo's population (sample.json `populations`).
+// subset (out/dead-code/labels-second.json), with the codebooks. A pass whose file isn't there
+// keeps the labels already in classifications.json. Then computes shares per kind, unweighted and
+// weighted by each repo's population (sample.json `populations`).
 //
 // Usage (from the repo root):
 //   node research/corpus/scripts/dead-code-merge-labels.cjs
@@ -62,15 +63,21 @@ const main = () => {
     readFileSync(join(lib.RESULTS_DIR, "sample.json"), "utf8")
   );
   const byId = new Map(sample.sites.map((s) => [s.id, s]));
+  const path = join(lib.RESULTS_DIR, "classifications.json");
+  const previous = existsSync(path)
+    ? JSON.parse(readFileSync(path, "utf8"))
+    : {};
   const labels = [];
   const missing = [];
   for (const kind of sample.kinds) {
-    const path = join(lib.OUT_DIR, `labels-${kind}.json`);
-    if (!existsSync(path)) {
+    const labelsPath = join(lib.OUT_DIR, `labels-${kind}.json`);
+    const data = existsSync(labelsPath)
+      ? JSON.parse(readFileSync(labelsPath, "utf8"))
+      : { labels: (previous.labels ?? []).filter((l) => l.kind === kind) };
+    if (data.labels.length === 0) {
       missing.push(kind);
       continue;
     }
-    const data = JSON.parse(readFileSync(path, "utf8"));
     const ids = new Set(
       sample.sites.filter((s) => s.kind === kind).map((s) => s.id)
     );
@@ -92,7 +99,9 @@ const main = () => {
     }
   }
   const secondPath = join(lib.OUT_DIR, "labels-second.json");
-  const secondRater = {};
+  const secondRater = existsSync(secondPath)
+    ? {}
+    : (previous.secondRater ?? {});
   if (existsSync(secondPath)) {
     for (const l of JSON.parse(readFileSync(secondPath, "utf8")).labels) {
       secondRater[l.id] = { category: l.category, note: l.note };
@@ -137,17 +146,13 @@ const main = () => {
       ),
     };
   }
-  const path = join(lib.RESULTS_DIR, "classifications.json");
-  const previous = existsSync(path)
-    ? JSON.parse(readFileSync(path, "utf8"))
-    : {};
   const out = {
     ...previous,
     codebook: CODEBOOK,
     generated: new Date().toISOString().slice(0, 10),
     labels,
     method:
-      "First pass: one Claude subagent per kind classified every sampled site from the worksheets (out/dead-code/worksheet-<kind>.md) and the repo files, read-only. Second pass: a separate Claude subagent labelled a seeded subset of 20 per kind (dead-code-sample.cjs --print, seed 7) blind, without access to the first pass. Both raters are Claude models, so agreement measures how consistently the codebook applies, not human judgment.",
+      "First pass: one Claude subagent per kind classified every sampled site from the worksheets (out/dead-code/worksheet-<kind>.md) and the repo files, read-only. Second pass: a separate Claude subagent labelled a seeded subset of each kind (dead-code-sample.cjs --print; 20 sites, 11 for clones) blind, without access to the first pass. Both raters are Claude models, so agreement measures how consistently the codebook applies, not human judgment.",
     missingKinds: missing,
     secondRater,
     shares,

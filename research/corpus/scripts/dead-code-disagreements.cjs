@@ -7,13 +7,15 @@
 //                       Biome checks all), a destructuring rest sibling (Biome skips the omitted
 //                       key), a catch binding, a variable that is only updated (`x += 1`), an import
 //   unused expressions  `x satisfies T;` (exhaustiveness checks) and the rest
-//   useless assignment  ESLint's no-useless-assignment vs sonarjs/no-dead-store: initializers
-//                       (`let x = ''` overwritten before it's read) and the rest
+//   useless assignments only ESLint's preset has the rule (no-useless-assignment), so this sorts its
+//                       reports instead: initializers (`let x = ''` overwritten before it's read)
+//                       and the rest
 //   duplicate imports   whether `import type` statements are involved
 //
 // Usage (from the repo root):
 //   node research/corpus/scripts/dead-code-disagreements.cjs
-// Reads results/dead-code/linters.json; writes results/dead-code/disagreements.json.
+// Reads results/dead-code/linters.json and out/dead-code/corpus/<repo>.eslint.json; writes
+// results/dead-code/disagreements.json.
 "use strict";
 
 const { readFileSync, writeFileSync } = require("node:fs");
@@ -168,6 +170,17 @@ const reasonForName = (ast, line, name) => {
   return "other";
 };
 
+const reasonForAssignment = (code) => {
+  if (/^\s*(?:let|var|const)\b/.test(code)) {
+    return /=\s*(?:''|""|``|0|-1|false|true|null|undefined|\[\]|\{\}|new (?:Map|Set)\(\))\s*;?\s*$/.test(
+      code
+    )
+      ? "declaration initialised with a neutral literal ('' 0 false null [] {})"
+      : "declaration initialised with another value";
+  }
+  return /(?:\+\+|--)/.test(code) ? "increment/decrement" : "other assignment";
+};
+
 const main = () => {
   const linters = JSON.parse(
     readFileSync(join(lib.RESULTS_DIR, "linters.json"), "utf8")
@@ -242,36 +255,28 @@ const main = () => {
     out["unused expressions"] = { byToolsAndReason: rows };
   }
 
-  // useless assignment vs dead store
+  // useless assignments
   {
     const rows = {};
     const examples = {};
-    for (const m of comparisons[
-      "useless assignment (ESLint) vs dead store (sonarjs)"
-    ].mismatches) {
-      let reason = "other assignment";
-      if (/^\s*(?:let|var|const)\b/.test(m.code)) {
-        reason =
-          /=\s*(?:''|""|``|0|-1|false|true|null|undefined|\[\]|\{\}|new (?:Map|Set)\(\))\s*;?\s*$/.test(
-            m.code
-          )
-            ? "declaration initialised with a neutral literal ('' 0 false null [] {})"
-            : "declaration initialised with another value";
-      } else if (/(?:\+\+|--)/.test(m.code)) {
-        reason = "increment/decrement";
-      }
-      const sig = m.present.join("+");
-      rows[sig] ??= {};
-      rows[sig][reason] = (rows[sig][reason] ?? 0) + 1;
-      examples[`${sig} | ${reason}`] ??= [];
-      if (examples[`${sig} | ${reason}`].length < 3) {
-        examples[`${sig} | ${reason}`].push(
-          `${m.repo} ${m.file}:${m.line}: ${m.code.slice(0, 110)}`
-        );
+    for (const repo of lib.EXTERNAL) {
+      const { hits } = JSON.parse(
+        readFileSync(join(lib.OUT_DIR, "corpus", `${repo}.eslint.json`), "utf8")
+      );
+      for (const h of hits.filter((x) => x.rule === "no-useless-assignment")) {
+        const code = parse(repo, h.file).lines[h.line - 1]?.trim() ?? "";
+        const reason = reasonForAssignment(code);
+        rows[reason] = (rows[reason] ?? 0) + 1;
+        examples[reason] ??= [];
+        if (examples[reason].length < 3) {
+          examples[reason].push(
+            `${repo} ${h.file}:${h.line}: ${code.slice(0, 110)}`
+          );
+        }
       }
     }
-    out["useless assignment vs dead store"] = {
-      byToolsAndReason: rows,
+    out["useless assignments"] = {
+      byToolsAndReason: { eslint: rows },
       examples,
     };
   }
@@ -299,14 +304,7 @@ const main = () => {
     out["duplicate imports"] = { byToolsAndReason: rows };
   }
 
-  for (const k of [
-    "unreachable",
-    "dead stores",
-    "identical functions",
-    "duplicated branches",
-    "duplicate strings",
-    "unused private members",
-  ]) {
+  for (const k of ["unreachable", "unused private members"]) {
     out[k] = {
       lines: comparisons[k].lines,
       mismatches: comparisons[k].mismatches.map(

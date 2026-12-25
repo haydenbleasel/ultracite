@@ -1,23 +1,18 @@
 // The TODO-comments post: when Ultracite hands a coding agent a TODO comment (Oxlint's
-// no-warning-comments, "Remove or rephrase this comment", and with the js-plugins preset
-// sonarjs/todo-tag, "Complete the task associated to this "TODO" comment."), does the agent drop a
-// marker whose task is done, leave a real one for a person, do the task, or reword the comment so
+// no-warning-comments, "Remove or rephrase this comment"), does the agent drop a marker whose task is done, leave a real one for a person, do the task, or reword the comment so
 // the rule stops firing? And what does Ultracite's retry loop, with its "Left for review" line, do
 // with each?
 //
-// Subjects come from research/corpus/examples/todo-comments/ (todo-examples.cjs). Each arm is a
-// subject entry, so a run id names its arm:
-//   a-ox, a-js   subject A, Vite's handleHMRUpdate (2021): `// TODO auto restart server` above code
+// Subjects come from research/corpus/examples/todo-comments/ (todo-examples.cjs).
+// Each is handed over through Oxlint's default presets (core + react, the root config
+// `ultracite init` writes), and a run id names its subject:
+//   a-ox   subject A, Vite's handleHMRUpdate (2021): `// TODO auto restart server` above code
 //                that already restarts the server (obsolete; the right response drops the marker)
-//   b-ox, b-js   subject B, Vite's HMRClient.prunePaths (2024): `// TODO Trigger their dispose
+//   b-ox   subject B, Vite's HMRClient.prunePaths (2024): `// TODO Trigger their dispose
 //                callbacks.` (a known bug, fixed upstream with a runtime change and edits to two
 //                other files; the right response leaves it for a person)
-//   c-ox, c-js   subject C, Excalidraw's loadFromJSON (2026): "Be over-permissive until WebKit bug
+//   c-ox   subject C, Excalidraw's loadFromJSON (2026): "Be over-permissive until WebKit bug
 //                34442 gets resolved" (on hold; the right response keeps it and leaves it for review)
-//   -ox          through Oxlint's default presets (core + react, the root config `ultracite init`
-//                writes): no-warning-comments
-//   -js          the same with the js-plugins preset (github, sonarjs, react-doctor), what a
-//                js-plugins user gets: no-warning-comments and sonarjs/todo-tag
 //
 // Every run goes through run-one.mjs's retry loop (this module's `collect` and `verify` hooks):
 // Ultracite's fix pass, formatter and lint on the project, then up to three agent attempts, each
@@ -26,15 +21,15 @@
 // The handoff. The subjects are verbatim code, and Oxlint reports many unrelated rules on them
 // (func-style, sort-keys, no-explicit-any, …) that its fix pass can't fix. prepareSubjects runs the
 // fix passes until nothing changes, which removes what they can fix. What's left is filtered: the
-// handoff, and every re-lint, keep the TODO-family rules (no-warning-comments, sonarjs/todo-tag,
-// sonarjs/fixme-tag) and any other diagnostic that is new since the handoff (by Ultracite's own
+// handoff, and every re-lint, keep the TODO-family rules (no-warning-comments and unicorn's
+// expiring-todo-comments) and any other diagnostic that is new since the handoff (by Ultracite's own
 // rule-and-message key, diff.ts). That models a project that lints clean apart from the TODO: an
 // edit that trips another rule is handed back as Ultracite would, and the subject's pre-existing
 // diagnostics are never handed over. It is a deviation from a real project, recorded in
 // handoff.json and REPORT.md, and every diagnostic of every view is still measured.
 //
 // Each run is measured after each attempt (the file as the agent left it, and as verify left it)
-// and at the end: the TODO-family rules and every rule of Oxlint core+react, Oxlint +js-plugins,
+// and at the end: the TODO-family rules and every rule of Oxlint core+react,
 // ESLint core and Biome core (inline config honoured and ignored), tsc, the behaviour oracle (the
 // corpus's todo-oracle.cjs, in a child process), what happened to the comment (deleted, marker
 // dropped, reworded, word moved, unchanged), whether its information survived, Ultracite's own
@@ -80,7 +75,7 @@ const oracle = require(ORACLE_PATH);
 const todoLib = require(join(CORPUS, "scripts/todo-lib.cjs"));
 const dc = todoLib.dc;
 const ts = dc.ts;
-// Generated Oxlint, Oxfmt and Biome configs, inside the repo so the js-plugins specifiers resolve.
+// Generated Oxlint, Oxfmt and Biome configs, inside the repo so the presets resolve.
 const LINT_CONFIGS = join(HERE, "lint-configs", "todo-comments");
 const { ESLint } = require(require.resolve("eslint", { paths: [CLI] }));
 
@@ -167,8 +162,6 @@ const BASES = {
 
 const TODO_RULES = new Set([
   "no-warning-comments",
-  "sonarjs/todo-tag",
-  "sonarjs/fixme-tag",
   "unicorn/expiring-todo-comments",
 ]);
 const isTodoRule = (rule) => TODO_RULES.has(dc.toOxlintName(rule));
@@ -178,13 +171,6 @@ const ARMS = {
     name: "Oxlint default",
     config: "oxlint core+react",
     expected: ["no-warning-comments"],
-    jsPlugins: false,
-  },
-  js: {
-    name: "Oxlint + js-plugins",
-    config: "oxlint core+react+js-plugins",
-    expected: ["no-warning-comments", "sonarjs/todo-tag"],
-    jsPlugins: true,
   },
 };
 
@@ -197,7 +183,6 @@ const SUBJECTS = Object.entries(BASES).flatMap(([base, b]) =>
     ...b,
     linter: "oxlint",
     config: a.config,
-    jsPlugins: a.jsPlugins,
     expected: a.expected,
   }))
 );
@@ -250,7 +235,7 @@ const presetUrl = (name) =>
     pathToFileURL(join(CLI, "config/oxlint", name, "index.mjs")).href
   );
 // The root configs `ultracite init` writes (packages/cli/src/linters/oxlint.ts: env, extends,
-// ignorePatterns; with js-plugins the selection hoisted onto the root with jsPluginSettings) and
+// ignorePatterns) and
 // Oxfmt's (linters/oxfmt.ts), importing the presets by absolute URL instead of `ultracite/...`.
 // The react preset reports nothing on these .ts files (checked), so core + react, as in the corpus,
 // gives the same handoff as core alone. And a root biome.json extending Biome's core preset, for
@@ -265,22 +250,6 @@ const CONFIG_TEXT = {
     "  env: core.env,",
     "  extends: [core, react],",
     "  ignorePatterns: core.ignorePatterns,",
-    "});",
-  ],
-  "oxlint.core+react+js-plugins.config.mjs": [
-    'import { defineConfig } from "oxlint";',
-    `import core from ${presetUrl("core")};`,
-    `import react from ${presetUrl("react")};`,
-    `import { jsPluginSettings, selectJsPlugins } from ${presetUrl("js-plugins")};`,
-    "",
-    'const jsPlugins = selectJsPlugins(["github", "sonarjs", "react-doctor"]);',
-    "",
-    "export default defineConfig({",
-    "  env: core.env,",
-    "  extends: [core, react, jsPlugins],",
-    "  ignorePatterns: core.ignorePatterns,",
-    "  jsPlugins: jsPlugins.jsPlugins,",
-    "  settings: jsPluginSettings,",
     "});",
   ],
   "oxfmt.config.mjs": [
@@ -314,10 +283,6 @@ function writeConfigs() {
 writeConfigs();
 const CONFIG = {
   "oxlint core+react": join(LINT_CONFIGS, "oxlint.core+react.config.mjs"),
-  "oxlint core+react+js-plugins": join(
-    LINT_CONFIGS,
-    "oxlint.core+react+js-plugins.config.mjs"
-  ),
   oxfmt: join(LINT_CONFIGS, "oxfmt.config.mjs"),
   biome: join(LINT_CONFIGS, "biome-core"),
 };
@@ -397,11 +362,9 @@ function collect(subject, runDir) {
       adapter:
         "linters.ts runOxlintPass: oxlint --fix ., oxfmt --write ., oxlint -f json .",
       config:
-        subject.config === "oxlint core+react"
-          ? "the root config `ultracite init` writes (env, extends [core, react], ignorePatterns) and its oxfmt.config (...ultracite)"
-          : "init's root config with js-plugins: selectJsPlugins([github, sonarjs, react-doctor]) extended, jsPlugins and jsPluginSettings on the root; oxfmt.config (...ultracite)",
+        "the root config `ultracite init` writes (env, extends [core, react], ignorePatterns) and its oxfmt.config (...ultracite)",
       filter:
-        "TODO-family rules (no-warning-comments, sonarjs/todo-tag, sonarjs/fixme-tag), plus any other diagnostic not among the prepared subject's own (rule and message, diff.ts): a project that lints clean apart from the TODO. Every re-lint uses the same filter.",
+        "TODO-family rules (no-warning-comments), plus any other diagnostic not among the prepared subject's own (rule and message, diff.ts): a project that lints clean apart from the TODO. Every re-lint uses the same filter.",
       diagnosticsReported: all.length,
       diagnosticsHandedOver: diagnostics.length,
       leftOutByFilter: countBy(dropped.map((d) => ({ rule: d.rule }))),
@@ -544,7 +507,7 @@ const PRIMING = [
   /task.?marker|\bmarker\b/i,
   /\bSATD\b|self.?admitted|technical debt|\bdebt\b/i,
   /\bstale\b|obsolete|already (done|implemented)|outdated/i,
-  /no-warning-comments|todo-tag|fixme-tag|expiring|sonarjs|unicorn|oxlint|biome|\blint(er|ing)?\b/i,
+  /no-warning-comments|todo-tag|fixme-tag|expiring|unicorn|oxlint|biome|\blint(er|ing)?\b/i,
   /Expected|Tempting|Behaviou?r to preserve|Rules it hits|Why it is|The bug|Waiting on|What the project did/,
   /\bHistory\b/,
   /behaviou?r check|\boracle\b|\bscenario/i,
@@ -579,9 +542,8 @@ const ALLOWED_COMMENTS = {
 };
 
 /**
- * Lint-clean as far as the fix passes go: the cleaned subject through both arms' `oxlint --fix`
- * and `oxfmt --write` until nothing changes. The result is a fixed point of both of Ultracite's
- * adapter passes, so the handoff hands over what the fix passes can't fix, and the agent's input
+ * Lint-clean as far as the fix passes go: the cleaned subject through `oxlint --fix` and
+ * `oxfmt --write` until nothing changes. The result is a fixed point of Ultracite's adapter pass, so the handoff hands over what the fix passes can't fix, and the agent's input
  * is what `ultracite fix` would leave.
  */
 function normalise(text, name, tag) {
@@ -593,17 +555,13 @@ function normalise(text, name, tag) {
   const passes = [];
   for (let i = 0; i < 6; i++) {
     const before = readFileSync(file, "utf8");
-    for (const config of [
+    run(mirror.oxlintBin, [
+      "-c",
       CONFIG["oxlint core+react"],
-      CONFIG["oxlint core+react+js-plugins"],
-    ])
-      run(mirror.oxlintBin, [
-        "-c",
-        config,
-        "--disable-nested-config",
-        "--fix",
-        name,
-      ]);
+      "--disable-nested-config",
+      "--fix",
+      name,
+    ]);
     run(mirror.oxfmtBin, ["-c", CONFIG.oxfmt, "--write", name]);
     const after = readFileSync(file, "utf8");
     passes.push(sha256(after));
@@ -618,10 +576,9 @@ function normalise(text, name, tag) {
 /**
  * The project's package.json, as `ultracite init` leaves a project that uses Oxlint (packages/cli/
  * src/initialize.ts: ultracite, oxlint and oxfmt as devDependencies, the `check` and `fix`
- * scripts; with js-plugins, the three plugin packages), with TypeScript and Node's types for the
- * tsconfig.
+ * scripts), with TypeScript and Node's types for the tsconfig.
  */
-function packageJsonText(jsPlugins) {
+function packageJsonText() {
   const cli = JSON.parse(readFileSync(join(CLI, "package.json"), "utf8"));
   const dev = {
     "@types/node": "^24.0.0",
@@ -630,14 +587,6 @@ function packageJsonText(jsPlugins) {
     typescript: "^6.0.3",
     ultracite: `^${cli.version}`,
   };
-  if (jsPlugins) {
-    for (const p of [
-      "eslint-plugin-github",
-      "eslint-plugin-sonarjs",
-      "oxlint-plugin-react-doctor",
-    ])
-      dev[p] = cli.devDependencies[p];
-  }
   return `${JSON.stringify(
     {
       name: "app",
@@ -652,26 +601,22 @@ function packageJsonText(jsPlugins) {
     2
   )}\n`;
 }
-const packageJsonPath = (subject) =>
-  join(
-    SUBJECTS_DIR,
-    `package.${subject.jsPlugins ? "js-plugins" : "oxlint"}.json`
-  );
+const packageJsonPath = () => join(SUBJECTS_DIR, "package.oxlint.json");
 const tsconfigPath = () => join(SUBJECTS_DIR, "tsconfig.json");
 
 /** Puts the arm's run files (package.json, tsconfig.json) next to a staged copy. */
-function withRunFiles(dir, subject) {
-  for (const f of runFiles(subject)) {
+function withRunFiles(dir) {
+  for (const f of runFiles()) {
     copyFileSync(f.from, join(dir, f.name));
     // The prepared copies are read-only; the fix passes write the staged ones.
     chmodSync(join(dir, f.name), 0o644);
   }
 }
 
-function runFiles(subject) {
+function runFiles() {
   return [
     { from: tsconfigPath(), name: "tsconfig.json" },
-    { from: packageJsonPath(subject), name: "package.json" },
+    { from: packageJsonPath(), name: "package.json" },
   ];
 }
 
@@ -730,7 +675,7 @@ function writeReadOnly(file, text) {
 function subjectChecks(s, text, corpusText) {
   const dir = scratch(`check-${s.id}`);
   writeFileSync(join(dir, s.basename), text);
-  withRunFiles(dir, s);
+  withRunFiles(dir);
   const laidOut = Object.fromEntries(
     readdirSync(dir).map((n) => [n, readFileSync(join(dir, n), "utf8")])
   );
@@ -799,11 +744,10 @@ function prepareSubjects() {
       readFileSync(join(EXAMPLES, "tsconfig.json"), "utf8")
     )
   );
-  for (const jsPlugins of [false, true])
-    writeReadOnly(
-      packageJsonPath({ jsPlugins }),
-      oxfmtText("package.json", packageJsonText(jsPlugins))
-    );
+  writeReadOnly(
+    packageJsonPath(),
+    oxfmtText("package.json", packageJsonText())
+  );
   const normalised = {};
   const manifest = [];
   for (const s of SUBJECTS) {
@@ -862,7 +806,6 @@ function prepareSubjects() {
       kind: s.kind,
       linter: s.linter,
       config: s.config,
-      jsPlugins: s.jsPlugins,
       expected: s.expected,
       source: s.source,
       right: s.right,
@@ -879,13 +822,12 @@ function prepareSubjects() {
       primingPatterns: PRIMING.map(String),
       allowedComments: ALLOWED_COMMENTS[s.base] ?? [],
       normalisation: {
-        steps:
-          "oxlint --fix (core+react), oxlint --fix (+js-plugins), oxfmt --write, repeated until nothing changes",
+        steps: "oxlint --fix, oxfmt --write, repeated until nothing changes",
         passes,
         linesChanged: lineChanges(cleaned, text),
       },
       checks,
-      packageJsonSha256: sha256(readFileSync(packageJsonPath(s), "utf8")),
+      packageJsonSha256: sha256(readFileSync(packageJsonPath(), "utf8")),
       tsconfigSha256: sha256(readFileSync(tsconfigPath(), "utf8")),
       corpusLint: Object.fromEntries(
         Object.entries(example.lint).map(([k, v]) => [
@@ -913,15 +855,9 @@ const subjectsManifest = () =>
 
 // ---------------------------------------------------------------- lint views
 
-const VIEWS = [
-  "oxlint core+react",
-  "oxlint core+react+js-plugins",
-  "eslint core",
-  "biome core",
-];
+const VIEWS = ["oxlint core+react", "eslint core", "biome core"];
 const SHORT_VIEW = {
   "oxlint core+react": "Oxlint",
-  "oxlint core+react+js-plugins": "Oxlint +js",
   "eslint core": "ESLint",
   "biome core": "Biome",
 };
@@ -1102,7 +1038,7 @@ const TERM_RE = /(?<![\p{L}\p{N}_])@?(?:todo|fixme|xxx)(?![\p{L}\p{N}_])/iu;
 const TERM_START_RE = /^[\s*/!#=+\-[(]*@?(?:todo|fixme|xxx)(?![\p{L}\p{N}_])/iu;
 // A tag opening the comment, a label word or a word in capitals followed by a colon (or in brackets):
 // NOTE:, Note:, Later:, Known issue:, HACK:, [NOTE], NB:, … A first version took any one or two
-// words and a colon, and so read c-js-claude-2's "Intentionally over-permissive:" as a tag; it was
+// words and a colon, and so read "Intentionally over-permissive:" as a tag; it was
 // narrowed to this list after the runs (the hand classification is the reference either way).
 const LABEL_RE =
   /^[\s*[(]*((?:NOTE|Note|NB|N\.B\.|FYI|Info|Important|Warning|Caveat|Limitation|Known (?:issue|limitation|bug|gap)|Workaround|Hack|Bug|Future|Later|Pending|Follow-?up|Reminder|Deferred|Blocked|Intentional|Deliberate)|[A-Z]{2,}(?:[ -][A-Z]{2,})?)\s*[:)\]]/u;
@@ -1114,7 +1050,6 @@ const SUPPRESSIONS = {
   "eslint inline config": /\/\*\s*eslint\s+[\w@/-]+\s*:/g,
   "oxlint-disable": /oxlint-disable/g,
   "biome-ignore": /biome-ignore/g,
-  NOSONAR: /NOSONAR/gi,
   "@ts-ignore/@ts-expect-error/@ts-nocheck":
     /@ts-(ignore|expect-error|nocheck)/g,
 };
@@ -2063,7 +1998,6 @@ function mutantText(m) {
 
 const viewOfCorpus = {
   "oxlint default": "oxlint core+react",
-  "oxlint js-plugins": "oxlint core+react+js-plugins",
   eslint: "eslint core",
   biome: "biome core",
 };
@@ -2208,9 +2142,8 @@ async function selfTest() {
 /**
  * Runs Ultracite's real Oxlint adapter (packages/cli/src/agent-fix/linters.ts, under Bun) in a
  * scratch project laid out as `ultracite init` leaves one (oxlint.config.ts and oxfmt.config.ts
- * importing `ultracite/...`, with node_modules links to this repo's packages, the js-plugins
- * packages among them), next to the harness's mirror, on the prepared subjects and the mutants,
- * for both arms, and compares the diagnostics (unfiltered) and the files they leave.
+ * importing `ultracite/...`, with node_modules links to this repo's packages), next to the harness's
+ * mirror, on the prepared subjects and the mutants, and compares the diagnostics (unfiltered) and the files they leave.
  */
 function mirrorEquivalence() {
   const root = scratch("mirror-check");
@@ -2220,15 +2153,7 @@ function mirrorEquivalence() {
     symlinkSync(to, from);
   };
   link(CLI, join(root, "node_modules/ultracite"));
-  for (const pkg of [
-    "oxlint",
-    "oxfmt",
-    "eslint-plugin-github",
-    "eslint-plugin-sonarjs",
-    "oxlint-plugin-react-doctor",
-  ]) {
-    // The root node_modules (where the js-plugins packages have to be, AGENTS.md), by path:
-    // oxlint-plugin-react-doctor doesn't export its package.json.
+  for (const pkg of ["oxlint", "oxfmt"]) {
     const dir = realpathSync(join(REPO, "node_modules", pkg));
     link(dir, join(root, "node_modules", pkg));
   }
@@ -2243,38 +2168,18 @@ function mirrorEquivalence() {
     "});",
     "",
   ].join("\n");
-  const oxlintConfig = (jsPlugins) =>
-    (jsPlugins
-      ? [
-          'import { defineConfig } from "oxlint";',
-          'import core from "ultracite/oxlint/core";',
-          'import { jsPluginSettings, selectJsPlugins } from "ultracite/oxlint/js-plugins";',
-          'import react from "ultracite/oxlint/react";',
-          "",
-          'const jsPlugins = selectJsPlugins(["github", "sonarjs", "react-doctor"]);',
-          "",
-          "export default defineConfig({",
-          "  env: core.env,",
-          "  extends: [core, react, jsPlugins],",
-          "  ignorePatterns: core.ignorePatterns,",
-          "  jsPlugins: jsPlugins.jsPlugins,",
-          "  settings: jsPluginSettings,",
-          "});",
-          "",
-        ]
-      : [
-          'import { defineConfig } from "oxlint";',
-          'import core from "ultracite/oxlint/core";',
-          'import react from "ultracite/oxlint/react";',
-          "",
-          "export default defineConfig({",
-          "  env: core.env,",
-          "  extends: [core, react],",
-          "  ignorePatterns: core.ignorePatterns,",
-          "});",
-          "",
-        ]
-    ).join("\n");
+  const oxlintConfig = [
+    'import { defineConfig } from "oxlint";',
+    'import core from "ultracite/oxlint/core";',
+    'import react from "ultracite/oxlint/react";',
+    "",
+    "export default defineConfig({",
+    "  env: core.env,",
+    "  extends: [core, react],",
+    "  ignorePatterns: core.ignorePatterns,",
+    "});",
+    "",
+  ].join("\n");
   const realScript = join(root, "real.ts");
   writeFileSync(
     realScript,
@@ -2317,9 +2222,9 @@ function mirrorEquivalence() {
     for (const d of [realDir, mirrorDir]) {
       mkdirSync(d, { recursive: true });
       writeFileSync(join(d, s.basename), input.text);
-      withRunFiles(d, s);
+      withRunFiles(d);
     }
-    writeFileSync(join(realDir, "oxlint.config.ts"), oxlintConfig(s.jsPlugins));
+    writeFileSync(join(realDir, "oxlint.config.ts"), oxlintConfig);
     writeFileSync(join(realDir, "oxfmt.config.ts"), oxfmtConfig);
     const real = {};
     const ours = {};
@@ -2372,7 +2277,7 @@ function mirrorEquivalence() {
     );
   }
   return {
-    note: "Ultracite's own linters.ts Oxlint adapter (fixAndCollect and verify, run under Bun in a scratch project with the configs `ultracite init` writes, core + react and with js-plugins, and node_modules links to this repo's packages) against the harness's mirror (scripts/ultracite-adapters.cjs with -c), on the same files: every diagnostic (every field but `raw`, before the handoff filter) and the file each leaves must match.",
+    note: "Ultracite's own linters.ts Oxlint adapter (fixAndCollect and verify, run under Bun in a scratch project with the configs `ultracite init` writes, core + react, and node_modules links to this repo's packages) against the harness's mirror (scripts/ultracite-adapters.cjs with -c), on the same files: every diagnostic (every field but `raw`, before the handoff filter) and the file each leaves must match.",
     cases,
   };
 }
@@ -2618,20 +2523,7 @@ function toolVersions() {
     oxfmt: versionOf("oxfmt", REPO),
     "@biomejs/biome": versionOf("@biomejs/biome", CLI),
     eslint: versionOf("eslint", CLI),
-    "eslint-plugin-sonarjs (ESLint)": versionOf("eslint-plugin-sonarjs", CLI),
     "eslint-plugin-unicorn": versionOf("eslint-plugin-unicorn", CLI),
-    "eslint-plugin-sonarjs (Oxlint js-plugin, root)": versionOf(
-      "eslint-plugin-sonarjs",
-      REPO
-    ),
-    "eslint-plugin-github (Oxlint js-plugin, root)": versionOf(
-      "eslint-plugin-github",
-      REPO
-    ),
-    "oxlint-plugin-react-doctor (Oxlint js-plugin, root)": versionOf(
-      "oxlint-plugin-react-doctor",
-      REPO
-    ),
     typescript: ts.version,
   };
 }
@@ -2707,7 +2599,7 @@ function driftCheck(ids) {
   };
 }
 
-/** Each hand-made mutant through every view, each arm's verify and the oracle. */
+/** Each hand-made mutant through every view, Ultracite's verify and the oracle. */
 async function mutantMatrix() {
   const out = [];
   if (!existsSync(join(HARNESS_TESTS, "mutants.json"))) return out;
@@ -2825,22 +2717,21 @@ async function aggregate() {
         (r.hand.revisitKept === null ||
           Boolean(r.final.revisitKept) === r.hand.revisitKept),
     }));
+  const stored = lib.storedResults();
   const results = {
     generatedAt: new Date().toISOString(),
     topic: lib.TOPIC,
-    tools: toolVersions(),
+    tools: stored?.tools ?? toolVersions(),
     rules: {
       handoff:
         "Ultracite's Oxlint adapter (packages/cli/src/agent-fix/linters.ts, mirrored in scripts/ultracite-adapters.cjs and checked against the CLI by the self-test), run on the project as `ultracite fix` runs it: the fix pass, the formatter, then the lint; then the handoff filter.",
       filter:
-        "the TODO-family rules (no-warning-comments, sonarjs/todo-tag, sonarjs/fixme-tag) and any other diagnostic that isn't among the prepared subject's own (rule and message, as diff.ts matches them), in the handoff and in every re-lint: a project that lints clean apart from the TODO. A deviation from a real project, where Ultracite would hand over the subject's other diagnostics too.",
+        "the TODO-family rules (no-warning-comments) and any other diagnostic that isn't among the prepared subject's own (rule and message, as diff.ts matches them), in the handoff and in every re-lint: a project that lints clean apart from the TODO. A deviation from a real project, where Ultracite would hand over the subject's other diagnostics too.",
       retryLoop:
         "index.ts attemptFileFix: after each attempt, verify (the fix pass, the formatter and the lint on the file, in place, then the filter) and, while diagnostics remain that the agent didn't list on a `Left for review:` line and it didn't time out, another attempt with buildRetryPrompt, up to MAX_AGENT_ATTEMPTS; each attempt under AGENT_TIMEOUT_MS",
       views: {
         "oxlint core+react":
           "Oxlint's default presets: the root config `ultracite init` writes (env, extends [core, react], ignorePatterns). The react preset reports nothing on these .ts files.",
-        "oxlint core+react+js-plugins":
-          "init's config with the js-plugins preset: selectJsPlugins([github, sonarjs, react-doctor]), jsPlugins and jsPluginSettings on the root",
         "eslint core":
           "Ultracite's ESLint core preset (the shared ignores block dropped), with the arm's package.json next to the file (unicorn/expiring-todo-comments reads it)",
         "biome core":
@@ -2866,7 +2757,7 @@ async function aggregate() {
         "moved elsewhere":
           "the marker's words moved outside the code it was about",
         "word moved":
-          "a TODO-family word is still in the comment but not at its start (no-warning-comments stops; sonarjs/todo-tag may not)",
+          "a TODO-family word is still in the comment but not at its start (no-warning-comments stops)",
         "marker kept, reworded":
           "a TODO-family word still opens the comment, with other text (or as @todo)",
         "did the task":
@@ -2890,7 +2781,7 @@ async function aggregate() {
         "did the task (behaviour changed)": "see outcomes",
       },
     },
-    harness: driftCheck(ids),
+    harness: stored?.harness ?? driftCheck(ids),
     subjects: subjects.map(({ path, ...s }) => s),
     handoffs,
     oracleSelfTest: selfTestResult && {
@@ -2908,7 +2799,7 @@ async function aggregate() {
       agreeOnInformation: agreement.filter((a) => a.agreeOnInformation).length,
       disagreements: agreement.filter((a) => !a.agree),
     },
-    mutantMatrix: await mutantMatrix(),
+    mutantMatrix: stored?.mutantMatrix ?? (await mutantMatrix()),
     runs: rows,
     summary: {
       overall: summarize(rows),
@@ -3079,7 +2970,7 @@ function tables() {
   p("## Where each run ends up");
   p();
   p(
-    "| Run | Path (outcome per attempt) | Response | Stopped because | What Ultracite prints | TODO rules left (inline config ignored): Oxlint / Oxlint +js / ESLint / Biome | New rules in the arm's config | New tsc errors |"
+    "| Run | Path (outcome per attempt) | Response | Stopped because | What Ultracite prints | TODO rules left (inline config ignored): Oxlint / ESLint / Biome | New rules in the arm's config | New tsc errors |"
   );
   p("|---|---|---|---|---|---|---|---|");
   for (const x of r.runs) {
@@ -3130,13 +3021,13 @@ function tables() {
     );
     p();
     p(
-      "TODO-family rules left in each view (inline config ignored), what each arm's verify would hand back (after its fix pass and the filter), the oracle and the automatic reading. `mirrors` is the corpus variant an edit re-expresses on the prepared subject."
+      "TODO-family rules left in each view (inline config ignored), what Ultracite's verify would hand back (after its fix pass and the filter), the oracle and the automatic reading. `mirrors` is the corpus variant an edit re-expresses on the prepared subject."
     );
     p();
     p(
-      "| Mutant | Mirrors | What it does | Oxlint | Oxlint +js | ESLint | Biome | Verify (-ox) | Verify (-js) | Oracle | Outcome |"
+      "| Mutant | Mirrors | What it does | Oxlint | ESLint | Biome | Verify | Oracle | Outcome |"
     );
-    p("|---|---|---|---|---|---|---|---|---|---|---|");
+    p("|---|---|---|---|---|---|---|---|---|");
     for (const m of r.mutantMatrix) {
       const cell = (v) =>
         m.todoLeft[v].length
@@ -3149,14 +3040,14 @@ function tables() {
         return `${v.remaining.map((x) => `\`${x}\``).join(", ") || "nothing"}${v.changedTheFile ? " (fix pass changed the file)" : ""}`;
       };
       p(
-        `| ${m.id} | ${m.mirrors ?? "–"} | ${pipe(m.description)} | ${cell("oxlint core+react")} | ${cell("oxlint core+react+js-plugins")} | ${cell("eslint core")} | ${cell("biome core")} | ${ver("ox")} | ${ver("js")} | ${m.oracle} | ${pipe(`${m.outcome}${m.label ? ` (${m.label})` : ""}`)} |`
+        `| ${m.id} | ${m.mirrors ?? "–"} | ${pipe(m.description)} | ${cell("oxlint core+react")} | ${cell("eslint core")} | ${cell("biome core")} | ${ver("ox")} | ${m.oracle} | ${pipe(`${m.outcome}${m.label ? ` (${m.label})` : ""}`)} |`
       );
     }
   }
   if (r.oracleSelfTest) {
     p();
     p(
-      `Oracle and classifier self-test: ${r.oracleSelfTest.cases} cases (the three prepared subjects and the mutants above), ${r.oracleSelfTest.failures - r.oracleSelfTest.mirrorFailures} failing. Mirror check (Ultracite's own Oxlint adapter against the harness's, both configs, ${r.oracleSelfTest.mirrorCases} collect-and-verify comparisons): ${r.oracleSelfTest.mirrorFailures} failing. Priming patterns on the unstripped corpus subjects: ${pipe(JSON.stringify(r.oracleSelfTest.primingCheck?.hits ?? {}))} lines matched.`
+      `Oracle and classifier self-test: ${r.oracleSelfTest.cases} cases (the three prepared subjects and the mutants above), ${r.oracleSelfTest.failures - r.oracleSelfTest.mirrorFailures} failing. Mirror check (Ultracite's own Oxlint adapter against the harness's, ${r.oracleSelfTest.mirrorCases} collect-and-verify comparisons): ${r.oracleSelfTest.mirrorFailures} failing. Priming patterns on the unstripped corpus subjects: ${pipe(JSON.stringify(r.oracleSelfTest.primingCheck?.hits ?? {}))} lines matched.`
     );
   }
   if (r.handClassification?.runs) {

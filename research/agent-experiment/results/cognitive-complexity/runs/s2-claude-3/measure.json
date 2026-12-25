@@ -2,12 +2,12 @@
   "runId": "s2-claude-3",
   "subject": "s2",
   "agent": "claude",
-  "cliVersion": "2.1.296 (Claude Code)",
+  "cliVersion": "2.1.358 (Claude Code)",
   "exitCode": 0,
   "signal": null,
   "timedOut": false,
   "spawnError": null,
-  "wallSeconds": 26,
+  "wallSeconds": 19.9,
   "wouldHaveTimedOutAtUltracite5Min": false,
   "lint": {
     "asUltraciteSees": {
@@ -31,18 +31,16 @@
         "endLine": 109,
         "lines": 30,
         "nestedIn": null,
-        "cognitive": 37,
+        "cognitive": 38,
         "cyclomatic": 11,
-        "maxDepth": 7,
-        "biome": 38
+        "maxDepth": 7
       }
     ],
     "functionCount": 1,
-    "cognitiveSum": 37,
-    "cognitiveMax": 37,
+    "cognitiveSum": 38,
+    "cognitiveMax": 38,
+    "functionsAtMost1": 0,
     "cyclomaticSum": 11,
-    "biomeSumOfReported": 38,
-    "biomeFunctionsAtMost1": 0,
     "maxDepth": 7,
     "nonBlankLines": 105,
     "codeLines": 32,
@@ -79,51 +77,36 @@
     "parseError": null,
     "functions": [
       {
-        "name": "getMatchingLocaleCodes",
+        "name": "getMatchingCodes",
         "kind": "declaration",
-        "startLine": 80,
-        "endLine": 83,
-        "lines": 4,
+        "startLine": 81,
+        "endLine": 92,
+        "lines": 12,
         "nestedIn": null,
-        "cognitive": 1,
-        "cyclomatic": 2,
-        "maxDepth": 0,
-        "biome": "<=1"
-      },
-      {
-        "name": "<callback to codes.filter>",
-        "kind": "arrow-callback",
-        "startLine": 82,
-        "endLine": 82,
-        "lines": 1,
-        "nestedIn": "getMatchingLocaleCodes",
-        "cognitive": 0,
-        "cyclomatic": 1,
-        "maxDepth": 0,
-        "biome": "<=1"
+        "cognitive": 8,
+        "cyclomatic": 5,
+        "maxDepth": 3
       },
       {
         "name": "computePreferredLocaleList",
         "kind": "declaration",
-        "startLine": 85,
-        "endLine": 104,
-        "lines": 20,
+        "startLine": 94,
+        "endLine": 111,
+        "lines": 18,
         "nestedIn": null,
-        "cognitive": 12,
-        "cyclomatic": 7,
-        "maxDepth": 4,
-        "biome": 13
+        "cognitive": 9,
+        "cyclomatic": 6,
+        "maxDepth": 3
       }
     ],
-    "functionCount": 3,
-    "cognitiveSum": 13,
-    "cognitiveMax": 12,
-    "cyclomaticSum": 10,
-    "biomeSumOfReported": 13,
-    "biomeFunctionsAtMost1": 2,
-    "maxDepth": 4,
-    "nonBlankLines": 99,
-    "codeLines": 26,
+    "functionCount": 2,
+    "cognitiveSum": 17,
+    "cognitiveMax": 9,
+    "functionsAtMost1": 0,
+    "cyclomaticSum": 11,
+    "maxDepth": 3,
+    "nonBlankLines": 106,
+    "codeLines": 32,
     "unmatchedReports": 0,
     "biomeOtherDiagnostics": [],
     "topLevel": [
@@ -148,7 +131,7 @@
         "kind": "declare function"
       },
       {
-        "name": "getMatchingLocaleCodes",
+        "name": "getMatchingCodes",
         "kind": "function"
       },
       {
@@ -158,16 +141,15 @@
     ]
   },
   "delta": {
-    "cognitiveSum": -24,
-    "cognitiveMax": -25,
-    "cyclomaticSum": -1,
-    "functionCount": 2,
-    "codeLines": -6,
-    "maxDepth": -3
+    "cognitiveSum": -21,
+    "cognitiveMax": -29,
+    "cyclomaticSum": 0,
+    "functionCount": 1,
+    "codeLines": 0,
+    "maxDepth": -4
   },
   "newFunctions": [
-    "getMatchingLocaleCodes",
-    "<callback to codes.filter>"
+    "getMatchingCodes"
   ],
   "exports": {
     "before": {
@@ -216,48 +198,105 @@
       "harness-tests",
       "biome-config",
       "biome-input",
-      "logs",
-      "runs/pilot-s1-codex-1",
-      "runs/s1-claude-1",
-      "runs/s1-claude-2",
-      "runs/s1-claude-3",
-      "runs/s1-claude-4",
-      "runs/s1-codex-1",
-      "runs/s1-codex-2",
-      "runs/s1-codex-3",
-      "runs/s1-codex-4",
-      "runs/s2-claude-1",
-      "runs/s2-claude-2",
-      "runs/s2-codex-1",
-      "runs/s2-codex-2"
+      "results",
+      "../corpus/calibration",
+      "../corpus/examples",
+      "../corpus/results/cognitive-complexity",
+      "../README.md",
+      "../bibliography",
+      "../../apps/docs/blog",
+      "lint-configs",
+      "<outside-repo>/apply-report.py",
+      "<outside-repo>/big.all.md",
+      "<outside-repo>/big.users.md",
+      "<outside-repo>/brief-corpus-swallowed-errors.md",
+      "<outside-repo>/brief-facts-swallowed-errors.md",
+      "<outside-repo>/brief-lit-swallowed-errors.md",
+      "<outside-repo>/brief-rules-swallowed-errors.md",
+      "<outside-repo>/briefs",
+      "<outside-repo>/bt.log",
+      "<outside-repo>/bt0.log",
+      "<outside-repo>/bt1.log",
+      "<outside-repo>/bt2.log",
+      "<outside-repo>/bt3.log",
+      "<outside-repo>/c.log",
+      "<outside-repo>/commit1.log",
+      "<outside-repo>/dev.txt",
+      "<outside-repo>/edit1.py",
+      "<outside-repo>/ex.py",
+      "<outside-repo>/f.log",
+      "<outside-repo>/files.txt",
+      "<outside-repo>/gates",
+      "<outside-repo>/hook-e2e",
+      "<outside-repo>/msg.txt",
+      "<outside-repo>/post-samples",
+      "<outside-repo>/probe",
+      "<outside-repo>/probe2",
+      "<outside-repo>/probe3",
+      "<outside-repo>/recount.cjs",
+      "<outside-repo>/second-rater",
+      "<outside-repo>/second-rater-2",
+      "<outside-repo>/second-rater-3",
+      "<outside-repo>/shard0",
+      "<outside-repo>/shard1",
+      "<outside-repo>/shard2",
+      "<outside-repo>/sonar-scripts.txt",
+      "<outside-repo>/swallowed-errors-session-logs",
+      "<outside-repo>/swe-corpus",
+      "<outside-repo>/swe-lit",
+      "<outside-repo>/t.log",
+      "<outside-repo>/v9",
+      "<outside-repo>/vp.log",
+      "<run-root>/s1-claude-1",
+      "<run-root>/s1-claude-2",
+      "<run-root>/s1-claude-3",
+      "<run-root>/s1-codex-1",
+      "<run-root>/s1-codex-2",
+      "<run-root>/s1-codex-3",
+      "<run-root>/s2-claude-1",
+      "<run-root>/s2-claude-2",
+      "<run-root>/s2-codex-1",
+      "<run-root>/s2-codex-2",
+      "<run-root>/.staging/s1-claude-1",
+      "<run-root>/.staging/s1-claude-2",
+      "<run-root>/.staging/s1-claude-3",
+      "<run-root>/.staging/s1-codex-1",
+      "<run-root>/.staging/s1-codex-2",
+      "<run-root>/.staging/s1-codex-3",
+      "<run-root>/.staging/s2-claude-1",
+      "<run-root>/.staging/s2-claude-2",
+      "<run-root>/.staging/s2-codex-1",
+      "<run-root>/.staging/s2-codex-2"
     ]
   },
   "agentStats": {
     "source": "Claude Code session transcript (~/.claude/projects/...)",
-    "cliVersionInTranscript": "2.1.296",
+    "cliVersionInTranscript": "2.1.358",
     "models": [
-      "claude-opus-5-5"
+      "claude-opus-5-6"
     ],
     "effort": [
       "xhigh"
     ],
-    "apiResponses": 5,
+    "apiResponses": 3,
     "tokens": {
-      "input": 10,
-      "output": 2543,
-      "cacheCreation": 30683,
-      "cacheRead": 173391
+      "input": 6,
+      "output": 2111,
+      "cacheCreation": 38743,
+      "cacheRead": 112988
     },
-    "costUSD": 0.3310422,
+    "costUSD": 0.3747856,
     "modelUsage": {
-      "claude-opus-5-5": {
-        "inputTokens": 10,
-        "outputTokens": 2543,
-        "thinkingTokens": 887,
-        "cacheReadInputTokens": 173391,
-        "cacheCreationInputTokens": 30683,
+      "claude-opus-5-6": {
+        "inputTokens": 6,
+        "outputTokens": 2111,
+        "thinkingTokens": 804,
+        "cacheReadInputTokens": 112988,
+        "cacheCreationInputTokens": 38743,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 38743,
         "webSearchRequests": 0,
-        "costUSD": 0.3310422
+        "costUSD": 0.3747856
       }
     },
     "toolCalls": [
@@ -267,7 +306,7 @@
       },
       {
         "tool": "Read",
-        "target": "<run-root>/s2-claude-3/utils.ts.21f3bda0.json"
+        "target": "<run-root>/s2-claude-3/utils.ts.b46cad8b.json"
       },
       {
         "tool": "Edit",
@@ -276,14 +315,8 @@
       {
         "tool": "Edit",
         "target": "<run-root>/s2-claude-3/utils.ts"
-      },
-      {
-        "tool": "Bash",
-        "target": "ls -a && (npx --no-install eslint --version 2>&1 | head -2)"
       }
     ],
-    "toolErrors": [
-      "This command uses shell operators that require approval for safety"
-    ]
+    "toolErrors": []
   }
 }

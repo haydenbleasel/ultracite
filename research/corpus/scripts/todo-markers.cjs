@@ -3,8 +3,8 @@
 //   configs       every lint config in each repo at its pinned commit (ESLint flat and legacy,
 //                 Biome, Oxlint, and package.json `eslintConfig`), from `git ls-tree` and
 //                 `git show` on the history clone (or the corpus clone for the React set), and the
-//                 lines that name a TODO-comment rule: no-warning-comments, sonarjs todo-tag /
-//                 fixme-tag (S1135, S1134), unicorn/expiring-todo-comments
+//                 lines that name a TODO-comment rule: no-warning-comments or
+//                 unicorn/expiring-todo-comments
 //   disables      disable comments in the corpus files that name one of those rules
 //   neighbours    TODO-family markers that sit inside a suppression comment's reason, or on the line
 //                 next to one: @ts-expect-error, @ts-ignore, @ts-nocheck, eslint-disable*,
@@ -21,17 +21,16 @@ const { join } = require("node:path");
 const lib = require("./todo-lib.cjs");
 
 const { dc } = lib;
-const RULE_RE =
-  /no-warning-comments|todo-tag|fixme-tag|expiring-todo-comments|S1135|S1134|warning-comments/;
+const RULE_RE = /warning-comments|expiring-todo-comments/;
 const CONFIG_RE =
   /(?:^|\/)(?:\.eslintrc(?:\.(?:js|cjs|mjs|json|ya?ml))?|eslint\.config\.(?:js|cjs|mjs|ts|mts|cts)|biome\.jsonc?|\.oxlintrc\.json|oxlint\.config\.(?:ts|mts|js|mjs|json))$/;
 // Configs that don't lint the measured code: tests, fixtures, examples, project templates and evals.
 const SKIP_DIR_RE =
   /(?:^|\/)(?:node_modules|test|tests|__tests__|__testfixtures__|fixtures?|examples?|e2e|playground|bench(?:mark)?s?|\.vscode-test|templates?|evals)(?:\/|$)/;
 // Shared configs that turn on every rule, or a plugin's recommended set that includes one of these
-// rules (unicorn's and sonarjs's recommended sets do): an implicit way to enable them.
+// rules (unicorn's does): an implicit way to enable them.
 const IMPLICIT_RE =
-  /eslint:all|configs\.all\b|unicorn[^\n]*recommended|recommended[^\n]*unicorn|sonarjs[^\n]*recommended|recommended[^\n]*sonarjs|plugin:sonarjs|plugin:unicorn/;
+  /eslint:all|configs\.all\b|unicorn[^\n]*recommended|recommended[^\n]*unicorn|plugin:unicorn/;
 const SUPPRESSION_RE =
   /@ts-expect-error|@ts-ignore|@ts-nocheck|\b(?:eslint|oxlint)-disable(?:-next-line|-line)?\b|\bbiome-ignore\b|\bprettier-ignore\b|\b(?:istanbul|c8|v8) ignore\b/;
 const TERMS = new Set(["TODO", "FIXME", "XXX", "@todo"]);

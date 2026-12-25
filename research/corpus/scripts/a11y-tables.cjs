@@ -1016,10 +1016,7 @@ out.push(
             )
           ),
         ]
-          .filter(
-            (r) =>
-              !/consistent-arrow-return-style|no-identical-functions/.test(r)
-          )
+          .filter((r) => !/consistent-arrow-return-style/.test(r))
           .join(", ") || "–",
       ])
   ),

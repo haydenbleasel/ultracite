@@ -530,7 +530,6 @@ const structure = (text, rel, entry, originalText) => {
   return {
     entry: entryFn
       ? {
-          cognitive: entryFn.cognitive,
           lines: entryFn.lines,
           params: entryFn.paramsEslint,
           statements: entryFn.statements,

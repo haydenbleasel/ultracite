@@ -1,7 +1,7 @@
 // Runs rule-census.cjs for the TODO-comments topic: Ultracite's core, react and js-plugins Oxlint
-// presets, unchanged, over the eight corpus repos and Ultracite's CLI, focused on the rules that
-// read task markers (no-warning-comments from core, sonarjs/todo-tag and fixme-tag from
-// js-plugins) and no-inline-comments, which fires on a trailing marker comment too. Both modes.
+// presets over the eight corpus repos and Ultracite's CLI, focused on no-warning-comments, the rule
+// that reads task markers, and no-inline-comments, which fires on a trailing marker comment too.
+// Both modes.
 //
 // The React codebases (repos-accessibility.json) are left out of the census, so its pooled numbers
 // cover the same eight repos as every earlier topic; todo-linters.cjs --corpus covers them.
@@ -34,7 +34,7 @@ execFileSync(
     "--presets",
     "core,react,js-plugins",
     "--focus",
-    "no-warning-comments,sonarjs/todo-tag,sonarjs/fixme-tag,no-inline-comments",
+    "no-warning-comments,no-inline-comments",
     ...passThrough,
   ],
   { env, stdio: "inherit" }

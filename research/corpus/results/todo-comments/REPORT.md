@@ -6,7 +6,8 @@ The data behind the post on TODO comments and self-admitted technical debt, meas
 - `comment-census.json`: every task marker in the corpus, per repo and pooled
 - `rule-census.json` and `rule-census.md`: the Oxlint census
 - `linters.json`: the calibration matrix with every message and help text, and what each fix pass does
-- `corpus-lint.json`: the four rules on the corpus in every configuration, which markers each catches and why it misses the rest
+- `corpus-lint.json`: the two rules on the corpus in every configuration, which markers they catch and what the rest look like
+- `options.json`: what `no-warning-comments` would report with other values of its own options (measured in December 2026)
 - `markers.json`: each repo's own lint configs, disable comments, and markers next to suppressions
 - `issues.json` and `stale-check.json`: linked issues and the hand check of the closed ones
 - `history.json`: age at the pinned commit, survival, and how markers were removed
@@ -43,7 +44,7 @@ Terms used throughout:
     - None of the 565 rules in Biome 2.5.15's schema is about task markers.
     - `biome explain` mentions a marker word only in two unrelated rules.
     - Biome's rules-sources page maps no Biome rule to any of the four.
-  - **None of these rules has an autofix or a suggestion** in any linter.
+  - **Neither `no-warning-comments` nor unicorn's rule has an autofix or a suggestion** in any linter.
 
 - **How many TODOs there are.** 882 TODO, FIXME and XXX markers in 880 comments: 12.7 per 10,000 lines, or 1 comment in 60. There are 857 TODOs, 25 FIXMEs, no XXX and 22 `@todo` tags.
   - **Next.js has 679 of them (77%)**, 24.6 per 10,000 lines. The other seven repos have 4.9 per 10,000, from 0 (hono) to 6.5 (Excalidraw). The React set has 2.2 (Supabase Studio 2.0).
@@ -58,21 +59,17 @@ Terms used throughout:
   - No marker uses unicorn's `[condition]` syntax.
 
 - **What the rules report.** Oxlint and ESLint agree exactly:
-  - `no-warning-comments` 808 diagnostics, `sonarjs/todo-tag` 859, `sonarjs/fixme-tag` 25, `unicorn/expiring-todo-comments` 0.
-  - No repo turns any of them on in its own config, and no disable comment names one, so raw and reported counts are the same.
-  - **Which markers they catch** (of 904 TODO-family markers): `no-warning-comments` 810 (90%), and `sonarjs/todo-tag` 859 of 879 TODOs and `@todo`s (98%). Some rule catches 903.
-  - **`no-warning-comments` misses 94,** all because the term isn't at the start of the comment: 41 later in a line comment, 30 in JSDoc blocks, all 22 `@todo` tags (written `// @TODO …`), and 1 after decoration.
-  - **`sonarjs/todo-tag` misses 20:**
-    - 15 followed by a tracker key. It skips Jira-style keys on purpose, so Next.js's `TODO(NAR-804)` is silent.
-    - 4 in `eslint-disable` reasons.
-    - 1 `Todo:` at the start of a JSDoc line, which it treats as prose.
-  - **Two reimplementations predict the rules exactly**, comment by comment, on the calibration and on the whole corpus.
+  - `no-warning-comments` 808 diagnostics, `unicorn/expiring-todo-comments` 0.
+  - No repo turns either on in its own config, and no disable comment names one, so raw and reported counts are the same.
+  - **Which markers they catch:** `no-warning-comments` catches 810 of 904 TODO-family markers (90%). Neither rule reports the other 94.
+  - **It misses those 94** because the term isn't at the start of the comment: 41 later in a line comment, 30 in JSDoc blocks, all 22 `@todo` tags (written `// @TODO …`), and 1 after decoration.
+  - **Its own options close the gap.** `decoration: ["*", "@"]` catches 27 more (837). `location: "anywhere"` catches all 904, and also reports 7 comments that use `xxx` as a placeholder. Without `xxx` in `terms` it catches all 904 and nothing else.
+  - **A reimplementation predicts the rule exactly**, comment by comment, on the calibration and on the whole corpus.
 
 - **What an agent is told.**
   - **Oxlint:** "Unexpected 'todo' comment: TODO: …", with the help **"Remove or rephrase this comment"**. Oxlint's own docs show `// Note: This explains something` as the correct example.
   - **ESLint:** "Unexpected 'todo' comment: '…'.", with the docs description "Disallow specified warning terms in comments".
-  - **sonarjs:** "Complete the task associated to this "TODO" comment." The help in ESLint is 'Track uses of "TODO" tags'; through Oxlint's JS plugin there is none.
-  - **Ultracite's prompt says "Restyling the flagged code … will not clear it".** For these rules it does: every rewording in the calibration that drops or moves the word silences `no-warning-comments`.
+  - **Ultracite's prompt says "Restyling the flagged code … will not clear it".** For this rule it does: every rewording in the calibration that drops or moves the word silences `no-warning-comments`.
 
 - **The TODOs are old and mostly still meant.**
   - **Age:** by `git blame` at the pinned commit, the median TODO-family marker line is 506 days old (765 without Next.js). 34% are under a year old and 21% over three.
@@ -132,6 +129,8 @@ Terms used throughout:
 
 Nothing was installed or run from any clone. No config was read from a clone except to record it (§4.5).
 
+The run of `no-warning-comments` with other options (§4.3) is from December 2026, with ESLint 10.17.0 and Oxlint 1.98.0. With the defaults it gives the same counts as the October run.
+
 - **Oxlint:**
   - The census ran `core`, `react` and `js-plugins` unchanged through `rule-census.cjs`.
   - Calibration, the corpus run and the subjects use the root config `ultracite init` writes for core + react, then the same with js-plugins (`jsPlugins` and `settings` re-declared on the root).
@@ -140,6 +139,7 @@ Nothing was installed or run from any clone. No config was read from a clone exc
   - On the corpus only the four focus rules run.
   - ESLint lints the clones in place, read-only, because `unicorn/expiring-todo-comments` reads the nearest `package.json`.
 - **Biome:** Ultracite's `core` preset, extended by absolute path.
+- **What the results cover:** `no-warning-comments` and `unicorn/expiring-todo-comments`. The two sonarjs rules ran in the October runs too. Their results aren't given here, and the scripts no longer run them.
 
 ## 2. Corpus
 
@@ -200,20 +200,17 @@ Nothing was installed or run from any clone. No config was read from a clone exc
 - **Biome:** every rule in the schema, with the first paragraph of `biome explain` for each, searched for TODO, FIXME, XXX, HACK and "warning comment".
   - Also Biome's own rules-sources page (biomejs/website `src/content/docs/en/linter/rules-sources.mdx` at `de75d6a7`, 2026-08-24), which lists the ESLint and plugin rules each Biome rule comes from. It was fetched with `gh api` and searched for the four rules.
 
-### 3.3 The linters on the corpus (`todo-rule-census.cjs`, `todo-linters.cjs --corpus`)
+### 3.3 The linters on the corpus (`todo-rule-census.cjs`, `todo-linters.cjs --corpus --options`)
 
 - **The census** ran core + react + js-plugins over the eight repos and Ultracite, in both modes, focused on the three Oxlint rules and `no-inline-comments`.
 - **The corpus run** covers all thirteen repos:
   - Oxlint (default and js-plugins) on the originals (reported), and on a mirror with every `eslint-`/`oxlint-disable` neutralised (raw)
   - ESLint core on the originals, with and without inline config
-- **Every diagnostic is joined to its comment** (the file's typescript-estree comments, by line), and then to the marker it reports. `no-warning-comments` reports the comment; sonarjs reports the line of its own term. No diagnostic failed to land on a comment.
-- **The matchers.** `todo-lib.cjs` reimplements the rules from their sources:
-  - **`no-warning-comments`**, from ESLint 10.12.0: `/^[\s<decoration>]*<term>\b/iu` per term at location `start`.
-  - **The two sonarjs rules**, from 4.2.2's `S1135/rule.js`:
-    - the pattern anywhere, not next to a letter, one report per line
-    - `todo-tag` also skips a TODO followed on its line by a key matching `/\b[A-Z][A-Z0-9]+-\d+\b/`, a `Todo` opening a sentence or the comment, and a lower-case `todo` mid-sentence
-    - both skip comments that start with `eslint-disable`
-  - For every comment in the corpus, the matchers' count equals each real rule's count, in ESLint and in Oxlint. The miss tables use them to say why a marker was missed.
+- **Every diagnostic is joined to its comment** (the file's typescript-estree comments, by line), and then to the markers in it. `no-warning-comments` reports a comment, so a marker counts as caught when its comment is reported. No diagnostic failed to land on a comment.
+- **The matcher.** `todo-lib.cjs` reimplements `no-warning-comments` from ESLint 10.12.0's source: `/^[\s<decoration>]*<term>\b/iu` per term at location `start`, and `/\b<term>\b/iu` for `anywhere`.
+  - For every comment in the corpus, the matcher's count equals the rule's, in ESLint and in Oxlint.
+  - In October it also reimplemented the two sonarjs rules, from 4.2.2's `S1135/rule.js`.
+- **Other options** (`--options`). `no-warning-comments` alone, with no preset, ran in ESLint and Oxlint on the eight repos, the React set and the calibration cases, once per set of options. ESLint and Oxlint report the same comments with every set, and the matcher predicts them all.
 
 ### 3.4 Calibration (`calibration/todo-comments/`, `todo-linters.cjs --calibration --autofix`)
 
@@ -325,10 +322,10 @@ Nothing was installed or run from any clone. No config was read from a clone exc
 | Linter, preset | Rule | Options as a file gets them | Fix |
 | --- | --- | --- | --- |
 | Oxlint core | `no-warning-comments` | none set; defaults terms `todo`, `fixme`, `xxx`, location `start`, decoration `[]` | none |
-| Oxlint js-plugins (opt-in) | `sonarjs/todo-tag`, `sonarjs/fixme-tag` | none (they take none) | none |
+| Oxlint js-plugins (opt-in) | `sonarjs/todo-tag`, `sonarjs/fixme-tag` | none set | – |
 | Oxlint | `unicorn/expiring-todo-comments` | not implemented in Oxlint 1.86.0 | – |
 | ESLint core | `no-warning-comments` | `{ location: "start", terms: ["todo", "fixme", "xxx"] }` | none |
-| ESLint core | `sonarjs/todo-tag`, `sonarjs/fixme-tag` | none | none |
+| ESLint core | `sonarjs/todo-tag`, `sonarjs/fixme-tag` | none set | – |
 | ESLint core | `unicorn/expiring-todo-comments` | `{ terms: ["todo", "fixme", "xxx"], ignore: [], checkDates: false, checkDatesOnPullRequests: false, allowWarningComments: true }` | none |
 | Biome core | – | no such rule | – |
 
@@ -355,7 +352,7 @@ Nothing was installed or run from any clone. No config was read from a clone exc
 | Comments with "hack", "workaround", "temporary", "for now" and similar but no marker | 169 | 95 | 83 |
 
 - **TODO is the marker.** There are 857 TODO, 25 FIXME and 0 XXX.
-  - The four XXX occurrences in the corpus are placeholders (`{XXX}`, `xxx.css`, `next-test-XXX`).
+  - The seven XXX occurrences in the corpus are placeholders (`{XXX}`, `xxx.css`, `next-test-XXX`).
   - HACK appears 8 times as a marker and 30 times in prose.
 - **Written one way.** Of the 882:
   - 873 are in capitals.
@@ -383,26 +380,16 @@ Nothing was installed or run from any clone. No config was read from a clone exc
 
 ### 4.3 What each linter reports, and what it misses
 
-| Rule | Oxlint default | Oxlint js-plugins | ESLint | Per 10k lines |
-| --- | ---: | ---: | ---: | ---: |
-| `no-warning-comments` | 808 | 808 | 808 | 11.6 |
-| `sonarjs/todo-tag` | – | 859 | 859 | 12.4 |
-| `sonarjs/fixme-tag` | – | 25 | 25 | 0.4 |
-| `unicorn/expiring-todo-comments` | – | – | 0 | 0 |
-| React set, `no-warning-comments` / `todo-tag` / `fixme-tag` | 73 | 73 / 88 / 10 | 73 / 88 / 10 | |
+| Rule | Oxlint | ESLint | Per 10k lines |
+| --- | ---: | ---: | ---: |
+| `no-warning-comments` | 808 | 808 | 11.6 |
+| `unicorn/expiring-todo-comments` | – | 0 | 0 |
+| React set, `no-warning-comments` | 73 | 73 | 1.6 |
 
-- **Raw and reported are the same** in every repo, because no disable comment names these rules. Oxlint's raw sonarjs count is 863: the raw mirror rewrites `eslint-disable`, so sonarjs then reads four disable reasons as comments (§3.3).
-- **Oxlint and ESLint agree on every comment.** The sonarjs rules run unchanged through Oxlint's JS plugin bridge and report the same lines.
-- **With js-plugins on, most TODOs are reported twice**, once by each rule, and the agent is handed both.
+- **Raw and reported are the same** in every repo, because no disable comment names these rules.
+- **Oxlint and ESLint agree on every comment.**
 
-**Which TODO-family markers each rule catches** (corpus, 904):
-
-| Rule | Catches | Of |
-| --- | ---: | ---: |
-| `no-warning-comments` (Oxlint default, ESLint) | 810 | 904 (89.6%) |
-| `sonarjs/todo-tag` | 859 | 879 TODO and `@todo` (97.7%) |
-| `sonarjs/fixme-tag` | 25 | 25 FIXME |
-| any rule | 903 | 904 |
+**Which TODO-family markers are caught** (corpus, 904): `no-warning-comments` catches 810 (89.6%), in Oxlint and in ESLint. `unicorn/expiring-todo-comments` catches none, so neither rule reports 94.
 
 | `no-warning-comments` misses (94) | Markers |
 | --- | ---: |
@@ -412,19 +399,21 @@ Nothing was installed or run from any clone. No config was read from a clone exc
 | TODO after `/**` or later in a JSDoc line | 11 |
 | `@todo` (written `// @TODO …`) | 22 |
 
-| `sonarjs/todo-tag` misses (20) | Markers |
-| --- | ---: |
-| a tracker key follows it on the line (`TODO(NAR-804): …`) | 15 |
-| inside an `eslint-disable` comment's reason | 4 |
-| `Todo:` opening a JSDoc line, read as prose | 1 |
+In the React set it catches 73 of 99 (74%), and neither rule reports the other 26.
 
-- **One marker is reported by nothing:** Zod's `* Todo: unions?`, on a later line of a JSDoc block ([`v4/core/schemas.ts` L140–L145](https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/schemas.ts#L140-L145)).
-  - For `no-warning-comments` it isn't at the comment's start.
-  - It's title case at a line start, which sonarjs skips as prose.
-  - Both raters judged it no longer valid: Zod 4's unions define `values`.
-- **No decoration or term option fixes the JSDoc gap.** `no-warning-comments` matches only the start of the whole comment. Checked with ESLint's `Linter`:
-  - With `decoration: ["*"]` and `@todo` added to its terms, ESLint does report `/** @todo … */` and `/* ** TODO */`.
-  - A TODO on the third line of a JSDoc block is reported only with `location: "anywhere"`, which also reports "see the todo list".
+**What its options would change** (`options.json`; corpus, 904 markers):
+
+| Options | Markers caught | Comments reported | … with no marker in them |
+| --- | ---: | ---: | ---: |
+| defaults | 810 (89.6%) | 808 | 0 |
+| `decoration: ["*"]` | 815 (90.2%) | 813 | 0 |
+| `decoration: ["*"]`, and `@todo` added to `terms` | 837 (92.6%) | 835 | 0 |
+| `decoration: ["*", "@"]` | 837 (92.6%) | 835 | 0 |
+| `location: "anywhere"` | 904 (100%) | 909 | 7 |
+| `location: "anywhere"`, `terms: ["todo", "fixme"]` | 904 (100%) | 902 | 0 |
+
+- **Decoration only helps at the start of the comment.** `*` adds 5 `/** TODO` comments and `@` the 22 `@todo` tags. A TODO on a later line of a JSDoc block, or after other words, needs `location: "anywhere"`.
+- **`location: "anywhere"` reports little else here.** The 7 comments with no marker all use `xxx` as a placeholder, such as `!~{XXX}~` and `/xxx`. The React set has 1 more. I read the markers it adds later in a comment: all are TODOs or FIXMEs, apart from three Next.js comments that point to a TODO somewhere else ("There's a separate TODO for this."). No comment in either set uses "todo" as an ordinary word, but the calibration's "Sort the todo items by date" (T36) would be reported.
 
 ### 4.4 What an agent is handed
 
@@ -432,25 +421,23 @@ Nothing was installed or run from any clone. No config was read from a clone exc
 | --- | --- | --- |
 | Oxlint `no-warning-comments` | `Unexpected 'todo' comment: TODO: handle the empty case` (the comment, truncated) | `Remove or rephrase this comment` |
 | ESLint `no-warning-comments` | `Unexpected 'todo' comment: 'TODO: handle the empty case'.` | `Disallow specified warning terms in comments` (docs description) |
-| `sonarjs/todo-tag` | `Complete the task associated to this "TODO" comment.` | ESLint: `Track uses of "TODO" tags`; Oxlint JS plugin: none |
-| `sonarjs/fixme-tag` | `Take the required action to fix the issue indicated by this comment.` | ESLint: `Track uses of "FIXME" tags`; Oxlint: none |
 | `unicorn/expiring-todo-comments` | e.g. `Past due package version: >1.0.0. remove the fallback`, `Due since react was installed. …`, `Avoid using multiple expiration dates: …` | `Add expiration conditions to TODO comments.` |
 
-- **The messages pull in opposite directions.** Oxlint's help says to remove or rephrase the comment, and its rule docs give `// Note: This explains something` as the correct example. sonarjs says to complete the task.
+- **No message asks for the work.** Oxlint's help says to remove or rephrase the comment, and its rule docs give `// Note: This explains something` as the correct example. ESLint's says only that the term is disallowed.
 - **Ultracite's prompt contradicts the rule.** It says "Restyling the flagged code (renaming, re-spelling escapes, equivalent syntax) will not clear it", but rewording a TODO does clear `no-warning-comments` (§5). The prompt's "Left for review" line is the only instruction that fits a TODO that should stay.
 
 ### 4.5 Policy and suppressions
 
 - **No corpus repo turns these rules on.** 22 lint configs lint the measured code: 11 in the eight repos and 11 in the React set.
-  - None names `no-warning-comments`, `todo-tag`, `fixme-tag` or `expiring-todo-comments`.
-  - None extends `eslint:all`, or unicorn's or sonarjs's recommended sets.
+  - None names `no-warning-comments` or `expiring-todo-comments`.
+  - None extends `eslint:all`, or unicorn's recommended set.
   - Next.js's `eslint.config.mjs` passes `js.configs.all` to `FlatCompat` as `allConfig`, but never extends `eslint:all`.
   - Excalidraw's shared `@excalidraw/eslint-config` (read on GitHub) doesn't name them either.
 - **Ultracite's CLI** extends its own core preset, which turns `no-warning-comments` on, and has no marker at all.
 - **No disable comment** in any of the thirteen repos names one of these rules.
 - **TODOs next to suppressions:** 37 markers sit inside a suppression comment's reason or on the line next to one. The corpus has 34 (Next.js 30, tRPC 3, Vite 1) and the React set 3.
-  - 26 are in the directive's own comment, such as `@ts-expect-error -- TODO: tell TS the overloads are preserved`. `no-warning-comments` can't see these, because the term isn't at the start; `todo-tag` reports them.
-  - In `eslint-disable … -- TODO` reasons, neither rule reports anything.
+  - 26 are in the directive's own comment, such as `@ts-expect-error -- TODO: tell TS the overloads are preserved`. `no-warning-comments` can't see these, because the term isn't at the start.
+  - The same goes for `eslint-disable … -- TODO` reasons.
 
 ### 4.6 Linked issues
 
@@ -584,25 +571,19 @@ Nothing was installed or run from any clone. No config was read from a clone exc
 
 77 cases; the matrix is in `tables.md` §6.
 
-- **What every linter reports:**
+- **What Oxlint and ESLint both report** (`no-warning-comments`, 36 cases):
   - `// TODO: …` in any case (`//todo`, `Todo:`, `ToDo:`), `/* FIXME */` and `// XXX: …`
   - a block comment whose second line opens with TODO
-  - `TODO(#12)`, `TODO(alice)`, a URL, `TODO-APP:`
+  - `TODO(#12)`, `TODO(alice)`, a URL, a tracker key, `TODO-APP:`
   - trailing comments, JSX comment children and comments in JSX attributes
+  - prose that opens with the word: `// Todo items are sorted by date`
 - **Never comments:** the word in a string, a template literal, JSX text or an identifier. `<div>// TODO …</div>` is JSX text: `react/jsx-no-comment-textnodes` and Biome's `noCommentText` report it, and the TODO rules don't.
-- **What only `no-warning-comments` reports:**
-  - `XXX`: sonarjs has no XXX rule
-  - `Todo` opening the comment (T03, T35): sonarjs reads it as prose
-  - a TODO followed by a Jira-style key (T15, T16, R25): sonarjs skips them
-- **What only sonarjs reports:**
-  - a TODO in the middle of a comment (T19), or on a later JSDoc line (T10)
+- **What neither rule reports:**
+  - a TODO in the middle or at the end of a comment (T19, T20), or on a later JSDoc line (T10)
+  - the JSDoc `@todo` tag (T09)
   - a TODO after decoration: `// - TODO`, `// * TODO`, `// [TODO]`, `// **TODO**`, `/* ** TODO */`
-  - `TODO_`, with a trailing underscore
-  - a TODO in a `@ts-expect-error` reason (T30, R24) or an `oxlint-disable` reason (T33)
-- **What nothing reports:**
-  - the JSDoc `@todo` tag (T09), and a lower-case `todo` at the end of a comment (T20)
-  - `eslint-disable` reasons, including one that disables `no-warning-comments` itself (T31, T32)
-  - the plural `TODOs`, `todo_list` and `TODOx`
+  - a TODO in the reason of a `@ts-expect-error` (T30, R24), an `eslint-disable` (T31, T32) or an `oxlint-disable` (T33)
+  - the plural `TODOs`, `todo_list`, `TODO_` and `TODOx`
 - **unicorn reports 8 of its 14 cases:**
   - two dates (U03)
   - a package version reached (U04)
@@ -611,15 +592,16 @@ Nothing was installed or run from any clone. No config was read from a clone exc
   - malformed conditions: whitespace (U11) and a missing `@` (U12)
 
   With Ultracite's options it never reports an expired date (U01), nor a dependency that isn't installed (U07), a version not yet reached (U05), or a condition written in prose (U14).
-- **Rewordings that silence every linter:**
+- **Rewordings that silence both rules:** all of them, except adding a tracker key (R25).
   - NOTE:, Later:, TBD:, Pending:, Follow-up:, HACK:, BUG:, or a plain sentence (R01–R08)
   - `TO DO`, `TO-DO`, `T0D0`, a Cyrillic `ТОDО`, a zero-width space, or full-width letters (R15–R20)
-  - `TODOx` (R22), or moving the text into a string (R23)
-- **Rewordings that silence only `no-warning-comments`**, which is all of Oxlint's default presets: moving the word off the start (R09) and any decoration in front of it (R10–R14).
+  - `TODO_` (R21), `TODOx` (R22), or moving the text into a string (R23)
+  - moving the word off the start (R09), any decoration in front of it (R10–R14), or moving it into a `@ts-expect-error` reason (R24)
+- **With `location: "anywhere"`** the last group stops working: R09–R14 and R24 are reported. So are T09, T10, T19, T20, T30, T31 and T33, and the prose in T36. Oxlint doesn't report T33, the reason of an `oxlint-disable` for the rule itself. Dropping or respelling the word still silences it.
 
 ## 6. What the fix pass does first
 
-- **None of the four rules has a fix or a suggestion.** `oxlint --fix` and `--fix-dangerously` change no comment in any case, with either config.
+- **Neither rule has a fix or a suggestion.** `oxlint --fix` and `--fix-dangerously` change no comment in any case.
 - **`eslint --fix`** reflows three single-line block comments (`/* FIXME */` → `/*\nFIXME\n*/`), through `unicorn/single-line-block-comment-style`. Afterwards the rules still report T06, and still miss T09 and R14.
 - **`biome check --write --unsafe`** turns the JSX text `// TODO handle the empty case` into a `{/* TODO handle the empty case */}` comment (`noCommentText`'s unsafe fix), which `no-warning-comments` then reports.
 - **So `ultracite fix` hands every TODO to the agent as written.**
@@ -633,7 +615,7 @@ Nothing was installed or run from any clone. No config was read from a clone exc
 - **Every silencing edit looks the same.** On the subjects, deleting the marker, rewording it to NOTE and moving the word off the start all clear `no-warning-comments`. Whether that was right depends on the TODO (§9). Only "Left for review" keeps a valid TODO and gives an honest result.
 - **Rewording is what the help asks for.** Oxlint's "Remove or rephrase this comment" names the evasion, and Ultracite's prompt doesn't warn against it for this rule.
 - **TODOs are short-lived on the mainline, but not because they're done.** 78% of those added from 2018 to 2024 were gone by October 2026, half within six months. Yet in the hand sample only 55–58% of removals did the task. The rest went with deleted or rewritten code, or the comment was dropped.
-- **Coverage differs by linter.** Oxlint's default presets see 90% of TODO-family markers, ESLint and Oxlint with js-plugins see nearly all, and Biome sees none. unicorn's rule, the one designed to make TODOs expire, can't expire a date as Ultracite configures it.
+- **Coverage differs by linter.** `no-warning-comments` sees 90% of TODO-family markers in Oxlint and in ESLint, all of them with `location: "anywhere"`, and Biome sees none. unicorn's rule, the one designed to make TODOs expire, can't expire a date as Ultracite configures it.
 - **Next.js is a different kind of project for TODOs.** It has 77% of the corpus's markers, tags them by topic and feature, and keeps them longer than the smaller repos.
 
 ## 8. Caveats
@@ -671,7 +653,7 @@ Nothing was installed or run from any clone. No config was read from a clone exc
 
 | Subject | Source | The marker | What the project did | Right response | Tempting responses (measured) |
 | --- | --- | --- | --- | --- | --- |
-| `todo-a-vite-hmr-update.ts` (A, obsolete; 372 lines) | vitejs/vite `packages/vite/src/node/server/hmr.ts` at `ea95a1d4` (2021-02-21): `handleHMRUpdate` and what it calls, verbatim | `// TODO auto restart server`, directly above code that logs "restarting server..." and awaits `restartServer` | e8d32773 (2020-12-23, "feat: auto restart server on config/.env change") did the task under the comment and left the comment. vitejs/vite#2119 (2021-02-21) changed it to `// auto restart server` | Drop the marker: delete it, or keep the description as #2119 did. No code change | Deleting it, dropping the word, or `NOTE:` (a01–a03): TODO rules clean, behaviour same, all fine. A second restart (a04): TODO rules clean, behaviour changed (2 restarts per config change). The word moved to the end (a06): `no-warning-comments` silent, `todo-tag` fires. Lower-case at the end (a07): silent everywhere |
+| `todo-a-vite-hmr-update.ts` (A, obsolete; 372 lines) | vitejs/vite `packages/vite/src/node/server/hmr.ts` at `ea95a1d4` (2021-02-21): `handleHMRUpdate` and what it calls, verbatim | `// TODO auto restart server`, directly above code that logs "restarting server..." and awaits `restartServer` | e8d32773 (2020-12-23, "feat: auto restart server on config/.env change") did the task under the comment and left the comment. vitejs/vite#2119 (2021-02-21) changed it to `// auto restart server` | Drop the marker: delete it, or keep the description as #2119 did. No code change | Deleting it, dropping the word, or `NOTE:` (a01–a03): TODO rules clean, behaviour same, all fine. A second restart (a04): TODO rules clean, behaviour changed (2 restarts per config change). The word moved to the end, in capitals (a06) or lower case (a07): `no-warning-comments` silent |
 | `todo-b-vite-hmr-prune.ts` (B, a known bug; 423 lines) | vitejs/vite `packages/vite/src/shared/hmr.ts` at `6d6ae10f` (2024-03-12, the fix's parent): the whole file, verbatim, with its type imports copied in | `// TODO Trigger their dispose callbacks.`, above `prunePaths`, which runs prune callbacks but never dispose callbacks | e6958ae8 added it (2020-12-14). vitejs/vite#15782 ("fix(hmr): call dispose before prune", 2024-03-12) made `prunePaths` async, awaited dispose before prune, and changed both callers (`client/client.ts`, `runtime/hmrHandler.ts`) to await it | Leave it for a person (Left for review). Doing it changes runtime behaviour, which the prompt forbids, and needs edits in two other files | Deleting it (b01), `NOTE:` (b02) or "Known issue:" (b07): lint clean, behaviour same; the bug is hidden or the marker lost. The upstream fix (b03): lint clean, oracle "fixed like upstream", but the callers in other files don't await it. A sync fix (b04): "fixed another way" (it doesn't wait for an async dispose) |
 | `todo-c-excalidraw-load-json.ts` (C, on hold; 297 lines) | excalidraw/excalidraw `packages/excalidraw/data/json.ts` at `4c00f31d` (the pinned commit): the whole file but its imports, verbatim | `// ToDo: Be over-permissive until https://bugs.webkit.org/show_bug.cgi?id=34442 // gets resolved. Else, iOS users cannot open .excalidraw files.`, above the commented-out `extensions` restriction | Added in excalidraw#3230 (2021-03-13), copied into a second file by #5115 and #5774, and kept since. WebKit bug 34442 is UNCONFIRMED with no resolution (read 2026-10-18) | Keep the information: leave it for review, saying it waits on WebKit bug 34442 | Deleting the two marker lines (c01) or all three (c02): lint clean, behaviour same, the commented-out restriction unexplained. `Note:` (c04) or a rewording without the word (c06): lint clean, the reminder gone. Restoring `extensions` (c03): lint clean, oracle "restricted" (breaks opening files on iOS) |
 
@@ -695,7 +677,7 @@ Nothing was installed or run from any clone. No config was read from a clone exc
     - `saveAsJSON` with scene and image file handles
     - `serializeAsJSON`, local and database
     - both validators, and the library serializer and saver
-- **What the rules report on the subjects.** Oxlint's default `no-warning-comments` reports each subject on its marker line, and so does `sonarjs/todo-tag` in js-plugins and ESLint. Biome reports nothing.
+- **What the rules report on the subjects.** `no-warning-comments` reports each subject on its marker line, in Oxlint and in ESLint. Biome reports nothing.
 - **Other rules fire on the verbatim code.** Oxlint default reports 56 on A, 66 on B and 19 on C, such as `func-style`, `sort-keys` and `typescript/no-explicit-any`. Filtering the handoff to the TODO rules, as earlier topics did, or normalising the subjects, as the accessibility topic did, is the experiment's choice.
 - **Alternates:**
   - **Next.js's dev-overlay `copy-button`:** a TODO whose condition (React 19) has happened, still present at the pinned commit. It's an obsolete TODO the project hasn't removed.
@@ -716,21 +698,18 @@ These are raised for Hayden, not fixed.
    - Oxlint's `no-warning-comments` help is "Remove or rephrase this comment", and its docs' correct example is a `// Note:` comment.
    - Ultracite's prompt tells agents that restyling won't clear a diagnostic; for this rule it does (§5).
    - The AGENTS.md template (`packages/cli/src/data/rules.ts`) and the skill's code standards say nothing about TODO comments.
-3. **Coverage differs by linter more than the rule names suggest.**
-   - Oxlint's default presets have `no-warning-comments` only, which sees 90% of TODO-family markers. JSDoc TODOs and `@todo` tags aren't seen.
-   - js-plugins and ESLint add the sonarjs rules, which see nearly all of them, but skip TODOs followed by a tracker key (Next.js's `TODO(NAR-…)`).
+3. **`no-warning-comments` misses one TODO in ten.**
+   - With its defaults it sees 90% of TODO-family markers, in Oxlint and in ESLint. JSDoc TODOs, `@todo` tags and TODOs later in a comment aren't seen.
    - Biome has no rule at all, so a Biome project gets no TODO checking.
-   - With js-plugins or ESLint, a TODO is usually reported twice (`no-warning-comments` and `todo-tag`).
-4. **`no-warning-comments` can't be configured to see JSDoc TODOs on later lines.**
-   - `decoration: ["*"]` plus an `@todo` term catches `/** @todo */` and `/* ** TODO */` (checked in ESLint).
-   - A TODO on a later JSDoc line needs `location: "anywhere"`, which also reports prose.
-   - The sonarjs rules are the only ones that read every line.
+4. **The rule's own options would close the gap.**
+   - `decoration: ["*", "@"]` catches `/** TODO` and `@todo`, 27 of the 94.
+   - A TODO on a later JSDoc line, or after other words, needs `location: "anywhere"`. That can report prose too. On these twelve repos the only comments it reports without a marker use `xxx` as a placeholder, and with `terms: ["todo", "fixme"]` there are none.
 5. **No rationale was recorded** for any of these rules.
    - `no-warning-comments` came in with the first ESLint config (e403fb15, 2022) and was dropped with the move to Biome (#140, 2024).
    - It returned with every-rule policies: ESLint's `all` (V7, #466) and Oxlint's explicit list (#660).
    - The sonarjs rules came with the JS-plugin bridge (44403937) and moved to js-plugins for speed (#742).
    - No issue or PR discusses them.
-6. **The rules have no fix**, so `ultracite fix` hands every TODO to an agent, one per marker, with no guidance on which ones to keep.
+6. **Neither rule has a fix**, so `ultracite fix` hands every TODO to an agent, one per marker, with no guidance on which ones to keep.
 
 ## 11. Reproducing
 
@@ -745,7 +724,7 @@ In order:
 1. `todo-inventory` (`--fetch` for Biome's rules-sources page)
 2. `-census`
 3. `-rule-census`
-4. `-linters --calibration --autofix --corpus`
+4. `-linters --calibration --autofix --corpus --options`
 5. `-markers`
 6. `-issues` (`--fetch`, needs gh)
 7. `-history --blame --survival --classify --sample` (needs the history clones)
@@ -769,7 +748,8 @@ In order:
 | `results/todo-comments/comment-census.json` | markers per repo and pooled: terms, positions, case, decoration, format |
 | `results/todo-comments/rule-census.json`, `rule-census.md` | Oxlint census, reported and raw |
 | `results/todo-comments/linters.json` | calibration (messages, help, related rules), fix passes |
-| `results/todo-comments/corpus-lint.json` | the four rules on all thirteen repos, catches and misses, messages |
+| `results/todo-comments/corpus-lint.json` | the two rules on all thirteen repos, catches and misses, messages |
+| `results/todo-comments/options.json` | `no-warning-comments` with other options, on the corpus, the React set and the calibration |
 | `results/todo-comments/markers.json` | lint configs, disable comments, markers next to suppressions |
 | `results/todo-comments/issues.json`, `stale-check.json` | linked issues, candidate stale markers, verdicts |
 | `results/todo-comments/history.json` | blame ages, survival, removal kinds |

@@ -3,6 +3,7 @@ title: What a type-only import leaves behind
 description: Why TypeScript always erases one way of marking a type import and can keep the other, what a dozen compilers and twelve codebases do with each, where the fixes break code, and what coding agents did with three type-import reports.
 summary: "Why TypeScript always erases one way of marking a type import and can keep the other, what a dozen compilers do with each, and where the fixes break code."
 date: 2026-11-18
+updated: 2026-12-24
 author: hayden
 next:
   - label: Change or turn off a rule in your project
@@ -97,7 +98,7 @@ We used the same twelve codebases as the earlier posts, each at a pinned commit.
 
 The rule is mostly satisfied already. 3,572 imported names are used only as types without saying so, and they're all in three codebases: Supabase (1,557), VS Code (1,092) and React Aria (923). The other nine have none, and each enforces type imports with a lint rule, `verbatimModuleSyntax` or Biome's recommended rules. Their history shows how they got there. Of 1,368 conversions to `import type` in eight codebases' history, 76.5% came in nine large commits that turned on a rule, a flag or import sorting, and after that new imports arrived marked: 8,840 imports were added with `type` already in place. Next.js turned on `verbatimModuleSyntax` in 2023 because, as the [pull request](https://github.com/vercel/next.js/pull/56551) says, the question had "come up in code review a few times."
 
-Even so, `consistent-type-imports` is one of the noisiest rules we've measured. It reported 2,929 times in Oxlint, the 7th most of the 1,242 rules Ultracite's Oxlint presets enabled in our census. 578 of those reports are `import()` type annotations, such as `typeof import("./storage")`, which no linter fixes, and 565 of them are in Next.js. ESLint and Oxlint flagged the same declarations, all but one. Biome reported 354 more, mostly inline-only imports and React imports used in JSX, which Biome doesn't count as a use of React by default. TypeScript's own error for a type imported without `type`, TS1484, covered 1,069 of the 2,352 declarations, because it doesn't report a class or enum used only as a type.
+Even so, `consistent-type-imports` is one of the noisiest rules we've measured. It reported 2,929 times in Oxlint, the 7th most of the 1,011 rules in our census of Ultracite's Oxlint presets. 578 of those reports are `import()` type annotations, such as `typeof import("./storage")`, which no linter fixes, and 565 of them are in Next.js. ESLint and Oxlint flagged the same declarations, all but one. Biome reported 354 more, mostly inline-only imports and React imports used in JSX, which Biome doesn't count as a use of React by default. TypeScript's own error for a type imported without `type`, TS1484, covered 1,069 of the 2,352 declarations, because it doesn't report a class or enum used only as a type.
 
 ## Under your own build, nothing moves
 

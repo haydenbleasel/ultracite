@@ -1,9 +1,13 @@
 // Length and cognitive complexity, function by function (source files only; tests apart): the rank
-// correlations between lines, statements and cognitive complexity (SonarJS's score, as the
-// cognitive-complexity topic measured it), the overlap between "over a length limit" and "over
-// Ultracite's cognitive complexity threshold" (read from packages/cli/config), how many long
+// correlations between lines, statements and cognitive complexity (Biome's score, as the
+// cognitive-complexity topic measures it), the overlap between "over a length limit" and "over
+// Ultracite's cognitive complexity threshold" (read from Biome's core preset), how many long
 // functions are flat and how many complex functions are short, and the clearest examples of each,
 // with permalinks at the pinned commits.
+//
+// Biome reports scores of 2 and up, so `biomeCognitive` is null for a function that scores 0 or 1.
+// In the correlations those count as 1. In the subtree sums, which add the scores of the functions
+// nested in one, they count as 0, so a sum is a lower bound.
 //
 // Usage: node research/corpus/scripts/length-complexity.cjs
 // Needs out/length-limits/census. Writes results/length-limits/complexity.json.
@@ -15,38 +19,25 @@ const lib = require("./length-lib.cjs");
 
 const CENSUS = join(lib.OUT_DIR, "census");
 
-// Ultracite's threshold, from the presets (ESLint core's sonarjs rules and Oxlint js-plugins).
+// Ultracite's threshold, from Biome's core preset.
 const threshold = () => {
   const text = lib.readFileSync(
-    join(lib.CLI, "config/eslint/sonarjs/rules/sonarjs.mjs"),
-    "utf8"
-  );
-  const m = /"sonarjs\/cognitive-complexity":\s*\["error",\s*(\d+)\]/.exec(
-    text
-  );
-  const ox = lib.readFileSync(
-    join(lib.CLI, "config/oxlint/js-plugins/index.mjs"),
-    "utf8"
-  );
-  const m2 = /"sonarjs\/cognitive-complexity":\s*\["error",\s*(\d+)\]/.exec(ox);
-  const biome = lib.readFileSync(
     join(lib.CLI, "config/biome/core/biome.jsonc"),
     "utf8"
   );
-  const m3 =
+  const m =
     /"noExcessiveCognitiveComplexity":\s*\{[^}]*"maxAllowedComplexity":\s*(\d+)/s.exec(
-      biome
+      text
     );
-  return {
-    biome: m3 ? Number(m3[1]) : null,
-    eslint: m ? Number(m[1]) : null,
-    oxlintJsPlugins: m2 ? Number(m2[1]) : null,
-  };
+  if (!m) {
+    throw new Error("no cognitive complexity threshold in biome/core");
+  }
+  return Number(m[1]);
 };
 
 const pick = (f) => ({
-  cognitive: f.cognitive,
-  subtreeCognitive: f.subtreeCognitive,
+  biomeCognitive: f.biomeCognitive,
+  subtreeBiomeCognitive: f.subtreeBiomeCognitive,
   cyclomatic: f.cyclomatic,
   file: f.file,
   jsxLines: f.jsxLines,
@@ -61,7 +52,7 @@ const pick = (f) => ({
   dataLines: f.dataLines,
 });
 
-// SonarJS scores every function on its own (a callback's score never counts for its parent), but
+// Biome scores every function on its own (a callback's score never counts for its parent), but
 // the line limits count a nested function's lines in every function around it. `subtree` is a
 // function's own score plus all its nested functions' scores.
 const addSubtree = (fns) => {
@@ -75,12 +66,13 @@ const addSubtree = (fns) => {
   for (const list of byFile.values()) {
     const byIndex = new Map(list.map((f) => [f.index, f]));
     for (const f of list) {
-      f.subtreeCognitive = f.cognitive;
+      f.subtreeBiomeCognitive = f.biomeCognitive ?? 0;
     }
     // children come after their parent in document order: add from the end
     for (const f of [...list].sort((a, b) => b.index - a.index)) {
       if (f.parentIndex !== null && byIndex.has(f.parentIndex)) {
-        byIndex.get(f.parentIndex).subtreeCognitive += f.subtreeCognitive;
+        byIndex.get(f.parentIndex).subtreeBiomeCognitive +=
+          f.subtreeBiomeCognitive;
       }
     }
   }
@@ -90,11 +82,11 @@ const addSubtree = (fns) => {
 const analyse = (fns, limit) => {
   const notIife = fns.filter((f) => !f.iife);
   const long = notIife.filter((f) => f.lines > 50);
-  const complex = fns.filter((f) => f.cognitive > limit);
+  const complex = fns.filter((f) => f.biomeCognitive > limit);
   const lines = fns.map((f) => f.lines);
   const statements = fns.map((f) => f.statements);
-  const cognitive = fns.map((f) => f.cognitive);
-  const positive = fns.filter((f) => f.cognitive > 0);
+  const cognitive = fns.map((f) => f.biomeCognitive ?? 1);
+  const scored = fns.filter((f) => f.biomeCognitive !== null);
   return {
     complex: {
       atMost25Lines: complex.filter((f) => f.lines <= 25).length,
@@ -105,26 +97,27 @@ const analyse = (fns, limit) => {
       overStatements10: complex.filter((f) => f.statements > 10).length,
     },
     long: {
-      // flat including nested functions
-      subtreeAtMost5: long.filter((f) => f.subtreeCognitive <= 5).length,
-      subtreeAtMostLimit: long.filter((f) => f.subtreeCognitive <= limit)
+      // including nested functions
+      subtreeAtMostLimit: long.filter((f) => f.subtreeBiomeCognitive <= limit)
         .length,
       // under the limit on its own score, over it once its callbacks are counted
       hiddenInNested: long.filter(
-        (f) => f.cognitive <= limit && f.subtreeCognitive > limit
+        (f) =>
+          (f.biomeCognitive ?? 0) <= limit && f.subtreeBiomeCognitive > limit
       ).length,
-      cognitive0: long.filter((f) => f.cognitive === 0).length,
-      cognitiveAtMost5: long.filter((f) => f.cognitive <= 5).length,
-      cognitiveAtMostLimit: long.filter((f) => f.cognitive <= limit).length,
+      // 0 or 1: Biome doesn't report them
+      under2: long.filter((f) => f.biomeCognitive === null).length,
+      atMost5: long.filter((f) => (f.biomeCognitive ?? 0) <= 5).length,
+      atMostLimit: long.filter((f) => (f.biomeCognitive ?? 0) <= limit).length,
       n: long.length,
-      overLimit: long.filter((f) => f.cognitive > limit).length,
+      overLimit: long.filter((f) => f.biomeCognitive > limit).length,
     },
     n: fns.length,
     spearman: {
       linesCognitive: lib.spearman(lines, cognitive),
-      linesCognitivePositive: lib.spearman(
-        positive.map((f) => f.lines),
-        positive.map((f) => f.cognitive)
+      linesCognitiveScored: lib.spearman(
+        scored.map((f) => f.lines),
+        scored.map((f) => f.biomeCognitive)
       ),
       linesStatements: lib.spearman(lines, statements),
       statementsCognitive: lib.spearman(statements, cognitive),
@@ -133,14 +126,14 @@ const analyse = (fns, limit) => {
 };
 
 const main = () => {
-  const limits = threshold();
-  const limit = limits.eslint;
+  const limit = threshold();
   const result = {
     generated: new Date().toISOString(),
-    note: "Source functions only (tests in `tests`). `long` is max-lines-per-function's default (over 50 physical lines, IIFEs skipped); `complex` is over Ultracite's cognitive complexity threshold. Spearman's rho with average ranks; `linesCognitivePositive` leaves out the functions that score 0.",
+    note: "Source functions only (tests in `tests`). `long` is max-lines-per-function's default (over 50 physical lines, IIFEs skipped); `complex` is over Ultracite's cognitive complexity threshold. Cognitive complexity is Biome's noExcessiveCognitiveComplexity, which reports scores of 2 and up: `under2` counts the functions it doesn't report, which score 0 or 1. Spearman's rho with average ranks and those functions at 1; `linesCognitiveScored` leaves them out. Subtree sums count them as 0.",
     pooled: {},
     repos: {},
-    threshold: limits,
+    threshold: limit,
+    tools: lib.toolVersions(),
   };
   const all = { core: [], external: [], react: [] };
   const tests = { core: [], external: [], react: [] };
@@ -166,9 +159,9 @@ const main = () => {
   }
   // examples (source, both sets): long and flat; short and complex
   const src = all.external;
-  // flat all the way down: no score in the function or any function nested in it
+  // flat all the way down: neither the function nor any function nested in it scores 2
   const longFlat = src
-    .filter((f) => !f.iife && f.lines > 50 && f.subtreeCognitive === 0)
+    .filter((f) => !f.iife && f.lines > 50 && f.subtreeBiomeCognitive === 0)
     .sort((a, b) => b.lines - a.lines);
   // the longest flat functions by kind of shape, so the examples aren't all one kind
   const byShape = {};
@@ -189,8 +182,8 @@ const main = () => {
     }
   }
   const shortComplex = src
-    .filter((f) => f.cognitive > limit)
-    .sort((a, b) => a.lines - b.lines || b.cognitive - a.cognitive)
+    .filter((f) => f.biomeCognitive > limit)
+    .sort((a, b) => a.lines - b.lines || b.biomeCognitive - a.biomeCognitive)
     .slice(0, 12)
     .map(pick);
   result.examples = {
@@ -200,7 +193,7 @@ const main = () => {
   };
   lib.writeJson(join(lib.RESULTS_DIR, "complexity.json"), result);
   const p = result.pooled["external:source"];
-  console.log(JSON.stringify({ limit: limits, ...p }, null, 1));
+  console.log(JSON.stringify({ limit, ...p }, null, 1));
 };
 
 main();

@@ -427,7 +427,7 @@ const main = () => {
   const s = (a) => (a.length ? a.map((x) => `\`${x}\``).join(", ") : "–");
   const asyncOnly = (a) =>
     a.filter((x) =>
-      /^ts\/(no-floating|no-misused|await-thenable|return-await|require-await|promise-function-async|strict-void-return)|^no-await-in-loop|^require-await|^no-async-promise-executor|^no-promise-executor-return|^unicorn\/no-unnecessary-await|^sonarjs\/no-try-promise|^no(Void|Float|Misused|AwaitIn|AsyncPromise)|^useAwait/.test(
+      /^ts\/(no-floating|no-misused|await-thenable|return-await|require-await|promise-function-async|strict-void-return)|^no-await-in-loop|^require-await|^no-async-promise-executor|^no-promise-executor-return|^unicorn\/no-unnecessary-await|^no(Void|Float|Misused|AwaitIn|AsyncPromise)|^useAwait/.test(
         x
       )
     );

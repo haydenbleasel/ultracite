@@ -250,7 +250,7 @@ const block = (item, f, kind) => {
     "",
     `- Where: \`${lib.getRepo(f.repo).root.replace(lib.ULTRACITE, ".")}/${f.file}\` lines ${f.embedStartLine}-${f.endLine} ([permalink](${lib.permalink(f.repo, f.file, f.embedStartLine, f.endLine)}))`,
     `- Kind: ${f.kind}${f.callee ? ` (passed to \`${f.callee}\`)` : ""}; ${f.depth === 0 ? "top level" : `nested ${f.depth} deep`}`,
-    `- Lines ${f.lines} (code ${f.linesCode}, JSX ${f.jsxLines}, in nested functions ${f.nestedLines}, data literals ${f.dataLines}), statements ${f.statements}, parameters ${f.paramsEslint}, block depth ${f.maxDepth}, cognitive complexity ${f.cognitive}`,
+    `- Lines ${f.lines} (code ${f.linesCode}, JSX ${f.jsxLines}, in nested functions ${f.nestedLines}, data literals ${f.dataLines}), statements ${f.statements}, parameters ${f.paramsEslint}, block depth ${f.maxDepth}`,
   ];
   if (kind === "params") {
     const text = lib.readFileSync(
@@ -459,13 +459,24 @@ const compute = (sample) => {
       ),
       whyLongBySplitHelps: crossTab(sample.long, "whyLong", "splitHelps"),
       swappableBySignature: crossTab(sample.params, "swappable", "signature"),
+      // Biome's score, joined from the census after labelling; the raters didn't see it.
+      cognitiveOver20ByReadsEndToEnd: Object.fromEntries(
+        ["yes", "partly", "no"].map((label) => {
+          const scores = sample.long
+            .filter((it) => r1[it.id]?.readsEndToEnd === label)
+            .map((it) => fns.get(it.fn).biomeCognitive ?? 0);
+          return [
+            label,
+            { n: scores.length, over20: scores.filter((s) => s > 20).length },
+          ];
+        })
+      ),
     },
     generated: new Date().toISOString(),
     items: items.map((it) => {
       const f = fns.get(it.fn);
       return {
         ...it,
-        cognitive: f.cognitive,
         lines: f.lines,
         name: f.name,
         params: f.paramsEslint,
@@ -477,7 +488,7 @@ const compute = (sample) => {
       };
     }),
     missing,
-    note: "Rater 1 (a Claude subagent with read-only access to the clones) labelled every item; rater 2 (a separate Claude subagent, blind to rater 1) labelled the seeded subsets in sample.json `blind`. Both raters are Claude models, so agreement measures how consistently the codebook applies, not independent human judgement. `weighted` shares are weighted to the population (functions over 50 lines, or with five or more parameters, in the twelve repos' source) by stratum; `raw` are the sample's own counts. splitCost is a set: its kappa compares whole sets, and splitCostAny compares 'any cost' against 'none'.",
+    note: "Rater 1 (a Claude subagent with read-only access to the clones) labelled every item; rater 2 (a separate Claude subagent, blind to rater 1) labelled the seeded subsets in sample.json `blind`. Both labelled in December 2026, replacing October's raters, whose worksheets showed each function's cognitive complexity. These worksheets show no complexity score. Both raters are Claude models, so agreement measures how consistently the codebook applies, not independent human judgement. `weighted` shares are weighted to the population (functions over 50 lines, or with five or more parameters, in the twelve repos' source) by stratum; `raw` are the sample's own counts. splitCost is a set: its kappa compares whole sets, and splitCostAny compares 'any cost' against 'none'.",
     raw: {
       long: Object.fromEntries(longFields.map((f) => [f, raw(sample.long, f)])),
       params: Object.fromEntries(

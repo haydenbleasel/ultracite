@@ -2,72 +2,22 @@
 // It records every function-like node into an in-process collector so we have a denominator.
 //
 // Unit of analysis: ESLint's `:function` selector = FunctionDeclaration | FunctionExpression |
-// ArrowFunctionExpression. This is exactly the selector eslint-plugin-sonarjs's
-// cognitive-complexity rule hooks (':function' / ':function:exit'), and exactly the set of nodes
-// for which ESLint's code-path analysis starts a "function" code path (used by core `complexity`).
+// ArrowFunctionExpression. This is exactly the set of nodes for which ESLint's code-path analysis
+// starts a "function" code path (used by core `complexity`).
 // Methods, getters, setters, constructors and object-literal methods are FunctionExpressions
 // under a MethodDefinition/Property, so they are covered. TypeScript bodiless signatures
 // (TSDeclareFunction, TSEmptyBodyFunctionExpression: overloads, abstract methods, `declare`)
-// are NOT functions under this selector, for either rule, and are not counted.
+// are NOT functions under this selector, and are not counted.
 //
-// For each function we precompute the two report locations used by the real rules, so their
-// messages can be joined back to the node:
-//   - sonarjs: helpers/location.js getMainFunctionTokenLocation(node, node.parent, context)
-//   - core complexity: ast-utils getFunctionHeadLoc(node, sourceCode)
+// For each function we precompute where the real rules report, so their messages can be joined back
+// to the node: the location core `complexity` uses (ast-utils getFunctionHeadLoc), and the span of
+// the function's head, which Biome's diagnostic starts in.
 "use strict";
 
-const { join } = require("node:path");
-const { load, dirs } = require("./tools.cjs");
+const { load } = require("./tools.cjs");
 
-const tools = load();
-const { astUtils } = tools;
-// SonarJS's helpers load when the census first runs on a file, not when this module is required.
-const getMainFunctionTokenLocation = (...args) =>
-  tools.sonarLocation.getMainFunctionTokenLocation(...args);
-const getJsxShortCircuitNodes = (node) =>
-  require(join(dirs.sonarjs, "cjs/helpers/jsx.js")).getJsxShortCircuitNodes(
-    node
-  );
-
-// Node types that open a nesting level for Cognitive Complexity (between a function and its
-// nearest enclosing function). Used only to describe nested functions for the Biome comparison.
-const NESTING_TYPES = new Set([
-  "IfStatement",
-  "ForStatement",
-  "ForInStatement",
-  "ForOfStatement",
-  "WhileStatement",
-  "DoWhileStatement",
-  "SwitchStatement",
-  "CatchClause",
-  "ConditionalExpression",
-]);
-
-function controlFlowAncestors(node) {
-  let count = 0;
-  for (let p = node.parent; p && !astUtils.isFunction(p); p = p.parent) {
-    if (!NESTING_TYPES.has(p.type)) continue;
-    // `else if` does not nest; the test of an if/loop/ternary is not "inside" it.
-    if (
-      p.type === "IfStatement" &&
-      p.parent?.type === "IfStatement" &&
-      p.parent.alternate === p
-    )
-      continue;
-    count++;
-  }
-  return count;
-}
-
+const { astUtils } = load();
 const posOf = (loc) => ({ line: loc.line, column: loc.column + 1 });
-
-/** For an `else if`, climb to the first `if` of the chain. */
-function chainHead(ifNode) {
-  let head = ifNode;
-  while (head.parent?.type === "IfStatement" && head.parent.alternate === head)
-    head = head.parent;
-  return head;
-}
 
 /** filename -> { functions: [], classFieldInitializers: number, staticBlocks: number } */
 const collector = new Map();
@@ -186,11 +136,6 @@ const rule = {
     const stack = [];
     return {
       ":function"(node) {
-        const sonarLoc = getMainFunctionTokenLocation(
-          node,
-          node.parent,
-          context
-        );
         const headLoc = astUtils.getFunctionHeadLoc(node, sourceCode);
         const parentIndex = stack.length ? stack.at(-1) : null;
         const index = entry.functions.length;
@@ -226,66 +171,14 @@ const rule = {
           endLine: node.loc.end.line,
           lines: node.loc.end.line - node.loc.start.line + 1,
           range: node.range,
-          sonarKey: keyOf(sonarLoc),
           eslintKey: keyOf(headLoc),
           headStart: posOf(headStartNode.loc.start),
           bodyStart: posOf(node.body.loc.start),
-          controlFlowAncestors: controlFlowAncestors(node),
-          own: {
-            and: 0,
-            or: 0,
-            nullish: 0,
-            jsxShortCircuit: 0,
-            logicalAssign: 0,
-            nestedElse: 0, // plain `else` on an if chain that is itself nested (nesting >= 1)
-            nestedElseIf: 0, // `else if` in a chain that is nested (nesting >= 1)
-            finally: 0, // try … finally (Biome counts +1; whitepaper and sonarjs do not)
-            // A function that is directly the consequent/alternate of a ternary. sonarjs 4.2.2
-            // leaks +1 nesting into the rest of the enclosing function for each one (see REPORT).
-            ternaryFunctionBranch: 0,
-          },
         });
         stack.push(index);
       },
       ":function:exit"() {
         stack.pop();
-      },
-      LogicalExpression(node) {
-        if (!stack.length) return;
-        const own = entry.functions[stack.at(-1)].own;
-        if (getJsxShortCircuitNodes(node) != null) own.jsxShortCircuit++;
-        if (node.operator === "&&") own.and++;
-        else if (node.operator === "||") own.or++;
-        else if (node.operator === "??") own.nullish++;
-      },
-      IfStatement(node) {
-        if (!stack.length) return;
-        const own = entry.functions[stack.at(-1)].own;
-        const nested = controlFlowAncestors(chainHead(node)) >= 1;
-        if (!nested) return;
-        if (
-          node.parent?.type === "IfStatement" &&
-          node.parent.alternate === node
-        )
-          own.nestedElseIf++;
-        if (node.alternate && node.alternate.type !== "IfStatement")
-          own.nestedElse++;
-      },
-      TryStatement(node) {
-        if (stack.length && node.finalizer)
-          entry.functions[stack.at(-1)].own.finally++;
-      },
-      ConditionalExpression(node) {
-        if (!stack.length) return;
-        for (const branch of [node.consequent, node.alternate]) {
-          if (astUtils.isFunction(branch))
-            entry.functions[stack.at(-1)].own.ternaryFunctionBranch++;
-        }
-      },
-      AssignmentExpression(node) {
-        if (stack.length && ["||=", "&&=", "??="].includes(node.operator)) {
-          entry.functions[stack.at(-1)].own.logicalAssign++;
-        }
       },
       // Counted only to explain extra `complexity` reports that are not functions.
       PropertyDefinition(node) {

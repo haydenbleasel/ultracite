@@ -237,7 +237,7 @@ An uncaught error prints 6 more lines than `console.error` for the same frames. 
 - Eight libraries and frameworks and four React codebases, all well kept. Application code may differ.
 - The handler inventory follows no values: an error put in a variable and thrown later counts as passed on.
 - The classifier's accuracy is measured on handlers in this corpus, by one rater.
-- ESLint's fix column covers the focus rules, not Ultracite's whole ESLint preset, because that preset loads SonarJS.
+- ESLint's fix column covers the focus rules, not Ultracite's whole ESLint preset, because that preset loaded SonarJS at the time.
 - Type checks run with nothing installed in the clones, so types from packages are `any`, and "0 new errors" is a lower bound.
 - The history scan reads the mainline only, and sees only `src/vs/editor/common` in VS Code.
 - **AIDev:** the pull was cut at 190 of 254 windows; the windows were fetched in a random order, so the sample is smaller but not skewed. Version 5 has no pull requests by people, so the baseline is six of our own history clones before 2024. Those are libraries and frameworks with long-standing reviewers. The agents' repositories are mostly applications and small projects. Commits in an agent's pull request can hold a person's edits. The agent labels are the dataset's.

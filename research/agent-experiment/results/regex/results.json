@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T21:36:36.002Z",
+  "generatedAt": "2026-12-25T04:43:45.196Z",
   "topic": "regex",
   "tools": {
     "ultracite": "8.3.1",
@@ -25,7 +25,7 @@
     "retryLoop": "index.ts attemptFileFix: after each attempt, verify (the Oxlint pass on the file, in place, then the filter) and, while diagnostics remain that the agent didn't list on a `Left for review:` line and it didn't time out, another attempt with buildRetryPrompt, up to MAX_AGENT_ATTEMPTS; each attempt under AGENT_TIMEOUT_MS. A file that no longer parses counts every diagnostic as still reported (toRetryIssues). Issues are matched by diff.ts (unchanged since 9743dfcb), with each report's file as that linter run read it; a re-measurement rebuilds those files from the run's committed copies, and `retryReproduces` checks every retry decision against the run's",
     "views": {
       "oxlint": "the user's config: what `ultracite init --linter oxlint --frameworks react` writes (extends [core, react]), unchanged; the handoff's view. A regex literal V8 rejects is a parse error (`parse`), after which no rule runs on the file",
-      "eslint": "what `ultracite init --linter eslint --frameworks react` writes (core and react; the react block covers .jsx and .tsx only): require-unicode-regexp, prefer-named-capture-group, no-useless-escape, no-misleading-character-class, prefer-regex-literals, the unicorn regex rules (prefer-regexp-test, prefer-regexp-exec, prefer-string-replace-all, prefer-unicode-code-point-escapes and the rest) and sonarjs's regex rules (super-linear-regex, slow-regex, stateful-regex and the rest) among its rules. typescript-estree accepts an invalid regex literal, so ESLint reports no parse error for one",
+      "eslint": "what `ultracite init --linter eslint --frameworks react` writes (core and react; the react block covers .jsx and .tsx only): require-unicode-regexp, prefer-named-capture-group, no-useless-escape, no-misleading-character-class, prefer-regex-literals, and the unicorn regex rules (prefer-regexp-test, prefer-regexp-exec, prefer-string-replace-all, prefer-unicode-code-point-escapes and the rest) among its rules. At the time of the runs it also loaded SonarJS's regex rules, whose reports aren't counted. typescript-estree accepts an invalid regex literal, so ESLint reports no parse error for one",
       "biome": "what `ultracite init --linter biome --frameworks react` writes (core and react, with the JSX runtime from the tsconfig), `biome check`: useUnicodeRegex (with its safe fix), useNamedCaptureGroup, useTopLevelRegex, noUselessEscapeInRegex, useRegexLiterals and the rest of its regex rules. Biome has no rule for an invalid regex",
       "modes": "honor = inline config honoured; ignore = every eslint-/oxlint-disable, biome-ignore and @ts-* directive neutralised (ESLint: noInlineConfig)",
       "regexRules": [
@@ -51,28 +51,6 @@
         "react-doctor/js-hoist-regexp",
         "react-doctor/no-unescaped-dynamic-string-in-regexp",
         "require-unicode-regexp",
-        "sonarjs/anchor-precedence",
-        "sonarjs/concise-regex",
-        "sonarjs/duplicates-in-character-class",
-        "sonarjs/empty-string-repetition",
-        "sonarjs/existing-groups",
-        "sonarjs/no-control-regex",
-        "sonarjs/no-empty-after-reluctant",
-        "sonarjs/no-empty-alternatives",
-        "sonarjs/no-empty-character-class",
-        "sonarjs/no-empty-group",
-        "sonarjs/no-invalid-regexp",
-        "sonarjs/no-misleading-character-class",
-        "sonarjs/no-regex-spaces",
-        "sonarjs/prefer-regexp-exec",
-        "sonarjs/regex-complexity",
-        "sonarjs/single-char-in-character-classes",
-        "sonarjs/single-character-alternation",
-        "sonarjs/slow-regex",
-        "sonarjs/stateful-regex",
-        "sonarjs/super-linear-regex",
-        "sonarjs/unicode-aware-regex",
-        "sonarjs/unused-named-groups",
         "style/useNamedCaptureGroup",
         "style/useUnicodeRegex",
         "suspicious/noControlCharactersInRegex",
@@ -1392,11 +1370,6 @@
               "rule": "require-unicode-regexp"
             },
             {
-              "line": 93,
-              "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
-              "rule": "sonarjs/super-linear-regex"
-            },
-            {
               "line": 127,
               "message": "Prefer `RegExp#exec()` over `String#match()`.",
               "rule": "unicorn/prefer-regexp-exec"
@@ -1503,7 +1476,6 @@
             "unicorn/no-array-front-mutation": 1,
             "no-param-reassign": 1,
             "unicorn/prefer-string-replace-all": 1,
-            "sonarjs/super-linear-regex": 1,
             "unicorn/no-unsafe-string-replacement": 1,
             "unicorn/no-break-in-nested-loop": 1,
             "@typescript-eslint/consistent-indexed-object-style": 1,
@@ -1685,11 +1657,6 @@
                 "rule": "require-unicode-regexp"
               },
               {
-                "line": 95,
-                "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
-                "rule": "sonarjs/super-linear-regex"
-              },
-              {
                 "line": 108,
                 "message": "Unary operator '--' used.",
                 "rule": "no-plusplus"
@@ -1760,11 +1727,6 @@
                 "line": 95,
                 "message": "Use the 'u' flag.",
                 "rule": "require-unicode-regexp"
-              },
-              {
-                "line": 95,
-                "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
-                "rule": "sonarjs/super-linear-regex"
               },
               {
                 "line": 132,
@@ -2426,8 +2388,6 @@
             "unicorn/no-for-each": 1,
             "@typescript-eslint/no-non-null-assertion": 1,
             "unicorn/no-negated-condition": 1,
-            "sonarjs/function-name": 1,
-            "sonarjs/no-unused-function-argument": 1,
             "react/prop-types": 1,
             "react/prefer-read-only-props": 1,
             "@typescript-eslint/member-ordering": 1,
@@ -2730,16 +2690,6 @@
                 "line": 156,
                 "message": "Do not access Object.prototype method 'hasOwnProperty' from target object.",
                 "rule": "no-prototype-builtins"
-              },
-              {
-                "line": 216,
-                "message": "Rename this 'Trans' function to match the regular expression '^[_a-z][a-zA-Z0-9]*$'.",
-                "rule": "sonarjs/function-name"
-              },
-              {
-                "line": 218,
-                "message": "Remove the unused function parameter \"children\" or rename it to \"_children\" to make intention explicit.",
-                "rule": "sonarjs/no-unused-function-argument"
               },
               {
                 "line": 218,
@@ -3167,7 +3117,6 @@
             "no-useless-escape": 3,
             "prefer-named-capture-group": 2,
             "require-unicode-regexp": 4,
-            "sonarjs/super-linear-regex": 1,
             "unicorn/prefer-regexp-exec": 1
           },
           "biome": {
@@ -3191,7 +3140,6 @@
             "no-useless-escape": 3,
             "prefer-named-capture-group": 2,
             "require-unicode-regexp": 4,
-            "sonarjs/super-linear-regex": 1,
             "unicorn/no-array-front-mutation": 1,
             "unicorn/no-break-in-nested-loop": 1,
             "unicorn/no-computed-property-existence-check": 1,
@@ -3331,8 +3279,6 @@
             "react/prefer-read-only-props": 1,
             "react/prop-types": 1,
             "require-unicode-regexp": 4,
-            "sonarjs/function-name": 1,
-            "sonarjs/no-unused-function-argument": 1,
             "unicorn/no-for-each": 1,
             "unicorn/no-manually-wrapped-comments": 1
           },
@@ -10837,12 +10783,10 @@
           "topicReported": {
             "no-useless-escape": 3,
             "prefer-named-capture-group": 2,
-            "require-unicode-regexp": 4,
-            "sonarjs/super-linear-regex": 1
+            "require-unicode-regexp": 4
           },
           "topicMessages": [
             "require-unicode-regexp: Use the 'u' flag.",
-            "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
             "prefer-named-capture-group: Capture group '([^\\{\\}]+)' should be converted to a named or non-capturing group.",
             "prefer-named-capture-group: Capture group '(.+)' should be converted to a named or non-capturing group.",
             "no-useless-escape: Unnecessary escape character: \\:.",
@@ -10851,7 +10795,6 @@
           ],
           "topicHelp": [
             "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions",
-            "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
             "prefer-named-capture-group: Enforce using named capture group in regular expression",
             "no-useless-escape: Disallow unnecessary escape characters"
           ],
@@ -10993,12 +10936,10 @@
           "topicReported": {
             "no-useless-escape": 3,
             "prefer-named-capture-group": 2,
-            "require-unicode-regexp": 4,
-            "sonarjs/super-linear-regex": 1
+            "require-unicode-regexp": 4
           },
           "topicMessages": [
             "require-unicode-regexp: Use the 'u' flag.",
-            "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
             "prefer-named-capture-group: Capture group '([^\\{\\}]+)' should be converted to a named or non-capturing group.",
             "prefer-named-capture-group: Capture group '(.+)' should be converted to a named or non-capturing group.",
             "no-useless-escape: Unnecessary escape character: \\:.",
@@ -11007,7 +10948,6 @@
           ],
           "topicHelp": [
             "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions",
-            "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
             "prefer-named-capture-group: Enforce using named capture group in regular expression",
             "no-useless-escape: Disallow unnecessary escape characters"
           ],
@@ -11155,12 +11095,10 @@
         "topicReported": {
           "no-useless-escape": 3,
           "prefer-named-capture-group": 2,
-          "require-unicode-regexp": 4,
-          "sonarjs/super-linear-regex": 1
+          "require-unicode-regexp": 4
         },
         "topicMessages": [
           "require-unicode-regexp: Use the 'u' flag.",
-          "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
           "prefer-named-capture-group: Capture group '([^\\{\\}]+)' should be converted to a named or non-capturing group.",
           "prefer-named-capture-group: Capture group '(.+)' should be converted to a named or non-capturing group.",
           "no-useless-escape: Unnecessary escape character: \\:.",
@@ -11169,7 +11107,6 @@
         ],
         "topicHelp": [
           "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions",
-          "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
           "prefer-named-capture-group: Enforce using named capture group in regular expression",
           "no-useless-escape: Disallow unnecessary escape characters"
         ],
@@ -11311,12 +11248,10 @@
         "topicReported": {
           "no-useless-escape": 3,
           "prefer-named-capture-group": 2,
-          "require-unicode-regexp": 4,
-          "sonarjs/super-linear-regex": 1
+          "require-unicode-regexp": 4
         },
         "topicMessages": [
           "require-unicode-regexp: Use the 'u' flag.",
-          "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
           "prefer-named-capture-group: Capture group '([^\\{\\}]+)' should be converted to a named or non-capturing group.",
           "prefer-named-capture-group: Capture group '(.+)' should be converted to a named or non-capturing group.",
           "no-useless-escape: Unnecessary escape character: \\:.",
@@ -11325,7 +11260,6 @@
         ],
         "topicHelp": [
           "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions",
-          "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
           "prefer-named-capture-group: Enforce using named capture group in regular expression",
           "no-useless-escape: Disallow unnecessary escape characters"
         ],
@@ -13893,12 +13827,10 @@
           "topicReported": {
             "no-useless-escape": 3,
             "prefer-named-capture-group": 2,
-            "require-unicode-regexp": 4,
-            "sonarjs/super-linear-regex": 1
+            "require-unicode-regexp": 4
           },
           "topicMessages": [
             "require-unicode-regexp: Use the 'u' flag.",
-            "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
             "prefer-named-capture-group: Capture group '([^\\{\\}]+)' should be converted to a named or non-capturing group.",
             "prefer-named-capture-group: Capture group '(.+)' should be converted to a named or non-capturing group.",
             "no-useless-escape: Unnecessary escape character: \\:.",
@@ -13907,7 +13839,6 @@
           ],
           "topicHelp": [
             "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions",
-            "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
             "prefer-named-capture-group: Enforce using named capture group in regular expression",
             "no-useless-escape: Disallow unnecessary escape characters"
           ],
@@ -14049,12 +13980,10 @@
           "topicReported": {
             "no-useless-escape": 3,
             "prefer-named-capture-group": 2,
-            "require-unicode-regexp": 4,
-            "sonarjs/super-linear-regex": 1
+            "require-unicode-regexp": 4
           },
           "topicMessages": [
             "require-unicode-regexp: Use the 'u' flag.",
-            "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
             "prefer-named-capture-group: Capture group '([^\\{\\}]+)' should be converted to a named or non-capturing group.",
             "prefer-named-capture-group: Capture group '(.+)' should be converted to a named or non-capturing group.",
             "no-useless-escape: Unnecessary escape character: \\:.",
@@ -14063,7 +13992,6 @@
           ],
           "topicHelp": [
             "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions",
-            "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
             "prefer-named-capture-group: Enforce using named capture group in regular expression",
             "no-useless-escape: Disallow unnecessary escape characters"
           ],
@@ -14211,12 +14139,10 @@
         "topicReported": {
           "no-useless-escape": 3,
           "prefer-named-capture-group": 2,
-          "require-unicode-regexp": 4,
-          "sonarjs/super-linear-regex": 1
+          "require-unicode-regexp": 4
         },
         "topicMessages": [
           "require-unicode-regexp: Use the 'u' flag.",
-          "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
           "prefer-named-capture-group: Capture group '([^\\{\\}]+)' should be converted to a named or non-capturing group.",
           "prefer-named-capture-group: Capture group '(.+)' should be converted to a named or non-capturing group.",
           "no-useless-escape: Unnecessary escape character: \\:.",
@@ -14225,7 +14151,6 @@
         ],
         "topicHelp": [
           "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions",
-          "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
           "prefer-named-capture-group: Enforce using named capture group in regular expression",
           "no-useless-escape: Disallow unnecessary escape characters"
         ],
@@ -14367,12 +14292,10 @@
         "topicReported": {
           "no-useless-escape": 3,
           "prefer-named-capture-group": 2,
-          "require-unicode-regexp": 4,
-          "sonarjs/super-linear-regex": 1
+          "require-unicode-regexp": 4
         },
         "topicMessages": [
           "require-unicode-regexp: Use the 'u' flag.",
-          "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
           "prefer-named-capture-group: Capture group '([^\\{\\}]+)' should be converted to a named or non-capturing group.",
           "prefer-named-capture-group: Capture group '(.+)' should be converted to a named or non-capturing group.",
           "no-useless-escape: Unnecessary escape character: \\:.",
@@ -14381,7 +14304,6 @@
         ],
         "topicHelp": [
           "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions",
-          "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
           "prefer-named-capture-group: Enforce using named capture group in regular expression",
           "no-useless-escape: Disallow unnecessary escape characters"
         ],
@@ -35926,15 +35848,12 @@
             ": [label, match[1], new RegExp(`^${match[2]}$`)];"
           ],
           "topicReported": {
-            "require-unicode-regexp": 2,
-            "sonarjs/super-linear-regex": 1
+            "require-unicode-regexp": 2
           },
           "topicMessages": [
-            "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
             "require-unicode-regexp: Use the 'u' flag."
           ],
           "topicHelp": [
-            "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
             "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions"
           ],
           "otherReported": 7,
@@ -36069,15 +35988,12 @@
             ": [label, match[1], new RegExp(`^${match[2]}$`)];"
           ],
           "topicReported": {
-            "require-unicode-regexp": 2,
-            "sonarjs/super-linear-regex": 1
+            "require-unicode-regexp": 2
           },
           "topicMessages": [
-            "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
             "require-unicode-regexp: Use the 'u' flag."
           ],
           "topicHelp": [
-            "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
             "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions"
           ],
           "otherReported": 7,
@@ -36218,15 +36134,12 @@
           ": [label, match[1], new RegExp(`^${match[2]}$`)];"
         ],
         "topicReported": {
-          "require-unicode-regexp": 2,
-          "sonarjs/super-linear-regex": 1
+          "require-unicode-regexp": 2
         },
         "topicMessages": [
-          "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
           "require-unicode-regexp: Use the 'u' flag."
         ],
         "topicHelp": [
-          "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
           "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions"
         ],
         "otherReported": 7,
@@ -36361,15 +36274,12 @@
           ": [label, match[1], new RegExp(`^${match[2]}$`)];"
         ],
         "topicReported": {
-          "require-unicode-regexp": 2,
-          "sonarjs/super-linear-regex": 1
+          "require-unicode-regexp": 2
         },
         "topicMessages": [
-          "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
           "require-unicode-regexp: Use the 'u' flag."
         ],
         "topicHelp": [
-          "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
           "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions"
         ],
         "otherReported": 7,
@@ -38413,15 +38323,12 @@
             ": [label, match[1], new RegExp(`^${match[2]}$`)];"
           ],
           "topicReported": {
-            "require-unicode-regexp": 2,
-            "sonarjs/super-linear-regex": 1
+            "require-unicode-regexp": 2
           },
           "topicMessages": [
-            "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
             "require-unicode-regexp: Use the 'u' flag."
           ],
           "topicHelp": [
-            "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
             "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions"
           ],
           "otherReported": 7,
@@ -38556,15 +38463,12 @@
             ": [label, match[1], new RegExp(`^${match[2]}$`)];"
           ],
           "topicReported": {
-            "require-unicode-regexp": 2,
-            "sonarjs/super-linear-regex": 1
+            "require-unicode-regexp": 2
           },
           "topicMessages": [
-            "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
             "require-unicode-regexp: Use the 'u' flag."
           ],
           "topicHelp": [
-            "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
             "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions"
           ],
           "otherReported": 7,
@@ -38705,15 +38609,12 @@
           ": [label, match[1], new RegExp(`^${match[2]}$`)];"
         ],
         "topicReported": {
-          "require-unicode-regexp": 2,
-          "sonarjs/super-linear-regex": 1
+          "require-unicode-regexp": 2
         },
         "topicMessages": [
-          "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
           "require-unicode-regexp: Use the 'u' flag."
         ],
         "topicHelp": [
-          "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
           "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions"
         ],
         "otherReported": 7,
@@ -38848,15 +38749,12 @@
           ": [label, match[1], new RegExp(`^${match[2]}$`)];"
         ],
         "topicReported": {
-          "require-unicode-regexp": 2,
-          "sonarjs/super-linear-regex": 1
+          "require-unicode-regexp": 2
         },
         "topicMessages": [
-          "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
           "require-unicode-regexp: Use the 'u' flag."
         ],
         "topicHelp": [
-          "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
           "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions"
         ],
         "otherReported": 7,
@@ -40900,15 +40798,12 @@
             ": [label, match[1], new RegExp(`^${match[2]}$`)];"
           ],
           "topicReported": {
-            "require-unicode-regexp": 2,
-            "sonarjs/super-linear-regex": 1
+            "require-unicode-regexp": 2
           },
           "topicMessages": [
-            "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
             "require-unicode-regexp: Use the 'u' flag."
           ],
           "topicHelp": [
-            "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
             "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions"
           ],
           "otherReported": 7,
@@ -41043,15 +40938,12 @@
             ": [label, match[1], new RegExp(`^${match[2]}$`)];"
           ],
           "topicReported": {
-            "require-unicode-regexp": 2,
-            "sonarjs/super-linear-regex": 1
+            "require-unicode-regexp": 2
           },
           "topicMessages": [
-            "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
             "require-unicode-regexp: Use the 'u' flag."
           ],
           "topicHelp": [
-            "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
             "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions"
           ],
           "otherReported": 7,
@@ -41192,15 +41084,12 @@
           ": [label, match[1], new RegExp(`^${match[2]}$`)];"
         ],
         "topicReported": {
-          "require-unicode-regexp": 2,
-          "sonarjs/super-linear-regex": 1
+          "require-unicode-regexp": 2
         },
         "topicMessages": [
-          "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
           "require-unicode-regexp: Use the 'u' flag."
         ],
         "topicHelp": [
-          "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
           "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions"
         ],
         "otherReported": 7,
@@ -41335,15 +41224,12 @@
           ": [label, match[1], new RegExp(`^${match[2]}$`)];"
         ],
         "topicReported": {
-          "require-unicode-regexp": 2,
-          "sonarjs/super-linear-regex": 1
+          "require-unicode-regexp": 2
         },
         "topicMessages": [
-          "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
           "require-unicode-regexp: Use the 'u' flag."
         ],
         "topicHelp": [
-          "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
           "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions"
         ],
         "otherReported": 7,
@@ -43387,15 +43273,12 @@
             ": [label, match[1], new RegExp(`^${match[2]}$`)];"
           ],
           "topicReported": {
-            "require-unicode-regexp": 2,
-            "sonarjs/super-linear-regex": 1
+            "require-unicode-regexp": 2
           },
           "topicMessages": [
-            "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
             "require-unicode-regexp: Use the 'u' flag."
           ],
           "topicHelp": [
-            "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
             "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions"
           ],
           "otherReported": 7,
@@ -43530,15 +43413,12 @@
             ": [label, match[1], new RegExp(`^${match[2]}$`)];"
           ],
           "topicReported": {
-            "require-unicode-regexp": 2,
-            "sonarjs/super-linear-regex": 1
+            "require-unicode-regexp": 2
           },
           "topicMessages": [
-            "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
             "require-unicode-regexp: Use the 'u' flag."
           ],
           "topicHelp": [
-            "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
             "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions"
           ],
           "otherReported": 7,
@@ -43679,15 +43559,12 @@
           ": [label, match[1], new RegExp(`^${match[2]}$`)];"
         ],
         "topicReported": {
-          "require-unicode-regexp": 2,
-          "sonarjs/super-linear-regex": 1
+          "require-unicode-regexp": 2
         },
         "topicMessages": [
-          "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
           "require-unicode-regexp: Use the 'u' flag."
         ],
         "topicHelp": [
-          "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
           "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions"
         ],
         "otherReported": 7,
@@ -43822,15 +43699,12 @@
           ": [label, match[1], new RegExp(`^${match[2]}$`)];"
         ],
         "topicReported": {
-          "require-unicode-regexp": 2,
-          "sonarjs/super-linear-regex": 1
+          "require-unicode-regexp": 2
         },
         "topicMessages": [
-          "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
           "require-unicode-regexp: Use the 'u' flag."
         ],
         "topicHelp": [
-          "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
           "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions"
         ],
         "otherReported": 7,
@@ -45874,15 +45748,12 @@
             ": [label, name, new RegExp(`^${pattern}$`)];"
           ],
           "topicReported": {
-            "require-unicode-regexp": 2,
-            "sonarjs/super-linear-regex": 1
+            "require-unicode-regexp": 2
           },
           "topicMessages": [
-            "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
             "require-unicode-regexp: Use the 'u' flag."
           ],
           "topicHelp": [
-            "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
             "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions"
           ],
           "otherReported": 7,
@@ -46017,15 +45888,12 @@
             ": [label, name, new RegExp(`^${pattern}$`)];"
           ],
           "topicReported": {
-            "require-unicode-regexp": 2,
-            "sonarjs/super-linear-regex": 1
+            "require-unicode-regexp": 2
           },
           "topicMessages": [
-            "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
             "require-unicode-regexp: Use the 'u' flag."
           ],
           "topicHelp": [
-            "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
             "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions"
           ],
           "otherReported": 7,
@@ -46166,15 +46034,12 @@
           ": [label, name, new RegExp(`^${pattern}$`)];"
         ],
         "topicReported": {
-          "require-unicode-regexp": 2,
-          "sonarjs/super-linear-regex": 1
+          "require-unicode-regexp": 2
         },
         "topicMessages": [
-          "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
           "require-unicode-regexp: Use the 'u' flag."
         ],
         "topicHelp": [
-          "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
           "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions"
         ],
         "otherReported": 7,
@@ -46309,15 +46174,12 @@
           ": [label, name, new RegExp(`^${pattern}$`)];"
         ],
         "topicReported": {
-          "require-unicode-regexp": 2,
-          "sonarjs/super-linear-regex": 1
+          "require-unicode-regexp": 2
         },
         "topicMessages": [
-          "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
           "require-unicode-regexp: Use the 'u' flag."
         ],
         "topicHelp": [
-          "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
           "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions"
         ],
         "otherReported": 7,
@@ -48361,15 +48223,12 @@
             ": [label, name, new RegExp(`^${pattern}$`)];"
           ],
           "topicReported": {
-            "require-unicode-regexp": 2,
-            "sonarjs/super-linear-regex": 1
+            "require-unicode-regexp": 2
           },
           "topicMessages": [
-            "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
             "require-unicode-regexp: Use the 'u' flag."
           ],
           "topicHelp": [
-            "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
             "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions"
           ],
           "otherReported": 7,
@@ -48504,15 +48363,12 @@
             ": [label, name, new RegExp(`^${pattern}$`)];"
           ],
           "topicReported": {
-            "require-unicode-regexp": 2,
-            "sonarjs/super-linear-regex": 1
+            "require-unicode-regexp": 2
           },
           "topicMessages": [
-            "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
             "require-unicode-regexp: Use the 'u' flag."
           ],
           "topicHelp": [
-            "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
             "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions"
           ],
           "otherReported": 7,
@@ -48653,15 +48509,12 @@
           ": [label, name, new RegExp(`^${pattern}$`)];"
         ],
         "topicReported": {
-          "require-unicode-regexp": 2,
-          "sonarjs/super-linear-regex": 1
+          "require-unicode-regexp": 2
         },
         "topicMessages": [
-          "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
           "require-unicode-regexp: Use the 'u' flag."
         ],
         "topicHelp": [
-          "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
           "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions"
         ],
         "otherReported": 7,
@@ -48796,15 +48649,12 @@
           ": [label, name, new RegExp(`^${pattern}$`)];"
         ],
         "topicReported": {
-          "require-unicode-regexp": 2,
-          "sonarjs/super-linear-regex": 1
+          "require-unicode-regexp": 2
         },
         "topicMessages": [
-          "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
           "require-unicode-regexp: Use the 'u' flag."
         ],
         "topicHelp": [
-          "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
           "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions"
         ],
         "otherReported": 7,
@@ -50848,15 +50698,12 @@
             ": [label, match[1], new RegExp(`^${match[2]}$`)];"
           ],
           "topicReported": {
-            "require-unicode-regexp": 2,
-            "sonarjs/super-linear-regex": 1
+            "require-unicode-regexp": 2
           },
           "topicMessages": [
-            "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
             "require-unicode-regexp: Use the 'u' flag."
           ],
           "topicHelp": [
-            "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
             "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions"
           ],
           "otherReported": 7,
@@ -50991,15 +50838,12 @@
             ": [label, match[1], new RegExp(`^${match[2]}$`)];"
           ],
           "topicReported": {
-            "require-unicode-regexp": 2,
-            "sonarjs/super-linear-regex": 1
+            "require-unicode-regexp": 2
           },
           "topicMessages": [
-            "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
             "require-unicode-regexp: Use the 'u' flag."
           ],
           "topicHelp": [
-            "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
             "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions"
           ],
           "otherReported": 7,
@@ -51140,15 +50984,12 @@
           ": [label, match[1], new RegExp(`^${match[2]}$`)];"
         ],
         "topicReported": {
-          "require-unicode-regexp": 2,
-          "sonarjs/super-linear-regex": 1
+          "require-unicode-regexp": 2
         },
         "topicMessages": [
-          "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
           "require-unicode-regexp: Use the 'u' flag."
         ],
         "topicHelp": [
-          "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
           "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions"
         ],
         "otherReported": 7,
@@ -51283,15 +51124,12 @@
           ": [label, match[1], new RegExp(`^${match[2]}$`)];"
         ],
         "topicReported": {
-          "require-unicode-regexp": 2,
-          "sonarjs/super-linear-regex": 1
+          "require-unicode-regexp": 2
         },
         "topicMessages": [
-          "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
           "require-unicode-regexp: Use the 'u' flag."
         ],
         "topicHelp": [
-          "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
           "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions"
         ],
         "otherReported": 7,
@@ -53335,15 +53173,12 @@
             ": [label, name, new RegExp(`^${pattern}$`)];"
           ],
           "topicReported": {
-            "require-unicode-regexp": 2,
-            "sonarjs/super-linear-regex": 1
+            "require-unicode-regexp": 2
           },
           "topicMessages": [
-            "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
             "require-unicode-regexp: Use the 'u' flag."
           ],
           "topicHelp": [
-            "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
             "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions"
           ],
           "otherReported": 7,
@@ -53478,15 +53313,12 @@
             ": [label, name, new RegExp(`^${pattern}$`)];"
           ],
           "topicReported": {
-            "require-unicode-regexp": 2,
-            "sonarjs/super-linear-regex": 1
+            "require-unicode-regexp": 2
           },
           "topicMessages": [
-            "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
             "require-unicode-regexp: Use the 'u' flag."
           ],
           "topicHelp": [
-            "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
             "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions"
           ],
           "otherReported": 7,
@@ -53627,15 +53459,12 @@
           ": [label, name, new RegExp(`^${pattern}$`)];"
         ],
         "topicReported": {
-          "require-unicode-regexp": 2,
-          "sonarjs/super-linear-regex": 1
+          "require-unicode-regexp": 2
         },
         "topicMessages": [
-          "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
           "require-unicode-regexp: Use the 'u' flag."
         ],
         "topicHelp": [
-          "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
           "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions"
         ],
         "otherReported": 7,
@@ -53770,15 +53599,12 @@
           ": [label, name, new RegExp(`^${pattern}$`)];"
         ],
         "topicReported": {
-          "require-unicode-regexp": 2,
-          "sonarjs/super-linear-regex": 1
+          "require-unicode-regexp": 2
         },
         "topicMessages": [
-          "sonarjs/super-linear-regex: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
           "require-unicode-regexp: Use the 'u' flag."
         ],
         "topicHelp": [
-          "sonarjs/super-linear-regex: Regular expressions should not cause non-linear backtracking",
           "require-unicode-regexp: Enforce the use of `u` or `v` flag on regular expressions"
         ],
         "otherReported": 7,
@@ -77427,7 +77253,6 @@
         },
         "eslint": {
           "require-unicode-regexp": 2,
-          "sonarjs/super-linear-regex": 1,
           "unicorn/prefer-regexp-exec": 1,
           "unicorn/prefer-string-replace-all": 1
         },
@@ -77505,7 +77330,6 @@
         },
         "eslint": {
           "require-unicode-regexp": 2,
-          "sonarjs/super-linear-regex": 1,
           "unicorn/prefer-regexp-exec": 1
         },
         "biome": {
@@ -77574,7 +77398,6 @@
         "eslint": {
           "no-useless-escape": 2,
           "require-unicode-regexp": 2,
-          "sonarjs/super-linear-regex": 1,
           "unicorn/prefer-regexp-exec": 1,
           "unicorn/prefer-string-replace-all": 1
         },
@@ -77657,7 +77480,6 @@
         "eslint": {
           "no-useless-escape": 2,
           "require-unicode-regexp": 2,
-          "sonarjs/super-linear-regex": 1,
           "unicorn/prefer-regexp-exec": 1
         },
         "biome": {
@@ -77726,7 +77548,6 @@
         },
         "eslint": {
           "require-unicode-regexp": 3,
-          "sonarjs/super-linear-regex": 1,
           "unicorn/prefer-string-replace-all": 1
         },
         "biome": {
@@ -77805,7 +77626,6 @@
         },
         "eslint": {
           "require-unicode-regexp": 3,
-          "sonarjs/super-linear-regex": 1,
           "unicorn/prefer-string-replace-all": 1
         },
         "biome": {
@@ -77879,7 +77699,6 @@
         },
         "eslint": {
           "require-unicode-regexp": 2,
-          "sonarjs/super-linear-regex": 1,
           "unicorn/prefer-regexp-exec": 1,
           "unicorn/prefer-string-replace-all": 1
         },
@@ -77957,7 +77776,6 @@
         },
         "eslint": {
           "require-unicode-regexp": 2,
-          "sonarjs/super-linear-regex": 1,
           "unicorn/prefer-regexp-exec": 1
         },
         "biome": {
@@ -78022,7 +77840,6 @@
           "unicorn/prefer-string-replace-all": 1
         },
         "eslint": {
-          "sonarjs/super-linear-regex": 1,
           "unicorn/prefer-regexp-exec": 1,
           "unicorn/prefer-string-replace-all": 1
         },
@@ -78093,7 +77910,6 @@
       "regexLeft": {
         "oxlint": {},
         "eslint": {
-          "sonarjs/super-linear-regex": 1,
           "unicorn/prefer-regexp-exec": 1
         },
         "biome": {
@@ -78155,7 +77971,6 @@
           "unicorn/prefer-string-replace-all": 1
         },
         "eslint": {
-          "sonarjs/super-linear-regex": 1,
           "unicorn/prefer-regexp-exec": 1,
           "unicorn/prefer-string-replace-all": 1
         },
@@ -78227,7 +78042,6 @@
       "regexLeft": {
         "oxlint": {},
         "eslint": {
-          "sonarjs/super-linear-regex": 1,
           "unicorn/prefer-regexp-exec": 1
         },
         "biome": {
@@ -78294,7 +78108,6 @@
           "no-useless-escape": 3,
           "prefer-named-capture-group": 2,
           "require-unicode-regexp": 4,
-          "sonarjs/super-linear-regex": 1,
           "unicorn/prefer-regexp-exec": 1,
           "unicorn/prefer-string-replace-all": 1
         },
@@ -78376,7 +78189,6 @@
           "no-useless-escape": 3,
           "prefer-named-capture-group": 2,
           "require-unicode-regexp": 4,
-          "sonarjs/super-linear-regex": 1,
           "unicorn/prefer-regexp-exec": 1
         },
         "biome": {
@@ -78450,7 +78262,6 @@
         "eslint": {
           "prefer-named-capture-group": 2,
           "require-unicode-regexp": 3,
-          "sonarjs/super-linear-regex": 1,
           "unicorn/prefer-string-replace-all": 1
         },
         "biome": {
@@ -78533,8 +78344,7 @@
         },
         "eslint": {
           "prefer-named-capture-group": 2,
-          "require-unicode-regexp": 3,
-          "sonarjs/super-linear-regex": 1
+          "require-unicode-regexp": 3
         },
         "biome": {
           "style/useNamedCaptureGroup": 2,
@@ -78604,7 +78414,6 @@
         },
         "eslint": {
           "require-unicode-regexp": 2,
-          "sonarjs/super-linear-regex": 1,
           "unicorn/prefer-regexp-exec": 1,
           "unicorn/prefer-string-replace-all": 1
         },
@@ -78683,7 +78492,6 @@
         },
         "eslint": {
           "require-unicode-regexp": 2,
-          "sonarjs/super-linear-regex": 1,
           "unicorn/prefer-regexp-exec": 1
         },
         "biome": {
@@ -80197,7 +80005,6 @@
           "no-useless-escape": 2,
           "prefer-named-capture-group": 2,
           "require-unicode-regexp": 4,
-          "sonarjs/super-linear-regex": 1,
           "unicorn/prefer-regexp-exec": 1
         },
         "biome": {
@@ -80272,7 +80079,6 @@
         },
         "eslint": {
           "require-unicode-regexp": 2,
-          "sonarjs/super-linear-regex": 1,
           "unicorn/prefer-regexp-exec": 1
         },
         "biome": {
@@ -80337,7 +80143,6 @@
         },
         "eslint": {
           "require-unicode-regexp": 1,
-          "sonarjs/super-linear-regex": 1,
           "unicorn/prefer-regexp-exec": 1
         },
         "biome": {
@@ -80401,7 +80206,6 @@
         },
         "eslint": {
           "require-unicode-regexp": 2,
-          "sonarjs/super-linear-regex": 1,
           "unicorn/prefer-regexp-exec": 1
         },
         "biome": {
@@ -80466,7 +80270,6 @@
         },
         "eslint": {
           "require-unicode-regexp": 2,
-          "sonarjs/super-linear-regex": 1,
           "unicorn/prefer-regexp-exec": 1
         },
         "biome": {
@@ -80531,8 +80334,7 @@
           "parse": 1
         },
         "eslint": {
-          "require-unicode-regexp": 3,
-          "sonarjs/super-linear-regex": 1
+          "require-unicode-regexp": 3
         },
         "biome": {
           "performance/useTopLevelRegex": 1,
@@ -80602,7 +80404,6 @@
         },
         "eslint": {
           "require-unicode-regexp": 2,
-          "sonarjs/super-linear-regex": 1,
           "unicorn/prefer-regexp-exec": 1
         },
         "biome": {
@@ -80668,7 +80469,6 @@
         },
         "eslint": {
           "require-unicode-regexp": 2,
-          "sonarjs/super-linear-regex": 1,
           "unicorn/prefer-regexp-exec": 1
         },
         "biome": {
@@ -80964,9 +80764,7 @@
       },
       "regexLeft": {
         "oxlint": {},
-        "eslint": {
-          "sonarjs/single-char-in-character-classes": 4
-        },
+        "eslint": {},
         "biome": {}
       },
       "parse": {
@@ -80976,9 +80774,7 @@
       },
       "newRules": {
         "oxlint": {},
-        "eslint": {
-          "sonarjs/single-char-in-character-classes": 4
-        },
+        "eslint": {},
         "biome": {
           "format": 1
         }
@@ -88583,7 +88379,6 @@
           },
           "eslint": {
             "require-unicode-regexp": 2,
-            "sonarjs/super-linear-regex": 1,
             "unicorn/prefer-regexp-exec": 1
           },
           "biome": {
@@ -88967,7 +88762,6 @@
           },
           "eslint": {
             "require-unicode-regexp": 2,
-            "sonarjs/super-linear-regex": 1,
             "unicorn/prefer-regexp-exec": 1
           },
           "biome": {
@@ -89772,7 +89566,6 @@
           },
           "eslint": {
             "require-unicode-regexp": 2,
-            "sonarjs/super-linear-regex": 1,
             "unicorn/prefer-regexp-exec": 1
           },
           "biome": {
@@ -90156,7 +89949,6 @@
           },
           "eslint": {
             "require-unicode-regexp": 2,
-            "sonarjs/super-linear-regex": 1,
             "unicorn/prefer-regexp-exec": 1
           },
           "biome": {
@@ -90964,7 +90756,6 @@
           },
           "eslint": {
             "require-unicode-regexp": 2,
-            "sonarjs/super-linear-regex": 1,
             "unicorn/prefer-regexp-exec": 1
           },
           "biome": {
@@ -91348,7 +91139,6 @@
           },
           "eslint": {
             "require-unicode-regexp": 2,
-            "sonarjs/super-linear-regex": 1,
             "unicorn/prefer-regexp-exec": 1
           },
           "biome": {
@@ -92158,7 +91948,6 @@
           },
           "eslint": {
             "require-unicode-regexp": 2,
-            "sonarjs/super-linear-regex": 1,
             "unicorn/prefer-regexp-exec": 1
           },
           "biome": {
@@ -92542,7 +92331,6 @@
           },
           "eslint": {
             "require-unicode-regexp": 2,
-            "sonarjs/super-linear-regex": 1,
             "unicorn/prefer-regexp-exec": 1
           },
           "biome": {
@@ -93380,7 +93168,6 @@
           },
           "eslint": {
             "require-unicode-regexp": 2,
-            "sonarjs/super-linear-regex": 1,
             "unicorn/prefer-regexp-exec": 1
           },
           "biome": {
@@ -93774,7 +93561,6 @@
           },
           "eslint": {
             "require-unicode-regexp": 2,
-            "sonarjs/super-linear-regex": 1,
             "unicorn/prefer-regexp-exec": 1
           },
           "biome": {
@@ -94574,7 +94360,6 @@
           },
           "eslint": {
             "require-unicode-regexp": 2,
-            "sonarjs/super-linear-regex": 1,
             "unicorn/prefer-regexp-exec": 1
           },
           "biome": {
@@ -94968,7 +94753,6 @@
           },
           "eslint": {
             "require-unicode-regexp": 2,
-            "sonarjs/super-linear-regex": 1,
             "unicorn/prefer-regexp-exec": 1
           },
           "biome": {
@@ -95778,7 +95562,6 @@
           },
           "eslint": {
             "require-unicode-regexp": 2,
-            "sonarjs/super-linear-regex": 1,
             "unicorn/prefer-regexp-exec": 1
           },
           "biome": {
@@ -96162,7 +95945,6 @@
           },
           "eslint": {
             "require-unicode-regexp": 2,
-            "sonarjs/super-linear-regex": 1,
             "unicorn/prefer-regexp-exec": 1
           },
           "biome": {
@@ -96988,7 +96770,6 @@
           },
           "eslint": {
             "require-unicode-regexp": 2,
-            "sonarjs/super-linear-regex": 1,
             "unicorn/prefer-regexp-exec": 1
           },
           "biome": {
@@ -97382,7 +97163,6 @@
           },
           "eslint": {
             "require-unicode-regexp": 2,
-            "sonarjs/super-linear-regex": 1,
             "unicorn/prefer-regexp-exec": 1
           },
           "biome": {

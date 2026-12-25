@@ -191,12 +191,6 @@ const main = async () => {
       if (suppressed.length > 0) {
         row.suppressedInFile = suppressed;
       }
-      row.inFile = {
-        biome: biome.length,
-        eslint: eslint.length,
-        oxlint: oxlint.length,
-        "oxlint +js-plugins": oxlintJs.length,
-      };
       if (crashes.length > 0) {
         row.eslintCrashes = crashes;
       }

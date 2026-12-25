@@ -42,7 +42,7 @@ const MONTH_30_DAYS_IN_SECONDS = DAY_IN_SECONDS * 30
 // --- end ---
 
 function formatTimespan(seconds: number): string {
-  if (!(seconds > 0)) {
+  if (seconds <= 0) {
     return seconds + ' seconds'
   }
   if (seconds === MONTH_30_DAYS_IN_SECONDS) {

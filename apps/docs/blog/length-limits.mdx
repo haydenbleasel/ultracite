@@ -3,6 +3,7 @@ title: A length limit can't tell a long function from a bad one
 description: Where the line, statement and parameter limits came from, what they'd report on 52,834 functions in twelve codebases, how much of the count is the formatter's, and what coding agents did when a user turned one on.
 summary: "What line, statement and parameter limits report on 52,834 functions in twelve codebases, how much of that is the formatter's, and what agents did with one."
 date: 2026-10-25
+updated: 2026-12-24
 author: hayden
 next:
   - label: Turn a limit on for your project
@@ -21,7 +22,7 @@ rules:
   - useMaxParams
 ---
 
-A length limit counts something about a function and reports it when the count passes a number. `max-lines-per-function` counts lines, `max-statements` counts statements, `max-params` counts parameters and `max-lines` counts the lines in a file. ESLint has had them for over a decade, Oxlint and Biome have their own, and SonarJS adds more. Ultracite turns the size limits off, while keeping limits on complexity, which measure how a function is structured rather than how long it is.
+A length limit counts something about a function and reports it when the count passes a number. `max-lines-per-function` counts lines, `max-statements` counts statements, `max-params` counts parameters and `max-lines` counts the lines in a file. ESLint has had them for over a decade, and Oxlint and Biome have their own. Ultracite turns the size limits off, while keeping limits on complexity, which measure how a function is structured rather than how long it is.
 
 We leave them off because people kept running into walls with them, refactoring code they thought was fine. The right size depends on what you're building: a long init function can be fine, because you can read it end to end. And no linter can fix a length limit for you, so turning one on meant a large refactor by hand. That last reason has weakened, because a coding agent can now split a function in a couple of minutes.
 
@@ -78,13 +79,12 @@ Ultracite's first ESLint config had the size limits off, with no comment, and th
 
 ## 52,834 functions, four ways of counting
 
-Because Ultracite leaves these limits off, its usual rule census can't show what they'd report. So we ran each limit on its own at its default, in Oxlint, ESLint, Biome and SonarJS, on the source of twelve codebases at pinned commits. These were the eight we use for every post (zod, Hono, tRPC, Vite, Astro, Excalidraw, Next.js and VS Code), and four React codebases (shadcn/ui, Radix, React Aria and Supabase). That's 52,834 functions in 1.1 million lines, with tests counted apart.
+Because Ultracite leaves these limits off, its usual rule census can't show what they'd report. So we ran each limit on its own at its default, in Oxlint, ESLint and Biome, on the source of twelve codebases at pinned commits. These were the eight we use for every post (zod, Hono, tRPC, Vite, Astro, Excalidraw, Next.js and VS Code), and four React codebases (shadcn/ui, Radix, React Aria and Supabase). That's 52,834 functions in 1.1 million lines, with tests counted apart.
 
 | Limit at its default | Reports | Share |
 | --- | --: | --: |
 | `max-lines-per-function`, 50 lines (ESLint, Oxlint) | 4,842 functions | 9.2% |
 | `noExcessiveLinesPerFunction`, 50 lines (Biome) | 3,190 functions | 6.0% |
-| `sonarjs/max-lines-per-function`, 200 lines | 269 functions | 0.5% |
 | `max-statements`, 10 statements | 4,887 functions | 9.2% |
 | `max-params`, 3 parameters (ESLint, Oxlint) | 1,692 functions | 3.2% |
 | `useMaxParams`, 4 parameters (Biome) | 769 functions | 1.5% |
@@ -95,7 +95,7 @@ The median function is 6 lines long, with 1 statement and 1 parameter. One in a 
 
 The structural limits fire far less. `max-nested-callbacks` at 10 found nothing: the deepest callback nesting in source was 5 levels. `max-classes-per-file` flagged 177 files, about half of them in VS Code.
 
-ESLint and Oxlint count the same way. Biome doesn't. It counts only a function's body, and skips lines that start with `{` or `}`, line breaks inside JSX text, and the inside of comments and strings. It counted 71% of the line breaks ESLint counts, so 50 lines to Biome is roughly 70 to ESLint. On markup the gap is far wider: a 54-line component in our test cases is 4 lines to Biome. SonarJS counts lines of code and exempts React components entirely. The same rule name reports different functions depending on which linter runs it.
+ESLint and Oxlint count the same way. Biome doesn't. It counts only a function's body, and skips lines that start with `{` or `}`, line breaks inside JSX text, and the inside of comments and strings. It counted 71% of the line breaks ESLint counts, so 50 lines to Biome is roughly 70 to ESLint. On markup the gap is far wider: a 54-line component in our test cases is 4 lines to Biome. The same rule name reports different functions depending on which linter runs it.
 
 A third of a long function's lines aren't its own. Of the lines in functions over 50, 31.5% are inside functions they define, and both ESLint and Oxlint count those lines toward the parent as well. In tests the share is 77%: a `describe` callback is long because of the `it` callbacks inside it.
 
@@ -124,26 +124,26 @@ If long functions were worse code, they'd attract more bug fixes than their size
 
 Per function, longer means more fixes: three in four functions over 200 lines were changed by a fix, against one in ten of the shortest. Per line, it's the other way round. The longest functions had half the fixes per line of the shortest. That's the arithmetic Hatton's critics pointed to: a short function with one fix has a high rate per line.
 
-Then we asked whether anything predicts fixes beyond size. With a function's own lines and how long it had existed in the model, statement count added nothing (odds ratio 1.01) and neither did nesting depth (1.02). Cognitive complexity added a little (1.08), cyclomatic complexity a bit more (1.18), and each extra parameter about 7%. Among functions that changed at all, the long ones were fixed barely more often than their number of changes predicts (1.10), and not at all once complexity was in the model.
+Then we asked whether anything predicts fixes beyond size. With a function's own lines and how long it had existed in the model, statement count added nothing (odds ratio 1.01) and neither did nesting depth (1.02). Cognitive and cyclomatic complexity each added a little (1.15 and 1.18), and each extra parameter about 7%. Among functions that changed at all, the long ones were fixed barely more often than their number of changes predicts (1.10), and not at all once complexity was in the model.
 
 These are associations in eight codebases, with a commit-message heuristic and survivors only. But they match the size studies: a long function is more code, and more code gets more fixes. Nothing here says a function past 50 lines is riskier per line than one under it.
 
 ## Long, flat and readable
 
-Counts can't say whether a long function reads well, so we read 100 of them. We drew a sample of functions over 50 lines from across the codebases and labeled why each was long, whether a reader could follow it end to end, and whether splitting it would help. A second rater labeled 30 of them blind, and agreement on those fields was high (κ 0.91 to 0.96). Both raters were Claude models.
+Counts can't say whether a long function reads well, so we read 100 of them. We drew a sample of functions over 50 lines from across the codebases and labeled why each was long, whether a reader could follow it end to end, and whether splitting it would help. A second rater labeled 30 of them blind. They agreed closely on the first two (κ 0.91 and 0.84) and less on whether a split would help (κ 0.70). Both raters were Claude models, and neither was shown a complexity score.
 
-- **Why they were long:** JSX markup (29%), one task's steps in order (28%), a dispatcher (10%), several separate tasks (9%), setup (8%), nested closures (8%) and data (5%).
-- **Readable as written:** 70% could be followed end to end, 27% partly, 3% not.
-- **Whether splitting helps:** it would fully help 17%, partly help 47%, and not help 36%. It fully helped seven of the eight functions doing several tasks, and five of the 32 that were mostly markup.
-- **What splitting costs:** the pieces would share mutable state in 39%, and need many parameters in 28%. Our raters agreed less on this (κ 0.42).
+- **Why they were long:** JSX markup (28%), one task's steps in order (28%), nested closures (10%), several separate tasks (10%), setup (9%), a dispatcher (8%) and data (5%).
+- **Readable as written:** 60% could be followed end to end, 39% partly, 1% not.
+- **Whether splitting helps:** it would fully help 19%, partly help 40%, and not help 40%. It would fully help eight of the nine functions doing several tasks, and seven of the 29 that were mostly markup.
+- **What splitting costs:** the pieces would share mutable state in 39%, and need many parameters in 27%. Agreement here was κ 0.67.
 
-The complexity scores agree. Lines and cognitive complexity are correlated (Spearman's ρ 0.63), but they overlap only at the top. Of the 4,842 functions over 50 lines, 83% score 20 or less on cognitive complexity, the threshold we measured against, and 991 score zero. Of the 912 functions over that threshold, 91% are also over 50 lines. A complexity limit already catches most of the long functions that are hard to follow. What a length limit adds is the long ones that aren't.
+The complexity scores point the same way. Lines and cognitive complexity are correlated (Spearman's ρ 0.61), but they overlap only at the top. Of the 4,842 functions over 50 lines, 76% score 20 or less on cognitive complexity, the threshold we measured against, and 1,046 score 0 or 1. Of the 1,403 functions over that threshold, 84% are also over 50 lines. In our sample, that threshold caught 22 of the 40 functions that couldn't be followed end to end, and only seven of the 60 that could. So a complexity limit already finds just over half of the long functions that are hard to follow. Of the 71 that only the length limit reports, 53 read fine as they are.
 
 ## Parameters that swap
 
 The best evidence about parameters comes from Google. Andrew Rice and colleagues [ran](https://doi.org/10.1145/3133928) a checker for swapped arguments over 200 million lines of Google's Java. They found "the probability of an argument selection defect increases markedly" "when methods have more than five arguments." But 71% of the defects they found involved parameters named `expected` and `actual`, mostly in assertion calls with two or three parameters. A parameter limit doesn't touch the commonest swap. Naming the arguments does, and in JavaScript that means an options object.
 
-In our sample of 30 functions with five or more parameters, 37% had neighbors of the same type that a caller could swap, and an options object would have helped about half. Our raters agreed less on these than on long functions, and the blind check covered only ten. Most (86%) were internal signatures, which the project could change. tRPC is the one codebase that enforces three parameters, and it has a single function over the limit, against 5.3% across the eight core codebases. Its two suppressions include one whose signature "mirrors TanStack Query's own signature".
+In our sample of 30 functions with five or more parameters, 43% had neighbors of the same type that a caller could swap, and an options object would have helped just over half. The blind check covered only ten of these, and our raters disagreed about the options object on two. Most (86%) were internal signatures, which the project could change. tRPC is the one codebase that enforces three parameters, and it has a single function over the limit, against 5.3% across the eight core codebases. Its two suppressions include one whose signature "mirrors TanStack Query's own signature".
 
 ## A config builder, a cache call and an indentation guesser
 
@@ -268,15 +268,15 @@ The harness had its limits. Claude Code's permissions in Ultracite's loop refuse
 
 A length limit can't see why a function is long. JSX markup, a sequence of steps, a dispatcher and a table all look the same to it, and in our sample those were most of what it flagged. It can't see whether the pieces would share state or need a dozen parameters. And it can't see the formatter, which decided whether hundreds of functions in our corpus were over 50 lines.
 
-The implementations disagree. Biome's 50 lines is roughly ESLint's 70, SonarJS skips components, ESLint and Oxlint count a nested function's lines twice, and the line limits move whenever the formatter's width does. Gaming is cheap: removing blank lines and comments, joining lines, or moving code to module scope all lower the count without changing what a reader has to understand. An options object hides parameters from `max-params` without making the signature simpler.
+The implementations disagree. Biome's 50 lines is roughly ESLint's 70, ESLint and Oxlint count a nested function's lines twice, and the line limits move whenever the formatter's width does. Gaming is cheap: removing blank lines and comments, joining lines, or moving code to module scope all lower the count without changing what a reader has to understand. An options object hides parameters from `max-params` without making the signature simpler.
 
 The evidence is thin in places, and some of it is ours. Our history uses commit messages to find fixes, keeps only functions that survived, and shows associations, not causes. Our raters are Claude models, and the reader judgment rests on 24 files. The experiment's filtered handoff made all but one retry about something other than length. And no codebase we measured limited lines or statements, so we saw code written without these limits, not code shaped by them.
 
-What a length limit does well is find the outliers, like Next.js's 3,830-line `build`. A threshold high enough to catch only those leaves most code alone. At 50 lines the limit mostly reports code that reads fine, and asks for a split that helps about one time in six.
+What a length limit does well is find the outliers, like Next.js's 3,830-line `build`. A threshold high enough to catch only those leaves most code alone. At 50 lines the limit mostly reports code that reads fine, and asks for a split that fully helps about one time in five.
 
 ## Limit what's hard to read, not what's long
 
-**Keep a complexity limit, and let it find the long functions that matter.** Nine in ten functions over a cognitive complexity threshold of 20 were also long, and most long functions were under it. A [cognitive complexity](/research/cognitive-complexity) limit asks a better question of the same code.
+**Keep a complexity limit, and let it find the long functions that matter.** More than eight in ten functions over a cognitive complexity threshold of 20 were also long, and most long functions were under it. A [cognitive complexity](/research/cognitive-complexity) limit asks a better question of the same code.
 
 **If you want a size limit, aim it at outliers.** Use a number that flags a few percent of functions, not one in ten: at 100 lines, `max-lines-per-function` flagged 3.8% of our corpus. Exempt tests, where `describe` blocks are long by design, and remember that Biome counts fewer lines than ESLint and Oxlint. The [configuration docs](/docs/configuration#overriding-rules) show how to turn a rule on, set its options and limit it to some files.
 

@@ -1,7 +1,5 @@
 // The type-check overlay for the swallowed-errors topic: type-check a pinned repo with some files'
-// text swapped, and list the diagnostics that are new. Copied from tvi-lib.cjs, which this topic
-// can't load (it reaches length-lib.cjs, which loads SonarJS). swe-lib.cjs's guard throws if
-// anything below resolves that plugin.
+// text swapped, and list the diagnostics that are new. Copied from tvi-lib.cjs.
 "use strict";
 
 const { dirname, join, relative, resolve, sep } = require("node:path");

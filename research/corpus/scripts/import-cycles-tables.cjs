@@ -522,7 +522,6 @@ const main = () => {
         ...usages,
         ...targets,
         "Biome noNamespaceImport",
-        "ESLint sonarjs/no-wildcard-import (incl. `export *`)",
       ],
       REPOS.map((n) => {
         const s = G[n].namespaces;
@@ -534,7 +533,6 @@ const main = () => {
           ...usages.map((u) => s.byUsage[u] ?? 0),
           ...targets.map((t) => s.byTarget[t] ?? 0),
           L?.namespace.biomeNoNamespaceImport,
-          L?.namespace.sonarWildcard,
         ];
       })
     )
@@ -581,7 +579,7 @@ const main = () => {
               (m[c] ?? [])
                 .map((r) =>
                   r.replace(
-                    /^(?:import-x|import|suspicious|performance|style|oxc|react-doctor|unicorn|sonarjs|@typescript-eslint|typescript)\//,
+                    /^(?:import-x|import|suspicious|performance|style|oxc|react-doctor|unicorn|@typescript-eslint|typescript)\//,
                     ""
                   )
                 )
@@ -593,7 +591,7 @@ const main = () => {
     out.push("### Messages and help text", "");
     for (const [k, v] of Object.entries(linters.calibration.messages).filter(
       ([k]) =>
-        /no-cycle|ImportCycles|self-import|barrel|Barrel|wildcard|NamespaceImport|prefer-export-from|ExportedImports/.test(
+        /no-cycle|ImportCycles|self-import|barrel|Barrel|NamespaceImport|prefer-export-from|ExportedImports/.test(
           k
         )
     )) {

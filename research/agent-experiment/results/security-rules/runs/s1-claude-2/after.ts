@@ -30,16 +30,10 @@
  * SOFTWARE.
  */
 
-import { runInNewContext } from 'node:vm'
-
 export function evalValue<T = any>(rawValue: string): T {
-  // Evaluate in a fresh V8 context with a null-prototype global so the
-  // expression cannot reach this realm's globals (process, require, Buffer...)
-  return runInNewContext(
-    `(function () {
-      var console, exports, global, module, process, require
-      return (\n${rawValue}\n)
-    })()`,
-    Object.create(null),
-  )
+  const fn = new Function(`
+    var console, exports, global, module, process, require
+    return (\n${rawValue}\n)
+  `)
+  return fn()
 }

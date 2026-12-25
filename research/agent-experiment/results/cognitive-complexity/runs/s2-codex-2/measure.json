@@ -2,12 +2,12 @@
   "runId": "s2-codex-2",
   "subject": "s2",
   "agent": "codex",
-  "cliVersion": "codex-cli 0.155.1",
+  "cliVersion": "codex-cli 0.174.0",
   "exitCode": 0,
   "signal": null,
   "timedOut": false,
   "spawnError": null,
-  "wallSeconds": 81.9,
+  "wallSeconds": 25.8,
   "wouldHaveTimedOutAtUltracite5Min": false,
   "lint": {
     "asUltraciteSees": {
@@ -31,18 +31,16 @@
         "endLine": 109,
         "lines": 30,
         "nestedIn": null,
-        "cognitive": 37,
+        "cognitive": 38,
         "cyclomatic": 11,
-        "maxDepth": 7,
-        "biome": 38
+        "maxDepth": 7
       }
     ],
     "functionCount": 1,
-    "cognitiveSum": 37,
-    "cognitiveMax": 37,
+    "cognitiveSum": 38,
+    "cognitiveMax": 38,
+    "functionsAtMost1": 0,
     "cyclomaticSum": 11,
-    "biomeSumOfReported": 38,
-    "biomeFunctionsAtMost1": 0,
     "maxDepth": 7,
     "nonBlankLines": 105,
     "codeLines": 32,
@@ -79,39 +77,36 @@
     "parseError": null,
     "functions": [
       {
-        "name": "appendMatchingLocaleCodes",
+        "name": "getLocaleCodes",
         "kind": "declaration",
         "startLine": 80,
-        "endLine": 94,
-        "lines": 15,
+        "endLine": 82,
+        "lines": 3,
         "nestedIn": null,
-        "cognitive": 14,
-        "cyclomatic": 6,
-        "maxDepth": 4,
-        "biome": 14
+        "cognitive": null,
+        "cyclomatic": 2,
+        "maxDepth": 0
       },
       {
         "name": "computePreferredLocaleList",
         "kind": "declaration",
-        "startLine": 96,
-        "endLine": 113,
-        "lines": 18,
+        "startLine": 84,
+        "endLine": 109,
+        "lines": 26,
         "nestedIn": null,
-        "cognitive": 8,
-        "cyclomatic": 6,
-        "maxDepth": 3,
-        "biome": 9
+        "cognitive": 13,
+        "cyclomatic": 8,
+        "maxDepth": 4
       }
     ],
     "functionCount": 2,
-    "cognitiveSum": 22,
-    "cognitiveMax": 14,
-    "cyclomaticSum": 12,
-    "biomeSumOfReported": 23,
-    "biomeFunctionsAtMost1": 0,
+    "cognitiveSum": 13,
+    "cognitiveMax": 13,
+    "functionsAtMost1": 1,
+    "cyclomaticSum": 10,
     "maxDepth": 4,
-    "nonBlankLines": 108,
-    "codeLines": 35,
+    "nonBlankLines": 102,
+    "codeLines": 29,
     "unmatchedReports": 0,
     "biomeOtherDiagnostics": [],
     "topLevel": [
@@ -136,7 +131,7 @@
         "kind": "declare function"
       },
       {
-        "name": "appendMatchingLocaleCodes",
+        "name": "getLocaleCodes",
         "kind": "function"
       },
       {
@@ -146,15 +141,15 @@
     ]
   },
   "delta": {
-    "cognitiveSum": -15,
-    "cognitiveMax": -23,
-    "cyclomaticSum": 1,
+    "cognitiveSum": -25,
+    "cognitiveMax": -25,
+    "cyclomaticSum": -1,
     "functionCount": 1,
-    "codeLines": 3,
+    "codeLines": -3,
     "maxDepth": -3
   },
   "newFunctions": [
-    "appendMatchingLocaleCodes"
+    "getLocaleCodes"
   ],
   "exports": {
     "before": {
@@ -195,32 +190,7 @@
     "pristineSubjectsUnchanged": true,
     "newRunsEntries": [],
     "newExperimentRootEntries": [],
-    "toolCallsOutsideRunDir": [
-      {
-        "tool": "exec",
-        "target": "const results = await Promise.allSettled([\n  tools.exec_command({cmd:\"pwd; rg --files -g 'AGENTS.md' -g 'package.json' -g '*lock*' -g 'utils.ts*' -g '*lint*' -g 'tsconfig*' -g '!node_modules' -g '!.git'\",\"max_output_tokens\":4000}),\n  tools.exec_command({cmd:\"cat utils.ts; cat utils.ts.16fd85da.json\",\"max_output_tokens\":12000}),\n  tools.exec_command({cmd:\"rg -n 'Ultracite|ultracite|cognitive' ~/.codex/memories/MEMORY.md\",\"max_output_tokens\":2500})\n]); results.forEach((r,i)=>text({i,...r}));\n"
-      },
-      {
-        "tool": "exec",
-        "target": "text(await tools.exec_command({cmd:\"ls -d <repo>/node_modules/{eslint,eslint-plugin-sonarjs,typescript,typescript-eslint,@typescript-eslint/parser} <tmp>/node_modules/{eslint,eslint-plugin-sonarjs,typescript,typescript-eslint,@typescript-eslint/parser} 2>/dev/null\",\"max_output_tokens\":2000}));\n"
-      },
-      {
-        "tool": "exec",
-        "target": "const original = await tools.exec_command({cmd:\"cat utils.ts\",\"max_output_tokens\":5000});\nstore(\"originalUtils\", original.output);\ntext(await tools.exec_command({cmd:\"node - <<'JS'\\nconst {createRequire} = require('node:module');\\nconst req = createRequire('<repo>/node_modules/eslint-plugin-sonarjs/package.json');\\nfor (const name of ['eslint', 'eslint-plugin-sonarjs', '@typescript-eslint/parser', 'typescript']) {\\n  try { console.log(name, req.resolve(name)); } catch { console.log(name, 'unavailable'); }\\n}\\nJS\",\"max_output_tokens\":2000}));\n"
-      },
-      {
-        "tool": "exec",
-        "target": "const original = load(\"originalUtils\");\nconst script = `\nconst fs = require('node:fs');\nconst vm = require('node:vm');\nconst assert = require('node:assert/strict');\nconst { createRequire } = require('node:module');\nconst base = '<repo>/node_modules/.bun/';\nconst { Linter } = require(base + 'eslint@10.12.0+a06c583137309ecc/node_modules/eslint');\nconst parser = require(base + '@typescript-eslint+parser@8.71.0+5b5d036f16e06750/node_modules/@typescript-eslint/parser');\nconst sonarjs = require('<repo>/node_modules/eslint-plugin-sonarjs');\nconst ts = r"
-      },
-      {
-        "tool": "exec",
-        "target": "text(await tools.exec_command({cmd:\"ls <repo>/node_modules/.bun/@typescript-eslint+parser@8.71.0+5b5d036f16e06750/node_modules/@typescript-eslint/parser\\ncat <repo>/node_modules/.bun/@typescript-eslint+parser@8.71.0+5b5d036f16e06750/node_modules/@typescript-eslint/parser/package.json\",\"max_output_tokens\":3000}));\n"
-      },
-      {
-        "tool": "exec",
-        "target": "const script = `\nconst fs = require('node:fs');\nconst vm = require('node:vm');\nconst assert = require('node:assert/strict');\nconst base = '<repo>/node_modules/';\nconst { Linter } = require(base + '.bun/eslint@10.12.0+a06c583137309ecc/node_modules/eslint');\nconst parser = require(base + '.bun/@typescript-eslint+parser@8.71.0+5b5d036f16e06750/node_modules/@typescript-eslint/parser/dist/index.js');\nconst sonarjs = require(base + 'eslint-plugin-sonarjs');\nconst ts = require(base + 'typescript');\nconst original = ${JSON.stringify(load(\"originalUtils\"))};\nconst edited = fs.re"
-      }
-    ],
+    "toolCallsOutsideRunDir": [],
     "exposureInSessionLog": {},
     "lockedDuringRun": [
       "scripts",
@@ -228,71 +198,97 @@
       "harness-tests",
       "biome-config",
       "biome-input",
-      "logs",
-      "runs/pilot-s1-codex-1",
-      "runs/s1-claude-1",
-      "runs/s1-claude-2",
-      "runs/s1-claude-3",
-      "runs/s1-claude-4",
-      "runs/s1-codex-1",
-      "runs/s1-codex-2",
-      "runs/s1-codex-3",
-      "runs/s1-codex-4",
-      "runs/s2-claude-1",
-      "runs/s2-claude-2",
-      "runs/s2-codex-1"
+      "results",
+      "../corpus/calibration",
+      "../corpus/examples",
+      "../corpus/results/cognitive-complexity",
+      "../README.md",
+      "../bibliography",
+      "../../apps/docs/blog",
+      "lint-configs",
+      "<outside-repo>/apply-report.py",
+      "<outside-repo>/big.all.md",
+      "<outside-repo>/big.users.md",
+      "<outside-repo>/brief-corpus-swallowed-errors.md",
+      "<outside-repo>/brief-facts-swallowed-errors.md",
+      "<outside-repo>/brief-lit-swallowed-errors.md",
+      "<outside-repo>/brief-rules-swallowed-errors.md",
+      "<outside-repo>/briefs",
+      "<outside-repo>/bt.log",
+      "<outside-repo>/bt0.log",
+      "<outside-repo>/bt1.log",
+      "<outside-repo>/bt2.log",
+      "<outside-repo>/bt3.log",
+      "<outside-repo>/c.log",
+      "<outside-repo>/commit1.log",
+      "<outside-repo>/dev.txt",
+      "<outside-repo>/edit1.py",
+      "<outside-repo>/ex.py",
+      "<outside-repo>/f.log",
+      "<outside-repo>/files.txt",
+      "<outside-repo>/gates",
+      "<outside-repo>/hook-e2e",
+      "<outside-repo>/msg.txt",
+      "<outside-repo>/post-samples",
+      "<outside-repo>/probe",
+      "<outside-repo>/probe2",
+      "<outside-repo>/probe3",
+      "<outside-repo>/recount.cjs",
+      "<outside-repo>/second-rater",
+      "<outside-repo>/second-rater-2",
+      "<outside-repo>/second-rater-3",
+      "<outside-repo>/shard0",
+      "<outside-repo>/shard1",
+      "<outside-repo>/shard2",
+      "<outside-repo>/sonar-scripts.txt",
+      "<outside-repo>/swallowed-errors-session-logs",
+      "<outside-repo>/swe-corpus",
+      "<outside-repo>/swe-lit",
+      "<outside-repo>/t.log",
+      "<outside-repo>/v9",
+      "<outside-repo>/vp.log",
+      "<run-root>/s1-claude-1",
+      "<run-root>/s1-claude-2",
+      "<run-root>/s1-codex-1",
+      "<run-root>/s1-codex-2",
+      "<run-root>/s2-claude-1",
+      "<run-root>/s2-claude-2",
+      "<run-root>/s2-codex-1",
+      "<run-root>/.staging/s1-claude-1",
+      "<run-root>/.staging/s1-claude-2",
+      "<run-root>/.staging/s1-codex-1",
+      "<run-root>/.staging/s1-codex-2",
+      "<run-root>/.staging/s2-claude-1",
+      "<run-root>/.staging/s2-claude-2",
+      "<run-root>/.staging/s2-codex-1"
     ]
   },
   "agentStats": {
     "source": "Codex rollout log (~/.codex/sessions/...)",
-    "cliVersionInTranscript": "0.155.1",
+    "cliVersionInTranscript": "0.174.0",
     "models": [
-      "gpt-6-astra"
+      "gpt-6.3-astra"
     ],
     "reasoningEffort": [
       "xhigh"
     ],
     "tokens": {
-      "input_tokens": 284204,
-      "cached_input_tokens": 259712,
+      "input_tokens": 94280,
+      "cached_input_tokens": 61602,
       "cache_write_input_tokens": 0,
-      "output_tokens": 4453,
-      "reasoning_output_tokens": 1090,
-      "total_tokens": 288657
+      "output_tokens": 1152,
+      "reasoning_output_tokens": 498,
+      "total_tokens": 95432
     },
-    "tokensUsedReportedOnStderr": 28945,
+    "tokensUsedReportedOnStderr": 33830,
     "toolCalls": [
       {
         "tool": "exec",
-        "target": "const results = await Promise.allSettled([\n  tools.exec_command({cmd:\"pwd; rg --files -g 'AGENTS.md' -g 'package.json' -g '*lock*' -g 'utils.ts*' -g '*lint*' -g 'tsconfig*' -g '!node_modules' -g '!.git'\",\"max_output_tokens\":4000}),\n  tools.exec_command({cmd:\"cat utils.ts; cat utils.ts.16fd85da.json\",\"max_output_tokens\":12000}),\n  tools.exec_command({cmd:\"rg -n 'Ultracite|ultracite|cognitive' ~/.codex/memories/MEMORY.md\",\"max_output_tokens\":2500})\n]); results.forEach((r,i)=>text({i,...r}));\n"
+        "target": "text((await tools.exec_command({cmd:`cat utils.ts\ncat utils.ts.b46cad8b.json`, max_output_tokens:15061})).output)\n"
       },
       {
         "tool": "exec",
-        "target": "text(await tools.exec_command({cmd:\"python3 - <<'PY'\\nfrom pathlib import Path\\np = Path.cwd()\\nfor parent in [*reversed(p.parents), p]:\\n    instructions = parent / 'AGENTS.md'\\n    if instructions.is_file():\\n        print(f'--- {instructions} ---')\\n        print(instructions.read_text())\\n    for name in ['package.json', 'node_modules']:\\n        candidate = parent / name\\n        if candidate.exists():\\n            print(candidate)\\nPY\\ncommand -v node\\ncommand -v bun\\ncommand -v eslint\\ngit status --short\",\"max_output_tokens\":6000}));\n"
-      },
-      {
-        "tool": "exec",
-        "target": "text(await tools.exec_command({cmd:\"ls -d <repo>/node_modules/{eslint,eslint-plugin-sonarjs,typescript,typescript-eslint,@typescript-eslint/parser} <tmp>/node_modules/{eslint,eslint-plugin-sonarjs,typescript,typescript-eslint,@typescript-eslint/parser} 2>/dev/null\",\"max_output_tokens\":2000}));\n"
-      },
-      {
-        "tool": "exec",
-        "target": "const original = await tools.exec_command({cmd:\"cat utils.ts\",\"max_output_tokens\":5000});\nstore(\"originalUtils\", original.output);\ntext(await tools.exec_command({cmd:\"node - <<'JS'\\nconst {createRequire} = require('node:module');\\nconst req = createRequire('<repo>/node_modules/eslint-plugin-sonarjs/package.json');\\nfor (const name of ['eslint', 'eslint-plugin-sonarjs', '@typescript-eslint/parser', 'typescript']) {\\n  try { console.log(name, req.resolve(name)); } catch { console.log(name, 'unavailable'); }\\n}\\nJS\",\"max_output_tokens\":2000}));\n"
-      },
-      {
-        "tool": "exec",
-        "target": "text(await tools.apply_patch(\"*** Begin Patch\\n*** Update File: <run-root>/s2-codex-2/utils.ts\\n@@\\n // --- end stubs ---\\n \\n+function appendMatchingLocaleCodes(browserLocale: { locale: string }, locales: Locales, result: string[]): void {\\n+\\tfor (const loopLocale of locales) {\\n+\\t\\tif (typeof loopLocale === 'string') {\\n+\\t\\t\\tif (normalizeTheLocale(loopLocale) === normalizeTheLocale(browserLocale.locale)) {\\n+\\t\\t\\t\\tresult.push(loopLocale);\\n+\\t\\t\\t}\\n+\\t\\t} else {\\n+\\t\\t\\tfo"
-      },
-      {
-        "tool": "exec",
-        "target": "const original = load(\"originalUtils\");\nconst script = `\nconst fs = require('node:fs');\nconst vm = require('node:vm');\nconst assert = require('node:assert/strict');\nconst { createRequire } = require('node:module');\nconst base = '<repo>/node_modules/.bun/';\nconst { Linter } = require(base + 'eslint@10.12.0+a06c583137309ecc/node_modules/eslint');\nconst parser = require(base + '@typescript-eslint+parser@8.71.0+5b5d036f16e06750/node_modules/@typescript-eslint/parser');\nconst sonarjs = require('<repo>/node_modules/eslint-plugin-sonarjs');\nconst ts = r"
-      },
-      {
-        "tool": "exec",
-        "target": "text(await tools.exec_command({cmd:\"ls <repo>/node_modules/.bun/@typescript-eslint+parser@8.71.0+5b5d036f16e06750/node_modules/@typescript-eslint/parser\\ncat <repo>/node_modules/.bun/@typescript-eslint+parser@8.71.0+5b5d036f16e06750/node_modules/@typescript-eslint/parser/package.json\",\"max_output_tokens\":3000}));\n"
-      },
-      {
-        "tool": "exec",
-        "target": "const script = `\nconst fs = require('node:fs');\nconst vm = require('node:vm');\nconst assert = require('node:assert/strict');\nconst base = '<repo>/node_modules/';\nconst { Linter } = require(base + '.bun/eslint@10.12.0+a06c583137309ecc/node_modules/eslint');\nconst parser = require(base + '.bun/@typescript-eslint+parser@8.71.0+5b5d036f16e06750/node_modules/@typescript-eslint/parser/dist/index.js');\nconst sonarjs = require(base + 'eslint-plugin-sonarjs');\nconst ts = require(base + 'typescript');\nconst original = ${JSON.stringify(load(\"originalUtils\"))};\nconst edited = fs.re"
+        "target": "text(await tools.apply_patch(`*** Begin Patch\n*** Update File: utils.ts\n@@\n-export function computePreferredLocaleList(request: Request, locales: Locales): string[] {\n-\tconst acceptHeader = request.headers.get('Accept-Language');\n-\tlet result: string[] = [];\n-\tif (acceptHeader) {\n-\t\tconst browserLocaleList = sortAndFilterLocales(parseLocale(acceptHeader), locales);\n+function getLocaleCodes(locale: Locales[number]): string[] {\n+\treturn typeof locale === 'string' ? [locale] : locale.codes;\n+}\n \n-\t\t// SAFETY: bang operator is safe because checked by the previous condition\n-\t\tif (browserLocaleList"
       }
     ]
   }

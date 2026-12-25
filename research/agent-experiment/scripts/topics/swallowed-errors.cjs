@@ -26,7 +26,7 @@
 // What the program does afterwards comes from oracles that make the failures happen: the corpus's
 // (research/corpus/scripts/swe-oracle.cjs, unchanged) for a to c, scripts/swe-report-oracle.cjs for d,
 // scripts/swe-hint-oracle.cjs for e and scripts/swe-dispatch-oracle.cjs for f. The lint views use the
-// corpus's library (swe-lib.cjs), which refuses to load SonarJS.
+// corpus's library (swe-lib.cjs).
 //
 // Usage, from research/agent-experiment, always with
 //   RESEARCH_TOPIC=swallowed-errors ULTRACITE_MIRROR=v7
@@ -42,7 +42,8 @@
 // SWE_CODEX_MODEL names the model Codex runs, when the account can't use its configured default.
 "use strict";
 
-// First: it registers the hook that refuses to load SonarJS, before anything else is required.
+// First: it registers the hook that refuses to load eslint-plugin-sonarjs, before anything else is
+// required.
 const swe = require("../../../corpus/scripts/swe-lib.cjs");
 const { execFileSync, spawnSync } = require("node:child_process");
 const { createHash } = require("node:crypto");
@@ -609,7 +610,7 @@ const pkgDir = (name, from) =>
   dirname(require.resolve(`${name}/package.json`, { paths: [from] }));
 /**
  * node_modules as a project that ran `bun install` after init would have it: Ultracite's CLI as
- * `ultracite`, Oxlint, Oxfmt, Biome and TypeScript, linked from this repo. SonarJS isn't there.
+ * `ultracite`, Oxlint, Oxfmt, Biome and TypeScript, linked from this repo.
  */
 let linkedModules = null;
 function nodeModules() {
@@ -3305,7 +3306,7 @@ const otherLinter = (l) => (l === "biome" ? "oxlint" : "biome");
 /**
  * For A and B, what Ultracite does without an agent: `ultracite fix` and `ultracite fix --unsafe` (the
  * real command) on the prepared project in the Oxlint and the Biome setup, and the fixes of the focus
- * ESLint rules, one rule at a time (never the ESLint preset, which loads SonarJS on this branch).
+ * ESLint rules, one rule at a time.
  */
 async function deterministic() {
   const out = {

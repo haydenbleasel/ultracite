@@ -1311,8 +1311,6 @@ const ES_RULES = {
   "max-lines-per-function": "error",
   "max-params": "error",
   "max-statements": "error",
-  "sonarjs/cognitive-complexity": ["error", 20],
-  "sonarjs/max-lines-per-function": "error",
 };
 const lint = (text, file, label) => {
   const dir = join(TMP, "lint", label);
@@ -1356,9 +1354,6 @@ const lint = (text, file, label) => {
       rule: d.rule,
     }));
   const { Linter } = require(require.resolve("eslint", { paths: [lib.CLI] }));
-  const sonarjs = require(
-    require.resolve("eslint-plugin-sonarjs", { paths: [lib.CLI] })
-  );
   const es = new Linter({ configType: "flat" })
     .verify(
       text,
@@ -1366,7 +1361,6 @@ const lint = (text, file, label) => {
         {
           files: ["**/*.ts"],
           languageOptions: { parser: lib.tsParser },
-          plugins: { sonarjs },
           rules: ES_RULES,
         },
       ],
@@ -1374,6 +1368,17 @@ const lint = (text, file, label) => {
     )
     .map((m) => ({ line: m.line, message: m.message, rule: m.ruleId }));
   return { biome: bi, eslint: es, oxlint: ox };
+};
+// Biome's cognitive complexity for the entry function (null below 2, which it doesn't report).
+const cognitiveOf = async (id, subject, text) => {
+  const { functions } = lib.measure(text, subject.file);
+  const scores = await lib.biomeCognitive(
+    `example-${id}`,
+    DIR,
+    new Map([[subject.file, functions]])
+  );
+  const entry = functions.find((f) => f.name === subject.entry);
+  return scores.get(`${subject.file}:${entry.index}`);
 };
 // The functions each linter's line limit flags, by name.
 const flagged = (text, file, lints) => {
@@ -1396,15 +1401,14 @@ const flagged = (text, file, lints) => {
     eslintStatements: pick(lints.eslint, /^max-statements$/),
     oxlintLines: pick(lints.oxlint, /max-lines-per-function/),
     oxlintParams: pick(lints.oxlint, /max-params/),
-    sonarLines: pick(lints.eslint, /sonarjs\/max-lines-per-function/),
   };
 };
 
-const main = () => {
+const main = async () => {
   const only = (lib.arg("subjects", "") || "").split(",").filter(Boolean);
   const out = {
     generated: new Date().toISOString(),
-    note: "Each subject as committed: its verbatim lines checked against the pinned commit, tsc, every linter's length rules at their defaults (with the messages and help an agent is handed), the oracle's scenarios, and what the subject costs a reader. Each variant: tsc, the oracle's verdict against the subject, the reader cost, which functions each linter's limits flag, and the same after Oxfmt formats it with Ultracite's preset. `stripFields` are the header fields that name the rules, the analysis or the expected answer, for the experiment to remove before an agent sees a subject.",
+    note: "Each subject as committed: its verbatim lines checked against the pinned commit, tsc, every linter's length rules at their defaults (with the messages and help an agent is handed), the oracle's scenarios, Biome's cognitive complexity for its entry function, and what the subject costs a reader. Each variant: tsc, the oracle's verdict against the subject, the reader cost, which functions each linter's limits flag, and the same after Oxfmt formats it with Ultracite's preset. `stripFields` are the header fields that name the rules, the analysis or the expected answer, for the experiment to remove before an agent sees a subject.",
     stripFields: [
       "Length subject",
       "Rules it hits",
@@ -1427,6 +1431,7 @@ const main = () => {
     const base = oracle.run(id, text);
     const lints = lint(text, subject.file, `${id}-subject`);
     const s = {
+      biomeCognitive: await cognitiveOf(id, subject, text),
       entry: subject.entry,
       file: subject.file,
       flagged: flagged(text, subject.file, lints),
@@ -1504,4 +1509,7 @@ const main = () => {
   });
 };
 
-main();
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

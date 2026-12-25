@@ -442,6 +442,7 @@ if (!isMainThread) {
 
 module.exports = {
   EDGE,
+  POOL,
   classify,
   compare,
   edgeKinds,

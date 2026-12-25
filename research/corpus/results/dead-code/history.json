@@ -1019,11 +1019,6 @@
       ],
       "expectedRules": [
         {
-          "rule": "sonarjs/no-dead-store",
-          "verdict": "likely",
-          "reason": "the initializer `= definition.launch` on L364 is overwritten on every path before it is read (L366 or L373); this flags the initializer, not the real bug"
-        },
-        {
           "rule": "no-useless-assignment (ESLint core)",
           "verdict": "likely",
           "reason": "same dead initializer on L364"
@@ -1063,11 +1058,6 @@
         }
       ],
       "expectedRules": [
-        {
-          "rule": "sonarjs/no-empty-collection",
-          "verdict": "likely",
-          "reason": "the WeakMap declared at L114 is never written, and is read at L245"
-        },
         {
           "rule": "no-unused-vars / noUnusedLocals",
           "verdict": "no",
@@ -1117,11 +1107,6 @@
           "rule": "no-unused-vars (Oxlint/ESLint default args: after-used)",
           "verdict": "no",
           "reason": "a later parameter (`callback`) is used, so after-used skips `text`"
-        },
-        {
-          "rule": "sonarjs/no-unused-function-argument",
-          "verdict": "unverified",
-          "reason": "depends on whether it reports parameters before a used one"
         }
       ],
       "verifiedDiff": true,
@@ -1262,7 +1247,7 @@
         {
           "rule": "none",
           "verdict": "no",
-          "reason": "an awaited call used as a statement; no-unused-expressions allows calls and awaits, and sonarjs/no-ignored-return (type-aware, ESLint only) only knows side-effect-free built-ins"
+          "reason": "an awaited call used as a statement; no-unused-expressions allows calls and awaits, and unicorn/no-unused-builtin-method-return (ESLint only) only covers built-in methods"
         }
       ],
       "alsoInconsistentClone": true,
@@ -1333,7 +1318,7 @@
         {
           "rule": "none",
           "verdict": "no",
-          "reason": "call-expression statements are allowed by no-unused-expressions (all linters); sonarjs/no-ignored-return only covers known built-in methods"
+          "reason": "call-expression statements are allowed by no-unused-expressions (all linters); unicorn/no-unused-builtin-method-return (ESLint only) only covers built-in methods"
         }
       ],
       "verifiedDiff": true,
@@ -1473,7 +1458,7 @@
         {
           "rule": "none",
           "verdict": "no",
-          "reason": "one-line arrow properties in an object map; sonarjs/no-identical-functions needs identical bodies of 3+ statements, and the copies differ"
+          "reason": "one-line arrow properties in an object map, and the copies differ, so a rule that looks for identical code has nothing to pair"
         }
       ],
       "verifiedDiff": true,
@@ -1578,9 +1563,9 @@
       ],
       "expectedRules": [
         {
-          "rule": "sonarjs/no-identical-expressions",
-          "verdict": "unverified, probably no",
-          "reason": "the rule skips `+` (and `*`), where identical operands can be intentional"
+          "rule": "none",
+          "verdict": "no",
+          "reason": "the repeated operand sits on both sides of a +; no-self-compare only looks at comparisons and unicorn/no-duplicate-logical-operands (ESLint) only at logical operators"
         }
       ],
       "verifiedDiff": true,
@@ -1657,11 +1642,6 @@
           "rule": "no-unreachable / noUnreachable / no-constant-condition",
           "verdict": "no",
           "reason": "the condition is a variable, so the block is not syntactically unreachable"
-        },
-        {
-          "rule": "sonarjs/no-gratuitous-expressions",
-          "verdict": "unverified",
-          "reason": "the condition is always false after `= null`; unclear whether the rule tracks literal assignments"
         }
       ],
       "verifiedDiff": true,
@@ -1821,8 +1801,8 @@
   ],
   "notes": [
     "Unused-binding bugs are rare in this history, and that is a finding: all eight repos compile or lint with an unused-variable check (vscode has used noUnusedLocals since 2017; hono, trpc, zod, astro and vite lint with no-unused-vars). The bugs that got through sit in the checks' blind spots: a parameter before a used one (args: after-used, vscode#282685), a variable read in its own loop condition but not after it (vscode#324523), object properties that are never read (astro#17703, vscode#330859, hono#180), a collection that is read but never written (excalidraw#880), and a dead initializer next to the real bug (vscode#247184).",
-    "Lost return values were the most common dead-value bug found (6: astro#12763, vite#5470, vscode#182995, #194278, #156422, #136085), and no enabled rule reports any of them: they are call or await statements, which no-unused-expressions allows, and sonarjs/no-ignored-return only knows side-effect-free built-ins.",
-    "None of the 5 inconsistent clones is a function-level token clone that sonarjs/no-identical-functions or no-duplicated-branches could see: they are sibling object entries (trpc#2943), command registrations (vscode#273452), two option sets for one semantics (vite#22306), an overload family (hono#1721) and operands of one expression (vscode#304452). astro#12763 is also a diverged copy (clientBuild vs ssrBuild).",
+    "Lost return values were the most common dead-value bug found (6: astro#12763, vite#5470, vscode#182995, #194278, #156422, #136085), and no enabled rule reports any of them: they are call or await statements, which no-unused-expressions allows, and unicorn/no-unused-builtin-method-return (ESLint) only covers built-in methods.",
+    "None of the 5 inconsistent clones is a pair of identical functions or identical branches: they are sibling object entries (trpc#2943), command registrations (vscode#273452), two option sets for one semantics (vite#22306), an overload family (hono#1721) and operands of one expression (vscode#304452). astro#12763 is also a diverged copy (clientBuild vs ssrBuild).",
     "Searches not run or cut short: vscode PRs merged in 2026 were collected but their patches were not scanned (REST quota); vscode before 2021 and next.js 2021-H2 (that window's GraphQL query returned nothing) were not scanned.",
     "API use: the bulk patch download exhausted this token's REST core quota (5,000/hour) at about 04:49 UTC on 2026-10-13, with reset at 05:26 UTC; GraphQL was used after that. Other agents on the same token may have seen 403s in that window."
   ]

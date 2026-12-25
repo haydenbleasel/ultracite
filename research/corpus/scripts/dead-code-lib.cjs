@@ -4,12 +4,11 @@
 // an agent).
 //
 // "Dead-code rule" here means a rule about code that has no effect: names declared and never read
-// (variables, imports, parameters, private members, labels, collections), values written and never
-// read (dead stores, useless assignments, unused expression statements, ignored return values),
-// code that can never run (unreachable statements and loops, constant conditions, duplicate
-// conditions), and the `no-useless-*` family. "Duplication rule" means a rule about repeated code:
-// identical functions, branches, expressions and strings, and duplicate imports, keys, cases and
-// members.
+// (variables, imports, parameters, private members, labels), values written and never read (useless
+// assignments, unused expression statements, ignored return values), code that can never run
+// (unreachable statements and loops, constant conditions, duplicate conditions), and the
+// `no-useless-*` family. "Duplication rule" means a rule about repeated code: identical branches and
+// operands, and duplicate imports, keys, cases and members.
 "use strict";
 
 const { execFileSync } = require("node:child_process");
@@ -49,70 +48,47 @@ const EXTERNAL = require("./repos.json")
 // for `import-x/`); Biome rules are `group/ruleName`.
 const CATEGORIES = {
   "unused-names":
-    "a declared name is never read: variables, imports, parameters, private members, labels, collections",
+    "a declared name is never read: variables, imports, parameters, private members, labels",
   "dead-values":
-    "a value is computed or written and never read: dead stores, useless assignments, unused expressions, ignored return values",
+    "a value is computed or written and never read: useless assignments, unused expressions, ignored return values",
   unreachable:
     "code that can never run, or a branch that can never be taken: after return/throw, constant or duplicate conditions",
   useless: "the no-useless-* family: code with no effect that can be removed",
   duplication:
-    "repeated code: identical functions, branches, expressions and strings; duplicate imports, keys, cases and members",
+    "repeated code: identical branches and operands; duplicate imports, keys, cases and members",
 };
 
 const EXPLICIT = {
   // unused names
   "no-unused-vars": "unused-names",
   "typescript/no-unused-vars": "unused-names",
-  "sonarjs/no-unused-vars": "unused-names",
-  "sonarjs/unused-import": "unused-names",
   "unused-imports/no-unused-imports": "unused-names",
   "unused-imports/no-unused-vars": "unused-names",
-  "sonarjs/no-unused-function-argument": "unused-names",
   "no-unused-private-class-members": "unused-names",
   "typescript/no-unused-private-class-members": "unused-names",
   "no-unused-labels": "unused-names",
-  "sonarjs/no-unused-collection": "unused-names",
   "no-unassigned-vars": "unused-names",
   "import/no-unused-modules": "unused-names",
   "react/no-unused-prop-types": "unused-names",
   "react/no-unused-state": "unused-names",
   "react/no-unused-class-component-methods": "unused-names",
   "unicorn/no-unused-properties": "unused-names",
-  "sonarjs/unused-named-groups": "unused-names",
   // dead values
   "no-useless-assignment": "dead-values",
-  "sonarjs/no-dead-store": "dead-values",
   "no-unused-expressions": "dead-values",
   "typescript/no-unused-expressions": "dead-values",
-  "sonarjs/no-ignored-return": "dead-values",
   "unicorn/no-unused-builtin-method-return": "dead-values",
   "unicorn/no-unused-iterator-helper": "dead-values",
-  "sonarjs/no-useless-increment": "dead-values",
-  "sonarjs/no-redundant-assignments": "dead-values",
   "no-self-assign": "dead-values",
-  "sonarjs/no-element-overwrite": "dead-values",
-  "sonarjs/no-empty-collection": "dead-values",
-  "sonarjs/no-use-of-empty-return-value": "dead-values",
-  "sonarjs/no-unthrown-error": "dead-values",
-  "sonarjs/prefer-immediate-return": "dead-values",
   "unicorn/no-useless-compound-assignment": "dead-values",
   // unreachable
   "no-unreachable": "unreachable",
   "no-unreachable-loop": "unreachable",
   "no-constant-condition": "unreachable",
   "no-constant-binary-expression": "unreachable",
-  "sonarjs/no-redundant-jump": "unreachable",
-  "sonarjs/no-gratuitous-expressions": "unreachable",
   "typescript/no-unnecessary-condition": "unreachable",
   "no-fallthrough": null,
   // duplication
-  "sonarjs/no-identical-functions": "duplication",
-  "sonarjs/no-duplicated-branches": "duplication",
-  "sonarjs/no-all-duplicated-branches": "duplication",
-  "sonarjs/no-duplicate-string": "duplication",
-  "sonarjs/no-identical-expressions": "duplication",
-  "sonarjs/no-identical-conditions": "duplication",
-  "sonarjs/no-duplicate-in-composite": "duplication",
   "no-duplicate-imports": "duplication",
   "import/no-duplicates": "duplication",
   "no-dupe-keys": "duplication",
@@ -132,8 +108,7 @@ const EXPLICIT = {
 
 // Test-framework duplication rules (titles, hooks, parameterised cases) are about test files,
 // which the corpus excludes. They're listed in the inventory but not counted as dead code.
-const TEST_ONLY =
-  /^(?:jest|vitest)\/|^sonarjs\/no-duplicate-(?:test-title|parameterized-test-case)$|^sonarjs\/no-empty-test/;
+const TEST_ONLY = /^(?:jest|vitest)\//;
 
 // Oxlint/ESLint names (Oxlint spelling).
 const categoryOf = (rule) => {
@@ -247,11 +222,6 @@ const toolVersions = () => ({
     "@typescript-eslint/typescript-estree",
     dirs.tsParser
   ),
-  "eslint-plugin-sonarjs (ESLint)": versionOf("eslint-plugin-sonarjs", CLI),
-  "eslint-plugin-sonarjs (Oxlint JS plugin)": versionOf(
-    "eslint-plugin-sonarjs",
-    ULTRACITE
-  ),
   "eslint-plugin-unicorn": versionOf("eslint-plugin-unicorn", CLI),
   "eslint-plugin-unused-imports": versionOf(
     "eslint-plugin-unused-imports",
@@ -294,6 +264,9 @@ const oxlintRule = (code) => {
   return `${SCOPE_ALIASES[name] ?? name}/${match[2]}`;
 };
 
+// The js-plugins preset is used for two of its plugins only (research/README.md, "Tools").
+const JS_PLUGINS = ["github", "react-doctor"];
+
 // The root config `ultracite init` writes: extends the presets, and re-declares jsPlugins and
 // settings on the root when js-plugins is selected (oxlint doesn't merge them from extends).
 // `env` is not re-declared, as in init (security-rules REPORT §7).
@@ -304,11 +277,12 @@ const writeOxlintConfig = (presets, dir = OUT_DIR) => {
     JSON.stringify(
       pathToFileURL(join(CLI, "config/oxlint", name, "index.mjs")).href
     );
-  const lines = presets.map((p, i) => `import preset${i} from ${url(p)};`);
+  const lines = presets.map((p, i) =>
+    p === "js-plugins"
+      ? `import { jsPluginSettings, selectJsPlugins } from ${url(p)};\nconst preset${i} = selectJsPlugins(${JSON.stringify(JS_PLUGINS)});`
+      : `import preset${i} from ${url(p)};`
+  );
   const hasJs = presets.includes("js-plugins");
-  if (hasJs) {
-    lines.push(`import { jsPluginSettings } from ${url("js-plugins")};`);
-  }
   lines.push(
     "",
     "// Generated by dead-code-lib.cjs: Ultracite's presets, wired the way `ultracite init` does.",
@@ -706,6 +680,7 @@ module.exports = {
   EXAMPLES_DIR,
   EXTERNAL,
   HERE,
+  JS_PLUGINS,
   OUT_DIR,
   RESULTS_DIR,
   TOPIC,

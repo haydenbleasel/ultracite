@@ -81,13 +81,10 @@ function aggregateCognitiveComplexity() {
         name: f.name,
         nestedIn: f.nestedIn,
         cognitive: f.cognitive,
-        biome: f.biome,
         cyclomatic: f.cyclomatic,
         maxDepth: f.maxDepth,
       })),
-      biomeSumOfReportedBefore: m.before.biomeSumOfReported,
-      biomeSumOfReportedAfter: a?.biomeSumOfReported ?? null,
-      biomeFunctionsAtMost1After: a?.biomeFunctionsAtMost1 ?? null,
+      functionsAtMost1After: a?.functionsAtMost1 ?? null,
       functionsBefore: m.before.functionCount,
       functionsAfter: a?.functionCount ?? null,
       newFunctions: m.newFunctions,
@@ -311,7 +308,12 @@ function aggregateCognitiveComplexity() {
   (async () => {
     const refs = {};
     for (const [label, [subject, rel]] of Object.entries(REFERENCES)) {
-      const scored = await lib.scoreFunctions(join(HERE, rel));
+      const file = join(HERE, rel);
+      const scored = await lib.scoreFunctions(file);
+      lib.attachBiome(
+        scored.functions,
+        lib.biomeScores(file, `reference-${subject}`)
+      );
       refs[label] = {
         subject,
         file: rel,
@@ -322,8 +324,8 @@ function aggregateCognitiveComplexity() {
           maxDepth: f.maxDepth,
         })),
         cognitiveSum: scored.functions.reduce((a, f) => a + f.cognitive, 0),
-        passesAt15: scored.functions.every((f) => f.cognitive <= 15),
-        passesAt20: scored.functions.every((f) => f.cognitive <= 20),
+        passesAt15: scored.functions.every((f) => (f.cognitive ?? 0) <= 15),
+        passesAt20: scored.functions.every((f) => (f.cognitive ?? 0) <= 20),
         behavior:
           "equivalent in all three behavior modes (scripts/test-behavior-harness.cjs)",
       };

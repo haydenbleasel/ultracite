@@ -77,17 +77,18 @@ declare function getAllCodes(locales: Locales): string[];
 declare function normalizeTheLocale(locale: string): string;
 // --- end stubs ---
 
+/** Returns every configured locale code that matches the given browser locale, in config order. */
 function getMatchingCodes(browserLocale: string, locales: Locales): string[] {
-	const result: string[] = [];
-	for (const loopLocale of locales) {
-		const codes = typeof loopLocale === 'string' ? [loopLocale] : loopLocale.codes;
+	const matchingCodes: string[] = [];
+	for (const locale of locales) {
+		const codes = typeof locale === 'string' ? [locale] : locale.codes;
 		for (const code of codes) {
 			if (normalizeTheLocale(code) === normalizeTheLocale(browserLocale)) {
-				result.push(code);
+				matchingCodes.push(code);
 			}
 		}
 	}
-	return result;
+	return matchingCodes;
 }
 
 export function computePreferredLocaleList(request: Request, locales: Locales): string[] {

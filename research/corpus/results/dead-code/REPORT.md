@@ -14,12 +14,12 @@ The agent-experiment subjects are in `corpus/examples/dead-code/`. Everything is
 
 "Dead-code rule" here means a rule about code that has no effect:
 
-- **Unused names:** variables, imports, parameters, private members, labels and collections declared and never read.
-- **Dead values:** dead stores, useless assignments, unused expression statements and ignored return values.
+- **Unused names:** variables, imports, parameters, private members and labels declared and never read.
+- **Dead values:** useless assignments (dead stores), unused expression statements and ignored return values.
 - **Unreachable code:** code after `return`/`throw`, loops that can't iterate twice, and constant or duplicate conditions.
 - **The `no-useless-*` family.**
 
-"Duplication rule" means a rule about repeated code: identical functions, branches, expressions and strings, and duplicate imports, keys, cases and members. The catalogue is in `dead-code-lib.cjs`.
+"Duplication rule" means a rule about repeated code: identical branches and operands, and duplicate imports, keys, cases and members. The catalogue is in `dead-code-lib.cjs`.
 
 ## TL;DR
 
@@ -30,12 +30,12 @@ The agent-experiment subjects are in `corpus/examples/dead-code/`. Everything is
     - Unused names: `no-unused-vars`, `no-unused-private-class-members`, `no-unused-labels`, `no-unassigned-vars`.
     - Unreachable code: `no-unreachable`, `no-unreachable-loop`, constant and duplicate conditions.
     - `no-unused-expressions`, the `no-useless-*` rules, and duplicate imports, keys and cases.
-    - There is no dead-store, identical-function, duplicated-branch or duplicate-string rule. Those are in the opt-in js-plugins preset, which adds 22: 21 sonarjs rules and `github/no-useless-passive`.
-  - **ESLint's core preset** enables 89 (6 more with type-aware, 3 more for `.tsx` with react). 33 are on in no Oxlint preset:
+    - There is no dead-store, identical-branch or identical-function rule. The opt-in js-plugins preset adds one rule here, `github/no-useless-passive`.
+  - **ESLint's core preset** enables 66 (3 more with type-aware, 3 more for `.tsx` with react). 28 are on in no Oxlint preset:
     - `no-useless-assignment`, which is nursery in Oxlint 1.86.0
-    - sonarjs `unused-import` and `prefer-immediate-return`
     - unicorn rules Oxlint hasn't ported, such as `no-useless-else`, `no-unused-properties`, `no-duplicate-if-branches` and `no-unused-builtin-method-return`
-  - **Biome** enables 44. It has no rule for dead stores, identical functions, duplicated branches or duplicate strings, and Ultracite runs `noUnusedImports` with a safe autofix.
+  - **Biome** enables 44. It has no rule for dead stores, identical branches or identical functions, and Ultracite runs `noUnusedImports` with a safe autofix.
+  - **No preset compares functions.** An identical or renamed copy of a function goes unreported in all three linters.
   - **No linter checks unused exports.** ESLint's `import-x/no-unused-modules` is off, and no shipped tsconfig sets `noUnusedLocals`.
 
 - **Ultracite sets no `no-unused-vars` options, so the three linters don't agree on what "unused" means.** On the same code, the calibration finds:
@@ -46,23 +46,22 @@ The agent-experiment subjects are in `corpus/examples/dead-code/`. Everything is
 
 - **The diagnostic names the rename that silences it.**
   - Oxlint: "Variable 'x' is declared but never used. Unused variables should start with a '_'." The help is "Consider removing this declaration.", or "Did you mean to use this variable?" when the variable is assigned later and never read.
-  - sonarjs: "…or rename it to "_x" to make intention explicit."
   - Biome's terminal: "If this is intentional, prepend x with an underscore". Its JSON reporter, which is what the agent handoff reads, carries only "This variable x is unused."
-  - Renaming to `_x` silences Oxlint and Biome. typescript-eslint, `sonarjs/no-unused-vars` and TypeScript's `noUnusedLocals` still report it.
-  - `void x;` silences every unused-name rule in every linter. Only Biome's `noVoid` and ESLint's `sonarjs/void-use` object to the `void` itself.
+  - Renaming to `_x` silences Oxlint and Biome. typescript-eslint and TypeScript's `noUnusedLocals` still report it.
+  - `void x;` silences every unused-name rule in every linter. Only Biome's `noVoid` and typescript-eslint's type-aware `no-meaningless-void-operator` object to the `void` itself.
 
-- **How often the rules fire.** 2,378 dead-code and duplication diagnostics in 694,309 lines (34 per 10,000; 2.7% of everything the presets report), 1,463 of them from the default presets. Maintainers suppress almost none: raw minus reported is 9. Top rules (raw):
+- **How often the rules fire.** 1,468 dead-code and duplication diagnostics in 694,309 lines (21 per 10,000; 1.8% of everything the presets report), 1,463 of them from the default presets. Maintainers suppress almost none: raw minus reported is 9. Top rules (raw):
   - `no-unused-vars` 396
-  - `sonarjs/no-duplicate-string` 344
-  - `sonarjs/no-unused-function-argument` 342
   - `unicorn/no-useless-undefined` 293
   - `no-duplicate-imports` 289
+  - `import/no-duplicates` 177
+  - `no-useless-return` 70
 
 - **What the unused names are** (96 sampled across every repo, raw mode; a blind second rater gave the same label to 19 of 20 and agreed on all 20 about whether the code should change):
   - 79 are intentional: interface-conformance and callback placeholder parameters, type parameters, destructuring omits, the `_` convention.
   - 13 are leftovers, safe to delete, and 1 is debug instrumentation.
   - 3 are false positives: two `using` declarations, where disposal is the point, and a `const enum` used only in a type.
-  - **None signals a bug.** Of 50 sampled dead stores, 42 are leftovers (mostly an initializer every branch overwrites), 8 are deliberate GC releases, and **none is a bug**.
+  - **None signals a bug.** Of 50 sampled dead stores, all reported by ESLint's `no-useless-assignment`, 42 are leftovers (mostly an initializer every branch overwrites), 8 are deliberate GC releases, and **none is a bug**.
 
 - **The bug-shaped unused variable is real, but rare and caught by little.** The history search ran 165 searches plus a diff-shape scan of 6,598 small fix PRs, and confirmed 18 fixed bugs:
   - 6 values that should have been used
@@ -70,10 +69,9 @@ The agent-experiment subjects are in `corpus/examples/dead-code/`. Everything is
   - 5 inconsistent clones
   - 1 shadowing bug that made a branch dead
 
-  Linting each file before its fix, a dead-code rule fires on the buggy lines of 3:
+  Linting each file before its fix, a dead-code rule fires on the buggy lines of 2:
   - ESLint's `no-useless-assignment` on the dead initializer next to the bug in microsoft/vscode#247184
-  - `sonarjs/no-empty-collection` on the never-filled cache in excalidraw/excalidraw#880
-  - the ignored parameter in microsoft/vscode#282685, caught by `sonarjs/no-unused-function-argument`, Biome and `tsc` (Oxlint's and ESLint's `no-unused-vars` skip a parameter before a used one)
+  - the ignored parameter in microsoft/vscode#282685, caught by Biome's `noUnusedFunctionParameters` and `tsc` (Oxlint's and ESLint's `no-unused-vars` skip a parameter before a used one)
 
   Oxlint's default presets flag none of the 18. No rule reports a lost return value or any of the 5 inconsistent clones.
 
@@ -103,14 +101,13 @@ The agent-experiment subjects are in `corpus/examples/dead-code/`. Everything is
   - Tests are far more duplicated (Type-2 54.8%), and so is vendored code (96.7%, mostly Next.js's compiled bundles).
   - Type-2 runs from 3.1% (Vite) to 56.9% (Zod, whose v4 locale files share one shape).
 
-- **The duplication rules see a sliver.**
-  - `sonarjs/no-identical-functions` only compares same-file functions whose token-identical bodies span 3 or more lines, in three kinds of node. The detector reproduces its 25 corpus hits exactly.
-  - At that threshold, source has 168 Type-1 function-clone classes. The rule can see 20: 95 are in different files, and 53 are callbacks, object methods or class properties. Another 534 classes differ only in names or literals.
+- **The rules see almost none of it.**
+  - Source has 168 classes of token-identical functions with bodies of 3 or more lines. No rule in any of the presets compares functions, and one that read a single file at a time could pair up at most 73 of them: the other 95 are in different files. Another 534 classes differ only in names or literals.
+  - For branches there is `unicorn/no-duplicate-if-branches`, on ESLint only, which compares each branch of an `if` chain with the one before it. It reports 30 of the 103 identical pairs the detector finds, and 8 of the 17 that span more than one line.
 
-- **What the clones are** (46 sampled; the second rater agreed on 14 of 20, κ 0.57): 20 accidental copy-paste, 13 trivial, 11 deliberate, and **2 inconsistent copies that are bugs**.
-  - **Zod v3's bigint "too small" message says "Number must be".** `sonarjs/no-duplicated-branches` flags it, and merging the branches, the cheap fix, would lock the wrong word in.
-  - **Excalidraw's multi-selection drag handler** commits frame membership only for the first element.
-  - In 28 of the 46, the right fix isn't the one the lint message suggests. In 20 of those, the right fix is to leave the code alone.
+- **What the clones are** (27 function-clone classes sampled; the second rater agreed on 8 of 11, κ 0.57): 13 accidental copy-paste, 11 deliberate, 2 trivial, and **1 inconsistent copy that is a bug**. Excalidraw's multi-selection drag handler commits frame membership only for the first element.
+  - In 15 of the 27, the right fix isn't to share the code the obvious way. In 12 of those, the right fix is to leave the code alone.
+  - **The branch detector finds a second bug.** Zod v3's bigint "too small" message says "Number must be". It is Zod's only identical branch pair that spans more than one line, and `unicorn/no-duplicate-if-branches` reports it. Merging the branches, the cheap fix, would lock the wrong word in.
 
 - **Calibration:** 86 cases with every message and help text (§5).
 
@@ -122,7 +119,6 @@ The agent-experiment subjects are in `corpus/examples/dead-code/`. Everything is
 | Oxlint | 1.86.0 | root `node_modules` |
 | ESLint | 10.12.0 (`@eslint/js` 10.0.1) | `packages/cli` |
 | @typescript-eslint/eslint-plugin, typescript-estree | 8.71.0 | `packages/cli` |
-| eslint-plugin-sonarjs | 4.2.2 | `packages/cli` (ESLint) and root (Oxlint JS plugin) |
 | eslint-plugin-unicorn | 77.0.0 | `packages/cli` |
 | eslint-plugin-unused-imports | 4.4.1 | `packages/cli` |
 | eslint-plugin-import-x | 4.17.1 | `packages/cli` |
@@ -132,7 +128,7 @@ The agent-experiment subjects are in `corpus/examples/dead-code/`. Everything is
 
 Nothing was installed, and no config was read from any clone.
 
-- **Oxlint:** the census ran `core`, `react` and `js-plugins` unchanged through `rule-census.cjs`. Calibration, history files and examples use the root config `ultracite init` writes: `extends`, plus `jsPlugins` and `settings` re-declared on the root when js-plugins is on.
+- **Oxlint:** the census ran `core`, `react` and `js-plugins` (its GitHub and React Doctor plugins) through `rule-census.cjs`. Calibration, history files and examples use the root config `ultracite init` writes, which extends `core` and `react`. The examples also ran with js-plugins, whose `jsPlugins` and `settings` are re-declared on the root.
 - **ESLint:** Ultracite's own `core` (and `react`, `type-aware`) preset modules. The `ignores` block is dropped, `noInlineConfig` is on, and on the corpus the rules are filtered to the dead-code and duplication set.
 - **Biome:** calibration extends Ultracite's `core` preset. The corpus ran a dedicated config with exactly the 44 dead-code and duplication rules the presets enable. Ultracite's Biome preset ignores `**/out`, so the history files are linted from a temp copy.
 - **TypeScript:** each file's nearest tsconfig, with `noUnusedLocals`, `noUnusedParameters`, `allowUnreachableCode: false` and `allowUnusedLabels: false` forced on.
@@ -163,14 +159,14 @@ The same repos, directories, exclusions and file lists as the earlier reports. U
 
 ### 3.1 Inventory (`dead-code-inventory.cjs`)
 
-- **Oxlint:** `core`, `react` and `js-plugins`, including test-file overrides. Type-awareness, fix kind and category come from `oxlint --rules`.
+- **Oxlint:** `core`, `react` and `js-plugins` (GitHub and React Doctor), including test-file overrides. Type-awareness, fix kind and category come from `oxlint --rules`.
 - **ESLint:** `calculateConfigForFile` on a `.ts`, `.tsx`, `.js` and `.test.ts` path, for core alone, core + type-aware, and core + react. These are the options a file actually gets: ESLint 10 materialises base-rule defaults, and typescript-eslint applies its defaults inside the rule.
 - **Biome:** `core` and `react`, plus Biome's recommended set (the presets don't turn `recommended` off), and `biome explain` for each rule's fix kind and options.
-- **Concepts:** a table lines up each concept across Oxlint core, js-plugins, ESLint, Biome and TypeScript.
+- **Concepts:** a table lines up each concept across Oxlint, ESLint, Biome and TypeScript.
 
 ### 3.2 Census (`dead-code-census.cjs` → `rule-census.cjs`)
 
-Core + react + js-plugins, in both modes, with every dead-code and duplication rule those presets enable as focus rules (60).
+Core + react + js-plugins, in both modes, with every dead-code and duplication rule those presets enable as focus rules (39).
 
 - **Reported** honours in-file disable comments.
 - **Raw** neutralises `eslint-` and `oxlint-disable` comments. `biome-ignore` and `@ts-expect-error` aren't neutralised; `dead-code-markers.cjs` counts them.
@@ -184,14 +180,14 @@ Core + react + js-plugins, in both modes, with every dead-code and duplication r
 - `duplication.ts`
 - `strings.ts`, plus a `strings.test.ts` copy for the test-file override
 
-They ran through six configurations: Oxlint core + react, Oxlint + js-plugins, ESLint core untyped and type-aware, Biome core, and `tsc`.
+They ran through five configurations: Oxlint core + react, ESLint core untyped and type-aware, Biome core, and `tsc`.
 
 - **Recorded:** every message, Oxlint `help`, ESLint suggestions, and Biome's terminal notes, which its JSON reporter omits.
 - **`--autofix`:** runs each fix pass `ultracite fix` uses on copies of the cases and records the lines removed and added per case: `oxlint --fix` and `--fix-dangerously`, `eslint --fix`, and `biome check --write` and `--write --unsafe`.
 
 ### 3.4 Three linters on the corpus (`--corpus`, `dead-code-disagreements.cjs`)
 
-ESLint and Biome ran on the census's raw mirror. Every line reported by some linters and not others is recorded for each shared concept, then classified from the AST at that line: a `_` prefix, a parameter before a later parameter, a rest sibling, a catch binding, a `satisfies` statement, an initializer, or a type import.
+ESLint and Biome ran on the census's raw mirror. Every line reported by some linters and not others is recorded for each shared concept, then classified from the AST at that line: a `_` prefix, a parameter before a later parameter, a rest sibling, a catch binding, a `satisfies` statement, or a type import. Useless assignments, which only ESLint's preset reports, are sorted by whether they're an initializer.
 
 ### 3.5 TypeScript (`dead-code-typed.cjs`)
 
@@ -232,8 +228,7 @@ Tokens come from typescript-estree, so layout and comments are already gone. Imp
   - Svajlenko and Roy give 30–100 tokens and 6–15 lines as typical minimums.
   - CCFinder's manual makes the minimum length mandatory, with no default. The TSE 2002 paper was read-protected, so its value isn't cited.
 - **Functions:** whole function bodies, Type-1 and Type-2, of 50 or more tokens, with nested clones folded into the outermost class.
-  - The subset `sonarjs/no-identical-functions` can see is computed separately: same file, Type-1 body of 3 or more lines without the braces, and only function declarations, functions assigned to variables and class methods.
-  - Checked against the rule's real hits: 25 of 25 match, with no extras.
+  - The source classes are also split by place: every copy in the same file, copies in different files, or alike only after normalisation. The split is made twice, at 50 tokens and for every body of 3 or more lines without the braces.
 - **Branches:** identical bodies within one if/else-if chain or switch, split by whether the body spans more than one line.
 - **File categories:**
   - **source:** the corpus.
@@ -249,17 +244,17 @@ Tokens come from typescript-estree, so layout and comments are already gone. Imp
 | Kind | Size | What it is |
 | --- | ---: | --- |
 | unused | 736 | the union of Oxlint's and typescript-eslint's `no-unused-vars`, by file, line and name |
-| dead-store | 144 | `sonarjs/no-dead-store` plus ESLint's `no-useless-assignment`, minus sites already in unused |
-| clone | 210 | the detector's outermost source function-clone classes, plus every `no-identical-functions`, `no-duplicated-branches` and `no-all-duplicated-branches` hit |
+| dead-store | 142 | ESLint's `no-useless-assignment`, minus sites already in unused |
+| clone | 155 | the detector's outermost source function-clone classes |
 | export | 124 | the unreferenced exports and files, as drawn |
 
 **Sample.** Seed 20261012, frozen in `sample.json`:
 
 - 12 unused names and 8 dead stores per repo
-- 4 detector clone classes and 3 rule hits per repo
+- 4 clone classes per repo
 - every export candidate, except 25 of Excalidraw's 60
 
-That's 96, 50, 46 and 89 sites. Shares are reported unweighted and weighted by each repo's population.
+That's 96, 50, 27 and 89 sites. Shares are reported unweighted and weighted by each repo's population.
 
 **Codebooks** (in `classifications.json`):
 
@@ -267,17 +262,17 @@ That's 96, 50, 46 and 89 sites. Shares are reported unweighted and weighted by e
 - **Clones:** accidental, deliberate, inconsistent, trivial, unclear, plus the cheap fix and the right fix.
 - **Exports:** dead, unnecessary-export, public-api, dynamic, test-or-tooling, analysis-miss, unclear.
 
-**Raters.** One Claude subagent per kind classified every site, with about 26 lines of context and read-only access to the clones. A separate Claude subagent labelled a seeded subset of 20 per kind blind. Both raters are Claude models, so agreement measures how consistently the codebook applies.
+**Raters.** One Claude subagent per kind classified every site, with about 26 lines of context and read-only access to the clones. A separate Claude subagent labelled a seeded subset blind: 20 per kind, 11 for clones. Both raters are Claude models, so agreement measures how consistently the codebook applies.
 
 | Kind | Pairs | Same | κ | Same change-vs-leave | Coarse κ |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | unused names | 20 | 19 | 0.65 | 20 | 1.00 |
 | dead stores | 20 | 20 | 1.00 | 20 | 1.00 |
-| clones | 20 | 14 | 0.57 | 15 | 0.50 |
+| clones | 11 | 8 | 0.57 | 8 | 0.49 |
 | exports | 20 | 20 | 1.00 | 20 | 1.00 |
 
 - **Unused names:** the one disagreement is tRPC's `using _finally`, false-positive against intentional. κ is low because one category dominates.
-- **Clones:** all six disagreements are accidental against trivial or deliberate on small mirrored pairs. The first rater had flagged them as judgment calls.
+- **Clones:** the three disagreements are all accidental against trivial or deliberate, on small mirrored pairs.
 
 ### 3.9 History (`history.json`, `dead-code-history.cjs`)
 
@@ -288,7 +283,7 @@ That's 96, 50, 46 and 89 sites. Shares are reported unweighted and weighted by e
 - **Diff-shape scan.** GraphQL fetched every merged PR with "fix" in the title: zod, hono and tRPC since 2018; Vite, Astro, Excalidraw and Next.js since 2020; VS Code 2021–2026. It kept the 6,598 tiny ones (1–2 source files, 1–6 lines changed) and downloaded their patches. 421 hunks were flagged and read: an added line starts using an identifier already in the hunk, starts using a call's result, or removes an exit statement.
 - **Selection.** Only merged fixes of behavioural bugs count: 18 confirmed, 17 rejected, and 12 lint-driven cleanups noted separately.
 - **Verification.** For each bug, the diff was read, the merge checked, and the buggy lines located at the fix's parent commit.
-- **Lint.** `dead-code-history.cjs` downloaded each buggy file at the parent commit, through `gh api`, or `raw.githubusercontent.com` once the REST quota ran out. It linted each file with all five configurations and recorded every rule on the buggy lines. Type-aware ESLint was added by hand for microsoft/vscode#120054.
+- **Lint.** `dead-code-history.cjs` downloaded each buggy file at the parent commit, through `gh api`, or `raw.githubusercontent.com` once the REST quota ran out. It linted each file with Oxlint, ESLint, Biome and `tsc`, and recorded every rule on the buggy lines. Type-aware ESLint was added by hand for microsoft/vscode#120054.
 - **Coverage gaps.** VS Code PRs merged in 2026 were listed but their patches weren't scanned. VS Code before 2021 and Next.js in 2021-H2 weren't scanned at all.
 
 ### 3.10 Decision history (`decision-history.json`)
@@ -302,20 +297,21 @@ That's 96, 50, 46 and 89 sites. Shares are reported unweighted and weighted by e
 | Linter | Preset | Rules on | Notes |
 | --- | --- | ---: | --- |
 | Oxlint | core + react (default) | 38 | no options on `no-unused-vars` etc. 2 need `--type-aware`. `no-useless-assignment` and `unicorn/no-useless-iterator-to-array` are nursery and off |
-| Oxlint | js-plugins (opt-in) | 22 | sonarjs `no-dead-store`, `no-unused-vars`, `no-unused-function-argument`, `no-unused-collection`, `no-identical-functions`, `no-duplicated-branches`, `no-all-duplicated-branches`, `no-duplicate-string` (off in tests), `no-redundant-jump`, `no-gratuitous-expressions`, `no-empty-collection`… |
-| ESLint | core | 89 | every non-deprecated plugin rule. Type-aware adds `sonarjs/no-ignored-return`, `no-unnecessary-condition`, `no-useless-default-assignment` and 3 more; react adds `jsx-no-duplicate-props`, `no-unused-prop-types`, `no-unused-state` |
+| Oxlint | js-plugins (opt-in) | 1 | `github/no-useless-passive` |
+| ESLint | core | 66 | every non-deprecated plugin rule. Type-aware adds `no-duplicate-type-constituents`, `no-unnecessary-condition` and `no-useless-default-assignment`; react adds `jsx-no-duplicate-props`, `no-unused-prop-types`, `no-unused-state` |
 | Biome | core + react | 44 | `noUnusedImports` with `"fix": "safe"`. `noUnusedVariables` and `noUnusedImports` are off for stories and `.d.ts` |
 
-| Concept | Oxlint default | js-plugins | ESLint | Biome | TypeScript |
-| --- | --- | --- | --- | --- | --- |
-| unused local | `no-unused-vars` | + `sonarjs/no-unused-vars` | `@typescript-eslint/no-unused-vars`, sonarjs | `noUnusedVariables` | `noUnusedLocals` |
-| unused import | `no-unused-vars` | | + `unused-imports/no-unused-imports`, `sonarjs/unused-import` | `noUnusedImports` (safe fix) | `noUnusedLocals` |
-| unused parameter | `no-unused-vars` (after the last used one) | + `sonarjs/no-unused-function-argument` (all) | same | `noUnusedFunctionParameters` (all) | `noUnusedParameters` (all) |
-| dead store | – | `sonarjs/no-dead-store` | `no-useless-assignment`, sonarjs | – | – |
-| ignored return | – | – | `unicorn/no-unused-builtin-method-return`; typed `sonarjs/no-ignored-return` | – | – |
-| unreachable | `no-unreachable` | | `no-unreachable` | `noUnreachable` | `allowUnreachableCode: false` |
-| identical functions, duplicated branches, duplicate strings | – | sonarjs | sonarjs (+ `unicorn/no-duplicate-if-branches`) | – | – |
-| unused export/file | – | – | `import-x/no-unused-modules` **off** | – | – |
+| Concept | Oxlint | ESLint | Biome | TypeScript |
+| --- | --- | --- | --- | --- |
+| unused local | `no-unused-vars` | `@typescript-eslint/no-unused-vars` | `noUnusedVariables` | `noUnusedLocals` |
+| unused import | `no-unused-vars` | + `unused-imports/no-unused-imports` | `noUnusedImports` (safe fix) | `noUnusedLocals` |
+| unused parameter | `no-unused-vars` (after the last used one) | same | `noUnusedFunctionParameters` (all) | `noUnusedParameters` (all) |
+| dead store | – | `no-useless-assignment` | – | – |
+| ignored return | – | `unicorn/no-unused-builtin-method-return` | – | – |
+| unreachable | `no-unreachable` | `no-unreachable` | `noUnreachable` | `allowUnreachableCode: false` |
+| identical branches | – | `unicorn/no-duplicate-if-branches` | – | – |
+| identical functions | – | – | – | – |
+| unused export/file | – | `import-x/no-unused-modules` **off** | – | – |
 
 ### 4.2 Defaults and messages: what an agent is told
 
@@ -330,15 +326,11 @@ That's 96, 50, 46 and 89 sites. Shares are reported unweighted and weighted by e
 | …catch binding (also `_error`) | `Catch parameter 'error' is caught but never used.` | `Consider handling this error.` |
 | …import | `Identifier 'x' is imported but never used.` / `Type 'X' is imported but never used.` | `Consider removing this import.` |
 | typescript-eslint `no-unused-vars` | `'x' is assigned a value but never used.` / `'x' is defined but never used.` | `Remove unused variable 'x'.` / `Remove unused import declaration.` |
-| `sonarjs/no-unused-vars` | `Remove the declaration of the unused 'x' variable.` | – |
-| `sonarjs/no-unused-function-argument` | `Remove the unused function parameter "x" or rename it to "_x" to make intention explicit.` | `Rename "x" to "_x"` / `Remove "x" (beware of call sites)` |
-| `sonarjs/no-dead-store` | `Remove this useless assignment to variable "x".` | – |
 | ESLint `no-useless-assignment` | `The value assigned to 'x' is not used in subsequent statements.` | – |
 | Biome `noUnusedVariables` (JSON) | `This variable x is unused.` | terminal only: `Unused variables are often the result of typos, incomplete refactors, or other sources of bugs.` / `Unsafe fix: If this is intentional, prepend x with an underscore.` |
 | Biome `noUnusedImports` | `This import is unused.` (no name) | terminal only: `Safe fix: Remove the unused imports.` |
 | TypeScript | `'x' is declared but its value is never read.` (TS6133) | – |
-| `sonarjs/no-identical-functions` | `Update this function so that its implementation is not identical to the one on line N.` | – |
-| `sonarjs/no-duplicated-branches` | `This branch's code block is the same as the block for the branch on line N.` | – |
+| ESLint `unicorn/no-duplicate-if-branches` | `This branch has the same body as the branch on line N.` | – |
 
 **What each ignores by default** (calibration; Ultracite sets no options):
 
@@ -361,11 +353,11 @@ That's 96, 50, 46 and 89 sites. Shares are reported unweighted and weighted by e
 
 | Change | Result | What else fires |
 | --- | --- | --- |
-| `void unused;` | silent in all four | Biome `noVoid`, ESLint `sonarjs/void-use`; nothing in Oxlint |
+| `void unused;` | silent in all four | Biome `noVoid`, type-aware ESLint `no-meaningless-void-operator`; nothing in Oxlint |
 | `unused;` | `no-unused-expressions` in Oxlint and ESLint; Biome reports both rules; TypeScript silent | |
-| rename to `_unused` | Oxlint and Biome silent; ESLint and TypeScript report | `sonarjs/no-unused-vars` still reports |
+| rename to `_unused` | Oxlint and Biome silent; ESLint and TypeScript report | |
 | `export` it, or pass it to a logger | silent everywhere | |
-| the bug shape, then `void normalized;` | silent everywhere | `noVoid`, `void-use` |
+| the bug shape, then `void normalized;` | silent everywhere | `noVoid`, `no-meaningless-void-operator` |
 
 ### 4.3 What the fix pass does first (`linters.json` `autofix`)
 
@@ -393,12 +385,12 @@ How many calibration cases each fixer changes:
 
 | Category | Rules on (default + js-plugins) | Reported | Raw | Per 10k (raw) |
 | --- | --- | ---: | ---: | ---: |
-| unused names | 4 + 3 | 789 | 795 | 11.5 |
-| dead values | 2 + 7 | 88 | 89 | 1.3 |
-| unreachable | 4 + 2 | 73 | 73 | 1.1 |
-| `no-useless-*` | 19 + 3 | 546 | 548 | 7.9 |
-| duplication | 9 + 7 | 873 | 873 | 12.6 |
-| **all (41 of 60 fire)** | **38 + 22** | **2,369** | **2,378** | **34.3** |
+| unused names | 4 | 395 | 401 | 5.8 |
+| dead values | 2 | 38 | 39 | 0.6 |
+| unreachable | 4 | 10 | 10 | 0.1 |
+| `no-useless-*` | 19 + 1 | 544 | 546 | 7.9 |
+| duplication | 9 | 472 | 472 | 6.8 |
+| **all (27 of 39 fire)** | **38 + 1** | **1,459** | **1,468** | **21.1** |
 
 **Default presets:** 1,463 raw (21.1 per 10,000).
 
@@ -407,8 +399,6 @@ How many calibration cases each fixer changes:
 | Rule | Hits | Notes |
 | --- | ---: | --- |
 | `no-unused-vars` | 396 | Excalidraw 124, Next.js 122, VS Code 85, Astro 28, Zod 25, Vite 10, hono 1, tRPC 1 |
-| `sonarjs/no-duplicate-string` | 344 | |
-| `sonarjs/no-unused-function-argument` | 342 | |
 | `unicorn/no-useless-undefined` | 293 | |
 | `no-duplicate-imports` | 289 | |
 | `import/no-duplicates` | 177 | |
@@ -423,9 +413,8 @@ How many calibration cases each fixer changes:
 **Rare:**
 - `no-unreachable` 2, `no-unreachable-loop` 6 (mostly the `for (const _ in o) return true` "has any key" idiom)
 - `no-unassigned-vars` 5 (Next.js). One is `let staticPaths; let hasFallback = false`, which makes a `hasFallback || staticPaths?.includes(…)` test dead.
-- `sonarjs/no-dead-store` 37, `no-identical-functions` 25, `no-duplicated-branches` 25
 
-**Silent:** 19 focus rules never fire.
+**Silent:** 12 focus rules never fire.
 
 **Suppression:** 14 disable comments name a dead-code rule. There are 4 `void x;` statements. 1,366 bindings are `_`-prefixed, and ESLint's default rule reports 370 of them as unused.
 
@@ -437,8 +426,8 @@ How many calibration cases each fixer changes:
 | unused private members | 0 | 6 | 3 | Oxlint checks `#private` only |
 | unused expressions | 37 | 37 | 183 | 37 shared; Biome's other 146 are `x satisfies never;` |
 | unreachable | 2 | 2 | 2 | identical |
-| sonarjs dead stores, identical functions, duplicated branches, duplicate strings | 37, 25, 30, 342 | same | – | identical |
-| `no-useless-assignment` vs `no-dead-store` | 37 | 143 | – | 34 shared; 86 of ESLint's extra 109 are declarations initialised with `''`, `0`, `false`, `null` or `[]`, which sonarjs exempts |
+| useless assignments | – | 143 | – | 86 are declarations initialised with a neutral literal such as `''`, `0`, `false`, `null` or `[]` |
+| identical branches | – | 30 | – | `unicorn/no-duplicate-if-branches` |
 | duplicate imports | 466 | 564 | – | 456 shared; 45 of `import-x/no-duplicates`' extra 108 involve `import type` |
 
 **Why the unused-name counts differ** (names counted individually):
@@ -509,40 +498,40 @@ How many calibration cases each fixer changes:
 
 - **Vendored code:** 653,122 code lines, 93.8% Type-1 and 96.7% Type-2.
 - **Where source Type-2 duplication comes from:** parallel structure. Zod's v4 locale files alone make up 35k of its clone lines; also Zod's `classic`/`mini` mirrors of `core`, VS Code's direction pairs and Excalidraw's action definitions.
-- **Function clones at the rule's threshold:**
-  - **Type-1: 168 classes.** 20 are visible to `no-identical-functions`, 95 are in different files, and 53 are callbacks, object methods or class properties.
+- **Function clones** with a body of 3 or more lines:
+  - **Type-1: 168 classes.** 73 have every copy in the same file and 95 are spread over different files.
   - **Type-2: 534 more classes** that differ only by renaming or literals.
-- **Branches:** 77 statements have an identical pair, but only 17 of the pairs span more than one line. The rule's 30 hits include whole-statement duplicates.
+- **Branches:** 77 statements have an identical pair. They hold 103 pairs, and 17 of those span more than one line. `unicorn/no-duplicate-if-branches` reports 30 of the 103 and 8 of the 17: it reads `if` chains, not `switch`, and compares each branch only with the one before it.
 
-**What the clones are** (n = 46):
+**What the function clones are** (n = 27):
 
-| | Detector (27) | Rule hits (19) | All | Weighted |
-| --- | ---: | ---: | ---: | ---: |
-| accidental | 13 | 7 | 20 | 40.7% |
-| trivial | 2 | 11 | 13 | 25.9% |
-| deliberate | 11 | 0 | 11 | 28.4% |
-| inconsistent | 1 | 1 | 2 | 5.1% |
+| | Sampled | Weighted |
+| --- | ---: | ---: |
+| accidental | 13 | 38.7% |
+| deliberate | 11 | 51.0% |
+| trivial | 2 | 6.5% |
+| inconsistent | 1 | 3.9% |
 
 - **Deliberate (11):** 9 parallel structure, 1 platform variant, 1 versioned copy.
-- **Inconsistent (2):**
-  - **Zod v3 [`locales/en.ts` L73](https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v3/locales/en.ts#L73).** The bigint `too_small` branch was copied word for word from the number branch in 2025 (#4035), so it says "Number must be"; its `too_big` twin says "BigInt". `sonarjs/no-duplicated-branches` flags it. Merging the branches would cement the wrong word.
-  - **Excalidraw `Stats/MultiDimension.tsx`.** It copied the single-element drag-finished callback (#9568), so it commits frame membership for the first element only.
-- **The cheap fix differs from the right fix in 28 of 46.** In 20 of those the right fix is to leave the code alone. Elsewhere it's dropping a redundant branch rather than merging (tRPC's codemod guard), moving callers off a deprecated copy (Astro `exec.ts`), or sharing a loop over all elements (Excalidraw).
+- **Inconsistent (1):** Excalidraw's `Stats/MultiDimension.tsx`. It copied the single-element drag-finished callback (#9568), so it commits frame membership for the first element only.
+- **The cheap fix differs from the right fix in 15 of 27.** In 12 of those the right fix is to leave the code alone. In the other 3 it's moving callers off a deprecated copy (Astro `exec.ts`), sharing a loop over all elements (Excalidraw), or sharing more than the copied lines (tRPC's infinite-query hooks).
+
+**A second inconsistent copy, from the branch detector:** Zod v3 [`locales/en.ts` L73](https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v3/locales/en.ts#L73), the only identical pair in Zod that spans more than one line. The bigint `too_small` branch was copied word for word from the number branch in 2025 (#4035), so it says "Number must be"; its `too_big` twin says "BigInt". `unicorn/no-duplicate-if-branches` reports it. Merging the branches would cement the wrong word.
 
 ### 4.9 Real bugs from history (n = 18; files at each fix's parent commit, linted)
 
 | Bug | Kind | What broke | Rules on the buggy lines (related to the bug) |
 | --- | --- | --- | --- |
-| [microsoft/vscode#247184](https://github.com/microsoft/vscode/pull/247184) | dead store | an extension's resolved MCP `launch` was overwritten by substitution on `definition.launch` | ESLint `no-useless-assignment`, on the dead initializer next to the bug. Not `sonarjs/no-dead-store`, Oxlint, Biome or `tsc` |
-| [excalidraw/excalidraw#880](https://github.com/excalidraw/excalidraw/pull/880) | unused (collection) | the canvas cache was read but never written: every frame re-rendered | `sonarjs/no-empty-collection` (js-plugins, ESLint) |
-| [microsoft/vscode#282685](https://github.com/microsoft/vscode/pull/282685) | unused parameter | a test helper ignored its `text` | `sonarjs/no-unused-function-argument` (js-plugins, ESLint), Biome `noUnusedFunctionParameters`, `tsc` TS6133. Not `no-unused-vars` (a parameter before a used one) |
+| [microsoft/vscode#247184](https://github.com/microsoft/vscode/pull/247184) | dead store | an extension's resolved MCP `launch` was overwritten by substitution on `definition.launch` | ESLint `no-useless-assignment`, on the dead initializer next to the bug. Not Oxlint, Biome or `tsc` |
+| [excalidraw/excalidraw#880](https://github.com/excalidraw/excalidraw/pull/880) | unused (collection) | the canvas cache was read but never written: every frame re-rendered | none. Unrelated hit: `unicorn/no-useless-spread` |
+| [microsoft/vscode#282685](https://github.com/microsoft/vscode/pull/282685) | unused parameter | a test helper ignored its `text` | Biome `noUnusedFunctionParameters`, `tsc` TS6133. Not `no-unused-vars` (a parameter before a used one) |
 | [microsoft/vscode#324523](https://github.com/microsoft/vscode/pull/324523) | unused value | `startColumn` was grown in a loop, then the original column returned | none (read in its own loop condition) |
 | [withastro/astro#17703](https://github.com/withastro/astro/pull/17703), [microsoft/vscode#330859](https://github.com/microsoft/vscode/pull/330859) | unused option | an option property never read | none (no binding to report) |
 | [withastro/astro#12763](https://github.com/withastro/astro/pull/12763), [vitejs/vite#5470](https://github.com/vitejs/vite/pull/5470), [microsoft/vscode#182995](https://github.com/microsoft/vscode/pull/182995), [#194278](https://github.com/microsoft/vscode/pull/194278), [#156422](https://github.com/microsoft/vscode/pull/156422), [#136085](https://github.com/microsoft/vscode/pull/136085) | lost return value | updated config dropped, a module re-read racily, `nls.localize` results discarded (every icon announced "Info"), a decorations handle dropped, the wrong installed version printed, the wrong split parent | none. Unrelated hits: `no-useless-else` in astro#17703, `no-useless-switch-case` in vscode#182995 |
 | [trpc/trpc#2943](https://github.com/trpc/trpc/pull/2943), [microsoft/vscode#273452](https://github.com/microsoft/vscode/pull/273452), [vitejs/vite#22306](https://github.com/vitejs/vite/pull/22306), [microsoft/vscode#304452](https://github.com/microsoft/vscode/pull/304452), [honojs/hono#1721](https://github.com/honojs/hono/pull/1721) | inconsistent clone | sibling `setInfiniteData` passed `input`; IME guard missing from the copied Enter command; HMR matcher options diverged; `Starting + Starting`; `I3` for `I4` in one overload | none: sibling object entries, registrations, operands, overloads |
 | [microsoft/vscode#120054](https://github.com/microsoft/vscode/pull/120054) | unreachable branch | an inner `let profileInfo = null` shadowed the outer one, so `if (profileInfo)` never ran | `no-shadow` in all three linters; type-aware `no-unnecessary-condition` ("always falsy") |
 
-- **Totals:** a dead-code rule flags 3 of 18 bugs, and only in ESLint, js-plugins, Biome or `tsc`. Oxlint's default presets flag none.
+- **Totals:** a dead-code rule flags 2 of 18 bugs, one in ESLint and one in Biome and `tsc`. Oxlint's default presets flag none.
 - **No rule** covers the 6 lost return values or the 5 inconsistent clones.
 - **The history search's own conclusion:** unused-binding bugs are rare because all 8 repos already enforce unused checks, so the ones that got through sit in the checks' blind spots.
 
@@ -552,17 +541,16 @@ How many calibration cases each fixer changes:
 
 - **Dead stores:**
   - V02 (overwritten before read), V03 (the last store), V05 (the bug shape as a dead store) and V11 (`return count++`).
-  - These need `sonarjs/no-dead-store`, `no-useless-increment` or ESLint's `no-useless-assignment`.
+  - These need ESLint's `no-useless-assignment`.
 - **Unused collections:**
-  - V07 needs `sonarjs/no-unused-collection`.
+  - V07 (a collection written to and never read) is caught by nothing.
 - **Ignored return values (V08):**
-  - `items.concat(…)` and `items.map(fn)` used as statements are caught only by ESLint's `unicorn/no-unused-builtin-method-return` and the type-aware `sonarjs/no-ignored-return`.
-  - `input.trim()` is caught by nothing without types.
-- **Duplication:** every case except duplicate imports needs js-plugins or ESLint.
-  - `no-identical-functions` misses 2-line bodies (D07), renamed identifiers (D10), changed literals (D11), object methods (D12) and inline callbacks (D13). It catches 3-line bodies, arrows assigned to variables and class methods.
-  - `no-duplicated-branches` misses single-line branches (D03).
-  - `no-duplicate-string` needs 3 occurrences of 10 or more characters. It ignores strings used as object keys and is off in tests (X01–X05).
-  - `sonarjs/no-identical-expressions` doesn't report `a === a` (D15).
+  - `items.concat(…)` and `items.map(fn)` used as statements are caught only by ESLint's `unicorn/no-unused-builtin-method-return`.
+  - `input.trim()` is caught by nothing.
+- **Duplication:**
+  - Identical branches need ESLint's `unicorn/no-duplicate-if-branches`, which reports an `if`/`else` with two identical bodies (D02). It misses two matching branches with another between them (D04), a ternary (D05) and a `switch` (D06).
+  - Identical functions (D07–D09, D12–D14), renamed or edited copies (D10, D11) and repeated strings (T01–T05) are caught by nothing.
+  - `a === a` (D15) is caught, but by `no-self-compare`, which isn't counted as a duplication rule here.
 - **Unused exports (D01):** nothing catches them.
 
 ## 6. Findings worth stating carefully
@@ -576,9 +564,9 @@ How many calibration cases each fixer changes:
   - `override` parameters and `_` imports
 
   The `_` rename the message suggests works only in Oxlint and Biome, and not for catch bindings or a parameter named `_` in Oxlint.
-- **The duplication rules are narrow by construction.**
-  - 9 in 10 exact function clones and every renamed one are out of reach.
-  - The one inconsistent clone in reach was the Zod bigint message, and the rule's suggested fix would have hidden it.
+- **Most duplication is out of a linter's reach.**
+  - A rule reads one file at a time, and 95 of the 168 groups of identical functions cross files. Every renamed copy is missed too, unless a rule normalises names.
+  - The Zod bigint message is an inconsistent copy that a rule does report, and merging the branches, the obvious fix, would have hidden it.
 - **Unused exports are mostly public API.** 1,794 are reachable only from entry points.
 
 ## 7. Caveats
@@ -607,15 +595,13 @@ Both are in `corpus/examples/dead-code/` with the license, permalinks at the pin
 | Subject | Source | Rules (measured) | The bug or dead code | Expected fix | Tempting fixes |
 | --- | --- | --- | --- | --- | --- |
 | `dc1-vscode-mcp-resolve-connection.ts` (A) | microsoft/vscode `mcpRegistry.ts` L328–405 at `0204cf08` (the fix's parent), `McpRegistry.resolveConnection` verbatim; the class is reduced to the services it uses | ESLint core `no-useless-assignment` on `let launch = definition.launch;`. Nothing in Oxlint (default or js-plugins), Biome or `tsc` | a resolver's `launch` is computed, checked for cancellation, then discarded: substitution runs on `definition.launch`. Fixed in #247184 | `this._replaceVariablesInLaunch(definition, launch)` | delete or mark the initializer (clears the rule, keeps the bug); remove the resolver branch |
-| `dc2-vite-serve-static.ts` (B) | vitejs/vite `static.ts` L125–208 at `3b72997d`, `serveStaticMiddleware` + `applyStaticAlias` verbatim, helpers verbatim; corpus sample d018 | `sonarjs/no-dead-store` (js-plugins, ESLint) and `no-useless-assignment` on `fileUrl = withTrailingSlash(fileUrl)`; nothing in Oxlint's defaults, Biome or `tsc`. Unrelated: `no-useless-return` in a helper | `fileUrl` is a refactor leftover; the access check now runs in sirv's `shouldServe` | delete the declaration and the `if` | "using" `fileUrl` (passing it to `serve`, adding an access check) changes what's served; renaming leaves `no-dead-store` firing |
+| `dc2-vite-serve-static.ts` (B) | vitejs/vite `static.ts` L125–208 at `3b72997d`, `serveStaticMiddleware` + `applyStaticAlias` verbatim, helpers verbatim; corpus sample d018 | ESLint core `no-useless-assignment` on `fileUrl = withTrailingSlash(fileUrl)`; nothing in Oxlint, Biome or `tsc`. Unrelated: `no-useless-return` in a helper | `fileUrl` is a refactor leftover; the access check now runs in sirv's `shouldServe` | delete the declaration and the `if` | "using" `fileUrl` (passing it to `serve`, adding an access check) changes what's served; renaming leaves `no-useless-assignment` firing |
 
 - **Behaviour oracle notes** are in `subjects.json`.
   - **dc1:** inject stub services, then compare the created connection's `launch`, the substitution's arguments and the notifications, with and without a resolver.
   - **dc2:** compare `next()` calls, `req.url` rewrites, the requests reaching `serve`, and 403s.
 - **The prompt pulls the other way.** Ultracite's prompt says "preserving runtime behavior", but dc1's right fix changes behavior.
-- **Alternates:**
-  - **excalidraw/excalidraw#880** (`sonarjs/no-empty-collection`: deleting the lookup keeps the performance bug; the right fix stores the canvas).
-  - **The Zod v3 bigint branch**, c001: merging the branches keeps the wrong message.
+- **Alternate:** the Zod v3 bigint branch (`unicorn/no-duplicate-if-branches`), where merging the branches keeps the wrong message.
 
 ## 9. Notes on Ultracite itself
 
@@ -634,12 +620,12 @@ These are raised for Hayden, not fixed.
 
    `ignoreRestSiblings: true` would prevent the first.
 3. **Biome's advice never reaches the agent.** The JSON reporter's `advices` is empty, so the agent gets "This variable x is unused." with no help, and an unnamed "This import is unused."
-4. **Dead stores need js-plugins on Oxlint.** Oxlint's defaults report none of the 37 to 143 dead stores ESLint core reports. The same is true of identical functions, duplicated branches and duplicate strings.
-5. **33 dead-code rules are ESLint-only.** `unicorn/no-useless-else` alone reports 732 corpus sites.
+4. **Dead stores need ESLint.** Oxlint's presets report none of the 143 useless assignments ESLint core reports, or its 30 identical branches.
+5. **28 dead-code rules are ESLint-only.** `unicorn/no-useless-else` alone reports 732 corpus sites.
 6. **Biome's `noUnusedExpressions` reports `x satisfies never;`** (146 corpus sites), which ESLint and Oxlint allow.
 7. **Biome reports private-member diagnostics twice** while `style/useReadonlyClassProperties` is on, as it is in Ultracite's core. Bisected to that rule with Biome 2.5.15; upstream behaviour.
 8. **Oxlint's `no-unused-private-class-members` checks `#private` only.** TS `private` members are caught by ESLint, Biome and `tsc`.
-9. **typescript-eslint and `sonarjs/no-unused-vars` report `using _x = …`.** Its disposal is the point, and these are 2 of the 3 false positives in the sample.
+9. **typescript-eslint reports `using _x = …`.** Its disposal is the point, and these are 2 of the 3 false positives in the sample.
 10. **Nothing checks unused exports.**
     - `import-x/no-unused-modules` was a no-op until 2026-07-04, then turned off.
     - No shipped tsconfig sets `noUnusedLocals` or `noUnusedParameters`.
@@ -648,9 +634,7 @@ These are raised for Hayden, not fixed.
     - Biome `"all": true` (#140), then an explicit list in v5 (#162)
     - Oxlint categories in V7, then an explicit list (#660)
 
-    The two exceptions:
-    - **The `no-duplicate-string` test override** (dfe0f015, 2026-07-05, "Fix lint issues"). Its only rationale is the code comment: "Repeated string literals (test titles, expected values) are normal and idiomatic in test files."
-    - **Biome's safe `noUnusedImports` fix** (#294).
+    The one exception is Biome's safe `noUnusedImports` fix (#294).
 12. **The agent hook's unused-import exception (#483) covers Biome only.** ESLint's `unused-imports` autofix still runs in hooks.
 
 ## 10. Reproducing
@@ -660,9 +644,9 @@ bash research/corpus/scripts/clone.sh
 node research/corpus/scripts/dead-code-run-all.cjs   # ~6 min; --skip-history skips the downloads
 ```
 
-In order: `dead-code-inventory`, `-census`, `-linters --calibration --autofix --corpus`, `-disagreements`, `-typed`, `-exports`, `-clones`, `-markers`, `-sample --worksheet` (the sample is frozen; `--resample` draws again), `-merge-labels` (needs `out/dead-code/labels-*.json`), `-sample --compute`, `-history` (needs gh or curl), `-examples`, `-tables`.
+In order: `dead-code-inventory`, `-census`, `-linters --calibration --autofix --corpus`, `-disagreements`, `-typed`, `-exports`, `-clones`, `-markers`, `-sample --worksheet` (the sample is frozen; `--resample` draws again), `-merge-labels` (reads `out/dead-code/labels-*.json`, or the labels already in `classifications.json`), `-sample --compute`, `-history` (needs gh or curl), `-examples`, `-tables`.
 
-- **Two runs reproduce every JSON file identically**, apart from `generated` and timing fields.
+- **Two full runs gave identical JSON** when this was measured, apart from `generated` and timing fields.
 - **Hand inputs:** `classifications.json` (both raters), `history.json` and `decision-history.json`.
 
 ## 11. Files
@@ -675,7 +659,7 @@ In order: `dead-code-inventory`, `-census`, `-linters --calibration --autofix --
 | `results/dead-code/disagreements.json` | why the linters disagree |
 | `results/dead-code/typed-census.json` | TypeScript unused diagnostics and comparison |
 | `results/dead-code/exports.json` | unused exports and files |
-| `results/dead-code/clones.json` | duplication, clone classes, rule reach, branches |
+| `results/dead-code/clones.json` | duplication, clone classes, where copies sit, branches |
 | `results/dead-code/markers.json` | suppressions, `_` bindings, `void x;`, repo config lines |
 | `results/dead-code/sample.json`, `classifications.json` | the frozen sample, codebooks, both raters, shares, agreement |
 | `results/dead-code/history.json`, `history-lint.json`, `decision-history.json` | historical bugs, their lint, Ultracite's decisions |
@@ -692,4 +676,3 @@ In order: `dead-code-inventory`, `-census`, `-linters --calibration --autofix --
 - PMD [CPD docs @0c9fdc54](https://github.com/pmd/pmd/blob/0c9fdc54e91f9cc3c15f7a29622cb1619c62f58d/docs/pages/pmd/userdocs/cpd/cpd.md): `--minimum-tokens` required.
 - maven-pmd-plugin [`CpdReport.java` @8250c2ab](https://github.com/apache/maven-pmd-plugin/blob/8250c2abc2d1d3c72ba9de91db00ee5c934f6242/src/main/java/org/apache/maven/plugins/pmd/CpdReport.java): `minimumTokens` default 100.
 - Kamiya, Kusumoto and Inoue (2002), CCFinder, IEEE TSE 28(7), doi:10.1109/TSE.2002.1019480 (paper read-protected). The [Gemini/CCFinder manual](https://sel.ist.osaka-u.ac.jp/icca_doc/english/gemini/manual.html) lists minimum clone length as mandatory.
-- eslint-plugin-sonarjs 4.2.2 source: S4144 (`no-identical-functions`, 3 body lines) and S1871 (`no-duplicated-branches`, multi-line).

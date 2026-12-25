@@ -8,9 +8,7 @@
     "eslint-plugin-import-x": "4.17.1",
     "eslint-import-resolver-typescript": "4.4.5",
     "eslint-plugin-unicorn": "77.0.0",
-    "eslint-plugin-sonarjs": "4.2.2",
     "oxlint": "1.86.0",
-    "eslint-plugin-sonarjs (Oxlint js-plugin, root)": "4.2.2",
     "eslint-plugin-github (Oxlint js-plugin, root)": "6.1.2",
     "oxlint-plugin-react-doctor": "0.9.16",
     "@biomejs/biome": "2.5.15",
@@ -25,14 +23,14 @@
     "importGraphRuleSet": {
       "source": "research/corpus/results/import-cycles/inventory.json",
       "oxlintCore": 25,
-      "oxlintWithJsPlugins": 27,
-      "eslintCore": 38,
+      "oxlintWithJsPlugins": 26,
+      "eslintCore": 37,
       "biomeCore": 9,
       "biomeCoreTypeAware": 13
     },
     "views": {
       "oxlint core+react": "the root config `ultracite init` writes: extends [core, react], ignorePatterns; whole subject directory",
-      "oxlint core+react+js-plugins": "init's config with all three js-plugins (selectJsPlugins([github, sonarjs, react-doctor]), jsPlugins and jsPluginSettings on the root)",
+      "oxlint core+react+js-plugins": "init's config with the GitHub and React Doctor js-plugins (selectJsPlugins([github, react-doctor]), jsPlugins and jsPluginSettings on the root)",
       "eslint core": "Ultracite's ESLint core preset, unchanged, in a fresh process per lint (import-x keeps resolver state)",
       "biome core+type-aware": "a root biome.json extending Ultracite's core and type-aware presets (noImportCycles is only in type-aware)",
       "cycle": "import/no-cycle, import-x/no-cycle, suspicious/noImportCycles, anywhere in the subject directory",
@@ -1896,24 +1894,15 @@
       "newImportGraph": {
         "oxlint core+react": [],
         "oxlint core+react+js-plugins": [
-          "core/app/prepare-response.ts: react-doctor/no-barrel-import",
-          "core/cookies/index.ts: sonarjs/no-wildcard-import",
-          "core/cookies/index.ts: sonarjs/no-wildcard-import"
+          "core/app/prepare-response.ts: react-doctor/no-barrel-import"
         ],
-        "eslint core": [
-          "core/cookies/index.ts: sonarjs/no-wildcard-import",
-          "core/cookies/index.ts: sonarjs/no-wildcard-import"
-        ],
+        "eslint core": [],
         "biome core+type-aware": []
       },
       "ultraciteNewRules": {
         "oxlint core+react": {},
-        "oxlint core+react+js-plugins": {
-          "sonarjs/no-wildcard-import": 2
-        },
-        "eslint core": {
-          "sonarjs/no-wildcard-import": 2
-        },
+        "oxlint core+react+js-plugins": {},
+        "eslint core": {},
         "biome core+type-aware": {},
         "tsc": {}
       },

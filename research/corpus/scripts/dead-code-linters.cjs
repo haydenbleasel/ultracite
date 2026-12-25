@@ -1,12 +1,12 @@
 // Runs Ultracite's dead-code and duplication rules in Oxlint, ESLint, Biome and the TypeScript
 // compiler on the same code, and keeps each linter's exact message and help text.
 //
-//   --calibration  the hand-written cases in calibration/dead-code/ through six configurations:
-//                  Oxlint core + react (the root config `ultracite init` writes), the same plus
-//                  js-plugins (sonarjs), ESLint core (untyped), ESLint core + type-aware (project
-//                  service, the cases' tsconfig), Biome with Ultracite's core preset, and `tsc` with
-//                  noUnusedLocals, noUnusedParameters, allowUnreachableCode: false and
-//                  allowUnusedLabels: false. Every diagnostic maps to the case it falls in.
+//   --calibration  the hand-written cases in calibration/dead-code/ through five configurations:
+//                  Oxlint core + react (the root config `ultracite init` writes), ESLint core
+//                  (untyped), ESLint core + type-aware (project service, the cases' tsconfig),
+//                  Biome with Ultracite's core preset, and `tsc` with noUnusedLocals,
+//                  noUnusedParameters, allowUnreachableCode: false and allowUnusedLabels: false.
+//                  Every diagnostic maps to the case it falls in.
 //                  Biome's JSON reporter (what Ultracite's agent handoff reads) leaves `advices`
 //                  empty, so the terminal reporter's notes are captured separately.
 //   --corpus       the raw mirror written by rule-census.cjs (disable directives neutralised):
@@ -109,11 +109,6 @@ const calibration = async () => {
     .sort();
   const raw = {
     oxlint: lib.runOxlint({ cwd, files, presets: ["core", "react"] }),
-    "oxlint +js-plugins": lib.runOxlint({
-      cwd,
-      files,
-      presets: ["core", "react", "js-plugins"],
-    }),
     eslint: await lib.runEslint({ cwd, files, presets: ["core"] }),
     "eslint +type-aware": await lib.runEslint({
       cwd,
@@ -202,7 +197,7 @@ const calibration = async () => {
     const cell = (t) =>
       [...new Set((row.hits[t] ?? []).map((h) => h.rule))].join(", ") || "-";
     console.log(
-      `${row.id} ${row.description.slice(0, 50).padEnd(50)} | ox: ${cell("oxlint")} | +js: ${cell("oxlint +js-plugins")} | es: ${cell("eslint")} | es-ta: ${cell("eslint +type-aware")} | bi: ${cell("biome")} | tsc: ${cell("tsc")}`
+      `${row.id} ${row.description.slice(0, 50).padEnd(50)} | ox: ${cell("oxlint")} | es: ${cell("eslint")} | es-ta: ${cell("eslint +type-aware")} | bi: ${cell("biome")} | tsc: ${cell("tsc")}`
     );
   }
   if (stray.length > 0) {
@@ -486,35 +481,11 @@ const COMPARE = {
     eslint: ["no-unreachable"],
     oxlint: ["no-unreachable"],
   },
-  "dead stores": {
-    eslint: ["sonarjs/no-dead-store"],
-    oxlint: ["sonarjs/no-dead-store"],
-  },
-  "useless assignment (ESLint) vs dead store (sonarjs)": {
-    eslint: ["no-useless-assignment"],
-    oxlint: ["sonarjs/no-dead-store"],
-  },
-  "identical functions": {
-    eslint: ["sonarjs/no-identical-functions"],
-    oxlint: ["sonarjs/no-identical-functions"],
-  },
-  "duplicated branches": {
-    eslint: [
-      "sonarjs/no-duplicated-branches",
-      "sonarjs/no-all-duplicated-branches",
-    ],
-    oxlint: [
-      "sonarjs/no-duplicated-branches",
-      "sonarjs/no-all-duplicated-branches",
-    ],
-  },
+  "useless assignments": { eslint: ["no-useless-assignment"] },
+  "identical branches": { eslint: ["unicorn/no-duplicate-if-branches"] },
   "duplicate imports": {
     eslint: ["no-duplicate-imports", "import-x/no-duplicates"],
     oxlint: ["no-duplicate-imports", "import/no-duplicates"],
-  },
-  "duplicate strings": {
-    eslint: ["sonarjs/no-duplicate-string"],
-    oxlint: ["sonarjs/no-duplicate-string"],
   },
 };
 

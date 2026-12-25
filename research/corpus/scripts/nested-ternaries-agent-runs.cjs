@@ -1,5 +1,5 @@
-// Agents and the conditional operator in our own data: every committed agent-experiment run
-// (research/agent-experiment/results/<topic>/runs/ and superseded-runs/, and the prompt-revision
+// Agents and the conditional operator in our own data: every committed agent-experiment run of the
+// topics before this one (TOPICS; research/agent-experiment/results/<topic>/runs/ and superseded-runs/, and the prompt-revision
 // study's runs under results/prompt-revision/<topic>/runs/ and round-2/<topic>/runs/, kept as a
 // separate group), measured on the subject as handed over (before) and the final file (after),
 // and attempt by attempt where a run has attempts (attempt<k>/agent.*, the agent's own edit,
@@ -13,10 +13,10 @@
 //                 removed conditional whose test is the test of an if statement that's new) and
 //                 the reverse
 //   reports       the census's ESLint pass (no-nested-ternary, unicorn/prefer-ternary with
-//                 Ultracite's options, sonarjs/no-nested-conditional, unicorn/no-nested-ternary,
-//                 no-else-return, unicorn/prefer-logical-operator-over-ternary,
-//                 no-unneeded-ternary), and Oxlint with Ultracite's core preset (+ react for .tsx)
-//                 as `ultracite init` wires it, keeping the same rules plus curly
+//                 Ultracite's options, unicorn/no-nested-ternary, no-else-return,
+//                 unicorn/prefer-logical-operator-over-ternary, no-unneeded-ternary), and Oxlint
+//                 with Ultracite's core preset (+ react for .tsx) as `ultracite init` wires it,
+//                 keeping the same rules plus curly
 //   retries       every prompt the loop sent (attempt<k>/prompt.txt, step<k>/prompt.txt, and the
 //                 run's own prompt.txt): the issues it lists by rule, and whether any is about the
 //                 conditional operator
@@ -40,12 +40,24 @@ const { dirname, join, relative } = require("node:path");
 const lib = require("./nested-ternaries-lib.cjs");
 
 const RESULTS = join(lib.ULTRACITE, "research", "agent-experiment", "results");
+const TOPICS = new Set([
+  "accessibility",
+  "cognitive-complexity",
+  "dead-code",
+  "floating-promises",
+  "func-style",
+  "import-cycles",
+  "length-limits",
+  "react-effects",
+  "security-rules",
+  "sort-keys",
+  "todo-comments",
+]);
 const WORK = join(lib.TMP, "agent-runs");
 const SOURCE = /\.(?:[cm]?[jt]sx?)$/;
 const ESLINT_KEEP = [
   "no-nested-ternary",
   "unicorn/prefer-ternary",
-  "sonarjs/no-nested-conditional",
   "unicorn/no-nested-ternary",
   "no-else-return",
   "unicorn/prefer-logical-operator-over-ternary",
@@ -60,7 +72,7 @@ const OXLINT_KEEP = new Set([
   "no-unneeded-ternary",
 ]);
 const TERNARY_RULE =
-  /ternar|nested-conditional|logical-operator-over|no-else-return|NestedTernary|UselessTernary/;
+  /ternar|logical-operator-over|no-else-return|NestedTernary|UselessTernary/;
 
 const filesUnder = (dir) =>
   existsSync(dir)
@@ -301,6 +313,9 @@ const runDirs = () => {
           add("prompt-revision", t, "runs", join(pr, t, "runs"));
         }
       }
+      continue;
+    }
+    if (!TOPICS.has(topic)) {
       continue;
     }
     for (const kind of ["runs", "superseded-runs"]) {
@@ -572,7 +587,7 @@ const main = () => {
   ]);
   const result = {
     generated: new Date().toISOString(),
-    note: "See the header of nested-ternaries-agent-runs.cjs. committed: the agent experiment's runs/ (every topic); superseded: superseded-runs/; promptRevision: the prompt-revision study's runs (both rounds). Counts are net (the subject as handed over against the final file) unless named InAnAttempt. Conditionals are matched by their source text, so an agent that only reformats a ternary counts as removing and adding one.",
+    note: "See the header of nested-ternaries-agent-runs.cjs. committed: the agent experiment's runs/ (every topic before this one); superseded: superseded-runs/; promptRevision: the prompt-revision study's runs (both rounds). Counts are net (the subject as handed over against the final file) unless named InAnAttempt. Conditionals are matched by their source text, so an agent that only reformats a ternary counts as removing and adding one.",
     committed: {
       all: summary(committed),
       byAgent: Object.fromEntries(

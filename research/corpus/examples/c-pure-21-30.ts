@@ -6,9 +6,8 @@
  * Permalink: https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/server/lib/router-utils/cache-life-type-utils.ts#L12-L49
  * Function:  formatTimespan (declaration, 38 lines)
  * Scores (measured in place, at the commit above):
- *   sonarjs/cognitive-complexity (eslint-plugin-sonarjs 4.2.2): 23
- *   ESLint core complexity, variant "classic" (eslint 10.12.0): 13
- *   Biome complexity/noExcessiveCognitiveComplexity (@biomejs/biome 2.5.15): 23
+ *   Biome complexity/noExcessiveCognitiveComplexity (@biomejs/biome 2.6.11): 23
+ *   ESLint core complexity, variant "classic" (eslint 10.17.0): 13
  * The function body (lines 12-49) is copied verbatim.
  * Lines 5-10 of the same file are included above the function because it uses them.
  * Anything marked as a stub or wrapper is not part of the original source.

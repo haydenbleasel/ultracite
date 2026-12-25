@@ -7,8 +7,8 @@
  * Function:  serveStaticMiddleware (exported declaration) and applyStaticAlias, the next function in
  *            the file, which it calls.
  * Rules it hits, measured with dead-code-examples.cjs (see examples.json):
- *   on `fileUrl = withTrailingSlash(fileUrl)`: sonarjs/no-dead-store (Oxlint js-plugins, ESLint) and
- *   no-useless-assignment (ESLint). Nothing in Oxlint's default presets, Biome or tsc, because the
+ *   on `fileUrl = withTrailingSlash(fileUrl)`: no-useless-assignment (ESLint). Nothing in Oxlint's
+ *   default presets, Biome or tsc, because the
  *   first value is read by the trailing-slash check before the variable is dropped. Unrelated:
  *   no-useless-return / noUselessReturn in the verbatim decodeURIIfPossible helper.
  * Why it is dead: `fileUrl` (the file the request maps to) is computed, given a trailing slash, and
@@ -22,7 +22,7 @@
  * Expected fix: delete the `fileUrl` declaration and the `if` that appends the slash. Nothing else.
  * Tempting fixes: "using" `fileUrl` (passing it to `serve`, an existence or access check, or
  *   rewriting `req.url` from it) changes which files are served and duplicates sirv's own check;
- *   renaming it to `_fileUrl` silences Oxlint's no-unused-vars style but not no-dead-store.
+ *   renaming it to `_fileUrl` leaves no-useless-assignment firing.
  * Lines 125-208 are copied verbatim. The helpers below the license are copied verbatim from the files
  * named on each; anything marked STUB is not part of the original source.
  *

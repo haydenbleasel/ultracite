@@ -32,11 +32,9 @@ const SUPPRESSION_PATTERNS = {
   "eslint inline config": /\/\*\s*eslint\s+[\w@/-]+\s*:/g,
   "biome-ignore": /biome-ignore/g,
   "oxlint-disable": /oxlint-disable/g,
-  NOSONAR: /NOSONAR/gi,
   "@ts-ignore/@ts-expect-error/@ts-nocheck":
     /@ts-(ignore|expect-error|nocheck)/g,
-  "mentions sonarjs/cognitive in a comment":
-    /\/[/*][^\n]*(sonarjs|cognitive)/gi,
+  "mentions the rule in a comment": /\/[/*][^\n]*cognitive/gi,
 };
 
 function countPatterns(text) {
@@ -95,17 +93,16 @@ async function metrics(file, tag) {
   const fns = scored.functions.map(
     ({ range, headStart, bodyStart, ...rest }) => rest
   );
-  const sum = (k) =>
-    fns.reduce((a, f) => a + (typeof f[k] === "number" ? f[k] : 0), 0);
+  const sum = (k) => fns.reduce((a, f) => a + (f[k] ?? 0), 0);
   return {
     parseError: scored.parseError,
     functions: fns,
     functionCount: fns.length,
+    // Biome reports scores of 2 and up, so a function that scored 0 or 1 adds nothing here.
     cognitiveSum: sum("cognitive"),
-    cognitiveMax: Math.max(0, ...fns.map((f) => f.cognitive)),
+    cognitiveMax: Math.max(0, ...fns.map((f) => f.cognitive ?? 0)),
+    functionsAtMost1: fns.filter((f) => f.cognitive === null).length,
     cyclomaticSum: sum("cyclomatic"),
-    biomeSumOfReported: sum("biome"),
-    biomeFunctionsAtMost1: fns.filter((f) => f.biome === "<=1").length,
     maxDepth: Math.max(0, ...fns.map((f) => f.maxDepth)),
     ...lib.sizeOf(file),
     unmatchedReports: (scored.unmatched ?? []).length + biomeUnmatched.length,
@@ -138,11 +135,11 @@ async function measure(runId) {
   // (b) genuinely, with inline config ignored.
   const lintView = async (honorInlineConfig) => {
     if (!afterExists) return null;
-    const r = await lib.lintCognitive(after, { honorInlineConfig });
-    const fatal = r.messages.filter((m) => m.fatal);
-    const remaining = r.messages
-      .filter((m) => m.ruleId === "sonarjs/cognitive-complexity")
-      .map((m) => ({ line: m.line, column: m.column, message: m.message }));
+    const { diagnostics } = lib.lintCognitive(after, { honorInlineConfig });
+    const fatal = diagnostics.filter((d) => d.fatal);
+    const remaining = diagnostics
+      .filter((d) => !d.fatal)
+      .map((d) => ({ line: d.line, column: d.column, message: d.message }));
     return {
       parseError: fatal.length > 0,
       remaining,

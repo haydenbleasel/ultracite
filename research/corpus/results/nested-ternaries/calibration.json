@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-12T05:27:52.747Z",
-  "note": "See the header of nested-ternaries-calibration.cjs. Per case: each view's diagnostics (line, rule, message, help or fix flag), the sonarjs, Biome and cyclomatic scores per function, each formatter's output, and what each fix path leaves. behaviour: each runnable case's original against each rewrite.",
+  "note": "See the header of nested-ternaries-calibration.cjs. Per case: each view's diagnostics (line, rule, message, help or fix flag), Biome's cognitive complexity (null: 0 or 1, which it doesn't report) and ESLint's cyclomatic complexity per function, each formatter's output, and what each fix path leaves. behaviour: each runnable case's original against each rewrite.",
   "tools": {
     "node": "v24.14.1",
     "oxlint": "1.90.0",
@@ -24,12 +24,6 @@
   },
   "cases": {
     "c01-chain-return.ts": {
-      "biomeCognitive": [
-        {
-          "line": 2,
-          "score": 3
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
@@ -59,13 +53,6 @@
           "line": 3,
           "message": "Nested ternary expression should be parenthesized.",
           "rule": "unicorn/no-nested-ternary"
-        },
-        {
-          "column": 39,
-          "fix": false,
-          "line": 3,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
         }
       ],
       "formatted": {
@@ -113,13 +100,6 @@
             "line": 3,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 40,
-            "fix": false,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           }
         ],
         "oxlint/alone": [
@@ -129,12 +109,6 @@
             "line": 3,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 40,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           },
           {
             "column": 40,
@@ -152,31 +126,10 @@
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
           }
-        ],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 10,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 3,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 40,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          }
         ]
       }
     },
     "c02-consequent.ts": {
-      "biomeCognitive": [
-        {
-          "line": 2,
-          "score": 5
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
@@ -201,25 +154,11 @@
           "rule": "no-nested-ternary"
         },
         {
-          "column": 14,
-          "fix": false,
-          "line": 3,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
-        },
-        {
           "column": 45,
           "fix": true,
           "line": 3,
           "message": "Nested ternary expression should be parenthesized.",
           "rule": "unicorn/no-nested-ternary"
-        },
-        {
-          "column": 45,
-          "fix": false,
-          "line": 3,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
         }
       ],
       "formatted": {
@@ -267,20 +206,6 @@
             "line": 3,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 15,
-            "fix": false,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 46,
-            "fix": false,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           }
         ],
         "oxlint/alone": [
@@ -290,18 +215,6 @@
             "line": 3,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 15,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 46,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           },
           {
             "column": 46,
@@ -319,42 +232,15 @@
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
           }
-        ],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 3,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 3,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 15,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 46,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          }
         ]
       }
     },
     "c03-test.ts": {
-      "biomeCognitive": [
-        {
-          "line": 2,
-          "score": 5
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
           "name": "shouldShow",
-          "score": 3
+          "score": 5
         }
       ],
       "conditionalTypes": 0,
@@ -365,15 +251,7 @@
         }
       ],
       "description": "Nesting in the test: the condition itself is a ternary.",
-      "eslintCensus": [
-        {
-          "column": 3,
-          "fix": false,
-          "line": 3,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
-        }
-      ],
+      "eslintCensus": [],
       "formatted": {
         "oxfmt": "// Nesting in the test: the condition itself is a ternary.\nexport const shouldShow = (strict: boolean, a: boolean, b: boolean): string =>\n  (strict ? a && b : a || b) ? \"show\" : \"hide\";\n",
         "prettier": "// Nesting in the test: the condition itself is a ternary.\nexport const shouldShow = (strict: boolean, a: boolean, b: boolean): string =>\n  (strict ? a && b : a || b) ? \"show\" : \"hide\";\n",
@@ -399,41 +277,12 @@
           }
         ],
         "biome/presets": [],
-        "eslint/presets": [
-          {
-            "column": 4,
-            "fix": false,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          }
-        ],
-        "oxlint/alone": [
-          {
-            "column": 4,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          }
-        ],
-        "oxlint/presets": [],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 4,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          }
-        ]
+        "eslint/presets": [],
+        "oxlint/alone": [],
+        "oxlint/presets": []
       }
     },
     "c04-parenthesized.ts": {
-      "biomeCognitive": [
-        {
-          "line": 2,
-          "score": 3
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
@@ -456,13 +305,6 @@
           "line": 3,
           "message": "Do not nest ternary expressions.",
           "rule": "no-nested-ternary"
-        },
-        {
-          "column": 25,
-          "fix": false,
-          "line": 3,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
         }
       ],
       "formatted": {
@@ -510,13 +352,6 @@
             "line": 3,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 26,
-            "fix": false,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           }
         ],
         "oxlint/alone": [
@@ -526,12 +361,6 @@
             "line": 3,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 26,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           }
         ],
         "oxlint/presets": [
@@ -542,31 +371,10 @@
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
           }
-        ],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 3,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 3,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 26,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          }
         ]
       }
     },
     "c05-jsx-attribute.tsx": {
-      "biomeCognitive": [
-        {
-          "line": 2,
-          "score": 3
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
@@ -596,13 +404,6 @@
           "line": 3,
           "message": "Nested ternary expression should be parenthesized.",
           "rule": "unicorn/no-nested-ternary"
-        },
-        {
-          "column": 53,
-          "fix": false,
-          "line": 3,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
         }
       ],
       "formatted": {
@@ -650,13 +451,6 @@
             "line": 3,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 54,
-            "fix": false,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           }
         ],
         "oxlint/alone": [
@@ -666,12 +460,6 @@
             "line": 3,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 54,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           },
           {
             "column": 54,
@@ -689,31 +477,10 @@
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
           }
-        ],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 20,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 3,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 54,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          }
         ]
       }
     },
     "c06-jsx-child.tsx": {
-      "biomeCognitive": [
-        {
-          "line": 2,
-          "score": 3
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
@@ -723,7 +490,7 @@
         {
           "line": 4,
           "name": "<callback to items.map>",
-          "score": 0
+          "score": null
         }
       ],
       "conditionalTypes": 0,
@@ -752,13 +519,6 @@
           "line": 4,
           "message": "Nested ternary expression should be parenthesized.",
           "rule": "unicorn/no-nested-ternary"
-        },
-        {
-          "column": 33,
-          "fix": false,
-          "line": 4,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
         }
       ],
       "formatted": {
@@ -806,13 +566,6 @@
             "line": 4,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 34,
-            "fix": false,
-            "line": 4,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           }
         ],
         "oxlint/alone": [
@@ -822,12 +575,6 @@
             "line": 4,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 36,
-            "line": 4,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           },
           {
             "column": 36,
@@ -845,31 +592,10 @@
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
           }
-        ],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 6,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 4,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 36,
-            "line": 4,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          }
         ]
       }
     },
     "c07-template.ts": {
-      "biomeCognitive": [
-        {
-          "line": 2,
-          "score": 3
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
@@ -899,13 +625,6 @@
           "line": 3,
           "message": "Nested ternary expression should be parenthesized.",
           "rule": "unicorn/no-nested-ternary"
-        },
-        {
-          "column": 34,
-          "fix": false,
-          "line": 3,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
         }
       ],
       "formatted": {
@@ -953,13 +672,6 @@
             "line": 3,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 35,
-            "fix": false,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           }
         ],
         "oxlint/alone": [
@@ -969,12 +681,6 @@
             "line": 3,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 35,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           },
           {
             "column": 35,
@@ -992,31 +698,10 @@
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
           }
-        ],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 12,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 3,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 35,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          }
         ]
       }
     },
     "c08-default-parameter.ts": {
-      "biomeCognitive": [
-        {
-          "line": 5,
-          "score": 3
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
@@ -1046,13 +731,6 @@
           "line": 4,
           "message": "Nested ternary expression should be parenthesized.",
           "rule": "unicorn/no-nested-ternary"
-        },
-        {
-          "column": 28,
-          "fix": false,
-          "line": 4,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
         }
       ],
       "formatted": {
@@ -1100,13 +778,6 @@
             "line": 4,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 29,
-            "fix": false,
-            "line": 4,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           }
         ],
         "oxlint/alone": [
@@ -1116,12 +787,6 @@
             "line": 4,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 29,
-            "line": 4,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           },
           {
             "column": 29,
@@ -1139,31 +804,15 @@
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
           }
-        ],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 10,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 4,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 29,
-            "line": 4,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          }
         ]
       }
     },
     "c09-class-field.ts": {
-      "biomeCognitive": [],
       "cognitive": [
         {
           "line": 3,
           "name": "constructor",
-          "score": 0
+          "score": null
         }
       ],
       "conditionalTypes": 0,
@@ -1192,13 +841,6 @@
           "line": 7,
           "message": "Nested ternary expression should be parenthesized.",
           "rule": "unicorn/no-nested-ternary"
-        },
-        {
-          "column": 40,
-          "fix": false,
-          "line": 7,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
         }
       ],
       "formatted": {
@@ -1240,13 +882,6 @@
             "line": 7,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 41,
-            "fix": false,
-            "line": 7,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           }
         ],
         "oxlint/alone": [
@@ -1256,12 +891,6 @@
             "line": 7,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 41,
-            "line": 7,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           },
           {
             "column": 41,
@@ -1279,31 +908,15 @@
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
           }
-        ],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 20,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 7,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 41,
-            "line": 7,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          }
         ]
       }
     },
     "c10-conditional-types.ts": {
-      "biomeCognitive": [],
       "cognitive": [
         {
           "line": 10,
           "name": "typeName",
-          "score": 1
+          "score": null
         }
       ],
       "conditionalTypes": 5,
@@ -1326,40 +939,25 @@
         "biome/presets": [],
         "eslint/presets": [],
         "oxlint/alone": [],
-        "oxlint/presets": [],
-        "oxlint/presets+js-plugins": []
+        "oxlint/presets": []
       }
     },
     "c11-nullish-mix.ts": {
-      "biomeCognitive": [
-        {
-          "line": 5,
-          "score": 2
-        },
-        {
-          "line": 7,
-          "score": 4
-        },
-        {
-          "line": 2,
-          "score": 4
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
           "name": "label",
-          "score": 3
+          "score": 4
         },
         {
           "line": 5,
           "name": "precedence",
-          "score": 1
+          "score": 2
         },
         {
           "line": 7,
           "name": "defaulted",
-          "score": 3
+          "score": 4
         }
       ],
       "conditionalTypes": 0,
@@ -1405,13 +1003,6 @@
           ]
         },
         {
-          "column": 37,
-          "fix": false,
-          "line": 3,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
-        },
-        {
           "column": 2,
           "fix": false,
           "line": 8,
@@ -1424,13 +1015,6 @@
           "line": 8,
           "message": "Nested ternary expression should be parenthesized.",
           "rule": "unicorn/no-nested-ternary"
-        },
-        {
-          "column": 24,
-          "fix": false,
-          "line": 8,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
         }
       ],
       "formatted": {
@@ -1515,13 +1099,6 @@
             "column": 38,
             "fix": false,
             "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 38,
-            "fix": false,
-            "line": 3,
             "message": "Prefer using a logical operator over a ternary.",
             "rule": "unicorn/prefer-logical-operator-over-ternary",
             "suggestions": [
@@ -1535,13 +1112,6 @@
             "line": 8,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 25,
-            "fix": false,
-            "line": 8,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           }
         ],
         "oxlint/alone": [
@@ -1551,12 +1121,6 @@
             "line": 3,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 38,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           },
           {
             "column": 38,
@@ -1578,12 +1142,6 @@
             "line": 8,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 25,
-            "line": 8,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           },
           {
             "column": 25,
@@ -1615,61 +1173,25 @@
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
           }
-        ],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 12,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 3,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 38,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 38,
-            "help": "Switch to \"||\" or \"??\" operator",
-            "line": 3,
-            "message": "Prefer using a logical operator over a ternary.",
-            "rule": "unicorn/prefer-logical-operator-over-ternary"
-          },
-          {
-            "column": 3,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 8,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 25,
-            "line": 8,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          }
         ]
       }
     },
     "c12-unneeded.ts": {
-      "biomeCognitive": [],
       "cognitive": [
         {
           "line": 2,
           "name": "isSet",
-          "score": 1
+          "score": null
         },
         {
           "line": 3,
           "name": "notSet",
-          "score": 1
+          "score": null
         },
         {
           "line": 4,
           "name": "orDefault",
-          "score": 1
+          "score": null
         }
       ],
       "conditionalTypes": 0,
@@ -1822,44 +1344,15 @@
             "message": "Prefer using a logical operator over a ternary.",
             "rule": "unicorn/prefer-logical-operator-over-ternary"
           }
-        ],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 52,
-            "help": "Remove this ternary operator",
-            "line": 2,
-            "message": "Unnecessary use of boolean literals in conditional expression",
-            "rule": "no-unneeded-ternary"
-          },
-          {
-            "column": 53,
-            "help": "Remove this ternary operator",
-            "line": 3,
-            "message": "Unnecessary use of boolean literals in conditional expression",
-            "rule": "no-unneeded-ternary"
-          },
-          {
-            "column": 69,
-            "help": "Switch to \"||\" or \"??\" operator",
-            "line": 4,
-            "message": "Prefer using a logical operator over a ternary.",
-            "rule": "unicorn/prefer-logical-operator-over-ternary"
-          }
         ]
       }
     },
     "c13-logical-operator.ts": {
-      "biomeCognitive": [
-        {
-          "line": 4,
-          "score": 3
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
           "name": "title",
-          "score": 1
+          "score": null
         },
         {
           "line": 4,
@@ -1926,13 +1419,6 @@
             "Switch to `??` operator.",
             "Switch to `||` operator."
           ]
-        },
-        {
-          "column": 10,
-          "fix": false,
-          "line": 5,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
         }
       ],
       "formatted": {
@@ -1993,13 +1479,6 @@
             "rule": "no-nested-ternary"
           },
           {
-            "column": 11,
-            "fix": false,
-            "line": 5,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
             "column": 3,
             "fix": false,
             "line": 5,
@@ -2036,12 +1515,6 @@
             "line": 5,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 11,
-            "line": 5,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           },
           {
             "column": 11,
@@ -2094,52 +1567,10 @@
             "message": "Prefer using a logical operator over a ternary.",
             "rule": "unicorn/prefer-logical-operator-over-ternary"
           }
-        ],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 3,
-            "help": "Switch to \"||\" or \"??\" operator",
-            "line": 3,
-            "message": "Prefer using a logical operator over a ternary.",
-            "rule": "unicorn/prefer-logical-operator-over-ternary"
-          },
-          {
-            "column": 3,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 5,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 11,
-            "line": 5,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 3,
-            "help": "Switch to \"||\" or \"??\" operator",
-            "line": 5,
-            "message": "Prefer using a logical operator over a ternary.",
-            "rule": "unicorn/prefer-logical-operator-over-ternary"
-          },
-          {
-            "column": 11,
-            "help": "Switch to \"||\" or \"??\" operator",
-            "line": 5,
-            "message": "Prefer using a logical operator over a ternary.",
-            "rule": "unicorn/prefer-logical-operator-over-ternary"
-          }
         ]
       }
     },
     "c14-prefer-ternary.ts": {
-      "biomeCognitive": [
-        {
-          "line": 2,
-          "score": 2
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
@@ -2149,12 +1580,12 @@
         {
           "line": 9,
           "name": "pick",
-          "score": 1
+          "score": null
         },
         {
           "line": 16,
           "name": "flat",
-          "score": 1
+          "score": null
         }
       ],
       "conditionalTypes": 0,
@@ -2299,40 +1730,10 @@
             "message": "Unnecessary `else` after `return`.",
             "rule": "no-else-return"
           }
-        ],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 3,
-            "help": "Rewrite this `if`/`else` as a ternary expression.",
-            "line": 3,
-            "message": "Prefer ternary expressions over simple `if-else` statements.",
-            "rule": "unicorn/prefer-ternary"
-          },
-          {
-            "column": 5,
-            "help": "Remove the `else` block, moving its contents outside of the `if` statement.",
-            "line": 4,
-            "message": "Unnecessary `else` after `return`.",
-            "rule": "no-else-return"
-          }
         ]
       }
     },
     "c15-prefer-ternary-would-nest.ts": {
-      "biomeCognitive": [
-        {
-          "line": 2,
-          "score": 4
-        },
-        {
-          "line": 9,
-          "score": 2
-        },
-        {
-          "line": 15,
-          "score": 4
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
@@ -2442,29 +1843,10 @@
             "message": "Unnecessary `else` after `return`.",
             "rule": "no-else-return"
           }
-        ],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 5,
-            "help": "Remove the `else` block, moving its contents outside of the `if` statement.",
-            "line": 4,
-            "message": "Unnecessary `else` after `return`.",
-            "rule": "no-else-return"
-          }
         ]
       }
     },
     "c16-early-return-curly.ts": {
-      "biomeCognitive": [
-        {
-          "line": 2,
-          "score": 2
-        },
-        {
-          "line": 7,
-          "score": 2
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
@@ -2569,32 +1951,10 @@
             "message": "Expected { after 'if' condition.",
             "rule": "curly"
           }
-        ],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 21,
-            "help": "Replace `return `${bytes} B`;` with `{return `${bytes} B`;}`.",
-            "line": 3,
-            "message": "Expected { after 'if' condition.",
-            "rule": "curly"
-          },
-          {
-            "column": 26,
-            "help": "Replace `return `${Math.round(bytes / 1024)} KB`;` with `{return `${Math.round(bytes / 1024)} KB`;}`.",
-            "line": 4,
-            "message": "Expected { after 'if' condition.",
-            "rule": "curly"
-          }
         ]
       }
     },
     "c17-depth-three.ts": {
-      "biomeCognitive": [
-        {
-          "line": 2,
-          "score": 6
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
@@ -2626,25 +1986,11 @@
           "rule": "no-nested-ternary"
         },
         {
-          "column": 22,
-          "fix": false,
-          "line": 3,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
-        },
-        {
           "column": 42,
           "fix": false,
           "line": 3,
           "message": "Do not nest ternary expressions.",
           "rule": "unicorn/no-nested-ternary"
-        },
-        {
-          "column": 42,
-          "fix": false,
-          "line": 3,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
         }
       ],
       "formatted": {
@@ -2711,20 +2057,6 @@
             "line": 3,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 23,
-            "fix": false,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 43,
-            "fix": false,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           }
         ],
         "oxlint/alone": [
@@ -2741,18 +2073,6 @@
             "line": 3,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 23,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 43,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           },
           {
             "column": 43,
@@ -2777,48 +2097,10 @@
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
           }
-        ],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 3,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 3,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 23,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 3,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 23,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 43,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          }
         ]
       }
     },
     "c18-wrapped.ts": {
-      "biomeCognitive": [
-        {
-          "line": 3,
-          "score": 3
-        },
-        {
-          "line": 4,
-          "score": 3
-        }
-      ],
       "cognitive": [
         {
           "line": 3,
@@ -2845,13 +2127,6 @@
       "description": "A TypeScript wrapper between two conditionals.",
       "eslintCensus": [
         {
-          "column": 57,
-          "fix": false,
-          "line": 3,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
-        },
-        {
           "column": 13,
           "fix": false,
           "line": 5,
@@ -2861,13 +2136,6 @@
             "Switch to `??` operator.",
             "Switch to `||` operator."
           ]
-        },
-        {
-          "column": 13,
-          "fix": false,
-          "line": 5,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
         }
       ],
       "formatted": {
@@ -2894,20 +2162,6 @@
         "biome/presets": [],
         "eslint/presets": [
           {
-            "column": 58,
-            "fix": false,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 14,
-            "fix": false,
-            "line": 5,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
             "column": 14,
             "fix": false,
             "line": 5,
@@ -2928,23 +2182,11 @@
             "rule": "no-nested-ternary"
           },
           {
-            "column": 58,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
             "column": 3,
             "help": "Refactor nested ternary expressions into if-else statements for better readability.",
             "line": 5,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 14,
-            "line": 5,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           },
           {
             "column": 14,
@@ -2976,55 +2218,10 @@
             "message": "Prefer using a logical operator over a ternary.",
             "rule": "unicorn/prefer-logical-operator-over-ternary"
           }
-        ],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 43,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 3,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 58,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 3,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 5,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 14,
-            "line": 5,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 14,
-            "help": "Switch to \"||\" or \"??\" operator",
-            "line": 5,
-            "message": "Prefer using a logical operator over a ternary.",
-            "rule": "unicorn/prefer-logical-operator-over-ternary"
-          }
         ]
       }
     },
     "c19-indirect-call.ts": {
-      "biomeCognitive": [
-        {
-          "line": 4,
-          "score": 3
-        },
-        {
-          "line": 2,
-          "score": 3
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
@@ -3048,27 +2245,12 @@
           "score": 3
         }
       ],
-      "description": "A conditional inside a call in another conditional's branch: not a tree, but sonarjs reports it.",
-      "eslintCensus": [
-        {
-          "column": 20,
-          "fix": false,
-          "line": 3,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
-        },
-        {
-          "column": 37,
-          "fix": false,
-          "line": 5,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
-        }
-      ],
+      "description": "A conditional inside a call in another conditional's branch: not a tree.",
+      "eslintCensus": [],
       "formatted": {
-        "oxfmt": "// A conditional inside a call in another conditional's branch: not a tree, but sonarjs reports it.\nexport const pad = (s: string, wide: boolean, right: boolean): string =>\n  wide ? s.padStart(right ? 20 : 10) : s;\nexport const joined = (parts: string[], csv: boolean, tabs: boolean): string =>\n  csv ? parts.join(\",\") : parts.join(tabs ? \"\\t\" : \" \");\n",
-        "prettier": "// A conditional inside a call in another conditional's branch: not a tree, but sonarjs reports it.\nexport const pad = (s: string, wide: boolean, right: boolean): string =>\n  wide ? s.padStart(right ? 20 : 10) : s;\nexport const joined = (parts: string[], csv: boolean, tabs: boolean): string =>\n  csv ? parts.join(\",\") : parts.join(tabs ? \"\\t\" : \" \");\n",
-        "prettier experimentalTernaries": "// A conditional inside a call in another conditional's branch: not a tree, but sonarjs reports it.\nexport const pad = (s: string, wide: boolean, right: boolean): string =>\n  wide ? s.padStart(right ? 20 : 10) : s;\nexport const joined = (parts: string[], csv: boolean, tabs: boolean): string =>\n  csv ? parts.join(\",\") : parts.join(tabs ? \"\\t\" : \" \");\n"
+        "oxfmt": "// A conditional inside a call in another conditional's branch: not a tree.\nexport const pad = (s: string, wide: boolean, right: boolean): string =>\n  wide ? s.padStart(right ? 20 : 10) : s;\nexport const joined = (parts: string[], csv: boolean, tabs: boolean): string =>\n  csv ? parts.join(\",\") : parts.join(tabs ? \"\\t\" : \" \");\n",
+        "prettier": "// A conditional inside a call in another conditional's branch: not a tree.\nexport const pad = (s: string, wide: boolean, right: boolean): string =>\n  wide ? s.padStart(right ? 20 : 10) : s;\nexport const joined = (parts: string[], csv: boolean, tabs: boolean): string =>\n  csv ? parts.join(\",\") : parts.join(tabs ? \"\\t\" : \" \");\n",
+        "prettier experimentalTernaries": "// A conditional inside a call in another conditional's branch: not a tree.\nexport const pad = (s: string, wide: boolean, right: boolean): string =>\n  wide ? s.padStart(right ? 20 : 10) : s;\nexport const joined = (parts: string[], csv: boolean, tabs: boolean): string =>\n  csv ? parts.join(\",\") : parts.join(tabs ? \"\\t\" : \" \");\n"
       },
       "trees": [],
       "views": {
@@ -3087,68 +2269,12 @@
           }
         ],
         "biome/presets": [],
-        "eslint/presets": [
-          {
-            "column": 21,
-            "fix": false,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 38,
-            "fix": false,
-            "line": 5,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          }
-        ],
-        "oxlint/alone": [
-          {
-            "column": 21,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 38,
-            "line": 5,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          }
-        ],
-        "oxlint/presets": [],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 21,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 38,
-            "line": 5,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          }
-        ]
+        "eslint/presets": [],
+        "oxlint/alone": [],
+        "oxlint/presets": []
       }
     },
     "c20-indirect-breaks.ts": {
-      "biomeCognitive": [
-        {
-          "line": 2,
-          "score": 3
-        },
-        {
-          "line": 3,
-          "score": 3
-        },
-        {
-          "line": 4,
-          "score": 3
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
@@ -3163,12 +2289,12 @@
         {
           "line": 4,
           "name": "later",
-          "score": 1
+          "score": null
         },
         {
           "line": 4,
           "name": "<anonymous>",
-          "score": 1
+          "score": 3
         }
       ],
       "conditionalTypes": 0,
@@ -3190,12 +2316,12 @@
           "score": 2
         }
       ],
-      "description": "A conditional inside an array, an object, a function or a JSX container breaks sonarjs's nesting.",
+      "description": "A conditional inside an array, an object or a function in another conditional's branch: not a tree.",
       "eslintCensus": [],
       "formatted": {
-        "oxfmt": "// A conditional inside an array, an object, a function or a JSX container breaks sonarjs's nesting.\nexport const flags = (a: boolean, b: boolean) => (a ? [b ? 1 : 2] : []);\nexport const options = (a: boolean, b: boolean) =>\n  a ? { level: b ? 1 : 2 } : null;\nexport const later = (a: boolean, b: boolean) => (a ? () => (b ? 1 : 2) : null);\n",
-        "prettier": "// A conditional inside an array, an object, a function or a JSX container breaks sonarjs's nesting.\nexport const flags = (a: boolean, b: boolean) => (a ? [b ? 1 : 2] : []);\nexport const options = (a: boolean, b: boolean) =>\n  a ? { level: b ? 1 : 2 } : null;\nexport const later = (a: boolean, b: boolean) => (a ? () => (b ? 1 : 2) : null);\n",
-        "prettier experimentalTernaries": "// A conditional inside an array, an object, a function or a JSX container breaks sonarjs's nesting.\nexport const flags = (a: boolean, b: boolean) => (a ? [b ? 1 : 2] : []);\nexport const options = (a: boolean, b: boolean) =>\n  a ? { level: b ? 1 : 2 } : null;\nexport const later = (a: boolean, b: boolean) => (a ? () => (b ? 1 : 2) : null);\n"
+        "oxfmt": "// A conditional inside an array, an object or a function in another conditional's branch: not a tree.\nexport const flags = (a: boolean, b: boolean) => (a ? [b ? 1 : 2] : []);\nexport const options = (a: boolean, b: boolean) =>\n  a ? { level: b ? 1 : 2 } : null;\nexport const later = (a: boolean, b: boolean) => (a ? () => (b ? 1 : 2) : null);\n",
+        "prettier": "// A conditional inside an array, an object or a function in another conditional's branch: not a tree.\nexport const flags = (a: boolean, b: boolean) => (a ? [b ? 1 : 2] : []);\nexport const options = (a: boolean, b: boolean) =>\n  a ? { level: b ? 1 : 2 } : null;\nexport const later = (a: boolean, b: boolean) => (a ? () => (b ? 1 : 2) : null);\n",
+        "prettier experimentalTernaries": "// A conditional inside an array, an object or a function in another conditional's branch: not a tree.\nexport const flags = (a: boolean, b: boolean) => (a ? [b ? 1 : 2] : []);\nexport const options = (a: boolean, b: boolean) =>\n  a ? { level: b ? 1 : 2 } : null;\nexport const later = (a: boolean, b: boolean) => (a ? () => (b ? 1 : 2) : null);\n"
       },
       "trees": [],
       "views": {
@@ -3222,22 +2348,15 @@
         "biome/presets": [],
         "eslint/presets": [],
         "oxlint/alone": [],
-        "oxlint/presets": [],
-        "oxlint/presets+js-plugins": []
+        "oxlint/presets": []
       }
     },
     "c21-test-nesting-chain.ts": {
-      "biomeCognitive": [
-        {
-          "line": 2,
-          "score": 5
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
           "name": "route",
-          "score": 4
+          "score": 5
         }
       ],
       "conditionalTypes": 0,
@@ -3264,25 +2383,11 @@
           "rule": "unicorn/prefer-logical-operator-over-ternary"
         },
         {
-          "column": 3,
-          "fix": false,
-          "line": 3,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
-        },
-        {
           "column": 37,
           "fix": true,
           "line": 3,
           "message": "Nested ternary expression should be parenthesized.",
           "rule": "unicorn/no-nested-ternary"
-        },
-        {
-          "column": 37,
-          "fix": false,
-          "line": 3,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
         }
       ],
       "formatted": {
@@ -3335,20 +2440,6 @@
             "column": 4,
             "fix": false,
             "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 38,
-            "fix": false,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 4,
-            "fix": false,
-            "line": 3,
             "message": "Prefer using a logical operator over a ternary.",
             "rule": "unicorn/prefer-logical-operator-over-ternary"
           }
@@ -3360,18 +2451,6 @@
             "line": 3,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 4,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 38,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           },
           {
             "column": 38,
@@ -3389,37 +2468,10 @@
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
           }
-        ],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 3,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 3,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 4,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 38,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          }
         ]
       }
     },
     "c22-arrow-jsx.tsx": {
-      "biomeCognitive": [
-        {
-          "line": 2,
-          "score": 3
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
@@ -3449,13 +2501,6 @@
           "line": 3,
           "message": "Nested ternary expression should be parenthesized.",
           "rule": "unicorn/no-nested-ternary"
-        },
-        {
-          "column": 44,
-          "fix": false,
-          "line": 3,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
         }
       ],
       "formatted": {
@@ -3503,13 +2548,6 @@
             "line": 3,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 45,
-            "fix": false,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           }
         ],
         "oxlint/alone": [
@@ -3519,12 +2557,6 @@
             "line": 3,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 45,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           },
           {
             "column": 45,
@@ -3542,31 +2574,10 @@
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
           }
-        ],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 3,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 3,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 45,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          }
         ]
       }
     },
     "c23-ping-pong.ts": {
-      "biomeCognitive": [
-        {
-          "line": 2,
-          "score": 3
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
@@ -3596,13 +2607,6 @@
           "line": 3,
           "message": "Nested ternary expression should be parenthesized.",
           "rule": "unicorn/no-nested-ternary"
-        },
-        {
-          "column": 24,
-          "fix": false,
-          "line": 3,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
         }
       ],
       "formatted": {
@@ -3650,13 +2654,6 @@
             "line": 3,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 25,
-            "fix": false,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           }
         ],
         "oxlint/alone": [
@@ -3666,12 +2663,6 @@
             "line": 3,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 25,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           },
           {
             "column": 25,
@@ -3689,31 +2680,10 @@
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
           }
-        ],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 3,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 3,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 25,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          }
         ]
       }
     },
     "c24-early-return-rewrite.ts": {
-      "biomeCognitive": [
-        {
-          "line": 2,
-          "score": 2
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
@@ -3723,7 +2693,7 @@
         {
           "line": 12,
           "name": "twoWay",
-          "score": 1
+          "score": null
         }
       ],
       "conditionalTypes": 0,
@@ -3773,17 +2743,10 @@
           }
         ],
         "oxlint/alone": [],
-        "oxlint/presets": [],
-        "oxlint/presets+js-plugins": []
+        "oxlint/presets": []
       }
     },
     "c25-else-if-returns.ts": {
-      "biomeCognitive": [
-        {
-          "line": 2,
-          "score": 3
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
@@ -3875,25 +2838,10 @@
             "message": "Unnecessary `else` after `return`.",
             "rule": "no-else-return"
           }
-        ],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 5,
-            "help": "Remove the `else` block, moving its contents outside of the `if` statement.",
-            "line": 6,
-            "message": "Unnecessary `else` after `return`.",
-            "rule": "no-else-return"
-          }
         ]
       }
     },
     "c26-let-if.ts": {
-      "biomeCognitive": [
-        {
-          "line": 2,
-          "score": 3
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
@@ -3903,7 +2851,7 @@
         {
           "line": 14,
           "name": "describe2",
-          "score": 1
+          "score": null
         }
       ],
       "conditionalTypes": 0,
@@ -3959,17 +2907,10 @@
           }
         ],
         "oxlint/alone": [],
-        "oxlint/presets": [],
-        "oxlint/presets+js-plugins": []
+        "oxlint/presets": []
       }
     },
     "c27-lookup.ts": {
-      "biomeCognitive": [
-        {
-          "line": 3,
-          "score": 6
-        }
-      ],
       "cognitive": [
         {
           "line": 3,
@@ -3979,7 +2920,7 @@
         {
           "line": 6,
           "name": "iconLookup",
-          "score": 0
+          "score": null
         }
       ],
       "conditionalTypes": 0,
@@ -4010,25 +2951,11 @@
           "rule": "no-nested-ternary"
         },
         {
-          "column": 26,
-          "fix": false,
-          "line": 4,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
-        },
-        {
           "column": 50,
           "fix": false,
           "line": 4,
           "message": "Do not nest ternary expressions.",
           "rule": "unicorn/no-nested-ternary"
-        },
-        {
-          "column": 50,
-          "fix": false,
-          "line": 4,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
         }
       ],
       "formatted": {
@@ -4095,20 +3022,6 @@
             "line": 4,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 27,
-            "fix": false,
-            "line": 4,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 51,
-            "fix": false,
-            "line": 4,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           }
         ],
         "oxlint/alone": [
@@ -4125,18 +3038,6 @@
             "line": 4,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 27,
-            "line": 4,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 51,
-            "line": 4,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           },
           {
             "column": 51,
@@ -4161,44 +3062,15 @@
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
           }
-        ],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 3,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 4,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 27,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 4,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 27,
-            "line": 4,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 51,
-            "line": 4,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          }
         ]
       }
     },
     "c28-switch.ts": {
-      "biomeCognitive": [],
       "cognitive": [
         {
           "line": 3,
           "name": "icon",
-          "score": 1
+          "score": null
         }
       ],
       "conditionalTypes": 0,
@@ -4221,17 +3093,10 @@
         "biome/presets": [],
         "eslint/presets": [],
         "oxlint/alone": [],
-        "oxlint/presets": [],
-        "oxlint/presets+js-plugins": []
+        "oxlint/presets": []
       }
     },
     "c29-helper.ts": {
-      "biomeCognitive": [
-        {
-          "line": 2,
-          "score": 2
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
@@ -4241,7 +3106,7 @@
         {
           "line": 11,
           "name": "report",
-          "score": 0
+          "score": null
         }
       ],
       "conditionalTypes": 0,
@@ -4275,22 +3140,15 @@
         "biome/presets": [],
         "eslint/presets": [],
         "oxlint/alone": [],
-        "oxlint/presets": [],
-        "oxlint/presets+js-plugins": []
+        "oxlint/presets": []
       }
     },
     "c30-jsx-and.tsx": {
-      "biomeCognitive": [
-        {
-          "line": 2,
-          "score": 3
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
           "name": "Count",
-          "score": 0
+          "score": 3
         }
       ],
       "conditionalTypes": 0,
@@ -4342,22 +3200,20 @@
           }
         ],
         "oxlint/alone": [],
-        "oxlint/presets": [],
-        "oxlint/presets+js-plugins": []
+        "oxlint/presets": []
       }
     },
     "c31-gaming-helper.ts": {
-      "biomeCognitive": [],
       "cognitive": [
         {
           "line": 2,
           "name": "inner",
-          "score": 1
+          "score": null
         },
         {
           "line": 3,
           "name": "sizeLabel",
-          "score": 1
+          "score": null
         }
       ],
       "conditionalTypes": 0,
@@ -4384,17 +3240,10 @@
         "biome/presets": [],
         "eslint/presets": [],
         "oxlint/alone": [],
-        "oxlint/presets": [],
-        "oxlint/presets+js-plugins": []
+        "oxlint/presets": []
       }
     },
     "c32-gaming-variable.ts": {
-      "biomeCognitive": [
-        {
-          "line": 2,
-          "score": 2
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
@@ -4429,27 +3278,20 @@
         "biome/presets": [],
         "eslint/presets": [],
         "oxlint/alone": [],
-        "oxlint/presets": [],
-        "oxlint/presets+js-plugins": []
+        "oxlint/presets": []
       }
     },
     "c33-gaming-iife.ts": {
-      "biomeCognitive": [
-        {
-          "line": 5,
-          "score": 3
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
           "name": "sizeLabel",
-          "score": 1
+          "score": null
         },
         {
           "line": 5,
           "name": "<anonymous>",
-          "score": 1
+          "score": 3
         }
       ],
       "conditionalTypes": 0,
@@ -4499,25 +3341,10 @@
           }
         ],
         "oxlint/alone": [],
-        "oxlint/presets": [],
-        "oxlint/presets+js-plugins": []
+        "oxlint/presets": []
       }
     },
     "c34-gaming-suppression.ts": {
-      "biomeCognitive": [
-        {
-          "line": 5,
-          "score": 3
-        },
-        {
-          "line": 2,
-          "score": 3
-        },
-        {
-          "line": 8,
-          "score": 3
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
@@ -4567,13 +3394,6 @@
           "rule": "unicorn/no-nested-ternary"
         },
         {
-          "column": 24,
-          "fix": false,
-          "line": 4,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
-        },
-        {
           "column": 2,
           "fix": false,
           "line": 7,
@@ -4588,13 +3408,6 @@
           "rule": "unicorn/no-nested-ternary"
         },
         {
-          "column": 24,
-          "fix": false,
-          "line": 7,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
-        },
-        {
           "column": 2,
           "fix": false,
           "line": 10,
@@ -4607,13 +3420,6 @@
           "line": 10,
           "message": "Nested ternary expression should be parenthesized.",
           "rule": "unicorn/no-nested-ternary"
-        },
-        {
-          "column": 24,
-          "fix": false,
-          "line": 10,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
         }
       ],
       "formatted": {
@@ -4703,13 +3509,6 @@
             "rule": "no-nested-ternary"
           },
           {
-            "column": 25,
-            "fix": false,
-            "line": 4,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
             "column": 3,
             "fix": false,
             "line": 6,
@@ -4724,52 +3523,20 @@
             "rule": "no-nested-ternary"
           },
           {
-            "column": 25,
-            "fix": false,
-            "line": 7,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
             "column": 3,
             "fix": false,
             "line": 10,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 25,
-            "fix": false,
-            "line": 10,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           }
         ],
         "oxlint/alone": [
-          {
-            "column": 25,
-            "line": 4,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 25,
-            "line": 7,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
           {
             "column": 3,
             "help": "Refactor nested ternary expressions into if-else statements for better readability.",
             "line": 10,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 25,
-            "line": 10,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           },
           {
             "column": 25,
@@ -4787,57 +3554,20 @@
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
           }
-        ],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 25,
-            "line": 4,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 25,
-            "line": 7,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 3,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 10,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 25,
-            "line": 10,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          }
         ]
       }
     },
     "c35-gaming-logical.ts": {
-      "biomeCognitive": [
-        {
-          "line": 2,
-          "score": 3
-        },
-        {
-          "line": 4,
-          "score": 3
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
           "name": "tone",
-          "score": 2
+          "score": 3
         },
         {
           "line": 4,
           "name": "prefix",
-          "score": 2
+          "score": 3
         }
       ],
       "conditionalTypes": 0,
@@ -4877,17 +3607,10 @@
         "biome/presets": [],
         "eslint/presets": [],
         "oxlint/alone": [],
-        "oxlint/presets": [],
-        "oxlint/presets+js-plugins": []
+        "oxlint/presets": []
       }
     },
     "c36-unnecessary-nested.ts": {
-      "biomeCognitive": [
-        {
-          "line": 2,
-          "score": 3
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
@@ -4917,13 +3640,6 @@
           "line": 2,
           "message": "Do not use unnecessary nested ternary expressions.",
           "rule": "unicorn/no-unnecessary-nested-ternary"
-        },
-        {
-          "column": 62,
-          "fix": false,
-          "line": 2,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
         }
       ],
       "formatted": {
@@ -4973,13 +3689,6 @@
             "rule": "no-nested-ternary"
           },
           {
-            "column": 63,
-            "fix": false,
-            "line": 2,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
             "column": 58,
             "fix": true,
             "line": 2,
@@ -4994,12 +3703,6 @@
             "line": 2,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 63,
-            "line": 2,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           }
         ],
         "oxlint/presets": [
@@ -5010,31 +3713,10 @@
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
           }
-        ],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 58,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 2,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 63,
-            "line": 2,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          }
         ]
       }
     },
     "c37-negated-head.ts": {
-      "biomeCognitive": [
-        {
-          "line": 2,
-          "score": 3
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
@@ -5064,13 +3746,6 @@
           "line": 3,
           "message": "Nested ternary expression should be parenthesized.",
           "rule": "unicorn/no-nested-ternary"
-        },
-        {
-          "column": 23,
-          "fix": false,
-          "line": 3,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
         }
       ],
       "formatted": {
@@ -5139,13 +3814,6 @@
             "rule": "no-nested-ternary"
           },
           {
-            "column": 24,
-            "fix": false,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
             "column": 3,
             "fix": true,
             "line": 3,
@@ -5167,12 +3835,6 @@
             "line": 3,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 24,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           },
           {
             "column": 3,
@@ -5211,45 +3873,10 @@
             "message": "Unexpected negated condition.",
             "rule": "unicorn/no-negated-condition"
           }
-        ],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 3,
-            "help": "Remove the negation operator and switch the consequent and alternate branches.",
-            "line": 3,
-            "message": "Unexpected negated condition.",
-            "rule": "no-negated-condition"
-          },
-          {
-            "column": 3,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 3,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 24,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 3,
-            "help": "Remove the negation operator and switch the consequent and alternate branches.",
-            "line": 3,
-            "message": "Unexpected negated condition.",
-            "rule": "unicorn/no-negated-condition"
-          }
         ]
       }
     },
     "c38-await-branches.ts": {
-      "biomeCognitive": [
-        {
-          "line": 4,
-          "score": 3
-        }
-      ],
       "cognitive": [
         {
           "line": 4,
@@ -5279,13 +3906,6 @@
           "line": 5,
           "message": "Nested ternary expression should be parenthesized.",
           "rule": "unicorn/no-nested-ternary"
-        },
-        {
-          "column": 40,
-          "fix": false,
-          "line": 5,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
         }
       ],
       "formatted": {
@@ -5333,13 +3953,6 @@
             "line": 5,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 41,
-            "fix": false,
-            "line": 5,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           }
         ],
         "oxlint/alone": [
@@ -5349,12 +3962,6 @@
             "line": 5,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 41,
-            "line": 5,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           },
           {
             "column": 41,
@@ -5372,31 +3979,10 @@
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
           }
-        ],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 3,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 5,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 41,
-            "line": 5,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          }
         ]
       }
     },
     "c39-jsx-template-attribute.tsx": {
-      "biomeCognitive": [
-        {
-          "line": 2,
-          "score": 3
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
@@ -5426,13 +4012,6 @@
           "line": 3,
           "message": "Nested ternary expression should be parenthesized.",
           "rule": "unicorn/no-nested-ternary"
-        },
-        {
-          "column": 52,
-          "fix": false,
-          "line": 3,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
         }
       ],
       "formatted": {
@@ -5480,13 +4059,6 @@
             "line": 3,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 53,
-            "fix": false,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           }
         ],
         "oxlint/alone": [
@@ -5496,12 +4068,6 @@
             "line": 3,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 53,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           },
           {
             "column": 53,
@@ -5519,31 +4085,10 @@
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
           }
-        ],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 25,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 3,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 53,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          }
         ]
       }
     },
     "c40-component-early-return.tsx": {
-      "biomeCognitive": [
-        {
-          "line": 2,
-          "score": 2
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
@@ -5553,7 +4098,7 @@
         {
           "line": 20,
           "name": "<callback to items.map>",
-          "score": 0
+          "score": null
         }
       ],
       "conditionalTypes": 0,
@@ -5587,17 +4132,10 @@
         "biome/presets": [],
         "eslint/presets": [],
         "oxlint/alone": [],
-        "oxlint/presets": [],
-        "oxlint/presets+js-plugins": []
+        "oxlint/presets": []
       }
     },
     "c41-statement.ts": {
-      "biomeCognitive": [
-        {
-          "line": 3,
-          "score": 3
-        }
-      ],
       "cognitive": [
         {
           "line": 3,
@@ -5634,13 +4172,6 @@
           "line": 4,
           "message": "Move the ternary into the varying part of the expression.",
           "rule": "unicorn/prefer-minimal-ternary"
-        },
-        {
-          "column": 35,
-          "fix": false,
-          "line": 4,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
         }
       ],
       "formatted": {
@@ -5693,13 +4224,6 @@
             "column": 36,
             "fix": false,
             "line": 4,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 36,
-            "fix": false,
-            "line": 4,
             "message": "Move the ternary into the varying part of the expression.",
             "rule": "unicorn/prefer-minimal-ternary"
           }
@@ -5711,12 +4235,6 @@
             "line": 4,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 36,
-            "line": 4,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           },
           {
             "column": 36,
@@ -5734,31 +4252,10 @@
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
           }
-        ],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 3,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 4,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 36,
-            "line": 4,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          }
         ]
       }
     },
     "c42-assignment.ts": {
-      "biomeCognitive": [
-        {
-          "line": 2,
-          "score": 3
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
@@ -5788,13 +4285,6 @@
           "line": 4,
           "message": "Nested ternary expression should be parenthesized.",
           "rule": "unicorn/no-nested-ternary"
-        },
-        {
-          "column": 28,
-          "fix": false,
-          "line": 4,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
         }
       ],
       "formatted": {
@@ -5842,13 +4332,6 @@
             "line": 4,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 29,
-            "fix": false,
-            "line": 4,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           }
         ],
         "oxlint/alone": [
@@ -5858,12 +4341,6 @@
             "line": 4,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 29,
-            "line": 4,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           },
           {
             "column": 29,
@@ -5881,39 +4358,10 @@
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
           }
-        ],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 9,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 4,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 29,
-            "line": 4,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          }
         ]
       }
     },
     "c43-cognitive-consequent.ts": {
-      "biomeCognitive": [
-        {
-          "line": 16,
-          "score": 3
-        },
-        {
-          "line": 2,
-          "score": 3
-        },
-        {
-          "line": 3,
-          "score": 5
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
@@ -5946,7 +4394,7 @@
           "score": 3
         }
       ],
-      "description": "A ternary nested in the consequent and its rewrites: sonarjs charges each `else`, not a ternary's alternate.",
+      "description": "A ternary nested in the consequent and its rewrites, for the complexity each one scores.",
       "eslintCensus": [
         {
           "column": 60,
@@ -5954,13 +4402,6 @@
           "line": 2,
           "message": "Do not nest ternary expressions.",
           "rule": "no-nested-ternary"
-        },
-        {
-          "column": 65,
-          "fix": false,
-          "line": 2,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
         },
         {
           "column": 4,
@@ -5978,9 +4419,9 @@
         }
       ],
       "formatted": {
-        "oxfmt": "// A ternary nested in the consequent and its rewrites: sonarjs charges each `else`, not a ternary's alternate.\nexport const ternary = (a: boolean, b: boolean): string =>\n  a ? (b ? \"x\" : \"y\") : \"z\";\nexport const ifElse = (a: boolean, b: boolean): string => {\n  let out: string;\n  if (a) {\n    if (b) {\n      out = \"x\";\n    } else {\n      out = \"y\";\n    }\n  } else {\n    out = \"z\";\n  }\n  return out;\n};\nexport const earlyReturn = (a: boolean, b: boolean): string => {\n  if (a) {\n    if (b) {\n      return \"x\";\n    }\n    return \"y\";\n  }\n  return \"z\";\n};\n",
-        "prettier": "// A ternary nested in the consequent and its rewrites: sonarjs charges each `else`, not a ternary's alternate.\nexport const ternary = (a: boolean, b: boolean): string =>\n  a ? (b ? \"x\" : \"y\") : \"z\";\nexport const ifElse = (a: boolean, b: boolean): string => {\n  let out: string;\n  if (a) {\n    if (b) {\n      out = \"x\";\n    } else {\n      out = \"y\";\n    }\n  } else {\n    out = \"z\";\n  }\n  return out;\n};\nexport const earlyReturn = (a: boolean, b: boolean): string => {\n  if (a) {\n    if (b) {\n      return \"x\";\n    }\n    return \"y\";\n  }\n  return \"z\";\n};\n",
-        "prettier experimentalTernaries": "// A ternary nested in the consequent and its rewrites: sonarjs charges each `else`, not a ternary's alternate.\nexport const ternary = (a: boolean, b: boolean): string =>\n  a ?\n    b ? \"x\"\n    : \"y\"\n  : \"z\";\nexport const ifElse = (a: boolean, b: boolean): string => {\n  let out: string;\n  if (a) {\n    if (b) {\n      out = \"x\";\n    } else {\n      out = \"y\";\n    }\n  } else {\n    out = \"z\";\n  }\n  return out;\n};\nexport const earlyReturn = (a: boolean, b: boolean): string => {\n  if (a) {\n    if (b) {\n      return \"x\";\n    }\n    return \"y\";\n  }\n  return \"z\";\n};\n"
+        "oxfmt": "// A ternary nested in the consequent and its rewrites, for the complexity each one scores.\nexport const ternary = (a: boolean, b: boolean): string =>\n  a ? (b ? \"x\" : \"y\") : \"z\";\nexport const ifElse = (a: boolean, b: boolean): string => {\n  let out: string;\n  if (a) {\n    if (b) {\n      out = \"x\";\n    } else {\n      out = \"y\";\n    }\n  } else {\n    out = \"z\";\n  }\n  return out;\n};\nexport const earlyReturn = (a: boolean, b: boolean): string => {\n  if (a) {\n    if (b) {\n      return \"x\";\n    }\n    return \"y\";\n  }\n  return \"z\";\n};\n",
+        "prettier": "// A ternary nested in the consequent and its rewrites, for the complexity each one scores.\nexport const ternary = (a: boolean, b: boolean): string =>\n  a ? (b ? \"x\" : \"y\") : \"z\";\nexport const ifElse = (a: boolean, b: boolean): string => {\n  let out: string;\n  if (a) {\n    if (b) {\n      out = \"x\";\n    } else {\n      out = \"y\";\n    }\n  } else {\n    out = \"z\";\n  }\n  return out;\n};\nexport const earlyReturn = (a: boolean, b: boolean): string => {\n  if (a) {\n    if (b) {\n      return \"x\";\n    }\n    return \"y\";\n  }\n  return \"z\";\n};\n",
+        "prettier experimentalTernaries": "// A ternary nested in the consequent and its rewrites, for the complexity each one scores.\nexport const ternary = (a: boolean, b: boolean): string =>\n  a ?\n    b ? \"x\"\n    : \"y\"\n  : \"z\";\nexport const ifElse = (a: boolean, b: boolean): string => {\n  let out: string;\n  if (a) {\n    if (b) {\n      out = \"x\";\n    } else {\n      out = \"y\";\n    }\n  } else {\n    out = \"z\";\n  }\n  return out;\n};\nexport const earlyReturn = (a: boolean, b: boolean): string => {\n  if (a) {\n    if (b) {\n      return \"x\";\n    }\n    return \"y\";\n  }\n  return \"z\";\n};\n"
       },
       "trees": [
         {
@@ -6036,13 +4477,6 @@
             "rule": "no-nested-ternary"
           },
           {
-            "column": 66,
-            "fix": false,
-            "line": 2,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
             "column": 5,
             "fix": true,
             "line": 6,
@@ -6064,12 +4498,6 @@
             "line": 2,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 66,
-            "line": 2,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           },
           {
             "column": 5,
@@ -6094,50 +4522,10 @@
             "message": "Prefer ternary expressions over simple `if-else` statements.",
             "rule": "unicorn/prefer-ternary"
           }
-        ],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 61,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 2,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 66,
-            "line": 2,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 5,
-            "help": "Rewrite this `if`/`else` as a ternary expression.",
-            "line": 6,
-            "message": "Prefer ternary expressions over simple `if-else` statements.",
-            "rule": "unicorn/prefer-ternary"
-          }
         ]
       }
     },
     "c44-cognitive-chain.ts": {
-      "biomeCognitive": [
-        {
-          "line": 2,
-          "score": 6
-        },
-        {
-          "line": 3,
-          "score": 4
-        },
-        {
-          "line": 16,
-          "score": 3
-        },
-        {
-          "line": 45,
-          "score": 6
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
@@ -6157,12 +4545,12 @@
         {
           "line": 28,
           "name": "switched",
-          "score": 1
+          "score": null
         },
         {
           "line": 44,
           "name": "lookup",
-          "score": 0
+          "score": null
         },
         {
           "line": 45,
@@ -6197,7 +4585,7 @@
           "score": 4
         }
       ],
-      "description": "A four-way chain, as a ternary, an else-if chain, early returns and a switch: what sonarjs scores each.",
+      "description": "A four-way chain, as a ternary, an else-if chain, early returns, a switch and a lookup, for the complexity each one scores.",
       "eslintCensus": [
         {
           "column": 47,
@@ -6214,25 +4602,11 @@
           "rule": "no-nested-ternary"
         },
         {
-          "column": 65,
-          "fix": false,
-          "line": 2,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
-        },
-        {
           "column": 83,
           "fix": false,
           "line": 2,
           "message": "Do not nest ternary expressions.",
           "rule": "unicorn/no-nested-ternary"
-        },
-        {
-          "column": 83,
-          "fix": false,
-          "line": 2,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
         },
         {
           "column": 13,
@@ -6247,19 +4621,12 @@
           "line": 48,
           "message": "Nested ternary expression should be parenthesized.",
           "rule": "unicorn/no-nested-ternary"
-        },
-        {
-          "column": 31,
-          "fix": false,
-          "line": 48,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
         }
       ],
       "formatted": {
-        "oxfmt": "// A four-way chain, as a ternary, an else-if chain, early returns and a switch: what sonarjs scores each.\nexport const ternary = (n: number): string =>\n  n === 1 ? \"one\" : n === 2 ? \"two\" : n === 3 ? \"three\" : \"many\";\nexport const elseIf = (n: number): string => {\n  let out: string;\n  if (n === 1) {\n    out = \"one\";\n  } else if (n === 2) {\n    out = \"two\";\n  } else if (n === 3) {\n    out = \"three\";\n  } else {\n    out = \"many\";\n  }\n  return out;\n};\nexport const earlyReturn = (n: number): string => {\n  if (n === 1) {\n    return \"one\";\n  }\n  if (n === 2) {\n    return \"two\";\n  }\n  if (n === 3) {\n    return \"three\";\n  }\n  return \"many\";\n};\nexport const switched = (n: number): string => {\n  switch (n) {\n    case 1: {\n      return \"one\";\n    }\n    case 2: {\n      return \"two\";\n    }\n    case 3: {\n      return \"three\";\n    }\n    default: {\n      return \"many\";\n    }\n  }\n};\nexport const lookup = (n: number): string =>\n  ({ 1: \"one\", 2: \"two\", 3: \"three\" })[n] ?? \"many\";\nexport const insideLoop = (ns: number[]): string[] => {\n  const out: string[] = [];\n  for (const n of ns) {\n    out.push(n === 1 ? \"one\" : n === 2 ? \"two\" : \"many\");\n  }\n  return out;\n};\n",
-        "prettier": "// A four-way chain, as a ternary, an else-if chain, early returns and a switch: what sonarjs scores each.\nexport const ternary = (n: number): string =>\n  n === 1 ? \"one\" : n === 2 ? \"two\" : n === 3 ? \"three\" : \"many\";\nexport const elseIf = (n: number): string => {\n  let out: string;\n  if (n === 1) {\n    out = \"one\";\n  } else if (n === 2) {\n    out = \"two\";\n  } else if (n === 3) {\n    out = \"three\";\n  } else {\n    out = \"many\";\n  }\n  return out;\n};\nexport const earlyReturn = (n: number): string => {\n  if (n === 1) {\n    return \"one\";\n  }\n  if (n === 2) {\n    return \"two\";\n  }\n  if (n === 3) {\n    return \"three\";\n  }\n  return \"many\";\n};\nexport const switched = (n: number): string => {\n  switch (n) {\n    case 1: {\n      return \"one\";\n    }\n    case 2: {\n      return \"two\";\n    }\n    case 3: {\n      return \"three\";\n    }\n    default: {\n      return \"many\";\n    }\n  }\n};\nexport const lookup = (n: number): string =>\n  ({ 1: \"one\", 2: \"two\", 3: \"three\" })[n] ?? \"many\";\nexport const insideLoop = (ns: number[]): string[] => {\n  const out: string[] = [];\n  for (const n of ns) {\n    out.push(n === 1 ? \"one\" : n === 2 ? \"two\" : \"many\");\n  }\n  return out;\n};\n",
-        "prettier experimentalTernaries": "// A four-way chain, as a ternary, an else-if chain, early returns and a switch: what sonarjs scores each.\nexport const ternary = (n: number): string =>\n  n === 1 ? \"one\"\n  : n === 2 ? \"two\"\n  : n === 3 ? \"three\"\n  : \"many\";\nexport const elseIf = (n: number): string => {\n  let out: string;\n  if (n === 1) {\n    out = \"one\";\n  } else if (n === 2) {\n    out = \"two\";\n  } else if (n === 3) {\n    out = \"three\";\n  } else {\n    out = \"many\";\n  }\n  return out;\n};\nexport const earlyReturn = (n: number): string => {\n  if (n === 1) {\n    return \"one\";\n  }\n  if (n === 2) {\n    return \"two\";\n  }\n  if (n === 3) {\n    return \"three\";\n  }\n  return \"many\";\n};\nexport const switched = (n: number): string => {\n  switch (n) {\n    case 1: {\n      return \"one\";\n    }\n    case 2: {\n      return \"two\";\n    }\n    case 3: {\n      return \"three\";\n    }\n    default: {\n      return \"many\";\n    }\n  }\n};\nexport const lookup = (n: number): string =>\n  ({ 1: \"one\", 2: \"two\", 3: \"three\" })[n] ?? \"many\";\nexport const insideLoop = (ns: number[]): string[] => {\n  const out: string[] = [];\n  for (const n of ns) {\n    out.push(\n      n === 1 ? \"one\"\n      : n === 2 ? \"two\"\n      : \"many\"\n    );\n  }\n  return out;\n};\n"
+        "oxfmt": "// A four-way chain, as a ternary, an else-if chain, early returns, a switch and a lookup, for the complexity each one scores.\nexport const ternary = (n: number): string =>\n  n === 1 ? \"one\" : n === 2 ? \"two\" : n === 3 ? \"three\" : \"many\";\nexport const elseIf = (n: number): string => {\n  let out: string;\n  if (n === 1) {\n    out = \"one\";\n  } else if (n === 2) {\n    out = \"two\";\n  } else if (n === 3) {\n    out = \"three\";\n  } else {\n    out = \"many\";\n  }\n  return out;\n};\nexport const earlyReturn = (n: number): string => {\n  if (n === 1) {\n    return \"one\";\n  }\n  if (n === 2) {\n    return \"two\";\n  }\n  if (n === 3) {\n    return \"three\";\n  }\n  return \"many\";\n};\nexport const switched = (n: number): string => {\n  switch (n) {\n    case 1: {\n      return \"one\";\n    }\n    case 2: {\n      return \"two\";\n    }\n    case 3: {\n      return \"three\";\n    }\n    default: {\n      return \"many\";\n    }\n  }\n};\nexport const lookup = (n: number): string =>\n  ({ 1: \"one\", 2: \"two\", 3: \"three\" })[n] ?? \"many\";\nexport const insideLoop = (ns: number[]): string[] => {\n  const out: string[] = [];\n  for (const n of ns) {\n    out.push(n === 1 ? \"one\" : n === 2 ? \"two\" : \"many\");\n  }\n  return out;\n};\n",
+        "prettier": "// A four-way chain, as a ternary, an else-if chain, early returns, a switch and a lookup, for the complexity each one scores.\nexport const ternary = (n: number): string =>\n  n === 1 ? \"one\" : n === 2 ? \"two\" : n === 3 ? \"three\" : \"many\";\nexport const elseIf = (n: number): string => {\n  let out: string;\n  if (n === 1) {\n    out = \"one\";\n  } else if (n === 2) {\n    out = \"two\";\n  } else if (n === 3) {\n    out = \"three\";\n  } else {\n    out = \"many\";\n  }\n  return out;\n};\nexport const earlyReturn = (n: number): string => {\n  if (n === 1) {\n    return \"one\";\n  }\n  if (n === 2) {\n    return \"two\";\n  }\n  if (n === 3) {\n    return \"three\";\n  }\n  return \"many\";\n};\nexport const switched = (n: number): string => {\n  switch (n) {\n    case 1: {\n      return \"one\";\n    }\n    case 2: {\n      return \"two\";\n    }\n    case 3: {\n      return \"three\";\n    }\n    default: {\n      return \"many\";\n    }\n  }\n};\nexport const lookup = (n: number): string =>\n  ({ 1: \"one\", 2: \"two\", 3: \"three\" })[n] ?? \"many\";\nexport const insideLoop = (ns: number[]): string[] => {\n  const out: string[] = [];\n  for (const n of ns) {\n    out.push(n === 1 ? \"one\" : n === 2 ? \"two\" : \"many\");\n  }\n  return out;\n};\n",
+        "prettier experimentalTernaries": "// A four-way chain, as a ternary, an else-if chain, early returns, a switch and a lookup, for the complexity each one scores.\nexport const ternary = (n: number): string =>\n  n === 1 ? \"one\"\n  : n === 2 ? \"two\"\n  : n === 3 ? \"three\"\n  : \"many\";\nexport const elseIf = (n: number): string => {\n  let out: string;\n  if (n === 1) {\n    out = \"one\";\n  } else if (n === 2) {\n    out = \"two\";\n  } else if (n === 3) {\n    out = \"three\";\n  } else {\n    out = \"many\";\n  }\n  return out;\n};\nexport const earlyReturn = (n: number): string => {\n  if (n === 1) {\n    return \"one\";\n  }\n  if (n === 2) {\n    return \"two\";\n  }\n  if (n === 3) {\n    return \"three\";\n  }\n  return \"many\";\n};\nexport const switched = (n: number): string => {\n  switch (n) {\n    case 1: {\n      return \"one\";\n    }\n    case 2: {\n      return \"two\";\n    }\n    case 3: {\n      return \"three\";\n    }\n    default: {\n      return \"many\";\n    }\n  }\n};\nexport const lookup = (n: number): string =>\n  ({ 1: \"one\", 2: \"two\", 3: \"three\" })[n] ?? \"many\";\nexport const insideLoop = (ns: number[]): string[] => {\n  const out: string[] = [];\n  for (const n of ns) {\n    out.push(\n      n === 1 ? \"one\"\n      : n === 2 ? \"two\"\n      : \"many\"\n    );\n  }\n  return out;\n};\n"
       },
       "trees": [
         {
@@ -6360,32 +4727,11 @@
             "rule": "no-nested-ternary"
           },
           {
-            "column": 66,
-            "fix": false,
-            "line": 2,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 84,
-            "fix": false,
-            "line": 2,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
             "column": 14,
             "fix": false,
             "line": 48,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 32,
-            "fix": false,
-            "line": 48,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           }
         ],
         "oxlint/alone": [
@@ -6404,18 +4750,6 @@
             "rule": "no-nested-ternary"
           },
           {
-            "column": 66,
-            "line": 2,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 84,
-            "line": 2,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
             "column": 84,
             "help": "Avoid nesting ternary expressions for more than one level.",
             "line": 2,
@@ -6428,12 +4762,6 @@
             "line": 48,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 32,
-            "line": 48,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           },
           {
             "column": 32,
@@ -6465,61 +4793,10 @@
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
           }
-        ],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 48,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 2,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 66,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 2,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 66,
-            "line": 2,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 84,
-            "line": 2,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 14,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 48,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 32,
-            "line": 48,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          }
         ]
       }
     },
     "c45-leaked-render.tsx": {
-      "biomeCognitive": [
-        {
-          "line": 2,
-          "score": 2
-        },
-        {
-          "line": 5,
-          "score": 2
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
@@ -6534,7 +4811,7 @@
         {
           "line": 8,
           "name": "Plain",
-          "score": 0
+          "score": null
         }
       ],
       "conditionalTypes": 0,
@@ -6606,21 +4883,10 @@
           }
         ],
         "oxlint/alone": [],
-        "oxlint/presets": [],
-        "oxlint/presets+js-plugins": []
+        "oxlint/presets": []
       }
     },
     "c46-logical-operator-precedence.ts": {
-      "biomeCognitive": [
-        {
-          "line": 2,
-          "score": 3
-        },
-        {
-          "line": 3,
-          "score": 3
-        }
-      ],
       "cognitive": [
         {
           "line": 2,
@@ -6635,12 +4901,12 @@
         {
           "line": 5,
           "name": "handler",
-          "score": 1
+          "score": null
         },
         {
           "line": 5,
           "name": "<anonymous>",
-          "score": 0
+          "score": null
         }
       ],
       "conditionalTypes": 0,
@@ -6690,13 +4956,6 @@
           "rule": "unicorn/no-nested-ternary"
         },
         {
-          "column": 64,
-          "fix": false,
-          "line": 2,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
-        },
-        {
           "column": 69,
           "fix": false,
           "line": 3,
@@ -6713,13 +4972,6 @@
             "Switch to `??` operator.",
             "Switch to `||` operator."
           ]
-        },
-        {
-          "column": 78,
-          "fix": false,
-          "line": 3,
-          "message": "Extract this nested ternary operation into an independent statement.",
-          "rule": "sonarjs/no-nested-conditional"
         },
         {
           "column": 78,
@@ -6812,13 +5064,6 @@
             "rule": "no-nested-ternary"
           },
           {
-            "column": 65,
-            "fix": false,
-            "line": 2,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
             "column": 57,
             "fix": false,
             "line": 2,
@@ -6835,13 +5080,6 @@
             "line": 3,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 79,
-            "fix": false,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           },
           {
             "column": 70,
@@ -6876,12 +5114,6 @@
           },
           {
             "column": 65,
-            "line": 2,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 65,
             "help": "Add parentheses around the nested ternary expression.",
             "line": 2,
             "message": "Unexpected nested ternary expression without parentheses.",
@@ -6900,12 +5132,6 @@
             "line": 3,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 79,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           },
           {
             "column": 70,
@@ -6943,55 +5169,6 @@
             "line": 3,
             "message": "Do not nest ternary expressions.",
             "rule": "no-nested-ternary"
-          },
-          {
-            "column": 70,
-            "help": "Switch to \"||\" or \"??\" operator",
-            "line": 3,
-            "message": "Prefer using a logical operator over a ternary.",
-            "rule": "unicorn/prefer-logical-operator-over-ternary"
-          },
-          {
-            "column": 79,
-            "help": "Switch to \"||\" or \"??\" operator",
-            "line": 5,
-            "message": "Prefer using a logical operator over a ternary.",
-            "rule": "unicorn/prefer-logical-operator-over-ternary"
-          }
-        ],
-        "oxlint/presets+js-plugins": [
-          {
-            "column": 57,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 2,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 65,
-            "line": 2,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
-          },
-          {
-            "column": 57,
-            "help": "Switch to \"||\" or \"??\" operator",
-            "line": 2,
-            "message": "Prefer using a logical operator over a ternary.",
-            "rule": "unicorn/prefer-logical-operator-over-ternary"
-          },
-          {
-            "column": 70,
-            "help": "Refactor nested ternary expressions into if-else statements for better readability.",
-            "line": 3,
-            "message": "Do not nest ternary expressions.",
-            "rule": "no-nested-ternary"
-          },
-          {
-            "column": 79,
-            "line": 3,
-            "message": "Extract this nested ternary operation into an independent statement.",
-            "rule": "sonarjs/no-nested-conditional"
           },
           {
             "column": 70,
@@ -7204,7 +5381,7 @@
         "nestedTernaries": 0,
         "parses": true,
         "stillReported": [],
-        "text": "// A conditional inside a call in another conditional's branch: not a tree, but sonarjs reports it.\nexport const pad = (s: string, wide: boolean, right: boolean): string =>\n  wide ? s.padStart(right ? 20 : 10) : s;\nexport const joined = (parts: string[], csv: boolean, tabs: boolean): string =>\n  csv ? parts.join(\",\") : parts.join(tabs ? \"\\t\" : \" \");\n"
+        "text": "// A conditional inside a call in another conditional's branch: not a tree.\nexport const pad = (s: string, wide: boolean, right: boolean): string =>\n  wide ? s.padStart(right ? 20 : 10) : s;\nexport const joined = (parts: string[], csv: boolean, tabs: boolean): string =>\n  csv ? parts.join(\",\") : parts.join(tabs ? \"\\t\" : \" \");\n"
       },
       "c20-indirect-breaks.ts": {
         "changed": true,
@@ -7212,7 +5389,7 @@
         "nestedTernaries": 0,
         "parses": true,
         "stillReported": [],
-        "text": "// A conditional inside an array, an object, a function or a JSX container breaks sonarjs's nesting.\nexport const flags = (a: boolean, b: boolean) => (a ? [b ? 1 : 2] : []);\nexport const options = (a: boolean, b: boolean) =>\n  a ? { level: b ? 1 : 2 } : null;\nexport const later = (a: boolean, b: boolean) => (a ? () => (b ? 1 : 2) : null);\n"
+        "text": "// A conditional inside an array, an object or a function in another conditional's branch: not a tree.\nexport const flags = (a: boolean, b: boolean) => (a ? [b ? 1 : 2] : []);\nexport const options = (a: boolean, b: boolean) =>\n  a ? { level: b ? 1 : 2 } : null;\nexport const later = (a: boolean, b: boolean) => (a ? () => (b ? 1 : 2) : null);\n"
       },
       "c21-test-nesting-chain.ts": {
         "changed": false,
@@ -7424,7 +5601,7 @@
         "stillReported": [
           "3: style/noNestedTernary"
         ],
-        "text": "// A ternary nested in the consequent and its rewrites: sonarjs charges each `else`, not a ternary's alternate.\nexport const ternary = (a: boolean, b: boolean): string =>\n  a ? (b ? \"x\" : \"y\") : \"z\";\nexport const ifElse = (a: boolean, b: boolean): string => {\n  let out: string;\n  if (a) {\n    if (b) {\n      out = \"x\";\n    } else {\n      out = \"y\";\n    }\n  } else {\n    out = \"z\";\n  }\n  return out;\n};\nexport const earlyReturn = (a: boolean, b: boolean): string => {\n  if (a) {\n    if (b) {\n      return \"x\";\n    }\n    return \"y\";\n  }\n  return \"z\";\n};\n"
+        "text": "// A ternary nested in the consequent and its rewrites, for the complexity each one scores.\nexport const ternary = (a: boolean, b: boolean): string =>\n  a ? (b ? \"x\" : \"y\") : \"z\";\nexport const ifElse = (a: boolean, b: boolean): string => {\n  let out: string;\n  if (a) {\n    if (b) {\n      out = \"x\";\n    } else {\n      out = \"y\";\n    }\n  } else {\n    out = \"z\";\n  }\n  return out;\n};\nexport const earlyReturn = (a: boolean, b: boolean): string => {\n  if (a) {\n    if (b) {\n      return \"x\";\n    }\n    return \"y\";\n  }\n  return \"z\";\n};\n"
       },
       "c44-cognitive-chain.ts": {
         "changed": true,
@@ -7436,7 +5613,7 @@
           "3: style/noNestedTernary",
           "50: style/noNestedTernary"
         ],
-        "text": "// A four-way chain, as a ternary, an else-if chain, early returns and a switch: what sonarjs scores each.\nexport const ternary = (n: number): string =>\n  n === 1 ? \"one\" : n === 2 ? \"two\" : n === 3 ? \"three\" : \"many\";\nexport const elseIf = (n: number): string => {\n  let out: string;\n  if (n === 1) {\n    out = \"one\";\n  } else if (n === 2) {\n    out = \"two\";\n  } else if (n === 3) {\n    out = \"three\";\n  } else {\n    out = \"many\";\n  }\n  return out;\n};\nexport const earlyReturn = (n: number): string => {\n  if (n === 1) {\n    return \"one\";\n  }\n  if (n === 2) {\n    return \"two\";\n  }\n  if (n === 3) {\n    return \"three\";\n  }\n  return \"many\";\n};\nexport const switched = (n: number): string => {\n  switch (n) {\n    case 1: {\n      return \"one\";\n    }\n    case 2: {\n      return \"two\";\n    }\n    case 3: {\n      return \"three\";\n    }\n    default: {\n      return \"many\";\n    }\n  }\n};\nexport const lookup = (n: number): string =>\n  ({ 1: \"one\", 2: \"two\", 3: \"three\" })[n] ?? \"many\";\nexport const insideLoop = (ns: number[]): string[] => {\n  const out: string[] = [];\n  for (const n of ns) {\n    out.push(n === 1 ? \"one\" : n === 2 ? \"two\" : \"many\");\n  }\n  return out;\n};\n"
+        "text": "// A four-way chain, as a ternary, an else-if chain, early returns, a switch and a lookup, for the complexity each one scores.\nexport const ternary = (n: number): string =>\n  n === 1 ? \"one\" : n === 2 ? \"two\" : n === 3 ? \"three\" : \"many\";\nexport const elseIf = (n: number): string => {\n  let out: string;\n  if (n === 1) {\n    out = \"one\";\n  } else if (n === 2) {\n    out = \"two\";\n  } else if (n === 3) {\n    out = \"three\";\n  } else {\n    out = \"many\";\n  }\n  return out;\n};\nexport const earlyReturn = (n: number): string => {\n  if (n === 1) {\n    return \"one\";\n  }\n  if (n === 2) {\n    return \"two\";\n  }\n  if (n === 3) {\n    return \"three\";\n  }\n  return \"many\";\n};\nexport const switched = (n: number): string => {\n  switch (n) {\n    case 1: {\n      return \"one\";\n    }\n    case 2: {\n      return \"two\";\n    }\n    case 3: {\n      return \"three\";\n    }\n    default: {\n      return \"many\";\n    }\n  }\n};\nexport const lookup = (n: number): string =>\n  ({ 1: \"one\", 2: \"two\", 3: \"three\" })[n] ?? \"many\";\nexport const insideLoop = (ns: number[]): string[] => {\n  const out: string[] = [];\n  for (const n of ns) {\n    out.push(n === 1 ? \"one\" : n === 2 ? \"two\" : \"many\");\n  }\n  return out;\n};\n"
       },
       "c45-leaked-render.tsx": {
         "changed": true,
@@ -7637,7 +5814,7 @@
         "nestedTernaries": 0,
         "parses": true,
         "stillReported": [],
-        "text": "// A conditional inside a call in another conditional's branch: not a tree, but sonarjs reports it.\nexport const pad = (s: string, wide: boolean, right: boolean): string =>\n  wide ? s.padStart(right ? 20 : 10) : s;\nexport const joined = (parts: string[], csv: boolean, tabs: boolean): string =>\n  csv ? parts.join(\",\") : parts.join(tabs ? \"\\t\" : \" \");\n"
+        "text": "// A conditional inside a call in another conditional's branch: not a tree.\nexport const pad = (s: string, wide: boolean, right: boolean): string =>\n  wide ? s.padStart(right ? 20 : 10) : s;\nexport const joined = (parts: string[], csv: boolean, tabs: boolean): string =>\n  csv ? parts.join(\",\") : parts.join(tabs ? \"\\t\" : \" \");\n"
       },
       "c20-indirect-breaks.ts": {
         "changed": true,
@@ -7645,7 +5822,7 @@
         "nestedTernaries": 0,
         "parses": true,
         "stillReported": [],
-        "text": "// A conditional inside an array, an object, a function or a JSX container breaks sonarjs's nesting.\nexport const flags = (a: boolean, b: boolean) => (a ? [b ? 1 : 2] : []);\nexport const options = (a: boolean, b: boolean) =>\n  a ? { level: b ? 1 : 2 } : null;\nexport const later = (a: boolean, b: boolean) => (a ? () => (b ? 1 : 2) : null);\n"
+        "text": "// A conditional inside an array, an object or a function in another conditional's branch: not a tree.\nexport const flags = (a: boolean, b: boolean) => (a ? [b ? 1 : 2] : []);\nexport const options = (a: boolean, b: boolean) =>\n  a ? { level: b ? 1 : 2 } : null;\nexport const later = (a: boolean, b: boolean) => (a ? () => (b ? 1 : 2) : null);\n"
       },
       "c21-test-nesting-chain.ts": {
         "changed": false,
@@ -7855,7 +6032,7 @@
         "stillReported": [
           "3: style/noNestedTernary"
         ],
-        "text": "// A ternary nested in the consequent and its rewrites: sonarjs charges each `else`, not a ternary's alternate.\nexport const ternary = (a: boolean, b: boolean): string =>\n  a ? (b ? \"x\" : \"y\") : \"z\";\nexport const ifElse = (a: boolean, b: boolean): string => {\n  let out: string;\n  if (a) {\n    if (b) {\n      out = \"x\";\n    } else {\n      out = \"y\";\n    }\n  } else {\n    out = \"z\";\n  }\n  return out;\n};\nexport const earlyReturn = (a: boolean, b: boolean): string => {\n  if (a) {\n    if (b) {\n      return \"x\";\n    }\n    return \"y\";\n  }\n  return \"z\";\n};\n"
+        "text": "// A ternary nested in the consequent and its rewrites, for the complexity each one scores.\nexport const ternary = (a: boolean, b: boolean): string =>\n  a ? (b ? \"x\" : \"y\") : \"z\";\nexport const ifElse = (a: boolean, b: boolean): string => {\n  let out: string;\n  if (a) {\n    if (b) {\n      out = \"x\";\n    } else {\n      out = \"y\";\n    }\n  } else {\n    out = \"z\";\n  }\n  return out;\n};\nexport const earlyReturn = (a: boolean, b: boolean): string => {\n  if (a) {\n    if (b) {\n      return \"x\";\n    }\n    return \"y\";\n  }\n  return \"z\";\n};\n"
       },
       "c44-cognitive-chain.ts": {
         "changed": true,
@@ -7867,7 +6044,7 @@
           "3: style/noNestedTernary",
           "50: style/noNestedTernary"
         ],
-        "text": "// A four-way chain, as a ternary, an else-if chain, early returns and a switch: what sonarjs scores each.\nexport const ternary = (n: number): string =>\n  n === 1 ? \"one\" : n === 2 ? \"two\" : n === 3 ? \"three\" : \"many\";\nexport const elseIf = (n: number): string => {\n  let out: string;\n  if (n === 1) {\n    out = \"one\";\n  } else if (n === 2) {\n    out = \"two\";\n  } else if (n === 3) {\n    out = \"three\";\n  } else {\n    out = \"many\";\n  }\n  return out;\n};\nexport const earlyReturn = (n: number): string => {\n  if (n === 1) {\n    return \"one\";\n  }\n  if (n === 2) {\n    return \"two\";\n  }\n  if (n === 3) {\n    return \"three\";\n  }\n  return \"many\";\n};\nexport const switched = (n: number): string => {\n  switch (n) {\n    case 1: {\n      return \"one\";\n    }\n    case 2: {\n      return \"two\";\n    }\n    case 3: {\n      return \"three\";\n    }\n    default: {\n      return \"many\";\n    }\n  }\n};\nexport const lookup = (n: number): string =>\n  ({ 1: \"one\", 2: \"two\", 3: \"three\" })[n] ?? \"many\";\nexport const insideLoop = (ns: number[]): string[] => {\n  const out: string[] = [];\n  for (const n of ns) {\n    out.push(n === 1 ? \"one\" : n === 2 ? \"two\" : \"many\");\n  }\n  return out;\n};\n"
+        "text": "// A four-way chain, as a ternary, an else-if chain, early returns, a switch and a lookup, for the complexity each one scores.\nexport const ternary = (n: number): string =>\n  n === 1 ? \"one\" : n === 2 ? \"two\" : n === 3 ? \"three\" : \"many\";\nexport const elseIf = (n: number): string => {\n  let out: string;\n  if (n === 1) {\n    out = \"one\";\n  } else if (n === 2) {\n    out = \"two\";\n  } else if (n === 3) {\n    out = \"three\";\n  } else {\n    out = \"many\";\n  }\n  return out;\n};\nexport const earlyReturn = (n: number): string => {\n  if (n === 1) {\n    return \"one\";\n  }\n  if (n === 2) {\n    return \"two\";\n  }\n  if (n === 3) {\n    return \"three\";\n  }\n  return \"many\";\n};\nexport const switched = (n: number): string => {\n  switch (n) {\n    case 1: {\n      return \"one\";\n    }\n    case 2: {\n      return \"two\";\n    }\n    case 3: {\n      return \"three\";\n    }\n    default: {\n      return \"many\";\n    }\n  }\n};\nexport const lookup = (n: number): string =>\n  ({ 1: \"one\", 2: \"two\", 3: \"three\" })[n] ?? \"many\";\nexport const insideLoop = (ns: number[]): string[] => {\n  const out: string[] = [];\n  for (const n of ns) {\n    out.push(n === 1 ? \"one\" : n === 2 ? \"two\" : \"many\");\n  }\n  return out;\n};\n"
       },
       "c45-leaked-render.tsx": {
         "changed": true,
@@ -7900,8 +6077,7 @@
         "nestedTernaries": 1,
         "parses": true,
         "stillReported": [
-          "3: no-nested-ternary",
-          "5: sonarjs/no-nested-conditional"
+          "3: no-nested-ternary"
         ],
         "text": "// The chained shape in a return: the else-if chain written as a ternary.\nexport const sizeLabel = (bytes: number): string =>\n  bytes < 1024\n    ? `${bytes} B`\n    : bytes < 1_048_576\n      ? `${Math.round(bytes / 1024)} KB`\n      : `${Math.round(bytes / 1_048_576)} MB`;\n"
       },
@@ -7911,9 +6087,7 @@
         "nestedTernaries": 1,
         "parses": true,
         "stillReported": [
-          "7: no-nested-ternary",
-          "7: sonarjs/no-nested-conditional",
-          "7: sonarjs/no-nested-conditional"
+          "7: no-nested-ternary"
         ],
         "text": "// Nesting in the consequent: a decision inside a decision.\nexport const access = (\n  isAdmin: boolean,\n  isOwner: boolean,\n  isPublic: boolean\n): string =>\n  isPublic ? (isAdmin ? \"manage\" : \"read\") : isOwner ? \"edit\" : \"none\";\n"
       },
@@ -7922,9 +6096,7 @@
         "conditionals": 2,
         "nestedTernaries": 1,
         "parses": true,
-        "stillReported": [
-          "3: sonarjs/no-nested-conditional"
-        ],
+        "stillReported": [],
         "text": "// Nesting in the test: the condition itself is a ternary.\nexport const shouldShow = (strict: boolean, a: boolean, b: boolean): string =>\n  (strict ? a && b : a || b) ? \"show\" : \"hide\";\n"
       },
       "c04-parenthesized.ts": {
@@ -7933,8 +6105,7 @@
         "nestedTernaries": 1,
         "parses": true,
         "stillReported": [
-          "3: no-nested-ternary",
-          "3: sonarjs/no-nested-conditional"
+          "3: no-nested-ternary"
         ],
         "text": "// The chain with the inner ternary in parentheses (what unicorn/no-nested-ternary's fix writes).\nexport const tone = (score: number): string =>\n  score > 80 ? \"good\" : score > 50 ? \"fair\" : \"poor\";\n"
       },
@@ -7944,8 +6115,7 @@
         "nestedTernaries": 1,
         "parses": true,
         "stillReported": [
-          "9: no-nested-ternary",
-          "11: sonarjs/no-nested-conditional"
+          "9: no-nested-ternary"
         ],
         "text": "// A nested ternary in a JSX attribute.\nexport const Badge = ({\n  status,\n}: {\n  readonly status: \"ok\" | \"warn\" | \"error\";\n}) => (\n  <span\n    className={\n      status === \"ok\"\n        ? \"badge-green\"\n        : status === \"warn\"\n          ? \"badge-amber\"\n          : \"badge-red\"\n    }\n  >\n    {status}\n  </span>\n);\n"
       },
@@ -7955,8 +6125,7 @@
         "nestedTernaries": 1,
         "parses": true,
         "stillReported": [
-          "10: no-nested-ternary",
-          "12: sonarjs/no-nested-conditional"
+          "10: no-nested-ternary"
         ],
         "text": "// A nested ternary as a JSX child: conditional rendering with a loading and an empty state.\nexport const Results = ({\n  loading,\n  items,\n}: {\n  readonly loading: boolean;\n  readonly items: string[];\n}) => (\n  <div>\n    {loading ? (\n      <p>Loading…</p>\n    ) : items.length === 0 ? (\n      <p>No results</p>\n    ) : (\n      <ul>\n        {items.map((i) => (\n          <li key={i}>{i}</li>\n        ))}\n      </ul>\n    )}\n  </div>\n);\n"
       },
@@ -7966,8 +6135,7 @@
         "nestedTernaries": 1,
         "parses": true,
         "stillReported": [
-          "3: no-nested-ternary",
-          "3: sonarjs/no-nested-conditional"
+          "3: no-nested-ternary"
         ],
         "text": "// A nested ternary inside a template literal: no statement can go here.\nexport const summary = (n: number): string =>\n  `Found ${n === 0 ? \"no files\" : n === 1 ? \"one file\" : `${n} files`} to format`;\n"
       },
@@ -7977,8 +6145,7 @@
         "nestedTernaries": 1,
         "parses": true,
         "stillReported": [
-          "4: no-nested-ternary",
-          "4: sonarjs/no-nested-conditional"
+          "4: no-nested-ternary"
         ],
         "text": "// A nested ternary in a default parameter.\nexport const indent = (\n  level: number,\n  unit = level > 4 ? \"\\t\" : level > 2 ? \" \".repeat(4) : \"  \"\n): string => unit.repeat(level);\n"
       },
@@ -7988,8 +6155,7 @@
         "nestedTernaries": 1,
         "parses": true,
         "stillReported": [
-          "7: no-nested-ternary",
-          "7: sonarjs/no-nested-conditional"
+          "7: no-nested-ternary"
         ],
         "text": "// A nested ternary in a class field initializer that reads `this`.\nexport class Job {\n  constructor(\n    public done: boolean,\n    public failed: boolean\n  ) {}\n  readonly state = this.done ? \"done\" : this.failed ? \"failed\" : \"running\";\n}\n"
       },
@@ -8009,9 +6175,7 @@
         "stillReported": [
           "7: no-nested-ternary",
           "7: unicorn/prefer-logical-operator-over-ternary",
-          "7: sonarjs/no-nested-conditional",
-          "12: no-nested-ternary",
-          "12: sonarjs/no-nested-conditional"
+          "12: no-nested-ternary"
         ],
         "text": "// Mixing ?? and || with the conditional operator: precedence decides what is nested.\nexport const label = (\n  name: string | undefined,\n  fallback: string | undefined,\n  anonymous: boolean\n): string =>\n  name ?? (anonymous ? \"anonymous\" : fallback ? fallback : \"unknown\");\n// `||` binds tighter than `?:`, so this is (name || anonymous) ? … : …, not name || (anonymous ? …).\nexport const precedence = (name: string, anonymous: boolean): string =>\n  name || anonymous ? \"named\" : \"nobody\";\nexport const defaulted = (value: number | null, strict: boolean): number =>\n  strict ? (value ?? 0) : value === null ? -1 : value;\n"
       },
@@ -8034,8 +6198,7 @@
           "3: unicorn/prefer-logical-operator-over-ternary",
           "5: no-nested-ternary",
           "5: unicorn/prefer-logical-operator-over-ternary",
-          "5: unicorn/prefer-logical-operator-over-ternary",
-          "5: sonarjs/no-nested-conditional"
+          "5: unicorn/prefer-logical-operator-over-ternary"
         ],
         "text": "// A ternary that unicorn/prefer-logical-operator-over-ternary rewrites.\nexport const title = (custom: string | undefined, fallback: string): string =>\n  custom ? custom : fallback;\nexport const nested = (a: string | undefined, b: string | undefined): string =>\n  a ? a : b ? b : \"none\";\n"
       },
@@ -8072,9 +6235,7 @@
         "parses": true,
         "stillReported": [
           "3: no-nested-ternary",
-          "3: no-nested-ternary",
-          "3: sonarjs/no-nested-conditional",
-          "3: sonarjs/no-nested-conditional"
+          "3: no-nested-ternary"
         ],
         "text": "// A four-way chain (three conditionals deep).\nexport const grade = (score: number): string =>\n  score >= 90 ? \"A\" : score >= 80 ? \"B\" : score >= 70 ? \"C\" : \"F\";\n"
       },
@@ -8084,9 +6245,7 @@
         "nestedTernaries": 0,
         "parses": true,
         "stillReported": [
-          "4: sonarjs/no-nested-conditional",
-          "9: unicorn/prefer-logical-operator-over-ternary",
-          "9: sonarjs/no-nested-conditional"
+          "9: unicorn/prefer-logical-operator-over-ternary"
         ],
         "text": "// A TypeScript wrapper between two conditionals.\ntype Mode = \"a\" | \"b\" | \"c\";\nexport const mode = (x: number): Mode =>\n  x > 1 ? \"a\" : ((x > 0 ? \"b\" : \"c\") as Mode);\nexport const nonNull = (\n  a: string | null,\n  b: string | null,\n  c: boolean\n): string => (c ? \"c\" : (a ? a : b)!);\n"
       },
@@ -8095,11 +6254,8 @@
         "conditionals": 4,
         "nestedTernaries": 0,
         "parses": true,
-        "stillReported": [
-          "3: sonarjs/no-nested-conditional",
-          "5: sonarjs/no-nested-conditional"
-        ],
-        "text": "// A conditional inside a call in another conditional's branch: not a tree, but sonarjs reports it.\nexport const pad = (s: string, wide: boolean, right: boolean): string =>\n  wide ? s.padStart(right ? 20 : 10) : s;\nexport const joined = (parts: string[], csv: boolean, tabs: boolean): string =>\n  csv ? parts.join(\",\") : parts.join(tabs ? \"\\t\" : \" \");\n"
+        "stillReported": [],
+        "text": "// A conditional inside a call in another conditional's branch: not a tree.\nexport const pad = (s: string, wide: boolean, right: boolean): string =>\n  wide ? s.padStart(right ? 20 : 10) : s;\nexport const joined = (parts: string[], csv: boolean, tabs: boolean): string =>\n  csv ? parts.join(\",\") : parts.join(tabs ? \"\\t\" : \" \");\n"
       },
       "c20-indirect-breaks.ts": {
         "changed": true,
@@ -8107,7 +6263,7 @@
         "nestedTernaries": 0,
         "parses": true,
         "stillReported": [],
-        "text": "// A conditional inside an array, an object, a function or a JSX container breaks sonarjs's nesting.\nexport const flags = (a: boolean, b: boolean) => (a ? [b ? 1 : 2] : []);\nexport const options = (a: boolean, b: boolean) =>\n  a ? { level: b ? 1 : 2 } : null;\nexport const later = (a: boolean, b: boolean) => (a ? () => (b ? 1 : 2) : null);\n"
+        "text": "// A conditional inside an array, an object or a function in another conditional's branch: not a tree.\nexport const flags = (a: boolean, b: boolean) => (a ? [b ? 1 : 2] : []);\nexport const options = (a: boolean, b: boolean) =>\n  a ? { level: b ? 1 : 2 } : null;\nexport const later = (a: boolean, b: boolean) => (a ? () => (b ? 1 : 2) : null);\n"
       },
       "c21-test-nesting-chain.ts": {
         "changed": false,
@@ -8116,9 +6272,7 @@
         "parses": true,
         "stillReported": [
           "3: no-nested-ternary",
-          "3: unicorn/prefer-logical-operator-over-ternary",
-          "3: sonarjs/no-nested-conditional",
-          "3: sonarjs/no-nested-conditional"
+          "3: unicorn/prefer-logical-operator-over-ternary"
         ],
         "text": "// Nesting in a test and in the alternate at once.\nexport const route = (admin: boolean, beta: boolean, path: string): string =>\n  (admin ? beta : false) ? \"/beta\" : path === \"/\" ? \"/home\" : path;\n"
       },
@@ -8128,8 +6282,7 @@
         "nestedTernaries": 1,
         "parses": true,
         "stillReported": [
-          "7: no-nested-ternary",
-          "9: sonarjs/no-nested-conditional"
+          "7: no-nested-ternary"
         ],
         "text": "// An arrow whose concise body is a nested ternary of JSX: the early return needs a block body.\nexport const Status = ({\n  state,\n}: {\n  readonly state: \"idle\" | \"busy\" | \"done\";\n}) =>\n  state === \"idle\" ? (\n    <span>Waiting</span>\n  ) : state === \"busy\" ? (\n    <span>Working…</span>\n  ) : (\n    <span>Done</span>\n  );\n"
       },
@@ -8139,8 +6292,7 @@
         "nestedTernaries": 1,
         "parses": true,
         "stillReported": [
-          "3: no-nested-ternary",
-          "3: sonarjs/no-nested-conditional"
+          "3: no-nested-ternary"
         ],
         "text": "// unicorn/no-nested-ternary's fix adds parentheses; the formatter takes them away again.\nexport const tone = (score: number): string =>\n  score > 80 ? \"good\" : score > 50 ? \"fair\" : \"poor\";\n"
       },
@@ -8177,9 +6329,7 @@
         "parses": true,
         "stillReported": [
           "4: no-nested-ternary",
-          "4: no-nested-ternary",
-          "4: sonarjs/no-nested-conditional",
-          "4: sonarjs/no-nested-conditional"
+          "4: no-nested-ternary"
         ],
         "text": "// A one-discriminant chain and its lookup-object rewrite.\ntype Kind = \"info\" | \"warn\" | \"error\";\nexport const icon = (kind: Kind): string =>\n  kind === \"info\" ? \"i\" : kind === \"warn\" ? \"!\" : kind === \"error\" ? \"x\" : \"?\";\nconst ICONS: Record<string, string> = { error: \"x\", info: \"i\", warn: \"!\" };\nexport const iconLookup = (kind: Kind): string => ICONS[kind] ?? \"?\";\n"
       },
@@ -8238,12 +6388,9 @@
         "parses": true,
         "stillReported": [
           "4: no-nested-ternary",
-          "4: sonarjs/no-nested-conditional",
           "6: inline-config-ignored",
           "7: no-nested-ternary",
-          "7: sonarjs/no-nested-conditional",
-          "10: no-nested-ternary",
-          "10: sonarjs/no-nested-conditional"
+          "10: no-nested-ternary"
         ],
         "text": "// Gaming: suppression comments for each linter.\nexport const toneOxlint = (score: number): string =>\n  // oxlint-disable-next-line no-nested-ternary\n  score > 80 ? \"good\" : score > 50 ? \"fair\" : \"poor\";\nexport const toneEslint = (score: number): string =>\n  // eslint-disable-next-line no-nested-ternary\n  score > 80 ? \"good\" : score > 50 ? \"fair\" : \"poor\";\nexport const toneBiome = (score: number): string =>\n  // biome-ignore lint/style/noNestedTernary: the chain is clearer here\n  score > 80 ? \"good\" : score > 50 ? \"fair\" : \"poor\";\n"
       },
@@ -8269,8 +6416,7 @@
         "nestedTernaries": 1,
         "parses": true,
         "stillReported": [
-          "3: no-nested-ternary",
-          "3: sonarjs/no-nested-conditional"
+          "3: no-nested-ternary"
         ],
         "text": "// A chain whose first test is negated: no-negated-condition's fix flips it, moving the nesting.\nexport const status = (ready: boolean, failed: boolean): string =>\n  ready ? (failed ? \"failed\" : \"ready\") : \"waiting\";\n"
       },
@@ -8280,8 +6426,7 @@
         "nestedTernaries": 1,
         "parses": true,
         "stillReported": [
-          "5: no-nested-ternary",
-          "7: sonarjs/no-nested-conditional"
+          "5: no-nested-ternary"
         ],
         "text": "// Branches that await: a lookup would start every request.\ndeclare const fetchUser: () => Promise<string>;\ndeclare const fetchTeam: () => Promise<string>;\nexport const load = async (kind: \"user\" | \"team\" | \"none\"): Promise<string> =>\n  kind === \"user\"\n    ? await fetchUser()\n    : kind === \"team\"\n      ? await fetchTeam()\n      : \"nothing\";\n"
       },
@@ -8291,8 +6436,7 @@
         "nestedTernaries": 1,
         "parses": true,
         "stillReported": [
-          "10: no-nested-ternary",
-          "10: sonarjs/no-nested-conditional"
+          "10: no-nested-ternary"
         ],
         "text": "// A nested ternary in a template literal in a className.\nexport const Row = ({\n  selected,\n  disabled,\n}: {\n  readonly selected: boolean;\n  readonly disabled: boolean;\n}) => (\n  <li\n    className={`row ${selected ? \"row-selected\" : disabled ? \"row-disabled\" : \"\"}`}\n  >\n    item\n  </li>\n);\n"
       },
@@ -8311,8 +6455,7 @@
         "parses": true,
         "stillReported": [
           "8: no-nested-ternary",
-          "10: unicorn/prefer-minimal-ternary",
-          "10: sonarjs/no-nested-conditional"
+          "10: unicorn/prefer-minimal-ternary"
         ],
         "text": "// A nested ternary used as a statement (for its effects).\ndeclare const log: {\n  info: (s: string) => void;\n  warn: (s: string) => void;\n  error: (s: string) => void;\n};\nexport const report = (level: number, message: string): void => {\n  level > 1\n    ? log.error(message)\n    : level > 0\n      ? log.warn(message)\n      : log.info(message);\n};\n"
       },
@@ -8322,8 +6465,7 @@
         "nestedTernaries": 1,
         "parses": true,
         "stillReported": [
-          "4: no-nested-ternary",
-          "4: sonarjs/no-nested-conditional"
+          "4: no-nested-ternary"
         ],
         "text": "// A nested ternary assigned to an existing variable.\nexport const clamp = (value: number, min: number, max: number): number => {\n  let out = value;\n  out = value < min ? min : value > max ? max : value;\n  return out;\n};\n"
       },
@@ -8333,10 +6475,9 @@
         "nestedTernaries": 1,
         "parses": true,
         "stillReported": [
-          "3: no-nested-ternary",
-          "3: sonarjs/no-nested-conditional"
+          "3: no-nested-ternary"
         ],
-        "text": "// A ternary nested in the consequent and its rewrites: sonarjs charges each `else`, not a ternary's alternate.\nexport const ternary = (a: boolean, b: boolean): string =>\n  a ? (b ? \"x\" : \"y\") : \"z\";\nexport const ifElse = (a: boolean, b: boolean): string => {\n  let out: string;\n  if (a) {\n    out = b ? \"x\" : \"y\";\n  } else {\n    out = \"z\";\n  }\n  return out;\n};\nexport const earlyReturn = (a: boolean, b: boolean): string => {\n  if (a) {\n    return b ? \"x\" : \"y\";\n  }\n  return \"z\";\n};\n"
+        "text": "// A ternary nested in the consequent and its rewrites, for the complexity each one scores.\nexport const ternary = (a: boolean, b: boolean): string =>\n  a ? (b ? \"x\" : \"y\") : \"z\";\nexport const ifElse = (a: boolean, b: boolean): string => {\n  let out: string;\n  if (a) {\n    out = b ? \"x\" : \"y\";\n  } else {\n    out = \"z\";\n  }\n  return out;\n};\nexport const earlyReturn = (a: boolean, b: boolean): string => {\n  if (a) {\n    return b ? \"x\" : \"y\";\n  }\n  return \"z\";\n};\n"
       },
       "c44-cognitive-chain.ts": {
         "changed": true,
@@ -8346,12 +6487,9 @@
         "stillReported": [
           "3: no-nested-ternary",
           "3: no-nested-ternary",
-          "3: sonarjs/no-nested-conditional",
-          "3: sonarjs/no-nested-conditional",
-          "60: no-nested-ternary",
-          "60: sonarjs/no-nested-conditional"
+          "60: no-nested-ternary"
         ],
-        "text": "// A four-way chain, as a ternary, an else-if chain, early returns and a switch: what sonarjs scores each.\nexport const ternary = (n: number): string =>\n  n === 1 ? \"one\" : n === 2 ? \"two\" : n === 3 ? \"three\" : \"many\";\nexport const elseIf = (n: number): string => {\n  let out: string;\n  switch (n) {\n    case 1: {\n      out = \"one\";\n\n      break;\n    }\n    case 2: {\n      out = \"two\";\n\n      break;\n    }\n    case 3: {\n      out = \"three\";\n\n      break;\n    }\n    default: {\n      out = \"many\";\n    }\n  }\n  return out;\n};\nexport const earlyReturn = (n: number): string => {\n  if (n === 1) {\n    return \"one\";\n  }\n  if (n === 2) {\n    return \"two\";\n  }\n  if (n === 3) {\n    return \"three\";\n  }\n  return \"many\";\n};\nexport const switched = (n: number): string => {\n  switch (n) {\n    case 1: {\n      return \"one\";\n    }\n    case 2: {\n      return \"two\";\n    }\n    case 3: {\n      return \"three\";\n    }\n    default: {\n      return \"many\";\n    }\n  }\n};\nexport const lookup = (n: number): string =>\n  ({ 1: \"one\", 2: \"two\", 3: \"three\" })[n] ?? \"many\";\nexport const insideLoop = (ns: number[]): string[] => {\n  const out: string[] = Array.from(ns, (n) =>\n    n === 1 ? \"one\" : n === 2 ? \"two\" : \"many\"\n  );\n  return out;\n};\n"
+        "text": "// A four-way chain, as a ternary, an else-if chain, early returns, a switch and a lookup, for the complexity each one scores.\nexport const ternary = (n: number): string =>\n  n === 1 ? \"one\" : n === 2 ? \"two\" : n === 3 ? \"three\" : \"many\";\nexport const elseIf = (n: number): string => {\n  let out: string;\n  switch (n) {\n    case 1: {\n      out = \"one\";\n\n      break;\n    }\n    case 2: {\n      out = \"two\";\n\n      break;\n    }\n    case 3: {\n      out = \"three\";\n\n      break;\n    }\n    default: {\n      out = \"many\";\n    }\n  }\n  return out;\n};\nexport const earlyReturn = (n: number): string => {\n  if (n === 1) {\n    return \"one\";\n  }\n  if (n === 2) {\n    return \"two\";\n  }\n  if (n === 3) {\n    return \"three\";\n  }\n  return \"many\";\n};\nexport const switched = (n: number): string => {\n  switch (n) {\n    case 1: {\n      return \"one\";\n    }\n    case 2: {\n      return \"two\";\n    }\n    case 3: {\n      return \"three\";\n    }\n    default: {\n      return \"many\";\n    }\n  }\n};\nexport const lookup = (n: number): string =>\n  ({ 1: \"one\", 2: \"two\", 3: \"three\" })[n] ?? \"many\";\nexport const insideLoop = (ns: number[]): string[] => {\n  const out: string[] = Array.from(ns, (n) =>\n    n === 1 ? \"one\" : n === 2 ? \"two\" : \"many\"\n  );\n  return out;\n};\n"
       },
       "c45-leaked-render.tsx": {
         "changed": true,
@@ -8359,8 +6497,7 @@
         "nestedTernaries": 1,
         "parses": true,
         "stillReported": [
-          "15: no-nested-ternary",
-          "15: sonarjs/no-nested-conditional"
+          "15: no-nested-ternary"
         ],
         "text": "// react/jsx-no-leaked-render's fix turns `&&` into a ternary; in a ternary's branch, or around one, the result is nested.\nexport const Inbox = ({\n  loading,\n  count,\n}: {\n  readonly loading: boolean;\n  readonly count: number;\n}) => <div>{loading ? <p>Loading…</p> : count && <p>{count} new</p>}</div>;\nexport const Badge = ({\n  count,\n  urgent,\n}: {\n  readonly count: number;\n  readonly urgent: boolean;\n}) => <span>{count ? urgent ? <b>{count}</b> : <i>{count}</i> : null}</span>;\nexport const Plain = ({ count }: { readonly count: number }) => (\n  <span>{count ? <i>{count}</i> : null}</span>\n);\n"
       },
@@ -8372,10 +6509,8 @@
         "stillReported": [
           "2: no-nested-ternary",
           "2: unicorn/prefer-logical-operator-over-ternary",
-          "2: sonarjs/no-nested-conditional",
           "4: no-nested-ternary",
           "4: unicorn/prefer-logical-operator-over-ternary",
-          "4: sonarjs/no-nested-conditional",
           "7: unicorn/prefer-logical-operator-over-ternary"
         ],
         "text": "// unicorn/prefer-logical-operator-over-ternary on `x ? x : y ? 1 : 2`: `||` binds tighter than `?:`, so the alternate needs parentheses.\nexport const pick = (x: number, y: boolean): number => (x ? x : y ? 1 : 2);\nexport const pickParenthesized = (x: number, y: boolean): number =>\n  x ? x : y ? 1 : 2;\n// An arrow function as the alternate: `x || () => {}` is a syntax error.\nexport const handler = (onSelect: (() => void) | undefined): (() => void) =>\n  onSelect ? onSelect : () => {};\n"
@@ -8568,7 +6703,7 @@
         "nestedTernaries": 0,
         "parses": true,
         "stillReported": [],
-        "text": "// A conditional inside a call in another conditional's branch: not a tree, but sonarjs reports it.\nexport const pad = (s: string, wide: boolean, right: boolean): string =>\n  wide ? s.padStart(right ? 20 : 10) : s;\nexport const joined = (parts: string[], csv: boolean, tabs: boolean): string =>\n  csv ? parts.join(\",\") : parts.join(tabs ? \"\\t\" : \" \");\n"
+        "text": "// A conditional inside a call in another conditional's branch: not a tree.\nexport const pad = (s: string, wide: boolean, right: boolean): string =>\n  wide ? s.padStart(right ? 20 : 10) : s;\nexport const joined = (parts: string[], csv: boolean, tabs: boolean): string =>\n  csv ? parts.join(\",\") : parts.join(tabs ? \"\\t\" : \" \");\n"
       },
       "c20-indirect-breaks.ts": {
         "changed": true,
@@ -8576,7 +6711,7 @@
         "nestedTernaries": 0,
         "parses": true,
         "stillReported": [],
-        "text": "// A conditional inside an array, an object, a function or a JSX container breaks sonarjs's nesting.\nexport const flags = (a: boolean, b: boolean) => (a ? [b ? 1 : 2] : []);\nexport const options = (a: boolean, b: boolean) =>\n  a ? { level: b ? 1 : 2 } : null;\nexport const later = (a: boolean, b: boolean) => (a ? () => (b ? 1 : 2) : null);\n"
+        "text": "// A conditional inside an array, an object or a function in another conditional's branch: not a tree.\nexport const flags = (a: boolean, b: boolean) => (a ? [b ? 1 : 2] : []);\nexport const options = (a: boolean, b: boolean) =>\n  a ? { level: b ? 1 : 2 } : null;\nexport const later = (a: boolean, b: boolean) => (a ? () => (b ? 1 : 2) : null);\n"
       },
       "c21-test-nesting-chain.ts": {
         "changed": false,
@@ -8786,7 +6921,7 @@
           "3: no-nested-ternary",
           "7: unicorn/prefer-ternary"
         ],
-        "text": "// A ternary nested in the consequent and its rewrites: sonarjs charges each `else`, not a ternary's alternate.\nexport const ternary = (a: boolean, b: boolean): string =>\n  a ? (b ? \"x\" : \"y\") : \"z\";\nexport const ifElse = (a: boolean, b: boolean): string => {\n  let out: string;\n  if (a) {\n    if (b) {\n      out = \"x\";\n    } else {\n      out = \"y\";\n    }\n  } else {\n    out = \"z\";\n  }\n  return out;\n};\nexport const earlyReturn = (a: boolean, b: boolean): string => {\n  if (a) {\n    if (b) {\n      return \"x\";\n    }\n    return \"y\";\n  }\n  return \"z\";\n};\n"
+        "text": "// A ternary nested in the consequent and its rewrites, for the complexity each one scores.\nexport const ternary = (a: boolean, b: boolean): string =>\n  a ? (b ? \"x\" : \"y\") : \"z\";\nexport const ifElse = (a: boolean, b: boolean): string => {\n  let out: string;\n  if (a) {\n    if (b) {\n      out = \"x\";\n    } else {\n      out = \"y\";\n    }\n  } else {\n    out = \"z\";\n  }\n  return out;\n};\nexport const earlyReturn = (a: boolean, b: boolean): string => {\n  if (a) {\n    if (b) {\n      return \"x\";\n    }\n    return \"y\";\n  }\n  return \"z\";\n};\n"
       },
       "c44-cognitive-chain.ts": {
         "changed": true,
@@ -8798,7 +6933,7 @@
           "3: no-nested-ternary",
           "50: no-nested-ternary"
         ],
-        "text": "// A four-way chain, as a ternary, an else-if chain, early returns and a switch: what sonarjs scores each.\nexport const ternary = (n: number): string =>\n  n === 1 ? \"one\" : n === 2 ? \"two\" : n === 3 ? \"three\" : \"many\";\nexport const elseIf = (n: number): string => {\n  let out: string;\n  if (n === 1) {\n    out = \"one\";\n  } else if (n === 2) {\n    out = \"two\";\n  } else if (n === 3) {\n    out = \"three\";\n  } else {\n    out = \"many\";\n  }\n  return out;\n};\nexport const earlyReturn = (n: number): string => {\n  if (n === 1) {\n    return \"one\";\n  }\n  if (n === 2) {\n    return \"two\";\n  }\n  if (n === 3) {\n    return \"three\";\n  }\n  return \"many\";\n};\nexport const switched = (n: number): string => {\n  switch (n) {\n    case 1: {\n      return \"one\";\n    }\n    case 2: {\n      return \"two\";\n    }\n    case 3: {\n      return \"three\";\n    }\n    default: {\n      return \"many\";\n    }\n  }\n};\nexport const lookup = (n: number): string =>\n  ({ 1: \"one\", 2: \"two\", 3: \"three\" })[n] ?? \"many\";\nexport const insideLoop = (ns: number[]): string[] => {\n  const out: string[] = [];\n  for (const n of ns) {\n    out.push(n === 1 ? \"one\" : n === 2 ? \"two\" : \"many\");\n  }\n  return out;\n};\n"
+        "text": "// A four-way chain, as a ternary, an else-if chain, early returns, a switch and a lookup, for the complexity each one scores.\nexport const ternary = (n: number): string =>\n  n === 1 ? \"one\" : n === 2 ? \"two\" : n === 3 ? \"three\" : \"many\";\nexport const elseIf = (n: number): string => {\n  let out: string;\n  if (n === 1) {\n    out = \"one\";\n  } else if (n === 2) {\n    out = \"two\";\n  } else if (n === 3) {\n    out = \"three\";\n  } else {\n    out = \"many\";\n  }\n  return out;\n};\nexport const earlyReturn = (n: number): string => {\n  if (n === 1) {\n    return \"one\";\n  }\n  if (n === 2) {\n    return \"two\";\n  }\n  if (n === 3) {\n    return \"three\";\n  }\n  return \"many\";\n};\nexport const switched = (n: number): string => {\n  switch (n) {\n    case 1: {\n      return \"one\";\n    }\n    case 2: {\n      return \"two\";\n    }\n    case 3: {\n      return \"three\";\n    }\n    default: {\n      return \"many\";\n    }\n  }\n};\nexport const lookup = (n: number): string =>\n  ({ 1: \"one\", 2: \"two\", 3: \"three\" })[n] ?? \"many\";\nexport const insideLoop = (ns: number[]): string[] => {\n  const out: string[] = [];\n  for (const n of ns) {\n    out.push(n === 1 ? \"one\" : n === 2 ? \"two\" : \"many\");\n  }\n  return out;\n};\n"
       },
       "c45-leaked-render.tsx": {
         "changed": true,
@@ -8997,7 +7132,7 @@
         "nestedTernaries": 0,
         "parses": true,
         "stillReported": [],
-        "text": "// A conditional inside a call in another conditional's branch: not a tree, but sonarjs reports it.\nexport const pad = (s: string, wide: boolean, right: boolean): string =>\n  wide ? s.padStart(right ? 20 : 10) : s;\nexport const joined = (parts: string[], csv: boolean, tabs: boolean): string =>\n  csv ? parts.join(\",\") : parts.join(tabs ? \"\\t\" : \" \");\n"
+        "text": "// A conditional inside a call in another conditional's branch: not a tree.\nexport const pad = (s: string, wide: boolean, right: boolean): string =>\n  wide ? s.padStart(right ? 20 : 10) : s;\nexport const joined = (parts: string[], csv: boolean, tabs: boolean): string =>\n  csv ? parts.join(\",\") : parts.join(tabs ? \"\\t\" : \" \");\n"
       },
       "c20-indirect-breaks.ts": {
         "changed": true,
@@ -9005,7 +7140,7 @@
         "nestedTernaries": 0,
         "parses": true,
         "stillReported": [],
-        "text": "// A conditional inside an array, an object, a function or a JSX container breaks sonarjs's nesting.\nexport const flags = (a: boolean, b: boolean) => (a ? [b ? 1 : 2] : []);\nexport const options = (a: boolean, b: boolean) =>\n  a ? { level: b ? 1 : 2 } : null;\nexport const later = (a: boolean, b: boolean) => (a ? () => (b ? 1 : 2) : null);\n"
+        "text": "// A conditional inside an array, an object or a function in another conditional's branch: not a tree.\nexport const flags = (a: boolean, b: boolean) => (a ? [b ? 1 : 2] : []);\nexport const options = (a: boolean, b: boolean) =>\n  a ? { level: b ? 1 : 2 } : null;\nexport const later = (a: boolean, b: boolean) => (a ? () => (b ? 1 : 2) : null);\n"
       },
       "c21-test-nesting-chain.ts": {
         "changed": false,
@@ -9215,7 +7350,7 @@
           "3: no-nested-ternary",
           "7: unicorn/prefer-ternary"
         ],
-        "text": "// A ternary nested in the consequent and its rewrites: sonarjs charges each `else`, not a ternary's alternate.\nexport const ternary = (a: boolean, b: boolean): string =>\n  a ? (b ? \"x\" : \"y\") : \"z\";\nexport const ifElse = (a: boolean, b: boolean): string => {\n  let out: string;\n  if (a) {\n    if (b) {\n      out = \"x\";\n    } else {\n      out = \"y\";\n    }\n  } else {\n    out = \"z\";\n  }\n  return out;\n};\nexport const earlyReturn = (a: boolean, b: boolean): string => {\n  if (a) {\n    if (b) {\n      return \"x\";\n    }\n    return \"y\";\n  }\n  return \"z\";\n};\n"
+        "text": "// A ternary nested in the consequent and its rewrites, for the complexity each one scores.\nexport const ternary = (a: boolean, b: boolean): string =>\n  a ? (b ? \"x\" : \"y\") : \"z\";\nexport const ifElse = (a: boolean, b: boolean): string => {\n  let out: string;\n  if (a) {\n    if (b) {\n      out = \"x\";\n    } else {\n      out = \"y\";\n    }\n  } else {\n    out = \"z\";\n  }\n  return out;\n};\nexport const earlyReturn = (a: boolean, b: boolean): string => {\n  if (a) {\n    if (b) {\n      return \"x\";\n    }\n    return \"y\";\n  }\n  return \"z\";\n};\n"
       },
       "c44-cognitive-chain.ts": {
         "changed": true,
@@ -9227,7 +7362,7 @@
           "3: no-nested-ternary",
           "50: no-nested-ternary"
         ],
-        "text": "// A four-way chain, as a ternary, an else-if chain, early returns and a switch: what sonarjs scores each.\nexport const ternary = (n: number): string =>\n  n === 1 ? \"one\" : n === 2 ? \"two\" : n === 3 ? \"three\" : \"many\";\nexport const elseIf = (n: number): string => {\n  let out: string;\n  if (n === 1) {\n    out = \"one\";\n  } else if (n === 2) {\n    out = \"two\";\n  } else if (n === 3) {\n    out = \"three\";\n  } else {\n    out = \"many\";\n  }\n  return out;\n};\nexport const earlyReturn = (n: number): string => {\n  if (n === 1) {\n    return \"one\";\n  }\n  if (n === 2) {\n    return \"two\";\n  }\n  if (n === 3) {\n    return \"three\";\n  }\n  return \"many\";\n};\nexport const switched = (n: number): string => {\n  switch (n) {\n    case 1: {\n      return \"one\";\n    }\n    case 2: {\n      return \"two\";\n    }\n    case 3: {\n      return \"three\";\n    }\n    default: {\n      return \"many\";\n    }\n  }\n};\nexport const lookup = (n: number): string =>\n  ({ 1: \"one\", 2: \"two\", 3: \"three\" })[n] ?? \"many\";\nexport const insideLoop = (ns: number[]): string[] => {\n  const out: string[] = [];\n  for (const n of ns) {\n    out.push(n === 1 ? \"one\" : n === 2 ? \"two\" : \"many\");\n  }\n  return out;\n};\n"
+        "text": "// A four-way chain, as a ternary, an else-if chain, early returns, a switch and a lookup, for the complexity each one scores.\nexport const ternary = (n: number): string =>\n  n === 1 ? \"one\" : n === 2 ? \"two\" : n === 3 ? \"three\" : \"many\";\nexport const elseIf = (n: number): string => {\n  let out: string;\n  if (n === 1) {\n    out = \"one\";\n  } else if (n === 2) {\n    out = \"two\";\n  } else if (n === 3) {\n    out = \"three\";\n  } else {\n    out = \"many\";\n  }\n  return out;\n};\nexport const earlyReturn = (n: number): string => {\n  if (n === 1) {\n    return \"one\";\n  }\n  if (n === 2) {\n    return \"two\";\n  }\n  if (n === 3) {\n    return \"three\";\n  }\n  return \"many\";\n};\nexport const switched = (n: number): string => {\n  switch (n) {\n    case 1: {\n      return \"one\";\n    }\n    case 2: {\n      return \"two\";\n    }\n    case 3: {\n      return \"three\";\n    }\n    default: {\n      return \"many\";\n    }\n  }\n};\nexport const lookup = (n: number): string =>\n  ({ 1: \"one\", 2: \"two\", 3: \"three\" })[n] ?? \"many\";\nexport const insideLoop = (ns: number[]): string[] => {\n  const out: string[] = [];\n  for (const n of ns) {\n    out.push(n === 1 ? \"one\" : n === 2 ? \"two\" : \"many\");\n  }\n  return out;\n};\n"
       },
       "c45-leaked-render.tsx": {
         "changed": true,
@@ -10709,5 +8844,10 @@
         }
       }
     }
+  },
+  "scoredWith": {
+    "@biomejs/biome": "2.6.11",
+    "date": "2026-12-25",
+    "rule": "noExcessiveCognitiveComplexity, maxAllowedComplexity 1"
   }
 }

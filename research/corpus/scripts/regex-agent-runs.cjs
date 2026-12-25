@@ -38,12 +38,8 @@ const SOURCE = /\.(?:[cm]?[jt]sx?)$/;
 const STUB = /(?:^|\/)stubs?(?:\/|\.[jt]sx?$)|-stubs\.[jt]sx?$/;
 // Rule names (any linter's spelling) that are about regular expressions.
 const REGEX_RULE =
-  /(?:^|[/(])(?:require-unicode-regexp|prefer-named-capture-group|no-useless-escape|no-misleading-character-class|no-control-regex|no-invalid-regexp|no-empty-character-class|no-regex-spaces|no-useless-backreference|no-div-regex|prefer-regex-literals|prefer-regexp-exec|prefer-regexp-test|prefer-regexp-escape|prefer-string-replace-all|prefer-string-starts-ends-with|prefer-string-match-all|better-regex|prefer-unicode-code-point-escapes|[a-z-]*-regex|regex-complexity|js-hoist-regexp|no-unescaped-dynamic-string-in-regexp|existing-groups|unused-named-groups|duplicates-in-character-class|empty-string-repetition|no-empty-after-reluctant|no-empty-alternatives|no-empty-group|single-char-in-character-classes|single-character-alternation|anchor-precedence|bad-match-all-arg|bad-replace-all-arg|useUnicodeRegex|useNamedCaptureGroup|useTopLevelRegex|noUselessEscapeInRegex|useRegexLiterals|useRegexpTest|useRegexpExec|noAdjacentSpacesInRegex|noDivRegex|noEmptyCharacterClassInRegex|noControlCharactersInRegex|noMisleadingCharacterClass|noUselessRegexBackrefs)(?:\)|$)/;
-const isRegexRule = (r) =>
-  typeof r === "string" &&
-  REGEX_RULE.test(r) &&
-  r !== "github/filenames-match-regex" &&
-  !/filenames-match-regex|comment-regex/.test(r);
+  /(?:^|[/(])(?:require-unicode-regexp|prefer-named-capture-group|no-useless-escape|no-misleading-character-class|no-control-regex|no-invalid-regexp|no-empty-character-class|no-regex-spaces|no-useless-backreference|no-div-regex|prefer-regex-literals|prefer-regexp-exec|prefer-regexp-test|prefer-regexp-escape|prefer-string-replace-all|prefer-string-starts-ends-with|prefer-string-match-all|better-regex|prefer-unicode-code-point-escapes|js-hoist-regexp|no-unescaped-dynamic-string-in-regexp|bad-match-all-arg|bad-replace-all-arg|useUnicodeRegex|useNamedCaptureGroup|useTopLevelRegex|noUselessEscapeInRegex|useRegexLiterals|useRegexpTest|useRegexpExec|noAdjacentSpacesInRegex|noDivRegex|noEmptyCharacterClassInRegex|noControlCharactersInRegex|noMisleadingCharacterClass|noUselessRegexBackrefs)(?:\)|$)/;
+const isRegexRule = (r) => typeof r === "string" && REGEX_RULE.test(r);
 // The topic rules a regex "passes" (Ultracite's ESLint options; the v variant is reported apart).
 const TOPIC_RULES = Object.keys(lib.ESLINT_CORE_RULES);
 

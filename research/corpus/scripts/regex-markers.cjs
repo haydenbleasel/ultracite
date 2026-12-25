@@ -17,9 +17,9 @@
 //               on eslint-plugin-regexp
 //   shared      what the shared configs installed in this repo set for these rules (read from
 //               packages/cli's node_modules, nothing from a clone): @eslint/js recommended and all,
-//               eslint-plugin-unicorn recommended, unopinionated and all, eslint-plugin-sonarjs
-//               recommended, typescript-eslint's configs; Oxlint's categories (`oxlint --rules`);
-//               Biome's recommended set (`biome explain`)
+//               eslint-plugin-unicorn recommended, unopinionated and all, typescript-eslint's
+//               configs; Oxlint's categories (`oxlint --rules`); Biome's recommended set
+//               (`biome explain`)
 //   directives  every disable comment in the measured files (source and tests) naming one of these
 //               rules: its kind, the rules, its reason, the lines it covers and the code there, the
 //               regexes on those lines (the census rows, out/regex/census/<repo>.jsonl), the
@@ -57,22 +57,6 @@ const RULES = [
   "prefer-unicode-code-point-escapes",
   "better-regex",
   "no-unsafe-regex",
-  "slow-regex",
-  "super-linear-regex",
-  "regex-complexity",
-  "concise-regex",
-  "unicode-aware-regex",
-  "stateful-regex",
-  "anchor-precedence",
-  "duplicates-in-character-class",
-  "empty-string-repetition",
-  "existing-groups",
-  "unused-named-groups",
-  "no-empty-after-reluctant",
-  "no-empty-alternatives",
-  "no-empty-group",
-  "single-char-in-character-classes",
-  "single-character-alternation",
   "js-hoist-regexp",
   "no-unescaped-dynamic-string-in-regexp",
   "bad-match-all-arg",
@@ -92,7 +76,7 @@ const RULES = [
   "noUselessRegexBackrefs",
 ];
 const PREFIX =
-  "(?:@typescript-eslint/|typescript/|unicorn/|sonarjs/|eslint/|react-doctor/|oxc/|lint/[a-z]+/)?";
+  "(?:@typescript-eslint/|typescript/|unicorn/|eslint/|react-doctor/|oxc/|lint/[a-z]+/)?";
 const RULE_RE = new RegExp(
   `(?:^|[^\\w/-])(${PREFIX}(?:${RULES.map((r) => r.replaceAll("-", "\\-")).join("|")})|regexp/[\\w-]+)(?![\\w-])`,
   "g"
@@ -357,9 +341,6 @@ const sharedConfigs = () => {
   const out = {
     "@eslint/js all": pick(js.configs.all.rules),
     "@eslint/js recommended": pick(js.configs.recommended.rules),
-    "eslint-plugin-sonarjs recommended": pick(
-      lib.sonarjs.configs.recommended.rules
-    ),
   };
   for (const c of ["recommended", "unopinionated", "all"]) {
     out[`eslint-plugin-unicorn ${c}`] = pick(flat(lib.unicorn.configs[c]));
@@ -416,7 +397,6 @@ const sharedConfigs = () => {
       "@typescript-eslint/eslint-plugin",
       lib.CLI
     ),
-    "eslint-plugin-sonarjs": lib.dc.versionOf("eslint-plugin-sonarjs", lib.CLI),
     "eslint-plugin-unicorn": ti.unicornVersion,
   };
   return out;

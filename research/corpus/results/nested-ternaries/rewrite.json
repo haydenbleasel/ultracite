@@ -4,7 +4,7 @@
     "stderr": ""
   },
   "generated": "2026-11-12T05:09:39.136Z",
-  "note": "See the header of nested-ternaries-rewrite.cjs. One copy per (tree, rewrite). cognitive: the enclosing function's sonarjs score before and after (the helper's score apart); linesAdded: after Oxfmt on both copies; presets: per rule, reports on the rewrite minus reports on the original (itemsWithMore: rewrites that add at least one); fix: after each `ultracite fix` path on both copies, rewrites where a nested ternary came back (nestedBack) or the fix added conditionals (conditionalsBack) relative to the same path on the original; signs: static signs that the rewrite can change behaviour.",
+  "note": "See the header of nested-ternaries-rewrite.cjs. One copy per (tree, rewrite). cognitive: the enclosing function's cognitive complexity before and after (the helper's apart), from Biome, which doesn't report a function that scored 0 or 1 and reports nothing above 255: a pair is the figure with those functions at 0 and at 1, and functions at 255 are left out of the changes; linesAdded: after Oxfmt on both copies; presets: per rule, reports on the rewrite minus reports on the original (itemsWithMore: rewrites that add at least one); fix: after each `ultracite fix` path on both copies, rewrites where a nested ternary came back (nestedBack) or the fix added conditionals (conditionalsBack) relative to the same path on the original; signs: static signs that the rewrite can change behaviour.",
   "repos": {
     "zod": "284243fb0d6532665afdc9239188773bb624f73c",
     "hono": "f78a245abc393368583085e19c7f5b28b460bf51",
@@ -25,40 +25,32 @@
         "attempted": 70,
         "built": 70,
         "cognitiveAfter": {
-          "max": 28,
-          "mean": 4.26,
-          "median": 3,
+          "max": 35,
+          "median": 5,
           "min": 2,
           "n": 70,
-          "p90": 9,
-          "sum": 298
+          "p90": 11
         },
         "cognitiveBefore": {
-          "max": 28,
-          "mean": 5.26,
-          "median": 3,
+          "max": 35,
+          "median": 6,
           "min": 3,
           "n": 70,
-          "p90": 10,
-          "sum": 368
+          "p90": 12
         },
         "cognitiveChange": {
           "max": 0,
-          "mean": -1,
           "median": -1,
           "min": -6,
           "n": 70,
-          "p90": 0,
-          "sum": -70
+          "p90": 0
         },
         "cognitiveChangeWithHelper": {
           "max": 0,
-          "mean": -1,
           "median": -1,
           "min": -6,
           "n": 70,
-          "p90": 0,
-          "sum": -70
+          "p90": 0
         },
         "cognitiveHelper": null,
         "fix": {
@@ -117,8 +109,7 @@
               "arrow-body-style": -6,
               "unicorn/no-negated-condition": -6,
               "unicorn/prefer-minimal-ternary": -8,
-              "no-nested-ternary": -79,
-              "sonarjs/no-nested-conditional": -80
+              "no-nested-ternary": -79
             }
           },
           "oxlint": {
@@ -143,40 +134,32 @@
         "attempted": 331,
         "built": 329,
         "cognitiveAfter": {
-          "max": 614,
-          "mean": 29.59,
-          "median": 14,
+          "max": 255,
+          "median": 18,
           "min": 3,
           "n": 328,
-          "p90": 81,
-          "sum": 9704
+          "p90": 75
         },
         "cognitiveBefore": {
-          "max": 612,
-          "mean": 29.88,
-          "median": 15,
+          "max": 255,
+          "median": 19,
           "min": 3,
           "n": 328,
-          "p90": 82,
-          "sum": 9801
+          "p90": 84
         },
         "cognitiveChange": {
           "max": 4,
-          "mean": -0.3,
           "median": 0,
-          "min": -33,
-          "n": 328,
-          "p90": 2,
-          "sum": -97
+          "min": -68,
+          "n": 326,
+          "p90": 2
         },
         "cognitiveChangeWithHelper": {
           "max": 4,
-          "mean": -0.3,
           "median": 0,
-          "min": -33,
-          "n": 328,
-          "p90": 2,
-          "sum": -97
+          "min": -68,
+          "n": 326,
+          "p90": 2
         },
         "cognitiveHelper": null,
         "fix": {
@@ -215,8 +198,7 @@
             "itemsWithMore": {
               "suspicious/noImplicitAnyLet": 308,
               "suspicious/noEvolvingTypes": 308,
-              "style/useDestructuring": 21,
-              "complexity/noExcessiveCognitiveComplexity": 1
+              "style/useDestructuring": 21
             },
             "net": {
               "suspicious/noImplicitAnyLet": 308,
@@ -224,7 +206,6 @@
               "style/useDestructuring": 29,
               "complexity/noUselessTernary": -1,
               "style/useConst": -3,
-              "complexity/noExcessiveCognitiveComplexity": -5,
               "complexity/useMathMinMax": -6,
               "style/noNegationElse": -22,
               "style/noNestedTernary": -408
@@ -233,23 +214,19 @@
           "eslint": {
             "itemsWithMore": {
               "unicorn/prefer-ternary": 90,
-              "unicorn/prefer-switch": 5,
-              "sonarjs/cognitive-complexity": 3
+              "unicorn/prefer-switch": 5
             },
             "net": {
               "unicorn/prefer-ternary": 91,
               "unicorn/prefer-switch": 5,
-              "sonarjs/cognitive-complexity": 1,
               "inline-config-ignored": -1,
               "no-unneeded-ternary": -1,
-              "sonarjs/prefer-immediate-return": -3,
               "prefer-const": -3,
               "unicorn/prefer-logical-operator-over-ternary": -11,
               "unicorn/prefer-minimal-ternary": -21,
               "no-negated-condition": -24,
               "unicorn/no-negated-condition": -24,
-              "no-nested-ternary": -408,
-              "sonarjs/no-nested-conditional": -442
+              "no-nested-ternary": -408
             }
           },
           "oxlint": {
@@ -290,40 +267,32 @@
         "attempted": 24,
         "built": 24,
         "cognitiveAfter": {
-          "max": 209,
-          "mean": 27.25,
-          "median": 12,
-          "min": 4,
+          "max": 187,
+          "median": 15,
+          "min": 6,
           "n": 24,
-          "p90": 43,
-          "sum": 654
+          "p90": 41
         },
         "cognitiveBefore": {
-          "max": 209,
-          "mean": 28.17,
-          "median": 13,
-          "min": 4,
+          "max": 187,
+          "median": 16,
+          "min": 6,
           "n": 24,
-          "p90": 45,
-          "sum": 676
+          "p90": 49
         },
         "cognitiveChange": {
           "max": 2,
-          "mean": -0.92,
-          "median": -1,
-          "min": -5,
+          "median": 0,
+          "min": -8,
           "n": 24,
-          "p90": 0,
-          "sum": -22
+          "p90": 0
         },
         "cognitiveChangeWithHelper": {
           "max": 2,
-          "mean": -0.92,
-          "median": -1,
-          "min": -5,
+          "median": 0,
+          "min": -8,
           "n": 24,
-          "p90": 0,
-          "sum": -22
+          "p90": 0
         },
         "cognitiveHelper": null,
         "fix": {
@@ -361,7 +330,6 @@
           "biome": {
             "itemsWithMore": {
               "correctness/noSelfAssign": 4,
-              "complexity/noExcessiveCognitiveComplexity": 1,
               "suspicious/noExplicitAny": 1,
               "style/noMultiAssign": 1,
               "style/useCollapsedElseIf": 1
@@ -369,7 +337,6 @@
             "net": {
               "correctness/noSelfAssign": 4,
               "suspicious/noExplicitAny": 2,
-              "complexity/noExcessiveCognitiveComplexity": 1,
               "style/noMultiAssign": 1,
               "style/useCollapsedElseIf": 1,
               "suspicious/noAssignInExpressions": -1,
@@ -389,8 +356,7 @@
               "unicorn/no-negated-condition": -2,
               "unicorn/prefer-minimal-ternary": -2,
               "unicorn/prefer-logical-operator-over-ternary": -4,
-              "no-nested-ternary": -27,
-              "sonarjs/no-nested-conditional": -28
+              "no-nested-ternary": -27
             }
           },
           "oxlint": {
@@ -423,49 +389,48 @@
         "attempted": 942,
         "built": 942,
         "cognitiveAfter": {
-          "max": 603,
-          "mean": 19.88,
-          "median": 6,
-          "min": 0,
+          "max": 255,
+          "median": 11,
+          "min": [
+            0,
+            1
+          ],
           "n": 939,
-          "p90": 50,
-          "sum": 18663
+          "p90": 62
         },
         "cognitiveBefore": {
-          "max": 612,
-          "mean": 25.86,
-          "median": 12,
+          "max": 255,
+          "median": 18,
           "min": 3,
           "n": 939,
-          "p90": 63,
-          "sum": 24280
+          "p90": 73
         },
         "cognitiveChange": {
-          "max": -3,
-          "mean": -5.98,
-          "median": -4,
-          "min": -81,
-          "n": 939,
-          "p90": -3,
-          "sum": -5617
+          "max": [
+            -3,
+            -2
+          ],
+          "median": -5,
+          "min": -72,
+          "n": 933,
+          "p90": -3
         },
         "cognitiveChangeWithHelper": {
-          "max": 0,
-          "mean": -2.71,
-          "median": -1,
-          "min": -79,
-          "n": 939,
-          "p90": 0,
-          "sum": -2547
+          "max": 7,
+          "median": 1,
+          "min": -26,
+          "n": 933,
+          "p90": 2
         },
         "cognitiveHelper": {
-          "max": 28,
-          "mean": 3.27,
-          "median": 3,
-          "min": 2,
+          "max": 46,
+          "median": 6,
+          "min": [
+            0,
+            1
+          ],
           "n": 942,
-          "p90": 5,
-          "sum": 3077
+          "p90": 12
         },
         "fix": {
           "biome": {
@@ -503,7 +468,6 @@
             "itemsWithMore": {
               "complexity/noUselessUndefined": 133,
               "correctness/noSwitchDeclarations": 10,
-              "complexity/noExcessiveCognitiveComplexity": 4,
               "suspicious/noLoopFunc": 1,
               "suspicious/noReturnAssign": 1
             },
@@ -518,7 +482,6 @@
               "suspicious/noLeakedRender": -7,
               "complexity/noUselessFragments": -9,
               "style/useConsistentArrowReturn": -17,
-              "complexity/noExcessiveCognitiveComplexity": -116,
               "style/noNegationElse": -159,
               "style/noNestedTernary": -1164
             }
@@ -529,26 +492,22 @@
               "unicorn/no-useless-undefined": 133,
               "no-case-declarations": 10,
               "unicorn/consistent-function-scoping": 9,
-              "complexity": 2,
-              "sonarjs/prefer-single-boolean-return": 1
+              "complexity": 2
             },
             "net": {
               "unicorn/prefer-ternary": 208,
               "unicorn/no-useless-undefined": 144,
               "no-case-declarations": 10,
               "unicorn/consistent-function-scoping": 9,
-              "sonarjs/prefer-single-boolean-return": 1,
               "inline-config-ignored": -1,
               "no-unneeded-ternary": -1,
               "arrow-body-style": -19,
               "unicorn/prefer-logical-operator-over-ternary": -24,
               "unicorn/prefer-minimal-ternary": -47,
               "complexity": -60,
-              "sonarjs/cognitive-complexity": -78,
               "no-negated-condition": -178,
               "unicorn/no-negated-condition": -188,
-              "no-nested-ternary": -1164,
-              "sonarjs/no-nested-conditional": -1235
+              "no-nested-ternary": -1164
             }
           },
           "oxlint": {
@@ -598,40 +557,35 @@
         "attempted": 79,
         "built": 79,
         "cognitiveAfter": {
-          "max": 156,
-          "mean": 14.76,
-          "median": 3,
-          "min": 0,
+          "max": 135,
+          "median": 9,
+          "min": [
+            0,
+            1
+          ],
           "n": 79,
-          "p90": 34,
-          "sum": 1166
+          "p90": 45
         },
         "cognitiveBefore": {
-          "max": 163,
-          "mean": 18.85,
-          "median": 8,
+          "max": 139,
+          "median": 13,
           "min": 3,
           "n": 79,
-          "p90": 37,
-          "sum": 1489
+          "p90": 51
         },
         "cognitiveChange": {
-          "max": -3,
-          "mean": -4.09,
-          "median": -3,
-          "min": -15,
+          "max": -2,
+          "median": -4,
+          "min": -14,
           "n": 79,
-          "p90": -3,
-          "sum": -323
+          "p90": -2
         },
         "cognitiveChangeWithHelper": {
-          "max": -3,
-          "mean": -4.09,
-          "median": -3,
-          "min": -15,
+          "max": -2,
+          "median": -4,
+          "min": -14,
           "n": 79,
-          "p90": -3,
-          "sum": -323
+          "p90": -2
         },
         "cognitiveHelper": null,
         "fix": {
@@ -669,7 +623,6 @@
           "biome": {
             "itemsWithMore": {},
             "net": {
-              "complexity/noExcessiveCognitiveComplexity": -4,
               "style/noNestedTernary": -89
             }
           },
@@ -679,11 +632,9 @@
             },
             "net": {
               "unicorn/prefer-ternary": 1,
-              "sonarjs/cognitive-complexity": -2,
               "unicorn/prefer-minimal-ternary": -3,
               "unicorn/prefer-logical-operator-over-ternary": -4,
-              "no-nested-ternary": -89,
-              "sonarjs/no-nested-conditional": -91
+              "no-nested-ternary": -89
             }
           },
           "oxlint": {
@@ -717,40 +668,35 @@
         "attempted": 79,
         "built": 79,
         "cognitiveAfter": {
-          "max": 156,
-          "mean": 14.73,
-          "median": 3,
-          "min": 0,
+          "max": 135,
+          "median": 9,
+          "min": [
+            0,
+            1
+          ],
           "n": 79,
-          "p90": 34,
-          "sum": 1164
+          "p90": 45
         },
         "cognitiveBefore": {
-          "max": 163,
-          "mean": 18.85,
-          "median": 8,
+          "max": 139,
+          "median": 13,
           "min": 3,
           "n": 79,
-          "p90": 37,
-          "sum": 1489
+          "p90": 51
         },
         "cognitiveChange": {
-          "max": -3,
-          "mean": -4.11,
-          "median": -3,
-          "min": -15,
+          "max": -2,
+          "median": -4,
+          "min": -14,
           "n": 79,
-          "p90": -3,
-          "sum": -325
+          "p90": -2
         },
         "cognitiveChangeWithHelper": {
-          "max": -3,
-          "mean": -4.11,
-          "median": -3,
-          "min": -15,
+          "max": -2,
+          "median": -4,
+          "min": -14,
           "n": 79,
-          "p90": -3,
-          "sum": -325
+          "p90": -2
         },
         "cognitiveHelper": null,
         "fix": {
@@ -788,7 +734,6 @@
           "biome": {
             "itemsWithMore": {},
             "net": {
-              "complexity/noExcessiveCognitiveComplexity": -5,
               "style/noNestedTernary": -89
             }
           },
@@ -800,11 +745,9 @@
             "net": {
               "unicorn/no-useless-undefined": 1,
               "unicorn/prefer-ternary": 1,
-              "sonarjs/cognitive-complexity": -2,
               "unicorn/prefer-minimal-ternary": -3,
               "unicorn/prefer-logical-operator-over-ternary": -4,
-              "no-nested-ternary": -89,
-              "sonarjs/no-nested-conditional": -91
+              "no-nested-ternary": -89
             }
           },
           "oxlint": {
@@ -838,49 +781,48 @@
         "attempted": 106,
         "built": 106,
         "cognitiveAfter": {
-          "max": 155,
-          "mean": 16.62,
-          "median": 5,
-          "min": 0,
+          "max": 186,
+          "median": 8,
+          "min": [
+            0,
+            1
+          ],
           "n": 106,
-          "p90": 36,
-          "sum": 1762
+          "p90": 46
         },
         "cognitiveBefore": {
-          "max": 164,
-          "mean": 20.87,
-          "median": 10,
+          "max": 195,
+          "median": 14,
           "min": 3,
           "n": 106,
-          "p90": 39,
-          "sum": 2212
+          "p90": 51
         },
         "cognitiveChange": {
           "max": -2,
-          "mean": -4.25,
-          "median": -3,
+          "median": [
+            -5,
+            -4
+          ],
           "min": -15,
           "n": 106,
-          "p90": -3,
-          "sum": -450
+          "p90": -3
         },
         "cognitiveChangeWithHelper": {
-          "max": -2,
-          "mean": -3.21,
+          "max": [
+            -1,
+            0
+          ],
           "median": -2,
-          "min": -14,
+          "min": -13,
           "n": 106,
-          "p90": -2,
-          "sum": -340
+          "p90": -1
         },
         "cognitiveHelper": {
-          "max": 5,
-          "mean": 1.1,
-          "median": 1,
-          "min": 1,
+          "max": 8,
+          "median": 2,
+          "min": 2,
           "n": 100,
-          "p90": 1,
-          "sum": 110
+          "p90": 4
         },
         "fix": {
           "biome": {
@@ -921,7 +863,6 @@
             "net": {
               "complexity/noUselessUndefined": 11,
               "style/useConsistentArrowReturn": -3,
-              "complexity/noExcessiveCognitiveComplexity": -11,
               "style/noNestedTernary": -122
             }
           },
@@ -937,9 +878,7 @@
               "arrow-body-style": -3,
               "unicorn/prefer-logical-operator-over-ternary": -4,
               "unicorn/prefer-minimal-ternary": -5,
-              "sonarjs/cognitive-complexity": -5,
-              "no-nested-ternary": -122,
-              "sonarjs/no-nested-conditional": -124
+              "no-nested-ternary": -122
             }
           },
           "oxlint": {
@@ -992,40 +931,32 @@
         "attempted": 5,
         "built": 5,
         "cognitiveAfter": {
-          "max": 10,
-          "mean": 6.8,
-          "median": 7,
-          "min": 3,
-          "n": 5,
-          "p90": 7,
-          "sum": 34
-        },
-        "cognitiveBefore": {
-          "max": 21,
-          "mean": 13.8,
-          "median": 14,
+          "max": 19,
+          "median": 13,
           "min": 6,
           "n": 5,
-          "p90": 14,
-          "sum": 69
+          "p90": 13
+        },
+        "cognitiveBefore": {
+          "max": 30,
+          "median": 20,
+          "min": 9,
+          "n": 5,
+          "p90": 20
         },
         "cognitiveChange": {
           "max": -3,
-          "mean": -7,
           "median": -7,
           "min": -11,
           "n": 5,
-          "p90": -7,
-          "sum": -35
+          "p90": -7
         },
         "cognitiveChangeWithHelper": {
           "max": -3,
-          "mean": -7,
           "median": -7,
           "min": -11,
           "n": 5,
-          "p90": -7,
-          "sum": -35
+          "p90": -7
         },
         "cognitiveHelper": null,
         "fix": {
@@ -1069,9 +1000,7 @@
           "eslint": {
             "itemsWithMore": {},
             "net": {
-              "sonarjs/cognitive-complexity": -1,
-              "no-nested-ternary": -6,
-              "sonarjs/no-nested-conditional": -6
+              "no-nested-ternary": -6
             }
           },
           "oxlint": {
@@ -1089,40 +1018,32 @@
         "attempted": 3,
         "built": 3,
         "cognitiveAfter": {
-          "max": 21,
-          "mean": 15,
-          "median": 18,
-          "min": 6,
+          "max": 18,
+          "median": 14,
+          "min": 8,
           "n": 3,
-          "p90": 18,
-          "sum": 45
+          "p90": 14
         },
         "cognitiveBefore": {
-          "max": 22,
-          "mean": 16.67,
+          "max": 24,
           "median": 22,
-          "min": 6,
+          "min": 10,
           "n": 3,
-          "p90": 22,
-          "sum": 50
+          "p90": 22
         },
         "cognitiveChange": {
-          "max": 0,
-          "mean": -1.67,
-          "median": -1,
-          "min": -4,
+          "max": -2,
+          "median": -6,
+          "min": -8,
           "n": 3,
-          "p90": -1,
-          "sum": -5
+          "p90": -6
         },
         "cognitiveChangeWithHelper": {
-          "max": 0,
-          "mean": -1.67,
-          "median": -1,
-          "min": -4,
+          "max": -2,
+          "median": -6,
+          "min": -8,
           "n": 3,
-          "p90": -1,
-          "sum": -5
+          "p90": -6
         },
         "cognitiveHelper": null,
         "fix": {
@@ -1174,9 +1095,7 @@
             },
             "net": {
               "unicorn/prefer-switch": 1,
-              "sonarjs/cognitive-complexity": -1,
-              "no-nested-ternary": -4,
-              "sonarjs/no-nested-conditional": -4
+              "no-nested-ternary": -4
             }
           },
           "oxlint": {
@@ -1243,49 +1162,57 @@
         "attempted": 16,
         "built": 16,
         "cognitiveAfter": {
-          "max": 17,
-          "mean": 5.25,
-          "median": 1,
-          "min": 0,
+          "max": 21,
+          "median": 2,
+          "min": [
+            0,
+            1
+          ],
           "n": 16,
-          "p90": 14,
-          "sum": 84
+          "p90": 19
         },
         "cognitiveBefore": {
-          "max": 22,
-          "mean": 13.38,
-          "median": 14,
+          "max": 30,
+          "median": 20,
           "min": 3,
           "n": 16,
-          "p90": 21,
-          "sum": 214
+          "p90": 30
         },
         "cognitiveChange": {
-          "max": -3,
-          "mean": -8.12,
-          "median": -7,
-          "min": -21,
+          "max": [
+            -3,
+            -2
+          ],
+          "median": -9,
+          "min": [
+            -30,
+            -29
+          ],
           "n": 16,
-          "p90": -3,
-          "sum": -130
+          "p90": -5
         },
         "cognitiveChangeWithHelper": {
-          "max": 0,
-          "mean": -4.44,
-          "median": -5,
-          "min": -11,
+          "max": [
+            2,
+            3
+          ],
+          "median": [
+            -2,
+            -1
+          ],
+          "min": [
+            -4,
+            -3
+          ],
           "n": 16,
-          "p90": -1,
-          "sum": -71
+          "p90": 1
         },
         "cognitiveHelper": {
-          "max": 10,
-          "mean": 3.69,
-          "median": 2,
-          "min": 2,
+          "max": 26,
+          "median": 6,
+          "min": 5,
           "n": 16,
-          "p90": 7,
-          "sum": 59
+          "p90": 18
         },
         "fix": {
           "biome": {
@@ -1331,9 +1258,7 @@
             },
             "net": {
               "unicorn/prefer-ternary": 1,
-              "sonarjs/cognitive-complexity": -5,
-              "no-nested-ternary": -18,
-              "sonarjs/no-nested-conditional": -18
+              "no-nested-ternary": -18
             }
           },
           "oxlint": {
@@ -1351,40 +1276,32 @@
         "attempted": 6,
         "built": 6,
         "cognitiveAfter": {
-          "max": 13,
-          "mean": 6.17,
-          "median": 5,
-          "min": 1,
+          "max": 16,
+          "median": 10,
+          "min": 3,
           "n": 6,
-          "p90": 8,
-          "sum": 37
+          "p90": 14
         },
         "cognitiveBefore": {
-          "max": 22,
-          "mean": 14.83,
-          "median": 14,
-          "min": 4,
+          "max": 30,
+          "median": 20,
+          "min": 7,
           "n": 6,
-          "p90": 21,
-          "sum": 89
+          "p90": 22
         },
         "cognitiveChange": {
-          "max": -3,
-          "mean": -8.67,
-          "median": -9,
-          "min": -13,
+          "max": -4,
+          "median": -10,
+          "min": -14,
           "n": 6,
-          "p90": -9,
-          "sum": -52
+          "p90": -8
         },
         "cognitiveChangeWithHelper": {
-          "max": -3,
-          "mean": -8.67,
-          "median": -9,
-          "min": -13,
+          "max": -4,
+          "median": -10,
+          "min": -14,
           "n": 6,
-          "p90": -9,
-          "sum": -52
+          "p90": -8
         },
         "cognitiveHelper": null,
         "fix": {
@@ -1428,9 +1345,7 @@
           "eslint": {
             "itemsWithMore": {},
             "net": {
-              "sonarjs/cognitive-complexity": -2,
-              "no-nested-ternary": -7,
-              "sonarjs/no-nested-conditional": -7
+              "no-nested-ternary": -7
             }
           },
           "oxlint": {
@@ -1454,40 +1369,32 @@
         "attempted": 6,
         "built": 6,
         "cognitiveAfter": {
-          "max": 13,
-          "mean": 6.17,
-          "median": 5,
-          "min": 1,
+          "max": 16,
+          "median": 10,
+          "min": 3,
           "n": 6,
-          "p90": 8,
-          "sum": 37
+          "p90": 14
         },
         "cognitiveBefore": {
-          "max": 22,
-          "mean": 14.83,
-          "median": 14,
-          "min": 4,
+          "max": 30,
+          "median": 20,
+          "min": 7,
           "n": 6,
-          "p90": 21,
-          "sum": 89
+          "p90": 22
         },
         "cognitiveChange": {
-          "max": -3,
-          "mean": -8.67,
-          "median": -9,
-          "min": -13,
+          "max": -4,
+          "median": -10,
+          "min": -14,
           "n": 6,
-          "p90": -9,
-          "sum": -52
+          "p90": -8
         },
         "cognitiveChangeWithHelper": {
-          "max": -3,
-          "mean": -8.67,
-          "median": -9,
-          "min": -13,
+          "max": -4,
+          "median": -10,
+          "min": -14,
           "n": 6,
-          "p90": -9,
-          "sum": -52
+          "p90": -8
         },
         "cognitiveHelper": null,
         "fix": {
@@ -1531,9 +1438,7 @@
           "eslint": {
             "itemsWithMore": {},
             "net": {
-              "sonarjs/cognitive-complexity": -2,
-              "no-nested-ternary": -7,
-              "sonarjs/no-nested-conditional": -7
+              "no-nested-ternary": -7
             }
           },
           "oxlint": {
@@ -1558,49 +1463,39 @@
         "attempted": 6,
         "built": 6,
         "cognitiveAfter": {
-          "max": 14,
-          "mean": 9.17,
-          "median": 9,
-          "min": 1,
+          "max": 22,
+          "median": 14,
+          "min": 2,
           "n": 6,
-          "p90": 13,
-          "sum": 55
+          "p90": 14
         },
         "cognitiveBefore": {
-          "max": 22,
-          "mean": 14.83,
-          "median": 14,
-          "min": 4,
+          "max": 30,
+          "median": 20,
+          "min": 7,
           "n": 6,
-          "p90": 21,
-          "sum": 89
+          "p90": 22
         },
         "cognitiveChange": {
-          "max": -3,
-          "mean": -5.67,
-          "median": -5,
+          "max": -5,
+          "median": -6,
           "min": -9,
           "n": 6,
-          "p90": -5,
-          "sum": -34
+          "p90": -6
         },
         "cognitiveChangeWithHelper": {
           "max": -2,
-          "mean": -5.33,
-          "median": -5,
+          "median": -6,
           "min": -8,
           "n": 6,
-          "p90": -5,
-          "sum": -32
+          "p90": -6
         },
         "cognitiveHelper": {
-          "max": 1,
-          "mean": 1,
-          "median": 1,
-          "min": 1,
+          "max": 3,
+          "median": 3,
+          "min": 3,
           "n": 2,
-          "p90": 1,
-          "sum": 2
+          "p90": 3
         },
         "fix": {
           "biome": {
@@ -1643,9 +1538,7 @@
           "eslint": {
             "itemsWithMore": {},
             "net": {
-              "sonarjs/cognitive-complexity": -2,
-              "no-nested-ternary": -7,
-              "sonarjs/no-nested-conditional": -7
+              "no-nested-ternary": -7
             }
           },
           "oxlint": {
@@ -1696,5 +1589,10 @@
     "eslint-plugin-sonarjs (ESLint, packages/cli)": "4.2.2",
     "oxfmt": "0.75.0",
     "prettier": "3.9.10"
+  },
+  "scoredWith": {
+    "@biomejs/biome": "2.6.11",
+    "date": "2026-12-25",
+    "rule": "noExcessiveCognitiveComplexity, maxAllowedComplexity 1"
   }
 }

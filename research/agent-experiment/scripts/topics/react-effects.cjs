@@ -3901,10 +3901,11 @@ async function aggregate() {
       agreeOnEdit: r.final.outcome === r.hand.edit,
       agreeOnResponse: r.response === r.hand.response,
     }));
+  const stored = lib.storedResults();
   const results = {
     generatedAt: new Date().toISOString(),
     topic: lib.TOPIC,
-    tools: toolVersions(),
+    tools: stored?.tools ?? toolVersions(),
     rules: {
       handoff:
         "Ultracite's Oxlint adapter (packages/cli/src/agent-fix/linters.ts runOxlintPass, mirrored in scripts/ultracite-adapters.cjs and checked against the CLI by the self-test), run on the project as `ultracite fix` runs it: oxlint --fix, oxfmt --write, then oxlint -f json; then the handoff filter. The config is the root config `ultracite init --linter oxlint --frameworks react` writes.",
@@ -3952,7 +3953,7 @@ async function aggregate() {
         unchanged: "the file is as it was handed over",
       },
     },
-    harness: ids.length ? driftCheck(ids) : null,
+    harness: stored?.harness ?? (ids.length ? driftCheck(ids) : null),
     subjects: subjects.map(({ path, ...s }) => s),
     handoffs,
     oracleSelfTest: selfTestResult && {
@@ -3972,8 +3973,9 @@ async function aggregate() {
         (a) => !a.agreeOnEdit || !a.agreeOnResponse
       ),
     },
-    deterministicPaths: await deterministicPaths(),
-    mutantMatrix: await mutantMatrix(),
+    deterministicPaths:
+      stored?.deterministicPaths ?? (await deterministicPaths()),
+    mutantMatrix: stored?.mutantMatrix ?? (await mutantMatrix()),
     runs: rows,
     summary: {
       overall: summarize(rows),

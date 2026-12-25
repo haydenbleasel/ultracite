@@ -6,8 +6,7 @@
 //   Oxlint   no-nested-ternary, unicorn/no-nested-ternary, unicorn/prefer-ternary,
 //            unicorn/prefer-logical-operator-over-ternary, no-unneeded-ternary, no-else-return,
 //            no-negated-condition, unicorn/no-negated-condition (Ultracite's core sets each to
-//            "error" with no options); sonarjs/no-nested-conditional through Oxlint's JS plugins
-//            (the js-plugins preset's plugin, loaded by path)
+//            "error" with no options)
 //   Biome    noNestedTernary, noUselessTernary, noNegationElse, noUselessElse (each "error", as in
 //            Biome core)
 //   ESLint   the census pass (nested-ternaries-lib.cjs ESLINT_RULES, Ultracite's options)
@@ -15,9 +14,8 @@
 // Every nested-ternary diagnostic is joined to the conditional it starts at, and through it to its
 // ternary tree (or to the indirect nesting it reports), so every disagreement between
 // implementations has a reason from the inventory: a TypeScript wrapper between two conditionals,
-// a conditional in a test, a conditional nested through a call or template (sonarjs), the
-// reporting unit (ESLint and Oxlint report the outer conditional, Biome and sonarjs the inner
-// one), and unicorn's parenthesised exception.
+// a conditional in a test, the reporting unit (ESLint and Oxlint report the outer conditional,
+// Biome the inner one), and unicorn's parenthesised exception.
 //
 // Usage: node --max-old-space-size=12288 research/corpus/scripts/nested-ternaries-linters.cjs [--repos a,b]
 // Writes out/nested-ternaries/linters/<repo>.jsonl and results/nested-ternaries/linters.json.
@@ -25,7 +23,6 @@
 
 const { readFileSync, rmSync } = require("node:fs");
 const { join } = require("node:path");
-const { pathToFileURL } = require("node:url");
 
 const lib = require("./nested-ternaries-lib.cjs");
 
@@ -37,7 +34,6 @@ const CONFIGS = join(lib.TMP, "configs");
 const NESTED = new Set([
   "no-nested-ternary",
   "unicorn/no-nested-ternary",
-  "sonarjs/no-nested-conditional",
   "style/noNestedTernary",
 ]);
 const OXLINT_RULES = {
@@ -50,9 +46,6 @@ const OXLINT_RULES = {
   "unicorn/prefer-logical-operator-over-ternary": "error",
   "unicorn/prefer-ternary": "error",
 };
-const sonarMain = require.resolve("eslint-plugin-sonarjs", {
-  paths: [lib.ULTRACITE],
-});
 const BIOME_RULES = {
   complexity: { noUselessTernary: "error" },
   style: {
@@ -65,10 +58,8 @@ const BIOME_RULES = {
 const VIEW_NAMES = [
   "biome/noNestedTernary",
   "eslint/no-nested-ternary",
-  "eslint/sonarjs",
   "eslint/unicorn",
   "oxlint/no-nested-ternary",
-  "oxlint/sonarjs",
   "oxlint/unicorn",
 ];
 const countBy = (xs, f) => {
@@ -274,30 +265,12 @@ const runRepo = (name) => {
   const oxCfg = lib.writeOxlintRules(CONFIGS, "topic", OXLINT_RULES, {
     plugins: ["eslint", "unicorn"],
   });
-  const sonarCfg = lib.writeOxlintRules(
-    CONFIGS,
-    "sonar",
-    { "sonarjs/no-nested-conditional": "error" },
-    {
-      jsPlugins: [
-        { name: "sonarjs", specifier: pathToFileURL(sonarMain).href },
-      ],
-      plugins: [],
-    }
-  );
   const biomeDir = lib.biomeRulesConfig(join(CONFIGS, "biome"), BIOME_RULES);
   for (const mode of ["raw", "reported"]) {
     const m = lib.writeMirror(MIRROR, name, files, mode);
     neutralised[mode] = m.neutralised;
     for (const d of lib.runOxlint({
       configFile: oxCfg,
-      cwd: m.root,
-      files,
-    })) {
-      out.push({ ...d, linter: "oxlint", mode });
-    }
-    for (const d of lib.runOxlint({
-      configFile: sonarCfg,
       cwd: m.root,
       files,
     })) {
@@ -313,9 +286,6 @@ const runRepo = (name) => {
   }
   // ESLint from the census pass
   for (const m of lib.readJsonl(join(CENSUS, `${name}.eslint.jsonl`))) {
-    if (m.rule === "sonarjs/cognitive-complexity") {
-      continue;
-    }
     out.push({ ...m, linter: "eslint" });
   }
   rmSync(join(MIRROR, "raw", name), { force: true, recursive: true });
@@ -401,11 +371,6 @@ const runRepo = (name) => {
           "no-nested-ternary",
           mode
         ),
-        "eslint/sonarjs": reportsAt(
-          "eslint",
-          "sonarjs/no-nested-conditional",
-          mode
-        ),
         "eslint/unicorn": reportsAt(
           "eslint",
           "unicorn/no-nested-ternary",
@@ -414,11 +379,6 @@ const runRepo = (name) => {
         "oxlint/no-nested-ternary": reportsAt(
           "oxlint",
           "no-nested-ternary",
-          mode
-        ),
-        "oxlint/sonarjs": reportsAt(
-          "oxlint",
-          "sonarjs/no-nested-conditional",
           mode
         ),
         "oxlint/unicorn": reportsAt(
@@ -489,7 +449,6 @@ const runRepo = (name) => {
         root: tree,
         rootLine: tree === null ? null : byId.get(tree)?.line,
         slot: c.slot,
-        sonarNested: c.sonarNested,
         test: testOf.get(rel),
         wrapperChild,
       });
@@ -510,8 +469,7 @@ const summarise = (items, joined) => {
   // Units: every conditional that nests or is nested (directly or through other expressions)
   // belongs to the outermost conditional it sits in. A view flags a unit when it reports any of
   // its conditionals. A unit's signature lists how its conditionals are related: direct slots
-  // (test, consequent, alternate) and indirect paths (the first non-TypeScript node between, and
-  // whether sonarjs's breaking nodes or a function lie between).
+  // (test, consequent, alternate) and indirect paths (the first non-TypeScript node between).
   const unitOf = (it) => `${it.file}:${it.top}`;
   const units = new Map();
   for (const it of items) {
@@ -530,7 +488,7 @@ const summarise = (items, joined) => {
         const via = it.path.find((t) => !lib.TS_WRAPPERS.has(t));
         rel.add(
           via
-            ? `indirect:${it.ancestorSlot}:${via}${it.sonarNested ? "" : ":broken"}`
+            ? `indirect:${it.ancestorSlot}:${via}`
             : `wrapped:${it.ancestorSlot}`
         );
       }
@@ -553,9 +511,7 @@ const summarise = (items, joined) => {
   const pairs = [
     ["eslint/no-nested-ternary", "oxlint/no-nested-ternary"],
     ["eslint/no-nested-ternary", "biome/noNestedTernary"],
-    ["eslint/no-nested-ternary", "eslint/sonarjs"],
     ["eslint/unicorn", "oxlint/unicorn"],
-    ["eslint/sonarjs", "oxlint/sonarjs"],
   ];
   const disagreements = {};
   for (const [a, b] of pairs) {
@@ -573,8 +529,7 @@ const summarise = (items, joined) => {
   }
   // per-conditional agreement on the reporting unit, for direct nesting
   const conditionalLevel = {
-    // ESLint and Oxlint report the conditional that has a nested branch; Biome the nested branch;
-    // sonarjs every conditional with an unbroken conditional ancestor
+    // ESLint and Oxlint report the conditional that has a nested branch; Biome the nested branch
     biomeReportsNestedBranch: items.filter(
       (it) =>
         it.raw["biome/noNestedTernary"] &&
@@ -629,7 +584,7 @@ const main = () => {
   });
   const result = {
     generated: new Date().toISOString(),
-    note: "See the header of nested-ternaries-linters.cjs. Views: eslint/* from the census pass (Ultracite's options), oxlint/* each rule alone (sonarjs through Oxlint's JS plugins), biome/* each rule alone. unitCounts: trees (or indirect nestings) each view flags in raw mode. perTree: how many reports a flagged tree gets. disagreements: units one view flags and the other doesn't, with the reason from the inventory.",
+    note: "See the header of nested-ternaries-linters.cjs. Views: eslint/* from the census pass (Ultracite's options), oxlint/* each rule alone, biome/* each rule alone. unitCounts: trees (or indirect nestings) each view flags in raw mode. perTree: how many reports a flagged tree gets. disagreements: units one view flags and the other doesn't, with the reason from the inventory.",
     repos: { ...previous.repos },
     tools: lib.toolVersions(),
   };

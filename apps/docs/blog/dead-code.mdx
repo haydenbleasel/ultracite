@@ -3,6 +3,7 @@ title: Is dead code worth an error?
 description: Where the checks for unused, unreachable and duplicated code came from, what they find in real codebases, why the rare bug looks exactly like a leftover, and what agents do when the linter flags one.
 summary: "What the checks for unused, unreachable and duplicated code find in real codebases, why the rare bug looks like a leftover, and what agents do about it."
 date: 2026-10-12
+updated: 2026-12-24
 author: hayden
 next:
   - label: Find unused exports and files
@@ -17,12 +18,10 @@ rules:
   - noUnusedVariables
   - no-unreachable
   - no-useless-assignment
-  - sonarjs/no-dead-store
-  - sonarjs/no-identical-functions
-  - sonarjs/no-duplicated-branches
+  - unicorn/no-duplicate-if-branches
 ---
 
-Some of the oldest checks in programming are about code that does nothing: a variable nobody reads, a statement nobody reaches, a function written twice. Ultracite turns on the rules that find them, from `no-unused-vars` and `no-unreachable` to the rules that flag dead stores, identical functions and duplicated branches.
+Some of the oldest checks in programming are about code that does nothing: a variable nobody reads, a statement nobody reaches, the same branch written twice. Ultracite turns on the rules that find them, from `no-unused-vars` and `no-unreachable` to the rules that flag dead stores and duplicated branches.
 
 They're also the rules people argue with least, which makes them easy to underrate. We wanted to know what they actually find. We ran them across eight well-known codebases and classified what they flagged. We searched the projects' history for bugs that started as dead code, built a clone detector to see how much duplication the rules miss, and handed real dead code to coding agents to see what they do with it.
 
@@ -56,7 +55,7 @@ export function render(items: Item[], theme: Theme, options: Options) {
 
 `theme`, unused but followed by a used parameter, is reported by Biome and TypeScript and skipped by the other two. On our eight codebases, typescript-eslint reported 735 unused names, Biome 426, Oxlint 396 and TypeScript 361. 314 of ESLint's extra reports were names that already started with an underscore.
 
-The messages differ too, and that matters more than it used to, because an agent fixing lint errors reads them literally. Oxlint's says "Variable 'x' is declared but never used. Unused variables should start with a '\_'." `sonarjs/no-unused-function-argument` suggests renaming the parameter to `_x` "to make intention explicit." A rename silences Oxlint and Biome, but not ESLint or TypeScript. `void x;` silences all four.
+The messages differ too, and that matters more than it used to, because an agent fixing lint errors reads them literally. Oxlint's says "Variable 'x' is declared but never used. Unused variables should start with a '\_'." Biome's says to "prepend x with an underscore" if it's intentional. A rename silences Oxlint and Biome, but not ESLint or TypeScript. `void x;` silences all four.
 
 ## Retired code, and a stray goto
 
@@ -80,7 +79,7 @@ The research supports both. [Juergens et al.](https://doi.org/10.1109/ICSE.2009.
 
 ## Leftovers, almost all of them
 
-In October 2026 we measured these rules across the same eight codebases as [our other research](/research/cognitive-complexity): [Zod](https://github.com/colinhacks/zod), [Hono](https://github.com/honojs/hono), [tRPC](https://github.com/trpc/trpc), [Vite](https://github.com/vitejs/vite), [Astro](https://github.com/withastro/astro), [Excalidraw](https://github.com/excalidraw/excalidraw), [Next.js](https://github.com/vercel/next.js) (`packages/next/src`) and [VS Code](https://github.com/microsoft/vscode)'s editor core, 694,309 lines in all. The dead-code and duplication rules reported 2,378 times, 34 per 10,000 lines. Only 9 of those had been suppressed. Maintainers fix these rather than argue with them.
+In October 2026 we measured these rules across the same eight codebases as [our other research](/research/cognitive-complexity): [Zod](https://github.com/colinhacks/zod), [Hono](https://github.com/honojs/hono), [tRPC](https://github.com/trpc/trpc), [Vite](https://github.com/vitejs/vite), [Astro](https://github.com/withastro/astro), [Excalidraw](https://github.com/excalidraw/excalidraw), [Next.js](https://github.com/vercel/next.js) (`packages/next/src`) and [VS Code](https://github.com/microsoft/vscode)'s editor core, 694,309 lines in all. The dead-code and duplication rules reported 1,468 times, 21 per 10,000 lines. Only 9 of those had been suppressed. Maintainers fix these rather than argue with them.
 
 Most of what the rules flag is meant to be there. We sampled 96 unused names and classified each by reading the code:
 
@@ -89,7 +88,7 @@ Most of what the rules flag is meant to be there. We sampled 96 unused names and
 
 Of 50 dead stores, values assigned and then overwritten or never read, 42 were leftovers, usually an initial value every branch replaces, and 8 deliberately released memory. None of the 146 was a bug.
 
-Bugs that start as dead code do exist. Searching the eight projects' history, we found 18 confirmed, fixed bugs whose symptom was dead code: a value computed and never used, a return value thrown away, or two copies that had drifted apart. We linted each file as it was before its fix. A dead-code rule fired on the buggy lines of 3 of the 18. In VS Code, for example, a [loop grew a column](https://github.com/microsoft/vscode/pull/324523) and the function then returned the original, and no rule saw it, because the grown value was read in its own loop condition. No rule flagged any of the 6 lost return values or the 5 copies that had drifted apart.
+Bugs that start as dead code do exist. Searching the eight projects' history, we found 18 confirmed, fixed bugs whose symptom was dead code: a value computed and never used, a return value thrown away, or two copies that had drifted apart. We linted each file as it was before its fix. A dead-code rule fired on the buggy lines of 2 of the 18. In VS Code, for example, a [loop grew a column](https://github.com/microsoft/vscode/pull/324523) and the function then returned the original, and no rule saw it, because the grown value was read in its own loop condition. No rule flagged any of the 6 lost return values or the 5 copies that had drifted apart.
 
 That's the uncomfortable pattern for these rules. In maintained code, nearly everything they report is harmless, so the habit they teach is to delete or rename without looking. The rare report that is a bug looks exactly like the leftovers.
 
@@ -97,9 +96,9 @@ That's the uncomfortable pattern for these rules. In maintained code, nearly eve
 
 To see how much duplication the rules miss, we built a token-based clone detector, with the thresholds jscpd uses by default: 50 tokens and 5 lines. In the eight codebases' source, exact copies covered 4.5% of lines, and copies that differ only in names or literals covered 15.2%. Tests were far more repetitive: 54.8% by the second measure.
 
-The duplication rules see a sliver of that. `sonarjs/no-identical-functions` only compares functions in the same file whose bodies are identical and at least three lines long. Of 168 groups of identical functions, it could see 20. Most of the others were in different files, or were callbacks and object methods the rule doesn't check. None of the 534 groups that differed only by a renamed variable or a changed literal was in reach.
+The duplication rules see almost none of that. They compare the branches of an `if` or the cases of a `switch`, not whole functions. Of 168 groups of identical functions at least three lines long, 95 were spread over different files, out of reach of any rule that reads one file at a time. Another 534 groups differed only by a renamed variable or a changed literal.
 
-We classified 46 clones by hand: 20 accidental copies worth sharing, 13 too trivial to matter, 11 deliberate, like Zod's locale files, which share one shape on purpose, and 2 copies that had drifted apart into bugs. One of those shows why a duplication rule's advice can be wrong. In Zod v3's [English error messages](https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v3/locales/en.ts#L68-L75), the "too small" message for bigints was copied from the one for numbers, and still says "Number":
+We classified 27 clones by hand: 13 accidental copies worth sharing, 11 deliberate, like Zod's locale files, which share one shape on purpose, 2 too trivial to matter, and 1 that had drifted apart into a bug. Our search for identical branches turned up a second bug, and it shows why a duplication rule's advice can be wrong. In Zod v3's [English error messages](https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v3/locales/en.ts#L68-L75), the "too small" message for bigints was copied from the one for numbers, and still says "Number":
 
 {/* prettier-ignore */}
 ```ts title="en.ts (Zod v3, reformatted)"
@@ -121,7 +120,7 @@ else if (issue.type === "bigint")
   }${issue.minimum}`;
 ```
 
-The "too big" message for bigints says "BigInt". `sonarjs/no-duplicated-branches` flags this one, because the two branches are identical. The fix that clears it, merging them, would lock the wrong word in. In 28 of the 46 clones, the right change wasn't the one the rule suggested, and in 20 of those it was to leave the code alone.
+The "too big" message for bigints says "BigInt". `unicorn/no-duplicate-if-branches` flags this one, because the two branches are identical. The fix that clears it, merging them, would lock the wrong word in. Merging isn't always right for honest copies either: in 12 of the 27 clones, the right change was to leave the code alone.
 
 ## What one file can't tell you
 
@@ -137,7 +136,7 @@ The other question is what an agent does when the linter flags dead code it didn
 
 ## The bug they saw and left
 
-In October 2026 we took three pieces of real dead code and handed each one to Claude Code and to Codex four times, using the same prompt and permissions Ultracite uses when it passes lint errors to an agent:
+In October 2026 we took three pieces of real dead code and handed each one to Claude Code and to Codex four times, using the same prompt and permissions Ultracite uses when it passes lint errors to an agent. We ran the Vite example again in December, on the versions current then, and those are the runs counted here:
 
 - **A bug.** VS Code's [`resolveConnection`](https://github.com/microsoft/vscode/blob/0204cf08b05ca7425e1758510b673d248a908a5c/src/vs/workbench/contrib/mcp/common/mcpRegistry.ts#L328-L405), as it was before [the fix](https://github.com/microsoft/vscode/pull/247184). It asks an extension how to launch a server and checks the answer for cancellation. Then it fills in variables in the original launch configuration instead, so the extension's answer is thrown away. The only lint signal is ESLint's `no-useless-assignment`, on the variable's initial value, which nothing reads.
 - **A leftover flagged as a dead store.** In Vite's [static file middleware](https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/server/middlewares/static.ts#L125-L208), a `fileUrl` variable is left over from a refactor.
@@ -173,7 +172,7 @@ The rename the message suggests did happen, just not by an agent. Linters' own a
 
 **A leftover from a bug.** An unused value is almost always harmless, and the rule reports the rare bug in exactly the same words. Deleting it, renaming it and fixing the bug all clear the error.
 
-**A deliberate copy from an accidental one.** The duplication rules flag identical code, but whether two copies should be one depends on whether they mean the same thing. Zod's bigint message was a copy that should have differed.
+**A deliberate copy from an accidental one.** A rule can see that two pieces of code are identical, but whether they should be one depends on whether they mean the same thing. Zod's bigint message was a copy that should have differed.
 
 **Public API from a dead export.** A single-file linter can't see unused exports or unused files at all. That takes a whole-program graph and the package's entry points.
 

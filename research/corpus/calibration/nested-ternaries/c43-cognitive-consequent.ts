@@ -1,4 +1,4 @@
-// A ternary nested in the consequent and its rewrites: sonarjs charges each `else`, not a ternary's alternate.
+// A ternary nested in the consequent and its rewrites, for the complexity each one scores.
 export const ternary = (a: boolean, b: boolean): string => (a ? (b ? "x" : "y") : "z");
 export const ifElse = (a: boolean, b: boolean): string => {
   let out: string;

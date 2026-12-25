@@ -5293,10 +5293,11 @@ async function aggregate() {
   const skipDeterministic = Boolean(
     process.env.TYPE_IMPORTS_SKIP_DETERMINISTIC
   );
+  const stored = lib.storedResults();
   const results = {
     generatedAt: new Date().toISOString(),
     topic: lib.TOPIC,
-    tools: toolVersions(),
+    tools: stored?.tools ?? toolVersions(),
     rules: {
       handoff:
         "Ultracite's Oxlint adapter (packages/cli/src/agent-fix/linters.ts runOxlintPass, mirrored in scripts/ultracite-adapters.cjs at its v4 revision and checked against the CLI by the self-test), run on the project as `ultracite fix` runs it: oxlint --fix, oxfmt --write, then oxlint -f json; then the handoff filter. The config is exactly what `ultracite init --linter oxlint` writes: every topic rule is on in core, so the user changes nothing.",
@@ -5353,7 +5354,7 @@ async function aggregate() {
           "the code (printed without comments) is the same",
       },
     },
-    harness: ids.length ? driftCheck(ids) : null,
+    harness: stored?.harness ?? (ids.length ? driftCheck(ids) : null),
     subjects: subjects.map(({ path, ...s }) => s),
     init: existsSync(join(SUBJECTS_DIR, "init.json"))
       ? JSON.parse(readFileSync(join(SUBJECTS_DIR, "init.json"), "utf8"))
@@ -5388,9 +5389,13 @@ async function aggregate() {
         (a) => a.reader && a.reader2 && a.reader !== a.reader2
       ),
     },
-    deterministicPaths: skipDeterministic ? [] : deterministicPaths(),
-    fixPassesOnFinals: skipDeterministic ? [] : fixPassesOnFinals(ids),
-    mutantMatrix: await mutantMatrix(),
+    deterministicPaths:
+      stored?.deterministicPaths ??
+      (skipDeterministic ? [] : deterministicPaths()),
+    fixPassesOnFinals:
+      stored?.fixPassesOnFinals ??
+      (skipDeterministic ? [] : fixPassesOnFinals(ids)),
+    mutantMatrix: stored?.mutantMatrix ?? (await mutantMatrix()),
     runs: rows,
     summary: {
       overall: summarize(rows),

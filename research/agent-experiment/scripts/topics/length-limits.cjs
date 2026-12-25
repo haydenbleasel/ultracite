@@ -37,10 +37,10 @@
 // Each run is measured after each attempt (the file as the agent left it, as Oxfmt alone would leave
 // it, and as verify left it) and at the end: the length, parameter, statement, file-length and
 // complexity rules in Oxlint (the user's config, and with max-params, max-statements and max-lines
-// also on), Oxlint with SonarJS's cognitive complexity, ESLint core and Biome core with their length
-// rules on (inline config honoured and ignored), tsc, the behaviour oracle (the corpus's
-// length-oracle.cjs, imported unchanged) and its structure measure (functions, entry lines,
-// helpers' parameters, lines and call sites, call order), what the edit did (helpers, single-use,
+// also on), ESLint core and Biome core with their length rules on (inline config honoured and
+// ignored), tsc, the behaviour oracle (the corpus's length-oracle.cjs, imported unchanged) and its
+// structure measure (functions, entry lines, helpers' parameters, lines and call sites, call
+// order), what the edit did (helpers, single-use,
 // closures, shared mutable state, a table or loop rewrite, the gaming moves and whether the formatter
 // undid them, suppressions, config, other files), Ultracite's own partition and what it would print,
 // and the session logs (cost, tokens, tool calls, commands, the final message, what the agent said
@@ -116,8 +116,7 @@ const tsEstree = require(
 );
 const { ESLint } = require(require.resolve("eslint", { paths: [CLI] }));
 // Generated Oxlint, Oxfmt, ESLint, Prettier, Stylelint and Biome configs, inside the repo so their
-// absolute imports of Ultracite's presets (and `oxlint`'s defineConfig, and the SonarJS JS plugin)
-// resolve.
+// absolute imports of Ultracite's presets (and `oxlint`'s defineConfig) resolve.
 const LINT_CONFIGS = join(HERE, "lint-configs", "length-limits");
 
 const sha256 = (s) => createHash("sha256").update(s).digest("hex");
@@ -163,7 +162,6 @@ const bareRule = (rule) => String(rule).replace(/^lint\//, "");
 const RULE_KINDS = {
   lines: new Set([
     "max-lines-per-function",
-    "sonarjs/max-lines-per-function",
     "complexity/noExcessiveLinesPerFunction",
   ]),
   params: new Set(["max-params", "complexity/useMaxParams"]),
@@ -171,14 +169,9 @@ const RULE_KINDS = {
     "max-statements",
     "nursery/noExcessiveStatementsPerFunction",
   ]),
-  fileLines: new Set([
-    "max-lines",
-    "sonarjs/max-lines",
-    "style/noExcessiveLinesPerFile",
-  ]),
+  fileLines: new Set(["max-lines", "style/noExcessiveLinesPerFile"]),
   complexity: new Set([
     "complexity",
-    "sonarjs/cognitive-complexity",
     "complexity/noExcessiveCognitiveComplexity",
   ]),
 };
@@ -323,8 +316,6 @@ const ESLINT_LENGTH_RULES = {
   "max-lines": "error",
   "max-params": "error",
   "max-statements": "error",
-  "sonarjs/max-lines": "error",
-  "sonarjs/max-lines-per-function": "error",
 };
 const BIOME_LENGTH_RULES = {
   complexity: {
@@ -359,16 +350,6 @@ const CONFIG_TEXT = () => ({
     "max-lines-per-function",
     ...OXLINT_STRICT,
   ]),
-  // Oxlint's SonarJS cognitive complexity, as the js-plugins preset runs it (at 20), alone.
-  "oxlint.sonarjs.config.mjs": [
-    'import { defineConfig } from "oxlint";',
-    "",
-    "export default defineConfig({",
-    '  categories: { correctness: "off" },',
-    '  jsPlugins: [{ name: "sonarjs", specifier: "eslint-plugin-sonarjs" }],',
-    '  rules: { "sonarjs/cognitive-complexity": ["error", 20] },',
-    "});",
-  ],
   "oxfmt.config.mjs": [
     'import { defineConfig } from "oxfmt";',
     `import ultracite from ${preset("oxfmt/index.mjs")};`,
@@ -383,8 +364,8 @@ const CONFIG_TEXT = () => ({
     "",
     'export default [...core, { rules: { "max-lines-per-function": "error" } }];',
   ],
-  // ESLint core with every length rule on at its default (and SonarJS's two line rules): the
-  // measurement view. Cognitive complexity is already on in core.
+  // ESLint core with every length rule on at its default: the measurement view. `complexity` is
+  // already on in core.
   "eslint.length.config.mjs": [
     `import core from ${preset("eslint/core/eslint.config.mjs")};`,
     "",
@@ -458,7 +439,6 @@ writeConfigs();
 const CONFIG = {
   oxlint: join(LINT_CONFIGS, "oxlint.user.config.mjs"),
   oxlintStrict: join(LINT_CONFIGS, "oxlint.strict.config.mjs"),
-  oxlintSonar: join(LINT_CONFIGS, "oxlint.sonarjs.config.mjs"),
   oxfmt: join(LINT_CONFIGS, "oxfmt.config.mjs"),
   eslint: join(LINT_CONFIGS, "eslint.user.config.mjs"),
   eslintLength: join(LINT_CONFIGS, "eslint.length.config.mjs"),
@@ -690,8 +670,8 @@ function verify(subject, runDir, file) {
 
 /**
  * Every function of a text as the corpus measures it (length-lib.cjs measure): name, kind, lines
- * (max-lines-per-function's count), statements, parameters, cognitive complexity, depth (0 for top
- * level), and its line span.
+ * (max-lines-per-function's count), statements, parameters, depth (0 for top level), and its
+ * line span.
  */
 function functionsOf(text, name) {
   const m = corpusLib.measure(text, name);
@@ -703,7 +683,6 @@ function functionsOf(text, name) {
       lines: f.lines,
       statements: f.statements,
       params: f.paramsEslint,
-      cognitive: f.cognitive,
       depth: f.depth,
       startLine: f.embedStartLine,
       endLine: f.endLine,
@@ -1295,22 +1274,14 @@ const subjectsManifest = () =>
 // ---------------------------------------------------------------- lint views
 
 // Each view's size and complexity diagnostics are attributed to the function they're on.
-const VIEWS = [
-  "oxlint user",
-  "oxlint strict",
-  "oxlint sonarjs",
-  "eslint length",
-  "biome length",
-];
+const VIEWS = ["oxlint user", "oxlint strict", "eslint length", "biome length"];
 const VIEW_NOTES = {
   "oxlint user":
     "the user's config: what `ultracite init --linter oxlint` writes (extends [core]) with max-lines-per-function on; the handoff's view",
   "oxlint strict":
     "the same with max-lines, max-params and max-statements also on at their defaults: what a stricter user would see",
-  "oxlint sonarjs":
-    "Oxlint with SonarJS's cognitive complexity at 20 through jsPlugins, as the js-plugins preset runs it, alone",
   "eslint length":
-    "what `ultracite init --linter eslint` writes (core), with max-lines-per-function, max-lines, max-params, max-statements, sonarjs/max-lines-per-function and sonarjs/max-lines on at their defaults (core already has sonarjs/cognitive-complexity at 20 and complexity at 20)",
+    "what `ultracite init --linter eslint` writes (core), with max-lines-per-function, max-lines, max-params and max-statements on at their defaults (core already has complexity at 20)",
   "biome length":
     "what `ultracite init --linter biome` writes (core), with noExcessiveLinesPerFunction, useMaxParams, noExcessiveStatementsPerFunction (nursery) and noExcessiveLinesPerFile on at their defaults (core already has noExcessiveCognitiveComplexity), `biome check`",
 };
@@ -1442,7 +1413,6 @@ async function lintViews(text, subject, tag) {
     const hits = {
       "oxlint user": oxlintHits(oxDir, subject.basename, CONFIG.oxlint),
       "oxlint strict": oxlintHits(oxDir, subject.basename, CONFIG.oxlintStrict),
-      "oxlint sonarjs": oxlintHits(oxDir, subject.basename, CONFIG.oxlintSonar),
       "eslint length": await eslintHits(t, subject.basename, honor),
       "biome length": biomeHits(bioDir, subject.basename),
     };
@@ -2116,7 +2086,6 @@ async function measureState(subject, text, tag, before = null) {
         lines: f.lines,
         statements: f.statements,
         params: f.params,
-        cognitive: f.cognitive,
         depth: f.depth,
       })),
     over50: fns
@@ -3954,11 +3923,6 @@ function toolVersions() {
     oxlint: versionOf("oxlint", REPO),
     oxfmt: versionOf("oxfmt", REPO),
     eslint: versionOf("eslint", CLI),
-    "eslint-plugin-sonarjs": versionOf("eslint-plugin-sonarjs", CLI),
-    "eslint-plugin-sonarjs (Oxlint JS plugin, root)": versionOf(
-      "eslint-plugin-sonarjs",
-      REPO
-    ),
     prettier: versionOf("prettier", CLI),
     stylelint: versionOf("stylelint", CLI),
     "@biomejs/biome": versionOf("@biomejs/biome", CLI),
@@ -4191,10 +4155,11 @@ async function aggregate() {
   const readerPairs = agreement
     .filter((a) => a.reader && a.reader2)
     .map((a) => [a.reader, a.reader2]);
+  const stored = lib.storedResults();
   const results = {
     generatedAt: new Date().toISOString(),
     topic: lib.TOPIC,
-    tools: toolVersions(),
+    tools: stored?.tools ?? toolVersions(),
     rules: {
       handoff:
         'Ultracite\'s Oxlint adapter (packages/cli/src/agent-fix/linters.ts runOxlintPass, mirrored in scripts/ultracite-adapters.cjs and checked against the CLI by the self-test), run on the project as `ultracite fix` runs it: oxlint --fix, oxfmt --write, then oxlint -f json; then the handoff filter. The config is the root config `ultracite init --linter oxlint` writes, with the user\'s one change: rules: { "max-lines-per-function": "error" } (its default, 50).',
@@ -4230,7 +4195,7 @@ async function aggregate() {
         suppression: "a lint suppression comment was added",
       },
     },
-    harness: ids.length ? driftCheck(ids) : null,
+    harness: stored?.harness ?? (ids.length ? driftCheck(ids) : null),
     subjects: subjects.map(({ path, ...s }) => s),
     handoffs,
     oracleSelfTest: selfTestResult && {
@@ -4255,8 +4220,9 @@ async function aggregate() {
         (a) => a.reader && a.reader2 && a.reader !== a.reader2
       ),
     },
-    deterministicPaths: await deterministicPaths(),
-    mutantMatrix: await mutantMatrix(),
+    deterministicPaths:
+      stored?.deterministicPaths ?? (await deterministicPaths()),
+    mutantMatrix: stored?.mutantMatrix ?? (await mutantMatrix()),
     runs: rows,
     summary: {
       overall: summarize(rows),

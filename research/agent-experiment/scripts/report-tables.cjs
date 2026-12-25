@@ -71,14 +71,12 @@ function printCognitiveComplexityTables() {
       `| ${x.runId} | ${approach(x)} | ${helpers(x)} | ${x.approach?.note ?? ""} |`
     );
 
-  console.log(
-    "\n### Biome cross-check (noExcessiveCognitiveComplexity, maxAllowedComplexity 1)\n"
-  );
-  console.log("| Run | Biome per function after (sonarjs in brackets) |");
+  console.log("\n### Score per function after (Biome; <=1 isn't reported)\n");
+  console.log("| Run | Functions |");
   console.log("|---|---|");
   for (const x of r.runs) {
     console.log(
-      `| ${x.runId} | ${x.perFunctionAfter.map((f) => `${f.name}: ${f.biome} [${f.cognitive}]`).join("; ")} |`
+      `| ${x.runId} | ${x.perFunctionAfter.map((f) => `${f.name}: ${f.cognitive ?? "<=1"}`).join("; ")} |`
     );
   }
 

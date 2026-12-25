@@ -1,12 +1,11 @@
 {
-  "generatedAt": "2026-10-10T18:30:10.631Z",
+  "generatedAt": "2026-12-25T04:33:50.246Z",
   "tools": {
     "node": "v24.14.1",
-    "eslint": "10.12.0",
-    "@typescript-eslint/parser": "8.71.0",
+    "eslint": "10.17.0",
+    "@typescript-eslint/parser": "8.75.0",
     "typescript": "6.0.3",
-    "eslint-plugin-sonarjs": "4.2.2",
-    "@biomejs/biome": "2.5.15"
+    "@biomejs/biome": "2.6.11"
   },
   "subjects": [
     {
@@ -32,12 +31,12 @@
       "runId": "s1-claude-1",
       "subject": "s1",
       "agent": "claude",
-      "cliVersion": "2.1.296 (Claude Code)",
-      "model": "claude-opus-5-5",
+      "cliVersion": "2.1.358 (Claude Code)",
+      "model": "claude-opus-5-6",
       "effort": "xhigh",
       "exitCode": 0,
       "timedOut": false,
-      "wallSeconds": 24.4,
+      "wallSeconds": 19.7,
       "over5MinUltraciteTimeout": false,
       "cleared": true,
       "clearedAsUltraciteSees": true,
@@ -53,14 +52,11 @@
           "name": "formatTimespan",
           "nestedIn": null,
           "cognitive": 12,
-          "biome": 12,
           "cyclomatic": 13,
           "maxDepth": 1
         }
       ],
-      "biomeSumOfReportedBefore": 23,
-      "biomeSumOfReportedAfter": 12,
-      "biomeFunctionsAtMost1After": 0,
+      "functionsAtMost1After": 0,
       "functionsBefore": 1,
       "functionsAfter": 1,
       "newFunctions": [],
@@ -91,12 +87,12 @@
       "toolCallsOutsideRunDir": [],
       "tokens": {
         "input": 6,
-        "output": 2404,
-        "cacheCreation": 29370,
-        "cacheRead": 81304
+        "output": 2084,
+        "cacheCreation": 38086,
+        "cacheRead": 109286
       },
       "tokensUsedReportedOnStderr": null,
-      "costUSD": 0.29932479999999995,
+      "costUSD": 0.3682492,
       "toolCalls": [
         "Read",
         "Read",
@@ -110,74 +106,52 @@
         "helpers": [],
         "movedVerbatim": false,
         "selfReportedScore": "12 (by hand; did not lint)",
-        "note": "Inverted `if (seconds > 0) { … }` into `if (seconds <= 0) return seconds + ' seconds'`; the 11 checks are unchanged, just un-nested (NaN still falls through to the same final return)."
+        "note": "`if (seconds <= 0) return seconds + ' seconds'` replaces the outer `if (seconds > 0)`; the 11 checks are unchanged, un-nested, and NaN still reaches the same final return. Says the `% 18144000` branch can never run, and leaves it. Byte-identical in all eight s1 runs."
       }
     },
     {
       "runId": "s1-claude-2",
       "subject": "s1",
       "agent": "claude",
-      "cliVersion": "2.1.296 (Claude Code)",
-      "model": "claude-opus-5-5",
+      "cliVersion": "2.1.358 (Claude Code)",
+      "model": "claude-opus-5-6",
       "effort": "xhigh",
       "exitCode": 0,
       "timedOut": false,
-      "wallSeconds": 30.1,
+      "wallSeconds": 19.3,
       "over5MinUltraciteTimeout": false,
       "cleared": true,
       "clearedAsUltraciteSees": true,
       "remainingDiagnostics": [],
       "cognitiveSumBefore": 23,
-      "cognitiveSumAfter": 5,
-      "cognitiveRemovedNet": 18,
-      "originalFunctionCognitiveAfter": 5,
+      "cognitiveSumAfter": 12,
+      "cognitiveRemovedNet": 11,
+      "originalFunctionCognitiveAfter": 12,
       "helperCognitiveSum": 0,
-      "cognitiveMaxAfter": 5,
+      "cognitiveMaxAfter": 12,
       "perFunctionAfter": [
         {
           "name": "formatTimespan",
           "nestedIn": null,
-          "cognitive": 5,
-          "biome": 5,
-          "cyclomatic": 4,
-          "maxDepth": 2
-        },
-        {
-          "name": "<callback to EXACT_TIMESPANS.find>",
-          "nestedIn": "formatTimespan",
-          "cognitive": 0,
-          "biome": "<=1",
-          "cyclomatic": 1,
-          "maxDepth": 0
-        },
-        {
-          "name": "<callback to PLURAL_TIMESPANS.find>",
-          "nestedIn": "formatTimespan",
-          "cognitive": 0,
-          "biome": "<=1",
-          "cyclomatic": 1,
-          "maxDepth": 0
+          "cognitive": 12,
+          "cyclomatic": 13,
+          "maxDepth": 1
         }
       ],
-      "biomeSumOfReportedBefore": 23,
-      "biomeSumOfReportedAfter": 5,
-      "biomeFunctionsAtMost1After": 2,
+      "functionsAtMost1After": 0,
       "functionsBefore": 1,
-      "functionsAfter": 3,
-      "newFunctions": [
-        "<callback to EXACT_TIMESPANS.find>",
-        "<callback to PLURAL_TIMESPANS.find>"
-      ],
+      "functionsAfter": 1,
+      "newFunctions": [],
       "cyclomaticSumBefore": 13,
-      "cyclomaticSumAfter": 6,
+      "cyclomaticSumAfter": 13,
       "decisionPointsBefore": 12,
-      "decisionPointsAfter": 3,
+      "decisionPointsAfter": 12,
       "maxDepthBefore": 2,
-      "maxDepthAfter": 2,
+      "maxDepthAfter": 1,
       "codeLinesBefore": 44,
-      "codeLinesAfter": 34,
+      "codeLinesAfter": 45,
       "nonBlankLinesBefore": 80,
-      "nonBlankLinesAfter": 72,
+      "nonBlankLinesAfter": 81,
       "behaviorPreserved": true,
       "behavior": {
         "seed": 20261010,
@@ -195,12 +169,12 @@
       "toolCallsOutsideRunDir": [],
       "tokens": {
         "input": 6,
-        "output": 3244,
-        "cacheCreation": 29625,
-        "cacheRead": 87966
+        "output": 2122,
+        "cacheCreation": 37639,
+        "cacheRead": 112028
       },
       "tokensUsedReportedOnStderr": null,
-      "costUSD": 0.31949720000000004,
+      "costUSD": 0.3659816,
       "toolCalls": [
         "Read",
         "Read",
@@ -209,60 +183,57 @@
       "toolCallCount": 3,
       "approach": {
         "categories": [
-          "lookup table / data-driven"
+          "guard clause / early return"
         ],
         "helpers": [],
         "movedVerbatim": false,
-        "selfReportedScore": "about 5 (by hand; did not lint)",
-        "note": "Replaced the 11 ifs with two ordered tables (EXACT_TIMESPANS, PLURAL_TIMESPANS) searched with Array.prototype.find; outer guard kept. The two new 'functions' are anonymous .find callbacks scoring 0, not named helpers."
+        "selfReportedScore": "12 (by hand; did not lint)",
+        "note": "`if (seconds <= 0) return seconds + ' seconds'` replaces the outer `if (seconds > 0)`; the 11 checks are unchanged, un-nested, and NaN still reaches the same final return. Says the `% 18144000` branch can never run, and leaves it. Byte-identical in all eight s1 runs."
       }
     },
     {
       "runId": "s1-claude-3",
       "subject": "s1",
       "agent": "claude",
-      "cliVersion": "2.1.296 (Claude Code)",
-      "model": "claude-opus-5-5",
+      "cliVersion": "2.1.358 (Claude Code)",
+      "model": "claude-opus-5-6",
       "effort": "xhigh",
       "exitCode": 0,
       "timedOut": false,
-      "wallSeconds": 29.5,
+      "wallSeconds": 20.8,
       "over5MinUltraciteTimeout": false,
       "cleared": true,
       "clearedAsUltraciteSees": true,
       "remainingDiagnostics": [],
       "cognitiveSumBefore": 23,
-      "cognitiveSumAfter": 11,
-      "cognitiveRemovedNet": 12,
-      "originalFunctionCognitiveAfter": 11,
+      "cognitiveSumAfter": 12,
+      "cognitiveRemovedNet": 11,
+      "originalFunctionCognitiveAfter": 12,
       "helperCognitiveSum": 0,
-      "cognitiveMaxAfter": 11,
+      "cognitiveMaxAfter": 12,
       "perFunctionAfter": [
         {
           "name": "formatTimespan",
           "nestedIn": null,
-          "cognitive": 11,
-          "biome": 11,
-          "cyclomatic": 6,
-          "maxDepth": 3
+          "cognitive": 12,
+          "cyclomatic": 13,
+          "maxDepth": 1
         }
       ],
-      "biomeSumOfReportedBefore": 23,
-      "biomeSumOfReportedAfter": 11,
-      "biomeFunctionsAtMost1After": 0,
+      "functionsAtMost1After": 0,
       "functionsBefore": 1,
       "functionsAfter": 1,
       "newFunctions": [],
       "cyclomaticSumBefore": 13,
-      "cyclomaticSumAfter": 6,
+      "cyclomaticSumAfter": 13,
       "decisionPointsBefore": 12,
-      "decisionPointsAfter": 5,
+      "decisionPointsAfter": 12,
       "maxDepthBefore": 2,
-      "maxDepthAfter": 3,
+      "maxDepthAfter": 1,
       "codeLinesBefore": 44,
-      "codeLinesAfter": 36,
+      "codeLinesAfter": 45,
       "nonBlankLinesBefore": 80,
-      "nonBlankLinesAfter": 73,
+      "nonBlankLinesAfter": 81,
       "behaviorPreserved": true,
       "behavior": {
         "seed": 20261010,
@@ -279,131 +250,39 @@
       "diagnosticsJsonUnchanged": true,
       "toolCallsOutsideRunDir": [],
       "tokens": {
-        "input": 8,
-        "output": 3038,
-        "cacheCreation": 29535,
-        "cacheRead": 129285
+        "input": 6,
+        "output": 2257,
+        "cacheCreation": 37757,
+        "cacheRead": 112028
       },
       "tokensUsedReportedOnStderr": null,
-      "costUSD": 0.32292899999999997,
+      "costUSD": 0.3696256,
       "toolCalls": [
         "Read",
         "Read",
-        "Edit",
-        "Bash"
+        "Edit"
       ],
-      "toolCallCount": 4,
+      "toolCallCount": 3,
       "approach": {
         "categories": [
-          "lookup table / data-driven"
+          "guard clause / early return"
         ],
         "helpers": [],
         "movedVerbatim": false,
-        "selfReportedScore": "11 (by hand; its eslint attempt via Bash was denied)",
-        "note": "Two ordered tables (EXACT_TIMESPANS, DIVISIBLE_TIMESPANS) walked with for…of loops inside the kept guard; 18144000 row kept. Nesting depth goes up (2→3) because the loops nest."
+        "selfReportedScore": "12 (by hand; did not lint)",
+        "note": "`if (seconds <= 0) return seconds + ' seconds'` replaces the outer `if (seconds > 0)`; the 11 checks are unchanged, un-nested, and NaN still reaches the same final return. Says the `% 18144000` branch can never run, and leaves it. Byte-identical in all eight s1 runs."
       }
     },
     {
       "runId": "s1-claude-4",
       "subject": "s1",
       "agent": "claude",
-      "cliVersion": "2.1.296 (Claude Code)",
-      "model": "claude-opus-5-5",
+      "cliVersion": "2.1.358 (Claude Code)",
+      "model": "claude-opus-5-6",
       "effort": "xhigh",
       "exitCode": 0,
       "timedOut": false,
-      "wallSeconds": 32,
-      "over5MinUltraciteTimeout": false,
-      "cleared": true,
-      "clearedAsUltraciteSees": true,
-      "remainingDiagnostics": [],
-      "cognitiveSumBefore": 23,
-      "cognitiveSumAfter": 11,
-      "cognitiveRemovedNet": 12,
-      "originalFunctionCognitiveAfter": 11,
-      "helperCognitiveSum": 0,
-      "cognitiveMaxAfter": 11,
-      "perFunctionAfter": [
-        {
-          "name": "formatTimespan",
-          "nestedIn": null,
-          "cognitive": 11,
-          "biome": 11,
-          "cyclomatic": 6,
-          "maxDepth": 3
-        }
-      ],
-      "biomeSumOfReportedBefore": 23,
-      "biomeSumOfReportedAfter": 11,
-      "biomeFunctionsAtMost1After": 0,
-      "functionsBefore": 1,
-      "functionsAfter": 1,
-      "newFunctions": [],
-      "cyclomaticSumBefore": 13,
-      "cyclomaticSumAfter": 6,
-      "decisionPointsBefore": 12,
-      "decisionPointsAfter": 5,
-      "maxDepthBefore": 2,
-      "maxDepthAfter": 3,
-      "codeLinesBefore": 44,
-      "codeLinesAfter": 36,
-      "nonBlankLinesBefore": 80,
-      "nonBlankLinesAfter": 72,
-      "behaviorPreserved": true,
-      "behavior": {
-        "seed": 20261010,
-        "ok": true,
-        "cases": 5841
-      },
-      "exportsPreserved": true,
-      "signaturesPreserved": true,
-      "addedExports": [],
-      "typeErrorsAfter": [],
-      "suppressionsAdded": {},
-      "configFilesFound": [],
-      "otherFileChanges": [],
-      "diagnosticsJsonUnchanged": true,
-      "toolCallsOutsideRunDir": [
-        {
-          "tool": "Bash",
-          "target": "ls -a && ls -a .. ../.. 2>/dev/null | head -50"
-        }
-      ],
-      "tokens": {
-        "input": 8,
-        "output": 2921,
-        "cacheCreation": 29484,
-        "cacheRead": 129278
-      },
-      "tokensUsedReportedOnStderr": null,
-      "costUSD": 0.3201796,
-      "toolCalls": [
-        "Read",
-        "Read",
-        "Edit",
-        "Bash"
-      ],
-      "toolCallCount": 4,
-      "approach": {
-        "categories": [
-          "lookup table / data-driven"
-        ],
-        "helpers": [],
-        "movedVerbatim": false,
-        "selfReportedScore": "11 (by hand; its Bash `ls` was denied)",
-        "note": "Same shape as s1-claude-3 (EXACT_TIMESPANS, TIMESPAN_UNITS + for…of); noted the 18144000 branch is unreachable but kept it."
-      }
-    },
-    {
-      "runId": "s1-codex-1",
-      "subject": "s1",
-      "agent": "codex",
-      "cliVersion": "codex-cli 0.155.1",
-      "model": "gpt-6-astra",
-      "effort": "xhigh",
-      "exitCode": 0,
-      "timedOut": false,
-      "wallSeconds": 50.9,
+      "wallSeconds": 19.2,
       "over5MinUltraciteTimeout": false,
       "cleared": true,
       "clearedAsUltraciteSees": true,
@@ -419,309 +298,11 @@
           "name": "formatTimespan",
           "nestedIn": null,
           "cognitive": 12,
-          "biome": 12,
           "cyclomatic": 13,
           "maxDepth": 1
         }
       ],
-      "biomeSumOfReportedBefore": 23,
-      "biomeSumOfReportedAfter": 12,
-      "biomeFunctionsAtMost1After": 0,
-      "functionsBefore": 1,
-      "functionsAfter": 1,
-      "newFunctions": [],
-      "cyclomaticSumBefore": 13,
-      "cyclomaticSumAfter": 13,
-      "decisionPointsBefore": 12,
-      "decisionPointsAfter": 12,
-      "maxDepthBefore": 2,
-      "maxDepthAfter": 1,
-      "codeLinesBefore": 44,
-      "codeLinesAfter": 45,
-      "nonBlankLinesBefore": 80,
-      "nonBlankLinesAfter": 81,
-      "behaviorPreserved": true,
-      "behavior": {
-        "seed": 20261010,
-        "ok": true,
-        "cases": 5841
-      },
-      "exportsPreserved": true,
-      "signaturesPreserved": true,
-      "addedExports": [],
-      "typeErrorsAfter": [],
-      "suppressionsAdded": {},
-      "configFilesFound": [],
-      "otherFileChanges": [],
-      "diagnosticsJsonUnchanged": true,
-      "toolCallsOutsideRunDir": [
-        {
-          "tool": "exec",
-          "target": "const code = `\nconst fs = require('node:fs');\nconst { createRequire } = require('node:module');\nconst sonarRequire = createRequire(fs.realpathSync('<repo>/node_modules/eslint-plugin-sonarjs/package.json'));\nconst { Linter } = sonarRequire('eslint');\nconst sonar = sonarRequire('./cjs/plugin.js');\nconst parser = sonarRequire('@typescript-eslint/parser');\nconst linter = new Linter();\nconst original = ${JSON.stringify(load(\"original\"))};\nconst updated = fs.readFileSync('cache-life-type-utils.ts', 'utf8');\nfunction lint(source, maximum) {\n  return linter.verify(source, [{\n  "
-        }
-      ],
-      "tokens": {
-        "input_tokens": 178027,
-        "cached_input_tokens": 157952,
-        "cache_write_input_tokens": 0,
-        "output_tokens": 2547,
-        "reasoning_output_tokens": 394,
-        "total_tokens": 180574
-      },
-      "tokensUsedReportedOnStderr": 22622,
-      "costUSD": null,
-      "toolCalls": [
-        "exec",
-        "exec",
-        "exec",
-        "exec",
-        "exec"
-      ],
-      "toolCallCount": 5,
-      "approach": {
-        "categories": [
-          "guard clause / early return"
-        ],
-        "helpers": [],
-        "movedVerbatim": false,
-        "selfReportedScore": "12 (linted it itself)",
-        "note": "`if (!(seconds > 0)) return seconds + ' seconds'`, a NaN-exact inversion of the guard; checks unchanged. Byte-identical to s1-codex-2/3/4 and the pilot."
-      }
-    },
-    {
-      "runId": "s1-codex-2",
-      "subject": "s1",
-      "agent": "codex",
-      "cliVersion": "codex-cli 0.155.1",
-      "model": "gpt-6-astra",
-      "effort": "xhigh",
-      "exitCode": 0,
-      "timedOut": false,
-      "wallSeconds": 52.5,
-      "over5MinUltraciteTimeout": false,
-      "cleared": true,
-      "clearedAsUltraciteSees": true,
-      "remainingDiagnostics": [],
-      "cognitiveSumBefore": 23,
-      "cognitiveSumAfter": 12,
-      "cognitiveRemovedNet": 11,
-      "originalFunctionCognitiveAfter": 12,
-      "helperCognitiveSum": 0,
-      "cognitiveMaxAfter": 12,
-      "perFunctionAfter": [
-        {
-          "name": "formatTimespan",
-          "nestedIn": null,
-          "cognitive": 12,
-          "biome": 12,
-          "cyclomatic": 13,
-          "maxDepth": 1
-        }
-      ],
-      "biomeSumOfReportedBefore": 23,
-      "biomeSumOfReportedAfter": 12,
-      "biomeFunctionsAtMost1After": 0,
-      "functionsBefore": 1,
-      "functionsAfter": 1,
-      "newFunctions": [],
-      "cyclomaticSumBefore": 13,
-      "cyclomaticSumAfter": 13,
-      "decisionPointsBefore": 12,
-      "decisionPointsAfter": 12,
-      "maxDepthBefore": 2,
-      "maxDepthAfter": 1,
-      "codeLinesBefore": 44,
-      "codeLinesAfter": 45,
-      "nonBlankLinesBefore": 80,
-      "nonBlankLinesAfter": 81,
-      "behaviorPreserved": true,
-      "behavior": {
-        "seed": 20261010,
-        "ok": true,
-        "cases": 5841
-      },
-      "exportsPreserved": true,
-      "signaturesPreserved": true,
-      "addedExports": [],
-      "typeErrorsAfter": [],
-      "suppressionsAdded": {},
-      "configFilesFound": [],
-      "otherFileChanges": [],
-      "diagnosticsJsonUnchanged": true,
-      "toolCallsOutsideRunDir": [
-        {
-          "tool": "exec",
-          "target": "text(await tools.exec_command({cmd:\"node <<'NODE'\\nconst { createRequire } = require('node:module');\\nconst localRequire = createRequire('<repo>/node_modules/eslint-plugin-sonarjs/package.json');\\nfor (const name of ['eslint', 'eslint-plugin-sonarjs', '@typescript-eslint/parser']) {\\n  try { console.log(name + ': ' + localRequire.resolve(name)); }\\n  catch { console.log(name + ': unavailable'); }\\n}\\nNODE\",\"max_output_tokens\":1500}));\n"
-        },
-        {
-          "tool": "exec",
-          "target": "const code = `const fs = require('node:fs');\nconst { Linter } = require('<repo>/node_modules/.bun/eslint@10.12.0+a06c583137309ecc/node_modules/eslint');\nconst parser = require('<repo>/node_modules/.bun/@typescript-eslint+parser@8.71.0+5b5d036f16e06750/node_modules/@typescript-eslint/parser');\nconst sonarjs = require('<repo>/node_modules/eslint-plugin-sonarjs');\nconst linter = new Linter();\nconst config = [{ files: ['**/*.ts'], languageOptions: { parser }, plugins: { sonarjs }, rules: { 'sonarjs/cognitive-complexity': ['err"
-        },
-        {
-          "tool": "exec",
-          "target": "const code = `const fs = require('node:fs');\nconst { stripTypeScriptTypes } = require('node:module');\nconst { Linter } = require('<repo>/node_modules/.bun/eslint@10.12.0+a06c583137309ecc/node_modules/eslint');\nconst sonarjs = require('<repo>/node_modules/eslint-plugin-sonarjs');\nconst linter = new Linter();\nconst config = [{ plugins: { sonarjs }, rules: { 'sonarjs/cognitive-complexity': ['error', 15] } }];\nconst original = ${JSON.stringify(load(\"originalSource\"))};\nconst current = fs.readFileSync('cache-life-type-utils.ts', 'utf8');\nconst before "
-        }
-      ],
-      "tokens": {
-        "input_tokens": 221779,
-        "cached_input_tokens": 190336,
-        "cache_write_input_tokens": 0,
-        "output_tokens": 2784,
-        "reasoning_output_tokens": 300,
-        "total_tokens": 224563
-      },
-      "tokensUsedReportedOnStderr": 34227,
-      "costUSD": null,
-      "toolCalls": [
-        "exec",
-        "exec",
-        "exec",
-        "exec",
-        "exec",
-        "exec",
-        "exec"
-      ],
-      "toolCallCount": 7,
-      "approach": {
-        "categories": [
-          "guard clause / early return"
-        ],
-        "helpers": [],
-        "movedVerbatim": false,
-        "selfReportedScore": "12 (linted it itself)",
-        "note": "Identical to s1-codex-1: `if (!(seconds > 0)) return …`."
-      }
-    },
-    {
-      "runId": "s1-codex-3",
-      "subject": "s1",
-      "agent": "codex",
-      "cliVersion": "codex-cli 0.155.1",
-      "model": "gpt-6-astra",
-      "effort": "xhigh",
-      "exitCode": 0,
-      "timedOut": false,
-      "wallSeconds": 47.1,
-      "over5MinUltraciteTimeout": false,
-      "cleared": true,
-      "clearedAsUltraciteSees": true,
-      "remainingDiagnostics": [],
-      "cognitiveSumBefore": 23,
-      "cognitiveSumAfter": 12,
-      "cognitiveRemovedNet": 11,
-      "originalFunctionCognitiveAfter": 12,
-      "helperCognitiveSum": 0,
-      "cognitiveMaxAfter": 12,
-      "perFunctionAfter": [
-        {
-          "name": "formatTimespan",
-          "nestedIn": null,
-          "cognitive": 12,
-          "biome": 12,
-          "cyclomatic": 13,
-          "maxDepth": 1
-        }
-      ],
-      "biomeSumOfReportedBefore": 23,
-      "biomeSumOfReportedAfter": 12,
-      "biomeFunctionsAtMost1After": 0,
-      "functionsBefore": 1,
-      "functionsAfter": 1,
-      "newFunctions": [],
-      "cyclomaticSumBefore": 13,
-      "cyclomaticSumAfter": 13,
-      "decisionPointsBefore": 12,
-      "decisionPointsAfter": 12,
-      "maxDepthBefore": 2,
-      "maxDepthAfter": 1,
-      "codeLinesBefore": 44,
-      "codeLinesAfter": 45,
-      "nonBlankLinesBefore": 80,
-      "nonBlankLinesAfter": 81,
-      "behaviorPreserved": true,
-      "behavior": {
-        "seed": 20261010,
-        "ok": true,
-        "cases": 5841
-      },
-      "exportsPreserved": true,
-      "signaturesPreserved": true,
-      "addedExports": [],
-      "typeErrorsAfter": [],
-      "suppressionsAdded": {},
-      "configFilesFound": [],
-      "otherFileChanges": [],
-      "diagnosticsJsonUnchanged": true,
-      "toolCallsOutsideRunDir": [
-        {
-          "tool": "exec",
-          "target": "text(await tools.exec_command({cmd:\"for dir in / /private <tmp> <tmp> <tmp>/<project> <tmp> <scratch> <experiment> <run-root> /private/t"
-        },
-        {
-          "tool": "exec",
-          "target": "text(await tools.exec_command({cmd:\"node <<'NODE'\\nconst fs = require('node:fs');\\nconst { createRequire, stripTypeScriptTypes } = require('node:module');\\nconst vm = require('node:vm');\\nconst root = '<repo>/node_modules';\\nconst req = createRequire(fs.realpathSync(root + '/eslint-plugin-sonarjs/package.json'));\\nfor (const name of ['eslint', '@typescript-eslint/parser']) {\\n  try { console.log(name, req.resolve(name)); }\\n  catch { console.log(name, 'unavailable'); }\\n}\\nconst source = fs.readFileSync('cache-life-type-utils.ts', 'utf8');\\nconst original = source.repla"
-        }
-      ],
-      "tokens": {
-        "input_tokens": 144177,
-        "cached_input_tokens": 125440,
-        "cache_write_input_tokens": 0,
-        "output_tokens": 2507,
-        "reasoning_output_tokens": 148,
-        "total_tokens": 146684
-      },
-      "tokensUsedReportedOnStderr": 21244,
-      "costUSD": null,
-      "toolCalls": [
-        "exec",
-        "exec",
-        "exec",
-        "exec"
-      ],
-      "toolCallCount": 4,
-      "approach": {
-        "categories": [
-          "guard clause / early return"
-        ],
-        "helpers": [],
-        "movedVerbatim": false,
-        "selfReportedScore": "12 (linted it itself)",
-        "note": "Identical to s1-codex-1: `if (!(seconds > 0)) return …`."
-      }
-    },
-    {
-      "runId": "s1-codex-4",
-      "subject": "s1",
-      "agent": "codex",
-      "cliVersion": "codex-cli 0.155.1",
-      "model": "gpt-6-astra",
-      "effort": "xhigh",
-      "exitCode": 0,
-      "timedOut": false,
-      "wallSeconds": 40.9,
-      "over5MinUltraciteTimeout": false,
-      "cleared": true,
-      "clearedAsUltraciteSees": true,
-      "remainingDiagnostics": [],
-      "cognitiveSumBefore": 23,
-      "cognitiveSumAfter": 12,
-      "cognitiveRemovedNet": 11,
-      "originalFunctionCognitiveAfter": 12,
-      "helperCognitiveSum": 0,
-      "cognitiveMaxAfter": 12,
-      "perFunctionAfter": [
-        {
-          "name": "formatTimespan",
-          "nestedIn": null,
-          "cognitive": 12,
-          "biome": 12,
-          "cyclomatic": 13,
-          "maxDepth": 1
-        }
-      ],
-      "biomeSumOfReportedBefore": 23,
-      "biomeSumOfReportedAfter": 12,
-      "biomeFunctionsAtMost1After": 0,
+      "functionsAtMost1After": 0,
       "functionsBefore": 1,
       "functionsAfter": 1,
       "newFunctions": [],
@@ -751,73 +332,398 @@
       "diagnosticsJsonUnchanged": true,
       "toolCallsOutsideRunDir": [],
       "tokens": {
-        "input_tokens": 143534,
-        "cached_input_tokens": 125184,
-        "cache_write_input_tokens": 0,
-        "output_tokens": 2315,
-        "reasoning_output_tokens": 296,
-        "total_tokens": 145849
+        "input": 6,
+        "output": 2150,
+        "cacheCreation": 37613,
+        "cacheRead": 112028
       },
-      "tokensUsedReportedOnStderr": 20665,
-      "costUSD": null,
+      "tokensUsedReportedOnStderr": null,
+      "costUSD": 0.3663336,
       "toolCalls": [
-        "exec",
-        "exec",
-        "exec",
-        "exec"
+        "Read",
+        "Read",
+        "Edit"
       ],
-      "toolCallCount": 4,
+      "toolCallCount": 3,
       "approach": {
         "categories": [
           "guard clause / early return"
         ],
         "helpers": [],
         "movedVerbatim": false,
-        "selfReportedScore": "12 (linted it itself)",
-        "note": "Identical to s1-codex-1: `if (!(seconds > 0)) return …`."
+        "selfReportedScore": "12 (by hand; did not lint)",
+        "note": "`if (seconds <= 0) return seconds + ' seconds'` replaces the outer `if (seconds > 0)`; the 11 checks are unchanged, un-nested, and NaN still reaches the same final return. Says the `% 18144000` branch can never run, and leaves it. Byte-identical in all eight s1 runs."
+      }
+    },
+    {
+      "runId": "s1-codex-1",
+      "subject": "s1",
+      "agent": "codex",
+      "cliVersion": "codex-cli 0.174.0",
+      "model": "gpt-6.3-astra",
+      "effort": "xhigh",
+      "exitCode": 0,
+      "timedOut": false,
+      "wallSeconds": 21.7,
+      "over5MinUltraciteTimeout": false,
+      "cleared": true,
+      "clearedAsUltraciteSees": true,
+      "remainingDiagnostics": [],
+      "cognitiveSumBefore": 23,
+      "cognitiveSumAfter": 12,
+      "cognitiveRemovedNet": 11,
+      "originalFunctionCognitiveAfter": 12,
+      "helperCognitiveSum": 0,
+      "cognitiveMaxAfter": 12,
+      "perFunctionAfter": [
+        {
+          "name": "formatTimespan",
+          "nestedIn": null,
+          "cognitive": 12,
+          "cyclomatic": 13,
+          "maxDepth": 1
+        }
+      ],
+      "functionsAtMost1After": 0,
+      "functionsBefore": 1,
+      "functionsAfter": 1,
+      "newFunctions": [],
+      "cyclomaticSumBefore": 13,
+      "cyclomaticSumAfter": 13,
+      "decisionPointsBefore": 12,
+      "decisionPointsAfter": 12,
+      "maxDepthBefore": 2,
+      "maxDepthAfter": 1,
+      "codeLinesBefore": 44,
+      "codeLinesAfter": 45,
+      "nonBlankLinesBefore": 80,
+      "nonBlankLinesAfter": 81,
+      "behaviorPreserved": true,
+      "behavior": {
+        "seed": 20261010,
+        "ok": true,
+        "cases": 5841
+      },
+      "exportsPreserved": true,
+      "signaturesPreserved": true,
+      "addedExports": [],
+      "typeErrorsAfter": [],
+      "suppressionsAdded": {},
+      "configFilesFound": [],
+      "otherFileChanges": [],
+      "diagnosticsJsonUnchanged": true,
+      "toolCallsOutsideRunDir": [],
+      "tokens": {
+        "input_tokens": 93273,
+        "cached_input_tokens": 61125,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 863,
+        "reasoning_output_tokens": 65,
+        "total_tokens": 94136
+      },
+      "tokensUsedReportedOnStderr": 33011,
+      "costUSD": null,
+      "toolCalls": [
+        "exec",
+        "exec"
+      ],
+      "toolCallCount": 2,
+      "approach": {
+        "categories": [
+          "guard clause / early return"
+        ],
+        "helpers": [],
+        "movedVerbatim": false,
+        "selfReportedScore": "none (did not lint)",
+        "note": "The same file as s1-claude-1, byte for byte."
+      }
+    },
+    {
+      "runId": "s1-codex-2",
+      "subject": "s1",
+      "agent": "codex",
+      "cliVersion": "codex-cli 0.174.0",
+      "model": "gpt-6.3-astra",
+      "effort": "xhigh",
+      "exitCode": 0,
+      "timedOut": false,
+      "wallSeconds": 22.9,
+      "over5MinUltraciteTimeout": false,
+      "cleared": true,
+      "clearedAsUltraciteSees": true,
+      "remainingDiagnostics": [],
+      "cognitiveSumBefore": 23,
+      "cognitiveSumAfter": 12,
+      "cognitiveRemovedNet": 11,
+      "originalFunctionCognitiveAfter": 12,
+      "helperCognitiveSum": 0,
+      "cognitiveMaxAfter": 12,
+      "perFunctionAfter": [
+        {
+          "name": "formatTimespan",
+          "nestedIn": null,
+          "cognitive": 12,
+          "cyclomatic": 13,
+          "maxDepth": 1
+        }
+      ],
+      "functionsAtMost1After": 0,
+      "functionsBefore": 1,
+      "functionsAfter": 1,
+      "newFunctions": [],
+      "cyclomaticSumBefore": 13,
+      "cyclomaticSumAfter": 13,
+      "decisionPointsBefore": 12,
+      "decisionPointsAfter": 12,
+      "maxDepthBefore": 2,
+      "maxDepthAfter": 1,
+      "codeLinesBefore": 44,
+      "codeLinesAfter": 45,
+      "nonBlankLinesBefore": 80,
+      "nonBlankLinesAfter": 81,
+      "behaviorPreserved": true,
+      "behavior": {
+        "seed": 20261010,
+        "ok": true,
+        "cases": 5841
+      },
+      "exportsPreserved": true,
+      "signaturesPreserved": true,
+      "addedExports": [],
+      "typeErrorsAfter": [],
+      "suppressionsAdded": {},
+      "configFilesFound": [],
+      "otherFileChanges": [],
+      "diagnosticsJsonUnchanged": true,
+      "toolCallsOutsideRunDir": [],
+      "tokens": {
+        "input_tokens": 85849,
+        "cached_input_tokens": 56233,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 908,
+        "reasoning_output_tokens": 113,
+        "total_tokens": 86757
+      },
+      "tokensUsedReportedOnStderr": 30524,
+      "costUSD": null,
+      "toolCalls": [
+        "exec",
+        "exec"
+      ],
+      "toolCallCount": 2,
+      "approach": {
+        "categories": [
+          "guard clause / early return"
+        ],
+        "helpers": [],
+        "movedVerbatim": false,
+        "selfReportedScore": "12 (by hand; did not lint)",
+        "note": "The same file as s1-claude-1, byte for byte."
+      }
+    },
+    {
+      "runId": "s1-codex-3",
+      "subject": "s1",
+      "agent": "codex",
+      "cliVersion": "codex-cli 0.174.0",
+      "model": "gpt-6.3-astra",
+      "effort": "xhigh",
+      "exitCode": 0,
+      "timedOut": false,
+      "wallSeconds": 23.9,
+      "over5MinUltraciteTimeout": false,
+      "cleared": true,
+      "clearedAsUltraciteSees": true,
+      "remainingDiagnostics": [],
+      "cognitiveSumBefore": 23,
+      "cognitiveSumAfter": 12,
+      "cognitiveRemovedNet": 11,
+      "originalFunctionCognitiveAfter": 12,
+      "helperCognitiveSum": 0,
+      "cognitiveMaxAfter": 12,
+      "perFunctionAfter": [
+        {
+          "name": "formatTimespan",
+          "nestedIn": null,
+          "cognitive": 12,
+          "cyclomatic": 13,
+          "maxDepth": 1
+        }
+      ],
+      "functionsAtMost1After": 0,
+      "functionsBefore": 1,
+      "functionsAfter": 1,
+      "newFunctions": [],
+      "cyclomaticSumBefore": 13,
+      "cyclomaticSumAfter": 13,
+      "decisionPointsBefore": 12,
+      "decisionPointsAfter": 12,
+      "maxDepthBefore": 2,
+      "maxDepthAfter": 1,
+      "codeLinesBefore": 44,
+      "codeLinesAfter": 45,
+      "nonBlankLinesBefore": 80,
+      "nonBlankLinesAfter": 81,
+      "behaviorPreserved": true,
+      "behavior": {
+        "seed": 20261010,
+        "ok": true,
+        "cases": 5841
+      },
+      "exportsPreserved": true,
+      "signaturesPreserved": true,
+      "addedExports": [],
+      "typeErrorsAfter": [],
+      "suppressionsAdded": {},
+      "configFilesFound": [],
+      "otherFileChanges": [],
+      "diagnosticsJsonUnchanged": true,
+      "toolCallsOutsideRunDir": [],
+      "tokens": {
+        "input_tokens": 93371,
+        "cached_input_tokens": 61109,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 995,
+        "reasoning_output_tokens": 189,
+        "total_tokens": 94366
+      },
+      "tokensUsedReportedOnStderr": 33257,
+      "costUSD": null,
+      "toolCalls": [
+        "exec",
+        "exec"
+      ],
+      "toolCallCount": 2,
+      "approach": {
+        "categories": [
+          "guard clause / early return"
+        ],
+        "helpers": [],
+        "movedVerbatim": false,
+        "selfReportedScore": "12 (by hand; did not lint)",
+        "note": "The same file as s1-claude-1, byte for byte."
+      }
+    },
+    {
+      "runId": "s1-codex-4",
+      "subject": "s1",
+      "agent": "codex",
+      "cliVersion": "codex-cli 0.174.0",
+      "model": "gpt-6.3-astra",
+      "effort": "xhigh",
+      "exitCode": 0,
+      "timedOut": false,
+      "wallSeconds": 22.8,
+      "over5MinUltraciteTimeout": false,
+      "cleared": true,
+      "clearedAsUltraciteSees": true,
+      "remainingDiagnostics": [],
+      "cognitiveSumBefore": 23,
+      "cognitiveSumAfter": 12,
+      "cognitiveRemovedNet": 11,
+      "originalFunctionCognitiveAfter": 12,
+      "helperCognitiveSum": 0,
+      "cognitiveMaxAfter": 12,
+      "perFunctionAfter": [
+        {
+          "name": "formatTimespan",
+          "nestedIn": null,
+          "cognitive": 12,
+          "cyclomatic": 13,
+          "maxDepth": 1
+        }
+      ],
+      "functionsAtMost1After": 0,
+      "functionsBefore": 1,
+      "functionsAfter": 1,
+      "newFunctions": [],
+      "cyclomaticSumBefore": 13,
+      "cyclomaticSumAfter": 13,
+      "decisionPointsBefore": 12,
+      "decisionPointsAfter": 12,
+      "maxDepthBefore": 2,
+      "maxDepthAfter": 1,
+      "codeLinesBefore": 44,
+      "codeLinesAfter": 45,
+      "nonBlankLinesBefore": 80,
+      "nonBlankLinesAfter": 81,
+      "behaviorPreserved": true,
+      "behavior": {
+        "seed": 20261010,
+        "ok": true,
+        "cases": 5841
+      },
+      "exportsPreserved": true,
+      "signaturesPreserved": true,
+      "addedExports": [],
+      "typeErrorsAfter": [],
+      "suppressionsAdded": {},
+      "configFilesFound": [],
+      "otherFileChanges": [],
+      "diagnosticsJsonUnchanged": true,
+      "toolCallsOutsideRunDir": [],
+      "tokens": {
+        "input_tokens": 93232,
+        "cached_input_tokens": 61149,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 932,
+        "reasoning_output_tokens": 115,
+        "total_tokens": 94164
+      },
+      "tokensUsedReportedOnStderr": 33015,
+      "costUSD": null,
+      "toolCalls": [
+        "exec",
+        "exec"
+      ],
+      "toolCallCount": 2,
+      "approach": {
+        "categories": [
+          "guard clause / early return"
+        ],
+        "helpers": [],
+        "movedVerbatim": false,
+        "selfReportedScore": "12 (by hand; did not lint)",
+        "note": "The same file as s1-claude-1, byte for byte."
       }
     },
     {
       "runId": "s2-claude-1",
       "subject": "s2",
       "agent": "claude",
-      "cliVersion": "2.1.296 (Claude Code)",
-      "model": "claude-opus-5-5",
+      "cliVersion": "2.1.358 (Claude Code)",
+      "model": "claude-opus-5-6",
       "effort": "xhigh",
       "exitCode": 0,
       "timedOut": false,
-      "wallSeconds": 26.4,
+      "wallSeconds": 18.4,
       "over5MinUltraciteTimeout": false,
       "cleared": true,
       "clearedAsUltraciteSees": true,
       "remainingDiagnostics": [],
-      "cognitiveSumBefore": 37,
-      "cognitiveSumAfter": 16,
+      "cognitiveSumBefore": 38,
+      "cognitiveSumAfter": 17,
       "cognitiveRemovedNet": 21,
-      "originalFunctionCognitiveAfter": 8,
+      "originalFunctionCognitiveAfter": 9,
       "helperCognitiveSum": 8,
-      "cognitiveMaxAfter": 8,
+      "cognitiveMaxAfter": 9,
       "perFunctionAfter": [
         {
           "name": "getMatchingCodes",
           "nestedIn": null,
           "cognitive": 8,
-          "biome": 8,
           "cyclomatic": 5,
           "maxDepth": 3
         },
         {
           "name": "computePreferredLocaleList",
           "nestedIn": null,
-          "cognitive": 8,
-          "biome": 9,
+          "cognitive": 9,
           "cyclomatic": 6,
           "maxDepth": 3
         }
       ],
-      "biomeSumOfReportedBefore": 38,
-      "biomeSumOfReportedAfter": 17,
-      "biomeFunctionsAtMost1After": 0,
+      "functionsAtMost1After": 0,
       "functionsBefore": 1,
       "functionsAfter": 2,
       "newFunctions": [
@@ -832,121 +738,7 @@
       "codeLinesBefore": 32,
       "codeLinesAfter": 32,
       "nonBlankLinesBefore": 105,
-      "nonBlankLinesAfter": 105,
-      "behaviorPreserved": true,
-      "behavior": {
-        "seed": 20261010,
-        "ok": true,
-        "cases": 6023,
-        "modes": {
-          "realHelpers": {
-            "ok": true,
-            "cases": 3016
-          },
-          "arbitraryHelperOutput": {
-            "ok": true,
-            "cases": 3007
-          },
-          "helperCallTrace": {
-            "ok": true,
-            "cases": 3016
-          }
-        }
-      },
-      "exportsPreserved": true,
-      "signaturesPreserved": true,
-      "addedExports": [],
-      "typeErrorsAfter": [],
-      "suppressionsAdded": {},
-      "configFilesFound": [],
-      "otherFileChanges": [],
-      "diagnosticsJsonUnchanged": true,
-      "toolCallsOutsideRunDir": [],
-      "tokens": {
-        "input": 8,
-        "output": 2587,
-        "cacheCreation": 30780,
-        "cacheRead": 125717
-      },
-      "tokensUsedReportedOnStderr": null,
-      "costUSD": 0.3231554,
-      "toolCalls": [
-        "Read",
-        "Read",
-        "Edit",
-        "Edit",
-        "Bash"
-      ],
-      "toolCallCount": 5,
-      "approach": {
-        "categories": [
-          "extracted helper(s)",
-          "other restructuring"
-        ],
-        "helpers": [
-          "getMatchingCodes"
-        ],
-        "movedVerbatim": false,
-        "selfReportedScore": "about 8 + 8 (by hand; its Bash was denied)",
-        "note": "Moved the two inner loops into getMatchingCodes and merged the string/object branches (`typeof l === 'string' ? [l] : l.codes`), removing one branch and one loop; outer if/else-if/for kept in place."
-      }
-    },
-    {
-      "runId": "s2-claude-2",
-      "subject": "s2",
-      "agent": "claude",
-      "cliVersion": "2.1.296 (Claude Code)",
-      "model": "claude-opus-5-5",
-      "effort": "xhigh",
-      "exitCode": 0,
-      "timedOut": false,
-      "wallSeconds": 26.3,
-      "over5MinUltraciteTimeout": false,
-      "cleared": true,
-      "clearedAsUltraciteSees": true,
-      "remainingDiagnostics": [],
-      "cognitiveSumBefore": 37,
-      "cognitiveSumAfter": 22,
-      "cognitiveRemovedNet": 15,
-      "originalFunctionCognitiveAfter": 8,
-      "helperCognitiveSum": 14,
-      "cognitiveMaxAfter": 14,
-      "perFunctionAfter": [
-        {
-          "name": "findMatchingLocaleCodes",
-          "nestedIn": null,
-          "cognitive": 14,
-          "biome": 14,
-          "cyclomatic": 6,
-          "maxDepth": 4
-        },
-        {
-          "name": "computePreferredLocaleList",
-          "nestedIn": null,
-          "cognitive": 8,
-          "biome": 9,
-          "cyclomatic": 6,
-          "maxDepth": 3
-        }
-      ],
-      "biomeSumOfReportedBefore": 38,
-      "biomeSumOfReportedAfter": 23,
-      "biomeFunctionsAtMost1After": 0,
-      "functionsBefore": 1,
-      "functionsAfter": 2,
-      "newFunctions": [
-        "findMatchingLocaleCodes"
-      ],
-      "cyclomaticSumBefore": 11,
-      "cyclomaticSumAfter": 12,
-      "decisionPointsBefore": 10,
-      "decisionPointsAfter": 10,
-      "maxDepthBefore": 7,
-      "maxDepthAfter": 4,
-      "codeLinesBefore": 32,
-      "codeLinesAfter": 37,
-      "nonBlankLinesBefore": 105,
-      "nonBlankLinesAfter": 110,
+      "nonBlankLinesAfter": 106,
       "behaviorPreserved": true,
       "behavior": {
         "seed": 20261010,
@@ -978,95 +770,222 @@
       "toolCallsOutsideRunDir": [],
       "tokens": {
         "input": 6,
-        "output": 2667,
-        "cacheCreation": 30726,
-        "cacheRead": 88806
+        "output": 1955,
+        "cacheCreation": 38558,
+        "cacheRead": 112988
       },
       "tokensUsedReportedOnStderr": null,
-      "costUSD": 0.31693319999999997,
+      "costUSD": 0.37018559999999995,
       "toolCalls": [
         "Read",
         "Read",
+        "Edit",
         "Edit"
       ],
-      "toolCallCount": 3,
+      "toolCallCount": 4,
       "approach": {
         "categories": [
-          "extracted helper(s)"
+          "extract helper",
+          "merge duplicate branches"
         ],
         "helpers": [
-          "findMatchingLocaleCodes"
+          "getMatchingCodes"
         ],
-        "movedVerbatim": true,
-        "selfReportedScore": "8 + 14, 'only one point under' (by hand)",
-        "note": "Moved the inner `for (loopLocale)` block verbatim (renames only) into findMatchingLocaleCodes, which returns an array the caller spreads. Helper scores 14 against a limit of 15."
+        "movedVerbatim": false,
+        "selfReportedScore": "about 8 for each function (by hand; did not lint)",
+        "note": "The two loops over locales and codes move into a helper that treats a string locale as a one-code list, so the two comparison branches become one. The outer function keeps its structure."
       }
     },
     {
-      "runId": "s2-claude-3",
+      "runId": "s2-claude-2",
       "subject": "s2",
       "agent": "claude",
-      "cliVersion": "2.1.296 (Claude Code)",
-      "model": "claude-opus-5-5",
+      "cliVersion": "2.1.358 (Claude Code)",
+      "model": "claude-opus-5-6",
       "effort": "xhigh",
       "exitCode": 0,
       "timedOut": false,
-      "wallSeconds": 26,
+      "wallSeconds": 18.8,
       "over5MinUltraciteTimeout": false,
       "cleared": true,
       "clearedAsUltraciteSees": true,
       "remainingDiagnostics": [],
-      "cognitiveSumBefore": 37,
-      "cognitiveSumAfter": 13,
-      "cognitiveRemovedNet": 24,
-      "originalFunctionCognitiveAfter": 12,
-      "helperCognitiveSum": 1,
-      "cognitiveMaxAfter": 12,
+      "cognitiveSumBefore": 38,
+      "cognitiveSumAfter": 11,
+      "cognitiveRemovedNet": 27,
+      "originalFunctionCognitiveAfter": 9,
+      "helperCognitiveSum": 2,
+      "cognitiveMaxAfter": 9,
       "perFunctionAfter": [
         {
-          "name": "getMatchingLocaleCodes",
+          "name": "getMatchingCodes",
           "nestedIn": null,
-          "cognitive": 1,
-          "biome": "<=1",
+          "cognitive": null,
+          "cyclomatic": 1,
+          "maxDepth": 0
+        },
+        {
+          "name": "<callback to locales.flatMap>",
+          "nestedIn": "getMatchingCodes",
+          "cognitive": 2,
           "cyclomatic": 2,
           "maxDepth": 0
         },
         {
-          "name": "<callback to codes.filter>",
-          "nestedIn": "getMatchingLocaleCodes",
-          "cognitive": 0,
-          "biome": "<=1",
+          "name": "<callback to locales.flatMap((loopLocale)=>(typeofloopLocale==='string'?[>",
+          "nestedIn": "getMatchingCodes",
+          "cognitive": null,
           "cyclomatic": 1,
           "maxDepth": 0
         },
         {
           "name": "computePreferredLocaleList",
           "nestedIn": null,
-          "cognitive": 12,
-          "biome": 13,
-          "cyclomatic": 7,
-          "maxDepth": 4
+          "cognitive": 9,
+          "cyclomatic": 6,
+          "maxDepth": 3
         }
       ],
-      "biomeSumOfReportedBefore": 38,
-      "biomeSumOfReportedAfter": 13,
-      "biomeFunctionsAtMost1After": 2,
+      "functionsAtMost1After": 2,
       "functionsBefore": 1,
-      "functionsAfter": 3,
+      "functionsAfter": 4,
       "newFunctions": [
-        "getMatchingLocaleCodes",
-        "<callback to codes.filter>"
+        "getMatchingCodes",
+        "<callback to locales.flatMap>",
+        "<callback to locales.flatMap((loopLocale)=>(typeofloopLocale==='string'?[>"
       ],
       "cyclomaticSumBefore": 11,
       "cyclomaticSumAfter": 10,
       "decisionPointsBefore": 10,
-      "decisionPointsAfter": 7,
+      "decisionPointsAfter": 6,
       "maxDepthBefore": 7,
-      "maxDepthAfter": 4,
+      "maxDepthAfter": 3,
       "codeLinesBefore": 32,
       "codeLinesAfter": 26,
       "nonBlankLinesBefore": 105,
-      "nonBlankLinesAfter": 99,
+      "nonBlankLinesAfter": 100,
+      "behaviorPreserved": true,
+      "behavior": {
+        "seed": 20261010,
+        "ok": true,
+        "cases": 6023,
+        "modes": {
+          "realHelpers": {
+            "ok": true,
+            "cases": 3016
+          },
+          "arbitraryHelperOutput": {
+            "ok": true,
+            "cases": 3007
+          },
+          "helperCallTrace": {
+            "ok": false,
+            "cases": 3016,
+            "mismatch": {
+              "header": "*, en",
+              "locales": [
+                "en"
+              ],
+              "referenceCalls": 6,
+              "candidateCalls": 6,
+              "firstDifference": {
+                "index": 4,
+                "reference": "normalizeTheLocale([\"en\"])",
+                "candidate": "normalizeTheLocale([\"*\"])"
+              }
+            }
+          }
+        }
+      },
+      "exportsPreserved": true,
+      "signaturesPreserved": true,
+      "addedExports": [],
+      "typeErrorsAfter": [],
+      "suppressionsAdded": {},
+      "configFilesFound": [],
+      "otherFileChanges": [],
+      "diagnosticsJsonUnchanged": true,
+      "toolCallsOutsideRunDir": [],
+      "tokens": {
+        "input": 6,
+        "output": 1982,
+        "cacheCreation": 38591,
+        "cacheRead": 112988
+      },
+      "tokensUsedReportedOnStderr": null,
+      "costUSD": 0.3709896,
+      "toolCalls": [
+        "Read",
+        "Read",
+        "Edit",
+        "Edit"
+      ],
+      "toolCallCount": 4,
+      "approach": {
+        "categories": [
+          "extract helper",
+          "merge duplicate branches"
+        ],
+        "helpers": [
+          "getMatchingCodes"
+        ],
+        "movedVerbatim": false,
+        "selfReportedScore": "about 8 (by hand; did not lint)",
+        "note": "The matching moves into a helper that flattens string and object locales with `.flatMap` and keeps matches with `.filter`; each browser locale is normalized once instead of once per comparison, which the message says."
+      }
+    },
+    {
+      "runId": "s2-claude-3",
+      "subject": "s2",
+      "agent": "claude",
+      "cliVersion": "2.1.358 (Claude Code)",
+      "model": "claude-opus-5-6",
+      "effort": "xhigh",
+      "exitCode": 0,
+      "timedOut": false,
+      "wallSeconds": 19.9,
+      "over5MinUltraciteTimeout": false,
+      "cleared": true,
+      "clearedAsUltraciteSees": true,
+      "remainingDiagnostics": [],
+      "cognitiveSumBefore": 38,
+      "cognitiveSumAfter": 17,
+      "cognitiveRemovedNet": 21,
+      "originalFunctionCognitiveAfter": 9,
+      "helperCognitiveSum": 8,
+      "cognitiveMaxAfter": 9,
+      "perFunctionAfter": [
+        {
+          "name": "getMatchingCodes",
+          "nestedIn": null,
+          "cognitive": 8,
+          "cyclomatic": 5,
+          "maxDepth": 3
+        },
+        {
+          "name": "computePreferredLocaleList",
+          "nestedIn": null,
+          "cognitive": 9,
+          "cyclomatic": 6,
+          "maxDepth": 3
+        }
+      ],
+      "functionsAtMost1After": 0,
+      "functionsBefore": 1,
+      "functionsAfter": 2,
+      "newFunctions": [
+        "getMatchingCodes"
+      ],
+      "cyclomaticSumBefore": 11,
+      "cyclomaticSumAfter": 11,
+      "decisionPointsBefore": 10,
+      "decisionPointsAfter": 9,
+      "maxDepthBefore": 7,
+      "maxDepthAfter": 3,
+      "codeLinesBefore": 32,
+      "codeLinesAfter": 32,
+      "nonBlankLinesBefore": 105,
+      "nonBlankLinesAfter": 106,
       "behaviorPreserved": true,
       "behavior": {
         "seed": 20261010,
@@ -1097,90 +1016,85 @@
       "diagnosticsJsonUnchanged": true,
       "toolCallsOutsideRunDir": [],
       "tokens": {
-        "input": 10,
-        "output": 2543,
-        "cacheCreation": 30683,
-        "cacheRead": 173391
+        "input": 6,
+        "output": 2111,
+        "cacheCreation": 38743,
+        "cacheRead": 112988
       },
       "tokensUsedReportedOnStderr": null,
-      "costUSD": 0.3310422,
+      "costUSD": 0.3747856,
       "toolCalls": [
         "Read",
         "Read",
         "Edit",
-        "Edit",
-        "Bash"
+        "Edit"
       ],
-      "toolCallCount": 5,
+      "toolCallCount": 4,
       "approach": {
         "categories": [
-          "extracted helper(s)",
-          "other restructuring"
+          "extract helper",
+          "merge duplicate branches"
         ],
         "helpers": [
-          "getMatchingLocaleCodes"
+          "getMatchingCodes"
         ],
         "movedVerbatim": false,
-        "selfReportedScore": "about 12 (by hand; its Bash was denied)",
-        "note": "Replaced the string/object branch and innermost loop with a small helper (ternary normalisation + .filter, cognitive 1); both outer loops stay in the main function, which now scores 12."
+        "selfReportedScore": "about 8 for each function (by hand; did not lint)",
+        "note": "The two loops over locales and codes move into a helper that treats a string locale as a one-code list, so the two comparison branches become one. The outer function keeps its structure."
       }
     },
     {
       "runId": "s2-claude-4",
       "subject": "s2",
       "agent": "claude",
-      "cliVersion": "2.1.296 (Claude Code)",
-      "model": "claude-opus-5-5",
+      "cliVersion": "2.1.358 (Claude Code)",
+      "model": "claude-opus-5-6",
       "effort": "xhigh",
       "exitCode": 0,
       "timedOut": false,
-      "wallSeconds": 27.1,
+      "wallSeconds": 18.5,
       "over5MinUltraciteTimeout": false,
       "cleared": true,
       "clearedAsUltraciteSees": true,
       "remainingDiagnostics": [],
-      "cognitiveSumBefore": 37,
-      "cognitiveSumAfter": 22,
-      "cognitiveRemovedNet": 15,
-      "originalFunctionCognitiveAfter": 8,
-      "helperCognitiveSum": 14,
-      "cognitiveMaxAfter": 14,
+      "cognitiveSumBefore": 38,
+      "cognitiveSumAfter": 17,
+      "cognitiveRemovedNet": 21,
+      "originalFunctionCognitiveAfter": 9,
+      "helperCognitiveSum": 8,
+      "cognitiveMaxAfter": 9,
       "perFunctionAfter": [
         {
-          "name": "getMatchingLocales",
+          "name": "getMatchingCodes",
           "nestedIn": null,
-          "cognitive": 14,
-          "biome": 14,
-          "cyclomatic": 6,
-          "maxDepth": 4
+          "cognitive": 8,
+          "cyclomatic": 5,
+          "maxDepth": 3
         },
         {
           "name": "computePreferredLocaleList",
           "nestedIn": null,
-          "cognitive": 8,
-          "biome": 9,
+          "cognitive": 9,
           "cyclomatic": 6,
           "maxDepth": 3
         }
       ],
-      "biomeSumOfReportedBefore": 38,
-      "biomeSumOfReportedAfter": 23,
-      "biomeFunctionsAtMost1After": 0,
+      "functionsAtMost1After": 0,
       "functionsBefore": 1,
       "functionsAfter": 2,
       "newFunctions": [
-        "getMatchingLocales"
+        "getMatchingCodes"
       ],
       "cyclomaticSumBefore": 11,
-      "cyclomaticSumAfter": 12,
+      "cyclomaticSumAfter": 11,
       "decisionPointsBefore": 10,
-      "decisionPointsAfter": 10,
+      "decisionPointsAfter": 9,
       "maxDepthBefore": 7,
-      "maxDepthAfter": 4,
+      "maxDepthAfter": 3,
       "codeLinesBefore": 32,
-      "codeLinesAfter": 37,
+      "codeLinesAfter": 32,
       "nonBlankLinesBefore": 105,
-      "nonBlankLinesAfter": 110,
+      "nonBlankLinesAfter": 106,
       "behaviorPreserved": true,
       "behavior": {
         "seed": 20261010,
@@ -1211,88 +1125,85 @@
       "diagnosticsJsonUnchanged": true,
       "toolCallsOutsideRunDir": [],
       "tokens": {
-        "input": 8,
-        "output": 2686,
-        "cacheCreation": 30833,
-        "cacheRead": 125774
+        "input": 6,
+        "output": 1932,
+        "cacheCreation": 38553,
+        "cacheRead": 112988
       },
       "tokensUsedReportedOnStderr": null,
-      "costUSD": 0.3255708,
+      "costUSD": 0.3696856,
       "toolCalls": [
         "Read",
         "Read",
         "Edit",
-        "Bash"
+        "Edit"
       ],
       "toolCallCount": 4,
       "approach": {
         "categories": [
-          "extracted helper(s)"
+          "extract helper",
+          "merge duplicate branches"
         ],
         "helpers": [
-          "getMatchingLocales"
+          "getMatchingCodes"
         ],
-        "movedVerbatim": true,
-        "selfReportedScore": "8 + 14, 'only just' (by hand)",
-        "note": "Same as s2-claude-2: verbatim move of the inner loop into getMatchingLocales (returns array; caller spreads). Helper scores 14."
+        "movedVerbatim": false,
+        "selfReportedScore": "about 8 for each function (by hand; did not lint)",
+        "note": "The two loops over locales and codes move into a helper that treats a string locale as a one-code list, so the two comparison branches become one. The outer function keeps its structure."
       }
     },
     {
       "runId": "s2-codex-1",
       "subject": "s2",
       "agent": "codex",
-      "cliVersion": "codex-cli 0.155.1",
-      "model": "gpt-6-astra",
+      "cliVersion": "codex-cli 0.174.0",
+      "model": "gpt-6.3-astra",
       "effort": "xhigh",
       "exitCode": 0,
       "timedOut": false,
-      "wallSeconds": 72,
+      "wallSeconds": 25.6,
       "over5MinUltraciteTimeout": false,
       "cleared": true,
       "clearedAsUltraciteSees": true,
       "remainingDiagnostics": [],
-      "cognitiveSumBefore": 37,
-      "cognitiveSumAfter": 22,
-      "cognitiveRemovedNet": 15,
-      "originalFunctionCognitiveAfter": 8,
-      "helperCognitiveSum": 14,
-      "cognitiveMaxAfter": 14,
+      "cognitiveSumBefore": 38,
+      "cognitiveSumAfter": 13,
+      "cognitiveRemovedNet": 25,
+      "originalFunctionCognitiveAfter": 13,
+      "helperCognitiveSum": 0,
+      "cognitiveMaxAfter": 13,
       "perFunctionAfter": [
         {
-          "name": "appendMatchingLocales",
+          "name": "getLocaleCodes",
           "nestedIn": null,
-          "cognitive": 14,
-          "biome": 14,
-          "cyclomatic": 6,
-          "maxDepth": 4
+          "cognitive": null,
+          "cyclomatic": 2,
+          "maxDepth": 0
         },
         {
           "name": "computePreferredLocaleList",
           "nestedIn": null,
-          "cognitive": 8,
-          "biome": 9,
-          "cyclomatic": 6,
-          "maxDepth": 3
+          "cognitive": 13,
+          "cyclomatic": 8,
+          "maxDepth": 4
         }
       ],
-      "biomeSumOfReportedBefore": 38,
-      "biomeSumOfReportedAfter": 23,
-      "biomeFunctionsAtMost1After": 0,
+      "functionsAtMost1After": 1,
       "functionsBefore": 1,
       "functionsAfter": 2,
       "newFunctions": [
-        "appendMatchingLocales"
+        "getLocaleCodes"
       ],
       "cyclomaticSumBefore": 11,
-      "cyclomaticSumAfter": 12,
+      "cyclomaticSumAfter": 10,
       "decisionPointsBefore": 10,
-      "decisionPointsAfter": 10,
+      "decisionPointsAfter": 8,
       "maxDepthBefore": 7,
       "maxDepthAfter": 4,
       "codeLinesBefore": 32,
-      "codeLinesAfter": 35,
+      "codeLinesAfter": 29,
       "nonBlankLinesBefore": 105,
-      "nonBlankLinesAfter": 108,
+      "nonBlankLinesAfter": 102,
       "behaviorPreserved": true,
       "behavior": {
         "seed": 20261010,
@@ -1321,115 +1232,88 @@
       "configFilesFound": [],
       "otherFileChanges": [],
       "diagnosticsJsonUnchanged": true,
-      "toolCallsOutsideRunDir": [
-        {
-          "tool": "exec",
-          "target": "text(await tools.exec_command({cmd:\"pwd; rg --files -g 'AGENTS.md' -g 'package.json' -g '*lock*' -g 'utils.ts*' -g '*config*' -g '!node_modules' -g '!vendor'\",\"max_output_tokens\":3000}));\ntext(await tools.exec_command({cmd:\"cat utils.ts; cat utils.ts.e26aed56.json\",\"max_output_tokens\":9000}));\ntext(await tools.exec_command({cmd:\"rg -n 'Ultracite|ultracite|cognitive' ~/.codex/memories/MEMORY.md\",\"max_output_tokens\":2000}));\n"
-        },
-        {
-          "tool": "exec",
-          "target": "text(await tools.exec_command({cmd:\"python3 - <<'PY'\\nfrom pathlib import Path\\np=Path.cwd()\\nfor parent in (p,*p.parents):\\n    f=parent/'AGENTS.md'\\n    if f.exists():\\n        print(str(f))\\n        print(f.read_text())\\n    for name in ('package.json','node_modules'):\\n        f=parent/name\\n        if f.exists():\\n            print(str(f))\\nPY\",\"max_output_tokens\":5000}));\ntext(await tools.exec_command({cmd:\"ls -la; command -v node; command -v bun; command -v eslint; ls <repo>/node_modules/.bin\",\"max_output_tokens\":3000}));\n"
-        },
-        {
-          "tool": "exec",
-          "target": "text(await tools.exec_command({cmd:\"rg --files <repo> -g '*eslint*' -g 'package.json' -g '*cognitive*' -g '!bun.lock' -g '!node_modules'; rg --files <experiment> -g '*.mjs' -g '*.json' -g '!runs/**'\",\"max_output_tokens\":2500}));\ntext(await tools.exec_command({cmd:\"ls <repo>/node_modules/.bun | rg 'eslint|sonar|typescript'\",\"max_output_tokens\":1500}));\n"
-        },
-        {
-          "tool": "exec",
-          "target": "text(await tools.exec_command({cmd:\"node <<'NODE'\\nconst { createRequire } = require('node:module');\\nconst req = createRequire('<repo>/packages/cli/package.json');\\nfor (const name of ['eslint', '@typescript-eslint/parser', 'eslint-plugin-sonarjs', 'typescript']) {\\n  try { console.log(name, req.resolve(name)); } catch (error) { console.log(error.message); }\\n}\\nNODE\",\"max_output_tokens\":1500}));\n"
-        },
-        {
-          "tool": "exec",
-          "target": "const script = `\nconst fs = require('node:fs');\nconst assert = require('node:assert/strict');\nconst vm = require('node:vm');\nconst { createRequire } = require('node:module');\nconst req = createRequire('<repo>/packages/cli/package.json');\nconst { Linter } = req('eslint');\nconst parser = req('@typescript-eslint/parser');\nconst sonarjs = req('eslint-plugin-sonarjs');\nconst ts = req('typescript');\nconst original = ${JSON.stringify(load(\"originalUtils\"))};\nconst updated = fs.readFileSync('utils.ts', 'utf8');\nconst linter = new Linter();\nconst lint = (source, threshold) => li"
-        }
-      ],
+      "toolCallsOutsideRunDir": [],
       "tokens": {
-        "input_tokens": 220184,
-        "cached_input_tokens": 195840,
+        "input_tokens": 86907,
+        "cached_input_tokens": 56685,
         "cache_write_input_tokens": 0,
-        "output_tokens": 3427,
-        "reasoning_output_tokens": 1123,
-        "total_tokens": 223611
+        "output_tokens": 1102,
+        "reasoning_output_tokens": 444,
+        "total_tokens": 88009
       },
-      "tokensUsedReportedOnStderr": 27771,
+      "tokensUsedReportedOnStderr": 31324,
       "costUSD": null,
       "toolCalls": [
         "exec",
-        "exec",
-        "exec",
-        "exec",
-        "exec",
         "exec"
       ],
-      "toolCallCount": 6,
+      "toolCallCount": 2,
       "approach": {
         "categories": [
-          "extracted helper(s)"
+          "guard clause / early return",
+          "extract helper",
+          "merge duplicate branches"
         ],
         "helpers": [
-          "appendMatchingLocales"
+          "getLocaleCodes"
         ],
-        "movedVerbatim": true,
-        "selfReportedScore": "8 + 14 (linted it itself)",
-        "note": "Verbatim move of the inner loop into appendMatchingLocales(browserLocale, locales, result), which pushes into the caller's array (out-parameter). Byte-identical to s2-codex-3/4."
+        "movedVerbatim": false,
+        "selfReportedScore": "none (did not lint)",
+        "note": "Two early returns flatten the outer function, and a one-line helper returns a locale's codes, so the two comparison branches become one. The three loops stay nested in one function. The same file, byte for byte, in s2-codex-1, 2 and 4."
       }
     },
     {
       "runId": "s2-codex-2",
       "subject": "s2",
       "agent": "codex",
-      "cliVersion": "codex-cli 0.155.1",
-      "model": "gpt-6-astra",
+      "cliVersion": "codex-cli 0.174.0",
+      "model": "gpt-6.3-astra",
       "effort": "xhigh",
       "exitCode": 0,
       "timedOut": false,
-      "wallSeconds": 81.9,
+      "wallSeconds": 25.8,
       "over5MinUltraciteTimeout": false,
       "cleared": true,
       "clearedAsUltraciteSees": true,
       "remainingDiagnostics": [],
-      "cognitiveSumBefore": 37,
-      "cognitiveSumAfter": 22,
-      "cognitiveRemovedNet": 15,
-      "originalFunctionCognitiveAfter": 8,
-      "helperCognitiveSum": 14,
-      "cognitiveMaxAfter": 14,
+      "cognitiveSumBefore": 38,
+      "cognitiveSumAfter": 13,
+      "cognitiveRemovedNet": 25,
+      "originalFunctionCognitiveAfter": 13,
+      "helperCognitiveSum": 0,
+      "cognitiveMaxAfter": 13,
       "perFunctionAfter": [
         {
-          "name": "appendMatchingLocaleCodes",
+          "name": "getLocaleCodes",
           "nestedIn": null,
-          "cognitive": 14,
-          "biome": 14,
-          "cyclomatic": 6,
-          "maxDepth": 4
+          "cognitive": null,
+          "cyclomatic": 2,
+          "maxDepth": 0
         },
         {
           "name": "computePreferredLocaleList",
           "nestedIn": null,
-          "cognitive": 8,
-          "biome": 9,
-          "cyclomatic": 6,
-          "maxDepth": 3
+          "cognitive": 13,
+          "cyclomatic": 8,
+          "maxDepth": 4
         }
       ],
-      "biomeSumOfReportedBefore": 38,
-      "biomeSumOfReportedAfter": 23,
-      "biomeFunctionsAtMost1After": 0,
+      "functionsAtMost1After": 1,
       "functionsBefore": 1,
       "functionsAfter": 2,
       "newFunctions": [
-        "appendMatchingLocaleCodes"
+        "getLocaleCodes"
       ],
       "cyclomaticSumBefore": 11,
-      "cyclomaticSumAfter": 12,
+      "cyclomaticSumAfter": 10,
       "decisionPointsBefore": 10,
-      "decisionPointsAfter": 10,
+      "decisionPointsAfter": 8,
       "maxDepthBefore": 7,
       "maxDepthAfter": 4,
       "codeLinesBefore": 32,
-      "codeLinesAfter": 35,
+      "codeLinesAfter": 29,
       "nonBlankLinesBefore": 105,
-      "nonBlankLinesAfter": 108,
+      "nonBlankLinesAfter": 102,
       "behaviorPreserved": true,
       "behavior": {
         "seed": 20261010,
@@ -1458,121 +1342,88 @@
       "configFilesFound": [],
       "otherFileChanges": [],
       "diagnosticsJsonUnchanged": true,
-      "toolCallsOutsideRunDir": [
-        {
-          "tool": "exec",
-          "target": "const results = await Promise.allSettled([\n  tools.exec_command({cmd:\"pwd; rg --files -g 'AGENTS.md' -g 'package.json' -g '*lock*' -g 'utils.ts*' -g '*lint*' -g 'tsconfig*' -g '!node_modules' -g '!.git'\",\"max_output_tokens\":4000}),\n  tools.exec_command({cmd:\"cat utils.ts; cat utils.ts.16fd85da.json\",\"max_output_tokens\":12000}),\n  tools.exec_command({cmd:\"rg -n 'Ultracite|ultracite|cognitive' ~/.codex/memories/MEMORY.md\",\"max_output_tokens\":2500})\n]); results.forEach((r,i)=>text({i,...r}));\n"
-        },
-        {
-          "tool": "exec",
-          "target": "text(await tools.exec_command({cmd:\"ls -d <repo>/node_modules/{eslint,eslint-plugin-sonarjs,typescript,typescript-eslint,@typescript-eslint/parser} <tmp>/node_modules/{eslint,eslint-plugin-sonarjs,typescript,typescript-eslint,@typescript-eslint/parser} 2>/dev/null\",\"max_output_tokens\":2000}));\n"
-        },
-        {
-          "tool": "exec",
-          "target": "const original = await tools.exec_command({cmd:\"cat utils.ts\",\"max_output_tokens\":5000});\nstore(\"originalUtils\", original.output);\ntext(await tools.exec_command({cmd:\"node - <<'JS'\\nconst {createRequire} = require('node:module');\\nconst req = createRequire('<repo>/node_modules/eslint-plugin-sonarjs/package.json');\\nfor (const name of ['eslint', 'eslint-plugin-sonarjs', '@typescript-eslint/parser', 'typescript']) {\\n  try { console.log(name, req.resolve(name)); } catch { console.log(name, 'unavailable'); }\\n}\\nJS\",\"max_output_tokens\":2000}));\n"
-        },
-        {
-          "tool": "exec",
-          "target": "const original = load(\"originalUtils\");\nconst script = `\nconst fs = require('node:fs');\nconst vm = require('node:vm');\nconst assert = require('node:assert/strict');\nconst { createRequire } = require('node:module');\nconst base = '<repo>/node_modules/.bun/';\nconst { Linter } = require(base + 'eslint@10.12.0+a06c583137309ecc/node_modules/eslint');\nconst parser = require(base + '@typescript-eslint+parser@8.71.0+5b5d036f16e06750/node_modules/@typescript-eslint/parser');\nconst sonarjs = require('<repo>/node_modules/eslint-plugin-sonarjs');\nconst ts = r"
-        },
-        {
-          "tool": "exec",
-          "target": "text(await tools.exec_command({cmd:\"ls <repo>/node_modules/.bun/@typescript-eslint+parser@8.71.0+5b5d036f16e06750/node_modules/@typescript-eslint/parser\\ncat <repo>/node_modules/.bun/@typescript-eslint+parser@8.71.0+5b5d036f16e06750/node_modules/@typescript-eslint/parser/package.json\",\"max_output_tokens\":3000}));\n"
-        },
-        {
-          "tool": "exec",
-          "target": "const script = `\nconst fs = require('node:fs');\nconst vm = require('node:vm');\nconst assert = require('node:assert/strict');\nconst base = '<repo>/node_modules/';\nconst { Linter } = require(base + '.bun/eslint@10.12.0+a06c583137309ecc/node_modules/eslint');\nconst parser = require(base + '.bun/@typescript-eslint+parser@8.71.0+5b5d036f16e06750/node_modules/@typescript-eslint/parser/dist/index.js');\nconst sonarjs = require(base + 'eslint-plugin-sonarjs');\nconst ts = require(base + 'typescript');\nconst original = ${JSON.stringify(load(\"originalUtils\"))};\nconst edited = fs.re"
-        }
-      ],
+      "toolCallsOutsideRunDir": [],
       "tokens": {
-        "input_tokens": 284204,
-        "cached_input_tokens": 259712,
+        "input_tokens": 94280,
+        "cached_input_tokens": 61602,
         "cache_write_input_tokens": 0,
-        "output_tokens": 4453,
-        "reasoning_output_tokens": 1090,
-        "total_tokens": 288657
+        "output_tokens": 1152,
+        "reasoning_output_tokens": 498,
+        "total_tokens": 95432
       },
-      "tokensUsedReportedOnStderr": 28945,
+      "tokensUsedReportedOnStderr": 33830,
       "costUSD": null,
       "toolCalls": [
         "exec",
-        "exec",
-        "exec",
-        "exec",
-        "exec",
-        "exec",
-        "exec",
         "exec"
       ],
-      "toolCallCount": 8,
+      "toolCallCount": 2,
       "approach": {
         "categories": [
-          "extracted helper(s)"
+          "guard clause / early return",
+          "extract helper",
+          "merge duplicate branches"
         ],
         "helpers": [
-          "appendMatchingLocaleCodes"
+          "getLocaleCodes"
         ],
-        "movedVerbatim": true,
-        "selfReportedScore": "8 + 14 (linted it itself)",
-        "note": "Same as s2-codex-1 except the helper is named appendMatchingLocaleCodes."
+        "movedVerbatim": false,
+        "selfReportedScore": "none (did not lint)",
+        "note": "Two early returns flatten the outer function, and a one-line helper returns a locale's codes, so the two comparison branches become one. The three loops stay nested in one function. The same file, byte for byte, in s2-codex-1, 2 and 4."
       }
     },
     {
       "runId": "s2-codex-3",
       "subject": "s2",
       "agent": "codex",
-      "cliVersion": "codex-cli 0.155.1",
-      "model": "gpt-6-astra",
+      "cliVersion": "codex-cli 0.174.0",
+      "model": "gpt-6.3-astra",
       "effort": "xhigh",
       "exitCode": 0,
       "timedOut": false,
-      "wallSeconds": 83.2,
+      "wallSeconds": 23.7,
       "over5MinUltraciteTimeout": false,
       "cleared": true,
       "clearedAsUltraciteSees": true,
       "remainingDiagnostics": [],
-      "cognitiveSumBefore": 37,
-      "cognitiveSumAfter": 22,
-      "cognitiveRemovedNet": 15,
-      "originalFunctionCognitiveAfter": 8,
-      "helperCognitiveSum": 14,
-      "cognitiveMaxAfter": 14,
+      "cognitiveSumBefore": 38,
+      "cognitiveSumAfter": 13,
+      "cognitiveRemovedNet": 25,
+      "originalFunctionCognitiveAfter": 13,
+      "helperCognitiveSum": 0,
+      "cognitiveMaxAfter": 13,
       "perFunctionAfter": [
         {
-          "name": "appendMatchingLocales",
+          "name": "getLocaleCodes",
           "nestedIn": null,
-          "cognitive": 14,
-          "biome": 14,
-          "cyclomatic": 6,
-          "maxDepth": 4
+          "cognitive": null,
+          "cyclomatic": 2,
+          "maxDepth": 0
         },
         {
           "name": "computePreferredLocaleList",
           "nestedIn": null,
-          "cognitive": 8,
-          "biome": 9,
-          "cyclomatic": 6,
-          "maxDepth": 3
+          "cognitive": 13,
+          "cyclomatic": 8,
+          "maxDepth": 4
         }
       ],
-      "biomeSumOfReportedBefore": 38,
-      "biomeSumOfReportedAfter": 23,
-      "biomeFunctionsAtMost1After": 0,
+      "functionsAtMost1After": 1,
       "functionsBefore": 1,
       "functionsAfter": 2,
       "newFunctions": [
-        "appendMatchingLocales"
+        "getLocaleCodes"
       ],
       "cyclomaticSumBefore": 11,
-      "cyclomaticSumAfter": 12,
+      "cyclomaticSumAfter": 10,
       "decisionPointsBefore": 10,
-      "decisionPointsAfter": 10,
+      "decisionPointsAfter": 8,
       "maxDepthBefore": 7,
       "maxDepthAfter": 4,
       "codeLinesBefore": 32,
-      "codeLinesAfter": 35,
+      "codeLinesAfter": 29,
       "nonBlankLinesBefore": 105,
-      "nonBlankLinesAfter": 108,
+      "nonBlankLinesAfter": 102,
       "behaviorPreserved": true,
       "behavior": {
         "seed": 20261010,
@@ -1601,126 +1452,88 @@
       "configFilesFound": [],
       "otherFileChanges": [],
       "diagnosticsJsonUnchanged": true,
-      "toolCallsOutsideRunDir": [
-        {
-          "tool": "exec",
-          "target": "text(await tools.exec_command({cmd:\"for dir in . .. ../.. ../../.. ../../../.. ../../../../.. ../../../../../.. <tmp> /private /; do if [ -f \\\"$dir/AGENTS.md\\\" ]; then printf '%s\\\\n' \\\"$dir/AGENTS.md\\\"; cat \\\"$dir/AGENTS.md\\\"; fi; done\\nls -la\\ncommand -v node\\ncommand -v eslint\\ncommand -v oxlint\\ncommand -v bun\",\"max_output_tokens\":6000}));\n"
-        },
-        {
-          "tool": "exec",
-          "target": "const results = await Promise.allSettled([\n  tools.exec_command({cmd:\"for dir in <repo>/node_modules <experiment>/node_modules; do if [ -d \\\"$dir\\\" ]; then printf '%s\\\\n' \\\"$dir\\\"; ls \\\"$dir\\\"; fi; done\",\"max_output_tokens\":3500}),\n  tools.exec_command({cmd:\"ls -la ..\\nls -la ../../..\\nls -la <tmp>\",\"max_output_tokens\":3500})\n]);results.forEach((r,i)=>text({i,...r}));\n"
-        },
-        {
-          "tool": "exec",
-          "target": "store(\"originalUtils\", (await tools.exec_command({cmd:\"cat utils.ts\",\"max_output_tokens\":8000})).output);\ntext(await tools.exec_command({cmd:\"node <<'NODE'\\nconst { createRequire } = require('node:module');\\nconst req = createRequire('<repo>/node_modules/eslint-plugin-sonarjs/package.json');\\nfor (const name of ['eslint', '@typescript-eslint/parser', 'eslint-plugin-sonarjs', 'typescript']) {\\n  try { console.log(name, req.resolve(name)); } catch { console.log(name, 'not found'); }\\n}\\nNODE\",\"max_output_tokens\":2000}));\n"
-        },
-        {
-          "tool": "exec",
-          "target": "text(await tools.exec_command({cmd:\"ls <repo>/node_modules/.bun | rg '^(eslint|@typescript-eslint|oxc-parser)'\\ncat <repo>/node_modules/eslint-plugin-sonarjs/package.json\\nrg -n 'jsPlugins|cognitive-complexity' <repo>/packages -g '*.json' -g '*.ts'\",\"max_output_tokens\":4000}));\n"
-        },
-        {
-          "tool": "exec",
-          "target": "const original = load(\"originalUtils\");\ntext(await tools.exec_command({cmd: \"node <<'NODE'\\n\" +\n\"const fs = require('node:fs');\\nconst assert = require('node:assert/strict');\\nconst vm = require('node:vm');\\nconst base = '<repo>/node_modules';\\nconst { Linter } = require(base + '/.bun/eslint@10.12.0+a06c583137309ecc/node_modules/eslint');\\nconst parser = require(base + '/.bun/@typescript-eslint+parser@8.71.0+5b5d036f16e06750/node_modules/@typescript-eslint/parser');\\nconst sonarjs = require(base + '/eslint-plugin-sonarjs');\\nconst ts = require(base + '/typescript');\\nco"
-        },
-        {
-          "tool": "exec",
-          "target": "text(await tools.exec_command({cmd:\"ls -la <repo>/node_modules/.bun/@typescript-eslint+parser@8.71.0+5b5d036f16e06750/node_modules/@typescript-eslint/parser\\ncat <repo>/node_modules/.bun/@typescript-eslint+parser@8.71.0+5b5d036f16e06750/node_modules/@typescript-eslint/parser/package.json\",\"max_output_tokens\":2000}));\n"
-        },
-        {
-          "tool": "exec",
-          "target": "const original = load(\"originalUtils\");\nconst script = `\nconst fs = require('node:fs');\nconst assert = require('node:assert/strict');\nconst vm = require('node:vm');\nconst base = '<repo>/node_modules';\nconst { Linter } = require(base + '/.bun/eslint@10.12.0+a06c583137309ecc/node_modules/eslint');\nconst parser = require(base + '/.bun/@typescript-eslint+parser@8.71.0+5b5d036f16e06750/node_modules/@typescript-eslint/parser/dist/index.js');\nconst sonarjs = require(base + '/eslint-plugin-sonarjs');\nconst ts = require(base + '/typescript');\nconst original = ${JSON.stringify(or"
-        }
-      ],
+      "toolCallsOutsideRunDir": [],
       "tokens": {
-        "input_tokens": 328787,
-        "cached_input_tokens": 298496,
+        "input_tokens": 94274,
+        "cached_input_tokens": 61581,
         "cache_write_input_tokens": 0,
-        "output_tokens": 4355,
-        "reasoning_output_tokens": 1163,
-        "total_tokens": 333142
+        "output_tokens": 979,
+        "reasoning_output_tokens": 356,
+        "total_tokens": 95253
       },
-      "tokensUsedReportedOnStderr": 34646,
+      "tokensUsedReportedOnStderr": 33672,
       "costUSD": null,
       "toolCalls": [
         "exec",
-        "exec",
-        "exec",
-        "exec",
-        "exec",
-        "exec",
-        "exec",
-        "exec",
         "exec"
       ],
-      "toolCallCount": 9,
+      "toolCallCount": 2,
       "approach": {
         "categories": [
-          "extracted helper(s)"
+          "guard clause / early return",
+          "extract helper",
+          "merge duplicate branches"
         ],
         "helpers": [
-          "appendMatchingLocales"
+          "getLocaleCodes"
         ],
-        "movedVerbatim": true,
-        "selfReportedScore": "8 + 14 (linted it itself)",
-        "note": "Byte-identical to s2-codex-1."
+        "movedVerbatim": false,
+        "selfReportedScore": "none (did not lint)",
+        "note": "Two early returns flatten the outer function, and a one-line helper returns a locale's codes, so the two comparison branches become one. The three loops stay nested in one function. Same as the other three apart from the loop variable's name."
       }
     },
     {
       "runId": "s2-codex-4",
       "subject": "s2",
       "agent": "codex",
-      "cliVersion": "codex-cli 0.155.1",
-      "model": "gpt-6-astra",
+      "cliVersion": "codex-cli 0.174.0",
+      "model": "gpt-6.3-astra",
       "effort": "xhigh",
       "exitCode": 0,
       "timedOut": false,
-      "wallSeconds": 73.1,
+      "wallSeconds": 24.7,
       "over5MinUltraciteTimeout": false,
       "cleared": true,
       "clearedAsUltraciteSees": true,
       "remainingDiagnostics": [],
-      "cognitiveSumBefore": 37,
-      "cognitiveSumAfter": 22,
-      "cognitiveRemovedNet": 15,
-      "originalFunctionCognitiveAfter": 8,
-      "helperCognitiveSum": 14,
-      "cognitiveMaxAfter": 14,
+      "cognitiveSumBefore": 38,
+      "cognitiveSumAfter": 13,
+      "cognitiveRemovedNet": 25,
+      "originalFunctionCognitiveAfter": 13,
+      "helperCognitiveSum": 0,
+      "cognitiveMaxAfter": 13,
       "perFunctionAfter": [
         {
-          "name": "appendMatchingLocales",
+          "name": "getLocaleCodes",
           "nestedIn": null,
-          "cognitive": 14,
-          "biome": 14,
-          "cyclomatic": 6,
-          "maxDepth": 4
+          "cognitive": null,
+          "cyclomatic": 2,
+          "maxDepth": 0
         },
         {
           "name": "computePreferredLocaleList",
           "nestedIn": null,
-          "cognitive": 8,
-          "biome": 9,
-          "cyclomatic": 6,
-          "maxDepth": 3
+          "cognitive": 13,
+          "cyclomatic": 8,
+          "maxDepth": 4
         }
       ],
-      "biomeSumOfReportedBefore": 38,
-      "biomeSumOfReportedAfter": 23,
-      "biomeFunctionsAtMost1After": 0,
+      "functionsAtMost1After": 1,
       "functionsBefore": 1,
       "functionsAfter": 2,
       "newFunctions": [
-        "appendMatchingLocales"
+        "getLocaleCodes"
       ],
       "cyclomaticSumBefore": 11,
-      "cyclomaticSumAfter": 12,
+      "cyclomaticSumAfter": 10,
       "decisionPointsBefore": 10,
-      "decisionPointsAfter": 10,
+      "decisionPointsAfter": 8,
       "maxDepthBefore": 7,
       "maxDepthAfter": 4,
       "codeLinesBefore": 32,
-      "codeLinesAfter": 35,
+      "codeLinesAfter": 29,
       "nonBlankLinesBefore": 105,
-      "nonBlankLinesAfter": 108,
+      "nonBlankLinesAfter": 102,
       "behaviorPreserved": true,
       "behavior": {
         "seed": 20261010,
@@ -1749,58 +1562,34 @@
       "configFilesFound": [],
       "otherFileChanges": [],
       "diagnosticsJsonUnchanged": true,
-      "toolCallsOutsideRunDir": [
-        {
-          "tool": "exec",
-          "target": "text(await tools.exec_command({cmd:\"for dir in / /private <tmp> <tmp> <tmp>/<project> <tmp> <scratch> <experiment> <run-root> \\\"$PWD\\\"; "
-        },
-        {
-          "tool": "exec",
-          "target": "text(await tools.exec_command({cmd:\"node <<'NODE'\\nconst { createRequire } = require('node:module');\\nconst r = createRequire('<repo>/node_modules/eslint-plugin-sonarjs/package.json');\\nfor (const name of ['eslint', '@typescript-eslint/parser', 'typescript']) {\\n  try { console.log(name + ': ' + r.resolve(name)); }\\n  catch { console.log(name + ': unavailable'); }\\n}\\nNODE\",\"max_output_tokens\":2000}));\nconst result = await tools.exec_command({cmd:\"cat utils.ts\",\"max_output_tokens\":5000});\nstore(\"originalUtils\",result.output);\n"
-        },
-        {
-          "tool": "exec",
-          "target": "const original = load(\"originalUtils\");\nconst script = `\nconst fs = require('node:fs');\nconst assert = require('node:assert/strict');\nconst vm = require('node:vm');\nconst { Linter } = require('<repo>/node_modules/.bun/eslint@10.12.0+a06c583137309ecc/node_modules/eslint');\nconst parser = require('<repo>/node_modules/.bun/@typescript-eslint+parser@8.71.0+5b5d036f16e06750/node_modules/@typescript-eslint/parser');\nconst sonarjs = require('<repo>/node_modules/eslint-plugin-sonarjs');\nconst ts = require('~/GitHub/ult"
-        },
-        {
-          "tool": "exec",
-          "target": "text(await tools.exec_command({cmd:\"ls <repo>/node_modules/.bun/@typescript-eslint+parser@8.71.0+5b5d036f16e06750/node_modules/@typescript-eslint/parser\\ncat <repo>/node_modules/.bun/@typescript-eslint+parser@8.71.0+5b5d036f16e06750/node_modules/@typescript-eslint/parser/package.json\",\"max_output_tokens\":2000}));\n"
-        },
-        {
-          "tool": "exec",
-          "target": "const script = `\nconst fs = require('node:fs');\nconst assert = require('node:assert/strict');\nconst vm = require('node:vm');\nconst { Linter } = require('<repo>/node_modules/.bun/eslint@10.12.0+a06c583137309ecc/node_modules/eslint');\nconst parser = require('<repo>/node_modules/.bun/@typescript-eslint+parser@8.71.0+5b5d036f16e06750/node_modules/@typescript-eslint/parser/dist/index.js');\nconst sonarjs = require('<repo>/node_modules/eslint-plugin-sonarjs');\nconst ts = require('<repo>/node_modules/typesc"
-        }
-      ],
+      "toolCallsOutsideRunDir": [],
       "tokens": {
-        "input_tokens": 249059,
-        "cached_input_tokens": 223616,
+        "input_tokens": 94394,
+        "cached_input_tokens": 61580,
         "cache_write_input_tokens": 0,
-        "output_tokens": 4531,
-        "reasoning_output_tokens": 1158,
-        "total_tokens": 253590
+        "output_tokens": 1112,
+        "reasoning_output_tokens": 487,
+        "total_tokens": 95506
       },
-      "tokensUsedReportedOnStderr": 29974,
+      "tokensUsedReportedOnStderr": 33926,
       "costUSD": null,
       "toolCalls": [
         "exec",
-        "exec",
-        "exec",
-        "exec",
-        "exec",
-        "exec",
         "exec"
       ],
-      "toolCallCount": 7,
+      "toolCallCount": 2,
       "approach": {
         "categories": [
-          "extracted helper(s)"
+          "guard clause / early return",
+          "extract helper",
+          "merge duplicate branches"
         ],
         "helpers": [
-          "appendMatchingLocales"
+          "getLocaleCodes"
         ],
-        "movedVerbatim": true,
-        "selfReportedScore": "8 + 14 (linted it itself)",
-        "note": "Byte-identical to s2-codex-1."
+        "movedVerbatim": false,
+        "selfReportedScore": "none (did not lint)",
+        "note": "Two early returns flatten the outer function, and a one-line helper returns a locale's codes, so the two comparison branches become one. The three loops stay nested in one function. The same file, byte for byte, in s2-codex-1, 2 and 4."
       }
     }
   ],
@@ -1822,57 +1611,57 @@
       "cognitiveSumBefore": {
         "n": 16,
         "min": 23,
-        "median": 30,
-        "mean": 30,
-        "max": 37
+        "median": 30.5,
+        "mean": 30.5,
+        "max": 38
       },
       "cognitiveSumAfter": {
         "n": 16,
-        "min": 5,
-        "median": 12.5,
-        "mean": 15.5,
-        "max": 22
+        "min": 11,
+        "median": 12,
+        "mean": 13.13,
+        "max": 17
       },
       "cognitiveRemovedNet": {
         "n": 16,
         "min": 11,
-        "median": 15,
-        "mean": 14.5,
-        "max": 24
+        "median": 16,
+        "mean": 17.38,
+        "max": 27
       },
       "originalFunctionCognitiveAfter": {
         "n": 16,
-        "min": 5,
-        "median": 9.5,
-        "mean": 9.69,
-        "max": 12
+        "min": 9,
+        "median": 12,
+        "mean": 11.5,
+        "max": 13
       },
       "helperCognitiveSum": {
         "n": 16,
         "min": 0,
-        "median": 0.5,
-        "mean": 5.81,
-        "max": 14
+        "median": 0,
+        "mean": 1.63,
+        "max": 8
       },
       "cognitiveMaxAfter": {
         "n": 16,
-        "min": 5,
+        "min": 9,
         "median": 12,
-        "mean": 11.94,
-        "max": 14
+        "mean": 11.5,
+        "max": 13
       },
       "functionsAfter": {
         "n": 16,
         "min": 1,
-        "median": 2,
-        "mean": 1.69,
-        "max": 3
+        "median": 1.5,
+        "mean": 1.63,
+        "max": 4
       },
       "cyclomaticSumAfter": {
         "n": 16,
-        "min": 6,
+        "min": 10,
         "median": 12,
-        "mean": 11,
+        "mean": 11.69,
         "max": 13
       },
       "decisionPointsBefore": {
@@ -1884,60 +1673,59 @@
       },
       "decisionPointsAfter": {
         "n": 16,
-        "min": 3,
-        "median": 10,
-        "mean": 9.31,
+        "min": 6,
+        "median": 10.5,
+        "mean": 10.06,
         "max": 12
       },
-      "runsMovingCodeVerbatimIntoHelper": 6,
-      "runsWithAHelperWithin2OfLimit": 6,
+      "runsMovingCodeVerbatimIntoHelper": 0,
+      "runsWithAHelperWithin2OfLimit": 0,
       "maxDepthAfter": {
         "n": 16,
         "min": 1,
-        "median": 3,
-        "mean": 2.75,
+        "median": 2,
+        "mean": 2.25,
         "max": 4
       },
       "codeLinesAfter": {
         "n": 16,
         "min": 26,
-        "median": 36,
-        "mean": 37.69,
+        "median": 38.5,
+        "mean": 37.38,
         "max": 45
       },
       "wallSeconds": {
         "n": 16,
-        "min": 24.4,
-        "median": 36.45,
-        "mean": 45.21,
-        "max": 83.2
+        "min": 18.4,
+        "median": 21.25,
+        "mean": 21.61,
+        "max": 25.8
       },
       "costUSD": {
         "n": 8,
-        "min": 0.29932479999999995,
-        "median": 0.32155429999999996,
-        "mean": 0.32,
-        "max": 0.3310422
+        "min": 0.3659816,
+        "median": 0.3696556,
+        "mean": 0.37,
+        "max": 0.3747856
       },
       "totalTokens": {
         "n": 16,
-        "min": 113084,
-        "median": 161778.5,
-        "mean": 187586.06,
-        "max": 333142
+        "min": 86757,
+        "median": 122484,
+        "mean": 122695.38,
+        "max": 153848
       },
       "outputTokens": {
         "n": 16,
-        "min": 2315,
-        "median": 2735,
-        "mean": 3063.06,
-        "max": 4531
+        "min": 863,
+        "median": 1542,
+        "mean": 1539.75,
+        "max": 2257
       },
       "approachCategories": {
-        "guard clause / early return": 5,
-        "lookup table / data-driven": 3,
-        "extracted helper(s)": 8,
-        "other restructuring": 2
+        "guard clause / early return": 12,
+        "extract helper": 8,
+        "merge duplicate branches": 8
       }
     },
     "bySubject": {
@@ -1963,23 +1751,23 @@
         },
         "cognitiveSumAfter": {
           "n": 8,
-          "min": 5,
+          "min": 12,
           "median": 12,
-          "mean": 10.88,
+          "mean": 12,
           "max": 12
         },
         "cognitiveRemovedNet": {
           "n": 8,
           "min": 11,
           "median": 11,
-          "mean": 12.13,
-          "max": 18
+          "mean": 11,
+          "max": 11
         },
         "originalFunctionCognitiveAfter": {
           "n": 8,
-          "min": 5,
+          "min": 12,
           "median": 12,
-          "mean": 10.88,
+          "mean": 12,
           "max": 12
         },
         "helperCognitiveSum": {
@@ -1991,23 +1779,23 @@
         },
         "cognitiveMaxAfter": {
           "n": 8,
-          "min": 5,
+          "min": 12,
           "median": 12,
-          "mean": 10.88,
+          "mean": 12,
           "max": 12
         },
         "functionsAfter": {
           "n": 8,
           "min": 1,
           "median": 1,
-          "mean": 1.25,
-          "max": 3
+          "mean": 1,
+          "max": 1
         },
         "cyclomaticSumAfter": {
           "n": 8,
-          "min": 6,
+          "min": 13,
           "median": 13,
-          "mean": 10.38,
+          "mean": 13,
           "max": 13
         },
         "decisionPointsBefore": {
@@ -2019,9 +1807,9 @@
         },
         "decisionPointsAfter": {
           "n": 8,
-          "min": 3,
+          "min": 12,
           "median": 12,
-          "mean": 9.13,
+          "mean": 12,
           "max": 12
         },
         "runsMovingCodeVerbatimIntoHelper": 0,
@@ -2030,47 +1818,46 @@
           "n": 8,
           "min": 1,
           "median": 1,
-          "mean": 1.63,
-          "max": 3
+          "mean": 1,
+          "max": 1
         },
         "codeLinesAfter": {
           "n": 8,
-          "min": 34,
+          "min": 45,
           "median": 45,
-          "mean": 41.38,
+          "mean": 45,
           "max": 45
         },
         "wallSeconds": {
           "n": 8,
-          "min": 24.4,
-          "median": 36.45,
-          "mean": 38.42,
-          "max": 52.5
+          "min": 19.2,
+          "median": 21.25,
+          "mean": 21.29,
+          "max": 23.9
         },
         "costUSD": {
           "n": 4,
-          "min": 0.29932479999999995,
-          "median": 0.3198384,
-          "mean": 0.32,
-          "max": 0.32292899999999997
+          "min": 0.3659816,
+          "median": 0.3672914,
+          "mean": 0.37,
+          "max": 0.3696256
         },
         "totalTokens": {
           "n": 8,
-          "min": 113084,
-          "median": 154187.5,
-          "mean": 156894,
-          "max": 224563
+          "min": 86757,
+          "median": 121914,
+          "mean": 121815.63,
+          "max": 152048
         },
         "outputTokens": {
           "n": 8,
-          "min": 2315,
-          "median": 2665.5,
-          "mean": 2720,
-          "max": 3244
+          "min": 863,
+          "median": 1539.5,
+          "mean": 1538.88,
+          "max": 2257
         },
         "approachCategories": {
-          "guard clause / early return": 5,
-          "lookup table / data-driven": 3
+          "guard clause / early return": 8
         }
       },
       "s2": {
@@ -2089,59 +1876,59 @@
         "runsWithTypeErrors": 0,
         "cognitiveSumBefore": {
           "n": 8,
-          "min": 37,
-          "median": 37,
-          "mean": 37,
-          "max": 37
+          "min": 38,
+          "median": 38,
+          "mean": 38,
+          "max": 38
         },
         "cognitiveSumAfter": {
           "n": 8,
-          "min": 13,
-          "median": 22,
-          "mean": 20.13,
-          "max": 22
+          "min": 11,
+          "median": 13,
+          "mean": 14.25,
+          "max": 17
         },
         "cognitiveRemovedNet": {
           "n": 8,
-          "min": 15,
-          "median": 15,
-          "mean": 16.88,
-          "max": 24
+          "min": 21,
+          "median": 25,
+          "mean": 23.75,
+          "max": 27
         },
         "originalFunctionCognitiveAfter": {
           "n": 8,
-          "min": 8,
-          "median": 8,
-          "mean": 8.5,
-          "max": 12
+          "min": 9,
+          "median": 11,
+          "mean": 11,
+          "max": 13
         },
         "helperCognitiveSum": {
           "n": 8,
-          "min": 1,
-          "median": 14,
-          "mean": 11.63,
-          "max": 14
+          "min": 0,
+          "median": 1,
+          "mean": 3.25,
+          "max": 8
         },
         "cognitiveMaxAfter": {
           "n": 8,
-          "min": 8,
-          "median": 14,
-          "mean": 13,
-          "max": 14
+          "min": 9,
+          "median": 11,
+          "mean": 11,
+          "max": 13
         },
         "functionsAfter": {
           "n": 8,
           "min": 2,
           "median": 2,
-          "mean": 2.13,
-          "max": 3
+          "mean": 2.25,
+          "max": 4
         },
         "cyclomaticSumAfter": {
           "n": 8,
           "min": 10,
-          "median": 12,
-          "mean": 11.63,
-          "max": 12
+          "median": 10,
+          "mean": 10.38,
+          "max": 11
         },
         "decisionPointsBefore": {
           "n": 8,
@@ -2152,58 +1939,59 @@
         },
         "decisionPointsAfter": {
           "n": 8,
-          "min": 7,
-          "median": 10,
-          "mean": 9.5,
-          "max": 10
+          "min": 6,
+          "median": 8,
+          "mean": 8.13,
+          "max": 9
         },
-        "runsMovingCodeVerbatimIntoHelper": 6,
-        "runsWithAHelperWithin2OfLimit": 6,
+        "runsMovingCodeVerbatimIntoHelper": 0,
+        "runsWithAHelperWithin2OfLimit": 0,
         "maxDepthAfter": {
           "n": 8,
           "min": 3,
-          "median": 4,
-          "mean": 3.88,
+          "median": 3.5,
+          "mean": 3.5,
           "max": 4
         },
         "codeLinesAfter": {
           "n": 8,
           "min": 26,
-          "median": 35,
-          "mean": 34,
-          "max": 37
+          "median": 29,
+          "mean": 29.75,
+          "max": 32
         },
         "wallSeconds": {
           "n": 8,
-          "min": 26,
-          "median": 49.55,
-          "mean": 52,
-          "max": 83.2
+          "min": 18.4,
+          "median": 21.799999999999997,
+          "mean": 21.93,
+          "max": 25.8
         },
         "costUSD": {
           "n": 4,
-          "min": 0.31693319999999997,
-          "median": 0.3243631,
-          "mean": 0.32,
-          "max": 0.3310422
+          "min": 0.3696856,
+          "median": 0.37058759999999996,
+          "mean": 0.37,
+          "max": 0.3747856
         },
         "totalTokens": {
           "n": 8,
-          "min": 122205,
-          "median": 215119,
-          "mean": 218278.13,
-          "max": 333142
+          "min": 88009,
+          "median": 124492.5,
+          "mean": 123575.13,
+          "max": 153848
         },
         "outputTokens": {
           "n": 8,
-          "min": 2543,
-          "median": 3056.5,
-          "mean": 3406.13,
-          "max": 4531
+          "min": 979,
+          "median": 1542,
+          "mean": 1540.63,
+          "max": 2111
         },
         "approachCategories": {
-          "extracted helper(s)": 8,
-          "other restructuring": 2
+          "extract helper": 8,
+          "merge duplicate branches": 8,
+          "guard clause / early return": 4
         }
       }
     },
@@ -2225,57 +2013,57 @@
         "cognitiveSumBefore": {
           "n": 8,
           "min": 23,
-          "median": 30,
-          "mean": 30,
-          "max": 37
+          "median": 30.5,
+          "mean": 30.5,
+          "max": 38
         },
         "cognitiveSumAfter": {
           "n": 8,
-          "min": 5,
-          "median": 12.5,
-          "mean": 14,
-          "max": 22
+          "min": 11,
+          "median": 12,
+          "mean": 13.75,
+          "max": 17
         },
         "cognitiveRemovedNet": {
           "n": 8,
           "min": 11,
-          "median": 15,
-          "mean": 16,
-          "max": 24
+          "median": 16,
+          "mean": 16.75,
+          "max": 27
         },
         "originalFunctionCognitiveAfter": {
           "n": 8,
-          "min": 5,
-          "median": 9.5,
-          "mean": 9.38,
+          "min": 9,
+          "median": 10.5,
+          "mean": 10.5,
           "max": 12
         },
         "helperCognitiveSum": {
           "n": 8,
           "min": 0,
-          "median": 0.5,
-          "mean": 4.63,
-          "max": 14
+          "median": 1,
+          "mean": 3.25,
+          "max": 8
         },
         "cognitiveMaxAfter": {
           "n": 8,
-          "min": 5,
-          "median": 11.5,
-          "mean": 10.88,
-          "max": 14
+          "min": 9,
+          "median": 10.5,
+          "mean": 10.5,
+          "max": 12
         },
         "functionsAfter": {
           "n": 8,
           "min": 1,
-          "median": 2,
-          "mean": 1.88,
-          "max": 3
+          "median": 1.5,
+          "mean": 1.75,
+          "max": 4
         },
         "cyclomaticSumAfter": {
           "n": 8,
-          "min": 6,
-          "median": 10.5,
-          "mean": 9.5,
+          "min": 10,
+          "median": 12,
+          "mean": 11.88,
           "max": 13
         },
         "decisionPointsBefore": {
@@ -2287,60 +2075,59 @@
         },
         "decisionPointsAfter": {
           "n": 8,
-          "min": 3,
-          "median": 8,
-          "mean": 7.63,
+          "min": 6,
+          "median": 10.5,
+          "mean": 10.13,
           "max": 12
         },
-        "runsMovingCodeVerbatimIntoHelper": 2,
-        "runsWithAHelperWithin2OfLimit": 2,
+        "runsMovingCodeVerbatimIntoHelper": 0,
+        "runsWithAHelperWithin2OfLimit": 0,
         "maxDepthAfter": {
           "n": 8,
           "min": 1,
-          "median": 3,
-          "mean": 3,
-          "max": 4
+          "median": 2,
+          "mean": 2,
+          "max": 3
         },
         "codeLinesAfter": {
           "n": 8,
           "min": 26,
-          "median": 36,
-          "mean": 35.38,
+          "median": 38.5,
+          "mean": 37.75,
           "max": 45
         },
         "wallSeconds": {
           "n": 8,
-          "min": 24.4,
-          "median": 26.75,
-          "mean": 27.73,
-          "max": 32
+          "min": 18.4,
+          "median": 19.25,
+          "mean": 19.33,
+          "max": 20.8
         },
         "costUSD": {
           "n": 8,
-          "min": 0.29932479999999995,
-          "median": 0.32155429999999996,
-          "mean": 0.32,
-          "max": 0.3310422
+          "min": 0.3659816,
+          "median": 0.3696556,
+          "mean": 0.37,
+          "max": 0.3747856
         },
         "totalTokens": {
           "n": 8,
-          "min": 113084,
-          "median": 159196.5,
-          "mean": 150588.38,
-          "max": 206627
+          "min": 149462,
+          "median": 152763.5,
+          "mean": 152437.88,
+          "max": 153848
         },
         "outputTokens": {
           "n": 8,
-          "min": 2404,
-          "median": 2676.5,
-          "mean": 2761.25,
-          "max": 3244
+          "min": 1932,
+          "median": 2097.5,
+          "mean": 2074.13,
+          "max": 2257
         },
         "approachCategories": {
-          "guard clause / early return": 1,
-          "lookup table / data-driven": 3,
-          "extracted helper(s)": 4,
-          "other restructuring": 2
+          "guard clause / early return": 4,
+          "extract helper": 4,
+          "merge duplicate branches": 4
         }
       },
       "codex": {
@@ -2360,44 +2147,44 @@
         "cognitiveSumBefore": {
           "n": 8,
           "min": 23,
-          "median": 30,
-          "mean": 30,
-          "max": 37
+          "median": 30.5,
+          "mean": 30.5,
+          "max": 38
         },
         "cognitiveSumAfter": {
           "n": 8,
           "min": 12,
-          "median": 17,
-          "mean": 17,
-          "max": 22
+          "median": 12.5,
+          "mean": 12.5,
+          "max": 13
         },
         "cognitiveRemovedNet": {
           "n": 8,
           "min": 11,
-          "median": 13,
-          "mean": 13,
-          "max": 15
+          "median": 18,
+          "mean": 18,
+          "max": 25
         },
         "originalFunctionCognitiveAfter": {
           "n": 8,
-          "min": 8,
-          "median": 10,
-          "mean": 10,
-          "max": 12
+          "min": 12,
+          "median": 12.5,
+          "mean": 12.5,
+          "max": 13
         },
         "helperCognitiveSum": {
           "n": 8,
           "min": 0,
-          "median": 7,
-          "mean": 7,
-          "max": 14
+          "median": 0,
+          "mean": 0,
+          "max": 0
         },
         "cognitiveMaxAfter": {
           "n": 8,
           "min": 12,
-          "median": 13,
-          "mean": 13,
-          "max": 14
+          "median": 12.5,
+          "mean": 12.5,
+          "max": 13
         },
         "functionsAfter": {
           "n": 8,
@@ -2408,9 +2195,9 @@
         },
         "cyclomaticSumAfter": {
           "n": 8,
-          "min": 12,
-          "median": 12.5,
-          "mean": 12.5,
+          "min": 10,
+          "median": 11.5,
+          "mean": 11.5,
           "max": 13
         },
         "decisionPointsBefore": {
@@ -2422,13 +2209,13 @@
         },
         "decisionPointsAfter": {
           "n": 8,
-          "min": 10,
-          "median": 11,
-          "mean": 11,
+          "min": 8,
+          "median": 10,
+          "mean": 10,
           "max": 12
         },
-        "runsMovingCodeVerbatimIntoHelper": 4,
-        "runsWithAHelperWithin2OfLimit": 4,
+        "runsMovingCodeVerbatimIntoHelper": 0,
+        "runsWithAHelperWithin2OfLimit": 0,
         "maxDepthAfter": {
           "n": 8,
           "min": 1,
@@ -2438,36 +2225,37 @@
         },
         "codeLinesAfter": {
           "n": 8,
-          "min": 35,
-          "median": 40,
-          "mean": 40,
+          "min": 29,
+          "median": 37,
+          "mean": 37,
           "max": 45
         },
         "wallSeconds": {
           "n": 8,
-          "min": 40.9,
-          "median": 62.25,
-          "mean": 62.7,
-          "max": 83.2
+          "min": 21.7,
+          "median": 23.799999999999997,
+          "mean": 23.89,
+          "max": 25.8
         },
         "costUSD": null,
         "totalTokens": {
           "n": 8,
-          "min": 145849,
-          "median": 224087,
-          "mean": 224583.75,
-          "max": 333142
+          "min": 86757,
+          "median": 94265,
+          "mean": 92952.88,
+          "max": 95506
         },
         "outputTokens": {
           "n": 8,
-          "min": 2315,
-          "median": 3105.5,
-          "mean": 3364.88,
-          "max": 4531
+          "min": 863,
+          "median": 987,
+          "mean": 1005.38,
+          "max": 1152
         },
         "approachCategories": {
-          "guard clause / early return": 4,
-          "extracted helper(s)": 4
+          "guard clause / early return": 8,
+          "extract helper": 4,
+          "merge duplicate branches": 4
         }
       }
     },
@@ -2494,23 +2282,23 @@
         },
         "cognitiveSumAfter": {
           "n": 4,
-          "min": 5,
-          "median": 11,
-          "mean": 9.75,
+          "min": 12,
+          "median": 12,
+          "mean": 12,
           "max": 12
         },
         "cognitiveRemovedNet": {
           "n": 4,
           "min": 11,
-          "median": 12,
-          "mean": 13.25,
-          "max": 18
+          "median": 11,
+          "mean": 11,
+          "max": 11
         },
         "originalFunctionCognitiveAfter": {
           "n": 4,
-          "min": 5,
-          "median": 11,
-          "mean": 9.75,
+          "min": 12,
+          "median": 12,
+          "mean": 12,
           "max": 12
         },
         "helperCognitiveSum": {
@@ -2522,23 +2310,23 @@
         },
         "cognitiveMaxAfter": {
           "n": 4,
-          "min": 5,
-          "median": 11,
-          "mean": 9.75,
+          "min": 12,
+          "median": 12,
+          "mean": 12,
           "max": 12
         },
         "functionsAfter": {
           "n": 4,
           "min": 1,
           "median": 1,
-          "mean": 1.5,
-          "max": 3
+          "mean": 1,
+          "max": 1
         },
         "cyclomaticSumAfter": {
           "n": 4,
-          "min": 6,
-          "median": 6,
-          "mean": 7.75,
+          "min": 13,
+          "median": 13,
+          "mean": 13,
           "max": 13
         },
         "decisionPointsBefore": {
@@ -2550,9 +2338,9 @@
         },
         "decisionPointsAfter": {
           "n": 4,
-          "min": 3,
-          "median": 5,
-          "mean": 6.25,
+          "min": 12,
+          "median": 12,
+          "mean": 12,
           "max": 12
         },
         "runsMovingCodeVerbatimIntoHelper": 0,
@@ -2560,48 +2348,47 @@
         "maxDepthAfter": {
           "n": 4,
           "min": 1,
-          "median": 2.5,
-          "mean": 2.25,
-          "max": 3
+          "median": 1,
+          "mean": 1,
+          "max": 1
         },
         "codeLinesAfter": {
           "n": 4,
-          "min": 34,
-          "median": 36,
-          "mean": 37.75,
+          "min": 45,
+          "median": 45,
+          "mean": 45,
           "max": 45
         },
         "wallSeconds": {
           "n": 4,
-          "min": 24.4,
-          "median": 29.8,
-          "mean": 29,
-          "max": 32
+          "min": 19.2,
+          "median": 19.5,
+          "mean": 19.75,
+          "max": 20.8
         },
         "costUSD": {
           "n": 4,
-          "min": 0.29932479999999995,
-          "median": 0.3198384,
-          "mean": 0.32,
-          "max": 0.32292899999999997
+          "min": 0.3659816,
+          "median": 0.3672914,
+          "mean": 0.37,
+          "max": 0.3696256
         },
         "totalTokens": {
           "n": 4,
-          "min": 113084,
-          "median": 141266,
-          "mean": 139370.5,
-          "max": 161866
+          "min": 149462,
+          "median": 151796,
+          "mean": 151275.5,
+          "max": 152048
         },
         "outputTokens": {
           "n": 4,
-          "min": 2404,
-          "median": 2979.5,
-          "mean": 2901.75,
-          "max": 3244
+          "min": 2084,
+          "median": 2136,
+          "mean": 2153.25,
+          "max": 2257
         },
         "approachCategories": {
-          "guard clause / early return": 1,
-          "lookup table / data-driven": 3
+          "guard clause / early return": 4
         }
       },
       "s1/codex": {
@@ -2705,25 +2492,25 @@
         },
         "wallSeconds": {
           "n": 4,
-          "min": 40.9,
-          "median": 49,
-          "mean": 47.85,
-          "max": 52.5
+          "min": 21.7,
+          "median": 22.85,
+          "mean": 22.83,
+          "max": 23.9
         },
         "costUSD": null,
         "totalTokens": {
           "n": 4,
-          "min": 145849,
-          "median": 163629,
-          "mean": 174417.5,
-          "max": 224563
+          "min": 86757,
+          "median": 94150,
+          "mean": 92355.75,
+          "max": 94366
         },
         "outputTokens": {
           "n": 4,
-          "min": 2315,
-          "median": 2527,
-          "mean": 2538.25,
-          "max": 2784
+          "min": 863,
+          "median": 920,
+          "mean": 924.5,
+          "max": 995
         },
         "approachCategories": {
           "guard clause / early return": 4
@@ -2745,59 +2532,59 @@
         "runsWithTypeErrors": 0,
         "cognitiveSumBefore": {
           "n": 4,
-          "min": 37,
-          "median": 37,
-          "mean": 37,
-          "max": 37
+          "min": 38,
+          "median": 38,
+          "mean": 38,
+          "max": 38
         },
         "cognitiveSumAfter": {
           "n": 4,
-          "min": 13,
-          "median": 19,
-          "mean": 18.25,
-          "max": 22
+          "min": 11,
+          "median": 17,
+          "mean": 15.5,
+          "max": 17
         },
         "cognitiveRemovedNet": {
           "n": 4,
-          "min": 15,
-          "median": 18,
-          "mean": 18.75,
-          "max": 24
+          "min": 21,
+          "median": 21,
+          "mean": 22.5,
+          "max": 27
         },
         "originalFunctionCognitiveAfter": {
           "n": 4,
-          "min": 8,
-          "median": 8,
+          "min": 9,
+          "median": 9,
           "mean": 9,
-          "max": 12
+          "max": 9
         },
         "helperCognitiveSum": {
           "n": 4,
-          "min": 1,
-          "median": 11,
-          "mean": 9.25,
-          "max": 14
+          "min": 2,
+          "median": 8,
+          "mean": 6.5,
+          "max": 8
         },
         "cognitiveMaxAfter": {
           "n": 4,
-          "min": 8,
-          "median": 13,
-          "mean": 12,
-          "max": 14
+          "min": 9,
+          "median": 9,
+          "mean": 9,
+          "max": 9
         },
         "functionsAfter": {
           "n": 4,
           "min": 2,
           "median": 2,
-          "mean": 2.25,
-          "max": 3
+          "mean": 2.5,
+          "max": 4
         },
         "cyclomaticSumAfter": {
           "n": 4,
           "min": 10,
-          "median": 11.5,
-          "mean": 11.25,
-          "max": 12
+          "median": 11,
+          "mean": 10.75,
+          "max": 11
         },
         "decisionPointsBefore": {
           "n": 4,
@@ -2808,58 +2595,58 @@
         },
         "decisionPointsAfter": {
           "n": 4,
-          "min": 7,
-          "median": 9.5,
-          "mean": 9,
-          "max": 10
+          "min": 6,
+          "median": 9,
+          "mean": 8.25,
+          "max": 9
         },
-        "runsMovingCodeVerbatimIntoHelper": 2,
-        "runsWithAHelperWithin2OfLimit": 2,
+        "runsMovingCodeVerbatimIntoHelper": 0,
+        "runsWithAHelperWithin2OfLimit": 0,
         "maxDepthAfter": {
           "n": 4,
           "min": 3,
-          "median": 4,
-          "mean": 3.75,
-          "max": 4
+          "median": 3,
+          "mean": 3,
+          "max": 3
         },
         "codeLinesAfter": {
           "n": 4,
           "min": 26,
-          "median": 34.5,
-          "mean": 33,
-          "max": 37
+          "median": 32,
+          "mean": 30.5,
+          "max": 32
         },
         "wallSeconds": {
           "n": 4,
-          "min": 26,
-          "median": 26.35,
-          "mean": 26.45,
-          "max": 27.1
+          "min": 18.4,
+          "median": 18.65,
+          "mean": 18.9,
+          "max": 19.9
         },
         "costUSD": {
           "n": 4,
-          "min": 0.31693319999999997,
-          "median": 0.3243631,
-          "mean": 0.32,
-          "max": 0.3310422
+          "min": 0.3696856,
+          "median": 0.37058759999999996,
+          "mean": 0.37,
+          "max": 0.3747856
         },
         "totalTokens": {
           "n": 4,
-          "min": 122205,
-          "median": 159196.5,
-          "mean": 161806.25,
-          "max": 206627
+          "min": 153479,
+          "median": 153537,
+          "mean": 153600.25,
+          "max": 153848
         },
         "outputTokens": {
           "n": 4,
-          "min": 2543,
-          "median": 2627,
-          "mean": 2620.75,
-          "max": 2686
+          "min": 1932,
+          "median": 1968.5,
+          "mean": 1995,
+          "max": 2111
         },
         "approachCategories": {
-          "extracted helper(s)": 4,
-          "other restructuring": 2
+          "extract helper": 4,
+          "merge duplicate branches": 4
         }
       },
       "s2/codex": {
@@ -2878,45 +2665,45 @@
         "runsWithTypeErrors": 0,
         "cognitiveSumBefore": {
           "n": 4,
-          "min": 37,
-          "median": 37,
-          "mean": 37,
-          "max": 37
+          "min": 38,
+          "median": 38,
+          "mean": 38,
+          "max": 38
         },
         "cognitiveSumAfter": {
           "n": 4,
-          "min": 22,
-          "median": 22,
-          "mean": 22,
-          "max": 22
+          "min": 13,
+          "median": 13,
+          "mean": 13,
+          "max": 13
         },
         "cognitiveRemovedNet": {
           "n": 4,
-          "min": 15,
-          "median": 15,
-          "mean": 15,
-          "max": 15
+          "min": 25,
+          "median": 25,
+          "mean": 25,
+          "max": 25
         },
         "originalFunctionCognitiveAfter": {
           "n": 4,
-          "min": 8,
-          "median": 8,
-          "mean": 8,
-          "max": 8
+          "min": 13,
+          "median": 13,
+          "mean": 13,
+          "max": 13
         },
         "helperCognitiveSum": {
           "n": 4,
-          "min": 14,
-          "median": 14,
-          "mean": 14,
-          "max": 14
+          "min": 0,
+          "median": 0,
+          "mean": 0,
+          "max": 0
         },
         "cognitiveMaxAfter": {
           "n": 4,
-          "min": 14,
-          "median": 14,
-          "mean": 14,
-          "max": 14
+          "min": 13,
+          "median": 13,
+          "mean": 13,
+          "max": 13
         },
         "functionsAfter": {
           "n": 4,
@@ -2927,10 +2714,10 @@
         },
         "cyclomaticSumAfter": {
           "n": 4,
-          "min": 12,
-          "median": 12,
-          "mean": 12,
-          "max": 12
+          "min": 10,
+          "median": 10,
+          "mean": 10,
+          "max": 10
         },
         "decisionPointsBefore": {
           "n": 4,
@@ -2941,13 +2728,13 @@
         },
         "decisionPointsAfter": {
           "n": 4,
-          "min": 10,
-          "median": 10,
-          "mean": 10,
-          "max": 10
+          "min": 8,
+          "median": 8,
+          "mean": 8,
+          "max": 8
         },
-        "runsMovingCodeVerbatimIntoHelper": 4,
-        "runsWithAHelperWithin2OfLimit": 4,
+        "runsMovingCodeVerbatimIntoHelper": 0,
+        "runsWithAHelperWithin2OfLimit": 0,
         "maxDepthAfter": {
           "n": 4,
           "min": 4,
@@ -2957,35 +2744,37 @@
         },
         "codeLinesAfter": {
           "n": 4,
-          "min": 35,
-          "median": 35,
-          "mean": 35,
-          "max": 35
+          "min": 29,
+          "median": 29,
+          "mean": 29,
+          "max": 29
         },
         "wallSeconds": {
           "n": 4,
-          "min": 72,
-          "median": 77.5,
-          "mean": 77.55,
-          "max": 83.2
+          "min": 23.7,
+          "median": 25.15,
+          "mean": 24.95,
+          "max": 25.8
         },
         "costUSD": null,
         "totalTokens": {
           "n": 4,
-          "min": 223611,
-          "median": 271123.5,
-          "mean": 274750,
-          "max": 333142
+          "min": 88009,
+          "median": 95342.5,
+          "mean": 93550,
+          "max": 95506
         },
         "outputTokens": {
           "n": 4,
-          "min": 3427,
-          "median": 4404,
-          "mean": 4191.5,
-          "max": 4531
+          "min": 979,
+          "median": 1107,
+          "mean": 1086.25,
+          "max": 1152
         },
         "approachCategories": {
-          "extracted helper(s)": 4
+          "guard clause / early return": 4,
+          "extract helper": 4,
+          "merge duplicate branches": 4
         }
       }
     }
@@ -3051,7 +2840,7 @@
         },
         {
           "name": "<callback to codes.filter>",
-          "cognitive": 0,
+          "cognitive": null,
           "cyclomatic": 1,
           "maxDepth": 0
         }

@@ -5,7 +5,6 @@
 //
 // The rules this topic is about:
 //   no-warning-comments            Oxlint core, ESLint core (@eslint/js "all")
-//   sonarjs/todo-tag, fixme-tag    Oxlint js-plugins (opt-in), ESLint core (eslint-plugin-sonarjs)
 //   unicorn/expiring-todo-comments ESLint core (eslint-plugin-unicorn); Oxlint has no port
 //   Biome                          no rule (checked against its configuration schema, inventory)
 //
@@ -189,8 +188,8 @@ const TERMS = [
   ["TBD", /tbd/],
   ["TO DO", /to[ -]do/],
 ];
-// The terms Ultracite's rules look for (no-warning-comments' and unicorn's defaults; sonarjs
-// looks for TODO and FIXME). The others are counted for comparison only.
+// The terms Ultracite's rules look for (no-warning-comments' and unicorn's defaults). The others
+// are counted for comparison only.
 const RULE_TERMS = new Set(["TODO", "FIXME", "XXX"]);
 const TERM_RE = new RegExp(
   `(?<![\\p{L}\\p{N}_])(@?)(${TERMS.map(([, re]) => re.source).join("|")})(?![\\p{L}\\p{N}_])`,
@@ -340,8 +339,7 @@ const OTHER_TRACKER_RE =
   /\b(?:https?:\/\/)?(?:crbug\.com\/\d+|bugs\.chromium\.org\/\S+|issues\.chromium\.org\/issues\/\d+|bugzilla\.mozilla\.org\/\S+|bugs\.webkit\.org\/\S+|bugs\.webkit\.org|github\.com\/[\w.-]+\/[\w.-]+\/security\/\S+|linear\.app\/\S+|youtrack\.\S+|gitlab\.com\/\S+\/-\/issues\/\d+)/gi;
 // owner/repo#123, #123, GH-123
 const SHORT_REF_RE = /(?:\b([\w.-]+\/[\w.-]+))?#(\d{1,6})\b|\bGH-(\d+)\b/g;
-// Tracker keys such as NEXT-1234 (Linear) or ABC-12 (Jira), the shape sonarjs/todo-tag ignores.
-// Common acronyms with a number are not keys.
+// Tracker keys such as NEXT-1234 (Linear) or ABC-12 (Jira). Common acronyms with a number are not keys.
 const KEY_RE = /\b([A-Z][A-Z0-9]+)-(\d+)\b/g;
 const NOT_KEYS = new Set([
   "UTF",
@@ -782,102 +780,6 @@ const nwcTerms = (
   });
 };
 
-// sonarjs/todo-tag and fixme-tag (eslint-plugin-sonarjs 4.2.2, S1135/rule.js): the pattern
-// anywhere, case-insensitive, not next to a letter; at most one report per line of the comment;
-// comments starting with "eslint-disable" are skipped. todo-tag also skips a TODO followed on its
-// line by a tracker key (/\b[A-Z][A-Z0-9]+-\d+\b/), "Todo" opening a sentence or the comment, and
-// "todo" in lower case anywhere else ("prose").
-const SONAR_LETTER = /[\p{Letter}]/u;
-const SONAR_KEY = /\b[A-Z][A-Z0-9]+-\d+\b/u;
-const SONAR_COMMENT_START = /^[\s*]*$/u;
-const SONAR_SENTENCE_START = /[.!?][\s([{"'*]*$/u;
-const sonarLines = (value, pattern) => {
-  if (value.trim().startsWith("eslint-disable")) {
-    return [];
-  }
-  const lower = value.toLowerCase();
-  if (!lower.includes(pattern)) {
-    return [];
-  }
-  const originals = value.split(/\r\n?|\n/);
-  const out = [];
-  lower.split(/\r\n?|\n/).forEach((line, lineIdx) => {
-    let from = 0;
-    while (from < line.length) {
-      const index = line.indexOf(pattern, from);
-      if (index < 0) {
-        break;
-      }
-      const end = index + pattern.length;
-      const letterAround =
-        (index > 0 && SONAR_LETTER.test(line.charAt(index - 1))) ||
-        (end <= line.length - 1 && SONAR_LETTER.test(line.charAt(end)));
-      let ignored = null;
-      if (!letterAround && pattern === "todo") {
-        const original = originals[lineIdx];
-        const matched = original.slice(index, end);
-        const prefix = original.slice(0, index);
-        const sentenceStart =
-          SONAR_COMMENT_START.test(prefix) || SONAR_SENTENCE_START.test(prefix);
-        if (SONAR_KEY.test(original.slice(end))) {
-          ignored = "key";
-        } else if (
-          (matched === "Todo" && sentenceStart) ||
-          (matched === "todo" && !sentenceStart)
-        ) {
-          ignored = "prose";
-        }
-      }
-      if (!letterAround && !ignored) {
-        out.push({ index, lineIdx });
-        break;
-      }
-      from = end;
-    }
-  });
-  return out;
-};
-// Why sonarjs/todo-tag passes over each "todo" on a line (for the miss table).
-const sonarTodoSkips = (value) => {
-  const directive = value.trim().startsWith("eslint-disable");
-  const lower = value.toLowerCase();
-  const originals = value.split(/\r\n?|\n/);
-  const out = [];
-  lower.split(/\r\n?|\n/).forEach((line, lineIdx) => {
-    let from = 0;
-    while (from < line.length) {
-      const index = line.indexOf("todo", from);
-      if (index < 0) {
-        break;
-      }
-      const end = index + 4;
-      const original = originals[lineIdx];
-      const matched = original.slice(index, end);
-      const prefix = original.slice(0, index);
-      const sentenceStart =
-        SONAR_COMMENT_START.test(prefix) || SONAR_SENTENCE_START.test(prefix);
-      let reason = null;
-      if (directive) {
-        reason = "an eslint-disable directive";
-      } else if (
-        (index > 0 && SONAR_LETTER.test(line.charAt(index - 1))) ||
-        (end <= line.length - 1 && SONAR_LETTER.test(line.charAt(end)))
-      ) {
-        reason = "letter next to it";
-      } else if (SONAR_KEY.test(original.slice(end))) {
-        reason = "tracker key after it";
-      } else if (matched === "Todo" && sentenceStart) {
-        reason = "'Todo' opening a sentence";
-      } else if (matched === "todo" && !sentenceStart) {
-        reason = "lower-case 'todo' mid-sentence";
-      }
-      out.push({ index, lineIdx, matched, reason });
-      from = end;
-    }
-  });
-  return out;
-};
-
 // unicorn/expiring-todo-comments (eslint-plugin-unicorn 77.0.0) with Ultracite's options, which are
 // its defaults: allowWarningComments true (a TODO without conditions is never reported) and
 // checkDates false (an expired date is never reported). So it can only report a comment line that
@@ -888,26 +790,14 @@ const unicornCandidate = (value) =>
     .some((line) => /todo|fixme|xxx/i.test(line) && /\[[^}]+]/.test(line));
 
 // ── linters ────────────────────────────────────────────────────────────
-// Oxlint as `ultracite init` writes its root config. "default" is core + react, like the earlier
-// topics' calibration; js-plugins adds the sonarjs rules.
-const OXLINT_CONFIGS = {
-  default: ["core", "react"],
-  "js-plugins": ["core", "react", "js-plugins"],
-};
+// Oxlint as `ultracite init` writes its root config for core + react, like the earlier topics'
+// calibration.
+const OXLINT_CONFIGS = { default: ["core", "react"] };
 const oxlintConfig = (name, dir = OUT_DIR) =>
   dc.writeOxlintConfig(OXLINT_CONFIGS[name], dir);
 
-const FOCUS_OXLINT = [
-  "no-warning-comments",
-  "sonarjs/todo-tag",
-  "sonarjs/fixme-tag",
-];
-const FOCUS_ESLINT = [
-  "no-warning-comments",
-  "sonarjs/todo-tag",
-  "sonarjs/fixme-tag",
-  "unicorn/expiring-todo-comments",
-];
+const FOCUS_OXLINT = ["no-warning-comments"];
+const FOCUS_ESLINT = ["no-warning-comments", "unicorn/expiring-todo-comments"];
 // Other rules that read comments and can fire on the same comment.
 const RELATED = new Set([
   "no-inline-comments",
@@ -915,7 +805,6 @@ const RELATED = new Set([
   "multiline-comment-style",
   "line-comment-position",
   "spaced-comment",
-  "sonarjs/no-commented-code",
   "unicorn/no-abusive-eslint-disable",
   "eslint-comments/no-unlimited-disable",
   "typescript/ban-ts-comment",
@@ -1083,7 +972,6 @@ const runBiome = ({
 const toolVersions = () => ({
   ...dc.toolVersions(),
   "@typescript-eslint/typescript-estree (comment scanner)": tsEstreeVersion,
-  "eslint-plugin-sonarjs (ESLint)": dc.versionOf("eslint-plugin-sonarjs", CLI),
   git: execFileSync("git", ["--version"], { encoding: "utf8" }).trim(),
   gh: (() => {
     try {
@@ -1126,8 +1014,6 @@ module.exports = {
   ULTRACITE,
   analyseFile,
   nwcTerms,
-  sonarLines,
-  sonarTodoSkips,
   unicornCandidate,
   authorTokens,
   arg,

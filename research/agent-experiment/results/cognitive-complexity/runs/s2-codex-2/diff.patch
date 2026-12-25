@@ -1,32 +1,27 @@
 --- a/utils.ts
 +++ b/utils.ts
-@@ -77,6 +77,22 @@
+@@ -77,29 +77,29 @@
  declare function normalizeTheLocale(locale: string): string;
  // --- end stubs ---
  
-+function appendMatchingLocaleCodes(browserLocale: { locale: string }, locales: Locales, result: string[]): void {
-+	for (const loopLocale of locales) {
-+		if (typeof loopLocale === 'string') {
-+			if (normalizeTheLocale(loopLocale) === normalizeTheLocale(browserLocale.locale)) {
-+				result.push(loopLocale);
-+			}
-+		} else {
-+			for (const code of loopLocale.codes) {
-+				if (normalizeTheLocale(code) === normalizeTheLocale(browserLocale.locale)) {
-+					result.push(code);
-+				}
-+			}
-+		}
-+	}
++function getLocaleCodes(locale: Locales[number]): string[] {
++	return typeof locale === 'string' ? [locale] : locale.codes;
 +}
 +
  export function computePreferredLocaleList(request: Request, locales: Locales): string[] {
  	const acceptHeader = request.headers.get('Accept-Language');
- 	let result: string[] = [];
-@@ -88,19 +104,7 @@
- 			return getAllCodes(locales);
- 		} else if (browserLocaleList.length > 0) {
- 			for (const browserLocale of browserLocaleList) {
+-	let result: string[] = [];
+-	if (acceptHeader) {
+-		const browserLocaleList = sortAndFilterLocales(parseLocale(acceptHeader), locales);
++	if (!acceptHeader) {
++		return [];
++	}
+ 
+-		// SAFETY: bang operator is safe because checked by the previous condition
+-		if (browserLocaleList.length === 1 && browserLocaleList.at(0)!.locale === '*') {
+-			return getAllCodes(locales);
+-		} else if (browserLocaleList.length > 0) {
+-			for (const browserLocale of browserLocaleList) {
 -				for (const loopLocale of locales) {
 -					if (typeof loopLocale === 'string') {
 -						if (normalizeTheLocale(loopLocale) === normalizeTheLocale(browserLocale.locale)) {
@@ -39,8 +34,19 @@
 -							}
 -						}
 -					}
--				}
-+				appendMatchingLocaleCodes(browserLocale, locales, result);
++	const browserLocaleList = sortAndFilterLocales(parseLocale(acceptHeader), locales);
++
++	// SAFETY: bang operator is safe because checked by the previous condition
++	if (browserLocaleList.length === 1 && browserLocaleList.at(0)!.locale === '*') {
++		return getAllCodes(locales);
++	}
++
++	const result: string[] = [];
++	for (const browserLocale of browserLocaleList) {
++		for (const locale of locales) {
++			for (const code of getLocaleCodes(locale)) {
++				if (normalizeTheLocale(code) === normalizeTheLocale(browserLocale.locale)) {
++					result.push(code);
+ 				}
  			}
  		}
- 	}

@@ -9,7 +9,7 @@
     "201-500",
     "501+"
   ],
-  "note": "Every function (ESLint's :function: declarations, expressions and arrows, including methods, accessors, constructors, class-field arrows, callbacks and IIFEs) and every file, source and tests apart. `lines` is max-lines-per-function's count (physical lines from the method key or function start to its end); `linesCode` skips blank and comment-only lines; `sonarLines` is sonarjs/max-lines-per-function's lines of code (from the function node, blank and full-line-comment lines skipped); `biomeLines` is noExcessiveLinesPerFunction's count (body only; see length-lib.cjs). `statements`, `params` (ESLint's count: `this` unless typed void), `maxDepth` and `callbackDepth` are max-statements', max-params', max-depth's and max-nested-callbacks' counts. Every count was checked against the real rule's message for every function (`checks`). Distributions of lines skip IIFEs, which max-lines-per-function skips by default. Per-10,000 rates are per physical line of the files in the set.",
+  "note": "Every function (ESLint's :function: declarations, expressions and arrows, including methods, accessors, constructors, class-field arrows, callbacks and IIFEs) and every file, source and tests apart. `lines` is max-lines-per-function's count (physical lines from the method key or function start to its end); `linesCode` skips blank and comment-only lines; `biomeLines` is noExcessiveLinesPerFunction's count (body only; see length-lib.cjs). `statements`, `params` (ESLint's count: `this` unless typed void), `maxDepth` and `callbackDepth` are max-statements', max-params', max-depth's and max-nested-callbacks' counts. `biomeCognitive` is Biome's noExcessiveCognitiveComplexity score, which starts at 2: a function that scores 0 or 1 counts as 1. Every count was checked against the real rule's message for every function (`checks`). Distributions of lines skip IIFEs, which max-lines-per-function skips by default. Per-10,000 rates are per physical line of the files in the set.",
   "repos": {
     "zod": {
       "github": "colinhacks/zod",
@@ -19,6 +19,14 @@
         "callbacks": 590,
         "components": 0,
         "distributions": {
+          "biomeCognitive": {
+            "max": 225,
+            "mean": 3.61,
+            "median": 1,
+            "n": 2377,
+            "p90": 6,
+            "p99": 44
+          },
           "biomeLines": {
             "max": 315,
             "mean": 10.16,
@@ -34,14 +42,6 @@
             "n": 590,
             "p90": 2,
             "p99": 3
-          },
-          "cognitive": {
-            "max": 185,
-            "mean": 2.04,
-            "median": 0,
-            "n": 2377,
-            "p90": 4,
-            "p99": 27.2
           },
           "fileClasses": {
             "max": 39,
@@ -98,14 +98,6 @@
             "n": 2377,
             "p90": 3,
             "p99": 4
-          },
-          "sonarLines": {
-            "max": 336,
-            "mean": 12.93,
-            "median": 4,
-            "n": 2377,
-            "p90": 30,
-            "p99": 117
           },
           "statements": {
             "max": 190,
@@ -176,11 +168,6 @@
             "pct": 0.1,
             "per10k": 0.8
           },
-          "sonarLines>200": {
-            "n": 3,
-            "pct": 0.1,
-            "per10k": 0.8
-          },
           "biomeLines>50": {
             "n": 111,
             "pct": 4.7,
@@ -231,11 +218,6 @@
             "pct": 0.3,
             "per10k": 1.6
           },
-          "sonarNest>3": {
-            "n": 23,
-            "pct": 1,
-            "per10k": 6.1
-          },
           "callbackDepth>5": {
             "n": 0,
             "pct": 0,
@@ -261,25 +243,10 @@
             "pct": 6.4,
             "per10k": 2.1
           },
-          "fileSonarLines>1000": {
-            "n": 7,
-            "pct": 5.6,
-            "per10k": 1.8
-          },
           "fileClasses>1": {
             "n": 4,
             "pct": 3.2,
             "per10k": 1.1
-          },
-          "switchCases>30": {
-            "n": 1,
-            "pct": 0.8,
-            "per10k": 0.3
-          },
-          "unions>3 (sonar)": {
-            "n": 28,
-            "pct": 22.4,
-            "per10k": 7.4
           }
         },
         "signatures": 604,
@@ -305,6 +272,14 @@
         "callbacks": 5055,
         "components": 0,
         "distributions": {
+          "biomeCognitive": {
+            "max": 33,
+            "mean": 1.16,
+            "median": 1,
+            "n": 5886,
+            "p90": 1,
+            "p99": 4
+          },
           "biomeLines": {
             "max": 792,
             "mean": 6.04,
@@ -320,14 +295,6 @@
             "n": 5055,
             "p90": 2,
             "p99": 3
-          },
-          "cognitive": {
-            "max": 30,
-            "mean": 0.19,
-            "median": 0,
-            "n": 5886,
-            "p90": 1,
-            "p99": 4
           },
           "fileClasses": {
             "max": 5,
@@ -384,14 +351,6 @@
             "n": 5886,
             "p90": 1,
             "p99": 2
-          },
-          "sonarLines": {
-            "max": 2145,
-            "mean": 8.57,
-            "median": 3,
-            "n": 5886,
-            "p90": 19,
-            "p99": 66
           },
           "statements": {
             "max": 118,
@@ -460,11 +419,6 @@
             "pct": 0.2,
             "per10k": 1.8
           },
-          "sonarLines>200": {
-            "n": 9,
-            "pct": 0.2,
-            "per10k": 1.8
-          },
           "biomeLines>50": {
             "n": 63,
             "pct": 1.1,
@@ -515,11 +469,6 @@
             "pct": 0,
             "per10k": 0
           },
-          "sonarNest>3": {
-            "n": 2,
-            "pct": 0,
-            "per10k": 0.4
-          },
           "callbackDepth>5": {
             "n": 0,
             "pct": 0,
@@ -545,22 +494,7 @@
             "pct": 4,
             "per10k": 1.6
           },
-          "fileSonarLines>1000": {
-            "n": 4,
-            "pct": 2,
-            "per10k": 0.8
-          },
           "fileClasses>1": {
-            "n": 4,
-            "pct": 2,
-            "per10k": 0.8
-          },
-          "switchCases>30": {
-            "n": 3,
-            "pct": 1.5,
-            "per10k": 0.6
-          },
-          "unions>3 (sonar)": {
             "n": 4,
             "pct": 2,
             "per10k": 0.8
@@ -593,6 +527,14 @@
         "callbacks": 287,
         "components": 0,
         "distributions": {
+          "biomeCognitive": {
+            "max": 154,
+            "mean": 4.34,
+            "median": 1,
+            "n": 1180,
+            "p90": 9,
+            "p99": 44.2
+          },
           "biomeLines": {
             "max": 163,
             "mean": 9.89,
@@ -608,14 +550,6 @@
             "n": 287,
             "p90": 2,
             "p99": 3
-          },
-          "cognitive": {
-            "max": 228,
-            "mean": 3.03,
-            "median": 0,
-            "n": 1180,
-            "p90": 7,
-            "p99": 39.4
           },
           "fileClasses": {
             "max": 15,
@@ -672,14 +606,6 @@
             "n": 1180,
             "p90": 2.1,
             "p99": 4
-          },
-          "sonarLines": {
-            "max": 190,
-            "mean": 13.47,
-            "median": 6,
-            "n": 1180,
-            "p90": 33.1,
-            "p99": 106.2
           },
           "statements": {
             "max": 104,
@@ -750,11 +676,6 @@
             "pct": 0,
             "per10k": 0
           },
-          "sonarLines>200": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
-          },
           "biomeLines>50": {
             "n": 45,
             "pct": 3.8,
@@ -805,11 +726,6 @@
             "pct": 1.2,
             "per10k": 5.5
           },
-          "sonarNest>3": {
-            "n": 42,
-            "pct": 3.6,
-            "per10k": 16.4
-          },
           "callbackDepth>5": {
             "n": 0,
             "pct": 0,
@@ -835,25 +751,10 @@
             "pct": 0.5,
             "per10k": 0.4
           },
-          "fileSonarLines>1000": {
-            "n": 1,
-            "pct": 0.5,
-            "per10k": 0.4
-          },
           "fileClasses>1": {
             "n": 4,
             "pct": 2.1,
             "per10k": 1.6
-          },
-          "switchCases>30": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
-          },
-          "unions>3 (sonar)": {
-            "n": 47,
-            "pct": 25.1,
-            "per10k": 18.4
           }
         },
         "signatures": 453,
@@ -879,6 +780,14 @@
         "callbacks": 6150,
         "components": 388,
         "distributions": {
+          "biomeCognitive": {
+            "max": 52,
+            "mean": 1.2,
+            "median": 1,
+            "n": 7580,
+            "p90": 1,
+            "p99": 6
+          },
           "biomeLines": {
             "max": 2623,
             "mean": 13.05,
@@ -894,14 +803,6 @@
             "n": 6150,
             "p90": 4,
             "p99": 5
-          },
-          "cognitive": {
-            "max": 18,
-            "mean": 0.09,
-            "median": 0,
-            "n": 7580,
-            "p90": 0,
-            "p99": 2
           },
           "fileClasses": {
             "max": 2,
@@ -958,14 +859,6 @@
             "n": 7580,
             "p90": 1,
             "p99": 2
-          },
-          "sonarLines": {
-            "max": 3297,
-            "mean": 16.71,
-            "median": 6,
-            "n": 7580,
-            "p90": 28,
-            "p99": 226.2
           },
           "statements": {
             "max": 67,
@@ -1032,11 +925,6 @@
             "pct": 1.2,
             "per10k": 16
           },
-          "sonarLines>200": {
-            "n": 89,
-            "pct": 1.2,
-            "per10k": 16
-          },
           "biomeLines>50": {
             "n": 290,
             "pct": 3.8,
@@ -1087,11 +975,6 @@
             "pct": 0,
             "per10k": 0
           },
-          "sonarNest>3": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
-          },
           "callbackDepth>5": {
             "n": 2,
             "pct": 0,
@@ -1117,25 +1000,10 @@
             "pct": 11.3,
             "per10k": 2.5
           },
-          "fileSonarLines>1000": {
-            "n": 12,
-            "pct": 9.7,
-            "per10k": 2.2
-          },
           "fileClasses>1": {
             "n": 2,
             "pct": 1.6,
             "per10k": 0.4
-          },
-          "switchCases>30": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
-          },
-          "unions>3 (sonar)": {
-            "n": 9,
-            "pct": 7.3,
-            "per10k": 1.6
           }
         },
         "signatures": 115,
@@ -1165,6 +1033,14 @@
         "callbacks": 327,
         "components": 4,
         "distributions": {
+          "biomeCognitive": {
+            "max": 85,
+            "mean": 2.76,
+            "median": 1,
+            "n": 1245,
+            "p90": 6,
+            "p99": 23
+          },
           "biomeLines": {
             "max": 572,
             "mean": 15.86,
@@ -1180,14 +1056,6 @@
             "n": 327,
             "p90": 2,
             "p99": 3
-          },
-          "cognitive": {
-            "max": 33,
-            "mean": 1.23,
-            "median": 0,
-            "n": 1245,
-            "p90": 3,
-            "p99": 14.6
           },
           "fileClasses": {
             "max": 2,
@@ -1244,14 +1112,6 @@
             "n": 1245,
             "p90": 2,
             "p99": 3
-          },
-          "sonarLines": {
-            "max": 576,
-            "mean": 19.65,
-            "median": 8,
-            "n": 1245,
-            "p90": 44,
-            "p99": 159.8
           },
           "statements": {
             "max": 69,
@@ -1321,11 +1181,6 @@
             "pct": 0.7,
             "per10k": 3.5
           },
-          "sonarLines>200": {
-            "n": 9,
-            "pct": 0.7,
-            "per10k": 3.5
-          },
           "biomeLines>50": {
             "n": 82,
             "pct": 6.6,
@@ -1376,11 +1231,6 @@
             "pct": 0.3,
             "per10k": 1.5
           },
-          "sonarNest>3": {
-            "n": 15,
-            "pct": 1.2,
-            "per10k": 5.8
-          },
           "callbackDepth>5": {
             "n": 0,
             "pct": 0,
@@ -1406,25 +1256,10 @@
             "pct": 0.6,
             "per10k": 0.4
           },
-          "fileSonarLines>1000": {
-            "n": 1,
-            "pct": 0.6,
-            "per10k": 0.4
-          },
           "fileClasses>1": {
             "n": 3,
             "pct": 1.7,
             "per10k": 1.2
-          },
-          "switchCases>30": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
-          },
-          "unions>3 (sonar)": {
-            "n": 6,
-            "pct": 3.4,
-            "per10k": 2.3
           }
         },
         "signatures": 349,
@@ -1450,6 +1285,14 @@
         "callbacks": 1968,
         "components": 211,
         "distributions": {
+          "biomeCognitive": {
+            "max": 114,
+            "mean": 2.56,
+            "median": 1,
+            "n": 3668,
+            "p90": 4,
+            "p99": 36
+          },
           "biomeLines": {
             "max": 850,
             "mean": 12.87,
@@ -1465,14 +1308,6 @@
             "n": 1968,
             "p90": 3,
             "p99": 4
-          },
-          "cognitive": {
-            "max": 72,
-            "mean": 1.24,
-            "median": 0,
-            "n": 3668,
-            "p90": 2,
-            "p99": 25
           },
           "fileClasses": {
             "max": 9,
@@ -1529,14 +1364,6 @@
             "n": 3668,
             "p90": 1,
             "p99": 3
-          },
-          "sonarLines": {
-            "max": 791,
-            "mean": 16.51,
-            "median": 6,
-            "n": 3668,
-            "p90": 39,
-            "p99": 150.3
           },
           "statements": {
             "max": 66,
@@ -1605,11 +1432,6 @@
             "pct": 0.7,
             "per10k": 4.5
           },
-          "sonarLines>200": {
-            "n": 26,
-            "pct": 0.7,
-            "per10k": 4.5
-          },
           "biomeLines>50": {
             "n": 193,
             "pct": 5.3,
@@ -1660,11 +1482,6 @@
             "pct": 0.6,
             "per10k": 3.8
           },
-          "sonarNest>3": {
-            "n": 66,
-            "pct": 1.8,
-            "per10k": 11.5
-          },
           "callbackDepth>5": {
             "n": 0,
             "pct": 0,
@@ -1690,25 +1507,10 @@
             "pct": 0.6,
             "per10k": 0.3
           },
-          "fileSonarLines>1000": {
-            "n": 1,
-            "pct": 0.3,
-            "per10k": 0.2
-          },
           "fileClasses>1": {
             "n": 13,
             "pct": 4.1,
             "per10k": 2.3
-          },
-          "switchCases>30": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
-          },
-          "unions>3 (sonar)": {
-            "n": 112,
-            "pct": 35.7,
-            "per10k": 19.6
           }
         },
         "signatures": 312,
@@ -1739,6 +1541,14 @@
         "callbacks": 602,
         "components": 0,
         "distributions": {
+          "biomeCognitive": {
+            "max": 216,
+            "mean": 4.57,
+            "median": 1,
+            "n": 2336,
+            "p90": 10,
+            "p99": 52.3
+          },
           "biomeLines": {
             "max": 756,
             "mean": 16.65,
@@ -1754,14 +1564,6 @@
             "n": 602,
             "p90": 2,
             "p99": 3
-          },
-          "cognitive": {
-            "max": 192,
-            "mean": 2.96,
-            "median": 0,
-            "n": 2336,
-            "p90": 7,
-            "p99": 38
           },
           "fileClasses": {
             "max": 3,
@@ -1818,14 +1620,6 @@
             "n": 2336,
             "p90": 3,
             "p99": 5.7
-          },
-          "sonarLines": {
-            "max": 681,
-            "mean": 19.47,
-            "median": 8,
-            "n": 2336,
-            "p90": 44,
-            "p99": 199.4
           },
           "statements": {
             "max": 184,
@@ -1897,11 +1691,6 @@
             "pct": 1,
             "per10k": 5.2
           },
-          "sonarLines>200": {
-            "n": 24,
-            "pct": 1,
-            "per10k": 5.2
-          },
           "biomeLines>50": {
             "n": 166,
             "pct": 7.1,
@@ -1952,11 +1741,6 @@
             "pct": 1.2,
             "per10k": 6.1
           },
-          "sonarNest>3": {
-            "n": 111,
-            "pct": 4.8,
-            "per10k": 24.2
-          },
           "callbackDepth>5": {
             "n": 0,
             "pct": 0,
@@ -1982,25 +1766,10 @@
             "pct": 8.1,
             "per10k": 2.2
           },
-          "fileSonarLines>1000": {
-            "n": 7,
-            "pct": 5.6,
-            "per10k": 1.5
-          },
           "fileClasses>1": {
             "n": 9,
             "pct": 7.3,
             "per10k": 2
-          },
-          "switchCases>30": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
-          },
-          "unions>3 (sonar)": {
-            "n": 22,
-            "pct": 17.7,
-            "per10k": 4.8
           }
         },
         "signatures": 337,
@@ -2025,6 +1794,14 @@
         "callbacks": 1231,
         "components": 0,
         "distributions": {
+          "biomeCognitive": {
+            "max": 28,
+            "mean": 1.28,
+            "median": 1,
+            "n": 1600,
+            "p90": 1,
+            "p99": 6
+          },
           "biomeLines": {
             "max": 729,
             "mean": 14,
@@ -2040,14 +1817,6 @@
             "n": 1231,
             "p90": 3,
             "p99": 4
-          },
-          "cognitive": {
-            "max": 11,
-            "mean": 0.18,
-            "median": 0,
-            "n": 1600,
-            "p90": 1,
-            "p99": 3
           },
           "fileClasses": {
             "max": 2,
@@ -2104,14 +1873,6 @@
             "n": 1600,
             "p90": 1,
             "p99": 2
-          },
-          "sonarLines": {
-            "max": 939,
-            "mean": 19.42,
-            "median": 9,
-            "n": 1600,
-            "p90": 37,
-            "p99": 204
           },
           "statements": {
             "max": 34,
@@ -2174,11 +1935,6 @@
             "pct": 1.1,
             "per10k": 8.7
           },
-          "sonarLines>200": {
-            "n": 17,
-            "pct": 1.1,
-            "per10k": 8.7
-          },
           "biomeLines>50": {
             "n": 84,
             "pct": 5.3,
@@ -2229,11 +1985,6 @@
             "pct": 0,
             "per10k": 0
           },
-          "sonarNest>3": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
-          },
           "callbackDepth>5": {
             "n": 0,
             "pct": 0,
@@ -2259,25 +2010,10 @@
             "pct": 4.5,
             "per10k": 2
           },
-          "fileSonarLines>1000": {
-            "n": 4,
-            "pct": 4.5,
-            "per10k": 2
-          },
           "fileClasses>1": {
             "n": 1,
             "pct": 1.1,
             "per10k": 0.5
-          },
-          "switchCases>30": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
-          },
-          "unions>3 (sonar)": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
           }
         },
         "signatures": 15,
@@ -2306,6 +2042,14 @@
         "callbacks": 928,
         "components": 0,
         "distributions": {
+          "biomeCognitive": {
+            "max": 255,
+            "mean": 3.58,
+            "median": 1,
+            "n": 4014,
+            "p90": 8,
+            "p99": 36.9
+          },
           "biomeLines": {
             "max": 409,
             "mean": 11.96,
@@ -2321,14 +2065,6 @@
             "n": 928,
             "p90": 1,
             "p99": 2
-          },
-          "cognitive": {
-            "max": 323,
-            "mean": 2.37,
-            "median": 0,
-            "n": 4014,
-            "p90": 6,
-            "p99": 28
           },
           "fileClasses": {
             "max": 7,
@@ -2385,14 +2121,6 @@
             "n": 4014,
             "p90": 2,
             "p99": 5
-          },
-          "sonarLines": {
-            "max": 365,
-            "mean": 15.14,
-            "median": 6,
-            "n": 4014,
-            "p90": 35,
-            "p99": 138
           },
           "statements": {
             "max": 136,
@@ -2465,11 +2193,6 @@
             "pct": 0.5,
             "per10k": 2.5
           },
-          "sonarLines>200": {
-            "n": 21,
-            "pct": 0.5,
-            "per10k": 2.5
-          },
           "biomeLines>50": {
             "n": 204,
             "pct": 5.1,
@@ -2520,11 +2243,6 @@
             "pct": 0.7,
             "per10k": 3.4
           },
-          "sonarNest>3": {
-            "n": 104,
-            "pct": 2.6,
-            "per10k": 12.5
-          },
           "callbackDepth>5": {
             "n": 0,
             "pct": 0,
@@ -2550,25 +2268,10 @@
             "pct": 0.8,
             "per10k": 0.6
           },
-          "fileSonarLines>1000": {
-            "n": 1,
-            "pct": 0.2,
-            "per10k": 0.1
-          },
           "fileClasses>1": {
             "n": 14,
             "pct": 2.2,
             "per10k": 1.7
-          },
-          "switchCases>30": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
-          },
-          "unions>3 (sonar)": {
-            "n": 29,
-            "pct": 4.6,
-            "per10k": 3.5
           }
         },
         "signatures": 481,
@@ -2593,6 +2296,14 @@
         "callbacks": 8238,
         "components": 0,
         "distributions": {
+          "biomeCognitive": {
+            "max": 24,
+            "mean": 1.15,
+            "median": 1,
+            "n": 10171,
+            "p90": 1,
+            "p99": 5
+          },
           "biomeLines": {
             "max": 1597,
             "mean": 14.84,
@@ -2608,14 +2319,6 @@
             "n": 8238,
             "p90": 3,
             "p99": 5
-          },
-          "cognitive": {
-            "max": 14,
-            "mean": 0.1,
-            "median": 0,
-            "n": 10171,
-            "p90": 0,
-            "p99": 2
           },
           "fileClasses": {
             "max": 12,
@@ -2672,14 +2375,6 @@
             "n": 10171,
             "p90": 1,
             "p99": 3
-          },
-          "sonarLines": {
-            "max": 2082,
-            "mean": 17.47,
-            "median": 7,
-            "n": 10171,
-            "p90": 36,
-            "p99": 174.3
           },
           "statements": {
             "max": 35,
@@ -2747,11 +2442,6 @@
             "pct": 0.8,
             "per10k": 8.6
           },
-          "sonarLines>200": {
-            "n": 81,
-            "pct": 0.8,
-            "per10k": 8.6
-          },
           "biomeLines>50": {
             "n": 599,
             "pct": 5.9,
@@ -2802,11 +2492,6 @@
             "pct": 0,
             "per10k": 0
           },
-          "sonarNest>3": {
-            "n": 4,
-            "pct": 0,
-            "per10k": 0.4
-          },
           "callbackDepth>5": {
             "n": 19,
             "pct": 0.2,
@@ -2832,25 +2517,10 @@
             "pct": 1.1,
             "per10k": 0.6
           },
-          "fileSonarLines>1000": {
-            "n": 5,
-            "pct": 0.9,
-            "per10k": 0.5
-          },
           "fileClasses>1": {
             "n": 3,
             "pct": 0.5,
             "per10k": 0.3
-          },
-          "switchCases>30": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
-          },
-          "unions>3 (sonar)": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
           }
         },
         "signatures": 107,
@@ -2879,6 +2549,14 @@
         "callbacks": 1841,
         "components": 279,
         "distributions": {
+          "biomeCognitive": {
+            "max": 226,
+            "mean": 3.82,
+            "median": 1,
+            "n": 5408,
+            "p90": 8,
+            "p99": 42.9
+          },
           "biomeLines": {
             "max": 886,
             "mean": 16.74,
@@ -2894,14 +2572,6 @@
             "n": 1841,
             "p90": 2,
             "p99": 3
-          },
-          "cognitive": {
-            "max": 167,
-            "mean": 2.56,
-            "median": 0,
-            "n": 5408,
-            "p90": 6,
-            "p99": 36.9
           },
           "fileClasses": {
             "max": 7,
@@ -2958,14 +2628,6 @@
             "n": 5408,
             "p90": 3,
             "p99": 6
-          },
-          "sonarLines": {
-            "max": 830,
-            "mean": 20.49,
-            "median": 8,
-            "n": 5408,
-            "p90": 46,
-            "p99": 217
           },
           "statements": {
             "max": 301,
@@ -3035,11 +2697,6 @@
             "pct": 1.2,
             "per10k": 4.9
           },
-          "sonarLines>200": {
-            "n": 51,
-            "pct": 0.9,
-            "per10k": 4
-          },
           "biomeLines>50": {
             "n": 393,
             "pct": 7.3,
@@ -3090,11 +2747,6 @@
             "pct": 0.6,
             "per10k": 2.3
           },
-          "sonarNest>3": {
-            "n": 131,
-            "pct": 2.4,
-            "per10k": 10.2
-          },
           "callbackDepth>5": {
             "n": 0,
             "pct": 0,
@@ -3120,25 +2772,10 @@
             "pct": 5.2,
             "per10k": 1.8
           },
-          "fileSonarLines>1000": {
-            "n": 18,
-            "pct": 4.1,
-            "per10k": 1.4
-          },
           "fileClasses>1": {
             "n": 8,
             "pct": 1.8,
             "per10k": 0.6
-          },
-          "switchCases>30": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
-          },
-          "unions>3 (sonar)": {
-            "n": 32,
-            "pct": 7.2,
-            "per10k": 2.5
           }
         },
         "signatures": 547,
@@ -3165,6 +2802,14 @@
         "callbacks": 3155,
         "components": 6,
         "distributions": {
+          "biomeCognitive": {
+            "max": 43,
+            "mean": 1.11,
+            "median": 1,
+            "n": 3653,
+            "p90": 1,
+            "p99": 4
+          },
           "biomeLines": {
             "max": 4585,
             "mean": 25.83,
@@ -3180,14 +2825,6 @@
             "n": 3155,
             "p90": 4,
             "p99": 5
-          },
-          "cognitive": {
-            "max": 12,
-            "mean": 0.09,
-            "median": 0,
-            "n": 3653,
-            "p90": 0,
-            "p99": 2
           },
           "fileClasses": {
             "max": 4,
@@ -3244,14 +2881,6 @@
             "n": 3653,
             "p90": 1,
             "p99": 2
-          },
-          "sonarLines": {
-            "max": 4446,
-            "mean": 26.98,
-            "median": 9,
-            "n": 3653,
-            "p90": 43,
-            "p99": 297
           },
           "statements": {
             "max": 91,
@@ -3320,11 +2949,6 @@
             "pct": 1.5,
             "per10k": 11.3
           },
-          "sonarLines>200": {
-            "n": 56,
-            "pct": 1.5,
-            "per10k": 11.3
-          },
           "biomeLines>50": {
             "n": 291,
             "pct": 8,
@@ -3375,11 +2999,6 @@
             "pct": 0,
             "per10k": 0
           },
-          "sonarNest>3": {
-            "n": 1,
-            "pct": 0,
-            "per10k": 0.2
-          },
           "callbackDepth>5": {
             "n": 0,
             "pct": 0,
@@ -3405,25 +3024,10 @@
             "pct": 12.1,
             "per10k": 2.6
           },
-          "fileSonarLines>1000": {
-            "n": 11,
-            "pct": 10.3,
-            "per10k": 2.2
-          },
           "fileClasses>1": {
             "n": 4,
             "pct": 3.7,
             "per10k": 0.8
-          },
-          "switchCases>30": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
-          },
-          "unions>3 (sonar)": {
-            "n": 2,
-            "pct": 1.9,
-            "per10k": 0.4
           }
         },
         "signatures": 19,
@@ -3453,6 +3057,14 @@
         "callbacks": 2946,
         "components": 242,
         "distributions": {
+          "biomeCognitive": {
+            "max": 255,
+            "mean": 4.72,
+            "median": 1,
+            "n": 10136,
+            "p90": 10,
+            "p99": 48
+          },
           "biomeLines": {
             "max": 3344,
             "mean": 22.05,
@@ -3468,14 +3080,6 @@
             "n": 2946,
             "p90": 2,
             "p99": 4
-          },
-          "cognitive": {
-            "max": 989,
-            "mean": 3.4,
-            "median": 0,
-            "n": 10136,
-            "p90": 7,
-            "p99": 39
           },
           "fileClasses": {
             "max": 5,
@@ -3532,14 +3136,6 @@
             "n": 10136,
             "p90": 3,
             "p99": 7
-          },
-          "sonarLines": {
-            "max": 3109,
-            "mean": 24.2,
-            "median": 8,
-            "n": 10136,
-            "p90": 48,
-            "p99": 236.6
           },
           "statements": {
             "max": 434,
@@ -3612,11 +3208,6 @@
             "pct": 1.4,
             "per10k": 5.1
           },
-          "sonarLines>200": {
-            "n": 132,
-            "pct": 1.3,
-            "per10k": 4.8
-          },
           "biomeLines>50": {
             "n": 854,
             "pct": 8.4,
@@ -3667,11 +3258,6 @@
             "pct": 0.8,
             "per10k": 2.8
           },
-          "sonarNest>3": {
-            "n": 388,
-            "pct": 3.8,
-            "per10k": 14.1
-          },
           "callbackDepth>5": {
             "n": 0,
             "pct": 0,
@@ -3697,25 +3283,10 @@
             "pct": 3.5,
             "per10k": 1.8
           },
-          "fileSonarLines>1000": {
-            "n": 33,
-            "pct": 2.3,
-            "per10k": 1.2
-          },
           "fileClasses>1": {
             "n": 38,
             "pct": 2.7,
             "per10k": 1.4
-          },
-          "switchCases>30": {
-            "n": 1,
-            "pct": 0.1,
-            "per10k": 0
-          },
-          "unions>3 (sonar)": {
-            "n": 141,
-            "pct": 10,
-            "per10k": 5.1
           }
         },
         "signatures": 1341,
@@ -3743,6 +3314,14 @@
         "callbacks": 3080,
         "components": 0,
         "distributions": {
+          "biomeCognitive": {
+            "max": 17,
+            "mean": 1.15,
+            "median": 1,
+            "n": 3523,
+            "p90": 1,
+            "p99": 5
+          },
           "biomeLines": {
             "max": 2168,
             "mean": 19.59,
@@ -3758,14 +3337,6 @@
             "n": 3080,
             "p90": 4,
             "p99": 6
-          },
-          "cognitive": {
-            "max": 11,
-            "mean": 0.08,
-            "median": 0,
-            "n": 3523,
-            "p90": 0,
-            "p99": 2
           },
           "fileClasses": {
             "max": 2,
@@ -3822,14 +3393,6 @@
             "n": 3523,
             "p90": 1,
             "p99": 2
-          },
-          "sonarLines": {
-            "max": 1552,
-            "mean": 22.02,
-            "median": 9,
-            "n": 3523,
-            "p90": 42,
-            "p99": 264.8
           },
           "statements": {
             "max": 53,
@@ -3897,11 +3460,6 @@
             "pct": 1.4,
             "per10k": 13
           },
-          "sonarLines>200": {
-            "n": 49,
-            "pct": 1.4,
-            "per10k": 13
-          },
           "biomeLines>50": {
             "n": 241,
             "pct": 6.8,
@@ -3952,11 +3510,6 @@
             "pct": 0,
             "per10k": 0
           },
-          "sonarNest>3": {
-            "n": 1,
-            "pct": 0,
-            "per10k": 0.3
-          },
           "callbackDepth>5": {
             "n": 34,
             "pct": 1,
@@ -3982,25 +3535,10 @@
             "pct": 5.2,
             "per10k": 2.1
           },
-          "fileSonarLines>1000": {
-            "n": 5,
-            "pct": 3.2,
-            "per10k": 1.3
-          },
           "fileClasses>1": {
             "n": 1,
             "pct": 0.6,
             "per10k": 0.3
-          },
-          "switchCases>30": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
-          },
-          "unions>3 (sonar)": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
           }
         },
         "signatures": 48,
@@ -4029,6 +3567,14 @@
         "callbacks": 431,
         "components": 0,
         "distributions": {
+          "biomeCognitive": {
+            "max": 125,
+            "mean": 3.23,
+            "median": 1,
+            "n": 4208,
+            "p90": 7,
+            "p99": 36
+          },
           "biomeLines": {
             "max": 302,
             "mean": 8.33,
@@ -4044,14 +3590,6 @@
             "n": 431,
             "p90": 1,
             "p99": 2
-          },
-          "cognitive": {
-            "max": 140,
-            "mean": 2.5,
-            "median": 0,
-            "n": 4208,
-            "p90": 6,
-            "p99": 37.9
           },
           "fileClasses": {
             "max": 56,
@@ -4108,14 +3646,6 @@
             "n": 4208,
             "p90": 3,
             "p99": 7
-          },
-          "sonarLines": {
-            "max": 309,
-            "mean": 10.55,
-            "median": 6,
-            "n": 4208,
-            "p90": 22,
-            "p99": 78
           },
           "statements": {
             "max": 199,
@@ -4183,11 +3713,6 @@
             "pct": 0,
             "per10k": 0.3
           },
-          "sonarLines>200": {
-            "n": 2,
-            "pct": 0,
-            "per10k": 0.3
-          },
           "biomeLines>50": {
             "n": 117,
             "pct": 2.8,
@@ -4238,11 +3763,6 @@
             "pct": 0.8,
             "per10k": 4.7
           },
-          "sonarNest>3": {
-            "n": 97,
-            "pct": 2.3,
-            "per10k": 13.5
-          },
           "callbackDepth>5": {
             "n": 0,
             "pct": 0,
@@ -4268,25 +3788,10 @@
             "pct": 4.9,
             "per10k": 1.5
           },
-          "fileSonarLines>1000": {
-            "n": 6,
-            "pct": 2.7,
-            "per10k": 0.8
-          },
           "fileClasses>1": {
             "n": 93,
             "pct": 41.2,
             "per10k": 13
-          },
-          "switchCases>30": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
-          },
-          "unions>3 (sonar)": {
-            "n": 32,
-            "pct": 14.2,
-            "per10k": 4.5
           }
         },
         "signatures": 842,
@@ -4317,6 +3822,14 @@
         "callbacks": 101,
         "components": 436,
         "distributions": {
+          "biomeCognitive": {
+            "max": 22,
+            "mean": 1.27,
+            "median": 1,
+            "n": 588,
+            "p90": 1,
+            "p99": 5.1
+          },
           "biomeLines": {
             "max": 138,
             "mean": 8.74,
@@ -4332,14 +3845,6 @@
             "n": 101,
             "p90": 2,
             "p99": 2
-          },
-          "cognitive": {
-            "max": 13,
-            "mean": 0.27,
-            "median": 0,
-            "n": 588,
-            "p90": 1,
-            "p99": 3.1
           },
           "fileClasses": {
             "max": 0,
@@ -4396,14 +3901,6 @@
             "n": 588,
             "p90": 1,
             "p99": 2
-          },
-          "sonarLines": {
-            "max": 276,
-            "mean": 20.77,
-            "median": 14.5,
-            "n": 588,
-            "p90": 42,
-            "p99": 103.4
           },
           "statements": {
             "max": 12,
@@ -4463,11 +3960,6 @@
             "pct": 0.2,
             "per10k": 0.5
           },
-          "sonarLines>200": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
-          },
           "biomeLines>50": {
             "n": 7,
             "pct": 1.2,
@@ -4518,11 +4010,6 @@
             "pct": 0,
             "per10k": 0
           },
-          "sonarNest>3": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
-          },
           "callbackDepth>5": {
             "n": 0,
             "pct": 0,
@@ -4548,25 +4035,10 @@
             "pct": 0,
             "per10k": 0
           },
-          "fileSonarLines>1000": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
-          },
           "fileClasses>1": {
             "n": 0,
             "pct": 0,
             "per10k": 0
-          },
-          "switchCases>30": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
-          },
-          "unions>3 (sonar)": {
-            "n": 2,
-            "pct": 1.2,
-            "per10k": 1.1
           }
         },
         "signatures": 8,
@@ -4596,6 +4068,14 @@
         "callbacks": 882,
         "components": 295,
         "distributions": {
+          "biomeCognitive": {
+            "max": 44,
+            "mean": 2.48,
+            "median": 1,
+            "n": 1493,
+            "p90": 5,
+            "p99": 18
+          },
           "biomeLines": {
             "max": 254,
             "mean": 10.94,
@@ -4611,14 +4091,6 @@
             "n": 882,
             "p90": 3,
             "p99": 3
-          },
-          "cognitive": {
-            "max": 33,
-            "mean": 1.15,
-            "median": 0,
-            "n": 1493,
-            "p90": 3,
-            "p99": 13
           },
           "fileClasses": {
             "max": 1,
@@ -4675,14 +4147,6 @@
             "n": 1493,
             "p90": 2,
             "p99": 3
-          },
-          "sonarLines": {
-            "max": 263,
-            "mean": 13.05,
-            "median": 5,
-            "n": 1493,
-            "p90": 30,
-            "p99": 124.6
           },
           "statements": {
             "max": 62,
@@ -4748,11 +4212,6 @@
             "pct": 0.3,
             "per10k": 2
           },
-          "sonarLines>200": {
-            "n": 1,
-            "pct": 0.1,
-            "per10k": 0.4
-          },
           "biomeLines>50": {
             "n": 73,
             "pct": 4.9,
@@ -4803,11 +4262,6 @@
             "pct": 0.1,
             "per10k": 0.4
           },
-          "sonarNest>3": {
-            "n": 9,
-            "pct": 0.6,
-            "per10k": 3.5
-          },
           "callbackDepth>5": {
             "n": 0,
             "pct": 0,
@@ -4833,25 +4287,10 @@
             "pct": 3.8,
             "per10k": 2.3
           },
-          "fileSonarLines>1000": {
-            "n": 3,
-            "pct": 1.9,
-            "per10k": 1.2
-          },
           "fileClasses>1": {
             "n": 0,
             "pct": 0,
             "per10k": 0
-          },
-          "switchCases>30": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
-          },
-          "unions>3 (sonar)": {
-            "n": 11,
-            "pct": 6.9,
-            "per10k": 4.3
           }
         },
         "signatures": 305,
@@ -4877,6 +4316,14 @@
         "callbacks": 2293,
         "components": 162,
         "distributions": {
+          "biomeCognitive": {
+            "max": 12,
+            "mean": 1.05,
+            "median": 1,
+            "n": 2776,
+            "p90": 1,
+            "p99": 3
+          },
           "biomeLines": {
             "max": 1328,
             "mean": 15.18,
@@ -4892,14 +4339,6 @@
             "n": 2293,
             "p90": 4,
             "p99": 5
-          },
-          "cognitive": {
-            "max": 6,
-            "mean": 0.03,
-            "median": 0,
-            "n": 2776,
-            "p90": 0,
-            "p99": 1
           },
           "fileClasses": {
             "max": 3,
@@ -4956,14 +4395,6 @@
             "n": 2776,
             "p90": 1,
             "p99": 2
-          },
-          "sonarLines": {
-            "max": 1367,
-            "mean": 20.23,
-            "median": 10,
-            "n": 2776,
-            "p90": 45,
-            "p99": 130
           },
           "statements": {
             "max": 34,
@@ -5031,11 +4462,6 @@
             "pct": 0.8,
             "per10k": 7.6
           },
-          "sonarLines>200": {
-            "n": 21,
-            "pct": 0.8,
-            "per10k": 7.6
-          },
           "biomeLines>50": {
             "n": 114,
             "pct": 4.1,
@@ -5086,11 +4512,6 @@
             "pct": 0,
             "per10k": 0
           },
-          "sonarNest>3": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
-          },
           "callbackDepth>5": {
             "n": 16,
             "pct": 0.6,
@@ -5116,25 +4537,10 @@
             "pct": 23.9,
             "per10k": 4
           },
-          "fileSonarLines>1000": {
-            "n": 8,
-            "pct": 17.4,
-            "per10k": 2.9
-          },
           "fileClasses>1": {
             "n": 1,
             "pct": 2.2,
             "per10k": 0.4
-          },
-          "switchCases>30": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
-          },
-          "unions>3 (sonar)": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
           }
         },
         "signatures": 15,
@@ -5162,6 +4568,14 @@
         "callbacks": 287,
         "components": 181,
         "distributions": {
+          "biomeCognitive": {
+            "max": 49,
+            "mean": 4.17,
+            "median": 1,
+            "n": 528,
+            "p90": 11,
+            "p99": 24.7
+          },
           "biomeLines": {
             "max": 221,
             "mean": 18.88,
@@ -5177,14 +4591,6 @@
             "n": 287,
             "p90": 2,
             "p99": 4
-          },
-          "cognitive": {
-            "max": 46,
-            "mean": 2.07,
-            "median": 0.5,
-            "n": 528,
-            "p90": 6.3,
-            "p99": 19.7
           },
           "fileClasses": {
             "max": 7,
@@ -5241,14 +4647,6 @@
             "n": 528,
             "p90": 2,
             "p99": 4
-          },
-          "sonarLines": {
-            "max": 254,
-            "mean": 23.47,
-            "median": 11,
-            "n": 528,
-            "p90": 62.3,
-            "p99": 184.2
           },
           "statements": {
             "max": 51,
@@ -5315,11 +4713,6 @@
             "pct": 0.8,
             "per10k": 1.8
           },
-          "sonarLines>200": {
-            "n": 1,
-            "pct": 0.2,
-            "per10k": 0.4
-          },
           "biomeLines>50": {
             "n": 54,
             "pct": 10.2,
@@ -5370,11 +4763,6 @@
             "pct": 0.4,
             "per10k": 0.9
           },
-          "sonarNest>3": {
-            "n": 6,
-            "pct": 1.1,
-            "per10k": 2.7
-          },
           "callbackDepth>5": {
             "n": 0,
             "pct": 0,
@@ -5400,25 +4788,10 @@
             "pct": 4.2,
             "per10k": 1.3
           },
-          "fileSonarLines>1000": {
-            "n": 2,
-            "pct": 2.8,
-            "per10k": 0.9
-          },
           "fileClasses>1": {
             "n": 3,
             "pct": 4.2,
             "per10k": 1.3
-          },
-          "switchCases>30": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
-          },
-          "unions>3 (sonar)": {
-            "n": 27,
-            "pct": 38,
-            "per10k": 12
           }
         },
         "signatures": 96,
@@ -5443,6 +4816,14 @@
         "callbacks": 2706,
         "components": 216,
         "distributions": {
+          "biomeCognitive": {
+            "max": 27,
+            "mean": 1.42,
+            "median": 1,
+            "n": 3803,
+            "p90": 3,
+            "p99": 9
+          },
           "biomeLines": {
             "max": 2749,
             "mean": 19.32,
@@ -5458,14 +4839,6 @@
             "n": 2706,
             "p90": 4,
             "p99": 5
-          },
-          "cognitive": {
-            "max": 14,
-            "mean": 0.21,
-            "median": 0,
-            "n": 3803,
-            "p90": 1,
-            "p99": 3
           },
           "fileClasses": {
             "max": 1,
@@ -5522,14 +4895,6 @@
             "n": 3803,
             "p90": 1,
             "p99": 2
-          },
-          "sonarLines": {
-            "max": 3113,
-            "mean": 23.54,
-            "median": 7,
-            "n": 3803,
-            "p90": 35,
-            "p99": 294.9
           },
           "statements": {
             "max": 90,
@@ -5594,11 +4959,6 @@
             "pct": 1.6,
             "per10k": 13.8
           },
-          "sonarLines>200": {
-            "n": 62,
-            "pct": 1.6,
-            "per10k": 13.8
-          },
           "biomeLines>50": {
             "n": 198,
             "pct": 5.2,
@@ -5649,11 +5009,6 @@
             "pct": 0,
             "per10k": 0
           },
-          "sonarNest>3": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
-          },
           "callbackDepth>5": {
             "n": 1,
             "pct": 0,
@@ -5679,25 +5034,10 @@
             "pct": 11.6,
             "per10k": 2.2
           },
-          "fileSonarLines>1000": {
-            "n": 9,
-            "pct": 10.5,
-            "per10k": 2
-          },
           "fileClasses>1": {
             "n": 0,
             "pct": 0,
             "per10k": 0
-          },
-          "switchCases>30": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
-          },
-          "unions>3 (sonar)": {
-            "n": 1,
-            "pct": 1.2,
-            "per10k": 0.2
           }
         },
         "signatures": 42,
@@ -5727,6 +5067,14 @@
         "callbacks": 7196,
         "components": 2628,
         "distributions": {
+          "biomeCognitive": {
+            "max": 102,
+            "mean": 2.69,
+            "median": 1,
+            "n": 19321,
+            "p90": 6,
+            "p99": 23
+          },
           "biomeLines": {
             "max": 651,
             "mean": 12.1,
@@ -5742,14 +5090,6 @@
             "n": 7196,
             "p90": 2,
             "p99": 3
-          },
-          "cognitive": {
-            "max": 91,
-            "mean": 1.22,
-            "median": 0,
-            "n": 19321,
-            "p90": 3,
-            "p99": 15
           },
           "fileClasses": {
             "max": 11,
@@ -5806,14 +5146,6 @@
             "n": 19321,
             "p90": 2,
             "p99": 3
-          },
-          "sonarLines": {
-            "max": 812,
-            "mean": 18.65,
-            "median": 5,
-            "n": 19321,
-            "p90": 42,
-            "p99": 238
           },
           "statements": {
             "max": 91,
@@ -5880,11 +5212,6 @@
             "pct": 1.5,
             "per10k": 7.5
           },
-          "sonarLines>200": {
-            "n": 25,
-            "pct": 0.1,
-            "per10k": 0.7
-          },
           "biomeLines>50": {
             "n": 1084,
             "pct": 5.6,
@@ -5935,11 +5262,6 @@
             "pct": 0,
             "per10k": 0.1
           },
-          "sonarNest>3": {
-            "n": 23,
-            "pct": 0.1,
-            "per10k": 0.6
-          },
           "callbackDepth>5": {
             "n": 0,
             "pct": 0,
@@ -5965,25 +5287,10 @@
             "pct": 0.4,
             "per10k": 0.3
           },
-          "fileSonarLines>1000": {
-            "n": 6,
-            "pct": 0.2,
-            "per10k": 0.2
-          },
           "fileClasses>1": {
             "n": 1,
             "pct": 0,
             "per10k": 0
-          },
-          "switchCases>30": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
-          },
-          "unions>3 (sonar)": {
-            "n": 81,
-            "pct": 2.9,
-            "per10k": 2.1
           }
         },
         "signatures": 1544,
@@ -6009,6 +5316,14 @@
         "callbacks": 7988,
         "components": 36,
         "distributions": {
+          "biomeCognitive": {
+            "max": 15,
+            "mean": 1.04,
+            "median": 1,
+            "n": 9558,
+            "p90": 1,
+            "p99": 3
+          },
           "biomeLines": {
             "max": 1292,
             "mean": 10.34,
@@ -6024,14 +5339,6 @@
             "n": 7988,
             "p90": 3,
             "p99": 4
-          },
-          "cognitive": {
-            "max": 10,
-            "mean": 0.03,
-            "median": 0,
-            "n": 9558,
-            "p90": 0,
-            "p99": 1
           },
           "fileClasses": {
             "max": 0,
@@ -6088,14 +5395,6 @@
             "n": 9558,
             "p90": 1,
             "p99": 2
-          },
-          "sonarLines": {
-            "max": 1309,
-            "mean": 12.62,
-            "median": 6,
-            "n": 9558,
-            "p90": 25,
-            "p99": 122.3
           },
           "statements": {
             "max": 58,
@@ -6159,11 +5458,6 @@
             "pct": 0.4,
             "per10k": 4.7
           },
-          "sonarLines>200": {
-            "n": 37,
-            "pct": 0.4,
-            "per10k": 4.7
-          },
           "biomeLines>50": {
             "n": 347,
             "pct": 3.6,
@@ -6214,11 +5508,6 @@
             "pct": 0,
             "per10k": 0
           },
-          "sonarNest>3": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
-          },
           "callbackDepth>5": {
             "n": 0,
             "pct": 0,
@@ -6244,25 +5533,10 @@
             "pct": 0.7,
             "per10k": 0.4
           },
-          "fileSonarLines>1000": {
-            "n": 2,
-            "pct": 0.4,
-            "per10k": 0.3
-          },
           "fileClasses>1": {
             "n": 0,
             "pct": 0,
             "per10k": 0
-          },
-          "switchCases>30": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
-          },
-          "unions>3 (sonar)": {
-            "n": 6,
-            "pct": 1.3,
-            "per10k": 0.8
           }
         },
         "signatures": 76,
@@ -6292,6 +5566,14 @@
         "callbacks": 300,
         "components": 0,
         "distributions": {
+          "biomeCognitive": {
+            "max": 64,
+            "mean": 2.64,
+            "median": 1,
+            "n": 902,
+            "p90": 6,
+            "p99": 17
+          },
           "biomeLines": {
             "max": 160,
             "mean": 9.36,
@@ -6307,14 +5589,6 @@
             "n": 300,
             "p90": 1,
             "p99": 2
-          },
-          "cognitive": {
-            "max": 56,
-            "mean": 1.74,
-            "median": 0,
-            "n": 902,
-            "p90": 5,
-            "p99": 14
           },
           "fileClasses": {
             "max": 1,
@@ -6371,14 +5645,6 @@
             "n": 902,
             "p90": 3,
             "p99": 4
-          },
-          "sonarLines": {
-            "max": 128,
-            "mean": 11.04,
-            "median": 6,
-            "n": 902,
-            "p90": 28.9,
-            "p99": 74.9
           },
           "statements": {
             "max": 46,
@@ -6438,11 +5704,6 @@
             "pct": 0,
             "per10k": 0
           },
-          "sonarLines>200": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
-          },
           "biomeLines>50": {
             "n": 17,
             "pct": 1.9,
@@ -6493,11 +5754,6 @@
             "pct": 0,
             "per10k": 0
           },
-          "sonarNest>3": {
-            "n": 4,
-            "pct": 0.4,
-            "per10k": 2.4
-          },
           "callbackDepth>5": {
             "n": 0,
             "pct": 0,
@@ -6523,25 +5779,10 @@
             "pct": 3.6,
             "per10k": 1.2
           },
-          "fileSonarLines>1000": {
-            "n": 1,
-            "pct": 1.8,
-            "per10k": 0.6
-          },
           "fileClasses>1": {
             "n": 0,
             "pct": 0,
             "per10k": 0
-          },
-          "switchCases>30": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
-          },
-          "unions>3 (sonar)": {
-            "n": 1,
-            "pct": 1.8,
-            "per10k": 0.6
           }
         },
         "signatures": 30,
@@ -6564,6 +5805,14 @@
         "callbacks": 5082,
         "components": 0,
         "distributions": {
+          "biomeCognitive": {
+            "max": 22,
+            "mean": 1.21,
+            "median": 1,
+            "n": 5289,
+            "p90": 1,
+            "p99": 5
+          },
           "biomeLines": {
             "max": 1713,
             "mean": 9.45,
@@ -6579,14 +5828,6 @@
             "n": 5082,
             "p90": 5,
             "p99": 5
-          },
-          "cognitive": {
-            "max": 9,
-            "mean": 0.08,
-            "median": 0,
-            "n": 5289,
-            "p90": 0,
-            "p99": 1
           },
           "fileClasses": {
             "max": 0,
@@ -6643,14 +5884,6 @@
             "n": 5289,
             "p90": 1,
             "p99": 3
-          },
-          "sonarLines": {
-            "max": 1743,
-            "mean": 11.05,
-            "median": 3,
-            "n": 5289,
-            "p90": 21,
-            "p99": 106.1
           },
           "statements": {
             "max": 40,
@@ -6710,11 +5943,6 @@
             "pct": 0.5,
             "per10k": 10.6
           },
-          "sonarLines>200": {
-            "n": 28,
-            "pct": 0.5,
-            "per10k": 10.6
-          },
           "biomeLines>50": {
             "n": 113,
             "pct": 2.1,
@@ -6765,11 +5993,6 @@
             "pct": 0,
             "per10k": 0
           },
-          "sonarNest>3": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
-          },
           "callbackDepth>5": {
             "n": 0,
             "pct": 0,
@@ -6795,25 +6018,10 @@
             "pct": 12,
             "per10k": 2.3
           },
-          "fileSonarLines>1000": {
-            "n": 6,
-            "pct": 12,
-            "per10k": 2.3
-          },
           "fileClasses>1": {
             "n": 0,
             "pct": 0,
             "per10k": 0
-          },
-          "switchCases>30": {
-            "n": 0,
-            "pct": 0,
-            "per10k": 0
-          },
-          "unions>3 (sonar)": {
-            "n": 1,
-            "pct": 2,
-            "per10k": 0.4
           }
         },
         "signatures": 5,
@@ -6877,8 +6085,6 @@
     "@eslint/js": "10.0.1",
     "@typescript-eslint/eslint-plugin": "8.72.0",
     "@typescript-eslint/typescript-estree": "8.72.0",
-    "eslint-plugin-sonarjs (ESLint)": "4.2.2",
-    "eslint-plugin-sonarjs (Oxlint JS plugin)": "4.2.2",
     "eslint-plugin-unicorn": "79.0.0",
     "eslint-plugin-unused-imports": "4.4.1",
     "eslint-plugin-import-x": "4.17.1",
@@ -6886,14 +6092,22 @@
     "typescript": "6.0.3",
     "@typescript-eslint/typescript-estree (inventory parser)": "8.72.0",
     "git": "git version 2.54.0 (Apple Git-157)",
-    "eslint-plugin-sonarjs (ESLint, packages/cli)": "4.2.2",
-    "oxfmt": "0.74.0"
+    "oxfmt": "0.74.0",
+    "@biomejs/biome (cognitive complexity)": "2.6.11, measured 2026-12-24"
   },
   "pooled": {
     "core:source": {
       "callbacks": 7952,
       "components": 525,
       "distributions": {
+        "biomeCognitive": {
+          "max": 255,
+          "mean": 4.02,
+          "median": 1,
+          "n": 30904,
+          "p90": 8,
+          "p99": 44
+        },
         "biomeLines": {
           "max": 3344,
           "mean": 15.95,
@@ -6909,14 +6123,6 @@
           "n": 7952,
           "p90": 2,
           "p99": 3
-        },
-        "cognitive": {
-          "max": 989,
-          "mean": 2.76,
-          "median": 0,
-          "n": 30904,
-          "p90": 6,
-          "p99": 35
         },
         "fileClasses": {
           "max": 56,
@@ -6973,14 +6179,6 @@
           "n": 30904,
           "p90": 3,
           "p99": 6
-        },
-        "sonarLines": {
-          "max": 3109,
-          "mean": 18.7,
-          "median": 7,
-          "n": 30904,
-          "p90": 41,
-          "p99": 180
         },
         "statements": {
           "max": 434,
@@ -7053,11 +6251,6 @@
           "pct": 0.8,
           "per10k": 3.8
         },
-        "sonarLines>200": {
-          "n": 242,
-          "pct": 0.8,
-          "per10k": 3.5
-        },
         "biomeLines>50": {
           "n": 1972,
           "pct": 6.4,
@@ -7108,11 +6301,6 @@
           "pct": 0.7,
           "per10k": 3.2
         },
-        "sonarNest>3": {
-          "n": 911,
-          "pct": 2.9,
-          "per10k": 13.1
-        },
         "callbackDepth>5": {
           "n": 0,
           "pct": 0,
@@ -7138,25 +6326,10 @@
           "pct": 3.2,
           "per10k": 1.6
         },
-        "fileSonarLines>1000": {
-          "n": 74,
-          "pct": 2.2,
-          "per10k": 1.1
-        },
         "fileClasses>1": {
           "n": 173,
           "pct": 5.2,
           "per10k": 2.5
-        },
-        "switchCases>30": {
-          "n": 2,
-          "pct": 0.1,
-          "per10k": 0
-        },
-        "unions>3 (sonar)": {
-          "n": 337,
-          "pct": 10.1,
-          "per10k": 4.9
         }
       },
       "signatures": 4954,
@@ -7184,6 +6357,14 @@
       "callbacks": 28877,
       "components": 605,
       "distributions": {
+        "biomeCognitive": {
+          "max": 114,
+          "mean": 1.31,
+          "median": 1,
+          "n": 36081,
+          "p90": 1,
+          "p99": 7
+        },
         "biomeLines": {
           "max": 4585,
           "mean": 14.41,
@@ -7199,14 +6380,6 @@
           "n": 28877,
           "p90": 3,
           "p99": 5
-        },
-        "cognitive": {
-          "max": 72,
-          "mean": 0.23,
-          "median": 0,
-          "n": 36081,
-          "p90": 0,
-          "p99": 4
         },
         "fileClasses": {
           "max": 12,
@@ -7263,14 +6436,6 @@
           "n": 36081,
           "p90": 1,
           "p99": 2
-        },
-        "sonarLines": {
-          "max": 4446,
-          "mean": 17.25,
-          "median": 7,
-          "n": 36081,
-          "p90": 33,
-          "p99": 183
         },
         "statements": {
           "max": 118,
@@ -7341,11 +6506,6 @@
           "pct": 0.9,
           "per10k": 9
         },
-        "sonarLines>200": {
-          "n": 327,
-          "pct": 0.9,
-          "per10k": 9
-        },
         "biomeLines>50": {
           "n": 1761,
           "pct": 4.9,
@@ -7396,11 +6556,6 @@
           "pct": 0.1,
           "per10k": 0.6
         },
-        "sonarNest>3": {
-          "n": 74,
-          "pct": 0.2,
-          "per10k": 2
-        },
         "callbackDepth>5": {
           "n": 55,
           "pct": 0.2,
@@ -7426,25 +6581,10 @@
           "pct": 3.5,
           "per10k": 1.5
         },
-        "fileSonarLines>1000": {
-          "n": 42,
-          "pct": 2.7,
-          "per10k": 1.2
-        },
         "fileClasses>1": {
           "n": 28,
           "pct": 1.8,
           "per10k": 0.8
-        },
-        "switchCases>30": {
-          "n": 3,
-          "pct": 0.2,
-          "per10k": 0.1
-        },
-        "unions>3 (sonar)": {
-          "n": 127,
-          "pct": 8.2,
-          "per10k": 3.5
         }
       },
       "signatures": 696,
@@ -7471,6 +6611,14 @@
       "callbacks": 16418,
       "components": 4065,
       "distributions": {
+        "biomeCognitive": {
+          "max": 255,
+          "mean": 3.46,
+          "median": 1,
+          "n": 52834,
+          "p90": 7,
+          "p99": 36
+        },
         "biomeLines": {
           "max": 3344,
           "mean": 14.33,
@@ -7486,14 +6634,6 @@
           "n": 16418,
           "p90": 2,
           "p99": 3
-        },
-        "cognitive": {
-          "max": 989,
-          "mean": 2.12,
-          "median": 0,
-          "n": 52834,
-          "p90": 5,
-          "p99": 28
         },
         "fileClasses": {
           "max": 56,
@@ -7550,14 +6690,6 @@
           "n": 52834,
           "p90": 2,
           "p99": 5
-        },
-        "sonarLines": {
-          "max": 3109,
-          "mean": 18.59,
-          "median": 6,
-          "n": 52834,
-          "p90": 41,
-          "p99": 207
         },
         "statements": {
           "max": 434,
@@ -7630,11 +6762,6 @@
           "pct": 1.1,
           "per10k": 4.9
         },
-        "sonarLines>200": {
-          "n": 269,
-          "pct": 0.5,
-          "per10k": 2.4
-        },
         "biomeLines>50": {
           "n": 3190,
           "pct": 6,
@@ -7685,11 +6812,6 @@
           "pct": 0.4,
           "per10k": 2
         },
-        "sonarNest>3": {
-          "n": 949,
-          "pct": 1.8,
-          "per10k": 8.3
-        },
         "callbackDepth>5": {
           "n": 0,
           "pct": 0,
@@ -7715,25 +6837,10 @@
           "pct": 2,
           "per10k": 1.1
         },
-        "fileSonarLines>1000": {
-          "n": 85,
-          "pct": 1.3,
-          "per10k": 0.7
-        },
         "fileClasses>1": {
           "n": 177,
           "pct": 2.7,
           "per10k": 1.5
-        },
-        "switchCases>30": {
-          "n": 2,
-          "pct": 0,
-          "per10k": 0
-        },
-        "unions>3 (sonar)": {
-          "n": 458,
-          "pct": 7.1,
-          "per10k": 4
         }
       },
       "signatures": 6907,
@@ -7761,6 +6868,14 @@
       "callbacks": 41864,
       "components": 1019,
       "distributions": {
+        "biomeCognitive": {
+          "max": 114,
+          "mean": 1.25,
+          "median": 1,
+          "n": 52218,
+          "p90": 1,
+          "p99": 6
+        },
         "biomeLines": {
           "max": 4585,
           "mean": 14.06,
@@ -7776,14 +6891,6 @@
           "n": 41864,
           "p90": 3,
           "p99": 5
-        },
-        "cognitive": {
-          "max": 72,
-          "mean": 0.18,
-          "median": 0,
-          "n": 52218,
-          "p90": 0,
-          "p99": 3
         },
         "fileClasses": {
           "max": 12,
@@ -7840,14 +6947,6 @@
           "n": 52218,
           "p90": 1,
           "p99": 2
-        },
-        "sonarLines": {
-          "max": 4446,
-          "mean": 17.02,
-          "median": 7,
-          "n": 52218,
-          "p90": 32,
-          "p99": 177
         },
         "statements": {
           "max": 118,
@@ -7919,11 +7018,6 @@
           "pct": 0.9,
           "per10k": 8.6
         },
-        "sonarLines>200": {
-          "n": 447,
-          "pct": 0.9,
-          "per10k": 8.6
-        },
         "biomeLines>50": {
           "n": 2420,
           "pct": 4.6,
@@ -7974,11 +7068,6 @@
           "pct": 0,
           "per10k": 0.4
         },
-        "sonarNest>3": {
-          "n": 74,
-          "pct": 0.1,
-          "per10k": 1.4
-        },
         "callbackDepth>5": {
           "n": 72,
           "pct": 0.1,
@@ -8004,25 +7093,10 @@
           "pct": 3.7,
           "per10k": 1.5
         },
-        "fileSonarLines>1000": {
-          "n": 61,
-          "pct": 2.8,
-          "per10k": 1.2
-        },
         "fileClasses>1": {
           "n": 29,
           "pct": 1.4,
           "per10k": 0.6
-        },
-        "switchCases>30": {
-          "n": 3,
-          "pct": 0.1,
-          "per10k": 0.1
-        },
-        "unions>3 (sonar)": {
-          "n": 134,
-          "pct": 6.3,
-          "per10k": 2.6
         }
       },
       "signatures": 829,
@@ -8049,6 +7123,14 @@
       "callbacks": 8466,
       "components": 3540,
       "distributions": {
+        "biomeCognitive": {
+          "max": 102,
+          "mean": 2.67,
+          "median": 1,
+          "n": 21930,
+          "p90": 6,
+          "p99": 23
+        },
         "biomeLines": {
           "max": 651,
           "mean": 12.09,
@@ -8064,14 +7146,6 @@
           "n": 8466,
           "p90": 2,
           "p99": 3
-        },
-        "cognitive": {
-          "max": 91,
-          "mean": 1.21,
-          "median": 0,
-          "n": 21930,
-          "p90": 3,
-          "p99": 15
         },
         "fileClasses": {
           "max": 11,
@@ -8128,14 +7202,6 @@
           "n": 21930,
           "p90": 2,
           "p99": 3
-        },
-        "sonarLines": {
-          "max": 812,
-          "mean": 18.44,
-          "median": 5,
-          "n": 21930,
-          "p90": 42,
-          "p99": 229
         },
         "statements": {
           "max": 91,
@@ -8204,11 +7270,6 @@
           "pct": 1.4,
           "per10k": 6.6
         },
-        "sonarLines>200": {
-          "n": 27,
-          "pct": 0.1,
-          "per10k": 0.6
-        },
         "biomeLines>50": {
           "n": 1218,
           "pct": 5.6,
@@ -8259,11 +7320,6 @@
           "pct": 0,
           "per10k": 0.1
         },
-        "sonarNest>3": {
-          "n": 38,
-          "pct": 0.2,
-          "per10k": 0.8
-        },
         "callbackDepth>5": {
           "n": 0,
           "pct": 0,
@@ -8289,25 +7345,10 @@
           "pct": 0.6,
           "per10k": 0.4
         },
-        "fileSonarLines>1000": {
-          "n": 11,
-          "pct": 0.3,
-          "per10k": 0.2
-        },
         "fileClasses>1": {
           "n": 4,
           "pct": 0.1,
           "per10k": 0.1
-        },
-        "switchCases>30": {
-          "n": 0,
-          "pct": 0,
-          "per10k": 0
-        },
-        "unions>3 (sonar)": {
-          "n": 121,
-          "pct": 3.8,
-          "per10k": 2.7
         }
       },
       "signatures": 1953,
@@ -8333,6 +7374,14 @@
       "callbacks": 12987,
       "components": 414,
       "distributions": {
+        "biomeCognitive": {
+          "max": 27,
+          "mean": 1.13,
+          "median": 1,
+          "n": 16137,
+          "p90": 1,
+          "p99": 4
+        },
         "biomeLines": {
           "max": 2749,
           "mean": 13.29,
@@ -8348,14 +7397,6 @@
           "n": 12987,
           "p90": 3,
           "p99": 5
-        },
-        "cognitive": {
-          "max": 14,
-          "mean": 0.07,
-          "median": 0,
-          "n": 16137,
-          "p90": 0,
-          "p99": 2
         },
         "fileClasses": {
           "max": 3,
@@ -8412,14 +7453,6 @@
           "n": 16137,
           "p90": 1,
           "p99": 2
-        },
-        "sonarLines": {
-          "max": 3113,
-          "mean": 16.51,
-          "median": 7,
-          "n": 16137,
-          "p90": 32,
-          "p99": 158
         },
         "statements": {
           "max": 90,
@@ -8489,11 +7522,6 @@
           "pct": 0.7,
           "per10k": 7.9
         },
-        "sonarLines>200": {
-          "n": 120,
-          "pct": 0.7,
-          "per10k": 7.9
-        },
         "biomeLines>50": {
           "n": 659,
           "pct": 4.1,
@@ -8544,11 +7572,6 @@
           "pct": 0,
           "per10k": 0
         },
-        "sonarNest>3": {
-          "n": 0,
-          "pct": 0,
-          "per10k": 0
-        },
         "callbackDepth>5": {
           "n": 17,
           "pct": 0.1,
@@ -8574,25 +7597,10 @@
           "pct": 4.1,
           "per10k": 1.6
         },
-        "fileSonarLines>1000": {
-          "n": 19,
-          "pct": 3.2,
-          "per10k": 1.2
-        },
         "fileClasses>1": {
           "n": 1,
           "pct": 0.2,
           "per10k": 0.1
-        },
-        "switchCases>30": {
-          "n": 0,
-          "pct": 0,
-          "per10k": 0
-        },
-        "unions>3 (sonar)": {
-          "n": 7,
-          "pct": 1.2,
-          "per10k": 0.5
         }
       },
       "signatures": 133,
@@ -8617,6 +7625,14 @@
       "callbacks": 300,
       "components": 0,
       "distributions": {
+        "biomeCognitive": {
+          "max": 64,
+          "mean": 2.64,
+          "median": 1,
+          "n": 902,
+          "p90": 6,
+          "p99": 17
+        },
         "biomeLines": {
           "max": 160,
           "mean": 9.36,
@@ -8632,14 +7648,6 @@
           "n": 300,
           "p90": 1,
           "p99": 2
-        },
-        "cognitive": {
-          "max": 56,
-          "mean": 1.74,
-          "median": 0,
-          "n": 902,
-          "p90": 5,
-          "p99": 14
         },
         "fileClasses": {
           "max": 1,
@@ -8696,14 +7704,6 @@
           "n": 902,
           "p90": 3,
           "p99": 4
-        },
-        "sonarLines": {
-          "max": 128,
-          "mean": 11.04,
-          "median": 6,
-          "n": 902,
-          "p90": 28.9,
-          "p99": 74.9
         },
         "statements": {
           "max": 46,
@@ -8763,11 +7763,6 @@
           "pct": 0,
           "per10k": 0
         },
-        "sonarLines>200": {
-          "n": 0,
-          "pct": 0,
-          "per10k": 0
-        },
         "biomeLines>50": {
           "n": 17,
           "pct": 1.9,
@@ -8818,11 +7813,6 @@
           "pct": 0,
           "per10k": 0
         },
-        "sonarNest>3": {
-          "n": 4,
-          "pct": 0.4,
-          "per10k": 2.4
-        },
         "callbackDepth>5": {
           "n": 0,
           "pct": 0,
@@ -8848,25 +7838,10 @@
           "pct": 3.6,
           "per10k": 1.2
         },
-        "fileSonarLines>1000": {
-          "n": 1,
-          "pct": 1.8,
-          "per10k": 0.6
-        },
         "fileClasses>1": {
           "n": 0,
           "pct": 0,
           "per10k": 0
-        },
-        "switchCases>30": {
-          "n": 0,
-          "pct": 0,
-          "per10k": 0
-        },
-        "unions>3 (sonar)": {
-          "n": 1,
-          "pct": 1.8,
-          "per10k": 0.6
         }
       },
       "signatures": 30,
@@ -8889,6 +7864,14 @@
       "callbacks": 5082,
       "components": 0,
       "distributions": {
+        "biomeCognitive": {
+          "max": 22,
+          "mean": 1.21,
+          "median": 1,
+          "n": 5289,
+          "p90": 1,
+          "p99": 5
+        },
         "biomeLines": {
           "max": 1713,
           "mean": 9.45,
@@ -8904,14 +7887,6 @@
           "n": 5082,
           "p90": 5,
           "p99": 5
-        },
-        "cognitive": {
-          "max": 9,
-          "mean": 0.08,
-          "median": 0,
-          "n": 5289,
-          "p90": 0,
-          "p99": 1
         },
         "fileClasses": {
           "max": 0,
@@ -8968,14 +7943,6 @@
           "n": 5289,
           "p90": 1,
           "p99": 3
-        },
-        "sonarLines": {
-          "max": 1743,
-          "mean": 11.05,
-          "median": 3,
-          "n": 5289,
-          "p90": 21,
-          "p99": 106.1
         },
         "statements": {
           "max": 40,
@@ -9035,11 +8002,6 @@
           "pct": 0.5,
           "per10k": 10.6
         },
-        "sonarLines>200": {
-          "n": 28,
-          "pct": 0.5,
-          "per10k": 10.6
-        },
         "biomeLines>50": {
           "n": 113,
           "pct": 2.1,
@@ -9090,11 +8052,6 @@
           "pct": 0,
           "per10k": 0
         },
-        "sonarNest>3": {
-          "n": 0,
-          "pct": 0,
-          "per10k": 0
-        },
         "callbackDepth>5": {
           "n": 0,
           "pct": 0,
@@ -9120,25 +8077,10 @@
           "pct": 12,
           "per10k": 2.3
         },
-        "fileSonarLines>1000": {
-          "n": 6,
-          "pct": 12,
-          "per10k": 2.3
-        },
         "fileClasses>1": {
           "n": 0,
           "pct": 0,
           "per10k": 0
-        },
-        "switchCases>30": {
-          "n": 0,
-          "pct": 0,
-          "per10k": 0
-        },
-        "unions>3 (sonar)": {
-          "n": 1,
-          "pct": 2,
-          "per10k": 0.4
         }
       },
       "signatures": 5,

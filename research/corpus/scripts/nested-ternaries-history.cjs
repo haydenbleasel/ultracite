@@ -40,8 +40,7 @@
 //   --keywords   mainline commits, whole history, whose message mentions a ternary, "conditional
 //                operator"/"conditional expression", precedence, `?:` written as an operator, or a
 //                rule about ternaries (no-nested-ternary, noNestedTernary, prefer-ternary,
-//                no-nested-conditional, multiline-ternary, experimentalTernaries): in the measured
-//                package's source (every keyword), and anywhere in the repo (ternaries and rule names
+//                multiline-ternary, experimentalTernaries): in the measured package's source (every keyword), and anywhere in the repo (ternaries and rule names
 //                only, for lint policy). Each with its message, changed files and the conditional
 //                lines its diff adds and removes, for the hand reading in history-labels.json (a hand
 //                input this script never writes).
@@ -56,7 +55,7 @@
 //                having a nested ternary (own code, at the pinned commit), log own lines, log
 //                exposure and repo fixed effects, with file-clustered errors (length-history.cjs
 //                `logistic`); variants adding any conditional, an else-if chain of three or more,
-//                cognitive complexity, and, among changed functions, the number of changes. The
+//                and, among changed functions, the number of changes. The
 //                bug-fix heuristic is length-history.cjs's `isBugFix`; its hand-checked precision
 //                is copied from results/length-limits/history-check.json.
 //
@@ -1113,11 +1112,11 @@ const formatterOf = (name) => {
 
 // ── keywords ───────────────────────────────────────────────────────────
 const SCOPED_GREP =
-  "ternar|nested ternary|conditional operator|conditional expression|precedence|(^|[[:space:]`'\"])[?]:|no-nested-ternary|nonestedternary|prefer-ternary|no-nested-conditional|multiline-ternary|experimentalternaries";
+  "ternar|nested ternary|conditional operator|conditional expression|precedence|(^|[[:space:]`'\"])[?]:|no-nested-ternary|nonestedternary|prefer-ternary|multiline-ternary|experimentalternaries";
 const REPO_GREP =
-  "ternar|nested ternary|conditional operator|no-nested-ternary|nonestedternary|prefer-ternary|no-nested-conditional|multiline-ternary|experimentalternaries";
+  "ternar|nested ternary|conditional operator|no-nested-ternary|nonestedternary|prefer-ternary|multiline-ternary|experimentalternaries";
 const KEYWORDS =
-  /ternar|nested ternary|conditional operator|conditional expression|precedence|(?:^|[\s`'"])\?:|no-nested-ternary|nonestedternary|prefer-ternary|no-nested-conditional|multiline-ternary|experimentalternaries/gi;
+  /ternar|nested ternary|conditional operator|conditional expression|precedence|(?:^|[\s`'"])\?:|no-nested-ternary|nonestedternary|prefer-ternary|multiline-ternary|experimentalternaries/gi;
 const grepCommits = (name, pattern, paths) => {
   const r = git(name, [
     "log",
@@ -1275,7 +1274,6 @@ const analyse = (repos) => {
       }
       units.push({
         anyConditional: f.conditionals > 0 ? 1 : 0,
-        cognitive: f.cognitive,
         elseIf3: (chainMax.get(h.id) ?? 0) >= 3 ? 1 : 0,
         exposureYears: days / 365,
         file: `${name}:${f.file}`,
@@ -1291,7 +1289,6 @@ const analyse = (repos) => {
   }
   const TERMS = {
     anyConditional: (u) => u.anyConditional,
-    cognitive: (u) => Math.log1p(u.cognitive),
     elseIf3: (u) => u.elseIf3,
     exposure: (u) => Math.log(u.exposureYears),
     nested: (u) => u.nested,
@@ -1378,13 +1375,6 @@ const analyse = (repos) => {
       // among functions with a conditional expression only
       nestedAmongTernaryFunctions: fit(withCond, [
         "nested",
-        "ownLines",
-        "exposure",
-      ]),
-      // with cognitive complexity as a control
-      nestedWithCognitive: fit(units, [
-        "nested",
-        "cognitive",
         "ownLines",
         "exposure",
       ]),

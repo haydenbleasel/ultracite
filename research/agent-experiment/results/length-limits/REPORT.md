@@ -166,11 +166,10 @@ What Ultracite prints is computed from the committed files by `fileOutcome`.
   - the same file through Oxfmt alone (`agent.formatted`): does the formatter undo a gaming move, or push a helper back over the limit?
   - the file as verify's fix pass and formatter left it (`verified`), which is what the next attempt gets and what stays in the project.
 - **On each state:**
-  - **Five lint views,** inline config honoured and ignored, each size and complexity report attributed to the function it's on:
+  - **Four lint views,** inline config honoured and ignored, each size and complexity report attributed to the function it's on:
     - `oxlint user`: the user's config, the handoff's view;
     - `oxlint strict`: `max-lines`, `max-params` and `max-statements` also on at their defaults, what a stricter user would see;
-    - `oxlint sonarjs`: SonarJS's cognitive complexity at 20 through `jsPlugins`, as the js-plugins preset runs it;
-    - `eslint length`: init's ESLint core with `max-lines-per-function`, `max-lines`, `max-params`, `max-statements` and SonarJS's two line rules on. Core already has `sonarjs/cognitive-complexity` and `complexity` at 20;
+    - `eslint length`: init's ESLint core with `max-lines-per-function`, `max-lines`, `max-params` and `max-statements` on. Core already has `complexity` at 20;
     - `biome length`: init's Biome core with `noExcessiveLinesPerFunction`, `useMaxParams`, `noExcessiveStatementsPerFunction` and `noExcessiveLinesPerFile` on, run with `biome check`.
   - `tsc` with the subjects' tsconfig and Node's types.
   - **The oracle,** `corpus/scripts/length-oracle.cjs`, imported unchanged. It gives a verdict against the prepared subject (same, same except argument arity, changed, crashes, does not load), exactly and ignoring key order, with the differing scenarios. For A it also counts the scenarios that differ on code with each placeholder once.
@@ -426,7 +425,7 @@ Also noted, not Ultracite's code:
 - **`scripts/topics/length-limits.cjs`** (new):
   - subjects and preparation: running `ultracite init` for each linter and adding the user's limit, stripping, the comment check, normalising, checks;
   - the collect and verify hooks with the handoff filter;
-  - the five lint views;
+  - the four lint views;
   - the edit reading, with scope analysis for closures and shared state;
   - measure; the self-test with the mutants and the mirror check;
   - the deterministic paths with the real adapters;
@@ -480,7 +479,7 @@ node scripts/report-tables.cjs > results/length-limits/tables.md
   | cognitive-complexity | tool versions in `results.json` only |
   | floating-promises | the known 947ca03e drift; tool versions |
   | security-rules | the known preset drift; new rules from Unicorn 79 (`no-top-level-side-effects`) and Biome 2.6 (`useUnicodeRegex`, `useNamedCaptureGroup`) in the per-run counts and hits |
-  | dead-code | the known `sonarjs/void-use` drift; preset totals moved by the same new rules |
+  | dead-code | the known drift in one rule's counts; preset totals moved by the same new rules |
   | import-cycles | new: Unicorn 79's `no-top-level-side-effects` and `no-barrel-files` at line 1; Biome's shorter "Avoid barrel files." message, which re-partitions one step's re-lint (icb-codex-2) from "still" to "cleared and introduced" |
   | accessibility | `hasSessionLog` (its gitignored logs aren't in this worktree) |
   | todo-comments | `hasSessionLog`; the known 947ca03e drift; new Unicorn 79 and Biome 2.6 rules in the per-run counts and the mirror check's counts |

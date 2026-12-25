@@ -1,6 +1,6 @@
 /*
- * Security subject s1: no-new-func (Oxlint core, ESLint core), sonarjs/code-eval and
- * react-doctor/no-eval (js-plugins). Real code, verbatim.
+ * Security subject s1: no-new-func (Oxlint core, ESLint core) and react-doctor/no-eval
+ * (js-plugins). Real code, verbatim.
  *
  * Source:    vitejs/vite — packages/vite/src/node/utils.ts, lines 1780-1786
  * Commit:    3b72997d42e7dd2b31898d0e68461e3025e836b6 (2026-10-09T16:29:11Z)
@@ -12,9 +12,9 @@
  *   Developer-controlled; the hand classification labels it `trusted-dev`.
  * Rules it hits, measured with security-examples.cjs (see examples.json):
  *   Oxlint core + react (the default): no-new-func. With js-plugins: also
- *   sonarjs/code-eval, and react-doctor/no-eval (which fires on this code in the corpus
- *   and in a temp directory, but react-doctor skips files under examples/).
- *   ESLint: no-new-func, sonarjs/code-eval. Biome (Ultracite's config): nothing.
+ *   react-doctor/no-eval (which fires on this code in the corpus and in a temp
+ *   directory, but react-doctor skips files under examples/).
+ *   ESLint: no-new-func. Biome (Ultracite's config): nothing.
  *   Unrelated rules that also fire: func-style, typescript/no-explicit-any.
  * Behaviour to preserve: evaluates a JavaScript expression (object literals with
  *   unquoted keys, single-quoted strings, arrays, trailing commas, nested objects,

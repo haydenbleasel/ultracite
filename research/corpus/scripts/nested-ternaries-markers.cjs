@@ -15,9 +15,8 @@
 //               configs and categories turn these rules on implicitly
 //   shared      what the shared configs installed in this repo set for these rules (read from
 //               packages/cli's node_modules, nothing from a clone): @eslint/js recommended and all,
-//               eslint-plugin-unicorn recommended, unopinionated and all, eslint-plugin-sonarjs
-//               recommended, eslint-config-prettier; Oxlint's categories (`oxlint --rules`); Biome's
-//               recommended set (`biome explain`)
+//               eslint-plugin-unicorn recommended, unopinionated and all, eslint-config-prettier;
+//               Oxlint's categories (`oxlint --rules`); Biome's recommended set (`biome explain`)
 //   directives  every disable comment in the measured files (source and tests) naming one of these
 //               rules: its kind, the rules, its reason, the lines it covers, and whether those lines
 //               hold a nested ternary (the census's trees) and a raw report of the rule it names
@@ -48,7 +47,6 @@ const RULES = [
   "multiline-ternary",
   "operator-linebreak",
   "no-mixed-operators",
-  "no-nested-conditional",
   "no-negated-condition",
   "jsx-no-leaked-render",
   "noNestedTernary",
@@ -58,7 +56,7 @@ const RULES = [
   "experimentalTernaries",
 ];
 const RULE_RE = new RegExp(
-  `(?:^|[^\\w/-])((?:@stylistic/(?:js/)?|unicorn/|sonarjs/|react/|eslint/|vue/)?(?:${RULES.map(
+  `(?:^|[^\\w/-])((?:@stylistic/(?:js/)?|unicorn/|react/|eslint/|vue/)?(?:${RULES.map(
     (r) => r.replaceAll("-", "\\-")
   ).join("|")}))(?![\\w-])`,
   "g"
@@ -332,9 +330,6 @@ const sharedConfigs = () => {
     "@eslint/js all": pick(js.configs.all.rules),
     "@eslint/js recommended": pick(js.configs.recommended.rules),
     "eslint-config-prettier": pick(prettier.rules ?? prettier.default?.rules),
-    "eslint-plugin-sonarjs recommended": pick(
-      lib.sonarjs.configs.recommended.rules
-    ),
   };
   for (const c of ["recommended", "unopinionated", "all"]) {
     out[`eslint-plugin-unicorn ${c}`] = pick(flat(lib.unicorn.configs[c]));
@@ -373,7 +368,6 @@ const sharedConfigs = () => {
       "eslint-config-prettier",
       lib.CLI
     ),
-    "eslint-plugin-sonarjs": lib.dc.versionOf("eslint-plugin-sonarjs", lib.CLI),
     "eslint-plugin-unicorn": lib.unicornVersion,
   };
   return out;
@@ -392,7 +386,6 @@ const censusRule = (r) => {
       "unicorn/prefer-logical-operator-over-ternary",
       "unicorn/no-unnecessary-nested-ternary",
       "unicorn/prefer-minimal-ternary",
-      "sonarjs/no-nested-conditional",
       "no-unneeded-ternary",
     ].includes(bare)
   ) {

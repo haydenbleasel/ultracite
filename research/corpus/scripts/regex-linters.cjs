@@ -3,7 +3,7 @@
 //
 //   oxlint native   the topic's native rules (regex-lib.cjs OXLINT_RULES), every category off
 //   oxlint v        require-unicode-regexp with requireFlag "v" (Ultracite sets no option)
-//   oxlint js       sonarjs's regex rules and react-doctor's two, through Oxlint's JS plugins
+//   oxlint js       react-doctor's two regex rules, through Oxlint's JS plugins
 //   oxlint typed    typescript/prefer-regexp-exec and prefer-string-starts-ends-with with
 //                   --type-aware (tsgolint) and a generated tsconfig (lib types only: the clones
 //                   have no node_modules, so a receiver typed by a package resolves to `any` and
@@ -26,13 +26,9 @@ const LINTERS_DIR = join(lib.OUT_DIR, "linters");
 const configs = () => ({
   "oxlint js": lib.writeOxlintRules(
     "js",
-    Object.fromEntries([
-      ...lib.SONAR_RULES.map((r) => [
-        `sonarjs/${r}`,
-        r === "regex-complexity" ? ["error", { threshold: 20 }] : "error",
-      ]),
-      ...lib.REACT_DOCTOR_RULES.map((r) => [`react-doctor/${r}`, "error"]),
-    ]),
+    Object.fromEntries(
+      lib.REACT_DOCTOR_RULES.map((r) => [`react-doctor/${r}`, "error"])
+    ),
     { js: true }
   ),
   "oxlint native": lib.writeOxlintRules(
@@ -292,10 +288,6 @@ const analyse = () => {
     if (names.biome) {
       sets.biome = regexSet("biome", names.biome);
     }
-    if (names.sonar) {
-      sets["sonar (eslint)"] = regexSet("eslint", names.sonar);
-      sets["sonar (oxlint js)"] = regexSet("oxlint js", names.sonar);
-    }
     const keys = Object.keys(sets);
     for (let i = 0; i < keys.length; i++) {
       for (let j = i + 1; j < keys.length; j++) {
@@ -347,7 +339,6 @@ const analyse = () => {
       eslint: 0,
       oxlint: 0,
       regexes: 0,
-      sonarUnicodeAware: 0,
     };
     rur[shape].regexes++;
   }
@@ -365,7 +356,6 @@ const analyse = () => {
   bump(regexSet("eslint", "require-unicode-regexp"), "eslint");
   bump(regexSet("oxlint native", "require-unicode-regexp"), "oxlint");
   bump(regexSet("biome", "style/useUnicodeRegex"), "biome");
-  bump(regexSet("eslint", "sonarjs/unicode-aware-regex"), "sonarUnicodeAware");
   out.requireUnicodeByShape = rur;
   lib.writeJson(join(lib.RESULTS_DIR, "linters.json"), lib.scrubDeep(out));
   return out;

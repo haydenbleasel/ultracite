@@ -1,16 +1,18 @@
 // Agents and length in our own data: every committed agent-experiment run (research/
 // agent-experiment/results/<topic>/runs/ and superseded-runs/), measured before and after with the
-// census (length-lib.cjs `measure`): each function's lines, statements, parameters, block depth
-// and cognitive complexity, the functions agents added (helpers) and removed, and whether an edit
-// pushed a function over or under the length limits' defaults. Compared net (the subject as
-// handed over against the final file) and attempt by attempt where a run has attempts (each
-// attempt's input against the agent's own edit, attempt<k>/agent.*).
+// census (length-lib.cjs `measure`): each function's lines, statements, parameters and block depth,
+// the functions agents added (helpers) and removed, and whether an edit pushed a function over or
+// under the length limits' defaults. Compared net (the subject as handed over against the final
+// file) and attempt by attempt where a run has attempts (each attempt's input against the agent's
+// own edit, attempt<k>/agent.*).
 //
 // Functions are matched by name and kind in document order (an LCS), so a function the agent
 // renamed counts as removed and added.
 //
-// Usage: node research/corpus/scripts/length-agent-runs.cjs
-// Writes results/length-limits/agent-runs.json.
+// Usage: node research/corpus/scripts/length-agent-runs.cjs [--stored] [--results <dir>]
+// Writes results/length-limits/agent-runs.json. `--stored` measures only the runs already listed
+// there, so topics added since don't change its totals; `--results` reads the runs from another
+// copy of agent-experiment/results (an export of an earlier commit).
 "use strict";
 
 const { existsSync, readdirSync, readFileSync, statSync } = require("node:fs");
@@ -18,7 +20,10 @@ const { join, relative } = require("node:path");
 
 const lib = require("./length-lib.cjs");
 
-const RESULTS = join(lib.ULTRACITE, "research", "agent-experiment", "results");
+const args = process.argv.slice(2);
+const RESULTS = args.includes("--results")
+  ? args[args.indexOf("--results") + 1]
+  : join(lib.ULTRACITE, "research", "agent-experiment", "results");
 const SOURCE = /\.(?:[cm]?[jt]sx?)$/;
 const LIMITS = { depth: 4, lines: 50, params: 3, statements: 10 };
 
@@ -60,7 +65,6 @@ const fnsOf = (text, rel) => {
       m.error
         ? null
         : m.functions.map((f) => ({
-            cognitive: f.cognitive,
             depth: f.maxDepth,
             kind: f.kind,
             lines: f.lines,
@@ -151,19 +155,16 @@ const compare = (before, after) => {
         x.lines !== y.lines ||
         x.statements !== y.statements ||
         x.params !== y.params ||
-        x.depth !== y.depth ||
-        x.cognitive !== y.cognitive
+        x.depth !== y.depth
       ) {
         out.changed.push({
           after: {
-            cognitive: y.cognitive,
             depth: y.depth,
             lines: y.lines,
             params: y.params,
             statements: y.statements,
           },
           before: {
-            cognitive: x.cognitive,
             depth: x.depth,
             lines: x.lines,
             params: x.params,
@@ -198,6 +199,14 @@ const compare = (before, after) => {
 };
 
 const main = () => {
+  const runKey = (topic, group, id) => `${topic}/${group}/${id}`;
+  const stored = args.includes("--stored")
+    ? new Set(
+        lib
+          .readJson(join(lib.RESULTS_DIR, "agent-runs.json"))
+          .runs.map((r) => runKey(r.topic, r.group, r.id))
+      )
+    : null;
   const runs = [];
   for (const topic of readdirSync(RESULTS).sort()) {
     for (const group of ["runs", "superseded-runs"]) {
@@ -207,7 +216,10 @@ const main = () => {
       }
       for (const id of readdirSync(dir).sort()) {
         const runDir = join(dir, id);
-        if (!statSync(runDir).isDirectory()) {
+        if (
+          !statSync(runDir).isDirectory() ||
+          (stored && !stored.has(runKey(topic, group, id)))
+        ) {
           continue;
         }
         const meta = existsSync(join(runDir, "meta.json"))
@@ -241,6 +253,9 @@ const main = () => {
         });
       }
     }
+  }
+  if (stored && runs.length !== stored.size) {
+    throw new Error(`${runs.length} of ${stored.size} stored runs found`);
   }
   const sum = (xs, f) => xs.reduce((s, x) => s + f(x), 0);
   const summarise = (rs) => {
@@ -307,38 +322,11 @@ const main = () => {
       ),
     };
   }
-  // the cognitive-complexity topic: what reducing complexity did to the subject function
-  const cc = runs.filter(
-    (r) => r.topic === "cognitive-complexity" && r.group === "runs"
-  );
-  const ccSubjects = cc.map((r) => {
-    const biggest = (fs) => [...fs].sort((a, b) => b.lines - a.lines)[0];
-    const subjectBefore = r.net.changed.length
-      ? r.net.changed.sort((a, b) => b.before.lines - a.before.lines)[0]
-      : null;
-    return {
-      added: r.net.added.map((f) => ({
-        cognitive: f.cognitive,
-        lines: f.lines,
-        name: f.name,
-        params: f.params,
-        statements: f.statements,
-      })),
-      agent: r.agent,
-      fileLines: r.net.fileLines,
-      functions: r.net.functions,
-      id: r.id,
-      subject: subjectBefore,
-      subjectId: r.subject,
-      void: biggest,
-    };
-  });
   lib.writeJson(join(lib.RESULTS_DIR, "agent-runs.json"), {
     byTopic,
-    cognitiveComplexityRuns: ccSubjects.map(({ void: _v, ...x }) => x),
     generated: new Date().toISOString(),
     limits: LIMITS,
-    note: "Every committed run, net (subject before the run against the final file). `over` counts functions over each default limit before and after (lines: max-lines-per-function 50; statements: max-statements 10; params: max-params 3; depth: max-depth 4); `crossed` counts matched functions an edit took over or under a limit; `helpersAdded` are functions in the final file with no match before (by name and kind, so a renamed function counts as removed and added). Superseded runs (pilots, runs made before a harness fix) are summarised apart and not in `all`.",
+    note: `${stored ? "The runs in \`runs\`" : "Every committed run"}, net (subject before the run against the final file). \`over\` counts functions over each default limit before and after (lines: max-lines-per-function 50; statements: max-statements 10; params: max-params 3; depth: max-depth 4); \`crossed\` counts matched functions an edit took over or under a limit; \`helpersAdded\` are functions in the final file with no match before (by name and kind, so a renamed function counts as removed and added). Superseded runs (pilots, runs made before a harness fix) are summarised apart and not in \`all\`.`,
     runs: runs.map((r) => ({
       agent: r.agent,
       attempts: r.attempts.map((a) => ({

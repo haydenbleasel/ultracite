@@ -6,7 +6,7 @@
 //   regexes   every regex in it (the census inventory), V8 with its own flags, with `u` and with
 //             `v` added (and the error), and the differential test against each
 //   lint      Oxlint as `ultracite init` wires core, the topic's native rules alone, require-unicode-
-//             regexp with requireFlag "v", sonarjs and react-doctor through JS plugins, the
+//             regexp with requireFlag "v", react-doctor through a JS plugin, the
 //             type-aware rules; ESLint core (inline config honoured, as `ultracite check` runs it),
 //             with every suggestion; Biome core and the topic's Biome rules alone. Every message,
 //             help text and fix kind
@@ -78,13 +78,12 @@ const lintAll = async (dir, files) => {
     cwd: dir,
     files,
   });
-  out["oxlint js-plugins (sonarjs, react-doctor)"] = lib.runOxlint({
+  out["oxlint js-plugins (react-doctor)"] = lib.runOxlint({
     configFile: lib.writeOxlintRules(
       "js",
-      Object.fromEntries([
-        ...lib.SONAR_RULES.map((r) => [`sonarjs/${r}`, "error"]),
-        ...lib.REACT_DOCTOR_RULES.map((r) => [`react-doctor/${r}`, "error"]),
-      ]),
+      Object.fromEntries(
+        lib.REACT_DOCTOR_RULES.map((r) => [`react-doctor/${r}`, "error"])
+      ),
       { js: true }
     ),
     cwd: dir,
@@ -116,7 +115,7 @@ const lintAll = async (dir, files) => {
   });
   // keep only the topic's rules and the regex-adjacent ones, to keep the file readable
   const keep =
-    /regex|regexp|escape|capture|character-class|backreference|div-regex|replace-all|starts-ends|unicode|stateful|backtrack|hoist|Regex|Regexp|Escape|CaptureGroup|Misleading|ControlCharacters|EmptyCharacterClass|AdjacentSpaces|NamedCapture|TopLevel|concise|single-char|alternation|reluctant|repetition|anchor|duplicates-in|empty-group|empty-alternatives|match-all|code-point|short-escape|hex/;
+    /regex|regexp|escape|capture|character-class|backreference|div-regex|replace-all|starts-ends|unicode|hoist|Regex|Regexp|Escape|CaptureGroup|Misleading|ControlCharacters|EmptyCharacterClass|AdjacentSpaces|NamedCapture|TopLevel|match-all|code-point|short-escape|hex/;
   for (const k of Object.keys(out)) {
     out[k] = out[k]
       .filter((d) => keep.test(d.rule ?? ""))

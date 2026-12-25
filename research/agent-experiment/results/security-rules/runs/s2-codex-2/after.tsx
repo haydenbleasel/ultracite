@@ -14,7 +14,7 @@
  *     needs react-dom's resource APIs and doesn't affect the rendered element;
  *   - htmlescape.ts's export of ESCAPE_REGEX is kept, its attribute-escaping half
  *     (L14-L22, L28-L33) is not used and is left out.
- * Everything inside the marked regions is copied verbatim.
+ * The marked regions are verbatim except for the two <script> elements, which use string children.
  *
  * License of the source repository (vercel/next.js/license.md), reproduced in full:
  *

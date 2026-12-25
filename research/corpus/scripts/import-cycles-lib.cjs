@@ -62,7 +62,6 @@ const OXLINT_FOCUS = [
   "no-restricted-imports",
   "unicorn/prefer-export-from",
   "unicorn/import-style",
-  "sonarjs/no-wildcard-import",
   "react-doctor/no-barrel-import",
   "import/namespace",
   "import/no-duplicates",
@@ -98,13 +97,13 @@ const CONCEPTS = {
   },
   reExportAll: {
     biome: ["performance/noReExportAll"],
-    eslint: ["sonarjs/no-wildcard-import"],
-    oxlint: ["sonarjs/no-wildcard-import"],
+    eslint: [],
+    oxlint: [],
   },
   namespaceImport: {
     biome: ["performance/noNamespaceImport"],
-    eslint: ["import-x/no-namespace", "sonarjs/no-wildcard-import"],
-    oxlint: ["import/no-namespace", "sonarjs/no-wildcard-import"],
+    eslint: ["import-x/no-namespace"],
+    oxlint: ["import/no-namespace"],
   },
   barrelImport: {
     biome: [],
@@ -134,7 +133,7 @@ const BIOME_RULE_NAMES = new Set(
   )
 );
 const isEslintImportRule = (rule) =>
-  /^(?:import-x\/|sonarjs\/no-wildcard-import$|unicorn\/(?:prefer-export-from|import-style|no-useless-re-export|no-barrel-files)$|no-restricted-imports$|@typescript-eslint\/(?:consistent-type-imports|consistent-type-exports|no-import-type-side-effects|no-restricted-imports)$|react-doctor\/no-barrel-import$)/.test(
+  /^(?:import-x\/|unicorn\/(?:prefer-export-from|import-style|no-useless-re-export|no-barrel-files)$|no-restricted-imports$|@typescript-eslint\/(?:consistent-type-imports|consistent-type-exports|no-import-type-side-effects|no-restricted-imports)$|react-doctor\/no-barrel-import$)/.test(
     rule
   );
 
@@ -144,7 +143,11 @@ const oxlintEnabled = async (presets) => {
     const mod = await import(
       pathToFileURL(join(dc.CLI, "config/oxlint", name, "index.mjs")).href
     );
-    Object.assign(rules, mod.default.rules ?? {});
+    const config =
+      name === "js-plugins"
+        ? mod.selectJsPlugins(["github", "react-doctor"])
+        : mod.default;
+    Object.assign(rules, config.rules ?? {});
   }
   const sev = (v) => (Array.isArray(v) ? v[0] : v);
   return new Set(

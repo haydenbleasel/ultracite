@@ -390,7 +390,7 @@ The verdicts are judgments from the pre-fix code and callee types, made by the s
 | F27 `await` in `for…of` | – | `no-await-in-loop` | `no-await-in-loop` | `noAwaitInLoops` | – |
 | F28 `for await` | – | – | – | – | – |
 | F29 `PromiseLike` `.then(a)` | – | – | – | – | – |
-| F31 `return save()` inside try | – | `require-await`, `return-await` | `return-await`, `sonarjs/no-try-promise` | `useAwait` | – |
+| F31 `return save()` inside try | – | `require-await`, `return-await` | `return-await` | `useAwait` | – |
 | F32 `await 42`, F35 `await items.map(async …)` | – | `await-thenable` | `await-thenable` | – | `useAwaitThenable` |
 | F36 async fn to a Promise-returning param, F37 to a `() => unknown` param | – | – | – | – | – |
 

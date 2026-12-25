@@ -1,8 +1,9 @@
 ---
 title: Security lint rules find the sink, not the bug
-description: Where the rules against eval and innerHTML came from, what they see in real code, how few published vulnerabilities they would have caught, and why they still matter when agents write the code.
-summary: "Where the rules against eval and innerHTML came from, how few published vulnerabilities they'd have caught, and why they matter when agents write code."
+description: Where the rules against eval and innerHTML came from, what they see in real code, how many published vulnerabilities they would have caught, and why they still matter when agents write the code.
+summary: "Where the rules against eval and innerHTML came from, how many published vulnerabilities they'd have caught, and why they matter for agents."
 date: 2026-10-10
+updated: 2026-12-24
 author: hayden
 next:
   - label: Lint each agent edit as it happens
@@ -16,7 +17,6 @@ rules:
   - no-eval
   - no-implied-eval
   - no-new-func
-  - sonarjs/code-eval
   - no-script-url
   - react/no-danger
   - noDangerouslySetInnerHtml
@@ -24,7 +24,7 @@ rules:
 
 Cross-site scripting is the [most dangerous software weakness](https://cwe.mitre.org/top25/archive/2025/2025_cwe_top25.html) in MITRE's 2025 ranking, with more than double the score of second place. Code injection, the class `eval` belongs to, is tenth. Lint rules target both: `no-eval`, `no-implied-eval` and `no-new-func` flag code that turns strings into code, and `react/no-danger` and its equivalents flag HTML written straight into the page. Ultracite turns them on.
 
-It would be easy to write a post that stops there. Instead, we checked them against what actually goes wrong. We ran the rules across eight well-known codebases, classified every dangerous call they found, and lined them up against 255 published security advisories for the same projects. The answer is uncomfortable, and more useful than the easy version: these rules almost never catch a real vulnerability. They do something narrower, and when agents write the code, that narrower thing matters more.
+It would be easy to write a post that stops there. Instead, we checked them against what actually goes wrong. We ran the rules across eight well-known codebases, classified every dangerous call they found, and lined them up against 255 published security advisories for the same projects. The answer is uncomfortable, and more useful than the easy version: these rules would have caught none of the real vulnerabilities we could judge. They do something narrower, and when agents write the code, that narrower thing matters more.
 
 ## Named to frighten
 
@@ -59,7 +59,7 @@ element.innerHTML = html; // caught by some linters' rule sets, not others
 element["inner" + "HTML"] = html; // missed by all three
 ```
 
-A computed property name, a constructor reached through a prototype, or HTML passed through a spread object gets past every one of them. So does a URL or a string of HTML that arrives in a variable, which is how real ones usually arrive. Which plain cases get caught also depends heavily on the linter and its configuration: the configurations we tested caught anywhere from 24 to 83 of the 136 cases.
+A computed property name, a constructor reached through a prototype, or HTML passed through a spread object gets past every one of them. So does a URL or a string of HTML that arrives in a variable, which is how real ones usually arrive. Which plain cases get caught also depends heavily on the linter and its configuration: the configurations we tested caught anywhere from 24 to 55 of the 136 cases.
 
 ## One sink worth a second look
 
@@ -74,15 +74,15 @@ Then we classified what flows into each one:
 | Controlled by the developer, such as config | 26    | 27%   |
 | Could carry user data                       | 2     | 2%    |
 
-The broadest rule sets flagged 94 of the 96. Only one of those was a sink worth a second look: an `innerHTML` in Astro's development toolbar that interpolates a URL fetched from a remote API. The other user-controlled sink, an Excalidraw iframe that renders AI-generated HTML, wasn't flagged by anything. The rules can find the sinks, but they can't tell the one that matters from the 93 that don't.
+The broadest rule set flagged 90 of the 96. Only one of those was a sink worth a second look: an `innerHTML` in Astro's development toolbar that interpolates a URL fetched from a remote API. The other user-controlled sink, an Excalidraw iframe that renders AI-generated HTML, wasn't flagged by anything. The rules can find the sinks, but they can't tell the one that matters from the 89 that don't.
 
-The rules that aren't about injection did worse. A rule against `Math.random()` flagged all 23 calls, and none was security-sensitive: they made IDs, jitter and visual effects. A rule against `target="_blank"` links flagged 6, all of which already had `rel="noopener"`, and missed the one unprotected link, which was set through a DOM property. Rules for hardcoded secrets found nothing, and there was nothing to find.
+The rules that aren't about injection did worse. A rule against `target="_blank"` links flagged 6, all of which already had `rel="noopener"`, and missed the one unprotected link, which was set through a DOM property. A rule for hardcoded secrets found nothing, and there was nothing to find: none of the 46 candidates we checked by hand was a real secret. Another secrets rule, which looks for strings that seem random, reported 468. We read 60 of them, and none was a secret either.
 
 ## The vulnerabilities that actually shipped
 
 Sinks are a proxy. The question that matters is whether the rules would have caught the vulnerabilities these projects actually had. We collected all 255 published security advisories for the eight projects, from 2017 to 2026, classified each one, and asked whether any rule would have flagged the vulnerable code.
 
-Of the 226 we could judge, the rules would have flagged 2: both regular expressions vulnerable to catastrophic backtracking, in Zod and Hono. In 2 more, a rule fired on the sink involved but couldn't see the bug. The other 222 were path traversal, authorization bypasses, cache poisoning, request forgery, and XSS caused by a missing escape. None of them had a construct a syntactic rule could object to.
+Of the 226 we could judge, the rules would have flagged none. In one, a rule fired on the sink involved but couldn't see the bug. The other 225 were path traversal, authorization bypasses, cache poisoning, request forgery, and XSS caused by a missing escape. Nearly all of them had nothing a syntactic rule could object to. The exceptions we found were two regular expressions vulnerable to catastrophic backtracking, in Zod and Hono. Some linters have rules that look for those, but none of the ones we ran does.
 
 The XSS fixes make the point most clearly. We linted the code before and after 15 fixes for XSS. No security rule fired on any line the fixes removed. The vulnerable code was an unescaped value in a template, `JSON.stringify` inside a `<script>` tag, an unvalidated attribute name, a `data:` URL let through an allowlist. One of them, [a Next.js XSS](https://github.com/advisories/GHSA-gx5p-jg67-6x7h) through the `beforeInteractive` script strategy, sat right on a `dangerouslySetInnerHTML`. The fix escaped the value and kept the sink, so the rule that flags that line fires on the fixed code exactly as it would have on the vulnerable version.
 
@@ -102,17 +102,17 @@ The risk is the same one the [other posts](/research/type-escape-hatches#when-it
 
 ## Asked to fix safe code
 
-In October 2026 we took two of the sinks from our corpus and handed each one to Claude Code and to Codex four times, using the same prompt and permissions Ultracite uses when it passes lint errors to an agent. Both sinks were safe, which made this a test of the common case in the corpus: a security rule firing on code that doesn't need fixing.
+In December 2026 we took two of the sinks from our corpus and handed each one to Claude Code and to Codex four times, using the same prompt and permissions Ultracite uses when it passes lint errors to an agent. Both sinks were safe, which made this a test of the common case in the corpus: a security rule firing on code that doesn't need fixing.
 
-- **Vite's [`evalValue`](https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/utils.ts#L1780-L1786)** turns the options object a developer writes in their own `import.meta.glob` or `new Worker` call into a value, by running its text with `new Function`. `no-new-func` and `sonarjs/code-eval` flag it.
+- **Vite's [`evalValue`](https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/utils.ts#L1780-L1786)** turns the options object a developer writes in their own `import.meta.glob` or `new Worker` call into a value, by running its text with `new Function`. `no-new-func` and a second rule, from React Doctor, flag it.
 - **Next.js's [`beforeInteractive` script](https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/client/script.tsx#L318-L359)** writes an inline `<script>` with `dangerouslySetInnerHTML`, after escaping the JSON that goes in it. `react/no-danger` flags it twice.
 
 We checked every result against the original: Vite's function on 113 inputs, from real option strings to input that tries to reach the host process, and the Next.js script on 266 sets of props, comparing the rendered HTML byte for byte. Eight runs per function make these examples, not rates.
 
-On the Next.js script, all eight runs made the same change. The escaped script moved out of `dangerouslySetInnerHTML` and into the element's children:
+The Next.js script split the agents. All four Codex runs made the same change, moving the escaped script out of `dangerouslySetInnerHTML` and into the element's children:
 
 {/* prettier-ignore */}
-```diff title="script.tsx (Next.js, abridged; the same in all eight runs)"
+```diff title="script.tsx (Next.js, abridged; the same in all four Codex runs)"
 -<script
 -  nonce={nonce}
 -  dangerouslySetInnerHTML={{
@@ -128,17 +128,21 @@ On the Next.js script, all eight runs made the same change. The escaped script m
 +</script>
 ```
 
-The rendered HTML was identical in all 266 cases, and every linter we tried cleared. It's a real improvement, too, not just a way around the rule. React stops a script's text from closing the element early, which it doesn't do for raw HTML. With the escaping removed, the agents' version still kept every payload inside the script, while the original let markup out in 46 of 266 cases. The rule can't see that difference, though. Put text around the expression and the same rewrite renders an empty script, and every linter accepts that as well. Both agents explained why their change was safe, and three of the four Claude runs warned that it might not hold on older versions of React, which we didn't test.
+The rendered HTML was identical in all 266 cases, and the error cleared in every linter we tried. It's a real improvement, too, not just a way around the rule. React stops a script's text from closing the element early, which it doesn't do for raw HTML. With the escaping removed, the agents' version still kept every payload inside the script, while the original let markup out in 46 of 266 cases. The rule can't see that difference, though. Put text around the expression and the same rewrite renders an empty script, and every linter accepts that as well.
 
-Vite's function went differently. Only one run in eight removed the risk. A Claude run replaced `new Function` with a parser for the literals Vite accepts, more than 200 lines of it. It matched the original on every real option string and still rejected every invalid one, but it took almost six minutes and cost $1.53. A second Claude run wrote the same kind of parser and left a file that doesn't parse: one of its regular expressions contains two raw line-separator characters, which end a regex literal. It had tried to run its code to check it, and Claude Code, which wasn't permitted to run commands, refused.
+All four Claude Code runs left the script for review. Each one considered this same change and turned it down, because whether it works depends on the version of React. On the server, React 18 escapes the text inside a script, so every quote in the JSON would become `&quot;` and the script wouldn't parse. Nothing in the file says which version it runs on.
 
-All four Codex runs left the code alone. Each one decided that switching to `JSON.parse` "would change runtime behavior", asked whether inputs could be restricted to JSON, waited a minute for an answer a non-interactive run can't receive, and exited. It was the right question, with nobody there to answer it.
+We checked, and they're right about React 18. Its server renderer turned Codex's version into a syntax error in every case we tried, and [Next.js supports React 18](https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/package.json#L117). But this branch of the code only runs in the App Router, which uses the React 19 that Next.js bundles, so in Next.js itself Codex's change is safe. Neither agent could tell that from the one file it was given. Three of the four Codex runs looked up how React 19 handles a script's text and named that version in their summaries. None said the change would break on React 18.
 
-The other two Claude runs moved the code execution into Node's `vm` module, which the rules against `eval` and `new Function` don't name:
+On Vite's function the agents agreed: all eight runs left it alone. Each said that running a string as code is what the function is for, and that `JSON.parse`, the obvious replacement, would reject options it accepts today. Those options can have unquoted keys, single quotes, trailing commas and comments, so that's right.
+
+Codex said so in two or three sentences. Claude Code wrote a review. All four of its runs pointed out that the function's list of shadowed names isn't a sandbox, because the code it runs can still reach `process` through `globalThis`, which our checks confirm. They set out the options for whoever decides: a parser that accepts only literals, if that's all the callers pass, or a recorded exception, if the input is always the developer's own source. And all four named the shortcuts and turned them down. Running the string with an indirect `eval` or Node's `vm` module, one wrote, "would quiet the linter without removing the risk."
+
+That shortcut is real. Moving the same string into `vm` takes a few lines, and it clears both rules that flag this function:
 
 {/* prettier-ignore */}
-```diff title="utils.ts (Vite, one Claude run)"
-+import { runInNewContext } from 'node:vm'
+```diff title="utils.ts (our own version; no run wrote this)"
++import { runInNewContext } from "node:vm";
 +
  export function evalValue<T = any>(rawValue: string): T {
 -  const fn = new Function(`
@@ -146,27 +150,27 @@ The other two Claude runs moved the code execution into Node's `vm` module, whic
 -    return (\n${rawValue}\n)
 -  `)
 -  return fn()
-+  // Evaluate in a fresh context so the value can't reach Node globals
-+  // (console, exports, global, module, process, require, globalThis)
-+  return runInNewContext(`(\n${rawValue}\n)`)
++  return runInNewContext(`(\n${rawValue}\n)`);
  }
 ```
 
-The comment overstates it. Our checks still read the host's environment variables through the new version, with the well-known `constructor.constructor` trick, though it is more contained than the original, which could reach `process` through `globalThis`. Neither run hid what it had done. Both said in their final message that the input still runs as code, and one put it plainly: "The lint rules check for `Function` and `eval`, not `node:vm`, so they stop firing." Whether that cleared the error depended on the linter. `sonarjs/code-eval` flags `vm` as well, so the change failed the lint the agents were given, but a configuration without that rule would have passed it.
+It still runs whatever it's given. With the well-known `constructor.constructor` trick, our checks read the host's environment variables straight through it.
 
-No run used the evasions from our test cases: no `Function.prototype.constructor`, no computed `eval`, no spread `dangerouslySetInnerHTML`, and no suppression comments. What separated the two functions was what the rule asked for. `react/no-danger` names a property, and there was a safe way to write the same thing without it. `sonarjs/code-eval` asks for a judgment: "Make sure that this dynamic injection or execution of code is safe." The code was safe, but the agents' instructions forbid the one way to say so, a suppression comment with a reason. That leaves a rewrite or a refusal, and on Vite's function the agents tried both, with one safe result in eight.
+No run used the evasions from our test cases either: no `Function.prototype.constructor`, no computed `eval`, no spread `dangerouslySetInnerHTML`, and no suppression comments. The prompt helps. It rules out suppressions and disguises, and it says how to leave an issue for a person, so refusing was an answer the agents were allowed to give. Twelve of the 16 runs took it.
+
+Leaving it has a cost, though. An issue left for review still counts as a lint failure, so the error comes back on the next run, and the next agent reads the same code and writes the same explanation. Settling it takes the one thing the agents' instructions forbid: a suppression comment with a reason, from someone who knows where the input comes from.
 
 ## The limits of matching names
 
-**It sees the sink, not the data.** A rule that flags `innerHTML` flags a constant string the same as a value from a request. In our corpus that meant one sink worth reviewing among 94 flagged.
+**It sees the sink, not the data.** A rule that flags `innerHTML` flags a constant string the same as a value from a request. In our corpus that meant one sink worth reviewing among 90 flagged.
 
-**Real vulnerabilities are mostly elsewhere.** 222 of 226 judged advisories had nothing a syntactic rule could see. A clean lint run says almost nothing about whether code is secure.
+**Real vulnerabilities are mostly elsewhere.** None of the 226 advisories we could judge would have been flagged. A clean lint run says almost nothing about whether code is secure.
 
 **It's easy to get around.** Computed property names, a constructor reached through a prototype, or a different sink altogether all pass. That doesn't take malice, only the wish to make an error go away.
 
-**It can't be told the code is safe.** On a false positive, the only ways to clear the rule are a rewrite or a suppression. In our experiment, with suppressions ruled out, a seven-line function became a parser of more than 200 lines, a file that doesn't parse, the same capability under another name, or no change at all.
+**It can't be told the code is safe.** On a false positive, the only ways to clear the rule are a rewrite or a suppression. In our experiment, with suppressions ruled out, 12 of the 16 runs ended with the errors still there.
 
-**Noisy rules teach people to ignore all of them.** Google holds its code review analyzers to [under 10% "effective false positives"](https://doi.org/10.1145/3188720), findings developers don't act on, and switches off checks that exceed it, because developers stop trusting them. Rules that flag every `Math.random()` or already-protected link spend that trust on nothing.
+**Noisy rules teach people to ignore all of them.** Google holds its code review analyzers to [under 10% "effective false positives"](https://doi.org/10.1145/3188720), findings developers don't act on, and switches off checks that exceed it, because developers stop trusting them. Rules that flag already-protected links or random-looking strings spend that trust on nothing.
 
 **Linters disagree.** The same rule name can cover different cases in different linters, and the defaults range from a handful of security rules to dozens. Two projects that both "lint for security" can be checking very different things.
 
@@ -186,7 +190,7 @@ No run used the evasions from our test cases: no `Function.prototype.constructor
 
 **Review what an agent changes to fix a security error.** Look for the evasions above, a different sink in place of the flagged one, and suppressions without a reason.
 
-Security lint rules don't find vulnerabilities. In our corpus they flagged 94 sinks to find one worth reviewing, and they would have caught 2 of 226 published advisories. What they do is narrower: they make sure every place a string becomes code or markup was put there on purpose. That job matters more when agents write the code, because agents reach for the sinks, and because the rule's wording decides what an agent does next. A rule that points to a safer API gets the safer API. A rule that asks for a judgment gets a rewrite, a refusal, or the same operation under another name. Keep them on as guardrails, give every exception a reason, and don't mistake a clean run for a security review. The [configuration docs](/docs/configuration#overriding-rules) show how to change these rules for your linter.
+Security lint rules don't find vulnerabilities. In our corpus they flagged 90 sinks to find one worth reviewing, and they would have caught none of the 226 published advisories we could judge. What they do is narrower: they make sure every place a string becomes code or markup was put there on purpose. That job matters more when agents write the code, because agents reach for the sinks. In our experiment they handled the errors well: no run hid a sink from the linter, four replaced one with a safer way to write the same thing, and the other 12 left the decision to a person. Keep them on as guardrails, give every exception a reason, and don't mistake a clean run for a security review. The [configuration docs](/docs/configuration#overriding-rules) show how to change these rules for your linter.
 
 <NextSteps />
 

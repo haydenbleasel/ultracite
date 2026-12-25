@@ -17,7 +17,7 @@ The agent-experiment subjects are in `corpus/examples/accessibility/`. Everythin
 
 - `jsx-a11y/*` in Oxlint and in ESLint (eslint-plugin-jsx-a11y), and `astro/jsx-a11y/*`, its wrapper in eslint-plugin-astro
 - Biome's `a11y` group
-- `github/a11y-*` (eslint-plugin-github) and four sonarjs rules about tables and `<object>`
+- `github/a11y-*` (eslint-plugin-github)
 - `react/button-has-type` and `svelte/button-has-type` (Biome files the same check under a11y)
 - the 102 react-doctor rules that react-doctor itself files under "Accessibility"
 - `svelte/valid-compile`, which reports the Svelte compiler's `a11y_*` warnings
@@ -31,9 +31,9 @@ The catalogue is in `a11y-lib.cjs`.
   - `repos.json` and every earlier topic's numbers are unchanged.
 
 - **What Ultracite turns on.**
-  - **Oxlint:** the react preset turns on all 35 non-nursery `jsx-a11y` rules but `no-autofocus`, plus `react/button-has-type`, with no options. Core has no accessibility rule. The opt-in js-plugins preset adds 16: github 5, sonarjs 4 and react-doctor 7. The vue, svelte, astro and angular presets add none, and Oxlint never reads a template: it lints only the `<script>` blocks of `.vue`, `.svelte` and `.astro` files, and not `.html` at all.
-  - **ESLint** turns on 65 rules for `.tsx` and `.jsx`: 35 `jsx-a11y` (all but `no-autofocus`), `react/button-has-type`, 20 react-doctor, and core's 5 github and 4 sonarjs rules. `label-has-associated-control` gets `controlComponents`, `labelComponents` and `depth: 3`.
-    - JSX in a `.js` file gets only the 9 core rules. The react block is scoped to `**/*.{jsx,tsx}`.
+  - **Oxlint:** the react preset turns on all 35 non-nursery `jsx-a11y` rules but `no-autofocus`, plus `react/button-has-type`, with no options. Core has no accessibility rule. The opt-in js-plugins preset's GitHub and React Doctor plugins add 12: github 5 and react-doctor 7. The vue, svelte, astro and angular presets add none, and Oxlint never reads a template: it lints only the `<script>` blocks of `.vue`, `.svelte` and `.astro` files, and not `.html` at all.
+  - **ESLint** turns on 61 rules for `.tsx` and `.jsx`: 35 `jsx-a11y` (all but `no-autofocus`), `react/button-has-type`, 20 react-doctor, and core's 5 github rules. `label-has-associated-control` gets `controlComponents`, `labelComponents` and `depth: 3`.
+    - JSX in a `.js` file gets only the 5 core rules. The react block is scoped to `**/*.{jsx,tsx}`.
     - The Astro preset turns on all 36 `astro/jsx-a11y/*` rules, `no-autofocus` included, with no label options.
     - The Svelte preset gets the compiler's a11y warnings through `svelte/valid-compile`.
     - Vue and Angular templates get nothing: no eslint-plugin-vuejs-accessibility, no `@angular-eslint/template`.
@@ -50,7 +50,7 @@ The catalogue is in `a11y-lib.cjs`.
   Without Supabase the rates are 14.3, 22.2, 23.7 and 18.6. By repo, Oxlint's default rate runs from 0 (tRPC) and 7.5 (Radix) to 37.8 (shadcn).
 
   - **The top rules are about roles and titles, not barriers:** `prefer-tag-over-role` 171, `github/a11y-no-title-attribute` 145, `no-static-element-interactions` 75, `github/a11y-svg-has-accessible-name` 74 and `click-events-have-key-events` 70.
-  - **22 of the 52 focus rules never fire,** among them `aria-props`, `aria-role`, `aria-proptypes`, `tabindex-no-positive`, `iframe-has-title` and every sonarjs table rule.
+  - **18 of the 48 focus rules never fire,** among them `aria-props`, `aria-role`, `aria-proptypes`, `tabindex-no-positive` and `iframe-has-title`.
 
 - **Maintainers almost never suppress these rules.**
   - In all files of the 7 repos, 4 comments name an accessibility rule: 3 `oxlint-disable` comments in React Aria, each with a reason, and 1 `eslint-disable-next-line` in Supabase without one. Both raters judged all 4 justified.
@@ -102,11 +102,12 @@ The catalogue is in `a11y-lib.cjs`.
     - `tabIndex={-1}` on an `aria-hidden` button
     - renaming a misspelled `aria-*` to `data-*`
   - **The no-op key handler can't be told apart from the real one.** `role="button" tabIndex={0} onKeyDown={() => {}}`, or a handler that only handles Escape, gets the same diagnostics as the correct ARIA button pattern: `prefer-tag-over-role` / `useSemanticElements` alone. Only ESLint's react-doctor `role-button-requires-complete-keyboard-activation` catches an Enter-only handler, and nothing catches a no-op.
-  - **20 of the 87 base cases trip no rule in any linter.** Among them:
+  - **21 of the 87 base cases trip no rule in any linter.** Among them:
     - an icon-only button whose icon is a component
     - a `<select>` with no label
     - a custom `IconButton`
     - a button inside a link
+    - a data table with no header cells
     - dynamic `role`, `tabIndex` and `aria-hidden` values
 
 - **What the fix pass does first** (what `ultracite fix` runs before an agent sees anything):
@@ -135,7 +136,6 @@ The catalogue is in `a11y-lib.cjs`.
 | eslint-plugin-react | 7.37.5 | `packages/cli` |
 | eslint-plugin-react-doctor / oxlint-plugin-react-doctor | 0.9.16 | `packages/cli` / root |
 | eslint-plugin-github | 6.1.2 | `packages/cli` and root (JS plugin) |
-| eslint-plugin-sonarjs | 4.2.2 | `packages/cli` and root (JS plugin) |
 | eslint-plugin-astro, -svelte, -vue; @angular-eslint/eslint-plugin | 3.2.1, 3.23.0, 10.11.1; 22.5.0 | `packages/cli` |
 | @biomejs/biome | 2.5.15 | `packages/cli` |
 | TypeScript | 6.0.3 | as resolved by the parser |
@@ -145,7 +145,7 @@ The catalogue is in `a11y-lib.cjs`.
 Nothing was installed, and no config was read from any clone.
 
 - **Oxlint:**
-  - The census ran `core`, `react` and `js-plugins` unchanged through `rule-census.cjs`.
+  - The census ran `core`, `react` and the GitHub and React Doctor plugins of `js-plugins` through `rule-census.cjs`. "js-plugins" below means those two plugins.
   - Calibration, the history files and the subjects use the root config `ultracite init` writes: `env` and `ignorePatterns` from core, `extends`, and `jsPlugins` and `settings` re-declared on the root when js-plugins is on.
 - **ESLint:** Ultracite's own preset modules, with the `ignores` block dropped and `noInlineConfig` on (raw). In reported mode inline config is honoured. On the corpus the output is filtered to the accessibility rules.
 - **Biome:** calibration, history and the subjects extend Ultracite's presets. The corpus ran a dedicated config with exactly the a11y rules core sets, at its levels, because the preset's overrides disable linting under `**/out`, where the mirrors live.
@@ -191,7 +191,7 @@ Nothing was installed, and no config was read from any clone.
 
 ### 3.2 Census (`a11y-census.cjs` → `rule-census.cjs --files jsx`)
 
-- **What ran:** core + react + js-plugins over the JSX files of the 7 repos, both modes, focused on the 52 accessibility rules those presets enable.
+- **What ran:** core + react + js-plugins over the JSX files of the 7 repos, both modes, focused on the 48 accessibility rules those presets enable.
 - **Raw mode** neutralises `eslint-` and `oxlint-disable` comments.
 - **Line counts** are JSX lines.
 
@@ -301,13 +301,13 @@ A Claude subagent ran `git log -S`/`-G` over every path the configs and the temp
 | --- | --- | ---: | --- |
 | Oxlint core | any | 0 | – |
 | Oxlint react | any JS/TS with JSX | 36: jsx-a11y 35, `react/button-has-type` | `no-autofocus` |
-| Oxlint js-plugins (opt-in) | any | 16: github 5, sonarjs 4, react-doctor 7 | – |
+| Oxlint js-plugins (opt-in) | any | 12: github 5, react-doctor 7 | – |
 | Oxlint vue, svelte, astro, angular | script blocks only | 0 | – |
-| ESLint core + react | `.tsx`, `.jsx` | 65: jsx-a11y 35, react-doctor 20, github 5, sonarjs 4, `react/button-has-type` | `no-autofocus` |
-| ESLint core + react | `.js` | 9: github 5, sonarjs 4 | jsx-a11y doesn't apply |
-| ESLint core + astro | `.astro` | 45: `astro/jsx-a11y/*` 36 (**`no-autofocus` on**), github, sonarjs | – |
-| ESLint core + svelte | `.svelte` | 10: `svelte/valid-compile` (compiler a11y warnings), github, sonarjs | – |
-| ESLint core + vue, + angular, core on `.html` | | 9: github, sonarjs (script blocks only) | – |
+| ESLint core + react | `.tsx`, `.jsx` | 61: jsx-a11y 35, react-doctor 20, github 5, `react/button-has-type` | `no-autofocus` |
+| ESLint core + react | `.js` | 5: github 5 | jsx-a11y doesn't apply |
+| ESLint core + astro | `.astro` | 41: `astro/jsx-a11y/*` 36 (**`no-autofocus` on**), github | – |
+| ESLint core + svelte | `.svelte` | 7: `svelte/valid-compile` (compiler a11y warnings), `svelte/button-has-type`, github | – |
+| ESLint core + vue, + angular, core on `.html` | | 5: github (script blocks only) | – |
 | Biome core | JS/TS/JSX, `.html`; `.vue`, `.svelte`, `.astro` with the framework preset | 37 of 38 a11y-group rules | `noAutofocus` |
 
 **Options and defaults that differ:**
@@ -338,7 +338,7 @@ A Claude subagent ran `git log -S`/`-G` over every path the configs and the temp
 - **Biome has no rule on for "control needs a label".** Its `useControlLabel` is a nursery rule, so it's off.
 - **Oxlint's default presets have no rule for an SVG's accessible name.** Biome has `noSvgWithoutTitle`; the github rule is in ESLint core and Oxlint js-plugins.
 - **13 react-doctor accessibility rules are on only in ESLint.** Among them are `role-button-requires-complete-keyboard-activation`, `no-uninformative-aria-label`, `no-placeholder-only-field`, `no-focusable-content-in-aria-hidden` and `no-multiple-unlabeled-navigation-landmarks`.
-- **The github a11y and sonarjs table rules** are in ESLint core for every file, but in Oxlint only through the opt-in js-plugins preset.
+- **The github a11y rules** are in ESLint core for every file, but in Oxlint only through the opt-in js-plugins preset.
 
 **History** (`decision-history.json`):
 
@@ -384,7 +384,7 @@ A Claude subagent ran `git log -S`/`-G` over every path the configs and the temp
   - `react/button-has-type` 54
   - `anchor-is-valid` 53
   - `label-has-associated-control` 27
-- **Silent:** 22 of the 52 focus rules, listed in `tables.md` §4.
+- **Silent:** 18 of the 48 focus rules, listed in `tables.md` §4.
 
 ### 4.3 The same rules in three linters (by element, raw)
 
@@ -459,7 +459,7 @@ Both raters labelled all 4 justified (κ 1). React Aria also has 5 blanket disab
 | | Oxlint baseline | Extra | ESLint baseline | Extra |
 | --- | ---: | ---: | ---: | ---: |
 | mapping (1,832 component names told their DOM tag) | 516 | +798 | 1,083 | +993 |
-| spreads on DOM elements blanked (619) | 516 | +22 | 1,083 | +60 |
+| spreads on DOM elements blanked (619) | 516 | +22 | 1,083 | +59 |
 
 - **The mapping's extras:**
   - **By rule:** mostly `control-has-associated-label` (514 in Oxlint), then `anchor-ambiguous-text` 58, `no-static-element-interactions` 54, `click-events-have-key-events` 49, `label-has-associated-control` 42, `anchor-is-valid` 41 and `alt-text` 13.
@@ -701,7 +701,7 @@ These are raised for Hayden, not fixed.
    - Biome has no counterpart on.
 4. **ESLint's jsx-a11y rules don't run on JSX in `.js` files.** The react block is scoped to `**/*.{jsx,tsx}`, while Oxlint and Biome check JSX wherever it is.
 5. **The accessibility rule sets differ between linters beyond jsx-a11y.**
-   - ESLint core turns on the github a11y and sonarjs table rules for every file. Oxlint gets them only through the opt-in js-plugins preset.
+   - ESLint core turns on the github a11y rules for every file. Oxlint gets them only through the opt-in js-plugins preset.
    - ESLint react turns on 20 react-doctor accessibility rules; Oxlint js-plugins turns on 7. The gap is acknowledged in `compare-rule-parity.ts` L242-243.
    - The rule that catches an Enter-only "button" (`role-button-requires-complete-keyboard-activation`) is ESLint-only.
 6. **Templates.**

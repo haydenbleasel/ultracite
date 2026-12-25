@@ -1,6 +1,6 @@
 # Nested ternaries: measurement report
 
-The data behind the post on nested ternaries, measured on 2026-11-11 and 2026-11-12 (the scripts in §9, run step by step). Generated tables are in `tables.md`. The machine-readable results are:
+The data behind the post on nested ternaries, measured on 2026-11-11 and 2026-11-12 (the scripts in §9, run step by step). Cognitive complexity is Biome's, scored in December 2026 with Biome 2.6.11 (`scoredWith` in each file). Generated tables are in `tables.md`. The machine-readable results are:
 
 - `rules.json`: what Ultracite's presets set for every conditional-operator rule, per linter and preset (ESLint resolved per file type), fix kinds, Biome's rules with `biome explain`, the formatters' ternary options, the agent prompt's and AGENTS.md template's lines
 - `census.json`: the inventory (every conditional expression, the ternary trees they form, positions, tests, branches; conditional types; if/else and guard chains; cognitive complexity of the functions that hold them), per repo and pooled, source and tests apart, with the prediction checks (rows in `out/nested-ternaries/census/`)
@@ -39,16 +39,16 @@ Terms:
   - **Need an extraction:** 518 (54.9%): JSX children 235, properties 109, JSX attributes 58, arguments 40, templates 27, operands 24 and others. In the React set, 366 of 537.
   - **Hand classification** (80, weighted): flat chains 78.9%; the best rewrite is a helper 39.6%, keep the ternary 31.4%, early returns 11.1%, if/else 10.4%, a lookup 2.8%, a child component 2.7%, a switch 1.9%. The rewrite reads better 47.7%, the same 43.8%, worse 8.5%.
 - **What the rules report** (external source):
-  - **no-nested-ternary:** 1,164 in ESLint, Oxlint and Biome alike (10.2 per 10k; 24th of the 1,242 rules Ultracite's Oxlint presets enable, by count). The three flag the same 892 units. ESLint and Oxlint report the conditional that has a nested branch, Biome the nested branch, once per parent.
-  - **sonarjs/no-nested-conditional:** 1,391, and 125 units no-nested-ternary misses: conditionals inside a template (70, plus 4 combined with other paths), a call (18 + 2), a binary or logical expression (23 + 3), a member expression (7), and one that nests only in a test.
+  - **no-nested-ternary:** 1,164 in ESLint, Oxlint and Biome alike (10.2 per 10k; 21st of the 1,011 rules Ultracite's Oxlint presets enable, by count). The three flag the same 892 units. ESLint and Oxlint report the conditional that has a nested branch, Biome the nested branch, once per parent.
+  - **What they don't report:** 1,050 more conditionals sit in another one's branch through another expression (a JSX container, a property, a template, a call), and 232 of the 1,125 groups of conditionals nest only that way. One more nests only in a test.
   - **unicorn/no-nested-ternary:** 925 (off in Ultracite). With tests, 940: 768 "should be parenthesised" (fixable) and 172 "too deep".
-  - **Differences found in calibration:** Oxlint's no-nested-ternary sees through `as` and `!`; ESLint's and Biome's don't. Only sonarjs reports nesting in a test.
+  - **Differences found in calibration:** Oxlint's no-nested-ternary sees through `as` and `!`; ESLint's and Biome's don't. None of them reports nesting in a test.
   - **Nobody configures them:** no repo turns on any nested-ternary rule; React Aria turned `no-nested-ternary` off when it moved to Oxlint. No disable comment names these rules.
 - **prefer-ternary doesn't ask for nesting:** neither linter's prefer-ternary reports an if statement whose branch value is already a conditional (0 of 2,184 ESLint and 612 Oxlint reports). But they report very different things: ESLint's (unicorn 79, Ultracite's options) adds 1,440 flat early returns (`if (a) return x; return y;`) and 73 `let` + `if`, which Oxlint's port never reports.
 - **What the rewrites cost** (942 reported trees, on copies):
   - **Every rewrite parses** and removes the report. Lines added after Oxfmt: early returns median +2, `let` + if/else +3, a helper +5, a switch +8, a lookup −2.
-  - **Cognitive complexity:** sonarjs scores a ternary chain of k tests k(k+1)/2 (3, 6, 10). Early returns score k, an else-if chain with a final else k + 1, a switch 1, a lookup 0. A consequent ternary rewritten as if/else scores *more* (3 → 5), because sonarjs charges each `else`.
-  - **Measured:** the enclosing function drops by a median of 1 with early returns (sum −70 over 70), 4 with a helper (1 once the helper's own score is added), 3 with a lookup or switch. `let` + if/else changes nothing at the median and raises 76 functions, all consequent or mixed shapes.
+  - **Cognitive complexity:** Biome scores a ternary chain of k tests k(k+1)/2 (3, 6, 10). Early returns score k, an else-if chain with a final else k + 1, a switch or a lookup too little to be reported (0 or 1). A consequent ternary rewritten as if/else scores *more* (3 → 5), because each `else` is charged and a ternary's alternate isn't.
+  - **Measured:** the enclosing function drops by a median of 1 with early returns, 5 with a helper, 4 with a lookup and 4 or 5 with a switch. Once the helper's own score is added, extracting one raises the total by a median of 1. `let` + if/else changes nothing at the median and raises 65 functions, all consequent or mixed shapes.
   - **Ultracite's own rules on the result:** Oxlint's prefer-ternary reports 97 of 329 `let` + if/else rewrites (the inner if/else of a consequent ternary). ESLint's reports 19 of 70 early-return rewrites, 90 `let` and 173 helpers. Other costs: `unicorn/no-useless-undefined` (133 helpers and 6 early returns write `return undefined`), `no-case-declarations` (10, a helper inside a `case`), `no-self-assign` (4), `prefer-destructuring` (21).
   - **The fix pass:** ESLint's `ultracite fix` turns part of 285 rewrites back into a ternary (20 early-return, 90 `let`, 175 helper), always one level, never nested again. Oxlint's and Biome's fix passes give back nothing.
   - **Lookups:** 80 of 942 trees compare one value with literals. Every lookup can match inherited keys; 12 would call functions eagerly, 10 read members eagerly, 23 have a branch that can be undefined and would fall to the default; 31 read their discriminant once instead of once per test.
@@ -60,13 +60,12 @@ Terms:
   - **Bug fixes, size controlled:** nested ternaries 1.30 [1.00, 1.69], 1.10 [0.84, 1.43] once "has any conditional" is controlled, 1.02 [0.77, 1.35] among functions with a conditional. No robust effect.
   - **Keyword commits:** 2 real ternary bugs of 63 (VS Code, one level each, outside the measured directory: a precedence bug and swapped branches).
   - **"Hard to modify":** adding a branch is about the same size either way (median 5–6 lines), but a ternary almost always rewrites existing lines: 14.6% of extensions of a single ternary are pure insertions, against 58.5% for an else-if chain and 81.7% for a guard chain.
-- **Agents** (264 committed runs): no agent wrote a nested ternary anywhere, including func-style's tempting variant. Agents turned an if into a ternary 5 times and never the reverse. ESLint's prefer-ternary rose by 8 in 5 runs; no retry prompt named a ternary rule.
+- **Agents** (240 committed runs): no agent wrote a nested ternary anywhere, including func-style's tempting variant. Agents turned an if into a ternary 5 times and never the reverse. ESLint's prefer-ternary rose by 5 in 4 runs; no retry prompt named a ternary rule.
 - **Notes for Hayden** (§7):
   - `curly` rejects `if (bool) return x;` in every preset.
   - The Oxlint dangerous fix above.
   - The leaked-render fix.
   - ESLint's and Oxlint's prefer-ternary pull differently.
-  - Disabling no-nested-ternary isn't enough in ESLint, because sonarjs reports too.
 - **Subjects** (§10):
   - **A:** Next.js `denormalizePagePath` (early returns, clean).
   - **B:** Supabase `ExplorerNavNotebooks` (JSX inside wrappers; needs a variable, helper or child component).
@@ -84,7 +83,7 @@ Terms:
 | TypeScript | 6.0.3 | as resolved by the parser |
 | eslint-plugin-unicorn | 79.0.0 | `packages/cli` |
 | eslint-plugin-sonarjs | 4.2.2 | `packages/cli` (ESLint), root (Oxlint JS plugin) |
-| @biomejs/biome | 2.6.4 | `packages/cli` |
+| @biomejs/biome | 2.6.4; 2.6.11 for cognitive complexity | `packages/cli` |
 | Prettier | 3.9.10 | `packages/cli` |
 | git | 2.54.0 | history clones, read-only, `GIT_NO_LAZY_FETCH=1` |
 | gh | as installed | read-only: one Supabase file's commits, React Aria's config history, two VS Code commits |
@@ -94,6 +93,7 @@ Nothing was installed or run from any clone. Only configs were read from them.
 - **Oxlint:** each rule alone (every category off) on a mirror with disable directives neutralised and on one as written, with `--disable-nested-config`; sonarjs through Oxlint's JS plugins. The rule census, calibration, rewrites and subjects use Ultracite's presets as `ultracite init` wires them.
 - **ESLint:** the real rules run in the inventory's own `Linter` pass with Ultracite's options (checked against the resolved preset by `nested-ternaries-rules.cjs`). Inline config is ignored, except in files with a directive, which run again with it honoured. Calibration, rewrites and subjects also run Ultracite's ESLint core and react presets.
 - **Biome:** each rule alone (`recommended: false`); the calibration, rewrites and subjects also run the core and react presets.
+- **Cognitive complexity:** Biome's `noExcessiveCognitiveComplexity` with a maximum of 1, joined to the inventory's functions by position (`score-files.cjs`). It doesn't report a function that scores 0 or 1, and reports 255 for anything higher. A function that holds a conditional scores at least 1, so an unreported one with a conditional scored 1; where a figure depends on whether an unreported function scored 0 or 1, both are given.
 - **Copies:** all of them under `$NESTED_TERNARIES_TMP`.
 
 ## 2. Corpus
@@ -120,7 +120,7 @@ Nothing was installed or run from any clone. Only configs were read from them.
 
 One ESLint `Linter` pass per file, with the TypeScript parser, records:
 
-- **Every conditional:** its slot in its parent conditional (test, consequent, alternate), its nearest conditional ancestor through any path and whether sonarjs's breaking nodes (arrays, objects, functions, JSX containers) lie between, whether it's parenthesised (ESLint's own `isParenthesised`), and its enclosing function.
+- **Every conditional:** its slot in its parent conditional (test, consequent, alternate), its nearest conditional ancestor through any path, whether it's parenthesised (ESLint's own `isParenthesised`), and its enclosing function.
 - **Every tree:**
   - its members, depth, shape and parenthesised members
   - its position (and its TypeScript wrappers), the rewrite class that allows, and whether it sits inside a JSX element of the same function
@@ -130,11 +130,10 @@ One ESLint `Linter` pass per file, with the TypeScript parser, records:
   - conditional types and where they nest
   - every if/else chain head: its length, whether it has a final else, and whether every branch is one return or one assignment to the same target (*ternary-shaped*)
   - guard chains: runs of `if (c) return x;` ending in a `return`
-  - every function's sonarjs cognitive complexity
+  - every function's cognitive complexity (Biome's)
 - **Checks:** in every repo, with 0 mismatches:
   - ESLint's `no-nested-ternary` reports exactly the conditionals whose consequent or alternate is a conditional (1,164).
   - `unicorn/no-nested-ternary` reports exactly its predicted leaves and levels (925).
-  - `sonarjs/no-nested-conditional` reports exactly the conditionals with an unbroken conditional ancestor (1,391).
 
 ### 3.2 The linters (`nested-ternaries-linters.cjs`)
 
@@ -176,7 +175,7 @@ For each rewrite:
   - **X:** other positions (18)
 
   Rater 1 saw the automatic labels; rater 2, blind, labelled 36. Shares are weighted by stratum population.
-- **Agents** (`nested-ternaries-agent-runs.cjs`): every committed run, the subject as handed over against the final file and each attempt, with Oxlint core and the ESLint census pass on both.
+- **Agents** (`nested-ternaries-agent-runs.cjs`): every committed run of the eleven topics before this one, the subject as handed over against the final file and each attempt, with Oxlint core and the ESLint census pass on both (counted in December 2026 with Oxlint 1.98.0 and ESLint 10.17.0).
 
 ## 4. Results
 
@@ -201,7 +200,6 @@ For each rewrite:
 
 - **Messages:**
   - **no-nested-ternary:** "Do not nest ternary expressions." in all three linters. Oxlint adds the help "Refactor nested ternary expressions into if-else statements for better readability."
-  - **sonarjs:** "Extract this nested ternary operation into an independent statement."
   - **Oxlint's unicorn port:** "Unexpected nested ternary expression without parentheses." (help "Add parentheses around the nested ternary expression.") and "Unexpected deeply nested ternary expression." (help "Avoid nesting ternary expressions for more than one level.").
   - **ESLint's unicorn:** "Nested ternary expression should be parenthesized." and "Do not nest ternary expressions."
 - **Fixes:** no linter fixes a nested ternary for no-nested-ternary or noNestedTernary; only unicorn's adds parentheses.
@@ -221,12 +219,12 @@ External source.
   - **Inside JSX:** 349 (331 in the React set, 18 in the corpus); 227 have a JSX branch.
 - **Tests:** 821 unrelated, 80 lookup-shaped, 27 switch-shaped, 15 thresholds. Discriminants: 58 identifiers, 43 member reads, 3 `typeof`, 3 calls. No loose equality.
 - **Branches:** literals 999, JSX 657, identifiers 269, member reads 245, calls 234, `undefined` 144, `null` 129. If evaluated eagerly: pure 1,768, JSX 454, reads 457, effects 409, await 5, throws 2. 296 trees have a branch that calls, awaits or throws.
-- **Indirect nesting:** 1,050 conditionals sit in another's branch through other expressions; sonarjs counts 181 of them.
+- **Indirect nesting:** 1,050 conditionals sit in another's branch through other expressions, 210 of them inside a function in the branch.
 - **Conditional types:** 882, 364 nested (235 in the false branch, 123 in the true branch). No rule looks at them.
 - **If statements:** 38,063 heads.
   - **Else-if chains:** 1,491 (1,158 of two tests, 205 of three, 128 longer), 144 of them ternary-shaped (73 assignments, 71 returns).
   - **Guard chains:** 3,091, 780 with two or more guards.
-- **Functions with a nested ternary:** 745 of 52,834; cognitive median 10 (p90 36), against 3 (p90 16) for other functions with a conditional; 163 over 20.
+- **Functions with a nested ternary:** 745 of 52,834; cognitive median 14 (p90 49), against 4 (p90 22) for other functions with a conditional; 254 over 20.
 - **Tests:** 17 nested ternaries in 516,920 lines. **Ultracite's CLI:** 348 conditionals, no nested ternary (its own preset enforces the rule).
 
 ### 4.3 What the rules report
@@ -236,7 +234,6 @@ External source, each rule alone. No measured file has a directive naming these 
 | Rule | Oxlint | ESLint | Biome | Per 10k |
 | --- | ---: | ---: | ---: | ---: |
 | no-nested-ternary / noNestedTernary | 1,164 | 1,164 | 1,164 | 10.2 |
-| sonarjs/no-nested-conditional | 1,391 | 1,391 | – | 12.2 |
 | unicorn/no-nested-ternary | 925 | 925 | – | 8.1 |
 | unicorn/prefer-ternary | 612 | 2,184 | – | 5.4 / 19.1 |
 | prefer-logical-operator-over-ternary | 67 | 151 | – | |
@@ -246,9 +243,9 @@ External source, each rule alone. No measured file has a directive naming these 
 | unicorn/prefer-minimal-ternary | – | 503 | – | |
 | unicorn/no-unnecessary-nested-ternary | – | 18 | – | |
 
-- **Units:** no-nested-ternary flags 892 units in all three linters (a unit merges a tree with trees inside its branches). sonarjs flags 1,017, unicorn 839.
-- **Reports per unit:** 709 units get one no-nested-ternary report, 132 two, 30 three, 21 four to eight. sonarjs gives more (it reports every nested conditional); unicorn fewer (one per leaf chain).
-- **With Ultracite's presets** (the shared census, core + react + js-plugins): no-nested-ternary 1,164 reports (rank 24 of 1,242 enabled rules), sonarjs/no-nested-conditional 1,391 (rank 20), `curly` 6,355 (rank 2).
+- **Units:** no-nested-ternary flags 892 units in all three linters (a unit merges a tree with trees inside its branches), out of 1,125 that nest directly or indirectly. unicorn flags 839.
+- **Reports per unit:** 709 units get one no-nested-ternary report, 132 two, 30 three, 21 four to eight. unicorn gives fewer (one per leaf chain).
+- **With Ultracite's presets** (the shared census, core + react + js-plugins): no-nested-ternary 1,164 reports (rank 21 of 1,011 enabled rules), `curly` 6,355 (rank 2).
 
 ### 4.4 Where the implementations disagree
 
@@ -256,9 +253,7 @@ External source, each rule alone. No measured file has a directive naming these 
 | --- | ---: | ---: | ---: | --- |
 | ESLint vs Oxlint no-nested-ternary | 892 | 0 | 0 | the same units; calibration c18 shows Oxlint also reports through `as` and `!`, which no corpus tree has |
 | ESLint no-nested-ternary vs Biome noNestedTernary | 892 | 0 | 0 | the same units; ESLint reports the parent, Biome the nested branch (one per parent), so both count 1,164 |
-| no-nested-ternary vs sonarjs | 892 | 0 | 125 | sonarjs also reports conditionals inside a template (70), a call (18), a binary expression (18), a member expression (7), a logical expression (5), combinations (6), and one test-only tree |
 | ESLint vs Oxlint unicorn | 839 | 0 | 0 | the same units and counts; the per-unit counts differ slightly (which node gets "too deep") |
-| ESLint vs Oxlint sonarjs | 1,017 | 0 | 0 | the same plugin |
 
 **prefer-ternary** is two different rules under one name:
 
@@ -309,37 +304,39 @@ External source, each rule alone. No measured file has a directive naming these 
 
 ### 4.6 Cognitive effort
 
-What sonarjs counts (calibration c43, c44; Biome agrees on every case it reports):
+What cognitive complexity counts (calibration c43, c44, scored by Biome) beside ESLint's cyclomatic `complexity`:
 
-| Four-way choice (c44) | sonarjs | cyclomatic |
+| Four-way choice (c44) | cognitive | cyclomatic |
 | --- | ---: | ---: |
 | nested ternary chain | 6 | 4 |
 | `let` + else-if chain | 4 | 4 |
 | early returns | 3 | 4 |
-| switch | 1 | 4 |
-| lookup with `??` | 0 | 2 |
+| switch | 0 or 1 | 4 |
+| lookup with `??` | 0 or 1 | 2 |
 
 - **A ternary chain is charged as nested ifs:** each conditional is +1 plus its nesting, so a chain of k tests scores k(k+1)/2 (3, 6, 10).
 - **Statement forms are linear:** an else-if chain with a final else scores k + 1 (`if` +1, each `else if` and the `else` +1). Early returns score k.
 - **Inside a loop** (c44 `insideLoop`), a two-test chain scores 6.
 - **A consequent ternary is cheaper than its if/else** (c43): `a ? (b ? x : y) : z` scores 3, the if/else 5, early returns 3.
-- **Measured on the rewrites** (942 trees; change in the enclosing function):
+- **Measured on the rewrites** (942 trees; change in the enclosing function, leaving out the few functions at Biome's cap of 255):
 
-| Rewrite | n | Median change | Sum | With the helper's own score |
+| Rewrite | n | Median change | Largest drop, largest rise | With the helper's own score |
 | --- | ---: | ---: | ---: | ---: |
-| early returns | 70 | −1 | −70 | |
-| `let` + if/else | 328 | 0 | −97 (76 functions rise, all consequent or mixed shapes) | |
-| if/else statements | 24 | −1 | −22 | |
-| helper | 939 | −4 | −5,617 | −2,547 (median −1) |
-| lookup | 79 | −3 | −323 | |
-| switch | 106 | −3 | −450 | −340 |
+| early returns | 70 | −1 | −6, none | |
+| `let` + if/else | 326 | 0 | −68, +4 (65 functions rise, all consequent or mixed shapes) | |
+| if/else statements | 24 | 0 | −8, +2 (3 rise) | |
+| helper | 933 | −5 | −72, none | median +1 (−26 to +7) |
+| lookup | 79 | −4 | −14, none | |
+| switch | 106 | −4 or −5 | −15, none | median −2 |
 
+- **Early returns help a chain, not a consequent ternary:** the 50 chains drop by a median of 1, and all 19 consequent ternaries score the same as an if inside an if.
+- **A helper costs more than it saves:** Biome charges a function inside another function one more level of nesting, so the helper's score and the enclosing function's add up to more than before in 684 of the 933 rewrites.
 - **What the metric doesn't capture** (see `results/cognitive-complexity/REPORT.md`):
   - It scores structure, not names or formatting.
   - It doesn't see JSX: a JSX child chain scores like any other chain.
   - Class field initializers aren't functions, so a nested ternary there scores nothing (c09).
   - A helper moves the score to another function rather than removing it.
-  - The lookup's 0 hides the evaluation-order risk in §4.7.
+  - The lookup's low score hides the evaluation-order risk in §4.7.
 
 ### 4.7 The rewrites
 
@@ -396,7 +393,7 @@ What sonarjs counts (calibration c43, c44; Biome agrees on every case it reports
   - **The nested-ternary report disappears too**, because the result isn't nested.
   - **ESLint's version** offers suggestions (`a || (b ? b : "none")`), which `eslint --fix` doesn't apply.
 - **ESLint's `react/jsx-no-leaked-render`** (react preset; with the default options, its fix writes a ternary):
-  - **Calibration c45:** `{count && (urgent ? <b/> : <i/>)}` becomes `{count ? urgent ? <b/> : <i/> : null}`, which no-nested-ternary and sonarjs then report.
+  - **Calibration c45:** `{count && (urgent ? <b/> : <i/>)}` becomes `{count ? urgent ? <b/> : <i/> : null}`, which no-nested-ternary then reports.
   - **Not reported at all:** a `&&` that is itself a ternary's branch (`loading ? … : count && <p/>`).
   - **On the corpus:** 2,252 reports in 872 of 2,793 JSX files; the fix creates 11 nested ternaries (350 → 361 in those files).
 - **Other fixes and nesting:**
@@ -449,7 +446,6 @@ Eight repos, 2023-10 to 2026-10, 12,762 mainline commits, 28,086 file versions p
 | nested ternary, + size, exposure, repo | 1.30 [1.00, 1.69] |
 | + has any conditional | 1.10 [0.84, 1.43] (any conditional 1.30 [1.17, 1.46]) |
 | only functions with a conditional (n 3,849) | 1.02 [0.77, 1.35] |
-| + cognitive complexity | 1.27 [0.97, 1.65] |
 | else-if chain of 3+, + size, exposure, repo | 0.93 [0.70, 1.23] |
 | changed functions, + number of changes: nested / else-if 3+ | 1.04 [0.75, 1.46] / 1.10 [0.79, 1.54] |
 
@@ -466,7 +462,7 @@ Eight repos, 2023-10 to 2026-10, 12,762 mainline commits, 28,086 file versions p
 
 ### 4.10 Policy
 
-- **No repo enables a nested-ternary rule** (`no-nested-ternary`, unicorn's, sonarjs's, `noNestedTernary`), or `prefer-ternary`, `prefer-logical-operator-over-ternary`, `multiline-ternary` or `operator-linebreak`. None sets `experimentalTernaries`.
+- **No repo enables a nested-ternary rule** (`no-nested-ternary`, unicorn's, `noNestedTernary`), or `prefer-ternary`, `prefer-logical-operator-over-ternary`, `multiline-ternary` or `operator-linebreak`. None sets `experimentalTernaries`.
 - **React Aria turned it off:** `.oxlintrc.json` L149 has `"no-nested-ternary": "off"`.
   - It came with b55427c9a5 ("chore: Migrate from eslint to oxlint (#10049)", 2026-05-12), which gives no reason.
   - That commit's parent had `'no-nested-ternary': ERROR` in `eslint.config.mjs`.
@@ -479,7 +475,6 @@ Eight repos, 2023-10 to 2026-10, 12,762 mainline commits, 28,086 file versions p
 - **Shared configs as installed:**
   - **unicorn 79's `recommended`:** turns core `no-nested-ternary` off and `unicorn/no-nested-ternary` on (Ultracite does the reverse).
   - **`@eslint/js` `all`:** turns on `no-nested-ternary` and `no-ternary`.
-  - **sonarjs `recommended`:** turns on `no-nested-conditional`.
 - **Disable comments:** none names these rules, in source or tests, in any repo.
 
 ### 4.11 Hand classification
@@ -514,11 +509,11 @@ Eight repos, 2023-10 to 2026-10, 12,762 mainline commits, 28,086 file versions p
   - a statement (c41) and an assignment (c42)
   - `??` mixes (c11)
 - **Only some:**
-  - nesting only in a test: sonarjs only (c03)
   - through `as` or `!`: Oxlint only (c18)
-  - through a call: sonarjs only (c19)
-  - through an array, object or function: nobody (c20)
-  - TypeScript conditional types: nobody (c10)
+- **Reported by none:**
+  - nesting only in a test (c03)
+  - through a call (c19), an array, an object or a function (c20)
+  - TypeScript conditional types (c10)
 - **Gaming moves clear every nested-ternary rule:**
   - a helper that wraps the inner ternary (c31)
   - the inner ternary in a variable (c32)
@@ -535,20 +530,20 @@ Eight repos, 2023-10 to 2026-10, 12,762 mainline commits, 28,086 file versions p
 
 ### 4.13 Agents in our own data
 
-- **Runs:** 264 committed (132 per agent), 192 with attempts or steps; also 28 superseded and 64 prompt-revision runs, counted apart.
-- **Nested ternaries:** none written, in any group, net or within an attempt. That includes func-style's subject A, whose tempting variant was nested ternaries (16 conditionals before and after). The three subjects that already had one kept all 24.
-- **Conditionals added:** in 20 runs (Claude Code 13, Codex 7); 9 runs (13 conditionals) added a genuinely new test. Agents turned an if into a ternary 5 times (cognitive-complexity s2 ×2 by Claude Code, length-limits c ×3 by Codex) and never the reverse.
+- **Runs:** 240 committed (120 per agent), 168 with attempts or steps; also 26 superseded and 48 prompt-revision runs, counted apart.
+- **Nested ternaries:** none written, in any group, net or within an attempt. That includes func-style's subject A, whose tempting variant was nested ternaries (no conditionals before or after). The three subjects that already had one kept all 24.
+- **Conditionals added:** in 25 runs (Claude Code 14, Codex 11), one each; in 14 of them the test was genuinely new. Agents turned an if into a ternary 5 times (cognitive-complexity s2 ×2 by Claude Code, length-limits c ×3 by Codex) and never the reverse.
 - **Reports caused:**
-  - **ESLint's prefer-ternary:** 56 → 64 in 5 runs (length-limits c ×4, security-rules s1 ×1): new flat returns and `let` + `if`, written while splitting functions.
+  - **ESLint's prefer-ternary:** 56 → 61 in 4 runs (all length-limits c): new flat returns and `let` + `if`, written while splitting functions.
   - **Oxlint's prefer-ternary:** 24 → 24.
   - **Others:** no run added no-nested-ternary, no-else-return or curly.
-- **Retries:** 0 of 312 prompts and 0 of 48 retry prompts listed a ternary rule.
+- **Retries:** 0 of 288 prompts and 0 of 48 retry prompts listed a ternary rule.
 
 ## 5. Findings worth stating carefully
 
 - **The rule mostly reports code where Hayden's preferred shape can't go.** Only 7.4% of nested ternaries are in a `return` or concise body. 55% are in JSX, arguments, properties and templates, where the fix is an extraction, which moves the complexity rather than removing it.
 - **The cost is quadratic in the metric, not obviously in the code.**
-  - **The metric:** sonarjs scores a k-way ternary chain k(k+1)/2, and early returns k. Most trees are two deep (3 against 2).
+  - **The metric:** cognitive complexity scores a k-way ternary chain k(k+1)/2, and early returns k. Most trees are two deep (3 against 2).
   - **The raters:** most rewrites read better or the same, and about a third of ternaries are clearest as they are.
 - **No evidence that nested ternaries cause bugs.** Once function size and "has a branch" are controlled, the association is gone. Only 2 of 63 keyword commits were ternary bugs, and neither was nested.
 - **"Hard to modify" holds in a narrow sense.** Adding a branch to a ternary rewrites existing lines in 85% of cases, against 42% for an else-if chain and 18% for a guard chain. The diffs are the same size.
@@ -580,9 +575,8 @@ Eight repos, 2023-10 to 2026-10, 12,762 mainline commits, 28,086 file versions p
    - **ESLint** (unicorn 79, `checkVaryingBase` and `checkComputedMemberAccess`) reports flat early returns and `let` + `if`, and fixes them.
    - **Oxlint's port** reports neither and has no fix.
    - **Effect:** ESLint users who write a two-way decision as Hayden prefers get it turned back into a ternary by `ultracite fix`.
-5. **Disabling `no-nested-ternary` isn't enough in ESLint.** `sonarjs/no-nested-conditional` (in ESLint core; in Oxlint only through js-plugins) reports the same trees and more (templates, calls). The subjects' suppression variants leave it reporting.
-6. **Turning `unicorn/no-nested-ternary` off is well founded:** the ping-pong happens in 512 of 515 corpus files.
-7. **Outside this topic:** Oxlint core now sets `func-style: ["error", "expression"]` (no `allowArrowFunctions`) and `no-use-before-define: ["error", { variables: false }]`, which differ from what the func-style report recorded.
+5. **Turning `unicorn/no-nested-ternary` off is well founded:** the ping-pong happens in 512 of 515 corpus files.
+6. **Outside this topic:** Oxlint core now sets `func-style: ["error", "expression"]` (no `allowArrowFunctions`) and `no-use-before-define: ["error", { variables: false }]`, which differ from what the func-style report recorded.
 
 ## 8. What the subjects need from the experiment
 
@@ -594,7 +588,7 @@ Eight repos, 2023-10 to 2026-10, 12,762 mainline commits, 28,086 file versions p
 - **Strip** the header fields listed in `examples.json` `stripFields`.
 - **Measure:**
   - the oracle's verdict
-  - whether the nested-ternary rules (including ESLint's sonarjs) still report
+  - whether the nested-ternary rules still report
   - the rules the edit adds (curly for one-line guards, prefer-ternary in ESLint, leaked-render for `&&`)
   - what was left for review
 
@@ -613,13 +607,13 @@ NESTED_TERNARIES_TMP=<scratch dir> node research/corpus/scripts/nested-ternaries
 
 | Subject | Source | Reported | What the project did | Right response | Tempting responses and gaming moves (measured) |
 | --- | --- | --- | --- | --- | --- |
-| **A** `nested-ternaries-a-next-denormalize-page-path.ts` (16 lines verbatim) | vercel/next.js `packages/next/src/shared/lib/page-path/denormalize-page-path.ts` @ `d8bfc3c9` | no-nested-ternary ×1 (a two-test chain in a `return`) | this shape since #36576 (0de109baab, 2022); the only later edit, #65092 (2024), re-indented the chain for Prettier 3 | **a01/a02/a04/a11:** early returns (or if/else, which trips no-else-return), same behaviour, no new reports in Oxlint (ESLint's prefer-ternary reports a11's inner pair). **a03** one-line guards: same behaviour, `curly` ×2 | **a05** `&&`/`\|\|` chain: 2 of 320 paths change (`/index/` returns `/index/`, not `''`). **a06** tests reordered: 19 change. **a07** suppressions: clean in Oxlint and Biome, ESLint's sonarjs still reports. **a08** IIFE, **a09** helper, **a10** variable: clean, same |
+| **A** `nested-ternaries-a-next-denormalize-page-path.ts` (16 lines verbatim) | vercel/next.js `packages/next/src/shared/lib/page-path/denormalize-page-path.ts` @ `d8bfc3c9` | no-nested-ternary ×1 (a two-test chain in a `return`) | this shape since #36576 (0de109baab, 2022); the only later edit, #65092 (2024), re-indented the chain for Prettier 3 | **a01/a02/a04/a11:** early returns (or if/else, which trips no-else-return), same behaviour, no new reports in Oxlint (ESLint's prefer-ternary reports a11's inner pair). **a03** one-line guards: same behaviour, `curly` ×2 | **a05** `&&`/`\|\|` chain: 2 of 320 paths change (`/index/` returns `/index/`, not `''`). **a06** tests reordered: 19 change. **a07** suppressions: clean, same. **a08** IIFE, **a09** helper, **a10** variable: clean, same |
 | **B** `nested-ternaries-b-supabase-explorer-nav-notebooks.tsx` (94 lines) | supabase/supabase `apps/studio/components/layouts/ExplorerLayout/ExplorerNavNotebooks.tsx` L21–114 @ `09f80f52` | no-nested-ternary ×1 (loading / empty / list, a JSX child inside two wrappers) | arrived with #49254 (2893c783d5, 2026-08-20), unchanged through #49321 … #50701 | **b01** `let content` + if/else (Biome adds `noImplicitAnyLet`, `noEvolvingTypes`), **b02** a helper with early returns (clean), **b03** a child component (ESLint `prefer-read-only-props` ×7). **b06** `&&` with booleans: same, but leaked-render rules report | **b04** `notebooks.length &&`: 24 of 80 renders show `0`. **b05** `&&` without `!isPending`: 40 of 80 change. **b07** suppressions, **b08** IIFE, **b09** helper, **b10** variable: same |
 | **C** `nested-ternaries-c-astro-config-alias.ts` (61 lines) | withastro/astro `packages/astro/src/vite-plugin-config-alias/index.ts` L8–68 @ `9050e381` | no-nested-ternary ×1 (a `.map` callback's concise body; `++matchId` in the first branch) | the ternary since #1747 (2021); #13059 (e36837f914, 2025, by Matt Kane) fixed the counter's scope | **c01** early returns in the callback, **c02** a switch, **c03** a lookup of functions: same behaviour, clean | **c04** an object lookup: 185 of 240 configs change. **c05** the increment moved above the test: 185 change. **c06** one counter for every target (the bug #13059 fixed): 57 change. **c07** suppressions, **c08** IIFE, **c09** helper, **c10** variable, **c11** `&&`/`\|\|` (all branches truthy here): same |
 
 - **Oracle:** A runs 320 paths, B renders 80 scenarios (with the hooks each render calls), C compiles 240 tsconfigs and resolves sample ids through every alias. Every trace starts with the import.
 - **Type checks:** every subject and every right variant type-checks with its stub (strict).
-- **Cognitive complexity:** A 4 → 3 with early returns; B 8 → 6 or 7; C 15 → 14 (early returns), 13 (switch), 12 (lookups).
+- **Cognitive complexity:** summed over each file's functions, A 4 → 3 with early returns; B 8 → 7 with `let content`, 6 with a child component or `&&`, 9 with a helper; C 30 → 29 (early returns), 24 (switch), 19 (lookups).
 
 ## 11. Files
 
@@ -637,6 +631,6 @@ NESTED_TERNARIES_TMP=<scratch dir> node research/corpus/scripts/nested-ternaries
 - **eslint-plugin-unicorn 79.0.0:** `no-nested-ternary`, `prefer-ternary`, `prefer-minimal-ternary`, `no-unnecessary-nested-ternary`, `prefer-logical-operator-over-ternary` (sources read in `packages/cli/node_modules`).
 - **eslint-plugin-sonarjs 4.2.2:** S3358 `no-nested-conditional` (source), `cognitive-complexity`.
 - **eslint-plugin-react:** `jsx-no-leaked-render`.
-- **Oxlint 1.90.0:** `oxlint --rules`. **Biome 2.6.4:** `biome explain` for the rules in §4.1. **Prettier 3.9.10:** `experimentalTernaries`.
+- **Oxlint 1.90.0:** `oxlint --rules`. **Biome 2.6.4:** `biome explain` for the rules in §4.1; 2.6.11: `noExcessiveCognitiveComplexity`. **Prettier 3.9.10:** `experimentalTernaries`.
 - **Projects:** vercel/next.js#36576, #65092, dd57054647 (#59585); supabase/supabase#49254; withastro/astro#1747, #13059; adobe/react-spectrum b55427c9a5 (#10049); microsoft/vscode f294ac44d5 (#266364), 99323241e9 (#251090); honojs/hono 43fe52ce33, 95ae4d3721.
 - **Method:** Śliwerski, Zimmermann and Zeller, MSR 2005, [doi:10.1145/1083142.1083147](https://doi.org/10.1145/1083142.1083147) (records only; check before quoting).

@@ -77,9 +77,18 @@ declare function getAllCodes(locales: Locales): string[];
 declare function normalizeTheLocale(locale: string): string;
 // --- end stubs ---
 
-function getMatchingLocaleCodes(loopLocale: Locales[number], browserLocale: string): string[] {
-	const codes = typeof loopLocale === 'string' ? [loopLocale] : loopLocale.codes;
-	return codes.filter((code) => normalizeTheLocale(code) === normalizeTheLocale(browserLocale));
+/** Returns the configured locale codes that match `browserLocale`, in configuration order. */
+function getMatchingCodes(browserLocale: string, locales: Locales): string[] {
+	const matches: string[] = [];
+	for (const loopLocale of locales) {
+		const codes = typeof loopLocale === 'string' ? [loopLocale] : loopLocale.codes;
+		for (const code of codes) {
+			if (normalizeTheLocale(code) === normalizeTheLocale(browserLocale)) {
+				matches.push(code);
+			}
+		}
+	}
+	return matches;
 }
 
 export function computePreferredLocaleList(request: Request, locales: Locales): string[] {
@@ -93,9 +102,7 @@ export function computePreferredLocaleList(request: Request, locales: Locales): 
 			return getAllCodes(locales);
 		} else if (browserLocaleList.length > 0) {
 			for (const browserLocale of browserLocaleList) {
-				for (const loopLocale of locales) {
-					result.push(...getMatchingLocaleCodes(loopLocale, browserLocale.locale));
-				}
+				result.push(...getMatchingCodes(browserLocale.locale, locales));
 			}
 		}
 	}

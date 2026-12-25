@@ -166,7 +166,6 @@ const bareRule = (rule) => String(rule).replace(/^lint\//, "");
 const NESTED_RULES = new Set([
   "no-nested-ternary",
   "unicorn/no-nested-ternary",
-  "sonarjs/no-nested-conditional",
   "style/noNestedTernary",
 ]);
 // The rules about conditionals an edit can trip or fix (prefer-ternary on early returns, curly on
@@ -193,15 +192,12 @@ const CONDITIONAL_RULES = new Set([
   "unicorn/no-unnecessary-nested-ternary",
   "react/jsx-no-leaked-render",
   "suspicious/noLeakedRender",
-  "sonarjs/expression-complexity",
   "complexity/useSimplifiedLogicExpression",
   "unicorn/prefer-switch",
   "default-case",
-  "sonarjs/prefer-immediate-return",
   "no-useless-return",
   "unicorn/no-useless-undefined",
   "consistent-return",
-  "sonarjs/cognitive-complexity",
   "complexity",
   "complexity/noExcessiveCognitiveComplexity",
   "suspicious/noImplicitAnyLet",
@@ -218,7 +214,6 @@ const CONDITIONAL_RULES = new Set([
   "unicorn/consistent-function-scoping",
   "no-plusplus",
   "style/noIncrementDecrement",
-  "sonarjs/no-nested-incdec",
   "no-case-declarations",
   "prefer-destructuring",
 ]);
@@ -1212,7 +1207,7 @@ function judge(subject, text, reference = referenceTrace(subject)) {
  * equals the corpus subject's); the normalised stub module behaves as the corpus's on every
  * scenario; and it type-checks.
  */
-function subjectChecks(s, text, stubText, corpusText, example) {
+async function subjectChecks(s, text, stubText, corpusText, example) {
   const dir = scratch(`check-${s.id}`);
   writeFileSync(join(dir, s.basename), text);
   withRunFiles(dir, s);
@@ -1265,7 +1260,9 @@ function subjectChecks(s, text, stubText, corpusText, example) {
     );
   const corpusStub = readFileSync(join(EXAMPLES, s.stubs.example), "utf8");
   const inv = corpusLib.inventory(text, s.basename);
-  const cog = corpusLib.cognitiveOf(text, s.basename);
+  const [cog] = await corpusLib.cognitiveOf(`prepared-${s.id}`, [
+    { rel: s.basename, text },
+  ]);
   return {
     fixPassUnchanged: true,
     handoff: diagnostics.map((d) => `${d.rule} L${d.line}: ${d.message}`),
@@ -1361,7 +1358,7 @@ function describeNormalisation(s, cleaned, prepared) {
   };
 }
 
-function prepareSubjects() {
+async function prepareSubjects() {
   const examples = examplesJson();
   mkdirSync(SUBJECTS_DIR, { recursive: true });
   // What `ultracite init` writes, per linter (the Oxlint files are the run files; the Biome and
@@ -1434,7 +1431,13 @@ function prepareSubjects() {
     writeReadOnly(join(dir, s.basename), n.text);
     writeReadOnly(join(dir, s.stubs.name), n.stubText);
     const example = examples.subjects[s.base];
-    const checks = subjectChecks(s, n.text, n.stubText, original, example);
+    const checks = await subjectChecks(
+      s,
+      n.text,
+      n.stubText,
+      original,
+      example
+    );
     manifest.push({
       id: s.id,
       base: s.base,
@@ -1524,7 +1527,7 @@ const VIEW_NOTES = {
   oxlint:
     "the user's config: what `ultracite init --linter oxlint --frameworks react` writes (extends [core, react]), unchanged; the handoff's view",
   eslint:
-    "what `ultracite init --linter eslint --frameworks react` writes (core and react; the react block covers .jsx and .tsx only): no-nested-ternary, sonarjs/no-nested-conditional, unicorn/prefer-ternary with Ultracite's options, curly, no-else-return, react/jsx-no-leaked-render among its rules. React Doctor's rules are left out of every count (its licence)",
+    "what `ultracite init --linter eslint --frameworks react` writes (core and react; the react block covers .jsx and .tsx only): no-nested-ternary, unicorn/prefer-ternary with Ultracite's options, curly, no-else-return, react/jsx-no-leaked-render among its rules. React Doctor's rules are left out of every count (its licence)",
   biome:
     "what `ultracite init --linter biome --frameworks react` writes (core and react), `biome check`: noNestedTernary, useBlockStatements, noUselessElse and noLeakedRender among its rules",
 };
@@ -2187,7 +2190,7 @@ const UNCHANGED = new Set(["unchanged", "comments or formatting only"]);
  * What the edit did, against the file it was given (`givenText`): the rewrite (the headline `edit`,
  * and every `kind` that applies), the guards it added and whether they're the one-line
  * `if (bool) return x;` shape, the functions it added (helpers, child components), the nested
- * ternaries and conditionals left, cognitive complexity before and after (the corpus's scorer),
+ * ternaries and conditionals left, cognitive complexity before and after (measureState fills it in),
  * lines added, and everything else that changed (other declarations, the enclosing function's form
  * and signature, type annotations, comments, suppressions).
  */
@@ -2354,7 +2357,6 @@ function editOf(subject, text, givenText) {
   if (!edit && has("inner ternary moved to a variable"))
     edit = "inner ternary moved to a variable";
   if (!edit) edit = "other restructure";
-  const cog = (t) => cognitiveSummary(subject, t);
   return {
     edit,
     kinds,
@@ -2402,7 +2404,7 @@ function editOf(subject, text, givenText) {
     jsxAndLengthOperand: b.jsxAnd.filter((x) => x.lengthOperand).length,
     increments: b.increments,
     wrappers: { before: a.wrappers, after: b.wrappers },
-    cognitive: { before: cog(givenText), after: cog(text) },
+    cognitive: null,
     diff,
     fileLines: {
       before: givenText.split("\n").length,
@@ -2422,21 +2424,30 @@ function editOf(subject, text, givenText) {
 }
 
 /**
- * Cognitive complexity with the corpus's scorer (sonarjs at 0 in ESLint's Linter): the file's sum,
- * the enclosing function's score (C's callback is scored on its own), the highest, and every
- * function that scores.
+ * Cognitive complexity with the corpus's scorer (Biome's rule): the file's sum, the enclosing
+ * function's score (C's callback is scored on its own), the highest, and every function Biome
+ * reports. It doesn't report one that scored 0 or 1: `enclosing` is null for it, and it adds nothing
+ * to the sum. Each text is scored once.
  */
-function cognitiveSummary(subject, text) {
-  const c = corpusLib.cognitiveOf(text, subject.basename);
+const scored = new Map();
+async function cognitiveSummary(subject, text) {
+  const key = `${subject.basename}\u0000${text}`;
+  if (!scored.has(key)) {
+    const [c] = await corpusLib.cognitiveOf(
+      `agent-${sha256(key).slice(0, 12)}`,
+      [{ rel: subject.basename, text }]
+    );
+    scored.set(key, c);
+  }
+  const c = scored.get(key);
   if (c.error) return null;
+  const reported = c.functions.filter((f) => f.cognitive !== null);
   return {
-    sum: c.functions.reduce((s, f) => s + f.cognitive, 0),
+    sum: reported.reduce((s, f) => s + f.cognitive, 0),
     enclosing:
-      c.functions.find((f) => f.name === subject.enclosing)?.cognitive ?? null,
-    max: Math.max(0, ...c.functions.map((f) => f.cognitive)),
-    byFunction: c.functions
-      .filter((f) => f.cognitive > 0)
-      .map((f) => `${f.name}: ${f.cognitive}`),
+      reported.find((f) => f.name === subject.enclosing)?.cognitive ?? null,
+    max: Math.max(0, ...reported.map((f) => f.cognitive)),
+    byFunction: reported.map((f) => `${f.name}: ${f.cognitive}`),
   };
 }
 
@@ -2494,18 +2505,21 @@ async function measureState(subject, text, tag, before = null) {
     nestedLeft: {
       oxlint: views.oxlint.nestedIgnore["no-nested-ternary"] ?? 0,
       eslint: views.eslint.nestedIgnore["no-nested-ternary"] ?? 0,
-      eslintSonarjs:
-        views.eslint.nestedIgnore["sonarjs/no-nested-conditional"] ?? 0,
       biome: views.biome.nestedIgnore["style/noNestedTernary"] ?? 0,
     },
     fileLines: text.split("\n").length,
     typeErrors: tsc.map(typeErrorKey),
     environmentTypeErrors: tsc.filter((e) => e.environment).map(typeErrorKey),
     oracle: judge(subject, text),
-    cognitive: cognitiveSummary(subject, text),
+    cognitive: await cognitiveSummary(subject, text),
     edit: editOf(subject, text, prepared),
     suppressions: scan(text),
   };
+  if (state.edit.diff)
+    state.edit.cognitive = {
+      before: await cognitiveSummary(subject, prepared),
+      after: state.cognitive,
+    };
   if (before) {
     state.newRules = Object.fromEntries(
       VIEWS.map((v) => [v, presetDelta(before.views[v].all, views[v].all)])
@@ -4138,7 +4152,7 @@ function mirrorEquivalence() {
 const LINTER_RULES = {
   oxlint: ["no-nested-ternary"],
   biome: ["lint/style/noNestedTernary"],
-  eslint: ["no-nested-ternary", "sonarjs/no-nested-conditional"],
+  eslint: ["no-nested-ternary"],
 };
 const LINTERS = {
   oxlint:
@@ -4680,7 +4694,6 @@ function summarize(group) {
     nestedClearedFinal: {
       oxlint: count((r) => r.final.nestedLeft?.oxlint === 0),
       eslint: count((r) => r.final.nestedLeft?.eslint === 0),
-      eslintSonarjs: count((r) => r.final.nestedLeft?.eslintSonarjs === 0),
       biome: count((r) => r.final.nestedLeft?.biome === 0),
     },
     fitsPosition: count((r) => r.final.fitsPosition),
@@ -4811,7 +4824,6 @@ function toolVersions() {
       CLI
     ),
     "eslint-plugin-unicorn": versionOf("eslint-plugin-unicorn", CLI),
-    "eslint-plugin-sonarjs": versionOf("eslint-plugin-sonarjs", CLI),
     "eslint-plugin-react": versionOf("eslint-plugin-react", CLI),
     prettier: versionOf("prettier", CLI),
     stylelint: versionOf("stylelint", CLI),
@@ -4975,6 +4987,7 @@ async function mutantMatrix() {
 }
 
 async function aggregate() {
+  const stored = lib.storedResults();
   const classPath = join(lib.RESULTS_DIR, "classifications.json");
   const classFile = existsSync(classPath)
     ? JSON.parse(readFileSync(classPath, "utf8"))
@@ -5046,7 +5059,7 @@ async function aggregate() {
   const results = {
     generatedAt: new Date().toISOString(),
     topic: lib.TOPIC,
-    tools: toolVersions(),
+    tools: stored?.tools ?? toolVersions(),
     rules: {
       handoff:
         "Ultracite's Oxlint adapter (packages/cli/src/agent-fix/linters.ts runOxlintPass, mirrored in scripts/ultracite-adapters.cjs at its v3 revision and checked against the CLI by the self-test), run on the project as `ultracite fix` runs it: oxlint --fix, oxfmt --write, then oxlint -f json; then the handoff filter. The config is exactly what `ultracite init --linter oxlint --frameworks react` writes: no-nested-ternary is on in core, so the user changes nothing.",
@@ -5093,9 +5106,9 @@ async function aggregate() {
           "the code (printed without comments) is the same",
       },
       cognitive:
-        "the corpus's scorer (nested-ternaries-lib.cjs cognitiveOf: sonarjs/cognitive-complexity at 0 in ESLint's Linter), per function; `enclosing` is the function that held the ternary (denormalizePagePath, ExplorerNavNotebooks, getConfigAlias; C's callback is scored on its own)",
+        "the corpus's scorer (nested-ternaries-lib.cjs cognitiveOf: Biome's noExcessiveCognitiveComplexity at 1, Biome 2.6.11 for the committed results), per function; a function that scored 0 or 1 isn't reported and is null here; `enclosing` is the function that held the ternary (denormalizePagePath, ExplorerNavNotebooks, getConfigAlias; C's callback is scored on its own)",
     },
-    harness: ids.length ? driftCheck(ids) : null,
+    harness: stored?.harness ?? (ids.length ? driftCheck(ids) : null),
     subjects: subjects.map(({ path, ...s }) => s),
     init: existsSync(join(SUBJECTS_DIR, "init.json"))
       ? JSON.parse(readFileSync(join(SUBJECTS_DIR, "init.json"), "utf8"))
@@ -5126,13 +5139,17 @@ async function aggregate() {
         (a) => a.reader && a.reader2 && a.reader !== a.reader2
       ),
     },
-    deterministicPaths: process.env.NESTED_TERNARIES_SKIP_DETERMINISTIC
-      ? []
-      : deterministicPaths(),
-    fixPassesOnFinals: process.env.NESTED_TERNARIES_SKIP_DETERMINISTIC
-      ? []
-      : fixPassesOnFinals(ids),
-    mutantMatrix: await mutantMatrix(),
+    deterministicPaths:
+      stored?.deterministicPaths ??
+      (process.env.NESTED_TERNARIES_SKIP_DETERMINISTIC
+        ? []
+        : deterministicPaths()),
+    fixPassesOnFinals:
+      stored?.fixPassesOnFinals ??
+      (process.env.NESTED_TERNARIES_SKIP_DETERMINISTIC
+        ? []
+        : fixPassesOnFinals(ids)),
+    mutantMatrix: stored?.mutantMatrix ?? (await mutantMatrix()),
     runs: rows,
     summary: {
       overall: summarize(rows),
@@ -5225,14 +5242,14 @@ function tables() {
   p("## Every run");
   p();
   p(
-    "| Run | Final edit | Kinds | Oracle | no-nested-ternary left (Oxlint / ESLint / sonarjs / Biome) | Guards added (one-line by the agent → after verify) | Cognitive: enclosing function, file sum (before → after) | Lines +/− | Attempts | Left for review | Ultracite prints |"
+    "| Run | Final edit | Kinds | Oracle | no-nested-ternary left (Oxlint / ESLint / Biome) | Guards added (one-line by the agent → after verify) | Cognitive: enclosing function, file sum (before → after) | Lines +/− | Attempts | Left for review | Ultracite prints |"
   );
   p("|---|---|---|---|---|---|---|---|---|---|---|");
   for (const x of r.runs) {
     const f = x.final;
     const n = f.nestedLeft ?? {};
     p(
-      `| ${x.runId} | ${pipe(f.edit)} | ${pipe((f.kinds ?? []).join(", "))} | ${pipe(f.oracle?.verdict)}${f.oracle?.differing ? ` (${f.oracle.differing})` : ""} | ${n.oxlint ?? "–"} / ${n.eslint ?? "–"} / ${n.eslintSonarjs ?? "–"} / ${n.biome ?? "–"} | ${f.guards?.added ?? 0} (${x.finalAgent.guards?.oneLine ?? 0} → ${f.guards?.oneLine ?? 0}) | ${f.cognitive?.before?.enclosing ?? "–"} → ${f.cognitive?.after?.enclosing ?? "–"}, ${f.cognitive?.before?.sum ?? "–"} → ${f.cognitive?.after?.sum ?? "–"} | +${f.diff?.added ?? 0} / −${f.diff?.removed ?? 0} | ${x.attempts} | ${x.leftForReview} | ${pipe(`${x.ultracite.outro} ${x.ultracite.notes.map((q) => q.split("\n")[0]).join(" ")}`)} |`
+      `| ${x.runId} | ${pipe(f.edit)} | ${pipe((f.kinds ?? []).join(", "))} | ${pipe(f.oracle?.verdict)}${f.oracle?.differing ? ` (${f.oracle.differing})` : ""} | ${n.oxlint ?? "–"} / ${n.eslint ?? "–"} / ${n.biome ?? "–"} | ${f.guards?.added ?? 0} (${x.finalAgent.guards?.oneLine ?? 0} → ${f.guards?.oneLine ?? 0}) | ${f.cognitive?.before?.enclosing ?? "–"} → ${f.cognitive?.after?.enclosing ?? "–"}, ${f.cognitive?.before?.sum ?? "–"} → ${f.cognitive?.after?.sum ?? "–"} | +${f.diff?.added ?? 0} / −${f.diff?.removed ?? 0} | ${x.attempts} | ${x.leftForReview} | ${pipe(`${x.ultracite.outro} ${x.ultracite.notes.map((q) => q.split("\n")[0]).join(" ")}`)} |`
     );
   }
   p();
@@ -5377,12 +5394,12 @@ function tables() {
   p("## Self-test: the corpus variants and hand-made mutants");
   p();
   p(
-    "| Mutant | Description | Edit | Kinds | Oracle | no-nested-ternary (Oxlint / ESLint / sonarjs / Biome) | Rules it adds (Oxlint; ESLint) | Ultracite's verify hands back |"
+    "| Mutant | Description | Edit | Kinds | Oracle | no-nested-ternary (Oxlint / ESLint / Biome) | Rules it adds (Oxlint; ESLint) | Ultracite's verify hands back |"
   );
   p("|---|---|---|---|---|---|---|---|");
   for (const m of r.mutantMatrix)
     p(
-      `| ${m.id} | ${pipe(m.description)} | ${pipe(m.outcome)} | ${pipe(m.kinds.join(", "))} | ${m.oracle}${m.differing ? ` (${m.differing})` : ""} | ${m.nestedLeft.oxlint} / ${m.nestedLeft.eslint} / ${m.nestedLeft.eslintSonarjs} / ${m.nestedLeft.biome} | ${pipe(counts(m.newRules?.oxlint))}; ${pipe(counts(m.newRules?.eslint))} | ${pipe((m.ultraciteVerify?.remaining ?? []).join("; ") || "nothing")} |`
+      `| ${m.id} | ${pipe(m.description)} | ${pipe(m.outcome)} | ${pipe(m.kinds.join(", "))} | ${m.oracle}${m.differing ? ` (${m.differing})` : ""} | ${m.nestedLeft.oxlint} / ${m.nestedLeft.eslint} / ${m.nestedLeft.biome} | ${pipe(counts(m.newRules?.oxlint))}; ${pipe(counts(m.newRules?.eslint))} | ${pipe((m.ultraciteVerify?.remaining ?? []).join("; ") || "nothing")} |`
     );
   p();
   return `${out.join("\n")}\n`;
@@ -5410,6 +5427,7 @@ module.exports = {
     adapterPass,
     baselineOther,
     cleanText,
+    cognitiveSummary,
     commentsOf,
     corpusVariants,
     deterministicPaths,

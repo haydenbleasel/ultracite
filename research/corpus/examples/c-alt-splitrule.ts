@@ -6,9 +6,8 @@
  * Permalink: https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/jsx/dom/css.ts#L27-L66
  * Function:  splitRule (arrow, 40 lines)
  * Scores (measured in place, at the commit above):
- *   sonarjs/cognitive-complexity (eslint-plugin-sonarjs 4.2.2): 21
- *   ESLint core complexity, variant "classic" (eslint 10.12.0): 10
- *   Biome complexity/noExcessiveCognitiveComplexity (@biomejs/biome 2.5.15): 22
+ *   Biome complexity/noExcessiveCognitiveComplexity (@biomejs/biome 2.6.11): 22
+ *   ESLint core complexity, variant "classic" (eslint 10.17.0): 10
  * The function body (lines 27-66) is copied verbatim.
  * Anything marked as a stub or wrapper is not part of the original source.
  *

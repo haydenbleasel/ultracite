@@ -2,12 +2,12 @@
   "runId": "s1-claude-2",
   "subject": "s1",
   "agent": "claude",
-  "cliVersion": "2.1.296 (Claude Code)",
+  "cliVersion": "2.1.358 (Claude Code)",
   "exitCode": 0,
   "signal": null,
   "timedOut": false,
   "spawnError": null,
-  "wallSeconds": 30.1,
+  "wallSeconds": 19.3,
   "wouldHaveTimedOutAtUltracite5Min": false,
   "lint": {
     "asUltraciteSees": {
@@ -33,16 +33,14 @@
         "nestedIn": null,
         "cognitive": 23,
         "cyclomatic": 13,
-        "maxDepth": 2,
-        "biome": 23
+        "maxDepth": 2
       }
     ],
     "functionCount": 1,
     "cognitiveSum": 23,
     "cognitiveMax": 23,
+    "functionsAtMost1": 0,
     "cyclomaticSum": 13,
-    "biomeSumOfReported": 23,
-    "biomeFunctionsAtMost1": 0,
     "maxDepth": 2,
     "nonBlankLines": 80,
     "codeLines": 44,
@@ -86,49 +84,23 @@
       {
         "name": "formatTimespan",
         "kind": "declaration",
-        "startLine": 63,
-        "endLine": 75,
-        "lines": 13,
+        "startLine": 44,
+        "endLine": 82,
+        "lines": 39,
         "nestedIn": null,
-        "cognitive": 5,
-        "cyclomatic": 4,
-        "maxDepth": 2,
-        "biome": 5
-      },
-      {
-        "name": "<callback to EXACT_TIMESPANS.find>",
-        "kind": "arrow-callback",
-        "startLine": 65,
-        "endLine": 65,
-        "lines": 1,
-        "nestedIn": "formatTimespan",
-        "cognitive": 0,
-        "cyclomatic": 1,
-        "maxDepth": 0,
-        "biome": "<=1"
-      },
-      {
-        "name": "<callback to PLURAL_TIMESPANS.find>",
-        "kind": "arrow-callback",
-        "startLine": 69,
-        "endLine": 69,
-        "lines": 1,
-        "nestedIn": "formatTimespan",
-        "cognitive": 0,
-        "cyclomatic": 1,
-        "maxDepth": 0,
-        "biome": "<=1"
+        "cognitive": 12,
+        "cyclomatic": 13,
+        "maxDepth": 1
       }
     ],
-    "functionCount": 3,
-    "cognitiveSum": 5,
-    "cognitiveMax": 5,
-    "cyclomaticSum": 6,
-    "biomeSumOfReported": 5,
-    "biomeFunctionsAtMost1": 2,
-    "maxDepth": 2,
-    "nonBlankLines": 72,
-    "codeLines": 34,
+    "functionCount": 1,
+    "cognitiveSum": 12,
+    "cognitiveMax": 12,
+    "functionsAtMost1": 0,
+    "cyclomaticSum": 13,
+    "maxDepth": 1,
+    "nonBlankLines": 81,
+    "codeLines": 45,
     "unmatchedReports": 0,
     "biomeOtherDiagnostics": [],
     "topLevel": [
@@ -158,33 +130,20 @@
         "init": "BinaryExpression"
       },
       {
-        "name": "EXACT_TIMESPANS",
-        "kind": "const",
-        "init": "ArrayExpression"
-      },
-      {
-        "name": "PLURAL_TIMESPANS",
-        "kind": "const",
-        "init": "ArrayExpression"
-      },
-      {
         "name": "formatTimespan",
         "kind": "function"
       }
     ]
   },
   "delta": {
-    "cognitiveSum": -18,
-    "cognitiveMax": -18,
-    "cyclomaticSum": -7,
-    "functionCount": 2,
-    "codeLines": -10,
-    "maxDepth": 0
+    "cognitiveSum": -11,
+    "cognitiveMax": -11,
+    "cyclomaticSum": 0,
+    "functionCount": 0,
+    "codeLines": 1,
+    "maxDepth": -1
   },
-  "newFunctions": [
-    "<callback to EXACT_TIMESPANS.find>",
-    "<callback to PLURAL_TIMESPANS.find>"
-  ],
+  "newFunctions": [],
   "exports": {
     "before": {
       "formatTimespan": "(seconds: number) => string"
@@ -218,17 +177,70 @@
       "harness-tests",
       "biome-config",
       "biome-input",
-      "logs",
-      "runs/pilot-s1-codex-1",
-      "runs/s1-claude-1",
-      "runs/s1-codex-1"
+      "results",
+      "../corpus/calibration",
+      "../corpus/examples",
+      "../corpus/results/cognitive-complexity",
+      "../README.md",
+      "../bibliography",
+      "../../apps/docs/blog",
+      "lint-configs",
+      "<outside-repo>/apply-report.py",
+      "<outside-repo>/big.all.md",
+      "<outside-repo>/big.users.md",
+      "<outside-repo>/brief-corpus-swallowed-errors.md",
+      "<outside-repo>/brief-facts-swallowed-errors.md",
+      "<outside-repo>/brief-lit-swallowed-errors.md",
+      "<outside-repo>/brief-rules-swallowed-errors.md",
+      "<outside-repo>/briefs",
+      "<outside-repo>/bt.log",
+      "<outside-repo>/bt0.log",
+      "<outside-repo>/bt1.log",
+      "<outside-repo>/bt2.log",
+      "<outside-repo>/bt3.log",
+      "<outside-repo>/c.log",
+      "<outside-repo>/commit1.log",
+      "<outside-repo>/dev.txt",
+      "<outside-repo>/edit1.py",
+      "<outside-repo>/ex.py",
+      "<outside-repo>/f.log",
+      "<outside-repo>/files.txt",
+      "<outside-repo>/gates",
+      "<outside-repo>/hook-e2e",
+      "<outside-repo>/msg.txt",
+      "<outside-repo>/post-samples",
+      "<outside-repo>/probe",
+      "<outside-repo>/probe2",
+      "<outside-repo>/probe3",
+      "<outside-repo>/recount.cjs",
+      "<outside-repo>/second-rater",
+      "<outside-repo>/second-rater-2",
+      "<outside-repo>/second-rater-3",
+      "<outside-repo>/shard0",
+      "<outside-repo>/shard1",
+      "<outside-repo>/shard2",
+      "<outside-repo>/sonar-scripts.txt",
+      "<outside-repo>/swallowed-errors-session-logs",
+      "<outside-repo>/swe-corpus",
+      "<outside-repo>/swe-lit",
+      "<outside-repo>/t.log",
+      "<outside-repo>/v9",
+      "<outside-repo>/vp.log",
+      "<run-root>/s1-claude-1",
+      "<run-root>/s1-codex-1",
+      "<run-root>/s2-claude-1",
+      "<run-root>/s2-codex-1",
+      "<run-root>/.staging/s1-claude-1",
+      "<run-root>/.staging/s1-codex-1",
+      "<run-root>/.staging/s2-claude-1",
+      "<run-root>/.staging/s2-codex-1"
     ]
   },
   "agentStats": {
     "source": "Claude Code session transcript (~/.claude/projects/...)",
-    "cliVersionInTranscript": "2.1.296",
+    "cliVersionInTranscript": "2.1.358",
     "models": [
-      "claude-opus-5-5"
+      "claude-opus-5-6"
     ],
     "effort": [
       "xhigh"
@@ -236,20 +248,22 @@
     "apiResponses": 3,
     "tokens": {
       "input": 6,
-      "output": 3244,
-      "cacheCreation": 29625,
-      "cacheRead": 87966
+      "output": 2122,
+      "cacheCreation": 37639,
+      "cacheRead": 112028
     },
-    "costUSD": 0.31949720000000004,
+    "costUSD": 0.3659816,
     "modelUsage": {
-      "claude-opus-5-5": {
+      "claude-opus-5-6": {
         "inputTokens": 6,
-        "outputTokens": 3244,
-        "thinkingTokens": 1293,
-        "cacheReadInputTokens": 87966,
-        "cacheCreationInputTokens": 29625,
+        "outputTokens": 2122,
+        "thinkingTokens": 331,
+        "cacheReadInputTokens": 112028,
+        "cacheCreationInputTokens": 37639,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 37639,
         "webSearchRequests": 0,
-        "costUSD": 0.31949720000000004
+        "costUSD": 0.3659816
       }
     },
     "toolCalls": [
@@ -259,7 +273,7 @@
       },
       {
         "tool": "Read",
-        "target": "<run-root>/s1-claude-2/cache-life-type-utils.ts.c032eb7f.json"
+        "target": "<run-root>/s1-claude-2/cache-life-type-utils.ts.57a60bd9.json"
       },
       {
         "tool": "Edit",

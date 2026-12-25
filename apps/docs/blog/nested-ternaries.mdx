@@ -3,6 +3,7 @@ title: Most nested ternaries are lists, not trees
 description: Why JavaScript has a conditional expression at all, what the research says about reading one, what no-nested-ternary reports on 943 nested ternaries in twelve codebases, what each rewrite costs, and what coding agents did with three of them.
 summary: "What no-nested-ternary reports on 943 nested ternaries in twelve codebases, what the research says about reading them, and what each rewrite costs."
 date: 2026-11-12
+updated: 2026-12-24
 author: hayden
 next:
   - label: Change or turn off a rule in your project
@@ -15,7 +16,6 @@ results:
 rules:
   - no-nested-ternary
   - unicorn/no-nested-ternary
-  - sonarjs/no-nested-conditional
   - noNestedTernary
   - unicorn/prefer-ternary
 ---
@@ -46,7 +46,7 @@ ESLint's `no-nested-ternary` was [added](https://github.com/eslint/eslint/commit
 
 People asked for exceptions: one parenthesized level, chains in the else position, a maximum depth, TypeScript's nested conditional types. ESLint declined each one. On chains, a maintainer [wrote](https://github.com/eslint/eslint/pull/10452): "The whole point of the rule is that it's hard to read" "multiple ternary expressions."
 
-Sindre Sorhus had asked for the parenthesized exception for XO, and Unicorn later added a rule that allows it. Unicorn's [`no-nested-ternary`](https://github.com/sindresorhus/eslint-plugin-unicorn/issues/50) allows one level if it's wrapped in parentheses, and its fix adds them. That fix never settles with a formatter, because Prettier and Oxfmt strip parentheses around a nested ternary in the else branch. The lint fix adds them, the formatter removes them, and the next run adds them again. Sorhus has [declined](https://github.com/sindresorhus/eslint-plugin-unicorn/issues/2901) to change it: "The parenthesization requirement is the core of this rule, not an incidental detail." When asked to avoid formatter conflicts in general, the reply was "Unicorn is an independent project, and Prettier compatibility is not a goal." eslint-config-prettier has turned the rule off since 2019, and Ultracite turned it off in 2026 for the same reason. SonarJS has a stricter rule of its own, `no-nested-conditional`, which also looks inside templates and calls.
+Sindre Sorhus had asked for the parenthesized exception for XO, and Unicorn later added a rule that allows it. Unicorn's [`no-nested-ternary`](https://github.com/sindresorhus/eslint-plugin-unicorn/issues/50) allows one level if it's wrapped in parentheses, and its fix adds them. That fix never settles with a formatter, because Prettier and Oxfmt strip parentheses around a nested ternary in the else branch. The lint fix adds them, the formatter removes them, and the next run adds them again. Sorhus has [declined](https://github.com/sindresorhus/eslint-plugin-unicorn/issues/2901) to change it: "The parenthesization requirement is the core of this rule, not an incidental detail." When asked to avoid formatter conflicts in general, the reply was "Unicorn is an independent project, and Prettier compatibility is not a goal." eslint-config-prettier has turned the rule off since 2019, and Ultracite turned it off in 2026 for the same reason.
 
 ## Indented, flattened, indented again
 
@@ -60,15 +60,15 @@ The best evidence comes from research on "atoms of confusion", small patterns th
 
 The C study tested exactly one nested ternary, a fully parenthesized two-level one. In its [published data](https://github.com/dgopstein/atoms-of-confusion/tree/7aed29b562fc8e9bfdab59800572555dea3a51d4/snippet_study/data), 35 of 48 people got it right, against 46 of 48 for the same logic as nested `if` blocks. The two single ternaries scored 37 of 48 and 37 of 49. So the nested one did no worse than the simple ones, though its answers were more scattered: eight distinct answers, against three for the `if` version. One snippet is all there is.
 
-Metrics disagree with each other here. Sonar's [cognitive complexity](/research/cognitive-complexity) charges each ternary in a chain as a nested `if`, so a chain of k tests scores k(k+1)/2. For the same four-way choice, our calibration cases scored:
+Metrics disagree with each other here. Sonar's [cognitive complexity](/research/cognitive-complexity) charges each ternary in a chain as a nested `if`, so a chain of k tests scores k(k+1)/2. We scored the same four-way choice written five ways, with Biome's cognitive complexity rule, which doesn't report a score under 2, and ESLint's `complexity`:
 
 | Form                         | Cognitive complexity | Cyclomatic complexity |
 | ---------------------------- | -------------------: | --------------------: |
 | Chain of ternaries           |                    6 |                     4 |
 | `let` and an `else if` chain |                    4 |                     4 |
 | Early returns                |                    3 |                     4 |
-| `switch`                     |                    1 |                     4 |
-| Lookup object with `??`      |                    0 |                     2 |
+| `switch`                     |               0 or 1 |                     4 |
+| Lookup object with `??`      |               0 or 1 |                     2 |
 
 A study of nested `if`s by Shulamyt Ajami, Yonatan Woodbridge and Dror Feitelson [found](https://doi.org/10.1007/s10664-018-9628-3) them no harder than compound conditions. The metric scores structure, and the people in these studies didn't always read structure the way the metric does.
 
@@ -100,13 +100,13 @@ Where they sit matters more than their shape, because it decides what the rewrit
 
 So only 7% sit where our preferred shape fits directly. More than half sit where no statement can go, so the only rewrite is an extraction: a helper function, a variable above the JSX, or a child component.
 
-The three linters agree exactly on the rule. ESLint, Oxlint and Biome each reported 1,164 times and flagged the same 892 groups of nested ternaries. SonarJS's rule flagged 125 more, mostly ternaries nested through a template literal or a call. None of the twelve projects turns any of these rules on. React Aria had `no-nested-ternary` on in its ESLint config and left it off when it moved to Oxlint in May 2026, without saying why. And none of the rules looks at TypeScript's conditional types, where 364 of 882 are nested.
+The three linters agree exactly on the rule. ESLint, Oxlint and Biome each reported 1,164 times and flagged the same 892 groups of nested ternaries. Ternaries can also nest through another expression, such as a template literal or a call. We found 232 more groups that nest only that way. They aren't in our 943, and none of the three linters reports them. None of the twelve projects turns any of these rules on. React Aria had `no-nested-ternary` on in its ESLint config and left it off when it moved to Oxlint in May 2026, without saying why. And none of the rules looks at TypeScript's conditional types, where 364 of 882 are nested.
 
 ## What each rewrite costs
 
 We rewrote every reported nested ternary, on copies, in each way that applies: early returns where it was a return value, `let` plus `if`/`else` for a variable, a helper function anywhere, and a lookup object or `switch` where every test compares one value with a constant. Every rewrite parsed and cleared the report. After formatting, early returns added a median of 2 lines, `let` plus `if`/`else` 3 and a helper 5. A lookup saved 2.
 
-Cognitive complexity mostly moved rather than fell. Early returns lowered the function holding the ternary by a median of 1. A helper lowered it by 4, but only by 1 once the helper's own score was counted. And where the ternary nested in the consequent, `let` plus `if`/`else` scored higher than the ternary had, because the metric charges every `else`.
+Cognitive complexity mostly moved rather than fell. Early returns lowered the function holding the ternary by a median of 1. A helper lowered it by 5, but the total went up by 1 once the helper's own score was counted. And where the ternary nested in the consequent, `let` plus `if`/`else` scored higher than the ternary had, because the metric charges every `else`.
 
 Lookups are where rewrites change behavior. 80 nested ternaries compare one value with constants, so they look like a table. But an object literal evaluates every value as it's built, which is the problem McCarthy invented the conditional to avoid:
 
@@ -141,7 +141,7 @@ The bug evidence is weaker. Functions with a nested ternary were touched by bug 
 
 ## No agent wrote one
 
-In 264 runs from our earlier experiments, Claude Code and Codex never wrote a nested ternary, even in the function-style experiment, where nesting was one of the tempting rewrites. They turned an `if` into a single ternary five times, and never the reverse. Model vendors point the same way: GitHub's docs ask for early returns, and OpenAI's coding guide quotes a prompt against "overly clever one-liners". We found no study that counts nested ternaries in model-written code.
+In 240 runs from our other experiments, Claude Code and Codex never wrote a nested ternary, even in the function-style experiment, where nesting was one of the tempting rewrites. They turned an `if` into a single ternary five times, and never the reverse. Model vendors point the same way: GitHub's docs ask for early returns, and OpenAI's coding guide quotes a prompt against "overly clever one-liners". We found no study that counts nested ternaries in model-written code.
 
 ## A page path, a notebook list and an alias map
 
@@ -196,7 +196,7 @@ Claude said why each time: "`*` becomes `$1`, `$2`, … in order, and `matchId` 
 
 The agents added 32 guards, and braced every one themselves, so `curly` had nothing to do. Then we ran Ultracite's fix passes on all 24 final files, with Oxlint, ESLint and Biome, safe and unsafe. Nothing wrote a ternary back. ESLint's `prefer-ternary` skips a guard that follows another guard, and a `return` that's already a ternary.
 
-Two raters, both Claude models, judged each final file against the original from a blind packet, and both called all 24 easier to follow. Cognitive complexity agreed, by small margins: A from 4 to 3, B from 8 to 7 or 6, and C's callback from 3 to 2. Ultracite printed "Fixed 1 of 1 issue" for every run, followed by the end of the agent's message. Claude Code's runs cost $3.88 in all, a median of 30 cents each, and Codex used a median of 17,700 tokens.
+Two raters, both Claude models, judged each final file against the original from a blind packet, and both called all 24 easier to follow. Cognitive complexity barely moved. A went from 4 to 3 and C's callback from 11 to 10 in every run, and B from 8 to 7 in six. In the two runs that wrote a helper, B's total went up, from 8 to 9. Ultracite printed "Fixed 1 of 1 issue" for every run, followed by the end of the agent's message. Claude Code's runs cost $3.88 in all, a median of 30 cents each, and Codex used a median of 17,700 tokens.
 
 ## Nesting the rule doesn't count
 

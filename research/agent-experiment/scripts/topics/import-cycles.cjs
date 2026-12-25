@@ -517,7 +517,7 @@ const OXLINT_CONFIGS = {
     `import react from ${presetUrl("react")};`,
     `import { jsPluginSettings, selectJsPlugins } from ${presetUrl("js-plugins")};`,
     "",
-    'const jsPlugins = selectJsPlugins(["github", "sonarjs", "react-doctor"]);',
+    'const jsPlugins = selectJsPlugins(["github", "react-doctor"]);',
     "",
     "export default defineConfig({",
     "  extends: [core, react, jsPlugins],",
@@ -2761,12 +2761,7 @@ function toolVersions() {
       "eslint-import-resolver-typescript"
     ),
     "eslint-plugin-unicorn": versionOf("eslint-plugin-unicorn"),
-    "eslint-plugin-sonarjs": versionOf("eslint-plugin-sonarjs"),
     oxlint: versionOf("oxlint", REPO),
-    "eslint-plugin-sonarjs (Oxlint js-plugin, root)": versionOf(
-      "eslint-plugin-sonarjs",
-      REPO
-    ),
     "eslint-plugin-github (Oxlint js-plugin, root)": versionOf(
       "eslint-plugin-github",
       REPO
@@ -2868,10 +2863,11 @@ async function aggregate() {
     ? JSON.parse(readFileSync(selfTestPath, "utf8"))
     : null;
   const rules = importGraphRules();
+  const stored = lib.storedResults();
   const results = {
     generatedAt: new Date().toISOString(),
     topic: lib.TOPIC,
-    tools: toolVersions(),
+    tools: stored?.tools ?? toolVersions(),
     rules: {
       handoff: {
         ica: "Oxlint, the root config `ultracite init` writes (extends [core, react], ignorePatterns), run from the project root on every file, parsed as Ultracite's Oxlint adapter does (message, help, url, note in `raw`, relative filename)",
@@ -2891,7 +2887,7 @@ async function aggregate() {
         "oxlint core+react":
           "the root config `ultracite init` writes: extends [core, react], ignorePatterns; whole subject directory",
         "oxlint core+react+js-plugins":
-          "init's config with all three js-plugins (selectJsPlugins([github, sonarjs, react-doctor]), jsPlugins and jsPluginSettings on the root)",
+          "init's config with the GitHub and React Doctor js-plugins (selectJsPlugins([github, react-doctor]), jsPlugins and jsPluginSettings on the root)",
         "eslint core":
           "Ultracite's ESLint core preset, unchanged, in a fresh process per lint (import-x keeps resolver state)",
         "biome core+type-aware":
@@ -2910,13 +2906,16 @@ async function aggregate() {
           "index.ts verifySafely + diff.ts partitionByRemaining: the handed-over file re-linted alone (its fix pass applied on a copy), its import-graph diagnostics matched to the ones handed over by rule and message",
       },
     },
-    harness: driftCheck(ids),
+    harness: stored?.harness ?? driftCheck(ids),
     subjects: subjects.map(({ path, corpusLint, ...s }) => s),
-    handoffByLinter: handoffByLinter(subjects),
-    oxlintOrder: oxlintOrder(subjects.find((s) => s.id === "ica")),
+    handoffByLinter: stored?.handoffByLinter ?? handoffByLinter(subjects),
+    oxlintOrder:
+      stored?.oxlintOrder ?? oxlintOrder(subjects.find((s) => s.id === "ica")),
     oracleSelfTest: selfTestResult,
-    mutantMatrix: mutantMatrix(subjects, selfTestResult?.cases ?? null),
-    fixPass: fixPass(subjects),
+    mutantMatrix:
+      stored?.mutantMatrix ??
+      mutantMatrix(subjects, selfTestResult?.cases ?? null),
+    fixPass: stored?.fixPass ?? fixPass(subjects),
     runs: rows,
     summary: {
       overall: summarize(rows),

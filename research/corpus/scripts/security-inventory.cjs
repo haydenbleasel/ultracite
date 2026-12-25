@@ -1,7 +1,7 @@
 // Which security rules Ultracite turns on, per linter and preset, read from the presets
 // themselves (packages/cli/config), not from documentation.
 //
-//   Oxlint  core, react, js-plugins (sonarjs, github and react-doctor through the JS plugin bridge)
+//   Oxlint  core, react, js-plugins (github and react-doctor through the JS plugin bridge)
 //   ESLint  core (syntactic), type-aware, react
 //   Biome   core, react (plus Biome's own recommended set, which the presets don't turn off)
 //
@@ -70,7 +70,6 @@ const main = async () => {
     react: lib.biomePreset("react"),
   };
 
-  const sonarjs = CLI_REQUIRE("eslint-plugin-sonarjs");
   const react = CLI_REQUIRE("eslint-plugin-react");
   const unicorn = (
     await import(require.resolve("eslint-plugin-unicorn", { paths: [lib.CLI] }))
@@ -102,7 +101,6 @@ const main = async () => {
   add("unicorn", lib.UNICORN, unicorn.rules, "unicorn");
   add("react", lib.REACT, react.rules, "react");
   add("github", lib.GITHUB, github.rules, "github");
-  add("sonarjs", lib.SONARJS, sonarjs.rules, "sonarjs");
   add("react-doctor", reactDoctor, null, "react-doctor");
   // react-doctor's titles become the description; the class is assigned by hand below.
   const RD_CLASS = {
@@ -151,7 +149,7 @@ const main = async () => {
 
   const rows = entries.map((e) => {
     const oxNative = catalogue.get(e.oxlintName);
-    const isJsPlugin = ["sonarjs", "github", "react-doctor"].includes(e.plugin);
+    const isJsPlugin = lib.JS_PLUGINS.includes(e.plugin);
     const oxPresets = Object.entries(presets)
       .filter(([, rules]) => lib.severityOn(rules[e.oxlintName]))
       .map(([p]) => p);

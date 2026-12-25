@@ -7,20 +7,19 @@
 // The rules, and what Ultracite does with them (read from packages/cli/config by length-rules.cjs):
 //   size limits, off in every preset:
 //     ESLint    max-lines, max-lines-per-function, max-statements, max-params, max-depth,
-//               @typescript-eslint/max-params; sonarjs/max-lines, sonarjs/max-lines-per-function
-//               (and sonarjs/nested-control-flow, "a duplicate of max-depth")
-//     Oxlint    the ESLint rules' ports (no typescript/max-params); sonarjs through js-plugins
+//               @typescript-eslint/max-params
+//     Oxlint    the ESLint rules' ports (no typescript/max-params)
 //     Biome     noExcessiveLinesPerFunction and useMaxParams ("off")
 //   structural limits, on:
 //     max-nested-callbacks (10) and max-classes-per-file (1) in ESLint and Oxlint; Biome's
-//     noExcessiveNestedCallbacks (max 10); sonarjs/max-switch-cases (30) and max-union-size (3) in
-//     ESLint core and Oxlint js-plugins; cognitive complexity at 20
+//     noExcessiveNestedCallbacks (max 10); cyclomatic complexity (ESLint, Oxlint) and cognitive
+//     complexity (Biome) at 20
 //
 // The inventory runs one ESLint `Linter` pass per file with the TypeScript parser and scope
 // analysis: a local census rule that measures every function itself (each rule's count,
-// reimplemented from its source), and the real ESLint and SonarJS rules at threshold 0 (their
-// messages carry the counts). The two are joined function by function and must agree;
-// length-census.cjs fails if they don't.
+// reimplemented from its source), and the real ESLint rules at threshold 0 (their messages carry
+// the counts). The two are joined function by function and must agree; length-census.cjs fails if
+// they don't. Cognitive complexity is Biome's (`biomeCognitive`, through score-files.cjs).
 //
 // Read-only with respect to the clones: files are parsed, never run. Linters and the formatter run
 // on copies under TMP.
@@ -51,6 +50,7 @@ const {
   EXCLUDED_DIR_NAMES,
   EXCLUDED_FILE_PATTERNS,
 } = require("./collect-files.cjs");
+const { scoreFiles } = require("./score-files.cjs");
 const tools = require("./tools.cjs");
 
 const { dc } = sk;
@@ -217,12 +217,6 @@ const tsParser = require(
 const tsPlugin = require(
   require.resolve("@typescript-eslint/eslint-plugin", { paths: [CLI] })
 );
-const sonarDir = dirname(
-  require.resolve("eslint-plugin-sonarjs/package.json", { paths: [CLI] })
-);
-const sonarjs = require(sonarDir);
-const sonarLocation = require(join(sonarDir, "cjs/helpers/location.js"));
-const { UTILITY_TYPES } = require(join(sonarDir, "cjs/helpers/type.js"));
 const { astUtils } = tools.load();
 const oxfmtPkg = require.resolve("oxfmt/package.json", { paths: [ULTRACITE] });
 const oxfmtBin = (() => {
@@ -232,10 +226,6 @@ const oxfmtBin = (() => {
 })();
 const toolVersions = () => ({
   ...sk.toolVersions(),
-  "eslint-plugin-sonarjs (ESLint, packages/cli)": dc.versionOf(
-    "eslint-plugin-sonarjs",
-    CLI
-  ),
   oxfmt: JSON.parse(readFileSync(oxfmtPkg, "utf8")).version,
 });
 
@@ -260,8 +250,6 @@ const DEPTH_TYPES = [
   "ForInStatement",
   "ForOfStatement",
 ];
-// SonarJS S134 (nested-control-flow): the same statements but `with`.
-const SONAR_NEST_TYPES = DEPTH_TYPES.filter((t) => t !== "WithStatement");
 const TS_WRAPPERS = new Set([
   "TSAsExpression",
   "TSSatisfiesExpression",
@@ -324,11 +312,6 @@ const isIifeLoose = (fn) => {
   const { child, parent } = outerExpression(fn);
   return parent?.type === "CallExpression" && parent.callee === child;
 };
-// SonarJS S138's IIFE: only a FunctionExpression that is the callee (arrow IIFEs are counted).
-const isIifeSonar = (fn) =>
-  fn.type === "FunctionExpression" &&
-  fn.parent?.type === "CallExpression" &&
-  fn.parent.callee === fn;
 // ESLint's max-nested-callbacks: a function or arrow passed to a call (not its callee).
 const isCallback = (fn) =>
   (fn.type === "FunctionExpression" || fn.type === "ArrowFunctionExpression") &&
@@ -514,27 +497,6 @@ const componentName = (node) => {
   }
   return null;
 };
-// SonarJS S138 exempts "React function components": a capitalised name (a function's own name, or
-// `let Foo = () => {}`) and a `return <jsx>` directly in the function's own body.
-const sonarCapitalName = (node) => {
-  if (
-    node.type === "FunctionDeclaration" ||
-    node.type === "FunctionExpression"
-  ) {
-    return node.id
-      ? node.id.name.startsWith(node.id.name[0].toUpperCase())
-      : false;
-  }
-  const p = node.parent;
-  if (
-    node.type === "ArrowFunctionExpression" &&
-    p?.type === "VariableDeclarator" &&
-    p.id.type === "Identifier"
-  ) {
-    return p.id.name.startsWith(p.id.name[0].toUpperCase());
-  }
-  return false;
-};
 
 // ── line facts ─────────────────────────────────────────────────────────
 // ESLint max-lines-per-function's comment-only lines (getCommentOnlyLines).
@@ -583,38 +545,6 @@ const commentOnlyLinesMaxLines = (sourceCode) => {
     }
   }
   return set;
-};
-// SonarJS getCommentLineNumbers + isFullLineComment (S138 and S104). The map keeps the last
-// comment that covers each line, as SonarJS's does.
-const sonarFullCommentLines = (sourceCode, lines) => {
-  const map = new Map();
-  for (const comment of sourceCode.getAllComments()) {
-    for (let i = comment.loc.start.line; i <= comment.loc.end.line; i++) {
-      map.set(i, comment);
-    }
-  }
-  const full = new Set();
-  for (const [lineNumber, comment] of map) {
-    const line = lines[lineNumber - 1] ?? "";
-    const { start, end } = comment.loc;
-    const first =
-      start.line === lineNumber && !line.slice(0, start.column).trim();
-    const last = end.line === lineNumber && !line.slice(end.column).trim();
-    if ((start.line < lineNumber || first) && (end.line > lineNumber || last)) {
-      full.add(lineNumber);
-    }
-  }
-  return full;
-};
-const sonarLocCount = (startLine, endLine, lines, fullComment) => {
-  let n = 0;
-  for (let i = startLine; i <= endLine; i++) {
-    if (fullComment.has(i) || /^\s*$/u.test(lines[i - 1] ?? "")) {
-      continue;
-    }
-    n++;
-  }
-  return n;
 };
 const LINE_BREAK = /\r\n|\r|\n/g;
 const breaksOutsideComments = (text, from, to, comments, ci0) => {
@@ -890,8 +820,6 @@ const makeCensusRule = (sink) => ({
     const stmtFrames = [];
     const depthFrames = [{ cur: 0, max: 0 }];
     const callbackStack = [];
-    let sonarStack = 0;
-    let sonarAtFour = 0;
     let classes = 0;
     let classesBiome = 0;
     const switches = [];
@@ -947,7 +875,6 @@ const makeCensusRule = (sink) => ({
         generator: Boolean(node.generator),
         iife: isIife(node),
         iifeLoose: isIifeLoose(node),
-        iifeSonar: isIifeSonar(node),
         index: fns.length,
         kind: kindOf(node),
         maxDepth: 0,
@@ -992,13 +919,6 @@ const makeCensusRule = (sink) => ({
           node.type === "ArrowFunctionExpression" &&
           node.expression === true &&
           node.body.type.startsWith("JSX"),
-        sonarCapital: sonarCapitalName(node),
-        sonarKey: keyOf(
-          sonarLocation.getMainFunctionTokenLocation(node, node.parent, context)
-        ),
-        sonarNestBase: sonarStack,
-        sonarNestMax: sonarStack,
-        sonarReturnsJsx: false,
         startColumn: node.loc.start.column,
         startLine: node.loc.start.line,
         statements: 0,
@@ -1037,18 +957,8 @@ const makeCensusRule = (sink) => ({
         depthFrames.at(-1).cur--;
       }
     };
-    const onSonarNest = (node) => {
+    const onBranch = (node) => {
       const rec = top();
-      if (!isElseIf(node)) {
-        sonarStack++;
-        // S134 at its default (3) reports each statement that opens a fourth level
-        if (sonarStack === 4) {
-          sonarAtFour++;
-        }
-        if (rec) {
-          rec.sonarNestMax = Math.max(rec.sonarNestMax, sonarStack);
-        }
-      }
       if (node.type === "SwitchStatement") {
         switches.push({
           cases: node.cases.length,
@@ -1077,11 +987,6 @@ const makeCensusRule = (sink) => ({
       }
       if (node.type === "TryStatement" && rec) {
         rec.own.tries++;
-      }
-    };
-    const onSonarNestExit = (node) => {
-      if (!isElseIf(node)) {
-        sonarStack--;
       }
     };
     const visitors = {
@@ -1157,7 +1062,6 @@ const makeCensusRule = (sink) => ({
         rec.own.returns++;
         if (node.argument?.type.startsWith("JSX")) {
           rec.returnsJsx = true;
-          rec.sonarReturnsJsx = true;
         }
       },
       StaticBlock() {
@@ -1189,20 +1093,7 @@ const makeCensusRule = (sink) => ({
         }
       },
       TSUnionType(node) {
-        const p = node.parent;
-        unions.push({
-          line: node.loc.start.line,
-          // SonarJS S4622 skips unions directly in a type alias and in a utility type's arguments
-          sonar:
-            p?.type !== "TSTypeAliasDeclaration" &&
-            !(
-              p?.type === "TSTypeParameterInstantiation" &&
-              p.parent?.type === "TSTypeReference" &&
-              p.parent.typeName?.type === "Identifier" &&
-              UTILITY_TYPES.has(p.parent.typeName.name)
-            ),
-          size: node.types.length,
-        });
+        unions.push({ line: node.loc.start.line, size: node.types.length });
       },
       YieldExpression() {
         if (top()) {
@@ -1217,7 +1108,6 @@ const makeCensusRule = (sink) => ({
           }
         }
         const commentOnly = commentOnlyLinesEslint(sourceCode);
-        const sonarFull = sonarFullCommentLines(sourceCode, lines);
         const children = new Map();
         for (const f of fns) {
           if (f.parentIndex !== null) {
@@ -1285,13 +1175,6 @@ const makeCensusRule = (sink) => ({
           f.jsxLines = jsx.count(from, to);
           f.switchLines = switchCov.count(from, to);
           f.templateLines = template.count(from, to);
-          f.sonarLines = sonarLocCount(
-            f.startLine,
-            f.endLine,
-            lines,
-            sonarFull
-          );
-          f.sonarReactExempt = Boolean(f.sonarCapital && f.sonarReturnsJsx);
           f.component = Boolean(
             f.componentName && (f.returnsJsx || f.jsxLines > 0)
           );
@@ -1311,8 +1194,6 @@ const makeCensusRule = (sink) => ({
             text,
             f.ownerStart
           );
-          delete f.sonarCapital;
-          delete f.sonarReturnsJsx;
         }
         const maxLinesLines =
           lines.length > 1 && lines.at(-1) === ""
@@ -1347,8 +1228,6 @@ const makeCensusRule = (sink) => ({
           oxlintLines: text.endsWith("\n") ? newlines : newlines + 1,
           physicalLines: nLines,
           signatures: sigs.length,
-          sonarAtFour,
-          sonarLines: sonarLocCount(1, nLines, lines, sonarFull),
           switches,
           unions,
         };
@@ -1356,21 +1235,14 @@ const makeCensusRule = (sink) => ({
         sink.signatures = sigs;
       },
     };
-    // max-depth and S134 share node types: one visitor for both.
+    // max-depth and the branch facts (switches, if-chains, tries) share node types.
     const depthKey = DEPTH_TYPES.join(",");
     const depthExitKey = `${DEPTH_TYPES.join(",")}:exit`;
     visitors[depthKey] = (node) => {
       onDepth(node);
-      if (node.type !== "WithStatement") {
-        onSonarNest(node);
-      }
+      onBranch(node);
     };
-    visitors[depthExitKey] = (node) => {
-      onDepthExit(node);
-      if (node.type !== "WithStatement") {
-        onSonarNestExit(node);
-      }
-    };
+    visitors[depthExitKey] = onDepthExit;
     visitors[SIGNATURE_TYPES.join(",")] = (node) => {
       const params = node.params ?? node.parameters ?? [];
       const thisP =
@@ -1428,12 +1300,6 @@ const MEASURE_RULES = {
   "max-nested-callbacks": ["error", 0],
   "max-params": ["error", 0],
   "max-statements": ["error", 0],
-  "sonarjs/cognitive-complexity": ["error", 0],
-  "sonarjs/max-lines": ["error", { maximum: 0 }],
-  "sonarjs/max-lines-per-function": ["error", { maximum: 0 }],
-  "sonarjs/max-switch-cases": ["error", 0],
-  "sonarjs/max-union-size": ["error", { threshold: 0 }],
-  "sonarjs/nested-control-flow": ["error", { maximumNestingLevel: 3 }],
   "ts/max-params": ["error", { max: 0 }],
 };
 const lenPlugin = (sink) => ({
@@ -1461,7 +1327,7 @@ const configFor = (sink, withJsx) => [
       noInlineConfig: true,
       reportUnusedDisableDirectives: "off",
     },
-    plugins: { len: lenPlugin(sink), sonarjs, ts: tsPlugin },
+    plugins: { len: lenPlugin(sink), ts: tsPlugin },
     rules: MEASURE_RULES,
   },
 ];
@@ -1482,33 +1348,21 @@ const COUNT_RE = {
   "max-nested-callbacks": /Too many nested callbacks \((\d+)\)/,
   "max-params": /has too many parameters \((\d+)\)/,
   "max-statements": /has too many statements \((\d+)\)/,
-  "sonarjs/cognitive-complexity": /Cognitive Complexity from (\d+) to the 0/,
-  "sonarjs/max-lines": /This file has (\d+) lines/,
-  "sonarjs/max-lines-per-function": /This function has (\d+) lines/,
-  "sonarjs/max-switch-cases":
-    /Reduce the number of non-empty switch cases from (\d+)/,
-  "sonarjs/max-union-size": /less than (\d+) elements/,
-  "sonarjs/nested-control-flow": /not nest more than (\d+)/,
   "ts/max-params": /has too many parameters \((\d+)\)/,
 };
-// Which census field each rule's count must equal (per function), and where it reports.
+// Which census field each rule's count must equal (per function). Every rule reports at the
+// function's head (getFunctionHeadLoc, the census's `eslintKey`).
 const FUNCTION_CHECKS = {
-  complexity: { field: null, key: "eslintKey", store: "cyclomatic" },
-  "len/mlpf-code": { field: "linesCode", key: "eslintKey" },
-  "len/mlpf-iife": { field: "lines", key: "eslintKey" },
-  "len/mlpf-noblank": { field: "linesNoBlank", key: "eslintKey" },
-  "len/params-never": { field: "paramsNoThis", key: "eslintKey" },
-  "max-lines-per-function": { field: "lines", key: "eslintKey" },
-  "max-nested-callbacks": { field: "callbackDepth", key: "eslintKey" },
-  "max-params": { field: "paramsEslint", key: "eslintKey" },
-  "max-statements": { field: "statements", key: "eslintKey" },
-  "sonarjs/cognitive-complexity": {
-    field: null,
-    key: "sonarKey",
-    store: "cognitive",
-  },
-  "sonarjs/max-lines-per-function": { field: "sonarLines", key: "sonarKey" },
-  "ts/max-params": { field: "paramsEslint", key: "eslintKey" },
+  complexity: { field: null, store: "cyclomatic" },
+  "len/mlpf-code": { field: "linesCode" },
+  "len/mlpf-iife": { field: "lines" },
+  "len/mlpf-noblank": { field: "linesNoBlank" },
+  "len/params-never": { field: "paramsNoThis" },
+  "max-lines-per-function": { field: "lines" },
+  "max-nested-callbacks": { field: "callbackDepth" },
+  "max-params": { field: "paramsEslint" },
+  "max-statements": { field: "statements" },
+  "ts/max-params": { field: "paramsEslint" },
 };
 
 const msgKey = (m) => `${m.line}:${m.column}:${m.endLine}:${m.endColumn}`;
@@ -1533,18 +1387,15 @@ const measure = (text, rel) => {
     return { error: `${fatal.message} (${fatal.line}:${fatal.column})` };
   }
   const fns = sink.functions;
-  const byKey = { eslintKey: new Map(), sonarKey: new Map() };
+  const byKey = new Map();
   for (const f of fns) {
-    for (const k of ["eslintKey", "sonarKey"]) {
-      if (f[k]) {
-        if (!byKey[k].has(f[k])) {
-          byKey[k].set(f[k], []);
-        }
-        byKey[k].get(f[k]).push(f);
+    if (f.eslintKey) {
+      if (!byKey.has(f.eslintKey)) {
+        byKey.set(f.eslintKey, []);
       }
+      byKey.get(f.eslintKey).push(f);
     }
     f.eslint = {};
-    f.cognitive = 0;
     f.cyclomatic = null;
   }
   const sigByKey = new Map(
@@ -1555,9 +1406,6 @@ const measure = (text, rel) => {
   const file = sink.file;
   file.eslint = {};
   const depthReports = [];
-  const nestedReports = [];
-  const unionReports = [];
-  const switchReports = [];
   let inlineConfigNotices = 0;
   for (const m of messages) {
     if (m.ruleId === null && /noInlineConfig/.test(m.message)) {
@@ -1584,7 +1432,7 @@ const measure = (text, rel) => {
     }
     const check = FUNCTION_CHECKS[m.ruleId];
     if (check) {
-      const candidates = byKey[check.key].get(msgKey(m)) ?? [];
+      const candidates = byKey.get(msgKey(m)) ?? [];
       // the head location is unique except for nested arrows sharing a head (rare): match the
       // candidate whose census count agrees
       let f = candidates[0];
@@ -1620,12 +1468,6 @@ const measure = (text, rel) => {
     }
     if (m.ruleId === "max-depth") {
       depthReports.push({ count, line: m.line, column: m.column });
-    } else if (m.ruleId === "sonarjs/nested-control-flow") {
-      nestedReports.push({ line: m.line, column: m.column });
-    } else if (m.ruleId === "sonarjs/max-union-size") {
-      unionReports.push({ line: m.line });
-    } else if (m.ruleId === "sonarjs/max-switch-cases") {
-      switchReports.push({ count, line: m.line });
     } else {
       file.eslint[m.ruleId] = count; // file-level
     }
@@ -1643,11 +1485,8 @@ const measure = (text, rel) => {
           rule === "len/mlpf-code" ||
           rule === "len/mlpf-noblank") &&
         f.iife;
-      const sonarSkipped =
-        rule === "sonarjs/max-lines-per-function" &&
-        (f.iifeSonar || f.sonarReactExempt);
       const expected = f[check.field] ?? 0;
-      if (skipped || sonarSkipped) {
+      if (skipped) {
         if (reported !== undefined) {
           mismatches.push({ expected: "skipped", fn: f.index, reported, rule });
         }
@@ -1708,24 +1547,12 @@ const measure = (text, rel) => {
       rule: "max-depth (top level)",
     });
   }
-  file.eslint["sonarjs/nested-control-flow"] = nestedReports.length;
-  if (nestedReports.length !== file.sonarAtFour) {
-    mismatches.push({
-      expected: file.sonarAtFour,
-      fn: null,
-      reported: nestedReports.length,
-      rule: "sonarjs/nested-control-flow",
-    });
-  }
-  file.eslint["sonarjs/max-union-size"] = unionReports.length;
-  file.eslint["sonarjs/max-switch-cases"] = switchReports.map((r) => r.count);
   // file-level checks
   const fileChecks = {
     "len/max-lines-code": file.linesCode,
     "len/max-lines-noblank": file.linesNoBlank,
     "max-classes-per-file": file.classes > 1 ? file.classes : 0,
     "max-lines": file.lines,
-    "sonarjs/max-lines": file.sonarLines,
   };
   for (const [rule, expected] of Object.entries(fileChecks)) {
     if ((file.eslint[rule] ?? 0) !== expected) {
@@ -1737,41 +1564,43 @@ const measure = (text, rel) => {
       });
     }
   }
-  const expectedUnions = file.unions.filter(
-    (u) => u.sonar && u.size > 0
-  ).length;
-  if (unionReports.length !== expectedUnions) {
-    mismatches.push({
-      expected: expectedUnions,
-      fn: null,
-      reported: unionReports.length,
-      rule: "sonarjs/max-union-size",
-    });
-  }
-  const expectedSwitch = file.switches
-    .filter((s) => s.nonEmpty > 0)
-    .map((s) => s.nonEmpty);
-  if (
-    JSON.stringify(switchReports.map((r) => r.count).sort()) !==
-    JSON.stringify(expectedSwitch.sort())
-  ) {
-    mismatches.push({
-      expected: expectedSwitch,
-      fn: null,
-      reported: switchReports.map((r) => r.count),
-      rule: "sonarjs/max-switch-cases",
-    });
-  }
   return {
     error: null,
     file,
     functions: fns,
     inlineConfigNotices,
     mismatches,
-    nestedReports,
     signatures: sink.signatures,
     unmatched,
   };
+};
+
+// ── cognitive complexity ───────────────────────────────────────────────
+// Biome's noExcessiveCognitiveComplexity for every function of some files under `root`, joined by
+// score-files.cjs: Map "file:index" -> score. The rule runs at 1, the lowest it allows, so a
+// function it doesn't report scored 0 or 1 and is null here; 255 is the most it reports. `index`
+// is the function's place in document order, the same as `measure`'s, and the range is checked.
+const biomeCognitive = async (name, root, byFile) => {
+  const files = [...byFile.keys()];
+  const scored = await scoreFiles({ files, name: `length-${name}`, root });
+  const { cognitive, cyclomatic } = scored;
+  const problems = [
+    ...cyclomatic.parseFailures.map((x) => x.file),
+    ...cognitive.unparsed,
+    ...cognitive.unmatched.map((x) => x.file),
+  ];
+  if (problems.length) {
+    throw new Error(`${name}: no cognitive score for ${problems.join(", ")}`);
+  }
+  const out = new Map();
+  for (const f of scored.functions) {
+    const own = byFile.get(f.file)[f.index];
+    if (own?.range[0] !== f.range[0] || own?.range[1] !== f.range[1]) {
+      throw new Error(`${name}: ${f.file} function ${f.index} doesn't match`);
+    }
+    out.set(`${f.file}:${f.index}`, f.cognitive);
+  }
+  return out;
 };
 
 // ── runners ────────────────────────────────────────────────────────────
@@ -2117,6 +1946,7 @@ module.exports = {
   ULTRACITE,
   arg,
   biomeBin,
+  biomeCognitive,
   biomeNotes,
   biomeRulesConfig,
   checkPinned,

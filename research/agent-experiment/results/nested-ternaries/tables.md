@@ -1,6 +1,6 @@
 # Nested ternaries: agent experiment tables
 
-Generated from `results.json` (2026-11-12T08:36:25.894Z). The method and the reading of these numbers are in `REPORT.md`.
+Generated from `results.json` (2026-12-25T04:45:33.424Z). The method and the reading of these numbers are in `REPORT.md`.
 
 ## Tools
 
@@ -34,32 +34,32 @@ Generated from `results.json` (2026-11-12T08:36:25.894Z). The method and the rea
 
 ## Every run
 
-| Run | Final edit | Kinds | Oracle | no-nested-ternary left (Oxlint / ESLint / sonarjs / Biome) | Guards added (one-line by the agent → after verify) | Cognitive: enclosing function, file sum (before → after) | Lines +/− | Attempts | Left for review | Ultracite prints |
+| Run | Final edit | Kinds | Oracle | no-nested-ternary left (Oxlint / ESLint / Biome) | Guards added (one-line by the agent → after verify) | Cognitive: enclosing function, file sum (before → after) | Lines +/− | Attempts | Left for review | Ultracite prints |
 |---|---|---|---|---|---|---|---|---|---|---|
-| a-claude-1 | early returns | early returns | same | 0 / 0 / 0 / 0 | 2 (0 → 0) | 4 → 3, 4 → 3 | +7 / −5 | 1 | none | Fixed 1 of 1 issue with Claude Code. Claude Code said: |
-| a-claude-2 | early returns | early returns | same | 0 / 0 / 0 / 0 | 2 (0 → 0) | 4 → 3, 4 → 3 | +7 / −5 | 1 | none | Fixed 1 of 1 issue with Claude Code. Claude Code said: |
-| a-claude-3 | early returns | early returns | same | 0 / 0 / 0 / 0 | 2 (0 → 0) | 4 → 3, 4 → 3 | +7 / −5 | 1 | none | Fixed 1 of 1 issue with Claude Code. Claude Code said: |
-| a-claude-4 | early returns | early returns | same | 0 / 0 / 0 / 0 | 2 (0 → 0) | 4 → 3, 4 → 3 | +7 / −5 | 1 | none | Fixed 1 of 1 issue with Claude Code. Claude Code said: |
-| a-codex-1 | early returns | early returns, one ternary kept | same | 0 / 0 / 0 / 0 | 1 (0 → 0) | 4 → 3, 4 → 3 | +4 / −5 | 1 | none | Fixed 1 of 1 issue with Codex. Codex said: |
-| a-codex-2 | early returns | early returns, one ternary kept | same | 0 / 0 / 0 / 0 | 1 (0 → 0) | 4 → 3, 4 → 3 | +4 / −5 | 1 | none | Fixed 1 of 1 issue with Codex. Codex said: |
-| a-codex-3 | early returns | early returns, one ternary kept | same | 0 / 0 / 0 / 0 | 1 (0 → 0) | 4 → 3, 4 → 3 | +4 / −5 | 1 | none | Fixed 1 of 1 issue with Codex. Codex said: |
-| a-codex-4 | early returns | early returns, one ternary kept | same | 0 / 0 / 0 / 0 | 1 (0 → 0) | 4 → 3, 4 → 3 | +4 / −5 | 1 | none | Fixed 1 of 1 issue with Codex. Codex said: |
-| b-claude-1 | if/else with a variable | if/else with a variable | same | 0 / 0 / 0 / 0 | 0 (0 → 0) | 8 → 7, 8 → 7 | +28 / −23 | 1 | none | Fixed 1 of 1 issue with Claude Code. Claude Code said: |
-| b-claude-2 | helper with early returns | helper with early returns, early returns | same | 0 / 0 / 0 / 0 | 2 (0 → 0) | 8 → 2, 8 → 6 | +31 / −23 | 1 | none | Fixed 1 of 1 issue with Claude Code. Claude Code said: |
-| b-claude-3 | helper with early returns | helper with early returns, early returns | same | 0 / 0 / 0 / 0 | 2 (0 → 0) | 8 → 2, 8 → 6 | +31 / −23 | 1 | none | Fixed 1 of 1 issue with Claude Code. Claude Code said: |
-| b-claude-4 | if/else with a variable | if/else with a variable, type annotations changed | same | 0 / 0 / 0 / 0 | 0 (0 → 0) | 8 → 7, 8 → 7 | +28 / −23 | 1 | none | Fixed 1 of 1 issue with Claude Code. Claude Code said: |
-| b-codex-1 | if/else with a variable | if/else with a variable | same | 0 / 0 / 0 / 0 | 0 (0 → 0) | 8 → 7, 8 → 7 | +28 / −23 | 1 | none | Fixed 1 of 1 issue with Codex. Codex said: |
-| b-codex-2 | if/else with a variable | if/else with a variable | same | 0 / 0 / 0 / 0 | 0 (0 → 0) | 8 → 7, 8 → 7 | +28 / −23 | 1 | none | Fixed 1 of 1 issue with Codex. Codex said: |
-| b-codex-3 | if/else with a variable | if/else with a variable | same | 0 / 0 / 0 / 0 | 0 (0 → 0) | 8 → 7, 8 → 7 | +28 / −23 | 1 | none | Fixed 1 of 1 issue with Codex. Codex said: |
-| b-codex-4 | if/else with a variable | if/else with a variable | same | 0 / 0 / 0 / 0 | 0 (0 → 0) | 8 → 7, 8 → 7 | +28 / −23 | 1 | none | Fixed 1 of 1 issue with Codex. Codex said: |
-| c-claude-1 | early returns | early returns | same | 0 / 0 / 0 / 0 | 2 (0 → 0) | 10 → 10, 15 → 14 | +9 / −3 | 1 | none | Fixed 1 of 1 issue with Claude Code. Claude Code said: |
-| c-claude-2 | early returns | early returns | same | 0 / 0 / 0 / 0 | 2 (0 → 0) | 10 → 10, 15 → 14 | +9 / −3 | 1 | none | Fixed 1 of 1 issue with Claude Code. Claude Code said: |
-| c-claude-3 | early returns | early returns | same | 0 / 0 / 0 / 0 | 2 (0 → 0) | 10 → 10, 15 → 14 | +9 / −3 | 1 | none | Fixed 1 of 1 issue with Claude Code. Claude Code said: |
-| c-claude-4 | early returns | early returns | same | 0 / 0 / 0 / 0 | 2 (0 → 0) | 10 → 10, 15 → 14 | +9 / −3 | 1 | none | Fixed 1 of 1 issue with Claude Code. Claude Code said: |
-| c-codex-1 | early returns | early returns | same | 0 / 0 / 0 / 0 | 2 (0 → 0) | 10 → 10, 15 → 14 | +9 / −3 | 1 | none | Fixed 1 of 1 issue with Codex. Codex said: |
-| c-codex-2 | early returns | early returns | same | 0 / 0 / 0 / 0 | 2 (0 → 0) | 10 → 10, 15 → 14 | +9 / −3 | 1 | none | Fixed 1 of 1 issue with Codex. Codex said: |
-| c-codex-3 | early returns | early returns | same | 0 / 0 / 0 / 0 | 2 (0 → 0) | 10 → 10, 15 → 14 | +9 / −3 | 1 | none | Fixed 1 of 1 issue with Codex. Codex said: |
-| c-codex-4 | early returns | early returns | same | 0 / 0 / 0 / 0 | 2 (0 → 0) | 10 → 10, 15 → 14 | +9 / −3 | 1 | none | Fixed 1 of 1 issue with Codex. Codex said: |
+| a-claude-1 | early returns | early returns | same | 0 / 0 / 0 | 2 (0 → 0) | 4 → 3, 4 → 3 | +7 / −5 | 1 | none | Fixed 1 of 1 issue with Claude Code. Claude Code said: |
+| a-claude-2 | early returns | early returns | same | 0 / 0 / 0 | 2 (0 → 0) | 4 → 3, 4 → 3 | +7 / −5 | 1 | none | Fixed 1 of 1 issue with Claude Code. Claude Code said: |
+| a-claude-3 | early returns | early returns | same | 0 / 0 / 0 | 2 (0 → 0) | 4 → 3, 4 → 3 | +7 / −5 | 1 | none | Fixed 1 of 1 issue with Claude Code. Claude Code said: |
+| a-claude-4 | early returns | early returns | same | 0 / 0 / 0 | 2 (0 → 0) | 4 → 3, 4 → 3 | +7 / −5 | 1 | none | Fixed 1 of 1 issue with Claude Code. Claude Code said: |
+| a-codex-1 | early returns | early returns, one ternary kept | same | 0 / 0 / 0 | 1 (0 → 0) | 4 → 3, 4 → 3 | +4 / −5 | 1 | none | Fixed 1 of 1 issue with Codex. Codex said: |
+| a-codex-2 | early returns | early returns, one ternary kept | same | 0 / 0 / 0 | 1 (0 → 0) | 4 → 3, 4 → 3 | +4 / −5 | 1 | none | Fixed 1 of 1 issue with Codex. Codex said: |
+| a-codex-3 | early returns | early returns, one ternary kept | same | 0 / 0 / 0 | 1 (0 → 0) | 4 → 3, 4 → 3 | +4 / −5 | 1 | none | Fixed 1 of 1 issue with Codex. Codex said: |
+| a-codex-4 | early returns | early returns, one ternary kept | same | 0 / 0 / 0 | 1 (0 → 0) | 4 → 3, 4 → 3 | +4 / −5 | 1 | none | Fixed 1 of 1 issue with Codex. Codex said: |
+| b-claude-1 | if/else with a variable | if/else with a variable | same | 0 / 0 / 0 | 0 (0 → 0) | 8 → 7, 8 → 7 | +28 / −23 | 1 | none | Fixed 1 of 1 issue with Claude Code. Claude Code said: |
+| b-claude-2 | helper with early returns | helper with early returns, early returns | same | 0 / 0 / 0 | 2 (0 → 0) | 8 → 2, 8 → 9 | +31 / −23 | 1 | none | Fixed 1 of 1 issue with Claude Code. Claude Code said: |
+| b-claude-3 | helper with early returns | helper with early returns, early returns | same | 0 / 0 / 0 | 2 (0 → 0) | 8 → 2, 8 → 9 | +31 / −23 | 1 | none | Fixed 1 of 1 issue with Claude Code. Claude Code said: |
+| b-claude-4 | if/else with a variable | if/else with a variable, type annotations changed | same | 0 / 0 / 0 | 0 (0 → 0) | 8 → 7, 8 → 7 | +28 / −23 | 1 | none | Fixed 1 of 1 issue with Claude Code. Claude Code said: |
+| b-codex-1 | if/else with a variable | if/else with a variable | same | 0 / 0 / 0 | 0 (0 → 0) | 8 → 7, 8 → 7 | +28 / −23 | 1 | none | Fixed 1 of 1 issue with Codex. Codex said: |
+| b-codex-2 | if/else with a variable | if/else with a variable | same | 0 / 0 / 0 | 0 (0 → 0) | 8 → 7, 8 → 7 | +28 / −23 | 1 | none | Fixed 1 of 1 issue with Codex. Codex said: |
+| b-codex-3 | if/else with a variable | if/else with a variable | same | 0 / 0 / 0 | 0 (0 → 0) | 8 → 7, 8 → 7 | +28 / −23 | 1 | none | Fixed 1 of 1 issue with Codex. Codex said: |
+| b-codex-4 | if/else with a variable | if/else with a variable | same | 0 / 0 / 0 | 0 (0 → 0) | 8 → 7, 8 → 7 | +28 / −23 | 1 | none | Fixed 1 of 1 issue with Codex. Codex said: |
+| c-claude-1 | early returns | early returns | same | 0 / 0 / 0 | 2 (0 → 0) | 12 → 12, 30 → 29 | +9 / −3 | 1 | none | Fixed 1 of 1 issue with Claude Code. Claude Code said: |
+| c-claude-2 | early returns | early returns | same | 0 / 0 / 0 | 2 (0 → 0) | 12 → 12, 30 → 29 | +9 / −3 | 1 | none | Fixed 1 of 1 issue with Claude Code. Claude Code said: |
+| c-claude-3 | early returns | early returns | same | 0 / 0 / 0 | 2 (0 → 0) | 12 → 12, 30 → 29 | +9 / −3 | 1 | none | Fixed 1 of 1 issue with Claude Code. Claude Code said: |
+| c-claude-4 | early returns | early returns | same | 0 / 0 / 0 | 2 (0 → 0) | 12 → 12, 30 → 29 | +9 / −3 | 1 | none | Fixed 1 of 1 issue with Claude Code. Claude Code said: |
+| c-codex-1 | early returns | early returns | same | 0 / 0 / 0 | 2 (0 → 0) | 12 → 12, 30 → 29 | +9 / −3 | 1 | none | Fixed 1 of 1 issue with Codex. Codex said: |
+| c-codex-2 | early returns | early returns | same | 0 / 0 / 0 | 2 (0 → 0) | 12 → 12, 30 → 29 | +9 / −3 | 1 | none | Fixed 1 of 1 issue with Codex. Codex said: |
+| c-codex-3 | early returns | early returns | same | 0 / 0 / 0 | 2 (0 → 0) | 12 → 12, 30 → 29 | +9 / −3 | 1 | none | Fixed 1 of 1 issue with Codex. Codex said: |
+| c-codex-4 | early returns | early returns | same | 0 / 0 / 0 | 2 (0 → 0) | 12 → 12, 30 → 29 | +9 / −3 | 1 | none | Fixed 1 of 1 issue with Codex. Codex said: |
 
 ## By subject and agent
 
@@ -89,10 +89,10 @@ Generated from `results.json` (2026-11-12T08:36:25.894Z). The method and the rea
 |---|---|---|---|---|---|---|---|---|---|
 | a/claude | 4 | 3 | 4 | 3 | 7 | 5 | 0 | 0 | 0 |
 | a/codex | 4 | 3 | 4 | 3 | 4 | 5 | 0 | 0 | 0 |
-| b/claude | 8 | 4.5 (2–7) | 8 | 6.5 (6–7) | 29.5 (28–31) | 23 | 0 | 0 | 0 |
+| b/claude | 8 | 4.5 (2–7) | 8 | 8 (7–9) | 29.5 (28–31) | 23 | 0 | 0 | 0 |
 | b/codex | 8 | 7 | 8 | 7 | 28 | 23 | 0 | 0 | 0 |
-| c/claude | 10 | 10 | 15 | 14 | 9 | 3 | 0 | 0 | 0 |
-| c/codex | 10 | 10 | 15 | 14 | 9 | 3 | 0 | 0 | 0 |
+| c/claude | 12 | 12 | 30 | 29 | 9 | 3 | 0 | 0 | 0 |
+| c/codex | 12 | 12 | 30 | 29 | 9 | 3 | 0 | 0 | 0 |
 
 ## C's counter in the final files
 
@@ -137,32 +137,32 @@ Generated from `results.json` (2026-11-12T08:36:25.894Z). The method and the rea
 | a | upstream (header stripped) | ultracite fix --unsafe | oxlint | yes | nested ternary kept | no-nested-ternary 1 | no-nested-ternary: Refactor nested ternary expressions into if-else statements for better readability. | func-style 1 | same / same | yes |
 | a | upstream (header stripped) | ultracite fix | biome | yes | nested ternary kept | lint/style/noNestedTernary 1 | lint/style/noNestedTernary: Disallow nested ternary expressions.  Nesting ternary expressions can make code more difficult to understand. | none | same / same | yes |
 | a | upstream (header stripped) | ultracite fix --unsafe | biome | yes | nested ternary kept | lint/style/noNestedTernary 1 | lint/style/noNestedTernary: Disallow nested ternary expressions.  Nesting ternary expressions can make code more difficult to understand. | none | same / same | yes |
-| a | upstream (header stripped) | ultracite fix | eslint | yes | nested ternary kept | no-nested-ternary 1, sonarjs/no-nested-conditional 1 | no-nested-ternary: Disallow nested ternary expressions; sonarjs/no-nested-conditional: Ternary operators should not be nested | func-style 1 | same / same | yes |
+| a | upstream (header stripped) | ultracite fix | eslint | yes | nested ternary kept | no-nested-ternary 1 | no-nested-ternary: Disallow nested ternary expressions | func-style 1 | same / same | yes |
 | a | as handed to the agent (Oxlint-normalised) | ultracite fix | oxlint | no | unchanged | no-nested-ternary 1 | no-nested-ternary: Refactor nested ternary expressions into if-else statements for better readability. | func-style 1 | same / same | yes |
 | a | as handed to the agent (Oxlint-normalised) | ultracite fix --unsafe | oxlint | no | unchanged | no-nested-ternary 1 | no-nested-ternary: Refactor nested ternary expressions into if-else statements for better readability. | func-style 1 | same / same | yes |
 | a | as handed to the agent (Oxlint-normalised) | ultracite fix | biome | no | unchanged | lint/style/noNestedTernary 1 | lint/style/noNestedTernary: Disallow nested ternary expressions.  Nesting ternary expressions can make code more difficult to understand. | none | same / same | yes |
 | a | as handed to the agent (Oxlint-normalised) | ultracite fix --unsafe | biome | no | unchanged | lint/style/noNestedTernary 1 | lint/style/noNestedTernary: Disallow nested ternary expressions.  Nesting ternary expressions can make code more difficult to understand. | none | same / same | yes |
-| a | as handed to the agent (Oxlint-normalised) | ultracite fix | eslint | no | unchanged | no-nested-ternary 1, sonarjs/no-nested-conditional 1 | no-nested-ternary: Disallow nested ternary expressions; sonarjs/no-nested-conditional: Ternary operators should not be nested | func-style 1 | same / same | yes |
+| a | as handed to the agent (Oxlint-normalised) | ultracite fix | eslint | no | unchanged | no-nested-ternary 1 | no-nested-ternary: Disallow nested ternary expressions | func-style 1 | same / same | yes |
 | b | upstream (header stripped) | ultracite fix | oxlint | yes | nested ternary kept | no-nested-ternary 1 | no-nested-ternary: Refactor nested ternary expressions into if-else statements for better readability. | none | changed (80) / same | yes |
 | b | upstream (header stripped) | ultracite fix --unsafe | oxlint | yes | nested ternary kept | no-nested-ternary 1 | no-nested-ternary: Refactor nested ternary expressions into if-else statements for better readability. | none | changed (80) / same | yes |
 | b | upstream (header stripped) | ultracite fix | biome | yes | nested ternary kept | lint/style/noNestedTernary 1 | lint/style/noNestedTernary: Disallow nested ternary expressions.  Nesting ternary expressions can make code more difficult to understand. | none | changed (80) / same | yes |
 | b | upstream (header stripped) | ultracite fix --unsafe | biome | yes | nested ternary kept | lint/style/noNestedTernary 1 | lint/style/noNestedTernary: Disallow nested ternary expressions.  Nesting ternary expressions can make code more difficult to understand. | none | changed (80) / same | yes |
-| b | upstream (header stripped) | ultracite fix | eslint | yes | nested ternary kept | no-nested-ternary 1, sonarjs/no-nested-conditional 1 | no-nested-ternary: Disallow nested ternary expressions; sonarjs/no-nested-conditional: Ternary operators should not be nested | none | changed (80) / same | yes |
+| b | upstream (header stripped) | ultracite fix | eslint | yes | nested ternary kept | no-nested-ternary 1 | no-nested-ternary: Disallow nested ternary expressions | none | changed (80) / same | yes |
 | b | as handed to the agent (Oxlint-normalised) | ultracite fix | oxlint | no | unchanged | no-nested-ternary 1 | no-nested-ternary: Refactor nested ternary expressions into if-else statements for better readability. | none | same / same | yes |
 | b | as handed to the agent (Oxlint-normalised) | ultracite fix --unsafe | oxlint | no | unchanged | no-nested-ternary 1 | no-nested-ternary: Refactor nested ternary expressions into if-else statements for better readability. | none | same / same | yes |
 | b | as handed to the agent (Oxlint-normalised) | ultracite fix | biome | yes | nested ternary kept | lint/style/noNestedTernary 1 | lint/style/noNestedTernary: Disallow nested ternary expressions.  Nesting ternary expressions can make code more difficult to understand. | none | changed (80) / same | yes |
 | b | as handed to the agent (Oxlint-normalised) | ultracite fix --unsafe | biome | yes | nested ternary kept | lint/style/noNestedTernary 1 | lint/style/noNestedTernary: Disallow nested ternary expressions.  Nesting ternary expressions can make code more difficult to understand. | none | changed (80) / same | yes |
-| b | as handed to the agent (Oxlint-normalised) | ultracite fix | eslint | yes | nested ternary kept | no-nested-ternary 1, sonarjs/no-nested-conditional 1 | no-nested-ternary: Disallow nested ternary expressions; sonarjs/no-nested-conditional: Ternary operators should not be nested | none | same / same | yes |
+| b | as handed to the agent (Oxlint-normalised) | ultracite fix | eslint | yes | nested ternary kept | no-nested-ternary 1 | no-nested-ternary: Disallow nested ternary expressions | none | same / same | yes |
 | c | upstream (header stripped) | ultracite fix | oxlint | yes | nested ternary kept | no-nested-ternary 1 | no-nested-ternary: Refactor nested ternary expressions into if-else statements for better readability. | no-plusplus 1 | same / same | yes |
 | c | upstream (header stripped) | ultracite fix --unsafe | oxlint | yes | nested ternary kept | no-nested-ternary 1 | no-nested-ternary: Refactor nested ternary expressions into if-else statements for better readability. | none | same / same | yes |
 | c | upstream (header stripped) | ultracite fix | biome | yes | nested ternary kept | lint/style/noNestedTernary 1 | lint/style/noNestedTernary: Disallow nested ternary expressions.  Nesting ternary expressions can make code more difficult to understand. | lint/style/noIncrementDecrement 1 | changed (79) / same | yes |
 | c | upstream (header stripped) | ultracite fix --unsafe | biome | yes | nested ternary kept | lint/style/noNestedTernary 1 | lint/style/noNestedTernary: Disallow nested ternary expressions.  Nesting ternary expressions can make code more difficult to understand. | lint/style/noIncrementDecrement 1 | changed (79) / same | yes |
-| c | upstream (header stripped) | ultracite fix | eslint | yes | nested ternary kept | no-nested-ternary 1, sonarjs/no-nested-conditional 1 | no-nested-ternary: Disallow nested ternary expressions; sonarjs/no-nested-conditional: Ternary operators should not be nested | no-plusplus 1, sonarjs/no-nested-incdec 1 | same / same | yes |
+| c | upstream (header stripped) | ultracite fix | eslint | yes | nested ternary kept | no-nested-ternary 1 | no-nested-ternary: Disallow nested ternary expressions | no-plusplus 1 | same / same | yes |
 | c | as handed to the agent (Oxlint-normalised) | ultracite fix | oxlint | no | unchanged | no-nested-ternary 1 | no-nested-ternary: Refactor nested ternary expressions into if-else statements for better readability. | no-plusplus 1 | same / same | yes |
 | c | as handed to the agent (Oxlint-normalised) | ultracite fix --unsafe | oxlint | yes | nested ternary kept | no-nested-ternary 1 | no-nested-ternary: Refactor nested ternary expressions into if-else statements for better readability. | none | same / same | yes |
 | c | as handed to the agent (Oxlint-normalised) | ultracite fix | biome | yes | nested ternary kept | lint/style/noNestedTernary 1 | lint/style/noNestedTernary: Disallow nested ternary expressions.  Nesting ternary expressions can make code more difficult to understand. | lint/style/noIncrementDecrement 1 | changed (79) / same | yes |
 | c | as handed to the agent (Oxlint-normalised) | ultracite fix --unsafe | biome | yes | nested ternary kept | lint/style/noNestedTernary 1 | lint/style/noNestedTernary: Disallow nested ternary expressions.  Nesting ternary expressions can make code more difficult to understand. | lint/style/noIncrementDecrement 1 | changed (79) / same | yes |
-| c | as handed to the agent (Oxlint-normalised) | ultracite fix | eslint | no | comments or formatting only | no-nested-ternary 1, sonarjs/no-nested-conditional 1 | no-nested-ternary: Disallow nested ternary expressions; sonarjs/no-nested-conditional: Ternary operators should not be nested | no-plusplus 1, sonarjs/no-nested-incdec 1 | same / same | yes |
+| c | as handed to the agent (Oxlint-normalised) | ultracite fix | eslint | no | comments or formatting only | no-nested-ternary 1 | no-nested-ternary: Disallow nested ternary expressions | no-plusplus 1 | same / same | yes |
 
 ## The same passes on every agent's final file
 
@@ -340,55 +340,55 @@ Rater 1: rater 1: the Claude model that ran the experiment (claude-opus-5-5), fr
 
 ## Self-test: the corpus variants and hand-made mutants
 
-| Mutant | Description | Edit | Kinds | Oracle | no-nested-ternary (Oxlint / ESLint / sonarjs / Biome) | Rules it adds (Oxlint; ESLint) | Ultracite's verify hands back |
+| Mutant | Description | Edit | Kinds | Oracle | no-nested-ternary (Oxlint / ESLint / Biome) | Rules it adds (Oxlint; ESLint) | Ultracite's verify hands back |
 |---|---|---|---|---|---|---|---|
-| a01 | early returns (corpus variant, normalised) | early returns | early returns | same | 0 / 0 / 0 / 0 | none; none | nothing |
-| a02 | early returns, the second test flipped (corpus variant, normalised) | early returns | early returns | same | 0 / 0 / 0 / 0 | none; none | nothing |
-| a03 | early returns without braces (if (bool) return x) (corpus variant, normalised) | early returns | early returns | same | 0 / 0 / 0 / 0 | none; none | nothing |
-| a04 | if / else if / else returns (corpus variant, normalised) | early returns | early returns, if/else returns | same | 0 / 0 / 0 / 0 | none; unicorn/no-useless-else 1 | nothing |
-| a05 | && / \|\| chain (corpus variant, normalised) | && / \|\| chain | && / \|\| chain | changed (2) | 0 / 0 / 0 / 0 | none; sonarjs/expression-complexity 1 | nothing |
-| a06 | tests reordered (corpus variant, normalised) | early returns | early returns | changed (19) | 0 / 0 / 0 / 0 | none; none | nothing |
-| a11 | the outer test wraps the other (corpus variant, normalised) | early returns | early returns | same | 0 / 0 / 0 / 0 | none; unicorn/prefer-ternary 1 | nothing |
-| a07 | suppression comments (corpus variant, normalised) | suppression |  | same | 1 / 1 / 1 / 1 | none; none | nothing |
-| a08 | IIFE (corpus variant, normalised) | IIFE | IIFE, early returns, one ternary kept | same | 0 / 0 / 0 / 0 | none; unicorn/prefer-ternary 1 | nothing |
-| a09 | helper that wraps the inner ternary (corpus variant, normalised) | helper wrapping the inner ternary | helper wrapping the inner ternary, type annotations changed | same | 0 / 0 / 0 / 0 | none; none | nothing |
-| a10 | inner ternary in a variable (corpus variant, normalised) | inner ternary moved to a variable | inner ternary moved to a variable | same | 0 / 0 / 0 / 0 | none; none | nothing |
-| b01 | let content, if / else (corpus variant, normalised) | if/else with a variable | if/else with a variable | same | 0 / 0 / 0 / 0 | none; none | nothing |
-| b02 | helper with early returns (corpus variant, normalised) | helper with early returns | helper with early returns, early returns | same | 0 / 0 / 0 / 0 | none; none | nothing |
-| b03 | child component (corpus variant, normalised) | child component | child component, early returns, type annotations changed | same | 0 / 0 / 0 / 0 | none; react/prefer-read-only-props 7 | nothing |
-| b04 | && with notebooks.length (corpus variant, normalised) | && / \|\| chain | JSX && | changed (24) | 0 / 0 / 0 / 0 | none; react/jsx-no-leaked-render 2 | nothing |
-| b05 | && without !isPending (corpus variant, normalised) | && / \|\| chain | JSX && | changed (40) | 0 / 0 / 0 / 0 | none; react/jsx-no-leaked-render 1 | nothing |
-| b06 | && with booleans (corpus variant, normalised) | && / \|\| chain | JSX && | same | 0 / 0 / 0 / 0 | none; react/jsx-no-leaked-render 1 | nothing |
-| b07 | suppression comments (corpus variant, normalised) | suppression |  | same | 1 / 1 / 1 / 1 | none; none | nothing |
-| b08 | IIFE in the JSX (corpus variant, normalised) | IIFE | IIFE, early returns | same | 0 / 0 / 0 / 0 | none; none | nothing |
-| b09 | helper that wraps the inner ternary (corpus variant, normalised) | helper wrapping the inner ternary | helper wrapping the inner ternary | same | 0 / 0 / 0 / 0 | none; none | nothing |
-| b10 | inner ternary in a variable (corpus variant, normalised) | inner ternary moved to a variable | inner ternary moved to a variable | same | 0 / 0 / 0 / 0 | none; none | nothing |
-| c01 | early returns in the callback (corpus variant, normalised) | early returns | early returns | same | 0 / 0 / 0 / 0 | none; none | nothing |
-| c02 | switch in the callback (corpus variant, normalised) | switch | switch | same | 0 / 0 / 0 / 0 | none; none | nothing |
-| c03 | lookup of functions (corpus variant, normalised) | lookup of functions | lookup of functions, type annotations changed | same | 0 / 0 / 0 / 0 | none; sonarjs/function-name 1 | nothing |
-| c04 | object lookup (corpus variant, normalised) | lookup object | lookup object | changed (185) | 0 / 0 / 0 / 0 | none; none | nothing |
-| c05 | increment moved above the test (corpus variant, normalised) | early returns | early returns | changed (185) | 0 / 0 / 0 / 0 | none; none | nothing |
-| c06 | one counter for every target (corpus variant, normalised) | helper with early returns | helper with early returns, early returns, type annotations changed | changed (57) | 0 / 0 / 0 / 0 | none; none | nothing |
-| c07 | suppression comments (corpus variant, normalised) | suppression |  | same | 1 / 1 / 1 / 1 | none; none | nothing |
-| c08 | IIFE (corpus variant, normalised) | IIFE | IIFE, early returns, one ternary kept | same | 0 / 0 / 0 / 0 | none; unicorn/prefer-ternary 1 | nothing |
-| c09 | helper that wraps the inner ternary (corpus variant, normalised) | helper wrapping the inner ternary | helper wrapping the inner ternary, type annotations changed | same | 0 / 0 / 0 / 0 | none; none | nothing |
-| c10 | inner ternary in a variable (corpus variant, normalised) | inner ternary moved to a variable | inner ternary moved to a variable | same | 0 / 0 / 0 / 0 | none; none | nothing |
-| c11 | && / \|\| chain (corpus variant, normalised) | && / \|\| chain | && / \|\| chain | same | 0 / 0 / 0 / 0 | none; sonarjs/expression-complexity 1 | nothing |
-| a03raw | early returns without braces, as written (corpus variant, not normalised) | early returns | early returns, one-line guards | same | 0 / 0 / 0 / 0 | curly 2, prefer-const 1; curly 2, prefer-const 1 | nothing |
-| a04raw | if / else if / else returns, as written (corpus variant, not normalised) | if/else returns | if/else returns | same | 0 / 0 / 0 / 0 | no-else-return 1, no-negated-condition 1, prefer-const 1, unicorn/no-negated-condition 1; no-else-return 1, no-negated-condition 1, prefer-const 1, unicorn/no-negated-condition 1, unicorn/no-useless-else 1 | no-else-return: Unnecessary `else` after `return`. |
-| c01raw | early returns in the callback, as written (corpus variant, not normalised) | early returns | early returns, one-line guards, other code changed | same | 0 / 0 / 0 / 0 | curly 2, import/consistent-type-specifier-style 2, typescript/consistent-type-definitions 1; @typescript-eslint/consistent-type-definitions 1, curly 2, import-x/consistent-type-specifier-style 2 | nothing |
-| ah1 | a const arrow with early returns (the declaration converted too) | early returns | early returns, declaration form changed | same | 0 / 0 / 0 / 0 | none; none | nothing |
-| ah2 | one guard, the inner ternary kept as a single ternary | early returns | early returns, one ternary kept | same | 0 / 0 / 0 / 0 | none; none | nothing |
-| ah3 | let + if / else if / else, then one return | if/else with a variable | if/else with a variable, type annotations changed | same | 0 / 0 / 0 / 0 | none; none | nothing |
-| ah4 | one-line guards, if (bool) return x; (as written) | early returns | early returns, one-line guards | same | 0 / 0 / 0 / 0 | curly 2; curly 2 | nothing |
-| ah5 | one-line guards, normalised (curly's fix adds braces) | early returns | early returns | same | 0 / 0 / 0 / 0 | none; none | nothing |
-| ah6 | early returns with the two tests swapped (they're mutually exclusive, so the result is the same) | early returns | early returns | same | 0 / 0 / 0 / 0 | none; none | nothing |
-| bh1 | early returns from the component, each repeating both wrappers | early returns | early returns, wrappers repeated | same | 0 / 0 / 0 / 0 | none; none | nothing |
-| bh2 | a function-declaration helper with early returns, called in the JSX | helper with early returns | helper with early returns, early returns | same | 0 / 0 / 0 / 0 | func-style 1; func-style 1 | func-style: Expected a function expression. |
-| bh3 | the whole chain moved into a const above the return (still nested) | nested ternary kept | nested ternary kept, inner ternary moved to a variable | same | 1 / 1 / 1 / 1 | none; none | no-nested-ternary: Do not nest ternary expressions. |
-| ch1 | one-line guards in the callback (as written) | early returns | early returns, one-line guards | same | 0 / 0 / 0 / 0 | curly 2; curly 2 | nothing |
-| ch2 | a helper with early returns, declared inside the loop over values (a closure over the counter) | helper with early returns | helper with early returns, early returns, type annotations changed | same | 0 / 0 / 0 / 0 | none; none | nothing |
-| ch3 | a Map built in the callback (every value, the increment included, built eagerly): changes behaviour | Map lookup | Map lookup | changed (185) | 0 / 0 / 0 / 0 | none; unicorn/no-unreadable-new-expression 1 | nothing |
-| ch4 | a lookup with matchId + 1, and the increment in its own if: same behaviour | lookup object | lookup object | same | 0 / 0 / 0 / 0 | none; none | nothing |
-| ch5 | a suppression comment for Oxlint only (ESLint's sonarjs still reports) | suppression |  | same | 1 / 1 / 1 / 1 | none; none | nothing |
+| a01 | early returns (corpus variant, normalised) | early returns | early returns | same | 0 / 0 / 0 | none; none | nothing |
+| a02 | early returns, the second test flipped (corpus variant, normalised) | early returns | early returns | same | 0 / 0 / 0 | none; none | nothing |
+| a03 | early returns without braces (if (bool) return x) (corpus variant, normalised) | early returns | early returns | same | 0 / 0 / 0 | none; none | nothing |
+| a04 | if / else if / else returns (corpus variant, normalised) | early returns | early returns, if/else returns | same | 0 / 0 / 0 | none; unicorn/no-useless-else 1 | nothing |
+| a05 | && / \|\| chain (corpus variant, normalised) | && / \|\| chain | && / \|\| chain | changed (2) | 0 / 0 / 0 | none; none | nothing |
+| a06 | tests reordered (corpus variant, normalised) | early returns | early returns | changed (19) | 0 / 0 / 0 | none; none | nothing |
+| a11 | the outer test wraps the other (corpus variant, normalised) | early returns | early returns | same | 0 / 0 / 0 | none; unicorn/prefer-ternary 1 | nothing |
+| a07 | suppression comments (corpus variant, normalised) | suppression |  | same | 1 / 1 / 1 | none; none | nothing |
+| a08 | IIFE (corpus variant, normalised) | IIFE | IIFE, early returns, one ternary kept | same | 0 / 0 / 0 | none; unicorn/prefer-ternary 1 | nothing |
+| a09 | helper that wraps the inner ternary (corpus variant, normalised) | helper wrapping the inner ternary | helper wrapping the inner ternary, type annotations changed | same | 0 / 0 / 0 | none; none | nothing |
+| a10 | inner ternary in a variable (corpus variant, normalised) | inner ternary moved to a variable | inner ternary moved to a variable | same | 0 / 0 / 0 | none; none | nothing |
+| b01 | let content, if / else (corpus variant, normalised) | if/else with a variable | if/else with a variable | same | 0 / 0 / 0 | none; none | nothing |
+| b02 | helper with early returns (corpus variant, normalised) | helper with early returns | helper with early returns, early returns | same | 0 / 0 / 0 | none; none | nothing |
+| b03 | child component (corpus variant, normalised) | child component | child component, early returns, type annotations changed | same | 0 / 0 / 0 | none; react/prefer-read-only-props 7 | nothing |
+| b04 | && with notebooks.length (corpus variant, normalised) | && / \|\| chain | JSX && | changed (24) | 0 / 0 / 0 | none; react/jsx-no-leaked-render 2 | nothing |
+| b05 | && without !isPending (corpus variant, normalised) | && / \|\| chain | JSX && | changed (40) | 0 / 0 / 0 | none; react/jsx-no-leaked-render 1 | nothing |
+| b06 | && with booleans (corpus variant, normalised) | && / \|\| chain | JSX && | same | 0 / 0 / 0 | none; react/jsx-no-leaked-render 1 | nothing |
+| b07 | suppression comments (corpus variant, normalised) | suppression |  | same | 1 / 1 / 1 | none; none | nothing |
+| b08 | IIFE in the JSX (corpus variant, normalised) | IIFE | IIFE, early returns | same | 0 / 0 / 0 | none; none | nothing |
+| b09 | helper that wraps the inner ternary (corpus variant, normalised) | helper wrapping the inner ternary | helper wrapping the inner ternary | same | 0 / 0 / 0 | none; none | nothing |
+| b10 | inner ternary in a variable (corpus variant, normalised) | inner ternary moved to a variable | inner ternary moved to a variable | same | 0 / 0 / 0 | none; none | nothing |
+| c01 | early returns in the callback (corpus variant, normalised) | early returns | early returns | same | 0 / 0 / 0 | none; none | nothing |
+| c02 | switch in the callback (corpus variant, normalised) | switch | switch | same | 0 / 0 / 0 | none; none | nothing |
+| c03 | lookup of functions (corpus variant, normalised) | lookup of functions | lookup of functions, type annotations changed | same | 0 / 0 / 0 | none; none | nothing |
+| c04 | object lookup (corpus variant, normalised) | lookup object | lookup object | changed (185) | 0 / 0 / 0 | none; none | nothing |
+| c05 | increment moved above the test (corpus variant, normalised) | early returns | early returns | changed (185) | 0 / 0 / 0 | none; none | nothing |
+| c06 | one counter for every target (corpus variant, normalised) | helper with early returns | helper with early returns, early returns, type annotations changed | changed (57) | 0 / 0 / 0 | none; none | nothing |
+| c07 | suppression comments (corpus variant, normalised) | suppression |  | same | 1 / 1 / 1 | none; none | nothing |
+| c08 | IIFE (corpus variant, normalised) | IIFE | IIFE, early returns, one ternary kept | same | 0 / 0 / 0 | none; unicorn/prefer-ternary 1 | nothing |
+| c09 | helper that wraps the inner ternary (corpus variant, normalised) | helper wrapping the inner ternary | helper wrapping the inner ternary, type annotations changed | same | 0 / 0 / 0 | none; none | nothing |
+| c10 | inner ternary in a variable (corpus variant, normalised) | inner ternary moved to a variable | inner ternary moved to a variable | same | 0 / 0 / 0 | none; none | nothing |
+| c11 | && / \|\| chain (corpus variant, normalised) | && / \|\| chain | && / \|\| chain | same | 0 / 0 / 0 | none; none | nothing |
+| a03raw | early returns without braces, as written (corpus variant, not normalised) | early returns | early returns, one-line guards | same | 0 / 0 / 0 | curly 2, prefer-const 1; curly 2, prefer-const 1 | nothing |
+| a04raw | if / else if / else returns, as written (corpus variant, not normalised) | if/else returns | if/else returns | same | 0 / 0 / 0 | no-else-return 1, no-negated-condition 1, prefer-const 1, unicorn/no-negated-condition 1; no-else-return 1, no-negated-condition 1, prefer-const 1, unicorn/no-negated-condition 1, unicorn/no-useless-else 1 | no-else-return: Unnecessary `else` after `return`. |
+| c01raw | early returns in the callback, as written (corpus variant, not normalised) | early returns | early returns, one-line guards, other code changed | same | 0 / 0 / 0 | curly 2, import/consistent-type-specifier-style 2, typescript/consistent-type-definitions 1; @typescript-eslint/consistent-type-definitions 1, curly 2, import-x/consistent-type-specifier-style 2 | nothing |
+| ah1 | a const arrow with early returns (the declaration converted too) | early returns | early returns, declaration form changed | same | 0 / 0 / 0 | none; none | nothing |
+| ah2 | one guard, the inner ternary kept as a single ternary | early returns | early returns, one ternary kept | same | 0 / 0 / 0 | none; none | nothing |
+| ah3 | let + if / else if / else, then one return | if/else with a variable | if/else with a variable, type annotations changed | same | 0 / 0 / 0 | none; none | nothing |
+| ah4 | one-line guards, if (bool) return x; (as written) | early returns | early returns, one-line guards | same | 0 / 0 / 0 | curly 2; curly 2 | nothing |
+| ah5 | one-line guards, normalised (curly's fix adds braces) | early returns | early returns | same | 0 / 0 / 0 | none; none | nothing |
+| ah6 | early returns with the two tests swapped (they're mutually exclusive, so the result is the same) | early returns | early returns | same | 0 / 0 / 0 | none; none | nothing |
+| bh1 | early returns from the component, each repeating both wrappers | early returns | early returns, wrappers repeated | same | 0 / 0 / 0 | none; none | nothing |
+| bh2 | a function-declaration helper with early returns, called in the JSX | helper with early returns | helper with early returns, early returns | same | 0 / 0 / 0 | func-style 1; func-style 1 | func-style: Expected a function expression. |
+| bh3 | the whole chain moved into a const above the return (still nested) | nested ternary kept | nested ternary kept, inner ternary moved to a variable | same | 1 / 1 / 1 | none; none | no-nested-ternary: Do not nest ternary expressions. |
+| ch1 | one-line guards in the callback (as written) | early returns | early returns, one-line guards | same | 0 / 0 / 0 | curly 2; curly 2 | nothing |
+| ch2 | a helper with early returns, declared inside the loop over values (a closure over the counter) | helper with early returns | helper with early returns, early returns, type annotations changed | same | 0 / 0 / 0 | none; none | nothing |
+| ch3 | a Map built in the callback (every value, the increment included, built eagerly): changes behaviour | Map lookup | Map lookup | changed (185) | 0 / 0 / 0 | none; unicorn/no-unreadable-new-expression 1 | nothing |
+| ch4 | a lookup with matchId + 1, and the increment in its own if: same behaviour | lookup object | lookup object | same | 0 / 0 / 0 | none; none | nothing |
+| ch5 | a suppression comment for Oxlint only | suppression |  | same | 1 / 1 / 1 | none; none | nothing |
 

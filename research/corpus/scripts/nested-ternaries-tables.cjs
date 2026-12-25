@@ -85,10 +85,10 @@ if (census) {
       `- Tests: ${kv(s.nested.testShapes)}. Dispatch shapes: lookup ${s.nested.dispatch.lookup}, switch ${s.nested.dispatch.switch}; discriminants ${kv(s.nested.dispatch.discriminantKinds)}; all branches pure ${s.nested.dispatch.allPure}, member reads only ${s.nested.dispatch.readsOnly}, effects ${s.nested.dispatch.withEffects}; loose equality ${s.nested.dispatch.looseEquality}.`,
       `- Branches: ${kv(s.nested.leafKinds)}. Risk if evaluated eagerly: ${kv(s.nested.leafRisks)}. Trees with a call, await or throw in a branch: ${fmt(s.nested.treesWithEffects)}.`,
       `- Parenthesised nested conditionals: all ${s.nested.parenthesized.all}, some ${s.nested.parenthesized.some}, none ${s.nested.parenthesized.none}. Multi-line: ${fmt(s.nested.multiline)}; lines ${kv(s.nested.lines)}.`,
-      `- Conditionals nested through other expressions (not trees): ${fmt(s.indirect.total)}, ${fmt(s.indirect.sonarNested)} of them reported by sonarjs.`,
+      `- Conditionals nested through other expressions (not trees): ${fmt(s.indirect.total)}.`,
       `- TypeScript conditional types: ${fmt(s.conditionalTypes)}, ${fmt(s.conditionalTypesNested)} nested (${kv(s.conditionalTypesNestedIn)}).`,
       `- If statements: ${fmt(s.ifChains.total)} heads; else-if chains ${fmt(s.ifChains.elseIf)} (lengths ${kv(s.ifChains.lengths)}), ${fmt(s.ifChains.elseIfTernaryShaped)} ternary-shaped (${kv(s.ifChains.elseIfTernaryShapedByKind)}). Guard chains (if-return runs ending in a return): ${fmt(s.guardChains)}, ${fmt(s.guardChainsTwoPlus)} with two or more guards.`,
-      `- Functions with a nested ternary: ${fmt(s.functions.withNested)}; cognitive ${kv(s.functions.withNestedCognitive)}; ${fmt(s.functions.withNestedOver20)} over 20. Other functions with a conditional: ${kv(s.functions.withoutNestedCognitive)}.`,
+      `- Functions with a nested ternary: ${fmt(s.functions.withNested)}; cognitive complexity (Biome, which stops at 255) ${kv(s.functions.withNestedCognitive)}; ${fmt(s.functions.withNestedCognitiveOver20)} over 20. Other functions with a conditional: ${kv(s.functions.withoutNestedCognitive)}.`,
       ""
     );
   }
@@ -163,7 +163,7 @@ if (linters) {
   out.push("Messages and help (raw):", "");
   for (const [k, v] of Object.entries(linters.messages)) {
     if (
-      /ternar|Ternary|nested-conditional|else-return|UselessElse|negated|NegationElse|logical-operator/.test(
+      /ternar|Ternary|else-return|UselessElse|negated|NegationElse|logical-operator/.test(
         k
       )
     ) {
@@ -253,6 +253,8 @@ if (format) {
 }
 
 // ── rewrites ───────────────────────────────────────────────────────────
+// a pair is the figure with the functions Biome doesn't report at 0 and at 1
+const bounded = (v) => (Array.isArray(v) ? `${v[0]} to ${v[1]}` : (v ?? "–"));
 const rewrite = load("rewrite.json");
 if (rewrite) {
   out.push("## Rewrites (`rewrite.json`)", "");
@@ -265,8 +267,8 @@ if (rewrite) {
         "Built",
         "Lines added (median, sum)",
         "Enclosing fn cognitive (median before → after)",
-        "Change (median, sum)",
-        "Change with helper (sum)",
+        "Change (median)",
+        "Change with helper (median)",
         "Helper (median)",
         "ESLint fix gives a ternary back",
         "… a nested one",
@@ -279,10 +281,10 @@ if (rewrite) {
           k,
           `${x.built}/${x.attempted}`,
           `${x.linesAdded?.median}, ${x.linesAdded?.sum}`,
-          `${x.cognitiveBefore?.median} → ${x.cognitiveAfter?.median}`,
-          `${x.cognitiveChange?.median}, ${x.cognitiveChange?.sum}`,
-          x.cognitiveChangeWithHelper?.sum,
-          x.cognitiveHelper?.median ?? "–",
+          `${bounded(x.cognitiveBefore?.median)} → ${bounded(x.cognitiveAfter?.median)}`,
+          bounded(x.cognitiveChange?.median),
+          bounded(x.cognitiveChangeWithHelper?.median),
+          bounded(x.cognitiveHelper?.median),
           x.fix.eslint.conditionalsBack,
           x.fix.eslint.nestedBack,
           `${x.fix.oxlint.conditionalsBack}/${x.fix.oxlint.nestedBack}`,
@@ -325,21 +327,16 @@ if (fixes) {
 const cal = load("calibration.json");
 if (cal) {
   out.push("## Calibration (`calibration.json`)", "");
-  const views = [
-    "oxlint/presets",
-    "oxlint/presets+js-plugins",
-    "eslint/presets",
-    "biome/presets",
-  ];
+  const views = ["oxlint/presets", "eslint/presets", "biome/presets"];
   out.push(
     table(
-      ["Case", ...views, "sonarjs cognitive"],
+      ["Case", ...views, "Biome cognitive"],
       Object.entries(cal.cases).map(([f, c]) => [
         f.replace(/\.tsx?$/, ""),
         ...views.map(
           (v) => [...new Set(c.views[v].map((d) => d.rule))].join(", ") || "–"
         ),
-        c.cognitive.map((x) => `${x.name} ${x.score}`).join(", "),
+        c.cognitive.map((x) => `${x.name} ${x.score ?? "≤1"}`).join(", "),
       ])
     )
   );
@@ -487,7 +484,7 @@ if (ex) {
         [
           "Variant",
           "Kind",
-          "Oxlint / ESLint / sonarjs / Biome nested reports",
+          "Oxlint / ESLint / Biome nested reports",
           "Rules added (Oxlint)",
           "Rules added (ESLint)",
           "Rules added (Biome)",
@@ -498,7 +495,7 @@ if (ex) {
         Object.entries(s.variants).map(([k, v]) => [
           k,
           v.kind,
-          `${v.nestedRules.oxlint} / ${v.nestedRules.eslint} / ${v.nestedRules["eslint-sonarjs"]} / ${v.nestedRules.biome}`,
+          `${v.nestedRules.oxlint} / ${v.nestedRules.eslint} / ${v.nestedRules.biome}`,
           kv(
             Object.fromEntries(
               Object.entries(v.changed.oxlint).filter(([, d]) => d > 0)

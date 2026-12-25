@@ -41,8 +41,7 @@ const NEXT_DIRS = [
   "next-server",
   "types",
 ];
-// Where each repo kept the code it ships, over its whole history (length-history.cjs's scopes,
-// copied because that file loads SonarJS).
+// Where each repo kept the code it ships, over its whole history (length-history.cjs's scopes).
 const SCOPES = {
   astro: ["packages/astro/src", "src"],
   excalidraw: [

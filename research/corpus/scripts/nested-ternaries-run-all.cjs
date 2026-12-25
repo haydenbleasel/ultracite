@@ -42,7 +42,7 @@ if (!flag("skip-census")) {
       "--presets",
       "core,react,js-plugins",
       "--focus",
-      "no-nested-ternary,sonarjs/no-nested-conditional,unicorn/prefer-ternary,unicorn/prefer-logical-operator-over-ternary,no-unneeded-ternary,no-negated-condition,unicorn/no-negated-condition,no-else-return,no-lonely-if,unicorn/no-lonely-if,curly,sonarjs/cognitive-complexity,complexity,react-doctor/rendering-conditional-render",
+      "no-nested-ternary,unicorn/prefer-ternary,unicorn/prefer-logical-operator-over-ternary,no-unneeded-ternary,no-negated-condition,unicorn/no-negated-condition,no-else-return,no-lonely-if,unicorn/no-lonely-if,curly,complexity,react-doctor/rendering-conditional-render",
     ],
     { CORPUS_REPO_LISTS: "repos-accessibility.json" }
   );

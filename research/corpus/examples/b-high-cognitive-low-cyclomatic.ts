@@ -6,9 +6,8 @@
  * Permalink: https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/client/app-link-gc.ts#L4-L64
  * Function:  callback (arrow, 61 lines)
  * Scores (measured in place, at the commit above):
- *   sonarjs/cognitive-complexity (eslint-plugin-sonarjs 4.2.2): 87
- *   ESLint core complexity, variant "classic" (eslint 10.12.0): 18
- *   Biome complexity/noExcessiveCognitiveComplexity (@biomejs/biome 2.5.15): 114
+ *   Biome complexity/noExcessiveCognitiveComplexity (@biomejs/biome 2.6.11): 114
+ *   ESLint core complexity, variant "classic" (eslint 10.17.0): 18
  * The function body (lines 4-64) is copied verbatim.
  *
  * License of the source repository (vercel/next.js/license.md), reproduced in full:

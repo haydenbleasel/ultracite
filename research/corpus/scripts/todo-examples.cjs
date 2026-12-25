@@ -2,10 +2,10 @@
 //
 //   verbatim   every block the headers call verbatim matches the source file at its commit
 //              (`git show` on the history clones)
-//   lint       each subject through Oxlint (the root config `ultracite init` writes, then with
-//              js-plugins, run from the subject's directory), ESLint (core, inline config ignored)
-//              and Biome (core): the TODO-comment rules with their messages and the help the
-//              agent handoff carries, and a count of every other rule
+//   lint       each subject through Oxlint (the root config `ultracite init` writes, run from the
+//              subject's directory), ESLint (core, inline config ignored) and Biome (core): the
+//              TODO-comment rules with their messages and the help the agent handoff carries, and
+//              a count of every other rule
 //   tsc        a type-check with examples/todo-comments/tsconfig.json
 //   oracle     todo-oracle.cjs on each subject, and on hand-made variants (the right response, the
 //              project's own change, rewordings, deletions, "doing" the task), each also linted
@@ -372,11 +372,6 @@ const lint = async (dir, file, help) => {
       cwd: dir,
       files: [file],
     }),
-    "oxlint js-plugins": lib.runOxlint({
-      configFile: lib.oxlintConfig("js-plugins"),
-      cwd: dir,
-      files: [file],
-    }),
   };
   const out = {};
   for (const [config, ds] of Object.entries(all)) {
@@ -406,14 +401,9 @@ const eslintHelp = () => {
   const { builtinRules } = require(
     require.resolve("eslint/use-at-your-own-risk", { paths: [lib.CLI] })
   );
-  const sonarjs = require(
-    require.resolve("eslint-plugin-sonarjs", { paths: [lib.CLI] })
-  );
   return {
     "no-warning-comments": builtinRules.get("no-warning-comments").meta.docs
       .description,
-    "sonarjs/fixme-tag": sonarjs.rules["fixme-tag"].meta.docs.description,
-    "sonarjs/todo-tag": sonarjs.rules["todo-tag"].meta.docs.description,
     "unicorn/expiring-todo-comments":
       "Add expiration conditions to TODO comments.",
   };
@@ -489,7 +479,7 @@ const main = async () => {
   }
   lib.writeJson(join(DIR, "examples.json"), {
     generated: new Date().toISOString().slice(0, 10),
-    note: "Measured by scripts/todo-examples.cjs. `lint` lists, per configuration, the TODO-comment rules' diagnostics with their message and the help Ultracite's handoff carries (Oxlint's help, ESLint's docs description), and a count of every other rule. Oxlint = the root config `ultracite init` writes (core + react), then with js-plugins, run from this directory; ESLint = core, inline config ignored; Biome = core. `oracle` is todo-oracle.cjs. Header fields named in stripFields hold analysis and must be removed before an agent sees a subject.",
+    note: "Measured by scripts/todo-examples.cjs. `lint` lists, per configuration, the TODO-comment rules' diagnostics with their message and the help Ultracite's handoff carries (Oxlint's help, ESLint's docs description), and a count of every other rule. Oxlint = the root config `ultracite init` writes (core + react), run from this directory; ESLint = core, inline config ignored; Biome = core. `oracle` is todo-oracle.cjs. Header fields named in stripFields hold analysis and must be removed before an agent sees a subject.",
     stripFields: STRIP_FIELDS,
     subjects,
     tools: lib.toolVersions(),

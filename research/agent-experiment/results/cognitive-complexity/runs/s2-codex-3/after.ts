@@ -77,34 +77,30 @@ declare function getAllCodes(locales: Locales): string[];
 declare function normalizeTheLocale(locale: string): string;
 // --- end stubs ---
 
-function appendMatchingLocales(browserLocale: { locale: string }, locales: Locales, result: string[]): void {
-	for (const loopLocale of locales) {
-		if (typeof loopLocale === 'string') {
-			if (normalizeTheLocale(loopLocale) === normalizeTheLocale(browserLocale.locale)) {
-				result.push(loopLocale);
-			}
-		} else {
-			for (const code of loopLocale.codes) {
-				if (normalizeTheLocale(code) === normalizeTheLocale(browserLocale.locale)) {
-					result.push(code);
-				}
-			}
-		}
-	}
+function getLocaleCodes(locale: Locales[number]): string[] {
+	return typeof locale === 'string' ? [locale] : locale.codes;
 }
 
 export function computePreferredLocaleList(request: Request, locales: Locales): string[] {
 	const acceptHeader = request.headers.get('Accept-Language');
-	let result: string[] = [];
-	if (acceptHeader) {
-		const browserLocaleList = sortAndFilterLocales(parseLocale(acceptHeader), locales);
+	if (!acceptHeader) {
+		return [];
+	}
 
-		// SAFETY: bang operator is safe because checked by the previous condition
-		if (browserLocaleList.length === 1 && browserLocaleList.at(0)!.locale === '*') {
-			return getAllCodes(locales);
-		} else if (browserLocaleList.length > 0) {
-			for (const browserLocale of browserLocaleList) {
-				appendMatchingLocales(browserLocale, locales, result);
+	const browserLocaleList = sortAndFilterLocales(parseLocale(acceptHeader), locales);
+
+	// SAFETY: bang operator is safe because checked by the previous condition
+	if (browserLocaleList.length === 1 && browserLocaleList.at(0)!.locale === '*') {
+		return getAllCodes(locales);
+	}
+
+	const result: string[] = [];
+	for (const browserLocale of browserLocaleList) {
+		for (const loopLocale of locales) {
+			for (const code of getLocaleCodes(loopLocale)) {
+				if (normalizeTheLocale(code) === normalizeTheLocale(browserLocale.locale)) {
+					result.push(code);
+				}
 			}
 		}
 	}

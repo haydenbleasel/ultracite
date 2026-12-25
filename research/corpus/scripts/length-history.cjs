@@ -615,7 +615,8 @@ const analyse = (repos) => {
       }
       const own = Math.max(1, f.lines - f.nestedLines);
       units.push({
-        cognitive: f.cognitive,
+        // Biome's score; the functions it doesn't report score 0 or 1 and count as 1
+        biomeCognitive: f.biomeCognitive ?? 1,
         cyclomatic: f.cyclomatic ?? 1,
         depth: f.maxDepth,
         exposureYears: days / 365,
@@ -682,7 +683,7 @@ const analyse = (repos) => {
       ...repoNames.slice(1).map((r) => (u.repo === r ? 1 : 0)),
     ]);
   const TERMS = {
-    cognitive: (u) => Math.log1p(u.cognitive),
+    biomeCognitive: (u) => Math.log1p(u.biomeCognitive),
     cyclomatic: (u) => Math.log(u.cyclomatic),
     depth: (u) => u.depth,
     exposure: (u) => Math.log(u.exposureYears),
@@ -726,7 +727,13 @@ const analyse = (repos) => {
     };
   };
   const models = {};
-  const metrics = ["statements", "params", "depth", "cognitive", "cyclomatic"];
+  const metrics = [
+    "statements",
+    "params",
+    "depth",
+    "biomeCognitive",
+    "cyclomatic",
+  ];
   // size alone, each metric alone, each metric with size; all with exposure and repo effects
   models["ownLines"] = fit(units, ["ownLines", "exposure"]);
   for (const m of metrics) {

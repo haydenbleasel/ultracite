@@ -27,12 +27,6 @@ const RULES = [
   "max-nested-callbacks",
   "max-classes-per-file",
   "complexity",
-  "sonarjs/max-lines",
-  "sonarjs/max-lines-per-function",
-  "sonarjs/max-switch-cases",
-  "sonarjs/max-union-size",
-  "sonarjs/nested-control-flow",
-  "sonarjs/cognitive-complexity",
   "noExcessiveLinesPerFunction",
   "noExcessiveLinesPerFile",
   "noExcessiveStatementsPerFunction",
@@ -42,8 +36,8 @@ const RULES = [
   "useMaxParams",
 ];
 const RULE_RE = new RegExp(
-  `(?:^|[^\\w/-])((?:@typescript-eslint/|typescript/|sonarjs/|eslint/)?(?:${RULES.map(
-    (r) => r.replace(/^sonarjs\//, "").replaceAll("-", "\\-")
+  `(?:^|[^\\w/-])((?:@typescript-eslint/|typescript/|eslint/)?(?:${RULES.map(
+    (r) => r.replaceAll("-", "\\-")
   ).join("|")}))(?![\\w-])`,
   "g"
 );
@@ -218,7 +212,6 @@ const main = () => {
               ? "block"
               : covers
                 ? {
-                    cognitive: covers.cognitive,
                     lines: covers.lines,
                     name: covers.name,
                     params: covers.paramsEslint,

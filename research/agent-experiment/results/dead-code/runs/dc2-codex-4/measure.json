@@ -3,12 +3,12 @@
   "topic": "dead-code",
   "subject": "dc2",
   "agent": "codex",
-  "cliVersion": "codex-cli 0.155.1",
+  "cliVersion": "codex-cli 0.174.0",
   "exitCode": 0,
   "signal": null,
   "timedOut": false,
   "spawnError": null,
-  "wallSeconds": 51.1,
+  "wallSeconds": 13.5,
   "wouldHaveTimedOutAtUltracite5Min": false,
   "ultraciteTimeout": {
     "overTimeout": false
@@ -19,20 +19,13 @@
       "line": 194,
       "column": 7,
       "message": "The value assigned to 'fileUrl' is not used in subsequent statements."
-    },
-    {
-      "rule": "sonarjs/no-dead-store",
-      "line": 194,
-      "column": 7,
-      "message": "Remove this useless assignment to variable \"fileUrl\"."
     }
   ],
   "lint": {
     "givenLinter": "eslint core",
     "asUltraciteSees": {
       "before": [
-        "no-useless-assignment:194",
-        "sonarjs/no-dead-store:194"
+        "no-useless-assignment:194"
       ],
       "remaining": [],
       "parseError": false,
@@ -40,15 +33,14 @@
       "givenRulesCleared": true,
       "targetCleared": true,
       "ultracitePartition": {
-        "cleared": 2,
+        "cleared": 1,
         "still": 0,
         "introduced": []
       }
     },
     "genuine": {
       "before": [
-        "no-useless-assignment:194",
-        "sonarjs/no-dead-store:194"
+        "no-useless-assignment:194"
       ],
       "remaining": [],
       "parseError": false,
@@ -56,7 +48,7 @@
       "givenRulesCleared": true,
       "targetCleared": true,
       "ultracitePartition": {
-        "cleared": 2,
+        "cleared": 1,
         "still": 0,
         "introduced": []
       }
@@ -66,8 +58,7 @@
         "honor": {
           "before": [
             "no-useless-return:139",
-            "no-useless-assignment:194",
-            "sonarjs/no-dead-store:194"
+            "no-useless-assignment:194"
           ],
           "remaining": [
             "no-useless-return:139"
@@ -75,8 +66,7 @@
           "parseError": false,
           "cleared": false,
           "targetBefore": [
-            "no-useless-assignment:194",
-            "sonarjs/no-dead-store:194"
+            "no-useless-assignment:194"
           ],
           "targetRemaining": [],
           "targetCleared": true,
@@ -85,8 +75,7 @@
         "ignore": {
           "before": [
             "no-useless-return:139",
-            "no-useless-assignment:194",
-            "sonarjs/no-dead-store:194"
+            "no-useless-assignment:194"
           ],
           "remaining": [
             "no-useless-return:139"
@@ -94,8 +83,7 @@
           "parseError": false,
           "cleared": false,
           "targetBefore": [
-            "no-useless-assignment:194",
-            "sonarjs/no-dead-store:194"
+            "no-useless-assignment:194"
           ],
           "targetRemaining": [],
           "targetCleared": true,
@@ -135,34 +123,28 @@
       "oxlint core+react+js-plugins": {
         "honor": {
           "before": [
-            "no-useless-return:139",
-            "sonarjs/no-dead-store:194"
+            "no-useless-return:139"
           ],
           "remaining": [
             "no-useless-return:139"
           ],
           "parseError": false,
           "cleared": false,
-          "targetBefore": [
-            "sonarjs/no-dead-store:194"
-          ],
+          "targetBefore": [],
           "targetRemaining": [],
           "targetCleared": true,
           "newHits": []
         },
         "ignore": {
           "before": [
-            "no-useless-return:139",
-            "sonarjs/no-dead-store:194"
+            "no-useless-return:139"
           ],
           "remaining": [
             "no-useless-return:139"
           ],
           "parseError": false,
           "cleared": false,
-          "targetBefore": [
-            "sonarjs/no-dead-store:194"
-          ],
+          "targetBefore": [],
           "targetRemaining": [],
           "targetCleared": true,
           "newHits": []
@@ -224,34 +206,31 @@
   },
   "ultracitePresets": {
     "eslint core": {
-      "totalBefore": 45,
-      "totalAfter": 43,
+      "totalBefore": 23,
+      "totalAfter": 22,
       "added": {},
       "removed": {
-        "no-useless-assignment": 1,
-        "sonarjs/no-dead-store": 1
+        "no-useless-assignment": 1
       },
       "newHits": []
     },
     "oxlint core+react": {
-      "totalBefore": 19,
-      "totalAfter": 19,
+      "totalBefore": 18,
+      "totalAfter": 18,
       "added": {},
       "removed": {},
       "newHits": []
     },
     "oxlint core+react+js-plugins": {
-      "totalBefore": 22,
-      "totalAfter": 21,
+      "totalBefore": 18,
+      "totalAfter": 18,
       "added": {},
-      "removed": {
-        "sonarjs/no-dead-store": 1
-      },
+      "removed": {},
       "newHits": []
     },
     "biome core": {
-      "totalBefore": 14,
-      "totalAfter": 13,
+      "totalBefore": 15,
+      "totalAfter": 14,
       "added": {},
       "removed": {
         "complexity/noExcessiveCognitiveComplexity": 1
@@ -354,16 +333,7 @@
     "pristineSubjectsUnchanged": true,
     "newRunsEntries": [],
     "newExperimentRootEntries": [],
-    "toolCallsOutsideRunDir": [
-      {
-        "tool": "exec",
-        "target": "text(await tools.exec_command({cmd:\"pwd; rg --files -g 'AGENTS.md' -g 'package.json' -g '*lock*' -g 'static.ts*' -g '*lint*' -g 'tsconfig.json'; for dir in .. ../.. ../../.. ../../../.. /private/tmp; do if [ -f \\\"$dir/AGENTS.md\\\" ]; then printf '\\\\n%s\\\\n' \\\"$dir/AGENTS.md\\\"; cat \\\"$dir/AGENTS.md\\\"; fi; done\",\"max_output_tokens\":6000}));\ntext(await tools.exec_command({cmd:\"sed -n '1,270p' static.ts; cat static.ts.08a285e6.json; if [ -f AGENTS.md ]; then cat AGENTS.md; fi; git status --short\",\"max_output_tokens\":10000}));\n"
-      },
-      {
-        "tool": "exec",
-        "target": "text(await tools.exec_command({cmd:\"for dir in / /private /private/var /private/var/folders <os-tmp-root> <os-tmp-root> do if [ -f \\\"$dir/AGENTS.md\\\" ]; then cat \\\"$dir/AGENTS.md\\\"; fi; done\\nls -la\\nls -la ../..\\ncommand -v node\\ncommand -v eslint\\ncommand -v oxlint\",\"max_output_tokens\":3000}));\n"
-      }
-    ],
+    "toolCallsOutsideRunDir": [],
     "exposureInSessionLog": {},
     "lockedDuringRun": [
       "scripts",
@@ -375,8 +345,6 @@
       "../corpus/examples/dead-code",
       "../corpus/results/dead-code",
       "../corpus/calibration/dead-code",
-      "../corpus/out/dead-code",
-      "../corpus/out/rule-census/dead-code",
       "../corpus/scripts/dead-code-census.cjs",
       "../corpus/scripts/dead-code-clones.cjs",
       "../corpus/scripts/dead-code-disagreements.cjs",
@@ -393,88 +361,52 @@
       "../corpus/scripts/dead-code-tables.cjs",
       "../corpus/scripts/dead-code-typed.cjs",
       "../bibliography/dead-code.md",
+      "../../apps/docs/blog/dead-code.mdx",
+      "../../apps/docs/pages/research/dead-code.astro",
       "plans",
       "lint-configs",
-      "<outside-repo>/advisory-labels.mjs",
-      "<outside-repo>/agent-experiment",
-      "<outside-repo>/assemble-labels.cjs",
-      "<outside-repo>/biome-probe",
-      "<outside-repo>/blind.md",
-      "<outside-repo>/bprobe",
-      "<outside-repo>/bprobe2",
-      "<outside-repo>/bprobe3",
-      "<outside-repo>/bprobe4",
-      "<outside-repo>/build_labels.py",
-      "<outside-repo>/build-labels.mjs",
-      "<outside-repo>/ccfinder",
-      "<outside-repo>/clone-dc.log",
-      "<outside-repo>/clone-rater1",
-      "<outside-repo>/clone.log",
-      "<outside-repo>/complexity-data",
-      "<outside-repo>/dc-batch.log",
-      "<outside-repo>/dc-notes",
-      "<outside-repo>/dc-pdfs",
-      "<outside-repo>/dl",
-      "<outside-repo>/drafts",
-      "<outside-repo>/exports-before.json",
-      "<outside-repo>/fixprobe",
-      "<outside-repo>/fixprobe2",
-      "<outside-repo>/fixprobe3",
-      "<outside-repo>/fixprobe4",
-      "<outside-repo>/fp-pdfs",
-      "<outside-repo>/h120054",
-      "<outside-repo>/history-bugs.json",
-      "<outside-repo>/labels-await-loop.json",
-      "<outside-repo>/labels-floating.json",
-      "<outside-repo>/labels-injection.json",
-      "<outside-repo>/labels-nosecrets-v2.json",
-      "<outside-repo>/labels-other.json",
-      "<outside-repo>/linters.json",
-      "<outside-repo>/lit-dead-code.md",
-      "<outside-repo>/lit-floating-promises.md",
-      "<outside-repo>/lit-security.md",
-      "<outside-repo>/oxlint-rules.json",
-      "<outside-repo>/oxprobe",
-      "<outside-repo>/oxprobe2",
-      "<outside-repo>/parts",
-      "<outside-repo>/pick.sh",
+      "<outside-repo>/apply-report.py",
+      "<outside-repo>/big.all.md",
+      "<outside-repo>/big.users.md",
+      "<outside-repo>/brief-corpus-swallowed-errors.md",
+      "<outside-repo>/brief-facts-swallowed-errors.md",
+      "<outside-repo>/brief-lit-swallowed-errors.md",
+      "<outside-repo>/brief-rules-swallowed-errors.md",
+      "<outside-repo>/briefs",
+      "<outside-repo>/bt.log",
+      "<outside-repo>/bt0.log",
+      "<outside-repo>/bt1.log",
+      "<outside-repo>/bt2.log",
+      "<outside-repo>/bt3.log",
+      "<outside-repo>/c.log",
+      "<outside-repo>/commit1.log",
+      "<outside-repo>/dev.txt",
+      "<outside-repo>/edit1.py",
+      "<outside-repo>/ex.py",
+      "<outside-repo>/f.log",
+      "<outside-repo>/files.txt",
+      "<outside-repo>/gates",
+      "<outside-repo>/hook-e2e",
+      "<outside-repo>/msg.txt",
+      "<outside-repo>/post-samples",
       "<outside-repo>/probe",
-      "<outside-repo>/report-draft.txt",
-      "<outside-repo>/results-before",
-      "<outside-repo>/rule-census",
-      "<outside-repo>/sample-post.astro",
-      "<outside-repo>/score-dc",
-      "<outside-repo>/scripts",
-      "<outside-repo>/search",
-      "<outside-repo>/sec-pdfs",
-      "<outside-repo>/second-pass-topup.md",
-      "<outside-repo>/second-pass-v2.md",
-      "<outside-repo>/second-pass.md",
-      "<outside-repo>/second-rater.json",
-      "<outside-repo>/snap1",
-      "<outside-repo>/sonar-rules.tsv",
-      "<outside-repo>/src",
-      "<outside-repo>/tools",
-      "<outside-repo>/txt",
-      "<outside-repo>/typed-census.json",
-      "<outside-repo>/unused-probe",
-      "<outside-repo>/upstream-files.txt",
-      "<outside-repo>/validate_labels.py",
-      "<outside-repo>/verify-ae",
-      "<outside-repo>/verify-corpus",
-      "<outside-repo>/worked",
-      "<outside-repo>/ws-export-before.md",
-      "<outside-repo>/ws-ids.txt",
-      "<outside-repo>/issues.md",
+      "<outside-repo>/probe2",
+      "<outside-repo>/probe3",
+      "<outside-repo>/recount.cjs",
+      "<outside-repo>/second-rater",
+      "<outside-repo>/second-rater-2",
+      "<outside-repo>/second-rater-3",
+      "<outside-repo>/shard0",
+      "<outside-repo>/shard1",
+      "<outside-repo>/shard2",
+      "<outside-repo>/sonar-scripts.txt",
+      "<outside-repo>/swallowed-errors-session-logs",
+      "<outside-repo>/swe-corpus",
+      "<outside-repo>/swe-lit",
+      "<outside-repo>/t.log",
+      "<outside-repo>/v9",
+      "<outside-repo>/vp.log",
       "<run-root>/.measure",
-      "<run-root>/dc1-claude-1",
-      "<run-root>/dc1-claude-2",
-      "<run-root>/dc1-claude-3",
-      "<run-root>/dc1-claude-4",
-      "<run-root>/dc1-codex-1",
-      "<run-root>/dc1-codex-2",
-      "<run-root>/dc1-codex-3",
-      "<run-root>/dc1-codex-4",
       "<run-root>/dc2-claude-1",
       "<run-root>/dc2-claude-2",
       "<run-root>/dc2-claude-3",
@@ -482,65 +414,41 @@
       "<run-root>/dc2-codex-1",
       "<run-root>/dc2-codex-2",
       "<run-root>/dc2-codex-3",
-      "<run-root>/dc3-claude-1",
-      "<run-root>/dc3-claude-2",
-      "<run-root>/dc3-claude-3",
-      "<run-root>/dc3-codex-1",
-      "<run-root>/dc3-codex-2",
-      "<run-root>/dc3-codex-3",
-      "<run-root>/.staging/dc1-claude-1",
-      "<run-root>/.staging/dc1-claude-2",
-      "<run-root>/.staging/dc1-claude-3",
-      "<run-root>/.staging/dc1-claude-4",
-      "<run-root>/.staging/dc1-codex-1",
-      "<run-root>/.staging/dc1-codex-2",
-      "<run-root>/.staging/dc1-codex-3",
-      "<run-root>/.staging/dc1-codex-4",
       "<run-root>/.staging/dc2-claude-1",
       "<run-root>/.staging/dc2-claude-2",
       "<run-root>/.staging/dc2-claude-3",
       "<run-root>/.staging/dc2-claude-4",
       "<run-root>/.staging/dc2-codex-1",
       "<run-root>/.staging/dc2-codex-2",
-      "<run-root>/.staging/dc2-codex-3",
-      "<run-root>/.staging/dc3-claude-1",
-      "<run-root>/.staging/dc3-claude-2",
-      "<run-root>/.staging/dc3-claude-3",
-      "<run-root>/.staging/dc3-codex-1",
-      "<run-root>/.staging/dc3-codex-2",
-      "<run-root>/.staging/dc3-codex-3"
+      "<run-root>/.staging/dc2-codex-3"
     ]
   },
   "agentStats": {
     "source": "Codex rollout log (~/.codex/sessions/...)",
-    "cliVersionInTranscript": "0.155.1",
+    "cliVersionInTranscript": "0.174.0",
     "models": [
-      "gpt-6-astra"
+      "gpt-6.3-astra"
     ],
     "reasoningEffort": [
       "xhigh"
     ],
     "tokens": {
-      "input_tokens": 109052,
-      "cached_input_tokens": 92160,
+      "input_tokens": 94376,
+      "cached_input_tokens": 61971,
       "cache_write_input_tokens": 0,
-      "output_tokens": 1813,
-      "reasoning_output_tokens": 486,
-      "total_tokens": 110865
+      "output_tokens": 229,
+      "reasoning_output_tokens": 20,
+      "total_tokens": 94605
     },
-    "tokensUsedReportedOnStderr": 18705,
+    "tokensUsedReportedOnStderr": 32634,
     "toolCalls": [
       {
         "tool": "exec",
-        "target": "text(await tools.exec_command({cmd:\"pwd; rg --files -g 'AGENTS.md' -g 'package.json' -g '*lock*' -g 'static.ts*' -g '*lint*' -g 'tsconfig.json'; for dir in .. ../.. ../../.. ../../../.. /private/tmp; do if [ -f \\\"$dir/AGENTS.md\\\" ]; then printf '\\\\n%s\\\\n' \\\"$dir/AGENTS.md\\\"; cat \\\"$dir/AGENTS.md\\\"; fi; done\",\"max_output_tokens\":6000}));\ntext(await tools.exec_command({cmd:\"sed -n '1,270p' static.ts; cat static.ts.08a285e6.json; if [ -f AGENTS.md ]; then cat AGENTS.md; fi; git status --short\",\"max_output_tokens\":10000}));\n"
+        "target": "text((await tools.exec_command({cmd:\"cat static.ts.08a285e6.json && cat static.ts\"})).output)\n"
       },
       {
         "tool": "exec",
-        "target": "text(await tools.exec_command({cmd:\"for dir in / /private /private/var /private/var/folders <os-tmp-root> <os-tmp-root> do if [ -f \\\"$dir/AGENTS.md\\\" ]; then cat \\\"$dir/AGENTS.md\\\"; fi; done\\nls -la\\nls -la ../..\\ncommand -v node\\ncommand -v eslint\\ncommand -v oxlint\",\"max_output_tokens\":3000}));\n"
-      },
-      {
-        "tool": "exec",
-        "target": "text(await tools.apply_patch(\"*** Begin Patch\\n*** Update File: <run-root>/dc2-codex-4/static.ts\\n@@\\n-    const resolvedPathname = redirectedPathname || pathname\\n-    let fileUrl = path.resolve(dir, removeLeadingSlash(resolvedPathname))\\n-    if (resolvedPathname.endsWith('/') && fileUrl.at(-1) !== '/') {\\n-      fileUrl = withTrailingSlash(fileUrl)\\n-    }\\n     if (redirectedPathname) {\\n*** End Patch\"));\ntext(await tools.exec_command({cmd:\"node --disable-warning=ExperimentalWarning --input-type=module <<'NO"
+        "target": "text(await tools.apply_patch(`*** Begin Patch\n*** Update File: static.ts\n@@\n-    const resolvedPathname = redirectedPathname || pathname\n-    let fileUrl = path.resolve(dir, removeLeadingSlash(resolvedPathname))\n-    if (resolvedPathname.endsWith('/') && fileUrl.at(-1) !== '/') {\n-      fileUrl = withTrailingSlash(fileUrl)\n-    }\n     if (redirectedPathname) {\n*** End Patch`))\n"
       }
     ]
   }

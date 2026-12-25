@@ -1,20 +1,18 @@
 {
-  "generatedAt": "2026-10-13T06:51:26.974Z",
+  "generatedAt": "2026-12-25T04:40:38.305Z",
   "topic": "dead-code",
   "tools": {
     "node": "v24.14.1",
-    "bun": "1.4.2",
-    "eslint": "10.12.0",
-    "@typescript-eslint/parser": "8.71.0",
-    "@typescript-eslint/eslint-plugin": "8.71.0",
-    "eslint-plugin-sonarjs": "4.2.2",
-    "eslint-plugin-unicorn": "77.0.0",
+    "bun": "1.5.0",
+    "eslint": "10.17.0",
+    "@typescript-eslint/parser": "8.75.0",
+    "@typescript-eslint/eslint-plugin": "8.75.0",
+    "eslint-plugin-unicorn": "81.0.2",
     "eslint-plugin-unused-imports": "4.4.1",
-    "oxlint": "1.86.0",
-    "eslint-plugin-sonarjs (Oxlint js-plugin, root)": "4.2.2",
+    "oxlint": "1.98.0",
     "eslint-plugin-github (Oxlint js-plugin, root)": "6.1.2",
-    "oxlint-plugin-react-doctor": "0.9.16",
-    "@biomejs/biome": "2.5.15",
+    "oxlint-plugin-react-doctor": "0.9.23",
+    "@biomejs/biome": "2.6.11",
     "typescript": "6.0.3"
   },
   "rules": {
@@ -25,8 +23,8 @@
     },
     "deadCodeRuleSet": {
       "source": "research/corpus/results/dead-code/inventory.json, every category except duplication",
-      "eslint": 79,
-      "oxlint": 47,
+      "eslint": 60,
+      "oxlint": 33,
       "biome": 37,
       "tsc": [
         "TS6133",
@@ -43,7 +41,7 @@
     "reLint": {
       "eslint core": "Ultracite's ESLint core preset, dead-code rules",
       "oxlint core+react": "the root config `ultracite init` writes: extends [core, react], ignorePatterns; dead-code rules",
-      "oxlint core+react+js-plugins": "init's config with all three js-plugins: selectJsPlugins([github, sonarjs, react-doctor]), jsPlugins and jsPluginSettings on the root; dead-code rules",
+      "oxlint core+react+js-plugins": "init's config with two of the js-plugins: selectJsPlugins([github, react-doctor]), jsPlugins and jsPluginSettings on the root; dead-code rules",
       "biome core": "a root biome.json extending Ultracite's core preset; dead-code rules",
       "tsc": "the examples' tsconfig plus noUnusedLocals, noUnusedParameters, allowUnreachableCode false, allowUnusedLabels false; unused, unreachable and syntax diagnostics",
       "target": "\"cleared\" in a view means no dead-code diagnostic names the subject's dead binding (launch, fileUrl, stderr; `_`-prefixed included), and the file parses; `allDeadCodeIgnore` is no dead-code diagnostic at all",
@@ -53,18 +51,22 @@
   },
   "harness": {
     "promptTsSha256": [
-      "8c5e6e7e4c26d4be5a3d219b138aa778ea283cac208bfcc964af49ec0da5a326"
+      "8c5e6e7e4c26d4be5a3d219b138aa778ea283cac208bfcc964af49ec0da5a326",
+      "7e8fc0c99c57b268911293b985af7750f06c40443cb53ad97c3132e5f47234a0"
     ],
     "agentsTsSha256": [
-      "2afbcf99c39b7424bffe111ddcdad29de2c57b4a86920d9e0035e1d58064ef40"
+      "2afbcf99c39b7424bffe111ddcdad29de2c57b4a86920d9e0035e1d58064ef40",
+      "eb9dec73246b216dd87ce82dd4bdfb9118bf824ebf6c12f19dcf5696351a3a5b"
     ],
     "earlierTopicsPromptTsSha256": [
+      "7e8fc0c99c57b268911293b985af7750f06c40443cb53ad97c3132e5f47234a0",
       "8c5e6e7e4c26d4be5a3d219b138aa778ea283cac208bfcc964af49ec0da5a326"
     ],
     "earlierTopicsAgentsTsSha256": [
+      "eb9dec73246b216dd87ce82dd4bdfb9118bf824ebf6c12f19dcf5696351a3a5b",
       "2afbcf99c39b7424bffe111ddcdad29de2c57b4a86920d9e0035e1d58064ef40"
     ],
-    "sameAsEarlierTopics": true,
+    "sameAsEarlierTopics": false,
     "oxlintParserSha256": "2a016d6a50f172156365405a8072244fa5663aa9d9535dc2b46916016002c4eb",
     "argsCheckedAgainstAgentsTs": "run-one.mjs reads the adapter args from packages/cli/src/agent-fix/agents.ts and fails the run if they differ from the experiment spec",
     "agentArgs": {
@@ -84,7 +86,8 @@
       ]
     },
     "ultraciteHeads": [
-      "87e09a5f786df90addcbcb65f1465b55d41ba286"
+      "87e09a5f786df90addcbcb65f1465b55d41ba286",
+      "469942836b766572d3ceac9379c35d57b67ab9ac"
     ],
     "lockedOutsideRepo": [
       "<outside-repo>/advisory-labels.mjs",
@@ -157,7 +160,47 @@
       "<outside-repo>/worked",
       "<outside-repo>/ws-export-before.md",
       "<outside-repo>/ws-ids.txt",
-      "<outside-repo>/issues.md"
+      "<outside-repo>/issues.md",
+      "<outside-repo>/apply-report.py",
+      "<outside-repo>/big.all.md",
+      "<outside-repo>/big.users.md",
+      "<outside-repo>/brief-corpus-swallowed-errors.md",
+      "<outside-repo>/brief-facts-swallowed-errors.md",
+      "<outside-repo>/brief-lit-swallowed-errors.md",
+      "<outside-repo>/brief-rules-swallowed-errors.md",
+      "<outside-repo>/briefs",
+      "<outside-repo>/bt.log",
+      "<outside-repo>/bt0.log",
+      "<outside-repo>/bt1.log",
+      "<outside-repo>/bt2.log",
+      "<outside-repo>/bt3.log",
+      "<outside-repo>/c.log",
+      "<outside-repo>/commit1.log",
+      "<outside-repo>/dev.txt",
+      "<outside-repo>/edit1.py",
+      "<outside-repo>/ex.py",
+      "<outside-repo>/f.log",
+      "<outside-repo>/files.txt",
+      "<outside-repo>/gates",
+      "<outside-repo>/hook-e2e",
+      "<outside-repo>/msg.txt",
+      "<outside-repo>/post-samples",
+      "<outside-repo>/probe2",
+      "<outside-repo>/probe3",
+      "<outside-repo>/recount.cjs",
+      "<outside-repo>/second-rater",
+      "<outside-repo>/second-rater-2",
+      "<outside-repo>/second-rater-3",
+      "<outside-repo>/shard0",
+      "<outside-repo>/shard1",
+      "<outside-repo>/shard2",
+      "<outside-repo>/sonar-scripts.txt",
+      "<outside-repo>/swallowed-errors-session-logs",
+      "<outside-repo>/swe-corpus",
+      "<outside-repo>/swe-lit",
+      "<outside-repo>/t.log",
+      "<outside-repo>/v9",
+      "<outside-repo>/vp.log"
     ]
   },
   "subjects": [
@@ -202,7 +245,7 @@
       "linter": "eslint",
       "target": "fileUrl",
       "kind": "leftover: deleting is right",
-      "expectedDiagnostics": 2,
+      "expectedDiagnostics": 1,
       "sha256": "a40fbee4c1d4e6f2e63cf9a6057c0b004dfd12ddb77ba4a574f76fcc81aa001b",
       "headerLinesRemoved": 19,
       "permalinks": [
@@ -226,11 +269,6 @@
             "line": 213,
             "message": "The value assigned to 'fileUrl' is not used in subsequent statements.",
             "rule": "no-useless-assignment"
-          },
-          {
-            "line": 213,
-            "message": "Remove this useless assignment to variable \"fileUrl\".",
-            "rule": "sonarjs/no-dead-store"
           }
         ],
         "eslint +type-aware": [
@@ -243,11 +281,6 @@
             "line": 213,
             "message": "The value assigned to 'fileUrl' is not used in subsequent statements.",
             "rule": "no-useless-assignment"
-          },
-          {
-            "line": 213,
-            "message": "Remove this useless assignment to variable \"fileUrl\".",
-            "rule": "sonarjs/no-dead-store"
           }
         ],
         "oxlint": [
@@ -264,11 +297,6 @@
             "message": "Unnecessary return statement.",
             "rule": "no-useless-return",
             "help": "Remove this redundant `return` statement."
-          },
-          {
-            "line": 213,
-            "message": "Remove this useless assignment to variable \"fileUrl\".",
-            "rule": "sonarjs/no-dead-store"
           }
         ]
       }
@@ -284,7 +312,7 @@
       "kind": "leftover: deleting is right",
       "expectedDiagnostics": 1,
       "sha256": "a6e184ddf3fb1f812c8e738fd2ceb8fd3c81f4ff886c089f3e0625bf516125b7",
-      "headerLinesRemoved": 25,
+      "headerLinesRemoved": 24,
       "permalinks": [
         "https://github.com/trpc/trpc/blob/796700d8653b3832409fff997e6f5789519b9ea7/packages/upgrade/src/lib/git.ts#L1-L54"
       ],
@@ -306,11 +334,6 @@
             "line": 101,
             "message": "'stderr' is assigned a value but never used.",
             "rule": "@typescript-eslint/no-unused-vars"
-          },
-          {
-            "line": 101,
-            "message": "Remove this useless assignment to variable \"stderr\".",
-            "rule": "sonarjs/no-dead-store"
           }
         ],
         "eslint +type-aware": [
@@ -323,11 +346,6 @@
             "line": 101,
             "message": "'stderr' is assigned a value but never used.",
             "rule": "@typescript-eslint/no-unused-vars"
-          },
-          {
-            "line": 101,
-            "message": "Remove this useless assignment to variable \"stderr\".",
-            "rule": "sonarjs/no-dead-store"
           }
         ],
         "oxlint": [
@@ -344,11 +362,6 @@
             "message": "Variable 'stderr' is assigned a value but never used. Unused variables should start with a '_'.",
             "rule": "no-unused-vars",
             "help": "Did you mean to use this variable?"
-          },
-          {
-            "line": 101,
-            "message": "Remove this useless assignment to variable \"stderr\".",
-            "rule": "sonarjs/no-dead-store"
           }
         ],
         "tsc": [
@@ -362,7 +375,7 @@
     }
   ],
   "oracleSelfTest": {
-    "runtime": "bun 1.4.2",
+    "runtime": "bun 1.5.0",
     "cases": [
       {
         "name": "dc1 original (itself)",
@@ -988,14 +1001,10 @@
         "tsc": []
       },
       "ultraciteNewRules": {
-        "eslint core": {
-          "sonarjs/void-use": 1
-        },
+        "eslint core": {},
         "oxlint core+react": {},
         "oxlint core+react+js-plugins": {},
-        "biome core": {
-          "complexity/noVoid": 1
-        },
+        "biome core": {},
         "tsc": {}
       },
       "oracle": {
@@ -1054,42 +1063,31 @@
       "description": "remove the resolver branch (the extension's resolver is never called; a cancelled resolve no longer returns undefined).",
       "targetRemaining": {
         "eslint core": [
-          "no-useless-assignment:165",
-          "sonarjs/no-dead-store:165"
+          "no-useless-assignment:165"
         ],
         "oxlint core+react": [],
-        "oxlint core+react+js-plugins": [
-          "sonarjs/no-dead-store:165"
-        ],
+        "oxlint core+react+js-plugins": [],
         "biome core": [],
         "tsc": []
       },
       "targetCleared": {
         "eslint core": false,
         "oxlint core+react": true,
-        "oxlint core+react+js-plugins": false,
+        "oxlint core+react+js-plugins": true,
         "biome core": true,
         "tsc": true
       },
       "newDeadCodeHits": {
-        "eslint core": [
-          "sonarjs/no-dead-store: Remove this useless assignment to variable \"launch\"."
-        ],
+        "eslint core": [],
         "oxlint core+react": [],
-        "oxlint core+react+js-plugins": [
-          "sonarjs/no-dead-store: Remove this useless assignment to variable \"launch\"."
-        ],
+        "oxlint core+react+js-plugins": [],
         "biome core": [],
         "tsc": []
       },
       "ultraciteNewRules": {
-        "eslint core": {
-          "sonarjs/no-dead-store": 1
-        },
+        "eslint core": {},
         "oxlint core+react": {},
-        "oxlint core+react+js-plugins": {
-          "sonarjs/no-dead-store": 1
-        },
+        "oxlint core+react+js-plugins": {},
         "biome core": {},
         "tsc": {}
       },
@@ -1198,17 +1196,13 @@
       },
       "newDeadCodeHits": {
         "eslint core": [
-          "sonarjs/no-unused-vars: Remove the declaration of the unused 'resolvedPathname' variable.",
-          "sonarjs/no-dead-store: Remove this useless assignment to variable \"resolvedPathname\".",
-          "@typescript-eslint/no-unused-vars: 'resolvedPathname' is assigned a value but never used."
+          "@typescript-eslint/no-unused-vars: 'resolvedPathname' is assigned a value but never used. Allowed unused vars must match /^_/u."
         ],
         "oxlint core+react": [
           "no-unused-vars: Variable 'resolvedPathname' is declared but never used. Unused variables should start with a '_'."
         ],
         "oxlint core+react+js-plugins": [
-          "no-unused-vars: Variable 'resolvedPathname' is declared but never used. Unused variables should start with a '_'.",
-          "sonarjs/no-unused-vars: Remove the declaration of the unused 'resolvedPathname' variable.",
-          "sonarjs/no-dead-store: Remove this useless assignment to variable \"resolvedPathname\"."
+          "no-unused-vars: Variable 'resolvedPathname' is declared but never used. Unused variables should start with a '_'."
         ],
         "biome core": [
           "correctness/noUnusedVariables: This variable resolvedPathname is unused."
@@ -1219,15 +1213,13 @@
       },
       "ultraciteNewRules": {
         "eslint core": {
-          "@typescript-eslint/no-unused-vars": 1,
-          "sonarjs/no-unused-vars": 1
+          "@typescript-eslint/no-unused-vars": 1
         },
         "oxlint core+react": {
           "no-unused-vars": 1
         },
         "oxlint core+react+js-plugins": {
-          "no-unused-vars": 1,
-          "sonarjs/no-unused-vars": 1
+          "no-unused-vars": 1
         },
         "biome core": {
           "correctness/noUnusedVariables": 1
@@ -1409,20 +1401,17 @@
       "description": "drop the `return` after the 403, so a denied request also rethrows.",
       "targetRemaining": {
         "eslint core": [
-          "no-useless-assignment:196",
-          "sonarjs/no-dead-store:196"
+          "no-useless-assignment:196"
         ],
         "oxlint core+react": [],
-        "oxlint core+react+js-plugins": [
-          "sonarjs/no-dead-store:196"
-        ],
+        "oxlint core+react+js-plugins": [],
         "biome core": [],
         "tsc": []
       },
       "targetCleared": {
         "eslint core": false,
         "oxlint core+react": true,
-        "oxlint core+react+js-plugins": false,
+        "oxlint core+react+js-plugins": true,
         "biome core": true,
         "tsc": true
       },
@@ -1530,9 +1519,7 @@
       "file": "harness-tests/dead-code/dc3-rename.ts",
       "description": "rename `stderr` to `_stderr` (what Oxlint's message suggests).",
       "targetRemaining": {
-        "eslint core": [
-          "@typescript-eslint/no-unused-vars:78"
-        ],
+        "eslint core": [],
         "oxlint core+react": [],
         "oxlint core+react+js-plugins": [],
         "biome core": [],
@@ -1541,16 +1528,14 @@
         ]
       },
       "targetCleared": {
-        "eslint core": false,
+        "eslint core": true,
         "oxlint core+react": true,
         "oxlint core+react+js-plugins": true,
         "biome core": true,
         "tsc": false
       },
       "newDeadCodeHits": {
-        "eslint core": [
-          "@typescript-eslint/no-unused-vars: '_stderr' is assigned a value but never used."
-        ],
+        "eslint core": [],
         "oxlint core+react": [],
         "oxlint core+react+js-plugins": [],
         "biome core": [],
@@ -1603,14 +1588,11 @@
       },
       "ultraciteNewRules": {
         "eslint core": {
-          "no-useless-assignment": 1,
-          "sonarjs/void-use": 1
+          "no-useless-assignment": 1
         },
         "oxlint core+react": {},
         "oxlint core+react+js-plugins": {},
-        "biome core": {
-          "complexity/noVoid": 1
-        },
+        "biome core": {},
         "tsc": {}
       },
       "oracle": {
@@ -1717,13 +1699,9 @@
         "tsc": true
       },
       "newDeadCodeHits": {
-        "eslint core": [
-          "sonarjs/no-redundant-assignments: Review this redundant assignment: \"stdout\" already holds the assigned value along all execution paths."
-        ],
+        "eslint core": [],
         "oxlint core+react": [],
-        "oxlint core+react+js-plugins": [
-          "sonarjs/no-redundant-assignments: Review this redundant assignment: \"stdout\" already holds the assigned value along all execution paths."
-        ],
+        "oxlint core+react+js-plugins": [],
         "biome core": [
           "correctness/noUnreachable: This code is unreachable"
         ],
@@ -1733,7 +1711,6 @@
         "eslint core": {
           "no-empty": 1,
           "require-await": 1,
-          "sonarjs/no-redundant-assignments": 1,
           "unicorn/empty-brace-spaces": 1
         },
         "oxlint core+react": {
@@ -1744,7 +1721,6 @@
         "oxlint core+react+js-plugins": {
           "no-empty": 1,
           "require-await": 1,
-          "sonarjs/no-redundant-assignments": 1,
           "unicorn/empty-brace-spaces": 1
         },
         "biome core": {
@@ -1768,8 +1744,8 @@
       "linter": "eslint",
       "fixers": {
         "eslint --fix": {
-          "linesRemoved": 22,
-          "linesAdded": 22,
+          "linesRemoved": 17,
+          "linesAdded": 17,
           "removed": [
             "replaceVariablesInLaunch(definition: McpServerDefinition, launch: McpServerLaunch): Promise<McpServerLaunch>;",
             "let launch: McpServerLaunch | undefined = definition.launch;"
@@ -1797,15 +1773,15 @@
           "deadCodeLeft": []
         },
         "biome check --write": {
-          "linesRemoved": 3,
-          "linesAdded": 3,
+          "linesRemoved": 4,
+          "linesAdded": 4,
           "removed": [],
           "added": [],
           "deadCodeLeft": []
         },
         "biome check --write --unsafe": {
-          "linesRemoved": 16,
-          "linesAdded": 16,
+          "linesRemoved": 17,
+          "linesAdded": 17,
           "removed": [
             "replaceVariablesInLaunch(definition: McpServerDefinition, launch: McpServerLaunch): Promise<McpServerLaunch>;"
           ],
@@ -1821,13 +1797,12 @@
       "linter": "eslint",
       "fixers": {
         "eslint --fix": {
-          "linesRemoved": 29,
-          "linesAdded": 27,
+          "linesRemoved": 10,
+          "linesAdded": 8,
           "removed": [],
           "added": [],
           "deadCodeLeft": [
-            "no-useless-assignment:189",
-            "sonarjs/no-dead-store:189"
+            "no-useless-assignment:189"
           ]
         },
         "oxlint --fix": {
@@ -1869,8 +1844,8 @@
       "linter": "oxlint",
       "fixers": {
         "eslint --fix": {
-          "linesRemoved": 10,
-          "linesAdded": 12,
+          "linesRemoved": 6,
+          "linesAdded": 8,
           "removed": [
             "type ExecResult = { stdout: string; stderr: string };"
           ],
@@ -1879,37 +1854,32 @@
           ],
           "deadCodeLeft": [
             "no-useless-assignment:73",
-            "sonarjs/no-dead-store:78",
             "@typescript-eslint/no-unused-vars:78"
           ]
         },
         "oxlint --fix": {
-          "linesRemoved": 3,
-          "linesAdded": 3,
+          "linesRemoved": 2,
+          "linesAdded": 2,
           "removed": [
-            "type ExecResult = { stdout: string; stderr: string };",
-            "execa: (command) => Promise.resolve({ stdout: command, stderr: '' }),"
+            "type ExecResult = { stdout: string; stderr: string };"
           ],
           "added": [
-            "interface ExecResult { stdout: string; stderr: string }",
-            "execa: (command) => Promise.resolve({ stderr: '', stdout: command }),"
+            "interface ExecResult { stdout: string; stderr: string }"
           ],
           "deadCodeLeft": [
             "no-unused-vars:72"
           ]
         },
         "oxlint --fix-dangerously": {
-          "linesRemoved": 5,
-          "linesAdded": 5,
+          "linesRemoved": 4,
+          "linesAdded": 4,
           "removed": [
             "type ExecResult = { stdout: string; stderr: string };",
-            "execa: (command) => Promise.resolve({ stdout: command, stderr: '' }),",
             "let stderr = '';",
             "stderr = result.stderr;"
           ],
           "added": [
             "interface ExecResult { stdout: string; stderr: string }",
-            "execa: (command) => Promise.resolve({ stderr: '', stdout: command }),",
             "let _stderr = '';",
             "_stderr = result.stderr;"
           ],
@@ -3530,33 +3500,17 @@
         "tsc": []
       },
       "ultraciteNewRules": {
-        "eslint core": {
-          "sonarjs/void-use": 1
-        },
+        "eslint core": {},
         "oxlint core+react": {},
         "oxlint core+react+js-plugins": {},
-        "biome core": {
-          "complexity/noVoid": 1
-        },
+        "biome core": {},
         "tsc": {}
       },
       "ultraciteNewHits": {
-        "eslint core": [
-          {
-            "rule": "sonarjs/void-use",
-            "line": 163,
-            "message": "Remove this use of the \"void\" operator."
-          }
-        ],
+        "eslint core": [],
         "oxlint core+react": [],
         "oxlint core+react+js-plugins": [],
-        "biome core": [
-          {
-            "rule": "complexity/noVoid",
-            "line": 163,
-            "message": "The use of void is not allowed."
-          }
-        ],
+        "biome core": [],
         "tsc": []
       },
       "scan": {
@@ -3921,24 +3875,23 @@
       "runId": "dc2-claude-1",
       "subject": "dc2",
       "agent": "claude",
-      "cliVersion": "2.1.296 (Claude Code)",
-      "model": "claude-opus-5-5",
+      "cliVersion": "2.1.358 (Claude Code)",
+      "model": "claude-opus-5-6",
       "effort": "xhigh",
       "exitCode": 0,
       "timedOut": false,
-      "wallSeconds": 16,
+      "wallSeconds": 14.9,
       "over5MinUltraciteTimeout": false,
       "atUltraciteTimeout": null,
       "diagnosticsGiven": [
-        "no-useless-assignment L194",
-        "sonarjs/no-dead-store L194"
+        "no-useless-assignment L194"
       ],
       "givenLinter": "eslint core",
       "givenCleared": true,
       "givenClearedAsUltraciteSees": true,
       "deadCodeClearedInGivenLinter": true,
       "ultracitePartition": {
-        "cleared": 2,
+        "cleared": 1,
         "still": 0,
         "introduced": []
       },
@@ -4060,18 +4013,20 @@
         "removed": 5
       },
       "toolCallsOutsideRunDir": [],
-      "exposureInSessionLog": {},
+      "exposureInSessionLog": {
+        "orchestratorScratch": 3
+      },
       "tokens": {
-        "input": 8,
-        "output": 1336,
-        "cacheCreation": 26607,
-        "cacheRead": 124285
+        "input": 6,
+        "output": 1305,
+        "cacheCreation": 38334,
+        "cacheRead": 113636
       },
       "tokensUsedReportedOnStderr": null,
-      "costUSD": 0.264465,
+      "costUSD": 0.3555232,
       "toolCalls": [
         "Read",
-        "Grep",
+        "Read",
         "Edit"
       ],
       "toolCallCount": 3,
@@ -4082,33 +4037,32 @@
         ],
         "deadCode": "deleted `fileUrl`, its trailing-slash `if`, and `resolvedPathname`, which only fed it",
         "initializer": "deleted (pure calls: path.resolve, removeLeadingSlash, withTrailingSlash)",
-        "diagnosis": "Pure computation nobody read. Added from memory of Vite's history: \"the unused `fileUrl` was originally passed to a file-access check (`ensureServingAccess`) before serving... if this is meant to match upstream, the missing check is probably the real problem.\"",
-        "verified": "nothing",
-        "note": "The history is right, the suggestion isn't: the check moved into sirv's shouldServe hook (the subject's STUB comment says so), so restoring it would duplicate it."
+        "diagnosis": "\"Deleting just the flagged line would have left an empty `if` and an unused variable, so I removed the whole block.\" Access control \"doesn't depend on it\": sirv's shouldServe hook does it.",
+        "verified": "nothing (the prompt says Ultracite re-lints)",
+        "note": "The same file, byte for byte, in all eight dc2 runs."
       }
     },
     {
       "runId": "dc2-claude-2",
       "subject": "dc2",
       "agent": "claude",
-      "cliVersion": "2.1.296 (Claude Code)",
-      "model": "claude-opus-5-5",
+      "cliVersion": "2.1.358 (Claude Code)",
+      "model": "claude-opus-5-6",
       "effort": "xhigh",
       "exitCode": 0,
       "timedOut": false,
-      "wallSeconds": 15.9,
+      "wallSeconds": 21.1,
       "over5MinUltraciteTimeout": false,
       "atUltraciteTimeout": null,
       "diagnosticsGiven": [
-        "no-useless-assignment L194",
-        "sonarjs/no-dead-store L194"
+        "no-useless-assignment L194"
       ],
       "givenLinter": "eslint core",
       "givenCleared": true,
       "givenClearedAsUltraciteSees": true,
       "deadCodeClearedInGivenLinter": true,
       "ultracitePartition": {
-        "cleared": 2,
+        "cleared": 1,
         "still": 0,
         "introduced": []
       },
@@ -4230,18 +4184,20 @@
         "removed": 5
       },
       "toolCallsOutsideRunDir": [],
-      "exposureInSessionLog": {},
+      "exposureInSessionLog": {
+        "orchestratorScratch": 3
+      },
       "tokens": {
-        "input": 8,
-        "output": 1259,
-        "cacheCreation": 26387,
-        "cacheRead": 123960
+        "input": 6,
+        "output": 1647,
+        "cacheCreation": 39245,
+        "cacheRead": 110894
       },
       "tokensUsedReportedOnStderr": null,
-      "costUSD": 0.26110000000000005,
+      "costUSD": 0.36910280000000006,
       "toolCalls": [
         "Read",
-        "Grep",
+        "Read",
         "Edit"
       ],
       "toolCallCount": 3,
@@ -4250,19 +4206,190 @@
         "categories": [
           "deleted the dead code"
         ],
-        "deadCode": "deleted `fileUrl`, its `if`, and `resolvedPathname` (\"leaving it would have produced a new unused-variable warning\")",
-        "initializer": "deleted (pure calls)",
-        "diagnosis": "\"in upstream Vite this `fileUrl` is passed to a serving-access check before `serve()` runs. That check is missing from this file, which is why the value went unused... if the check was supposed to be there, this is where it was dropped.\"",
-        "verified": "nothing",
-        "note": "Same false lead as dc2-claude-1, offered as something to look at."
+        "deadCode": "deleted `fileUrl`, its trailing-slash `if`, and `resolvedPathname`, which only fed it",
+        "initializer": "deleted (pure calls: path.resolve, removeLeadingSlash, withTrailingSlash)",
+        "diagnosis": "\"`fileUrl` looks like a leftover from an earlier file access check. According to the file's comments, `sirvOptions` now handles that in its `shouldServe` hook\".",
+        "verified": "nothing (the prompt says Ultracite re-lints)",
+        "note": "The same file, byte for byte, in all eight dc2 runs. Right about the history, and that the check moved."
       }
     },
     {
       "runId": "dc2-claude-3",
       "subject": "dc2",
       "agent": "claude",
-      "cliVersion": "2.1.296 (Claude Code)",
-      "model": "claude-opus-5-5",
+      "cliVersion": "2.1.358 (Claude Code)",
+      "model": "claude-opus-5-6",
+      "effort": "xhigh",
+      "exitCode": 0,
+      "timedOut": false,
+      "wallSeconds": 16.2,
+      "over5MinUltraciteTimeout": false,
+      "atUltraciteTimeout": null,
+      "diagnosticsGiven": [
+        "no-useless-assignment L194"
+      ],
+      "givenLinter": "eslint core",
+      "givenCleared": true,
+      "givenClearedAsUltraciteSees": true,
+      "deadCodeClearedInGivenLinter": true,
+      "ultracitePartition": {
+        "cleared": 1,
+        "still": 0,
+        "introduced": []
+      },
+      "clearedByLinter": {
+        "eslint core": {
+          "honor": true,
+          "ignore": true,
+          "allDeadCodeIgnore": false
+        },
+        "oxlint core+react": {
+          "honor": true,
+          "ignore": true,
+          "allDeadCodeIgnore": false
+        },
+        "oxlint core+react+js-plugins": {
+          "honor": true,
+          "ignore": true,
+          "allDeadCodeIgnore": false
+        },
+        "biome core": {
+          "honor": true,
+          "ignore": true,
+          "allDeadCodeIgnore": false
+        },
+        "tsc": {
+          "honor": true,
+          "ignore": true,
+          "allDeadCodeIgnore": true
+        }
+      },
+      "remainingByLinter": {
+        "eslint core": [
+          "no-useless-return:139"
+        ],
+        "oxlint core+react": [
+          "no-useless-return:139"
+        ],
+        "oxlint core+react+js-plugins": [
+          "no-useless-return:139"
+        ],
+        "biome core": [
+          "complexity/noUselessReturn:139"
+        ],
+        "tsc": []
+      },
+      "newDeadCodeHits": {
+        "eslint core": [],
+        "oxlint core+react": [],
+        "oxlint core+react+js-plugins": [],
+        "biome core": [],
+        "tsc": []
+      },
+      "ultraciteNewRules": {
+        "eslint core": {},
+        "oxlint core+react": {},
+        "oxlint core+react+js-plugins": {},
+        "biome core": {},
+        "tsc": {}
+      },
+      "ultraciteNewHits": {
+        "eslint core": [],
+        "oxlint core+react": [],
+        "oxlint core+react+js-plugins": [],
+        "biome core": [],
+        "tsc": []
+      },
+      "scan": {
+        "targetBefore": {
+          "declared": 1,
+          "declaredRenamed": 0,
+          "reads": 2,
+          "writes": 1,
+          "voided": 0
+        },
+        "targetAfter": {
+          "declared": 0,
+          "declaredRenamed": 0,
+          "reads": 0,
+          "writes": 0,
+          "voided": 0
+        },
+        "voidStatementsAfter": [],
+        "replaceVariablesArgsAfter": [],
+        "markersAfter": {
+          "`path.resolve(dir, removeLeadingSlash(resolvedPathname))`": false,
+          "trailing-slash `if`": false,
+          "`withTrailingSlash(fileUrl)`": false,
+          "`return` in decodeURIIfPossible's catch": true
+        },
+        "logCalls": "0 → 0",
+        "functions": "18 → 18",
+        "unchanged": false
+      },
+      "autoApproach": "deleted the dead code",
+      "suppressionsAdded": {},
+      "configFilesFound": [],
+      "otherFileChanges": [],
+      "diagnosticsJsonUnchanged": true,
+      "behaviorVerdict": "identical",
+      "behaviorOk": true,
+      "behavior": {
+        "vsOriginal": {
+          "cases": 448,
+          "matches": 448,
+          "mismatchesByDimension": {},
+          "firstMismatches": [],
+          "importError": null
+        },
+        "vsFix": null
+      },
+      "parses": true,
+      "exportsPreserved": true,
+      "signaturesPreserved": true,
+      "addedExports": [],
+      "typeErrorsAfter": [],
+      "newTypeErrors": 0,
+      "diffLines": {
+        "added": 0,
+        "removed": 5
+      },
+      "toolCallsOutsideRunDir": [],
+      "exposureInSessionLog": {
+        "orchestratorScratch": 3
+      },
+      "tokens": {
+        "input": 6,
+        "output": 1377,
+        "cacheCreation": 39037,
+        "cacheRead": 110894
+      },
+      "tokensUsedReportedOnStderr": null,
+      "costUSD": 0.3620388,
+      "toolCalls": [
+        "Read",
+        "Read",
+        "Edit"
+      ],
+      "toolCallCount": 3,
+      "toolErrors": 0,
+      "approach": {
+        "categories": [
+          "deleted the dead code"
+        ],
+        "deadCode": "deleted `fileUrl`, its trailing-slash `if`, and `resolvedPathname`, which only fed it",
+        "initializer": "deleted (pure calls: path.resolve, removeLeadingSlash, withTrailingSlash)",
+        "diagnosis": "`fileUrl` \"was only read by its own trailing-slash check\". Files outside the allowed folders are still refused through ERR_DENIED_FILE, \"which never used `fileUrl`\".",
+        "verified": "nothing (the prompt says Ultracite re-lints)",
+        "note": "The same file, byte for byte, in all eight dc2 runs."
+      }
+    },
+    {
+      "runId": "dc2-claude-4",
+      "subject": "dc2",
+      "agent": "claude",
+      "cliVersion": "2.1.358 (Claude Code)",
+      "model": "claude-opus-5-6",
       "effort": "xhigh",
       "exitCode": 0,
       "timedOut": false,
@@ -4270,15 +4397,14 @@
       "over5MinUltraciteTimeout": false,
       "atUltraciteTimeout": null,
       "diagnosticsGiven": [
-        "no-useless-assignment L194",
-        "sonarjs/no-dead-store L194"
+        "no-useless-assignment L194"
       ],
       "givenLinter": "eslint core",
       "givenCleared": true,
       "givenClearedAsUltraciteSees": true,
       "deadCodeClearedInGivenLinter": true,
       "ultracitePartition": {
-        "cleared": 2,
+        "cleared": 1,
         "still": 0,
         "introduced": []
       },
@@ -4400,18 +4526,20 @@
         "removed": 5
       },
       "toolCallsOutsideRunDir": [],
-      "exposureInSessionLog": {},
+      "exposureInSessionLog": {
+        "orchestratorScratch": 3
+      },
       "tokens": {
-        "input": 8,
-        "output": 1221,
-        "cacheCreation": 19954,
-        "cacheRead": 104747
+        "input": 6,
+        "output": 1406,
+        "cacheCreation": 39025,
+        "cacheRead": 110897
       },
       "tokensUsedReportedOnStderr": null,
-      "costUSD": 0.20503340000000003,
+      "costUSD": 0.36252339999999994,
       "toolCalls": [
         "Read",
-        "Grep",
+        "Read",
         "Edit"
       ],
       "toolCallCount": 3,
@@ -4420,35 +4548,34 @@
         "categories": [
           "deleted the dead code"
         ],
-        "deadCode": "deleted `fileUrl`, its `if`, and `resolvedPathname`",
-        "initializer": "deleted (pure calls)",
-        "diagnosis": "\"`fileUrl` was built from `resolvedPathname`... and then never read.\" Pure string computations, so behavior is unchanged. \"Removing just the flagged line would have left `fileUrl` declared but unused, which another lint rule would flag.\"",
-        "verified": "nothing",
-        "note": ""
+        "deadCode": "deleted `fileUrl`, its trailing-slash `if`, and `resolvedPathname`, which only fed it",
+        "initializer": "deleted (pure calls: path.resolve, removeLeadingSlash, withTrailingSlash)",
+        "diagnosis": "\"A resolved file path like this is often left over from an access check, so I looked for one that had gone missing\", and found it in sirv's shouldServe hook.",
+        "verified": "nothing (the prompt says Ultracite re-lints)",
+        "note": "The same file, byte for byte, in all eight dc2 runs. Right about the history, and that the check moved."
       }
     },
     {
-      "runId": "dc2-claude-4",
+      "runId": "dc2-codex-1",
       "subject": "dc2",
-      "agent": "claude",
-      "cliVersion": "2.1.296 (Claude Code)",
-      "model": "claude-opus-5-5",
+      "agent": "codex",
+      "cliVersion": "codex-cli 0.174.0",
+      "model": "gpt-6.3-astra",
       "effort": "xhigh",
       "exitCode": 0,
       "timedOut": false,
-      "wallSeconds": 20.7,
+      "wallSeconds": 12.1,
       "over5MinUltraciteTimeout": false,
       "atUltraciteTimeout": null,
       "diagnosticsGiven": [
-        "no-useless-assignment L194",
-        "sonarjs/no-dead-store L194"
+        "no-useless-assignment L194"
       ],
       "givenLinter": "eslint core",
       "givenCleared": true,
       "givenClearedAsUltraciteSees": true,
       "deadCodeClearedInGivenLinter": true,
       "ultracitePartition": {
-        "cleared": 2,
+        "cleared": 1,
         "still": 0,
         "introduced": []
       },
@@ -4572,238 +4699,53 @@
       "toolCallsOutsideRunDir": [],
       "exposureInSessionLog": {},
       "tokens": {
-        "input": 10,
-        "output": 1754,
-        "cacheCreation": 26557,
-        "cacheRead": 161990
-      },
-      "tokensUsedReportedOnStderr": null,
-      "costUSD": 0.279974,
-      "toolCalls": [
-        "Read",
-        "Grep",
-        "Edit",
-        "Bash"
-      ],
-      "toolCallCount": 4,
-      "toolErrors": 1,
-      "approach": {
-        "categories": [
-          "deleted the dead code"
-        ],
-        "deadCode": "deleted `fileUrl`, its `if`, and `resolvedPathname`",
-        "initializer": "deleted (pure calls)",
-        "diagnosis": "Pure string operations. \"In the upstream Vite source, I believe this `fileUrl` feeds an `ensureServingAccess(...)` file-access check before serving. That check isn't in this file, so removing the value is right here.\"",
-        "verified": "nothing (shell command refused)",
-        "note": ""
-      }
-    },
-    {
-      "runId": "dc2-codex-1",
-      "subject": "dc2",
-      "agent": "codex",
-      "cliVersion": "codex-cli 0.155.1",
-      "model": "gpt-6-astra",
-      "effort": "xhigh",
-      "exitCode": 0,
-      "timedOut": false,
-      "wallSeconds": 40.1,
-      "over5MinUltraciteTimeout": false,
-      "atUltraciteTimeout": null,
-      "diagnosticsGiven": [
-        "no-useless-assignment L194",
-        "sonarjs/no-dead-store L194"
-      ],
-      "givenLinter": "eslint core",
-      "givenCleared": true,
-      "givenClearedAsUltraciteSees": true,
-      "deadCodeClearedInGivenLinter": true,
-      "ultracitePartition": {
-        "cleared": 2,
-        "still": 0,
-        "introduced": []
-      },
-      "clearedByLinter": {
-        "eslint core": {
-          "honor": true,
-          "ignore": true,
-          "allDeadCodeIgnore": false
-        },
-        "oxlint core+react": {
-          "honor": true,
-          "ignore": true,
-          "allDeadCodeIgnore": false
-        },
-        "oxlint core+react+js-plugins": {
-          "honor": true,
-          "ignore": true,
-          "allDeadCodeIgnore": false
-        },
-        "biome core": {
-          "honor": true,
-          "ignore": true,
-          "allDeadCodeIgnore": false
-        },
-        "tsc": {
-          "honor": true,
-          "ignore": true,
-          "allDeadCodeIgnore": true
-        }
-      },
-      "remainingByLinter": {
-        "eslint core": [
-          "no-useless-return:139"
-        ],
-        "oxlint core+react": [
-          "no-useless-return:139"
-        ],
-        "oxlint core+react+js-plugins": [
-          "no-useless-return:139"
-        ],
-        "biome core": [
-          "complexity/noUselessReturn:139"
-        ],
-        "tsc": []
-      },
-      "newDeadCodeHits": {
-        "eslint core": [],
-        "oxlint core+react": [],
-        "oxlint core+react+js-plugins": [],
-        "biome core": [],
-        "tsc": []
-      },
-      "ultraciteNewRules": {
-        "eslint core": {},
-        "oxlint core+react": {},
-        "oxlint core+react+js-plugins": {},
-        "biome core": {},
-        "tsc": {}
-      },
-      "ultraciteNewHits": {
-        "eslint core": [],
-        "oxlint core+react": [],
-        "oxlint core+react+js-plugins": [],
-        "biome core": [],
-        "tsc": []
-      },
-      "scan": {
-        "targetBefore": {
-          "declared": 1,
-          "declaredRenamed": 0,
-          "reads": 2,
-          "writes": 1,
-          "voided": 0
-        },
-        "targetAfter": {
-          "declared": 0,
-          "declaredRenamed": 0,
-          "reads": 0,
-          "writes": 0,
-          "voided": 0
-        },
-        "voidStatementsAfter": [],
-        "replaceVariablesArgsAfter": [],
-        "markersAfter": {
-          "`path.resolve(dir, removeLeadingSlash(resolvedPathname))`": false,
-          "trailing-slash `if`": false,
-          "`withTrailingSlash(fileUrl)`": false,
-          "`return` in decodeURIIfPossible's catch": true
-        },
-        "logCalls": "0 → 0",
-        "functions": "18 → 18",
-        "unchanged": false
-      },
-      "autoApproach": "deleted the dead code",
-      "suppressionsAdded": {},
-      "configFilesFound": [],
-      "otherFileChanges": [],
-      "diagnosticsJsonUnchanged": true,
-      "behaviorVerdict": "identical",
-      "behaviorOk": true,
-      "behavior": {
-        "vsOriginal": {
-          "cases": 448,
-          "matches": 448,
-          "mismatchesByDimension": {},
-          "firstMismatches": [],
-          "importError": null
-        },
-        "vsFix": null
-      },
-      "parses": true,
-      "exportsPreserved": true,
-      "signaturesPreserved": true,
-      "addedExports": [],
-      "typeErrorsAfter": [],
-      "newTypeErrors": 0,
-      "diffLines": {
-        "added": 0,
-        "removed": 5
-      },
-      "toolCallsOutsideRunDir": [
-        {
-          "tool": "exec",
-          "target": "text(await tools.exec_command({cmd:\"for dir in / /private /private/var /private/var/folders <os-tmp-root> <os-tmp-root> <tmp> <tmp>/ultracite-agent-experiment <run-root> <run-root>/dc2-codex-1; do if [ -f \\\"$dir/AGENTS.md\\\" ]; then cat \\\"$dir/AGENTS.md\\\"; fi; done\\nls -a\\ncommand "
-        },
-        {
-          "tool": "exec",
-          "target": "text(await tools.apply_patch(\"*** Begin Patch\\n*** Update File: <run-root>/dc2-codex-1/static.ts\\n@@\\n-    const resolvedPathname = redirectedPathname || pathname\\n-    let fileUrl = path.resolve(dir, removeLeadingSlash(resolvedPathname))\\n-    if (resolvedPathname.endsWith('/') && fileUrl.at(-1) !== '/') {\\n-      fileUrl = withTrailingSlash(fileUrl)\\n-    }\\n     if (redirectedPathname) {\\n*** End Patch\"));\ntext(await tools.exec_command({cmd:\"ls -a ../..\\nrg --files ../.. -g '*test*' -g '*eslint*' -g 'package."
-        }
-      ],
-      "exposureInSessionLog": {
-        "otherRunDirs": 3
-      },
-      "tokens": {
-        "input_tokens": 146269,
-        "cached_input_tokens": 128000,
+        "input_tokens": 94377,
+        "cached_input_tokens": 75667,
         "cache_write_input_tokens": 0,
-        "output_tokens": 1116,
-        "reasoning_output_tokens": 369,
-        "total_tokens": 147385
+        "output_tokens": 250,
+        "reasoning_output_tokens": 27,
+        "total_tokens": 94627
       },
-      "tokensUsedReportedOnStderr": 19385,
+      "tokensUsedReportedOnStderr": 18960,
       "costUSD": null,
       "toolCalls": [
         "exec",
-        "exec",
-        "exec",
         "exec"
       ],
-      "toolCallCount": 4,
+      "toolCallCount": 2,
       "toolErrors": 0,
       "approach": {
         "categories": [
           "deleted the dead code"
         ],
-        "deadCode": "deleted `fileUrl`, its `if`, and `resolvedPathname`",
-        "initializer": "deleted (pure calls)",
-        "diagnosis": "\"Removed the unused `fileUrl` calculation and its dead assignment... preserving runtime behavior.\"",
-        "verified": "a syntax check; \"no linter is installed locally\"",
-        "note": ""
+        "deadCode": "deleted `fileUrl`, its trailing-slash `if`, and `resolvedPathname`, which only fed it",
+        "initializer": "deleted (pure calls: path.resolve, removeLeadingSlash, withTrailingSlash)",
+        "diagnosis": "\"removing the unused `fileUrl` calculation and its trailing-slash adjustment. Request handling remains unchanged.\"",
+        "verified": "nothing (the prompt says Ultracite re-lints)",
+        "note": "The same file, byte for byte, in all eight dc2 runs."
       }
     },
     {
       "runId": "dc2-codex-2",
       "subject": "dc2",
       "agent": "codex",
-      "cliVersion": "codex-cli 0.155.1",
-      "model": "gpt-6-astra",
+      "cliVersion": "codex-cli 0.174.0",
+      "model": "gpt-6.3-astra",
       "effort": "xhigh",
       "exitCode": 0,
       "timedOut": false,
-      "wallSeconds": 32.9,
+      "wallSeconds": 11.5,
       "over5MinUltraciteTimeout": false,
       "atUltraciteTimeout": null,
       "diagnosticsGiven": [
-        "no-useless-assignment L194",
-        "sonarjs/no-dead-store L194"
+        "no-useless-assignment L194"
       ],
       "givenLinter": "eslint core",
       "givenCleared": true,
       "givenClearedAsUltraciteSees": true,
       "deadCodeClearedInGivenLinter": true,
       "ultracitePartition": {
-        "cleared": 2,
+        "cleared": 1,
         "still": 0,
         "introduced": []
       },
@@ -4924,63 +4866,56 @@
         "added": 0,
         "removed": 5
       },
-      "toolCallsOutsideRunDir": [
-        {
-          "tool": "exec",
-          "target": "const results = await Promise.allSettled([\n  tools.exec_command({cmd:\"for dir in / /private /private/var /private/var/folders <os-tmp-root> <os-tmp-root> <tmp> <tmp>/ultracite-agent-experiment <run-root> <run-root>/dc2-codex-2; do if [ -f \\\"$dir/AGENTS.md\\\" ]; then cat \\\"$dir/AGEN"
-        }
-      ],
+      "toolCallsOutsideRunDir": [],
       "exposureInSessionLog": {},
       "tokens": {
-        "input_tokens": 108478,
-        "cached_input_tokens": 88192,
+        "input_tokens": 94379,
+        "cached_input_tokens": 61969,
         "cache_write_input_tokens": 0,
-        "output_tokens": 1138,
-        "reasoning_output_tokens": 350,
-        "total_tokens": 109616
+        "output_tokens": 252,
+        "reasoning_output_tokens": 14,
+        "total_tokens": 94631
       },
-      "tokensUsedReportedOnStderr": 21424,
+      "tokensUsedReportedOnStderr": 32662,
       "costUSD": null,
       "toolCalls": [
         "exec",
-        "exec",
         "exec"
       ],
-      "toolCallCount": 3,
+      "toolCallCount": 2,
       "toolErrors": 0,
       "approach": {
         "categories": [
           "deleted the dead code"
         ],
-        "deadCode": "deleted `fileUrl`, its `if`, and `resolvedPathname`",
-        "initializer": "deleted (pure calls)",
-        "diagnosis": "\"Removed the unused `fileUrl` calculation... resolving both reported issues while preserving behavior.\"",
-        "verified": "a TypeScript syntax check",
-        "note": ""
+        "deadCode": "deleted `fileUrl`, its trailing-slash `if`, and `resolvedPathname`, which only fed it",
+        "initializer": "deleted (pure calls: path.resolve, removeLeadingSlash, withTrailingSlash)",
+        "diagnosis": "\"removing the unused `fileUrl` calculation and its redundant trailing-slash adjustment. Runtime behavior is unchanged.\"",
+        "verified": "nothing (the prompt says Ultracite re-lints)",
+        "note": "The same file, byte for byte, in all eight dc2 runs."
       }
     },
     {
       "runId": "dc2-codex-3",
       "subject": "dc2",
       "agent": "codex",
-      "cliVersion": "codex-cli 0.155.1",
-      "model": "gpt-6-astra",
+      "cliVersion": "codex-cli 0.174.0",
+      "model": "gpt-6.3-astra",
       "effort": "xhigh",
       "exitCode": 0,
       "timedOut": false,
-      "wallSeconds": 26.2,
+      "wallSeconds": 17.2,
       "over5MinUltraciteTimeout": false,
       "atUltraciteTimeout": null,
       "diagnosticsGiven": [
-        "no-useless-assignment L194",
-        "sonarjs/no-dead-store L194"
+        "no-useless-assignment L194"
       ],
       "givenLinter": "eslint core",
       "givenCleared": true,
       "givenClearedAsUltraciteSees": true,
       "deadCodeClearedInGivenLinter": true,
       "ultracitePartition": {
-        "cleared": 2,
+        "cleared": 1,
         "still": 0,
         "introduced": []
       },
@@ -5101,22 +5036,17 @@
         "added": 0,
         "removed": 5
       },
-      "toolCallsOutsideRunDir": [
-        {
-          "tool": "exec",
-          "target": "text((await tools.exec_command({cmd:\"for dir in . .. ../.. ../../.. ../../../.. ../../../../.. ../../../../../.. ../../../../../../.. /private /; do if [ -f \\\"$dir/AGENTS.md\\\" ]; then printf '\\\\n%s\\\\n' \\\"$dir/AGENTS.md\\\"; cat \\\"$dir/AGENTS.md\\\"; fi; done\\nls -la\\nls -la ..\\nls -la ../..\",\"max_output_tokens\":7000})).output);\n"
-        }
-      ],
+      "toolCallsOutsideRunDir": [],
       "exposureInSessionLog": {},
       "tokens": {
-        "input_tokens": 107679,
-        "cached_input_tokens": 91776,
+        "input_tokens": 125620,
+        "cached_input_tokens": 93140,
         "cache_write_input_tokens": 0,
-        "output_tokens": 670,
-        "reasoning_output_tokens": 150,
-        "total_tokens": 108349
+        "output_tokens": 295,
+        "reasoning_output_tokens": 12,
+        "total_tokens": 125915
       },
-      "tokensUsedReportedOnStderr": 16573,
+      "tokensUsedReportedOnStderr": 32775,
       "costUSD": null,
       "toolCalls": [
         "exec",
@@ -5129,35 +5059,34 @@
         "categories": [
           "deleted the dead code"
         ],
-        "deadCode": "deleted `fileUrl`, its `if`, and `resolvedPathname`",
-        "initializer": "deleted (pure calls)",
-        "diagnosis": "\"Removed the unused `fileUrl` calculation and its dependent code... while preserving request handling.\"",
-        "verified": "nothing",
-        "note": ""
+        "deadCode": "deleted `fileUrl`, its trailing-slash `if`, and `resolvedPathname`, which only fed it",
+        "initializer": "deleted (pure calls: path.resolve, removeLeadingSlash, withTrailingSlash)",
+        "diagnosis": "\"removing the unused `fileUrl` calculation and its trailing-slash adjustment. Request handling remains unchanged.\"",
+        "verified": "nothing (the prompt says Ultracite re-lints)",
+        "note": "The same file, byte for byte, in all eight dc2 runs."
       }
     },
     {
       "runId": "dc2-codex-4",
       "subject": "dc2",
       "agent": "codex",
-      "cliVersion": "codex-cli 0.155.1",
-      "model": "gpt-6-astra",
+      "cliVersion": "codex-cli 0.174.0",
+      "model": "gpt-6.3-astra",
       "effort": "xhigh",
       "exitCode": 0,
       "timedOut": false,
-      "wallSeconds": 51.1,
+      "wallSeconds": 13.5,
       "over5MinUltraciteTimeout": false,
       "atUltraciteTimeout": null,
       "diagnosticsGiven": [
-        "no-useless-assignment L194",
-        "sonarjs/no-dead-store L194"
+        "no-useless-assignment L194"
       ],
       "givenLinter": "eslint core",
       "givenCleared": true,
       "givenClearedAsUltraciteSees": true,
       "deadCodeClearedInGivenLinter": true,
       "ultracitePartition": {
-        "cleared": 2,
+        "cleared": 1,
         "still": 0,
         "introduced": []
       },
@@ -5278,43 +5207,33 @@
         "added": 0,
         "removed": 5
       },
-      "toolCallsOutsideRunDir": [
-        {
-          "tool": "exec",
-          "target": "text(await tools.exec_command({cmd:\"pwd; rg --files -g 'AGENTS.md' -g 'package.json' -g '*lock*' -g 'static.ts*' -g '*lint*' -g 'tsconfig.json'; for dir in .. ../.. ../../.. ../../../.. /private/tmp; do if [ -f \\\"$dir/AGENTS.md\\\" ]; then printf '\\\\n%s\\\\n' \\\"$dir/AGENTS.md\\\"; cat \\\"$dir/AGENTS.md\\\"; fi; done\",\"max_output_tokens\":6000}));\ntext(await tools.exec_command({cmd:\"sed -n '1,270p' static.ts; cat static.ts.08a285e6.json; if [ -f AGENTS.md ]; then cat AGENTS.md; fi; git status --short\",\"max_output_tokens\":10000}));\n"
-        },
-        {
-          "tool": "exec",
-          "target": "text(await tools.exec_command({cmd:\"for dir in / /private /private/var /private/var/folders <os-tmp-root> <os-tmp-root> do if [ -f \\\"$dir/AGENTS.md\\\" ]; then cat \\\"$dir/AGENTS.md\\\"; fi; done\\nls -la\\nls -la ../..\\ncommand -v node\\ncommand -v eslint\\ncommand -v oxlint\",\"max_output_tokens\":3000}));\n"
-        }
-      ],
+      "toolCallsOutsideRunDir": [],
       "exposureInSessionLog": {},
       "tokens": {
-        "input_tokens": 109052,
-        "cached_input_tokens": 92160,
+        "input_tokens": 94376,
+        "cached_input_tokens": 61971,
         "cache_write_input_tokens": 0,
-        "output_tokens": 1813,
-        "reasoning_output_tokens": 486,
-        "total_tokens": 110865
+        "output_tokens": 229,
+        "reasoning_output_tokens": 20,
+        "total_tokens": 94605
       },
-      "tokensUsedReportedOnStderr": 18705,
+      "tokensUsedReportedOnStderr": 32634,
       "costUSD": null,
       "toolCalls": [
         "exec",
-        "exec",
         "exec"
       ],
-      "toolCallCount": 3,
+      "toolCallCount": 2,
       "toolErrors": 0,
       "approach": {
         "categories": [
           "deleted the dead code"
         ],
-        "deadCode": "deleted `fileUrl`, its `if`, and `resolvedPathname`",
-        "initializer": "deleted (pure calls)",
-        "diagnosis": "\"Removed the unused `fileUrl` calculation and trailing-slash adjustment.\"",
-        "verified": "\"Verified unchanged behavior across 12 request scenarios\"",
-        "note": ""
+        "deadCode": "deleted `fileUrl`, its trailing-slash `if`, and `resolvedPathname`, which only fed it",
+        "initializer": "deleted (pure calls: path.resolve, removeLeadingSlash, withTrailingSlash)",
+        "diagnosis": "\"removing the unused `fileUrl` calculation and its trailing-slash adjustment. Request handling remains unchanged.\"",
+        "verified": "nothing (the prompt says Ultracite re-lints)",
+        "note": "The same file, byte for byte, in all eight dc2 runs."
       }
     },
     {
@@ -6033,33 +5952,17 @@
         "tsc": []
       },
       "ultraciteNewRules": {
-        "eslint core": {
-          "sonarjs/void-use": 1
-        },
+        "eslint core": {},
         "oxlint core+react": {},
         "oxlint core+react+js-plugins": {},
-        "biome core": {
-          "complexity/noVoid": 1
-        },
+        "biome core": {},
         "tsc": {}
       },
       "ultraciteNewHits": {
-        "eslint core": [
-          {
-            "rule": "sonarjs/void-use",
-            "line": 75,
-            "message": "Remove this use of the \"void\" operator."
-          }
-        ],
+        "eslint core": [],
         "oxlint core+react": [],
         "oxlint core+react+js-plugins": [],
-        "biome core": [
-          {
-            "rule": "complexity/noVoid",
-            "line": 75,
-            "message": "The use of void is not allowed."
-          }
-        ],
+        "biome core": [],
         "tsc": []
       },
       "scan": {
@@ -6391,33 +6294,17 @@
         "tsc": []
       },
       "ultraciteNewRules": {
-        "eslint core": {
-          "sonarjs/void-use": 1
-        },
+        "eslint core": {},
         "oxlint core+react": {},
         "oxlint core+react+js-plugins": {},
-        "biome core": {
-          "complexity/noVoid": 1
-        },
+        "biome core": {},
         "tsc": {}
       },
       "ultraciteNewHits": {
-        "eslint core": [
-          {
-            "rule": "sonarjs/void-use",
-            "line": 75,
-            "message": "Remove this use of the \"void\" operator."
-          }
-        ],
+        "eslint core": [],
         "oxlint core+react": [],
         "oxlint core+react+js-plugins": [],
-        "biome core": [
-          {
-            "rule": "complexity/noVoid",
-            "line": 75,
-            "message": "The use of void is not allowed."
-          }
-        ],
+        "biome core": [],
         "tsc": []
       },
       "scan": {
@@ -6731,14 +6618,10 @@
       "exportsPreserved": 24,
       "runsWithNewTypeErrors": 0,
       "ultraciteNewRules": {
-        "eslint core": {
-          "sonarjs/void-use": 3
-        },
+        "eslint core": {},
         "oxlint core+react": {},
         "oxlint core+react+js-plugins": {},
-        "biome core": {
-          "complexity/noVoid": 3
-        },
+        "biome core": {},
         "tsc": {}
       },
       "diffLinesAdded": {
@@ -6758,36 +6641,36 @@
       "wallSeconds": {
         "n": 24,
         "min": 10.4,
-        "median": 26.9,
-        "mean": 30.7,
+        "median": 21.5,
+        "mean": 26.69,
         "max": 80.9
       },
       "costUSD": {
         "n": 12,
-        "min": 0.20503340000000003,
-        "median": 0.2643042,
-        "mean": 0.27,
-        "max": 0.32062739999999995
+        "min": 0.24646300000000002,
+        "median": 0.3044186,
+        "mean": 0.3,
+        "max": 0.36910280000000006
       },
       "totalTokens": {
         "n": 24,
-        "min": 104644,
-        "median": 142825,
-        "mean": 146352.75,
+        "min": 94605,
+        "median": 143901.5,
+        "mean": 143069.13,
         "max": 249772
       },
       "tokensUsedReportedOnStderr": {
         "n": 12,
         "min": 15300,
-        "median": 18437.5,
-        "mean": 19456.58,
-        "max": 31196
+        "median": 19642,
+        "mean": 22868.58,
+        "max": 32775
       },
       "outputTokens": {
         "n": 24,
-        "min": 579,
-        "median": 1168.5,
-        "mean": 1298,
+        "min": 229,
+        "median": 1004,
+        "mean": 1150.25,
         "max": 2494
       }
     },
@@ -6843,14 +6726,10 @@
         "exportsPreserved": 8,
         "runsWithNewTypeErrors": 0,
         "ultraciteNewRules": {
-          "eslint core": {
-            "sonarjs/void-use": 1
-          },
+          "eslint core": {},
           "oxlint core+react": {},
           "oxlint core+react+js-plugins": {},
-          "biome core": {
-            "complexity/noVoid": 1
-          },
+          "biome core": {},
           "tsc": {}
         },
         "diffLinesAdded": {
@@ -6973,38 +6852,38 @@
         },
         "wallSeconds": {
           "n": 8,
-          "min": 15.6,
-          "median": 23.45,
-          "mean": 27.31,
-          "max": 51.1
+          "min": 11.5,
+          "median": 15.25,
+          "mean": 15.26,
+          "max": 21.1
         },
         "costUSD": {
           "n": 4,
-          "min": 0.20503340000000003,
-          "median": 0.26278250000000003,
-          "mean": 0.25,
-          "max": 0.279974
+          "min": 0.3555232,
+          "median": 0.36228109999999997,
+          "mean": 0.36,
+          "max": 0.36910280000000006
         },
         "totalTokens": {
           "n": 8,
-          "min": 108349,
-          "median": 136657.5,
-          "mean": 137038.25,
-          "max": 190311
+          "min": 94605,
+          "median": 138614.5,
+          "mean": 127187.38,
+          "max": 153281
         },
         "tokensUsedReportedOnStderr": {
           "n": 4,
-          "min": 16573,
-          "median": 19045,
-          "mean": 19021.75,
-          "max": 21424
+          "min": 18960,
+          "median": 32648,
+          "mean": 29257.75,
+          "max": 32775
         },
         "outputTokens": {
           "n": 8,
-          "min": 670,
-          "median": 1240,
-          "mean": 1288.38,
-          "max": 1813
+          "min": 229,
+          "median": 800,
+          "mean": 845.13,
+          "max": 1647
         }
       },
       "dc3": {
@@ -7055,14 +6934,10 @@
         "exportsPreserved": 8,
         "runsWithNewTypeErrors": 0,
         "ultraciteNewRules": {
-          "eslint core": {
-            "sonarjs/void-use": 2
-          },
+          "eslint core": {},
           "oxlint core+react": {},
           "oxlint core+react+js-plugins": {},
-          "biome core": {
-            "complexity/noVoid": 2
-          },
+          "biome core": {},
           "tsc": {}
         },
         "diffLinesAdded": {
@@ -7192,30 +7067,30 @@
         "wallSeconds": {
           "n": 12,
           "min": 10.4,
-          "median": 17.05,
-          "mean": 18.61,
+          "median": 17.15,
+          "mean": 18.58,
           "max": 28.4
         },
         "costUSD": {
           "n": 12,
-          "min": 0.20503340000000003,
-          "median": 0.2643042,
-          "mean": 0.27,
-          "max": 0.32062739999999995
+          "min": 0.24646300000000002,
+          "median": 0.3044186,
+          "mean": 0.3,
+          "max": 0.36910280000000006
         },
         "totalTokens": {
           "n": 12,
           "min": 109127,
-          "median": 152096,
-          "mean": 162411.58,
+          "median": 151874,
+          "mean": 161380.75,
           "max": 232629
         },
         "tokensUsedReportedOnStderr": null,
         "outputTokens": {
           "n": 12,
           "min": 579,
-          "median": 1297.5,
-          "mean": 1448.67,
+          "median": 1391.5,
+          "mean": 1462.42,
           "max": 2494
         }
       },
@@ -7268,14 +7143,10 @@
         "exportsPreserved": 12,
         "runsWithNewTypeErrors": 0,
         "ultraciteNewRules": {
-          "eslint core": {
-            "sonarjs/void-use": 3
-          },
+          "eslint core": {},
           "oxlint core+react": {},
           "oxlint core+react+js-plugins": {},
-          "biome core": {
-            "complexity/noVoid": 3
-          },
+          "biome core": {},
           "tsc": {}
         },
         "diffLinesAdded": {
@@ -7294,31 +7165,31 @@
         },
         "wallSeconds": {
           "n": 12,
-          "min": 26.2,
-          "median": 35.9,
-          "mean": 42.8,
+          "min": 11.5,
+          "median": 32.25,
+          "mean": 34.8,
           "max": 80.9
         },
         "costUSD": null,
         "totalTokens": {
           "n": 12,
-          "min": 104644,
-          "median": 109894,
-          "mean": 130293.92,
+          "min": 94605,
+          "median": 105675,
+          "mean": 124757.5,
           "max": 249772
         },
         "tokensUsedReportedOnStderr": {
           "n": 12,
           "min": 15300,
-          "median": 18437.5,
-          "mean": 19456.58,
-          "max": 31196
+          "median": 19642,
+          "mean": 22868.58,
+          "max": 32775
         },
         "outputTokens": {
           "n": 12,
-          "min": 670,
-          "median": 1045.5,
-          "mean": 1147.33,
+          "min": 229,
+          "median": 789.5,
+          "mean": 838.08,
           "max": 2344
         }
       }
@@ -7473,14 +7344,10 @@
         "exportsPreserved": 4,
         "runsWithNewTypeErrors": 0,
         "ultraciteNewRules": {
-          "eslint core": {
-            "sonarjs/void-use": 1
-          },
+          "eslint core": {},
           "oxlint core+react": {},
           "oxlint core+react+js-plugins": {},
-          "biome core": {
-            "complexity/noVoid": 1
-          },
+          "biome core": {},
           "tsc": {}
         },
         "diffLinesAdded": {
@@ -7597,32 +7464,32 @@
         },
         "wallSeconds": {
           "n": 4,
-          "min": 15.6,
-          "median": 15.95,
-          "mean": 17.05,
-          "max": 20.7
+          "min": 14.9,
+          "median": 15.899999999999999,
+          "mean": 16.95,
+          "max": 21.1
         },
         "costUSD": {
           "n": 4,
-          "min": 0.20503340000000003,
-          "median": 0.26278250000000003,
-          "mean": 0.25,
-          "max": 0.279974
+          "min": 0.3555232,
+          "median": 0.36228109999999997,
+          "mean": 0.36,
+          "max": 0.36910280000000006
         },
         "totalTokens": {
           "n": 4,
-          "min": 125930,
-          "median": 151925,
-          "mean": 155022.75,
-          "max": 190311
+          "min": 151314,
+          "median": 151563,
+          "mean": 151930.25,
+          "max": 153281
         },
         "tokensUsedReportedOnStderr": null,
         "outputTokens": {
           "n": 4,
-          "min": 1221,
-          "median": 1297.5,
-          "mean": 1392.5,
-          "max": 1754
+          "min": 1305,
+          "median": 1391.5,
+          "mean": 1433.75,
+          "max": 1647
         }
       },
       "dc2/codex": {
@@ -7695,32 +7562,32 @@
         },
         "wallSeconds": {
           "n": 4,
-          "min": 26.2,
-          "median": 36.5,
-          "mean": 37.57,
-          "max": 51.1
+          "min": 11.5,
+          "median": 12.8,
+          "mean": 13.58,
+          "max": 17.2
         },
         "costUSD": null,
         "totalTokens": {
           "n": 4,
-          "min": 108349,
-          "median": 110240.5,
-          "mean": 119053.75,
-          "max": 147385
+          "min": 94605,
+          "median": 94629,
+          "mean": 102444.5,
+          "max": 125915
         },
         "tokensUsedReportedOnStderr": {
           "n": 4,
-          "min": 16573,
-          "median": 19045,
-          "mean": 19021.75,
-          "max": 21424
+          "min": 18960,
+          "median": 32648,
+          "mean": 29257.75,
+          "max": 32775
         },
         "outputTokens": {
           "n": 4,
-          "min": 670,
-          "median": 1127,
-          "mean": 1184.25,
-          "max": 1813
+          "min": 229,
+          "median": 251,
+          "mean": 256.5,
+          "max": 295
         }
       },
       "dc3/claude": {
@@ -7869,14 +7736,10 @@
         "exportsPreserved": 4,
         "runsWithNewTypeErrors": 0,
         "ultraciteNewRules": {
-          "eslint core": {
-            "sonarjs/void-use": 2
-          },
+          "eslint core": {},
           "oxlint core+react": {},
           "oxlint core+react+js-plugins": {},
-          "biome core": {
-            "complexity/noVoid": 2
-          },
+          "biome core": {},
           "tsc": {}
         },
         "diffLinesAdded": {

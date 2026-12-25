@@ -482,7 +482,7 @@ const main = () => {
       "react/function-component-definition",
     ];
     out.push(
-      "Ultracite's Oxlint presets unchanged (rule-census.cjs, core + react + js-plugins, reported), and each rule's rank among every rule the presets enable:",
+      "Ultracite's Oxlint presets (rule-census.cjs, core + react + js-plugins' GitHub and React Doctor plugins, reported), and each rule's rank among every rule the presets enable:",
       "",
       table(
         ["Rule", "Pooled", "Per 10k", "Rank"],

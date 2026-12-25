@@ -49,18 +49,6 @@ const FOCUS = [
   "unicorn/prefer-regexp-test",
   "unicorn/prefer-string-replace-all",
   "unicorn/prefer-string-starts-ends-with",
-  "sonarjs/slow-regex",
-  "sonarjs/super-linear-regex",
-  "sonarjs/regex-complexity",
-  "sonarjs/concise-regex",
-  "sonarjs/unicode-aware-regex",
-  "sonarjs/stateful-regex",
-  "sonarjs/single-char-in-character-classes",
-  "sonarjs/single-character-alternation",
-  "sonarjs/duplicates-in-character-class",
-  "sonarjs/anchor-precedence",
-  "sonarjs/empty-string-repetition",
-  "sonarjs/no-empty-after-reluctant",
   "react-doctor/js-hoist-regexp",
   "react-doctor/no-unescaped-dynamic-string-in-regexp",
 ].join(",");
@@ -74,6 +62,7 @@ if (!flag("skip-fixes")) {
   run("regex-fixes.cjs", ["--eslint-off", "promise/no-multiple-resolved"]);
 }
 run("regex-redos.cjs", flag("skip-bench") ? ["--skip-bench"] : []);
+run("regex-redos.cjs", ["--sample"]);
 run("regex-calibration.cjs");
 run("regex-markers.cjs");
 if (!flag("skip-history")) {

@@ -1,7 +1,7 @@
 // Side check: does oxlint's `complexity` rule (Ultracite's oxlint preset enables it at the default
 // max of 20) produce the same per-function cyclomatic scores as ESLint core `complexity` (classic)?
 // Runs oxlint with ONLY ../oxlint-config/.oxlintrc.json (complexity max 0) over the config-free
-// mirror ../biome-input/<name>/ created by biome-crosscheck.cjs, and joins on function start/end line.
+// mirror ../biome-input/<name>/ created by analyze.cjs, and joins on function start/end line.
 // Usage: node oxlint-parity.cjs <name>    -> out/<name>.oxlint-parity.json
 //
 // The mirror is gitignored, and oxlint skips gitignored directories even with --no-ignore, so

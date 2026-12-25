@@ -6,9 +6,8 @@
  * Permalink: https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/app/common.ts#L12-L45
  * Function:  toRoutingStrategy (declaration, 34 lines)
  * Scores (measured in place, at the commit above):
- *   sonarjs/cognitive-complexity (eslint-plugin-sonarjs 4.2.2): 24
- *   ESLint core complexity, variant "classic" (eslint 10.12.0): 10
- *   Biome complexity/noExcessiveCognitiveComplexity (@biomejs/biome 2.5.15): 20
+ *   Biome complexity/noExcessiveCognitiveComplexity (@biomejs/biome 2.6.11): 20
+ *   ESLint core complexity, variant "classic" (eslint 10.17.0): 10
  * The function body (lines 12-45) is copied verbatim.
  * Lines 4-11 of the same file are included above the function because it uses them.
  * Anything marked as a stub or wrapper is not part of the original source.

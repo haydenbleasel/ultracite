@@ -16,7 +16,7 @@ Machine-readable results:
   - what each linter reports per file, with Ultracite's settings and with 18 other settings
   - every message form
   - every disagreement between implementations, with its reason (none unexplained)
-- `rule-census.json`, `rule-census.md`: the shared Oxlint census with the core, react and js-plugins presets.
+- `rule-census.json`, `rule-census.md`: the shared Oxlint census with the core and react presets and js-plugins' GitHub and React Doctor plugins.
 - `rules.json`:
   - what the presets set (Oxlint; ESLint resolved per file; Biome through `biome explain`)
   - the comments above each setting, the rule metas and the ESLint unicorn filter
@@ -194,7 +194,7 @@ By class (§4):
 - **camelCase:** always reported by unicorn and Biome, but by github only 61.9% of the time. Its pattern's unescaped `.` matches one character of any kind, so camelCase with one hump passes (`userCard`, `useAuth`, `utf8Decoder`).
 - **Route grammar:** unicorn reports 9 of 28 such files, github 11 and Biome 0.
 
-In the shared census, `unicorn/filename-case` is the fifth most frequent rule (3,101, or 27.1 per 10k lines) and github's rule the seventh (2,861), out of every rule in core + react + js-plugins.
+In the shared census, `unicorn/filename-case` is the fifth most frequent rule (3,101, or 27.1 per 10k lines) and github's rule the seventh (2,861), out of every rule in core, react and js-plugins' GitHub and React Doctor plugins.
 
 What each rule says:
 - unicorn: "Filename should be in kebab-case", plus a suggested name.

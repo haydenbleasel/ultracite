@@ -62,6 +62,234 @@
       }
     ]
   },
+  "checks": {
+    "disabled": [
+      {
+        "id": "astro:packages/astro/src/core/errors/dev/utils.ts:6766",
+        "pattern": "^[^(]+\\(([^)]+).*$",
+        "verdict": "no slow input found"
+      },
+      {
+        "id": "astro:packages/astro/src/core/errors/dev/utils.ts:6802",
+        "pattern": "^\\s+at\\s+",
+        "verdict": "no slow input found"
+      },
+      {
+        "id": "astro:packages/astro/src/core/routing/parts.ts:221",
+        "pattern": "\\[(.+?\\(.+?\\)|.+?)\\]",
+        "verdict": "cubic or worse"
+      },
+      {
+        "id": "astro:packages/astro/src/vite-plugin-astro/hmr.ts:3114",
+        "pattern": "<script(?:\\s.*?)?>.*?<\\/script>",
+        "verdict": "cubic or worse"
+      },
+      {
+        "id": "astro:packages/astro/src/vite-plugin-astro/hmr.ts:3231",
+        "pattern": "<style(?:\\s.*?)?>.*?<\\/style>",
+        "verdict": "cubic or worse"
+      }
+    ],
+    "fixes": [
+      {
+        "date": "2026-08-31",
+        "regexes": 1,
+        "repo": "zod",
+        "sha": "07c43e2a08f67082bd35c158d528d571a36094e0",
+        "superLinear": []
+      },
+      {
+        "date": "2023-10-03",
+        "regexes": 1,
+        "repo": "zod",
+        "sha": "2ba00fe2377f4d53947a84b8cdb314a63bbd6dd4",
+        "superLinear": [
+          {
+            "pattern": "^([A-Z0-9_+-]+\\.?)*[A-Z0-9_+-]@([A-Z0-9][A-Z0-9\\-]*\\.)+[A-Z]{2,}$",
+            "verdict": "exponential"
+          }
+        ]
+      },
+      {
+        "date": "2026-08-03",
+        "regexes": 1,
+        "repo": "hono",
+        "sha": "93fc250d8b4df58ea542cb945171de8013d5e6d5",
+        "superLinear": [
+          {
+            "pattern": "\\s*,\\s*",
+            "verdict": "quadratic"
+          }
+        ]
+      },
+      {
+        "date": "2026-03-06",
+        "regexes": 1,
+        "repo": "hono",
+        "sha": "50869562980628b2984f73e064bb80691e5286bc",
+        "superLinear": [
+          {
+            "pattern": ";(?=(?:(?:[^\"]*\"){2})*[^\"]*$)",
+            "verdict": "quadratic"
+          }
+        ]
+      },
+      {
+        "date": "2026-07-03",
+        "regexes": 1,
+        "repo": "vite",
+        "sha": "b5868c01a124d345664450aaebd677bfba964c05",
+        "superLinear": [
+          {
+            "pattern": "^(?:import\\s*(?:\"[^\"\\n]*[^\\\\\\n]\"|'[^'\\n]*[^\\\\\\n]');*|\\/\\*[\\s\\S]*?\\*\\/|\\/\\/.*[$\\n])*$",
+            "verdict": "exponential"
+          }
+        ]
+      },
+      {
+        "date": "2026-03-16",
+        "regexes": 4,
+        "repo": "vite",
+        "sha": "dbe41bddb9db3563c21ae9ce0ebc310e8b8878c9",
+        "superLinear": [
+          {
+            "pattern": "new\\s+URL.+import\\.meta\\.url",
+            "verdict": "quadratic"
+          }
+        ]
+      },
+      {
+        "date": "2023-08-25",
+        "regexes": 2,
+        "repo": "vite",
+        "sha": "91a18c2f7da796ff8217417a4bf189ddda719895",
+        "superLinear": [
+          {
+            "pattern": "^(.*?)(\\(function\\([^)]*\\)\\s*\\{.+?amd.+?function\\([^)]*\\)\\s*\\{\\s*\"use strict\";)",
+            "verdict": "quadratic"
+          }
+        ]
+      },
+      {
+        "date": "2022-11-14",
+        "regexes": 55,
+        "repo": "vite",
+        "sha": "fc007dfba2e0392bd29f7e6e2663ca910ed18a6b",
+        "superLinear": [
+          {
+            "pattern": "(?<!\\/\\/.*)(?<=^|;|\\*\\/)\\s*import(?!\\s+type)(?:[\\w*{}\\n\\r\\t, ]+from\\s*)?\\s*(\"[^\"]+\"|'[^']+')\\s*(?=$|;|\\/\\/|\\/\\*)",
+            "verdict": "quadratic"
+          },
+          {
+            "pattern": "(<script\\b[^>]*type\\s*=\\s*(?:\"module\"|'module')[^>]*>)(.*?)<\\/script>",
+            "verdict": "quadratic"
+          },
+          {
+            "pattern": "(<script\\b(?:\\s[^>]*>|>))(.*?)<\\/script>",
+            "verdict": "quadratic"
+          },
+          {
+            "pattern": "(?<=^|[^\\w\\-\\u0080-\\uffff])url\\(\\s*('[^']+'|\"[^\"]+\"|[^'\")]+)\\s*\\)",
+            "verdict": "cubic or worse"
+          },
+          {
+            "pattern": "(?<=^|[^\\w\\-\\u0080-\\uffff])data-uri\\(\\s*('[^']+'|\"[^\"]+\"|[^'\")]+)\\s*\\)",
+            "verdict": "cubic or worse"
+          },
+          {
+            "pattern": "@import\\s*(?:url\\([^\\)]*\\)|\"([^\"]|(?<=\\\\)\")*\"|'([^']|(?<=\\\\)')*'|[^;]*).*?;",
+            "verdict": "cubic or worse"
+          },
+          {
+            "pattern": "@charset\\s*(?:\"([^\"]|(?<=\\\\)\")*\"|'([^']|(?<=\\\\)')*'|[^;]*).*?;",
+            "verdict": "cubic or worse"
+          },
+          {
+            "pattern": "^(.*)((?:const|var) [^\\s]+=function\\([^)]*?\\){\"use strict\";)",
+            "verdict": "quadratic"
+          },
+          {
+            "pattern": "^(.*)(\\(function\\([^)]*?\\){.+amd.+function\\([^)]*?\\){\"use strict\";)",
+            "verdict": "cubic or worse"
+          },
+          {
+            "pattern": "[ \\t]*<script[^>]*type\\s*=\\s*[\"']?importmap[\"']?[^>]*>.*?<\\/script>",
+            "verdict": "quadratic"
+          },
+          {
+            "pattern": "[ \\t]*<script[^>]*type\\s*=\\s*[\"']?module[\"']?[^>]*>",
+            "verdict": "quadratic"
+          },
+          {
+            "pattern": "}[^]*,",
+            "verdict": "quadratic"
+          },
+          {
+            "pattern": "^ {4}at (?:(.+?)\\s+\\()?(?:(.+?):(\\d+)(?::(\\d+))?)\\)?",
+            "verdict": "quadratic"
+          },
+          {
+            "pattern": "(?:url|image|gradient|cross-fade)\\([^\\)]*\\)|\"([^\"]|(?<=\\\\)\")*\"|'([^']|(?<=\\\\)')*'",
+            "verdict": "quadratic"
+          },
+          {
+            "pattern": "\\/\\*[^*]*\\*+(?:[^/*][^*]*\\*+)*\\/",
+            "verdict": "quadratic"
+          }
+        ]
+      },
+      {
+        "date": "2022-11-03",
+        "regexes": 1,
+        "repo": "vite",
+        "sha": "51ed05915ae1fcebacd5bcebca76559a2b8e4473",
+        "superLinear": [
+          {
+            "pattern": "\\/\\*(.|[\\r\\n])*?\\*\\/",
+            "verdict": "quadratic"
+          }
+        ]
+      },
+      {
+        "date": "2022-05-11",
+        "regexes": 2,
+        "repo": "vite",
+        "sha": "b993c5f940b0cb69f34bff4c4b4cd6e546575ee0",
+        "superLinear": [
+          {
+            "pattern": "(.*)(var [^\\s]+=function\\(.*\\){\"use strict\";)(.*)",
+            "verdict": "cubic or worse"
+          },
+          {
+            "pattern": "(.*)(\\(function\\(.*\\){.+amd.+function\\(.*\\){\"use strict\";)(.*)",
+            "verdict": "cubic or worse"
+          }
+        ]
+      }
+    ],
+    "hsl": {
+      "input": "the part in parentheses of \"hsl(1\" + n spaces + \")\"",
+      "permalink": "https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/languages/defaultDocumentColorsComputer.ts#L126",
+      "series": [
+        {
+          "ms": 40.1,
+          "n": 5000
+        },
+        {
+          "ms": 160.4,
+          "n": 10000
+        },
+        {
+          "ms": 637.8,
+          "n": 20000
+        },
+        {
+          "ms": 2576.6,
+          "n": 40000
+        }
+      ]
+    }
+  },
   "generated": "2026-11-29T19:38:12.903Z",
   "hoisting": {
     "byRule": {
@@ -79,39 +307,4901 @@
     "statefulIfHoisted": [],
     "withGY": 0
   },
-  "reports": {
-    "agreement": {
-      "eslint sonarjs/super-linear-regex | oxlint sonarjs/super-linear-regex": 163
+  "pump": {
+    "controls": [
+      {
+        "flags": "",
+        "pattern": "^(a+)+$",
+        "verdict": "exponential"
+      },
+      {
+        "flags": "",
+        "pattern": "^(?:\\w|\\d)+-$",
+        "verdict": "exponential"
+      },
+      {
+        "flags": "",
+        "pattern": "\\s+$",
+        "verdict": "quadratic"
+      },
+      {
+        "flags": "",
+        "pattern": "\\s*,\\s*",
+        "verdict": "quadratic"
+      },
+      {
+        "flags": "g",
+        "pattern": "(\\d+)-(\\d+)",
+        "verdict": "quadratic"
+      },
+      {
+        "flags": "",
+        "pattern": "<!--[\\s\\S]*?-->",
+        "verdict": "quadratic"
+      },
+      {
+        "flags": "",
+        "pattern": "^\\S*\\w*\\d*x$",
+        "verdict": "cubic or worse"
+      },
+      {
+        "flags": "",
+        "pattern": ";(?=(?:(?:[^\"]*\"){2})*[^\"]*$)",
+        "verdict": "quadratic"
+      },
+      {
+        "flags": "",
+        "pattern": "^(?:a+;|\"[^\"]*\"|\\/\\*[^]*?\\*\\/|\\s)*$",
+        "verdict": "exponential"
+      },
+      {
+        "flags": "",
+        "pattern": "(.*)(.*)(.*)(.*)(.*)x",
+        "verdict": "cubic or worse"
+      },
+      {
+        "flags": "",
+        "pattern": "^\\d+$",
+        "verdict": "no slow input found"
+      },
+      {
+        "flags": "",
+        "pattern": "^[^:]+:\\s*\\w+$",
+        "verdict": "no slow input found"
+      },
+      {
+        "flags": "",
+        "pattern": "\"[^\"\\n]\"",
+        "verdict": "no unbounded quantifier"
+      },
+      {
+        "flags": "gi",
+        "pattern": "[a-z]+",
+        "verdict": "no slow input found"
+      }
+    ],
+    "cpu": "Apple M1 Pro",
+    "generated": "2026-12-25T05:17:13.543Z",
+    "node": "v24.14.1",
+    "source": {
+      "byRepo": {
+        "next.js": 76,
+        "supabase": 46,
+        "vite": 29,
+        "astro": 29,
+        "excalidraw": 17,
+        "hono": 7,
+        "vscode": 6,
+        "trpc": 2,
+        "zod": 1,
+        "react-aria": 1
+      },
+      "regexes": 2338,
+      "resolved": 2148,
+      "superLinear": 214,
+      "verdicts": {
+        "no slow input found": 610,
+        "quadratic": 192,
+        "cubic or worse": 22
+      },
+      "withUnboundedQuantifier": 824
     },
-    "byRepo": {
-      "next.js": 34,
-      "supabase": 34,
-      "vite": 24,
-      "astro": 18,
-      "excalidraw": 16,
-      "hono": 6,
-      "vscode": 6,
-      "trpc": 2,
-      "zod": 1,
-      "react-aria": 1
+    "tests": {
+      "byRepo": {
+        "astro": 38,
+        "hono": 9,
+        "radix": 5,
+        "supabase": 5,
+        "next.js": 4,
+        "zod": 3,
+        "vite": 3,
+        "trpc": 2,
+        "excalidraw": 1
+      },
+      "regexes": 1541,
+      "resolved": 1492,
+      "superLinear": 70,
+      "verdicts": {
+        "no slow input found": 272,
+        "quadratic": 66,
+        "cubic or worse": 4
+      },
+      "withUnboundedQuantifier": 342
     },
-    "exponential": 0,
-    "regexes": 163,
-    "source": 142,
-    "tests": 21,
-    "types": {
-      "Move": 114,
-      "Trade": 88
+    "ultracite": {
+      "byRepo": {
+        "ultracite": 15
+      },
+      "regexes": 115,
+      "resolved": 110,
+      "superLinear": 15,
+      "verdicts": {
+        "no slow input found": 44,
+        "quadratic": 14,
+        "cubic or worse": 1
+      },
+      "withUnboundedQuantifier": 59
     },
-    "verdicts": {
-      "confirmed super-linear": 103,
-      "no slow input found": 37,
-      "timeout (super-linear or worse)": 2
-    },
-    "verdictsTests": {
-      "confirmed super-linear": 21
-    }
+    "v8": "13.6.233.17-node.44"
   },
+  "superLinear": [
+    {
+      "best": {
+        "prefix": "Fo.Ap://",
+        "pump": ".J",
+        "suffix": "\n"
+      },
+      "exponent": 3.88,
+      "flags": "i",
+      "id": "supabase:apps/studio/components/interfaces/Auth/Auth.constants.ts:690",
+      "maxMs": 1904.461,
+      "n": 500,
+      "pattern": "^[a-z0-9-]+([.][a-z0-9]+)*:\\/(\\/[-a-z0-9._~!$&'()*+,;=:@%]+)+(?:\\.[a-z]+)*(?::\\d+)?(?![^<]*(?:<\\/\\w+>|\\/?>))(.*)?\\/?(.)*?$",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Auth/Auth.constants.ts#L15",
+      "uses": [
+        {
+          "fn": "urlRegex",
+          "kind": ".source",
+          "subject": null
+        }
+      ],
+      "verdict": "cubic or worse"
+    },
+    {
+      "best": {
+        "prefix": "Type '{ __tag__: :; __param_position__: \"QW\"; __param_type__",
+        "pump": "Type '{ __tag__: [8; __param_position__: \"\"; __param_type__: ",
+        "suffix": "😀"
+      },
+      "exponent": 3.84,
+      "flags": "",
+      "id": "next.js:packages/next/src/lib/typescript/diagnosticFormatter.ts:8686",
+      "maxMs": 2643.677,
+      "n": 8000,
+      "pattern": "Type '{ __tag__: (.+); __param_position__: \"(.*)\"; __param_type__: (.+); }' does not satisfy",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/lib/typescript/diagnosticFormatter.ts#L235",
+      "uses": [
+        {
+          "fn": "getFormattedLayoutAndPageDiagnosticMessageText",
+          "kind": "match",
+          "subject": "messageText"
+        }
+      ],
+      "verdict": "cubic or worse"
+    },
+    {
+      "best": {
+        "prefix": "'typeof import(\"-/%\")'cFImpossible<\"",
+        "pump": "'typeof import(\"-/%\")'cFImpossible<\"",
+        "suffix": "😀"
+      },
+      "exponent": 3.84,
+      "flags": "",
+      "id": "next.js:packages/next/src/lib/typescript/diagnosticFormatter.ts:9843",
+      "maxMs": 812.643,
+      "n": 4000,
+      "pattern": "'typeof import\\(\"(.+)\"\\)'.+Impossible<\"(.+)\">",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/lib/typescript/diagnosticFormatter.ts#L267",
+      "uses": [
+        {
+          "fn": "getFormattedLayoutAndPageDiagnosticMessageText",
+          "kind": "match",
+          "subject": "messageText"
+        }
+      ],
+      "verdict": "cubic or worse"
+    },
+    {
+      "best": {
+        "prefix": "Type 'OmitWithTag<!, K, \"",
+        "pump": "Type 'OmitWithTag<!, K, \"",
+        "suffix": "￿"
+      },
+      "exponent": 3.79,
+      "flags": "",
+      "id": "next.js:packages/next/src/lib/typescript/diagnosticFormatter.ts:7424",
+      "maxMs": 297.687,
+      "n": 2000,
+      "pattern": "Type 'OmitWithTag<(.+), .+, \"(.+)\">' does not satisfy the constraint",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/lib/typescript/diagnosticFormatter.ts#L193",
+      "uses": [
+        {
+          "fn": "getFormattedLayoutAndPageDiagnosticMessageText",
+          "kind": "match",
+          "subject": "messageText"
+        }
+      ],
+      "verdict": "cubic or worse"
+    },
+    {
+      "best": {
+        "prefix": "!",
+        "pump": "w[...",
+        "suffix": "!"
+      },
+      "exponent": 2.99,
+      "flags": "",
+      "id": "astro:packages/astro/src/core/routing/segment.ts:366",
+      "maxMs": 805.43,
+      "n": 2000,
+      "pattern": ".+\\[\\.\\.\\.[^\\]]+\\]",
+      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/routing/segment.ts#L11",
+      "uses": [
+        {
+          "fn": "validateSegment",
+          "kind": "test",
+          "subject": "segment"
+        }
+      ],
+      "verdict": "cubic or worse"
+    },
+    {
+      "best": {
+        "prefix": "<style\rI>",
+        "pump": "<style\rI>*",
+        "suffix": "\n"
+      },
+      "exponent": 2.99,
+      "flags": "gs",
+      "id": "astro:packages/astro/src/vite-plugin-astro/hmr.ts:3231",
+      "maxMs": 1579.022,
+      "n": 16000,
+      "pattern": "<style(?:\\s.*?)?>.*?<\\/style>",
+      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/vite-plugin-astro/hmr.ts#L75",
+      "uses": [
+        {
+          "fn": "isStyleOnlyChanged",
+          "kind": "replace",
+          "subject": "oldCode"
+        },
+        {
+          "fn": "isStyleOnlyChanged",
+          "kind": "replace",
+          "subject": "newCode"
+        }
+      ],
+      "verdict": "cubic or worse"
+    },
+    {
+      "best": {
+        "prefix": "In HTML, W' cannot be a child of <5r>.",
+        "pump": "In HTML, W' cannot be a child of <5r>.",
+        "suffix": "￿"
+      },
+      "exponent": 2.99,
+      "flags": "",
+      "id": "next.js:packages/next/src/next-devtools/shared/react-19-hydration-error.ts:316",
+      "maxMs": 1546.546,
+      "n": 16000,
+      "pattern": "^In HTML, (.+?) cannot be a child of <(.+?)>\\.(.*)\\nThis will cause a hydration error\\.(.*)",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/next-devtools/shared/react-19-hydration-error.ts#L10",
+      "uses": [],
+      "verdict": "cubic or worse"
+    },
+    {
+      "best": {
+        "prefix": " [ u] (",
+        "pump": " [] (",
+        "suffix": "😀"
+      },
+      "exponent": 2.99,
+      "flags": "",
+      "id": "next.js:packages/next/src/server/dev/hot-reloader-turbopack.ts:56871",
+      "maxMs": 1366.911,
+      "n": 4000,
+      "pattern": " \\[.*\\] \\(.*\\)$",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/server/dev/hot-reloader-turbopack.ts#L1668",
+      "uses": [
+        {
+          "fn": "onHMR",
+          "kind": "replace",
+          "subject": "dependencyChain[0]\n                  .replace(/^\\[project\\]/"
+        }
+      ],
+      "verdict": "cubic or worse"
+    },
+    {
+      "best": {
+        "prefix": "!",
+        "pump": "\f",
+        "suffix": "😀"
+      },
+      "exponent": 2.99,
+      "flags": "",
+      "id": "supabase:apps/studio/components/interfaces/ExplainVisualizer/ExplainVisualizer.parser.ts:3391",
+      "maxMs": 560.374,
+      "n": 1000,
+      "pattern": "^(.+?)\\s*(\\([^)]*cost=[^)]+\\)(?:\\s*\\([^)]+\\))*)?\\s*$",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/ExplainVisualizer/ExplainVisualizer.parser.ts#L90",
+      "uses": [
+        {
+          "fn": "parseExplainOutput",
+          "kind": "match",
+          "subject": "content"
+        }
+      ],
+      "verdict": "cubic or worse"
+    },
+    {
+      "best": {
+        "prefix": "<script\nS%>",
+        "pump": "<script\nS%>",
+        "suffix": ""
+      },
+      "exponent": 2.98,
+      "flags": "gs",
+      "id": "astro:packages/astro/src/vite-plugin-astro/hmr.ts:3114",
+      "maxMs": 1537.518,
+      "n": 16000,
+      "pattern": "<script(?:\\s.*?)?>.*?<\\/script>",
+      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/vite-plugin-astro/hmr.ts#L73",
+      "uses": [
+        {
+          "fn": "isStyleOnlyChanged",
+          "kind": "replace",
+          "subject": "oldCode"
+        },
+        {
+          "fn": "isStyleOnlyChanged",
+          "kind": "replace",
+          "subject": "newCode"
+        }
+      ],
+      "verdict": "cubic or worse"
+    },
+    {
+      "best": {
+        "prefix": "Type '{ __tag__: \";ol\"; __return_type__: ",
+        "pump": "Type '{ __tag__: \"ff\"; __return_type__: ",
+        "suffix": "￿"
+      },
+      "exponent": 2.98,
+      "flags": "",
+      "id": "next.js:packages/next/src/lib/typescript/diagnosticFormatter.ts:9285",
+      "maxMs": 1368.627,
+      "n": 16000,
+      "pattern": "Type '{ __tag__: \"(.+)\"; __return_type__: (.+); }' does not satisfy",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/lib/typescript/diagnosticFormatter.ts#L251",
+      "uses": [
+        {
+          "fn": "getFormattedLayoutAndPageDiagnosticMessageText",
+          "kind": "match",
+          "subject": "messageText"
+        }
+      ],
+      "verdict": "cubic or worse"
+    },
+    {
+      "best": {
+        "prefix": ";alter\ttable\f\t",
+        "pump": " ",
+        "suffix": ""
+      },
+      "exponent": 2.98,
+      "flags": "is",
+      "id": "supabase:apps/studio/components/interfaces/SQLEditor/SQLEditor.constants.ts:1235",
+      "maxMs": 550.794,
+      "n": 1000,
+      "pattern": "^(.*;)?\\s*(drop|delete|truncate|alter\\s+table\\s+.*\\s+drop\\s+column)\\s",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/SQLEditor/SQLEditor.constants.ts#L42",
+      "uses": [],
+      "verdict": "cubic or worse"
+    },
+    {
+      "best": {
+        "prefix": "<!-- payload-start --> ",
+        "pump": " ",
+        "suffix": "😀"
+      },
+      "exponent": 2.97,
+      "flags": "",
+      "id": "excalidraw:packages/excalidraw/scene/export.ts:16011",
+      "maxMs": 606.797,
+      "n": 1000,
+      "pattern": "<!-- payload-start -->\\s*(.+?)\\s*<!-- payload-end -->",
+      "permalink": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/excalidraw/scene/export.ts#L534",
+      "uses": [
+        {
+          "fn": "decodeSvgBase64Payload",
+          "kind": "match",
+          "subject": "svg"
+        }
+      ],
+      "verdict": "cubic or worse"
+    },
+    {
+      "best": {
+        "prefix": "Type '\"`y\"' is not assignable to type 'RouteImpl<",
+        "pump": "Type '\"`y\"' is not assignable to type 'RouteImpl<",
+        "suffix": "😀"
+      },
+      "exponent": 2.96,
+      "flags": "",
+      "id": "next.js:packages/next/src/lib/typescript/diagnosticFormatter.ts:1458",
+      "maxMs": 916.353,
+      "n": 16000,
+      "pattern": "Type '\"(.+)\"' is not assignable to type 'RouteImpl<.+> \\| UrlObject'\\. Did you mean '\"(.+)\"'?",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/lib/typescript/diagnosticFormatter.ts#L39",
+      "uses": [
+        {
+          "fn": "getFormattedLinkDiagnosticMessageText",
+          "kind": "match",
+          "subject": "message"
+        }
+      ],
+      "verdict": "cubic or worse"
+    },
+    {
+      "best": {
+        "prefix": "Type '\" \"' is not assignable to type 'RouteImpl<",
+        "pump": "Type '\"I\"' is not assignable to type 'RouteImpl<9",
+        "suffix": " "
+      },
+      "exponent": 2.96,
+      "flags": "",
+      "id": "next.js:packages/next/src/lib/typescript/diagnosticFormatter.ts:402",
+      "maxMs": 897.867,
+      "n": 16000,
+      "pattern": "Type '\"(.+)\"' is not assignable to type 'RouteImpl<.+> \\| UrlObject'\\.",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/lib/typescript/diagnosticFormatter.ts#L12",
+      "uses": [
+        {
+          "fn": "getFormattedLinkDiagnosticMessageText",
+          "kind": "match",
+          "subject": "message"
+        }
+      ],
+      "verdict": "cubic or worse"
+    },
+    {
+      "best": {
+        "prefix": "at\f\t\r",
+        "pump": " ",
+        "suffix": "😀"
+      },
+      "exponent": 2.96,
+      "flags": "",
+      "id": "next.js:packages/next/src/server/dev/browser-logs/source-map.ts:2261",
+      "maxMs": 605.429,
+      "n": 1000,
+      "pattern": "^(\\s*at\\s+.*?)\\s+\\(([^)]+)\\)$",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/server/dev/browser-logs/source-map.ts#L85",
+      "uses": [
+        {
+          "fn": "preprocessStackTrace",
+          "kind": "match",
+          "subject": "line"
+        }
+      ],
+      "verdict": "cubic or worse"
+    },
+    {
+      "best": {
+        "prefix": "[lightningcss] 'global'&not recognized",
+        "pump": "[lightningcss] 'global'rnot recognized",
+        "suffix": "\n"
+      },
+      "exponent": 2.95,
+      "flags": "s",
+      "id": "astro:packages/astro/src/core/logger/vite.ts:1309",
+      "maxMs": 1422.467,
+      "n": 16000,
+      "pattern": "\\[lightningcss\\] 'global'.*not recognized.*pseudo-class",
+      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/logger/vite.ts#L25",
+      "uses": [
+        {
+          "fn": "warn",
+          "kind": "test",
+          "subject": "msg"
+        }
+      ],
+      "verdict": "cubic or worse"
+    },
+    {
+      "best": {
+        "prefix": "vite",
+        "pump": "vitey-building",
+        "suffix": "😀"
+      },
+      "exponent": 2.95,
+      "flags": "",
+      "id": "astro:packages/astro/src/core/logger/vite.ts:996",
+      "maxMs": 1392.397,
+      "n": 8000,
+      "pattern": "vite.*building.*for production",
+      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/logger/vite.ts#L19",
+      "uses": [
+        {
+          "fn": "info",
+          "kind": "test",
+          "subject": "stripped"
+        }
+      ],
+      "verdict": "cubic or worse"
+    },
+    {
+      "best": {
+        "prefix": "/Sж!/_",
+        "pump": "/x^/_",
+        "suffix": "\n"
+      },
+      "exponent": 2.95,
+      "flags": "",
+      "id": "next.js:packages/next/src/build/webpack/plugins/next-types-plugin/index.ts:15350",
+      "maxMs": 341.036,
+      "n": 2000,
+      "pattern": "(?:\\/[^/]+)*\\/_.*$",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/build/webpack/plugins/next-types-plugin/index.ts#L479",
+      "uses": [
+        {
+          "fn": "handleModule",
+          "kind": "test",
+          "subject": "mod.resource.replace(this.appDir, '')"
+        }
+      ],
+      "verdict": "cubic or worse"
+    },
+    {
+      "best": {
+        "prefix": " ",
+        "pump": " ",
+        "suffix": "\n"
+      },
+      "exponent": 2.95,
+      "flags": "",
+      "id": "next.js:packages/next/src/client/dev/hot-reloader/turbopack-hot-reloader-common.ts:4550",
+      "maxMs": 550.045,
+      "n": 1000,
+      "pattern": "(.*)\\s+[([].*",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/client/dev/hot-reloader/turbopack-hot-reloader-common.ts#L140",
+      "uses": [
+        {
+          "fn": "extractModulesFromTurbopackMessage",
+          "kind": "exec",
+          "subject": "name"
+        }
+      ],
+      "verdict": "cubic or worse"
+    },
+    {
+      "best": {
+        "prefix": "[",
+        "pump": "[#J(",
+        "suffix": "￿"
+      },
+      "exponent": 2.94,
+      "flags": "",
+      "id": "astro:packages/astro/src/core/routing/parts.ts:221",
+      "maxMs": 448.58,
+      "n": 4000,
+      "pattern": "\\[(.+?\\(.+?\\)|.+?)\\]",
+      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/routing/parts.ts#L5",
+      "uses": [
+        {
+          "fn": "getParts",
+          "kind": "split",
+          "subject": "part"
+        }
+      ],
+      "verdict": "cubic or worse"
+    },
+    {
+      "best": {
+        "prefix": "WITH\f\n",
+        "pump": " ",
+        "suffix": "￿"
+      },
+      "exponent": 2.93,
+      "flags": "i",
+      "id": "supabase:apps/studio/components/interfaces/QueryInsights/QueryInsightsTable/QueryInsightsTable.utils.ts:2765",
+      "maxMs": 605.904,
+      "n": 1000,
+      "pattern": "WITH\\s+[\\s\\S]*?\\s+FROM\\s+(?:(?<schema>(?:\"[^\"]+\"|[\\w]+)\\.)?(?<table>(?:\"[^\"]+\"|[\\w]+)))",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/QueryInsights/QueryInsightsTable/QueryInsightsTable.utils.ts#L104",
+      "uses": [
+        {
+          "fn": "getTableName",
+          "kind": "match",
+          "subject": "trimmed"
+        }
+      ],
+      "verdict": "cubic or worse"
+    },
+    {
+      "best": {
+        "prefix": "",
+        "pump": "{",
+        "suffix": " "
+      },
+      "exponent": 2.07,
+      "flags": "g",
+      "id": "hono:src/router/reg-exp-router/trie.ts:892",
+      "maxMs": 414.133,
+      "n": 16000,
+      "pattern": "\\{[^}]+\\}",
+      "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/router/reg-exp-router/trie.ts#L27",
+      "uses": [
+        {
+          "fn": "insert",
+          "kind": "replace",
+          "subject": "markedPath"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "",
+        "pump": "-",
+        "suffix": ""
+      },
+      "exponent": 2.06,
+      "flags": "g",
+      "id": "hono:src/utils/jwt/jws.ts:1600",
+      "maxMs": 433.2,
+      "n": 16000,
+      "pattern": "-+(BEGIN|END).*?-+",
+      "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/utils/jwt/jws.ts#L51",
+      "uses": [
+        {
+          "fn": "pemToBinary",
+          "kind": "replace",
+          "subject": "pem"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "a",
+        "pump": "-",
+        "suffix": "\n"
+      },
+      "exponent": 2.06,
+      "flags": "g",
+      "id": "vscode:src/vs/editor/common/services/findSectionHeaders.ts:1321",
+      "maxMs": 402.596,
+      "n": 16000,
+      "pattern": "^-+|-+$",
+      "permalink": "https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/services/findSectionHeaders.ts#L42",
+      "uses": [
+        {
+          "fn": "getHeaderText",
+          "kind": "replace",
+          "subject": "text"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "[",
+        "pump": "[3中](",
+        "suffix": "\u0000"
+      },
+      "exponent": 2.05,
+      "flags": "g",
+      "id": "astro:packages/astro/src/core/errors/dev/utils.ts:7714",
+      "maxMs": 317.94,
+      "n": 32000,
+      "pattern": "\\[([^[]+)\\]\\(([^)]*)\\)",
+      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/errors/dev/utils.ts#L225",
+      "uses": [
+        {
+          "fn": "renderErrorMarkdown",
+          "kind": "replace",
+          "subject": "escape(markdown)"
+        },
+        {
+          "fn": "renderErrorMarkdown",
+          "kind": "replace",
+          "subject": "markdown"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "0",
+        "pump": "[...",
+        "suffix": "😀"
+      },
+      "exponent": 2.05,
+      "flags": "",
+      "id": "astro:packages/astro/src/core/routing/segment.ts:404",
+      "maxMs": 396.206,
+      "n": 32000,
+      "pattern": "\\[\\.\\.\\.[^\\]]+\\].+",
+      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/routing/segment.ts#L11",
+      "uses": [
+        {
+          "fn": "validateSegment",
+          "kind": "test",
+          "subject": "segment"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "file://a:\\",
+        "pump": "file:///L:90:",
+        "suffix": "😀"
+      },
+      "exponent": 2.05,
+      "flags": "g",
+      "id": "vite:packages/vite/src/client/overlay.ts:4358",
+      "maxMs": 941.125,
+      "n": 64000,
+      "pattern": "(?:file:\\/\\/)?(?:[a-zA-Z]:\\\\|\\/).*?:\\d+:\\d+",
+      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/client/overlay.ts#L210",
+      "uses": [
+        {
+          "fn": "text",
+          "kind": "lastIndex write",
+          "subject": null
+        },
+        {
+          "fn": "text",
+          "kind": "exec",
+          "subject": "text"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "Failed to load url ",
+        "pump": "Failed to load url ",
+        "suffix": "\u0000"
+      },
+      "exponent": 2.04,
+      "flags": "",
+      "id": "astro:packages/astro/src/core/errors/dev/vite.ts:1784",
+      "maxMs": 297.857,
+      "n": 128000,
+      "pattern": "Failed to load url (.*?) \\(resolved id:",
+      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/errors/dev/vite.ts#L44",
+      "uses": [
+        {
+          "fn": "enhanceViteSSRError",
+          "kind": "exec",
+          "subject": "safeError.message"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": " ",
+        "pump": "*",
+        "suffix": "😀"
+      },
+      "exponent": 2.04,
+      "flags": "",
+      "id": "astro:packages/astro/src/env/vite-plugin-import-meta-env.ts:3251",
+      "maxMs": 425.908,
+      "n": 16000,
+      "pattern": ".*\\.(html|htm|json)$",
+      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/env/vite-plugin-import-meta-env.ts#L99",
+      "uses": [],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": " ",
+        "pump": "-",
+        "suffix": "😀"
+      },
+      "exponent": 2.04,
+      "flags": "g",
+      "id": "zod:packages/zod/src/v4/core/util.ts:18611",
+      "maxMs": 429.286,
+      "n": 16000,
+      "pattern": "^-+|-+$",
+      "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/util.ts#L506",
+      "uses": [
+        {
+          "fn": "slugify",
+          "kind": "replace",
+          "subject": "input\n    .toLowerCase()\n    .trim()\n    .replace(/[^\\w\\s-]/"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "ClientRouter.astro",
+        "pump": "ClientRouter.astro",
+        "suffix": "😀"
+      },
+      "exponent": 2.03,
+      "flags": "",
+      "id": "astro:packages/astro/src/transitions/vite-plugin-transitions.ts:1817",
+      "maxMs": 363.09,
+      "n": 64000,
+      "pattern": "ClientRouter\\.astro.*\\.ts$",
+      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/transitions/vite-plugin-transitions.ts#L56",
+      "uses": [],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": " ",
+        "pump": "Property '",
+        "suffix": "😀"
+      },
+      "exponent": 2.03,
+      "flags": "",
+      "id": "next.js:packages/next/src/lib/typescript/diagnosticFormatter.ts:6258",
+      "maxMs": 661.003,
+      "n": 64000,
+      "pattern": "Property '(.+)' is missing in type 'PageProps'",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/lib/typescript/diagnosticFormatter.ts#L162",
+      "uses": [
+        {
+          "fn": "processNext",
+          "kind": "match",
+          "subject": "item.messageText"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "0",
+        "pump": "Y",
+        "suffix": "￿"
+      },
+      "exponent": 2.03,
+      "flags": "i",
+      "id": "next.js:packages/next/src/shared/lib/router/utils/html-bots.ts:562",
+      "maxMs": 432.45,
+      "n": 16000,
+      "pattern": "[\\w-]+-Google|Google-[\\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookextern...",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/shared/lib/router/utils/html-bots.ts#L6",
+      "uses": [],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "return\t\fquery\u000b execute",
+        "pump": " ",
+        "suffix": "x"
+      },
+      "exponent": 2.03,
+      "flags": "is",
+      "id": "supabase:apps/studio/components/interfaces/SQLEditor/SQLEditor.constants.ts:2223",
+      "maxMs": 383.654,
+      "n": 16000,
+      "pattern": "return\\s+query\\s+execute\\s+(?:format\\s*\\([^)]*\\)\\s*\\|\\||[^;]*['\"])\\s*(?:(drop|delete|truncate)\\b|alter\\s+table[^;]*\\bdrop\\s+column\\b)",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/SQLEditor/SQLEditor.constants.ts#L54",
+      "uses": [],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "nc-",
+        "pump": "nc-",
+        "suffix": "!"
+      },
+      "exponent": 2.03,
+      "flags": "",
+      "id": "supabase:apps/studio/components/interfaces/Settings/Infrastructure/InfrastructureConfiguration/HaTopology.utils.ts:3502",
+      "maxMs": 596.348,
+      "n": 32000,
+      "pattern": "\\b[a-z]{2}(?:-[a-z]+)+-\\d[a-z]\\b",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Settings/Infrastructure/InfrastructureConfiguration/HaTopology.utils.ts#L84",
+      "uses": [
+        {
+          "fn": "formatCellAsAvailabilityZone",
+          "kind": "exec",
+          "subject": "cell"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "x",
+        "pump": ".ico?",
+        "suffix": "\n"
+      },
+      "exponent": 2.03,
+      "flags": "i",
+      "id": "vite:packages/vite/src/node/constants.ts:4627",
+      "maxMs": 527.258,
+      "n": 32000,
+      "pattern": "\\.(?:apng|bmp|png|jpe?g|jfif|pjpeg|pjp|gif|svg|ico|webp|avif|cur|jxl|mp4|webm|ogg|mp3|wav|flac|aac|opus|mov|m4a|vtt|woff2?|eot|ttf|otf|webmanifest|pdf|txt)(\\?.*)?$",
+      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/constants.ts#L192",
+      "uses": [],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "a",
+        "pump": "<!--=",
+        "suffix": "!"
+      },
+      "exponent": 2.03,
+      "flags": "gs",
+      "id": "vite:packages/vite/src/node/optimizer/scan.ts:10154",
+      "maxMs": 779.482,
+      "n": 128000,
+      "pattern": "<!--.*?-->",
+      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/optimizer/scan.ts#L358",
+      "uses": [
+        {
+          "fn": "htmlTypeOnLoadCallback",
+          "kind": "replace",
+          "subject": "raw"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "[kd\n](",
+        "pump": "[J_](",
+        "suffix": "😀"
+      },
+      "exponent": 2.02,
+      "flags": "g",
+      "id": "astro:packages/astro/src/core/errors/dev/runtime.ts:654",
+      "maxMs": 327.422,
+      "n": 32000,
+      "pattern": "\\[([^[]+)\\]\\((.*)\\)",
+      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/errors/dev/runtime.ts#L19",
+      "uses": [
+        {
+          "fn": "renderErrorMarkdown",
+          "kind": "replace",
+          "subject": "escape(markdown)"
+        },
+        {
+          "fn": "renderErrorMarkdown",
+          "kind": "replace",
+          "subject": "markdown"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "6  ",
+        "pump": "7",
+        "suffix": "!"
+      },
+      "exponent": 2.02,
+      "flags": "",
+      "id": "excalidraw:packages/element/src/image.ts:4005",
+      "maxMs": 394.145,
+      "n": 16000,
+      "pattern": "\\d+ +\\d+ +(\\d+(?:\\.\\d+)?) +(\\d+(?:\\.\\d+)?)",
+      "permalink": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/element/src/image.ts#L135",
+      "uses": [
+        {
+          "fn": "normalizeSVG",
+          "kind": "match",
+          "subject": "viewBox"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "B(",
+        "pump": "B(",
+        "suffix": "\n"
+      },
+      "exponent": 2.02,
+      "flags": "",
+      "id": "excalidraw:packages/excalidraw/components/TTDDialog/utils/mermaidAutoFix.ts:1029",
+      "maxMs": 763.631,
+      "n": 32000,
+      "pattern": "^(.*(?:\\[[^\\]]*]|\\([^)]*\\)|\\{[^}]*}|\"(?:[^\"]*)\"|'(?:[^']*)'))([,;:])\\s*$",
+      "permalink": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/excalidraw/components/TTDDialog/utils/mermaidAutoFix.ts#L42",
+      "uses": [
+        {
+          "fn": "stripTrailingTokenAfterShape",
+          "kind": "match",
+          "subject": "line"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": " ",
+        "pump": "\"##[",
+        "suffix": "￿"
+      },
+      "exponent": 2.02,
+      "flags": "g",
+      "id": "hono:src/router/reg-exp-router/prepared-router.ts:5001",
+      "maxMs": 399.063,
+      "n": 64000,
+      "pattern": "\"##(.+?)##\"",
+      "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/router/reg-exp-router/prepared-router.ts#L162",
+      "uses": [
+        {
+          "fn": "serializeInitParams",
+          "kind": "replace",
+          "subject": "JSON.stringify(matchers, (_, value) =>\n    value instanceof "
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "{",
+        "pump": "{",
+        "suffix": " "
+      },
+      "exponent": 2.02,
+      "flags": "g",
+      "id": "hono:src/utils/url.ts:622",
+      "maxMs": 385.206,
+      "n": 16000,
+      "pattern": "\\{[^}]+\\}",
+      "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/utils/url.ts#L26",
+      "uses": [
+        {
+          "fn": "extractGroupsFromPath",
+          "kind": "replace",
+          "subject": "path"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "!",
+        "pump": "SassError: ",
+        "suffix": "😀"
+      },
+      "exponent": 2.02,
+      "flags": "m",
+      "id": "next.js:packages/next/src/build/webpack/plugins/wellknown-errors-plugin/parseScss.ts:229",
+      "maxMs": 597.319,
+      "n": 64000,
+      "pattern": "SassError: (.+)\\n\\s+on line (\\d+) [\\s\\S]*?>> (.+)\\n\\s*(-+)\\^$",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/build/webpack/plugins/wellknown-errors-plugin/parseScss.ts#L6",
+      "uses": [
+        {
+          "fn": "getScssError",
+          "kind": "exec",
+          "subject": "err.message"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "\f\nat ",
+        "pump": " ",
+        "suffix": "￿"
+      },
+      "exponent": 2.02,
+      "flags": "",
+      "id": "next.js:packages/next/src/client/react-client-callbacks/error-boundary-callbacks.ts:4452",
+      "maxMs": 474.511,
+      "n": 16000,
+      "pattern": "\\s+at (\\w+)\\s+|(\\w+)@",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/client/react-client-callbacks/error-boundary-callbacks.ts#L105",
+      "uses": [
+        {
+          "fn": "onCaughtError",
+          "kind": "match",
+          "subject": "componentThatErroredFrame"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "\n",
+        "pump": "Property '",
+        "suffix": "😀"
+      },
+      "exponent": 2.02,
+      "flags": "",
+      "id": "next.js:packages/next/src/lib/typescript/diagnosticFormatter.ts:4870",
+      "maxMs": 662.118,
+      "n": 64000,
+      "pattern": "Property '(.+)' is incompatible with index signature",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/lib/typescript/diagnosticFormatter.ts#L130",
+      "uses": [
+        {
+          "fn": "processNext",
+          "kind": "match",
+          "subject": "item.messageText"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "In HTML, _!i cannot be a descendant of <",
+        "pump": "In HTML,  o cannot be a descendant of <",
+        "suffix": "😀"
+      },
+      "exponent": 2.02,
+      "flags": "",
+      "id": "next.js:packages/next/src/next-devtools/shared/react-19-hydration-error.ts:413",
+      "maxMs": 136.377,
+      "n": 128000,
+      "pattern": "^In HTML, (.+?) cannot be a descendant of <(.+?)>\\.\\nThis will cause a hydration error\\.(.*)",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/next-devtools/shared/react-19-hydration-error.ts#L11",
+      "uses": [],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "Aborted because ",
+        "pump": "Aborted because ",
+        "suffix": "x"
+      },
+      "exponent": 2.02,
+      "flags": "",
+      "id": "next.js:packages/next/src/server/dev/hot-reloader-webpack.ts:19024",
+      "maxMs": 407.834,
+      "n": 64000,
+      "pattern": "Aborted because (.+) is not accepted",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/server/dev/hot-reloader-webpack.ts#L580",
+      "uses": [
+        {
+          "fn": "onHMR",
+          "kind": "exec",
+          "subject": "stackTrace"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "\r(",
+        "pump": "\n(",
+        "suffix": "\n"
+      },
+      "exponent": 2.02,
+      "flags": "g",
+      "id": "next.js:packages/next/src/shared/lib/magic-identifier.ts:2553",
+      "maxMs": 755.227,
+      "n": 32000,
+      "pattern": "\\s\\(([^)]*)\\)",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/shared/lib/magic-identifier.ts#L110",
+      "uses": [
+        {
+          "fn": "deobfuscateModuleId",
+          "kind": "replace",
+          "subject": "moduleId\n      // Replace [project] with .\n      .replace(/\\"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "",
+        "pump": "{",
+        "suffix": "!"
+      },
+      "exponent": 2.02,
+      "flags": "g",
+      "id": "next.js:packages/next/src/shared/lib/turbopack/utils.ts:9312",
+      "maxMs": 378.177,
+      "n": 16000,
+      "pattern": "\\{([^}]+)\\}",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/shared/lib/turbopack/utils.ts#L303",
+      "uses": [
+        {
+          "fn": "applyDeobfuscation",
+          "kind": "replace",
+          "subject": "deobfuscated"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "sg",
+        "pump": "sg",
+        "suffix": "😀"
+      },
+      "exponent": 2.02,
+      "flags": "",
+      "id": "supabase:apps/studio/components/interfaces/ExplainVisualizer/ExplainVisualizer.parser.ts:3025",
+      "maxMs": 414.633,
+      "n": 16000,
+      "pattern": "^\\w+.*\\(cost=",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/ExplainVisualizer/ExplainVisualizer.parser.ts#L81",
+      "uses": [
+        {
+          "fn": "parseExplainOutput",
+          "kind": "match",
+          "subject": "content"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": ") \t\rusing\n",
+        "pump": " ",
+        "suffix": "\n"
+      },
+      "exponent": 2.02,
+      "flags": "i",
+      "id": "supabase:apps/studio/components/interfaces/ExplainVisualizer/ExplainVisualizer.parser.ts:4010",
+      "maxMs": 292.292,
+      "n": 8000,
+      "pattern": "^(.+?)\\s+using\\s+(.+)$",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/ExplainVisualizer/ExplainVisualizer.parser.ts#L107",
+      "uses": [
+        {
+          "fn": "parseExplainOutput",
+          "kind": "match",
+          "subject": "operationPart"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": " ",
+        "pump": "/",
+        "suffix": "x"
+      },
+      "exponent": 2.02,
+      "flags": "",
+      "id": "supabase:apps/studio/components/interfaces/Integrations/DataApi/DataApi.utils.ts:1311",
+      "maxMs": 371.945,
+      "n": 16000,
+      "pattern": "\\/+$",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Integrations/DataApi/DataApi.utils.ts#L39",
+      "uses": [
+        {
+          "fn": "withDataApiPath",
+          "kind": "replace",
+          "subject": "url"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "execute\t \te'\ralter\rtable",
+        "pump": "execute\t \te'\ralter\rtable",
+        "suffix": " "
+      },
+      "exponent": 2.02,
+      "flags": "is",
+      "id": "supabase:apps/studio/components/interfaces/SQLEditor/SQLEditor.constants.ts:2887",
+      "maxMs": 258.293,
+      "n": 64000,
+      "pattern": "execute\\s+e['\"]\\s*(?:(drop|delete|truncate)\\b|alter\\s+table[^;]*\\bdrop\\s+column\\b)",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/SQLEditor/SQLEditor.constants.ts#L62",
+      "uses": [],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "x",
+        "pump": "{",
+        "suffix": "😀"
+      },
+      "exponent": 2.02,
+      "flags": "g",
+      "id": "trpc:packages/server/src/adapters/aws-lambda/getPlanner.ts:4878",
+      "maxMs": 360.005,
+      "n": 32000,
+      "pattern": "\\{(.*?)\\}",
+      "permalink": "https://github.com/trpc/trpc/blob/796700d8653b3832409fff997e6f5789519b9ea7/packages/server/src/adapters/aws-lambda/getPlanner.ts#L153",
+      "uses": [
+        {
+          "fn": "getTRPCPath",
+          "kind": "matchAll",
+          "subject": "event.routeKey"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": " ",
+        "pump": "#",
+        "suffix": "\n"
+      },
+      "exponent": 2.02,
+      "flags": "",
+      "id": "vite:packages/vite/src/client/client.ts:20040",
+      "maxMs": 406.279,
+      "n": 16000,
+      "pattern": "[?#].*$",
+      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/client/client.ts#L622",
+      "uses": [
+        {
+          "fn": "injectQuery",
+          "kind": "replace",
+          "subject": "url"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "data-uri(",
+        "pump": "data-uri(",
+        "suffix": "'"
+      },
+      "exponent": 2.02,
+      "flags": "",
+      "id": "vite:packages/vite/src/node/plugins/css.ts:68195",
+      "maxMs": 750.486,
+      "n": 64000,
+      "pattern": "(?<=^|[^\\w\\-\\u0080-\\uffff])data-uri\\((\\s*('[^']+'|\"[^\"]+\")\\s*|[^'\")]+)\\)",
+      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/css.ts#L2090",
+      "uses": [
+        {
+          "fn": "rewriteCssDataUris",
+          "kind": "argument",
+          "subject": null
+        },
+        {
+          "fn": "rebaseUrls",
+          "kind": "test",
+          "subject": "content"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": " ",
+        "pump": "\t",
+        "suffix": "!"
+      },
+      "exponent": 2.02,
+      "flags": "i",
+      "id": "vite:packages/vite/src/node/plugins/html.ts:51484",
+      "maxMs": 425.438,
+      "n": 16000,
+      "pattern": "([ \\t]*)<head[^>]*>",
+      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/html.ts#L1573",
+      "uses": [
+        {
+          "fn": "injectToHead",
+          "kind": "test",
+          "subject": "html"
+        },
+        {
+          "fn": "injectToHead",
+          "kind": "replace",
+          "subject": "html"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "    at 7",
+        "pump": "    at {db\u000b(",
+        "suffix": "￿"
+      },
+      "exponent": 2.02,
+      "flags": "",
+      "id": "vite:packages/vite/src/node/ssr/ssrStacktrace.ts:1088",
+      "maxMs": 480.049,
+      "n": 128000,
+      "pattern": "^ {4}at (?:(\\S.*?)\\s\\()?(.+?):(\\d+)(?::(\\d+))?\\)?",
+      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/ssr/ssrStacktrace.ts#L37",
+      "uses": [
+        {
+          "fn": "ssrRewriteStacktrace",
+          "kind": "replace",
+          "subject": "line"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "x",
+        "pump": "}",
+        "suffix": "😀"
+      },
+      "exponent": 2.02,
+      "flags": "",
+      "id": "vite:packages/vite/src/node/utils.ts:18800",
+      "maxMs": 678.722,
+      "n": 32000,
+      "pattern": "(.+?)[\\\\/](.+)",
+      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/utils.ts#L631",
+      "uses": [
+        {
+          "fn": "emptyDir",
+          "kind": "exec",
+          "subject": "file"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "/*-*?",
+        "pump": "/*'",
+        "suffix": "￿"
+      },
+      "exponent": 2.02,
+      "flags": "g",
+      "id": "vite:packages/vite/src/node/utils.ts:35955",
+      "maxMs": 895.243,
+      "n": 32000,
+      "pattern": "\\/\\*[^*]*\\*+(?:[^/*][^*]*\\*+)*\\/",
+      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/utils.ts#L1187",
+      "uses": [
+        {
+          "fn": "emptyCssComments",
+          "kind": "replace",
+          "subject": "raw"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "(360.000",
+        "pump": "\t",
+        "suffix": "￿"
+      },
+      "exponent": 2.02,
+      "flags": "gm",
+      "id": "vscode:src/vs/editor/common/languages/defaultDocumentColorsComputer.ts:5876",
+      "maxMs": 850.676,
+      "n": 16000,
+      "pattern": "^\\(\\s*((?:360(?:\\.0+)?|(?:36[0]|3[0-5][0-9]|[12][0-9][0-9]|[1-9]?[0-9])(?:\\.\\d+)?))\\s*[\\s,]\\s*(100(?:\\.0+)?|\\d{1,2}[.]\\d*|\\d{1,2})%\\s*[\\s,]\\s*(100(?:\\.0+)?|\\d{1,2}[.]\\d*|\\d{1,2})%\\s*(?:[\\s,]|[\\s]*\\...",
+      "permalink": "https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/languages/defaultDocumentColorsComputer.ts#L130",
+      "uses": [
+        {
+          "fn": "computeColors",
+          "kind": "argument",
+          "subject": null
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "",
+        "pump": "_",
+        "suffix": "\n"
+      },
+      "exponent": 2.01,
+      "flags": "g",
+      "id": "astro:packages/astro/src/cli/add/index.ts:15918",
+      "maxMs": 414.671,
+      "n": 16000,
+      "pattern": "[.\\-_/]+([a-zA-Z])",
+      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/cli/add/index.ts#L506",
+      "uses": [
+        {
+          "fn": "toIdent",
+          "kind": "replace",
+          "subject": "name\n\t\t.trim()\n\t\t// Remove astro or (astrojs) prefix and suf"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "/src/>:0:",
+        "pump": "/src/:26:",
+        "suffix": "😀"
+      },
+      "exponent": 2.01,
+      "flags": "",
+      "id": "astro:packages/astro/src/content/config.ts:787",
+      "maxMs": 362.871,
+      "n": 64000,
+      "pattern": "\\/((?:src|chunks)\\/.*?):\\d+:\\d+",
+      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/content/config.ts#L22",
+      "uses": [
+        {
+          "fn": "getImporterFilename",
+          "kind": "exec",
+          "subject": "stackLine"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "url(\"",
+        "pump": "url(",
+        "suffix": "😀"
+      },
+      "exponent": 2.01,
+      "flags": "g",
+      "id": "astro:packages/astro/src/core/compile/style.ts:2350",
+      "maxMs": 371.035,
+      "n": 32000,
+      "pattern": "(?<!@import\\s+)(?<=^|[^\\w\\-\\u0080-\\uffff])url\\((\\s*('[^']+'|\"[^\"]+\")\\s*|(?:\\\\.|[^'\")\\\\])+)\\)",
+      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/compile/style.ts#L62",
+      "uses": [
+        {
+          "fn": "rewriteCssUrls",
+          "kind": "replace",
+          "subject": "css"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "[J_](",
+        "pump": "[J_](",
+        "suffix": "￿"
+      },
+      "exponent": 2.01,
+      "flags": "g",
+      "id": "astro:packages/astro/src/runtime/client/dev-toolbar/apps/audit/ui/audit-ui.ts:5992",
+      "maxMs": 322.035,
+      "n": 32000,
+      "pattern": "\\[([^[]+)\\]\\((.*)\\)",
+      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/runtime/client/dev-toolbar/apps/audit/ui/audit-ui.ts#L166",
+      "uses": [
+        {
+          "fn": "simpleRenderMarkdown",
+          "kind": "replace",
+          "subject": "escapeHTML(markdown)"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": " ",
+        "pump": "?",
+        "suffix": "\n"
+      },
+      "exponent": 2.01,
+      "flags": "",
+      "id": "astro:packages/astro/src/vite-plugin-astro-server/vite.ts:628",
+      "maxMs": 396.41,
+      "n": 16000,
+      "pattern": "\\?.*$",
+      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/vite-plugin-astro-server/vite.ts#L14",
+      "uses": [
+        {
+          "fn": "crawlGraph",
+          "kind": "replace",
+          "subject": "importedModule.id"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "!",
+        "pump": "\r",
+        "suffix": "😀"
+      },
+      "exponent": 2.01,
+      "flags": "gm",
+      "id": "excalidraw:packages/excalidraw/components/TTDDialog/utils/mermaidAutoFix.ts:2581",
+      "maxMs": 422.39,
+      "n": 16000,
+      "pattern": "^\\s*subgraph\\b",
+      "permalink": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/excalidraw/components/TTDDialog/utils/mermaidAutoFix.ts#L99",
+      "uses": [
+        {
+          "fn": "appendMissingEnds",
+          "kind": "match",
+          "subject": "sourceText"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "(",
+        "pump": "[",
+        "suffix": "￿"
+      },
+      "exponent": 2.01,
+      "flags": "",
+      "id": "excalidraw:packages/excalidraw/components/TTDDialog/utils/mermaidAutoFix.ts:838",
+      "maxMs": 376.034,
+      "n": 16000,
+      "pattern": "^(.*(?:\\[[^\\]]*]|\\([^)]*\\)|\\{[^}]*}|\"(?:[^\"]*)\"|'(?:[^']*)'))([A-Za-z]+)\\s*$",
+      "permalink": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/excalidraw/components/TTDDialog/utils/mermaidAutoFix.ts#L35",
+      "uses": [
+        {
+          "fn": "stripTrailingTokenAfterShape",
+          "kind": "match",
+          "subject": "line"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "Trying to inactivate an inactive participant (",
+        "pump": "Trying to inactivate an inactive participant (",
+        "suffix": "￿"
+      },
+      "exponent": 2.01,
+      "flags": "i",
+      "id": "excalidraw:packages/excalidraw/components/TTDDialog/utils/mermaidError.ts:125",
+      "maxMs": 563.003,
+      "n": 128000,
+      "pattern": "Trying to inactivate an inactive participant \\((.+)\\)",
+      "permalink": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/excalidraw/components/TTDDialog/utils/mermaidError.ts#L3",
+      "uses": [
+        {
+          "fn": "isMermaidAutoFixableError",
+          "kind": "test",
+          "subject": "message"
+        },
+        {
+          "fn": "getMermaidInactiveParticipant",
+          "kind": "match",
+          "subject": "message"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "\n",
+        "pump": "\r",
+        "suffix": "😀"
+      },
+      "exponent": 2.01,
+      "flags": "gm",
+      "id": "excalidraw:packages/excalidraw/components/TTDDialog/utils/mermaidError.ts:3048",
+      "maxMs": 420.256,
+      "n": 16000,
+      "pattern": "^\\s*subgraph\\b",
+      "permalink": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/excalidraw/components/TTDDialog/utils/mermaidError.ts#L101",
+      "uses": [
+        {
+          "fn": "getMermaidSyntaxErrorGuidance",
+          "kind": "argument",
+          "subject": null
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "a",
+        "pump": "\r",
+        "suffix": " "
+      },
+      "exponent": 2.01,
+      "flags": "gm",
+      "id": "excalidraw:packages/excalidraw/components/TTDDialog/utils/mermaidError.ts:3115",
+      "maxMs": 417.404,
+      "n": 16000,
+      "pattern": "^\\s*end\\s*$",
+      "permalink": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/excalidraw/components/TTDDialog/utils/mermaidError.ts#L102",
+      "uses": [
+        {
+          "fn": "getMermaidSyntaxErrorGuidance",
+          "kind": "argument",
+          "subject": null
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": " ",
+        "pump": "\n",
+        "suffix": "\n"
+      },
+      "exponent": 2.01,
+      "flags": "",
+      "id": "excalidraw:packages/excalidraw/components/TTDDialog/utils/mermaidError.ts:3896",
+      "maxMs": 420.34,
+      "n": 16000,
+      "pattern": "\\n\\s*Expecting[\\s\\S]*$",
+      "permalink": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/excalidraw/components/TTDDialog/utils/mermaidError.ts#L132",
+      "uses": [
+        {
+          "fn": "formatMermaidParseErrorMessage",
+          "kind": "replace",
+          "subject": "message"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "x",
+        "pump": "/",
+        "suffix": "\u0000"
+      },
+      "exponent": 2.01,
+      "flags": "",
+      "id": "excalidraw:packages/excalidraw/data/library.ts:15003",
+      "maxMs": 374.75,
+      "n": 16000,
+      "pattern": "\\/+$",
+      "permalink": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/excalidraw/data/library.ts#L519",
+      "uses": [
+        {
+          "fn": "validateLibraryUrl",
+          "kind": "replace",
+          "subject": "allowedUrl.pathname"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "x",
+        "pump": "l",
+        "suffix": "\n"
+      },
+      "exponent": 2.01,
+      "flags": "",
+      "id": "excalidraw:packages/excalidraw/wysiwyg/textWysiwyg.tsx:30529",
+      "maxMs": 375.071,
+      "n": 16000,
+      "pattern": "[^\\n]*$",
+      "permalink": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/excalidraw/wysiwyg/textWysiwyg.tsx#L980",
+      "uses": [
+        {
+          "fn": "getSelectedLinesStartIndices",
+          "kind": "match",
+          "subject": "value.slice(0, selectionStart)"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "a",
+        "pump": "/",
+        "suffix": "\n"
+      },
+      "exponent": 2.01,
+      "flags": "",
+      "id": "hono:src/client/client.ts:5743",
+      "maxMs": 389.74,
+      "n": 16000,
+      "pattern": "\\/+$",
+      "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/client/client.ts#L204",
+      "uses": [
+        {
+          "fn": "proxyCallback",
+          "kind": "replace",
+          "subject": "baseUrl"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "\n",
+        "pump": "/",
+        "suffix": "￿"
+      },
+      "exponent": 2.01,
+      "flags": "",
+      "id": "hono:src/client/utils.ts:381",
+      "maxMs": 406.688,
+      "n": 16000,
+      "pattern": "\\/+$",
+      "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/client/utils.ts#L12",
+      "uses": [
+        {
+          "fn": "mergePath",
+          "kind": "replace",
+          "subject": "base"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "'",
+        "pump": "/*5",
+        "suffix": "😀"
+      },
+      "exponent": 2.01,
+      "flags": "g",
+      "id": "hono:src/helper/css/common.ts:2449",
+      "maxMs": 463.028,
+      "n": 64000,
+      "pattern": "(\"(?:(?:\\\\[\\s\\S]|[^\"\\\\])*)\"|'(?:(?:\\\\[\\s\\S]|[^'\\\\])*)')|(?:^\\s+|\\/\\*.*?\\*\\/\\s*|\\/\\/.*\\n\\s*|\\s+$)|\\s*;\\s*(}|$)\\s*|\\s*([{};:,])\\s*|(\\s)\\s+",
+      "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/helper/css/common.ts#L84",
+      "uses": [
+        {
+          "fn": "minify",
+          "kind": "replace",
+          "subject": "css"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "./",
+        "pump": "./",
+        "suffix": "😀"
+      },
+      "exponent": 2.01,
+      "flags": "",
+      "id": "next.js:packages/next/src/build/webpack-config.ts:72204",
+      "maxMs": 807.538,
+      "n": 32000,
+      "pattern": "\\.\\/(.+)\\.shared-runtime$",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/build/webpack-config.ts#L2011",
+      "uses": [
+        {
+          "fn": "getBaseWebpackConfig",
+          "kind": "argument",
+          "subject": null
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "!",
+        "pump": ".css?",
+        "suffix": "\n"
+      },
+      "exponent": 2.01,
+      "flags": "",
+      "id": "next.js:packages/next/src/build/webpack/loaders/utils.ts:951",
+      "maxMs": 516.194,
+      "n": 32000,
+      "pattern": "\\.(css|scss|sass)(\\?.*)?$",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/build/webpack/loaders/utils.ts#L23",
+      "uses": [
+        {
+          "fn": "isCSSMod",
+          "kind": "test",
+          "subject": "mod.resource"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": ".css?",
+        "pump": ".css?",
+        "suffix": "\n"
+      },
+      "exponent": 2.01,
+      "flags": "i",
+      "id": "next.js:packages/next/src/build/webpack/plugins/css-minimizer-plugin.ts:448",
+      "maxMs": 511.94,
+      "n": 32000,
+      "pattern": "\\.css(\\?.*)?$",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/build/webpack/plugins/css-minimizer-plugin.ts#L9",
+      "uses": [
+        {
+          "fn": "apply",
+          "kind": "test",
+          "subject": "file"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "a",
+        "pump": "[",
+        "suffix": "😀"
+      },
+      "exponent": 2.01,
+      "flags": "g",
+      "id": "next.js:packages/next/src/build/webpack/plugins/next-types-plugin/index.ts:16892",
+      "maxMs": 351.919,
+      "n": 32000,
+      "pattern": "\\[(.*?)\\]",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/build/webpack/plugins/next-types-plugin/index.ts#L523",
+      "uses": [
+        {
+          "fn": "handleModule",
+          "kind": "matchAll",
+          "subject": "rootLayoutPath"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "0",
+        "pump": " ",
+        "suffix": "😀"
+      },
+      "exponent": 2.01,
+      "flags": "i",
+      "id": "next.js:packages/next/src/client/form-shared.tsx:7560",
+      "maxMs": 470.232,
+      "n": 16000,
+      "pattern": "\\s*javascript:",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/client/form-shared.tsx#L179",
+      "uses": [
+        {
+          "fn": "hasReactClientActionAttributes",
+          "kind": "test",
+          "subject": "action"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "typeof import(\"",
+        "pump": "typeof import(\"",
+        "suffix": "￿"
+      },
+      "exponent": 2.01,
+      "flags": "",
+      "id": "next.js:packages/next/src/lib/typescript/diagnosticFormatter.ts:2683",
+      "maxMs": 428.752,
+      "n": 64000,
+      "pattern": "typeof import\\(\"(.+)\"\\)",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/lib/typescript/diagnosticFormatter.ts#L75",
+      "uses": [
+        {
+          "fn": "getFormattedLayoutAndPageDiagnosticMessageText",
+          "kind": "match",
+          "subject": "messageText"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "Type '",
+        "pump": "Type '",
+        "suffix": "￿"
+      },
+      "exponent": 2.01,
+      "flags": "",
+      "id": "next.js:packages/next/src/lib/typescript/diagnosticFormatter.ts:3592",
+      "maxMs": 268.06,
+      "n": 32000,
+      "pattern": "Type '(.+)' is not assignable to type '(.+)'.",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/lib/typescript/diagnosticFormatter.ts#L99",
+      "uses": [
+        {
+          "fn": "processNext",
+          "kind": "match",
+          "subject": "item.messageText"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "Types of property '",
+        "pump": "Types of property '",
+        "suffix": "￿"
+      },
+      "exponent": 2.01,
+      "flags": "",
+      "id": "next.js:packages/next/src/lib/typescript/diagnosticFormatter.ts:4469",
+      "maxMs": 341.633,
+      "n": 64000,
+      "pattern": "Types of property '(.+)' are incompatible\\.",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/lib/typescript/diagnosticFormatter.ts#L121",
+      "uses": [
+        {
+          "fn": "processNext",
+          "kind": "match",
+          "subject": "item.messageText"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "a",
+        "pump": "Type '",
+        "suffix": "😀"
+      },
+      "exponent": 2.01,
+      "flags": "",
+      "id": "next.js:packages/next/src/lib/typescript/diagnosticFormatter.ts:5333",
+      "maxMs": 274.117,
+      "n": 32000,
+      "pattern": "Type '(.+)' is missing the following properties from type '(.+)'",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/lib/typescript/diagnosticFormatter.ts#L141",
+      "uses": [
+        {
+          "fn": "processNext",
+          "kind": "match",
+          "subject": "item.messageText"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "Property '",
+        "pump": "Property '",
+        "suffix": "😀"
+      },
+      "exponent": 2.01,
+      "flags": "",
+      "id": "next.js:packages/next/src/lib/typescript/diagnosticFormatter.ts:6714",
+      "maxMs": 660.041,
+      "n": 64000,
+      "pattern": "Property '(.+)' is missing in type 'LayoutProps' but required in type '(.+)'",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/lib/typescript/diagnosticFormatter.ts#L171",
+      "uses": [
+        {
+          "fn": "processNext",
+          "kind": "match",
+          "subject": "item.messageText"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": " ",
+        "pump": "d",
+        "suffix": "😀"
+      },
+      "exponent": 2.01,
+      "flags": "",
+      "id": "next.js:packages/next/src/lib/typescript/getTypeScriptIntent.ts:1060",
+      "maxMs": 403.393,
+      "n": 16000,
+      "pattern": ".*\\.(ts|tsx)$",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/lib/typescript/getTypeScriptIntent.ts#L29",
+      "uses": [
+        {
+          "fn": "pathnameFilter",
+          "kind": "test",
+          "subject": "name"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "\n",
+        "pump": "test.",
+        "suffix": "\\"
+      },
+      "exponent": 2.01,
+      "flags": "",
+      "id": "next.js:packages/next/src/lib/typescript/runTypeCheck.ts:4603",
+      "maxMs": 313.93,
+      "n": 32000,
+      "pattern": "(?<=[\\\\/.])(?:spec|test)\\.[^\\\\/]+$",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/lib/typescript/runTypeCheck.ts#L154",
+      "uses": [],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "a",
+        "pump": "/*O",
+        "suffix": "\n"
+      },
+      "exponent": 2.01,
+      "flags": "g",
+      "id": "next.js:packages/next/src/next-devtools/dev-overlay/utils/css.ts:364",
+      "maxMs": 294.607,
+      "n": 64000,
+      "pattern": "\\/\\*[\\s\\S]*?\\*\\/",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/next-devtools/dev-overlay/utils/css.ts#L14",
+      "uses": [
+        {
+          "fn": "css",
+          "kind": "replace",
+          "subject": "str"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "0",
+        "pump": ";",
+        "suffix": "x"
+      },
+      "exponent": 2.01,
+      "flags": "g",
+      "id": "next.js:packages/next/src/next-devtools/dev-overlay/utils/css.ts:629",
+      "maxMs": 371.498,
+      "n": 16000,
+      "pattern": ";+}",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/next-devtools/dev-overlay/utils/css.ts#L20",
+      "uses": [
+        {
+          "fn": "css",
+          "kind": "replace",
+          "subject": "str\n      // Remove comments\n      .replace(/\\/\\*[\\s\\S]*?\\*\\"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "\n",
+        "pump": "),",
+        "suffix": "\n"
+      },
+      "exponent": 2.01,
+      "flags": "g",
+      "id": "next.js:packages/next/src/server/lib/parse-stack.ts:867",
+      "maxMs": 795.489,
+      "n": 32000,
+      "pattern": "\\),.*$",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/server/lib/parse-stack.ts#L30",
+      "uses": [
+        {
+          "fn": "parseStack",
+          "kind": "replace",
+          "subject": "line\n          .replace(/eval code/g, 'eval')\n          .rep"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "0",
+        "pump": "a",
+        "suffix": "😀"
+      },
+      "exponent": 2.01,
+      "flags": "",
+      "id": "next.js:packages/next/src/server/typescript/rules/client-boundary.ts:2902",
+      "maxMs": 404.771,
+      "n": 16000,
+      "pattern": ".+Action$",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/server/typescript/rules/client-boundary.ts#L76",
+      "uses": [
+        {
+          "fn": "getSemanticDiagnosticsForFunctionExport",
+          "kind": "test",
+          "subject": "propName"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "0",
+        "pump": "\t[",
+        "suffix": "x"
+      },
+      "exponent": 2.01,
+      "flags": "g",
+      "id": "next.js:packages/next/src/shared/lib/magic-identifier.ts:2456",
+      "maxMs": 750.585,
+      "n": 32000,
+      "pattern": "\\s\\[([^\\]]*)\\]",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/shared/lib/magic-identifier.ts#L108",
+      "uses": [
+        {
+          "fn": "deobfuscateModuleId",
+          "kind": "replace",
+          "subject": "moduleId\n      // Replace [project] with .\n      .replace(/\\"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "x",
+        "pump": "\r<",
+        "suffix": "😀"
+      },
+      "exponent": 2.01,
+      "flags": "g",
+      "id": "next.js:packages/next/src/shared/lib/magic-identifier.ts:2648",
+      "maxMs": 756.124,
+      "n": 32000,
+      "pattern": "\\s<([^>]*)>",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/shared/lib/magic-identifier.ts#L112",
+      "uses": [
+        {
+          "fn": "deobfuscateModuleId",
+          "kind": "replace",
+          "subject": "moduleId\n      // Replace [project] with .\n      .replace(/\\"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "\n",
+        "pump": "/",
+        "suffix": " "
+      },
+      "exponent": 2.01,
+      "flags": "g",
+      "id": "next.js:packages/next/src/shared/lib/normalized-asset-prefix.ts:184",
+      "maxMs": 377.367,
+      "n": 16000,
+      "pattern": "^\\/+|\\/+$",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/shared/lib/normalized-asset-prefix.ts#L3",
+      "uses": [
+        {
+          "fn": "normalizedAssetPrefix",
+          "kind": "replace",
+          "subject": "assetPrefix"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "Expected ",
+        "pump": "Expected V",
+        "suffix": "😀"
+      },
+      "exponent": 2.01,
+      "flags": "",
+      "id": "next.js:packages/next/src/shared/lib/router/utils/prepare-destination.ts:8984",
+      "maxMs": 617.238,
+      "n": 128000,
+      "pattern": "Expected .*? to not repeat, but got an array",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/shared/lib/router/utils/prepare-destination.ts#L337",
+      "uses": [
+        {
+          "fn": "prepareDestination",
+          "kind": "match",
+          "subject": "err.message"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "a",
+        "pump": "=",
+        "suffix": "￿"
+      },
+      "exponent": 2.01,
+      "flags": "",
+      "id": "next.js:packages/next/src/shared/lib/segment-cache/segment-value-encoding.ts:3114",
+      "maxMs": 375.637,
+      "n": 16000,
+      "pattern": "=+$",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/shared/lib/segment-cache/segment-value-encoding.ts#L73",
+      "uses": [
+        {
+          "fn": "encodeToFilesystemAndURLSafeString",
+          "kind": "replace",
+          "subject": "btoa(value)\n    .replace(/\\+/g, '-') // Replace '+' with '-'"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "0",
+        "pump": " ",
+        "suffix": "￿"
+      },
+      "exponent": 2.01,
+      "flags": "",
+      "id": "react-aria:packages/react-aria-components/src/SharedElementTransition.tsx:5534",
+      "maxMs": 462.917,
+      "n": 16000,
+      "pattern": "\\s*,\\s*",
+      "permalink": "https://github.com/adobe/react-spectrum/blob/8e76acfbc6aef833bfb8495a29dc93b6ac7c7b6c/packages/react-aria-components/src/SharedElementTransition.tsx#L169",
+      "uses": [
+        {
+          "fn": "SharedElement",
+          "kind": "split",
+          "subject": "style.transitionProperty"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": " ",
+        "pump": "USING oGL(",
+        "suffix": "x"
+      },
+      "exponent": 2.01,
+      "flags": "i",
+      "id": "supabase:apps/studio/components/grid/context/TableIndexAdvisorContext.tsx:2724",
+      "maxMs": 606.239,
+      "n": 64000,
+      "pattern": "USING\\s+\\w+\\s*\\(([^)]+)\\)",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/grid/context/TableIndexAdvisorContext.tsx#L82",
+      "uses": [
+        {
+          "fn": "TableIndexAdvisorProvider",
+          "kind": "match",
+          "subject": "stmt"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "\n",
+        "pump": "(../auth/",
+        "suffix": "😀"
+      },
+      "exponent": 2.01,
+      "flags": "g",
+      "id": "supabase:apps/studio/components/interfaces/Auth/AuthProvidersForm/FormField.tsx:1491",
+      "maxMs": 636.908,
+      "n": 128000,
+      "pattern": "\\(\\.\\.\\/auth\\/(.*?)\\)",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Auth/AuthProvidersForm/FormField.tsx#L63",
+      "uses": [
+        {
+          "fn": "FormField",
+          "kind": "replace",
+          "subject": "originalDescription"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "0",
+        "pump": "<head",
+        "suffix": "\n"
+      },
+      "exponent": 2.01,
+      "flags": "i",
+      "id": "supabase:apps/studio/components/interfaces/Auth/EmailTemplates/TemplateEditor.tsx:2667",
+      "maxMs": 305.716,
+      "n": 32000,
+      "pattern": "<head([^>]*)>",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Auth/EmailTemplates/TemplateEditor.tsx#L76",
+      "uses": [
+        {
+          "fn": "getPreviewSrcDoc",
+          "kind": "replace",
+          "subject": "html"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "<html",
+        "pump": "<html",
+        "suffix": "x"
+      },
+      "exponent": 2.01,
+      "flags": "i",
+      "id": "supabase:apps/studio/components/interfaces/Auth/EmailTemplates/TemplateEditor.tsx:2780",
+      "maxMs": 308.443,
+      "n": 32000,
+      "pattern": "<html([^>]*)>",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Auth/EmailTemplates/TemplateEditor.tsx#L80",
+      "uses": [
+        {
+          "fn": "getPreviewSrcDoc",
+          "kind": "replace",
+          "subject": "html"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "0",
+        "pump": "(",
+        "suffix": "￿"
+      },
+      "exponent": 2.01,
+      "flags": "",
+      "id": "supabase:apps/studio/components/interfaces/Integrations/CronJobs/CronJobs.utils.tsx:7494",
+      "maxMs": 401.804,
+      "n": 16000,
+      "pattern": "\\(.*\\);*",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Integrations/CronJobs/CronJobs.utils.tsx#L226",
+      "uses": [
+        {
+          "fn": "parseCronJobCommand",
+          "kind": "replace",
+          "subject": "command\n      .replace(/^select\\s+/i, '')"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "execute",
+        "pump": "\u000b",
+        "suffix": " "
+      },
+      "exponent": 2.01,
+      "flags": "is",
+      "id": "supabase:apps/studio/components/interfaces/SQLEditor/SQLEditor.constants.ts:1416",
+      "maxMs": 374.456,
+      "n": 16000,
+      "pattern": "execute\\s+(?:format\\s*\\([^)]*\\)\\s*\\|\\||[^;]*['\"])\\s*(?:(drop|delete|truncate)\\b|alter\\s+table[^;]*\\bdrop\\s+column\\b)",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/SQLEditor/SQLEditor.constants.ts#L44",
+      "uses": [],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "",
+        "pump": "\n",
+        "suffix": "￿"
+      },
+      "exponent": 2.01,
+      "flags": "",
+      "id": "supabase:apps/studio/components/interfaces/SQLEditor/SQLEditor.utils.ts:6909",
+      "maxMs": 422.289,
+      "n": 16000,
+      "pattern": "\\s+$",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/SQLEditor/SQLEditor.utils.ts#L198",
+      "uses": [
+        {
+          "fn": "appendEnableRLSStatements",
+          "kind": "replace",
+          "subject": "sql"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": " ",
+        "pump": "--",
+        "suffix": "\r"
+      },
+      "exponent": 2.01,
+      "flags": "",
+      "id": "supabase:apps/studio/components/interfaces/SQLEditor/SQLEditor.utils.ts:7074",
+      "maxMs": 398.926,
+      "n": 16000,
+      "pattern": "--[^\\r\\n]*$",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/SQLEditor/SQLEditor.utils.ts#L201",
+      "uses": [
+        {
+          "fn": "appendEnableRLSStatements",
+          "kind": "test",
+          "subject": "trimmed"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "a",
+        "pump": "/*d",
+        "suffix": "😀"
+      },
+      "exponent": 2.01,
+      "flags": "gm",
+      "id": "supabase:apps/studio/components/interfaces/Settings/Logs/Logs.utils.ts:23159",
+      "maxMs": 263.379,
+      "n": 64000,
+      "pattern": "\\/\\*[\\s\\S]*?\\*\\/",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Settings/Logs/Logs.utils.ts#L708",
+      "uses": [
+        {
+          "fn": "checkForWithClause",
+          "kind": "replace",
+          "subject": "query.replace(/--.*$/gm, '')"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "\n",
+        "pump": "WITH\f",
+        "suffix": "'"
+      },
+      "exponent": 2.01,
+      "flags": "i",
+      "id": "supabase:apps/studio/components/interfaces/Settings/Logs/Logs.utils.ts:23212",
+      "maxMs": 613.907,
+      "n": 32000,
+      "pattern": "\\b(WITH)\\b(?=(?:[^']*'[^']*')*[^']*$)",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Settings/Logs/Logs.utils.ts#L710",
+      "uses": [
+        {
+          "fn": "checkForWithClause",
+          "kind": "test",
+          "subject": "queryWithoutComments"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "",
+        "pump": "ILIKE*",
+        "suffix": "'"
+      },
+      "exponent": 2.01,
+      "flags": "i",
+      "id": "supabase:apps/studio/components/interfaces/Settings/Logs/Logs.utils.ts:23483",
+      "maxMs": 501.328,
+      "n": 32000,
+      "pattern": "\\b(ILIKE)\\b(?=(?:[^']*'[^']*')*[^']*$)",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Settings/Logs/Logs.utils.ts#L717",
+      "uses": [
+        {
+          "fn": "checkForILIKEClause",
+          "kind": "test",
+          "subject": "queryWithoutComments"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "/*",
+        "pump": "/*d",
+        "suffix": "😀"
+      },
+      "exponent": 2.01,
+      "flags": "gm",
+      "id": "supabase:apps/studio/components/interfaces/Settings/Logs/Logs.utils.ts:23702",
+      "maxMs": 261.117,
+      "n": 64000,
+      "pattern": "\\/\\*[\\s\\S]*?\\*\\/",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Settings/Logs/Logs.utils.ts#L722",
+      "uses": [
+        {
+          "fn": "checkForLimitClause",
+          "kind": "replace",
+          "subject": "query.replace(/--.*$/gm, '')"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "!",
+        "pump": ";",
+        "suffix": " "
+      },
+      "exponent": 2.01,
+      "flags": "",
+      "id": "supabase:apps/studio/components/interfaces/TableGridEditor/SidePanelEditor/SidePanelEditor.utils.tsx:16224",
+      "maxMs": 376.762,
+      "n": 16000,
+      "pattern": ";+$",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/TableGridEditor/SidePanelEditor/SidePanelEditor.utils.tsx#L522",
+      "uses": [
+        {
+          "fn": "createTable",
+          "kind": "replace",
+          "subject": "fkSql"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "D7m",
+        "pump": "kU",
+        "suffix": "😀"
+      },
+      "exponent": 2.01,
+      "flags": "g",
+      "id": "supabase:apps/studio/components/ui/AIAssistantPanel/AIAssistant.utils.ts:1882",
+      "maxMs": 943.377,
+      "n": 16000,
+      "pattern": "\\w+\\s*\\(",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/ui/AIAssistantPanel/AIAssistant.utils.ts#L43",
+      "uses": [
+        {
+          "fn": "containsUnknownFunction",
+          "kind": "match",
+          "subject": "normalizedQuery"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "",
+        "pump": "\"",
+        "suffix": "\u0000"
+      },
+      "exponent": 2.01,
+      "flags": "",
+      "id": "supabase:apps/studio/components/ui/AIAssistantPanel/Message.utils.ts:1178",
+      "maxMs": 420.449,
+      "n": 16000,
+      "pattern": "[.,;:!?'\"]+$",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/ui/AIAssistantPanel/Message.utils.ts#L24",
+      "uses": [
+        {
+          "fn": "wrapPlaceholderUrls",
+          "kind": "match",
+          "subject": "url"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "http://<zbv",
+        "pump": "http://<zbv",
+        "suffix": "\u0000"
+      },
+      "exponent": 2.01,
+      "flags": "g",
+      "id": "supabase:apps/studio/components/ui/AIAssistantPanel/Message.utils.ts:594",
+      "maxMs": 944.53,
+      "n": 64000,
+      "pattern": "(?<!\\()https?:\\/\\/[^\\s)\\]]*<[a-z][a-z0-9]*(?:-[a-z0-9]+)*>[^\\s)\\]]*",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/ui/AIAssistantPanel/Message.utils.ts#L11",
+      "uses": [
+        {
+          "fn": "wrapPlaceholderUrls",
+          "kind": "replace",
+          "subject": "segment"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "--\rprops:\n\n{",
+        "pump": "// \rprops:{",
+        "suffix": " "
+      },
+      "exponent": 2.01,
+      "flags": "",
+      "id": "supabase:apps/studio/components/ui/AIAssistantPanel/MessageMarkdown.tsx:6296",
+      "maxMs": 551.047,
+      "n": 64000,
+      "pattern": "(?:--|\\/\\/)\\s*props:\\s*(\\{[^}]+\\})",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/ui/AIAssistantPanel/MessageMarkdown.tsx#L200",
+      "uses": [
+        {
+          "fn": "MarkdownPre",
+          "kind": "match",
+          "subject": "rawContent"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "\"",
+        "pump": "J",
+        "suffix": "￿"
+      },
+      "exponent": 2.01,
+      "flags": "",
+      "id": "supabase:apps/studio/components/ui/CodeEditor/Providers/PgSQLCompletionProvider.utils.ts:5626",
+      "maxMs": 974.131,
+      "n": 16000,
+      "pattern": "((?:\"(?:[^\"]|\"\")+\"|[A-Za-z_][A-Za-z0-9_$]*))\\s*\\.\\s*$",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/ui/CodeEditor/Providers/PgSQLCompletionProvider.utils.ts#L200",
+      "uses": [
+        {
+          "fn": "parseTrailingDotIdent",
+          "kind": "match",
+          "subject": "text"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "Bearer ",
+        "pump": "\f",
+        "suffix": "\n"
+      },
+      "exponent": 2.01,
+      "flags": "i",
+      "id": "supabase:apps/studio/pages/api/integrations/stripe-sync.ts:872",
+      "maxMs": 395.741,
+      "n": 16000,
+      "pattern": "^Bearer\\s+(.+)$",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/pages/api/integrations/stripe-sync.ts#L27",
+      "uses": [
+        {
+          "fn": "getBearerToken",
+          "kind": "match",
+          "subject": "authHeader"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "\n importWEfrom",
+        "pump": "\t",
+        "suffix": "😀"
+      },
+      "exponent": 2.01,
+      "flags": "gm",
+      "id": "vite:packages/vite/src/node/optimizer/scan.ts:3175",
+      "maxMs": 426.881,
+      "n": 16000,
+      "pattern": "(?<!\\/\\/.*)(?<=^|;|\\*\\/)\\s*import(?!\\s+type\\b)(?:[\\w*{}\\n\\r\\t, ]+from)?\\s*(\"[^\"]+\"|'[^']+')\\s*(?=$|;|\\/\\/|\\/\\*)",
+      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/optimizer/scan.ts#L114",
+      "uses": [
+        {
+          "fn": "extractImportPaths",
+          "kind": "lastIndex write",
+          "subject": null
+        },
+        {
+          "fn": "extractImportPaths",
+          "kind": "exec",
+          "subject": "code"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "@import\u000b\r\"",
+        "pump": "@import\u000b\nurl(",
+        "suffix": "x"
+      },
+      "exponent": 2.01,
+      "flags": "g",
+      "id": "vite:packages/vite/src/node/plugins/css.ts:77874",
+      "maxMs": 933.063,
+      "n": 64000,
+      "pattern": "@import(?:\\s*(?:url\\([^)]*\\)|\"(?:[^\"]|(?<=\\\\)\")*\"|'(?:[^']|(?<=\\\\)')*').*?|[^;]*);",
+      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/css.ts#L2402",
+      "uses": [
+        {
+          "fn": "hoistAtRules",
+          "kind": "lastIndex write",
+          "subject": null
+        },
+        {
+          "fn": "hoistAtRules",
+          "kind": "exec",
+          "subject": "cleanCss"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "@charset\n'",
+        "pump": "@charset\"",
+        "suffix": "😀"
+      },
+      "exponent": 2.01,
+      "flags": "g",
+      "id": "vite:packages/vite/src/node/plugins/css.ts:77982",
+      "maxMs": 836.908,
+      "n": 64000,
+      "pattern": "@charset(?:\\s*(?:\"(?:[^\"]|(?<=\\\\)\")*\"|'(?:[^']|(?<=\\\\)')*').*?|[^;]*);",
+      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/css.ts#L2404",
+      "uses": [
+        {
+          "fn": "hoistAtRules",
+          "kind": "lastIndex write",
+          "subject": null
+        },
+        {
+          "fn": "hoistAtRules",
+          "kind": "exec",
+          "subject": "cleanCss"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "\t <script<Stype\r\n=",
+        "pump": "\t",
+        "suffix": " "
+      },
+      "exponent": 2.01,
+      "flags": "is",
+      "id": "vite:packages/vite/src/node/plugins/html.ts:2035",
+      "maxMs": 426.238,
+      "n": 16000,
+      "pattern": "[ \\t]*<script[^>]*type\\s*=\\s*(?:\"importmap\"|'importmap'|importmap)[^>]*>.*?<\\/script>",
+      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/html.ts#L73",
+      "uses": [
+        {
+          "fn": "preImportMapHook",
+          "kind": "search",
+          "subject": "html"
+        },
+        {
+          "fn": "postImportMapHook",
+          "kind": "replace",
+          "subject": "html"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "import'",
+        "pump": "/*r",
+        "suffix": "😀"
+      },
+      "exponent": 2.01,
+      "flags": "y",
+      "id": "vite:packages/vite/src/node/plugins/html.ts:50448",
+      "maxMs": 262.277,
+      "n": 64000,
+      "pattern": "\\s+|\\/\\*[\\s\\S]*?\\*\\/|\\/\\/[^\\n]*(?:\\n|$)|import\\s*(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*')\\s*;*",
+      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/html.ts#L1546",
+      "uses": [
+        {
+          "fn": "isEntirelyImport",
+          "kind": "lastIndex write",
+          "subject": null
+        },
+        {
+          "fn": "isEntirelyImport",
+          "kind": ".lastIndex",
+          "subject": null
+        },
+        {
+          "fn": "isEntirelyImport",
+          "kind": "test",
+          "subject": "code"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "!",
+        "pump": "\t",
+        "suffix": "\u0000"
+      },
+      "exponent": 2.01,
+      "flags": "i",
+      "id": "vite:packages/vite/src/node/plugins/html.ts:51436",
+      "maxMs": 423.151,
+      "n": 16000,
+      "pattern": "([ \\t]*)<\\/head>",
+      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/html.ts#L1572",
+      "uses": [
+        {
+          "fn": "injectToHead",
+          "kind": "test",
+          "subject": "html"
+        },
+        {
+          "fn": "injectToHead",
+          "kind": "replace",
+          "subject": "html"
+        },
+        {
+          "fn": "injectToBody",
+          "kind": "test",
+          "subject": "html"
+        },
+        {
+          "fn": "injectToBody",
+          "kind": "replace",
+          "subject": "html"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "\n",
+        "pump": "\n",
+        "suffix": "😀"
+      },
+      "exponent": 2.01,
+      "flags": "",
+      "id": "vite:packages/vite/src/node/plugins/oxc.ts:2511",
+      "maxMs": 418.63,
+      "n": 16000,
+      "pattern": "\\n+$",
+      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/oxc.ts#L73",
+      "uses": [
+        {
+          "fn": "joinNewLine",
+          "kind": "replace",
+          "subject": "s1"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "",
+        "pump": " ",
+        "suffix": "￿"
+      },
+      "exponent": 2.01,
+      "flags": "g",
+      "id": "vite:packages/vite/src/node/utils.ts:2401",
+      "maxMs": 461.971,
+      "n": 16000,
+      "pattern": "\\s*>\\s*",
+      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/utils.ts#L71",
+      "uses": [
+        {
+          "fn": "flattenId",
+          "kind": "replace",
+          "subject": "id\n      .replaceAll(/_+/g, '$&__')\n      .replaceAll('/', '"
+        },
+        {
+          "fn": "normalizeId",
+          "kind": "replace",
+          "subject": "id"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "\r9(",
+        "pump": "\r",
+        "suffix": "😀"
+      },
+      "exponent": 2.01,
+      "flags": "g",
+      "id": "vite:packages/vite/src/node/utils.ts:24865",
+      "maxMs": 692.453,
+      "n": 16000,
+      "pattern": "(?:^|\\s|(?<=,))(?<url>[\\w-]+\\([^)]*\\)|\"[^\"]*\"|'[^']*'|[^,]\\S*[^,])\\s*(?:\\s(?<descriptor>[\\w.][^,]+))?(?:,|$)",
+      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/utils.ts#L828",
+      "uses": [
+        {
+          "fn": "parseSrcset",
+          "kind": "matchAll",
+          "subject": "string\n    .trim()\n    .replace(escapedSpaceCharacters, ' ')"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "(\r\f58\u000b\t\n254",
+        "pump": "\n",
+        "suffix": "￿"
+      },
+      "exponent": 2.01,
+      "flags": "gm",
+      "id": "vscode:src/vs/editor/common/languages/defaultDocumentColorsComputer.ts:4426",
+      "maxMs": 319.049,
+      "n": 8000,
+      "pattern": "^\\(\\s*(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9][0-9]|[0-9])\\s*[\\s,]\\s*(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9][0-9]|[0-9])\\s*[\\s,]\\s*(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9][0-9]|[0-9])\\s*\\)$",
+      "permalink": "https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/languages/defaultDocumentColorsComputer.ts#L119",
+      "uses": [
+        {
+          "fn": "computeColors",
+          "kind": "argument",
+          "subject": null
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "(\n 360",
+        "pump": " ",
+        "suffix": "￿"
+      },
+      "exponent": 2.01,
+      "flags": "gm",
+      "id": "vscode:src/vs/editor/common/languages/defaultDocumentColorsComputer.ts:5365",
+      "maxMs": 925.834,
+      "n": 16000,
+      "pattern": "^\\(\\s*((?:360(?:\\.0+)?|(?:36[0]|3[0-5][0-9]|[12][0-9][0-9]|[1-9]?[0-9])(?:\\.\\d+)?))\\s*[\\s,]\\s*(100(?:\\.0+)?|\\d{1,2}[.]\\d*|\\d{1,2})%\\s*[\\s,]\\s*(100(?:\\.0+)?|\\d{1,2}[.]\\d*|\\d{1,2})%\\s*\\)$",
+      "permalink": "https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/languages/defaultDocumentColorsComputer.ts#L126",
+      "uses": [
+        {
+          "fn": "computeColors",
+          "kind": "argument",
+          "subject": null
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "x",
+        "pump": "@",
+        "suffix": "\n"
+      },
+      "exponent": 2,
+      "flags": "",
+      "id": "astro:packages/astro/src/cli/add/index.ts:16071",
+      "maxMs": 394.823,
+      "n": 16000,
+      "pattern": "@.*$",
+      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/cli/add/index.ts#L510",
+      "uses": [
+        {
+          "fn": "toIdent",
+          "kind": "replace",
+          "subject": "name\n\t\t.trim()\n\t\t// Remove astro or (astrojs) prefix and suf"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "a",
+        "pump": ".",
+        "suffix": "\n"
+      },
+      "exponent": 2,
+      "flags": "",
+      "id": "astro:packages/astro/src/core/messages/runtime.ts:5374",
+      "maxMs": 392.958,
+      "n": 16000,
+      "pattern": "\\..*$",
+      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/messages/runtime.ts#L184",
+      "uses": [
+        {
+          "fn": "prerelease",
+          "kind": "replace",
+          "subject": "currentVersion.split('-').slice(1).join('-')"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": " ",
+        "pump": "[s(",
+        "suffix": "😀"
+      },
+      "exponent": 2,
+      "flags": "",
+      "id": "astro:packages/astro/src/core/routing/create-manifest.ts:1708",
+      "maxMs": 496.006,
+      "n": 32000,
+      "pattern": "\\[([^[\\]()]+(?:\\([^)]+\\))?)\\]",
+      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/routing/create-manifest.ts#L44",
+      "uses": [
+        {
+          "fn": "getParts",
+          "kind": "split",
+          "subject": "part"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": " ",
+        "pump": "a",
+        "suffix": "("
+      },
+      "exponent": 2,
+      "flags": "",
+      "id": "astro:packages/astro/src/core/routing/create-manifest.ts:2057",
+      "maxMs": 371.928,
+      "n": 16000,
+      "pattern": "([^(]+)$",
+      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/routing/create-manifest.ts#L58",
+      "uses": [
+        {
+          "fn": "getParts",
+          "kind": "exec",
+          "subject": "str"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "0",
+        "pump": "!",
+        "suffix": "("
+      },
+      "exponent": 2,
+      "flags": "",
+      "id": "astro:packages/astro/src/core/routing/parts.ts:503",
+      "maxMs": 371.909,
+      "n": 16000,
+      "pattern": "([^(]+)$",
+      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/routing/parts.ts#L14",
+      "uses": [
+        {
+          "fn": "getParts",
+          "kind": "exec",
+          "subject": "str"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": " ",
+        "pump": "\r",
+        "suffix": "😀"
+      },
+      "exponent": 2,
+      "flags": "m",
+      "id": "astro:packages/astro/src/core/routing/prerender.ts:332",
+      "maxMs": 415.343,
+      "n": 16000,
+      "pattern": "^\\s*export\\s+const\\s+prerender\\s*=\\s*(true|false);?",
+      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/routing/prerender.ts#L7",
+      "uses": [
+        {
+          "fn": "parsePrerenderExport",
+          "kind": "exec",
+          "subject": "content"
+        },
+        {
+          "fn": "getRoutePrerenderOption",
+          "kind": "exec",
+          "subject": "content"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "${",
+        "pump": "${",
+        "suffix": " "
+      },
+      "exponent": 2,
+      "flags": "g",
+      "id": "astro:packages/astro/src/events/error.ts:2792",
+      "maxMs": 750.307,
+      "n": 32000,
+      "pattern": "\\$\\{([^}]+)\\}",
+      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/events/error.ts#L103",
+      "uses": [
+        {
+          "fn": "extractStringFromFunction",
+          "kind": "replace",
+          "subject": "func\n\t\t\t.slice(arrowIndex)\n\t\t\t.trim()\n\t\t\t.slice(1, -1)"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "</astro-slot",
+        "pump": "<astro-slot",
+        "suffix": "x"
+      },
+      "exponent": 2,
+      "flags": "g",
+      "id": "astro:packages/astro/src/runtime/server/render/component.ts:2323",
+      "maxMs": 541.735,
+      "n": 64000,
+      "pattern": "<\\/?astro-slot\\b[^>]*>",
+      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/runtime/server/render/component.ts#L67",
+      "uses": [
+        {
+          "fn": "removeStaticAstroSlot",
+          "kind": "ConditionalExpression",
+          "subject": null
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "</astro-static-slot",
+        "pump": "</astro-static-slot",
+        "suffix": "\u0000"
+      },
+      "exponent": 2,
+      "flags": "g",
+      "id": "astro:packages/astro/src/runtime/server/render/component.ts:2380",
+      "maxMs": 313.514,
+      "n": 64000,
+      "pattern": "<\\/?astro-static-slot\\b[^>]*>",
+      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/runtime/server/render/component.ts#L68",
+      "uses": [
+        {
+          "fn": "removeStaticAstroSlot",
+          "kind": "ConditionalExpression",
+          "subject": null
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "<blockquoteg\u000bhref=''",
+        "pump": "<iframe\rS href='",
+        "suffix": "x"
+      },
+      "exponent": 2,
+      "flags": "i",
+      "id": "excalidraw:packages/element/src/embeddable.ts:1622",
+      "maxMs": 169.935,
+      "n": 128000,
+      "pattern": "^<(?:iframe|blockquote)[\\s\\S]*?\\s(?:src|href)=[\"']([^\"']*)[\"'][\\s\\S]*?>$",
+      "permalink": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/element/src/embeddable.ts#L48",
+      "uses": [
+        {
+          "fn": "maybeParseEmbedSrc",
+          "kind": "match",
+          "subject": "str"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "\tT,",
+        "pump": "0",
+        "suffix": "\u0000"
+      },
+      "exponent": 2,
+      "flags": "g",
+      "id": "excalidraw:packages/element/src/shape.ts:38792",
+      "maxMs": 408.896,
+      "n": 16000,
+      "pattern": "(\\s?[A-Z]?,?-?[0-9]*\\.[0-9]{0,2})(([0-9]|e|-)*)",
+      "permalink": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/element/src/shape.ts#L1321",
+      "uses": [
+        {
+          "fn": "getSvgPathFromStroke",
+          "kind": "replace",
+          "subject": "points\n    .reduce(\n      (acc, point, i, arr) => {\n        "
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": " ",
+        "pump": "\r",
+        "suffix": "￿"
+      },
+      "exponent": 2,
+      "flags": "gm",
+      "id": "excalidraw:packages/excalidraw/components/TTDDialog/utils/mermaidAutoFix.ts:2653",
+      "maxMs": 419.079,
+      "n": 16000,
+      "pattern": "^\\s*end\\s*$",
+      "permalink": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/excalidraw/components/TTDDialog/utils/mermaidAutoFix.ts#L100",
+      "uses": [
+        {
+          "fn": "appendMissingEnds",
+          "kind": "match",
+          "subject": "sourceText"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "x",
+        "pump": "/",
+        "suffix": "😀"
+      },
+      "exponent": 2,
+      "flags": "",
+      "id": "excalidraw:packages/excalidraw/fonts/ExcalidrawFontFace.ts:6400",
+      "maxMs": 373.355,
+      "n": 16000,
+      "pattern": "\\/+$",
+      "permalink": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/excalidraw/fonts/ExcalidrawFontFace.ts#L205",
+      "uses": [
+        {
+          "fn": "normalizeBaseUrl",
+          "kind": "replace",
+          "subject": "result"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "/* __next_internal_action_entry_do_not_use__ {",
+        "pump": "/* __next_internal_action_entry_do_not_use__ {",
+        "suffix": "😀"
+      },
+      "exponent": 2,
+      "flags": "",
+      "id": "next.js:packages/next/src/build/analysis/get-page-static-info.ts:4652",
+      "maxMs": 564.021,
+      "n": 128000,
+      "pattern": "\\/\\* __next_internal_action_entry_do_not_use__ (\\{.*\\}) \\*\\/",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/build/analysis/get-page-static-info.ts#L124",
+      "uses": [
+        {
+          "fn": "getRSCModuleInformation",
+          "kind": "match",
+          "subject": "source"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "node_modules/",
+        "pump": "node_modules\\",
+        "suffix": "￿"
+      },
+      "exponent": 2,
+      "flags": "",
+      "id": "next.js:packages/next/src/build/handle-externals.ts:1046",
+      "maxMs": 494.31,
+      "n": 64000,
+      "pattern": "node_modules[/\\\\].*\\.[mc]?js$",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/build/handle-externals.ts#L26",
+      "uses": [
+        {
+          "fn": "resolveBundlingOptOutPackages",
+          "kind": "test",
+          "subject": "resolvedRes"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "next\\dist\\",
+        "pump": "next/dist\\esm/",
+        "suffix": "￿"
+      },
+      "exponent": 2,
+      "flags": "",
+      "id": "next.js:packages/next/src/build/handle-externals.ts:952",
+      "maxMs": 922.357,
+      "n": 64000,
+      "pattern": "next[/\\\\]dist(([/\\\\]esm)?[/\\\\]).*(\\.external(\\.js)?)$",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/build/handle-externals.ts#L22",
+      "uses": [
+        {
+          "fn": "resolveNextExternal",
+          "kind": "test",
+          "subject": "localRes"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "[",
+        "pump": "[",
+        "suffix": "/"
+      },
+      "exponent": 2,
+      "flags": "g",
+      "id": "next.js:packages/next/src/build/utils.ts:19645",
+      "maxMs": 373.132,
+      "n": 16000,
+      "pattern": "\\[[^/]+\\]",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/build/utils.ts#L649",
+      "uses": [
+        {
+          "fn": "countDynamicSegments",
+          "kind": "match",
+          "subject": "pathname"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "\\",
+        "pump": "/",
+        "suffix": " "
+      },
+      "exponent": 2,
+      "flags": "",
+      "id": "next.js:packages/next/src/build/webpack-config.ts:51560",
+      "maxMs": 333.915,
+      "n": 32000,
+      "pattern": "[\\\\/].*?\\.node$",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/build/webpack-config.ts#L1502",
+      "uses": [],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": ".webpack[",
+        "pump": ".webpack[",
+        "suffix": "\n"
+      },
+      "exponent": 2,
+      "flags": "",
+      "id": "next.js:packages/next/src/build/webpack/config/blocks/css/index.ts:18011",
+      "maxMs": 665.234,
+      "n": 64000,
+      "pattern": "\\.webpack\\[[^\\]]+\\]$",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/build/webpack/config/blocks/css/index.ts#L575",
+      "uses": [],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "",
+        "pump": ".Mjs?",
+        "suffix": "\n"
+      },
+      "exponent": 2,
+      "flags": "i",
+      "id": "next.js:packages/next/src/build/webpack/plugins/minify-webpack-plugin/src/index.ts:2031",
+      "maxMs": 509.915,
+      "n": 32000,
+      "pattern": "\\.[cm]?js(\\?.*)?$",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/build/webpack/plugins/minify-webpack-plugin/src/index.ts#L79",
+      "uses": [],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "x",
+        "pump": "S.",
+        "suffix": "?"
+      },
+      "exponent": 2,
+      "flags": "",
+      "id": "next.js:packages/next/src/build/webpack/plugins/profiling-plugin.ts:4724",
+      "maxMs": 740.742,
+      "n": 32000,
+      "pattern": "^[^?]+\\.([^?]+)$",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/build/webpack/plugins/profiling-plugin.ts#L159",
+      "uses": [
+        {
+          "fn": "traceCompilationHooks",
+          "kind": "exec",
+          "subject": "resource"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "/@next/font/google/target.css?",
+        "pump": "/@next/font/google/target.css?",
+        "suffix": "\n"
+      },
+      "exponent": 2,
+      "flags": "",
+      "id": "next.js:packages/next/src/build/webpack/plugins/telemetry-plugin/telemetry-plugin.ts:1895",
+      "maxMs": 835.668,
+      "n": 128000,
+      "pattern": "\\/@next\\/font\\/google\\/target\\.css\\?.+$",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/build/webpack/plugins/telemetry-plugin/telemetry-plugin.ts#L73",
+      "uses": [],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "\n",
+        "pump": "/@next/font/local/target.css?",
+        "suffix": "\n"
+      },
+      "exponent": 2,
+      "flags": "",
+      "id": "next.js:packages/next/src/build/webpack/plugins/telemetry-plugin/telemetry-plugin.ts:1962",
+      "maxMs": 864.177,
+      "n": 128000,
+      "pattern": "\\/@next\\/font\\/local\\/target\\.css\\?.+$",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/build/webpack/plugins/telemetry-plugin/telemetry-plugin.ts#L74",
+      "uses": [],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "/next/font/local/target.css?",
+        "pump": "/next/font/local/target.css?",
+        "suffix": "\n"
+      },
+      "exponent": 2,
+      "flags": "",
+      "id": "next.js:packages/next/src/build/webpack/plugins/telemetry-plugin/telemetry-plugin.ts:2093",
+      "maxMs": 894.755,
+      "n": 128000,
+      "pattern": "\\/next\\/font\\/local\\/target\\.css\\?.+$",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/build/webpack/plugins/telemetry-plugin/telemetry-plugin.ts#L76",
+      "uses": [],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "",
+        "pump": "?",
+        "suffix": "\n"
+      },
+      "exponent": 2,
+      "flags": "",
+      "id": "next.js:packages/next/src/build/webpack/plugins/wellknown-errors-plugin/getModuleTrace.ts:303",
+      "maxMs": 390.347,
+      "n": 16000,
+      "pattern": "\\?.+$",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/build/webpack/plugins/wellknown-errors-plugin/getModuleTrace.ts#L7",
+      "uses": [
+        {
+          "fn": "formatModule",
+          "kind": "replace",
+          "subject": "relative(compiler.context, module.resource)"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "gitdir: f",
+        "pump": "\n",
+        "suffix": "!"
+      },
+      "exponent": 2,
+      "flags": "s",
+      "id": "next.js:packages/next/src/lib/find-root.ts:1996",
+      "maxMs": 416.919,
+      "n": 16000,
+      "pattern": "^gitdir: (.+?)[\\r\\n]*$",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/lib/find-root.ts#L63",
+      "uses": [
+        {
+          "fn": "isGitWorktree",
+          "kind": "exec",
+          "subject": "contents"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "[[...",
+        "pump": "[",
+        "suffix": "￿"
+      },
+      "exponent": 2,
+      "flags": "g",
+      "id": "next.js:packages/next/src/lib/resolve-build-paths.ts:828",
+      "maxMs": 373.266,
+      "n": 16000,
+      "pattern": "\\[\\[?\\.\\.\\.[^\\]]+\\]?\\]|\\[[^\\]]+\\]",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/lib/resolve-build-paths.ts#L25",
+      "uses": [
+        {
+          "fn": "escapeBrackets",
+          "kind": "replace",
+          "subject": "pattern"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "x",
+        "pump": "(",
+        "suffix": "￿"
+      },
+      "exponent": 2,
+      "flags": "g",
+      "id": "next.js:packages/next/src/lib/route-pattern-normalizer.ts:1817",
+      "maxMs": 372.042,
+      "n": 16000,
+      "pattern": "(\\([^)]*\\)):([^/\\s]+)",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/lib/route-pattern-normalizer.ts#L50",
+      "uses": [
+        {
+          "fn": "normalizeAdjacentParameters",
+          "kind": "replace",
+          "subject": "normalized"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": " ",
+        "pump": "Type '",
+        "suffix": "😀"
+      },
+      "exponent": 2,
+      "flags": "",
+      "id": "next.js:packages/next/src/lib/typescript/diagnosticFormatter.ts:10385",
+      "maxMs": 268.785,
+      "n": 32000,
+      "pattern": "Type '(.+)' has no properties in common with type '(.+)'",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/lib/typescript/diagnosticFormatter.ts#L280",
+      "uses": [
+        {
+          "fn": "getFormattedLayoutAndPageDiagnosticMessageText",
+          "kind": "match",
+          "subject": "messageText"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "Type '\"",
+        "pump": "Type '\"",
+        "suffix": "￿"
+      },
+      "exponent": 2,
+      "flags": "",
+      "id": "next.js:packages/next/src/lib/typescript/diagnosticFormatter.ts:1594",
+      "maxMs": 920.092,
+      "n": 64000,
+      "pattern": "Type '\"(.+)\"' is not assignable to type 'UrlObject \\| RouteImpl<.+>'\\. Did you mean '\"(.+)\"'?",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/lib/typescript/diagnosticFormatter.ts#L42",
+      "uses": [
+        {
+          "fn": "getFormattedLinkDiagnosticMessageText",
+          "kind": "match",
+          "subject": "message"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "Type '\"",
+        "pump": "Type '\"",
+        "suffix": "😀"
+      },
+      "exponent": 2,
+      "flags": "",
+      "id": "next.js:packages/next/src/lib/typescript/diagnosticFormatter.ts:515",
+      "maxMs": 921.132,
+      "n": 64000,
+      "pattern": "Type '\"(.+)\"' is not assignable to type 'UrlObject \\| RouteImpl<.+>'\\.",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/lib/typescript/diagnosticFormatter.ts#L15",
+      "uses": [
+        {
+          "fn": "getFormattedLinkDiagnosticMessageText",
+          "kind": "match",
+          "subject": "message"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "0",
+        "pump": "Type '",
+        "suffix": "😀"
+      },
+      "exponent": 2,
+      "flags": "",
+      "id": "next.js:packages/next/src/lib/typescript/diagnosticFormatter.ts:8160",
+      "maxMs": 271.22,
+      "n": 32000,
+      "pattern": "Type '(.+)' is not assignable to type '(.+)'.",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/lib/typescript/diagnosticFormatter.ts#L216",
+      "uses": [
+        {
+          "fn": "processNextItems",
+          "kind": "match",
+          "subject": "item.messageText"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "",
+        "pump": "m",
+        "suffix": "😀"
+      },
+      "exponent": 2,
+      "flags": "",
+      "id": "next.js:packages/next/src/lib/typescript/getTypeScriptIntent.ts:1100",
+      "maxMs": 402.338,
+      "n": 16000,
+      "pattern": "(node_modules|.*\\.d\\.ts$)",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/lib/typescript/getTypeScriptIntent.ts#L30",
+      "uses": [
+        {
+          "fn": "ignoreFilter",
+          "kind": "test",
+          "subject": "name"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "(choices:",
+        "pump": "\u000b",
+        "suffix": "￿"
+      },
+      "exponent": 2,
+      "flags": "",
+      "id": "next.js:packages/next/src/lib/upgrade/harness.ts:3335",
+      "maxMs": 371.305,
+      "n": 16000,
+      "pattern": "\\(choices:\\s*([^)]+)\\)",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/lib/upgrade/harness.ts#L122",
+      "uses": [
+        {
+          "fn": "getClaudePermissionSupport",
+          "kind": "match",
+          "subject": "permissionModeHelp"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "a",
+        "pump": "A",
+        "suffix": "￿"
+      },
+      "exponent": 2,
+      "flags": "g",
+      "id": "next.js:packages/next/src/next-devtools/dev-overlay/components/request-insights/trace-viewer.ts:9711",
+      "maxMs": 370.168,
+      "n": 16000,
+      "pattern": "([A-Z]+)([A-Z][a-z])",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/next-devtools/dev-overlay/components/request-insights/trace-viewer.ts#L368",
+      "uses": [
+        {
+          "fn": "getSpanLabel",
+          "kind": "replace",
+          "subject": "identifier\n    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": " ",
+        "pump": "\f",
+        "suffix": "😀"
+      },
+      "exponent": 2,
+      "flags": "",
+      "id": "next.js:packages/next/src/next-devtools/dev-overlay/components/terminal/terminal.tsx:1284",
+      "maxMs": 399.233,
+      "n": 16000,
+      "pattern": ".+\\..+",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/next-devtools/dev-overlay/components/terminal/terminal.tsx#L40",
+      "uses": [
+        {
+          "fn": "getImportTraceFiles",
+          "kind": "test",
+          "subject": "lines[lines.length - 1]"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": " ",
+        "pump": "\n",
+        "suffix": "x"
+      },
+      "exponent": 2,
+      "flags": "",
+      "id": "next.js:packages/next/src/next-devtools/dev-overlay/shared.ts:10443",
+      "maxMs": 415.225,
+      "n": 16000,
+      "pattern": "\\s+(at Object\\.react_stack_bottom_frame.*)|(react_stack_bottom_frame@.*)|(at react-stack-bottom-frame.*)|(react-stack-bottom-frame@.*)",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/next-devtools/dev-overlay/shared.ts#L331",
+      "uses": [
+        {
+          "fn": "getStackIgnoringStrictMode",
+          "kind": "split",
+          "subject": "stack"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "x",
+        "pump": "(",
+        "suffix": ""
+      },
+      "exponent": 2,
+      "flags": "",
+      "id": "next.js:packages/next/src/server/dev/browser-logs/source-map.ts:7751",
+      "maxMs": 374.051,
+      "n": 16000,
+      "pattern": "\\(([^)]+)\\)",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/server/dev/browser-logs/source-map.ts#L294",
+      "uses": [
+        {
+          "fn": "getConsoleLocation",
+          "kind": "match",
+          "subject": "first.frameText"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "node_modules\\",
+        "pump": "node_modules\\",
+        "suffix": "\n"
+      },
+      "exponent": 2,
+      "flags": "",
+      "id": "next.js:packages/next/src/shared/lib/turbopack/utils.ts:8650",
+      "maxMs": 488.906,
+      "n": 64000,
+      "pattern": "^(?:.*[\\\\/])?node_modules(?:[\\\\/].*)?$",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/shared/lib/turbopack/utils.ts#L290",
+      "uses": [
+        {
+          "fn": "isNodeModulesIssue",
+          "kind": "match",
+          "subject": "issue.filePath"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "Lfn",
+        "pump": "g",
+        "suffix": "😀"
+      },
+      "exponent": 2,
+      "flags": "i",
+      "id": "supabase:apps/studio/components/interfaces/Database/Functions/Functions.utils.ts:930",
+      "maxMs": 400.411,
+      "n": 16000,
+      "pattern": "(\\w+)\\s+([\\w\\[\\]]+)(?:\\s+DEFAULT\\s+(.*))?",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Database/Functions/Functions.utils.ts#L29",
+      "uses": [
+        {
+          "fn": "convertArgumentTypes",
+          "kind": "match",
+          "subject": "x"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "-index",
+        "pump": "}index",
+        "suffix": "\n"
+      },
+      "exponent": 2,
+      "flags": "i",
+      "id": "supabase:apps/studio/components/interfaces/EdgeFunctions/EdgeFunctions.utils.ts:6926",
+      "maxMs": 262.77,
+      "n": 32000,
+      "pattern": "^.*?(index|main).*$",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/EdgeFunctions/EdgeFunctions.utils.ts#L216",
+      "uses": [
+        {
+          "fn": "getFallbackEntrypointPath",
+          "kind": "test",
+          "subject": "name"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": ".T \u000b\ton\u000b\u000b ",
+        "pump": "\u000b",
+        "suffix": "\n"
+      },
+      "exponent": 2,
+      "flags": "i",
+      "id": "supabase:apps/studio/components/interfaces/ExplainVisualizer/ExplainVisualizer.parser.ts:3943",
+      "maxMs": 396.07,
+      "n": 8000,
+      "pattern": "^(.+?)\\s+on\\s+(.+)$",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/ExplainVisualizer/ExplainVisualizer.parser.ts#L106",
+      "uses": [
+        {
+          "fn": "parseExplainOutput",
+          "kind": "match",
+          "subject": "operationPart"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "\nshow all",
+        "pump": "\u000b",
+        "suffix": "!"
+      },
+      "exponent": 2,
+      "flags": "i",
+      "id": "supabase:apps/studio/components/interfaces/Explorer/ExplorerHomeTab.utils.ts:1100",
+      "maxMs": 824.836,
+      "n": 16000,
+      "pattern": "^\\s*show\\s+(all|[a-zA-Z_][a-zA-Z0-9_.]*)\\s*;?\\s*$",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Explorer/ExplorerHomeTab.utils.ts#L15",
+      "uses": [
+        {
+          "fn": "isSqlLikeSegment",
+          "kind": "test",
+          "subject": "segment"
+        },
+        {
+          "fn": "isSqlStatement",
+          "kind": "test",
+          "subject": "sql"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "\fat",
+        "pump": " ",
+        "suffix": "😀"
+      },
+      "exponent": 2,
+      "flags": "",
+      "id": "supabase:apps/studio/components/interfaces/Functions/EdgeFunctionOverview/EdgeFunctionRecentErrors.utils.ts:1667",
+      "maxMs": 455.231,
+      "n": 16000,
+      "pattern": "\\s+at\\s+\\S+\\s+\\(",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Functions/EdgeFunctionOverview/EdgeFunctionRecentErrors.utils.ts#L55",
+      "uses": [
+        {
+          "fn": "summarizeErrorMessage",
+          "kind": "match",
+          "subject": "collapsed"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "select\t \u000bnet.A]3(",
+        "pump": "select net.",
+        "suffix": "\n"
+      },
+      "exponent": 2,
+      "flags": "i",
+      "id": "supabase:apps/studio/components/interfaces/Integrations/CronJobs/CronJobs.utils.tsx:4801",
+      "maxMs": 541.147,
+      "n": 64000,
+      "pattern": "select\\s+net\\.([^']+)\\(\\s*url:=",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Integrations/CronJobs/CronJobs.utils.tsx#L146",
+      "uses": [
+        {
+          "fn": "parseCronJobCommand",
+          "kind": "match",
+          "subject": "command"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "execute\fformat(",
+        "pump": "execute\fformat(",
+        "suffix": "😀"
+      },
+      "exponent": 2,
+      "flags": "is",
+      "id": "supabase:apps/studio/components/interfaces/SQLEditor/SQLEditor.constants.ts:1600",
+      "maxMs": 398.722,
+      "n": 64000,
+      "pattern": "execute\\s+format\\s*\\([^)]*['\"]\\s*(?:(drop|delete|truncate)\\b|alter\\s+table[^;]*\\bdrop\\s+column\\b)",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/SQLEditor/SQLEditor.constants.ts#L46",
+      "uses": [],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "execute\r\n\timmediate\t\f '",
+        "pump": "execute\r\fimmediate\r\"alter \ftable",
+        "suffix": "😀"
+      },
+      "exponent": 2,
+      "flags": "is",
+      "id": "supabase:apps/studio/components/interfaces/SQLEditor/SQLEditor.constants.ts:1762",
+      "maxMs": 748.884,
+      "n": 128000,
+      "pattern": "execute\\s+immediate\\s+['\"]\\s*(?:(drop|delete|truncate)\\b|alter\\s+table[^;]*\\bdrop\\s+column\\b)",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/SQLEditor/SQLEditor.constants.ts#L48",
+      "uses": [],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "execute\f\n\rconcat_ws\f(",
+        "pump": "execute\t\nconcat\n(",
+        "suffix": " "
+      },
+      "exponent": 2,
+      "flags": "i",
+      "id": "supabase:apps/studio/components/interfaces/SQLEditor/SQLEditor.constants.ts:2718",
+      "maxMs": 364.034,
+      "n": 64000,
+      "pattern": "execute\\s+concat(?:_ws)?\\s*\\([^)]*\\b(?:(drop|delete|truncate)|alter\\s+table[^)]*\\bdrop\\s+column\\b)",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/SQLEditor/SQLEditor.constants.ts#L60",
+      "uses": [],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "LIMIT \r639",
+        "pump": "7",
+        "suffix": "'"
+      },
+      "exponent": 2,
+      "flags": "i",
+      "id": "supabase:apps/studio/components/interfaces/Settings/Logs/Logs.utils.ts:23756",
+      "maxMs": 752.876,
+      "n": 16000,
+      "pattern": "\\b(LIMIT)\\b\\s+\\d+(?=(?:[^']*'[^']*')*[^']*$)",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Settings/Logs/Logs.utils.ts#L724",
+      "uses": [
+        {
+          "fn": "checkForLimitClause",
+          "kind": "test",
+          "subject": "queryWithoutComments"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "0",
+        "pump": "/*d",
+        "suffix": "😀"
+      },
+      "exponent": 2,
+      "flags": "gm",
+      "id": "supabase:apps/studio/components/interfaces/Settings/Logs/Logs.utils.ts:23978",
+      "maxMs": 259.016,
+      "n": 64000,
+      "pattern": "\\/\\*[\\s\\S]*?\\*\\/",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Settings/Logs/Logs.utils.ts#L729",
+      "uses": [
+        {
+          "fn": "checkForWildcard",
+          "kind": "replace",
+          "subject": "query.replace(/--.*$/gm, '')"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "a",
+        "pump": "<support>e",
+        "suffix": "😀"
+      },
+      "exponent": 2,
+      "flags": "i",
+      "id": "supabase:apps/studio/components/interfaces/Support/SupportAssistant.utils.ts:4674",
+      "maxMs": 187.849,
+      "n": 128000,
+      "pattern": "<support>([\\s\\S]*?)<\\/support>",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Support/SupportAssistant.utils.ts#L122",
+      "uses": [
+        {
+          "fn": "parseSupportAssistantPrompt",
+          "kind": "match",
+          "subject": "text"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "/*",
+        "pump": "/*O",
+        "suffix": "😀"
+      },
+      "exponent": 2,
+      "flags": "g",
+      "id": "supabase:apps/studio/components/ui/AIAssistantPanel/AssistantQueryCell.utils.ts:1431",
+      "maxMs": 258.451,
+      "n": 64000,
+      "pattern": "\\/\\*[\\s\\S]*?\\*\\/",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/ui/AIAssistantPanel/AssistantQueryCell.utils.ts#L34",
+      "uses": [
+        {
+          "fn": "isChartableAssistantSql",
+          "kind": "replace",
+          "subject": "sql.replace(/--.*$/gm, ' ')"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "//\fprops:\u000b\u000b{",
+        "pump": "//\fprops:\u000b\u000b{",
+        "suffix": "\n"
+      },
+      "exponent": 2,
+      "flags": "",
+      "id": "supabase:apps/studio/components/ui/AIAssistantPanel/MessageMarkdown.tsx:6855",
+      "maxMs": 503.277,
+      "n": 64000,
+      "pattern": "(?:--|\\/\\/)\\s*props:\\s*\\{[^}]+\\}",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/ui/AIAssistantPanel/MessageMarkdown.tsx#L216",
+      "uses": [
+        {
+          "fn": "MarkdownPre",
+          "kind": "replace",
+          "subject": "rawContent"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "</untrusted-data-",
+        "pump": "</untrusted-data-",
+        "suffix": "😀"
+      },
+      "exponent": 2,
+      "flags": "g",
+      "id": "supabase:apps/studio/components/ui/AIAssistantPanel/MessagePartQueryLogs.utils.ts:393",
+      "maxMs": 352.713,
+      "n": 64000,
+      "pattern": "<\\/untrusted-data-([^>]+)>",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/ui/AIAssistantPanel/MessagePartQueryLogs.utils.ts#L9",
+      "uses": [
+        {
+          "fn": "extractUntrustedDataJson",
+          "kind": "matchAll",
+          "subject": "value"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "url(",
+        "pump": "url(",
+        "suffix": "!"
+      },
+      "exponent": 2,
+      "flags": "",
+      "id": "vite:packages/vite/src/node/plugins/css.ts:68062",
+      "maxMs": 376.472,
+      "n": 32000,
+      "pattern": "(?<!@import\\s+)(?<=^|[^\\w\\-\\u0080-\\uffff])url\\((\\s*('[^']+'|\"[^\"]+\")\\s*|(?:\\\\.|[^'\")\\\\])+)\\)",
+      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/css.ts#L2088",
+      "uses": [
+        {
+          "fn": "compilePostCSS",
+          "kind": "test",
+          "subject": "code"
+        },
+        {
+          "fn": "OnceExit",
+          "kind": "test",
+          "subject": "declaration.value"
+        },
+        {
+          "fn": "rewriteCssUrls",
+          "kind": "argument",
+          "subject": null
+        },
+        {
+          "fn": "rewriteCssImageSet",
+          "kind": "test",
+          "subject": "url"
+        },
+        {
+          "fn": "rebaseUrls",
+          "kind": "test",
+          "subject": "content"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "<script",
+        "pump": "\t",
+        "suffix": " "
+      },
+      "exponent": 2,
+      "flags": "i",
+      "id": "vite:packages/vite/src/node/plugins/html.ts:2150",
+      "maxMs": 425.757,
+      "n": 16000,
+      "pattern": "[ \\t]*<script[^>]*type\\s*=\\s*(?:\"module\"|'module'|module)[^>]*>",
+      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/html.ts#L75",
+      "uses": [
+        {
+          "fn": null,
+          "kind": "ArrayExpression",
+          "subject": null
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": " ",
+        "pump": "\t",
+        "suffix": "\n"
+      },
+      "exponent": 2,
+      "flags": "i",
+      "id": "vite:packages/vite/src/node/plugins/html.ts:2247",
+      "maxMs": 467.098,
+      "n": 16000,
+      "pattern": "[ \\t]*<link[^>]*rel\\s*=\\s*(?:\"modulepreload\"|'modulepreload'|modulepreload)[\\s\\S]*?>",
+      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/html.ts#L77",
+      "uses": [
+        {
+          "fn": null,
+          "kind": "ArrayExpression",
+          "subject": null
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "x",
+        "pump": "\t",
+        "suffix": " "
+      },
+      "exponent": 2,
+      "flags": "i",
+      "id": "vite:packages/vite/src/node/plugins/html.ts:51614",
+      "maxMs": 414.839,
+      "n": 16000,
+      "pattern": "([ \\t]*)<\\/body>",
+      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/html.ts#L1578",
+      "uses": [
+        {
+          "fn": "injectToBody",
+          "kind": "test",
+          "subject": "html"
+        },
+        {
+          "fn": "injectToBody",
+          "kind": "replace",
+          "subject": "html"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": " <body",
+        "pump": "\t",
+        "suffix": "😀"
+      },
+      "exponent": 2,
+      "flags": "i",
+      "id": "vite:packages/vite/src/node/plugins/html.ts:51662",
+      "maxMs": 414.857,
+      "n": 16000,
+      "pattern": "([ \\t]*)<body[^>]*>",
+      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/html.ts#L1579",
+      "uses": [
+        {
+          "fn": "injectToHead",
+          "kind": "test",
+          "subject": "html"
+        },
+        {
+          "fn": "injectToHead",
+          "kind": "replace",
+          "subject": "html"
+        },
+        {
+          "fn": "injectToBody",
+          "kind": "test",
+          "subject": "html"
+        },
+        {
+          "fn": "injectToBody",
+          "kind": "replace",
+          "subject": "html"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "a",
+        "pump": "#",
+        "suffix": "\n"
+      },
+      "exponent": 2,
+      "flags": "",
+      "id": "vite:packages/vite/src/node/plugins/importAnalysis.ts:39453",
+      "maxMs": 393.709,
+      "n": 16000,
+      "pattern": "[?#].*$",
+      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/importAnalysis.ts#L1150",
+      "uses": [
+        {
+          "fn": "__vite__injectQuery",
+          "kind": "replace",
+          "subject": "url"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "7<|.wUD.",
+        "pump": "H",
+        "suffix": "😀"
+      },
+      "exponent": 2,
+      "flags": "",
+      "id": "vite:packages/vite/src/node/plugins/oxc.ts:1025",
+      "maxMs": 439.431,
+      "n": 16000,
+      "pattern": "(?:(?:(?:const|var)\\s+[^.\\s]+|[^.\\s]+\\.[^.\\s]+\\.[^.\\s]+)\\s*=\\s*|^|\\n)\\(?function\\([^()]*\\)\\s*\\{(?:\\s*\"use strict\";)?",
+      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/oxc.ts#L23",
+      "uses": [],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "?",
+        "pump": "#",
+        "suffix": "\n"
+      },
+      "exponent": 2,
+      "flags": "",
+      "id": "vite:packages/vite/src/shared/utils.ts:895",
+      "maxMs": 397.707,
+      "n": 16000,
+      "pattern": "[?#].*$",
+      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/shared/utils.ts#L31",
+      "uses": [
+        {
+          "fn": "cleanUrl",
+          "kind": "replace",
+          "subject": "url"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "(\n\t11  204",
+        "pump": " ",
+        "suffix": "￿"
+      },
+      "exponent": 2,
+      "flags": "gm",
+      "id": "vscode:src/vs/editor/common/languages/defaultDocumentColorsComputer.ts:4920",
+      "maxMs": 926.504,
+      "n": 16000,
+      "pattern": "^\\(\\s*(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9][0-9]|[0-9])\\s*[\\s,]\\s*(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9][0-9]|[0-9])\\s*[\\s,]\\s*(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9][0-9]|[0-9])\\s*(?:[\\s,]|[\\s]*\\/)\\s*(0...",
+      "permalink": "https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/languages/defaultDocumentColorsComputer.ts#L123",
+      "uses": [
+        {
+          "fn": "computeColors",
+          "kind": "argument",
+          "subject": null
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "x",
+        "pump": "A",
+        "suffix": "😀"
+      },
+      "exponent": 1.99,
+      "flags": "",
+      "id": "astro:packages/astro/src/core/dev/restart.ts:1339",
+      "maxMs": 409.456,
+      "n": 16000,
+      "pattern": ".*astro.config.(?:mjs|mts|cjs|cts|js|ts)$",
+      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/dev/restart.ts#L27",
+      "uses": [
+        {
+          "fn": "shouldRestartContainer",
+          "kind": "test",
+          "subject": "normalizedChangedFile"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "\n",
+        "pump": ".",
+        "suffix": "/"
+      },
+      "exponent": 1.99,
+      "flags": "",
+      "id": "astro:packages/astro/src/core/preview/vite-plugin-astro-preview.ts:455",
+      "maxMs": 370.825,
+      "n": 16000,
+      "pattern": "\\.[^/]+$",
+      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/preview/vite-plugin-astro-preview.ts#L10",
+      "uses": [
+        {
+          "fn": "configurePreviewServer",
+          "kind": "test",
+          "subject": "pathname"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": " ",
+        "pump": "a",
+        "suffix": "😀"
+      },
+      "exponent": 1.99,
+      "flags": "",
+      "id": "next.js:packages/next/src/build/handle-externals.ts:13809",
+      "maxMs": 331.048,
+      "n": 32000,
+      "pattern": ".*?next[/\\\\]dist",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/build/handle-externals.ts#L419",
+      "uses": [
+        {
+          "fn": "resolveNextExternal",
+          "kind": "replace",
+          "subject": "localRes"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": " ",
+        "pump": "/next/font/google/target.css?",
+        "suffix": "\n"
+      },
+      "exponent": 1.99,
+      "flags": "",
+      "id": "next.js:packages/next/src/build/webpack/plugins/telemetry-plugin/telemetry-plugin.ts:2028",
+      "maxMs": 867.167,
+      "n": 128000,
+      "pattern": "\\/next\\/font\\/google\\/target\\.css\\?.+$",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/build/webpack/plugins/telemetry-plugin/telemetry-plugin.ts#L75",
+      "uses": [],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "gitdir:V",
+        "pump": " ",
+        "suffix": "￿"
+      },
+      "exponent": 1.99,
+      "flags": "m",
+      "id": "next.js:packages/next/src/lib/git-worktree.ts:293",
+      "maxMs": 652.148,
+      "n": 16000,
+      "pattern": "^gitdir:\\s*(.+?)\\s*$",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/lib/git-worktree.ts#L8",
+      "uses": [
+        {
+          "fn": "getGitProjectRoot",
+          "kind": "match",
+          "subject": "readFileSync(dotGitFile, 'utf8')"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "",
+        "pump": "Type '",
+        "suffix": "😀"
+      },
+      "exponent": 1.99,
+      "flags": "",
+      "id": "next.js:packages/next/src/lib/typescript/diagnosticFormatter.ts:5918",
+      "maxMs": 267.811,
+      "n": 32000,
+      "pattern": "Type '(.+)' has",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/lib/typescript/diagnosticFormatter.ts#L154",
+      "uses": [
+        {
+          "fn": "processNext",
+          "kind": "match",
+          "subject": "item.messageText"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": " ",
+        "pump": " ",
+        "suffix": "￿"
+      },
+      "exponent": 1.99,
+      "flags": "g",
+      "id": "next.js:packages/next/src/next-devtools/dev-overlay/utils/css.ts:555",
+      "maxMs": 452.456,
+      "n": 16000,
+      "pattern": "\\s*([:;,{}])\\s*",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/next-devtools/dev-overlay/utils/css.ts#L18",
+      "uses": [
+        {
+          "fn": "css",
+          "kind": "replace",
+          "subject": "str\n      // Remove comments\n      .replace(/\\/\\*[\\s\\S]*?\\*\\"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "#",
+        "pump": "#",
+        "suffix": "\n"
+      },
+      "exponent": 1.99,
+      "flags": "",
+      "id": "next.js:packages/next/src/shared/lib/router/router.ts:61963",
+      "maxMs": 395.053,
+      "n": 16000,
+      "pattern": "#.+$",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/shared/lib/router/router.ts#L1981",
+      "uses": [
+        {
+          "fn": "change",
+          "kind": "test",
+          "subject": "as"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "",
+        "pump": "=",
+        "suffix": "￿"
+      },
+      "exponent": 1.99,
+      "flags": "",
+      "id": "next.js:packages/next/src/shared/lib/router/utils/cache-busting-search-param.ts:376",
+      "maxMs": 375.372,
+      "n": 16000,
+      "pattern": "=+$",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/shared/lib/router/utils/cache-busting-search-param.ts#L12",
+      "uses": [
+        {
+          "fn": "encodeCacheBustingSearchParam",
+          "kind": "replace",
+          "subject": "btoa(binary).replace(/\\+/g, '-').replace(/\\//g, '_')"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": " \f,",
+        "pump": " ",
+        "suffix": "x"
+      },
+      "exponent": 1.99,
+      "flags": "",
+      "id": "supabase:apps/studio/components/interfaces/Auth/Auth.constants.ts:2018",
+      "maxMs": 419.868,
+      "n": 16000,
+      "pattern": "\\s*,\\s*$",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Auth/Auth.constants.ts#L46",
+      "uses": [
+        {
+          "fn": "normalizeRedirectUrl",
+          "kind": "replace",
+          "subject": "url.trim()"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "",
+        "pump": "\t",
+        "suffix": ">"
+      },
+      "exponent": 1.99,
+      "flags": "i",
+      "id": "vite:packages/vite/src/node/plugins/html.ts:51569",
+      "maxMs": 415.529,
+      "n": 16000,
+      "pattern": "([ \\t]*)<html[^>]*>",
+      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/html.ts#L1576",
+      "uses": [
+        {
+          "fn": "prependInjectFallback",
+          "kind": "test",
+          "subject": "html"
+        },
+        {
+          "fn": "prependInjectFallback",
+          "kind": "replace",
+          "subject": "html"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "a",
+        "pump": "a",
+        "suffix": "!"
+      },
+      "exponent": 1.99,
+      "flags": "",
+      "id": "vscode:src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/brackets.ts:3832",
+      "maxMs": 416.872,
+      "n": 16000,
+      "pattern": "[\\w ]+$",
+      "permalink": "https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/brackets.ts#L107",
+      "uses": [
+        {
+          "fn": "prepareBracketForRegExp",
+          "kind": "test",
+          "subject": "str"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "",
+        "pump": " ",
+        "suffix": "😀"
+      },
+      "exponent": 1.98,
+      "flags": "",
+      "id": "excalidraw:packages/element/src/textWrapping.ts:20053",
+      "maxMs": 465.941,
+      "n": 16000,
+      "pattern": "^(.+?)(\\s+)$",
+      "permalink": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/element/src/textWrapping.ts#L673",
+      "uses": [
+        {
+          "fn": "trimLine",
+          "kind": "match",
+          "subject": "line"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "\n",
+        "pump": "{",
+        "suffix": "😀"
+      },
+      "exponent": 1.98,
+      "flags": "g",
+      "id": "trpc:packages/server/src/adapters/aws-lambda/getPlanner.ts:2322",
+      "maxMs": 359.892,
+      "n": 32000,
+      "pattern": "\\{(.*?)\\}",
+      "permalink": "https://github.com/trpc/trpc/blob/796700d8653b3832409fff997e6f5789519b9ea7/packages/server/src/adapters/aws-lambda/getPlanner.ts#L65",
+      "uses": [
+        {
+          "fn": "getTRPCPath",
+          "kind": "matchAll",
+          "subject": "event.resource"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": " ",
+        "pump": "\n",
+        "suffix": "x"
+      },
+      "exponent": 1.98,
+      "flags": "gm",
+      "id": "vite:packages/vite/src/client/overlay.ts:4425",
+      "maxMs": 838.885,
+      "n": 16000,
+      "pattern": "^(?:>?\\s*\\d+\\s+\\|.*|\\s+\\|\\s*\\^.*)\\r?\\n",
+      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/client/overlay.ts#L211",
+      "uses": [
+        {
+          "fn": "constructor",
+          "kind": "lastIndex write",
+          "subject": null
+        },
+        {
+          "fn": "constructor",
+          "kind": "test",
+          "subject": "err.frame"
+        },
+        {
+          "fn": "constructor",
+          "kind": "replace",
+          "subject": "err.message"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "0",
+        "pump": "@",
+        "suffix": "\n"
+      },
+      "exponent": 1.97,
+      "flags": "g",
+      "id": "next.js:packages/next/src/server/dev/on-demand-entry-handler.ts:4271",
+      "maxMs": 382.401,
+      "n": 16000,
+      "pattern": "(@[^/]+)\\/children",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/server/dev/on-demand-entry-handler.ts#L124",
+      "uses": [
+        {
+          "fn": "getEntryKey",
+          "kind": "replace",
+          "subject": "page"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "\n",
+        "pump": "//@sourceMappingURL=",
+        "suffix": "'"
+      },
+      "exponent": 1.97,
+      "flags": "gm",
+      "id": "vite:packages/vite/src/module-runner/sourcemap/interceptor.ts:4043",
+      "maxMs": 934.582,
+      "n": 64000,
+      "pattern": "\\/\\/[@#]\\s*sourceMappingURL=([^\\s'\"]+)\\s*$|\\/\\*[@#]\\s*sourceMappingURL=[^\\s*'\"]+\\s*\\*\\/\\s*$",
+      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/module-runner/sourcemap/interceptor.ts#L134",
+      "uses": [
+        {
+          "fn": "retrieveSourceMapURL",
+          "kind": "exec",
+          "subject": "fileData"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "/*",
+        "pump": "/*d",
+        "suffix": "😀"
+      },
+      "exponent": 1.96,
+      "flags": "gm",
+      "id": "supabase:apps/studio/components/interfaces/Settings/Logs/Logs.utils.ts:23429",
+      "maxMs": 258.995,
+      "n": 64000,
+      "pattern": "\\/\\*[\\s\\S]*?\\*\\/",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Settings/Logs/Logs.utils.ts#L715",
+      "uses": [
+        {
+          "fn": "checkForILIKEClause",
+          "kind": "replace",
+          "subject": "query.replace(/--.*$/gm, '')"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "<script\nsrc='https://gist.github.com/",
+        "pump": "<script7) src='https://gist.github.com/",
+        "suffix": "\u0000"
+      },
+      "exponent": 1.94,
+      "flags": "i",
+      "id": "excalidraw:packages/element/src/embeddable.ts:1077",
+      "maxMs": 148.981,
+      "n": 128000,
+      "pattern": "^<script[\\s\\S]*?\\ssrc=[\"'](https:\\/\\/gist\\.github\\.com\\/.*?)\\.js[\"']",
+      "permalink": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/element/src/embeddable.ts#L34",
+      "uses": [
+        {
+          "fn": "maybeParseEmbedSrc",
+          "kind": "match",
+          "subject": "str"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "0",
+        "pump": "press ",
+        "suffix": ""
+      },
+      "exponent": 1.93,
+      "flags": "s",
+      "id": "astro:packages/astro/src/core/logger/vite.ts:1189",
+      "maxMs": 197.406,
+      "n": 128000,
+      "pattern": "press (.+?) to (.+)$",
+      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/logger/vite.ts#L23",
+      "uses": [
+        {
+          "fn": "info",
+          "kind": "test",
+          "subject": "stripped"
+        },
+        {
+          "fn": "info",
+          "kind": "exec",
+          "subject": "stripped"
+        }
+      ],
+      "verdict": "quadratic"
+    },
+    {
+      "best": {
+        "prefix": "a",
+        "pump": "\n",
+        "suffix": "\n"
+      },
+      "exponent": 1.5,
+      "flags": "",
+      "id": "next.js:packages/next/src/server/app-render/dynamic-rendering.ts:19054",
+      "maxMs": 428.045,
+      "n": 16000,
+      "pattern": "\\n\\s+at Suspense \\(<anonymous>\\)",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/server/app-render/dynamic-rendering.ts#L545",
+      "uses": [
+        {
+          "fn": "trackDynamicAccessInStaticRoute",
+          "kind": "test",
+          "subject": "componentStack"
+        },
+        {
+          "fn": "trackAllowedDynamicAccess",
+          "kind": "test",
+          "subject": "componentStack"
+        },
+        {
+          "fn": "trackDynamicHoleInNavigation",
+          "kind": "exec",
+          "subject": "componentStack"
+        },
+        {
+          "fn": "trackThrownErrorInNavigation",
+          "kind": "exec",
+          "subject": "componentStack"
+        },
+        {
+          "fn": "trackDynamicHoleInStaticShell",
+          "kind": "test",
+          "subject": "componentStack"
+        }
+      ],
+      "verdict": "quadratic"
+    }
+  ],
   "tools": {
     "node": "v24.14.1",
     "oxlint": "1.95.0",
@@ -145,704 +5235,5 @@
     "node unicode": "17.0",
     "node icu": "78.2",
     "v8": "13.6.233.17-node.44"
-  },
-  "examples": {
-    "confirmed": [
-      {
-        "best": {
-          "pump": " ",
-          "prefix": "\tat",
-          "suffix": ""
-        },
-        "exponent": 2.99,
-        "maxMs": 4443.625,
-        "n": 2000,
-        "pattern": "^(\\s*at\\s+.*?)\\s+\\(([^)]+)\\)$",
-        "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/server/dev/browser-logs/source-map.ts#L85",
-        "uses": [
-          {
-            "fn": "preprocessStackTrace",
-            "kind": "match",
-            "subject": "line"
-          }
-        ]
-      },
-      {
-        "best": {
-          "pump": "A",
-          "prefix": "x",
-          "suffix": "￿"
-        },
-        "exponent": 2,
-        "maxMs": 3807.036,
-        "n": 32000,
-        "pattern": "\\w+\\s*\\(",
-        "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/ui/AIAssistantPanel/AIAssistant.utils.ts#L43",
-        "uses": [
-          {
-            "fn": "containsUnknownFunction",
-            "kind": "match",
-            "subject": "normalizedQuery"
-          }
-        ]
-      },
-      {
-        "best": {
-          "pump": "\n",
-          "prefix": " ",
-          "suffix": "\n"
-        },
-        "exponent": 1.89,
-        "maxMs": 3617.599,
-        "n": 32000,
-        "pattern": "^(?:>?\\s*\\d+\\s+\\|.*|\\s+\\|\\s*\\^.*)\\r?\\n",
-        "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/client/overlay.ts#L211",
-        "uses": [
-          {
-            "fn": "constructor",
-            "kind": "lastIndex write",
-            "subject": null
-          },
-          {
-            "fn": "constructor",
-            "kind": "test",
-            "subject": "err.frame"
-          },
-          {
-            "fn": "constructor",
-            "kind": "replace",
-            "subject": "err.message"
-          }
-        ]
-      },
-      {
-        "best": {
-          "pump": "A",
-          "prefix": "Q.AU7.355://D/b(",
-          "suffix": "\n"
-        },
-        "exponent": 2.98,
-        "maxMs": 3451.763,
-        "n": 2000,
-        "pattern": "^[a-z0-9-]+([.][a-z0-9]+)*:\\/(\\/[-a-z0-9._~!$&'()*+,;=:@%]+)+(?:\\.[a-z]+)*(?::\\d+)?(?![^<]*(?:<\\/\\w+>|\\/?>))(.*)?\\/?(.)*?$",
-        "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Auth/Auth.constants.ts#L15",
-        "uses": [
-          {
-            "fn": "urlRegex",
-            "kind": ".source",
-            "subject": null
-          }
-        ]
-      },
-      {
-        "best": {
-          "pump": " ",
-          "prefix": " show all",
-          "suffix": "!"
-        },
-        "exponent": 2.01,
-        "maxMs": 3411.992,
-        "n": 32000,
-        "pattern": "^\\s*show\\s+(all|[a-zA-Z_][a-zA-Z0-9_.]*)\\s*;?\\s*$",
-        "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Explorer/ExplorerHomeTab.utils.ts#L15",
-        "uses": [
-          {
-            "fn": "isSqlLikeSegment",
-            "kind": "test",
-            "subject": "segment"
-          },
-          {
-            "fn": "isSqlStatement",
-            "kind": "test",
-            "subject": "sql"
-          }
-        ]
-      },
-      {
-        "best": {
-          "pump": " ",
-          "prefix": "(\r360\t\u000b\r",
-          "suffix": "😀"
-        },
-        "exponent": 2,
-        "maxMs": 3396.766,
-        "n": 32000,
-        "pattern": "^\\(\\s*((?:360(?:\\.0+)?|(?:36[0]|3[0-5][0-9]|[12][0-9][0-9]|[1-9]?[0-9])(?:\\.\\d+)?))\\s*[\\s,]\\s*(100(?:\\.0+)?|\\d{1,2}[.]\\d*|\\d{1,2})%\\s*[\\s,]\\s*(100(?:\\.0+)?|\\d{1,2}[.]\\d*|\\d{1,2})%\\s*\\)$",
-        "permalink": "https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/languages/defaultDocumentColorsComputer.ts#L126",
-        "uses": [
-          {
-            "fn": "computeColors",
-            "kind": "argument",
-            "subject": null
-          }
-        ]
-      },
-      {
-        "best": {
-          "pump": " ",
-          "prefix": "(\u000b 202\f\t111\n\n5\r",
-          "suffix": "\n"
-        },
-        "exponent": 2,
-        "maxMs": 3393.034,
-        "n": 16000,
-        "pattern": "^\\(\\s*(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9][0-9]|[0-9])\\s*[\\s,]\\s*(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9][0-9]|[0-9])\\s*[\\s,]\\s*(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9][0-9]|[0-9])\\s*(?:[\\s,]|[\\s]*\\/)\\s*(0...",
-        "permalink": "https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/languages/defaultDocumentColorsComputer.ts#L123",
-        "uses": [
-          {
-            "fn": "computeColors",
-            "kind": "argument",
-            "subject": null
-          }
-        ]
-      },
-      {
-        "best": {
-          "pump": " ",
-          "prefix": "x",
-          "suffix": "￿"
-        },
-        "exponent": 2,
-        "maxMs": 3294.734,
-        "n": 32000,
-        "pattern": "(?:^|\\s|(?<=,))(?<url>[\\w-]+\\([^)]*\\)|\"[^\"]*\"|'[^']*'|[^,]\\S*[^,])\\s*(?:\\s(?<descriptor>[\\w.][^,]+))?(?:,|$)",
-        "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/utils.ts#L828",
-        "uses": [
-          {
-            "fn": "parseSrcset",
-            "kind": "matchAll",
-            "subject": "string\n    .trim()\n    .replace(escapedSpaceCharacters, ' ')"
-          }
-        ]
-      },
-      {
-        "best": {
-          "pump": "[",
-          "prefix": "!",
-          "suffix": "\n"
-        },
-        "exponent": 1.88,
-        "maxMs": 3288.379,
-        "n": 64000,
-        "pattern": "\\[(.+?\\(.+?\\)|.+?)\\]",
-        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/routing/parts.ts#L5",
-        "uses": [
-          {
-            "fn": "getParts",
-            "kind": "split",
-            "subject": "part"
-          }
-        ]
-      },
-      {
-        "best": {
-          "pump": " ",
-          "prefix": "(301.33\n\f1%\n\u000b\f\n\u000b21%\f\u000b",
-          "suffix": ""
-        },
-        "exponent": 2,
-        "maxMs": 2118.373,
-        "n": 8000,
-        "pattern": "^\\(\\s*((?:360(?:\\.0+)?|(?:36[0]|3[0-5][0-9]|[12][0-9][0-9]|[1-9]?[0-9])(?:\\.\\d+)?))\\s*[\\s,]\\s*(100(?:\\.0+)?|\\d{1,2}[.]\\d*|\\d{1,2})%\\s*[\\s,]\\s*(100(?:\\.0+)?|\\d{1,2}[.]\\d*|\\d{1,2})%\\s*(?:[\\s,]|[\\s]*\\...",
-        "permalink": "https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/languages/defaultDocumentColorsComputer.ts#L130",
-        "uses": [
-          {
-            "fn": "computeColors",
-            "kind": "argument",
-            "subject": null
-          }
-        ]
-      },
-      {
-        "best": {
-          "pump": "A",
-          "prefix": "",
-          "suffix": ""
-        },
-        "exponent": 2.09,
-        "maxMs": 2086.96,
-        "n": 32000,
-        "pattern": "(?:(?:(?:const|var)\\s+[^.\\s]+|[^.\\s]+\\.[^.\\s]+\\.[^.\\s]+)\\s*=\\s*|^|\\n)\\(?function\\([^()]*\\)\\s*\\{(?:\\s*\"use strict\";)?",
-        "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/oxc.ts#L23",
-        "uses": []
-      },
-      {
-        "best": {
-          "pump": "?",
-          "prefix": "x",
-          "suffix": "\n"
-        },
-        "exponent": 2.11,
-        "maxMs": 2029.238,
-        "n": 32000,
-        "pattern": "\\?.*$",
-        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/vite-plugin-astro-server/vite.ts#L14",
-        "uses": [
-          {
-            "fn": "crawlGraph",
-            "kind": "replace",
-            "subject": "importedModule.id"
-          }
-        ]
-      },
-      {
-        "best": {
-          "pump": "\n",
-          "prefix": "export\t\tconst\t",
-          "suffix": "\n"
-        },
-        "exponent": 2.03,
-        "maxMs": 2020.076,
-        "n": 32000,
-        "pattern": "^\\s*export\\s+const\\s+prerender\\s*=\\s*(true|false);?",
-        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/routing/prerender.ts#L7",
-        "uses": [
-          {
-            "fn": "parsePrerenderExport",
-            "kind": "exec",
-            "subject": "content"
-          },
-          {
-            "fn": "getRoutePrerenderOption",
-            "kind": "exec",
-            "subject": "content"
-          }
-        ]
-      },
-      {
-        "best": {
-          "pump": " ",
-          "prefix": "!",
-          "suffix": "￿"
-        },
-        "exponent": 2.17,
-        "maxMs": 2014.132,
-        "n": 32000,
-        "pattern": "\\s*>\\s*",
-        "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/utils.ts#L71",
-        "uses": [
-          {
-            "fn": "flattenId",
-            "kind": "replace",
-            "subject": "id\n      .replaceAll(/_+/g, '$&__')\n      .replaceAll('/', '"
-          },
-          {
-            "fn": "normalizeId",
-            "kind": "replace",
-            "subject": "id"
-          }
-        ]
-      },
-      {
-        "best": {
-          "pump": "-",
-          "prefix": "!",
-          "suffix": "😀"
-        },
-        "exponent": 2.16,
-        "maxMs": 1943.682,
-        "n": 32000,
-        "pattern": "[.\\-_/]+([a-zA-Z])",
-        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/cli/add/index.ts#L506",
-        "uses": [
-          {
-            "fn": "toIdent",
-            "kind": "replace",
-            "subject": "name\n\t\t.trim()\n\t\t// Remove astro or (astrojs) prefix and suf"
-          }
-        ]
-      },
-      {
-        "best": {
-          "pump": "A",
-          "prefix": "0",
-          "suffix": "x"
-        },
-        "exponent": 1.98,
-        "maxMs": 1940.94,
-        "n": 32000,
-        "pattern": ".*\\.(html|htm|json)$",
-        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/env/vite-plugin-import-meta-env.ts#L99",
-        "uses": []
-      },
-      {
-        "best": {
-          "pump": "A",
-          "prefix": "x",
-          "suffix": " "
-        },
-        "exponent": 2.05,
-        "maxMs": 1915.37,
-        "n": 32000,
-        "pattern": ".+\\[\\.\\.\\.[^\\]]+\\]",
-        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/routing/segment.ts#L11",
-        "uses": [
-          {
-            "fn": "validateSegment",
-            "kind": "test",
-            "subject": "segment"
-          }
-        ]
-      },
-      {
-        "best": {
-          "pump": "A",
-          "prefix": "x",
-          "suffix": "x"
-        },
-        "exponent": 2.14,
-        "maxMs": 1907.312,
-        "n": 32000,
-        "pattern": ".*astro.config.(?:mjs|mts|cjs|cts|js|ts)$",
-        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/dev/restart.ts#L27",
-        "uses": [
-          {
-            "fn": "shouldRestartContainer",
-            "kind": "test",
-            "subject": "normalizedChangedFile"
-          }
-        ]
-      },
-      {
-        "best": {
-          "pump": ".",
-          "prefix": "!",
-          "suffix": "\n"
-        },
-        "exponent": 1.91,
-        "maxMs": 1877.138,
-        "n": 32000,
-        "pattern": "\\..*$",
-        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/messages/runtime.ts#L184",
-        "uses": [
-          {
-            "fn": "prerelease",
-            "kind": "replace",
-            "subject": "currentVersion.split('-').slice(1).join('-')"
-          }
-        ]
-      },
-      {
-        "best": {
-          "pump": "\n",
-          "prefix": "",
-          "suffix": "￿"
-        },
-        "exponent": 2.01,
-        "maxMs": 1854.844,
-        "n": 32000,
-        "pattern": "(?<!\\/\\/.*)(?<=^|;|\\*\\/)\\s*import(?!\\s+type\\b)(?:[\\w*{}\\n\\r\\t, ]+from)?\\s*(\"[^\"]+\"|'[^']+')\\s*(?=$|;|\\/\\/|\\/\\*)",
-        "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/optimizer/scan.ts#L114",
-        "uses": [
-          {
-            "fn": "extractImportPaths",
-            "kind": "lastIndex write",
-            "subject": null
-          },
-          {
-            "fn": "extractImportPaths",
-            "kind": "exec",
-            "subject": "code"
-          }
-        ]
-      },
-      {
-        "best": {
-          "pump": "@",
-          "prefix": "a",
-          "suffix": "\n"
-        },
-        "exponent": 2.04,
-        "maxMs": 1833.171,
-        "n": 32000,
-        "pattern": "@.*$",
-        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/cli/add/index.ts#L510",
-        "uses": [
-          {
-            "fn": "toIdent",
-            "kind": "replace",
-            "subject": "name\n\t\t.trim()\n\t\t// Remove astro or (astrojs) prefix and suf"
-          }
-        ]
-      },
-      {
-        "best": {
-          "pump": "?",
-          "prefix": "a",
-          "suffix": "\n"
-        },
-        "exponent": 1.84,
-        "maxMs": 1817.863,
-        "n": 32000,
-        "pattern": "[?#].*$",
-        "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/shared/utils.ts#L31",
-        "uses": [
-          {
-            "fn": "cleanUrl",
-            "kind": "replace",
-            "subject": "url"
-          }
-        ]
-      },
-      {
-        "best": {
-          "pump": " ",
-          "prefix": "0",
-          "suffix": "￿"
-        },
-        "exponent": 2.08,
-        "maxMs": 1788.774,
-        "n": 32000,
-        "pattern": "([ \\t]*)<body[^>]*>",
-        "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/html.ts#L1579",
-        "uses": [
-          {
-            "fn": "injectToHead",
-            "kind": "test",
-            "subject": "html"
-          },
-          {
-            "fn": "injectToHead",
-            "kind": "replace",
-            "subject": "html"
-          },
-          {
-            "fn": "injectToBody",
-            "kind": "test",
-            "subject": "html"
-          },
-          {
-            "fn": "injectToBody",
-            "kind": "replace",
-            "subject": "html"
-          }
-        ]
-      },
-      {
-        "best": {
-          "pump": "\n",
-          "prefix": " ",
-          "suffix": "!"
-        },
-        "exponent": 2.14,
-        "maxMs": 1782.586,
-        "n": 32000,
-        "pattern": "\\n+$",
-        "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/oxc.ts#L73",
-        "uses": [
-          {
-            "fn": "joinNewLine",
-            "kind": "replace",
-            "subject": "s1"
-          }
-        ]
-      },
-      {
-        "best": {
-          "pump": " ",
-          "prefix": "",
-          "suffix": ""
-        },
-        "exponent": 2,
-        "maxMs": 1771.397,
-        "n": 32000,
-        "pattern": "[ \\t]*<script[^>]*type\\s*=\\s*(?:\"importmap\"|'importmap'|importmap)[^>]*>.*?<\\/script>",
-        "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/html.ts#L73",
-        "uses": [
-          {
-            "fn": "preImportMapHook",
-            "kind": "search",
-            "subject": "html"
-          },
-          {
-            "fn": "postImportMapHook",
-            "kind": "replace",
-            "subject": "html"
-          }
-        ]
-      }
-    ],
-    "notFound": [
-      {
-        "pattern": "(\\d)(?=(\\d\\d\\d)+(?!\\d))",
-        "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/middleware/logger/index.ts#L18",
-        "reports": [
-          {
-            "exponential": false,
-            "pick": "0",
-            "quant": "(\\d\\d\\d)+",
-            "type": "Move"
-          }
-        ]
-      },
-      {
-        "pattern": "(?<!@import\\s+)(?<=^|[^\\w\\-\\u0080-\\uffff])url\\((\\s*('[^']+'|\"[^\"]+\")\\s*|(?:\\\\.|[^'\")\\\\])+)\\)",
-        "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/css.ts#L2088",
-        "reports": [
-          {
-            "exponential": false,
-            "pick": " ",
-            "quant": "\\s+",
-            "type": "Move"
-          }
-        ]
-      },
-      {
-        "pattern": "(?<![?#].*)\\.wasm\\?init",
-        "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/wasm.ts#L9",
-        "reports": [
-          {
-            "exponential": false,
-            "pick": "A",
-            "quant": ".*",
-            "type": "Move"
-          }
-        ]
-      },
-      {
-        "pattern": "(?<![?#].*)\\.wasm$",
-        "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/wasm.ts#L10",
-        "reports": [
-          {
-            "exponential": false,
-            "pick": "A",
-            "quant": ".*",
-            "type": "Move"
-          }
-        ]
-      },
-      {
-        "pattern": "\\?(?!.*[/|}])",
-        "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/utils.ts#L1189",
-        "reports": [
-          {
-            "exponential": false,
-            "pick": "?",
-            "quant": ".*",
-            "type": "Move"
-          }
-        ]
-      },
-      {
-        "pattern": "\\\\?\\?(?!.*[/|}])",
-        "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/utils.ts#L1190",
-        "reports": [
-          {
-            "exponential": false,
-            "pick": "?",
-            "quant": ".*",
-            "type": "Move"
-          }
-        ]
-      },
-      {
-        "pattern": "(?<!@import\\s+)(?<=^|[^\\w\\-\\u0080-\\uffff])url\\((\\s*('[^']+'|\"[^\"]+\")\\s*|(?:\\\\.|[^'\")\\\\])+)\\)",
-        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/compile/style.ts#L62",
-        "reports": [
-          {
-            "exponential": false,
-            "pick": " ",
-            "quant": "\\s+",
-            "type": "Move"
-          }
-        ]
-      },
-      {
-        "pattern": "^[^(]+\\(([^)]+).*$",
-        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/errors/dev/utils.ts#L184",
-        "reports": [
-          {
-            "exponential": false,
-            "pick": "A",
-            "quant": "[^)]+",
-            "type": "Trade"
-          }
-        ]
-      },
-      {
-        "pattern": "\\.[^/]+$",
-        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/preview/vite-plugin-astro-preview.ts#L10",
-        "reports": [
-          {
-            "exponential": false,
-            "pick": ".",
-            "quant": "[^/]+",
-            "type": "Move"
-          }
-        ]
-      },
-      {
-        "pattern": "([^(]+)$",
-        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/routing/create-manifest.ts#L58",
-        "reports": [
-          {
-            "exponential": false,
-            "pick": "A",
-            "quant": "[^(]+",
-            "type": "Move"
-          }
-        ]
-      },
-      {
-        "pattern": "([^(]+)$",
-        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/routing/parts.ts#L14",
-        "reports": [
-          {
-            "exponential": false,
-            "pick": "A",
-            "quant": "[^(]+",
-            "type": "Move"
-          }
-        ]
-      },
-      {
-        "pattern": "<script(?:\\s.*?)?>.*?<\\/script>",
-        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/vite-plugin-astro/hmr.ts#L73",
-        "reports": [
-          {
-            "exponential": false,
-            "pick": ">",
-            "quant": ".*?",
-            "type": "Trade"
-          }
-        ]
-      },
-      {
-        "pattern": "(?<!@import\\s+)url\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)",
-        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/vite-plugin-config-alias/index.ts#L97",
-        "reports": [
-          {
-            "exponential": false,
-            "pick": " ",
-            "quant": "\\s+",
-            "type": "Move"
-          }
-        ]
-      },
-      {
-        "pattern": "[?#].*$",
-        "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/vite-plugin-utils/index.ts#L69",
-        "reports": [
-          {
-            "exponential": false,
-            "pick": "?",
-            "quant": ".*",
-            "type": "Move"
-          }
-        ]
-      },
-      {
-        "pattern": "giphy.com\\/(?:clips|embed|gifs)\\/[a-zA-Z0-9]*?-?([a-zA-Z0-9]+)(?:[^a-zA-Z0-9]|$)",
-        "permalink": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/element/src/embeddable.ts#L51",
-        "reports": [
-          {
-            "exponential": false,
-            "pick": "A",
-            "quant": "[a-zA-Z0-9]*?",
-            "type": "Trade"
-          }
-        ]
-      }
-    ]
   }
 }

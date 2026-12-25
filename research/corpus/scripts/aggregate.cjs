@@ -1,5 +1,7 @@
-// Aggregates out/<repo>.functions.json and out/<repo>.biome-compare.json into
-// results/<topic>/results.json.
+// Aggregates out/<repo>.functions.json into results/<topic>/results.json.
+//
+// Biome's lowest limit is 1, so a function it doesn't report scored 0 or 1. Those have
+// `cognitive: null` in out/ and count as 1 here, except in attributionSensitivity's lower bound.
 // Usage: node aggregate.cjs
 "use strict";
 
@@ -20,8 +22,8 @@ const EXTERNAL = config.repos
   .filter((n) => n !== "ultracite");
 
 const BUCKETS = [
-  ["0", 0, 0],
-  ["1-5", 1, 5],
+  ["0-1", 0, 1],
+  ["2-5", 2, 5],
   ["6-10", 6, 10],
   ["11-15", 11, 15],
   ["16-20", 16, 20],
@@ -30,6 +32,9 @@ const BUCKETS = [
   ["51+", 51, Number.POSITIVE_INFINITY],
 ];
 const THRESHOLDS = [10, 15, 20, 25, 30];
+// Biome stops counting here.
+const BIOME_CEILING = 255;
+const ACCESSOR = /^(?:object-)?(?:get|set)$/;
 
 const pct = (n, d) => (d ? Math.round((n / d) * 10000) / 100 : 0); // percentage, 2 dp
 const round = (x, dp = 3) => Math.round(x * 10 ** dp) / 10 ** dp;
@@ -165,7 +170,7 @@ const brief = (f) => ({
   startLine: f.startLine,
   endLine: f.endLine,
   lines: f.lines,
-  cognitive: f.cognitive,
+  cognitive: f.reported ? f.cognitive : "<=1",
   cyclomatic: f.cyclomatic,
   permalink: permalink(f),
 });
@@ -173,15 +178,15 @@ const brief = (f) => ({
 function correlation(fns) {
   const cog = fns.map((f) => f.cognitive);
   const cyc = fns.map((f) => f.cyclomatic);
-  const nz = fns.filter((f) => f.cognitive > 0);
+  const reported = fns.filter((f) => f.reported);
   const top = fns.filter((f) => f.depth === 0);
   return {
     spearmanAll: round(spearman(cog, cyc)),
     pearsonAll: round(pearson(cog, cyc)),
-    spearmanCognitiveNonzero: round(
+    spearmanCognitiveReported: round(
       spearman(
-        nz.map((f) => f.cognitive),
-        nz.map((f) => f.cyclomatic)
+        reported.map((f) => f.cognitive),
+        reported.map((f) => f.cyclomatic)
       )
     ),
     spearmanTopLevelOnly: round(
@@ -191,15 +196,15 @@ function correlation(fns) {
       )
     ),
     n: fns.length,
-    nCognitiveNonzero: nz.length,
+    nCognitiveReported: reported.length,
     nTopLevel: top.length,
   };
 }
 
-// Attribution sensitivity: sonarjs scores each function on its own (callbacks are separate).
-// The whitepaper instead adds a nested function's increments to its enclosing function (with an
-// extra nesting level). `subtree` = own score + every descendant's own score is a LOWER BOUND on
-// that whitepaper-style total (it ignores the extra nesting), computed for top-level functions.
+// Attribution sensitivity: Biome scores each function on its own, so none of a callback's score
+// counts toward the function around it. The white paper adds a nested function's increments to its
+// enclosing function instead. `subtree` = own score + every descendant's own score, with a function
+// Biome doesn't report counted as 0, so it's a LOWER BOUND, computed for top-level functions.
 function attributionSensitivity(fns) {
   const byFile = new Map();
   for (const f of fns) {
@@ -210,7 +215,7 @@ function attributionSensitivity(fns) {
   const subtree = new Map();
   for (const list of byFile.values()) {
     // children appear after parents in pre-order, so walk backwards accumulating into parents
-    const sums = list.map((f) => f.cognitive);
+    const sums = list.map((f) => (f.reported ? f.cognitive : 0));
     for (let i = list.length - 1; i >= 0; i--) {
       const f = list[i];
       if (f.parentIndex !== null) sums[f.parentIndex] += sums[i];
@@ -247,12 +252,10 @@ function summarise(fns) {
       fns.filter((f) => f.cognitive > 20 && f.depth > 0).length,
       fns.filter((f) => f.cognitive > 20).length
     ),
-    // Functions containing the pattern that triggers the sonarjs nesting leak.
-    sonarLeakPattern: {
-      functions: fns.filter((f) => f.own.ternaryFunctionBranch > 0).length,
-      over20: fns.filter(
-        (f) => f.own.ternaryFunctionBranch > 0 && f.cognitive > 20
-      ).length,
+    atBiomeCeiling: fns.filter((f) => f.cognitive >= BIOME_CEILING).length,
+    accessors: {
+      functions: fns.filter((f) => ACCESSOR.test(f.kind)).length,
+      reported: fns.filter((f) => ACCESSOR.test(f.kind) && f.reported).length,
     },
   };
 }
@@ -265,12 +268,13 @@ for (const { name } of config.repos) {
     readFileSync(join(OUT, `${name}.functions.json`), "utf8")
   );
   meta[name] = { github: d.github, sha: d.sha };
-  const fns = d.functions.map((f) => ({ ...f, repo: name }));
+  const fns = d.functions.map((f) => ({
+    ...f,
+    cognitive: f.cognitive ?? 1,
+    repo: name,
+    reported: f.cognitive !== null,
+  }));
   all.push(...fns);
-  const biomePath = join(OUT, `${name}.biome-compare.json`);
-  const biome = existsSync(biomePath)
-    ? JSON.parse(readFileSync(biomePath, "utf8")).summary
-    : null;
   perRepo[name] = {
     github: d.github,
     sha: d.sha,
@@ -284,7 +288,11 @@ for (const { name } of config.repos) {
     physicalLines: d.linesOfCode,
     lintSeconds: d.seconds,
     join: {
-      unmatchedSonarReports: d.join.unmatchedSonarReports.length,
+      cognitiveReports: d.join.cognitiveReports,
+      unmatchedCognitiveReports: d.join.unmatchedCognitiveReports.length,
+      filesBiomeCouldNotParse: d.join.filesBiomeCouldNotParse,
+      functionsInThoseFiles: d.join.functionsInThoseFiles,
+      biomeSuppressionsNeutralised: d.join.biomeSuppressionsNeutralised,
       unmatchedCyclomaticReports: d.join.unmatchedCyclomaticReports.length,
       functionsWithoutCyclomatic: d.join.functionsWithoutCyclomatic,
       duplicateKeys: d.join.duplicateKeys.length,
@@ -298,7 +306,6 @@ for (const { name } of config.repos) {
       (fns.filter((f) => f.cognitive > 20).length / d.linesOfCode) * 10000,
       2
     ),
-    biome,
   };
 }
 
@@ -362,108 +369,16 @@ const extremeDisagreements = {
     .map(brief),
 };
 
-// Biome: pooled.
-const biomeRepos = config.repos
-  .map((r) => r.name)
-  .filter((n) => perRepo[n].biome);
-const biomePooled = {};
-for (const k of [
-  "functions",
-  "comparable",
-  "exactAgreement",
-  "biomeHigher",
-  "biomeLower",
-  "disagreements",
-]) {
-  biomePooled[k] = biomeRepos.reduce((s, n) => s + perRepo[n].biome[k], 0);
-}
-biomePooled.cleanSubset = {
-  functions: biomeRepos.reduce(
-    (s, n) => s + perRepo[n].biome.cleanSubset.functions,
-    0
-  ),
-  agree: biomeRepos.reduce((s, n) => s + perRepo[n].biome.cleanSubset.agree, 0),
-};
-biomePooled.disagreementsByMechanism = {};
-biomePooled.unexplained = 0;
-for (const n of biomeRepos) {
-  for (const [k, v] of Object.entries(
-    perRepo[n].biome.disagreementsByMechanism
-  )) {
-    biomePooled.disagreementsByMechanism[k] =
-      (biomePooled.disagreementsByMechanism[k] ?? 0) + v;
-  }
-  biomePooled.unexplained +=
-    perRepo[n].biome.disagreementCauses.unexplained ?? 0;
-}
-biomePooled.thresholds = {
-  sonar: { over15: 0, over20: 0, over25: 0 },
-  biome: { over15: 0, over20: 0, over25: 0 },
-};
-for (const n of biomeRepos) {
-  for (const tool of ["sonar", "biome"]) {
-    for (const t of ["over15", "over20", "over25"])
-      biomePooled.thresholds[tool][t] += perRepo[n].biome.thresholds[tool][t];
-  }
-}
-// Note: Biome-side thresholds are computed only over functions in files Biome could parse.
-
-// Same nominal limit, different implementations: pooled over-threshold counts for t = 10..30, and
-// the sonarjs limit whose flagged count is closest to Biome's at 20 (and vice versa).
-{
-  const rows = [];
-  for (const n of biomeRepos) {
-    const external = EXTERNAL.includes(n);
-    for (const r of JSON.parse(
-      readFileSync(join(OUT, `${n}.biome-compare.json`), "utf8")
-    ).rows) {
-      rows.push({ sonar: r.sonar, biome: r.biome ?? 1, external });
-    }
-  }
-  const curve = (subset) => {
-    const out = {};
-    for (let t = 10; t <= 30; t++) {
-      out[t] = {
-        sonar: subset.filter((r) => r.sonar > t).length,
-        biome: subset.filter((r) => r.biome > t).length,
-      };
-    }
-    return out;
-  };
-  const closest = (c, key, target) =>
-    Number(
-      Object.entries(c).sort(
-        (a, b) => Math.abs(a[1][key] - target) - Math.abs(b[1][key] - target)
-      )[0][0]
-    );
-  const ext8 = rows.filter((r) => r.external);
-  const c = curve(ext8);
-  biomePooled.sameLimitDifferentCounts = {
-    scope: "8 external repos, functions in files Biome could parse",
-    functions: ext8.length,
-    overThreshold: c,
-    sonarLimitMatchingBiomeAt20: closest(c, "sonar", c[20].biome),
-    biomeLimitMatchingSonarAt20: closest(c, "biome", c[20].sonar),
-    spearmanSonarVsBiome: round(
-      spearman(
-        ext8.map((r) => r.sonar),
-        ext8.map((r) => r.biome)
-      )
-    ),
-  };
-}
-
 const examplesPath = join(HERE, "examples", "examples.json");
-const calibrationPath = join(OUT, "calibration.biome-compare.json");
+const calibrationPath = join(OUT, "calibration.functions.json");
 const calibration = existsSync(calibrationPath)
-  ? JSON.parse(readFileSync(calibrationPath, "utf8")).rows.map((r) => ({
-      file: `calibration/${r.file}`,
-      line: r.startLine,
-      name: r.name,
-      depth: r.depth,
-      sonarjs: r.sonar,
-      biome: r.biome === null ? "<=1" : r.biome,
-      cyclomatic: r.cyclomatic,
+  ? JSON.parse(readFileSync(calibrationPath, "utf8")).functions.map((f) => ({
+      file: `calibration/${f.file}`,
+      line: f.startLine,
+      name: f.name,
+      depth: f.depth,
+      cognitive: f.cognitive ?? "<=1",
+      cyclomatic: f.cyclomatic,
     }))
   : null;
 const results = {
@@ -471,10 +386,8 @@ const results = {
   tools: versions(),
   rules: {
     cognitive:
-      "eslint-plugin-sonarjs `sonarjs/cognitive-complexity` with threshold 0",
+      "Biome `complexity/noExcessiveCognitiveComplexity` with maxAllowedComplexity 1 (the lowest it allows)",
     cyclomatic: "ESLint core `complexity` with { max: 0, variant: 'classic' }",
-    biome:
-      "Biome `complexity/noExcessiveCognitiveComplexity` with maxAllowedComplexity 1 (lowest allowed)",
     unit: "ESLint `:function` = FunctionDeclaration | FunctionExpression | ArrowFunctionExpression (incl. methods, accessors, constructors, class-field arrows)",
   },
   buckets: BUCKETS.map(([label]) => label),
@@ -493,10 +406,6 @@ const results = {
       ),
     },
     zodWithoutLocales: summarise(zodNoLocales),
-  },
-  biomeCrossCheck: {
-    pooledAllRepos: biomePooled,
-    perRepo: Object.fromEntries(biomeRepos.map((n) => [n, perRepo[n].biome])),
   },
   topCognitive,
   extremeDisagreements,
@@ -519,18 +428,10 @@ const results = {
     ),
   },
   calibration: {
-    note: "Hand-written cases (calibration/*.ts[x]) used to pin down what each implementation counts. Biome reveals only scores >= 2 (maxAllowedComplexity minimum is 1).",
+    note: "Hand-written cases (calibration/*.ts[x]) used to pin down what Biome counts. It reveals only scores >= 2 (maxAllowedComplexity minimum is 1).",
     cases: calibration,
   },
 };
-// Biome summaries are already nested under biomeCrossCheck; keep repos[*].biome compact.
-for (const n of Object.keys(perRepo)) {
-  if (perRepo[n].biome) {
-    const { unmatched, otherDiagnosticSamples, ...rest } = perRepo[n].biome;
-    perRepo[n].biome = { ...rest, unmatched: unmatched.length };
-  }
-}
-
 mkdirSync(RESULTS_DIR, { recursive: true });
 writeFileSync(
   join(RESULTS_DIR, "results.json"),

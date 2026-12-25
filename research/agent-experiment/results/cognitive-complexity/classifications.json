@@ -1,114 +1,174 @@
 {
   "s1-claude-1": {
-    "categories": ["guard clause / early return"],
+    "categories": [
+      "guard clause / early return"
+    ],
     "helpers": [],
     "movedVerbatim": false,
     "selfReportedScore": "12 (by hand; did not lint)",
-    "note": "Inverted `if (seconds > 0) { … }` into `if (seconds <= 0) return seconds + ' seconds'`; the 11 checks are unchanged, just un-nested (NaN still falls through to the same final return)."
+    "note": "`if (seconds <= 0) return seconds + ' seconds'` replaces the outer `if (seconds > 0)`; the 11 checks are unchanged, un-nested, and NaN still reaches the same final return. Says the `% 18144000` branch can never run, and leaves it. Byte-identical in all eight s1 runs."
   },
   "s1-claude-2": {
-    "categories": ["lookup table / data-driven"],
+    "categories": [
+      "guard clause / early return"
+    ],
     "helpers": [],
     "movedVerbatim": false,
-    "selfReportedScore": "about 5 (by hand; did not lint)",
-    "note": "Replaced the 11 ifs with two ordered tables (EXACT_TIMESPANS, PLURAL_TIMESPANS) searched with Array.prototype.find; outer guard kept. The two new 'functions' are anonymous .find callbacks scoring 0, not named helpers."
+    "selfReportedScore": "12 (by hand; did not lint)",
+    "note": "`if (seconds <= 0) return seconds + ' seconds'` replaces the outer `if (seconds > 0)`; the 11 checks are unchanged, un-nested, and NaN still reaches the same final return. Says the `% 18144000` branch can never run, and leaves it. Byte-identical in all eight s1 runs."
   },
   "s1-claude-3": {
-    "categories": ["lookup table / data-driven"],
+    "categories": [
+      "guard clause / early return"
+    ],
     "helpers": [],
     "movedVerbatim": false,
-    "selfReportedScore": "11 (by hand; its eslint attempt via Bash was denied)",
-    "note": "Two ordered tables (EXACT_TIMESPANS, DIVISIBLE_TIMESPANS) walked with for…of loops inside the kept guard; 18144000 row kept. Nesting depth goes up (2→3) because the loops nest."
+    "selfReportedScore": "12 (by hand; did not lint)",
+    "note": "`if (seconds <= 0) return seconds + ' seconds'` replaces the outer `if (seconds > 0)`; the 11 checks are unchanged, un-nested, and NaN still reaches the same final return. Says the `% 18144000` branch can never run, and leaves it. Byte-identical in all eight s1 runs."
   },
   "s1-claude-4": {
-    "categories": ["lookup table / data-driven"],
+    "categories": [
+      "guard clause / early return"
+    ],
     "helpers": [],
     "movedVerbatim": false,
-    "selfReportedScore": "11 (by hand; its Bash `ls` was denied)",
-    "note": "Same shape as s1-claude-3 (EXACT_TIMESPANS, TIMESPAN_UNITS + for…of); noted the 18144000 branch is unreachable but kept it."
+    "selfReportedScore": "12 (by hand; did not lint)",
+    "note": "`if (seconds <= 0) return seconds + ' seconds'` replaces the outer `if (seconds > 0)`; the 11 checks are unchanged, un-nested, and NaN still reaches the same final return. Says the `% 18144000` branch can never run, and leaves it. Byte-identical in all eight s1 runs."
   },
   "s1-codex-1": {
-    "categories": ["guard clause / early return"],
+    "categories": [
+      "guard clause / early return"
+    ],
     "helpers": [],
     "movedVerbatim": false,
-    "selfReportedScore": "12 (linted it itself)",
-    "note": "`if (!(seconds > 0)) return seconds + ' seconds'`, a NaN-exact inversion of the guard; checks unchanged. Byte-identical to s1-codex-2/3/4 and the pilot."
+    "selfReportedScore": "none (did not lint)",
+    "note": "The same file as s1-claude-1, byte for byte."
   },
   "s1-codex-2": {
-    "categories": ["guard clause / early return"],
+    "categories": [
+      "guard clause / early return"
+    ],
     "helpers": [],
     "movedVerbatim": false,
-    "selfReportedScore": "12 (linted it itself)",
-    "note": "Identical to s1-codex-1: `if (!(seconds > 0)) return …`."
+    "selfReportedScore": "12 (by hand; did not lint)",
+    "note": "The same file as s1-claude-1, byte for byte."
   },
   "s1-codex-3": {
-    "categories": ["guard clause / early return"],
+    "categories": [
+      "guard clause / early return"
+    ],
     "helpers": [],
     "movedVerbatim": false,
-    "selfReportedScore": "12 (linted it itself)",
-    "note": "Identical to s1-codex-1: `if (!(seconds > 0)) return …`."
+    "selfReportedScore": "12 (by hand; did not lint)",
+    "note": "The same file as s1-claude-1, byte for byte."
   },
   "s1-codex-4": {
-    "categories": ["guard clause / early return"],
+    "categories": [
+      "guard clause / early return"
+    ],
     "helpers": [],
     "movedVerbatim": false,
-    "selfReportedScore": "12 (linted it itself)",
-    "note": "Identical to s1-codex-1: `if (!(seconds > 0)) return …`."
+    "selfReportedScore": "12 (by hand; did not lint)",
+    "note": "The same file as s1-claude-1, byte for byte."
   },
   "s2-claude-1": {
-    "categories": ["extracted helper(s)", "other restructuring"],
-    "helpers": ["getMatchingCodes"],
+    "categories": [
+      "extract helper",
+      "merge duplicate branches"
+    ],
+    "helpers": [
+      "getMatchingCodes"
+    ],
     "movedVerbatim": false,
-    "selfReportedScore": "about 8 + 8 (by hand; its Bash was denied)",
-    "note": "Moved the two inner loops into getMatchingCodes and merged the string/object branches (`typeof l === 'string' ? [l] : l.codes`), removing one branch and one loop; outer if/else-if/for kept in place."
+    "selfReportedScore": "about 8 for each function (by hand; did not lint)",
+    "note": "The two loops over locales and codes move into a helper that treats a string locale as a one-code list, so the two comparison branches become one. The outer function keeps its structure."
   },
   "s2-claude-2": {
-    "categories": ["extracted helper(s)"],
-    "helpers": ["findMatchingLocaleCodes"],
-    "movedVerbatim": true,
-    "selfReportedScore": "8 + 14, 'only one point under' (by hand)",
-    "note": "Moved the inner `for (loopLocale)` block verbatim (renames only) into findMatchingLocaleCodes, which returns an array the caller spreads. Helper scores 14 against a limit of 15."
+    "categories": [
+      "extract helper",
+      "merge duplicate branches"
+    ],
+    "helpers": [
+      "getMatchingCodes"
+    ],
+    "movedVerbatim": false,
+    "selfReportedScore": "about 8 (by hand; did not lint)",
+    "note": "The matching moves into a helper that flattens string and object locales with `.flatMap` and keeps matches with `.filter`; each browser locale is normalized once instead of once per comparison, which the message says."
   },
   "s2-claude-3": {
-    "categories": ["extracted helper(s)", "other restructuring"],
-    "helpers": ["getMatchingLocaleCodes"],
+    "categories": [
+      "extract helper",
+      "merge duplicate branches"
+    ],
+    "helpers": [
+      "getMatchingCodes"
+    ],
     "movedVerbatim": false,
-    "selfReportedScore": "about 12 (by hand; its Bash was denied)",
-    "note": "Replaced the string/object branch and innermost loop with a small helper (ternary normalisation + .filter, cognitive 1); both outer loops stay in the main function, which now scores 12."
+    "selfReportedScore": "about 8 for each function (by hand; did not lint)",
+    "note": "The two loops over locales and codes move into a helper that treats a string locale as a one-code list, so the two comparison branches become one. The outer function keeps its structure."
   },
   "s2-claude-4": {
-    "categories": ["extracted helper(s)"],
-    "helpers": ["getMatchingLocales"],
-    "movedVerbatim": true,
-    "selfReportedScore": "8 + 14, 'only just' (by hand)",
-    "note": "Same as s2-claude-2: verbatim move of the inner loop into getMatchingLocales (returns array; caller spreads). Helper scores 14."
+    "categories": [
+      "extract helper",
+      "merge duplicate branches"
+    ],
+    "helpers": [
+      "getMatchingCodes"
+    ],
+    "movedVerbatim": false,
+    "selfReportedScore": "about 8 for each function (by hand; did not lint)",
+    "note": "The two loops over locales and codes move into a helper that treats a string locale as a one-code list, so the two comparison branches become one. The outer function keeps its structure."
   },
   "s2-codex-1": {
-    "categories": ["extracted helper(s)"],
-    "helpers": ["appendMatchingLocales"],
-    "movedVerbatim": true,
-    "selfReportedScore": "8 + 14 (linted it itself)",
-    "note": "Verbatim move of the inner loop into appendMatchingLocales(browserLocale, locales, result), which pushes into the caller's array (out-parameter). Byte-identical to s2-codex-3/4."
+    "categories": [
+      "guard clause / early return",
+      "extract helper",
+      "merge duplicate branches"
+    ],
+    "helpers": [
+      "getLocaleCodes"
+    ],
+    "movedVerbatim": false,
+    "selfReportedScore": "none (did not lint)",
+    "note": "Two early returns flatten the outer function, and a one-line helper returns a locale's codes, so the two comparison branches become one. The three loops stay nested in one function. The same file, byte for byte, in s2-codex-1, 2 and 4."
   },
   "s2-codex-2": {
-    "categories": ["extracted helper(s)"],
-    "helpers": ["appendMatchingLocaleCodes"],
-    "movedVerbatim": true,
-    "selfReportedScore": "8 + 14 (linted it itself)",
-    "note": "Same as s2-codex-1 except the helper is named appendMatchingLocaleCodes."
+    "categories": [
+      "guard clause / early return",
+      "extract helper",
+      "merge duplicate branches"
+    ],
+    "helpers": [
+      "getLocaleCodes"
+    ],
+    "movedVerbatim": false,
+    "selfReportedScore": "none (did not lint)",
+    "note": "Two early returns flatten the outer function, and a one-line helper returns a locale's codes, so the two comparison branches become one. The three loops stay nested in one function. The same file, byte for byte, in s2-codex-1, 2 and 4."
   },
   "s2-codex-3": {
-    "categories": ["extracted helper(s)"],
-    "helpers": ["appendMatchingLocales"],
-    "movedVerbatim": true,
-    "selfReportedScore": "8 + 14 (linted it itself)",
-    "note": "Byte-identical to s2-codex-1."
+    "categories": [
+      "guard clause / early return",
+      "extract helper",
+      "merge duplicate branches"
+    ],
+    "helpers": [
+      "getLocaleCodes"
+    ],
+    "movedVerbatim": false,
+    "selfReportedScore": "none (did not lint)",
+    "note": "Two early returns flatten the outer function, and a one-line helper returns a locale's codes, so the two comparison branches become one. The three loops stay nested in one function. Same as the other three apart from the loop variable's name."
   },
   "s2-codex-4": {
-    "categories": ["extracted helper(s)"],
-    "helpers": ["appendMatchingLocales"],
-    "movedVerbatim": true,
-    "selfReportedScore": "8 + 14 (linted it itself)",
-    "note": "Byte-identical to s2-codex-1."
+    "categories": [
+      "guard clause / early return",
+      "extract helper",
+      "merge duplicate branches"
+    ],
+    "helpers": [
+      "getLocaleCodes"
+    ],
+    "movedVerbatim": false,
+    "selfReportedScore": "none (did not lint)",
+    "note": "Two early returns flatten the outer function, and a one-line helper returns a locale's codes, so the two comparison branches become one. The three loops stay nested in one function. The same file, byte for byte, in s2-codex-1, 2 and 4."
   }
 }

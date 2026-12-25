@@ -7,7 +7,6 @@
 //   unicorn/no-nested-ternary          off in Oxlint core and ESLint core (its fix adds parentheses
 //                                      the formatter strips, so `fix` ping-pongs)
 //   no-ternary                         off
-//   sonarjs/no-nested-conditional      ESLint core (every sonarjs rule) and Oxlint js-plugins
 //   noNestedTernary                    Biome core (style)
 //   unicorn/prefer-ternary             Oxlint core "error"; ESLint core ["error", "always",
 //                                      { checkComputedMemberAccess, checkVaryingBase }]
@@ -18,14 +17,13 @@
 //                                      unicorn/no-unnecessary-nested-ternary; Biome's
 //                                      noUselessTernary, noNegationElse, noUselessElse,
 //                                      useCollapsedIf, useCollapsedElseIf, useBlockStatements
-//   cognitive complexity               sonarjs/cognitive-complexity 20 (ESLint core, Oxlint
-//                                      js-plugins), Biome's noExcessiveCognitiveComplexity 20
+//   cognitive complexity               Biome's noExcessiveCognitiveComplexity 20
 //
 // The inventory runs one ESLint `Linter` pass per file with the TypeScript parser: a local census
 // rule that records every conditional expression (where it sits in its ternary tree, its position,
 // its tests and branches), every TypeScript conditional type, every if/else chain and every
 // function, and the real ESLint rules in the same pass, so their reports join to the inventory
-// exactly. sonarjs/cognitive-complexity runs at 0, so every function that scores reports its score.
+// exactly. Cognitive complexity is Biome's, joined to the inventory's functions (`scoreCognitive`).
 //
 // Terms (also in results/nested-ternaries/REPORT.md):
 //   ternary tree   a maximal group of conditional expressions joined through a direct test,
@@ -35,8 +33,7 @@
 //   chain          every nested conditional is in the alternate: `a ? x : b ? y : z`, the shape of
 //                  an else-if chain.
 //   indirect       a conditional inside another one's branch through other expressions (a call, a
-//                  template, `as`): not a tree member, but sonarjs reports it unless an array,
-//                  object, function or JSX container lies between.
+//                  template, `as`): not a tree member.
 //
 // Read-only with respect to the clones: files are parsed, never run. Linters, formatters and
 // rewrites run on copies under TMP.
@@ -58,6 +55,7 @@ const { tmpdir } = require("node:os");
 const { dirname, join, resolve } = require("node:path");
 
 const lib = require("./length-lib.cjs");
+const { scoreFiles } = require("./score-files.cjs");
 
 const HERE = resolve(__dirname, "..");
 const TOPIC = "nested-ternaries";
@@ -81,11 +79,6 @@ const unicornModule = require(
   require.resolve("eslint-plugin-unicorn", { paths: [CLI] })
 );
 const unicorn = unicornModule.default ?? unicornModule;
-const sonarDir = dirname(
-  require.resolve("eslint-plugin-sonarjs/package.json", { paths: [CLI] })
-);
-const sonarjs = require(sonarDir);
-const sonarLocation = require(join(sonarDir, "cjs/helpers/location.js"));
 const { tsParser } = lib;
 const { astUtils } = require("./tools.cjs").load();
 
@@ -633,18 +626,6 @@ const riskOf = (e, kind) => {
 };
 
 // ── the census rule ────────────────────────────────────────────────────
-const keyOf = (loc) =>
-  loc
-    ? `${loc.start.line}:${loc.start.column + 1}:${loc.end.line}:${loc.end.column + 1}`
-    : null;
-const breaksSonarNesting = (type) =>
-  [
-    "ArrayExpression",
-    "ObjectExpression",
-    "FunctionExpression",
-    "ArrowFunctionExpression",
-    "JSXExpressionContainer",
-  ].includes(type);
 const fnName = (fn, sc) => {
   if (fn.id?.name) {
     return fn.id.name;
@@ -696,7 +677,6 @@ const makeCensusRule = (sink) => ({
         sink.result = analyse(sc, keys, program, {
           condTypes,
           conds,
-          context,
           fns,
           ifs,
         });
@@ -706,12 +686,7 @@ const makeCensusRule = (sink) => ({
   meta: { schema: [], type: "suggestion" },
 });
 
-const analyse = (
-  sc,
-  keys,
-  program,
-  { conds, condTypes, ifs, fns, context }
-) => {
+const analyse = (sc, keys, program, { conds, condTypes, ifs, fns }) => {
   const fnIndex = new Map(fns.map((f, i) => [f, i]));
   const idOf = new Map(conds.map((c, i) => [c, i]));
   const functions = fns.map((f, i) => ({
@@ -720,18 +695,14 @@ const analyse = (
     line: f.loc.start.line,
     name: fnName(f, sc),
     range: f.range,
-    sonarKey: keyOf(
-      sonarLocation.getMainFunctionTokenLocation(f, f.parent, context)
-    ),
     type: f.type,
   }));
   // conditionals
   const rows = conds.map((c, i) => {
     const slot = slotOf(c);
-    // the nearest conditional ancestor through any path, and whether sonarjs counts it as nesting
+    // the nearest conditional ancestor through any path
     let anc = null;
     let ancSlot = null;
-    let sonarBroken = false;
     let viaFunction = false;
     const path = [];
     let child = c;
@@ -740,9 +711,6 @@ const analyse = (
         anc = p;
         ancSlot = SLOTS.find((s) => p[s] === child) ?? null;
         break;
-      }
-      if (breaksSonarNesting(p.type)) {
-        sonarBroken = true;
       }
       if (FUNCTION_TYPES.has(p.type)) {
         viaFunction = true;
@@ -763,7 +731,6 @@ const analyse = (
       path: path.slice(0, 6),
       range: c.range,
       slot,
-      sonarNested: anc !== null && !sonarBroken,
       viaFunction,
     };
   });
@@ -1040,8 +1007,6 @@ const ESLINT_RULES = {
   "no-else-return": "error",
   "no-nested-ternary": "error",
   "no-unneeded-ternary": "error",
-  "sonarjs/cognitive-complexity": ["error", 0],
-  "sonarjs/no-nested-conditional": "error",
   "unicorn/no-nested-ternary": "error",
   "unicorn/no-unnecessary-nested-ternary": "error",
   "unicorn/prefer-logical-operator-over-ternary": "error",
@@ -1068,16 +1033,13 @@ const configFor = (
     },
     plugins: {
       census: { rules: { census: makeCensusRule(sink) } },
-      sonarjs,
       unicorn,
     },
     rules: { "census/census": "error", ...rules },
   },
 ];
-const COGNITIVE_RE = /Cognitive Complexity from (\d+) to the 0 allowed/;
-// One file: the inventory, every ESLint report of the topic's rules (inline config ignored, and,
-// with { inline: true }, honoured), and each function's cognitive complexity. Returns
-// { ...inventory, eslint: [...] } or { error }.
+// One file: the inventory, and every ESLint report of the topic's rules (inline config ignored, and,
+// with { inline: true }, honoured). Returns { ...inventory, eslint: [...] } or { error }.
 const inventory = (text, rel, opts = {}) => {
   const sink = {};
   let messages;
@@ -1092,11 +1054,6 @@ const inventory = (text, rel, opts = {}) => {
   if (fatal || !sink.result) {
     return { error: fatal?.message ?? "no result" };
   }
-  const r = sink.result;
-  const byKey = new Map(r.functions.map((f) => [f.sonarKey, f]));
-  for (const f of r.functions) {
-    f.cognitive = 0;
-  }
   const eslint = [];
   for (const m of messages) {
     if (
@@ -1105,17 +1062,6 @@ const inventory = (text, rel, opts = {}) => {
       // a disable comment naming a rule this pass doesn't load (inline config honoured)
       /^Definition for rule '.*' was not found\.$/.test(m.message)
     ) {
-      continue;
-    }
-    if (m.ruleId === "sonarjs/cognitive-complexity") {
-      const score = Number(COGNITIVE_RE.exec(m.message)?.[1]);
-      const f = byKey.get(`${m.line}:${m.column}:${m.endLine}:${m.endColumn}`);
-      if (f && !Number.isNaN(score)) {
-        f.cognitive = score;
-      } else {
-        // sonarjs reports a file-level score for code outside functions
-        r.fileCognitive = (r.fileCognitive ?? 0) + (score || 0);
-      }
       continue;
     }
     eslint.push({
@@ -1130,12 +1076,81 @@ const inventory = (text, rel, opts = {}) => {
       suggestions: (m.suggestions ?? []).map((s) => s.desc),
     });
   }
-  return { ...r, eslint };
+  return { ...sink.result, eslint };
 };
-// Cognitive complexity only: every function's score, by start offset.
-const COGNITIVE_ONLY = { "sonarjs/cognitive-complexity": ["error", 0] };
-const cognitiveOf = (text, rel) =>
-  inventory(text, rel, { rules: COGNITIVE_ONLY });
+
+// ── cognitive complexity ───────────────────────────────────────────────
+// Biome's noExcessiveCognitiveComplexity for every function in `files` (score-files.cjs), set as
+// `cognitive` on the inventories' functions. `inventories` maps each file to its inventory. The rule
+// runs at 1, the lowest it allows, so a function it doesn't report scored 0 or 1 and is null here;
+// 255 is the most it reports.
+const COGNITIVE_CAP = 255;
+const scoreCognitive = async (name, root, inventories) => {
+  const files = [...inventories.keys()];
+  if (files.length === 0) {
+    return;
+  }
+  const { cognitive, cyclomatic, functions } = await scoreFiles({
+    files,
+    name: `nested-ternaries-${name}`,
+    root,
+  });
+  const problems = [
+    ...cyclomatic.parseFailures.map((x) => x.file),
+    ...cognitive.unparsed,
+    ...cognitive.unmatched.map((x) => x.file),
+  ];
+  if (problems.length > 0) {
+    throw new Error(`${name}: no cognitive score for ${problems.join(", ")}`);
+  }
+  for (const f of functions) {
+    const own = inventories.get(f.file).functions[f.index];
+    if (own?.range[0] !== f.range[0] || own?.range[1] !== f.range[1]) {
+      throw new Error(`${name}: ${f.file} function ${f.index} doesn't match`);
+    }
+    own.cognitive = f.cognitive;
+  }
+};
+// The same for texts that aren't files yet: [{ rel, text }], one inventory each, in order.
+const cognitiveOf = async (name, texts) => {
+  const root = join(TMP, "cognitive", name);
+  rmSync(root, { force: true, recursive: true });
+  const inventories = new Map();
+  const out = texts.map(({ rel, text }, i) => {
+    const file = `${i}/${rel}`;
+    const inv = inventory(text, rel, { rules: {} });
+    if (!inv.error) {
+      mkdirSync(dirname(join(root, file)), { recursive: true });
+      writeFileSync(join(root, file), text);
+      inventories.set(file, inv);
+    }
+    return inv;
+  });
+  await scoreCognitive(name, root, inventories);
+  return out;
+};
+// What scored a result, and when: a score can be newer than the rest of its file.
+const scoredWith = () => ({
+  "@biomejs/biome": lib.toolVersions()["@biomejs/biome"],
+  date: new Date().toISOString().slice(0, 10),
+  rule: "noExcessiveCognitiveComplexity, maxAllowedComplexity 1",
+});
+// With --scores, a script measures cognitive complexity again and keeps everything else in its
+// stored result: the fields whose name says `cognitive` come from `fresh`.
+const mergeScores = (stored, fresh) => {
+  if (Array.isArray(stored)) {
+    return stored.map((x, i) => mergeScores(x, fresh?.[i]));
+  }
+  if (stored === null || typeof stored !== "object") {
+    return stored;
+  }
+  return Object.fromEntries(
+    Object.entries(stored).map(([k, v]) => [
+      k,
+      /^\w*cognitive\w*$/i.test(k) ? fresh?.[k] : mergeScores(v, fresh?.[k]),
+    ])
+  );
+};
 
 // The conditional a diagnostic at (line, column) points at: the one starting there.
 const condAt = (inv, line, column) =>
@@ -1278,6 +1293,7 @@ module.exports = {
   ...lib,
   CALIBRATION_DIR,
   CLI,
+  COGNITIVE_CAP,
   EARLY_RETURN,
   ESLINT_RULES,
   EXAMPLES_DIR,
@@ -1301,6 +1317,7 @@ module.exports = {
   inventory,
   isConstant,
   linter,
+  mergeScores,
   neutralise,
   outerOf,
   oxfmtConfig,
@@ -1311,9 +1328,10 @@ module.exports = {
   prettierDir,
   readText,
   rewriteClass,
+  scoreCognitive,
+  scoredWith,
   scrub,
   share,
-  sonarjs,
   sum,
   testShapeOf,
   toolVersions,

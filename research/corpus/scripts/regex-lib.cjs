@@ -13,8 +13,6 @@
 //                                   type-aware in both (Oxlint core runs it only with typeAware)
 //   unicorn/prefer-string-replace-all, unicorn/prefer-string-starts-ends-with, unicorn/escape-case
 //                                   Oxlint and ESLint core: fixes that rewrite or remove a regex
-//   sonarjs regex rules             ESLint core (the ones that work without types) and the Oxlint
-//                                   js-plugins preset
 //   react-doctor/js-hoist-regexp    Oxlint js-plugins and the ESLint react preset
 //   Biome                           useUnicodeRegex, useNamedCaptureGroup, useTopLevelRegex,
 //                                   noUselessEscapeInRegex, useRegexLiterals, useRegexpTest and the
@@ -79,20 +77,6 @@ const fromEslint = (name) =>
   require(require.resolve(name, { paths: [eslintDir] }));
 const regexpp = fromEslint("@eslint-community/regexpp");
 const eslintUtils = fromEslint("@eslint-community/eslint-utils");
-const sonarDir = dirname(
-  require.resolve("eslint-plugin-sonarjs/package.json", { paths: [CLI] })
-);
-const fromSonar = (name) =>
-  require(require.resolve(name, { paths: [sonarDir] }));
-// scslre (the super-linear backtracking analyser sonarjs's slow-regex and super-linear-regex use),
-// and regexp-ast-analysis, both dependencies of eslint-plugin-sonarjs in the Bun store.
-const scslre = fromSonar("scslre");
-const scslreDir = dirname(
-  require.resolve("scslre/package.json", { paths: [sonarDir] })
-);
-const regexpAst = require(
-  require.resolve("regexp-ast-analysis", { paths: [scslreDir] })
-);
 const versionOfDir = (dir) =>
   JSON.parse(readFileSync(join(dir, "package.json"), "utf8")).version;
 const packageDirFrom = (name, base) => {
@@ -115,10 +99,6 @@ const toolVersions = () => ({
   "eslint-plugin-react-doctor": versionOfDir(
     packageDirFrom("eslint-plugin-react-doctor", CLI)
   ),
-  "regexp-ast-analysis": versionOfDir(
-    packageDirFrom("regexp-ast-analysis", scslreDir)
-  ),
-  scslre: versionOfDir(scslreDir),
   "node unicode": process.versions.unicode,
   "node icu": process.versions.icu,
   v8: process.versions.v8,
@@ -150,34 +130,6 @@ const OXLINT_TYPED_RULES = [
   "typescript/prefer-regexp-exec",
   "typescript/prefer-string-starts-ends-with",
 ];
-// sonarjs's regex rules (Oxlint js-plugins preset; ESLint core keeps those that work without types,
-// the type-aware preset adds existing-groups, unused-named-groups and prefer-regexp-exec).
-const SONAR_RULES = [
-  "anchor-precedence",
-  "concise-regex",
-  "duplicates-in-character-class",
-  "empty-string-repetition",
-  "no-control-regex",
-  "no-empty-after-reluctant",
-  "no-empty-alternatives",
-  "no-empty-character-class",
-  "no-empty-group",
-  "no-invalid-regexp",
-  "no-misleading-character-class",
-  "no-regex-spaces",
-  "regex-complexity",
-  "single-char-in-character-classes",
-  "single-character-alternation",
-  "slow-regex",
-  "stateful-regex",
-  "super-linear-regex",
-  "unicode-aware-regex",
-];
-const SONAR_TYPED_RULES = [
-  "existing-groups",
-  "unused-named-groups",
-  "prefer-regexp-exec",
-];
 const REACT_DOCTOR_RULES = [
   "js-hoist-regexp",
   "no-unescaped-dynamic-string-in-regexp",
@@ -204,8 +156,6 @@ const ESLINT_CORE_RULES = {
   "unicorn/prefer-string-replace-all": "error",
   "unicorn/prefer-string-starts-ends-with": "error",
   "unicorn/prefer-unicode-code-point-escapes": "error",
-  ...Object.fromEntries(SONAR_RULES.map((r) => [`sonarjs/${r}`, "error"])),
-  "sonarjs/regex-complexity": ["error", { threshold: 20 }],
   "react-doctor/js-hoist-regexp": "error",
   "react-doctor/no-unescaped-dynamic-string-in-regexp": "error",
 };
@@ -248,7 +198,6 @@ const CONCEPTS = {
     biome: "style/useUnicodeRegex",
     eslint: "require-unicode-regexp",
     oxlint: "require-unicode-regexp",
-    sonar: "sonarjs/unicode-aware-regex",
   },
   "prefer-named-capture-group": {
     biome: "style/useNamedCaptureGroup",
@@ -264,30 +213,25 @@ const CONCEPTS = {
     biome: "suspicious/noMisleadingCharacterClass",
     eslint: "no-misleading-character-class",
     oxlint: "no-misleading-character-class",
-    sonar: "sonarjs/no-misleading-character-class",
   },
   "no-control-regex": {
     biome: "suspicious/noControlCharactersInRegex",
     eslint: "no-control-regex",
     oxlint: "no-control-regex",
-    sonar: "sonarjs/no-control-regex",
   },
   "no-invalid-regexp": {
     eslint: "no-invalid-regexp",
     oxlint: "no-invalid-regexp",
-    sonar: "sonarjs/no-invalid-regexp",
   },
   "no-empty-character-class": {
     biome: "correctness/noEmptyCharacterClassInRegex",
     eslint: "no-empty-character-class",
     oxlint: "no-empty-character-class",
-    sonar: "sonarjs/no-empty-character-class",
   },
   "no-regex-spaces": {
     biome: "complexity/noAdjacentSpacesInRegex",
     eslint: "no-regex-spaces",
     oxlint: "no-regex-spaces",
-    sonar: "sonarjs/no-regex-spaces",
   },
   "no-useless-backreference": {
     biome: "suspicious/noUselessRegexBackrefs",
@@ -739,6 +683,25 @@ const featuresOf = (pattern, flags) => {
   return f;
 };
 
+// Can this part of a pattern match without consuming a character? Assertions consume none.
+const canBeEmpty = (node) => {
+  switch (node.type) {
+    case "Alternative":
+      return node.elements.every(canBeEmpty);
+    case "Assertion":
+      return true;
+    case "Backreference":
+      return [node.resolved].flat().some(canBeEmpty);
+    case "CapturingGroup":
+    case "Group":
+      return node.alternatives.some(canBeEmpty);
+    case "Quantifier":
+      return node.min === 0 || canBeEmpty(node.element);
+    default:
+      return false;
+  }
+};
+
 // Features whose meaning changes when `u` is added (static check, on the non-u parse).
 const uChangeFeatures = (pattern, flags) => {
   const parsed = parse(pattern, flags);
@@ -764,12 +727,8 @@ const uChangeFeatures = (pattern, flags) => {
   }
   // an empty match: a global scan, split and replace step past it by one code unit without `u` and
   // by one code point with it, so they can split a surrogate pair
-  try {
-    if (regexpAst.isPotentiallyZeroLength(parsed.ast.alternatives, {})) {
-      out.add("can match the empty string");
-    }
-  } catch {
-    /* the analysis doesn't cover every pattern */
+  if (parsed.ast.alternatives.some(canBeEmpty)) {
+    out.add("can match the empty string");
   }
   regexpp.visitRegExpAST(parsed.ast, {
     onAssertionEnter(n) {
@@ -1747,7 +1706,7 @@ const { builtinRules } = require(
   require.resolve("eslint/use-at-your-own-risk", { paths: [CLI] })
 );
 const linter = new Linter({ configType: "flat" });
-const { sonarjs, unicorn, tsParser } = ti;
+const { unicorn, tsParser } = ti;
 const variantPlugin = {
   rules: Object.fromEntries(
     Object.entries(ESLINT_VARIANTS).map(([k, [base]]) => [
@@ -1778,7 +1737,6 @@ const configFor = (sink, rel, { inline = false, rules = ESLINT_ALL } = {}) => [
     plugins: {
       census: { rules: { census: makeCensusRule(sink) } },
       "react-doctor": reactDoctor,
-      sonarjs,
       unicorn,
       variant: variantPlugin,
     },
@@ -1902,9 +1860,6 @@ const writeMirror = (name, files, mode) => {
 };
 
 // ── linters on copies ──────────────────────────────────────────────────
-const sonarPluginEntry = require.resolve("eslint-plugin-sonarjs", {
-  paths: [ULTRACITE],
-});
 const reactDoctorEntry = require.resolve("oxlint-plugin-react-doctor", {
   paths: [ULTRACITE],
 });
@@ -1932,7 +1887,6 @@ const writeOxlintRules = (name, rules, { js = false } = {}) => {
         ...(js
           ? {
               jsPlugins: [
-                { name: "sonarjs", specifier: sonarPluginEntry },
                 { name: "react-doctor", specifier: reactDoctorEntry },
               ],
               settings: { "react-doctor": { portedRuleMode: "curated" } },
@@ -2139,8 +2093,6 @@ module.exports = {
   REACT_DOCTOR_RULES,
   RESULTS_DIR,
   SETS,
-  SONAR_RULES,
-  SONAR_TYPED_RULES,
   TMP,
   TOPIC,
   TS_WRAPPERS,
@@ -2180,18 +2132,15 @@ module.exports = {
   readJsonl,
   readdirSync,
   regexId,
-  regexpAst,
   regexpp,
   repoMeta,
   rmSync,
   runOxlint,
   scrub,
   scrubDeep,
-  scslre,
   selectedRepos,
   setOf,
   shaOf,
-  sonarjs,
   sum,
   ti,
   toolVersions,

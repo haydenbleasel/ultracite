@@ -17,6 +17,7 @@ const inventory = R("inventory.json");
 const ruleCensus = R("rule-census.json");
 const corpusLint = R("corpus-lint.json");
 const linters = R("linters.json");
+const nwcOptions = R("options.json");
 const markers = R("markers.json");
 const issues = R("issues.json");
 const stale = R("stale-check.json");
@@ -209,12 +210,7 @@ out.push(
 out.push(
   ...table(
     ["Rule", "Reported", "Raw", "Per 10k (raw)", ...core],
-    [
-      "no-warning-comments",
-      "sonarjs/todo-tag",
-      "sonarjs/fixme-tag",
-      "no-inline-comments",
-    ].map((r) => {
+    ["no-warning-comments", "no-inline-comments"].map((r) => {
       const x = ruleCensus.rules[r];
       return [
         `\`${r}\``,
@@ -263,7 +259,7 @@ out.push(
   )
 );
 out.push(
-  `Prediction mismatches (todo-lib.cjs matchers against the rules, comment by comment): ${corpusLint.predictionChecks.length}. Diagnostics not on a scanned comment: ${corpusLint.unmatched.length}.`,
+  `Prediction mismatches (todo-lib.cjs's matcher against no-warning-comments, comment by comment): ${corpusLint.predictionChecks.length}. Diagnostics not on a scanned comment: ${corpusLint.unmatched.length}.`,
   ""
 );
 
@@ -279,39 +275,84 @@ for (const set of ["core", "react"]) {
   out.push(
     ...table(
       ["Rule", "Caught", "Share"],
-      Object.entries(c.caught).map(([k, v]) => [
-        k,
-        v,
-        pct(
-          v,
-          k.includes("fixme")
-            ? (c.byTerm.FIXME ?? 0)
-            : k.includes("todo-tag")
-              ? c.sonarTodoMarkers
-              : c.markers
-        ),
-      ])
+      Object.entries(c.caught).map(([k, v]) => [k, v, pct(v, c.markers)])
     )
   );
   out.push(
-    `- caught by any rule: ${c.caughtByAny} of ${c.markers}; by Oxlint's default presets: ${c.caughtByOxlintDefault} (${pct(c.caughtByOxlintDefault, c.markers)}); by none: ${c.caughtByNone.join(", ") || "none"}`
+    `- caught by any rule: ${c.caughtByAny} of ${c.markers}; by none: ${c.caughtByNone.length} (listed in \`corpus-lint.json\`)`
   );
   out.push(
     `- \`no-warning-comments\` misses (term, position, comment): ${Object.entries(
       c.noWarningCommentsMisses
     )
       .map(([a, b]) => `${a} ${b}`)
-      .join("; ")}`
-  );
-  out.push(
-    `- \`sonarjs/todo-tag\` misses (of ${c.sonarTodoMarkers} TODO and @todo): ${
-      Object.entries(c.sonarTodoMisses)
-        .map(([a, b]) => `${a} ${b}`)
-        .join("; ") || "none"
-    }`,
+      .join("; ")}`,
     ""
   );
 }
+
+out.push(
+  "### `no-warning-comments` with other options",
+  "",
+  `The rule alone, in ESLint ${nwcOptions.tools.eslint} and Oxlint ${nwcOptions.tools.oxlint} (\`todo-linters.cjs --options\`, ${nwcOptions.generated}). A marker is caught when its comment is reported.`,
+  ""
+);
+for (const set of ["core", "react"]) {
+  out.push(
+    `**${set}**`,
+    "",
+    ...table(
+      [
+        "Options",
+        "Markers caught",
+        "Share",
+        "Missed",
+        "Comments reported",
+        "… with no marker in them",
+      ],
+      Object.entries(nwcOptions.options).map(([label, o]) => {
+        const x = o.sets[set];
+        return [
+          label === "default" ? "default" : `\`${label}\``,
+          x.caught,
+          pct(x.caught, x.markers),
+          x.missed,
+          x.commentsReported,
+          x.commentsWithoutMarker.length,
+        ];
+      })
+    )
+  );
+}
+const defaultCases = nwcOptions.options.default.calibrationCases.eslint;
+out.push(
+  `Calibration cases (section 6) reported in ESLint: ${defaultCases.length} of ${linters.calibration.cases.length} with the defaults. Against those:`,
+  ""
+);
+for (const [label, o] of Object.entries(nwcOptions.options)) {
+  if (label === "default") {
+    continue;
+  }
+  const { eslint, oxlint } = o.calibrationCases;
+  const only = (xs, ys) => xs.filter((x) => !ys.includes(x)).join(", ");
+  const lost = only(defaultCases, eslint);
+  const notInOxlint = only(eslint, oxlint);
+  out.push(
+    `- \`${label}\`: ${eslint.length}, adding ${only(eslint, defaultCases)}${lost ? ` and losing ${lost}` : ""}${notInOxlint ? ` (Oxlint doesn't report ${notInOxlint})` : ""}`
+  );
+}
+out.push("");
+out.push(
+  `Comments only one of the two linters reports, over every set of options: ${Object.values(
+    nwcOptions.options
+  ).reduce(
+    (a, o) => a + o.linterMismatches,
+    0
+  )}. Comments where todo-lib.cjs's matcher and ESLint disagree: ${Object.values(
+    nwcOptions.options
+  ).reduce((a, o) => a + o.predictionMismatches, 0)}.`,
+  ""
+);
 
 out.push("### Messages and help (what the agent handoff carries)", "");
 out.push(
@@ -385,17 +426,10 @@ out.push(
 
 // ── 6. calibration ─────────────────────────────────────────────────────
 out.push("## 6. Calibration (`calibration/todo-comments/cases.tsx`)", "");
-const cfgs = [
-  "oxlint default",
-  "oxlint js-plugins",
-  "eslint raw",
-  "eslint reported",
-  "biome",
-];
+const cfgs = ["oxlint default", "eslint raw", "eslint reported", "biome"];
 const short = (r) =>
   r
     .replace("no-warning-comments", "nwc")
-    .replace("sonarjs/", "")
     .replace("unicorn/expiring-todo-comments", "unicorn");
 out.push(
   ...table(
@@ -417,7 +451,7 @@ out.push(
   )
 );
 out.push(
-  `Matcher check against the real rules: ${linters.calibration.matcherMismatches.length ? linters.calibration.matcherMismatches.join("; ") : "no mismatches"}.`,
+  `Matcher check against no-warning-comments: ${linters.calibration.matcherMismatches.length ? linters.calibration.matcherMismatches.join("; ") : "no mismatches"}.`,
   ""
 );
 out.push("### Fix passes", "");
@@ -779,7 +813,6 @@ out.push(
       "Verbatim",
       "tsc",
       "Oxlint default",
-      "Oxlint js-plugins",
       "ESLint",
       "Biome",
       "Oracle scenarios",
@@ -791,7 +824,7 @@ out.push(
       s.lines,
       s.verbatim.every((v) => v.ok) ? "ok" : "MISMATCH",
       s.tsc.length,
-      ...["oxlint default", "oxlint js-plugins", "eslint", "biome"].map(
+      ...["oxlint default", "eslint", "biome"].map(
         (k) =>
           s.lint[k].focus.map((d) => `${short(d.rule)}@${d.line}`).join(", ") ||
           "–"
@@ -807,7 +840,6 @@ out.push(
       "What",
       "Note",
       "Oxlint default",
-      "js-plugins",
       "ESLint",
       "Biome",
       "tsc",
@@ -817,7 +849,7 @@ out.push(
       v.id,
       v.what,
       v.note,
-      ...["oxlint default", "oxlint js-plugins", "eslint", "biome"].map(
+      ...["oxlint default", "eslint", "biome"].map(
         (k) => v.focus[k].map(short).join(", ") || "–"
       ),
       v.tsc,

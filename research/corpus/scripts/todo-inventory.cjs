@@ -4,7 +4,7 @@
 //   Oxlint  every preset in config/oxlint (top level and overrides), plus `oxlint --rules` for
 //           category, fix kind and whether the rule exists at all (unicorn's
 //           expiring-todo-comments has no Oxlint port), and the defaults from Oxlint's
-//           configuration_schema.json
+//           configuration_schema.json. js-plugins stands for its GitHub and React Doctor plugins
 //   ESLint  core, core + react, core + type-aware, resolved with ESLint's own
 //           calculateConfigForFile for a .ts, .tsx, .js and .test.ts path, so the options are what
 //           a file actually gets; plus each rule's meta (fixable, suggestions, messages, defaults)
@@ -35,19 +35,13 @@ const CLI_REQUIRE = (name) =>
   require(require.resolve(name, { paths: [lib.CLI] }));
 
 // The rules this topic is about, and other rules that read comments (for context).
-const RULES = [
-  "no-warning-comments",
-  "sonarjs/todo-tag",
-  "sonarjs/fixme-tag",
-  "unicorn/expiring-todo-comments",
-];
+const RULES = ["no-warning-comments", "unicorn/expiring-todo-comments"];
 const COMMENT_RULES = [
   "no-inline-comments",
   "capitalized-comments",
   "line-comment-position",
   "multiline-comment-style",
   "spaced-comment",
-  "sonarjs/no-commented-code",
   "unicorn/no-abusive-eslint-disable",
   "typescript/ban-ts-comment",
   "@typescript-eslint/ban-ts-comment",
@@ -60,7 +54,6 @@ const COMMENT_RULES = [
   "vitest/no-commented-out-tests",
   "jsdoc/check-tag-names",
   "jsdoc/no-bad-blocks",
-  "github/no-blur",
 ];
 const ALL_RULES = [...RULES, ...COMMENT_RULES];
 
@@ -121,7 +114,11 @@ const oxlintPresets = async () => {
   walk("");
   const presets = {};
   for (const [name, file] of Object.entries(out).sort()) {
-    const mod = (await import(pathToFileURL(file).href)).default;
+    const source = await import(pathToFileURL(file).href);
+    const mod =
+      name === "js-plugins"
+        ? source.selectJsPlugins(["github", "react-doctor"])
+        : source.default;
     const rules = {};
     for (const rule of ALL_RULES) {
       const top = mod.rules?.[rule];
@@ -185,23 +182,9 @@ const eslintResolved = async () => {
 
 const eslintMeta = () => {
   const { builtinRules } = CLI_REQUIRE("eslint/use-at-your-own-risk");
-  const sonarjs = require(
-    require.resolve("eslint-plugin-sonarjs", { paths: [lib.CLI] })
-  );
-  const metaOf = (rule) => {
-    if (rule.startsWith("sonarjs/")) {
-      return sonarjs.rules[rule.slice(8)]?.meta;
-    }
-    return builtinRules.get(rule)?.meta;
-  };
   const out = {};
-  for (const rule of [
-    "no-warning-comments",
-    "sonarjs/todo-tag",
-    "sonarjs/fixme-tag",
-    "no-inline-comments",
-  ]) {
-    const m = metaOf(rule);
+  for (const rule of ["no-warning-comments", "no-inline-comments"]) {
+    const m = builtinRules.get(rule)?.meta;
     out[rule] = m
       ? {
           defaultOptions: m.defaultOptions ?? null,
@@ -329,8 +312,6 @@ const biomeRulesSources = () => {
       "expiring-todo-comments": find(/expiring-todo-comments/),
       "no-inline-comments": find(/no-inline-comments/),
       "no-warning-comments": find(/no-warning-comments/),
-      "sonarjs fixme-tag / S1134": find(/fixme-tag|S1134/),
-      "sonarjs todo-tag / S1135": find(/todo-tag|S1135/),
       TODO: find(/\btodo\b/i),
     },
   };
@@ -364,7 +345,7 @@ const main = async () => {
     biome: {
       commentRulesInCore: biomeCore(),
       explainHits: biomeExplainScan(allBiome),
-      note: "Biome has no rule for task-marker comments. None of its rules' names or `biome explain` texts mentions TODO, FIXME, XXX or HACK (the only hit is listed in explainHits), and its rules-sources page maps no Biome rule to no-warning-comments, sonarjs todo-tag/fixme-tag or unicorn expiring-todo-comments.",
+      note: "Biome has no rule for task-marker comments. None of its rules' names or `biome explain` texts mentions TODO, FIXME, XXX or HACK (the only hit is listed in explainHits), and its rules-sources page maps no Biome rule to no-warning-comments or unicorn expiring-todo-comments.",
       rulesInSchema: allBiome.length,
       rulesSources: biomeRulesSources(),
       version: dc.versionOf("@biomejs/biome", lib.CLI),

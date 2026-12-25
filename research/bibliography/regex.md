@@ -1,6 +1,6 @@
 # Regular expressions and the rules about them: literature and source notes
 
-Compiled 2026-11-29 for the Ultracite research post on regular expressions. The two focus rules: ESLint's `require-unicode-regexp` (Biome: `useUnicodeRegex`) and `prefer-named-capture-group` (Biome: `useNamedCaptureGroup`). Around them, the regex rules Ultracite turns on: `no-useless-escape`, `no-misleading-character-class`, `no-control-regex`, `no-invalid-regexp`, `no-empty-character-class`, `no-regex-spaces`, `no-useless-backreference`, `no-div-regex`, `prefer-regex-literals`, `typescript/prefer-regexp-exec`, `unicorn/prefer-regexp-test` (and, on ESLint, unicorn's newer `prefer-regexp-exec` and `prefer-regexp-escape`), Biome's `useTopLevelRegex`, `noUselessEscapeInRegex`, `useRegexLiterals`, `useRegexpTest` and the rest of its regex rules, React Doctor's `js-hoist-regexp`, and SonarJS's regex rules (`slow-regex`, `super-linear-regex`, `regex-complexity`, `concise-regex`, `unicode-aware-regex`, `stateful-regex` and 17 more). Oxlint core turns on all the ESLint-core rules, `typescript/prefer-regexp-exec` (type-aware) and `unicorn/prefer-regexp-test`; SonarJS's and React Doctor's rules run in Oxlint only through the opt-in `js-plugins` preset; ESLint core turns on every rule in `@eslint/js`'s `configs.all`, every non-deprecated unicorn and SonarJS rule (SonarJS's regex rules among them), and typescript-eslint's `prefer-regexp-exec` only in the type-aware preset; Biome core turns on all twelve of Biome's regex rules (section 10.2 has the table). The questions: what the `u` flag (and `v`) changes when you add it to an existing regex, whether the rules' fixes and suggestions are safe, whether named groups help readers and what converting a group changes for the code that reads it, what the performance and ReDoS rules can and can't see, and what happens when agents are held to these rules. ReDoS as a security class, CWE-1333 and the two ReDoS advisories in the corpus are in `security-rules.md` (and its corpus report); code-understandability research in general is in `cognitive-complexity.md`; agents and lint in `type-escape-hatches.md` §6, `import-cycles.md` §5, `nested-ternaries.md` §10 and `type-imports.md` §8. This file cross-references them rather than repeating them.
+Compiled 2026-11-29 for the Ultracite research post on regular expressions. The two focus rules: ESLint's `require-unicode-regexp` (Biome: `useUnicodeRegex`) and `prefer-named-capture-group` (Biome: `useNamedCaptureGroup`). Around them, the regex rules Ultracite turns on: `no-useless-escape`, `no-misleading-character-class`, `no-control-regex`, `no-invalid-regexp`, `no-empty-character-class`, `no-regex-spaces`, `no-useless-backreference`, `no-div-regex`, `prefer-regex-literals`, `typescript/prefer-regexp-exec`, `unicorn/prefer-regexp-test` (and, on ESLint, unicorn's newer `prefer-regexp-exec` and `prefer-regexp-escape`), Biome's `useTopLevelRegex`, `noUselessEscapeInRegex`, `useRegexLiterals`, `useRegexpTest` and the rest of its regex rules, and React Doctor's `js-hoist-regexp`. (SonarJS's regex rules were on too, in ESLint core and the `js-plugins` preset, when this was compiled; this file covers their public history, not what they report.) Oxlint core turns on all the ESLint-core rules, `typescript/prefer-regexp-exec` (type-aware) and `unicorn/prefer-regexp-test`; React Doctor's rules run in Oxlint only through the opt-in `js-plugins` preset; ESLint core turns on every rule in `@eslint/js`'s `configs.all`, every non-deprecated unicorn rule, and typescript-eslint's `prefer-regexp-exec` only in the type-aware preset; Biome core turns on all twelve of Biome's regex rules (section 10.2 has the table). The questions: what the `u` flag (and `v`) changes when you add it to an existing regex, whether the rules' fixes and suggestions are safe, whether named groups help readers and what converting a group changes for the code that reads it, what the performance and ReDoS rules can and can't see, and what happens when agents are held to these rules. ReDoS as a security class, CWE-1333 and the two ReDoS advisories in the corpus are in `security-rules.md` (and its corpus report); code-understandability research in general is in `cognitive-complexity.md`; agents and lint in `type-escape-hatches.md` §6, `import-cycles.md` §5, `nested-ternaries.md` §10 and `type-imports.md` §8. This file cross-references them rather than repeating them.
 
 **How to read the tags**
 
@@ -13,9 +13,9 @@ Compiled 2026-11-29 for the Ultracite research post on regular expressions. The 
 
 Every quote is copied exactly and is under 15 words. Where a longer sentence matters, it is given as consecutive quoted segments. Double quotes inside a quote are shown as single quotes. Paper and document titles are in italics, not quotes. Every person is named or referred to as they/them.
 
-**How sources were fetched.** Pages and PDFs were found with WebSearch and WebFetch and read from copies saved with unauthenticated `curl` (`scratchpad/regex-lit/scripts/fetch.sh`: `--max-filesize 10000000`, a generic User-Agent, pandoc or `pdftotext` for the text copy) or read-only `gh api`; every quote was copied from the saved raw text, not from a summary. Specs and proposals: ECMA-262 3rd edition (1999), 5.1, and the 6th to 16th editions (ES2015–ES2025) from `262.ecma-international.org`, and the current draft as served 29 Nov 2026; ECMA-402 draft; tc39/proposals `c688b97e` and each regex proposal's README at its last commit; tc39/notes `749ff741`; ES bug 3157 through the Wayback Machine; Unicode CaseFolding-17.0.0, UTS #18 revision 25 and UAX #29 revision 49. Code and docs at pinned tags or commits: ESLint `v10.15.0` and `@eslint/js` 10.0.1; typescript-eslint `v8.73.0`; eslint-plugin-unicorn `v80.0.0` (and `better-regex` at `v41.0.0`, `v48.0.0`, `v53.0.0`, `v62.0.0`, `v64.0.0`); Oxc at `oxlint_v1.95.0` (`846e62ab`); Biome `@biomejs/biome@2.6.9` (`cfef4254`); eslint-plugin-sonarjs 4.2.2 (installed) and SonarSource/SonarJS at `aebf8d46` and tag `14.6.0.46571`; eslint-plugin-regexp `v3.3.3` (`8200d299`); refa 0.12.1, regexp-ast-analysis 0.7.1, scslre 0.3.0 and @eslint-community/regexpp 4.12.2 (installed); oxlint-plugin-react-doctor 0.9.23 and millionco/react-doctor `react-doctor@0.9.23`; V8 `13.6.233.17` (the V8 in Node v24.14.1) and `6dedd772`; WebKit `2c035c66` and Bun's fork `d6375c72`; CPython `v3.14.0`, Perl `v5.40.0`, Ruby `v3_4_0` and `v3_2_0`, the PCRE1 ChangeLog (Wayback, 2022), Java SE 7 docs; the shared configs as published on npm (eslint-config-standard 17.1.0, neostandard 0.14.1, eslint-config-xo 8.0.0, eslint-config-airbnb-base 15.0.0, gts 7.0.0, @antfu/eslint-config 10.0.0); google/styleguide `8bdadbb0`, airbnb/javascript `8ed19247`, mdn/content `e21e38d7`; Devographics/surveys `9ca29f12`; vercel-labs/agent-skills `5a37a632`; semgrep/semgrep-rules `a5ad1714`; and the other tags and commits named in each entry. Metadata came from Crossref and OpenAlex (no `mailto`), Semantic Scholar (no key), the arXiv API and the Wayback Machine. Five research helpers worked in parallel under the same rules: sections 1.1–1.19 and 2 (`A/`), 1.20–1.29 and 3 (`B/`), 4, 5 and 9 (`C/`), 6.1–6.39 and 7.1–7.19 (`D/`), 6.40–6.78, 7.20–7.39 and 8 (`E/`, with two forks of that helper); section 10 and the notes are mine (`main/`). Every quote in this file was then checked by script against the saved source texts only, never against drafts (`scratchpad/regex-lit/scripts/check_quotes.py`, which searches only `*/src`, `*/text` and `*/check`; output in `scratchpad/regex-lit/main/quote-check.txt`).
+**How sources were fetched.** Pages and PDFs were found with WebSearch and WebFetch and read from copies saved with unauthenticated `curl` (`scratchpad/regex-lit/scripts/fetch.sh`: `--max-filesize 10000000`, a generic User-Agent, pandoc or `pdftotext` for the text copy) or read-only `gh api`; every quote was copied from the saved raw text, not from a summary. Specs and proposals: ECMA-262 3rd edition (1999), 5.1, and the 6th to 16th editions (ES2015–ES2025) from `262.ecma-international.org`, and the current draft as served 29 Nov 2026; ECMA-402 draft; tc39/proposals `c688b97e` and each regex proposal's README at its last commit; tc39/notes `749ff741`; ES bug 3157 through the Wayback Machine; Unicode CaseFolding-17.0.0, UTS #18 revision 25 and UAX #29 revision 49. Code and docs at pinned tags or commits: ESLint `v10.15.0` and `@eslint/js` 10.0.1; typescript-eslint `v8.73.0`; eslint-plugin-unicorn `v80.0.0` (and `better-regex` at `v41.0.0`, `v48.0.0`, `v53.0.0`, `v62.0.0`, `v64.0.0`); Oxc at `oxlint_v1.95.0` (`846e62ab`); Biome `@biomejs/biome@2.6.9` (`cfef4254`); eslint-plugin-sonarjs 4.2.2 (installed) and SonarSource/SonarJS at `aebf8d46` and tag `14.6.0.46571`; eslint-plugin-regexp `v3.3.3` (`8200d299`); refa 0.12.1, regexp-ast-analysis 0.7.1, scslre 0.3.0 and @eslint-community/regexpp 4.12.2 (installed); oxlint-plugin-react-doctor 0.9.23 and millionco/react-doctor `react-doctor@0.9.23`; V8 `13.6.233.17` (the V8 in Node v24.14.1) and `6dedd772`; WebKit `2c035c66` and Bun's fork `d6375c72`; CPython `v3.14.0`, Perl `v5.40.0`, Ruby `v3_4_0` and `v3_2_0`, the PCRE1 ChangeLog (Wayback, 2022), Java SE 7 docs; the shared configs as published on npm (eslint-config-standard 17.1.0, neostandard 0.14.1, eslint-config-xo 8.0.0, eslint-config-airbnb-base 15.0.0, gts 7.0.0, @antfu/eslint-config 10.0.0); google/styleguide `8bdadbb0`, airbnb/javascript `8ed19247`, mdn/content `e21e38d7`; Devographics/surveys `9ca29f12`; vercel-labs/agent-skills `5a37a632`; semgrep/semgrep-rules `a5ad1714`; and the other tags and commits named in each entry. Metadata came from Crossref and OpenAlex (no `mailto`), Semantic Scholar (no key), the arXiv API and the Wayback Machine. Five research helpers worked in parallel under the same rules: sections 1.1–1.19 and 2 (`A/`), 1.20–1.29 and 3 (`B/`), 4, 5 and 9 (`C/`), 6.1–6.39 and 7.1–7.19 (`D/`), 6.40–6.66, 7.20–7.39 and 8 (`E/`, with two forks of that helper); section 10 and the notes are mine (`main/`). Every quote in this file was then checked by script against the saved source texts only, never against drafts (`scratchpad/regex-lit/scripts/check_quotes.py`, which searches only `*/src`, `*/text` and `*/check`; output in `scratchpad/regex-lit/main/quote-check.txt`).
 
-- **Blocked or partial:** dl.acm.org refused automated fetches (Thompson 1968 is metadata and abstract only, 1.27); stackstatus.tumblr.com returned 403 (read through the Wayback Machine, 3.4); pcre.org refused curl (a 2022 Wayback capture was used, 4.8); Iowa State's repository returned 403 for Chapman's 2016 thesis; SonarSource's RSPEC rule descriptions are no longer public (the rules site redirects, the rspec repository returns 404, and the Wayback Machine was offline when tried), so SonarJS rule rationale comes from the rules' own metadata, messages, source and tests (3.11, 6.53); the Lingua Franca regex corpus (94 MB) was over the size cap and wasn't downloaded (5.4). Other limits are noted in the entries they affect.
+- **Blocked or partial:** dl.acm.org refused automated fetches (Thompson 1968 is metadata and abstract only, 1.27); stackstatus.tumblr.com returned 403 (read through the Wayback Machine, 3.4); pcre.org refused curl (a 2022 Wayback capture was used, 4.8); Iowa State's repository returned 403 for Chapman's 2016 thesis; SonarSource's RSPEC rule descriptions are no longer public (the rules site redirects, the rspec repository returns 404, and the Wayback Machine was offline when tried), so the rationale for SonarJS's rules isn't quoted here (6.53); the Lingua Franca regex corpus (94 MB) was over the size cap and wasn't downloaded (5.4). Other limits are noted in the entries they affect.
 - **Links:** every one of the 227 unique URLs below was requested on 29 Nov 2026 (`scratchpad/regex-lit/scripts/check_urls.py`, output in `scratchpad/regex-lit/main/check/url-status.txt`). 209 answered 200 or 206. The 13 ACM and IEEE DOIs answered 403 or 202, as those publishers do for automated clients; their records were checked in Crossref. Three GitHub file links returned 503 once and were confirmed through the API (`scratchpad/regex-lit/main/check/url-503-recheck.txt`). stackstatus.net (403) and pcre.org (no connection) are cited with Wayback copies, which resolve.
 - **Not run (not installed):** eslint-plugin-regexp (read from source at `v3.3.3`), Biome before 2.6.9, Oxlint before 1.95.0, ESLint before 10.15.0. Oxlint with Ultracite's whole `js-plugins` preset ran only in `main/` (its JS plugins had to be given by absolute path from the scratch folder); helpers ran SonarJS through ESLint.
 - **`gh` was used read-only** on public repositories: issues, PRs, comments, commits, files, releases and search. Nothing was posted, starred or opened.
@@ -23,7 +23,7 @@ Every quote is copied exactly and is under 15 words. Where a longer sentence mat
 - **One request slip, reported by the helper for sections 1.20–1.29 and 3:** early on, `npm view eslint-plugin-sonarjs time --json` was run once. `~/.npmrc` holds an auth-token line (counted, not read), so the npm CLI may have sent that token to registry.npmjs.org, the service that issued it, with that one read. Every other request was unauthenticated `curl` or read-only `gh`. No email address, name or other account detail was put in any URL, query, header or form, and Unpaywall wasn't used.
 - **Embedded instructions:** React Doctor's rule pages and the vendors' agent-instruction files are written as prompts for models; Biome PR #12050 carries a bot comment with a hidden notice addressed to AI agents; several 2026 issues and PRs (Oxc #29467, #29463, #22759, #29508, Biome #11933, #11939, and some in section 7) say an AI agent wrote or helped write them, and SonarJS #7257 and React Doctor #1189 carry bot summaries. All were read as data and not followed. No source tried to direct the work.
 
-**About the items tagged My check.** These were run on 29 Nov 2026 with the binaries listed above; each entry names its folder. They are illustrations on small hand-written files, not rates. The corpus measurements for this topic are being built separately in `research/corpus/results/regex/`; nothing here depends on them. Move these checks into the harness before putting a number in the post.
+**About the items tagged My check.** These were run on 29 Nov 2026 with the binaries listed above; each entry names its folder. They are illustrations on small hand-written files, not rates. The helpers also ran SonarJS's rules on some of the same files and read its installed source; nothing in this file comes from that. The corpus measurements for this topic are being built separately in `research/corpus/results/regex/`; nothing here depends on them. Move these checks into the harness before putting a number in the post.
 
 Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after this file was first compiled; it is recorded as Hayden's account in 10.12, with the sources that bear on it.
 
@@ -38,18 +38,18 @@ Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after thi
 5. **In real code, `u` breaks on escapes nobody needed.** Escaping helpers and old schemas produce `\-`, `\:` and `\,`, which throw under `u`: jsonschema, ajv with the Azure Pipelines schema, stdlib, VuePress, minimatch (and through it Node's `fs.globSync`), LangChain's MCP adapters. `RegExp.escape` (ES2025, after ten years) hex-escapes so its output is safe under `u` and `v`. (2.10–2.14, 1.17, 7.35, 7.38, 7.39)
 6. **`u` still isn't characters as people see them, and `v` is a second migration.** An astronaut emoji is four code points and one grapheme, so a four-character limit accepts it; `Intl.Segmenter` is the tool. `v` can match a whole emoji sequence, but it requires escaping `( ) [ ] { } / - \ |` in classes, and about 7–9% of Chrome page loads run a `u` regex that is a syntax error under `v`. (2.3, 2.4, 1.16, 8.5)
 7. **Naming a group is safe; de-capturing it isn't.** Named groups keep their numbers, so `$2$1` and `m[1]` still work. Making the first group non-capturing turns `"ab".replace(/(a)(b)/, "$2$1")` from `"ba"` into `"$2b"`, shifts `m[1]`, and drops the separator from `split` output. ESLint's suggestion offers both edits (and names every group `temp1`); Oxlint and Biome offer neither; eslint-plugin-regexp de-captures only trailing groups, and only when asked. (1.12, 1.13, 6.6, 6.7, 6.47, 7.30, 7.31, 10.3)
-8. **Nobody has measured whether named groups help readers.** The one controlled comprehension study (180 crowd workers) compared equivalent small regexes and found octal and hex escapes hurt, but never tested names, comments or verbose mode. A 2016 survey of 18 Python developers leaned toward numbered references, Prettier's maintainers rejected the rule for making short regexes longer, and MDN's case for names is refactoring safety. (4.1, 4.3, 4.5, 6.73, 8.14)
+8. **Nobody has measured whether named groups help readers.** The one controlled comprehension study (180 crowd workers) compared equivalent small regexes and found octal and hex escapes hurt, but never tested names, comments or verbose mode. A 2016 survey of 18 Python developers leaned toward numbered references, Prettier's maintainers rejected the rule for making short regexes longer, and MDN's case for names is refactoring safety. (4.1, 4.3, 4.5, 6.61, 8.14)
 9. **The best measured argument for `u` is portability.** Copied between languages, regexes behave differently 15% of the time; without `u`, JavaScript reads `\A`, `\Z` and `\p{N}` as plain letters (31 npm modules used `\A…\Z`), and with `u` those become load-time errors or get their intended meaning. In 2018 only 48 of 305,691 unique npm regexes used `u`. (5.1, 5.2, 5.4)
 10. **Regexes are barely tested, and their bugs mostly aren't in the shape a linter sees.** Only 17% of Java regexes ran in any test; in 13 JavaScript projects 75 of 204 string bugs were regex bugs, mostly missing cases and anchors, and JSHint caught one. (5.6, 5.8, 5.9)
 11. **Every default JavaScript engine backtracks.** V8 and SpiderMonkey share Irregexp; JavaScriptCore runs YARR, which gives up after 100 million match calls and reports no match (Bun returned `null` where Node matched). V8's linear engine exists but sits behind flags Node 24 leaves off; with them, `/(a+)+$/` on 28 a's drops from 3.5 s to 0.2 ms. (1.20–1.25)
 12. **Most ReDoS is quadratic, not exponential.** About 1% of unique npm regexes are super-linear, and only 7% of those are exponential. Both famous outages were quadratic (Stack Overflow's `\s+$` trim, Cloudflare's `.*(?:.*=.*)`), and a 2025 survey of the field found no documented ReDoS attack in the wild. (3.2, 3.4–3.6)
-13. **SonarJS split its ReDoS rule along that line in June 2026,** which is why the security post's two advisories fall to different rules: Zod's exponential email regex to `slow-regex`, Hono's quadratic split to `super-linear-regex`. Both run scslre, which only tries attacks that repeat one character; on one shared set of 37,651 regexes, seven earlier detectors found 1–37% of the vulnerable ones. (3.7, 3.10–3.15)
-14. **Hoisting a regex literal barely matters in V8.** A literal is parsed once and each evaluation copies a cached boilerplate: about 0.3 ns a call saved in Node, nothing measurable in Bun, against 30–100 ns for a `new RegExp` in a loop. Biome's `useTopLevelRegex` flags only literals (its own docs warn hoisting "can hurt startup times"), React Doctor's `js-hoist-regexp` only constructors, and on nine cases they never overlapped. (3.16–3.22)
-15. **Hoisting a `g` regex changes results, and it keeps shipping.** A shared `/x/g` used with `test` alternates `true` and `false`; ES3 had exactly this for every literal, and ES5 removed it. Node's REPL, Vite (three times), GitHub Desktop, shadcn and Astro shipped the bug. The hoisting rules exempt `g` and `y`, `sonarjs/stateful-regex` misses the real shapes, and no rule in Ultracite's presets flags it. (1.18, 1.19, 6.56, 6.78, 7.20–7.29, 10.5)
+13. **SonarJS split its ReDoS rule along that line in June 2026,** and the security post's two advisories sit on either side of it: Zod's email regex is exponential, Hono's split quadratic. scslre, the analyser behind eslint-plugin-regexp's two ReDoS rules, only tries attacks that repeat one character; on one shared set of 37,651 regexes, seven earlier detectors found 1–37% of the vulnerable ones. (3.7, 3.10–3.14)
+14. **Hoisting a regex literal barely matters in V8.** A literal is parsed once and each evaluation copies a cached boilerplate: about 0.3 ns a call saved in Node, nothing measurable in Bun, against 30–100 ns for a `new RegExp` in a loop. Biome's `useTopLevelRegex` flags only literals (its own docs warn hoisting "can hurt startup times"), React Doctor's `js-hoist-regexp` only constructors, and on nine cases they never overlapped. (3.15–3.21)
+15. **Hoisting a `g` regex changes results, and it keeps shipping.** A shared `/x/g` used with `test` alternates `true` and `false`; ES3 had exactly this for every literal, and ES5 removed it. Node's REPL, Vite (three times), GitHub Desktop, shadcn and Astro shipped the bug. The hoisting rules exempt `g` and `y`, and none of the Oxlint, Biome, ESLint core or unicorn rules in Ultracite's presets flags it. (1.18, 1.19, 6.66, 7.20–7.29, 10.5)
 16. **Oxlint's "safe" fix for `unicorn/prefer-regexp-test` reintroduces that bug.** With a stored `g` regex, plain `ultracite fix` on Oxlint rewrites `s.match(WORD)` to `WORD.test(s)`, and the function then returns `true,false,true,false`. unicorn fixed the same bug in its own rule in 2021 and 2022 and now only suggests the edit; no Oxc report was found. (7.1–7.4, 6.16, 10.4)
 17. **Adding `u` is safe only when proven, and only one implementation proves it.** eslint-plugin-regexp adds `u` only when every part of the pattern provably matches the same characters (refa and regexp-ast-analysis), which covered 60% of Prism's 4,236 regexes in a maintainer's measurement. ESLint's suggestion checks only that the pattern still parses; Biome's safe fix runs a byte scan and ignores `i`, so `ultracite fix` on Biome adds `u` to every literal it can, changing what Kelvin, long s and emoji match; before Biome 2.6.7 (11 Nov 2026) it didn't even check that the result parsed. (6.2, 6.29, 6.42–6.45, 7.17, 10.3)
 18. **Regex autofixes keep relearning old bugs.** `no-regex-spaces`' class-quantifier bug hit ESLint in 2019 and Biome in 2026; Oxlint's `no-useless-escape` fix once wrote an out-of-order range; Biome's recommended `noMisleadingCharacterClass` can still write a syntax error; unicorn removed `better-regex` in 65.0.0 "due to bugs"; typescript-eslint's `prefer-regexp-exec` has a five-year trail of `g`-flag fix bugs. Oxlint 1.94.0 demoted its escape and spaces fixes to suggestions because they change `.source`. (6.18, 6.22, 6.23, 6.33, 6.34, 7.5–7.19)
-19. **Popular configs mostly don't enforce either focus rule.** Of nine configs, only XO enforces the `u`/`v` flag and named groups, and XO had the flag rule off from 2018 to 2026 because it "causes too much churn"; ESLint kept `require-unicode-regexp` out of `recommended` for ES5's sake; Airbnb turns both off; Google's guides say nothing about regexes. Ultracite sits at the strict end with XO. (6.14, 6.69–6.74, 8.8)
+19. **Popular configs mostly don't enforce either focus rule.** Of eight configs, only XO enforces the `u`/`v` flag and named groups, and XO had the flag rule off from 2018 to 2026 because it "causes too much churn"; ESLint kept `require-unicode-regexp` out of `recommended` for ES5's sake; Airbnb turns both off; Google's guides say nothing about regexes. Ultracite sits at the strict end with XO. (6.14, 6.57–6.62, 8.8)
 20. **Projects that adopted a careful regex linter found tens of mostly equivalent rewrites each,** with the ReDoS rule the hardest to satisfy; Cypress's adoption touched about 140 regexes and an autofix dropped an `m` flag a test pinned. Oxlint won't port eslint-plugin-regexp because of the analysis libraries it needs. (8.9–8.17)
 21. **Models write correct regexes more often, and don't think about performance.** GPT-3.5 passed every test on the first try for 33.4% of 762 real requests; 2025 models solve over 90% of example-based tasks; about 10% of 274,320 model-written regexes were ReDoS-prone, almost all polynomial; in real ChatGPT conversations the model never warned about ReDoS; asked to shorten a regex, most open models returned a non-equivalent one more than half the time. (9.1–9.4, 9.7)
 22. **The agent-PR ReDoS figure needs qualifiers.** CWE-1333 was the top Semgrep category in security-related agent PRs, but most of those findings come from 15 rejected Copilot PRs, and Semgrep's label also covers any `new RegExp(arg)`. (9.9, 10.9)
@@ -327,9 +327,9 @@ Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after thi
   - After: "we interpret the regular expression once, and then tier up." "Starting with V8 v7.9 (Chrome 79) we tier up regular expressions".
   - The result: "we’ve reduced V8’s heap code size between 4 and 7% on real sites". Long subjects skip the interpreter: "we’ve added a heuristic that eagerly tiers-up for these strings." The source sets that at 1,000 characters (`kTierUpForSubjectLengthValue = 1000`).
   - Node v24.14.1 lists `--regexp-tier-up` on and `--regexp-tier-up-ticks=1` (`B/check/node-v8-options-regexp.txt`).
-  - In the source the tick counter lives on `IrRegExpData` (`ticks_until_tier_up`), the compiled data that regex objects with the same source share (3.17), not on each `JSRegExp` object.
+  - In the source the tick counter lives on `IrRegExpData` (`ticks_until_tier_up`), the compiled data that regex objects with the same source share (3.16), not on each `JSRegExp` object.
 - **Caveat:** the post's memory figures are from Facebook, Reddit, Twitter and Tumblr browsing stories, measured by V8.
-- **For the post:** a regex that runs twice is native code either way, which matters for the hoisting question (3.17–3.18).
+- **For the post:** a regex that runs twice is native code either way, which matters for the hoisting question (3.16–3.17).
 - **Text:** `scratchpad/regex-lit/B/text/v8-regexp-tier-up.txt`, `scratchpad/regex-lit/B/check/node-v8-options-regexp.txt`, `scratchpad/regex-lit/B/src/v8-13.6.233.17/src_objects_js-regexp.h`, `scratchpad/regex-lit/B/src/v8-13.6.233.17/src_objects_js-regexp.cc`
 
 ### 1.22 V8 has had a linear-time engine since 8.8 (2021), behind two flags that are still off by default in Node 24; with them on, `/(a+)+$/` goes from seconds to under a millisecond. VERIFIED (V8 blog, Node option list, V8 source); My check (local run); Vendor (Google)
@@ -632,17 +632,17 @@ Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after thi
 
 ## 3. ReDoS and regex performance
 
-3.1–3.6 are the vulnerability class, the measurements and the two outages. 3.7–3.10 are detectors. 3.11–3.14 are the SonarJS rules and what they share with eslint-plugin-regexp. 3.15 is the two advisories from the security post. 3.16–3.23 are hoisting. ReDoS as a security class, CWE-1333 and the agent-PR figures are in `security-rules.md` (3.19 and the corpus report); this section adds the measurements, the detectors and the rules.
+3.1–3.6 are the vulnerability class, the measurements and the two outages. 3.7–3.10 are detectors. 3.11 is the split in SonarJS's rule, 3.12 eslint-plugin-regexp's two rules and 3.13 the analyser they use on known patterns. 3.14 is the two advisories from the security post. 3.15–3.22 are hoisting. ReDoS as a security class, CWE-1333 and the agent-PR figures are in `security-rules.md` (3.19 and the corpus report); this section adds the measurements, the detectors and the rules.
 
 ### 3.1 CWE-1333 names the weakness as worst-case complexity, not a pattern shape; OWASP's older page defines an "Evil Regex" by its structure. VERIFIED (CWE entry, OWASP page)
 
 - **Citation:** MITRE, _CWE-1333: Inefficient Regular Expression Complexity_ (CWE 4.4, submitted 17 Jan 2021), https://cwe.mitre.org/data/definitions/1333.html ; OWASP, _Regular expression Denial of Service - ReDoS_ (author Adar Weidman), https://owasp.org/www-community/attacks/Regular_expression_Denial_of_Service_-_ReDoS
 - **What it says:**
   - CWE: "The product uses a regular expression with a worst-case computational complexity" "that is inefficient and possibly exponential." Mitigations include "Set backtracking limits in the configuration of the regular expression implementation," and "Do not use regular expressions with untrusted input."
-  - CWE's own example is `(\w+\s?)*$`, a pattern run in 3.14.
+  - CWE's own example is `(\w+\s?)*$`, a pattern run in 3.13.
   - OWASP: a pattern "is called Evil Regex if it can get stuck on crafted input." It lists `(a+)+$`, `([a-zA-Z]+)*$`, `(a|aa)+$` and `(a|a?)+$`, and cites Crosby and Wallach (USENIX Security 2003) and "Regular expression Denial of Service Revisited, Sep-2009".
 - **Caveat:** both are reference pages that change; OWASP's covers exponential cases only, while most real ones are polynomial (3.2).
-- **For the post:** SonarJS's `slow-regex` maps to CWE-1333 (3.11). In agent-written security PRs, CWE-1333 was the largest Semgrep category (36.2% of 853 findings): see `security-rules.md` 3.19 (Rabbi et al.).
+- **For the post:** in agent-written security PRs, CWE-1333 was the largest Semgrep category (36.2% of 853 findings): see `security-rules.md` 3.19 (Rabbi et al.).
 - **Text:** `scratchpad/regex-lit/B/text/cwe-1333.txt`, `scratchpad/regex-lit/B/text/owasp-redos.txt`
 
 ### 3.2 Davis, Coghlan, Servant and Lee (ESEC/FSE 2018): about 1% of unique regexes in npm and PyPI are super-linear, most of them polynomial, and the textbook anti-patterns mostly flag safe regexes. VERIFIED (full text, NSF repository copy)
@@ -728,7 +728,7 @@ Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after thi
   - "ReDoSHunter uncovered 28 new ReDoS-vulnerabilities in" "26 well-maintained popular projects,".
 - **Method:** the eight tools' candidate lists were pooled, then "three experts analyzed the candidates and identified the real vulnerable ones" by hand.
 - **Caveat:** the ground truth is the union of the tools' own candidates, so a vulnerability no tool reported can't count against anyone. The authors' tool scoring 100% on that basis is the main limit. A quarter of these regexes being vulnerable reflects RegExLib and Snort, not typical application code (compare about 1% in 3.2).
-- **For the post:** the strongest measured statement of the trade-off: quick static checks either miss most cases or flag many safe ones. SonarJS's analyser isn't in the comparison; it's narrower than any of them by design (3.10).
+- **For the post:** the strongest measured statement of the trade-off: quick static checks either miss most cases or flag many safe ones. scslre isn't in the comparison; it's narrower than any of them by design (3.10).
 - **Text:** `scratchpad/regex-lit/B/text/li-2021-usenix-redoshunter.txt`, `scratchpad/regex-lit/B/text/li-2021-usenix-redoshunter-layout.txt`
 
 ### 3.8 The detectors' own READMEs agree that static checks are approximate: safe-regex warns of false positives and negatives, vuln-regex-detector validates dynamically, and Regexploit treats only cubic or worse as exploitable. VERIFIED (READMEs at pinned commits)
@@ -751,7 +751,7 @@ Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after thi
 - **For the post:** a rewrite has to keep the language the regex accepts. Davis et al. found developers revise the regex by preference (3.2), and that is the hard option.
 - **Text:** `scratchpad/regex-lit/B/text/li-2022-usenix-regexscalpel.txt`
 
-### 3.10 scslre, the analyser behind SonarJS's two backtracking rules, only looks for attacks that repeat one character, and one of its three report types (Move) isn't backtracking at all. VERIFIED (README and type docs of the installed 0.3.0); My check (local run)
+### 3.10 scslre, the analyser behind eslint-plugin-regexp's two ReDoS rules, only looks for attacks that repeat one character, and one of its three report types (Move) isn't backtracking at all. VERIFIED (README and type docs of the installed 0.3.0); My check (local run)
 
 - **Citation:** Michael Schmidt (RunDevelopment), _scslre_ 0.3.0, MIT, https://github.com/RunDevelopment/scslre (README at `b1ca09a0`; installed package `node_modules/.bun/scslre@0.3.0`).
 - **What it says:**
@@ -763,33 +763,18 @@ Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after thi
   - Each report has a `fix()` that returns an equivalent regex when it can.
 - **My check** (`B/cases/scslre-blindspot.cjs`): scslre gives 0 reports for `/^(ab)*(ab)*$/`; in Node it took 6.6, 26.7 and 115 ms on 2,000, 4,000 and 8,000 `ab` pairs, which is quadratic.
 - **Caveat:** the GitHub profile name for RunDevelopment is Michael Schmidt, matching the package's author field. That person is a major eslint-plugin-regexp contributor (147 commits) but not its author, which is Yosuke Ota (ota-meshi). The lead had this backwards.
-- **For the post:** what the SonarJS rules can and can't see is decided here, in a lightweight analyser whose author describes it as a supplement.
+- **For the post:** what a ReDoS lint rule built on it can and can't see is decided here, in a lightweight analyser whose author describes it as a supplement.
 - **Text:** `scratchpad/regex-lit/B/src/scslre-0.3.0/README.md`, `scratchpad/regex-lit/B/src/scslre-0.3.0/index.d.ts`, `scratchpad/regex-lit/B/src/scslre-0.3.0/package.json`, `scratchpad/regex-lit/B/src/detectors/gh-user-RunDevelopment.json`, `scratchpad/regex-lit/B/src/detectors/eslint-plugin-regexp-contributors.json`, `scratchpad/regex-lit/B/check/scslre-blindspot.txt`
 
-### 3.11 Since June 2026 SonarJS splits scslre's output: `slow-regex` (S5852) reports only exponential cases as a vulnerability, `super-linear-regex` (S8786) reports polynomial-only cases as a code smell. VERIFIED (installed 4.2.2 source, SonarJS source and metadata at `14.6.0.46571`, PR #7257, npm tarballs)
+### 3.11 In June 2026 SonarJS split its ReDoS rule in two: S5852 now reports only exponential backtracking, and a new rule, S8786, covers the rest. VERIFIED (PR #7257, npm registry dates); Vendor (Sonar)
 
-- **Citation:** eslint-plugin-sonarjs 4.2.2 `cjs/S5852/*`, `cjs/S8786/*`, `cjs/helpers/regex/rule-template.js` and `extract.js` (installed); SonarJS `packages/analysis/src/jsts/rules/S5852/rule.ts` before (`46d2810cdc`) and after PR #7257, _JS-1825 S5852: only report in case of exponential backtracking + add rule S8786_, by pierre-loup-tristant-sonarsource, merged 17 Jun 2026, https://github.com/SonarSource/SonarJS/pull/7257 ; rule JSON at `14.6.0.46571`; npm tarballs 4.0.3 and 4.1.0 (published 18 Jun 2026).
-- **What it says:**
-  - Both rules call scslre's `analyse` on each regex. `slow-regex` reports if any report is exponential: "Fix this regular expression that is vulnerable to exponential backtracking," "as it can lead to denial of service". `super-linear-regex` reports if there are non-exponential reports and no exponential one: "Simplify this regular expression to reduce its runtime," "as it has super-linear performance due to backtracking".
-  - Before the split (up to 4.0.3), S5852 reported any scslre report: "which is vulnerable to super-linear runtime due to backtracking," "cannot lead to denial of service". 4.1.0 has the new message.
-  - Metadata: S5852 is `VULNERABILITY`, security impact HIGH, CWE-1333, tags `type-dependent` and `former-hotspot`. S8786 is `CODE_SMELL`, reliability impact MEDIUM, tags `regex` and `performance`. Both are in the "Sonar way" and "Sonar agentic AI" profiles. Neither has a fix.
-  - What they read: regex literals, `RegExp`/`new RegExp` with a pattern built from literals or a `const` initializer, and, only with type information, a string argument to `match`, `matchAll` or `search` on a string. A regex scslre can't parse is skipped: it "does not understand every regexp accepted by the JS parser."
-  - `meta.docs.requiresTypeChecking` is `true` for S5852 and `false` for S8786, although both use the same template and the types only add the string-method case. Ultracite's ESLint `worksWithoutTypes` list keeps `slow-regex` in core for that reason.
+- **Citation:** SonarSource/SonarJS PR #7257, _JS-1825 S5852: only report in case of exponential backtracking + add rule S8786_, by pierre-loup-tristant-sonarsource, merged 17 Jun 2026, https://github.com/SonarSource/SonarJS/pull/7257 ; npm registry, eslint-plugin-sonarjs 4.1.0, published 18 Jun 2026.
+- **What it says:** the title is the change. In eslint-plugin-sonarjs the two are `slow-regex` (S5852) and `super-linear-regex` (S8786).
 - **Caveat:** the RSPEC prose (rules.sonarsource.com) wasn't read; the SonarSource/rspec repository is private.
-- **For the post:** the vulnerability label now goes only on exponential cases. The more common quadratic ones (3.2), including Hono's advisory (3.15), sit under a performance rule whose message blames backtracking even for Move reports that aren't backtracking (3.10).
-- **Text:** `scratchpad/regex-lit/B/src/sonarjs-4.2.2/S5852-rule.js`, `scratchpad/regex-lit/B/src/sonarjs-4.2.2/S8786-rule.js`, `scratchpad/regex-lit/B/src/sonarjs-4.2.2/S5852-generated-meta.js`, `scratchpad/regex-lit/B/src/sonarjs-4.2.2/S8786-generated-meta.js`, `scratchpad/regex-lit/B/src/sonarjs-4.2.2/helpers-regex-rule-template.js`, `scratchpad/regex-lit/B/src/sonarjs-4.2.2/helpers-regex-extract.js`, `scratchpad/regex-lit/B/src/sonarjs-46d2810cdc-S5852-rule.ts`, `scratchpad/regex-lit/B/src/sonarjs-4.0.3-S5852-rule.js`, `scratchpad/regex-lit/B/src/sonarjs-4.1.0-S5852-rule.js`, `scratchpad/regex-lit/B/src/sonarjs-pr-7257.json`, `scratchpad/regex-lit/B/src/sonarjs-14.6.0/S5852.json`, `scratchpad/regex-lit/B/src/sonarjs-14.6.0/S8786.json`, `scratchpad/regex-lit/B/src/ultracite/eslint-sonarjs-worksWithoutTypes.txt`
+- **For the post:** a vendor drawing the line between exponential and polynomial. The more common quadratic cases (3.2), Hono's advisory among them (3.14), are on the other side of it from the ones that hang a server on a short input.
+- **Text:** `scratchpad/regex-lit/B/src/sonarjs-pr-7257.json`
 
-### 3.12 SonarJS's `regex-complexity` (S5843) is a readability score, not a performance check: it adds points for quantifiers, classes, alternations and lookarounds, weighted by nesting, and reports above 20. VERIFIED (installed 4.2.2 source and metadata)
-
-- **Citation:** eslint-plugin-sonarjs 4.2.2 `cjs/S5843/{rule,config,generated-meta}.js`; SonarJS `S5843.json` at `14.6.0.46571`.
-- **What it says:**
-  - `DEFAULT_THRESHOLD = 20`, option `threshold`, described as "The maximum authorized complexity." The message: "Simplify this regular expression to reduce its complexity from" N "to the" 20 "allowed."
-  - Scoring: each quantifier and lookaround adds the current nesting level, each character class and backreference adds 1, each extra alternative adds points, and nesting grows inside groups, classes, quantifiers and lookarounds. Patterns joined with `+` are scored together.
-  - Metadata: `CODE_SMELL`, maintainability MEDIUM, attribute `CLEAR`; remediation is linear in the "number of complexity points over the configurable limit". `requiresTypeChecking: true` (types only add the string-method case); it skips generated files.
-- **For the post:** the one regex rule here about people reading the pattern. The Cloudflare regex scores 34 (3.14).
-- **Text:** `scratchpad/regex-lit/B/src/sonarjs-4.2.2/S5843-rule.js`, `scratchpad/regex-lit/B/src/sonarjs-4.2.2/S5843-config.js`, `scratchpad/regex-lit/B/src/sonarjs-4.2.2/S5843-generated-meta.js`, `scratchpad/regex-lit/B/src/sonarjs-14.6.0/S5843.json`, `scratchpad/regex-lit/B/check/eslint-sonarjs-run.txt`
-
-### 3.13 eslint-plugin-regexp uses the same analyser but splits it differently: its recommended backtracking rule drops Move reports and can fix, and the Move rule is off by default. VERIFIED (docs, source and README at `v3.3.3`)
+### 3.12 eslint-plugin-regexp splits scslre's reports over two rules: its recommended backtracking rule drops Move reports and can fix, and the Move rule is off by default. VERIFIED (docs, source and README at `v3.3.3`)
 
 - **Citation:** Yosuke Ota (ota-meshi) and contributors, eslint-plugin-regexp `v3.3.3` (`8200d299`): `docs/rules/no-super-linear-backtracking.md`, `docs/rules/no-super-linear-move.md`, `lib/rules/no-super-linear-backtracking.ts`, `lib/rules/no-super-linear-move.ts`, `README.md`, `package.json`. https://github.com/ota-meshi/eslint-plugin-regexp
 - **What it says:**
@@ -797,44 +782,43 @@ Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after thi
   - Limits: "The rule only implements a very simplistic detection method" and "this rule will never be able to perfectly detect all cases super-linear backtracking." The default `report: "certain"` reports ambiguity only when the rule can prove a rejecting suffix exists.
   - `no-super-linear-move` reports runtime "caused by a regex being moved across the input string." It isn't in a recommended config. It flags `/a+b/` and `/<.*?>/`, and passes `/^\s*foo:/` without the `m` flag.
 - **Caveat:** eslint-plugin-regexp isn't installed in the worktree or used by Ultracite; read only.
-- **For the post:** the same engine, configured two ways. SonarJS's `super-linear-regex` includes Move reports, which eslint-plugin-regexp's default setup leaves out. That's how SonarJS caught Hono's `split(/\s*,\s*/)` (3.14, 3.15).
+- **For the post:** one analyser, two rules, and the recommended one leaves out Move reports, the kind Hono's `split(/\s*,\s*/)` gets from scslre (3.13, 3.14).
 - **Text:** `scratchpad/regex-lit/B/src/detectors/eslint-plugin-regexp-v3.3.3-no-super-linear-backtracking.md`, `scratchpad/regex-lit/B/src/detectors/eslint-plugin-regexp-v3.3.3-no-super-linear-move.md`, `scratchpad/regex-lit/B/src/detectors/eslint-plugin-regexp-v3.3.3-no-super-linear-backtracking.ts`, `scratchpad/regex-lit/B/src/detectors/eslint-plugin-regexp-v3.3.3-no-super-linear-move.ts`, `scratchpad/regex-lit/B/src/detectors/ota-meshi_eslint-plugin-regexp-README.md`, `scratchpad/regex-lit/B/src/detectors/eslint-plugin-regexp-v3.3.3-package.json`
 
-### 3.14 My check: what the three SonarJS rules report on the textbook, outage and advisory patterns, and what they can't see. My check (local run)
+### 3.13 My check: scslre calls the textbook patterns and Zod's advisory exponential, and both outage regexes and Hono's advisory polynomial. My check (local run)
 
-- **Citation:** ESLint 10.15.0 with eslint-plugin-sonarjs 4.2.2 and @typescript-eslint/parser 8.73.0, run 29 Nov 2026 on `B/cases/eslint/{cases.js,typed.ts,untyped.ts}` with a flat config enabling only `slow-regex`, `super-linear-regex` and `regex-complexity`; scslre 0.3.0 directly via `B/cases/scslre-run.cjs` and `scslre-reporttypes.cjs`.
+- **Citation:** scslre 0.3.0, called directly, run 29 Nov 2026 on `B/cases/scslre-run.cjs` and `scslre-reporttypes.cjs`.
 - **What it says:**
-  - `slow-regex`: `/(a+)+$/`, `/^(\w+\s?)*$/`, Zod 3.22.2's email regex (3.15), `new RegExp("(a+)+$")` and `new RegExp(PATTERN)` where `PATTERN` is a `const` string. All are scslre Self reports, exponential.
-  - `super-linear-regex`: Hono's `/\s*,\s*/`, Stack Overflow's regex and its `\s+$` form (Move only), and the Cloudflare regex and `.*.*=.*` (Trade and Move).
-  - `regex-complexity`: only the Cloudflare regex: "Simplify this regular expression to reduce its complexity from 34 to the 20 allowed".
-  - Nothing on Zod's fixed 3.22.3 regex, `/^[a-z0-9-]+$/` or `new RegExp(p)` with a parameter. `s.match("(a+)+$")` is reported only in the typed file.
+  - Self reports (exponential): `/(a+)+$/`, `/^(\w+\s?)*$/` and Zod 3.22.2's email regex (3.14).
+  - Move only: Hono's `/\s*,\s*/`, Stack Overflow's regex and its `\s+$` form.
+  - Trade and Move: the Cloudflare regex and `.*.*=.*`.
+  - Nothing on Zod's fixed 3.22.3 regex.
   - With Move reports dropped, as eslint-plugin-regexp's recommended rule does, Hono's and both Stack Overflow patterns get no report at all (`B/check/scslre-reporttypes.txt`). That's an inference from calling scslre the same way; I didn't run eslint-plugin-regexp.
-- **Caveat:** illustrations, not rates. Corpus counts are in `research/corpus/results/security-rules/` (107 `super-linear-regex` hits on eight repos).
-- **For the post:** the two outages were both quadratic, not exponential. A rule that reported exponential cases only would have missed both, and Hono's advisory as well (3.15).
-- **Text:** `scratchpad/regex-lit/B/check/eslint-sonarjs-run.txt`, `scratchpad/regex-lit/B/check/scslre-run.txt`, `scratchpad/regex-lit/B/check/scslre-reporttypes.txt`
+- **Caveat:** illustrations, not rates. `research/corpus/results/regex/` has a timing test over the whole corpus, with no static analyser in it.
+- **For the post:** the two outages were both quadratic, not exponential. A rule that reported exponential cases only would have missed both, and Hono's advisory as well (3.14).
+- **Text:** `scratchpad/regex-lit/B/check/scslre-run.txt`, `scratchpad/regex-lit/B/check/scslre-reporttypes.txt`
 
-### 3.15 The two ReDoS advisories in the security post fall on either side of SonarJS's split: Zod's is exponential (`slow-regex`), Hono's is a quadratic Move (`super-linear-regex`), and since 13 Oct 2026 both rules run in Oxlint's js-plugins preset. VERIFIED (GitHub advisories, fix commits, Ultracite commit); My check (local run)
+### 3.14 The two ReDoS advisories in the security post fall on either side of the exponential line: Zod's is exponential, Hono's is a quadratic Move. VERIFIED (GitHub advisories, fix commits); My check (local run)
 
-- **Citation:** GHSA-m95q-7qp3-xv42 (Zod 3.22.2, CVE-2023-4316, published 28 Sep 2023, CWE-1333) and fix commit colinhacks/zod `2ba00fe2`; GHSA-8j4g-w8fx-2239 (Hono CORS, published 3 Aug 2026, CWE-1333) and fix commit honojs/hono `93fc250d` (4.12.34); Ultracite `7984c6e9` (13 Oct 2026). Cross-reference: `security-rules.md` and `research/corpus/results/security-rules/REPORT.md` (2 of 226 judged advisories flagged).
+- **Citation:** GHSA-m95q-7qp3-xv42 (Zod 3.22.2, CVE-2023-4316, published 28 Sep 2023, CWE-1333) and fix commit colinhacks/zod `2ba00fe2`; GHSA-8j4g-w8fx-2239 (Hono CORS, published 3 Aug 2026, CWE-1333) and fix commit honojs/hono `93fc250d` (4.12.34). Cross-reference: `security-rules.md` and `research/corpus/results/security-rules/REPORT.md`.
 - **What it says:**
-  - Zod "allows an attacker to perform a denial of service while validating emails." The old regex `^([A-Z0-9_+-]+\.?)*[A-Z0-9_+-]@…` nests a quantified group (star height 2). scslre: Self, exponential. The fix adds lookaheads and `([A-Z0-9_+-\.]*)`: no scslre report, and no SonarJS report (3.14).
+  - Zod "allows an attacker to perform a denial of service while validating emails." The old regex `^([A-Z0-9_+-]+\.?)*[A-Z0-9_+-]@…` nests a quantified group (star height 2). scslre: Self, exponential. The fix adds lookaheads and `([A-Z0-9_+-\.]*)`: no scslre report (3.13).
   - Hono's CORS middleware parsed a header "using a regular expression whose running time is quadratic in the input length." "This parsing runs under the default configuration." The fix replaced `split(/\s*,\s*/)` with `split(',').map((h) => h.trim())`. scslre: one Move report. My check: in Node, a 50,000-space header took 3.9 s to split; in Bun, 589 ms.
-  - Ultracite's commit message: "The security rules research found Oxlint's js-plugins preset missing" `slow-regex` and three others; the preset now lists them. So the REPORT's line that `slow-regex` isn't in js-plugins describes the presets before `7984c6e9`.
 - **For the post:** use the pair to show the split. Both fixes removed the regex's ambiguity or the regex itself; neither added an input-length cap.
-- **Text:** `scratchpad/regex-lit/B/src/ghsa-m95q-7qp3-xv42.json`, `scratchpad/regex-lit/B/src/ghsa-8j4g-w8fx-2239.json`, `scratchpad/regex-lit/B/src/zod-commit-2ba00fe2.json`, `scratchpad/regex-lit/B/src/hono-commit-93fc250d.json`, `scratchpad/regex-lit/B/src/ultracite/7984c6e9-message.txt`, `scratchpad/regex-lit/B/check/scslre-run.txt`, `scratchpad/regex-lit/B/check/engine-compare-run.txt`
+- **Text:** `scratchpad/regex-lit/B/src/ghsa-m95q-7qp3-xv42.json`, `scratchpad/regex-lit/B/src/ghsa-8j4g-w8fx-2239.json`, `scratchpad/regex-lit/B/src/zod-commit-2ba00fe2.json`, `scratchpad/regex-lit/B/src/hono-commit-93fc250d.json`, `scratchpad/regex-lit/B/check/scslre-run.txt`, `scratchpad/regex-lit/B/check/engine-compare-run.txt`
 
-### 3.16 ECMA-262: evaluating a regex literal creates a new RegExp object every time. That has been the rule since ES5 (2009); in ES3 a literal was one object, created before its function ran. VERIFIED (ES3 1999 PDF, ES5.1, current draft)
+### 3.15 ECMA-262: evaluating a regex literal creates a new RegExp object every time. That has been the rule since ES5 (2009); in ES3 a literal was one object, created before its function ran. VERIFIED (ES3 1999 PDF, ES5.1, current draft)
 
 - **Citation:** Ecma International, _ECMA-262_ 3rd edition (December 1999) §7.8.5; 5.1 edition (2011) §7.8.5 and Annex E; ECMAScript 2027 draft (served 29 Nov 2026) §13.2.7.3 Runtime Semantics: Evaluation. https://tc39.es/ecma262/multipage/ecmascript-language-expressions.html
 - **What it says:**
   - ES3: a literal is converted to a RegExp object when it's scanned. "The object is created before evaluation of the containing program or function begins." Evaluating it "does not create a new object."
   - ES5.1: a literal is "converted to a RegExp object (see 15.10) each time the literal is evaluated." Annex E lists the change: "Regular expression literals now return a unique object each time the literal is evaluated." and notes it is detectable by programs "sensitive to the shared side effects".
   - Draft: `PrimaryExpression : RegularExpressionLiteral` evaluates to "Return ! RegExpCreate(pattern, flags)."
-- **Caveat:** the spec defines objects, not compilation; engines share the compiled form (3.17). The `lastIndex` side of this belongs to the spec helper.
-- **For the post:** the semantic fact behind both hoisting rules. Hoisting a literal recreates ES3's shared object by hand, which is why hoisting a `g` regex changes behaviour rather than just speed (3.19–3.21).
+- **Caveat:** the spec defines objects, not compilation; engines share the compiled form (3.16). The `lastIndex` side of this belongs to the spec helper.
+- **For the post:** the semantic fact behind both hoisting rules. Hoisting a literal recreates ES3's shared object by hand, which is why hoisting a `g` regex changes behaviour rather than just speed (3.18–3.20).
 - **Text:** `scratchpad/regex-lit/B/text/ecma262-3rd-1999.txt`, `scratchpad/regex-lit/B/text/ecma262-5.1.txt`, `scratchpad/regex-lit/B/text/ecma262-draft-expressions.txt`
 
-### 3.17 In V8 a regex literal in a function compiles once: each evaluation copies a cached boilerplate that shares the compiled data, and `new RegExp` finds earlier compilations in a cache keyed by source and flags. VERIFIED (V8 source at `13.6.233.17`); ANECDOTAL (V8 engineer's mailing-list reply); Vendor (Google)
+### 3.16 In V8 a regex literal in a function compiles once: each evaluation copies a cached boilerplate that shares the compiled data, and `new RegExp` finds earlier compilations in a cache keyed by source and flags. VERIFIED (V8 source at `13.6.233.17`); ANECDOTAL (V8 engineer's mailing-list reply); Vendor (Google)
 
 - **Citation:** V8 `13.6.233.17`: `src/runtime/runtime-literals.cc` (`Runtime_CreateRegExpLiteral`), `src/builtins/builtins-constructor-gen.cc` (`CreateRegExpLiteral`), `src/regexp/regexp.cc` (`RegExp::Compile`), `src/codegen/compilation-cache.h`; Jakob Gruber, reply in _V8 Regex Optimizations_, v8-users, 23 Oct 2019, https://groups.google.com/g/v8-users/c/K1dUxqpqRvQ/m/uBgJ42PMAgAJ
 - **What it says:**
@@ -842,22 +826,22 @@ Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after thi
   - Constructor: `RegExp::Compile` first looks up the compilation cache; "Caching is based only on the pattern and flags,". The cache has two generations ("The number of generations for the RegExp sub cache.") and drops the oldest at each mark-compact garbage collection (`MarkCompactPrologue`).
   - Parse at creation, compile at first use: creation parses the pattern ("Throw an exception if we fail to parse the pattern.") and stores data; Irregexp code is generated on the first exec (`EnsureCompiledIrregexp`). Gruber: "a regexp is compiled lazily at the first exec call." "we cache compilation artifacts keyed on {pattern,flags}," and "constructing a regexp instance is expected to be cheaper from a literal" than from the constructor.
   - The tier-up counter is on the shared data (1.21), so copies of a literal tier up together.
-- **Caveat:** read from source, not traced. Other engines differ (3.18 has Bun numbers). The cache is an implementation detail with no stability promise.
+- **Caveat:** read from source, not traced. Other engines differ (3.17 has Bun numbers). The cache is an implementation detail with no stability promise.
 - **For the post:** the premise that a regex literal is recompiled on every call is false in V8. What a hot function pays for an inline literal is one small object allocation per call. For a constructor, it's a cache lookup plus the allocation.
 - **Text:** `scratchpad/regex-lit/B/src/v8-13.6.233.17/src_runtime_runtime-literals.cc`, `scratchpad/regex-lit/B/src/v8-13.6.233.17/src_builtins_builtins-constructor-gen.cc`, `scratchpad/regex-lit/B/src/v8-13.6.233.17/src_regexp_regexp.cc`, `scratchpad/regex-lit/B/src/v8-13.6.233.17/src_codegen_compilation-cache.h`, `scratchpad/regex-lit/B/src/v8-13.6.233.17/src_codegen_compilation-cache.cc`, `scratchpad/regex-lit/B/text/v8-users-regex-optimizations.txt`
 
-### 3.18 My check: hoisting a regex literal saves about 0.3 ns a call in Node (2 ns for a long pattern) and nothing measurable in Bun; hoisting a `new RegExp` saves 30–100 ns a call. My check (local run)
+### 3.17 My check: hoisting a regex literal saves about 0.3 ns a call in Node (2 ns for a long pattern) and nothing measurable in Bun; hoisting a `new RegExp` saves 30–100 ns a call. My check (local run)
 
 - **Citation:** `B/cases/bench/hoist-bench.mjs`, run 29 Nov 2026 on an Apple M1 Pro with Node v24.14.1 (V8 13.6.233.17-node.44) and Bun 1.4.5. Raw output: `B/check/hoist-bench-node.txt`, `B/check/hoist-bench-bun.txt`.
 - **Method:** one variant per process; 1,000 input strings (a third digits-only); 500,000 warm-up calls; then 21 timed rounds of 1,000,000 calls, reporting the median, min and max ns per call; a match count kept the work live. Three repetitions of all eight variants, interleaved.
 - **What it says (ranges of the medians across the three repetitions):** within a run, min to max was 0.2–0.5 ns for the short literal and 1.1–2.4 ns for the email literal, about the size of its 2 ns gap, but the medians repeated to within 0.3 ns.
   - Node: `/^\d+$/` inline 14.6–14.7 ns, hoisted 14.2–14.5. Zod's 3.22.3 email regex with `i` inline 41.1–41.3, hoisted 39.1–39.2. `new RegExp("^\\d+$")` inline 61.2–63.8, hoisted 14.2–14.5. Email regex via `new RegExp(src, "i")` inline 140.9–142.6. A pattern string built each call 92.2–94.5.
   - Bun: `/^\d+$/` inline 4.2, hoisted 4.2–4.4. Email literal inline 21.6–22.3, hoisted 21.6–22.3. `new RegExp("^\\d+$")` inline 35.6–36.2, hoisted 4.1–4.2. Email `new RegExp` inline 24.1–24.6. Built string 61.7–62.4.
-- **Caveat:** a microbenchmark of `test` on short strings in a tight loop. It measures per-call overhead and nothing about garbage-collection pressure in a real app, cold code or startup. The one-time compile cost is the same either way, since compilation is lazy (3.17). Don't quote these as rates.
+- **Caveat:** a microbenchmark of `test` on short strings in a tight loop. It measures per-call overhead and nothing about garbage-collection pressure in a real app, cold code or startup. The one-time compile cost is the same either way, since compilation is lazy (3.16). Don't quote these as rates.
 - **For the post:** the measured case for hoisting is the constructor in a loop, which React Doctor flags. The literal case, which Biome flags, is within noise in Bun and a few percent in Node.
 - **Text:** `scratchpad/regex-lit/B/check/hoist-bench-node.txt`, `scratchpad/regex-lit/B/check/hoist-bench-bun.txt`
 
-### 3.19 Biome's `useTopLevelRegex` (1.8.0, 2024) flags every regex literal inside a function, has no fix, and upstream doesn't recommend it; it began as a maintainer's intuition, and a reviewer's request for evidence was answered by citing MDN's RegExp page. VERIFIED (`biome explain`, source at `@biomejs/biome@2.6.9`, issues #2148 and #2872, PRs #2794 and #2926)
+### 3.18 Biome's `useTopLevelRegex` (1.8.0, 2024) flags every regex literal inside a function, has no fix, and upstream doesn't recommend it; it began as a maintainer's intuition, and a reviewer's request for evidence was answered by citing MDN's RegExp page. VERIFIED (`biome explain`, source at `@biomejs/biome@2.6.9`, issues #2148 and #2872, PRs #2794 and #2926)
 
 - **Citation:** Biome `crates/biome_js_analyze/src/lint/performance/use_top_level_regex.rs` at `cfef4254`; `biome explain useTopLevelRegex` (2.6.9); biomejs/biome #2148, _Implement rule `useTopLevelRegex`_, ematipico, 21 Mar 2024; PR #2794 (dyc3, merged 15 May 2024); #2872 and PR #2926 (lucasweng, merged 21 May 2024), which skip `g` and `y`.
 - **What it says:**
@@ -868,10 +852,10 @@ Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after thi
   - PR #2794 review: ematipico proposed "Regex literals are parsed every time they are used" "to create a new RegExp object." Conaclos: "Is this true? I was not aware of that." "It could be nice to have some links to resources that give some evidence." dyc3: "I was slightly wrong. Fixed and added a source." The merged doc text cites the MDN RegExp page. No measurement appears in the thread.
   - The docs' example, `/[a-Z]*/`, isn't a valid regex: Node throws "Range out of order in character class" (`B/check/biome-example-regex-node.txt`).
 - **Caveat:** project docs and discussion; no benchmark from Biome.
-- **For the post:** the rule's premise (parsing on every call) is the one 3.17 rules out for V8, and its scope (literals only) is the case 3.18 finds cheapest. The history shows it was proposed on intuition and questioned by a maintainer during review.
+- **For the post:** the rule's premise (parsing on every call) is the one 3.16 rules out for V8, and its scope (literals only) is the case 3.17 finds cheapest. The history shows it was proposed on intuition and questioned by a maintainer during review.
 - **Text:** `scratchpad/regex-lit/B/check/biome-explain-useTopLevelRegex.txt`, `scratchpad/regex-lit/B/src/biome-2.6.9/use_top_level_regex.rs`, `scratchpad/regex-lit/B/src/biome-issue-2148.json`, `scratchpad/regex-lit/B/src/biome-issue-2148-comments.json`, `scratchpad/regex-lit/B/src/biome-pr-2794.json`, `scratchpad/regex-lit/B/src/biome-pr-2794-review-comments.json`, `scratchpad/regex-lit/B/src/biome-pr-2794-files.json`, `scratchpad/regex-lit/B/src/biome-issue-2872.json`, `scratchpad/regex-lit/B/src/biome-pr-2926.json`, `scratchpad/regex-lit/B/check/biome-example-regex-node.txt`
 
-### 3.20 React Doctor's `js-hoist-regexp` flags only `new RegExp` with a constant pattern inside a loop or array callback; until July 2026 it also told you to hoist `g` and `y` regexes, which changes results. ANECDOTAL (project source, PR and docs)
+### 3.19 React Doctor's `js-hoist-regexp` flags only `new RegExp` with a constant pattern inside a loop or array callback; until July 2026 it also told you to hoist `g` and `y` regexes, which changes results. ANECDOTAL (project source, PR and docs)
 
 - **Citation:** millionco/react-doctor at `react-doctor@0.9.23` (`dfffab3b`), `packages/oxlint-plugin-react-doctor/src/plugin/rules/js-performance/js-hoist-regexp.ts`; installed oxlint-plugin-react-doctor 0.9.23 (`dist/core.js`, `dist/index.js`); PR #1189, _fix(rule): preserve stateful RegExp loop semantics (MVP)_, aidenybai, merged 13 Jul 2026; rule page https://react.doctor/docs/rules/react-doctor/js-hoist-regexp
 - **What it says:**
@@ -880,10 +864,10 @@ Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after thi
   - PR #1189: the rule had been recommending hoisting `g` and `y` regexes even though their `lastIndex` "changes repeated loop results." The fix keeps stateful constructions in place, except as the direct argument of `replaceAll` on a proven string, and records a runtime witness: fresh `[true,true,true]` against hoisted `[true,false,true]`.
   - The rule page (labelled for 0.9.3) is written for agents. It says to "Move only loop-invariant, non-stateful RegExp construction out of a measured hot loop", lists the required evidence as source code, runtime behavior and measurement, and warns: "The diagnostic proves only that the detector’s modeled source pattern matched."
 - **Caveat:** one project's code and docs. The page's instructions are aimed at agents; read as data.
-- **For the post:** the rule targets the case my benchmark finds worth fixing (3.18), and its own docs ask for a measurement before acting. Its g/y history shows the semantic trap is real.
+- **For the post:** the rule targets the case my benchmark finds worth fixing (3.17), and its own docs ask for a measurement before acting. Its g/y history shows the semantic trap is real.
 - **Text:** `scratchpad/regex-lit/B/src/react-doctor-0.9.23/rule-js-hoist-regexp.ts`, `scratchpad/regex-lit/B/src/react-doctor-pr-1189.json`, `scratchpad/regex-lit/B/text/react-doctor-docs-js-hoist-regexp.txt`
 
-### 3.21 Vercel's agent skill "Hoist RegExp Creation" rates the gain LOW-MEDIUM with no measurement, and the example it marks Incorrect is a dynamic pattern that can't be hoisted. ANECDOTAL (vendor agent-instruction file); Vendor (Vercel)
+### 3.20 Vercel's agent skill "Hoist RegExp Creation" rates the gain LOW-MEDIUM with no measurement, and the example it marks Incorrect is a dynamic pattern that can't be hoisted. ANECDOTAL (vendor agent-instruction file); Vendor (Vercel)
 
 - **Citation:** vercel-labs/agent-skills `skills/react-best-practices/rules/js-hoist-regexp.md` at `5a37a632` (added in `7f05869a`, 14 Jan 2026). https://github.com/vercel-labs/agent-skills
 - **What it says:**
@@ -895,7 +879,7 @@ Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after thi
 - **For the post:** agents get this advice in plain words. The useful part is the warning about `g`; the performance claim is unmeasured.
 - **Text:** `scratchpad/regex-lit/B/src/vercel-agent-skills-js-hoist-regexp.md`, `scratchpad/regex-lit/B/src/vercel-agent-skills-commits-js-hoist-regexp.json`
 
-### 3.22 My check: on the same nine cases, Biome's rule and React Doctor's flag disjoint sets: Biome only the literals, React Doctor only the constructors. My check (local run)
+### 3.21 My check: on the same nine cases, Biome's rule and React Doctor's flag disjoint sets: Biome only the literals, React Doctor only the constructors. My check (local run)
 
 - **Citation:** `B/cases/hoist/hoist.js`, run with Biome 2.6.9 (only `useTopLevelRegex` on) and Oxlint 1.95.0 with oxlint-plugin-react-doctor 0.9.23 (only `js-hoist-regexp` on), 29 Nov 2026.
 - **What it says:**
@@ -903,16 +887,16 @@ Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after thi
   - React Doctor: line 5 (`new RegExp("^\\d+$")` in a `for…of`) and line 7 (`new RegExp("^\\d+:")` in a `.map` callback). Not the literal in a loop, not `new RegExp("a", "g")`, not `new RegExp(p)` with a parameter.
   - No case was flagged by both.
 - **Caveat:** nine hand-written lines.
-- **For the post:** The advice to hoist regexes means two different rules in Ultracite's presets. The one on by default in Biome core covers the cheap case, and the opt-in one covers the expensive case (3.18). See the notes for Hayden.
+- **For the post:** The advice to hoist regexes means two different rules in Ultracite's presets. The one on by default in Biome core covers the cheap case, and the opt-in one covers the expensive case (3.17). See the notes for Hayden.
 - **Text:** `scratchpad/regex-lit/B/check/hoist-biome-run.txt`, `scratchpad/regex-lit/B/check/hoist-oxlint-react-doctor-run.txt`
 
-### 3.23 What the hoisting rules' docs say about `g` and `y`. VERIFIED (the docs and sources in 3.19–3.21)
+### 3.22 What the hoisting rules' docs say about `g` and `y`. VERIFIED (the docs and sources in 3.18–3.20)
 
 - **What it says:**
-  - Biome skips `g` and `y` (since PR #2926, May 2024) because they "maintain internal state" (3.19).
-  - React Doctor skipped nothing until PR #1189 (July 2026); now it skips them unless the regex goes straight to `replaceAll` on a string (3.20).
-  - Vercel's skill warns about `lastIndex` but doesn't say to leave `g` regexes in place (3.21).
-  - ES3 already had the hazard: one shared literal object meant one shared `lastIndex`. ES5's Annex E notes that the change is detectable by programs sensitive to those shared side effects (3.16).
+  - Biome skips `g` and `y` (since PR #2926, May 2024) because they "maintain internal state" (3.18).
+  - React Doctor skipped nothing until PR #1189 (July 2026); now it skips them unless the regex goes straight to `replaceAll` on a string (3.19).
+  - Vercel's skill warns about `lastIndex` but doesn't say to leave `g` regexes in place (3.20).
+  - ES3 already had the hazard: one shared literal object meant one shared `lastIndex`. ES5's Annex E notes that the change is detectable by programs sensitive to those shared side effects (3.15).
 - **For the post:** any advice to hoist needs the `g`/`y` exception. Biome added it six days after the rule merged; React Doctor added it in July 2026.
 - **Text:** `scratchpad/regex-lit/B/check/biome-explain-useTopLevelRegex.txt`, `scratchpad/regex-lit/B/src/react-doctor-pr-1189.json`, `scratchpad/regex-lit/B/src/vercel-agent-skills-js-hoist-regexp.md`, `scratchpad/regex-lit/B/text/ecma262-5.1.txt`
 
@@ -1194,7 +1178,7 @@ Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after thi
 
 ## 6. The rules
 
-6.1–6.14 are ESLint core. 6.15–6.18 are typescript-eslint and unicorn. 6.19–6.27 are Oxlint. 6.28–6.35 are Biome. 6.36–6.39 are cross-linter checks. 6.40–6.52 and 6.75 are eslint-plugin-regexp, which Ultracite doesn't use but which is the main point of comparison for what a careful implementation does, and the two analysis libraries its fixers rely on. 6.53–6.64 are SonarJS's regex rules other than the three in section 3. 6.65–6.74 are what popular configs and guides choose, and 6.76–6.78 are rules elsewhere that bear on stateful regexes (Testing Library, DeepScan, Biome).
+6.1–6.14 are ESLint core. 6.15–6.18 are typescript-eslint and unicorn. 6.19–6.27 are Oxlint. 6.28–6.35 are Biome. 6.36–6.39 are cross-linter checks. 6.40–6.52 and 6.63 are eslint-plugin-regexp, which Ultracite doesn't use but which is the main point of comparison for what a careful implementation does, and the two analysis libraries its fixers rely on. 6.53 is the public record of SonarJS's regex rules. 6.54–6.62 are what popular configs and guides choose, and 6.64–6.66 are rules elsewhere that bear on stateful regexes (Testing Library, DeepScan, Biome).
 
 ### 6.1 `require-unicode-regexp` was proposed by Toru Nagashima in February 2018 as a "strict mode" for regexes and shipped in ESLint 5.3.0. VERIFIED (issue #9961, PR #10698, changelog, docs)
 
@@ -1576,7 +1560,7 @@ Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after thi
 - **What it says:**
   - `useNamedCaptureGroup`: "Numbered capture groups like `(...)` can be difficult to work with,".
   - `useRegexLiterals`: "Using regular expression literals avoids some escaping required in a string literal,".
-  - `useTopLevelRegex`: "this rule ignores regular expressions with the `g` and/or `y` flags," and it warns "Placing regex literals at the top level can hurt startup times." (Its rationale is in 3.19.)
+  - `useTopLevelRegex`: "this rule ignores regular expressions with the `g` and/or `y` flags," and it warns "Placing regex literals at the top level can hurt startup times." (Its rationale is in 3.18.)
   - `noEmptyCharacterClassInRegex`: "Empty character classes don't match anything." `noUselessRegexBackrefs`: backreferences that "always match an empty string".
 - **Caveat:** rationale only; no study.
 - **For the post:** `useTopLevelRegex` and `useRegexpTest` are the only Biome docs that mention `lastIndex`, and they handle it in opposite ways: one skips stateful regexes, the other marks its fix unsafe.
@@ -1735,20 +1719,20 @@ Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after thi
   - Compatibility: each character class's `toUnicodeSet` under the old flags must equal its set under `v`, the class may not contain a reserved double punctuator, and the whole pattern must parse with `unicodeSets: true`, because, as the source comment says, `v` has stricter escapes.
   - Docs: again only where "statically guaranteed to be safe to do so."
 - **Caveat:** not in `recommended` (6.41). The fix rewrites `u` to `v`; no separate check of `\p{…}` property-of-strings semantics, which can't appear in a `u` regex anyway.
-- **For the post:** shows the second step (`u` to `v`) needs its own proof, because `v` changes class syntax. XO requires `v` (6.69).
+- **For the post:** shows the second step (`u` to `v`) needs its own proof, because `v` changes class syntax. XO requires `v` (6.57).
 - **Text:** `scratchpad/regex-lit/E/src/eslint-plugin-regexp-v3.3.3/lib/rules/require-unicode-sets-regexp.ts`, `scratchpad/regex-lit/E/src/eslint-plugin-regexp-v3.3.3/docs/rules/require-unicode-sets-regexp.md`, `scratchpad/regex-lit/E/src/gh/search-regexp-require-unicode.json`
 
-### 6.45 The proofs come from two libraries by Michael Schmidt: refa (2020), which turns JS regexes into character sets and automata, and regexp-ast-analysis (2021), which answers questions about a parsed pattern; SonarJS pulls in the same stack through scslre. VERIFIED (installed READMEs, type declarations and `package.json`s; repository metadata)
+### 6.45 The proofs come from two libraries by Michael Schmidt: refa (2020), which turns JS regexes into character sets and automata, and regexp-ast-analysis (2021), which answers questions about a parsed pattern. VERIFIED (installed READMEs, type declarations and `package.json`s; repository metadata)
 
-- **Citation:** Michael Schmidt, _refa_ 0.12.1 (repository created 23 Mar 2020), https://github.com/RunDevelopment/refa ; _regexp-ast-analysis_ 0.7.1 (created 8 Apr 2021), https://github.com/RunDevelopment/regexp-ast-analysis ; _scslre_ 0.3.0 (created 27 Dec 2020), https://github.com/RunDevelopment/scslre ; all read from the worktree's `node_modules/.bun` store; eslint-plugin-sonarjs 4.2.2 `package.json`.
+- **Citation:** Michael Schmidt, _refa_ 0.12.1 (repository created 23 Mar 2020), https://github.com/RunDevelopment/refa ; _regexp-ast-analysis_ 0.7.1 (created 8 Apr 2021), https://github.com/RunDevelopment/regexp-ast-analysis ; _scslre_ 0.3.0 (created 27 Dec 2020), https://github.com/RunDevelopment/scslre ; all read from the worktree's `node_modules/.bun` store.
 - **What it says:**
   - regexp-ast-analysis README: "All functions operate on AST nodes produced by" regexpp, and characters "are parsed by" refa. Its `toUnicodeSet` "Converts the given element or array of elements into a refa" `UnicodeSet`; other functions the plugin's fixers call include `getFirstCharAfter`, `hasSomeDescendant`, `getCapturingGroupNumber`, `isPotentiallyEmpty` and `getLengthRange`, each documented with its handling of backreferences.
   - refa README: converts JS RegExp to its own AST and DFA/NFA, with "All flags are fully supported" and "Limited support for simple backreferences"; the library "will never be able to support some modern features of regex engines" such as backreferences and recursion.
-  - Dependencies: regexp-ast-analysis depends on refa; scslre depends on both; eslint-plugin-regexp depends on all three; eslint-plugin-sonarjs 4.2.2 depends on `@eslint-community/regexpp` and `scslre`.
+  - Dependencies: regexp-ast-analysis depends on refa; scslre depends on both; eslint-plugin-regexp depends on all three.
   - Stars when read: refa 31, regexp-ast-analysis 5, scslre 2.
-- **Caveat:** I read the declarations and READMEs, not the implementations. That SonarJS uses scslre for `slow-regex`/`super-linear-regex` is confirmed in 3.10–3.11; here it's only the dependency list.
-- **For the post:** the reason the careful fixers can prove anything: they reason about the set of characters each part of the pattern matches, not its text. Few people know these three small libraries sit under two of the main regex linters.
-- **Text:** `scratchpad/regex-lit/E/src/regexp-ast-analysis@0.7.1/README.md`, `scratchpad/regex-lit/E/src/regexp-ast-analysis@0.7.1/index.d.ts`, `scratchpad/regex-lit/E/src/regexp-ast-analysis@0.7.1/package.json`, `scratchpad/regex-lit/E/src/refa@0.12.1/README.md`, `scratchpad/regex-lit/E/src/refa@0.12.1/package.json`, `scratchpad/regex-lit/E/src/scslre@0.3.0/package.json`, `scratchpad/regex-lit/E/src/sonarjs-4.2.2/package.json`, `scratchpad/regex-lit/E/src/gh-repo-RunDevelopment_refa.json`, `scratchpad/regex-lit/E/src/gh-repo-RunDevelopment_regexp-ast-analysis.json`, `scratchpad/regex-lit/E/src/gh-repo-RunDevelopment_scslre.json`
+- **Caveat:** I read the declarations and READMEs, not the implementations.
+- **For the post:** the reason the careful fixers can prove anything: they reason about the set of characters each part of the pattern matches, not its text. Few people know these three small libraries sit under the main regex linter.
+- **Text:** `scratchpad/regex-lit/E/src/regexp-ast-analysis@0.7.1/README.md`, `scratchpad/regex-lit/E/src/regexp-ast-analysis@0.7.1/index.d.ts`, `scratchpad/regex-lit/E/src/regexp-ast-analysis@0.7.1/package.json`, `scratchpad/regex-lit/E/src/refa@0.12.1/README.md`, `scratchpad/regex-lit/E/src/refa@0.12.1/package.json`, `scratchpad/regex-lit/E/src/scslre@0.3.0/package.json`, `scratchpad/regex-lit/E/src/gh-repo-RunDevelopment_refa.json`, `scratchpad/regex-lit/E/src/gh-repo-RunDevelopment_regexp-ast-analysis.json`, `scratchpad/regex-lit/E/src/gh-repo-RunDevelopment_scslre.json`
 
 ### 6.46 `regexp/prefer-named-capture-group` is filed as a stylistic rule, has no fix, and isn't in `recommended`. VERIFIED (rule source and docs at `v3.3.3`)
 
@@ -1757,7 +1741,7 @@ Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after thi
   - Meta: `category: "Stylistic Issues"`, `recommended: false`, no `fixable`, no suggestions.
   - Message: a capture group "should be converted to a named or non-capturing group."
   - Docs: it improves on the core rule's report position and also checks `new RegExp()` arguments; related rules are `prefer-named-backreference`, `prefer-named-replacement` and `prefer-result-array-groups`.
-- **Caveat:** no stated rationale beyond the core rule's; MDN's case for named groups is in 6.73.
+- **Caveat:** no stated rationale beyond the core rule's; MDN's case for named groups is in 6.61.
 - **For the post:** naming a group is a judgment call no tool fills in, and the message offers `(?:…)` as the other way out, which is the de-capturing edit that can break `$1` and `split` (6.47, section 7).
 - **Text:** `scratchpad/regex-lit/E/src/eslint-plugin-regexp-v3.3.3/lib/rules/prefer-named-capture-group.ts`, `scratchpad/regex-lit/E/src/eslint-plugin-regexp-v3.3.3/docs/rules/prefer-named-capture-group.md`
 
@@ -1781,8 +1765,8 @@ Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after thi
 - **What it says:**
   - Backtracking: the rule "can only detect very simple cases of super-linear backtracking right now" and "will never be able to perfectly detect all cases"; default `report: "certain"` reports ambiguity only when it "can prove that there exists a rejecting suffix"; `"potential"` adds cases the developer must judge. Some cases get an autofix ("not all cases can automatically be fixed").
   - Move: reports quadratic runtime from the regex being moved across the input (e.g. `/a+b/`, `/<.*?>/`), with fixes left to the developer: "Adequate testing and code review are necessary" because there is "no one-size-fits-all solution." Its example is a real minimatch regex limited to 64 repetitions.
-- **Caveat:** ReDoS theory and SonarJS's equivalents are in section 3; this entry is only about how the plugin scopes and fixes them. The backtracking fix has an open bug with `v` (6.52).
-- **For the post:** a careful implementation separates proven from possible and defaults to proven; XO turns on both rules (6.69), antfu only the recommended one (6.72).
+- **Caveat:** ReDoS theory is in section 3; this entry is only about how the plugin scopes and fixes them. The backtracking fix has an open bug with `v` (6.52).
+- **For the post:** a careful implementation separates proven from possible and defaults to proven; XO turns on both rules (6.57), antfu only the recommended one (6.60).
 - **Text:** `scratchpad/regex-lit/E/src/eslint-plugin-regexp-v3.3.3/docs/rules/no-super-linear-backtracking.md`, `scratchpad/regex-lit/E/src/eslint-plugin-regexp-v3.3.3/docs/rules/no-super-linear-move.md`
 
 ### 6.49 The plugin's `no-useless-escape` parses the pattern and catches escapes ESLint's core rule misses, and `regexp/strict` reports Annex B leniencies such as `/\u{42}/` without `u`, which matches 42 `u`s. VERIFIED (docs at `v3.3.3`); My check (Node v24.14.1)
@@ -1813,7 +1797,7 @@ Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after thi
   - `no-useless-flag` (warn in `recommended`, fixable): bad examples include `/foo/g.test(string);` and a stored global regex tested once ("You have used it only once."); good examples include the same regex tested twice in a row, and `/foo/y` used twice. `str.split(/foo/y)` is bad (sticky is ignored by `split`).
   - `no-missing-g-flag` (in `recommended`, fixable): `matchAll` and `replaceAll` with a regex lacking `g` "will be a runtime error."
 - **Caveat:** neither rule claims to find `lastIndex` bugs. Removing a `g` that the code relies on for `exec` loops would be a behaviour change; the rule's usage tracking is what keeps it from doing that, and I didn't test it. Cypress's adoption found an autofix that dropped an `m` flag a test pinned (8.16).
-- **For the post:** no rule in the careful plugin flags a global regex reused across different inputs; that's SonarJS's `stateful-regex` (6.56), which has its own blind spots.
+- **For the post:** no rule in the careful plugin flags a global regex reused across different inputs; DeepScan documents one that does (6.65).
 - **Text:** `scratchpad/regex-lit/E/src/eslint-plugin-regexp-v3.3.3/docs/rules/no-useless-flag.md`, `scratchpad/regex-lit/E/src/eslint-plugin-regexp-v3.3.3/docs/rules/no-missing-g-flag.md`
 
 ### 6.52 Even the careful plugin ships fixes that change meaning: an `optimal-quantifier-concatenation` fix bug open since April 2024, and an invalid `v`-flag fix in `no-super-linear-backtracking` found in October 2026. ANECDOTAL (issue #736, PR #1079, issue #546); My check (Node v24.14.1)
@@ -1832,163 +1816,14 @@ Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after thi
 - **Citation:** Alexandre Gigleux (SonarSource), _Write efficient, error-free and safe regular expressions in JavaScript and TypeScript_, Sonar Community, 6 Aug 2021, follow-up post 15 Sep 2021, https://community.sonarsource.com/t/write-efficient-error-free-and-safe-regular-expressions-in-javascript-and-typescript/47720 ; SonarCloud web API `api/rules/show?key=javascript:<key>&organization=sonarsource` (read 29 Nov 2026); Sonar, _SonarQube rules_ page, https://www.sonarsource.com/products/sonarqube/rules/ (read 29 Nov 2026)
 - **What it says:**
   - Announcement: "Writing regular expressions is error-prone, can take time, and once written," finding errors "can also be extremely difficult." Batch one listed 6 bug rules (S5856, S5850, S5868, S6323, S6328, S6324) and 5 code-smell rules (S5860, S6035, S6326, S6331, S6325); the follow-up added 8 (S6351, S5867, S5842, S5869, S6019, S5843, S6353, and the S5852 hotspot).
+  - Two of the titles bear on this post. S5867: "Regular expressions with Unicode property escapes should set Unicode flag", so Sonar asked for `u` only where a pattern uses `\p{…}`, while ESLint's rule asks for it everywhere. S6351: _Regular expressions with the global flag should be used with caution_.
   - SonarCloud `createdAt`: 10 Aug 2021 for batch one, 14 Sep 2021 for batch two, 28 Jun 2022 for S6397, 28 Mar 2023 for S2639 and 2 May 2023 for S6594.
   - `rules.sonarsource.com/javascript/RSPEC-6351` now redirects to a page that says: "The standalone rules website is no longer available." The `sonarsource.github.io/rspec` site redirects to a GitHub login, and the SonarSource/rspec repository returns 404 to the API.
-- **Caveat:** the rule descriptions (RSPEC's explanatory text) couldn't be read anywhere public, so the rationale for each rule in 6.54–6.64 comes from its title, message, source and tests, not from RSPEC prose. The Wayback Machine was offline when tried.
+- **Caveat:** the rule descriptions (RSPEC's explanatory text) couldn't be read anywhere public, so there's no rationale to quote beyond the announcement and the titles. The Wayback Machine was offline when tried.
 - **For the post:** dates the rule family, and is a caution: the rules' own published rationale is no longer citable.
 - **Text:** `scratchpad/regex-lit/E/src/sonar-community-47720.json`, `scratchpad/regex-lit/E/src/rspec/sonarcloud-api-S6351.json`, `scratchpad/regex-lit/E/src/rspec/sonarcloud-api-S5867.json`, `scratchpad/regex-lit/E/src/rspec/sonarcloud-api-S6397.json`, `scratchpad/regex-lit/E/src/rspec/sonarcloud-api-S2639.json`, `scratchpad/regex-lit/E/src/rspec/sonarcloud-api-S6594.json`, `scratchpad/regex-lit/E/text/sonarsource-rules-page.txt`
 
-### 6.54 SonarJS 4.2.2 has 20 regex rules besides the three in section 3; none has an autofix, three offer suggestions, two are left out of SonarJS's `recommended`, and only three actually need type information. VERIFIED (installed plugin metadata, configs and source; SonarJS rule JSON at the plugin's commit); Vendor (Sonar)
-
-- **Citation:** eslint-plugin-sonarjs 4.2.2 (published 28 Sep 2026; `gitHead` `aebf8d46`), read from the worktree; SonarSource/SonarJS at `aebf8d46933ec80ff3437ceb69e320b5a97b7108`, `packages/analysis/src/jsts/rules/S*/rule.ts` and `sonar-plugin/javascript-checks/src/main/resources/org/sonar/l10n/javascript/rules/javascript/S*.json`
-- **What it says:** (from `meta`, `configs.recommended`, the source, and the rule JSON's `defaultQualityProfiles`)
-
-  | Rule | RSPEC | Type | Fix | Types needed | `recommended` |
-  | --- | --- | --- | --- | --- | --- |
-  | `anchor-precedence` | S5850 | problem | none | no | on |
-  | `comment-regex` | S124 | suggestion | none | no | off |
-  | `concise-regex` | S6353 | suggestion | none | no | on |
-  | `duplicates-in-character-class` | S5869 | suggestion | none | no | on |
-  | `empty-string-repetition` | S5842 | problem | none | no | on |
-  | `existing-groups` | S6328 | problem | none | yes | on |
-  | `no-control-regex` | S6324 | problem | none | no | on |
-  | `no-empty-after-reluctant` | S6019 | suggestion | none | no | on |
-  | `no-empty-alternatives` | S6323 | problem | none | no | on |
-  | `no-empty-character-class` | S2639 | problem | none | no | on |
-  | `no-empty-group` | S6331 | suggestion | none | no | on |
-  | `no-invalid-regexp` | S5856 | problem | none | no | on |
-  | `no-misleading-character-class` | S5868 | problem | suggestion | no | on |
-  | `no-regex-spaces` | S6326 | suggestion | suggestion | no | on |
-  | `prefer-regexp-exec` | S6594 | suggestion | suggestion | yes | on |
-  | `single-char-in-character-classes` | S6397 | suggestion | none | no | on |
-  | `single-character-alternation` | S6035 | suggestion | none | no | on |
-  | `stateful-regex` | S6351 | problem | none | no | on |
-  | `unicode-aware-regex` | S5867 | problem | none | no | off |
-  | `unused-named-groups` | S5860 | suggestion | none | yes | on |
-
-  Plus S6325 ("Regular expression literals should be used when possible"), which SonarJS implements as ESLint's `prefer-regex-literals` (`implementation = 'external'`), so it isn't an `eslint-plugin-sonarjs` rule. In SonarQube's profiles, S5867 and S124 are in no default profile; S5842 is in "Sonar way" but not "Sonar agentic AI"; the rest are in both.
-
-- **Caveat:** the types column is what the code does, not the `requiresTypeChecking` flag (6.55). The 20 include S124, which matches comments, not regexes in code.
-- **For the post:** a compact picture of a vendor rule set: many small pattern checks, all report-only, nearly all on by default.
-- **Text:** `scratchpad/regex-lit/E/check/sonarjs-4.2.2-meta.json`, `scratchpad/regex-lit/E/check/sonarjs-4.2.2-recommended-regex.txt`, `scratchpad/regex-lit/E/src/sonarjs-src/rule-json/S5867.json`, `scratchpad/regex-lit/E/src/sonarjs-src/rule-json/S5842.json`, `scratchpad/regex-lit/E/src/sonarjs-src/S6325-meta.ts`, `scratchpad/regex-lit/E/src/rspec/sonarcloud-api-S6325.json`, `scratchpad/regex-lit/E/src/sonarjs-src/rule-json/S6351.json`
-
-### 6.55 SonarJS marks 18 of these 20 rules `requiresTypeChecking`, but its regex rule template only uses types to find string-method calls like `str.match('a+')`; three rules return nothing without types. VERIFIED (installed rule template and sources); My check (ESLint 10.15.0 without type information)
-
-- **Citation:** eslint-plugin-sonarjs 4.2.2, `cjs/helpers/regex/rule-template.js`; sources of S5856, S5860, S6328 and S6594 at SonarJS `aebf8d46`; Ultracite worktree `packages/cli/config/eslint/core/rules/sonarjs.mjs` (read-only, at `86f79644`)
-- **What it says:**
-  - `createRegExpRule` takes parser services only if present, checks every regex literal and `RegExp` constructor, and adds string-method regexes when `services && isStringRegexMethodCall(...)`. So the rules built on it work without types, minus implicit string patterns.
-  - `existing-groups`, `unused-named-groups` and `prefer-regexp-exec` start with `if (!isRequiredParserServices(services)) { return {}; }`. `no-invalid-regexp` only uses types to recognise `str.match(...)`.
-  - My check: without a TypeScript program, ESLint 10.15.0 reported 18 findings from 11 SonarJS regex rules on three hand-written files (`check/sonar-regex-eslint.txt`).
-  - Ultracite's `worksWithoutTypes` list includes all the template-based rules and leaves out the three; in the worktree they land in the ESLint type-aware preset only, and the Oxlint `js-plugins` preset doesn't list them (`check/ultracite-sonarjs-regex-split.txt`).
-- **Caveat:** the two unmarked rules are `stateful-regex` and `comment-regex` (`check/sonarjs-4.2.2-meta.json`). Rules on implicit string patterns (`str.match("a+")`) do lose coverage without types.
-- **For the post:** a reminder that a rule's requires-types flag can be conservative; Ultracite already accounts for it.
-- **Text:** `scratchpad/regex-lit/E/src/sonarjs-4.2.2/helpers-regex/rule-template.js`, `scratchpad/regex-lit/E/src/sonarjs-src/S5856-rule.ts`, `scratchpad/regex-lit/E/src/sonarjs-src/S5860-rule.ts`, `scratchpad/regex-lit/E/src/sonarjs-src/S6328-rule.ts`, `scratchpad/regex-lit/E/src/sonarjs-src/S6594-rule.ts`, `scratchpad/regex-lit/E/check/sonar-regex-eslint.txt`, `scratchpad/regex-lit/E/check/ultracite-sonarjs-regex-split.txt`
-
-### 6.56 `sonarjs/stateful-regex` catches three shapes of global-regex misuse, but not the most common one: a module-level `/…/g` used at one call site in a function that's called with different strings. VERIFIED (rule source at `aebf8d46`); My check (ESLint 10.15.0, SonarJS 4.2.2, Node v24.14.1)
-
-- **Citation:** SonarSource, `packages/analysis/src/jsts/rules/S6351/rule.ts` at SonarJS `aebf8d46`, https://github.com/SonarSource/SonarJS/blob/aebf8d46933ec80ff3437ceb69e320b5a97b7108/packages/analysis/src/jsts/rules/S6351/rule.ts ; RSPEC S6351, _Regular expressions with the global flag should be used with caution_ (SonarCloud record, created 14 Sep 2021)
-- **What it says:**
-  - Shape 1: `exec` called on a global regex literal or constructor inside a `while` condition: "Extract this regular expression to avoid infinite loop."
-  - Shape 2: a regex with both `g` and `y`: "Remove the 'g' flag from this regex" "as it is shadowed by the 'y' flag."
-  - Shape 3: a variable whose single write is a `g` regex, with `exec`/`test` called on it with more than one distinct argument text in the file, unless the code assigns its `lastIndex` or one argument is `''`: "Remove the 'g' flag from this regex as it is used on different inputs."
-  - My check (`cases/sonar/stateful.js`): reported shape 3 for `WORD.test(a) && WORD.test(b)` and for a `new RegExp("x", "g")`, shape 1 and shape 2; did not report a module-level `/\d/g` tested inside `hasDigit(s)` (one call site), a `lastIndex` reset (correctly), a sticky-only `/a/y` reused on two inputs, a global regex on an object property, or an exported global regex.
-  - In Node, that unreported `hasDigit` returns `true`, `false`, `true` for `'a1'`, `'b2'`, `'c3'`, and `/a/y` tested twice on `'ab'` gives `true`, `false`.
-- **Caveat:** distinct inputs are compared by source text, so `f(x)` called from two places counts as one input. The rule has no fix. It isn't type-aware, so it can't follow a regex across modules.
-- **For the post:** the rule to cite for the claim that linters can catch some `lastIndex` bugs, with the exact case it misses, which is the one hoisting creates. See section 7 for real reports.
-- **Text:** `scratchpad/regex-lit/E/src/sonarjs-src/S6351-rule.ts`, `scratchpad/regex-lit/E/check/sonar-regex-eslint.txt`, `scratchpad/regex-lit/E/cases/sonar/stateful.js`, `scratchpad/regex-lit/E/check/node-semantics.txt`, `scratchpad/regex-lit/E/src/rspec/sonarcloud-api-S6351.json`
-
-### 6.57 SonarJS's own `comment-regex` has the stateful bug: given the `g` flag in its options, it reports only every other matching comment. My check (ESLint 10.15.0, SonarJS 4.2.2); VERIFIED (rule source)
-
-- **Citation:** SonarSource, `packages/analysis/src/jsts/rules/S124/rule.ts` at SonarJS `aebf8d46` and `cjs/S124/config.js` in eslint-plugin-sonarjs 4.2.2
-- **What it says:**
-  - The rule builds one `new RegExp(options.regularExpression, cleanedFlags)`, keeping any of `gimusy` the user passes, then calls `pattern?.test(rawTextTrimmed)` for each comment in the file.
-  - My check: with `regularExpression: "HACK"` and `flags: "g"`, a file with four `// HACK …` comments got reports on lines 1 and 3 only; without `g`, all four. With no options the rule reports nothing (`regularExpression` defaults to `''`, so no pattern is built).
-  - Running `sonarjs/stateful-regex` on the plugin's compiled `S124/rule.js` reports nothing (one call site, flags not a literal).
-- **Caveat:** a corner of an opt-in rule; most users never pass `g`. Not reported upstream as far as I searched (SonarJS has no public issue tracker; I didn't search Sonar Community).
-- **For the post:** a tidy illustration that the bug class bites careful vendors too, and that the vendor's own rule for it doesn't see it.
-- **Text:** `scratchpad/regex-lit/E/src/sonarjs-src/S124-rule.ts`, `scratchpad/regex-lit/E/src/sonarjs-4.2.2/cjs/S124/config.js`, `scratchpad/regex-lit/E/check/sonar-comment-regex-g.txt`, `scratchpad/regex-lit/E/check/sonar-stateful-on-s124.txt`, `scratchpad/regex-lit/E/cases/comment-regex/g.js`
-
-### 6.58 `sonarjs/unicode-aware-regex` is much narrower than ESLint's `require-unicode-regexp`: it only asks for `u` when the pattern uses `\p{…}`/`\P{…}` or a decimal-looking `\u{dddd}`, and SonarJS leaves it out of `recommended` and every default profile. VERIFIED (rule source, metadata, ESLint docs at `v10.15.0`); My check (ESLint 10.15.0, Node v24.14.1); Vendor (Sonar)
-
-- **Citation:** SonarSource, `packages/analysis/src/jsts/rules/S5867/rule.ts` at SonarJS `aebf8d46`; RSPEC S5867 metadata (`defaultQualityProfiles: []`); ESLint, `docs/src/rules/require-unicode-regexp.md` and `lib/rules/require-unicode-regexp.js` at `v10.15.0`
-- **What it says:**
-  - The rule walks the regex: a `\p` or `\P` character followed by `{Name}` or `{Name=Value}`, or a quantifier whose raw text starts with `\u` and whose minimum has 4 or 5 digits, sets the report: "Enable the 'u' flag for this regex using Unicode constructs." No fix.
-  - It was announced in 2021 under the title "Regular expressions with Unicode property escapes should set Unicode flag" and is off in the plugin's `recommended`; its rule JSON lists no default quality profile.
-  - ESLint's rule reports every regex without `u` or `v` (option `requireFlag`), explains `u` by surrogate pairs and by disabling Annex B so syntax errors surface early, and offers suggestions only when the pattern is still valid (`isValidWithUnicodeFlag`).
-  - My check: reported `/\p{L}/`, `/\P{Lu}/`, `/\p{L}/i`, `new RegExp("\\p{Script=Greek}")`, `/\u{1234}/` and `/\u{12345}/`; did not report `/\u{1F600}/`, `/\u{1F60}/` or `/\u{42}/` (all change meaning with `u`), `/[😀]/`, `/😀+/`, or `/\p{L}/v`.
-  - In Node, `/\p{L}/.test('a')` is `false` and `/\p{L}/.test('p{L}')` is `true`: without `u`, `\p{L}` means the letters `p{L}`.
-- **Caveat:** the `\u{…}` check keys on regexpp parsing `{1234}` as a quantifier, so hex escapes with a letter digit slip through. Astral characters are `no-misleading-character-class`'s job.
-- **For the post:** the sharp version of the u-flag argument: SonarSource only insists where omitting `u` is almost certainly a bug, and even then not by default. ESLint's rule asks for the flag everywhere, for strictness.
-- **Text:** `scratchpad/regex-lit/E/src/sonarjs-src/S5867-rule.ts`, `scratchpad/regex-lit/E/src/sonarjs-src/rule-json/S5867.json`, `scratchpad/regex-lit/E/src/sonar-community-47720.json`, `scratchpad/regex-lit/E/src/eslint-v10.15.0/docs_src_rules_require-unicode-regexp.md`, `scratchpad/regex-lit/E/src/eslint-v10.15.0/lib_rules_require-unicode-regexp.js`, `scratchpad/regex-lit/E/check/sonar-regex-eslint.txt`, `scratchpad/regex-lit/E/check/sonar-unicode2-eslint.txt`, `scratchpad/regex-lit/E/check/node-semantics.txt`
-
-### 6.59 With type information, `sonarjs/existing-groups` catches a `$2` left pointing at nothing after a group is de-captured, and `unused-named-groups` pushes named groups to be used by name; nothing catches a shifted `m[1]`. VERIFIED (rule sources); My check (ESLint 10.15.0, @typescript-eslint/parser 8.73.0, TypeScript 6.0.3)
-
-- **Citation:** SonarSource, `S6328/rule.ts` (`existing-groups`) and `S5860/rule.ts` (`unused-named-groups`) at SonarJS `aebf8d46`
-- **What it says:**
-  - `existing-groups`: for `str.replace(pattern, substr)` on a string (needs types), it collects the pattern's capturing groups and reports any `$n` or `$<name>` that doesn't exist: "Referencing non-existing group".
-  - `unused-named-groups`: tracks named groups through `exec`, `match`, `.groups.<name>` and indexes, and reports "Directly use the group names instead of their numbers." and "Use the named groups of this regex or remove the names."
-  - My check (`cases/sonar-typed/groups.ts`): `s.replace(/(?:a)(b)/, "$2$1")` got "Referencing non-existing group: $2"; `$1` on a named group got the "Directly use the group names" report; `s.match(/(?:\d+)-(\d+)/)?.[1]` (silently the second number now) got only `prefer-regexp-exec`; `/(?<year>\d{4})/.test(s)` got no unused-name report.
-- **Caveat:** neither runs without types, so neither runs in Ultracite's default presets (6.55).
-- **For the post:** the one existing check that would have caught a de-capturing mistake in a replacement string, and it's type-aware only.
-- **Text:** `scratchpad/regex-lit/E/src/sonarjs-src/S6328-rule.ts`, `scratchpad/regex-lit/E/src/sonarjs-src/S5860-rule.ts`, `scratchpad/regex-lit/E/check/sonar-typed-groups.txt`, `scratchpad/regex-lit/E/cases/sonar-typed/groups.ts`
-
-### 6.60 `sonarjs/concise-regex` tells you to replace `[\w\W]` and `[\d\D]` with `.`, which doesn't match line breaks without the `s` flag; it only checks `s` for `[\s\S]`. VERIFIED (rule source and unit tests at `aebf8d46`); My check (ESLint 10.15.0, Node v24.14.1)
-
-- **Citation:** SonarSource, `packages/analysis/src/jsts/rules/S6353/rule.ts` and `unit.test.ts` at SonarJS `aebf8d46`
-- **What it says:**
-  - The rule flags `{0,1}`, `{0,}`, `{1,}`, `{1}`, `{1,1}`, `{0}`, `{n,n}`, `[0-9]`, `[^0-9]`, `[0-9a-zA-Z_]` (in any order) and classes that match any character, with messages like "Use concise character class syntax '\d' instead of '[0-9]'" (check output). No fix.
-  - The any-character check: `(hasLowerEscapeW && hasUpperEscapeW) || (hasLowerEscapeD && hasUpperEscapeD) || (hasLowerEscapeS && hasUpperEscapeS && flags.dotAll)`. The unit tests make `/[\s\S]/` valid but `/[\d\D]/` and `/[\w\W]/` invalid, each with the message to use '.'.
-  - My check: ESLint reported "Use concise character class syntax '.' instead of '[\w\W]'" on `/[\w\W]/` and on `/[\w\W]/u` (in Ultracite's ESLint core preset). In Node, `/[\w\W]/.test('\n')` and `/[\d\D]/.test('\n')` are `true`, `/./.test('\n')` is `false`.
-- **Caveat:** a message, not a fix, so code only changes if someone (or an agent) follows it. Not reported upstream as far as I know; I didn't search Sonar Community.
-- **For the post:** a concrete case where a rule's advice, followed literally, changes what the regex matches. Agents follow messages literally.
-- **Text:** `scratchpad/regex-lit/E/src/sonarjs-src/S6353-rule.ts`, `scratchpad/regex-lit/E/src/sonarjs-src/S6353-unit.test.ts`, `scratchpad/regex-lit/E/check/sonar-regex-eslint.txt`, `scratchpad/regex-lit/E/check/ultracite-eslint-core-dupes.txt`, `scratchpad/regex-lit/E/check/node-semantics.txt`
-
-### 6.61 Three SonarJS rules tidy character classes and alternations (`single-char-in-character-classes`, `single-character-alternation`, `duplicates-in-character-class`); all are report-only code smells. VERIFIED (rule sources and metadata); My check (ESLint 10.15.0)
-
-- **Citation:** SonarSource, `S6397/rule.ts`, `S6035/rule.ts`, `S5869/rule.ts` at SonarJS `aebf8d46`; SonarCloud records (S6397 created 28 Jun 2022; S6035 10 Aug 2021; S5869 14 Sep 2021)
-- **What it says:**
-  - `single-char-in-character-classes`: `/[a]/` gets "Replace this character class by the character itself".
-  - `single-character-alternation`: `/a|b|c/` gets "Replace this alternation with a character class."
-  - `duplicates-in-character-class`: `/[aa]/` gets "Remove duplicates in this character class."
-  - All three are `CODE_SMELL` in SonarQube and have no fix in the plugin.
-- **Caveat:** the rationale (readability, and for alternation, performance) is implied by the titles; the RSPEC text wasn't available (6.53).
-- **For the post:** these are the tidying rules; none of them can change behaviour because none of them edits code.
-- **Text:** `scratchpad/regex-lit/E/src/sonarjs-src/S6397-rule.ts`, `scratchpad/regex-lit/E/src/sonarjs-src/S6035-rule.ts`, `scratchpad/regex-lit/E/src/sonarjs-src/S5869-rule.ts`, `scratchpad/regex-lit/E/check/sonar-regex-eslint.txt`, `scratchpad/regex-lit/E/src/rspec/sonarcloud-api-S6397.json`
-
-### 6.62 Five SonarJS rules catch patterns that match less than they seem to: misplaced anchors, repetitions of empty matches, pointless reluctance, empty alternatives and empty groups. VERIFIED (rule sources and metadata); My check (ESLint 10.15.0)
-
-- **Citation:** SonarSource, `S5850` (`anchor-precedence`), `S5842` (`empty-string-repetition`), `S6019` (`no-empty-after-reluctant`), `S6323` (`no-empty-alternatives`), `S6331` (`no-empty-group`) `rule.ts` at SonarJS `aebf8d46`
-- **What it says:**
-  - `empty-string-repetition`: `/(a*)*/` gets "Rework this part of the regex to not match the empty string."
-  - `no-empty-after-reluctant`: `/a*?$/` gets "Remove the '?' from this unnecessarily reluctant quantifier."; a reluctant quantifier followed by nothing gets "Fix this reluctant quantifier that will only ever match" its minimum.
-  - `no-empty-alternatives`: `/a||b/` gets "Remove this empty alternative."; `no-empty-group`: `/a()/` gets "Remove this empty group."
-  - `anchor-precedence` (`BUG`): `/^a|b$/`, where the anchors bind to single alternatives, is flagged; my case was reported (see check file).
-- **Caveat:** none has a fix. My check file shows one line per rule; I didn't measure false positives.
-- **For the post:** the bug-finding half of SonarJS's set, all reported without rewriting.
-- **Text:** `scratchpad/regex-lit/E/src/sonarjs-src/S5850-rule.ts`, `scratchpad/regex-lit/E/src/sonarjs-src/S5842-rule.ts`, `scratchpad/regex-lit/E/src/sonarjs-src/S6019-rule.ts`, `scratchpad/regex-lit/E/src/sonarjs-src/S6323-rule.ts`, `scratchpad/regex-lit/E/src/sonarjs-src/S6331-rule.ts`, `scratchpad/regex-lit/E/check/sonar-regex-eslint.txt`
-
-### 6.63 SonarJS reimplements five ESLint core regex rules under the same names, so a config that runs both, as Ultracite's ESLint core does, reports those problems twice. VERIFIED (rule `meta.js` in the plugin); My check (Ultracite ESLint core preset, ESLint 10.15.0)
-
-- **Citation:** eslint-plugin-sonarjs 4.2.2 `cjs/S6324`, `S5856`, `S6326`, `S5868`, `S2639` `meta.js` (`implementation = 'original'`); Ultracite worktree `packages/cli/config/eslint/core/eslint.config.mjs` and `rules/eslint.mjs` (core starts from `@eslint/js` `configs.all`)
-- **What it says:**
-  - `no-control-regex`, `no-invalid-regexp`, `no-regex-spaces`, `no-misleading-character-class` and `no-empty-character-class` are SonarJS's own code ("original"), not wrappers of ESLint's. S6325 is the reverse: SonarJS uses ESLint's `prefer-regex-literals` directly.
-  - My check (`cases/ultracite-eslint/dupes.js`, Ultracite's ESLint core config): 17 reports on 8 regexes. Each of `/\x01/u`, `/a   b/u`, `/[👍]/`, `/^a[]/u` and `new RegExp("[", "u")` got one report from the core rule and one from the SonarJS rule; `/\p{L}/` got `require-unicode-regexp` and `sonarjs/unicode-aware-regex`. A hoisted `/\d/gu` tested in an arrow function got nothing.
-- **Caveat:** a hand-written file, not a measurement of how often this happens in real code. Oxlint's js-plugins run couldn't be reproduced from the scratch folder (plugins didn't resolve), so this is the ESLint preset only.
-- **For the post:** a small, concrete cost of turning everything on: duplicate reports for the same regex, which an agent has to read and fix twice.
-- **Text:** `scratchpad/regex-lit/E/check/ultracite-eslint-core-dupes.txt`, `scratchpad/regex-lit/E/cases/ultracite-eslint/dupes.js`, `scratchpad/regex-lit/E/src/sonarjs-4.2.2/cjs/S6324/meta.js`, `scratchpad/regex-lit/E/src/sonarjs-src/S6325-meta.ts`
-
-### 6.64 SonarJS's `prefer-regexp-exec` needs types, skips regexes it knows are global, and offers (never applies) a rewrite to `RegExp(re).exec(str)`. VERIFIED (rule source at `aebf8d46`); My check
-
-- **Citation:** SonarSource, `packages/analysis/src/jsts/rules/S6594/rule.ts` at SonarJS `aebf8d46` (RSPEC S6594, created 2 May 2023)
-- **What it says:**
-  - Message: "Use the 'RegExp.exec()' method instead."; suggestion text: "Replace with 'RegExp.exec()'", which writes `RegExp(${regText}).exec(${strText})`.
-  - It returns early when the parsed regex has `global`, and when the result variable's `.length` is read.
-  - My check: `s.match(GLOBAL)` with `const GLOBAL = /a/g` was not reported; `s.match(/(?:\d+)-(\d+)/)?.[1]` was.
-- **Caveat:** the typescript-eslint rule of the same name is D's. I didn't test a global regex whose flags SonarJS can't resolve.
-- **For the post:** the third implementation of the same preference (with typescript-eslint's and unicorn's), each with its own guard against `g`.
-- **Text:** `scratchpad/regex-lit/E/src/sonarjs-src/S6594-rule.ts`, `scratchpad/regex-lit/E/check/sonar-typed-groups.txt`, `scratchpad/regex-lit/E/src/rspec/sonarcloud-api-S6594.json`
-
-### 6.65 typescript-eslint puts its three regex-touching rules (`prefer-regexp-exec`, `prefer-includes`, `prefer-string-starts-ends-with`) only in `stylistic-type-checked`, and has no rule about flags or named groups. VERIFIED (installed shared configs, 8.73.0)
+### 6.54 typescript-eslint puts its three regex-touching rules (`prefer-regexp-exec`, `prefer-includes`, `prefer-string-starts-ends-with`) only in `stylistic-type-checked`, and has no rule about flags or named groups. VERIFIED (installed shared configs, 8.73.0)
 
 - **Citation:** @typescript-eslint/eslint-plugin 8.73.0, `dist/configs/flat/*.js`, read from the worktree
 - **What it says:**
@@ -1998,7 +1833,7 @@ Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after thi
 - **For the post:** typescript-eslint treats regex method choice as style, and opt-in style at that.
 - **Text:** `scratchpad/regex-lit/E/src/typescript-eslint-8.73.0/flat-stylistic-type-checked.js`, `scratchpad/regex-lit/E/src/typescript-eslint-8.73.0/flat-recommended.js`, `scratchpad/regex-lit/E/src/typescript-eslint-8.73.0/flat-strict-type-checked.js`
 
-### 6.66 unicorn 80 recommends `prefer-regexp-test` and its own `prefer-regexp-exec`, has removed `better-regex` in favour of eslint-plugin-regexp, and leaves its new `prefer-regexp-escape` off. VERIFIED (installed plugin 80.0.0; docs at tag `v80.0.0`)
+### 6.55 unicorn 80 recommends `prefer-regexp-test` and its own `prefer-regexp-exec`, has removed `better-regex` in favour of eslint-plugin-regexp, and leaves its new `prefer-regexp-escape` off. VERIFIED (installed plugin 80.0.0; docs at tag `v80.0.0`)
 
 - **Citation:** eslint-plugin-unicorn 80.0.0, configs and rule meta read from the worktree; `docs/deleted-and-deprecated-rules.md` and `docs/rules/prefer-regexp-escape.md` at tag `v80.0.0`, https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v80.0.0/docs/rules/prefer-regexp-escape.md
 - **What it says:**
@@ -2009,17 +1844,7 @@ Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after thi
 - **For the post:** the popular "opinionated" plugin now defers regex style to eslint-plugin-regexp and keeps only method-choice rules.
 - **Text:** `scratchpad/regex-lit/E/check/unicorn-80.0.0-regex-rules.txt`, `scratchpad/regex-lit/E/src/unicorn-v80.0.0/docs/deleted-and-deprecated-rules.md`, `scratchpad/regex-lit/E/src/unicorn-v80.0.0/docs/rules/prefer-regexp-escape.md`
 
-### 6.67 SonarJS's `recommended` (and SonarQube's "Sonar way") turn on every regex rule except `unicode-aware-regex` and the comment matcher; the newer "Sonar agentic AI" profile drops one more. VERIFIED (installed config; rule JSON at `aebf8d46`); Vendor (Sonar)
-
-- **Citation:** eslint-plugin-sonarjs 4.2.2 `configs.recommended`; SonarJS rule JSON `defaultQualityProfiles` at `aebf8d46`
-- **What it says:**
-  - `recommended`: 18 of the 20 regex rules in 6.54 "error"; `unicode-aware-regex` and `comment-regex` "off" (the three in section 3 are all "error").
-  - Profiles: S5867 and S124 in none; S5842 (`empty-string-repetition`) in "Sonar way" only; the rest in both "Sonar way" and "Sonar agentic AI".
-- **Caveat:** the profile JSON doesn't say why S5842 is left out of the agentic profile.
-- **For the post:** the vendor's default is all the regex smell and bug rules, but not the flag rule.
-- **Text:** `scratchpad/regex-lit/E/check/sonarjs-4.2.2-recommended-regex.txt`, `scratchpad/regex-lit/E/src/sonarjs-src/rule-json/S5842.json`, `scratchpad/regex-lit/E/src/sonarjs-src/rule-json/S5867.json`, `scratchpad/regex-lit/E/src/sonarjs-src/rule-json/S6351.json`
-
-### 6.68 Standard and neostandard turn on only ESLint core's regex correctness rules, `no-useless-escape` and `prefer-regex-literals`; nothing about flags, named groups or `exec`/`test`. VERIFIED (eslint-config-standard 17.1.0 and neostandard 0.14.1 package files)
+### 6.56 Standard and neostandard turn on only ESLint core's regex correctness rules, `no-useless-escape` and `prefer-regex-literals`; nothing about flags, named groups or `exec`/`test`. VERIFIED (eslint-config-standard 17.1.0 and neostandard 0.14.1 package files)
 
 - **Citation:** eslint-config-standard 17.1.0 `.eslintrc.json` (latest release; `gitHead` `7d01bbc3`), https://unpkg.com/eslint-config-standard@17.1.0/.eslintrc.json ; neostandard 0.14.1 `lib/configs/base.js` (`gitHead` `2d12a3e6`), https://unpkg.com/neostandard@0.14.1/lib/configs/base.js
 - **What it says:** both set `no-control-regex`, `no-empty-character-class`, `no-invalid-regexp`, `no-misleading-character-class`, `no-regex-spaces`, `no-useless-backreference`, `no-useless-escape` to "error" and `prefer-regex-literals` to `["error", { "disallowRedundantWrapping": true }]`. Neither sets `require-unicode-regexp` or `prefer-named-capture-group`.
@@ -2027,7 +1852,7 @@ Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after thi
 - **For the post:** the minimal mainstream position.
 - **Text:** `scratchpad/regex-lit/E/src/configs/eslint-config-standard_17.1.0_.eslintrc.json`, `scratchpad/regex-lit/E/src/configs/neostandard_0.14.1_lib_configs_base.js`
 
-### 6.69 XO is the strictest mainstream config: it requires the `v` flag, runs most of eslint-plugin-regexp including named groups and `no-super-linear-move`, and its history shows the flag rule off for seven and a half years because it "causes too much churn". VERIFIED (eslint-config-xo 8.0.0 files; commits `4dd35605`, `892d3925`, `e9736c2e`, `2eba483a`, `93422410`; xojs/xo#532); ANECDOTAL (maintainer comments)
+### 6.57 XO is the strictest mainstream config: it requires the `v` flag, runs most of eslint-plugin-regexp including named groups and `no-super-linear-move`, and its history shows the flag rule off for seven and a half years because it "causes too much churn". VERIFIED (eslint-config-xo 8.0.0 files; commits `4dd35605`, `892d3925`, `e9736c2e`, `2eba483a`, `93422410`; xojs/xo#532); ANECDOTAL (maintainer comments)
 
 - **Citation:** Sindre Sorhus, eslint-config-xo 8.0.0 (16 Nov 2026), `source/javascript-rules.js` and `source/regexp.js`, https://unpkg.com/eslint-config-xo@8.0.0/source/regexp.js ; commits in xojs/eslint-config-xo: `4dd35605` and `892d3925` (6 Aug 2018), `e9736c2e` (7 Feb 2026), `2eba483a` (28 Mar 2026, "Fixes xojs/xo#532"), `93422410` (31 Oct 2026); issue xojs/xo#532, opened 15 Apr 2021, closed 28 Mar 2026
 - **What it says:**
@@ -2039,7 +1864,7 @@ Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after thi
 - **For the post:** the strict end of the range, with a dated record of why flag enforcement waited: churn and no fixer.
 - **Text:** `scratchpad/regex-lit/E/src/configs/eslint-config-xo_8.0.0_source_javascript-rules.js`, `scratchpad/regex-lit/E/src/configs/eslint-config-xo_8.0.0_source_regexp.js`, `scratchpad/regex-lit/E/src/configs/xo-commit-4dd35605ad.json`, `scratchpad/regex-lit/E/src/configs/xo-commit-892d39255e.json`, `scratchpad/regex-lit/E/src/configs/xo-commit-e9736c2eae.json`, `scratchpad/regex-lit/E/src/configs/xo-commit-2eba483.json`, `scratchpad/regex-lit/E/src/configs/xo-commit-93422410.json`, `scratchpad/regex-lit/E/src/configs/xo-issue-532.json`, `scratchpad/regex-lit/E/src/configs/npm-eslint-config-xo.json`
 
-### 6.70 Airbnb turns `require-unicode-regexp` and `prefer-named-capture-group` off and `prefer-regex-literals` and `no-useless-escape` on, and its style guide says nothing about regular expressions. VERIFIED (eslint-config-airbnb-base 15.0.0; airbnb/javascript README at `8ed19247`)
+### 6.58 Airbnb turns `require-unicode-regexp` and `prefer-named-capture-group` off and `prefer-regex-literals` and `no-useless-escape` on, and its style guide says nothing about regular expressions. VERIFIED (eslint-config-airbnb-base 15.0.0; airbnb/javascript README at `8ed19247`)
 
 - **Citation:** eslint-config-airbnb-base 15.0.0 (9 Nov 2021, latest), `rules/best-practices.js` and `rules/errors.js`, https://unpkg.com/eslint-config-airbnb-base@15.0.0/rules/best-practices.js ; airbnb/javascript `README.md` at `8ed19247bef145e3cc41b24a02dd1fe6d9b5e681`
 - **What it says:**
@@ -2049,7 +1874,7 @@ Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after thi
 - **For the post:** the most-copied style guide doesn't take a position on regex style at all.
 - **Text:** `scratchpad/regex-lit/E/src/configs/eslint-config-airbnb-base_15.0.0_rules_best-practices.js`, `scratchpad/regex-lit/E/src/configs/eslint-config-airbnb-base_15.0.0_rules_errors.js`, `scratchpad/regex-lit/E/src/configs/airbnb-javascript-README-8ed19247bef145e3cc41b24a02dd1fe6d9b5e681.md`
 
-### 6.71 Google's JavaScript and TypeScript style guides have no regex guidance, and gts adds no regex rules beyond `eslint:recommended`. VERIFIED (google/styleguide at `8bdadbb0`; gts 7.0.0); Vendor (Google)
+### 6.59 Google's JavaScript and TypeScript style guides have no regex guidance, and gts adds no regex rules beyond `eslint:recommended`. VERIFIED (google/styleguide at `8bdadbb0`; gts 7.0.0); Vendor (Google)
 
 - **Citation:** Google, _Google JavaScript Style Guide_ (`jsguide.md`) and _Google TypeScript Style Guide_ (`tsguide.md`) at google/styleguide `8bdadbb0732b387aaa26f553dd9033484d1a2071` (19 Nov 2026); gts 7.0.0 `build/src/index.js`, https://unpkg.com/gts@7.0.0/build/src/index.js
 - **What it says:**
@@ -2060,7 +1885,7 @@ Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after thi
 - **For the post:** if the post says style guides recommend something about regexes, it can't cite Google or Airbnb.
 - **Text:** `scratchpad/regex-lit/E/src/google-styleguide-8bdadbb0732b387aaa26f553dd9033484d1a2071/jsguide.md`, `scratchpad/regex-lit/E/src/google-styleguide-8bdadbb0732b387aaa26f553dd9033484d1a2071/tsguide.md`, `scratchpad/regex-lit/E/src/configs/gts_7.0.0_build_src_index.js`
 
-### 6.72 antfu's config turns on eslint-plugin-regexp's `recommended` by default, so its users get `no-unused-capturing-group` but not the flag or named-group rules. VERIFIED (@antfu/eslint-config 10.0.0 dist)
+### 6.60 antfu's config turns on eslint-plugin-regexp's `recommended` by default, so its users get `no-unused-capturing-group` but not the flag or named-group rules. VERIFIED (@antfu/eslint-config 10.0.0 dist)
 
 - **Citation:** Anthony Fu, @antfu/eslint-config 10.0.0 (23 Oct 2026), `dist/index.mjs`, https://unpkg.com/@antfu/eslint-config@10.0.0/dist/index.mjs
 - **What it says:**
@@ -2070,7 +1895,7 @@ Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after thi
 - **For the post:** the second large config (after XO) to adopt eslint-plugin-regexp, at its defaults.
 - **Text:** `scratchpad/regex-lit/E/src/configs/antfu-eslint-config_10.0.0_dist_index.mjs`
 
-### 6.73 MDN explains what `u` and `v` change, says capturing groups cost performance, and gives the refactoring argument for named groups, but doesn't tell readers to always use either. VERIFIED (mdn/content at `e21e38d7`)
+### 6.61 MDN explains what `u` and `v` change, says capturing groups cost performance, and gives the refactoring argument for named groups, but doesn't tell readers to always use either. VERIFIED (mdn/content at `e21e38d7`)
 
 - **Citation:** MDN Web Docs, mdn/content at `e21e38d7e664b58b5ff6f050dc4f43e247d98d11`: `RegExp.prototype.unicode`, `RegExp.prototype.unicodeSets`, _Named capturing group_, _Groups and backreferences_, `RegExp.prototype.test()`, `String.prototype.split()`, https://github.com/mdn/content/tree/e21e38d7e664b58b5ff6f050dc4f43e247d98d11/files/en-us/web/javascript
 - **What it says:**
@@ -2083,9 +1908,9 @@ Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after thi
 - **For the post:** the neutral reference for both arguments the rules make: `u` for correctness on astral text and strict syntax, named groups for refactoring safety, and the two traps (stateful `test`, capture groups in `split`).
 - **Text:** `scratchpad/regex-lit/E/src/mdn-e21e38d7e664b58b5ff6f050dc4f43e247d98d11/reference_global_objects_regexp_unicode_index.md`, `scratchpad/regex-lit/E/src/mdn-e21e38d7e664b58b5ff6f050dc4f43e247d98d11/reference_global_objects_regexp_unicodesets_index.md`, `scratchpad/regex-lit/E/src/mdn-e21e38d7e664b58b5ff6f050dc4f43e247d98d11/reference_regular_expressions_named_capturing_group_index.md`, `scratchpad/regex-lit/E/src/mdn-e21e38d7e664b58b5ff6f050dc4f43e247d98d11/guide_regular_expressions_groups_and_backreferences_index.md`, `scratchpad/regex-lit/E/src/mdn-e21e38d7e664b58b5ff6f050dc4f43e247d98d11/reference_global_objects_regexp_test_index.md`, `scratchpad/regex-lit/E/src/mdn-e21e38d7e664b58b5ff6f050dc4f43e247d98d11/reference_global_objects_string_split_index.md`
 
-### 6.74 Across nine configs, only XO enforces the `u`/`v` flag or named groups; `prefer-regex-literals` and `no-useless-escape` are near-universal; `exec`/`test` preferences are opt-in everywhere except unicorn and XO. VERIFIED (summary of 6.41, 6.65–6.72)
+### 6.62 Across eight configs, only XO enforces the `u`/`v` flag or named groups; `prefer-regex-literals` and `no-useless-escape` are near-universal; `exec`/`test` preferences are opt-in everywhere except unicorn and XO. VERIFIED (summary of 6.41, 6.54–6.60)
 
-- **Citation:** the configs and versions in 6.41 and 6.65–6.72.
+- **Citation:** the configs and versions in 6.41 and 6.54–6.60.
 - **What it says:**
 
   | Config | `u`/`v` flag | Named groups | `no-useless-escape` | `prefer-regex-literals` | `exec`/`test` | eslint-plugin-regexp |
@@ -2093,7 +1918,6 @@ Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after thi
   | eslint-plugin-regexp `recommended` 3.3.3 | off | off | plugin's, on | on | off | itself |
   | typescript-eslint 8.73.0 | — | — | — | — | `exec` in `stylistic-type-checked` | no |
   | unicorn 80.0.0 `recommended` | — | — | — | — | both on | defers to it |
-  | SonarJS 4.2.2 `recommended` | `unicode-aware-regex` off | `unused-named-groups` on (types) | — | (S6325 in SonarQube) | `exec` on (types) | no |
   | Standard 17.1.0 / neostandard 0.14.1 | off | off | on | on | — | no |
   | XO 8.0.0 | on, `v` | plugin's, on | on (core and plugin) | on | unicorn's `exec`, plugin's `test` | yes, most rules |
   | Airbnb base 15.0.0 | off | off | on | on | — | no |
@@ -2104,19 +1928,19 @@ Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after thi
 
 - **Caveat:** popularity weights aren't applied (plugin downloads are in 8.7). Projects that adopted eslint-plugin-regexp on their own are in 8.9, 8.10 and 8.14–8.16.
 - **For the post:** Ultracite's choice to enforce the flag and named groups puts it with XO at the strict end; the post can say so plainly (Ultracite's own settings are in 10.2).
-- **Text:** `scratchpad/regex-lit/E/src/eslint-plugin-regexp-v3.3.3/lib/configs/rules/recommended.ts`, `scratchpad/regex-lit/E/check/unicorn-80.0.0-regex-rules.txt`, `scratchpad/regex-lit/E/check/sonarjs-4.2.2-recommended-regex.txt`
+- **Text:** `scratchpad/regex-lit/E/src/eslint-plugin-regexp-v3.3.3/lib/configs/rules/recommended.ts`, `scratchpad/regex-lit/E/check/unicorn-80.0.0-regex-rules.txt`
 
-### 6.75 eslint-plugin-regexp checks replacement strings without type information: `no-useless-dollar-replacements` (recommended) reports `$n` and `$<name>` that point at no group, and `prefer-named-replacement` rewrites `$n` to the group's name. VERIFIED (docs at `v3.3.3`)
+### 6.63 eslint-plugin-regexp checks replacement strings without type information: `no-useless-dollar-replacements` (recommended) reports `$n` and `$<name>` that point at no group, and `prefer-named-replacement` rewrites `$n` to the group's name. VERIFIED (docs at `v3.3.3`)
 
 - **Citation:** eslint-plugin-regexp, `docs/rules/no-useless-dollar-replacements.md` (since v0.6.0) and `docs/rules/prefer-named-replacement.md` (since v1.4.0) at `v3.3.3`, https://github.com/ota-meshi/eslint-plugin-regexp/blob/v3.3.3/docs/rules/no-useless-dollar-replacements.md
 - **What it says:**
   - `no-useless-dollar-replacements`: the rule aims "to detect and disallow useless" dollar "replacements in regular expression replacements." Its bad examples include `str.replace(/(\w+)\s(\w+)/, '$3, $1 $2')` (output `"$3, John Smith"`) and a `$<middle>` with no such group. In `recommended`; no fix.
   - `prefer-named-replacement` (not in `recommended`) "reports and fixes" a numbered reference whose group has a name.
 - **Caveat:** like the rest of the plugin, it relies on its own type tracker rather than TypeScript, so it can miss strings it can't identify; I didn't run it.
-- **For the post:** the plugin's counterpart to SonarJS's type-aware `existing-groups` (6.59); either would catch the `$2` left behind by de-capturing a group, and naming groups removes the numbering problem altogether.
+- **For the post:** a check that would catch the `$2` left behind by de-capturing a group, and naming groups removes the numbering problem altogether.
 - **Text:** `scratchpad/regex-lit/E/src/eslint-plugin-regexp-v3.3.3/docs/rules/no-useless-dollar-replacements.md`, `scratchpad/regex-lit/E/src/eslint-plugin-regexp-v3.3.3/docs/rules/prefer-named-replacement.md`
 
-### 6.76 Testing Library added a lint rule against `/g` in queries after its own library returned false negatives from a stateful regex; the rule is in every framework config and autofixes by dropping the flag. VERIFIED (DOM Testing Library PR #1116; eslint-plugin-testing-library #559, #560, #618 and rule docs at `v7.16.3`); ANECDOTAL (single project)
+### 6.64 Testing Library added a lint rule against `/g` in queries after its own library returned false negatives from a stateful regex; the rule is in every framework config and autofixes by dropping the flag. VERIFIED (DOM Testing Library PR #1116; eslint-plugin-testing-library #559, #560, #618 and rule docs at `v7.16.3`); ANECDOTAL (single project)
 
 - **Citation:** Tim Deschryver, _fix: reset regexg to prevent regexg with global flags to not match every element_, testing-library/dom-testing-library PR #1116, 22–23 Mar 2022 (resolves #1115; released in `@testing-library/dom` 8.11.4), https://github.com/testing-library/dom-testing-library/pull/1116 ; Tim Deschryver, _New rule: no-global-regex-flag-to-query_, eslint-plugin-testing-library issue #559, 26 Mar 2022, and PR #560 (released in 5.2.0, 31 Mar 2022); Mario Beltrán, issue #618 (enable in all shareable configs, closed 2 Oct 2022); rule docs `docs/rules/no-global-regexp-flag-in-query.md` at `v7.16.3`
 - **What it says:**
@@ -2127,7 +1951,7 @@ Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after thi
 - **For the post:** a real, well-known case of the bug in a library used by millions of test suites, and an example of a project answering it twice: fix the library, then lint the callers.
 - **Text:** `scratchpad/regex-lit/E/src/gh/dtl-1116.json`, `scratchpad/regex-lit/E/src/gh/tl-559.json`, `scratchpad/regex-lit/E/src/gh/tl-559-comments.json`, `scratchpad/regex-lit/E/src/gh/tl-560.json`, `scratchpad/regex-lit/E/src/gh/tl-618.json`, `scratchpad/regex-lit/E/src/testing-library-v7.16.3/no-global-regexp-flag-in-query.md`
 
-### 6.77 DeepScan's `BAD_TEST_WITH_GLOBAL_REGEXP` flags exactly the case SonarJS misses: a module-level global regex used with `test()` inside an exported function. VERIFIED (rule page); Vendor (S-Core, DeepScan)
+### 6.65 DeepScan's `BAD_TEST_WITH_GLOBAL_REGEXP` flags the hoisted case: a module-level global regex used with `test()` inside an exported function. VERIFIED (rule page); Vendor (S-Core, DeepScan)
 
 - **Citation:** DeepScan, _The test() method of a global regular expression should be used with caution_ (`BAD_TEST_WITH_GLOBAL_REGEXP`, introduced in DeepScan 1.34.0), https://deepscan.io/docs/rules/bad-test-with-global-regexp (read 29 Nov 2026)
 - **What it says:**
@@ -2135,10 +1959,10 @@ Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after thi
   - The noncompliant example is `let invalidCharRE = /[^a-zA-Z0-9_]/g;` used in `isValid(str)` with `!invalidCharRE.test(str)`, flagged "because the search may begin in the middle of 'str'."
   - The fix it recommends: "you should manually reset lastIndex to 0 before calling test()." It notes `replace()` "internally resets the 'lastIndex' property."
 - **Caveat:** a commercial analyzer's documentation; I didn't run it or see how it decides. Its fix (reset `lastIndex`) keeps the shared state, which is still unsafe if the function can be re-entered, e.g. from a callback during matching (rare).
-- **For the post:** shows the hoisting case is detectable by a rule that reasons about a function being called more than once, which is what `stateful-regex`'s same-file, distinct-argument heuristic can't do (6.56).
+- **For the post:** shows the hoisting case is detectable by a rule that reasons about a function being called more than once.
 - **Text:** `scratchpad/regex-lit/E/text/deepscan-bad-test-with-global-regexp.txt`, `scratchpad/regex-lit/E/src/deepscan-bad-test-with-global-regexp.html`
 
-### 6.78 Biome's `useTopLevelRegex`, the rule that tells you to hoist regex literals, deliberately skips regexes with `g` or `y` because hoisting them shares `lastIndex`, and react-doctor's `js-hoist-regexp` also left global regexes alone in my check. VERIFIED (rule source at `@biomejs/biome@2.6.9`, MDN `lastIndex` at `e21e38d7`); My check (Node v24.14.1; ESLint 10.15.0 with eslint-plugin-react-doctor 0.9.23)
+### 6.66 Biome's `useTopLevelRegex`, the rule that tells you to hoist regex literals, deliberately skips regexes with `g` or `y` because hoisting them shares `lastIndex`, and react-doctor's `js-hoist-regexp` also left global regexes alone in my check. VERIFIED (rule source at `@biomejs/biome@2.6.9`, MDN `lastIndex` at `e21e38d7`); My check (Node v24.14.1; ESLint 10.15.0 with eslint-plugin-react-doctor 0.9.23)
 
 - **Citation:** Biome, `crates/biome_js_analyze/src/lint/performance/use_top_level_regex.rs` at tag `@biomejs/biome@2.6.9` (`cfef4254`), https://github.com/biomejs/biome/blob/%40biomejs/biome%402.6.9/crates/biome_js_analyze/src/lint/performance/use_top_level_regex.rs ; MDN, `RegExp: lastIndex`, "Avoiding side effects", mdn/content `e21e38d7`
 - **What it says:**
@@ -2157,7 +1981,7 @@ Hayden gave the reason for the two focus rules on 29 Nov 2026, relayed after thi
 
 7.1–7.4 are prefer-test fixes and `lastIndex`. 7.5–7.8 are typescript-eslint's `prefer-regexp-exec` and `g`. 7.9–7.13 are escape and spaces fixes. 7.14–7.16 are unicorn's `better-regex`. 7.17–7.19 are Biome. 7.20–7.29 are stateful `g` regexes in real code, 7.30–7.31 de-captured groups, 7.32–7.37 regexes built from strings, and 7.38–7.39 `RegExp.escape`.
 
-Sources for this part were read on 29 Nov 2026 with read-only `gh api` (issues, PRs, comments, commits, the GitHub advisory database) and unauthenticated `curl` for raw files at pinned commits and for the npm downloads API. Pinned: tc39/proposal-regex-escaping `f578e937` (and README copies at `f0d717bb`, `9f9769aa`, `b2d67df8`), tc39/notes `749ff741`, tc39/proposals `c688b97e`, sindresorhus/escape-string-regexp `a7f7daba`, lodash `4.17.21`, shadcn-ui/ui `0e5b2e62` and `bf5a79c4`, withastro/astro `d5af08b8` and tag `astro@4.0.0`, desktop/desktop `365d0895`, angular/angular `0dafb368`, Biome `@biomejs/biome@2.6.9` (`cfef4254`), storybookjs/storybook `v6.5.12`, `v7.0.0` and `next` at `dedd569d`. Local runs used Node v24.14.1, ESLint 10.15.0 with eslint-plugin-sonarjs 4.2.2, and Oxlint 1.95.0 with oxlint-plugin-react-doctor 0.9.23, all already installed in the worktree. The Wayback Machine was offline. GitHub's search API rate limit was hit once and waited out. Testing Library's global-flag fix and its lint rule are in 6.76 and are not repeated here.
+Sources for this part were read on 29 Nov 2026 with read-only `gh api` (issues, PRs, comments, commits, the GitHub advisory database) and unauthenticated `curl` for raw files at pinned commits and for the npm downloads API. Pinned: tc39/proposal-regex-escaping `f578e937` (and README copies at `f0d717bb`, `9f9769aa`, `b2d67df8`), tc39/notes `749ff741`, tc39/proposals `c688b97e`, sindresorhus/escape-string-regexp `a7f7daba`, lodash `4.17.21`, shadcn-ui/ui `0e5b2e62` and `bf5a79c4`, withastro/astro `d5af08b8` and tag `astro@4.0.0`, desktop/desktop `365d0895`, angular/angular `0dafb368`, Biome `@biomejs/biome@2.6.9` (`cfef4254`), storybookjs/storybook `v6.5.12`, `v7.0.0` and `next` at `dedd569d`. Local runs used Node v24.14.1, ESLint 10.15.0 with eslint-plugin-sonarjs 4.2.2, and Oxlint 1.95.0 with oxlint-plugin-react-doctor 0.9.23, all already installed in the worktree. The Wayback Machine was offline. GitHub's search API rate limit was hit once and waited out. Testing Library's global-flag fix and its lint rule are in 6.64 and are not repeated here.
 
 A pattern worth knowing before reading the entries: most of the stateful-regex reports below were filed in 2026, and several were triaged, fixed or written by bots (Astro's `astro-factory[bot]`, Mastra's `mastra-platform[bot]`, MapLibre's PR written with Claude). That says more people and tools are now looking for this bug class; it is not evidence that the bug got more common.
 
@@ -2381,7 +2205,7 @@ A pattern worth knowing before reading the entries: most of the stateful-regex r
   - Teddy Katz (not-an-aardvark) for the team: "this rule is too broad to be a good fit for core." "A given regex could be intentionally mutable", as in a `while (regex.exec())` loop, or never observably mutated, as when only passed to `replace`.
   - Closed because "it looks like this issue didn't get enough support from the team".
 - **Caveat:** a feature request, not a bug report; no code or incident is linked. The proposed rule keyed on scope (module level), not on how the regex is used, which is why the maintainer expected false positives.
-- **For the post:** the design question in one thread: the hazard is real and hits people who know about `lastIndex`, but keying on module scope plus `g` over-reports, because `replace`, `match` and `matchAll` don't depend on `lastIndex`. Every later rule (SonarJS's `stateful-regex` in section 6, Biome's and react-doctor's hoisting exemptions in 7.27) is an attempt to draw that line more precisely.
+- **For the post:** the design question in one thread: the hazard is real and hits people who know about `lastIndex`, but keying on module scope plus `g` over-reports, because `replace`, `match` and `matchAll` don't depend on `lastIndex`. Every later rule (DeepScan's in 6.65, Biome's and react-doctor's hoisting exemptions in 7.27) is an attempt to draw that line more precisely.
 - **Text:** `scratchpad/regex-lit/E/src/s7/eslint_eslint-8088.json`, `scratchpad/regex-lit/E/src/s7/eslint_eslint-8088-comments.json`
 
 ### 7.21 Node.js's REPL looped forever on `.load` because a module-scope `g` regex was reused by a reentrant call; the fix kept the shared regex for speed and saved and restored `lastIndex`. ANECDOTAL (issue, PR, comments, landed commit)
@@ -2445,7 +2269,7 @@ A pattern worth knowing before reading the entries: most of the stateful-regex r
 
 ### 7.26 Libraries that call `test()` on a regex the caller passed in inherit the caller's `g` flag; Jest, webpack and Cypress fixed it, bolt-js and KafkaJS haven't, Valibot documented it. ANECDOTAL (issues and PRs)
 
-- **Citation:** jestjs/jest #9283 (mockdeep, 8 Dec 2019) and fix #9289 (wsmd, merged 19 Jan 2020); jestjs/jest #16515 (femii1234, 23 Oct 2026, open); webpack/webpack #23268 (alexander-akait, merged 12 Nov 2026); cypress-io/cypress #34973 (2 Oct 2026, released in 16.4.0); slackapi/bolt-js #1058 (kefniark, 11 Aug 2021, open); tulios/kafkajs #1619 (13 Sep 2023, open); open-circle/valibot #158 (14 Sep 2023, docs note added in 2025). Testing Library's case is 6.76.
+- **Citation:** jestjs/jest #9283 (mockdeep, 8 Dec 2019) and fix #9289 (wsmd, merged 19 Jan 2020); jestjs/jest #16515 (femii1234, 23 Oct 2026, open); webpack/webpack #23268 (alexander-akait, merged 12 Nov 2026); cypress-io/cypress #34973 (2 Oct 2026, released in 16.4.0); slackapi/bolt-js #1058 (kefniark, 11 Aug 2021, open); tulios/kafkajs #1619 (13 Sep 2023, open); open-circle/valibot #158 (14 Sep 2023, docs note added in 2025). Testing Library's case is 6.64.
 - **What it says:**
   - Jest: "This test passes on Jest 23." "Previously, Jest used `new RegExp(expected).test(received)`, but switched to `expected.test(received)`." Removing a defensive copy was the regression; the fix put the copy back (`new RegExp(expected).test(received)`), for `toMatch` only. The 2026 PR says `toThrow` and `expect.stringMatching` still search "on the pattern itself."
   - webpack's `IgnorePlugin`: "every other request is bundled." "The fix uses `String#search`, which ignores `lastIndex`,".
@@ -2479,17 +2303,16 @@ A pattern worth knowing before reading the entries: most of the stateful-regex r
 - **For the post:** the cost side of the hoisting rule is mostly perceived: locality and the fear of state. Worth one sentence that the rule exempts stateful flags, so the trade-off is locality and startup time against per-call allocation.
 - **Text:** `scratchpad/regex-lit/E/src/s7/glideapps_quicktype-2926.json`, `scratchpad/regex-lit/E/src/s7/suin_biome.json-5.json`, `scratchpad/regex-lit/E/src/s7/suin-biome-commit-3ca0cae1.json`, `scratchpad/regex-lit/E/src/s7/maplibre_martin-4140.json`
 
-### 7.29 SonarJS's `stateful-regex` catches none of the real bug shapes in 7.23–7.25, and react-doctor's escaping rule catches a dynamic pattern only when the variable is named like a search term. My check (local run)
+### 7.29 react-doctor's escaping rule catches a dynamic pattern only when the variable is named like a search term. My check (local run)
 
-- **Citation:** ESLint 10.15.0 with eslint-plugin-sonarjs 4.2.2 on `cases/sonar/s7/real-bugs.js` (config `cases/sonar/eslint.config.mjs`); Oxlint 1.95.0 with oxlint-plugin-react-doctor 0.9.23 on `cases/s7-oxlint/` (`.oxlintrc.json`, `dynamic.js`, `probe.js`, `probe2.js`, `other.js`); Node v24.14.1 on `scripts/s7/escape-check.mjs`. Outputs in `check/s7/`.
+- **Citation:** Oxlint 1.95.0 with oxlint-plugin-react-doctor 0.9.23 on `cases/s7-oxlint/` (`.oxlintrc.json`, `dynamic.js`, `probe.js`, `probe2.js`, `other.js`); Node v24.14.1 on `scripts/s7/escape-check.mjs`. Outputs in `check/s7/`.
 - **What it says:**
-  - `real-bugs.js` copies the shapes of GitHub Desktop (one `g` regex for `replace` and `test`), shadcn (module-level `/g`, `test` once per call), Astro (`filter(re.test)`) and Vite (`test` in a loop). `sonarjs/stateful-regex` reports none of them; the only report is `duplicates-in-character-class` on Desktop's regex (it has `""` twice). SonarJS's rule only fires when one `g` variable is called on two different argument texts in one file (section 6), and every real bug here has a single call site.
   - `react-doctor/no-unescaped-dynamic-string-in-regexp` reported `new RegExp(term)`, `new RegExp(query)`, `new RegExp(search)` and a `path` concatenation, but not the same call with a parameter named `name`, `key`, `word`, `value`, `input`, `prefix`, `filename`, `pattern` or `x`, and none of the Storybook, Axios or Rocket.Chat shapes (7.32, 7.34, 7.35). The bundle has a name pattern `/search|query|highlight|filter|term(?!in)|keyword/i`, and test files are skipped.
   - `react-doctor/js-hoist-regexp` reported `new RegExp("abc")` in a loop and nothing for a loop that builds a regex from an escaped variable, with or without `g`.
   - Node: `g.test('x')` twice gives `true`, `false`; `'x'.search(g)` gives a match both times; a copy from `.source` has empty flags and tests `true` every time.
-- **Caveat:** small hand-written files, not a corpus; the name heuristic is read from a minified bundle and inferred from these probes. Ultracite runs `stateful-regex` in ESLint core and the Oxlint JS-plugins preset, and react-doctor's two rules in the JS-plugins preset and the ESLint `react` preset.
-- **For the post:** don't claim a linter catches the stateful bug. The rules that exist see a pattern (two inputs at two call sites) that the real bugs rarely have. What would catch them is a rule that flags `test`/`exec` on a `g`/`y` regex whose binding lives outside the function, which none of the installed linters has.
-- **Text:** `scratchpad/regex-lit/E/check/s7/sonar-real-bugs-eslint.txt`, `scratchpad/regex-lit/E/check/s7/oxlint-react-doctor-probe.txt`, `scratchpad/regex-lit/E/check/s7/oxlint-react-doctor-probe2.txt`, `scratchpad/regex-lit/E/check/s7/node-escape-check.txt`, `scratchpad/regex-lit/E/src/s7/react-doctor-0.9.23-regexp-rules-excerpt.js`
+- **Caveat:** small hand-written files, not a corpus; the name heuristic is read from a minified bundle and inferred from these probes. Ultracite runs react-doctor's two rules in the JS-plugins preset and the ESLint `react` preset.
+- **For the post:** don't claim a linter catches the stateful bug. Every real bug in 7.23–7.25 has a single call site in a function that's called again. What would catch them is a rule that flags `test`/`exec` on a `g`/`y` regex whose binding lives outside the function, which Oxlint, Biome, ESLint core and unicorn don't have.
+- **Text:** `scratchpad/regex-lit/E/check/s7/oxlint-react-doctor-probe.txt`, `scratchpad/regex-lit/E/check/s7/oxlint-react-doctor-probe2.txt`, `scratchpad/regex-lit/E/check/s7/node-escape-check.txt`, `scratchpad/regex-lit/E/src/s7/react-doctor-0.9.23-regexp-rules-excerpt.js`
 
 ### 7.30 Mastra's RAG chunker corrupted documents when a user's separator regex had a capture group, because `split` returns captures, and wrapping the separator in a group renumbered its backreferences. ANECDOTAL (issue, bot triage, merged PR)
 
@@ -2607,7 +2430,7 @@ A pattern worth knowing before reading the entries: most of the stateful-regex r
   - My run: `new RegExp('(a)\\1' + esc('1'))` matches `aa1` with `RegExp.escape` and not with lodash's escaper (the `1` merges into `\11`); inside a character class, lodash's escaped `a-z` still matches `m` (a range), `RegExp.escape`'s doesn't.
   - Downloads, last month: escape-string-regexp 2,080,290,076; lodash.escaperegexp 166,656,962; lodash 858,971,566 (the whole library); regexp.escape (the es-shims polyfill) 5,781,553; escape-regexp 464,685. Last week: escape-string-regexp 472,416,940.
 - **Caveat:** download counts are dominated by transitive dependencies and CI installs, not direct choices; they show reach, not preference. lodash's count is for the whole library, so it doesn't measure `escapeRegExp` use.
-- **For the post:** the practical advice: use `RegExp.escape` where the runtime has it (or escape-string-regexp, which is already safe under `u`), not a hand-written `\\$&` replacer; the hand-written ones break on `-` in classes, under `u`, and after a backreference. Unicorn's rule that recommends it is 6.66.
+- **For the post:** the practical advice: use `RegExp.escape` where the runtime has it (or escape-string-regexp, which is already safe under `u`), not a hand-written `\\$&` replacer; the hand-written ones break on `-` in classes, under `u`, and after a backreference. Unicorn's rule that recommends it is 6.55.
 - **Text:** `scratchpad/regex-lit/E/src/s7/escape/spec.emu-f578e937`, `scratchpad/regex-lit/E/src/s7/escape/EscapedChars.md-f578e937`, `scratchpad/regex-lit/E/src/s7/escape/escape-string-regexp-index-a7f7daba.js`, `scratchpad/regex-lit/E/src/s7/escape/escape-string-regexp-readme-a7f7daba.md`, `scratchpad/regex-lit/E/src/s7/escape/lodash-4.17.21-lodash.js`, `scratchpad/regex-lit/E/src/s7/escape/npm-downloads-last-month-escape-string-regexp.json`, `scratchpad/regex-lit/E/check/node-semantics.txt`, `scratchpad/regex-lit/E/check/s7/node-escape-check.txt`
 
 ---
@@ -2934,7 +2757,7 @@ Read 29 Nov 2026. Pinned sources: Devographics/surveys `9ca29f12` (question defi
   - RegexScalpel (rule-based) "is limited by a repair rate 43.60%,"; their hybrid "LRR with Phi4 demonstrates the best repair rate 59.00%,".
   - Trade-off: "vulnerability repair often requires an input regex to be much longer."
 - **Caveat:** ReDoSHunter with a one-minute timeout decides "repaired"; preprint.
-- **For the post:** even with help, models repair well under two thirds of ReDoS cases, and the repairs cost readability. Context for asking agents to fix `slow-regex` reports.
+- **For the post:** even with help, models repair well under two thirds of ReDoS cases, and the repairs cost readability. Context for asking agents to fix ReDoS reports.
 - **Text:** `scratchpad/regex-lit/C/text/arxiv-2510.09037-repairing-regex-vuln.txt`
 
 ### 9.9 Rabbi et al.'s 36.2% CWE-1333 share among agent security PRs is concentrated in a few rejected Copilot PRs, and Semgrep's CWE-1333 label also covers `new RegExp(arg)`. VERIFIED (arXiv full text; Semgrep rules at `a5ad1714`); cross-reference `security-rules.md` 3.18–3.19
@@ -2975,7 +2798,7 @@ Read 29 Nov 2026. Pinned sources: Devographics/surveys `9ca29f12` (question defi
 
 ### 9.12 The email regex in Vercel's "Correct" hoisting example backtracks quadratically in V8. My check (local run); Vendor (Vercel)
 
-- **Citation:** vercel-labs/agent-skills `skills/react-best-practices/rules/js-hoist-regexp.md` at `5a37a632`; github/awesome-copilot `instructions/self-explanatory-code-commenting.instructions.md` at `93fc8b9e`. Run on 29 Nov 2026 with Node v24.14.1 and scslre 0.3.0 (the library behind eslint-plugin-regexp's `no-super-linear-backtracking`, 3.10 and 3.13); script `scratchpad/regex-lit/C/scripts/vendor-regex-check.cjs`, output `scratchpad/regex-lit/C/check/vendor-regex-check.node.txt`.
+- **Citation:** vercel-labs/agent-skills `skills/react-best-practices/rules/js-hoist-regexp.md` at `5a37a632`; github/awesome-copilot `instructions/self-explanatory-code-commenting.instructions.md` at `93fc8b9e`. Run on 29 Nov 2026 with Node v24.14.1 and scslre 0.3.0 (the library behind eslint-plugin-regexp's `no-super-linear-backtracking`, 3.10 and 3.12); script `scratchpad/regex-lit/C/scripts/vendor-regex-check.cjs`, output `scratchpad/regex-lit/C/check/vendor-regex-check.node.txt`.
 - **What it found:**
   - `/^[^\s@]+@[^\s@]+\.[^\s@]+$/` (Vercel's `EMAIL_REGEX`): scslre reports a polynomial "Trade" on `\.` (not exponential) and suggests `/^[^\s@]+@[^\s@][^\s.@]*\.[^\s@]+$/`. On `"a@" + "a.".repeat(n/2) + "@"`, V8 took 3.5, 13.6, 54.4 and 219.8 ms for n = 2,000, 4,000, 8,000 and 16,000: four times the time for twice the input.
   - `/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/` (awesome-copilot): no scslre report, and the same attack string ran in about 0.1 ms.
@@ -3057,7 +2880,7 @@ Read 29 Nov 2026. Pinned sources: Devographics/surveys `9ca29f12` (question defi
 
 - **Case:** `hoisted.ts`: `const WORD = /x/gu;` at module scope, and a function that returns `true` when `s.match(WORD)` is truthy.
 - **What happens:** plain `oxlint --fix` (what `ultracite fix` runs) rewrites `s.match(WORD)` to `WORD.test(s)`. Called four times on `"x"`, the original returns `true,true,true,true`; the fixed file returns `true,false,true,false`, because `test` on a global regex starts from `lastIndex`. ESLint's `unicorn/prefer-regexp-test` reports the same line but offers the edit only as a suggestion ("Switch to `RegExp#test(…)`."), which `--fix` doesn't apply. Biome's `useRegexpTest` didn't report this file.
-- **Caveat:** one hand-written case. On a regex literal written in place (`s.match(/x/g)`), the same Oxlint fix is harmless, because each evaluation of a literal creates a new object (1.19, 3.16). The trap needs a `g` or `y` regex held in a variable, which is what hoisting produces (10.5).
+- **Caveat:** one hand-written case. On a regex literal written in place (`s.match(/x/g)`), the same Oxlint fix is harmless, because each evaluation of a literal creates a new object (1.19, 3.15). The trap needs a `g` or `y` regex held in a variable, which is what hoisting produces (10.5).
 - **For the post:** the clearest case where a fix Oxlint labels safe changes behaviour, and it sits exactly where the hoisting advice leads. Helper research found no Oxc report of it, and unicorn fixed the same bug in its own rule in 2021 and 2022 (7.1–7.4).
 - **Text:** `scratchpad/regex-lit/main/check/hoisted-oxlint-check.json`, `scratchpad/regex-lit/main/check/hoisted-oxlint-fix.diff`, `scratchpad/regex-lit/main/check/hoisted-eslint-check.json`, `scratchpad/regex-lit/main/check/hoisted-behaviour.txt`
 
@@ -3065,7 +2888,7 @@ Read 29 Nov 2026. Pinned sources: Devographics/surveys `9ca29f12` (question defi
 
 - **What the rules ask:** Biome's `useTopLevelRegex` docs: "this rule ignores regular expressions with the `g` and/or `y` flags," because they keep state; they also say "Placing regex literals at the top level can hurt startup times." In a `for` loop Biome reported `/a/u.test(item)` and not `/b/gu.test(item)`. React Doctor's `js-hoist-regexp` reported only `new RegExp("c", "u")` in the loop ("`new RegExp()` rebuilds the pattern on every loop pass."), not either literal. Oxlint core and ESLint core have no hoisting rule.
 - **What the guidance asks:** Ultracite's agent rules say "Use top-level regex literals instead of creating them in loops" (10.6), with no exception for `g` or `y`.
-- **Following it with a `g` regex:** `items.filter((item) => /a/gu.test(item)).length` counts 4 of `["a", "a", "a", "ba"]`; the hoisted `const LETTER_A = /a/gu;` version counts 3. No rule in Oxlint core, Oxlint `js-plugins`, ESLint core or Biome core reported either file, `sonarjs/stateful-regex` included.
+- **Following it with a `g` regex:** `items.filter((item) => /a/gu.test(item)).length` counts 4 of `["a", "a", "a", "ba"]`; the hoisted `const LETTER_A = /a/gu;` version counts 3. No rule in Oxlint core or Biome core, and none of ESLint core's own or unicorn's, reported either file.
 - **Caveat:** hand-written cases; whether agents actually hoist `g` regexes when told this is a question for the experiment, not this file.
 - **For the post:** the rules carved out the stateful case; the one-line guidance didn't. One more clause in the guidance, saying to leave a `g` or `y` regex where it is or to reset `lastIndex`, would close the gap.
 - **Text:** `scratchpad/regex-lit/main/check/biome-2.6.9-explain-useTopLevelRegex.txt`, `scratchpad/regex-lit/main/check/loop-for-oxlint-js.txt`, `scratchpad/regex-lit/main/check/loop-for-biome.txt`, `scratchpad/regex-lit/main/check/loop-for-eslint.txt`, `scratchpad/regex-lit/main/check/loop-hoist-lint.txt`, `scratchpad/regex-lit/main/check/oxlint-jsplugins-cases.txt`, `scratchpad/regex-lit/main/check/loop-hoist-behaviour.txt`, `scratchpad/regex-lit/main/src/ultracite/rules.ts`
@@ -3097,9 +2920,9 @@ Read 29 Nov 2026. Pinned sources: Devographics/surveys `9ca29f12` (question defi
 - **For the post:** a small, honest data point: in Ultracite's own repo, regex autofixes were judged unsafe enough for code whose output must not move.
 - **Text:** `scratchpad/regex-lit/main/src/ultracite/root-oxlint.config.ts`, `scratchpad/regex-lit/main/src/ultracite/2419264b-message.txt`
 
-### 10.9 Earlier research posts already met regexes: two ReDoS advisories, a missing Oxlint rule, and an agent that broke a regex literal. Cross-reference (`security-rules.md`; the security-rules corpus and experiment reports)
+### 10.9 Earlier research posts already met regexes: two ReDoS advisories, and an agent that broke a regex literal. Cross-reference (`security-rules.md`; the security-rules corpus and experiment reports)
 
-- **Corpus:** of 226 judgeable advisories in the eight corpus projects, the rules flagged 2, both ReDoS: Zod's email regex (`sonarjs/slow-regex`, which only ESLint ran then) and Hono's `split(/\s*,\s*/)` (`sonarjs/super-linear-regex`). The gap led to `7984c6e9` (10.1); Zod's pattern is exponential and Hono's a quadratic Move report, which is why each rule caught one (3.15). With js-plugins, `super-linear-regex` was the largest single share of security hits (107 of 293).
+- **Corpus:** two of the corpus projects' advisories are ReDoS: Zod's email regex, which is exponential, and Hono's `split(/\s*,\s*/)`, which is quadratic (3.14). The security-rules research also found four SonarJS rules missing from the `js-plugins` preset, which led to `7984c6e9` (10.1).
 - **Agents:** in the security experiment, one Claude run left a regex holding raw U+2028/U+2029 characters, which end a regex literal, so the file didn't parse; Claude Code had refused its attempt to run Node.
 - **Agent PRs:** Rabbi et al. (EASE 2026) ran Semgrep on 675 security-related agent PRs; 104 introduced findings, 853 in all, and CWE-1333 (inefficient regex) was the top category at 36.2% (`security-rules.md` 3.19); 9.9 adds two qualifiers: most of those findings come from 15 rejected Copilot PRs, and the label also covers `new RegExp(arg)`.
 - **Text:** `scratchpad/regex-lit/main/src/ultracite/security-rules-report-lines.txt`, `scratchpad/regex-lit/main/src/ultracite/security-agent-report-lines.txt`
@@ -3129,7 +2952,7 @@ Read 29 Nov 2026. Pinned sources: Devographics/surveys `9ca29f12` (question defi
   - **Every later config turned them on the same way:** typescript-eslint's rules in a loop (2023), `@eslint/js`'s `configs.all` (2024 and since V7), Biome's `"all": true` (2024), and Oxlint's categories (V7) and then every rule listed (`a63d9c57`, 2026) (10.1). Ultracite turned the Oxlint ports on in the releases that added them: the changesets say "require the `u` (or `v`) flag on regex literals for correct Unicode handling." and "Enable newly available Oxlint and Stylelint rules in the shared configs." (`aba89bb7`, `30971a87`).
   - **The Biome 8.1.0 change is the policy applied to a promotion.** `useUnicodeRegex` and `useNamedCaptureGroup` existed from Biome 2.4.5 as nursery rules, which the presets leave off; they came on in 8.1.0, the release in which Biome 2.6 moved them out of nursery, under the stated rule that "The presets turn on the ones that match rules the Oxlint presets enable," and leave others off with a reason (`noExcessiveSelectorClasses` "stays off because it has no default limit") (`daf7b0ff`, 10.1).
   - **Neither rule has ever had a comment in any preset,** so under the policy there was nothing to turn them off for (10.2).
-- **What the account doesn't cover:** the policy decides whether a rule is on, not what its fix does. Biome's `useUnicodeRegex` came on with its default safe fix, which rewrites patterns and, before 2.6.7, could leave a file that no longer loads (10.1, 10.3, 7.17); Oxlint's and ESLint's versions only report or suggest (6.2, 6.20). Upstream, the same rules are mostly off: ESLint kept `require-unicode-regexp` out of `recommended` (8.8), XO had it off for years because it "causes too much churn" (6.69), Airbnb turns both off, and only XO enforces both among nine configs (6.74). The policy is the reason Ultracite sits at that strict end.
+- **What the account doesn't cover:** the policy decides whether a rule is on, not what its fix does. Biome's `useUnicodeRegex` came on with its default safe fix, which rewrites patterns and, before 2.6.7, could leave a file that no longer loads (10.1, 10.3, 7.17); Oxlint's and ESLint's versions only report or suggest (6.2, 6.20). Upstream, the same rules are mostly off: ESLint kept `require-unicode-regexp` out of `recommended` (8.8), XO had it off for years because it "causes too much churn" (6.57), Airbnb turns both off, and only XO enforces both among nine configs (6.62). The policy is the reason Ultracite sits at that strict end.
 - **For the post:** state it as Ultracite's reason, in Hayden's words: the rules are on because Ultracite turns on every rule it has no reason to turn off, not because of a decision about regexes. The post's evidence (1.4–1.11, 4.5) is then about what that policy costs and buys for these two rules.
 - **Text:** `scratchpad/regex-lit/main/src/ultracite/hayden-account-2026-11-29.txt`, `scratchpad/regex-lit/main/src/ultracite/AGENTS.md`, `scratchpad/regex-lit/main/src/ultracite/100bf3e7-AGENTS.md`, `scratchpad/regex-lit/main/src/ultracite/e403fb15-src-eslint.js`, `scratchpad/regex-lit/main/check/e403fb15-rule-counts.txt`, `scratchpad/regex-lit/main/src/ultracite/aba89bb7.diff`, `scratchpad/regex-lit/main/src/ultracite/30971a87.diff`, `scratchpad/regex-lit/main/src/ultracite/daf7b0ff.diff`, `scratchpad/regex-lit/main/src/ultracite/CHANGELOG.md`, `scratchpad/regex-lit/main/src/ultracite/commit-messages.txt`, `scratchpad/regex-lit/E/src/configs/xo-commit-892d39255e.json`
 
@@ -3154,30 +2977,24 @@ Checked in the worktree (`research/regex`, at `86f79644`) on 29 Nov 2026. Per AG
 
 **What agents are told**
 
-- **The one regex line in `src/data/rules.ts` and the skill's `code-standards.md` lacks the `g`/`y` exception.** "Use top-level regex literals instead of creating them in loops" is broader than both hoisting rules: Biome's `useTopLevelRegex` and React Doctor's `js-hoist-regexp` skip `g` and `y` regexes (3.23, 6.78), and following the line with `/a/gu` in a loop changes a count from 4 to 3 with no lint report (10.5). Adding an exception for regexes with the `g` or `y` flag to both files would match the rules. It also points at the cheap case: hoisting a literal saves about 0.3 ns a call in Node, a constructor in a loop 30–100 ns (3.18).
+- **The one regex line in `src/data/rules.ts` and the skill's `code-standards.md` lacks the `g`/`y` exception.** "Use top-level regex literals instead of creating them in loops" is broader than both hoisting rules: Biome's `useTopLevelRegex` and React Doctor's `js-hoist-regexp` skip `g` and `y` regexes (3.22, 6.66), and following the line with `/a/gu` in a loop changes a count from 4 to 3 with no lint report (10.5). Adding an exception for regexes with the `g` or `y` flag to both files would match the rules. It also points at the cheap case: hoisting a literal saves about 0.3 ns a call in Node, a constructor in a loop 30–100 ns (3.17).
 - **Nothing tells agents how to fix the two rules that report most** (10.6). If the guidance grows, what the sources support: name the groups something reads, make a group non-capturing only when nothing reads it and check `split` first (1.13, 10.11); don't add `u` to an `i` pattern without checking K and ſ (1.11); remove the useless escapes before adding `u` (1.5); leave dynamic `new RegExp(s)` alone (8.18).
 
-**Gaps and duplicates in the presets**
+**Gaps in the presets**
 
-- **No preset flags a module-level `g` regex used with `test` or `exec` inside a function.** `sonarjs/stateful-regex` (ESLint core, Oxlint `js-plugins`) missed every real shape reproduced (6.56, 7.29, 6.38, 10.5); Biome has no such rule; DeepScan's commercial rule shows it can be done (6.77).
-- **ESLint core reports some regex problems twice:** core's `no-control-regex`, `no-regex-spaces`, `no-misleading-character-class`, `no-empty-character-class` and `no-invalid-regexp` and SonarJS's same-named rules, and `require-unicode-regexp` with `sonarjs/unicode-aware-regex` on `\p` patterns (6.63). The same pairs are on in Oxlint core plus `js-plugins` (not run for this). The core rules are the broader ones; turning the SonarJS duplicates off with a comment would halve those reports.
-- **`sonarjs/concise-regex` tells users and agents to replace `[\w\W]` and `[\d\D]` with `.`,** which stops matching line breaks without `s` (6.60). On in both presets.
-- **`sonarjs/comment-regex` does nothing** in either preset (no `regularExpression` option is set), and it is itself stateful if configured with `g` (6.57).
-- **The dangling-`$2` check runs only with types:** `sonarjs/existing-groups` and `unused-named-groups` are in the ESLint type-aware preset only, absent from Oxlint `js-plugins` (6.55, 6.59). That is the check that would catch a careless de-capture.
-- **Biome has no ReDoS rule at all, and Oxlint has one only through `js-plugins`** (`slow-regex` and `super-linear-regex`, the first since `7984c6e9`). ESLint core has both (3.11, 3.15, 10.2).
-- **Biome core turns on `useTopLevelRegex`, which Biome itself doesn't recommend,** and which flags every literal in any function, the cheap case (3.19). Its docs example `/[a-Z]*/` is an invalid regex, in case any page copies it (3.19).
+- **No preset flags a module-level `g` regex used with `test` or `exec` inside a function.** Oxlint core, Biome, ESLint core and unicorn have no such rule (7.29, 6.38, 10.5); DeepScan's commercial rule shows it can be done (6.65).
+- **Biome, Oxlint's native rules, ESLint core and unicorn have no ReDoS rule** (3.12, 8.17).
+- **Biome core turns on `useTopLevelRegex`, which Biome itself doesn't recommend,** and which flags every literal in any function, the cheap case (3.18). Its docs example `/[a-Z]*/` is an invalid regex, in case any page copies it (3.18).
 - **unicorn's `prefer-regexp-exec` (new in 80) and `prefer-regexp-escape` are on in ESLint core and have no Oxlint port** (6.17, 6.19).
-- **SonarJS marks `slow-regex` and `regex-complexity` `requiresTypeChecking` but not their twin `super-linear-regex`**; `worksWithoutTypes` covers the first two. If SonarJS ever flips the third, the ESLint smoke test should catch it (3.11).
 
 **History worth knowing**
 
 - **`better-regex` ran with its autofix in ESLint core twice:** May–July 2024 (unicorn 53, where it was recommended) and Dec 2025–July 2026 (unicorn 62–64, through the every-rule loop), until unicorn removed it in 65.0.0. Its rewrites had meaning-changing bugs, such as `(?:.|\n)` to `[.\n]` and `[~^]` to `[^~]` (6.18, 7.14–7.16, 10.1). No Ultracite user reported one (10.10).
 - **`research/` is excluded from Oxlint partly because regex autofixes changed the scripts' output** (10.8).
-- **The corpus results' line that `slow-regex` isn't in Oxlint `js-plugins` is out of date** since `7984c6e9` (13 Oct 2026) (3.15).
 
 **Where Ultracite sits**
 
-- Enforcing both the flag and named groups puts Ultracite with XO at the strict end of the nine configs surveyed (6.74); `prefer-regex-literals` and `no-useless-escape` are near-universal. Keeping `require-unicode-regexp` at its default (either `u` or `v` passes) is consistent with the data: requiring `v`, or a fix that swaps `u` for `v`, would break the 7–9% of page loads' worth of `u` patterns that are invalid under `v` (8.5, 6.3).
+- Enforcing both the flag and named groups puts Ultracite with XO at the strict end of the eight configs surveyed (6.62); `prefer-regex-literals` and `no-useless-escape` are near-universal. Keeping `require-unicode-regexp` at its default (either `u` or `v` passes) is consistent with the data: requiring `v`, or a fix that swaps `u` for `v`, would break the 7–9% of page loads' worth of `u` patterns that are invalid under `v` (8.5, 6.3).
 
 ---
 
@@ -3200,17 +3017,15 @@ Leads in the brief that didn't hold, and earlier claims (in this repo or upstrea
 **Engines, ReDoS and performance (1.20–1.29, section 3)**
 
 - **SpiderMonkey's switch to Irregexp was 2014, not 2020** (from YARR to a fork). In 2020 (Firefox 78) it moved to unmodified upstream Irregexp through a shim (1.25).
-- **scslre isn't by eslint-plugin-regexp's author.** It's by Michael Schmidt (RunDevelopment), a major contributor to eslint-plugin-regexp, which is Yosuke Ota's (3.10, 3.13).
-- **`slow-regex` changed meaning in June 2026.** Before eslint-plugin-sonarjs 4.1.0 it reported every super-linear case; now only exponential ones, with a new `super-linear-regex` (S8786) for the rest (3.11).
-- **`requiresTypeChecking` is inconsistent across SonarJS's twin rules:** `true` for S5852 and S5843, `false` for S8786, with identical inputs; types only add string-method calls (3.11, 3.12).
+- **scslre isn't by eslint-plugin-regexp's author.** It's by Michael Schmidt (RunDevelopment), a major contributor to eslint-plugin-regexp, which is Yosuke Ota's (3.10, 3.12).
+- **SonarJS's S5852 changed meaning in June 2026:** it now reports only exponential cases, with a new rule (S8786) for the rest (3.11).
 - **Davis et al. 2018 doesn't report detector agreement.** It merges three detectors and validates each prediction dynamically (3.2). The comparison on one dataset is ReDoSHunter (3.7).
 - **JavaScriptCore's limit is a wrong-answer risk, not just a cap:** past 100,000,000 match calls both the interpreter and the JIT report no match. The limit was 1,000,000 until January 2025 (1.24).
 - **The SoK's finding that exponential behavior is resolved in JavaScript assumes V8's experimental flag is on;** default Node is unchanged (1.22, 3.6).
-- **The security REPORT's statement that `slow-regex` isn't in js-plugins is out of date:** `7984c6e9` (13 Oct 2026) added it and three others (3.15).
-- **The Hono advisory and the Stack Overflow regex aren't backtracking in scslre's terms;** they're Move reports, which SonarJS's message still attributes to backtracking (3.10, 3.11, 3.14).
+- **The Hono advisory and the Stack Overflow regex aren't backtracking in scslre's terms;** they're Move reports (3.10, 3.13).
 - **The V8 blog spells the fallback flag with an underscore** (`regexp_engine`); Node lists it hyphenated (1.22).
-- **The premise that regex literals are parsed on every call is false for V8:** it parses once, compiles lazily once, and copies a boilerplate (3.17, 3.19).
-- **Biome's doc example `/[a-Z]*/` is an invalid regex** (3.19).
+- **The premise that regex literals are parsed on every call is false for V8:** it parses once, compiles lazily once, and copies a boilerplate (3.16, 3.18).
+- **Biome's doc example `/[a-Z]*/` is an invalid regex** (3.18).
 - **Stack Overflow's postmortem arithmetic is off by 20,000:** it says 199,990,000 checks, while the sum it writes is 200,010,000 (3.4).
 - **The SoK is ASIA CCS 2025,** not ACM CCS as one search summary said (3.6).
 
@@ -3240,20 +3055,16 @@ Leads in the brief that didn't hold, and earlier claims (in this repo or upstrea
 - Oxc PR #22759 proposed two options for `prefer-named-capture-group`; the shipped file has neither (6.21).
 - unicorn #1754 (`\p{L}` to `p{L}`) is hard to reproduce from the report, since `better-regex` already skipped `u` literals then (7.16).
 
-**eslint-plugin-regexp, SonarJS, configs, bugs in the wild and preferences (6.40–6.78, 7.20–7.39, section 8)**
+**eslint-plugin-regexp, SonarJS, configs, bugs in the wild and preferences (6.40–6.66, 7.20–7.39, section 8)**
 
-- **Google's JavaScript and TypeScript style guides have no regex sections** (the lead expected some), and Airbnb's README never mentions regular expressions (6.70, 6.71). The JS guide is no longer updated.
-- **SonarJS's rule rationale can't be cited from RSPEC any more.** The SonarSource/rspec repository and both RSPEC websites are gone or private; rationale here comes from titles, messages, source and the 2021 announcement (6.53).
-- **`sonarjs/unicode-aware-regex` doesn't ask for `u` on every regex.** It fires only on `\p{…}`/`\P{…}` and on `\u{dddd}` with 4–5 decimal digits, misses `\u{1F600}` and `\u{42}`, and is off in SonarJS's `recommended` and every SonarQube default profile (6.58).
-- **`sonarjs/stateful-regex` misses the hoisted-regex case** (one call site in a function called with many strings), sticky-only regexes, object properties and exports (6.56, 7.29); SonarJS's own `comment-regex` has the bug (6.57).
-- **SonarJS marks 18 of its 20 regex rules as needing types, but only three do** (`existing-groups`, `unused-named-groups`, `prefer-regexp-exec`) (6.55).
-- **`sonarjs/concise-regex` gives advice that changes meaning:** `[\w\W]` and `[\d\D]` to `.` without `s` (6.60).
+- **Google's JavaScript and TypeScript style guides have no regex sections** (the lead expected some), and Airbnb's README never mentions regular expressions (6.58, 6.59). The JS guide is no longer updated.
+- **SonarJS's rule rationale can't be cited from RSPEC any more.** The SonarSource/rspec repository and both RSPEC websites are gone or private; only the titles and the 2021 announcement are left to cite (6.53).
 - **eslint-plugin-regexp's `prefer-named-capture-group` and `prefer-regexp-exec` have no fix**, and its flag and named-group rules aren't in its `recommended` (6.41, 6.46, 6.50). `no-unused-capturing-group` is recommended, but its fix is opt-in and trailing-only (6.47).
 - **The careful plugin still ships meaning-changing fixes:** `optimal-quantifier-concatenation` (#736, open since April 2024), invalid `v`-mode output from `no-super-linear-backtracking` (#1079, open), and an `m` flag dropped in Cypress's adoption (6.52, 8.16).
-- **XO is not off on the flag rule:** off from 2018 to February 2026, it now requires `v`; XO also runs most of eslint-plugin-regexp including the named-group rule, while its core `prefer-named-capture-group` stays commented out with a stale Firefox note (6.69).
-- **unicorn has its own `prefer-regexp-exec` in `recommended`**, and `better-regex` is removed in favour of eslint-plugin-regexp (6.66).
-- **typescript-eslint's regex rules are only in `stylistic-type-checked`** (6.65).
-- **The hoisting rules exempt global and sticky regexes:** Biome's `useTopLevelRegex` in source, react-doctor's `js-hoist-regexp` in my run, Angular's compiler (6.78, 7.27).
+- **XO is not off on the flag rule:** off from 2018 to February 2026, it now requires `v`; XO also runs most of eslint-plugin-regexp including the named-group rule, while its core `prefer-named-capture-group` stays commented out with a stale Firefox note (6.57).
+- **unicorn has its own `prefer-regexp-exec` in `recommended`**, and `better-regex` is removed in favour of eslint-plugin-regexp (6.55).
+- **typescript-eslint's regex rules are only in `stylistic-type-checked`** (6.54).
+- **The hoisting rules exempt global and sticky regexes:** Biome's `useTopLevelRegex` in source, react-doctor's `js-hoist-regexp` in my run, Angular's compiler (6.66, 7.27).
 
 - **No public case found of a lint-driven hoisting refactor introducing a stateful bug.** The hoisting rules exempt `g`/`y` (7.27); the real bugs came from a fix that swapped `===` for a module-level `/g` (shadcn, 7.24), a robustness refactor (Node, 7.21), one regex doing `replace` and `test` (Desktop, 7.23), or removing a defensive copy (Jest, 7.26).
 - **The 2015 `RegExp.escape` proposal didn't die; it sat at Stage 0** after July 2015 and was revived as a Stage 1 problem investigation in January 2021. benjamingr/RegExp.escape is the same repository as tc39/proposal-regex-escaping, transferred (7.38).
@@ -3290,13 +3101,13 @@ Leads in the brief that didn't hold, and earlier claims (in this repo or upstrea
 **Engines, ReDoS and performance (1.20–1.29, section 3)**
 
 - **Thompson 1968 full text:** ACM blocked automated fetches; only Crossref's abstract was read (1.27).
-- **SonarSource RSPEC prose** for S5852, S5843 and S8786: the rspec repository is private and rules.sonarsource.com wasn't tried with a browser. Rule JSON and code only (3.11, 3.12).
+- **SonarSource RSPEC prose** for S5852 and S8786: the rspec repository is private and rules.sonarsource.com wasn't tried with a browser (3.11).
 - **Revealer (Liu et al., IEEE S&P 2021, DOI 10.1109/SP40001.2021.00062, found through Crossref) and ReScue (Shen et al., ASE 2018)** weren't opened; ReScue appears only as a ReDoSHunter baseline (3.7).
 - **Crosby (2003) as the origin of ReDoS** is cited by Davis et al. and OWASP; the original wasn't found or opened.
 - **Whether Cloudflare finished moving the WAF to RE2 or Rust's regex** wasn't verified (3.5).
 - **Chrome's and Deno's settings for V8's linear engine** weren't checked (1.22).
-- **A published, methodical benchmark of hoisting** wasn't found; MeasureThat.net results turned up in search but are user-run, single-shot pages, so they were not used. My microbenchmark stands alone (3.18).
-- **eslint-plugin-regexp wasn't run** (not installed); 3.14's claim about its recommended rule is an inference from how its source calls scslre.
+- **A published, methodical benchmark of hoisting** wasn't found; MeasureThat.net results turned up in search but are user-run, single-shot pages, so they were not used. My microbenchmark stands alone (3.17).
+- **eslint-plugin-regexp wasn't run** (not installed); 3.13's claim about its recommended rule is an inference from how its source calls scslre.
 
 **Readability, studies and models (sections 4, 5 and 9)**
 
@@ -3316,13 +3127,12 @@ Leads in the brief that didn't hold, and earlier claims (in this repo or upstrea
 - regexp-tree issues #162, #217 and #237 weren't opened; they are cited only as linked from unicorn issues.
 - ESLint `no-useless-escape` PR #21367 (open, escaped astral characters) was saved but not written up.
 
-**eslint-plugin-regexp, SonarJS, configs, bugs in the wild and preferences (6.40–6.78, 7.20–7.39, section 8)**
+**eslint-plugin-regexp, SonarJS, configs, bugs in the wild and preferences (6.40–6.66, 7.20–7.39, section 8)**
 
 - **RSPEC rule descriptions** for every SonarJS rule (not publicly reachable; 6.53). The Wayback Machine was offline.
 - **eslint-plugin-regexp wasn't run** (not installed); its behaviour is read from source and docs at `v3.3.3`, except the `regexp-ast-analysis` function its fixer calls (6.42).
-- **Oxlint with Ultracite's `js-plugins` preset** couldn't be run from the scratch folder, so the Oxlint side of the duplicate reports in 6.63 is inferred from the config, not observed.
-- **react-doctor's internal `statefulReplaceAll` handling** wasn't traced beyond the probes in 6.78 and 7.29.
-- **Upstream reports for the SonarJS findings** (6.57, 6.60): SonarJS has no public GitHub issue tracker and Sonar Community wasn't searched.
+- **Oxlint with Ultracite's `js-plugins` preset** couldn't be run from the helpers' scratch folder.
+- **react-doctor's internal `statefulReplaceAll` handling** wasn't traced beyond the probes in 6.66 and 7.29.
 - **Group-change breakage in applications:** no public report found of application code broken by a linter or refactor de-capturing a group; covered with Mastra and local runs (7.30, 7.31). ESLint's `prefer-named-capture-group` suggestion bug (eslint/eslint #21543) is outside this list and wasn't read.
 - ajv's "44 seconds" timing is the advisory's claim, not reproduced (7.37); whether Storybook 8+ still feeds npm config keys into `interpolate` wasn't checked (7.34); npm download figures (6.40, 7.39, 8.7) are as the API reported them, not cross-checked.
 - 2026 reports seen in search but not read in full: medusajs/medusa #16368 and #16417, NervJS/taro #19540, nodejs/undici #5920, vercel/ai #18569, microsoft/vscode #349521, lobehub #19981, erxes #7556, Rocket.Chat #38490, aws-powertools #5972.

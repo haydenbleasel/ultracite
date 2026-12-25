@@ -6,9 +6,8 @@
  * Permalink: https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/lib/metadata/metadata-elements.tsx#L83-L1633
  * Function:  createMetadataElements (declaration, 1551 lines)
  * Scores (measured in place, at the commit above):
- *   sonarjs/cognitive-complexity (eslint-plugin-sonarjs 4.2.2): 989
- *   ESLint core complexity, variant "classic" (eslint 10.12.0): 318
- *   Biome complexity/noExcessiveCognitiveComplexity (@biomejs/biome 2.5.15): 255
+ *   Biome complexity/noExcessiveCognitiveComplexity (@biomejs/biome 2.6.11): 255
+ *   ESLint core complexity, variant "classic" (eslint 10.17.0): 318
  * The function body (lines 83-1633) is copied verbatim.
  *
  * License of the source repository (vercel/next.js/license.md), reproduced in full:

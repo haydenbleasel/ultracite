@@ -341,8 +341,8 @@ All opt-in or behaviour-preserving for earlier topics:
 | cognitive-complexity | passes | identical | identical |
 | floating-promises | passes | identical | identical |
 | import-cycles | passes | identical; the aggregate failed before (hash check) and runs after | identical |
-| security-rules | passes | identical | Biome's full-preset counts (the known `noUndeclaredDependencies` drift from c9b606af, in 8 `measure.json` files and 3 evasion-matrix rows), and one evasion-matrix row's Oxlint +js-plugins `sonarjs/regex-complexity` (7984c6e9 added sonarjs's syntactic rules to js-plugins) |
-| dead-code | passes | identical; the aggregate failed before (hash check) and runs after | only the Oxlint +js-plugins full-preset view: `sonarjs/void-use` now fires (7984c6e9), in 18 `measure.json` files' counts and 3 runs' new hits |
+| security-rules | passes | identical | Biome's full-preset counts (the known `noUndeclaredDependencies` drift from c9b606af, in 8 `measure.json` files and 3 evasion-matrix rows) |
+| dead-code | passes | identical; the aggregate failed before (hash check) and runs after | identical |
 
 **Prompt drift.** Every earlier topic's runs used `prompt.ts` 8c5e6e7e…. These runs used d8ab94fc…, which adds the non-interactive line, from 40d646a4 and a whitespace change in 25438598. These runs also use 40d646a4's adapters: rule names as the config spells them, ESLint and Biome help and URLs (the Biome part doesn't work for a11y, §9.1), path-order handoff and re-lint before each file.
 

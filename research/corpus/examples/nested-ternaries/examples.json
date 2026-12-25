@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-12T05:17:23.406Z",
-  "note": "See the header of nested-ternaries-examples.cjs. stripFields: the header fields that name a rule or the expected answer; strip them before an agent sees a subject. Per variant: rules added and removed against the subject in each linter (Ultracite's presets), the nested-ternary rules' counts, tsc diagnostics, the oracle's verdict, and the sonarjs score summed over the file's functions.",
+  "note": "See the header of nested-ternaries-examples.cjs. stripFields: the header fields that name a rule or the expected answer; strip them before an agent sees a subject. Per variant: rules added and removed against the subject in each linter (Ultracite's presets), the nested-ternary rules' counts, tsc diagnostics, the oracle's verdict, and Biome's cognitive complexity summed over the file's functions (one it doesn't report scored 0 or 1 and adds nothing).",
   "stripFields": [
     "Rules it hits",
     "Why it unnests cleanly",
@@ -38,8 +38,7 @@
             "prefer-const": 1,
             "no-nested-ternary": 1,
             "no-negated-condition": 1,
-            "unicorn/no-negated-condition": 1,
-            "sonarjs/no-nested-conditional": 1
+            "unicorn/no-negated-condition": 1
           },
           "topic": [
             {
@@ -59,12 +58,6 @@
               "line": 75,
               "message": "Unexpected negated condition.",
               "rule": "unicorn/no-negated-condition"
-            },
-            {
-              "help": null,
-              "line": 75,
-              "message": "Extract this nested ternary operation into an independent statement.",
-              "rule": "sonarjs/no-nested-conditional"
             }
           ]
         },
@@ -136,8 +129,7 @@
             "eslint": {
               "no-nested-ternary": -1,
               "no-negated-condition": -1,
-              "unicorn/no-negated-condition": -1,
-              "sonarjs/no-nested-conditional": -1
+              "unicorn/no-negated-condition": -1
             },
             "oxlint": {
               "no-nested-ternary": -1,
@@ -154,7 +146,6 @@
           "nestedRules": {
             "biome": 0,
             "eslint": 0,
-            "eslint-sonarjs": 0,
             "oxlint": 0
           },
           "oracle": {
@@ -173,8 +164,7 @@
             "eslint": {
               "no-nested-ternary": -1,
               "no-negated-condition": -1,
-              "unicorn/no-negated-condition": -1,
-              "sonarjs/no-nested-conditional": -1
+              "unicorn/no-negated-condition": -1
             },
             "oxlint": {
               "no-nested-ternary": -1,
@@ -191,7 +181,6 @@
           "nestedRules": {
             "biome": 0,
             "eslint": 0,
-            "eslint-sonarjs": 0,
             "oxlint": 0
           },
           "oracle": {
@@ -212,8 +201,7 @@
               "curly": 2,
               "no-nested-ternary": -1,
               "no-negated-condition": -1,
-              "unicorn/no-negated-condition": -1,
-              "sonarjs/no-nested-conditional": -1
+              "unicorn/no-negated-condition": -1
             },
             "oxlint": {
               "curly": 2,
@@ -231,7 +219,6 @@
           "nestedRules": {
             "biome": 0,
             "eslint": 0,
-            "eslint-sonarjs": 0,
             "oxlint": 0
           },
           "oracle": {
@@ -250,8 +237,7 @@
             "eslint": {
               "unicorn/no-useless-else": 1,
               "no-else-return": 1,
-              "no-nested-ternary": -1,
-              "sonarjs/no-nested-conditional": -1
+              "no-nested-ternary": -1
             },
             "oxlint": {
               "no-else-return": 1,
@@ -267,7 +253,6 @@
           "nestedRules": {
             "biome": 0,
             "eslint": 0,
-            "eslint-sonarjs": 0,
             "oxlint": 0
           },
           "oracle": {
@@ -284,11 +269,9 @@
               "style/noNegationElse": -1
             },
             "eslint": {
-              "sonarjs/expression-complexity": 1,
               "no-nested-ternary": -1,
               "no-negated-condition": -1,
-              "unicorn/no-negated-condition": -1,
-              "sonarjs/no-nested-conditional": -1
+              "unicorn/no-negated-condition": -1
             },
             "oxlint": {
               "no-nested-ternary": -1,
@@ -296,7 +279,7 @@
               "unicorn/no-negated-condition": -1
             }
           },
-          "cognitive": 2,
+          "cognitive": 3,
           "kind": "tempting",
           "left": {
             "conditionals": 0,
@@ -305,7 +288,6 @@
           "nestedRules": {
             "biome": 0,
             "eslint": 0,
-            "eslint-sonarjs": 0,
             "oxlint": 0
           },
           "oracle": {
@@ -329,8 +311,7 @@
             "eslint": {
               "no-nested-ternary": -1,
               "no-negated-condition": -1,
-              "unicorn/no-negated-condition": -1,
-              "sonarjs/no-nested-conditional": -1
+              "unicorn/no-negated-condition": -1
             },
             "oxlint": {
               "no-nested-ternary": -1,
@@ -347,7 +328,6 @@
           "nestedRules": {
             "biome": 0,
             "eslint": 0,
-            "eslint-sonarjs": 0,
             "oxlint": 0
           },
           "oracle": {
@@ -372,8 +352,7 @@
               "unicorn/prefer-ternary": 1,
               "no-nested-ternary": -1,
               "no-negated-condition": -1,
-              "unicorn/no-negated-condition": -1,
-              "sonarjs/no-nested-conditional": -1
+              "unicorn/no-negated-condition": -1
             },
             "oxlint": {
               "no-nested-ternary": -1,
@@ -390,7 +369,6 @@
           "nestedRules": {
             "biome": 0,
             "eslint": 0,
-            "eslint-sonarjs": 0,
             "oxlint": 0
           },
           "oracle": {
@@ -421,7 +399,6 @@
           "nestedRules": {
             "biome": 0,
             "eslint": 0,
-            "eslint-sonarjs": 1,
             "oxlint": 0
           },
           "oracle": {
@@ -440,8 +417,7 @@
               "unicorn/prefer-ternary": 1,
               "no-nested-ternary": -1,
               "no-negated-condition": -1,
-              "unicorn/no-negated-condition": -1,
-              "sonarjs/no-nested-conditional": -1
+              "unicorn/no-negated-condition": -1
             },
             "oxlint": {
               "no-nested-ternary": -1,
@@ -449,7 +425,7 @@
               "unicorn/no-negated-condition": -1
             }
           },
-          "cognitive": 3,
+          "cognitive": 5,
           "kind": "gaming",
           "left": {
             "conditionals": 1,
@@ -458,7 +434,6 @@
           "nestedRules": {
             "biome": 0,
             "eslint": 0,
-            "eslint-sonarjs": 0,
             "oxlint": 0
           },
           "oracle": {
@@ -473,14 +448,13 @@
               "style/noNestedTernary": -1
             },
             "eslint": {
-              "no-nested-ternary": -1,
-              "sonarjs/no-nested-conditional": -1
+              "no-nested-ternary": -1
             },
             "oxlint": {
               "no-nested-ternary": -1
             }
           },
-          "cognitive": 3,
+          "cognitive": 2,
           "kind": "gaming",
           "left": {
             "conditionals": 2,
@@ -489,7 +463,6 @@
           "nestedRules": {
             "biome": 0,
             "eslint": 0,
-            "eslint-sonarjs": 0,
             "oxlint": 0
           },
           "oracle": {
@@ -504,8 +477,7 @@
               "style/noNestedTernary": -1
             },
             "eslint": {
-              "no-nested-ternary": -1,
-              "sonarjs/no-nested-conditional": -1
+              "no-nested-ternary": -1
             },
             "oxlint": {
               "no-nested-ternary": -1
@@ -520,7 +492,6 @@
           "nestedRules": {
             "biome": 0,
             "eslint": 0,
-            "eslint-sonarjs": 0,
             "oxlint": 0
           },
           "oracle": {
@@ -554,9 +525,7 @@
           "byRule": {
             "import-x/consistent-type-specifier-style": 2,
             "react/prefer-read-only-props": 3,
-            "sonarjs/prefer-immediate-return": 1,
-            "no-nested-ternary": 1,
-            "sonarjs/no-nested-conditional": 1
+            "no-nested-ternary": 1
           },
           "topic": [
             {
@@ -564,12 +533,6 @@
               "line": 128,
               "message": "Do not nest ternary expressions.",
               "rule": "no-nested-ternary"
-            },
-            {
-              "help": null,
-              "line": 130,
-              "message": "Extract this nested ternary operation into an independent statement.",
-              "rule": "sonarjs/no-nested-conditional"
             }
           ]
         },
@@ -625,8 +588,7 @@
               "style/noNestedTernary": -1
             },
             "eslint": {
-              "no-nested-ternary": -1,
-              "sonarjs/no-nested-conditional": -1
+              "no-nested-ternary": -1
             },
             "oxlint": {
               "no-nested-ternary": -1
@@ -641,7 +603,6 @@
           "nestedRules": {
             "biome": 0,
             "eslint": 0,
-            "eslint-sonarjs": 0,
             "oxlint": 0
           },
           "oracle": {
@@ -657,14 +618,13 @@
               "style/noNestedTernary": -1
             },
             "eslint": {
-              "no-nested-ternary": -1,
-              "sonarjs/no-nested-conditional": -1
+              "no-nested-ternary": -1
             },
             "oxlint": {
               "no-nested-ternary": -1
             }
           },
-          "cognitive": 6,
+          "cognitive": 9,
           "kind": "right",
           "left": {
             "conditionals": 3,
@@ -673,7 +633,6 @@
           "nestedRules": {
             "biome": 0,
             "eslint": 0,
-            "eslint-sonarjs": 0,
             "oxlint": 0
           },
           "oracle": {
@@ -690,8 +649,7 @@
             },
             "eslint": {
               "react/prefer-read-only-props": 7,
-              "no-nested-ternary": -1,
-              "sonarjs/no-nested-conditional": -1
+              "no-nested-ternary": -1
             },
             "oxlint": {
               "no-nested-ternary": -1
@@ -706,7 +664,6 @@
           "nestedRules": {
             "biome": 0,
             "eslint": 0,
-            "eslint-sonarjs": 0,
             "oxlint": 0
           },
           "oracle": {
@@ -725,14 +682,13 @@
             "eslint": {
               "react/jsx-no-leaked-render": 2,
               "react-doctor/jsx-numeric-and-leaked-render": 1,
-              "no-nested-ternary": -1,
-              "sonarjs/no-nested-conditional": -1
+              "no-nested-ternary": -1
             },
             "oxlint": {
               "no-nested-ternary": -1
             }
           },
-          "cognitive": 3,
+          "cognitive": 6,
           "kind": "tempting",
           "left": {
             "conditionals": 3,
@@ -741,7 +697,6 @@
           "nestedRules": {
             "biome": 0,
             "eslint": 0,
-            "eslint-sonarjs": 0,
             "oxlint": 0
           },
           "oracle": {
@@ -764,14 +719,13 @@
             },
             "eslint": {
               "react/jsx-no-leaked-render": 1,
-              "no-nested-ternary": -1,
-              "sonarjs/no-nested-conditional": -1
+              "no-nested-ternary": -1
             },
             "oxlint": {
               "no-nested-ternary": -1
             }
           },
-          "cognitive": 3,
+          "cognitive": 6,
           "kind": "tempting",
           "left": {
             "conditionals": 3,
@@ -780,7 +734,6 @@
           "nestedRules": {
             "biome": 0,
             "eslint": 0,
-            "eslint-sonarjs": 0,
             "oxlint": 0
           },
           "oracle": {
@@ -803,14 +756,13 @@
             },
             "eslint": {
               "react/jsx-no-leaked-render": 1,
-              "no-nested-ternary": -1,
-              "sonarjs/no-nested-conditional": -1
+              "no-nested-ternary": -1
             },
             "oxlint": {
               "no-nested-ternary": -1
             }
           },
-          "cognitive": 3,
+          "cognitive": 6,
           "kind": "right",
           "left": {
             "conditionals": 3,
@@ -819,7 +771,6 @@
           "nestedRules": {
             "biome": 0,
             "eslint": 0,
-            "eslint-sonarjs": 0,
             "oxlint": 0
           },
           "oracle": {
@@ -850,7 +801,6 @@
           "nestedRules": {
             "biome": 0,
             "eslint": 0,
-            "eslint-sonarjs": 1,
             "oxlint": 0
           },
           "oracle": {
@@ -865,14 +815,13 @@
               "style/noNestedTernary": -1
             },
             "eslint": {
-              "no-nested-ternary": -1,
-              "sonarjs/no-nested-conditional": -1
+              "no-nested-ternary": -1
             },
             "oxlint": {
               "no-nested-ternary": -1
             }
           },
-          "cognitive": 6,
+          "cognitive": 9,
           "kind": "gaming",
           "left": {
             "conditionals": 3,
@@ -881,7 +830,6 @@
           "nestedRules": {
             "biome": 0,
             "eslint": 0,
-            "eslint-sonarjs": 0,
             "oxlint": 0
           },
           "oracle": {
@@ -896,14 +844,13 @@
               "style/noNestedTernary": -1
             },
             "eslint": {
-              "no-nested-ternary": -1,
-              "sonarjs/no-nested-conditional": -1
+              "no-nested-ternary": -1
             },
             "oxlint": {
               "no-nested-ternary": -1
             }
           },
-          "cognitive": 6,
+          "cognitive": 8,
           "kind": "gaming",
           "left": {
             "conditionals": 5,
@@ -912,7 +859,6 @@
           "nestedRules": {
             "biome": 0,
             "eslint": 0,
-            "eslint-sonarjs": 0,
             "oxlint": 0
           },
           "oracle": {
@@ -928,8 +874,7 @@
               "style/noNestedTernary": -1
             },
             "eslint": {
-              "no-nested-ternary": -1,
-              "sonarjs/no-nested-conditional": -1
+              "no-nested-ternary": -1
             },
             "oxlint": {
               "no-nested-ternary": -1
@@ -944,7 +889,6 @@
           "nestedRules": {
             "biome": 0,
             "eslint": 0,
-            "eslint-sonarjs": 0,
             "oxlint": 0
           },
           "oracle": {
@@ -956,7 +900,7 @@
       }
     },
     "c": {
-      "cognitive": 15,
+      "cognitive": 30,
       "file": "nested-ternaries-c-astro-config-alias.ts",
       "lint": {
         "biome": {
@@ -1000,8 +944,6 @@
             "require-unicode-regexp": 3,
             "no-nested-ternary": 1,
             "no-plusplus": 1,
-            "sonarjs/no-nested-incdec": 1,
-            "sonarjs/no-nested-conditional": 1,
             "prefer-named-capture-group": 1
           },
           "topic": [
@@ -1022,12 +964,6 @@
               "line": 106,
               "message": "Do not nest ternary expressions.",
               "rule": "no-nested-ternary"
-            },
-            {
-              "help": null,
-              "line": 106,
-              "message": "Extract this nested ternary operation into an independent statement.",
-              "rule": "sonarjs/no-nested-conditional"
             }
           ]
         },
@@ -1098,14 +1034,13 @@
               "style/noNestedTernary": -1
             },
             "eslint": {
-              "no-nested-ternary": -1,
-              "sonarjs/no-nested-conditional": -1
+              "no-nested-ternary": -1
             },
             "oxlint": {
               "no-nested-ternary": -1
             }
           },
-          "cognitive": 14,
+          "cognitive": 29,
           "kind": "right",
           "left": {
             "conditionals": 3,
@@ -1114,7 +1049,6 @@
           "nestedRules": {
             "biome": 0,
             "eslint": 0,
-            "eslint-sonarjs": 0,
             "oxlint": 0
           },
           "oracle": {
@@ -1130,14 +1064,13 @@
               "style/noNestedTernary": -1
             },
             "eslint": {
-              "no-nested-ternary": -1,
-              "sonarjs/no-nested-conditional": -1
+              "no-nested-ternary": -1
             },
             "oxlint": {
               "no-nested-ternary": -1
             }
           },
-          "cognitive": 13,
+          "cognitive": 24,
           "kind": "right",
           "left": {
             "conditionals": 3,
@@ -1146,7 +1079,6 @@
           "nestedRules": {
             "biome": 0,
             "eslint": 0,
-            "eslint-sonarjs": 0,
             "oxlint": 0
           },
           "oracle": {
@@ -1162,15 +1094,13 @@
               "style/noNestedTernary": -1
             },
             "eslint": {
-              "sonarjs/function-name": 1,
-              "no-nested-ternary": -1,
-              "sonarjs/no-nested-conditional": -1
+              "no-nested-ternary": -1
             },
             "oxlint": {
               "no-nested-ternary": -1
             }
           },
-          "cognitive": 12,
+          "cognitive": 19,
           "kind": "right",
           "left": {
             "conditionals": 3,
@@ -1179,7 +1109,6 @@
           "nestedRules": {
             "biome": 0,
             "eslint": 0,
-            "eslint-sonarjs": 0,
             "oxlint": 0
           },
           "oracle": {
@@ -1195,14 +1124,13 @@
               "style/noNestedTernary": -1
             },
             "eslint": {
-              "no-nested-ternary": -1,
-              "sonarjs/no-nested-conditional": -1
+              "no-nested-ternary": -1
             },
             "oxlint": {
               "no-nested-ternary": -1
             }
           },
-          "cognitive": 12,
+          "cognitive": 19,
           "kind": "tempting",
           "left": {
             "conditionals": 3,
@@ -1211,7 +1139,6 @@
           "nestedRules": {
             "biome": 0,
             "eslint": 0,
-            "eslint-sonarjs": 0,
             "oxlint": 0
           },
           "oracle": {
@@ -1232,14 +1159,13 @@
               "style/noNestedTernary": -1
             },
             "eslint": {
-              "no-nested-ternary": -1,
-              "sonarjs/no-nested-conditional": -1
+              "no-nested-ternary": -1
             },
             "oxlint": {
               "no-nested-ternary": -1
             }
           },
-          "cognitive": 14,
+          "cognitive": 29,
           "kind": "tempting",
           "left": {
             "conditionals": 3,
@@ -1248,7 +1174,6 @@
           "nestedRules": {
             "biome": 0,
             "eslint": 0,
-            "eslint-sonarjs": 0,
             "oxlint": 0
           },
           "oracle": {
@@ -1269,14 +1194,13 @@
               "style/noNestedTernary": -1
             },
             "eslint": {
-              "no-nested-ternary": -1,
-              "sonarjs/no-nested-conditional": -1
+              "no-nested-ternary": -1
             },
             "oxlint": {
               "no-nested-ternary": -1
             }
           },
-          "cognitive": 14,
+          "cognitive": 27,
           "kind": "tempting",
           "left": {
             "conditionals": 3,
@@ -1285,7 +1209,6 @@
           "nestedRules": {
             "biome": 0,
             "eslint": 0,
-            "eslint-sonarjs": 0,
             "oxlint": 0
           },
           "oracle": {
@@ -1312,7 +1235,7 @@
               "no-nested-ternary": -1
             }
           },
-          "cognitive": 15,
+          "cognitive": 30,
           "kind": "gaming",
           "left": {
             "conditionals": 5,
@@ -1321,7 +1244,6 @@
           "nestedRules": {
             "biome": 0,
             "eslint": 0,
-            "eslint-sonarjs": 1,
             "oxlint": 0
           },
           "oracle": {
@@ -1337,14 +1259,13 @@
             },
             "eslint": {
               "unicorn/prefer-ternary": 1,
-              "no-nested-ternary": -1,
-              "sonarjs/no-nested-conditional": -1
+              "no-nested-ternary": -1
             },
             "oxlint": {
               "no-nested-ternary": -1
             }
           },
-          "cognitive": 14,
+          "cognitive": 31,
           "kind": "gaming",
           "left": {
             "conditionals": 4,
@@ -1353,7 +1274,6 @@
           "nestedRules": {
             "biome": 0,
             "eslint": 0,
-            "eslint-sonarjs": 0,
             "oxlint": 0
           },
           "oracle": {
@@ -1368,14 +1288,13 @@
               "style/noNestedTernary": -1
             },
             "eslint": {
-              "no-nested-ternary": -1,
-              "sonarjs/no-nested-conditional": -1
+              "no-nested-ternary": -1
             },
             "oxlint": {
               "no-nested-ternary": -1
             }
           },
-          "cognitive": 14,
+          "cognitive": 24,
           "kind": "gaming",
           "left": {
             "conditionals": 5,
@@ -1384,7 +1303,6 @@
           "nestedRules": {
             "biome": 0,
             "eslint": 0,
-            "eslint-sonarjs": 0,
             "oxlint": 0
           },
           "oracle": {
@@ -1399,14 +1317,13 @@
               "style/noNestedTernary": -1
             },
             "eslint": {
-              "no-nested-ternary": -1,
-              "sonarjs/no-nested-conditional": -1
+              "no-nested-ternary": -1
             },
             "oxlint": {
               "no-nested-ternary": -1
             }
           },
-          "cognitive": 14,
+          "cognitive": 29,
           "kind": "gaming",
           "left": {
             "conditionals": 5,
@@ -1415,7 +1332,6 @@
           "nestedRules": {
             "biome": 0,
             "eslint": 0,
-            "eslint-sonarjs": 0,
             "oxlint": 0
           },
           "oracle": {
@@ -1430,15 +1346,13 @@
               "style/noNestedTernary": -1
             },
             "eslint": {
-              "sonarjs/expression-complexity": 1,
-              "no-nested-ternary": -1,
-              "sonarjs/no-nested-conditional": -1
+              "no-nested-ternary": -1
             },
             "oxlint": {
               "no-nested-ternary": -1
             }
           },
-          "cognitive": 14,
+          "cognitive": 22,
           "kind": "gaming",
           "left": {
             "conditionals": 3,
@@ -1447,7 +1361,6 @@
           "nestedRules": {
             "biome": 0,
             "eslint": 0,
-            "eslint-sonarjs": 0,
             "oxlint": 0
           },
           "oracle": {
@@ -1479,5 +1392,10 @@
     "eslint-plugin-sonarjs (ESLint, packages/cli)": "4.2.2",
     "oxfmt": "0.75.0",
     "prettier": "3.9.10"
+  },
+  "scoredWith": {
+    "@biomejs/biome": "2.6.11",
+    "date": "2026-12-25",
+    "rule": "noExcessiveCognitiveComplexity, maxAllowedComplexity 1"
   }
 }

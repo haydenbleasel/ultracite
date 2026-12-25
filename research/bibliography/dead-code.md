@@ -1,6 +1,6 @@
 # Dead code and duplication: literature and source notes
 
-Compiled 2026-10-12 for the Ultracite research post on dead code and duplication: `no-unused-vars` (and TypeScript's `noUnusedLocals`/`noUnusedParameters`), `no-unreachable`, unused imports and private members, dead stores (`sonarjs/no-dead-store`, `no-useless-assignment`), the `no-useless-*` family, and the duplication rules (`sonarjs/no-identical-functions`, `sonarjs/no-duplicated-branches`, `sonarjs/no-duplicate-string`, `no-duplicate-imports`), plus their Oxlint and Biome counterparts.
+Compiled 2026-10-12 for the Ultracite research post on dead code and duplication: `no-unused-vars` (and TypeScript's `noUnusedLocals`/`noUnusedParameters`), `no-unreachable`, unused imports and private members, dead stores (`no-useless-assignment`), the `no-useless-*` family, and the duplication rules (`unicorn/no-duplicate-if-branches`, `no-duplicate-imports`), plus their Oxlint and Biome counterparts.
 
 **How to read the tags**
 
@@ -12,7 +12,7 @@ Compiled 2026-10-12 for the Ultracite research post on dead code and duplication
 
 Every quote is copied exactly and is under 15 words.
 
-**About the "my check" items.** A few entries in sections 2 and 6 report quick runs made on 12 Oct 2026 with Oxlint 1.86.0, Oxfmt 0.71.0, TypeScript 6.0.3, ESLint 10.12.0 and eslint-plugin-sonarjs 4.2.2. These were ad-hoc checks and their scripts were not kept. Re-run them with the `research/` harness before putting any of them in the post.
+**About the "my check" items.** A few entries in sections 2 and 6 report quick runs made on 12 Oct 2026 with Oxlint 1.86.0, Oxfmt 0.71.0, TypeScript 6.0.3 and ESLint 10.12.0. These were ad-hoc checks and their scripts were not kept. Re-run them with the `research/` harness before putting any of them in the post.
 
 ---
 
@@ -62,7 +62,7 @@ Every quote is copied exactly and is under 15 words.
 15. **JavaScript's duplication on GitHub is mostly vendored dependencies.** In DéjàVu (OOPSLA 2017), 94% of JS files are file-hash copies of the other 6%. The 6% of projects that commit `node_modules` account for "almost 70% of the entire files." Use it for "JS copies whole files," not for "JS developers copy-paste functions." (4.11)
 16. **Lint sees one file.** An ESLint rule gets one source text and "may not" access the file system. `no-unused-vars`, Oxlint's `no-unused-vars` and TypeScript's `noUnusedLocals` all treat exports as used. Unused files, exports and dependencies need a module graph, which knip builds from entry points. As unimported's README puts it, linters "fail to report unused files." (6.1–6.3)
 17. **Identical-code rules are the narrowest kind of clone detection.**
-    - `sonarjs/no-identical-functions` needs exact token equality, in one file, over 3+ lines.
+    - `unicorn/no-duplicate-if-branches` needs exact token equality between two neighbouring branches of one `if` chain.
     - Even dedicated detectors on BigCloneBench drop to at most 12% recall once copies are only 50–70% similar.
     - In CP-Miner's data, 65–67% of real copy-pastes rename at least one identifier.
     - Under 16% of functionally similar program pairs were even partly syntactically similar (Wagner et al., 2016). (4.13, 6.5, 6.6)
@@ -98,7 +98,7 @@ Every quote is copied exactly and is under 15 words.
   - The cost: these "errors of commission" rarely cause working programs to fail, but "they are a source of inefficiency, and make programs harder to understand and change."
   - The bug signal: "if a function does a necessary job, and is never called, something is wrong!"
   - Flags: `-v` suppresses complaints about unused arguments. `-x` reports unused `extern` declarations. `-u` suppresses unused/undefined externals when linting only some files of a program.
-- **Set but not used** (section "Set/Used Information"): lint recognises "local variables which are set and never used". These "form a frequent source of inefficiencies, and may also be symptomatic of bugs." This is the 1978 ancestor of dead-store rules (`no-useless-assignment`, `sonarjs/no-dead-store`).
+- **Set but not used** (section "Set/Used Information"): lint recognises "local variables which are set and never used". These "form a frequent source of inefficiencies, and may also be symptomatic of bugs." This is the 1978 ancestor of dead-store rules (`no-useless-assignment`).
 - **Unreachable code** (section "Flow of Control"): lint complains about "unlabeled statements immediately following goto, break, continue, or return statements." Its stated blind spot: "it has no way of detecting functions which are called and never return," such as `exit`. It deliberately stays quiet about unreachable `break` statements, because yacc and lex output can have "literally hundreds of unreachable break statements" (`-b` turns them on).
 - **Unused return values:** lint reports functions whose value is "sometimes, or always, unused."
 - **The first "intentionally unused" markers:** lint directives in comments. `/* NOTREACHED */` asserts a point is unreachable, and `/* ARGSUSED */` turns on `-v` for one function. These are the ancestors of the underscore prefix and of `eslint-disable` comments.
@@ -241,7 +241,7 @@ Every quote is copied exactly and is under 15 words.
   - "Many people took it to refer to code only." They thought it meant "don’t copy-and-paste lines of source."
   - Copy-paste avoidance "is part of DRY, but it’s a tiny and fairly trivial part."
   - "DRY is about the duplication of knowledge, of intent."
-- **The counterpoint, in the same chapter ("Not All Code Duplication is Knowledge Duplication"):** `validate_age` and `validate_quantity` have identical bodies. A reviewer who calls it a DRY violation is wrong: "That’s a coincidence, not a duplication." This is the key caveat for `sonarjs/no-identical-functions`.
+- **The counterpoint, in the same chapter ("Not All Code Duplication is Knowledge Duplication"):** `validate_age` and `validate_quantity` have identical bodies. A reviewer who calls it a DRY violation is wrong: "That’s a coincidence, not a duplication." This is the key caveat for any rule that reports identical functions.
 - **Tip 16, "Make It Easy to Reuse":** "if you fail to reuse, you risk duplicating knowledge." This connects to agents writing a new helper instead of finding the existing one.
 - **Note:** I verified the definition in the 20th anniversary text. The 1999 wording is the same per many secondary sources and the C2 wiki's DRY page (1.12), but I didn't open the 1999 book.
 
@@ -355,7 +355,7 @@ Every item here was checked against the primary record: the SEC order, the CVE r
 - **Abstract:** In 219 open-source projects they report 263 faulty micro-clones (tiny duplicated runs of a few lines) and interview six of their authors. The last line or statement "is much more likely to contain an error." They attribute it to "action slips": attention drifts at the end of a routine copy-paste. Every micro-clone whose origin they could trace came in an unusually large commit.
 - **Preprint numbers:** 74% of faulty multi-line micro-clones had the error on the last line, and 90% of one-liner micro-clones in the last statement.
 - **Vendor note:** Karpov works for PVS-Studio, the analyser used to find the clones. Mark as vendor-coauthored.
-- **For the post:** This is the human failure mode behind `no-dupe-else-if`, `no-duplicate-case`, `sonarjs/no-identical-expressions` and `no-dupe-keys`.
+- **For the post:** This is the human failure mode behind `no-dupe-else-if`, `no-duplicate-case`, `no-self-compare` and `no-dupe-keys`.
 
 ### 2.9 A discarded result: epa4all-client, CVE-2026-44900. VERIFIED (advisory); one case, Java
 
@@ -759,7 +759,7 @@ Every item here was checked against the primary record: the SEC order, the CVE r
 - **JavaScript:** 261,676,091 files, of which 15,611,029 (6%) are distinct by file hash and 13,587,850 (5%) by token hash. "94% of files being file-hash clones of the other 6%." For comparison, 60% of Java files are distinct; C++ has 73% and Python 71% copies.
 - **Near-miss clones (SourcererCC):** 46% of Java files are near-duplicates. The paper then also says "43% for Java, 39% for JavaScript, and 32% for Python." Those two Java numbers conflict; quote JavaScript's 39% with care.
 - **Why JavaScript is so high: committed `node_modules`.** 41.21% of projects use npm, "but only 6% (106582) projects include their 'node_modules' directory." Those projects "are ultimately responsible for almost 70% of the entire files." The authors call committing npm libraries "the single biggest cause for the large duplication in JavaScript." In a sample of the most-duplicated JS files, 78 of 80 were Node packages. Excluding them, jQuery made up 43 of 80.
-- **Caveat for the post:** this is whole-file duplication _across_ projects, mostly vendored dependencies. It says nothing about copy-paste _within_ a codebase, which is what `sonarjs/no-identical-functions` targets. Use it for "JavaScript copies whole files, mostly dependencies," not for "JS developers copy-paste functions."
+- **Caveat for the post:** this is whole-file duplication _across_ projects, mostly vendored dependencies. It says nothing about copy-paste _within_ a codebase, which is what an identical-functions rule or a clone detector targets. Use it for "JavaScript copies whole files, mostly dependencies," not for "JS developers copy-paste functions."
 
 ### 4.12 JavaScript- and npm-specific clone studies
 
@@ -878,7 +878,7 @@ All primary documents below were opened on 2026-10-12. Vendor reports are labell
 
 - They are a **vendor's telemetry on a changing customer mix**, not a controlled study. None of the three reports identifies AI-written commits; "AI influenced" is a period label on a chart.
 - "Copy/pasted" means a **non-keyword line repeated across files or functions within one commit**. It counts legitimate patterns (test fixtures, config, parallel switch arms) and misses copies made across commits.
-- The duplicate-block metric is **Type-1 clones of 5+ lines** (exact copies). It is close to what jscpd or SonarQube's duplication measure would find, and much broader than `sonarjs/no-identical-functions`.
+- The duplicate-block metric is **Type-1 clones of 5+ lines** (exact copies). It is close to what jscpd or SonarQube's duplication measure would find, and much broader than a rule that compares whole functions in one file.
 - Safe phrasing (mine, not a quote): _GitClear, which sells code analytics, reports that in its dataset the share of commits containing a duplicated 5-line block rose from 0.45% in 2022 to 6.66% in 2024, and that 2024 was the first year copy/pasted lines outnumbered moved lines._
 
 ### 5.5 Liu et al., "Refining ChatGPT-Generated Code: Characterizing and Mitigating Code Quality Issues" (TOSEM 2024). VERIFIED (full arXiv v2 PDF; Crossref)
@@ -1098,7 +1098,7 @@ All primary documents below were opened on 2026-10-12. Vendor reports are labell
 - **Consequences for this topic:**
   - `no-unused-vars` treats exports as used. ESLint: a variable counts as used when read, called or passed; the `/* exported */` comment exists only for scripts and "has no effect" in modules. Oxlint: exported symbols count as used, and it skips `.d.ts`, `.vue`, `.svelte` and `.astro` files entirely.
   - `no-unused-expressions` "does not apply to function calls or constructor calls," since "they could have side effects." A discarded return value is invisible to it.
-  - `sonarjs/no-identical-functions` collects functions and compares them at `Program:exit`, so it only compares functions in the same file (6.5).
+  - A rule that compares functions or branches can only pair up copies in the same file (6.5).
 
 ### 6.2 TypeScript's unused checks are local too. VERIFIED (tsconfig docs, plus a run)
 
@@ -1121,7 +1121,7 @@ All primary documents below were opened on 2026-10-12. Vendor reports are labell
 - **eslint-plugin-import `no-unused-modules`** (https://github.com/import-js/eslint-plugin-import/blob/main/docs/rules/no-unused-modules.md): reports "modules without any exports" and exports "not being statically `import`ed or `require`ed from other modules in the same project." It needs `missingExports` or `unusedExports` turned on (both default `false`). Exports of `main`/`browser`/`bin` files are ignored unless the package is private. Added in v2.17.0 (13 Apr 2019). It is the in-linter workaround: a rule that scans `src` (default `process.cwd()`) from inside a single-file engine.
 - **For the post:** Unused files, unused exports and unused dependencies are whole-program questions. They need entry points and a module graph, and they get false positives from framework conventions (file-based routes, config files, reflection). That's why they live in separate tools.
 
-### 6.4 What the per-file rules cover in each linter. VERIFIED (official docs, plus rule source for SonarJS)
+### 6.4 What the per-file rules cover in each linter. VERIFIED (official docs)
 
 | Rule | Linter | Introduced | Default | Note |
 | --- | --- | --- | --- | --- |
@@ -1146,16 +1146,12 @@ All primary documents below were opened on 2026-10-12. Vendor reports are labell
 - "Recommended" for ESLint means the docs page today (v10.x) shows the recommended badge. The `no-useless-assignment` and `no-unused-private-class-members` statuses may have changed across majors; check the version you cite.
 - Docs: https://eslint.org/docs/latest/rules/, https://oxc.rs/docs/guide/usage/linter/rules/eslint/no-unused-vars, https://biomejs.dev/linter/rules/
 
-### 6.5 Rule-based duplicate detection is exact and local. VERIFIED (eslint-plugin-sonarjs 4.2.2 source, plus a run)
+### 6.5 Rule-based duplicate detection is exact and local. VERIFIED (eslint-plugin-unicorn 81.0.2 source, plus vendor docs)
 
-- **`sonarjs/no-identical-functions`** ("Functions should not have identical implementations"; in the plugin's recommended config):
-  - Threshold: `DEFAULT_MIN_LINES = 3`. A function body must span at least 3 lines (braces excluded).
-  - Equivalence (`helpers/equivalence.js`): "comparing node types and their tokens," token by token on `value`. Whitespace and comments don't matter; any renamed identifier does.
-  - It compares functions collected in one file at `Program:exit`.
-- **Ad-hoc check (ESLint 10.12.0, sonarjs 4.2.2, 12 Oct 2026; re-run before quoting):** three functions in one file. An exact copy was reported ("not identical to the one on line 1"). A copy with renamed variables (`sum`→`acc`, `item`→`row`) was not. An exact copy in a second file was not. So the rule finds Type-1 clones (section 4's taxonomy) within a file and nothing else.
-- **`sonarjs/no-duplicated-branches`**: "Two branches in a conditional structure should not have exactly the same implementation." Same token equivalence. Individual duplicate branches are reported only if the branch spans more than one line (`hasRequiredSize`); if all branches are identical, it reports regardless. `sonarjs/no-all-duplicated-branches` covers the all-identical case.
-- **`sonarjs/no-duplicate-string`**: `threshold` default 3, `MIN_LENGTH = 10` characters (trimmed). Strings with no separator (matching `/^\w*$/`), `require()` arguments, object keys and `'application/json'` are skipped. It is disabled in the plugin's recommended config.
-- **Compare SonarQube's own duplication metric** (https://docs.sonarsource.com/sonarqube-server/latest/user-guide/code-metrics/metrics-definition/): for non-Java code a duplicated block needs "at least 100 successive and duplicated tokens" over at least 10 lines (30 for COBOL, 20 for ABAP). "Differences in indentation and in string literals are ignored." This is cross-file, unlike the lint rules.
+- **`unicorn/no-duplicate-if-branches`** ("Disallow duplicate adjacent branches in if chains."; in the plugin's recommended config):
+  - Equivalence (`rules/utils/is-same-statement.js`): the same tokens and the same AST structure, "ignoring comments, formatting, and a trailing semicolon." Any renamed identifier makes two branches different.
+  - It compares each branch with the one before it, so two matching branches with another between them pass, and it doesn't look at `switch` cases or ternaries.
+- **Compare SonarQube's own duplication metric** (https://docs.sonarsource.com/sonarqube-server/latest/user-guide/code-metrics/metrics-definition/): for non-Java code a duplicated block needs "at least 100 successive and duplicated tokens" over at least 10 lines (30 for COBOL, 20 for ABAP). "Differences in indentation and in string literals are ignored." This is cross-file, unlike a lint rule.
 - **jscpd** (https://github.com/kucherenko/jscpd): token sequences matched across files with a rolling Rabin-Karp hash. Defaults: `--min-tokens` 50, `--min-lines` 5. Default runs report only exact clones; opt-in passes add renamed (Type-2), edited (Type-3) and an experimental embedding pass (Type-4). It is bundled in GitHub Super Linter.
 
 ### 6.6 How good are dedicated clone detectors? VERIFIED (full PDFs)
@@ -1216,7 +1212,7 @@ All primary documents below were opened on 2026-10-12. Vendor reports are labell
 - **ts-prune is not simply "deprecated."** It was in maintenance mode recommending knip (2023–2025) but was modernized in Sept 2026, and the current README no longer recommends knip. Cite the dated README versions if you mention this.
 - **unimported is archived** and points to knip.
 - **ESLint `no-useless-assignment` and `no-unused-private-class-members`** show as recommended in today's (v10.x) docs. Check before saying when that happened; I didn't trace the config history.
-- **SonarJS `no-identical-functions`** matches identical tokens only, in one file, with bodies of 3+ lines. It is not a clone detector in Roy and Cordy's sense.
+- **`unicorn/no-duplicate-if-branches`** matches identical tokens only, between neighbouring branches of one `if` chain. It is not a clone detector in Roy and Cordy's sense.
 
 **Dead code research (section 3)**
 

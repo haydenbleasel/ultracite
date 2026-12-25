@@ -1288,7 +1288,7 @@ Part A (3.1–3.13) covers the core studies and benchmarks. Part B (3.14–3.29)
 - **Self-warning:** It "finds a lot of false positives which need triage by a human."
 - **Relevant rules (all ✅ recommended):** `detect-eval-with-expression` (flags `eval(variable)`), `detect-non-literal-regexp`, `detect-non-literal-require`, `detect-non-literal-fs-filename`, `detect-object-injection` (flags `variable[key]`), `detect-child-process`, `detect-unsafe-regex`, `detect-possible-timing-attacks` and `detect-pseudoRandomBytes`. `detect-bidi-characters` is a warning.
 
-#### 4.1.8 eslint-plugin-sonarjs security rules. VERIFIED (v4.2.2 README from the npm tarball; Sonar rule metadata JSON in SonarSource/SonarJS; rule source)
+#### 4.1.8 eslint-plugin-sonarjs security rules. VERIFIED (v4.2.2 README from the npm tarball; Sonar rule metadata JSON in SonarSource/SonarJS)
 
 - **Package:** `eslint-plugin-sonarjs` 4.2.2. The README legend: ✅ = "Set in the `recommended` configuration", 💭 = "Requires type information", ❌ = deprecated.
 - **Type data:** From `sonar-plugin/javascript-checks/src/main/resources/org/sonar/l10n/javascript/rules/javascript/S*.json`. "Profiles" means the built-in Sonar quality profiles that include the rule.
@@ -1313,11 +1313,6 @@ Part A (3.1–3.13) covers the core studies and benchmarks. Part B (3.14–3.29)
 | `os-command` | S4721 | OS commands should not be executed using a shell interpreter | ❌ deprecated | Vulnerability | former-hotspot; CWE-78 | none |
 
 - **Hotspots are going away.** Sonar's docs (SonarQube Server 2026.5): "Security Hotspots are being phased out." Rules "that previously raised hotspots now raise vulnerabilities." A hotspot was defined as "security-sensitive code that the developer needs to review." https://docs.sonarsource.com/sonarqube-server/user-guide/security-hotspots
-- **How literal the rules are** (from rule source in the package):
-  - `code-eval` (S1523) reports `eval`, `Function` and `vm.*` calls only when at least one argument is not a literal. So `eval("1+1")` passes and `eval(x)` fails. It also reports `javascript:` template literals or concatenations that interpolate a variable.
-  - `pseudo-random` (S2245) reports **every** `Math.random()` call. Message: "Make sure that using this pseudorandom number generator is safe here."
-  - `no-hardcoded-passwords` (S2068) matches string literals or static template literals against `passwordWords`, default `password, pwd, passwd, passphrase`.
-  - `no-hardcoded-secrets` (S6418) matches names against `api[_.-]?key, auth, credential, secret, token`, with a Shannon-entropy threshold `randomnessSensibility` defaulting to 5.
 - **The "Sonar agentic AI" profile.** It "recalibrates Sonar's rules" around "six evidence-backed risk categories where agentic AI code actually tends to fail." Category one is "Security boundaries and access control." It drops "noise from maintainability rules and minor hotspots" and is available for Java, JS/TS and Python. https://docs.sonarsource.com/sonarqube-server/quality-standards-administration/ai-code-assurance/quality-profiles-for-agentic-ai. VERIFIED (docs page; no rule count or release date given).
 
 ---
@@ -1332,7 +1327,7 @@ Part A (3.1–3.13) covers the core studies and benchmarks. Part B (3.14–3.29)
   - Typed rules can use "information outside each individual file."
 - **typescript-eslint docs** (https://typescript-eslint.io/getting-started/typed-linting/): typed rules "are slower than traditional lint rules but are much more powerful."
 - **ESLint custom-rule docs** (https://eslint.org/docs/latest/extend/custom-rules): rules are AST visitors with access to scope (`SourceCode#getScope`) and code-path analysis, which is control flow within the file. The docs don't state the single-file limit in one sentence; the typescript-eslint post does.
-- **Practical consequence:** Every rule in 4.1 is a pattern on syntax. `no-eval` can't follow `const e = window["ev" + "al"]`. `no-unsanitized` treats a function parameter as unsafe without knowing where it came from. `code-eval` can't tell `eval(constFromConfig)` from `eval(location.hash)`. Sonar's own rule title says "user-controlled data," but the rule only checks whether the argument is a literal.
+- **Practical consequence:** Every rule in 4.1 is a pattern on syntax. `no-eval` can't follow `const e = window["ev" + "al"]`. `no-unsanitized` treats a function parameter as unsafe without knowing where it came from.
 
 #### 4.2.2 CodeQL: data flow and taint tracking. VERIFIED (docs and query help)
 
@@ -1720,7 +1715,6 @@ Part A (3.1–3.13) covers the core studies and benchmarks. Part B (3.14–3.29)
   - Sonar is phasing out hotspots.
   - S1523, S2068, S6418, S2245, S2092, S3330, S5122, S4790, S5332 and S5247 are now VULNERABILITY with the tag `former-hotspot`.
   - S1313 (hard-coded IP) is now a code smell.
-- **`sonarjs/code-eval` only fires on non-literal arguments.** `sonarjs/pseudo-random` fires on every `Math.random()`. `sonarjs/os-command` is deprecated in 4.2.2.
 - **`eslint-plugin-no-unsanitized`:**
   - The README states no limitations. They are visible only in the source: a syntactic allowlist, tracing only through `let`/`const`, hardcoded escaper names, and no DOMPurify by default.
   - Its method list also covers `import()`, `createContextualFragment` and `setHTMLUnsafe`.

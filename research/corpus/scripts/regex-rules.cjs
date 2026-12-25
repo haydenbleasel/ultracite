@@ -21,8 +21,6 @@ const { ti } = lib;
 const OXLINT_ALL = [
   ...lib.OXLINT_RULES,
   ...lib.OXLINT_TYPED_RULES,
-  ...lib.SONAR_RULES.map((r) => `sonarjs/${r}`),
-  ...lib.SONAR_TYPED_RULES.map((r) => `sonarjs/${r}`),
   ...lib.REACT_DOCTOR_RULES.map((r) => `react-doctor/${r}`),
   "unicorn/prefer-string-raw",
   "unicorn/better-regex",
@@ -31,7 +29,6 @@ const ESLINT_ALL = [
   ...Object.keys(lib.ESLINT_CORE_RULES),
   "@typescript-eslint/prefer-regexp-exec",
   "@typescript-eslint/prefer-string-starts-ends-with",
-  ...lib.SONAR_TYPED_RULES.map((r) => `sonarjs/${r}`),
   "unicorn/better-regex",
   "unicorn/prefer-string-raw",
   "unicorn/no-hex-escape",
@@ -160,9 +157,6 @@ const main = async () => {
     if (name.startsWith("unicorn/")) {
       return lib.unicorn.rules[name.slice(8)];
     }
-    if (name.startsWith("sonarjs/")) {
-      return lib.sonarjs.rules[name.slice(8)];
-    }
     if (name.startsWith("react-doctor/")) {
       return lib.reactDoctor.rules[name.slice(13)];
     }
@@ -284,10 +278,7 @@ const main = async () => {
     }
   }
   const js = out.oxlint["js-plugins"] ?? {};
-  for (const r of [
-    ...lib.SONAR_RULES.map((x) => `sonarjs/${x}`),
-    ...lib.REACT_DOCTOR_RULES.map((x) => `react-doctor/${x}`),
-  ]) {
+  for (const r of lib.REACT_DOCTOR_RULES.map((x) => `react-doctor/${x}`)) {
     if (sev(js[r]) !== "error") {
       drift.push(`oxlint js-plugins ${r}: ${JSON.stringify(js[r])}`);
     }

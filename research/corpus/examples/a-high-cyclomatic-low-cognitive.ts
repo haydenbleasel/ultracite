@@ -6,9 +6,8 @@
  * Permalink: https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/languages.ts#L436-L469
  * Function:  toLabel (declaration, 34 lines)
  * Scores (measured in place, at the commit above):
- *   sonarjs/cognitive-complexity (eslint-plugin-sonarjs 4.2.2): 1
- *   ESLint core complexity, variant "classic" (eslint 10.12.0): 30
- *   Biome complexity/noExcessiveCognitiveComplexity (@biomejs/biome 2.5.15): <=1 (not reported)
+ *   Biome complexity/noExcessiveCognitiveComplexity (@biomejs/biome 2.6.11): <=1 (not reported)
+ *   ESLint core complexity, variant "classic" (eslint 10.17.0): 30
  * The function body (lines 436-469) is copied verbatim.
  * Anything marked as a stub or wrapper is not part of the original source.
  *

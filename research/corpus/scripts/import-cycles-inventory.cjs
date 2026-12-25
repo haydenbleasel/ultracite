@@ -60,19 +60,13 @@ const OXLINT_RULES = (catalogue) =>
         "typescript/no-require-imports",
       ].includes(r)
   );
-const JS_PLUGIN_RULES = [
-  "sonarjs/no-wildcard-import",
-  "react-doctor/no-barrel-import",
-  "sonarjs/no-implicit-dependencies",
-];
+const JS_PLUGIN_RULES = ["react-doctor/no-barrel-import"];
 
 const ESLINT_MATCH = (r) =>
   r.startsWith("import-x/") ||
   [
     "no-restricted-imports",
     "no-duplicate-imports",
-    "sonarjs/no-wildcard-import",
-    "sonarjs/no-implicit-dependencies",
     "unicorn/prefer-export-from",
     "unicorn/import-style",
     "unicorn/no-barrel-files",
@@ -149,11 +143,13 @@ const oxlint = async () => {
   };
   const presets = {};
   for (const p of ["core", "react", "js-plugins"]) {
-    presets[p] = (
-      await import(
-        pathToFileURL(join(ic.CLI, "config/oxlint", p, "index.mjs")).href
-      )
-    ).default;
+    const mod = await import(
+      pathToFileURL(join(ic.CLI, "config/oxlint", p, "index.mjs")).href
+    );
+    presets[p] =
+      p === "js-plugins"
+        ? mod.selectJsPlugins(["github", "react-doctor"])
+        : mod.default;
   }
   const out = [];
   for (const rule of [...OXLINT_RULES(catalogue), ...JS_PLUGIN_RULES].sort()) {

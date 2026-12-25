@@ -107,46 +107,35 @@
       }
     }
   },
-  "useless assignment vs dead store": {
+  "useless assignments": {
     "byToolsAndReason": {
       "eslint": {
-        "declaration initialised with another value": 3,
         "declaration initialised with a neutral literal ('' 0 false null [] {})": 86,
-        "other assignment": 12,
+        "declaration initialised with another value": 13,
+        "other assignment": 36,
         "increment/decrement": 8
-      },
-      "oxlint": {
-        "other assignment": 2,
-        "declaration initialised with another value": 1
       }
     },
     "examples": {
-      "eslint | declaration initialised with another value": [
+      "declaration initialised with a neutral literal ('' 0 false null [] {})": [
+        "zod packages/zod/src/v4/core/to-json-schema.ts:550: let folded: JSONSchema.BaseSchema | null = null;",
+        "hono src/jsx/components.ts:107: let resArray: HtmlEscapedString[] | Promise<HtmlEscapedString[]>[] = []",
+        "trpc packages/upgrade/src/lib/git.ts:17: let stdout = '';"
+      ],
+      "declaration initialised with another value": [
+        "hono src/client/client.ts:99: let methodUpperCase = this.method.toUpperCase()",
         "astro packages/astro/src/assets/services/service.ts:301: let imageWidth = options.width;",
-        "excalidraw packages/element/src/binding.ts:498: let current: BindingStrategy = { mode: undefined };",
-        "next.js packages/next/src/server/response-cache/index.ts:371: let previousIncrementalCacheEntry: IncrementalResponseCacheEntry | null ="
+        "astro packages/astro/src/core/build/generate.ts:101: let staticImageList = getStaticImageList();"
       ],
-      "eslint | declaration initialised with a neutral literal ('' 0 false null [] {})": [
-        "astro packages/astro/src/assets/utils/getAssetsPrefix.ts:4: let prefix = '';",
-        "astro packages/astro/src/content/vite-plugin-content-assets.ts:200: let css = '';",
-        "astro packages/astro/src/core/build/index.ts:320: let messages: string[] = [];"
+      "other assignment": [
+        "hono src/utils/ipaddr.ts:230: index = length",
+        "trpc packages/server/src/adapters/ws.ts:396: next = null;",
+        "trpc packages/server/src/adapters/ws.ts:397: result = null;"
       ],
-      "eslint | other assignment": [
-        "excalidraw packages/element/src/fractionalIndex.ts:379: [lowerBound, lowerBoundIndex] = [nextLowerBound, nextLowerBoundIndex];",
-        "excalidraw packages/element/src/fractionalIndex.ts:380: [upperBound, upperBoundIndex] = [nextUpperBound, nextUpperBoundIndex];",
-        "excalidraw packages/element/src/transform.ts:792: container = linearElement;"
-      ],
-      "eslint | increment/decrement": [
+      "increment/decrement": [
         "next.js packages/next/src/lib/metadata/metadata-elements.tsx:72: <meta key={i++} name=\"color-scheme\" content={viewport.colorScheme} />",
         "next.js packages/next/src/lib/metadata/metadata-elements.tsx:1628: tags.push(<IconMark key={i++} />)",
         "vscode src/vs/editor/common/core/textChange.ts:322: result[resultLen++] = prev;"
-      ],
-      "oxlint | other assignment": [
-        "next.js packages/next/src/server/base-server.ts:3341: result = await this.findPageComponents({",
-        "trpc packages/upgrade/src/lib/git.ts:22: stderr = result.stderr;"
-      ],
-      "oxlint | declaration initialised with another value": [
-        "next.js packages/next/src/server/route-modules/app-route/module.ts:574: const prospectiveRoutePrerenderStore: PrerenderStore = (prerenderStore ="
       ]
     }
   },
@@ -166,30 +155,6 @@
   "unreachable": {
     "lines": {
       "biome+eslint+oxlint": 2
-    },
-    "mismatches": []
-  },
-  "dead stores": {
-    "lines": {
-      "eslint+oxlint": 37
-    },
-    "mismatches": []
-  },
-  "identical functions": {
-    "lines": {
-      "eslint+oxlint": 25
-    },
-    "mismatches": []
-  },
-  "duplicated branches": {
-    "lines": {
-      "eslint+oxlint": 30
-    },
-    "mismatches": []
-  },
-  "duplicate strings": {
-    "lines": {
-      "eslint+oxlint": 342
     },
     "mismatches": []
   },

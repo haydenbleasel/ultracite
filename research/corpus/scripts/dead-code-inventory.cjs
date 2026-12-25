@@ -1,7 +1,7 @@
 // Which dead-code and duplication rules Ultracite turns on, per linter and preset, read from the
 // presets themselves (packages/cli/config), with each rule's effective options.
 //
-//   Oxlint  core, react, js-plugins (sonarjs through the JS plugin bridge); test-file overrides
+//   Oxlint  core, react, js-plugins (its GitHub and React Doctor plugins); test-file overrides
 //   ESLint  core, react, type-aware, resolved with ESLint's own calculateConfigForFile for a .ts,
 //           .tsx, .js and .test.ts path, so the options are what a file actually gets (ESLint 10
 //           materialises rule defaults; typescript-eslint's are applied inside the rule)
@@ -38,12 +38,14 @@ const oxlintCatalogue = () => {
   return new Map(rows.map((r) => [name(r.scope, r.value), r]));
 };
 
-const oxlintPreset = async (name) =>
-  (
-    await import(
-      pathToFileURL(join(lib.CLI, "config/oxlint", name, "index.mjs")).href
-    )
-  ).default;
+const oxlintPreset = async (name) => {
+  const mod = await import(
+    pathToFileURL(join(lib.CLI, "config/oxlint", name, "index.mjs")).href
+  );
+  return name === "js-plugins"
+    ? mod.selectJsPlugins(lib.JS_PLUGINS)
+    : mod.default;
+};
 
 const severity = (value) => (Array.isArray(value) ? value[0] : value);
 const optionsOf = (value) => (Array.isArray(value) ? value.slice(1) : []);
@@ -155,7 +157,6 @@ const eslintPluginRules = async () => {
     },
     "@typescript-eslint/": await load("@typescript-eslint/eslint-plugin"),
     "import-x/": await load("eslint-plugin-import-x"),
-    "sonarjs/": await load("eslint-plugin-sonarjs"),
     "unicorn/": await load("eslint-plugin-unicorn"),
     "unused-imports/": await load("eslint-plugin-unused-imports"),
     "react/": await load("eslint-plugin-react"),
@@ -176,29 +177,22 @@ const CONCEPTS = [
   {
     concept: "unused local variable",
     biome: ["correctness/noUnusedVariables"],
-    eslint: ["typescript/no-unused-vars", "sonarjs/no-unused-vars"],
-    oxlint: ["no-unused-vars", "sonarjs/no-unused-vars"],
+    eslint: ["typescript/no-unused-vars"],
+    oxlint: ["no-unused-vars"],
     tsc: "noUnusedLocals (TS6133)",
   },
   {
     concept: "unused import",
     biome: ["correctness/noUnusedImports"],
-    eslint: [
-      "typescript/no-unused-vars",
-      "unused-imports/no-unused-imports",
-      "sonarjs/unused-import",
-    ],
+    eslint: ["typescript/no-unused-vars", "unused-imports/no-unused-imports"],
     oxlint: ["no-unused-vars"],
     tsc: "noUnusedLocals (TS6133, TS6192)",
   },
   {
     concept: "unused parameter",
     biome: ["correctness/noUnusedFunctionParameters"],
-    eslint: [
-      "typescript/no-unused-vars",
-      "sonarjs/no-unused-function-argument",
-    ],
-    oxlint: ["no-unused-vars", "sonarjs/no-unused-function-argument"],
+    eslint: ["typescript/no-unused-vars"],
+    oxlint: ["no-unused-vars"],
     tsc: "noUnusedParameters (TS6133)",
   },
   {
@@ -225,8 +219,8 @@ const CONCEPTS = [
   {
     concept: "dead store / useless assignment",
     biome: [],
-    eslint: ["no-useless-assignment", "sonarjs/no-dead-store"],
-    oxlint: ["sonarjs/no-dead-store"],
+    eslint: ["no-useless-assignment"],
+    oxlint: [],
     tsc: null,
   },
   {
@@ -239,18 +233,15 @@ const CONCEPTS = [
   {
     concept: "ignored return value of a pure call",
     biome: [],
-    eslint: [
-      "sonarjs/no-ignored-return",
-      "unicorn/no-unused-builtin-method-return",
-    ],
+    eslint: ["unicorn/no-unused-builtin-method-return"],
     oxlint: [],
     tsc: null,
   },
   {
     concept: "unused collection (written, never read)",
     biome: [],
-    eslint: ["sonarjs/no-unused-collection"],
-    oxlint: ["sonarjs/no-unused-collection"],
+    eslint: [],
+    oxlint: [],
     tsc: null,
   },
   {
@@ -270,36 +261,29 @@ const CONCEPTS = [
   {
     concept: "identical functions (same file)",
     biome: [],
-    eslint: ["sonarjs/no-identical-functions"],
-    oxlint: ["sonarjs/no-identical-functions"],
+    eslint: [],
+    oxlint: [],
     tsc: null,
   },
   {
     concept: "duplicated branches",
     biome: [],
-    eslint: [
-      "sonarjs/no-duplicated-branches",
-      "sonarjs/no-all-duplicated-branches",
-      "unicorn/no-duplicate-if-branches",
-    ],
-    oxlint: [
-      "sonarjs/no-duplicated-branches",
-      "sonarjs/no-all-duplicated-branches",
-    ],
+    eslint: ["unicorn/no-duplicate-if-branches"],
+    oxlint: [],
     tsc: null,
   },
   {
     concept: "duplicate condition in an if/else chain",
     biome: ["suspicious/noDuplicateElseIf"],
-    eslint: ["no-dupe-else-if", "sonarjs/no-identical-conditions"],
-    oxlint: ["no-dupe-else-if", "sonarjs/no-identical-conditions"],
+    eslint: ["no-dupe-else-if"],
+    oxlint: ["no-dupe-else-if"],
     tsc: null,
   },
   {
     concept: "duplicate string literal",
     biome: [],
-    eslint: ["sonarjs/no-duplicate-string"],
-    oxlint: ["sonarjs/no-duplicate-string"],
+    eslint: [],
+    oxlint: [],
     tsc: null,
   },
   {
@@ -312,11 +296,8 @@ const CONCEPTS = [
   {
     concept: "identical operands (a === a, a && a)",
     biome: [],
-    eslint: [
-      "sonarjs/no-identical-expressions",
-      "unicorn/no-duplicate-logical-operands",
-    ],
-    oxlint: ["sonarjs/no-identical-expressions"],
+    eslint: ["unicorn/no-duplicate-logical-operands"],
+    oxlint: [],
     tsc: null,
   },
 ];
@@ -338,7 +319,7 @@ const main = async () => {
     }
     const row = oxlintRows.get(rule) ?? {
       category,
-      exists: catalogue.has(rule) || rule.startsWith("sonarjs/"),
+      exists: catalogue.has(rule),
       fix: catalogue.get(rule)?.fix ?? null,
       oxlintCategory: catalogue.get(rule)?.category ?? null,
       presets: {},

@@ -3,7 +3,7 @@
 //   --calibration  runs calibration/import-cycles/ (each case in its own directory, so cases can't
 //                  reach each other) through
 //                    Oxlint  the root config `ultracite init` writes: core + react, and core + react
-//                            + js-plugins (sonarjs, react-doctor)
+//                            + js-plugins (github, react-doctor)
 //                    ESLint  Ultracite's core preset, and core + react
 //                    Biome   core + type-aware (where noImportCycles lives), and core alone
 //                  and keeps every message, Oxlint help and note (the cycle path), and Biome's
@@ -53,7 +53,7 @@ const caseOf = (file) => {
 const eslintKeep = (rule) =>
   ic.isEslintImportRule(rule) || /^unicorn\/no-barrel-files$/.test(rule);
 const oxlintKeep = (rule) =>
-  /^(?:import\/|oxc\/no-barrel-file$|unicorn\/(?:prefer-export-from|import-style)$|sonarjs\/no-wildcard-import$|react-doctor\/no-barrel-import$|no-restricted-imports$|typescript\/(?:consistent-type-imports|no-import-type-side-effects)$)/.test(
+  /^(?:import\/|oxc\/no-barrel-file$|unicorn\/(?:prefer-export-from|import-style)$|react-doctor\/no-barrel-import$|no-restricted-imports$|typescript\/(?:consistent-type-imports|no-import-type-side-effects)$)/.test(
     rule
   ) &&
   !/^import\/(?:newline-after-import|first|no-duplicates|consistent-type-specifier-style)$/.test(
@@ -826,7 +826,6 @@ const corpus = async () => {
       biomeNoNamespaceImport: biomeCounts["performance/noNamespaceImport"] ?? 0,
       graphImportTypeNamespace: detail.namespaces.length - nsValue.length,
       graphValueNamespace: nsValue.length,
-      sonarWildcard: eslintCounts["sonarjs/no-wildcard-import"] ?? 0,
       graphWildcardStatements:
         detail.namespaces.length +
         detail.barrels.reduce((s, b) => s + b.exportStar + b.exportStarAs, 0) +
@@ -839,7 +838,7 @@ const corpus = async () => {
     };
     result[name] = row;
     console.log(
-      `${name}: eslint no-cycle ${row.eslintCycle.actual} (pred ${row.eslintCycle.predicted}, matched ${row.eslintCycle.matched}, missed ${row.eslintCycle.missed.length}, unpred ${row.eslintCycle.unpredicted.length}) ${row.eslintSeconds}s; biome noImportCycles ${row.biomeCycle.actual} (pred ${row.biomeCycle.predicted}, matched ${row.biomeCycle.matched}, missed ${row.biomeCycle.missed.length}, unpred ${row.biomeCycle.unpredicted.length}) ${row.biomeSeconds}s; noBarrelFile ${row.biomeBarrel.actual}/${row.biomeBarrel.predicted}; unicorn ${row.unicornBarrel.actual}; ns biome ${row.namespace.biomeNoNamespaceImport}/${row.namespace.graphValueNamespace} sonar ${row.namespace.sonarWildcard}/${row.namespace.graphWildcardStatements}`
+      `${name}: eslint no-cycle ${row.eslintCycle.actual} (pred ${row.eslintCycle.predicted}, matched ${row.eslintCycle.matched}, missed ${row.eslintCycle.missed.length}, unpred ${row.eslintCycle.unpredicted.length}) ${row.eslintSeconds}s; biome noImportCycles ${row.biomeCycle.actual} (pred ${row.biomeCycle.predicted}, matched ${row.biomeCycle.matched}, missed ${row.biomeCycle.missed.length}, unpred ${row.biomeCycle.unpredicted.length}) ${row.biomeSeconds}s; noBarrelFile ${row.biomeBarrel.actual}/${row.biomeBarrel.predicted}; unicorn ${row.unicornBarrel.actual}; ns biome ${row.namespace.biomeNoNamespaceImport}/${row.namespace.graphValueNamespace} wildcards ${row.namespace.graphWildcardStatements}`
     );
   }
   return result;

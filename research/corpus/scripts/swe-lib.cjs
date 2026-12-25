@@ -7,12 +7,10 @@
 //   - an unused parameter: `unicorn/prefer-optional-catch-binding`, Biome's
 //     `noUselessCatchBinding`, and `no-unused-vars` / Biome's `noUnusedVariables`.
 //
-// This library stands on its own on purpose. `filenames-lib.cjs` and `tvi-lib.cjs`, which earlier
-// topics share, load `length-lib.cjs`, and that loads `eslint-plugin-sonarjs`, whose licence
-// excludes using it with AI tools. So nothing here requires them: the file inventory follows
-// `filenames-lib.cjs` and `length-lib.cjs`'s test collection, and the runners, the type-check
-// overlay and the git helpers follow `tvi-lib.cjs`. The hook below refuses to resolve the plugin
-// at all, from any script that loads this file.
+// This library stands on its own: the file inventory follows `filenames-lib.cjs` and
+// `length-lib.cjs`'s test collection, and the runners, the type-check overlay and the git helpers
+// follow `tvi-lib.cjs`. The hook below refuses to resolve `eslint-plugin-sonarjs`, which no study
+// uses (research/README.md), from any script that loads this file.
 //
 // What's here: the repos and file groups; the handler inventory (`inventoryFile`) and its
 // classifier; Ultracite's settings for the focus rules, read from its own preset files; runners

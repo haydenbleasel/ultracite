@@ -6,8 +6,6 @@
 //              against the census's own counts), and the rules at their defaults; also
 //              max-lines-per-function with IIFEs, skipBlankLines and skipComments, max-params with
 //              countThis never, and @typescript-eslint/max-params
-//   SonarJS    max-lines-per-function, max-lines, max-switch-cases, max-union-size,
-//              nested-control-flow (through the same ESLint pass)
 //   Oxlint     each rule alone at 0 and at its default, and max-lines-per-function's options
 //   Biome      noExcessiveLinesPerFunction (maxLines 1, and skipBlankLines / skipIifes),
 //              useMaxParams (0), noExcessiveStatementsPerFunction (0), noExcessiveNestedCallbacks
@@ -61,7 +59,7 @@ const CASES = {
   L18: "depth: try, if, for-of, switch, while; else-if chains; catch and finally",
   L19: "depth: an if as the brace-less consequent of another if",
   L20: "depth: bare blocks and a labelled loop",
-  L21: "nesting across a callback (S134 carries it, max-depth resets)",
+  L21: "nesting across a callback (max-depth resets)",
   L22: "callbacks: plain, function expression, new Promise, an IIFE inside, a cast",
   L23: "callbacks nested six deep",
   L24: "statements: a directive, a nested block, an expression-bodied arrow",
@@ -99,12 +97,6 @@ const ESLINT_DEFAULT_RULES = {
   "max-nested-callbacks": "error",
   "max-params": "error",
   "max-statements": "error",
-  "sonarjs/cognitive-complexity": ["error", 20],
-  "sonarjs/max-lines": "error",
-  "sonarjs/max-lines-per-function": "error",
-  "sonarjs/max-switch-cases": "error",
-  "sonarjs/max-union-size": "error",
-  "sonarjs/nested-control-flow": "error",
   "ts/max-params": "error",
 };
 const OXLINT_ZERO = {
@@ -232,13 +224,6 @@ const main = async () => {
       for (const [rule, count] of Object.entries(f.eslint)) {
         hits.push({ count, file, fn: f.index, rule, view: "eslint@0" });
       }
-      hits.push({
-        count: f.cognitive,
-        file,
-        fn: f.index,
-        rule: "sonarjs/cognitive-complexity",
-        view: "eslint@0",
-      });
     }
     for (const [rule, count] of Object.entries(p.fileRow.eslint)) {
       hits.push({ count, file, fn: null, rule, view: "eslint@0" });
@@ -264,9 +249,6 @@ const main = async () => {
   const tsPlugin = require(
     require.resolve("@typescript-eslint/eslint-plugin", { paths: [lib.CLI] })
   );
-  const sonarjs = require(
-    require.resolve("eslint-plugin-sonarjs", { paths: [lib.CLI] })
-  );
   const eslintMessages = {};
   for (const [file, p] of Object.entries(perFile)) {
     const msgs = linter.verify(
@@ -279,7 +261,7 @@ const main = async () => {
             parserOptions: { ecmaFeatures: { jsx: file.endsWith(".tsx") } },
           },
           linterOptions: { reportUnusedDisableDirectives: "off" },
-          plugins: { sonarjs, ts: tsPlugin },
+          plugins: { ts: tsPlugin },
           rules: ESLINT_DEFAULT_RULES,
         },
       ],
@@ -288,9 +270,7 @@ const main = async () => {
     for (const m of msgs) {
       const starts = lib.sk.lineStarts(p.text);
       const offset = starts[m.line - 1] + (m.column - 1);
-      const fn = /max-lines$|max-classes|union|switch|nested-control/.test(
-        m.ruleId
-      )
+      const fn = /max-lines$|max-classes/.test(m.ruleId)
         ? null
         : fnOfOffset(file, offset, true);
       hits.push({
@@ -424,8 +404,6 @@ const main = async () => {
           maxDepth: f.maxDepth,
           params: f.params,
           paramsEslint: f.paramsEslint,
-          sonarLines: f.sonarLines,
-          sonarNestMax: f.sonarNestMax,
           statements: f.statements,
         },
         kind: f.kind,
@@ -480,7 +458,6 @@ const main = async () => {
       lines: f.lines,
       linesCode: f.linesCode,
       params: f.params,
-      sonarLines: f.sonarLines,
       statements: f.statements,
     };
   }
@@ -504,7 +481,7 @@ const main = async () => {
     files,
     generated: new Date().toISOString(),
     messages,
-    note: "Each linter's count for every calibration function: `eslint@0` is the census pass (the real ESLint and SonarJS rules at threshold 0), `oxlint@0` and `biome@min` each rule alone at its lowest threshold, the `:variant` views an option, `biome:callbacks@N` noExcessiveNestedCallbacks at max N (Biome reports only the outermost callback over the limit), and `@default` each rule at its own default. A rule missing from a function's view didn't report it. `typeLevel` holds max-params reports on signatures that aren't functions; `fileLevel` holds the per-file rules. `printWidth` is P01 after Oxfmt with Ultracite's config at each width.",
+    note: "Each linter's count for every calibration function: `eslint@0` is the census pass (the real ESLint rules at threshold 0), `oxlint@0` and `biome@min` each rule alone at its lowest threshold, the `:variant` views an option, `biome:callbacks@N` noExcessiveNestedCallbacks at max N (Biome reports only the outermost callback over the limit), and `@default` each rule at its own default. A rule missing from a function's view didn't report it. `typeLevel` holds max-params reports on signatures that aren't functions; `fileLevel` holds the per-file rules. `printWidth` is P01 after Oxfmt with Ultracite's config at each width.",
     printWidth: formatted,
     tools: lib.toolVersions(),
   });

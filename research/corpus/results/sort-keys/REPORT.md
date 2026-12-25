@@ -367,7 +367,6 @@ Nothing was installed or run from any clone. No config was read from a clone exc
 | Biome tanstack | `useSortedKeys` | `"off"` | – |
 
 - **Related rules:**
-  - js-plugins and ESLint core turn `sonarjs/shorthand-property-grouping` off, because it "Conflicts with sort-keys".
   - Oxlint and ESLint core also turn on `sort-vars`.
   - ESLint's TanStack preset adds TanStack's `*-property-order` rules, which enforce the inference-safe order instead.
 - **Biome core sorts more than objects.** It turns on `useSortedInterfaceMembers` (interfaces), `useSortedAttributes` (JSX attributes), `useSortedProperties` (CSS), `useSortedTypeFields` (GraphQL), `useSortedPackageJson` and `organizeImports`. The other presets don't match it:
@@ -776,7 +775,7 @@ All three are in `corpus/examples/sort-keys/`, with their licenses (Vite, Astro 
     - **Inputs:** precompressed on and off, 12 Accept-Encoding headers, 7 sets of precompressed files, and five paths (compressible, incompressible, extensionless, missing, traversal).
     - **Recorded:** every `getContent`, `header` and body in order.
     - **Verdict:** same, another encoding chosen, same response with other files probed, or changed.
-- **Other rules fire on the verbatim code.** On A, B and C, ESLint core reports 27, 11 and 34 other diagnostics, and Oxlint 16, 5 and 22. Filtering the handoff to `sort-keys`, as earlier topics did, is the experiment's choice.
+- **Other rules fire on the verbatim code.** On A, B and C, ESLint core reports 21, 11 and 29 other diagnostics, and Oxlint 16, 5 and 22. Filtering the handoff to `sort-keys`, as earlier topics did, is the experiment's choice.
 - **Alternates:**
   - **Excalidraw's `sectionsMap`** (Tab order), in a 319-line file with many imports.
   - **Next.js's upgrade prompt** (menu order and default choice), which needs `cli-select`.

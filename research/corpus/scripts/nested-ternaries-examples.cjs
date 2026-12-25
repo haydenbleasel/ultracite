@@ -10,7 +10,8 @@
 //              handoff carries)
 //   tsc        the subject and its stub module, strict, with the examples' tsconfig.json
 //   oracle     nested-ternaries-oracle.cjs: the variant's trace against the subject's
-//   cognitive  the sonarjs score of every function in the file, summed
+//   cognitive  Biome's cognitive complexity for every function in the file, summed (a function it
+//              doesn't report scored 0 or 1 and adds nothing)
 //
 // Usage: node research/corpus/scripts/nested-ternaries-examples.cjs
 // Writes examples/nested-ternaries/examples.json.
@@ -72,7 +73,7 @@ const STRIP_FIELDS = [
   "Gaming moves",
 ];
 const TOPIC_RULES =
-  /^(?:no-nested-ternary|unicorn\/no-nested-ternary|sonarjs\/no-nested-conditional|style\/noNestedTernary|lint\/style\/noNestedTernary|unicorn\/prefer-ternary|no-else-return|style\/noUselessElse|lint\/style\/noUselessElse|curly|style\/useBlockStatements|lint\/style\/useBlockStatements|no-lonely-if|unicorn\/no-lonely-if|no-negated-condition|unicorn\/no-negated-condition|unicorn\/prefer-logical-operator-over-ternary|no-unneeded-ternary|unicorn\/prefer-minimal-ternary|react\/jsx-no-leaked-render|suspicious\/noLeakedRender|lint\/suspicious\/noLeakedRender)$/;
+  /^(?:no-nested-ternary|unicorn\/no-nested-ternary|style\/noNestedTernary|lint\/style\/noNestedTernary|unicorn\/prefer-ternary|no-else-return|style\/noUselessElse|lint\/style\/noUselessElse|curly|style\/useBlockStatements|lint\/style\/useBlockStatements|no-lonely-if|unicorn\/no-lonely-if|no-negated-condition|unicorn\/no-negated-condition|unicorn\/prefer-logical-operator-over-ternary|no-unneeded-ternary|unicorn\/prefer-minimal-ternary|react\/jsx-no-leaked-render|suspicious\/noLeakedRender|lint\/suspicious\/noLeakedRender)$/;
 
 // ── source checks ──────────────────────────────────────────────────────
 const pinnedText = (s) => {
@@ -696,9 +697,34 @@ const tscOf = (id, text) => {
     ),
   }));
 };
-const cognitiveSum = (text, file) => {
-  const inv = lib.cognitiveOf(text, file);
-  return inv.error ? null : lib.sum(inv.functions, (f) => f.cognitive);
+// Every subject and variant in one Biome run: `subjects.<id>.cognitive` and its variants' sums.
+const cognitiveSums = async () => {
+  const texts = Object.entries(SUBJECTS).flatMap(([id, s]) => {
+    const text = readFileSync(join(DIR, s.file), "utf8");
+    return [
+      { id, rel: s.file, text, variant: null },
+      ...Object.entries(variantsOf(id, text)).map(([variant, v]) => ({
+        id,
+        rel: s.file,
+        text: v.text,
+        variant,
+      })),
+    ];
+  });
+  const inventories = await lib.cognitiveOf("examples", texts);
+  const out = {};
+  texts.forEach(({ id, variant }, i) => {
+    const inv = inventories[i];
+    const cognitive = inv.error
+      ? null
+      : lib.sum(inv.functions, (f) => f.cognitive ?? 0);
+    if (variant === null) {
+      out[id] = { cognitive, variants: {} };
+    } else {
+      out[id].variants[variant] = { cognitive };
+    }
+  });
+  return out;
 };
 const nestedLeft = (text, file) => {
   const inv = lib.inventory(text, file);
@@ -714,14 +740,25 @@ const nestedLeft = (text, file) => {
 const TOPIC_COUNT = (lint) => ({
   biome: lint.biome.byRule["style/noNestedTernary"] ?? 0,
   eslint: lint.eslint.byRule["no-nested-ternary"] ?? 0,
-  "eslint-sonarjs": lint.eslint.byRule["sonarjs/no-nested-conditional"] ?? 0,
   oxlint: lint.oxlint.byRule["no-nested-ternary"] ?? 0,
 });
 
 const main = async () => {
+  const scores = await cognitiveSums();
+  const scoredWith = lib.scoredWith();
+  if (lib.flag("scores")) {
+    const file = join(DIR, "examples.json");
+    const stored = JSON.parse(readFileSync(file, "utf8"));
+    writeFileSync(
+      file,
+      `${JSON.stringify({ ...lib.mergeScores(stored, { subjects: scores }), scoredWith }, null, 2)}\n`
+    );
+    return;
+  }
   const result = {
     generated: new Date().toISOString(),
-    note: "See the header of nested-ternaries-examples.cjs. stripFields: the header fields that name a rule or the expected answer; strip them before an agent sees a subject. Per variant: rules added and removed against the subject in each linter (Ultracite's presets), the nested-ternary rules' counts, tsc diagnostics, the oracle's verdict, and the sonarjs score summed over the file's functions.",
+    note: "See the header of nested-ternaries-examples.cjs. stripFields: the header fields that name a rule or the expected answer; strip them before an agent sees a subject. Per variant: rules added and removed against the subject in each linter (Ultracite's presets), the nested-ternary rules' counts, tsc diagnostics, the oracle's verdict, and Biome's cognitive complexity summed over the file's functions (one it doesn't report scored 0 or 1 and adds nothing).",
+    scoredWith,
     stripFields: STRIP_FIELDS,
     subjects: {},
     tools: lib.toolVersions(),
@@ -738,7 +775,7 @@ const main = async () => {
     };
     const reference = oracle.trace(id, text);
     const entry = {
-      cognitive: cognitiveSum(text, s.file),
+      cognitive: scores[id].cognitive,
       file: s.file,
       lint: await lintText(text),
       oracle: {
@@ -776,7 +813,7 @@ const main = async () => {
           eslint: diffRules(lint.eslint.byRule, entry.lint.eslint.byRule),
           oxlint: diffRules(lint.oxlint.byRule, entry.lint.oxlint.byRule),
         },
-        cognitive: cognitiveSum(v.text, s.file),
+        cognitive: scores[id].variants[name].cognitive,
         kind: v.kind,
         left: nestedLeft(v.text, s.file),
         nestedRules: TOPIC_COUNT(lint),

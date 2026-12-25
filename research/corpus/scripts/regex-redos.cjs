@@ -1,20 +1,33 @@
-// ReDoS and performance: what sonarjs's slow-regex and super-linear-regex report, whether each
-// reported regex really runs in super-linear time, and what hoisting regexes (Biome's
-// useTopLevelRegex, react-doctor's js-hoist-regexp) would change.
+// ReDoS and performance: which of the corpus's regexes run in super-linear time on some string,
+// and what hoisting regexes (Biome's useTopLevelRegex, react-doctor's js-hoist-regexp) would change.
 //
-//   reports     every slow-regex and super-linear-regex report, from the census's ESLint pass and
-//               the Oxlint js-plugins run (regex-linters.cjs), joined to its regex. Both rules call
-//               scslre's analyse(): slow-regex reports a regex with an exponential report,
-//               super-linear-regex one with only polynomial reports. This script calls analyse()
-//               on the same regex for the report's type and the character to repeat.
-//   pump        a dynamic check on a copy of each reported regex, in a worker thread with a hard
-//               timeout: the character scslre picks, repeated n times, after a few candidate
-//               prefixes (generic ones, and strings generated from the pattern) and before a few candidate
-//               rejecting suffixes. The slowest candidate is timed at doubling n until one run
-//               takes over a second, and the growth exponent is fitted from the last two sizes.
-//               A regex is "confirmed super-linear" when that exponent is at least 1.5 and the
-//               slowest run took at least 50 ms. Not finding a slow input doesn't prove a regex is
-//               linear: the candidates are heuristics.
+//   pump        a dynamic check on a copy of every resolved regex with an unbounded quantifier (`*`,
+//               `+`, `{n,}`; without one, the time is bounded by a constant factor), in a worker
+//               thread with a hard timeout. No static analyser picks the regexes or the strings.
+//               Each candidate string is a prefix, a pump repeated to a length n and a suffix that
+//               tends to make the match fail. The pumps come from the pattern's syntax tree:
+//               characters that the parts under an unbounded quantifier accept (one per set of
+//               parts, the ones most parts share first), strings generated from each quantified
+//               element, and the text in front of a quantifier, alone and with its element (so
+//               `<!--` is repeated for `/<!--[^]*?-->/`). The prefixes are a few generic ones and
+//               that same text; the suffixes are generic ones and characters the pattern's negated
+//               classes leave out. Candidates are timed at growing n and dropped as others prove
+//               slower; the slowest is timed (the fastest of three, so other work on the machine
+//               counts for less) at doubling n from 125 until a run takes over a quarter of a
+//               second, and the growth exponent is fitted over the last three sizes that take a
+//               millisecond or more. "Super-linear" is an exponent of at least 1.5 and a slowest run
+//               of at least 50 ms; from 2.5 it's "cubic or worse". "Exponential" is over 20 ms on 24
+//               characters, or on 24 repeats of a longer pump, with a steeper slope there than a
+//               polynomial can have (its degree is at most the number of unbounded quantifiers plus
+//               one, for the start position). Not finding a slow input doesn't prove a regex is
+//               linear: the candidates are heuristics. The script first runs the test on regexes
+//               whose growth is known and stops if it gets one wrong.
+//   sample      twelve of the source regexes the pump test calls super-linear, seeded, one repo at a
+//               time, for reading by hand: can the string be long, and who controls it
+//               (results/regex/redos-sample.json, frozen; the labels are a hand input there)
+//   checks      the same test on the regexes the corpus's ReDoS fixes removed (history.json) and on
+//               the ones under a `regexp/no-super-linear-*` disable comment (markers.json); and VS
+//               Code's hsl() regex timed on a string its color computer passes to it
 //   hoisting    every useTopLevelRegex and js-hoist-regexp report joined to its regex: in a loop or
 //               an iteration callback, and whether hoisting it as a module constant would create a
 //               reused `g`/`y` regex used with `test` or `exec` (lastIndex then carries over
@@ -22,8 +35,11 @@
 //   bench       a microbenchmark of a regex literal written inside a function against the same
 //               literal hoisted to a module constant (method below), for three patterns
 //
-// Usage: REGEX_TMP=<scratch> node research/corpus/scripts/regex-redos.cjs [--skip-bench | --bench-only]
-// Writes out/regex/redos.jsonl and results/regex/redos.json.
+// Usage: REGEX_TMP=<scratch> node research/corpus/scripts/regex-redos.cjs
+//          [--skip-bench | --bench-only | --pump-only | --checks-only | --sample]
+// Writes out/regex/redos.jsonl and results/regex/redos.json. The --…-only flags measure one part and
+// keep the rest of redos.json (--pump-only runs the checks too); --sample draws the sample if it isn't
+// there and prints its code to out/regex/redos-worksheet.md.
 "use strict";
 
 const { cpus } = require("node:os");
@@ -34,59 +50,135 @@ const { isMainThread, parentPort, Worker } = require("node:worker_threads");
 const timeOnce = (re, s) => {
   const t0 = process.hrtime.bigint();
   re.lastIndex = 0;
-  re.exec(s);
+  try {
+    re.exec(s);
+  } catch {
+    // V8 throws a RangeError when the backtrack stack is full; the time up to there still counts
+  }
   return Number(process.hrtime.bigint() - t0) / 1e6;
 };
 const pumpJob = (job) => {
   const re = new RegExp(job.pattern, job.flags.replace(/[gy]/g, ""));
-  const candidates = [];
+  // n is the length of the pumped part, so a longer pump doesn't look slower for being longer
+  const textOf = (c, n) =>
+    c.prefix + c.pump.repeat(Math.ceil(n / c.pump.length)) + c.suffix;
+  const fastest = (c, n) => {
+    const s = textOf(c, n);
+    return Math.min(timeOnce(re, s), timeOnce(re, s), timeOnce(re, s));
+  };
+  let pool = [];
   for (const prefix of job.prefixes) {
     for (const suffix of job.suffixes) {
       for (const pump of job.pumps) {
-        candidates.push({ prefix, pump, suffix });
+        pool.push({ prefix, pump, suffix });
       }
     }
   }
-  const probeN = job.exponential ? 22 : 2000;
-  const scored = candidates
-    .map((c) => ({
-      ...c,
-      t: timeOnce(re, c.prefix + c.pump.repeat(probeN) + c.suffix),
-    }))
-    .sort((a, b) => b.t - a.t);
-  const best = scored[0];
-  const sizes = job.exponential
-    ? [10, 14, 18, 22, 26, 30, 34]
-    : [1000, 2000, 4000, 8000, 16000, 32000, 64000];
-  const series = [];
-  for (const n of sizes) {
-    const s = best.prefix + best.pump.repeat(n) + best.suffix;
-    const runs = [timeOnce(re, s), timeOnce(re, s), timeOnce(re, s)].sort(
-      (a, b) => a - b
-    );
-    series.push({ ms: Math.round(runs[1] * 1000) / 1000, n });
-    if (runs[1] > 1000) {
-      break;
+  const candidates = pool.length;
+  // the slowest first; one that takes over half a second is slow enough to stop looking
+  const rank = (sizeOf, time) => {
+    const timed = [];
+    for (const c of pool) {
+      timed.push({ ...c, t: time(c, sizeOf(c)) });
+      if (timed.at(-1).t > 500) {
+        break;
+      }
     }
+    pool = timed.sort((a, b) => b.t - a.t);
+    return pool[0].t;
+  };
+  const once = (c, n) => timeOnce(re, textOf(c, n));
+  // V8 interprets a pattern on its first run and compiles it after
+  once(pool[0], 1);
+  const everything = pool;
+  // slow at a length where a polynomial can't be: by characters, then by repeats of a longer pump
+  const chars = (n) => () => n;
+  const repeats = (n) => (c) => n * c.pump.length;
+  const explodes = (steps) => {
+    for (const [sizeOf, keep] of steps) {
+      if (rank(sizeOf, once) > 20 && fastest(pool[0], sizeOf(pool[0])) > 20) {
+        return sizeOf(pool[0]);
+      }
+      pool = pool.slice(0, keep);
+    }
+    return null;
+  };
+  let slowAt = explodes([
+    [chars(12), 100],
+    [chars(18), 10],
+    [chars(24), 10],
+  ]);
+  if (!slowAt) {
+    pool = everything.filter((c) => c.pump.length > 1);
+    slowAt =
+      pool.length > 0
+        ? explodes([
+            [repeats(8), 100],
+            [repeats(12), 20],
+            [repeats(16), 10],
+            [repeats(20), 10],
+            [repeats(24), 10],
+          ])
+        : null;
   }
-  const pts = series.filter((p) => p.ms >= 1);
+  // the slope between two sizes on log-log axes: the degree of a polynomial
+  const slope = (a, b) => Math.log(b.ms / a.ms) / Math.log(b.n / a.n);
+  const timeSeries = (c, sizes) => {
+    const series = [];
+    for (const n of sizes) {
+      const ms = fastest(c, n);
+      series.push({ ms: Math.round(ms * 1000) / 1000, n });
+      if (ms > 250) {
+        break;
+      }
+    }
+    return { pts: series.filter((x) => x.ms >= 1).slice(-3), series };
+  };
+  let exponential = false;
+  let timed = null;
+  if (slowAt) {
+    const unit = pool[0].pump.length;
+    const first = Math.max(unit, Math.ceil(slowAt / 3 / unit) * unit);
+    const sizes = Array.from({ length: 40 }, (_, i) => first + i * unit);
+    timed = timeSeries(pool[0], sizes);
+    exponential =
+      timed.pts.length >= 2 &&
+      slope(timed.pts[0], timed.pts.at(-1)) > job.quantifiers + 1;
+  }
+  if (!timed) {
+    pool = everything;
+    if (rank(chars(200), fastest) < 5) {
+      pool = pool.slice(0, 40);
+      if (rank(chars(1500), fastest) < 100) {
+        pool = pool.slice(0, 10);
+        rank(chars(3000), fastest);
+      }
+    }
+    timed = timeSeries(
+      pool[0],
+      [125, 250, 500, 1000, 2000, 4000, 8000, 16_000, 32_000, 64_000, 128_000]
+    );
+  }
+  const [best] = pool;
+  const { pts, series } = timed;
   let exponent = null;
   if (pts.length >= 2) {
-    const a = pts.at(-2);
-    const b = pts.at(-1);
-    exponent = job.exponential
-      ? Math.round((Math.log2(b.ms / a.ms) / (b.n - a.n)) * 1000) / 1000
-      : Math.round((Math.log(b.ms / a.ms) / Math.log(b.n / a.n)) * 100) / 100;
+    const [x] = pts;
+    const y = pts.at(-1);
+    exponent = exponential
+      ? Math.round((Math.log2(y.ms / x.ms) / (y.n - x.n)) * 1000) / 1000
+      : Math.round(slope(x, y) * 100) / 100;
   }
   return {
     best: {
-      pump: best.pump,
       prefix: best.prefix.slice(0, 60),
+      pump: best.pump,
       suffix: best.suffix,
     },
-    candidates: candidates.length,
+    candidates,
     exponent,
-    maxMs: Math.max(...series.map((p) => p.ms)),
+    exponential,
+    maxMs: Math.max(...series.map((x) => x.ms)),
     series,
   };
 };
@@ -162,23 +254,165 @@ const runPumps = (jobs, { timeoutMs = 30_000, workers = 4 } = {}) =>
   });
 
 const SUFFIXES = ["", "!", "\n", "\u0000", "x", " ", "￿", "\u{1F600}"];
+const PREFIXES = ["", "x", "a", " ", "!", "0", "\n"];
+const LINEAR = "no slow input found";
 const verdictOf = (r) => {
   if (!r) {
     return "not run";
   }
   if (r.timeout) {
-    return "timeout (super-linear or worse)";
+    return "timeout";
   }
   if (r.error) {
     return "error";
   }
+  if (r.exponential) {
+    return "exponential";
+  }
   if (r.exponent !== null && r.exponent >= 1.5 && r.maxMs >= 50) {
-    return "confirmed super-linear";
+    return r.exponent >= 2.5 ? "cubic or worse" : "quadratic";
   }
-  if (r.maxMs >= 50) {
-    return "slow but about linear";
+  return LINEAR;
+};
+const SUPER_LINEAR = new Set(["quadratic", "cubic or worse", "exponential"]);
+
+// The candidate strings for one regex, from its syntax tree; null without an unbounded quantifier.
+const candidatesFor = (pattern, flags) => {
+  const { ast } = lib.parse(pattern, flags);
+  if (!ast) {
+    return null;
   }
-  return "no slow input found";
+  const quantifiers = [];
+  lib.regexpp.visitRegExpAST(ast, {
+    onQuantifierEnter(n) {
+      if (n.max === Number.POSITIVE_INFINITY) {
+        quantifiers.push(n);
+      }
+    },
+  });
+  if (quantifiers.length === 0) {
+    return null;
+  }
+  const random = diff.rng(diff.hash(`${pattern}/${flags}`));
+  const generate = (node, count) => diff.generate(node, flags, random, count);
+  // which characters each character, class and set under an unbounded quantifier accepts
+  const accepts = [];
+  const leaf = (n) => {
+    const inClass = /Class(?:Range)?$/.test(n.parent.type);
+    if (
+      !inClass &&
+      quantifiers.some((q) => q.start <= n.start && n.end <= q.end)
+    ) {
+      const re = new RegExp(`^(?:${n.raw})$`, flags.replace(/[gy]/g, ""));
+      accepts.push(diff.POOL.filter((c) => re.test(c)));
+    }
+  };
+  lib.regexpp.visitRegExpAST(ast, {
+    onCharacterClassEnter: leaf,
+    onCharacterEnter: leaf,
+    onCharacterSetEnter: leaf,
+  });
+  const bySet = new Map();
+  for (const c of diff.POOL) {
+    const set = accepts.flatMap((xs, i) => (xs.includes(c) ? [i] : []));
+    if (set.length > 0 && !bySet.has(set.join(","))) {
+      bySet.set(set.join(","), { c, n: set.length });
+    }
+  }
+  const shared = [...bySet.values()].sort((a, b) => b.n - a.n).map((x) => x.c);
+  const pumps = new Set(shared.slice(0, 8));
+  const prefixes = new Set(PREFIXES);
+  for (const q of quantifiers.slice(0, 12)) {
+    // what comes before the quantifier, in every alternative it's nested in
+    const before = [];
+    for (let n = q; n.parent; n = n.parent) {
+      if (n.parent.type === "Alternative") {
+        before.unshift(
+          ...n.parent.elements.slice(0, n.parent.elements.indexOf(n))
+        );
+      }
+    }
+    const heads = generate({ elements: before, type: "Alternative" }, 2);
+    for (const head of heads) {
+      if (head && prefixes.size < 14) {
+        prefixes.add(head);
+      }
+    }
+    const alternatives = q.element.alternatives ?? [];
+    const bodies = [
+      ...generate(q.element, 2),
+      ...(alternatives.length > 1
+        ? alternatives.slice(0, 6).flatMap((a) => generate(a, 1))
+        : []),
+    ];
+    for (const s of [...bodies, ...heads, `${heads[0]}${bodies[0]}`]) {
+      if (s && pumps.size < 20) {
+        pumps.add(s);
+      }
+    }
+  }
+  // a character that a negated class leaves out often ends a match (the quote in `"[^"]*$`)
+  const excluded = new Set();
+  lib.regexpp.visitRegExpAST(ast, {
+    onCharacterEnter(n) {
+      if (n.parent.type === "CharacterClass" && n.parent.negate) {
+        excluded.add(String.fromCodePoint(n.value));
+      }
+    },
+  });
+  const suffixes = new Set([...SUFFIXES, ...[...excluded].slice(0, 3)]);
+  return pumps.size === 0
+    ? null
+    : {
+        prefixes: [...prefixes],
+        pumps: [...pumps],
+        quantifiers: quantifiers.length,
+        suffixes: [...suffixes],
+      };
+};
+
+// Regexes whose growth is known, run before the corpus.
+const CONTROLS = [
+  [String.raw`^(a+)+$`, "", "exponential"],
+  [String.raw`^(?:\w|\d)+-$`, "", "exponential"],
+  [String.raw`\s+$`, "", "quadratic"],
+  [String.raw`\s*,\s*`, "", "quadratic"],
+  [String.raw`(\d+)-(\d+)`, "g", "quadratic"],
+  [String.raw`<!--[\s\S]*?-->`, "", "quadratic"],
+  [String.raw`^\S*\w*\d*x$`, "", "cubic or worse"],
+  [String.raw`;(?=(?:(?:[^"]*"){2})*[^"]*$)`, "", "quadratic"],
+  [String.raw`^(?:a+;|"[^"]*"|\/\*[^]*?\*\/|\s)*$`, "", "exponential"],
+  [String.raw`(.*)(.*)(.*)(.*)(.*)x`, "", "cubic or worse"],
+  [String.raw`^\d+$`, "", LINEAR],
+  [String.raw`^[^:]+:\s*\w+$`, "", LINEAR],
+  [String.raw`"[^"\n]"`, "", null],
+  [String.raw`[a-z]+`, "gi", LINEAR],
+];
+const WORKERS = 2;
+const pumpAll = async (rows) => {
+  const jobs = [];
+  const untested = new Set();
+  for (const r of rows) {
+    const c = candidatesFor(r.pattern, r.flags);
+    if (c) {
+      jobs.push({ ...c, flags: r.flags, id: r.id, pattern: r.pattern });
+    } else {
+      untested.add(r.id);
+    }
+  }
+  const results = await runPumps(jobs, { timeoutMs: 60_000, workers: WORKERS });
+  return { results, untested };
+};
+const checkControls = async () => {
+  const rows = CONTROLS.map(([pattern, flags], id) => ({ flags, id, pattern }));
+  const { results, untested } = await pumpAll(rows);
+  const wrong = CONTROLS.flatMap(([pattern, , want], id) => {
+    const got = untested.has(id) ? null : verdictOf(results.get(id));
+    return got === want ? [] : [`${pattern}: ${got}, expected ${want}`];
+  });
+  if (wrong.length > 0) {
+    throw new Error(`the pump test is wrong about ${wrong.join("; ")}`);
+  }
 };
 
 // ── microbenchmark ─────────────────────────────────────────────────────
@@ -273,13 +507,222 @@ const bench = () => {
   };
 };
 
+// ── the hand-read sample ───────────────────────────────────────────────
+const SAMPLE_JSON = join(lib.RESULTS_DIR, "redos-sample.json");
+const SAMPLE_N = 12;
+const SAMPLE_SEED = 20_261_224;
+const drawSample = (recs) => {
+  const random = diff.rng(SAMPLE_SEED);
+  const shuffle = (xs) => {
+    const a = [...xs];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const pool = recs
+    .filter((r) => isExternal(r) && !r.test && SUPER_LINEAR.has(r.verdict))
+    .sort((a, b) => (a.id < b.id ? -1 : 1));
+  const byRepo = new Map();
+  for (const r of shuffle(pool)) {
+    byRepo.set(r.repo, [...(byRepo.get(r.repo) ?? []), r]);
+  }
+  const order = shuffle([...byRepo.keys()].sort());
+  const picked = [];
+  while (picked.length < Math.min(SAMPLE_N, pool.length)) {
+    for (const repo of order) {
+      const next = byRepo.get(repo).shift();
+      if (next && picked.length < SAMPLE_N) {
+        picked.push(next);
+      }
+    }
+  }
+  return {
+    codebook:
+      "input: real (a string of any length that someone other than the developer controls) | bounded (the string is trusted, short, or its length is limited where it's read) | unknown",
+    generated: new Date().toISOString(),
+    items: picked.map((r) => ({
+      id: r.id,
+      input: null,
+      notes: null,
+      pattern: r.pattern,
+      permalink: r.permalink,
+      verdict: r.verdict,
+    })),
+    population: pool.length,
+    seed: SAMPLE_SEED,
+  };
+};
+const sampleWorksheet = (sample, rowsById) =>
+  sample.items
+    .map((item) => {
+      const r = rowsById.get(item.id);
+      const text = lib
+        .readFileSync(join(lib.getRepo(r.repo).root, r.rel), "utf8")
+        .split("\n");
+      const from = Math.max(0, r.line - 16);
+      return [
+        `## ${item.id}`,
+        "",
+        `- ${item.permalink}`,
+        `- ${item.verdict}; uses: ${r.uses.map((u) => `${u.kind}(${u.subjectText ?? ""}) at ${u.line}`).join(", ")}`,
+        "",
+        "```ts",
+        ...text
+          .slice(from, r.line + 14)
+          .map((l, i) => `${String(from + i + 1).padStart(5)} | ${l}`),
+        "```",
+        "",
+      ].join("\n");
+    })
+    .join("\n");
+
 // ── main ───────────────────────────────────────────────────────────────
+const isExternal = (x) => lib.setOf(x.repo) !== "dogfood";
+const REDOS_JSON = join(lib.RESULTS_DIR, "redos.json");
+const pumpCorpus = async (rowsById) => {
+  await checkControls();
+  const rows = [...rowsById.values()].filter(
+    (r) => r.pattern !== null && r.flags !== null
+  );
+  const { results, untested } = await pumpAll(rows);
+  const recs = rows
+    .filter((r) => !untested.has(r.id))
+    .map((r) => ({
+      flags: r.flags,
+      id: r.id,
+      kind: r.kind,
+      line: r.line,
+      pattern:
+        r.pattern.length > 200 ? `${r.pattern.slice(0, 197)}...` : r.pattern,
+      permalink: lib.permalink(r.repo, r.rel, r.line),
+      pump: results.get(r.id),
+      rel: r.rel,
+      repo: r.repo,
+      test: r.test,
+      uses: r.uses.map((u) => ({
+        fn: u.fnNames?.[0] ?? null,
+        kind: u.kind,
+        subject: u.subjectText ?? null,
+      })),
+      verdict: verdictOf(results.get(r.id)),
+    }));
+  const part = (keep) => {
+    const xs = recs.filter(keep);
+    const slow = xs.filter((r) => SUPER_LINEAR.has(r.verdict));
+    return {
+      byRepo: lib.countBy(slow, (r) => r.repo),
+      regexes: [...rowsById.values()].filter(keep).length,
+      resolved: rows.filter(keep).length,
+      superLinear: slow.length,
+      verdicts: lib.countBy(xs, (r) => r.verdict),
+      withUnboundedQuantifier: xs.length,
+    };
+  };
+  const pump = {
+    controls: CONTROLS.map(([pattern, flags, want]) => ({
+      flags,
+      pattern,
+      verdict: want ?? "no unbounded quantifier",
+    })),
+    cpu: cpus()[0]?.model ?? null,
+    generated: new Date().toISOString(),
+    node: process.version,
+    source: part((r) => isExternal(r) && !r.test),
+    tests: part((r) => isExternal(r) && r.test),
+    ultracite: part((r) => !isExternal(r)),
+    v8: process.versions.v8,
+  };
+  const examples = recs
+    .filter((r) => isExternal(r) && !r.test && SUPER_LINEAR.has(r.verdict))
+    .sort((a, b) => b.pump.exponent - a.pump.exponent || (a.id < b.id ? -1 : 1))
+    .map((r) => ({
+      best: r.pump.best,
+      exponent: r.pump.exponent,
+      flags: r.flags,
+      id: r.id,
+      maxMs: r.pump.maxMs,
+      n: r.pump.series.at(-1).n,
+      pattern: r.pattern,
+      permalink: r.permalink,
+      uses: r.uses,
+      verdict: r.verdict,
+    }));
+  lib.writeJsonl(join(lib.OUT_DIR, "redos.jsonl"), lib.scrubDeep(recs));
+  return { examples, pump };
+};
+const HSL = {
+  id: "vscode:src/vs/editor/common/languages/defaultDocumentColorsComputer.ts",
+  line: 126,
+};
+const runChecks = async (rowsById) => {
+  const { bugs } = lib.readJson(join(lib.RESULTS_DIR, "history.json"));
+  const fixes = bugs.filter((b) => b.kind === "redos");
+  const removed = fixes.flatMap((b, i) => {
+    const seen = new Map(
+      b.check.regexes
+        .filter((r) => r.pattern !== null && r.flags !== null)
+        .map((r) => [`${r.pattern}/${r.flags}`, r])
+    );
+    return [...seen.values()].map((r, j) => ({
+      fix: i,
+      flags: r.flags,
+      id: `${i}:${j}`,
+      pattern: r.pattern,
+    }));
+  });
+  const { repos } = lib.readJson(join(lib.RESULTS_DIR, "markers.json"));
+  const disabled = Object.values(repos)
+    .flatMap((x) => x.directives ?? [])
+    .filter((d) => d.rules.some((r) => r.startsWith("regexp/no-super-linear-")))
+    .flatMap((d) => d.regexes.map((r) => rowsById.get(r.id)))
+    .filter(Boolean);
+  const { results, untested } = await pumpAll([...removed, ...disabled]);
+  const verdict = (id) =>
+    untested.has(id) ? "no unbounded quantifier" : verdictOf(results.get(id));
+  const hsl = [...rowsById.values()].find(
+    (r) => r.id.startsWith(HSL.id) && r.line === HSL.line
+  );
+  const text = (n) => `(1${" ".repeat(n)})`;
+  const re = new RegExp(hsl.pattern, hsl.flags);
+  return {
+    disabled: disabled.map((r) => ({
+      id: r.id,
+      pattern: r.pattern,
+      verdict: verdict(r.id),
+    })),
+    fixes: fixes.map((b, i) => {
+      const own = removed.filter((r) => r.fix === i);
+      return {
+        date: b.date,
+        regexes: own.length,
+        repo: b.repo,
+        sha: b.sha,
+        superLinear: own
+          .filter((r) => SUPER_LINEAR.has(verdict(r.id)))
+          .map((r) => ({ pattern: r.pattern, verdict: verdict(r.id) })),
+      };
+    }),
+    hsl: {
+      input: 'the part in parentheses of "hsl(1" + n spaces + ")"',
+      permalink: lib.permalink(hsl.repo, hsl.rel, hsl.line),
+      series: [5000, 10_000, 20_000, 40_000].map((n) => ({
+        ms:
+          Math.round(
+            Math.min(...[0, 0, 0].map(() => timeOnce(re, text(n)))) * 10
+          ) / 10,
+        n,
+      })),
+    },
+  };
+};
 const main = async () => {
   // --bench-only: rerun the microbenchmark (on an idle machine) and keep the rest of redos.json
   if (lib.flag("bench-only")) {
-    const prev = lib.readJson(join(lib.RESULTS_DIR, "redos.json"));
+    const prev = lib.readJson(REDOS_JSON);
     prev.bench = bench();
-    lib.writeJson(join(lib.RESULTS_DIR, "redos.json"), lib.scrubDeep(prev));
+    lib.writeJson(REDOS_JSON, lib.scrubDeep(prev));
     console.log(JSON.stringify(prev.bench, null, 1));
     return;
   }
@@ -289,117 +732,49 @@ const main = async () => {
       rowsById.set(r.id, r);
     }
   }
+  if (lib.flag("sample")) {
+    let sample = lib.readJson(SAMPLE_JSON);
+    if (!sample) {
+      sample = drawSample(lib.readJsonl(join(lib.OUT_DIR, "redos.jsonl")));
+      lib.writeJson(SAMPLE_JSON, lib.scrubDeep(sample));
+    }
+    lib.writeFileSync(
+      join(lib.OUT_DIR, "redos-worksheet.md"),
+      lib.scrub(sampleWorksheet(sample, rowsById))
+    );
+    console.log(`${sample.items.length} of ${sample.population} regexes`);
+    return;
+  }
+  if (lib.flag("checks-only")) {
+    await checkControls();
+    const prev = lib.readJson(REDOS_JSON);
+    prev.checks = await runChecks(rowsById);
+    lib.writeJson(REDOS_JSON, lib.scrubDeep(prev));
+    console.log(JSON.stringify(prev.checks, null, 1));
+    return;
+  }
+  const slow = await pumpCorpus(rowsById);
+  console.log(JSON.stringify(slow.pump, null, 1));
+  const checks = await runChecks(rowsById);
+  if (lib.flag("pump-only")) {
+    const prev = lib.readJson(REDOS_JSON);
+    lib.writeJson(
+      REDOS_JSON,
+      lib.scrubDeep({
+        bench: prev.bench,
+        checks,
+        generated: prev.generated,
+        hoisting: prev.hoisting,
+        pump: slow.pump,
+        superLinear: slow.examples,
+        tools: prev.tools,
+      })
+    );
+    return;
+  }
   const linterRows = lib.ALL.flatMap((name) =>
     lib.readJsonl(join(lib.OUT_DIR, "linters", `${name}.jsonl`))
   );
-  const rules = ["sonarjs/slow-regex", "sonarjs/super-linear-regex"];
-  const reported = new Map();
-  for (const r of rowsById.values()) {
-    for (const m of r.eslint) {
-      if (rules.includes(m.rule)) {
-        const e = reported.get(r.id) ?? { eslint: [], oxlint: [] };
-        e.eslint.push(m.rule);
-        reported.set(r.id, e);
-      }
-    }
-  }
-  for (const d of linterRows) {
-    if (
-      d.linter === "oxlint js" &&
-      d.mode === "raw" &&
-      rules.includes(d.rule) &&
-      d.regex
-    ) {
-      const e = reported.get(d.regex) ?? { eslint: [], oxlint: [] };
-      e.oxlint.push(d.rule);
-      reported.set(d.regex, e);
-    }
-  }
-  const jobs = [];
-  const recs = [];
-  for (const [id, who] of reported) {
-    const r = rowsById.get(id);
-    if (!r || r.pattern === null || r.flags === null) {
-      recs.push({ id, unresolved: true, who });
-      continue;
-    }
-    let analysis;
-    try {
-      analysis = lib.scslre.analyse({ flags: r.flags, source: r.pattern });
-    } catch (error) {
-      recs.push({ error: String(error.message), id, who });
-      continue;
-    }
-    const reports = analysis.reports.map((x) => ({
-      exponential: x.exponential,
-      pick: x.character.pick,
-      quant: (x.quant ?? x.startQuant)?.raw?.slice(0, 60) ?? null,
-      type: x.type,
-    }));
-    const exponential = reports.some((x) => x.exponential);
-    const parsed = lib.parse(r.pattern, r.flags);
-    const samples = parsed.ast
-      ? diff.generate(parsed.ast, r.flags, diff.rng(diff.hash(r.pattern)), 6)
-      : [];
-    const pumps = [...new Set(reports.map((x) => x.pick))].slice(0, 3);
-    // generic prefixes that don't start a match (so an anchored first alternative fails), then the
-    // part of a generated matching string before the pump character
-    const prefixes = new Set(["", "x", "a", " ", "!", "0"]);
-    for (const s of samples.slice(0, 4)) {
-      for (const p of pumps) {
-        const k = s.indexOf(p);
-        if (k > 0) {
-          prefixes.add(s.slice(0, k));
-        }
-      }
-    }
-    const rec = {
-      exponential,
-      flags: r.flags,
-      id,
-      kind: r.kind,
-      line: r.line,
-      pattern:
-        r.pattern.length > 200 ? `${r.pattern.slice(0, 197)}...` : r.pattern,
-      permalink: lib.permalink(r.repo, r.rel, r.line),
-      rel: r.rel,
-      repo: r.repo,
-      reports,
-      test: r.test,
-      uses: r.uses.map((u) => ({
-        fn: u.fnNames?.[0] ?? null,
-        kind: u.kind,
-        subject: u.subjectText ?? null,
-      })),
-      who,
-    };
-    if (pumps.length) {
-      jobs.push({
-        exponential,
-        flags: r.flags,
-        id,
-        pattern: r.pattern,
-        prefixes: [...prefixes].slice(0, 9),
-        pumps,
-        suffixes: SUFFIXES,
-      });
-    }
-    recs.push(rec);
-  }
-  console.log(`pumping ${jobs.length} regexes`);
-  const results = await runPumps(jobs, {
-    timeoutMs: 60_000,
-    workers: Math.max(2, Math.min(6, cpus().length - 4)),
-  });
-  for (const rec of recs) {
-    const res = results.get(rec.id);
-    if (res) {
-      rec.pump = res;
-      rec.verdict = verdictOf(res);
-    } else if (!rec.unresolved && !rec.error) {
-      rec.verdict = "no pump character";
-    }
-  }
   // hoisting
   const hoist = [];
   for (const d of linterRows) {
@@ -449,83 +824,32 @@ const main = async () => {
       loops.inIterationCallback++;
     }
   }
-  const ext = (x) => lib.setOf(x.repo) !== "dogfood";
+  const inSource = (h) => isExternal(h) && !h.test;
   const summary = {
     bench: lib.flag("skip-bench") ? null : bench(),
+    checks,
     generated: new Date().toISOString(),
     hoisting: {
       byRule: lib.countBy(
-        hoist.filter((h) => ext(h) && !h.test),
+        hoist.filter(inSource),
         (h) => `${h.linter}:${h.rule}`
       ),
       inIterationCallback: hoist.filter(
-        (h) => ext(h) && !h.test && h.inIterationCallback
+        (h) => inSource(h) && h.inIterationCallback
       ).length,
-      inLoop: hoist.filter((h) => ext(h) && !h.test && h.inLoop).length,
+      inLoop: hoist.filter((h) => inSource(h) && h.inLoop).length,
       loopsInCensus: loops,
-      reports: hoist.filter((h) => ext(h) && !h.test).length,
+      reports: hoist.filter(inSource).length,
       statefulIfHoisted: hoist
-        .filter((h) => ext(h) && !h.test && h.statefulIfHoisted)
+        .filter((h) => inSource(h) && h.statefulIfHoisted)
         .map((h) => ({ id: h.id, uses: h.uses })),
-      withGY: hoist.filter((h) => ext(h) && !h.test && h.gy).length,
+      withGY: hoist.filter((h) => inSource(h) && h.gy).length,
     },
-    reports: {
-      agreement: lib.countBy(
-        recs.filter(ext),
-        (r) =>
-          `eslint ${r.who.eslint.join("+") || "-"} | oxlint ${r.who.oxlint.join("+") || "-"}`
-      ),
-      byRepo: lib.countBy(
-        recs.filter((r) => ext(r) && !r.test),
-        (r) => r.repo
-      ),
-      exponential: recs.filter((r) => ext(r) && r.exponential).length,
-      regexes: recs.filter(ext).length,
-      source: recs.filter((r) => ext(r) && !r.test).length,
-      tests: recs.filter((r) => ext(r) && r.test).length,
-      types: lib.countBy(
-        recs.filter((r) => ext(r) && !r.test).flatMap((r) => r.reports ?? []),
-        (x) => x.type
-      ),
-      verdicts: lib.countBy(
-        recs.filter((r) => ext(r) && !r.test),
-        (r) => r.verdict
-      ),
-      verdictsTests: lib.countBy(
-        recs.filter((r) => ext(r) && r.test),
-        (r) => r.verdict
-      ),
-    },
+    pump: slow.pump,
+    superLinear: slow.examples,
     tools: lib.toolVersions(),
   };
-  summary.examples = {
-    confirmed: recs
-      .filter(
-        (r) => ext(r) && !r.test && r.verdict === "confirmed super-linear"
-      )
-      .sort((a, b) => (b.pump?.maxMs ?? 0) - (a.pump?.maxMs ?? 0))
-      .slice(0, 25)
-      .map((r) => ({
-        best: r.pump.best,
-        exponent: r.pump.exponent,
-        maxMs: r.pump.maxMs,
-        n: r.pump.series.at(-1).n,
-        pattern: r.pattern,
-        permalink: r.permalink,
-        uses: r.uses,
-      })),
-    notFound: recs
-      .filter((r) => ext(r) && !r.test && r.verdict === "no slow input found")
-      .slice(0, 15)
-      .map((r) => ({
-        pattern: r.pattern,
-        permalink: r.permalink,
-        reports: r.reports,
-      })),
-  };
-  lib.writeJsonl(join(lib.OUT_DIR, "redos.jsonl"), lib.scrubDeep(recs));
-  lib.writeJson(join(lib.RESULTS_DIR, "redos.json"), lib.scrubDeep(summary));
-  console.log(JSON.stringify(summary.reports, null, 1));
+  lib.writeJson(REDOS_JSON, lib.scrubDeep(summary));
   console.log(
     JSON.stringify(
       {

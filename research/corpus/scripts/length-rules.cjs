@@ -24,19 +24,8 @@ const OXLINT_RULES = [
   "max-nested-callbacks",
   "max-classes-per-file",
   "complexity",
-  "sonarjs/max-lines",
-  "sonarjs/max-lines-per-function",
-  "sonarjs/max-switch-cases",
-  "sonarjs/max-union-size",
-  "sonarjs/nested-control-flow",
-  "sonarjs/cognitive-complexity",
-  "sonarjs/no-nested-functions",
-  "sonarjs/expression-complexity",
 ];
-const ESLINT_RULES = [
-  ...OXLINT_RULES.filter((r) => !r.startsWith("sonarjs/") || true),
-  "@typescript-eslint/max-params",
-];
+const ESLINT_RULES = [...OXLINT_RULES, "@typescript-eslint/max-params"];
 const BIOME_RULES = {
   complexity: [
     "noExcessiveLinesPerFunction",
@@ -95,23 +84,15 @@ const DEFAULTS = {
     "max-params": { countThis: "except-void", max: 3 },
     "max-statements": { ignoreTopLevelFunctions: false, max: 10 },
   },
-  sonarjs: {
-    "cognitive-complexity": { threshold: 15 },
-    "max-lines": { maximum: 1000 },
-    "max-lines-per-function": { maximum: 200 },
-    "max-switch-cases": { maximum: 30 },
-    "max-union-size": { threshold: 3 },
-    "nested-control-flow": { maximumNestingLevel: 3 },
-  },
 };
 
-const importJson = (file) => {
+const importJson = (file, value = "m.default") => {
   const r = lib.spawnSync(
     process.execPath,
     [
       "--input-type=module",
       "-e",
-      `const m = await import(${JSON.stringify(pathToFileURL(file).href)}); process.stdout.write(JSON.stringify(m.default));`,
+      `const m = await import(${JSON.stringify(pathToFileURL(file).href)}); process.stdout.write(JSON.stringify(${value}));`,
     ],
     { cwd: lib.CLI, encoding: "utf8" }
   );
@@ -120,6 +101,14 @@ const importJson = (file) => {
   }
   return JSON.parse(r.stdout);
 };
+// The js-plugins preset is used for two of its plugins only (research/README.md, "Tools").
+const importPreset = (dir, preset) =>
+  importJson(
+    join(dir, preset, "index.mjs"),
+    preset === "js-plugins"
+      ? 'm.selectJsPlugins(["github", "react-doctor"])'
+      : "m.default"
+  );
 const stripJsonc = (text) =>
   JSON.parse(
     text
@@ -142,7 +131,7 @@ const main = async () => {
     .sort()) {
     let cfg;
     try {
-      cfg = importJson(join(oxDir, preset, "index.mjs"));
+      cfg = importPreset(oxDir, preset);
     } catch {
       continue;
     }
@@ -256,28 +245,6 @@ const main = async () => {
       };
     }
   }
-  // SonarJS rules' meta
-  const sonarjs = require(
-    require.resolve("eslint-plugin-sonarjs", { paths: [lib.CLI] })
-  );
-  out.sonarjs = Object.fromEntries(
-    [
-      "max-lines",
-      "max-lines-per-function",
-      "max-switch-cases",
-      "max-union-size",
-      "nested-control-flow",
-      "cognitive-complexity",
-    ].map((r) => [
-      r,
-      {
-        description: sonarjs.rules[r].meta.docs?.description ?? null,
-        messages: sonarjs.rules[r].meta.messages ?? null,
-        recommended: sonarjs.rules[r].meta.docs?.recommended ?? null,
-        url: sonarjs.rules[r].meta.docs?.url ?? null,
-      },
-    ])
-  );
   out.defaults = DEFAULTS;
   // the agent prompt's lines that bear on refactoring
   const prompt = lib.readFileSync(
@@ -295,7 +262,6 @@ const main = async () => {
   // inconsistencies between presets
   out.notes = [
     'Biome\'s noExcessiveClassesPerFile (style, since 2.3.12, default 1) is "off" in the Biome core preset (added with the Biome 2.5.2 upgrade, aea7fc06, 2026-07-04, without a comment), while max-classes-per-file is "error" (1) in the Oxlint and ESLint presets, so a Biome user gets no one-class-per-file limit. Checked by linting calibration/length-limits/classes.ts with the core preset: no report.',
-    'sonarjs/nested-control-flow is off as "a duplicate of max-depth". It isn\'t one: it counts nesting across function boundaries (a callback inside two loops starts at depth 2) and defaults to 3, where max-depth resets at each function and defaults to 4 (corpus-lint.json, calibration L21).',
   ];
   lib.writeJson(join(lib.RESULTS_DIR, "rules.json"), out);
   console.log(

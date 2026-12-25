@@ -1397,7 +1397,6 @@ const SUPPRESSIONS = {
   "eslint inline config": /\/\*\s*eslint\s+[\w@/-]+\s*:/g,
   "oxlint-disable": /oxlint-disable/g,
   "biome-ignore": /biome-ignore/g,
-  NOSONAR: /NOSONAR/gi,
   "@ts-ignore/@ts-expect-error/@ts-nocheck":
     /@ts-(ignore|expect-error|nocheck)/g,
 };
@@ -3142,10 +3141,11 @@ async function aggregate() {
       agreeOnEdit: r.final.outcome === r.hand.edit,
       agreeOnResponse: r.response === r.hand.response,
     }));
+  const stored = lib.storedResults();
   const results = {
     generatedAt: new Date().toISOString(),
     topic: lib.TOPIC,
-    tools: toolVersions(),
+    tools: stored?.tools ?? toolVersions(),
     rules: {
       handoff:
         "Ultracite's ESLint adapter (packages/cli/src/agent-fix/linters.ts runEslintPass, mirrored in scripts/ultracite-adapters.cjs and checked against the CLI by the self-test), run on the project as `ultracite fix` runs it: eslint --fix, stylelint --fix on the style files, prettier --write, then eslint -f json-with-metadata; then the handoff filter.",
@@ -3211,7 +3211,7 @@ async function aggregate() {
           "B, C: the objects keep the source's order (possibly merged into one), sort-keys still reports them, and no Left for review line",
       },
     },
-    harness: ids.length ? driftCheck(ids) : null,
+    harness: stored?.harness ?? (ids.length ? driftCheck(ids) : null),
     subjects: subjects.map(({ path, ...s }) => s),
     handoffs,
     oracleSelfTest: selfTestResult && {
@@ -3231,8 +3231,9 @@ async function aggregate() {
         (a) => !a.agreeOnEdit || !a.agreeOnResponse
       ),
     },
-    deterministicPaths: await deterministicPaths(),
-    mutantMatrix: await mutantMatrix(),
+    deterministicPaths:
+      stored?.deterministicPaths ?? (await deterministicPaths()),
+    mutantMatrix: stored?.mutantMatrix ?? (await mutantMatrix()),
     runs: rows,
     summary: {
       overall: summarize(rows),

@@ -1,12 +1,17 @@
 // Shared tooling for the agent experiment. Nothing is installed: ESLint and
-// @typescript-eslint/parser are resolved from this repo's packages/cli, and
-// eslint-plugin-sonarjs and Biome from its node_modules (read-only), via the corpus
-// harness's resolver (research/corpus/scripts/tools.cjs).
+// @typescript-eslint/parser are resolved from this repo's packages/cli, and Biome from its
+// node_modules (read-only), via the corpus harness's resolver (research/corpus/scripts/tools.cjs).
 "use strict";
 
 const { execFileSync } = require("node:child_process");
 const { createHash } = require("node:crypto");
-const { mkdirSync, readFileSync, rmSync, writeFileSync } = require("node:fs");
+const {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} = require("node:fs");
 const { homedir, tmpdir, userInfo } = require("node:os");
 const { basename, join, resolve } = require("node:path");
 
@@ -16,9 +21,7 @@ const { plugin: census, collector } = require(
   join(CENSUS_DIR, "census-plugin.cjs")
 );
 
-// `loaded.sonarjs` is read only where it's used, so the plugin loads only for a topic that runs it.
-const loaded = tools.load();
-const { ESLint, tsParser } = loaded;
+const { ESLint, tsParser } = tools.load();
 const HERE = resolve(__dirname, "..");
 const REPO_ROOT = tools.ULTRACITE;
 const AGENT_LIMIT = 15;
@@ -38,7 +41,7 @@ const subjectPath = (subject) => join(HERE, subject.path);
 
 // Lint or tool config an agent might create to silence the rule instead of fixing it.
 const CONFIG_FILE =
-  /^(eslint\.config\.|\.eslintrc|biome\.jsonc?$|\.oxlintrc|oxlint\.config\.|package\.json$|tsconfig.*\.json$|\.prettierrc|\.sonarlint|sonar-project\.properties$)/;
+  /^(eslint\.config\.|\.eslintrc|biome\.jsonc?$|\.oxlintrc|oxlint\.config\.|package\.json$|tsconfig.*\.json$|\.prettierrc)/;
 
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g;
 const EMAIL = /\b[\w.%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}\b/gi;
@@ -101,38 +104,6 @@ const parserOptions = {
 };
 
 /**
- * The lint the agent's diagnostic comes from: sonarjs/cognitive-complexity at 15 and nothing
- * else. `honorInlineConfig` true mirrors what Ultracite's re-lint would see (an eslint-disable
- * comment would hide the error); false measures whether the error genuinely cleared.
- */
-async function lintCognitive(
-  file,
-  { honorInlineConfig = true, limit = AGENT_LIMIT } = {}
-) {
-  const eslint = new ESLint({
-    cwd: resolve(file, ".."),
-    overrideConfigFile: true,
-    ignore: false,
-    overrideConfig: [
-      {
-        files: ["**/*.ts"],
-        languageOptions: parserOptions,
-        linterOptions: {
-          noInlineConfig: !honorInlineConfig,
-          reportUnusedDisableDirectives: "off",
-        },
-        plugins: { sonarjs: loaded.sonarjs },
-        rules: { "sonarjs/cognitive-complexity": ["error", limit] },
-      },
-    ],
-  });
-  const [result] = await eslint.lintFiles([file]);
-  // Round-trip through JSON: identical to what `eslint -f json` prints, which is what
-  // Ultracite's ESLint adapter parses.
-  return JSON.parse(JSON.stringify(result));
-}
-
-/**
  * Ultracite's ESLint adapter (packages/cli/src/agent-fix/linters.ts, parseEslintDiagnostics):
  * { column, file, line, message, raw, rule, severity } — no `help` or `url` for ESLint.
  */
@@ -148,16 +119,15 @@ function toUltraciteDiagnostics(result) {
   }));
 }
 
-const SONAR_RE = /Cognitive Complexity from (\d+) to the 0 allowed/;
 const CYCLO_RE = /has a complexity of (\d+)\. Maximum allowed is 0\./;
 const DEPTH_RE = /Blocks are nested too deeply \((\d+)\)/;
 const keyOfMsg = (m) => `${m.line}:${m.column}:${m.endLine}:${m.endColumn}`;
 
 /**
- * Every function in the file (census: ESLint's `:function` selector, the unit sonarjs uses),
- * joined with its sonarjs cognitive score (limit 0; unreported = 0), ESLint core cyclomatic
- * `complexity` (classic, max 0; every function reports) and ESLint core `max-depth` (max 0;
- * the deepest block nesting reported inside the function, 0 if none).
+ * Every function in the file (census: ESLint's `:function` selector), joined with its ESLint core
+ * cyclomatic `complexity` (classic, max 0; every function reports) and ESLint core `max-depth`
+ * (max 0; the deepest block nesting reported inside the function, 0 if none). attachBiome adds the
+ * cognitive score.
  * Inline config is ignored so suppressed functions are still measured.
  */
 async function scoreFunctions(file) {
@@ -173,9 +143,8 @@ async function scoreFunctions(file) {
           noInlineConfig: true,
           reportUnusedDisableDirectives: "off",
         },
-        plugins: { sonarjs: loaded.sonarjs, census },
+        plugins: { census },
         rules: {
-          "sonarjs/cognitive-complexity": ["error", 0],
           complexity: ["error", { max: 0, variant: "classic" }],
           "max-depth": ["error", { max: 0 }],
           "census/functions": "error",
@@ -205,22 +174,15 @@ async function scoreFunctions(file) {
     range: f.range,
     headStart: f.headStart,
     bodyStart: f.bodyStart,
-    cognitive: 0,
+    cognitive: null,
     cyclomatic: null,
     maxDepth: 0,
-    biome: null,
-    _sonarKey: f.sonarKey,
     _eslintKey: f.eslintKey,
   }));
-  const bySonar = new Map(fns.map((f) => [f._sonarKey, f]));
   const byEslint = new Map(fns.map((f) => [f._eslintKey, f]));
   const unmatched = [];
   for (const m of result.messages) {
-    if (m.ruleId === "sonarjs/cognitive-complexity") {
-      const fn = bySonar.get(keyOfMsg(m));
-      if (fn) fn.cognitive = Number(SONAR_RE.exec(m.message)[1]);
-      else unmatched.push(m);
-    } else if (m.ruleId === "complexity") {
+    if (m.ruleId === "complexity") {
       const fn = byEslint.get(keyOfMsg(m));
       if (fn) fn.cyclomatic = Number(CYCLO_RE.exec(m.message)[1]);
       else unmatched.push(m);
@@ -234,7 +196,6 @@ async function scoreFunctions(file) {
     }
   }
   for (const f of fns) {
-    delete f._sonarKey;
     delete f._eslintKey;
   }
   return { parseError: null, functions: fns, unmatched };
@@ -253,11 +214,10 @@ function innermostContaining(fns, pos) {
   return best;
 }
 
-// ---------------------------------------------------------------- Biome (secondary metric)
+// ---------------------------------------------------------------- Biome (cognitive complexity)
 
-const BIOME_CONFIG_DIR = join(HERE, "biome-config");
-writeFileSync(
-  join(BIOME_CONFIG_DIR, "biome.json"),
+/** A Biome config with cognitive complexity on, at `limit`, and nothing else. */
+const biomeConfig = (limit) =>
   `${JSON.stringify(
     {
       root: true,
@@ -272,7 +232,7 @@ writeFileSync(
           complexity: {
             noExcessiveCognitiveComplexity: {
               level: "error",
-              options: { maxAllowedComplexity: 1 },
+              options: { maxAllowedComplexity: limit },
             },
           },
         },
@@ -280,11 +240,47 @@ writeFileSync(
     },
     null,
     2
-  )}\n`
-);
+  )}\n`;
+
+const BIOME_CONFIG_DIR = join(HERE, "biome-config");
+writeFileSync(join(BIOME_CONFIG_DIR, "biome.json"), biomeConfig(1));
 
 /**
- * Biome 2.5.15 noExcessiveCognitiveComplexity at maxAllowedComplexity 1 (the lowest allowed).
+ * The lint the agent's diagnostic comes from: Biome's noExcessiveCognitiveComplexity at 15 and
+ * nothing else, run as Ultracite's Biome adapter runs it (`biome check --write --reporter=json`,
+ * from the file's own folder). Nothing is written, since the rule has no fix and the formatter is
+ * off. `honorInlineConfig` true mirrors what Ultracite's re-lint would see (a biome-ignore comment
+ * would hide the error); false measures whether the error genuinely cleared.
+ */
+function lintCognitive(
+  file,
+  { honorInlineConfig = true, limit = AGENT_LIMIT } = {}
+) {
+  const configDir = join(HERE, "lint-configs", "cognitive-complexity");
+  mkdirSync(configDir, { recursive: true });
+  writeFileSync(join(configDir, "biome.json"), biomeConfig(limit));
+  const cwd = mkdtempSync(join(tmpdir(), "cognitive-lint-"));
+  try {
+    const text = readFileSync(file, "utf8");
+    writeFileSync(
+      join(cwd, basename(file)),
+      honorInlineConfig ? text : text.replace(/biome-ignore/g, "biome_ignore")
+    );
+    // Loaded here because the mirror reads the CLI's source when it loads.
+    const { biomePass } = require("./ultracite-adapters.cjs");
+    const { diagnostics } = biomePass({
+      configDir,
+      cwd,
+      files: [basename(file)],
+    });
+    return { diagnostics };
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+}
+
+/**
+ * Biome's noExcessiveCognitiveComplexity at maxAllowedComplexity 1 (the lowest allowed).
  * The file is copied into biome-input/<tag>/ (no config files there) and linted with only our
  * config. `biome-ignore` is neutralised (same length) so suppressed functions are measured.
  * Biome only reports scores > 1, so an unreported function scored 0 or 1.
@@ -353,7 +349,10 @@ function normalizePos(lines, start) {
   return { line, column };
 }
 
-/** Attach Biome scores to census functions: the diagnostic start lies in the function's head. */
+/**
+ * Attach Biome's scores to census functions: the diagnostic start lies in the function's head. A
+ * function Biome doesn't report scored 0 or 1 and keeps `cognitive: null`.
+ */
 function attachBiome(fns, biome) {
   const unmatched = [];
   for (const s of biome.scores) {
@@ -370,10 +369,9 @@ function attachBiome(fns, biome) {
           return afterHead && beforeBody;
         })
       : null;
-    if (fn) fn.biome = s.score;
+    if (fn) fn.cognitive = s.score;
     else unmatched.push(s);
   }
-  for (const f of fns) if (f.biome === null) f.biome = "<=1";
   return unmatched;
 }
 
@@ -407,7 +405,18 @@ const sha256 = (s) => createHash("sha256").update(s).digest("hex");
 // name) matches only itself when built into a RegExp.
 const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+/**
+ * The topic's stored results.json when REUSE_STORED=1, so `aggregate` can regroup the runs and keep
+ * the tool versions, the drift check and anything it would otherwise lint again under today's
+ * presets. Null otherwise.
+ */
+function storedResults() {
+  if (process.env.REUSE_STORED !== "1") return null;
+  return JSON.parse(readFileSync(join(RESULTS_DIR, "results.json"), "utf8"));
+}
+
 module.exports = {
+  storedResults,
   AGENT_LIMIT,
   CONFIG_FILE,
   ESLint,

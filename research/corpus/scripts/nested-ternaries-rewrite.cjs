@@ -19,7 +19,7 @@
 //                 positions, otherwise inside a helper
 //
 // For each rewrite: whether it parses; lines added (both copies formatted with Oxfmt); the
-// enclosing function's sonarjs cognitive complexity before and after, and the helper's; what
+// enclosing function's cognitive complexity before and after, and the helper's (Biome's); what
 // Ultracite's presets report on the result against the original (Oxlint core, + react for .tsx,
 // as init wires it; ESLint core (+ react) with the rules that bear on control flow; Biome core
 // (+ react)); and what each `ultracite fix` path does to it (oxlint --fix then Oxfmt, eslint --fix
@@ -30,8 +30,9 @@
 // a discriminant that is a call or member read evaluated a different number of times; an exported
 // `const` that becomes `let`; an await moved into an async helper).
 //
-// Usage: node --max-old-space-size=16384 research/corpus/scripts/nested-ternaries-rewrite.cjs [--repos a,b] [--skip-eslint]
-// Writes out/nested-ternaries/rewrite/items.jsonl and results/nested-ternaries/rewrite.json.
+// Usage: node --max-old-space-size=16384 research/corpus/scripts/nested-ternaries-rewrite.cjs [--repos a,b] [--skip-eslint] [--scores]
+// Writes out/nested-ternaries/rewrite/items.jsonl and results/nested-ternaries/rewrite.json. --scores
+// makes the rewrites and replaces only the cognitive complexity in the stored rewrite.json.
 "use strict";
 
 const { mkdirSync, readFileSync, rmSync, writeFileSync } = require("node:fs");
@@ -54,7 +55,7 @@ const KINDS = [
 ];
 // ESLint rules that bear on what a rewrite leaves (the rest of the preset is unaffected by it)
 const ESLINT_FOCUS =
-  /^(?:no-nested-ternary|unicorn\/prefer-ternary|unicorn\/prefer-minimal-ternary|no-else-return|unicorn\/no-useless-else|curly|no-lonely-if|unicorn\/no-lonely-if|func-style|no-use-before-define|@typescript-eslint\/no-use-before-define|prefer-const|sonarjs\/no-nested-conditional|sonarjs\/cognitive-complexity|complexity|arrow-body-style|no-useless-return|sonarjs\/prefer-immediate-return|sonarjs\/prefer-single-boolean-return|unicorn\/prefer-switch|sonarjs\/no-small-switch|default-case|unicorn\/switch-case-braces|no-case-declarations|unicorn\/no-useless-undefined|no-undefined|unicorn\/no-negated-condition|no-negated-condition|init-declarations|@typescript-eslint\/init-declarations|unicorn\/consistent-function-scoping|max-statements|sonarjs\/no-redundant-jump|no-unneeded-ternary|unicorn\/prefer-logical-operator-over-ternary|@typescript-eslint\/no-unnecessary-condition|unicorn\/no-array-callback-reference|func-names|prefer-arrow-callback|no-implicit-coercion|dot-notation|@typescript-eslint\/dot-notation|no-restricted-syntax|unicorn\/no-object-as-default-parameter|sonarjs\/no-collapsible-if|unicorn\/prefer-default-parameters|no-param-reassign|sonarjs\/function-return-type|@typescript-eslint\/explicit-function-return-type|@typescript-eslint\/explicit-module-boundary-types|@typescript-eslint\/no-confusing-void-expression|no-useless-assignment|sonarjs\/no-dead-store)$/;
+  /^(?:no-nested-ternary|unicorn\/prefer-ternary|unicorn\/prefer-minimal-ternary|no-else-return|unicorn\/no-useless-else|curly|no-lonely-if|unicorn\/no-lonely-if|func-style|no-use-before-define|@typescript-eslint\/no-use-before-define|prefer-const|complexity|arrow-body-style|no-useless-return|unicorn\/prefer-switch|default-case|unicorn\/switch-case-braces|no-case-declarations|unicorn\/no-useless-undefined|no-undefined|unicorn\/no-negated-condition|no-negated-condition|init-declarations|@typescript-eslint\/init-declarations|unicorn\/consistent-function-scoping|max-statements|no-unneeded-ternary|unicorn\/prefer-logical-operator-over-ternary|@typescript-eslint\/no-unnecessary-condition|unicorn\/no-array-callback-reference|func-names|prefer-arrow-callback|no-implicit-coercion|dot-notation|@typescript-eslint\/dot-notation|no-restricted-syntax|unicorn\/no-object-as-default-parameter|unicorn\/prefer-default-parameters|no-param-reassign|@typescript-eslint\/explicit-function-return-type|@typescript-eslint\/explicit-module-boundary-types|@typescript-eslint\/no-confusing-void-expression|no-useless-assignment)$/;
 
 // ── text helpers ───────────────────────────────────────────────────────
 const isCond = (n) => n?.type === "ConditionalExpression";
@@ -696,126 +697,10 @@ const diffRules = (after = {}, before = {}) => {
   return out;
 };
 
-// ── main ───────────────────────────────────────────────────────────────
-const main = async () => {
-  const names = lib.selectedRepos([...lib.CORE, ...lib.REACT]);
-  lib.checkPinned(names);
-  rmSync(WORK, { force: true, recursive: true });
-  mkdirSync(WORK, { recursive: true });
-  const items = [];
-  const originals = new Map(); // fileId -> { rel, repo, path }
-  let fileId = 0;
-  let itemId = 0;
-  for (const name of names) {
-    const root = lib.getRepo(name).root;
-    const trees = lib
-      .readJsonl(join(CENSUS, `${name}.trees.jsonl`))
-      .filter((t) => t.slots.consequent + t.slots.alternate > 0);
-    const byFile = new Map();
-    for (const t of trees) {
-      if (!byFile.has(t.file)) {
-        byFile.set(t.file, []);
-      }
-      byFile.get(t.file).push(t);
-    }
-    for (const [rel, rows] of byFile) {
-      const text = readFileSync(join(root, rel), "utf8");
-      const { ast, error } = lib.sk.safeParse(text, rel);
-      if (!ast) {
-        console.warn(`${name}/${rel}: ${error}`);
-        continue;
-      }
-      const conds = new Map();
-      lib.sk.walk(ast, (node) => {
-        if (node.type === "ConditionalExpression") {
-          conds.set(`${node.range[0]}:${node.range[1]}`, node);
-        }
-      });
-      const fid = fileId++;
-      const opath = `orig/${fid}/${basename(rel)}`;
-      lib.writeText(join(WORK, opath), text);
-      const inv0 = lib.cognitiveOf(text, rel);
-      originals.set(fid, { path: opath, rel, repo: name, test: rows[0].test });
-      for (const row of rows) {
-        const root0 = conds.get(`${row.range[0]}:${row.range[1]}`);
-        if (!root0) {
-          console.warn(`${name}/${rel}:${row.line}: tree not found`);
-          continue;
-        }
-        const fnBefore = inv0.functions?.find(
-          (f) => row.fn !== null && f.index === row.fn
-        );
-        for (const kind of KINDS) {
-          const id = itemId++;
-          const built = buildRewrite(text, ast, root0, kind, row, id);
-          const item = {
-            depth: row.depth,
-            file: rel,
-            fileId: fid,
-            id,
-            inJsx: row.inJsx,
-            kind,
-            line: row.line,
-            position: row.position,
-            repo: name,
-            rewriteClass: row.rewrite,
-            shape: row.shape,
-            test: row.test,
-            testShape: row.tests?.shape ?? null,
-          };
-          if (built.skipped) {
-            if (built.skipped !== "not-applicable") {
-              items.push({ ...item, skipped: built.skipped });
-            }
-            continue;
-          }
-          const out = applyEdits(text, built.edits);
-          const path = `items/${id}/${basename(rel)}`;
-          lib.writeText(join(WORK, path), out);
-          // cognitive complexity: the enclosing function (its start doesn't move) and the helper
-          const inv1 = lib.cognitiveOf(out, rel);
-          const parses = !inv1.error;
-          let fnAfter = null;
-          let helperScore = null;
-          if (parses && fnBefore) {
-            fnAfter =
-              inv1.functions.find((f) => f.range[0] === fnBefore.range[0]) ??
-              null;
-            if (
-              !fnAfter &&
-              built.edits.every((e) => e[0] > fnBefore.range[0])
-            ) {
-              fnAfter = null;
-            }
-          }
-          if (parses && built.helperAt !== undefined) {
-            const h = inv1.functions.find((f) => f.range[0] === built.helperAt);
-            helperScore = h ? h.cognitive : null;
-          }
-          const nestedLeft = parses
-            ? inv1.trees.filter(
-                (t) => t.slots.consequent + t.slots.alternate > 0
-              ).length
-            : null;
-          items.push({
-            ...item,
-            cognitive: {
-              after: fnAfter ? fnAfter.cognitive : null,
-              before: fnBefore ? fnBefore.cognitive : null,
-              helper: helperScore,
-            },
-            conditionals: parses ? inv1.conditionals.length : null,
-            nested: nestedLeft,
-            edits: built.edits,
-            parses,
-            path,
-            signs: behaviourSigns(text, root0, row, kind, built),
-          });
-        }
-      }
-    }
-    console.log(`${name}: ${trees.length} trees, ${items.length} items so far`);
-  }
+// ── lines, presets and fix passes ──────────────────────────────────────
+// Adds `lines`, `presets`, `nestedRemoved` and `fix` to each rewrite; returns the formatter's result.
+const FIX_PATHS = ["biome", "eslint", "oxlint"];
+const lintAndFix = async (built, originals) => {
   // nested ternaries ESLint reports in each original, for the comparison
   for (const o of originals.values()) {
     const inv = lib.inventory(readFileSync(join(WORK, o.path), "utf8"), o.rel);
@@ -824,7 +709,6 @@ const main = async () => {
         .length ?? null;
     o.conditionals = inv.conditionals?.length ?? null;
   }
-  const built = items.filter((i) => i.path && i.parses);
   // formatted copies for line counts
   const fmt = (p) => p.replace(/^(orig|items)\//, "$1-fmt/");
   for (const p of [
@@ -985,6 +869,140 @@ const main = async () => {
     }
     delete it.edits;
   }
+  return fr;
+};
+
+// ── main ───────────────────────────────────────────────────────────────
+const main = async () => {
+  const names = lib.selectedRepos([...lib.CORE, ...lib.REACT]);
+  lib.checkPinned(names);
+  rmSync(WORK, { force: true, recursive: true });
+  mkdirSync(WORK, { recursive: true });
+  const items = [];
+  const originals = new Map(); // fileId -> { rel, repo, path }
+  const functionsOf = new Map(); // path in WORK -> { functions }, for the scores
+  let fileId = 0;
+  let itemId = 0;
+  for (const name of names) {
+    const root = lib.getRepo(name).root;
+    const trees = lib
+      .readJsonl(join(CENSUS, `${name}.trees.jsonl`))
+      .filter((t) => t.slots.consequent + t.slots.alternate > 0);
+    const byFile = new Map();
+    for (const t of trees) {
+      if (!byFile.has(t.file)) {
+        byFile.set(t.file, []);
+      }
+      byFile.get(t.file).push(t);
+    }
+    for (const [rel, rows] of byFile) {
+      const text = readFileSync(join(root, rel), "utf8");
+      const { ast, error } = lib.sk.safeParse(text, rel);
+      if (!ast) {
+        console.warn(`${name}/${rel}: ${error}`);
+        continue;
+      }
+      const conds = new Map();
+      lib.sk.walk(ast, (node) => {
+        if (node.type === "ConditionalExpression") {
+          conds.set(`${node.range[0]}:${node.range[1]}`, node);
+        }
+      });
+      const fid = fileId++;
+      const opath = `orig/${fid}/${basename(rel)}`;
+      lib.writeText(join(WORK, opath), text);
+      const inv0 = lib.inventory(text, rel, { rules: {} });
+      functionsOf.set(opath, { functions: inv0.functions });
+      originals.set(fid, { path: opath, rel, repo: name, test: rows[0].test });
+      for (const row of rows) {
+        const root0 = conds.get(`${row.range[0]}:${row.range[1]}`);
+        if (!root0) {
+          console.warn(`${name}/${rel}:${row.line}: tree not found`);
+          continue;
+        }
+        const fnBefore = inv0.functions?.find(
+          (f) => row.fn !== null && f.index === row.fn
+        );
+        for (const kind of KINDS) {
+          const id = itemId++;
+          const built = buildRewrite(text, ast, root0, kind, row, id);
+          const item = {
+            depth: row.depth,
+            file: rel,
+            fileId: fid,
+            id,
+            inJsx: row.inJsx,
+            kind,
+            line: row.line,
+            position: row.position,
+            repo: name,
+            rewriteClass: row.rewrite,
+            shape: row.shape,
+            test: row.test,
+            testShape: row.tests?.shape ?? null,
+          };
+          if (built.skipped) {
+            if (built.skipped !== "not-applicable") {
+              items.push({ ...item, skipped: built.skipped });
+            }
+            continue;
+          }
+          const out = applyEdits(text, built.edits);
+          const path = `items/${id}/${basename(rel)}`;
+          lib.writeText(join(WORK, path), out);
+          // to score: the enclosing function (its start doesn't move) and the helper
+          const inv1 = lib.inventory(out, rel, { rules: {} });
+          const parses = !inv1.error;
+          if (parses) {
+            functionsOf.set(path, { functions: inv1.functions });
+          }
+          let fnAfter = null;
+          let helper = null;
+          if (parses && fnBefore) {
+            fnAfter =
+              inv1.functions.find((f) => f.range[0] === fnBefore.range[0]) ??
+              null;
+            if (
+              !fnAfter &&
+              built.edits.every((e) => e[0] > fnBefore.range[0])
+            ) {
+              fnAfter = null;
+            }
+          }
+          if (parses && built.helperAt !== undefined) {
+            helper =
+              inv1.functions.find((f) => f.range[0] === built.helperAt) ?? null;
+          }
+          const nestedLeft = parses
+            ? inv1.trees.filter(
+                (t) => t.slots.consequent + t.slots.alternate > 0
+              ).length
+            : null;
+          items.push({
+            ...item,
+            // the inventories' functions, replaced by their scores once every copy is written
+            cognitive: { after: fnAfter, before: fnBefore ?? null, helper },
+            conditionals: parses ? inv1.conditionals.length : null,
+            nested: nestedLeft,
+            edits: built.edits,
+            parses,
+            path,
+            signs: behaviourSigns(text, root0, row, kind, built),
+          });
+        }
+      }
+    }
+    console.log(`${name}: ${trees.length} trees, ${items.length} items so far`);
+  }
+  await lib.scoreCognitive("rewrite", WORK, functionsOf);
+  for (const it of items.filter((i) => i.cognitive)) {
+    for (const [k, fn] of Object.entries(it.cognitive)) {
+      it.cognitive[k] = fn ? (fn.cognitive ?? "<=1") : null;
+    }
+  }
+  const built = items.filter((i) => i.path && i.parses);
+  const scoresOnly = lib.flag("scores");
+  const fr = scoresOnly ? null : await lintAndFix(built, originals);
   for (const it of items) {
     delete it.edits;
   }
@@ -1020,6 +1038,35 @@ const main = async () => {
       sum: s.reduce((a, b) => a + b, 0),
     };
   };
+  // Biome doesn't report a function that scored 0 or 1 ("<=1") and reports nothing above 255, so a
+  // figure that depends on which of 0 and 1 it was is kept as [with 0, with 1], and the functions
+  // at the cap are left out of the changes.
+  const scoreDist = (xs, of) => {
+    const picked = xs.filter((x) => of(x, 0) !== null);
+    const [low, high] = [0, 1].map((unreported) =>
+      dist(picked.map((x) => of(x, unreported)))
+    );
+    return (
+      low &&
+      Object.fromEntries(
+        ["max", "median", "min", "n", "p90"].map((k) => [
+          k,
+          low[k] === high[k] ? low[k] : [low[k], high[k]],
+        ])
+      )
+    );
+  };
+  const scored = (v, unreported) => (v === "<=1" ? unreported : v);
+  const changeOf =
+    (withHelper) =>
+    ({ cognitive: { after, before, helper } }, unreported) =>
+      after === null ||
+      before === null ||
+      [after, before].includes(lib.COGNITIVE_CAP)
+        ? null
+        : scored(after, unreported) -
+          before +
+          (withHelper ? (scored(helper, unreported) ?? 0) : 0);
   const summary = {};
   for (const set of ["source", "tests"]) {
     const pick = items.filter((i) => i.test === (set === "tests"));
@@ -1050,30 +1097,18 @@ const main = async () => {
       summary[set][kind] = {
         attempted: ks.length,
         built: ks.filter((i) => i.path).length,
-        cognitiveAfter: dist(ok.map((i) => i.cognitive.after)),
-        cognitiveBefore: dist(ok.map((i) => i.cognitive.before)),
-        cognitiveChange: dist(
-          ok
-            .filter(
-              (i) => i.cognitive.after !== null && i.cognitive.before !== null
-            )
-            .map((i) => i.cognitive.after - i.cognitive.before)
+        ...Object.fromEntries(
+          ["after", "before", "helper"].map((k) => [
+            `cognitive${k[0].toUpperCase()}${k.slice(1)}`,
+            scoreDist(ok, (i, unreported) =>
+              scored(i.cognitive[k], unreported)
+            ),
+          ])
         ),
-        cognitiveChangeWithHelper: dist(
-          ok
-            .filter(
-              (i) => i.cognitive.after !== null && i.cognitive.before !== null
-            )
-            .map(
-              (i) =>
-                i.cognitive.after +
-                (i.cognitive.helper ?? 0) -
-                i.cognitive.before
-            )
-        ),
-        cognitiveHelper: dist(ok.map((i) => i.cognitive.helper)),
+        cognitiveChange: scoreDist(ok, changeOf(false)),
+        cognitiveChangeWithHelper: scoreDist(ok, changeOf(true)),
         fix: Object.fromEntries(
-          Object.keys(fixPaths).map((k) => [
+          FIX_PATHS.map((k) => [
             k,
             {
               conditionalsBack: ok.filter(
@@ -1136,24 +1171,34 @@ const main = async () => {
     };
   }
   const result = {
-    formatter: {
-      status: fr.status,
-      stderr: lib.scrub(fr.stderr.slice(0, 500)),
-    },
+    ...(fr && {
+      formatter: {
+        status: fr.status,
+        stderr: lib.scrub(fr.stderr.slice(0, 500)),
+      },
+    }),
     generated: new Date().toISOString(),
-    note: "See the header of nested-ternaries-rewrite.cjs. One copy per (tree, rewrite). cognitive: the enclosing function's sonarjs score before and after (the helper's score apart); linesAdded: after Oxfmt on both copies; presets: per rule, reports on the rewrite minus reports on the original (itemsWithMore: rewrites that add at least one); fix: after each `ultracite fix` path on both copies, rewrites where a nested ternary came back (nestedBack) or the fix added conditionals (conditionalsBack) relative to the same path on the original; signs: static signs that the rewrite can change behaviour.",
+    note: "See the header of nested-ternaries-rewrite.cjs. One copy per (tree, rewrite). cognitive: the enclosing function's cognitive complexity before and after (the helper's apart), from Biome, which doesn't report a function that scored 0 or 1 and reports nothing above 255: a pair is the figure with those functions at 0 and at 1, and functions at 255 are left out of the changes; linesAdded: after Oxfmt on both copies; presets: per rule, reports on the rewrite minus reports on the original (itemsWithMore: rewrites that add at least one); fix: after each `ultracite fix` path on both copies, rewrites where a nested ternary came back (nestedBack) or the fix added conditionals (conditionalsBack) relative to the same path on the original; signs: static signs that the rewrite can change behaviour.",
     repos: Object.fromEntries(names.map((n) => [n, lib.shaOf(n)])),
+    scoredWith: lib.scoredWith(),
     summary,
     tools: lib.toolVersions(),
   };
-  lib.writeJson(join(lib.RESULTS_DIR, "rewrite.json"), result);
+  const file = join(lib.RESULTS_DIR, "rewrite.json");
+  if (scoresOnly) {
+    const { scoredWith } = result;
+    const stored = lib.readJson(file, null);
+    lib.writeJson(file, { ...lib.mergeScores(stored, result), scoredWith });
+    return;
+  }
+  lib.writeJson(file, result);
   rmSync(CONFIGS, { force: true, recursive: true });
   for (const [kind, s] of Object.entries(summary.source)) {
     if (kind === "trees") {
       continue;
     }
     console.log(
-      `${kind}: built ${s.built}/${s.attempted}, parses ${s.parses}, lines +${s.linesAdded?.median}, cog ${s.cognitiveBefore?.median}->${s.cognitiveAfter?.median} (helper ${s.cognitiveHelper?.median}); ox ${JSON.stringify(s.presets.oxlint.itemsWithMore)}; es ${JSON.stringify(s.presets.eslint.itemsWithMore)}; fix ${JSON.stringify(s.fix)}; signs ${JSON.stringify(s.signs)}; skipped ${JSON.stringify(s.skipped)}`
+      `${kind}: built ${s.built}/${s.attempted}, parses ${s.parses}, lines +${s.linesAdded?.median}, cognitive change ${s.cognitiveChange?.median} (with helper ${s.cognitiveChangeWithHelper?.median}); ox ${JSON.stringify(s.presets.oxlint.itemsWithMore)}; es ${JSON.stringify(s.presets.eslint.itemsWithMore)}; fix ${JSON.stringify(s.fix)}; signs ${JSON.stringify(s.signs)}; skipped ${JSON.stringify(s.skipped)}`
     );
   }
   console.log(JSON.stringify(summary.source.trees));

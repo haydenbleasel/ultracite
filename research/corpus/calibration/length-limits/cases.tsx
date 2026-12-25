@@ -4,7 +4,7 @@
 declare const forwardRef: <T>(render: (props: T, ref: unknown) => unknown) => unknown;
 declare const items: string[];
 
-// J01: a function component that returns JSX (SonarJS exempts it from max-lines-per-function)
+// J01: a function component that returns JSX
 export function J01() {
   const title = "Title";
   return (
@@ -16,7 +16,7 @@ export function J01() {
   );
 }
 
-// J02: an arrow component with an expression body (no `return`, so SonarJS doesn't exempt it)
+// J02: an arrow component with an expression body (no `return`)
 export const J02 = () => (
   <section>
     <h1>Title</h1>

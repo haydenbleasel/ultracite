@@ -1,6 +1,6 @@
 // Token-based clone detector for the dead-code post: how much of each repo is duplicated, where the
-// copies live (source, tests, vendored or generated code), and how much of it the lint rules can
-// see (sonarjs/no-identical-functions, no-duplicated-branches).
+// copies live (source, tests, vendored or generated code), and which of the copied functions share
+// a file, the most a rule that reads one file at a time could pair up.
 //
 // Tokens come from typescript-estree (this repo's parser), so comments and layout are already
 // gone. Two normalisations, following the usual clone taxonomy (Svajlenko & Roy, arXiv:2006.15682):
@@ -18,13 +18,11 @@
 //             least one token) covered by any fragment, both the "original" and the copies.
 //             Also run at 100 tokens (maven-pmd-plugin's CPD default) as a sensitivity check.
 //   function  whole function bodies (declarations, expressions, arrows, class and object methods),
-//             Type-1 and Type-2, at least --min-tokens tokens; and the subset sonarjs's
-//             no-identical-functions can see (same file, Type-1 body, body spans >= 3 lines,
-//             declarations, functions assigned to variables and class methods), joined to the
-//             rule's actual hits from the rule census.
+//             Type-1 and Type-2, at least --min-tokens tokens. The source classes are also split
+//             by place (same file, different files, or only alike once names and literals are
+//             normalised), at --min-tokens tokens and again for every body of at least three lines.
 //   branch    if/else-if chains and switch cases with identical (Type-1) branch bodies, split by
-//             whether the body spans more than one line (no-duplicated-branches needs that), joined
-//             to the rule's hits.
+//             whether the body spans more than one line.
 //
 // File universe: every source file under each repo's included directories (repos.json),
 // classified as `source` (the measured corpus, collect-files.cjs), `test` (test, fixture, mock,
@@ -66,6 +64,8 @@ const te = require(
 const MIN_TOKENS = Number(lib.arg("min-tokens", "50"));
 const MIN_LINES = Number(lib.arg("min-lines", "5"));
 const SENSITIVITY_TOKENS = 100;
+// The second floor for the split of function clones by place: body lines, braces left out.
+const MIN_BODY_LINES = 3;
 const ONLY = (lib.arg("repos", "") || "").split(",").filter(Boolean);
 const OUT = join(lib.OUT_DIR, "clones");
 const SOURCE_EXT = /\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
@@ -401,8 +401,6 @@ const functionKind = (node, parent) => {
   }
   return "other";
 };
-// The kinds sonarjs/no-identical-functions visits (its selectors).
-const SONAR_KINDS = new Set(["declaration", "variable", "class-method"]);
 
 const walkAst = (node, visit, parent = null) => {
   if (!node || typeof node.type !== "string") {
@@ -445,8 +443,8 @@ const tokenSpan = (tokens, range) => {
   return [lo, b];
 };
 
+// Lines from the first to the last token of a body, braces left out.
 const bodyLines = (tokens, a, b) => {
-  // sonarjs's isBigEnough: drop the braces, then count lines from the first to the last token.
   let x = a;
   let y = b - 1;
   if (x <= y && tokens[x].value === "{") {
@@ -472,7 +470,7 @@ const quantile = (values, q) => {
 const sizeBucket = (n) =>
   n === 2 ? "2" : n === 3 ? "3" : n <= 9 ? "4-9" : "10+";
 
-const analyseRepo = (name, sonarHits) => {
+const analyseRepo = (name) => {
   const { files: list, repo } = universe(name);
   const files = [];
   const skipped = [];
@@ -605,7 +603,7 @@ const analyseRepo = (name, sonarHits) => {
               c.consequent[0].type === "BlockStatement"
                 ? c.consequent[0].body
                 : c.consequent;
-            // sonarjs's takeWithoutBreak
+            // the closing break isn't part of the case's body
             if (stmts.at(-1)?.type === "BreakStatement") {
               stmts = stmts.slice(0, -1);
             }
@@ -801,52 +799,14 @@ const analyseRepo = (name, sonarHits) => {
     }
   }
 
-  // sonarjs/no-identical-functions, as the rule sees it: same file, Type-1 body, body spans >= 3
-  // lines, the rule's node kinds; the rule reports each later duplicate once.
-  const sonarExpected = [];
-  const byFile = new Map();
-  for (const fn of functions) {
-    if (
-      !SONAR_KINDS.has(fn.kind) ||
-      fn.bodyLines < 3 ||
-      fn.category !== "source"
-    ) {
-      continue;
-    }
-    if (!byFile.has(fn.file)) {
-      byFile.set(fn.file, []);
-    }
-    byFile.get(fn.file).push(fn);
-  }
-  for (const [file, fns] of byFile) {
-    fns.sort((a, b) => a.line - b.line);
-    for (let i = 1; i < fns.length; i++) {
-      for (let j = 0; j < i; j++) {
-        if (fns[i].t1 === fns[j].t1) {
-          sonarExpected.push({
-            file,
-            line: fns[i].line,
-            original: fns[j].line,
-          });
-          break;
-        }
-      }
-    }
-  }
-  const sonarActual = sonarHits.filter(
-    (h) => h.rule === "sonarjs/no-identical-functions"
-  );
-  const matched = sonarExpected.filter((e) =>
-    sonarActual.some((h) => h.file === e.file && Math.abs(h.line - e.line) <= 1)
-  );
   const sourceFnT1 = functions.filter(
     (f) => f.category === "source" && f.tokens >= MIN_TOKENS
   );
-  // Where the source Type-1/Type-2 function clones sit relative to the rule's reach, for clones of
-  // at least MIN_TOKENS tokens and for clones whose bodies span at least 3 lines (the rule's own
-  // threshold, any token count).
-  const reachFor = (population) => {
-    const reach = { t1: {}, t2: {} };
+  // Where the members of each source Type-1/Type-2 function clone class sit, for clones of at least
+  // MIN_TOKENS tokens and for clones whose bodies span at least MIN_BODY_LINES lines (any token
+  // count).
+  const placeOf = (population) => {
+    const places = { t1: {}, t2: {} };
     for (const mode of ["t1", "t2"]) {
       const groups = new Map();
       for (const fn of population) {
@@ -859,32 +819,19 @@ const analyseRepo = (name, sonarHits) => {
         if (g.length < 2) {
           continue;
         }
-        let why;
-        const isT1 = new Set(g.map((f) => f.t1)).size === 1;
-        const files = new Set(g.map((f) => f.file));
-        if (mode === "t2" && !isT1) {
-          why = "renamed identifiers or changed literals (Type-2 only)";
-        } else if (files.size > 1) {
-          why = "in different files";
-        } else if (!g.every((f) => SONAR_KINDS.has(f.kind))) {
-          why =
-            "a function kind the rule doesn't visit (callback, object method, class property)";
-        } else if (g.some((f) => f.bodyLines < 3)) {
-          why = "body spans fewer than 3 lines";
+        let place;
+        if (mode === "t2" && new Set(g.map((f) => f.t1)).size > 1) {
+          place = "renamed identifiers or changed literals (Type-2 only)";
+        } else if (new Set(g.map((f) => f.file)).size > 1) {
+          place = "in different files";
         } else {
-          why = "visible to the rule";
+          place = "in the same file";
         }
-        reach[mode][why] = (reach[mode][why] ?? 0) + 1;
+        places[mode][place] = (places[mode][place] ?? 0) + 1;
       }
     }
-    return reach;
+    return places;
   };
-  const reach = reachFor(sourceFnT1);
-  const reachSonarThreshold = reachFor(
-    functions.filter(
-      (f) => f.category === "source" && f.bodyLines >= 3 && f.tokens > 0
-    )
-  );
 
   // branches: identical bodies within one if-chain or switch
   const branchStats = {
@@ -928,29 +875,12 @@ const analyseRepo = (name, sonarHits) => {
       branchStats.statementsWithDuplicate++;
     }
   }
-  const branchActual = sonarHits.filter((h) =>
-    [
-      "sonarjs/no-duplicated-branches",
-      "sonarjs/no-all-duplicated-branches",
-    ].includes(h.rule)
-  );
-
   return {
     classRows,
     functionClasses,
     branchSites,
     summary: {
-      branches: {
-        ...branchStats,
-        sonarHits: tally(branchActual),
-        sonarMatchedMultiLine: branchSites.filter(
-          (s) =>
-            s.multiLine &&
-            branchActual.some(
-              (h) => h.file === s.file && Math.abs(h.line - s.line) <= 1
-            )
-        ).length,
-      },
+      branches: branchStats,
       functions: functionResults,
       functionsTotal: {
         all: functions.length,
@@ -958,34 +888,17 @@ const analyseRepo = (name, sonarHits) => {
         sourceAtLeastMinTokens: sourceFnT1.length,
       },
       parseErrors,
-      reachOfSourceFunctionClones: reach,
-      reachOfSourceFunctionClonesAtRuleThreshold: reachSonarThreshold,
       skipped,
-      sonarIdenticalFunctions: {
-        actual: sonarActual.length,
-        expectedByDetector: sonarExpected.length,
-        matched: matched.length,
-        unmatchedActual: sonarActual
-          .filter(
-            (h) =>
-              !sonarExpected.some(
-                (e) => e.file === h.file && Math.abs(h.line - e.line) <= 1
-              )
-          )
-          .map((h) => `${h.file}:${h.line}`),
-      },
+      sourceFunctionClonesByPlace: placeOf(sourceFnT1),
+      sourceFunctionClonesByPlaceAtMinBodyLines: placeOf(
+        functions.filter(
+          (f) => f.category === "source" && f.bodyLines >= MIN_BODY_LINES
+        )
+      ),
       totals,
       window: windowResults,
     },
   };
-};
-
-const tally = (hits) => {
-  const counts = {};
-  for (const h of hits) {
-    counts[h.rule] = (counts[h.rule] ?? 0) + 1;
-  }
-  return counts;
 };
 
 const main = () => {
@@ -997,16 +910,15 @@ const main = () => {
   const result = {
     generated: new Date().toISOString().slice(0, 10),
     method: {
-      branchRule:
-        "no-duplicated-branches compares if-chain branches and switch cases token by token and needs the duplicate to span more than one line (braces excluded).",
+      branches:
+        "if-chain branches and switch cases compared token by token within one statement; a pair counts as multi-line when the later body spans more than one line (braces excluded)",
       functionMinTokens: MIN_TOKENS,
       imports:
         "import and re-export declarations excluded from the token stream",
+      minBodyLines: MIN_BODY_LINES,
       minLines: MIN_LINES,
       minTokens: MIN_TOKENS,
       sensitivityTokens: SENSITIVITY_TOKENS,
-      sonarIdenticalFunctions:
-        "same file; Type-1 body; body spans >= 3 lines (braces excluded); FunctionDeclaration, functions assigned to variables, class methods; each later duplicate reported once",
       thresholds:
         "50 tokens and 5 lines are jscpd's defaults (docs/rust.md at kucherenko/jscpd@19f2c885); 100 tokens is maven-pmd-plugin's CPD default (CpdReport.java at apache/maven-pmd-plugin@8250c2ab; PMD's own CLI makes --minimum-tokens mandatory); Svajlenko & Roy (arXiv:2006.15682) give 30-100 tokens and 6-15 lines as typical minimums. CCFinder's manual makes the minimum length mandatory without a default.",
       type1:
@@ -1028,20 +940,8 @@ const main = () => {
     .filter((n) => ONLY.length === 0 || ONLY.includes(n));
   for (const name of names) {
     const started = Date.now();
-    const censusPath = join(
-      lib.HERE,
-      "out",
-      "rule-census",
-      lib.TOPIC,
-      `${name}.raw.json`
-    );
-    const sonarHits = existsSync(censusPath)
-      ? JSON.parse(readFileSync(censusPath, "utf8")).hits
-      : [];
-    const { classRows, functionClasses, branchSites, summary } = analyseRepo(
-      name,
-      sonarHits
-    );
+    const { classRows, functionClasses, branchSites, summary } =
+      analyseRepo(name);
     summary.seconds = Math.round((Date.now() - started) / 100) / 10;
     summary.dogfood = lib.DOGFOOD.has(name);
     result.repos[name] = summary;
@@ -1056,7 +956,7 @@ const main = () => {
     );
     const w = summary.window;
     console.log(
-      `${name}: source ${summary.totals.source.codeLines} code lines; T1@50 ${w["type1@50"].duplicatedShare.source}% T2@50 ${w["type2@50"].duplicatedShare.source}% T1@100 ${w["type1@100"].duplicatedShare.source}%; tests ${w["type2@50"].duplicatedShare.test}% ; sonar idf ${summary.sonarIdenticalFunctions.matched}/${summary.sonarIdenticalFunctions.actual} (expected ${summary.sonarIdenticalFunctions.expectedByDetector}); skipped ${summary.skipped.length}, parse errors ${summary.parseErrors.length} (${summary.seconds}s)`
+      `${name}: source ${summary.totals.source.codeLines} code lines; T1@50 ${w["type1@50"].duplicatedShare.source}% T2@50 ${w["type2@50"].duplicatedShare.source}% T1@100 ${w["type1@100"].duplicatedShare.source}%; tests ${w["type2@50"].duplicatedShare.test}%; skipped ${summary.skipped.length}, parse errors ${summary.parseErrors.length} (${summary.seconds}s)`
     );
   }
   writeFileSync(path, `${JSON.stringify(result, null, 2)}\n`);

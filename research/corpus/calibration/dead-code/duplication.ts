@@ -1,7 +1,7 @@
 // Calibration cases for duplicated code. Each case starts with a `// ID: description` line; every
-// diagnostic up to the next header belongs to it. Function bodies differ between cases so that
-// sonarjs/no-identical-functions (which compares every function in the file) only pairs functions
-// within a case.
+// diagnostic up to the next header belongs to it. Function bodies differ between cases so that a
+// rule comparing every function in the file, or a clone detector, only pairs functions within a
+// case.
 
 declare function log(...args: unknown[]): void;
 declare function save(key: string, value: number): void;

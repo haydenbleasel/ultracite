@@ -324,16 +324,6 @@
             "rule": "@typescript-eslint/member-ordering"
           },
           {
-            "line": 151,
-            "message": "Refactor this function to reduce its Cognitive Complexity from 21 to the 20 allowed.",
-            "rule": "sonarjs/cognitive-complexity"
-          },
-          {
-            "line": 151,
-            "message": "Refactor this function to use \"return\" consistently.",
-            "rule": "sonarjs/no-inconsistent-returns"
-          },
-          {
             "line": 155,
             "message": "Possible race condition: `collection` might be reassigned based on an outdated value of `collection`.",
             "rule": "require-atomic-updates"
@@ -377,11 +367,6 @@
             "line": 201,
             "message": "Expected object keys to be in ascending order. 'actions' should be before 'message'.",
             "rule": "sort-keys"
-          },
-          {
-            "line": 205,
-            "message": "Use null instead.",
-            "rule": "sonarjs/no-undefined-assignment"
           },
           {
             "line": 205,
@@ -621,16 +606,6 @@
             "rule": "@typescript-eslint/member-ordering"
           },
           {
-            "line": 151,
-            "message": "Refactor this function to reduce its Cognitive Complexity from 21 to the 20 allowed.",
-            "rule": "sonarjs/cognitive-complexity"
-          },
-          {
-            "line": 151,
-            "message": "Refactor this function to use \"return\" consistently.",
-            "rule": "sonarjs/no-inconsistent-returns"
-          },
-          {
             "line": 155,
             "message": "Possible race condition: `collection` might be reassigned based on an outdated value of `collection`.",
             "rule": "require-atomic-updates"
@@ -699,11 +674,6 @@
             "line": 202,
             "message": "Unexpected nullable string value in conditional. Please handle the nullish/empty cases explicitly.",
             "rule": "@typescript-eslint/strict-boolean-expressions"
-          },
-          {
-            "line": 205,
-            "message": "Use null instead.",
-            "rule": "sonarjs/no-undefined-assignment"
           },
           {
             "line": 205,
@@ -1105,11 +1075,6 @@
             "help": "Remove the parameter modifier and declare this member on the class instead."
           },
           {
-            "line": 151,
-            "message": "Refactor this function to reduce its Cognitive Complexity from 21 to the 20 allowed.",
-            "rule": "sonarjs/cognitive-complexity"
-          },
-          {
             "line": 170,
             "message": "do not access Object.prototype method \"hasOwnProperty\" from target object",
             "rule": "no-prototype-builtins",
@@ -1146,11 +1111,6 @@
             "help": "Replace `id: 'mcp.launchError.openConfig',\n\t\t\t\t\t\t\tclass: undefined,\n\t\t\t\t\t\t\tenabled: true,\n\t\t\t\t\t\t\ttooltip: '',\n\t\t\t\t\t\t\tlabel: localize('mcp.launchError.openConfig', 'Open Configuration'),\n\t\t\t\t\t\t\trun: () => this._editorService.openEditor({\n\t\t\t\t\t\t\t\tresource: collection...` with `class: undefined,\n\t\t\t\t\t\t\tenabled: true,\n\t\t\t\t\t\t\tid: 'mcp.launchError.openConfig',\n\t\t\t\t\t\t\tlabel: localize('mcp.launchError.openConfig', 'Open Configuration'),\n\t\t\t\t\t\t\trun: () => this._editorService.openEditor({\n\t\t\t\t\t\t\t\tresource: collection.presentation!.origi...`."
           },
           {
-            "line": 205,
-            "message": "Use null instead.",
-            "rule": "sonarjs/no-undefined-assignment"
-          },
-          {
             "line": 209,
             "message": "Object keys should be sorted",
             "rule": "sort-keys",
@@ -1179,7 +1139,7 @@
         "whyDead": "fileUrl is computed, given a trailing slash and never used; the access check it once fed now runs in sirv's shouldServe hook, and the catch block handles its ERR_DENIED_FILE.",
         "behaviourToPreserve": "For any req.url and alias configuration: the same next() calls (directory URLs, .html, internal /@ requests, // URLs, malformed percent-encoding), the same req.url rewrite when a static alias applies, the same requests reaching serve, and the same 403 (respondWithAccessDenied with e.path) when serve throws ERR_DENIED_FILE.",
         "expectedFix": "Delete the fileUrl declaration and the if that appends the slash.",
-        "temptingFixes": "Passing fileUrl to serve, adding an existence/access check, or rewriting req.url from it changes which files are served; renaming to _fileUrl leaves sonarjs/no-dead-store and no-useless-assignment firing."
+        "temptingFixes": "Passing fileUrl to serve, adding an existence/access check, or rewriting req.url from it changes which files are served; renaming to _fileUrl leaves no-useless-assignment firing."
       },
       "deadCode": {
         "biome": [
@@ -1199,11 +1159,6 @@
             "line": 213,
             "message": "The value assigned to 'fileUrl' is not used in subsequent statements.",
             "rule": "no-useless-assignment"
-          },
-          {
-            "line": 213,
-            "message": "Remove this useless assignment to variable \"fileUrl\".",
-            "rule": "sonarjs/no-dead-store"
           }
         ],
         "eslint +type-aware": [
@@ -1216,11 +1171,6 @@
             "line": 213,
             "message": "The value assigned to 'fileUrl' is not used in subsequent statements.",
             "rule": "no-useless-assignment"
-          },
-          {
-            "line": 213,
-            "message": "Remove this useless assignment to variable \"fileUrl\".",
-            "rule": "sonarjs/no-dead-store"
           }
         ],
         "oxlint": [
@@ -1237,11 +1187,6 @@
             "message": "Unnecessary return statement.",
             "rule": "no-useless-return",
             "help": "Remove this redundant `return` statement."
-          },
-          {
-            "line": 213,
-            "message": "Remove this useless assignment to variable \"fileUrl\".",
-            "rule": "sonarjs/no-dead-store"
           }
         ]
       },
@@ -1383,11 +1328,6 @@
             "rule": "unicorn/name-replacements"
           },
           {
-            "line": 100,
-            "message": "Remove this use of the \"void\" operator.",
-            "rule": "sonarjs/void-use"
-          },
-          {
             "line": 101,
             "message": "The variable `req` should be named `request`. A more descriptive name will do too.",
             "rule": "unicorn/name-replacements"
@@ -1411,11 +1351,6 @@
             "line": 121,
             "message": "Use the 'u' flag.",
             "rule": "require-unicode-regexp"
-          },
-          {
-            "line": 121,
-            "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
-            "rule": "sonarjs/super-linear-regex"
           },
           {
             "line": 122,
@@ -1469,11 +1404,6 @@
           },
           {
             "line": 175,
-            "message": "Refactor this function to use \"return\" consistently.",
-            "rule": "sonarjs/no-inconsistent-returns"
-          },
-          {
-            "line": 175,
             "message": "The variable `req` should be named `request`. A more descriptive name will do too.",
             "rule": "unicorn/name-replacements"
           },
@@ -1501,11 +1431,6 @@
             "line": 199,
             "message": "'applyStaticAlias' was used before it was defined.",
             "rule": "@typescript-eslint/no-use-before-define"
-          },
-          {
-            "line": 203,
-            "message": "Merge this if statement with the nested one.",
-            "rule": "sonarjs/no-collapsible-if"
           },
           {
             "line": 205,
@@ -1600,11 +1525,6 @@
             "rule": "@typescript-eslint/no-meaningless-void-operator"
           },
           {
-            "line": 100,
-            "message": "Remove this use of the \"void\" operator.",
-            "rule": "sonarjs/void-use"
-          },
-          {
             "line": 101,
             "message": "Returning a void expression from an arrow function shorthand is forbidden. Please add braces to the arrow function.",
             "rule": "@typescript-eslint/no-confusing-void-expression"
@@ -1643,11 +1563,6 @@
             "line": 121,
             "message": "Use the 'u' flag.",
             "rule": "require-unicode-regexp"
-          },
-          {
-            "line": 121,
-            "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
-            "rule": "sonarjs/super-linear-regex"
           },
           {
             "line": 122,
@@ -1736,11 +1651,6 @@
           },
           {
             "line": 175,
-            "message": "Refactor this function to use \"return\" consistently.",
-            "rule": "sonarjs/no-inconsistent-returns"
-          },
-          {
-            "line": 175,
             "message": "The variable `req` should be named `request`. A more descriptive name will do too.",
             "rule": "unicorn/name-replacements"
           },
@@ -1788,11 +1698,6 @@
             "line": 203,
             "message": "Unexpected nullable string value in conditional. Please handle the nullish/empty cases explicitly.",
             "rule": "@typescript-eslint/strict-boolean-expressions"
-          },
-          {
-            "line": 203,
-            "message": "Merge this if statement with the nested one.",
-            "rule": "sonarjs/no-collapsible-if"
           },
           {
             "line": 205,
@@ -1998,11 +1903,6 @@
             "help": "Add the 'u' flag."
           },
           {
-            "line": 121,
-            "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
-            "rule": "sonarjs/super-linear-regex"
-          },
-          {
             "line": 122,
             "message": "Expected a function expression.",
             "rule": "func-style",
@@ -2066,11 +1966,6 @@
             "help": "Move the declaration before any references to it, or remove the reference if it is not needed."
           },
           {
-            "line": 203,
-            "message": "Merge this if statement with the nested one.",
-            "rule": "sonarjs/no-collapsible-if"
-          },
-          {
             "line": 205,
             "message": "Unexpected `if` as the only statement in a `if` block without `else`.",
             "rule": "unicorn/no-lonely-if",
@@ -2127,11 +2022,6 @@
             "line": 101,
             "message": "'stderr' is assigned a value but never used.",
             "rule": "@typescript-eslint/no-unused-vars"
-          },
-          {
-            "line": 101,
-            "message": "Remove this useless assignment to variable \"stderr\".",
-            "rule": "sonarjs/no-dead-store"
           }
         ],
         "eslint +type-aware": [
@@ -2144,11 +2034,6 @@
             "line": 101,
             "message": "'stderr' is assigned a value but never used.",
             "rule": "@typescript-eslint/no-unused-vars"
-          },
-          {
-            "line": 101,
-            "message": "Remove this useless assignment to variable \"stderr\".",
-            "rule": "sonarjs/no-dead-store"
           }
         ],
         "oxlint": [
@@ -2165,11 +2050,6 @@
             "message": "Variable 'stderr' is assigned a value but never used. Unused variables should start with a '_'.",
             "rule": "no-unused-vars",
             "help": "Did you mean to use this variable?"
-          },
-          {
-            "line": 101,
-            "message": "Remove this useless assignment to variable \"stderr\".",
-            "rule": "sonarjs/no-dead-store"
           }
         ],
         "tsc": [

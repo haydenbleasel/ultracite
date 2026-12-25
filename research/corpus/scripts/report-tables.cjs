@@ -143,7 +143,7 @@ const cycRow = (label, s) => [
   s.cyclomatic.p95,
   s.cyclomatic.max,
   s.correlation.spearmanAll.toFixed(3),
-  s.correlation.spearmanCognitiveNonzero.toFixed(3),
+  s.correlation.spearmanCognitiveReported.toFixed(3),
   fmt(s.crossTab20.both),
   fmt(s.crossTab20.cognitiveOnly),
   fmt(s.crossTab20.cyclomaticOnly),
@@ -157,7 +157,7 @@ out.push(
       "Cyc p95",
       "Cyc max",
       "Spearman ρ (all)",
-      "ρ (cognitive > 0)",
+      "ρ (cognitive > 1)",
       "Both > 20",
       "Cognitive > 20 only",
       "Cyclomatic > 20 only",
@@ -226,112 +226,37 @@ out.push(
   )
 );
 
-out.push("\n### Biome cross-check\n");
-const bp = r.biomeCrossCheck.pooledAllRepos;
 out.push(
-  table(
-    [
-      "Repo",
-      "Functions compared",
-      "Visible (either ≥ 2)",
-      "Exact match",
-      "Biome higher",
-      "Biome lower",
-      "Clean subset agree",
-      "sonarjs > 20",
-      "Biome > 20",
-    ],
-    [
-      ...repos.map((n) => {
-        const b = r.biomeCrossCheck.perRepo[n];
-        return [
-          n,
-          fmt(b.functions),
-          fmt(b.comparable),
-          `${fmt(b.exactAgreement)} (${p((b.exactAgreement / b.comparable) * 100)})`,
-          fmt(b.biomeHigher),
-          fmt(b.biomeLower),
-          `${fmt(b.cleanSubset.agree)} / ${fmt(b.cleanSubset.functions)}`,
-          fmt(b.thresholds.sonar.over20),
-          fmt(b.thresholds.biome.over20),
-        ];
-      }),
-      [
-        "**all 9**",
-        fmt(bp.functions),
-        fmt(bp.comparable),
-        `${fmt(bp.exactAgreement)} (${p((bp.exactAgreement / bp.comparable) * 100)})`,
-        fmt(bp.biomeHigher),
-        fmt(bp.biomeLower),
-        `${fmt(bp.cleanSubset.agree)} / ${fmt(bp.cleanSubset.functions)}`,
-        fmt(bp.thresholds.sonar.over20),
-        fmt(bp.thresholds.biome.over20),
-      ],
-    ]
-  )
+  `\nBiome stops counting at 255: ${fmt(ext.atBiomeCeiling)} functions reach it. It reported ${fmt(ext.accessors.reported)} of the ${fmt(ext.accessors.functions)} getters and setters (8 external).\n`
 );
+const at = ext.attributionSensitivity;
 out.push(
-  "\nDisagreements by mechanism (a function can show several; all 9 repos):\n"
-);
-out.push(
-  table(
-    ["Mechanism", "Disagreeing functions that contain it"],
-    [
-      ...Object.entries(bp.disagreementsByMechanism)
-        .sort((a, b) => b[1] - a[1])
-        .map(([k, v]) => [k, fmt(v)]),
-      ["none of the above (unexplained)", fmt(bp.unexplained)],
-    ]
-  )
-);
-out.push(`\nTotal disagreements: ${fmt(bp.disagreements)}.\n`);
-const same = bp.sameLimitDifferentCounts;
-out.push(
-  `Same nominal limit, different counts (${same.scope}; n = ${fmt(same.functions)}):\n`
-);
-out.push(
-  table(
-    [
-      "Limit",
-      "sonarjs flags (score > limit)",
-      "Biome flags (score > limit)",
-      "Biome ÷ sonarjs",
-    ],
-    [15, 16, 18, 20, 22, 25, 30].map((t) => {
-      const o = same.overThreshold[t];
-      return [
-        t,
-        fmt(o.sonar),
-        fmt(o.biome),
-        `${(o.biome / o.sonar).toFixed(2)}×`,
-      ];
-    })
-  )
-);
-out.push(
-  `\nBiome at 20 flags about as many functions as sonarjs at ${same.sonarLimitMatchingBiomeAt20}; sonarjs at 20 flags about as many as Biome at ${same.biomeLimitMatchingSonarAt20}. Spearman ρ between the two scores = ${same.spearmanSonarVsBiome} (Biome's hidden 0/1 coded as 1).\n`
+  `Over 20 among the ${fmt(at.topLevelFunctions)} top-level functions: ${fmt(at.topLevelOwnOver20)} on their own score, at least ${fmt(at.topLevelSubtreeLowerBoundOver20)} with the functions inside them added.\n`
 );
 
+out.push("### Calibration cases\n");
+out.push(
+  table(
+    ["Case", "Line", "Cognitive (Biome)", "Cyclomatic"],
+    r.calibration.cases.map((c) => [
+      `\`${c.file.replace("calibration/", "")}\` ${c.name}`,
+      c.line,
+      c.cognitive,
+      c.cyclomatic,
+    ])
+  )
+);
+out.push("");
 out.push("### Examples\n");
 out.push(
   table(
-    [
-      "Example",
-      "Function",
-      "Repo",
-      "Cognitive (sonarjs)",
-      "Cyclomatic",
-      "Biome",
-      "Lines",
-      "File",
-    ],
+    ["Example", "Function", "Repo", "Cognitive", "Cyclomatic", "Lines", "File"],
     r.examples.map((e) => [
       e.role,
       link(e, `\`${e.name}\``),
       e.repo,
-      e.cognitive,
+      e.cognitive ?? "≤ 1",
       e.cyclomatic,
-      e.biome === null ? "≤ 1" : e.biome,
       `${e.startLine}–${e.endLine}`,
       `\`${e.exampleFile}\``,
     ])

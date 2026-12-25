@@ -2,11 +2,11 @@
 // the buggy files at the fix's parent commit with `gh api` and lints them as Ultracite would, then
 // records which rules fire on the buggy lines.
 //
-// Configurations: Oxlint core + react, the same + js-plugins (sonarjs), ESLint core (untyped),
-// Biome (Ultracite's core preset) and `tsc` with noUnusedLocals/noUnusedParameters (one file at a
-// time, a strict default tsconfig; imports don't resolve, which the unused checks don't need).
-// For inconsistent-clone bugs it also compares the two copies (Type-1/Type-2 tokens) and records
-// whether sonarjs/no-identical-functions or no-duplicated-branches fires anywhere in the file.
+// Configurations: Oxlint core + react, ESLint core (untyped), Biome (Ultracite's core preset) and
+// `tsc` with noUnusedLocals/noUnusedParameters (one file at a time, a strict default tsconfig;
+// imports don't resolve, which the unused checks don't need). For inconsistent-clone bugs it also
+// compares the two copies (Type-1/Type-2 tokens) and records whether ESLint's
+// unicorn/no-duplicate-if-branches fires anywhere in the file.
 //
 // Downloaded files are data: they're parsed and linted, never executed.
 //
@@ -154,11 +154,6 @@ const main = async () => {
         files: locals,
         presets: ["core", "react"],
       });
-      runs["oxlint +js-plugins"] = lib.runOxlint({
-        cwd: dir,
-        files: locals,
-        presets: ["core", "react", "js-plugins"],
-      });
       runs.eslint = await lib.runEslint({
         cwd: dir,
         files: locals,
@@ -221,19 +216,15 @@ const main = async () => {
     // clone comparison for inconsistent-clone bugs
     let clone = null;
     if (bug.kind === "inconsistent-clone") {
-      const sonar = Object.fromEntries(
+      const cloneRules = Object.fromEntries(
         Object.entries(runs).map(([tool, diags]) => [
           tool,
           diags
-            .filter((d) =>
-              /no-identical-functions|no-duplicated-branches|no-all-duplicated-branches|no-duplicate-if-branches/.test(
-                d.rule
-              )
-            )
+            .filter((d) => /no-duplicate-if-branches/.test(d.rule))
             .map((d) => `${d.file}:${d.line} ${d.rule}`),
         ])
       );
-      clone = { rulesAnywhereInFiles: sonar };
+      clone = { rulesAnywhereInFiles: cloneRules };
       if (ok.length >= 2 || (ok.length === 1 && bug.files.length >= 2)) {
         try {
           const [a, b] = bug.files.slice(0, 2).map((f) => {
@@ -274,7 +265,7 @@ const main = async () => {
       repo: bug.repo,
     });
     console.log(
-      `${bug.id} [${bug.kind}] ${JSON.stringify(flaggedBy)}${clone ? ` clone ${JSON.stringify({ t1: clone.type1, t2: clone.type2, sameFile: clone.sameFile, rules: clone.rulesAnywhereInFiles?.["oxlint +js-plugins"]?.length })}` : ""}`
+      `${bug.id} [${bug.kind}] ${JSON.stringify(flaggedBy)}${clone ? ` clone ${JSON.stringify({ t1: clone.type1, t2: clone.type2, sameFile: clone.sameFile, rules: clone.rulesAnywhereInFiles?.eslint?.length })}` : ""}`
     );
   }
   writeFileSync(

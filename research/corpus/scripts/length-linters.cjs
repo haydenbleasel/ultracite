@@ -8,8 +8,6 @@
 //            them again for real at their defaults and the common settings (aliases of the same
 //            rule modules), on the clones with inline config ignored, and checks that the flagged
 //            sets equal the census counts over each threshold
-//   SonarJS  max-lines-per-function (200), max-lines (1000), max-switch-cases (30),
-//            max-union-size (3), nested-control-flow (3), in the same ESLint pass
 //   Oxlint   each rule alone (every category off) at 0, at its default and at the settings
 //   Biome    each rule alone at its minimum, at its default and at the settings (and
 //            noExcessiveNestedCallbacks at Ultracite's 10)
@@ -207,13 +205,6 @@ const DEFAULTS = {
     params: 3,
     statements: 10,
   },
-  sonarjs: {
-    fileLines: 1000,
-    lines: 200,
-    nesting: 3,
-    switchCases: 30,
-    unionSize: 3,
-  },
 };
 // The ESLint pass at defaults and settings: [view, rule alias, base rule, threshold, options]
 const ES = [
@@ -240,17 +231,11 @@ const ES = [
   ["fileLines", "len/max-lines-500", "max-lines", 500, ["error", 500]],
   ["fileLines", "len/max-lines-1000", "max-lines", 1000, ["error", 1000]],
   ["classes", "max-classes-per-file", "max-classes-per-file", 1, "error"],
-  ["sonarLines", "sonarjs/max-lines-per-function", null, 200, "error"],
-  ["sonarFileLines", "sonarjs/max-lines", null, 1000, "error"],
-  ["switchCases", "sonarjs/max-switch-cases", null, 30, "error"],
-  ["unionSize", "sonarjs/max-union-size", null, 3, "error"],
-  ["sonarNesting", "sonarjs/nested-control-flow", null, 3, "error"],
-  ["cognitive", "sonarjs/cognitive-complexity", null, 20, ["error", 20]],
 ];
 
 // ── joining ────────────────────────────────────────────────────────────
 // Per file: the census functions and fast lookups. Every join is exact (a function whose head,
-// node or parameter list starts at the reported position, or whose ESLint/SonarJS report location
+// node or parameter list starts at the reported position, or whose ESLint report location
 // matches); a report that matches no census function is counted apart, never guessed.
 const indexFile = (fns) => {
   const add = (map, k, f) => {
@@ -266,13 +251,11 @@ const indexFile = (fns) => {
   const byOwner = new Map();
   const byParams = new Map();
   const byEslintKey = new Map();
-  const bySonarKey = new Map();
   for (const f of fns) {
     add(byStart, f.range[0], f);
     add(byOwner, f.ownerStart, f);
     add(byParams, f.paramsStart, f);
     add(byEslintKey, f.eslintKey, f);
-    add(bySonarKey, f.sonarKey, f);
   }
   // nested arrows can share a start (`a => b => {}` doesn't, but `(a) => (b) => ...` heads differ);
   // when several match, the outermost is the one a whole-function span describes
@@ -296,9 +279,6 @@ const indexFile = (fns) => {
     },
     params(offset) {
       return pick(byParams.get(offset));
-    },
-    sonar(key) {
-      return bySonarKey.get(key) ?? [];
     },
     start(offset) {
       return pick(byStart.get(offset));
@@ -511,9 +491,6 @@ const main = async () => {
     const tsPlugin = require(
       require.resolve("@typescript-eslint/eslint-plugin", { paths: [lib.CLI] })
     );
-    const sonarjs = require(
-      require.resolve("eslint-plugin-sonarjs", { paths: [lib.CLI] })
-    );
     const linter = new Linter({ configType: "flat" });
     const lenRules = {};
     const rules = {};
@@ -542,7 +519,7 @@ const main = async () => {
                 noInlineConfig: true,
                 reportUnusedDisableDirectives: "off",
               },
-              plugins: { len: { rules: lenRules }, sonarjs, ts: tsPlugin },
+              plugins: { len: { rules: lenRules }, ts: tsPlugin },
               rules,
             },
           ],
@@ -565,14 +542,8 @@ const main = async () => {
         const [view, alias, , threshold] = spec;
         const key = `${view}@${threshold}`;
         keepMessage("eslint", alias.startsWith("len/") ? spec[2] : alias, m);
-        if (["fileLines", "classes", "sonarFileLines"].includes(view)) {
-          fr.es[key] =
-            countOf(m.message) ??
-            Number(/has (\d+) lines/.exec(m.message)?.[1]);
-          continue;
-        }
-        if (["switchCases", "unionSize", "sonarNesting"].includes(view)) {
-          fr.es[key] = (fr.es[key] ?? 0) + 1;
+        if (view === "fileLines" || view === "classes") {
+          fr.es[key] = countOf(m.message);
           continue;
         }
         const offset = st[m.line - 1] + (m.column - 1);
@@ -585,13 +556,11 @@ const main = async () => {
           }
           continue;
         }
-        // function-level: ESLint's core rules report at the function's head location
-        // (getFunctionHeadLoc), SonarJS's at its main token; the census keeps both keys
-        const mk = `${m.line}:${m.column}:${m.endLine}:${m.endColumn}`;
-        const cands =
-          view === "sonarLines" || view === "cognitive"
-            ? ix.sonar(mk)
-            : ix.eslint(mk);
+        // function-level: ESLint's rules report at the function's head location
+        // (getFunctionHeadLoc), which the census keeps
+        const cands = ix.eslint(
+          `${m.line}:${m.column}:${m.endLine}:${m.endColumn}`
+        );
         const best = cands.find((x) => !x.es[key]) ?? null;
         if (!best) {
           // max-params also checks function types and declared functions
@@ -611,12 +580,10 @@ const main = async () => {
     const esChecks = {};
     const censusField = {
       callbacks: "callbackDepth",
-      cognitive: "cognitive",
       depth: "maxDepth",
       lines: "lines",
       linesCode: "linesCode",
       params: "paramsEslint",
-      sonarLines: "sonarLines",
       statements: "statements",
       tsParams: "paramsEslint",
     };
@@ -632,9 +599,6 @@ const main = async () => {
         if (view === "lines" || view === "linesCode") {
           expected &&= !f.iife;
         }
-        if (view === "sonarLines") {
-          expected &&= !f.iifeSonar && !f.sonarReactExempt;
-        }
         const got =
           view === "depth" ? (f.es[key] ?? 0) > 0 : Boolean(f.es[key]);
         if (expected !== got) {
@@ -649,7 +613,6 @@ const main = async () => {
       ["fileLines", "lines", 500],
       ["fileLines", "lines", 1000],
       ["classes", "classes", 1],
-      ["sonarFileLines", "sonarLines", 1000],
     ]) {
       const key = `${view}@${threshold}`;
       fileChecks[key] = files.filter(

@@ -33,10 +33,9 @@ The agent-experiment subjects are in `corpus/examples/import-cycles/`. Everythin
     - **Oxlint `oxc/no-barrel-file`:** counts only `export *` and fires above 100 "loaded modules".
     - **Biome `noBarrelFile`:** fires on any file with a value `export … from`.
     - **ESLint `unicorn/no-barrel-files`:** fires on files made only of imports and re-exports.
-    - **Re-export-all:** Biome's `noReExportAll` is off. ESLint core's `sonarjs/no-wildcard-import` reports every `export *`.
+    - **Re-export-all:** Biome's `noReExportAll` is off, and neither Oxlint nor ESLint core has a rule on against `export *` itself.
   - **Namespace imports:**
-    - **Oxlint core:** nothing (`import/no-namespace` is off).
-    - **ESLint core:** `import-x/no-namespace` is off, but `sonarjs/no-wildcard-import` reports every `import * as`, `import type * as`, `export *` and `export * as`.
+    - **Oxlint core and ESLint core:** nothing (`import/no-namespace` and `import-x/no-namespace` are off).
     - **Biome:** `noNamespaceImport` reports value namespace imports.
   - **The AGENTS.md template** says "Avoid barrel files (index files that re-export everything)" and "Prefer specific imports over namespace imports".
 
@@ -103,8 +102,7 @@ The agent-experiment subjects are in `corpus/examples/import-cycles/`. Everythin
     - Zod has 209; it's that codebase's house style.
   - **What the rules report:**
     - Biome reports exactly the 378 value ones.
-    - ESLint core's `sonarjs/no-wildcard-import` reports 813 lines: all 531 namespace imports plus every `export *` and `export * as`.
-    - Oxlint core reports none.
+    - Oxlint core and ESLint core report none.
 
 - **What a fix pass can do to exports.** `oxlint --fix-dangerously`, which `ultracite fix --unsafe` runs, applies `unicorn/prefer-export-from`'s fix, and that fix deletes names from an `export { a, b }` list.
   - **Corpus:** on copies of the corpus, one pass removes 91 exported names from 18 files in 6 repos.
@@ -126,7 +124,6 @@ The agent-experiment subjects are in `corpus/examples/import-cycles/`. Everythin
 | eslint-plugin-import-x | 4.17.1 | `packages/cli` |
 | eslint-import-resolver-typescript | 4.4.5 | `packages/cli` (the `node` resolver package isn't installed) |
 | eslint-plugin-unicorn | 77.0.0 | `packages/cli` |
-| eslint-plugin-sonarjs | 4.2.2 | `packages/cli` (ESLint) and root (Oxlint JS plugin) |
 | oxlint-plugin-react-doctor | 0.9.16 | root |
 | @typescript-eslint/* | 8.71.0 | `packages/cli` |
 | @biomejs/biome | 2.5.15 | `packages/cli` |
@@ -135,7 +132,7 @@ The agent-experiment subjects are in `corpus/examples/import-cycles/`. Everythin
 
 Nothing was installed, and no config was read from any clone.
 
-- **Oxlint:** the census ran `core`, `react` and `js-plugins` unchanged through `rule-census.cjs`. Everything else uses the root config `ultracite init` writes (core + react, through `extends`), run from the clone root so Oxlint finds each file's nearest tsconfig, as `ultracite check` would.
+- **Oxlint:** the census ran `core`, `react` and the GitHub and React Doctor plugins of `js-plugins` through `rule-census.cjs`. "js-plugins" below means those two plugins. Everything else uses the root config `ultracite init` writes (core + react, through `extends`), run from the clone root so Oxlint finds each file's nearest tsconfig, as `ultracite check` would.
 - **ESLint:** Ultracite's own `core` (and `react`) preset modules, with the `ignores` block dropped, `noInlineConfig` on and, on the corpus, the rules filtered to the import-graph set. Each repo runs in a fresh process started in the clone root (§4.5).
 - **Biome:** calibration and history extend Ultracite's `core` and `type-aware` presets.
   - The corpus ran a dedicated config with exactly the import-graph rules on, at Ultracite's severity and with no options, as both presets set them.
@@ -177,7 +174,7 @@ The same repos, directories, exclusions and file lists as the earlier reports.
 
 ### 3.2 Census (`import-cycles-census.cjs` → `rule-census.cjs`)
 
-- **What ran:** core + react + js-plugins, in both modes, focused on the 17 import-graph rules those presets enable.
+- **What ran:** core + react + js-plugins, in both modes, focused on the 16 import-graph rules those presets enable.
 - **Raw mode doesn't measure suppressions here.** Its mirror holds only the corpus files: no tsconfig, no package.json, no other files. For the module-graph rules, the gap between raw and reported is resolution.
   - `import/no-cycle`: 996 reported against 953 raw (Vite −13, Excalidraw −30).
   - `oxc/no-barrel-file`: 45 against 35.
@@ -311,9 +308,9 @@ A Claude subagent ran `git log -S` on every rule name and template line, and rea
 | self-import | `import/no-self-import` | | `import-x/no-self-import` | – (`noImportCycles` allows self-imports) | |
 | barrel (the file) | `oxc/no-barrel-file` (threshold 100, `export *` only) | | `unicorn/no-barrel-files` | `noBarrelFile` | |
 | barrel (the importer) | – | `react-doctor/no-barrel-import` | react preset: `react-doctor/no-barrel-import` | – | |
-| re-export all | – | `sonarjs/no-wildcard-import` | `sonarjs/no-wildcard-import`; `unicorn/no-useless-re-export` | `noReExportAll` **off** | |
+| re-export all | – | | `unicorn/no-useless-re-export` | `noReExportAll` **off** | |
 | re-exported import | `unicorn/prefer-export-from` | | `unicorn/prefer-export-from` (`checkUsedVariables: true`) | `noExportedImports` | |
-| namespace import | `import/no-namespace` **off** | `sonarjs/no-wildcard-import` | `import-x/no-namespace` **off**, `sonarjs/no-wildcard-import` **on**; `import-x/prefer-namespace-import` on but inert | `noNamespaceImport`, `noDynamicNamespaceImportAccess` | |
+| namespace import | `import/no-namespace` **off** | | `import-x/no-namespace` **off**; `import-x/prefer-namespace-import` on but inert | `noNamespaceImport`, `noDynamicNamespaceImportAccess` | |
 | restricted imports and paths | `no-restricted-imports` (no options, so inert) | | `no-restricted-imports`, `import-x/no-restricted-paths` (no zones, so inert) | `noRestrictedImports` (inert) | |
 | dependency limits | `import/max-dependencies` **off** | | `import-x/max-dependencies` **off** | – | |
 | type-only imports | `typescript/consistent-type-imports` (safe fix), `no-import-type-side-effects`; `consistent-type-exports` (type-aware) | | `@typescript-eslint/consistent-type-imports`, `no-import-type-side-effects` | `useImportType`, `useExportType` | |
@@ -349,7 +346,6 @@ A Claude subagent ran `git log -S` on every rule name and template line, and rea
 | `oxc/no-barrel-file` | 45 | 35 | 0.6 | 5 |
 | `no-restricted-imports` | 0 | 0 | 0 | – (no options) |
 | `unicorn/prefer-export-from` | 245 | 245 | 3.5 | 7 |
-| `sonarjs/no-wildcard-import` (js-plugins) | 813 | 813 | 11.7 | 8 |
 | `react-doctor/no-barrel-import` (js-plugins) | 208 | 208 | 3.0 | 6 |
 | `import/namespace` | 6 | 6 | 0.1 | 2 |
 
@@ -482,7 +478,6 @@ Why they differ:
 | Biome `noBarrelFile` | 232 (100 package entries; 59 not barrels by the tiers above) |
 | ESLint `unicorn/no-barrel-files` | 162 |
 | Oxlint `oxc/no-barrel-file` | 45 |
-| ESLint `sonarjs/no-wildcard-import` | 813 |
 | `react-doctor/no-barrel-import` (the importers, js-plugins) | 208 |
 
 - **Biome's rule is about syntax, not barrels.**
@@ -517,8 +512,7 @@ Importing directly saves little where a package is already one big runtime cycle
 | value namespace imports | 378: 336 static member access only, 33 use the whole object, 2 dynamic access, 5 unused, 2 used only in types |
 | targets | 319 internal (+45 VS Code imports of modules the clone lacks), 128 third-party, 39 Node built-ins |
 | Biome `noNamespaceImport` | 378 (exactly the value ones) |
-| ESLint `sonarjs/no-wildcard-import` | 813 (all 531, plus every `export *` and `export * as`) |
-| Oxlint core | 0 |
+| Oxlint core, ESLint core | 0 |
 
 ### 4.9 Real bugs from history (n = 18; each cycle's files at the fix's parent commit, linted)
 
@@ -578,12 +572,10 @@ None used a dynamic import.
   | Oxlint core `oxc/no-barrel-file` | only b09 (105 modules behind one `export *`) |
   | Biome `noBarrelFile` | every value `export … from`, including a package entry (b04) and a single default re-export (b08); not type-only re-exports (b07) |
   | ESLint `unicorn/no-barrel-files` | files made only of imports and re-exports, including b04, b07 and the import-then-export b06 |
-  | `sonarjs/no-wildcard-import` | every `export *`, `export * as` and `export type *` |
 
 - **Namespace imports:**
   - Biome reports n01, n02, n04 and n06, but not `import type * as` (n03).
-  - `sonarjs/no-wildcard-import` reports all of them.
-  - Oxlint core reports none; its `import/namespace` reports only the computed access in n04.
+  - Oxlint core and ESLint core report none; `import/namespace` and `import-x/namespace` report only the computed access in n04.
 - **What an agent is handed:**
 
   | Rule | Message | Help or notes |
@@ -657,12 +649,10 @@ These are raised for Hayden, not fixed.
    - `unicorn/prefer-export-from`'s dangerous fix (Oxlint 1.86.0) rewrites `import { a } …; import { b } …; export { a, b }` to `export { a } from …` and drops `b`.
    - On copies of the corpus it removes 91 exported names from 18 files, 28 of them from Hono's `jsx/index.ts`.
    - This is an upstream bug to report.
-3. **Namespace imports are treated three ways.**
-   - **Oxlint core** allows them.
-   - **ESLint core** reports every one, `import type * as` included, through `sonarjs/no-wildcard-import`. Meanwhile `import-x/no-namespace` is off, and `import-x/prefer-namespace-import` is on but inert.
+3. **Namespace imports are treated two ways.**
+   - **Oxlint core and ESLint core** allow them. In ESLint, `import-x/no-namespace` is off, and `import-x/prefer-namespace-import` is on but inert.
    - **Biome** reports the value ones.
    - **The agent template** says to prefer specific imports.
-   - The same sonarjs rule also reports every `export *` (part of its 813 corpus lines), while Biome's `noReExportAll` is off.
 4. **"Barrel" means three things.**
    - **`oxc/no-barrel-file`:** only past 100 `export *` modules (45 hits).
    - **Biome `noBarrelFile`:** any value `export … from` (232).

@@ -71,7 +71,7 @@ const STRIP_FIELDS = [
   "Gaming moves",
 ];
 const TOPIC_RULES =
-  /require-unicode-regexp|prefer-named-capture-group|no-useless-escape|no-invalid-regexp|prefer-regex-literals|prefer-regexp-(?:test|exec)|useUnicodeRegex|useNamedCaptureGroup|noUselessEscapeInRegex|useTopLevelRegex|useRegexLiterals|useRegexpTest|unicode-aware-regex|super-linear-regex|slow-regex|concise-regex|prefer-string-replace-all|parse|regex/i;
+  /require-unicode-regexp|prefer-named-capture-group|no-useless-escape|no-invalid-regexp|prefer-regex-literals|prefer-regexp-(?:test|exec)|useUnicodeRegex|useNamedCaptureGroup|noUselessEscapeInRegex|useTopLevelRegex|useRegexLiterals|useRegexpTest|prefer-string-replace-all|parse|regex/i;
 
 const replaceOnce = (text, from, to) => {
   const i = text.indexOf(from);

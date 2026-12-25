@@ -254,7 +254,7 @@ export const s10 = process.env.DATABASE_PASSWORD;
 export const s11 = { passwordLabel: "Password" };
 // S12: a bearer token literal in a header
 export const s12 = { Authorization: "Bearer q8F3kZ9vT2mX7pL4sW1nB6cR0dY5hJ3a" };
-// S13: a password with more varied characters (S01's has too little entropy for sonarjs)
+// S13: a password with more varied characters
 export const s13 = { adminPassword: "Tr0ub4dor&3x!" };
 // S14: a hardcoded fallback for a secret, under a secret-like name
 export const apiSecret = process.env.API_SECRET ?? "q8F3kZ9vT2mX7pL4sW1nB6cR0dY5hJ3a";

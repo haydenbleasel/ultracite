@@ -106,7 +106,7 @@ const STRIP = [
 ];
 
 const focus = (rule) =>
-  /no-cycle|noImportCycles|no-self-import|barrel|Barrel|ReExportAll|no-wildcard-import|NamespaceImport|prefer-export-from|noExportedImports/.test(
+  /no-cycle|noImportCycles|no-self-import|barrel|Barrel|ReExportAll|NamespaceImport|prefer-export-from|noExportedImports/.test(
     rule
   );
 

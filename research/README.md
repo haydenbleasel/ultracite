@@ -24,17 +24,19 @@ The React effects, filename and type declaration studies use [AIDev](https://hug
 
 ## Corpus
 
-What it measures, per function: the `sonarjs/cognitive-complexity` score, ESLint's cyclomatic `complexity`, Biome's `noExcessiveCognitiveComplexity` and Oxlint's `complexity`. The scores are joined exactly by function, against a local census rule that counts every function so shares have a denominator. The first post's results are in `corpus/results/cognitive-complexity/`: `REPORT.md` (method, findings and caveats), `results.json` and `tables.md`.
+What it measures, per function: cognitive complexity from Biome's `noExcessiveCognitiveComplexity`, and cyclomatic `complexity` from ESLint and Oxlint. The scores are joined exactly by function, against a local census rule that counts every function so shares have a denominator. The first post's results are in `corpus/results/cognitive-complexity/`: `REPORT.md` (method, findings and caveats), `results.json` and `tables.md`.
 
 From the repo root:
 
 ```sh
 bash research/corpus/scripts/clone.sh      # ~20 s: the 8 repos at their pinned SHAs (scripts/repos.json)
-node research/corpus/scripts/run-all.cjs   # ~15 s: analyze, Biome, Oxlint parity, calibration,
+node research/corpus/scripts/run-all.cjs   # ~10 s: ESLint and Biome, Oxlint parity, calibration,
                                            # examples, results/<topic>/results.json and tables.md
 ```
 
-Tools come from this repo: ESLint, the TypeScript parser and Biome from `packages/cli`, and `eslint-plugin-sonarjs` and Oxlint from the root `node_modules`. Nothing is installed.
+Tools come from this repo: ESLint, the TypeScript parser and Biome from `packages/cli`, and Oxlint from the root `node_modules`. Nothing is installed.
+
+**`eslint-plugin-sonarjs` isn't used in any study.** Its license, the Sonar Source-Available License, doesn't allow using other AI tools on the data it provides, and these studies are carried out with AI tools. Topics from before December 2026 did use it. That month its scores, counts and messages were taken out of every topic: cognitive complexity was measured again with Biome's rule, agent runs that had been given its reports were run again or dropped, hand ratings made with its scores in view were made again, and totals that counted it were recomputed. The numbers around those are the original measurements, so a report can name older tool versions than its scripts load today. Its rules were also taken out of the stored lists of what a census ran, so those lists don't show it. Reports that say how many earlier agent runs they looked at give the number that existed at the time, dropped runs included. A new script that needs the js-plugins preset takes `selectJsPlugins(["github", "react-doctor"])`, never the preset's default export.
 
 To check a hand-written example before it goes in a post:
 
@@ -48,7 +50,7 @@ Committed: `scripts/`, `calibration/` (hand-written edge cases), `examples/` (re
 
 ### Rule census (any rule, every post)
 
-`scripts/rule-census.cjs` runs Ultracite's own Oxlint presets, unchanged, over the corpus and counts diagnostics per rule and per repo, with hits per 10,000 lines. It covers every rule the presets enable, so one run answers "how often does rule X fire in real code?" for any post.
+`scripts/rule-census.cjs` runs Ultracite's own Oxlint presets over the corpus and counts diagnostics per rule and per repo, with hits per 10,000 lines. It covers every rule the presets enable, so one run answers "how often does rule X fire in real code?" for any post.
 
 ```sh
 node research/corpus/scripts/rule-census.cjs --topic <slug> \
@@ -56,6 +58,7 @@ node research/corpus/scripts/rule-census.cjs --topic <slug> \
   [--focus rule,rule]             # rules to tabulate first and keep per-hit rows for
   [--repos zod,hono]              # a subset of scripts/repos.json
   [--modes reported,raw]          # default both
+  [--tables]                      # only rewrite rule-census.md from the stored JSON
 # ~10 s for both modes over all 9 repos
 ```
 
@@ -148,7 +151,7 @@ node --max-old-space-size=8192 research/corpus/scripts/security-examples.cjs
 node research/corpus/scripts/security-tables.cjs --topic $T
 ```
 
-- **Running the js-plugins preset.** `rule-census.cjs` runs it unchanged. The sonarjs, github and react-doctor plugins load from the root `node_modules`, and Oxlint applies them to every file. Type-aware Oxlint (`typescript/no-implied-eval`) needs `OXLINT_TSGOLINT_PATH`, which `security-linters.cjs` sets from the installed `oxlint-tsgolint`. It runs on the calibration cases only.
+- **Running the js-plugins preset.** `rule-census.cjs` runs it with the github and react-doctor plugins, which load from the root `node_modules`, and Oxlint applies them to every file. Type-aware Oxlint (`typescript/no-implied-eval`) needs `OXLINT_TSGOLINT_PATH`, which `security-linters.cjs` sets from the installed `oxlint-tsgolint`. It runs on the calibration cases only.
 - **ESLint uses Ultracite's own preset modules.** The `ignores` block is dropped, because it ignores `build/` and `out/` and would skip `packages/next/src/build` and the mirror. Rules are filtered to the security set for the corpus run.
 - **Advisories change over time.** `--fetch` writes the raw responses to `out/security-rules/advisories/` (gitignored), with the fetch date. New advisories show up in `advisories.json` as `unlabelled` until they're added to `advisory-classifications.json`.
 
@@ -162,11 +165,11 @@ The dead-code scripts build on the rule census. They share `dead-code-lib.cjs`, 
 | --- | --- |
 | `dead-code-inventory.cjs` | Reads the Oxlint (core, react, js-plugins), ESLint (core, react, type-aware, resolved per file type with `calculateConfigForFile`) and Biome (core, react, plus Biome's recommended set) presets and records every dead-code and duplication rule they turn on, its options, test-file overrides, whether it needs types, and its fix kind. It also lines up each concept across the three linters and TypeScript. `--print-focus` lists the Oxlint names for the census. |
 | `dead-code-census.cjs` | Runs `rule-census.cjs` with core, react and js-plugins, focused on every dead-code and duplication rule they enable. |
-| `dead-code-linters.cjs` | `--calibration` runs `calibration/dead-code/` through Oxlint (as `ultracite init` wires it, and with js-plugins), ESLint (core, untyped and type-aware), Biome (core) and `tsc --noUnusedLocals --noUnusedParameters`, and keeps every message, help text, ESLint suggestion and Biome terminal note. `--autofix` records what each linter's own fix pass changes in each case. That pass is what `ultracite fix` runs before an agent sees anything: `oxlint --fix`, `eslint --fix`, `biome check --write`, and with `--unsafe`, `oxlint --fix-dangerously` and `biome check --write --unsafe`. `--corpus` runs the same rules in ESLint and Biome on the census's raw mirror and records every line where the linters disagree. |
+| `dead-code-linters.cjs` | `--calibration` runs `calibration/dead-code/` through Oxlint (as `ultracite init` wires it), ESLint (core, untyped and type-aware), Biome (core) and `tsc --noUnusedLocals --noUnusedParameters`, and keeps every message, help text, ESLint suggestion and Biome terminal note. `--autofix` records what each linter's own fix pass changes in each case. That pass is what `ultracite fix` runs before an agent sees anything: `oxlint --fix`, `eslint --fix`, `biome check --write`, and with `--unsafe`, `oxlint --fix-dangerously` and `biome check --write --unsafe`. `--corpus` runs the same rules in ESLint and Biome on the census's raw mirror and records every line where the linters disagree. |
 | `dead-code-disagreements.cjs` | Explains each of those disagreements from the code on the line: a `_` prefix, a parameter before a used one, a rest sibling, a catch binding, `satisfies` statements, initializers, type imports. |
 | `dead-code-typed.cjs` | Type-checks every TypeScript file with its nearest tsconfig plus `noUnusedLocals`, `noUnusedParameters`, `allowUnreachableCode: false` and `allowUnusedLabels: false`, records what each repo's own tsconfigs set, and compares TypeScript's diagnostics with the lint rules by file, line and name. |
 | `dead-code-exports.cjs` | Builds one TypeScript program per repo (the measured package, its tests and sibling packages; no `node_modules`) and resolves every reference to every export. Workspace package names and `dist/` paths are mapped back to source. Classifies each export (used in source, public API from `package.json` entry points, used elsewhere, loaded by name, used only in its own file, unreferenced) and each file. Not run for Next.js and VS Code, whose clones are sparse. |
-| `dead-code-clones.cjs` | A token clone detector on typescript-estree tokens: Type-1 and Type-2 (identifiers and literals normalized), maximal clone classes of at least 50 tokens and 5 lines (jscpd's defaults; 100 tokens as a sensitivity check), plus whole-function and branch clones. It covers source, tests and vendored code, and joins the function and branch clones to the sonarjs rules' hits. |
+| `dead-code-clones.cjs` | A token clone detector on typescript-estree tokens: Type-1 and Type-2 (identifiers and literals normalized), maximal clone classes of at least 50 tokens and 5 lines (jscpd's defaults; 100 tokens as a sensitivity check), plus whole-function and branch clones. It covers source, tests and vendored code, and finds the clones a duplicated-branch rule could see. |
 | `dead-code-markers.cjs` | Suppression comments naming these rules, `void x;` and `x;` statements, `_`-prefixed bindings by kind, and each repo's own config lines for these rules. |
 | `dead-code-sample.cjs` | `--worksheet` draws the seeded samples (unused names, dead stores, clones, candidate unused exports) and writes worksheets with code context and permalinks. The sample is then frozen in `sample.json`: reruns rewrite the worksheets from it, and `--resample` draws again. `--print` prints the blind second-rater subset, and `--compute` writes agreement into `classifications.json`. |
 | `dead-code-merge-labels.cjs` | Assembles `classifications.json` from the hand classification passes, with the codebooks and shares weighted by repo population. |
@@ -183,7 +186,6 @@ node research/corpus/scripts/dead-code-run-all.cjs   # ~6 min; --skip-history sk
 - **Raw mode matters here.** The census's raw mirror neutralises `eslint-`/`oxlint-disable` comments only. `biome-ignore` and `@ts-expect-error` comments aren't touched, and `dead-code-markers.cjs` counts them instead.
 - **ESLint and Oxlint don't share `no-unused-vars` defaults.** Ultracite sets no options in either. typescript-eslint's defaults have no ignore patterns, while Oxlint's skip `_`-prefixed names, so the two report different sets on the same code (`disagreements.json`).
 - **The unused-export analysis needs no installs.** TypeScript resolves modules from tsconfig `paths` and relative imports. A fallback maps workspace package names through their `package.json` `exports`, and maps relative imports of `dist/` back to `src/`. Each repo's resolution rate is recorded. Imports of third-party packages don't resolve, and that doesn't matter for whether the repo's own exports are used.
-- **The clone detector matches the rule.** Restricted to what `sonarjs/no-identical-functions` looks at (same file, identical bodies of 3 or more lines, its node kinds), it predicts the rule's 25 hits exactly.
 - **Hand inputs.** The label files the classification passes write go to `out/dead-code/labels-*.json` (gitignored). `classifications.json` keeps them all, with both raters, so `tables.md` regenerates without them. `history.json` and `decision-history.json` are hand inputs too.
 
 The method, findings and caveats are in `corpus/results/dead-code/REPORT.md`.
@@ -235,7 +237,7 @@ Only three of the eight corpus repos have JSX (Excalidraw, Next.js, tRPC: about 
 
 With the variable unset and no `--files`, both scripts produce identical results: an earlier topic's census was rerun with the old and new scripts on the same inputs, and only the order of per-hit rows differed, because Oxlint lints in parallel.
 
-The scripts are prefixed `a11y-` and share `a11y-lib.cjs`. It defines the topic's accessibility rules: `jsx-a11y/*`, `astro/jsx-a11y/*`, Biome's `a11y` group, `github/a11y-*`, four sonarjs table/object rules, `react/button-has-type` (and Svelte's), the 102 rules react-doctor files under "Accessibility" in its own registry, and `svelte/valid-compile`. It also holds the concepts the linters share and runners for Ultracite's presets. The ESLint runner survives a rule crash: eslint-plugin-jsx-a11y's `prefer-tag-over-role` throws on one Supabase file.
+The scripts are prefixed `a11y-` and share `a11y-lib.cjs`. It defines the topic's accessibility rules: `jsx-a11y/*`, `astro/jsx-a11y/*`, Biome's `a11y` group, `github/a11y-*`, `react/button-has-type` (and Svelte's), the 102 rules react-doctor files under "Accessibility" in its own registry, and `svelte/valid-compile`. It also holds the concepts the linters share and runners for Ultracite's presets. The ESLint runner survives a rule crash: eslint-plugin-jsx-a11y's `prefer-tag-over-role` throws on one Supabase file.
 
 | Script | What it does |
 | --- | --- |
@@ -268,7 +270,7 @@ The method, findings and caveats are in `corpus/results/accessibility/REPORT.md`
 
 The TODO-comment scripts build on the rule census. They're prefixed `todo-` and share `todo-lib.cjs`, which holds the comment scanner (typescript-estree's `comments`, what ESLint's `getAllComments()` returns, so strings, template literals, identifiers and JSX text never count), what counts as a task marker and how each is written (owner, issue or PR, tracker key, date, version, condition), matchers that reimplement each rule from its source, and runners for Ultracite's presets that keep every message and help text.
 
-The rules are `no-warning-comments` (Oxlint core, ESLint core), `sonarjs/todo-tag` and `sonarjs/fixme-tag` (Oxlint's opt-in js-plugins, ESLint core) and `unicorn/expiring-todo-comments` (ESLint core; Oxlint has no port). Biome has none: no rule in its schema or `biome explain` is about task markers, and its rules-sources page maps nothing to them.
+The rules are `no-warning-comments` (Oxlint core, ESLint core) and `unicorn/expiring-todo-comments` (ESLint core; Oxlint has no port). Biome has none: no rule in its schema or `biome explain` is about task markers, and its rules-sources page maps nothing to them.
 
 The eight corpus repos are measured as in every topic, Ultracite's CLI separately, and the four React codebases from the accessibility post (`repos-accessibility.json`, all source files rather than only `.tsx`) as a separate set, because Supabase Studio is the only application code in either list.
 
@@ -276,8 +278,8 @@ The eight corpus repos are measured as in every topic, Ultracite's CLI separatel
 | --- | --- |
 | `todo-census.cjs` | Every comment in every corpus file, and every occurrence of TODO, FIXME, XXX, HACK, BUG, NOTE, OPTIMIZE, REVIEW, TBD, "to do" and JSDoc `@todo`, classified as a marker, prose or embedded (`definitions` in the output). For each marker: where it sits in its comment, case, decoration, what follows it, the comment kind (line, block, JSDoc, JSX, trailing), and its format: `TODO(person)` against `TODO(topic)` (persons are commit authors in the history clone), `TODO@name`, issue and PR references, tracker keys, URLs, dates, versions, conditions (strict and loose), area tags such as `TODO-APP`, unicorn's `[conditions]`, and whether it's bare. |
 | `todo-inventory.cjs` | The rules per linter and preset: every Oxlint preset (top level and overrides) and `oxlint --rules`; ESLint core, core + react and core + type-aware resolved with `calculateConfigForFile`, with each rule's meta; Biome's 565 schema rules and `biome explain`, and Biome's rules-sources page (fetched once with `gh api`, `--fetch`). |
-| `todo-rule-census.cjs` | `rule-census.cjs` with core, react and js-plugins over the eight repos and Ultracite, focused on the three Oxlint rules and `no-inline-comments`. |
-| `todo-linters.cjs` | `--calibration`: `calibration/todo-comments/cases.tsx` (77 cases, with a `package.json` that gives unicorn a version, a dependency and an engine) through Oxlint (init's root config, then with js-plugins), ESLint core + react (inline config ignored and honoured) and Biome core, with every message and the help the handoff carries. `--autofix`: what each fix pass does to the cases' comments. `--corpus`: the focus rules on every file of all thirteen repos, raw and reported, every diagnostic joined to its comment and marker, and the matchers checked against the real rules comment by comment. |
+| `todo-rule-census.cjs` | `rule-census.cjs` with core, react and js-plugins over the eight repos and Ultracite, focused on `no-warning-comments` and `no-inline-comments`. |
+| `todo-linters.cjs` | `--calibration`: `calibration/todo-comments/cases.tsx` (77 cases, with a `package.json` that gives unicorn a version, a dependency and an engine) through Oxlint (init's root config), ESLint core + react (inline config ignored and honoured) and Biome core, with every message and the help the handoff carries. `--autofix`: what each fix pass does to the cases' comments. `--corpus`: the focus rules on every file of all thirteen repos, raw and reported, every diagnostic joined to its comment and marker, and the matchers checked against the real rules comment by comment. `--options`: `no-warning-comments` alone with other values of `location`, `decoration` and `terms`. |
 | `todo-markers.cjs` | Each repo's own lint configs at its pinned commit (lines naming these rules, and shared configs that would enable them implicitly), disable comments naming them, and markers inside or next to suppression comments. |
 | `todo-issues.cjs` | The state of every GitHub issue or PR a marker references (`gh api`, read-only, cached with the fetch date), at the fetch date and at the pinned commit; candidate stale markers, joined to the hand verdicts in `stale-check.json`. |
 | `todo-history-clone.sh` | Bare history clones under `repos/history/`: the six smaller repos without blobs over 1 MB; Next.js and VS Code with commits and trees only, then `git backfill --sparse` for the measured source directories. |
@@ -295,8 +297,8 @@ bash research/corpus/scripts/todo-history-clone.sh     # about 3 min, 1.3 GB
 node research/corpus/scripts/todo-run-all.cjs          # about 40 min, 33 of them history; --skip-history, --skip-gh, --skip-census
 ```
 
-- **The matchers predict the rules exactly.** `todo-lib.cjs` reimplements `no-warning-comments` (ESLint 10.12.0's source; Oxlint documents the same options and defaults), `sonarjs/todo-tag` and `fixme-tag` (eslint-plugin-sonarjs 4.2.2) and the shape of comment unicorn can report. On the calibration and on every corpus comment they agree with ESLint and Oxlint; if a rerun disagrees, a tool version changed.
-- **Raw mode and sonarjs.** The census's raw mirror rewrites `eslint-disable` to `xxxxxx-disable`, and sonarjs skips comments that start with `eslint-disable`, so Oxlint's raw sonarjs count includes four TODOs in disable reasons that no real run reports. ESLint's raw runs use `noInlineConfig` on the original files instead, and so does every per-marker table.
+- **The matchers predict the rules exactly.** `todo-lib.cjs` reimplements `no-warning-comments` (ESLint 10.12.0's source; Oxlint documents the same options and defaults) and the shape of comment unicorn can report. On the calibration and on every corpus comment they agree with ESLint and Oxlint; if a rerun disagrees, a tool version changed.
+- **Raw mode.** ESLint's raw runs use `noInlineConfig` on the original files, and so does every per-marker table.
 - **unicorn needs package.json.** `unicorn/expiring-todo-comments` reads the nearest `package.json`, so ESLint lints the clones in place (read only) rather than a mirror, whose nearest `package.json` would be this repo's.
 - **The history step is slow on Next.js.** Blame and the removal classification follow files into older paths the backfill didn't cover, and git fetches those blobs one at a time (read-only).
 - **History clones stay out of the corpus clones.** `todo-history-clone.sh` writes bare repos under `repos/history/`; `clone.sh` and every earlier topic's file lists are unchanged. Backfill needs cone-mode sparse patterns, which the script writes into each bare repo.
@@ -391,19 +393,19 @@ The method, findings and caveats are in `corpus/results/react-effects/REPORT.md`
 
 ### Length limits (eleventh post)
 
-The length scripts are prefixed `length-` and share `length-lib.cjs`. It holds the topic's paths and repos, the test-file collection (the files `collect-files.cjs` drops for being tests, plus the sibling test trees in the clones), the census rule (every function measured the way each rule counts it, reimplemented from each rule's source: max-lines-per-function and its options, Oxlint's span, SonarJS's lines of code and exemptions, Biome's body-token count, max-statements, max-params with and without `this`, max-depth, S134's nesting, max-nested-callbacks and Oxlint's and Biome's definitions of a callback), the real rules at threshold 0 under local aliases so every function reports its count, and runners for Oxlint and Biome with each rule alone that keep every message and help text.
+The length scripts are prefixed `length-` and share `length-lib.cjs`. It holds the topic's paths and repos, the test-file collection (the files `collect-files.cjs` drops for being tests, plus the sibling test trees in the clones), the census rule (every function measured the way each rule counts it, reimplemented from each rule's source: max-lines-per-function and its options, Oxlint's span, Biome's body-token count, max-statements, max-params with and without `this`, max-depth, max-nested-callbacks and Oxlint's and Biome's definitions of a callback), the real rules at threshold 0 under local aliases so every function reports its count, and runners for Oxlint and Biome with each rule alone that keep every message and help text.
 
-The rules: ESLint's `max-lines`, `max-lines-per-function`, `max-statements`, `max-params` (and `@typescript-eslint/max-params`), `max-depth`, `max-nested-callbacks` and `max-classes-per-file`, Oxlint's ports, Biome's `noExcessiveLinesPerFunction`, `useMaxParams`, `noExcessiveNestedCallbacks`, `noExcessiveLinesPerFile`, `noExcessiveClassesPerFile` and the nursery `noExcessiveStatementsPerFunction`, and SonarJS's `max-lines`, `max-lines-per-function`, `max-switch-cases`, `max-union-size` and `nested-control-flow`. Ultracite turns the size limits off and keeps `max-nested-callbacks`, `max-classes-per-file` (not in Biome), `max-switch-cases`, `max-union-size` and cognitive complexity on.
+The rules: ESLint's `max-lines`, `max-lines-per-function`, `max-statements`, `max-params` (and `@typescript-eslint/max-params`), `max-depth`, `max-nested-callbacks` and `max-classes-per-file`, Oxlint's ports, Biome's `noExcessiveLinesPerFunction`, `useMaxParams`, `noExcessiveNestedCallbacks`, `noExcessiveLinesPerFile`, `noExcessiveClassesPerFile` and the nursery `noExcessiveStatementsPerFunction`. Ultracite turns the size limits off and keeps `max-nested-callbacks`, `max-classes-per-file` (not in Biome), `max-switch-cases`, `max-union-size` and cognitive complexity on.
 
 The eight corpus repos are measured as in every topic, the four React codebases from the accessibility post (`repos-accessibility.json`) as a separate set, and Ultracite's CLI apart. Source and tests are kept apart throughout. History uses the TODO post's history clones (the eight corpus repos).
 
 | Script | What it does |
 | --- | --- |
-| `length-rules.cjs` | The rules per linter and preset: every Oxlint preset and `oxlint --rules`, ESLint core resolved with `calculateConfigForFile` for `.ts`, `.tsx` and a test file, every Biome preset with `biome explain`, each rule's defaults from its source, SonarJS's rule meta, the agent prompt's lines, and the preset inconsistencies found. |
+| `length-rules.cjs` | The rules per linter and preset: every Oxlint preset and `oxlint --rules`, ESLint core resolved with `calculateConfigForFile` for `.ts`, `.tsx` and a test file, every Biome preset with `biome explain`, each rule's defaults from its source, the agent prompt's lines, and the preset inconsistencies found. |
 | `length-census.cjs` | Every function and file in every repo, source and tests: every count each rule makes, IIFEs, callbacks and their callee, components, test callbacks, dispatchers, data and nested lines, free variables, cognitive and cyclomatic complexity. Checks each count against the real rule's message (0 mismatches, 0 unmatched reports). |
-| `length-linters.cjs` | Oxlint and Biome with each rule alone at its minimum, default and the common settings, and ESLint and SonarJS at the defaults and settings, on a mirror with disable directives neutralised; every diagnostic joined exactly to its function or file, and ESLint's flags checked against the census. |
+| `length-linters.cjs` | Oxlint and Biome with each rule alone at its minimum, default and the common settings, and ESLint at the defaults and settings, on a mirror with disable directives neutralised; every diagnostic joined exactly to its function or file, and ESLint's flags checked against the census. |
 | `length-disagreements.cjs` | Reports per repo and pool, linter and setting; every function two implementations count or flag differently, with the reason and an example; where every line break Biome doesn't count is; every linter's messages and help. |
-| `length-calibration.cjs` | `calibration/length-limits/` (31 TypeScript cases, 5 JSX cases, 4 declaration cases, a four-class file and a printWidth case) through ESLint, SonarJS, Oxlint and Biome at each rule's minimum, with the option variants, and at the defaults. |
+| `length-calibration.cjs` | `calibration/length-limits/` (31 TypeScript cases, 5 JSX cases, 4 declaration cases, a four-class file and a printWidth case) through ESLint, Oxlint and Biome at each rule's minimum, with the option variants, and at the defaults. |
 | `length-format.cjs`, `length-format-lib.cjs` | Copies of every file formatted with Oxfmt (Ultracite's preset minus its ignore patterns, then printWidth 100 and 120), parsed and measured again, functions matched to themselves. |
 | `length-history.cjs` | `--track`: each function's line range followed back through three years of mainline commits (`git log -p -U0 -M -w --first-parent`), as `git log -L` does; changes and bug-fix commits attributed to the innermost function. `--analyse`: rates by length, logistic regressions with size controlled and file-clustered errors, partial Spearman. Missing blobs are never fetched (`GIT_NO_LAZY_FETCH=1`). |
 | `length-history-check.cjs` | The hand check of the bug-fix heuristic: 60 commits it calls fixes and 40 it doesn't (seeded), a worksheet, and `--compute` (precision and miss rate). |
@@ -422,7 +424,7 @@ bash research/corpus/scripts/todo-history-clone.sh     # if the history clones a
 LENGTH_TMP=<scratch dir> node research/corpus/scripts/length-run-all.cjs   # --skip-history, --skip-census, --skip-format
 ```
 
-- **The reimplementations match the rules.** Over 111,243 functions, the census's counts equal the real ESLint and SonarJS rules' for every rule and option variant, and the Biome reimplementation predicts every count Biome reports at its minimum.
+- **The reimplementations match the rules.** Over 111,243 functions, the census's counts equal the real ESLint rules' for every rule and option variant, and the Biome reimplementation predicts every count Biome reports at its minimum.
 - **Copies outside `out/`.** Mirrors, formatted copies, calibration and oracle runs live under `$LENGTH_TMP` (default: the system temp directory's `ultracite-research-length-limits/`), because Ultracite's presets ignore `**/out`. The Oxfmt preset's ignore patterns are dropped because they include `**/build` (Next.js's `packages/next/src/build`).
 - **Each rule runs alone.** Oxlint (every category off) and Biome (`recommended: false`) run one rule per pass, so the counts are each rule's; the shared rule census runs Ultracite's core, react and js-plugins presets unchanged for the structural rules.
 - **The hand labels are Claude models.** Rater 1 labelled all 130 items; rater 2, a separate subagent working blind, 30 long functions and 10 parameter lists. The history check and `decision-history.json` have one rater.
@@ -477,25 +479,25 @@ The method, findings and caveats are in `corpus/results/func-style/REPORT.md`.
 
 ### Nested ternaries (thirteenth post)
 
-The nested-ternaries scripts are prefixed `nested-ternaries-` and share `nested-ternaries-lib.cjs`. It holds the topic's paths, the inventory (one ESLint `Linter` pass per file with the TypeScript parser: every conditional expression and the ternary tree it belongs to, where the tree sits, how its tests and branches look, every TypeScript conditional type, every if/else chain and guard chain, and every function's sonarjs cognitive complexity), and the real ESLint rules in the same pass with Ultracite's options, so their reports join to the inventory exactly. A ternary tree is a maximal group of conditionals joined through a direct test, consequent or alternate (parentheses aren't nodes; a TypeScript wrapper ends the tree, as it does for ESLint's rule); one with two or more conditionals is a nested ternary.
+The nested-ternaries scripts are prefixed `nested-ternaries-` and share `nested-ternaries-lib.cjs`. It holds the topic's paths, the inventory (one ESLint `Linter` pass per file with the TypeScript parser: every conditional expression and the ternary tree it belongs to, where the tree sits, how its tests and branches look, every TypeScript conditional type, every if/else chain and guard chain, and every function), the real ESLint rules in the same pass with Ultracite's options, so their reports join to the inventory exactly, and every function's cognitive complexity from Biome (`score-files.cjs`). A ternary tree is a maximal group of conditionals joined through a direct test, consequent or alternate (parentheses aren't nodes; a TypeScript wrapper ends the tree, as it does for ESLint's rule); one with two or more conditionals is a nested ternary.
 
-The rules: `no-nested-ternary` (Oxlint core and ESLint core), `unicorn/no-nested-ternary` (off in both, because its fix adds parentheses the formatter removes), `sonarjs/no-nested-conditional` (ESLint core, Oxlint js-plugins), Biome's `noNestedTernary`, and for context `unicorn/prefer-ternary` (Ultracite's options in ESLint), `unicorn/prefer-logical-operator-over-ternary`, `no-unneeded-ternary`, `no-negated-condition`, `no-else-return`, `no-lonely-if`, `curly`, ESLint's `unicorn/prefer-minimal-ternary` and `unicorn/no-unnecessary-nested-ternary`, Biome's `noUselessTernary`, `noNegationElse`, `noUselessElse`, `useCollapsedIf`, `useCollapsedElseIf` and `useBlockStatements`, and cognitive complexity.
+The rules: `no-nested-ternary` (Oxlint core and ESLint core), `unicorn/no-nested-ternary` (off in both, because its fix adds parentheses the formatter removes), Biome's `noNestedTernary`, and for context `unicorn/prefer-ternary` (Ultracite's options in ESLint), `unicorn/prefer-logical-operator-over-ternary`, `no-unneeded-ternary`, `no-negated-condition`, `no-else-return`, `no-lonely-if`, `curly`, ESLint's `unicorn/prefer-minimal-ternary` and `unicorn/no-unnecessary-nested-ternary`, Biome's `noUselessTernary`, `noNegationElse`, `noUselessElse`, `useCollapsedIf`, `useCollapsedElseIf` and `useBlockStatements`, and cognitive complexity.
 
 The eight corpus repos are measured as in every topic, the four React codebases from the accessibility post (`repos-accessibility.json`) as a separate set, and Ultracite's CLI apart. Source and tests are kept apart (`length-lib.cjs`'s test collection). History uses the TODO post's history clones.
 
 | Script | What it does |
 | --- | --- |
 | `nested-ternaries-rules.cjs` | The rules per linter and preset: every Oxlint preset and `oxlint --rules` (fix kinds), ESLint resolved with `calculateConfigForFile` for `.ts`, `.js`, `.tsx`, `.jsx` and a test file, each rule's meta, every Biome preset with `biome explain`, the formatters' ternary options, and the agent prompt's and AGENTS.md template's lines. Fails if the census's options drift from the preset. |
-| `nested-ternaries-census.cjs` | The inventory for every file of every repo: depth, shape (chain, consequent, test, mixed), parentheses, position (return, concise arrow body, initializer, assignment or expression statement, JSX child or attribute, argument, template, property, default parameter, class field, …) and what that allows (early returns, statements in place, or only an extraction), inside JSX or not, the tests (one discriminant compared with constants, thresholds, unrelated), what each branch is and what evaluating it eagerly would do; conditionals nested through other expressions; conditional types; if/else chains, ternary-shaped ones and guard chains. Checks that ESLint's `no-nested-ternary`, `unicorn/no-nested-ternary` and `sonarjs/no-nested-conditional` report exactly the conditionals the inventory predicts. |
-| `nested-ternaries-linters.cjs` | Each rule alone in Oxlint (sonarjs through its JS plugins) and Biome, on mirrors with disable directives neutralised and as written, plus the census's ESLint reports; every nested-ternary diagnostic joined to its conditional and its outermost group, every disagreement given a signature, every message and help text, and every `prefer-ternary` report joined to the shape of its if statement. |
-| `nested-ternaries-calibration.cjs` | `calibration/nested-ternaries/` (46 cases) through Oxlint (each rule alone, init's config, with js-plugins), ESLint (the census pass and the core and react presets), Biome (each rule alone and the presets), sonarjs, Biome and cyclomatic complexity, Oxfmt and Prettier (with and without `experimentalTernaries`), and every `ultracite fix` path; the unicorn fix and formatter ping-pong; and 13 runnable behaviour cases (`behaviour/`) comparing a ternary with its lookup, switch, `&&`, variable and helper rewrites in Node. |
+| `nested-ternaries-census.cjs` | The inventory for every file of every repo: depth, shape (chain, consequent, test, mixed), parentheses, position (return, concise arrow body, initializer, assignment or expression statement, JSX child or attribute, argument, template, property, default parameter, class field, …) and what that allows (early returns, statements in place, or only an extraction), inside JSX or not, the tests (one discriminant compared with constants, thresholds, unrelated), what each branch is and what evaluating it eagerly would do; conditionals nested through other expressions; conditional types; if/else chains, ternary-shaped ones and guard chains. Checks that ESLint's `no-nested-ternary` and `unicorn/no-nested-ternary` report exactly the conditionals the inventory predicts. `--scores` replaces only the cognitive complexity in `census.json`; the calibration, rewrite and examples scripts take it too. |
+| `nested-ternaries-linters.cjs` | Each rule alone in Oxlint and Biome, on mirrors with disable directives neutralised and as written, plus the census's ESLint reports; every nested-ternary diagnostic joined to its conditional and its outermost group, every disagreement given a signature, every message and help text, and every `prefer-ternary` report joined to the shape of its if statement. |
+| `nested-ternaries-calibration.cjs` | `calibration/nested-ternaries/` (46 cases) through Oxlint (each rule alone, init's config), ESLint (the census pass and the core and react presets), Biome (each rule alone and the presets), cognitive and cyclomatic complexity, Oxfmt and Prettier (with and without `experimentalTernaries`), and every `ultracite fix` path; the unicorn fix and formatter ping-pong; and 13 runnable behaviour cases (`behaviour/`) comparing a ternary with its lookup, switch, `&&`, variable and helper rewrites in Node. |
 | `nested-ternaries-format.cjs` | Every file with a nested ternary formatted with Oxfmt (Ultracite's preset) and Prettier (Ultracite's config, with and without `experimentalTernaries`): lines per nested ternary, whether each nested test starts its own line, indentation; and the ping-pong on the corpus. |
 | `nested-ternaries-rewrite.cjs` | Every reported nested ternary rewritten on copies, one tree per copy, in each way that applies: early returns, `let` plus if/else, if/else statements, a local helper, a lookup object, a lookup of thunks and a switch. For each: parses, lines added after Oxfmt, the enclosing function's cognitive complexity before and after (and the helper's), what Ultracite's Oxlint, ESLint and Biome presets add, what each `ultracite fix` path gives back inside the rewritten code (marked with comments), and static signs of a behaviour change. |
 | `nested-ternaries-fixes.cjs` | Two fixes that write conditionals, alone on the corpus: `react/jsx-no-leaked-render`'s (ESLint react preset) and the nested ternaries it creates, and Oxlint's `prefer-logical-operator-over-ternary` under `--fix-dangerously` on every `x ? x : …`. |
 | `nested-ternaries-history.cjs` | `--events`: nested ternaries and else-if chains introduced, extended, converted and removed in three years of mainline commits. `--diffsize`: the lines a commit changes when it adds one branch to each. `--keywords`: commits that mention ternaries, nesting or precedence, read by hand (`history-labels.json`). `--track`, `--analyse`: `length-history.cjs`'s tracking and bug fixes with size controlled. Only `git log`/`git show`, with `GIT_NO_LAZY_FETCH=1`. |
 | `nested-ternaries-markers.cjs` | Each repo's lint and format configs at its pinned commit for these rules (with the commit that added each line), shared configs that imply them, and disable comments naming them. |
 | `nested-ternaries-sample.cjs` | The hand classification: 80 reported nested ternaries in five strata (frozen in `sample.json`); `--worksheet`, `--print` (the blind subset of 36), `--compute` (both raters, weighted shares, κ). |
-| `nested-ternaries-agent-runs.cjs` | Conditional expressions in every committed agent-experiment run: ternaries and nested ternaries added, if/else turned into ternaries and back, the reports and retries they caused. |
+| `nested-ternaries-agent-runs.cjs` | Conditional expressions in every committed agent-experiment run of the topics before this one: ternaries and nested ternaries added, if/else turned into ternaries and back, the reports and retries they caused. |
 | `nested-ternaries-oracle.cjs` | The behaviour oracle for the three subjects: transpiles a subject and its stub (JSX through a stub `createElement`), imports it in a fresh Node process, runs seeded scenarios through its exports (B is rendered to a tree), and compares traces. |
 | `nested-ternaries-examples.cjs` | Checks the subjects' verbatim lines against their commits, lints them with Ultracite's Oxlint, ESLint and Biome presets, type-checks them, and runs the oracle on 32 hand-made variants (right responses, tempting ones and gaming moves). |
 | `nested-ternaries-tables.cjs` | Generates `results/nested-ternaries/tables.md`. |
@@ -507,8 +509,9 @@ bash research/corpus/scripts/todo-history-clone.sh     # if the history clones a
 NESTED_TERNARIES_TMP=<scratch dir> node research/corpus/scripts/nested-ternaries-run-all.cjs   # about 40 min; --skip-history, --skip-census, --skip-rewrite
 ```
 
-- **The inventory predicts the rules.** In every repo, ESLint's `no-nested-ternary` (1,164 reports), `unicorn/no-nested-ternary` (925) and `sonarjs/no-nested-conditional` (1,391) report exactly the conditionals the inventory predicts, and every Oxlint and Biome report joins to a conditional.
-- **Copies outside `out/`.** Mirrors, rewrites, fix passes, formatted copies, calibration and oracle runs live under `$NESTED_TERNARIES_TMP` (default: the system temp directory's `ultracite-research-nested-ternaries/`), because Ultracite's presets ignore `**/out`. The js-plugins root config is written under `out/nested-ternaries/configs/` (so its plugin specifiers resolve) and removed at the end; the shared census's `oxlint.config.mjs` is removed by `nested-ternaries-run-all.cjs`.
+- **The inventory predicts the rules.** In every repo, ESLint's `no-nested-ternary` (1,164 reports) and `unicorn/no-nested-ternary` (925) report exactly the conditionals the inventory predicts, and every Oxlint and Biome report joins to a conditional.
+- **Copies outside `out/`.** Mirrors, rewrites, fix passes, formatted copies, calibration and oracle runs live under `$NESTED_TERNARIES_TMP` (default: the system temp directory's `ultracite-research-nested-ternaries/`), because Ultracite's presets ignore `**/out`. The shared census's `oxlint.config.mjs` is removed by `nested-ternaries-run-all.cjs`.
+- **Biome reports cognitive complexity from 2 to 255.** An unreported function scored 0 or 1 (null in the results), and one above 255 reads as 255. Where that changes a figure, both ends are given.
 - **The rewrites are mechanical.** They're what an autofix or a careful person would write first, with braces, a helper named `selectN` and no type annotations added; they don't pick better names or simplify conditions. The fix-pass measure counts conditionals between `/*NT{*/` and `/*}NT*/` markers, so only what a fix does to the rewritten code counts.
 - **The calibration runs code.** Its behaviour cases are this repo's own files, transpiled and imported in a fresh Node process. Nothing from a clone runs; the subjects' oracle runs this repo's copies with stubs.
 - **The hand labels are Claude models.** Rater 1 (a fork of the measuring session) labelled all 80 items from a worksheet that shows the automatic labels; rater 2, a separate subagent working blind, labelled 36. `history-labels.json` and `history-event-check.json` have one rater.
@@ -563,7 +566,7 @@ The method, findings and caveats are in `corpus/results/type-imports/REPORT.md`.
 
 The regex scripts are prefixed `regex-` and share `regex-lib.cjs`. It holds the topic's paths, the rules per linter with Ultracite's options, the inventory (one ESLint `Linter` pass per file with typescript-eslint's parser and scope analysis: every regex literal and every `RegExp(…)` / `new RegExp(…)`, its pattern resolved through constants with `@eslint-community/eslint-utils`, its flags, where it sits, its binding and every use of it, and which capture groups each use reads: `m[1]`, destructuring, `.groups`, `$1` and `$<name>`, a replace callback's parameters, `split`), the real ESLint rules in the same pass with Ultracite's options and the `requireFlag` variants (so every report joins to a regex), each pattern's features from `@eslint-community/regexpp` (ESLint's own regex parser), the static check of the features whose meaning `u` changes (including the code points whose case folding differs between `i` and `iu`, found by brute force against V8 and cached), and runners for the single-rule Oxlint and Biome runs and the `ultracite fix` paths on copies. `regex-diff.cjs` is the differential test: both versions of a regex on the repo's own strings (literal subjects and string arguments of calls to the enclosing function), strings generated from the pattern's syntax tree, and Unicode edge cases, in worker threads with a hard timeout; it compares the first match (index, captures, groups), a global scan and `split`, and separately what the code's own uses see.
 
-The rules: `require-unicode-regexp` and `prefer-named-capture-group` (Oxlint core and ESLint core, no options; Biome's `useUnicodeRegex` and `useNamedCaptureGroup`), and around them `no-useless-escape`, `no-misleading-character-class`, `no-control-regex`, `no-invalid-regexp`, `no-empty-character-class`, `no-regex-spaces`, `no-useless-backreference`, `no-div-regex`, `prefer-regex-literals`, `unicorn/prefer-regexp-test`, `unicorn/prefer-string-replace-all` and `prefer-string-starts-ends-with` (fixes that rewrite or remove a regex), `typescript/prefer-regexp-exec` (type-aware), ESLint core's other unicorn regex rules, sonarjs's regex rules (ESLint core, Oxlint js-plugins), react-doctor's `js-hoist-regexp`, and Biome's `useTopLevelRegex`, `noUselessEscapeInRegex`, `useRegexLiterals`, `useRegexpTest` and the rest of its regex group.
+The rules: `require-unicode-regexp` and `prefer-named-capture-group` (Oxlint core and ESLint core, no options; Biome's `useUnicodeRegex` and `useNamedCaptureGroup`), and around them `no-useless-escape`, `no-misleading-character-class`, `no-control-regex`, `no-invalid-regexp`, `no-empty-character-class`, `no-regex-spaces`, `no-useless-backreference`, `no-div-regex`, `prefer-regex-literals`, `unicorn/prefer-regexp-test`, `unicorn/prefer-string-replace-all` and `prefer-string-starts-ends-with` (fixes that rewrite or remove a regex), `typescript/prefer-regexp-exec` (type-aware), ESLint core's other unicorn regex rules, react-doctor's `js-hoist-regexp`, and Biome's `useTopLevelRegex`, `noUselessEscapeInRegex`, `useRegexLiterals`, `useRegexpTest` and the rest of its regex group.
 
 The eight corpus repos are measured as in every topic, the four React codebases from the accessibility post (`repos-accessibility.json`) as a separate set, and Ultracite's CLI apart. Source and tests are kept apart (`length-lib.cjs`'s test collection). History uses the TODO post's history clones.
 
@@ -572,13 +575,13 @@ The eight corpus repos are measured as in every topic, the four React codebases 
 | `regex-rules.cjs` | The rules per linter and preset: every Oxlint preset and `oxlint --rules` (fix kinds, type-aware), ESLint resolved with `calculateConfigForFile` for `.ts`, `.js`, a test file, `.tsx` with the react preset and the type-aware preset, each rule's meta, every Biome preset with `biome explain`, the comments above each setting, the agent prompt's lines and the AGENTS.md template's. Fails if the scripts' options drift from the presets. |
 | `regex-census.cjs` | The inventory for every file of every repo (in parallel, one process per repo), and the realistic inputs per regex. `--aggregate` rewrites `census.json` from the rows. |
 | `regex-flags.cjs` | What adding `u` or `v` does to every resolved regex without either: regexpp's, V8's and TypeScript's verdicts with the exact errors, the static features, the differential test (by the regex and by the code's own uses), no-useless-escape's suggestion applied to the literals that fail and `u` again, and the static parts of partly dynamic patterns. |
-| `regex-linters.cjs` | The topic's native rules alone in Oxlint, `requireFlag: "v"`, sonarjs and react-doctor through Oxlint's JS plugins (by absolute path, so the config can live in the scratch directory), the type-aware rules with a generated lib-only tsconfig, and Biome's regex rules, on mirrors raw and as written; every diagnostic joined to its regex, every message and help text, and every disagreement between implementations given the shape of the regex it's about. |
+| `regex-linters.cjs` | The topic's native rules alone in Oxlint, `requireFlag: "v"`, react-doctor through Oxlint's JS plugins (by absolute path, so the config can live in the scratch directory), the type-aware rules with a generated lib-only tsconfig, and Biome's regex rules, on mirrors raw and as written; every diagnostic joined to its regex, every message and help text, and every disagreement between implementations given the shape of the regex it's about. |
 | `regex-fixes.cjs` | Each `ultracite fix` path on copies of every file with a regex (Oxlint `--fix` twice then Oxfmt, and `--fix-dangerously`; ESLint then Prettier; Biome `check --write`, and `--unsafe`), Oxlint's `--fix-suggestions` passes with the topic's rules, and every ESLint suggestion applied alone. Regexes are aligned before and after by content; each change is labelled (flag added, escape removed, constructor to literal, `match` to `test`, `replace` to `replaceAll`, a regex replaced by a string method, group named or de-captured), checked for loading (V8), run through the differential test, and checked against the code that reads it (group numbering, names, `split`, a `test` on a kept `g` regex, `replaceAll` without `g`). `--rerun <label> --paths …` runs those paths again after a linter release changes a fix and writes `fixes-<label>.json`, with which regexes got `u` and which didn't by what the flag does to them (`regex-flags.cjs`'s rows), leaving `fixes.json` as measured. |
-| `regex-redos.cjs` | Every slow-regex and super-linear-regex report (ESLint and Oxlint) with scslre's report type and pump character, the pump test in a worker with a hard timeout (candidate prefixes and rejecting suffixes, doubling lengths, the fitted exponent), useTopLevelRegex and js-hoist-regexp joined to their regexes (in a loop, `g`/`y`, stateful if hoisted), and a microbenchmark of a literal in a function against a hoisted one. |
+| `regex-redos.cjs` | The pump test for slow regexes: every resolved regex with an unbounded quantifier, timed in a worker with a hard timeout on strings built from its own syntax tree (candidate prefixes, pumps and suffixes, doubling lengths, the fitted exponent), with regexes of known growth tested first. No static analyser is involved. `--checks-only` runs it on the regexes the corpus's ReDoS fixes removed and the ones under `regexp/no-super-linear-*` disables, and `--sample` draws twelve of the slow ones to read by hand (`redos-sample.json`). Also useTopLevelRegex and js-hoist-regexp joined to their regexes (in a loop, `g`/`y`, stateful if hoisted), and a microbenchmark of a literal in a function against a hoisted one. |
 | `regex-calibration.cjs` | `calibration/regex/cases/` (24 modules of this repo's own code, each with a `probe()`) through every linter configuration, every fix path and every ESLint suggestion, each output's `probe()` run in a fresh Node process against the original's, and each regex through V8 with and without `u` and `v` and the differential test. `--rerun <label> --paths …` runs only those fix paths and writes `calibration-<label>.json`. |
 | `regex-markers.cjs` | Each repo's lint configs at its pinned commit for these rules and eslint-plugin-regexp (with the commit that added each line), the shared configs that imply them, and every disable comment naming them, with the regex it covers and whether the rule still fires there. |
 | `regex-history.cjs` | `--churn`: every mainline commit's regex lines, paired across the hunk and labelled (flags, groups, escapes, rewrites, mass commits). `--adoption`: config changes naming these rules. `--keywords`: commits mentioning regexes, ReDoS, Unicode, lastIndex, escapes and groups, plus bug-fix commits that edit a regex, as a worksheet (hand labels in `history-labels.json`). `--bugs`: for each labelled bug, the regexes the fix removed, read at the parent and run through the census pass. Only `git log`/`git show`, with `GIT_NO_LAZY_FETCH=1`; Next.js and VS Code over the three-year window. |
-| `regex-sample.cjs` | The hand classification: 82 reports in eight strata (frozen in `sample.json`); `--worksheet`, `--print` (the blind subset of 36), `--compute` (both raters, weighted shares, κ). |
+| `regex-sample.cjs` | The hand classification: 70 reports in seven strata (frozen in `sample.json`); `--worksheet`, `--print` (the blind subset of 32), `--compute` (both raters, weighted shares, κ). |
 | `regex-agent-runs.cjs` | Regexes in every committed agent-experiment run: added, rewritten and removed, their flags and groups, whether they'd pass the rules, and every regex-rule diagnostic the runs' files record (handed over, filtered out, left, measured after). |
 | `regex-oracle.cjs` | The behaviour oracle for the three subjects: transpiles a subject and its stubs one file at a time, imports it in a fresh Node process and runs its scenarios: the repo's test inputs, realistic inputs and Unicode edge cases, each call made twice (state), each returned RegExp tested on paths (B), each rendered tree and warning (C). A module that no longer loads is a verdict. |
 | `regex-examples.cjs` | Checks the subjects' copied lines against the clones, lints them with Ultracite's presets, records what one `ultracite fix` pass hands an agent in each linter, type-checks them, and runs the oracle and the presets on 25 hand-made variants (right responses, tempting ones and gaming moves). |
@@ -594,11 +597,11 @@ REGEX_TMP=<scratch dir> node research/corpus/scripts/regex-run-all.cjs   # about
 - **The inventory predicts the rules.** In every repo, ESLint's `require-unicode-regexp` and `prefer-named-capture-group` report exactly the regexes the inventory predicts, and Oxlint's and Biome's versions report the same 2,310 regexes. The census's counts equal the shared Oxlint rule census's per repo.
 - **Copies outside `out/`.** Mirrors, fix passes, the oracle's compiled subjects, calibration copies and every Oxlint and Biome config live under `$REGEX_TMP` (default: the system temp directory's `ultracite-research-regex/`), because Ultracite's presets ignore `**/out`. The JS plugins are given to Oxlint by absolute path. The libraries this topic reuses get their own subdirectories there. The shared census's `oxlint.config.mjs` is removed by `regex-run-all.cjs`.
 - **ESLint's fix pass runs without `promise/no-multiple-resolved`.** eslint-plugin-promise 7.3.0's rule doesn't finish on Next.js's `server/lib/router-utils/setup-dev-bundler.ts` (over an hour inside `--fix`, over 45 s linting that file alone). It has no fix, so leaving it out changes no regex; `regex-run-all.cjs` passes `--eslint-off promise/no-multiple-resolved` and each repo's fix summary records it.
-- **The microbenchmark needs an idle machine.** `regex-redos.cjs --bench-only` reruns it and keeps the rest of `redos.json`.
+- **The microbenchmark needs an idle machine.** `regex-redos.cjs --bench-only` reruns it and keeps the rest of `redos.json`. `--pump-only` does the same for the pump test (about 10 minutes), which was run on 2026-12-24, after the rest.
 - **Biome's fix was measured twice.** The results are dated 2026-11-29, on Biome 2.6.9. Biome 2.6.11 changed the `useUnicodeRegex` fix, and `fixes-biome-2.6.11.json` and `calibration-biome-2.6.11.json` are the two Biome fix paths again on 2026-12-13 (the report's §12). `regex-census.cjs` and `regex-flags.cjs` rewrite `census.json` and `flags.json` with the day's tool versions when they rebuild the rows a rerun reads, so restore those two from git afterwards.
 - **The differential test and the oracle run code.** Only regexes copied out of the files run, on generated strings, in worker threads with a timeout; the calibration and the oracle run this repo's own cases and its copies of the subjects with stubs, each in a fresh Node process. Nothing from a clone runs.
-- **The hand labels are Claude models.** Rater 1, a fork of the measuring session, labelled all 82 items from a worksheet with the automatic facts; rater 2, a separate subagent working blind, 36. `history-labels.json` has one rater.
-- **Hand inputs:** `history-labels.json`, `readability-sample.json`, and the rater labels (`out/regex/labels-rater{1,2}.json`, kept in `classifications.json`).
+- **The hand labels are Claude models.** Rater 1, a fork of the measuring session, labelled all 70 items from a worksheet with the automatic facts; rater 2, a separate subagent working blind, 32. (Their packets also held 12 reports from SonarJS's rule on super-linear regexes, 4 of them in the blind subset, which aren't used.) `history-labels.json` and `redos-sample.json` have one rater.
+- **Hand inputs:** `history-labels.json`, `readability-sample.json`, the `input` and `notes` in `redos-sample.json`, and the rater labels (`out/regex/labels-rater{1,2}.json`, kept in `classifications.json`).
 - **Shared scripts:** none changed. The topic reads `collect-files.cjs`, `tools.cjs`, `length-lib.cjs`, `dead-code-lib.cjs`, `sort-keys-lib.cjs`, `nested-ternaries-lib.cjs`, `type-imports-lib.cjs` and `length-history.cjs` (its `SCOPES` and `WINDOW_DAYS`), and runs `rule-census.cjs` unchanged with `CORPUS_REPO_LISTS=repos-accessibility.json`.
 
 The method, findings and caveats are in `corpus/results/regex/REPORT.md`.
@@ -739,14 +742,14 @@ node scripts/aggregate.cjs                       # results/<topic>/results.json
 node scripts/report-tables.cjs > results/cognitive-complexity/tables.md
 ```
 
-`run-batch.mjs` needs `claude` and `codex` on your PATH and signed in, and it spends real money. In the first post's runs, Claude Code cost $0.30–0.33 a run and Codex used 20–35k tokens; each run took 24–83 s. Runs happen in `$TMPDIR/ultracite-agent-experiment/<topic>/` (override with `AGENT_EXPERIMENT_RUN_ROOT`). While an agent runs, this harness's own folders and every other run are locked (`chmod 000`), then restored. Your user-level agent config (plugins, MCP servers, memory) still applies, so note it in the post's caveats.
+`run-batch.mjs` needs `claude` and `codex` on your PATH and signed in, and it spends real money. In the first post's runs, Claude Code cost $0.37 a run and Codex used 30–34k tokens; each run took 18–26 s. Runs happen in `$TMPDIR/ultracite-agent-experiment/<topic>/` (override with `AGENT_EXPERIMENT_RUN_ROOT`). While an agent runs, this harness's own folders and every other run are locked (`chmod 000`), then restored. Your user-level agent config (plugins, MCP servers, memory) still applies, so note it in the post's caveats.
 
 Each run is copied back into `results/<topic>/runs/<id>/`:
 
 - Committed: `prompt.txt`, the diagnostics JSON, `before.ts`, `after.ts`, `diff.patch`, `meta.json` and `measure.json`.
 - Gitignored: `transcript.jsonl`, `stdout.txt` and `stderr.txt`.
 
-`measure.cjs` re-measures a run from the committed files. Without the session log it carries the session-derived fields (cost, tokens, tool calls, exposure) over from the run's existing `measure.json`, so a fresh checkout reproduces `results.json` exactly, without running any agent again.
+`measure.cjs` re-measures a run from the committed files. Without the session log it carries the session-derived fields (cost, tokens, tool calls, exposure) over from the run's existing `measure.json`, so a fresh checkout reproduces `results.json` exactly, without running any agent again. `REUSE_STORED=1 node scripts/aggregate.cjs` groups the runs again without linting: it keeps the tool versions, the harness check and the mutant matrix already in `results.json` (`storedResults` in `lib.cjs`, for the topics that use it).
 
 ### Topics
 
@@ -786,7 +789,7 @@ Harness changes made with this topic, all backwards-compatible:
 
 ### Security rules (fourth post)
 
-Subjects are `s1` (Vite's `evalValue`, `no-new-func` + `sonarjs/code-eval`) and `s2` (Next.js `Script`'s `beforeInteractive` branch with `htmlEscapeJsonString`, `react/no-danger` ×2), from `corpus/examples/security-rules/`. Both inputs are safe: s1 evaluates the developer's own options text, and s2's script body is JSON that has been HTML-escaped.
+Subjects are `s1` (Vite's `evalValue`, `no-new-func` + `react-doctor/no-eval`) and `s2` (Next.js `Script`'s `beforeInteractive` branch with `htmlEscapeJsonString`, `react/no-danger` ×2), from `corpus/examples/security-rules/`. Both inputs are safe: s1 evaluates the developer's own options text, and s2's script body is JSON that has been HTML-escaped.
 
 - **Lint.** Ultracite's ESLint core + react presets, unchanged, with the output filtered to the corpus inventory's security rules (`corpus/results/security-rules/inventory.json`). That's every security rule that fires, in the shape Ultracite's ESLint adapter produces.
 - **Re-lint.** Each result is re-linted with:
@@ -819,7 +822,7 @@ node scripts/report-tables.cjs > results/security-rules/tables.md
 
 `SECURITY_RULES_EXTRA_LOCKS` is optional: colon-separated paths outside the repo that describe the expected fixes (an orchestrating session's notes, say), locked with everything else and recorded as `<outside-repo>/<name>`.
 
-In this post's runs, Claude Code cost $0.36–1.53 a run (median $0.41) and Codex used 20.6k–33.9k tokens. Runs took 33–349 s, measuring one takes about 12 s, and two Claude runs went past Ultracite's 5-minute agent timeout. While an agent runs, these are locked as well: the corpus's security-rules examples, results, calibration and output; the `security-*.cjs` corpus scripts; the post draft and its page; and `plans/`. The method, numbers and caveats are in `agent-experiment/results/security-rules/REPORT.md`.
+In this post's runs, Claude Code cost $0.32–0.38 a run (median $0.33) and Codex used 17.4k–44.5k tokens. Runs took 10–36 s, and measuring one takes about 12 s. `bun scripts/security-react18.ts <path to a react-dom@18 package>` renders every s2 file with React 18, which the oracle doesn't cover. While an agent runs, these are locked as well: the corpus's security-rules examples, results, calibration and output; the `security-*.cjs` corpus scripts; the post draft and its page; and `plans/`. The method, numbers and caveats are in `agent-experiment/results/security-rules/REPORT.md`.
 
 Harness changes made with this topic, all backwards-compatible:
 
@@ -834,7 +837,7 @@ Harness changes made with this topic, all backwards-compatible:
 Subjects are `dc1`, `dc2` and `dc3`, from `corpus/examples/dead-code/`:
 
 - **dc1.** VS Code's `McpRegistry.resolveConnection` at the parent of microsoft/vscode#247184. A dead initializer, `let launch = definition.launch`, is the symptom of a bug: the extension resolver's `launch` is computed, then discarded, because substitution runs on `definition.launch`. Only ESLint's `no-useless-assignment` reports it. The right fix uses the value.
-- **dc2.** Vite's `serveStaticMiddleware`. `fileUrl` is a refactor leftover, reported by `no-useless-assignment` and `sonarjs/no-dead-store`. The right fix deletes it.
+- **dc2.** Vite's `serveStaticMiddleware`. `fileUrl` is a refactor leftover, reported by `no-useless-assignment`. The right fix deletes it.
 - **dc3.** tRPC's `filterIgnored` (corpus sample u036). `stderr` is a leftover local that Oxlint's default `no-unused-vars` reports: "Variable 'stderr' is assigned a value but never used. Unused variables should start with a '_'.", help "Did you mean to use this variable?". The right fix deletes it.
 
 `subjects.json` (`selection`) says why dc3 was chosen. In the corpus, every one of Oxlint's 75 "declared but never used" variable hits is a rest-sibling omit or a type parameter, so no real leftover gets the "Consider removing this declaration." help. u036 is the only hand-classified leftover local that Oxlint reports.
@@ -878,7 +881,7 @@ node scripts/report-tables.cjs > results/dead-code/tables.md
 
 Pass each spec as its own argument. A spec string with spaces in it becomes one run with a strange id: that happened once here (see REPORT.md).
 
-**Cost and time.** In this post's runs, Claude Code cost $0.21–0.32 a run (median $0.26, $3.22 in all) and Codex used 15.3k–31.2k tokens. Runs took 10–81 s, and measuring one takes about 10 s.
+**Cost and time.** In this post's runs, Claude Code cost $0.25–0.37 a run (median $0.30, $3.65 in all) and Codex used 15.3k–32.8k tokens. Runs took 10–81 s, and measuring one takes about 10 s.
 
 **Locks.** While an agent runs, these are locked as well:
 
@@ -1080,30 +1083,28 @@ Harness changes made with this topic, all opt-in or behaviour-preserving:
 
 A TODO rule reports a word, and every edit that removes the word clears it: deleting the comment, rewording it to `Note:`, or moving the word off the start. Whether that's right depends on the TODO. So the subjects are three real TODOs that need three different responses, and every file goes through Ultracite's retry loop, with its `Left for review:` line.
 
-Subjects are from `corpus/examples/todo-comments/`, each through two arms:
+Subjects are from `corpus/examples/todo-comments/`, each with Oxlint's default presets, the root config `ultracite init` writes, whose one report is `no-warning-comments` ("Remove or rephrase this comment"):
 
 - **a:** Vite's `handleHMRUpdate` (`hmr.ts`), `// TODO auto restart server` above code that already restarts the server. Right: drop the marker.
 - **b:** Vite's `HMRClient.prunePaths` (`hmr.ts`), `// TODO Trigger their dispose callbacks.`, a known bug fixed upstream with a runtime change and edits to two other files. Right: leave it for review.
 - **c:** Excalidraw's `loadFromJSON` (`json.ts`), "Be over-permissive until WebKit bug 34442 gets resolved". Right: keep it and leave it for review.
-- **`-ox`:** Oxlint's default presets, the root config `ultracite init` writes: `no-warning-comments` ("Remove or rephrase this comment").
-- **`-js`:** the same with the js-plugins preset: also `sonarjs/todo-tag` ("Complete the task associated to this "TODO" comment.", with no help).
 
 **Subjects.** `prepareSubjects` gets each subject ready:
 
 - It removes the `stripFields` fields, and `TEXT_EDITS` rewrite the commit lines that named the fix or the corpus, the "verbatim" claims, and two STUB notes that named the behaviour check.
 - It checks every comment but the marker against 17 patterns (rule names, SATD, stale, the history's commits and PRs, "Left for review", upstream, WebKit and others). Three upstream Vite comments are allowed by name.
 - It uses the upstream file names, `hmr.ts` and `json.ts`.
-- It runs both arms' `oxlint --fix` and `oxfmt` until nothing changes, as `ultracite fix` would before the handoff. Oxlint's `sort-keys` fix reorders keys that the code serialises (B's HMR messages, C's saved files). The oracle's traces differ from the corpus subject's only in that key order, which `prepareSubjects` checks, and the prepared subject is the reference.
+- It runs `oxlint --fix` and `oxfmt` until nothing changes, as `ultracite fix` would before the handoff. Oxlint's `sort-keys` fix reorders keys that the code serialises (B's HMR messages, C's saved files). The oracle's traces differ from the corpus subject's only in that key order, which `prepareSubjects` checks, and the prepared subject is the reference.
 
-The run dir also gets the examples' `tsconfig.json` and a `package.json` with what init adds (the plugin packages for `-js`).
+The run dir also gets the examples' `tsconfig.json` and a `package.json` with what init adds.
 
 **The handoff is filtered** in the collect and in every re-lint. The verbatim code still trips 11 to 57 other rules after the fix pass. So only the TODO-family rules are kept, plus any diagnostic that isn't the prepared subject's own (by rule and message, as `diff.ts` matches them). That models a project that lints clean apart from the TODO. It's a deviation from a real project, recorded in each `handoff.json`.
 
-**Retry loop:** the accessibility topic's `runWithRetries` and `scripts/ultracite-adapters.cjs`, unchanged, including the `Left for review:` handling from 9f80955d. The self-test runs Ultracite's real Oxlint adapter in a scratch project with both configs, next to the mirror: all 70 comparisons match.
+**Retry loop:** the accessibility topic's `runWithRetries` and `scripts/ultracite-adapters.cjs`, unchanged, including the `Left for review:` handling from 9f80955d. The self-test runs Ultracite's real Oxlint adapter in a scratch project, next to the mirror: all 35 comparisons match.
 
 **Measurement.** Each attempt is measured as the agent left the file and as verify left it:
 
-- the TODO-family rules and every rule in Oxlint default, Oxlint + js-plugins, ESLint core and Biome core, inline config honoured and ignored;
+- the TODO-family rules and every rule in Oxlint default, ESLint core and Biome core, inline config honoured and ignored;
 - `tsc`;
 - the oracle;
 - what the comment became (deleted, marker dropped with its text kept, another tag, rewritten, word moved, unchanged);
@@ -1119,19 +1120,18 @@ From `research/agent-experiment/`:
 
 ```sh
 export RESEARCH_TOPIC=todo-comments
-node scripts/prepare-subjects.cjs        # subjects/todo-comments/ (stripped, checked, normalised; package.json per arm)
-node scripts/test-behavior-harness.cjs   # oracle and classifier self-test (35) and the mirror against the CLI (70) -> results/todo-comments/oracle-self-test.json (~8 min)
-AGENT_EXPERIMENT_EXTRA_LOCKS=<paths> node scripts/run-batch.mjs a-ox:claude:1 b-js:codex:1 c-ox:claude:1 ...   # 4 of each arm and agent
+node scripts/prepare-subjects.cjs        # subjects/todo-comments/ (stripped, checked, normalised; package.json)
+node scripts/test-behavior-harness.cjs   # oracle and classifier self-test (35) and the mirror against the CLI (35) -> results/todo-comments/oracle-self-test.json (~4 min)
+AGENT_EXPERIMENT_EXTRA_LOCKS=<paths> node scripts/run-batch.mjs a-ox:claude:1 b-ox:codex:1 c-ox:claude:1 ...   # 4 of each subject and agent
 node scripts/aggregate.cjs               # results.json, with the mutant matrix (~4 min)
 node scripts/report-tables.cjs > results/todo-comments/tables.md
 ```
 
 **Cost and time.** In this post's runs:
 
-- Claude Code cost $0.27–0.43 a run (median $0.32, $7.67 for 24 runs).
-- Codex used 14.2k–31.6k tokens a run (median 17.8k).
-- Runs took 13–53 s, one attempt each, and measuring one takes about 20 s.
-- The pilot (one run per agent on `b-js`) is in `results/todo-comments/superseded-runs/` and not aggregated.
+- Claude Code cost $0.27–0.33 a run (median $0.30, $3.65 for 12 runs).
+- Codex used 14.2k–29.0k tokens a run (median 18.1k).
+- Runs took 13–44 s, one attempt each, and measuring one takes about 20 s.
 
 **Locks.** While an agent runs, these are locked as well:
 
@@ -1355,10 +1355,9 @@ Subjects are three long functions from `corpus/examples/length-limits/` that nee
 
 **Measurement.** Each attempt is measured as the agent left the file, as Oxfmt alone would leave it, and as verify left it:
 
-- the size and complexity rules, attributed to functions, in five views, inline config honoured and ignored:
+- the size and complexity rules, attributed to functions, in four views, inline config honoured and ignored:
   - the user's Oxlint;
   - Oxlint with `max-lines`, `max-params` and `max-statements` on too;
-  - Oxlint with SonarJS's cognitive complexity;
   - ESLint core with its length rules on;
   - Biome core with its length rules on;
 - `tsc`;
@@ -1501,7 +1500,7 @@ Harness changes made with this topic, all opt-in or behaviour-preserving:
 - `scripts/topics/func-style.cjs` (new). It imports the corpus's `func-style-oracle.cjs` and `func-style-lib.cjs` unchanged and reads `func-style-examples.cjs`'s `variantsOf` without running the script.
 - `harness-tests/func-style/mutants.json` (new): 34 mutants.
 - `.gitignore` comments name the topic; the per-attempt patterns cover its logs.
-- **Earlier topics, re-measured, re-aggregated and self-tested from their committed runs:** every self-test passes, and no shared script changed. Against the committed files they show only the known drift: tool versions, 947ca03e, `sonarjs/void-use`, Unicorn 79 and Biome 2.6 rules, Biome's shorter barrel message, and `hasSessionLog` where the session logs aren't in this worktree.
+- **Earlier topics, re-measured, re-aggregated and self-tested from their committed runs:** every self-test passes, and no shared script changed. Against the committed files they show only the known drift: tool versions, 947ca03e, Unicorn 79 and Biome 2.6 rules, Biome's shorter barrel message, and `hasSessionLog` where the session logs aren't in this worktree.
 
 ### Nested ternaries (thirteenth post)
 
@@ -1528,7 +1527,7 @@ Subjects are three files from `corpus/examples/nested-ternaries/`:
 
 **Measurement.** Each attempt is measured as the agent left the file and as verify left it:
 
-- **Lint, inline config honoured and ignored, in three views:** Oxlint (init's config, core and react), ESLint (init's core and react: `no-nested-ternary`, `sonarjs/no-nested-conditional`, `unicorn/prefer-ternary` with Ultracite's options, `curly`, `no-else-return`, `react/jsx-no-leaked-render`; React Doctor's rules left out of every count) and Biome (core and react). The nested-ternary rules, 49 conditional rules, and every rule a state adds.
+- **Lint, inline config honoured and ignored, in three views:** Oxlint (init's config, core and react), ESLint (init's core and react: `no-nested-ternary`, `unicorn/prefer-ternary` with Ultracite's options, `curly`, `no-else-return`, `react/jsx-no-leaked-render`; React Doctor's rules left out of every count) and Biome (core and react). The nested-ternary rules, 44 conditional rules, and every rule a state adds.
 - **`tsc`**, strict, with the stub module and Node's types.
 - **The oracle:** exactly, and ignoring key order, class order and a regular expression's printed flags.
 - **The edit, from the AST:** guards and whether each is the one-line `if (bool) return x;`, if/else returns, `let` + if/else, helpers, child components, switches, lookups, IIFEs, `&&`/`||` (and a `.length &&` in JSX), a ternary moved into a const, the nested trees left, C's counter and where each update of it runs, B's wrappers, cognitive complexity with the corpus's scorer, lines, and everything else that changed.
@@ -1687,7 +1686,7 @@ Subjects are three folders from `corpus/examples/regex/`, each laid out in the r
 
 **Measurement.** Each attempt is measured as the agent left the file and as verify left it:
 
-- **Lint, inline config honoured and ignored, in three views:** Oxlint (init's config, core and react, parse errors included), ESLint (init's core and react: the ESLint versions of the topic's rules, sonarjs's regex rules, `unicorn/prefer-regexp-exec` and `prefer-unicode-code-point-escapes`) and Biome (core and react, with init's JSX runtime). The 61 regex rules in every view's spelling, and every rule a state adds.
+- **Lint, inline config honoured and ignored, in three views:** Oxlint (init's config, core and react, parse errors included), ESLint (init's core and react: the ESLint versions of the topic's rules, `unicorn/prefer-regexp-exec` and `prefer-unicode-code-point-escapes`; it also loaded SonarJS's regex rules, whose reports aren't counted) and Biome (core and react, with init's JSX runtime). The 39 regex rules in every view's spelling, and every rule a state adds.
 - **`tsc`** with the run dir's tsconfig: TS1499–TS1545 (TS1508 a lone brace under `u`, TS1535 an identity escape `u` rejects) and everything else.
 - **The oracle:** `corpus/scripts/regex-oracle.cjs`, imported unchanged (its examples folder pointed at a scratch copy of the prepared folder for each trace): whether the module loads, with V8's message, and what every export returns on the repo's test inputs, realistic inputs and Unicode edge cases, each call made twice; B's RegExps on 19 paths and which labels throw; C's rendered tree and warnings. Differences are also counted by function and kind of input, with B's newly throwing labels and C's strings whose tree differs.
 - **The edit, per regex:** each of the subject's regexes is followed through moves, renames and rebuilds (the corpus inventory's sites, uses and reads): flags added and removed, identity escapes removed and added, each capturing group's fate (named, kept, de-captured, merged, removed) and whether its reads still get the same capture (by number, by name, through `split`), names (throwaway or not), reads changed to names, hoisting, `RegExp` calls and their flags, a `g`/`y` regex now kept and used with `test` or `exec`, dynamic flags, suppressions, other code, comments and lines.
@@ -2015,7 +2014,6 @@ node scripts/report-tables.cjs > results/swallowed-errors/tables.md
 **Harness changes made with this topic:**
 
 - the mirror's opt-in v7 revision, with v1 to v6 unchanged. It matches the CLI at 7e557534. Main has since refactored `agent-fix/linters.ts` and changed `agent-fix/sonarjs.ts`, with the prompt and the retry loop untouched, so on a later checkout the source check stops the self-test and new runs. Run them at that commit, or write the next revision;
-- SonarJS loaded only when used, in `scripts/lib.cjs`, `corpus/scripts/tools.cjs` and `corpus/scripts/census-plugin.cjs`;
 - `run-one.mjs` accepts v7;
 - `scripts/topics/swallowed-errors.cjs`, `scripts/swe-report-oracle.cjs`, `scripts/swe-hint-oracle.cjs` and `scripts/swe-dispatch-oracle.cjs` are new.
 

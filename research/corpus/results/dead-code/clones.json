@@ -1,13 +1,13 @@
 {
   "generated": "2026-10-13",
   "method": {
-    "branchRule": "no-duplicated-branches compares if-chain branches and switch cases token by token and needs the duplicate to span more than one line (braces excluded).",
+    "branches": "if-chain branches and switch cases compared token by token within one statement; a pair counts as multi-line when the later body spans more than one line (braces excluded)",
     "functionMinTokens": 50,
     "imports": "import and re-export declarations excluded from the token stream",
+    "minBodyLines": 3,
     "minLines": 5,
     "minTokens": 50,
     "sensitivityTokens": 100,
-    "sonarIdenticalFunctions": "same file; Type-1 body; body spans >= 3 lines (braces excluded); FunctionDeclaration, functions assigned to variables, class methods; each later duplicate reported once",
     "thresholds": "50 tokens and 5 lines are jscpd's defaults (docs/rust.md at kucherenko/jscpd@19f2c885); 100 tokens is maven-pmd-plugin's CPD default (CpdReport.java at apache/maven-pmd-plugin@8250c2ab; PMD's own CLI makes --minimum-tokens mandatory); Svajlenko & Roy (arXiv:2006.15682) give 30-100 tokens and 6-15 lines as typical minimums. CCFinder's manual makes the minimum length mandatory without a default.",
     "type1": "identical tokens (typescript-estree), layout and comments ignored",
     "type2": "identifiers -> ID, string/number/regex/bigint/template/JSX-text literals -> LIT"
@@ -18,12 +18,7 @@
         "identicalPairsMultiLine": 1,
         "identicalPairsSingleLine": 19,
         "statements": 1809,
-        "statementsWithDuplicate": 18,
-        "sonarHits": {
-          "sonarjs/no-duplicated-branches": 1,
-          "sonarjs/no-all-duplicated-branches": 1
-        },
-        "sonarMatchedMultiLine": 1
+        "statementsWithDuplicate": 18
       },
       "functions": {
         "t1": {
@@ -95,9 +90,10 @@
         "sourceAtLeastMinTokens": 699
       },
       "parseErrors": [],
-      "reachOfSourceFunctionClones": {
+      "skipped": [],
+      "sourceFunctionClonesByPlace": {
         "t1": {
-          "visible to the rule": 2,
+          "in the same file": 2,
           "in different files": 3
         },
         "t2": {
@@ -105,25 +101,16 @@
           "in different files": 3
         }
       },
-      "reachOfSourceFunctionClonesAtRuleThreshold": {
+      "sourceFunctionClonesByPlaceAtMinBodyLines": {
         "t1": {
-          "visible to the rule": 4,
-          "in different files": 4,
-          "a function kind the rule doesn't visit (callback, object method, class property)": 2
+          "in the same file": 6,
+          "in different files": 4
         },
         "t2": {
           "renamed identifiers or changed literals (Type-2 only)": 95,
-          "visible to the rule": 1,
-          "in different files": 4,
-          "a function kind the rule doesn't visit (callback, object method, class property)": 1
+          "in the same file": 2,
+          "in different files": 4
         }
-      },
-      "skipped": [],
-      "sonarIdenticalFunctions": {
-        "actual": 5,
-        "expectedByDetector": 5,
-        "matched": 5,
-        "unmatchedActual": []
       },
       "totals": {
         "source": {
@@ -292,9 +279,7 @@
         "identicalPairsMultiLine": 0,
         "identicalPairsSingleLine": 1,
         "statements": 1148,
-        "statementsWithDuplicate": 1,
-        "sonarHits": {},
-        "sonarMatchedMultiLine": 0
+        "statementsWithDuplicate": 1
       },
       "functions": {
         "t1": {
@@ -366,7 +351,8 @@
         "sourceAtLeastMinTokens": 442
       },
       "parseErrors": [],
-      "reachOfSourceFunctionClones": {
+      "skipped": [],
+      "sourceFunctionClonesByPlace": {
         "t1": {
           "in different files": 1
         },
@@ -375,23 +361,16 @@
           "in different files": 1
         }
       },
-      "reachOfSourceFunctionClonesAtRuleThreshold": {
+      "sourceFunctionClonesByPlaceAtMinBodyLines": {
         "t1": {
           "in different files": 8,
-          "a function kind the rule doesn't visit (callback, object method, class property)": 1
+          "in the same file": 1
         },
         "t2": {
           "renamed identifiers or changed literals (Type-2 only)": 7,
           "in different files": 7,
-          "a function kind the rule doesn't visit (callback, object method, class property)": 1
+          "in the same file": 1
         }
-      },
-      "skipped": [],
-      "sonarIdenticalFunctions": {
-        "actual": 0,
-        "expectedByDetector": 0,
-        "matched": 0,
-        "unmatchedActual": []
       },
       "totals": {
         "source": {
@@ -566,11 +545,7 @@
         "identicalPairsMultiLine": 1,
         "identicalPairsSingleLine": 0,
         "statements": 737,
-        "statementsWithDuplicate": 1,
-        "sonarHits": {
-          "sonarjs/no-duplicated-branches": 1
-        },
-        "sonarMatchedMultiLine": 1
+        "statementsWithDuplicate": 1
       },
       "functions": {
         "t1": {
@@ -638,34 +613,28 @@
         "sourceAtLeastMinTokens": 536
       },
       "parseErrors": [],
-      "reachOfSourceFunctionClones": {
+      "skipped": [],
+      "sourceFunctionClonesByPlace": {
         "t1": {
           "in different files": 3,
-          "a function kind the rule doesn't visit (callback, object method, class property)": 2
+          "in the same file": 2
         },
         "t2": {
           "in different files": 3,
-          "a function kind the rule doesn't visit (callback, object method, class property)": 2,
+          "in the same file": 2,
           "renamed identifiers or changed literals (Type-2 only)": 4
         }
       },
-      "reachOfSourceFunctionClonesAtRuleThreshold": {
+      "sourceFunctionClonesByPlaceAtMinBodyLines": {
         "t1": {
           "in different files": 13,
-          "a function kind the rule doesn't visit (callback, object method, class property)": 5
+          "in the same file": 5
         },
         "t2": {
           "renamed identifiers or changed literals (Type-2 only)": 16,
           "in different files": 13,
-          "a function kind the rule doesn't visit (callback, object method, class property)": 5
+          "in the same file": 5
         }
-      },
-      "skipped": [],
-      "sonarIdenticalFunctions": {
-        "actual": 0,
-        "expectedByDetector": 0,
-        "matched": 0,
-        "unmatchedActual": []
       },
       "totals": {
         "source": {
@@ -834,11 +803,7 @@
         "identicalPairsMultiLine": 0,
         "identicalPairsSingleLine": 8,
         "statements": 2573,
-        "statementsWithDuplicate": 4,
-        "sonarHits": {
-          "sonarjs/no-duplicated-branches": 4
-        },
-        "sonarMatchedMultiLine": 0
+        "statementsWithDuplicate": 4
       },
       "functions": {
         "t1": {
@@ -917,7 +882,8 @@
           "file": "packages/vite/src/node/ssr/__tests__/fixtures/errors/syntax-error.ts"
         }
       ],
-      "reachOfSourceFunctionClones": {
+      "skipped": [],
+      "sourceFunctionClonesByPlace": {
         "t1": {
           "in different files": 1
         },
@@ -925,23 +891,16 @@
           "in different files": 1
         }
       },
-      "reachOfSourceFunctionClonesAtRuleThreshold": {
+      "sourceFunctionClonesByPlaceAtMinBodyLines": {
         "t1": {
           "in different files": 6,
-          "a function kind the rule doesn't visit (callback, object method, class property)": 1
+          "in the same file": 1
         },
         "t2": {
           "renamed identifiers or changed literals (Type-2 only)": 14,
           "in different files": 6,
-          "a function kind the rule doesn't visit (callback, object method, class property)": 1
+          "in the same file": 1
         }
-      },
-      "skipped": [],
-      "sonarIdenticalFunctions": {
-        "actual": 0,
-        "expectedByDetector": 0,
-        "matched": 0,
-        "unmatchedActual": []
       },
       "totals": {
         "source": {
@@ -1112,11 +1071,7 @@
         "identicalPairsMultiLine": 1,
         "identicalPairsSingleLine": 8,
         "statements": 3689,
-        "statementsWithDuplicate": 7,
-        "sonarHits": {
-          "sonarjs/no-duplicated-branches": 3
-        },
-        "sonarMatchedMultiLine": 1
+        "statementsWithDuplicate": 7
       },
       "functions": {
         "t1": {
@@ -1180,29 +1135,6 @@
         "sourceAtLeastMinTokens": 1459
       },
       "parseErrors": [],
-      "reachOfSourceFunctionClones": {
-        "t1": {
-          "in different files": 6,
-          "a function kind the rule doesn't visit (callback, object method, class property)": 2
-        },
-        "t2": {
-          "renamed identifiers or changed literals (Type-2 only)": 9,
-          "in different files": 6,
-          "a function kind the rule doesn't visit (callback, object method, class property)": 2
-        }
-      },
-      "reachOfSourceFunctionClonesAtRuleThreshold": {
-        "t1": {
-          "in different files": 14,
-          "a function kind the rule doesn't visit (callback, object method, class property)": 5,
-          "visible to the rule": 2
-        },
-        "t2": {
-          "renamed identifiers or changed literals (Type-2 only)": 49,
-          "a function kind the rule doesn't visit (callback, object method, class property)": 5,
-          "in different files": 8
-        }
-      },
       "skipped": [
         {
           "bytes": 48889,
@@ -1211,11 +1143,27 @@
           "lines": 73
         }
       ],
-      "sonarIdenticalFunctions": {
-        "actual": 2,
-        "expectedByDetector": 2,
-        "matched": 2,
-        "unmatchedActual": []
+      "sourceFunctionClonesByPlace": {
+        "t1": {
+          "in different files": 6,
+          "in the same file": 2
+        },
+        "t2": {
+          "renamed identifiers or changed literals (Type-2 only)": 9,
+          "in different files": 6,
+          "in the same file": 2
+        }
+      },
+      "sourceFunctionClonesByPlaceAtMinBodyLines": {
+        "t1": {
+          "in different files": 14,
+          "in the same file": 7
+        },
+        "t2": {
+          "renamed identifiers or changed literals (Type-2 only)": 49,
+          "in the same file": 5,
+          "in different files": 8
+        }
       },
       "totals": {
         "source": {
@@ -1379,12 +1327,7 @@
         "identicalPairsMultiLine": 4,
         "identicalPairsSingleLine": 13,
         "statements": 4616,
-        "statementsWithDuplicate": 13,
-        "sonarHits": {
-          "sonarjs/no-duplicated-branches": 4,
-          "sonarjs/no-all-duplicated-branches": 2
-        },
-        "sonarMatchedMultiLine": 4
+        "statementsWithDuplicate": 13
       },
       "functions": {
         "t1": {
@@ -1454,30 +1397,6 @@
         "sourceAtLeastMinTokens": 2170
       },
       "parseErrors": [],
-      "reachOfSourceFunctionClones": {
-        "t1": {
-          "a function kind the rule doesn't visit (callback, object method, class property)": 5,
-          "in different files": 1
-        },
-        "t2": {
-          "renamed identifiers or changed literals (Type-2 only)": 19,
-          "in different files": 1,
-          "a function kind the rule doesn't visit (callback, object method, class property)": 4
-        }
-      },
-      "reachOfSourceFunctionClonesAtRuleThreshold": {
-        "t1": {
-          "a function kind the rule doesn't visit (callback, object method, class property)": 14,
-          "in different files": 6,
-          "visible to the rule": 1
-        },
-        "t2": {
-          "renamed identifiers or changed literals (Type-2 only)": 91,
-          "a function kind the rule doesn't visit (callback, object method, class property)": 11,
-          "in different files": 5,
-          "visible to the rule": 1
-        }
-      },
       "skipped": [
         {
           "bytes": 29476,
@@ -1498,11 +1417,27 @@
           "lines": 56
         }
       ],
-      "sonarIdenticalFunctions": {
-        "actual": 1,
-        "expectedByDetector": 1,
-        "matched": 1,
-        "unmatchedActual": []
+      "sourceFunctionClonesByPlace": {
+        "t1": {
+          "in the same file": 5,
+          "in different files": 1
+        },
+        "t2": {
+          "renamed identifiers or changed literals (Type-2 only)": 19,
+          "in different files": 1,
+          "in the same file": 4
+        }
+      },
+      "sourceFunctionClonesByPlaceAtMinBodyLines": {
+        "t1": {
+          "in the same file": 15,
+          "in different files": 6
+        },
+        "t2": {
+          "renamed identifiers or changed literals (Type-2 only)": 91,
+          "in the same file": 12,
+          "in different files": 5
+        }
       },
       "totals": {
         "source": {
@@ -1678,12 +1613,7 @@
         "identicalPairsMultiLine": 7,
         "identicalPairsSingleLine": 31,
         "statements": 12052,
-        "statementsWithDuplicate": 26,
-        "sonarHits": {
-          "sonarjs/no-duplicated-branches": 9,
-          "sonarjs/no-all-duplicated-branches": 2
-        },
-        "sonarMatchedMultiLine": 7
+        "statementsWithDuplicate": 26
       },
       "functions": {
         "t1": {
@@ -1767,30 +1697,6 @@
         "sourceAtLeastMinTokens": 3851
       },
       "parseErrors": [],
-      "reachOfSourceFunctionClones": {
-        "t1": {
-          "a function kind the rule doesn't visit (callback, object method, class property)": 2,
-          "in different files": 7
-        },
-        "t2": {
-          "a function kind the rule doesn't visit (callback, object method, class property)": 2,
-          "renamed identifiers or changed literals (Type-2 only)": 30,
-          "in different files": 5
-        }
-      },
-      "reachOfSourceFunctionClonesAtRuleThreshold": {
-        "t1": {
-          "a function kind the rule doesn't visit (callback, object method, class property)": 24,
-          "in different files": 39,
-          "visible to the rule": 5
-        },
-        "t2": {
-          "renamed identifiers or changed literals (Type-2 only)": 176,
-          "a function kind the rule doesn't visit (callback, object method, class property)": 17,
-          "in different files": 33,
-          "visible to the rule": 4
-        }
-      },
       "skipped": [
         {
           "bytes": 1796,
@@ -2633,11 +2539,27 @@
           "lines": 1
         }
       ],
-      "sonarIdenticalFunctions": {
-        "actual": 6,
-        "expectedByDetector": 6,
-        "matched": 6,
-        "unmatchedActual": []
+      "sourceFunctionClonesByPlace": {
+        "t1": {
+          "in the same file": 2,
+          "in different files": 7
+        },
+        "t2": {
+          "in the same file": 2,
+          "renamed identifiers or changed literals (Type-2 only)": 30,
+          "in different files": 5
+        }
+      },
+      "sourceFunctionClonesByPlaceAtMinBodyLines": {
+        "t1": {
+          "in the same file": 29,
+          "in different files": 39
+        },
+        "t2": {
+          "renamed identifiers or changed literals (Type-2 only)": 176,
+          "in the same file": 21,
+          "in different files": 33
+        }
       },
       "totals": {
         "source": {
@@ -2823,11 +2745,7 @@
         "identicalPairsMultiLine": 3,
         "identicalPairsSingleLine": 6,
         "statements": 3698,
-        "statementsWithDuplicate": 7,
-        "sonarHits": {
-          "sonarjs/no-duplicated-branches": 3
-        },
-        "sonarMatchedMultiLine": 3
+        "statementsWithDuplicate": 7
       },
       "functions": {
         "t1": {
@@ -2887,36 +2805,26 @@
         "sourceAtLeastMinTokens": 1464
       },
       "parseErrors": [],
-      "reachOfSourceFunctionClones": {
+      "skipped": [],
+      "sourceFunctionClonesByPlace": {
         "t1": {
-          "visible to the rule": 2,
-          "a function kind the rule doesn't visit (callback, object method, class property)": 1
+          "in the same file": 3
         },
         "t2": {
           "renamed identifiers or changed literals (Type-2 only)": 29,
-          "visible to the rule": 2,
-          "a function kind the rule doesn't visit (callback, object method, class property)": 1
+          "in the same file": 3
         }
       },
-      "reachOfSourceFunctionClonesAtRuleThreshold": {
+      "sourceFunctionClonesByPlaceAtMinBodyLines": {
         "t1": {
-          "visible to the rule": 8,
-          "in different files": 5,
-          "a function kind the rule doesn't visit (callback, object method, class property)": 1
+          "in the same file": 9,
+          "in different files": 5
         },
         "t2": {
           "renamed identifiers or changed literals (Type-2 only)": 86,
-          "visible to the rule": 5,
-          "in different files": 2,
-          "a function kind the rule doesn't visit (callback, object method, class property)": 1
+          "in the same file": 6,
+          "in different files": 2
         }
-      },
-      "skipped": [],
-      "sonarIdenticalFunctions": {
-        "actual": 11,
-        "expectedByDetector": 11,
-        "matched": 11,
-        "unmatchedActual": []
       },
       "totals": {
         "source": {
@@ -3081,9 +2989,7 @@
         "identicalPairsMultiLine": 0,
         "identicalPairsSingleLine": 1,
         "statements": 666,
-        "statementsWithDuplicate": 1,
-        "sonarHits": {},
-        "sonarMatchedMultiLine": 0
+        "statementsWithDuplicate": 1
       },
       "functions": {
         "t1": {
@@ -3133,26 +3039,20 @@
         "sourceAtLeastMinTokens": 286
       },
       "parseErrors": [],
-      "reachOfSourceFunctionClones": {
+      "skipped": [],
+      "sourceFunctionClonesByPlace": {
         "t1": {},
         "t2": {
           "renamed identifiers or changed literals (Type-2 only)": 5
         }
       },
-      "reachOfSourceFunctionClonesAtRuleThreshold": {
+      "sourceFunctionClonesByPlaceAtMinBodyLines": {
         "t1": {
-          "a function kind the rule doesn't visit (callback, object method, class property)": 1
+          "in the same file": 1
         },
         "t2": {
           "renamed identifiers or changed literals (Type-2 only)": 16
         }
-      },
-      "skipped": [],
-      "sonarIdenticalFunctions": {
-        "actual": 0,
-        "expectedByDetector": 0,
-        "matched": 0,
-        "unmatchedActual": []
       },
       "totals": {
         "source": {

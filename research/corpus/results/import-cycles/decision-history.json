@@ -1,6 +1,6 @@
 {
   "generated": "2026-10-13",
-  "method": "git log -S '<rule>' (and -G for severity flips, e.g. noBarrelFile off -> error) over every path the published configs have lived at (src/eslint.js 2022, eslint.js / eslint.config.mjs / rules/*.mjs 2022-2024, biome.json 2024-2025, biome.jsonc 2025, packages/cli/biome.jsonc and packages/cli/config/** from 2025-10), git show of each hit, packages/cli/CHANGELOG.md (including the pre-7748b21d text, since that 2026-04-23 commit rewrote older entries), .changeset/, and gh issue/pr list --search on haydenbleasel/ultracite for: cycle, circular, no-cycle, noImportCycles, barrel, noBarrelFile, re-export, reexport, export *, namespace import, noNamespaceImport, wildcard, import-x, resolver, scanner, project rules, type-aware. Bodies and comments of #139, #233, #343, #367, #445, #457, #603, #604, #606, #730, #742, #782, #843 and PRs #140, #162, #322, #324, #819 were read. Current presets were read from packages/cli/config, and the effective ESLint state was computed read-only with ESLint 10.12.0 calculateConfigForFile against core, core+react and core+type-aware for .ts/.js/.tsx files. Option defaults were read from the installed schemas/sources: oxlint 1.86.0 configuration_schema.json, @biomejs/biome 2.5.15 configuration_schema.json, eslint-plugin-import-x 4.17.1 lib/rules/*.js, eslint-plugin-unicorn 77.0.0 rules/*.js, eslint-plugin-sonarjs 4.2.2 cjs/S2208, oxlint-plugin-react-doctor 0.9.16 dist. The unicorn release that added no-barrel-files / no-useless-re-export was read from the plugin's GitHub releases (public API). Pickaxe hits that are only file moves (762ef70c, 86ee61e3, c4a205f8 for Biome, 2df05bc8, c1b7f6d2) or research-post/data commits (8d62c6a0, 99358e3a, 3cb763d5, 2752cddb) or the website inspector (0415979b, 1c864ded) are not decisions.",
+  "method": "git log -S '<rule>' (and -G for severity flips, e.g. noBarrelFile off -> error) over every path the published configs have lived at (src/eslint.js 2022, eslint.js / eslint.config.mjs / rules/*.mjs 2022-2024, biome.json 2024-2025, biome.jsonc 2025, packages/cli/biome.jsonc and packages/cli/config/** from 2025-10), git show of each hit, packages/cli/CHANGELOG.md (including the pre-7748b21d text, since that 2026-04-23 commit rewrote older entries), .changeset/, and gh issue/pr list --search on haydenbleasel/ultracite for: cycle, circular, no-cycle, noImportCycles, barrel, noBarrelFile, re-export, reexport, export *, namespace import, noNamespaceImport, wildcard, import-x, resolver, scanner, project rules, type-aware. Bodies and comments of #139, #233, #343, #367, #445, #457, #603, #604, #606, #730, #742, #782, #843 and PRs #140, #162, #322, #324, #819 were read. Current presets were read from packages/cli/config, and the effective ESLint state was computed read-only with ESLint 10.12.0 calculateConfigForFile against core, core+react and core+type-aware for .ts/.js/.tsx files. Option defaults were read from the installed schemas/sources: oxlint 1.86.0 configuration_schema.json, @biomejs/biome 2.5.15 configuration_schema.json, eslint-plugin-import-x 4.17.1 lib/rules/*.js, eslint-plugin-unicorn 77.0.0 rules/*.js, oxlint-plugin-react-doctor 0.9.16 dist. The unicorn release that added no-barrel-files / no-useless-re-export was read from the plugin's GitHub releases (public API). Pickaxe hits that are only file moves (762ef70c, 86ee61e3, c4a205f8 for Biome, 2df05bc8, c1b7f6d2) or research-post/data commits (8d62c6a0, 99358e3a, 3cb763d5, 2752cddb) or the website inspector (0415979b, 1c864ded) are not decisions.",
   "eras": [
     { "from": "2022-03-18", "sha": "e403fb15", "what": "eslint-config-harmony: hand-written ESLint config (src/eslint.js) with eslint-plugin-import rules listed one by one, extending plugin:import/typescript" },
     { "from": "2023-01-14", "sha": "5b7d6da3", "what": "Harmony V2 (#83): flat config, rules split into rules/*.mjs. Same day f89fb4de added import/resolver {typescript, node}; babdaa38 then commented out eslint-plugin-import entirely ('temporarily disabled until this issue is resolved: https://github.com/import-js/eslint-plugin-import/issues/2556', upstream title '[Feature Request] Support new ESLint flat config'). Re-enabled 2023-04-15 (9a802d59). So no import rule, including import/no-cycle, ran from 2023-01-14 to 2023-04-15." },
@@ -173,23 +173,6 @@
       "rationaleSource": null,
       "issues": [],
       "note": "581ea40a / 984d9541 (2026-03-28 / 2026-04-11) hits are a typed-exports file added and removed, not decisions."
-    },
-    {
-      "rule": "sonarjs/no-wildcard-import",
-      "linter": "ESLint (core) / Oxlint (js-plugins, opt-in)",
-      "firstSeen": { "sha": "d2e2497c", "date": "2024-05-27", "subject": "Add SonarJS plugin (#132)", "path": "rules/sonarjs.mjs" },
-      "changes": [
-        { "sha": "d2e2497c", "date": "2024-05-27", "subject": "Add SonarJS plugin (#132)", "what": "ESLint: every non-deprecated rule of eslint-plugin-sonarjs ^1.0.3 (whether 1.0.3 contained no-wildcard-import was not checked); deleted 2024-07-18" },
-        { "sha": "c4a205f8", "date": "2025-12-28", "subject": "V7 (#466)", "what": "ESLint: every non-deprecated sonarjs rule (^3.0.5; presence of this rule in 3.0.5 not checked); present and on in 4.2.2 today" },
-        { "sha": "44403937", "date": "2026-07-04", "subject": "Run eslint-plugin-github and eslint-plugin-sonarjs via oxlint JS plugins", "what": "Oxlint: \"sonarjs/no-wildcard-import\": \"error\" in the new ultracite/oxlint/sonarjs preset, which init added by default" },
-        { "sha": "29e30ce9", "date": "2026-07-05", "subject": "Fold github and sonarjs rules into oxlint core", "what": "Oxlint: moved into core" },
-        { "sha": "d186c53c", "date": "2026-07-07", "subject": "Resolves #742", "what": "Oxlint: moved to the opt-in ultracite/oxlint/js-plugins preset (L426)" }
-      ],
-      "optionsUnderUltracite": "None (rule has no options). sonarjs 4.2.2 source (S2208): reports every ImportNamespaceSpecifier ('Explicitly import the specific member needed.') and every ExportAllDeclaration ('Explicitly export ...'), i.e. both `import * as ns` and `export * from`. requiresTypeChecking false, so it is in ESLint core's syntacticRules.",
-      "rationale": "For the Oxlint move to opt-in only (performance and dependencies, not this rule): changeset 'The core preset now runs entirely on Oxlint's native Rust rules, so new Oxlint setups no longer install those two dependencies and no longer pay the slower JS-plugin lint pass.' No rule-specific rationale.",
-      "rationaleSource": "d186c53c, .changeset/oxlint-js-plugins-preset.md",
-      "issues": [{ "url": "https://github.com/haydenbleasel/ultracite/issues/742", "title": "Plugins should be opt-in", "note": "why sonarjs rules left Oxlint core" }],
-      "note": "Ultracite's own ESLint presets import @typescript-eslint/parser with `import * as` and carry '// oxlint-disable-line sonarjs/no-wildcard-import -- required for ESLint parser compatibility' plus '// biome-ignore lint/performance/noNamespaceImport: Required for ESLint parser compatibility' (eslint/core, astro, svelte, vue)."
     },
     {
       "rule": "unicorn/no-barrel-files",
@@ -376,7 +359,7 @@
   "parityScript": {
     "file": "packages/cli/scripts/compare-rule-parity.ts",
     "allowlist": "Empty (`const allowlist = new Map<string, string>();`, L27). git log -S finds no allowlist entry for any rule in this file ever (no-cycle, self-import, barrel, no-namespace, restricted, prefer-export-from, wildcard, max-dependencies, relative-parent, internal-modules, useless-path, relative-packages, unused-modules, useless-re-export). The 2026-07-04 allowlist had two unrelated entries (sonarjs/no-reference-error, unicorn/number-literal-case).",
-    "coverage": "Compares Oxlint core+js-plugins (+framework) with ESLint core+type-aware (+framework) only. Biome is 'aligned manually — it is not covered here' (header). oxc/* and react-doctor/* are skipped in the Oxlint->ESLint direction. ESLint-enabled rules Oxlint can't run are only counted as informational 'gaps': here import-x/no-relative-packages, import-x/no-useless-path-segments, import-x/no-restricted-paths, unicorn/no-barrel-files, unicorn/no-useless-re-export. Options are compared only when the Oxlint preset spells some out; none of these Oxlint rules do. Because js-plugins is always included, the core-only Oxlint gap on sonarjs/no-wildcard-import is never flagged."
+    "coverage": "Compares Oxlint core+js-plugins (+framework) with ESLint core+type-aware (+framework) only. Biome is 'aligned manually — it is not covered here' (header). oxc/* and react-doctor/* are skipped in the Oxlint->ESLint direction. ESLint-enabled rules Oxlint can't run are only counted as informational 'gaps': here import-x/no-relative-packages, import-x/no-useless-path-segments, import-x/no-restricted-paths, unicorn/no-barrel-files, unicorn/no-useless-re-export. Options are compared only when the Oxlint preset spells some out; none of these Oxlint rules do."
   },
   "docsMentions": [
     { "file": "apps/docs/docs/(get-started)/configuration.mdx", "line": 41, "text": "'Rules that read type information, or scan the whole project, are slower than the rest and need more setup, so every linter keeps them out of `core`.'" },
@@ -386,7 +369,7 @@
     { "file": "apps/docs/components/providers/biome/coverage.astro", "line": 95, "text": "'The `type-aware` preset adds rules like `noImportCycles`, `noUnresolvedImports` and `noDeprecatedImports`. They need Biome to scan your whole project first, so they’re opt-in: `init --type-aware` adds the preset.' L117: rules 'catch what agents get wrong: barrel files, nested ternaries, awaits inside loops and forEach where for…of would do.'" },
     { "file": "apps/docs/docs/(get-started)/configuration.mdx", "line": 152, "text": "'Enforcing Path Aliases' recipe: '`import/no-relative-parent-imports` is a native Oxlint rule: it flags `../` in imports, type imports, and re-exports at any depth, while still allowing `./sibling` imports within a directory.' plus a no-restricted-imports pattern variant (L154-170)." },
     { "file": "apps/docs/docs/(guides)/migrate.mdx", "line": 43, "text": "project-specific rules 'such as `no-restricted-imports` paths' are not carried over" },
-    { "file": "apps/docs/docs/**", "line": null, "text": "No page explains import/no-cycle, import-x/no-cycle, oxc/no-barrel-file, sonarjs/no-wildcard-import or unicorn/no-barrel-files." }
+    { "file": "apps/docs/docs/**", "line": null, "text": "No page explains import/no-cycle, import-x/no-cycle, oxc/no-barrel-file or unicorn/no-barrel-files." }
   ],
   "inconsistencies": [
     {
@@ -408,12 +391,12 @@
     },
     {
       "topic": "Namespace imports (`import * as ns`)",
-      "detail": "Oxlint core: import/no-namespace off, and nothing else in core reports it. ESLint core: import-x/no-namespace off, but sonarjs/no-wildcard-import is on (effective [2]) and reports every ImportNamespaceSpecifier. Biome core: noNamespaceImport error (plus noDynamicNamespaceImportAccess). Oxlint reports it only with the opt-in js-plugins preset (sonarjs/no-wildcard-import, L426). The agent rules tell every user 'Prefer specific imports over namespace imports'.",
-      "verifiedIn": ["packages/cli/config/oxlint/core/index.mjs L273", "packages/cli/config/eslint/core/rules/import.mjs L25", "packages/cli/config/eslint/core/rules/sonarjs.mjs (all non-deprecated, no override)", "packages/cli/config/biome/core/biome.jsonc L313-315", "packages/cli/config/oxlint/js-plugins/index.mjs L426"]
+      "detail": "Oxlint core: import/no-namespace off, and nothing else in core reports it. ESLint core: import-x/no-namespace off, and nothing else in core reports it. Biome core: noNamespaceImport error (plus noDynamicNamespaceImportAccess). The agent rules tell every user 'Prefer specific imports over namespace imports'.",
+      "verifiedIn": ["packages/cli/config/oxlint/core/index.mjs L273", "packages/cli/config/eslint/core/rules/import.mjs L25", "packages/cli/config/biome/core/biome.jsonc L313-315"]
     },
     {
       "topic": "`export *` (re-export all)",
-      "detail": "Biome core: noReExportAll off. ESLint core: every `export * from` is reported by sonarjs/no-wildcard-import (ExportAllDeclaration), and unicorn/no-barrel-files reports files that are only re-exports. Oxlint core: allowed unless one file re-exports more than 100 modules through `export *` (oxc/no-barrel-file default threshold); Oxlint js-plugins reports it via sonarjs. So the same `export * from './x'` fails ESLint core, passes Oxlint core, and passes Biome core unless noBarrelFile flags the file (Biome's noBarrelFile semantics not checked here)."
+      "detail": "Biome core: noReExportAll off. ESLint core: no rule against `export *` itself; unicorn/no-barrel-files reports files that are only re-exports. Oxlint core: allowed unless one file re-exports more than 100 modules through `export *` (oxc/no-barrel-file default threshold). So the same `export * from './x'` passes Oxlint core, passes ESLint core unless the file is only re-exports, and passes Biome core unless noBarrelFile flags the file (Biome's noBarrelFile semantics not checked here)."
     },
     {
       "topic": "Barrel files",
@@ -425,7 +408,7 @@
     },
     {
       "topic": "noReExportAll off, noBarrelFile on (Biome)",
-      "detail": "Both were turned off together on 2024-12-10 (7616c187, next-forge alignment); #233 (2025-08-16) turned only noBarrelFile back on. No recorded reason keeps noReExportAll off, while ESLint core effectively bans `export *` via sonarjs/no-wildcard-import."
+      "detail": "Both were turned off together on 2024-12-10 (7616c187, next-forge alignment); #233 (2025-08-16) turned only noBarrelFile back on. No recorded reason keeps noReExportAll off."
     },
     {
       "topic": "Rules on in ESLint only",

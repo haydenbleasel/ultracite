@@ -28,7 +28,7 @@ node("todo-census.cjs");
 if (!skip("census")) {
   node("todo-rule-census.cjs");
 }
-node("todo-linters.cjs", "--calibration", "--autofix", "--corpus");
+node("todo-linters.cjs", "--calibration", "--autofix", "--corpus", "--options");
 node("todo-markers.cjs");
 node("todo-issues.cjs", ...(skip("gh") ? [] : ["--fetch"]));
 if (!skip("history")) {

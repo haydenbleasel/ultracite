@@ -7,9 +7,6 @@
         "oxlint": [
           "no-inline-comments"
         ],
-        "oxlint +js-plugins": [
-          "no-inline-comments"
-        ],
         "eslint": [
           "no-inline-comments",
           "no-useless-assignment",
@@ -20,11 +17,6 @@
       },
       "clone": null,
       "expectedRules": [
-        {
-          "rule": "sonarjs/no-dead-store",
-          "verdict": "likely",
-          "reason": "the initializer `= definition.launch` on L364 is overwritten on every path before it is read (L366 or L373); this flags the initializer, not the real bug"
-        },
         {
           "rule": "no-useless-assignment (ESLint core)",
           "verdict": "likely",
@@ -50,7 +42,6 @@
       "fixUrl": "https://github.com/microsoft/vscode/pull/247184",
       "flaggedBy": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
         "eslint": [
           "no-useless-assignment"
         ],
@@ -59,7 +50,6 @@
       },
       "hits": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
         "eslint": [
           {
             "file": "src/vs/workbench/contrib/mcp/common/mcpRegistry.ts",
@@ -85,18 +75,9 @@
           "unicorn/no-useless-spread",
           "unicorn/switch-case-braces"
         ],
-        "oxlint +js-plugins": [
-          "default-case",
-          "func-style",
-          "sonarjs/no-empty-collection",
-          "sort-keys",
-          "unicorn/no-useless-spread",
-          "unicorn/switch-case-braces"
-        ],
         "eslint": [
           "default-case",
           "func-style",
-          "sonarjs/no-empty-collection",
           "sort-keys",
           "unicorn/name-replacements",
           "unicorn/no-useless-spread",
@@ -111,11 +92,6 @@
       },
       "clone": null,
       "expectedRules": [
-        {
-          "rule": "sonarjs/no-empty-collection",
-          "verdict": "likely",
-          "reason": "the WeakMap declared at L114 is never written, and is read at L245"
-        },
         {
           "rule": "no-unused-vars / noUnusedLocals",
           "verdict": "no",
@@ -138,12 +114,7 @@
         "oxlint": [
           "unicorn/no-useless-spread"
         ],
-        "oxlint +js-plugins": [
-          "sonarjs/no-empty-collection",
-          "unicorn/no-useless-spread"
-        ],
         "eslint": [
-          "sonarjs/no-empty-collection",
           "unicorn/no-useless-spread"
         ],
         "biome": [],
@@ -158,32 +129,12 @@
             "rule": "unicorn/no-useless-spread"
           }
         ],
-        "oxlint +js-plugins": [
-          {
-            "file": "src/renderer/renderElement.ts",
-            "line": 228,
-            "message": "Using a spread operator here creates a new array unnecessarily.",
-            "rule": "unicorn/no-useless-spread"
-          },
-          {
-            "file": "src/renderer/renderElement.ts",
-            "line": 245,
-            "message": "Review this usage of \"elementWithCanvasCache\" as it can only be empty here.",
-            "rule": "sonarjs/no-empty-collection"
-          }
-        ],
         "eslint": [
           {
             "file": "src/renderer/renderElement.ts",
             "line": 228,
             "message": "Spread an array literal in arguments is unnecessary.",
             "rule": "unicorn/no-useless-spread"
-          },
-          {
-            "file": "src/renderer/renderElement.ts",
-            "line": 245,
-            "message": "Review this usage of \"elementWithCanvasCache\" as it can only be empty here.",
-            "rule": "sonarjs/no-empty-collection"
           }
         ],
         "biome": [],
@@ -201,16 +152,9 @@
           "promise/prefer-await-to-callbacks",
           "unicorn/consistent-function-scoping"
         ],
-        "oxlint +js-plugins": [
-          "func-style",
-          "promise/prefer-await-to-callbacks",
-          "sonarjs/no-unused-function-argument",
-          "unicorn/consistent-function-scoping"
-        ],
         "eslint": [
           "func-style",
           "promise/prefer-await-to-callbacks",
-          "sonarjs/no-unused-function-argument",
           "unicorn/consistent-function-scoping"
         ],
         "biome": [
@@ -236,11 +180,6 @@
           "rule": "no-unused-vars (Oxlint/ESLint default args: after-used)",
           "verdict": "no",
           "reason": "a later parameter (`callback`) is used, so after-used skips `text`"
-        },
-        {
-          "rule": "sonarjs/no-unused-function-argument",
-          "verdict": "unverified",
-          "reason": "depends on whether it reports parameters before a used one"
         }
       ],
       "files": [
@@ -257,12 +196,7 @@
       "fixUrl": "https://github.com/microsoft/vscode/pull/282685",
       "flaggedBy": {
         "oxlint": [],
-        "oxlint +js-plugins": [
-          "sonarjs/no-unused-function-argument"
-        ],
-        "eslint": [
-          "sonarjs/no-unused-function-argument"
-        ],
+        "eslint": [],
         "biome": [
           "correctness/noUnusedFunctionParameters"
         ],
@@ -272,22 +206,7 @@
       },
       "hits": {
         "oxlint": [],
-        "oxlint +js-plugins": [
-          {
-            "file": "src/vs/editor/test/browser/viewModel/modelLineProjection.test.ts",
-            "line": 96,
-            "message": "Remove the unused function parameter \"text\" or rename it to \"_text\" to make intention explicit.",
-            "rule": "sonarjs/no-unused-function-argument"
-          }
-        ],
-        "eslint": [
-          {
-            "file": "src/vs/editor/test/browser/viewModel/modelLineProjection.test.ts",
-            "line": 96,
-            "message": "Remove the unused function parameter \"text\" or rename it to \"_text\" to make intention explicit.",
-            "rule": "sonarjs/no-unused-function-argument"
-          }
-        ],
+        "eslint": [],
         "biome": [
           {
             "file": "src/vs/editor/test/browser/viewModel/modelLineProjection.test.ts",
@@ -317,16 +236,10 @@
           "no-plusplus",
           "require-unicode-regexp"
         ],
-        "oxlint +js-plugins": [
-          "func-style",
-          "no-plusplus",
-          "require-unicode-regexp"
-        ],
         "eslint": [
           "func-style",
           "no-plusplus",
-          "require-unicode-regexp",
-          "sonarjs/concise-regex"
+          "require-unicode-regexp"
         ],
         "biome": [
           "performance/useTopLevelRegex",
@@ -356,14 +269,12 @@
       "fixUrl": "https://github.com/microsoft/vscode/pull/324523",
       "flaggedBy": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
         "eslint": [],
         "biome": [],
         "tsc": []
       },
       "hits": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
         "eslint": [],
         "biome": [],
         "tsc": []
@@ -376,12 +287,6 @@
     {
       "allRulesOnLines": {
         "oxlint": [
-          "class-methods-use-this",
-          "jsdoc/require-param-description",
-          "require-await",
-          "sort-keys"
-        ],
-        "oxlint +js-plugins": [
           "class-methods-use-this",
           "jsdoc/require-param-description",
           "require-await",
@@ -428,7 +333,6 @@
       "fixUrl": "https://github.com/withastro/astro/pull/17703",
       "flaggedBy": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
         "eslint": [
           "unicorn/no-useless-else"
         ],
@@ -439,7 +343,6 @@
       },
       "hits": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
         "eslint": [
           {
             "file": "packages/astro/src/container/index.ts",
@@ -466,9 +369,6 @@
     {
       "allRulesOnLines": {
         "oxlint": [
-          "sort-keys"
-        ],
-        "oxlint +js-plugins": [
           "sort-keys"
         ],
         "eslint": [
@@ -501,14 +401,12 @@
       "fixUrl": "https://github.com/microsoft/vscode/pull/330859",
       "flaggedBy": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
         "eslint": [],
         "biome": [],
         "tsc": []
       },
       "hits": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
         "eslint": [],
         "biome": [],
         "tsc": []
@@ -523,11 +421,7 @@
         "oxlint": [
           "sort-keys"
         ],
-        "oxlint +js-plugins": [
-          "sort-keys"
-        ],
         "eslint": [
-          "sonarjs/prefer-immediate-return",
           "sort-keys"
         ],
         "biome": [],
@@ -538,7 +432,7 @@
         {
           "rule": "none",
           "verdict": "no",
-          "reason": "an awaited call used as a statement; no-unused-expressions allows calls and awaits, and sonarjs/no-ignored-return (type-aware, ESLint only) only knows side-effect-free built-ins"
+          "reason": "an awaited call used as a statement; no-unused-expressions allows calls and awaits, and unicorn/no-unused-builtin-method-return (ESLint only) only covers built-in methods"
         }
       ],
       "files": [
@@ -556,24 +450,13 @@
       "fixUrl": "https://github.com/withastro/astro/pull/12763",
       "flaggedBy": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
-        "eslint": [
-          "sonarjs/prefer-immediate-return"
-        ],
+        "eslint": [],
         "biome": [],
         "tsc": []
       },
       "hits": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
-        "eslint": [
-          {
-            "file": "packages/astro/src/core/build/static-build.ts",
-            "line": 294,
-            "message": "Immediately return this expression instead of assigning it to the temporary variable \"buildResult\".",
-            "rule": "sonarjs/prefer-immediate-return"
-          }
-        ],
+        "eslint": [],
         "biome": [],
         "tsc": []
       },
@@ -585,7 +468,6 @@
     {
       "allRulesOnLines": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
         "eslint": [],
         "biome": [],
         "tsc": []
@@ -612,14 +494,12 @@
       "fixUrl": "https://github.com/vitejs/vite/pull/5470",
       "flaggedBy": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
         "eslint": [],
         "biome": [],
         "tsc": []
       },
       "hits": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
         "eslint": [],
         "biome": [],
         "tsc": []
@@ -632,10 +512,6 @@
     {
       "allRulesOnLines": {
         "oxlint": [
-          "unicorn/no-useless-switch-case",
-          "unicorn/switch-case-braces"
-        ],
-        "oxlint +js-plugins": [
           "unicorn/no-useless-switch-case",
           "unicorn/switch-case-braces"
         ],
@@ -653,7 +529,7 @@
         {
           "rule": "none",
           "verdict": "no",
-          "reason": "call-expression statements are allowed by no-unused-expressions (all linters); sonarjs/no-ignored-return only covers known built-in methods"
+          "reason": "call-expression statements are allowed by no-unused-expressions (all linters); unicorn/no-unused-builtin-method-return (ESLint only) only covers built-in methods"
         }
       ],
       "files": [
@@ -672,9 +548,6 @@
         "oxlint": [
           "unicorn/no-useless-switch-case"
         ],
-        "oxlint +js-plugins": [
-          "unicorn/no-useless-switch-case"
-        ],
         "eslint": [
           "unicorn/no-useless-switch-case"
         ],
@@ -685,26 +558,6 @@
       },
       "hits": {
         "oxlint": [
-          {
-            "file": "src/vs/base/browser/ui/dialog/dialog.ts",
-            "line": 188,
-            "message": "Useless case in switch statement.",
-            "rule": "unicorn/no-useless-switch-case"
-          },
-          {
-            "file": "src/vs/base/browser/ui/dialog/dialog.ts",
-            "line": 187,
-            "message": "Useless case in switch statement.",
-            "rule": "unicorn/no-useless-switch-case"
-          },
-          {
-            "file": "src/vs/base/browser/ui/dialog/dialog.ts",
-            "line": 186,
-            "message": "Useless case in switch statement.",
-            "rule": "unicorn/no-useless-switch-case"
-          }
-        ],
-        "oxlint +js-plugins": [
           {
             "file": "src/vs/base/browser/ui/dialog/dialog.ts",
             "line": 188,
@@ -777,10 +630,6 @@
           "no-negated-condition",
           "unicorn/no-negated-condition"
         ],
-        "oxlint +js-plugins": [
-          "no-negated-condition",
-          "unicorn/no-negated-condition"
-        ],
         "eslint": [
           "no-negated-condition",
           "unicorn/no-negated-condition"
@@ -812,14 +661,12 @@
       "fixUrl": "https://github.com/microsoft/vscode/pull/194278",
       "flaggedBy": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
         "eslint": [],
         "biome": [],
         "tsc": []
       },
       "hits": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
         "eslint": [],
         "biome": [],
         "tsc": []
@@ -832,7 +679,6 @@
     {
       "allRulesOnLines": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
         "eslint": [],
         "biome": [],
         "tsc": []
@@ -859,14 +705,12 @@
       "fixUrl": "https://github.com/microsoft/vscode/pull/156422",
       "flaggedBy": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
         "eslint": [],
         "biome": [],
         "tsc": []
       },
       "hits": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
         "eslint": [],
         "biome": [],
         "tsc": []
@@ -879,12 +723,6 @@
     {
       "allRulesOnLines": {
         "oxlint": [
-          "no-await-in-loop",
-          "no-negated-condition",
-          "typescript/no-non-null-assertion",
-          "unicorn/no-negated-condition"
-        ],
-        "oxlint +js-plugins": [
           "no-await-in-loop",
           "no-negated-condition",
           "typescript/no-non-null-assertion",
@@ -925,14 +763,12 @@
       "fixUrl": "https://github.com/microsoft/vscode/pull/136085",
       "flaggedBy": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
         "eslint": [],
         "biome": [],
         "tsc": []
       },
       "hits": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
         "eslint": [],
         "biome": [],
         "tsc": []
@@ -945,7 +781,6 @@
     {
       "allRulesOnLines": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
         "eslint": [],
         "biome": [],
         "tsc": []
@@ -953,7 +788,6 @@
       "clone": {
         "rulesAnywhereInFiles": {
           "oxlint": [],
-          "oxlint +js-plugins": [],
           "eslint": [],
           "biome": [],
           "tsc": []
@@ -963,7 +797,7 @@
         {
           "rule": "none",
           "verdict": "no",
-          "reason": "one-line arrow properties in an object map; sonarjs/no-identical-functions needs identical bodies of 3+ statements, and the copies differ"
+          "reason": "one-line arrow properties in an object map, and the copies differ, so a rule that looks for identical code has nothing to pair"
         }
       ],
       "files": [
@@ -980,14 +814,12 @@
       "fixUrl": "https://github.com/trpc/trpc/pull/2943",
       "flaggedBy": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
         "eslint": [],
         "biome": [],
         "tsc": []
       },
       "hits": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
         "eslint": [],
         "biome": [],
         "tsc": []
@@ -1002,9 +834,6 @@
         "oxlint": [
           "sort-keys"
         ],
-        "oxlint +js-plugins": [
-          "sort-keys"
-        ],
         "eslint": [
           "sort-keys",
           "unicorn/no-top-level-side-effects"
@@ -1017,7 +846,6 @@
       "clone": {
         "rulesAnywhereInFiles": {
           "oxlint": [],
-          "oxlint +js-plugins": [],
           "eslint": [],
           "biome": [],
           "tsc": []
@@ -1045,14 +873,12 @@
       "fixUrl": "https://github.com/microsoft/vscode/pull/273452",
       "flaggedBy": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
         "eslint": [],
         "biome": [],
         "tsc": []
       },
       "hits": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
         "eslint": [],
         "biome": [],
         "tsc": []
@@ -1065,7 +891,6 @@
     {
       "allRulesOnLines": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
         "eslint": [],
         "biome": [],
         "tsc": []
@@ -1073,7 +898,6 @@
       "clone": {
         "rulesAnywhereInFiles": {
           "oxlint": [],
-          "oxlint +js-plugins": [],
           "eslint": [],
           "biome": [],
           "tsc": []
@@ -1101,14 +925,12 @@
       "fixUrl": "https://github.com/vitejs/vite/pull/22306",
       "flaggedBy": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
         "eslint": [],
         "biome": [],
         "tsc": []
       },
       "hits": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
         "eslint": [],
         "biome": [],
         "tsc": []
@@ -1123,9 +945,6 @@
         "oxlint": [
           "unicorn/prefer-single-call"
         ],
-        "oxlint +js-plugins": [
-          "unicorn/prefer-single-call"
-        ],
         "eslint": [
           "unicorn/prefer-single-call"
         ],
@@ -1135,7 +954,6 @@
       "clone": {
         "rulesAnywhereInFiles": {
           "oxlint": [],
-          "oxlint +js-plugins": [],
           "eslint": [],
           "biome": [],
           "tsc": []
@@ -1143,9 +961,9 @@
       },
       "expectedRules": [
         {
-          "rule": "sonarjs/no-identical-expressions",
-          "verdict": "unverified, probably no",
-          "reason": "the rule skips `+` (and `*`), where identical operands can be intentional"
+          "rule": "none",
+          "verdict": "no",
+          "reason": "the repeated operand sits on both sides of a +; no-self-compare only looks at comparisons and unicorn/no-duplicate-logical-operands (ESLint) only at logical operators"
         }
       ],
       "files": [
@@ -1162,14 +980,12 @@
       "fixUrl": "https://github.com/microsoft/vscode/pull/304452",
       "flaggedBy": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
         "eslint": [],
         "biome": [],
         "tsc": []
       },
       "hits": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
         "eslint": [],
         "biome": [],
         "tsc": []
@@ -1184,14 +1000,9 @@
         "oxlint": [
           "typescript/no-empty-object-type"
         ],
-        "oxlint +js-plugins": [
-          "sonarjs/use-type-alias",
-          "typescript/no-empty-object-type"
-        ],
         "eslint": [
           "@typescript-eslint/no-empty-object-type",
-          "@typescript-eslint/no-explicit-any",
-          "sonarjs/use-type-alias"
+          "@typescript-eslint/no-explicit-any"
         ],
         "biome": [
           "complexity/noBannedTypes",
@@ -1202,7 +1013,6 @@
       "clone": {
         "rulesAnywhereInFiles": {
           "oxlint": [],
-          "oxlint +js-plugins": [],
           "eslint": [],
           "biome": [],
           "tsc": []
@@ -1229,14 +1039,12 @@
       "fixUrl": "https://github.com/honojs/hono/pull/1721",
       "flaggedBy": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
         "eslint": [],
         "biome": [],
         "tsc": []
       },
       "hits": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
         "eslint": [],
         "biome": [],
         "tsc": []
@@ -1249,12 +1057,6 @@
     {
       "allRulesOnLines": {
         "oxlint": [
-          "no-plusplus",
-          "no-shadow",
-          "prefer-const",
-          "sort-keys"
-        ],
-        "oxlint +js-plugins": [
           "no-plusplus",
           "no-shadow",
           "prefer-const",
@@ -1285,11 +1087,6 @@
           "rule": "no-unreachable / noUnreachable / no-constant-condition",
           "verdict": "no",
           "reason": "the condition is a variable, so the block is not syntactically unreachable"
-        },
-        {
-          "rule": "sonarjs/no-gratuitous-expressions",
-          "verdict": "unverified",
-          "reason": "the condition is always false after `= null`; unclear whether the rule tracks literal assignments"
         }
       ],
       "files": [
@@ -1306,14 +1103,12 @@
       "fixUrl": "https://github.com/microsoft/vscode/pull/120054",
       "flaggedBy": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
         "eslint": [],
         "biome": [],
         "tsc": []
       },
       "hits": {
         "oxlint": [],
-        "oxlint +js-plugins": [],
         "eslint": [],
         "biome": [],
         "tsc": []
@@ -1332,8 +1127,6 @@
     "@eslint/js": "10.0.1",
     "@typescript-eslint/eslint-plugin": "8.71.0",
     "@typescript-eslint/typescript-estree": "8.71.0",
-    "eslint-plugin-sonarjs (ESLint)": "4.2.2",
-    "eslint-plugin-sonarjs (Oxlint JS plugin)": "4.2.2",
     "eslint-plugin-unicorn": "77.0.0",
     "eslint-plugin-unused-imports": "4.4.1",
     "eslint-plugin-import-x": "4.17.1",

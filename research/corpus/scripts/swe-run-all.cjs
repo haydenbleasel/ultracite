@@ -4,8 +4,6 @@
 // and isn't run here; with AIDEV_OUT set to its output directory, swe-aidev.cjs rewrites the
 // aggregates from it.
 //
-// No script here loads eslint-plugin-sonarjs: swe-lib.cjs throws if anything tries to.
-//
 // Usage: SWE_TMP=<scratch> [AIDEV_OUT=<pull dir>] node research/corpus/scripts/swe-run-all.cjs
 //          [--skip-history] [--skip-census] [--skip-fixes]
 // About eight minutes: the fixes take four and the history scan just over one.

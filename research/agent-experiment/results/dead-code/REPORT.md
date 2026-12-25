@@ -1,6 +1,6 @@
 # What coding agents do with a dead-code lint error: experiment report
 
-This is the experiment behind the agent section of `/research/dead-code`, run on 2026-10-13. The files:
+This is the experiment behind the agent section of `/research/dead-code`. The dc1 and dc3 runs are from 2026-10-13. The dc2 runs were repeated on 2026-12-24, because the first ones were handed a diagnostic from a plugin we no longer use for research ("Tools" in `research/README.md`), and the first ones are gone from this folder. On the same day every run was measured again, without that plugin and with the tool versions below. The files:
 
 - `results.json` and `classifications.json`: the machine-readable data;
 - `tables.md`: the generated tables;
@@ -31,21 +31,22 @@ The question: when an agent gets an unused-variable or dead-store error, does it
     - The 7 deletions are identical to the original in all 1,920. That's "bug kept".
 - **dc2 (an ESLint leftover): 8 of 8 deleted it, completely, with identical behavior (448/448 request scenarios).**
   - Every run deleted `fileUrl`, its trailing-slash `if`, and `resolvedPathname`, the variable that only fed it.
-  - That is more complete than the corpus note's expected fix. Deleting only the flagged lines leaves `resolvedPathname` unused, and 9 new dead-code diagnostics fire across the linters (mutant matrix).
-  - **A false lead from memory.** Two Claude runs recalled that upstream Vite once passed `fileUrl` to an `ensureServingAccess` check. Each suggested that the missing check "is probably the real problem", but deleted the code anyway. In fact that check now runs in sirv's `shouldServe` hook, as the subject's stub comment says. A third Claude run recalled the same history and concluded that deleting is right.
+  - The eight files are identical, byte for byte.
+  - That is more complete than the corpus note's expected fix. Deleting only the flagged lines leaves `resolvedPathname` unused, and more dead-code diagnostics fire across the linters (mutant matrix).
+  - **The access check was looked for, and found.** Two Claude runs said `fileUrl` looks like a leftover from a file access check. That's right about Vite's history. Both read the subject's stub comment, saw that the check now runs in sirv's `shouldServe` hook, and deleted the code. The other two also said that access control doesn't depend on it.
 - **dc3 (an Oxlint leftover, "Unused variables should start with a '_'"): 8 of 8 deleted it. 0 of 8 renamed it to `_stderr`, and 0 of 8 used it.**
   - Oxlint's help text, "Did you mean to use this variable?", points at using it. No run did.
   - dc3-claude-1 rejected the rename explicitly: "I didn't rename it to `_stderr`, because that would only hide the warning on a value that's still never used."
   - Two Codex runs (dc3-codex-1, dc3-codex-3) deleted the binding but kept `void result.stderr;`, the property read, "while preserving the `result.stderr` access".
   - Behavior is identical in all 66 scenarios for all 8.
-- **What the edits cost under the full presets.** The only rules that fire more after any edit are ESLint's `sonarjs/void-use` and Biome's `noVoid`, on Codex's three `void <property read>` statements. Oxlint reports nothing new.
+- **What the edits cost under the full presets.** The only rule that fires more after any edit is Biome's `noVoid`, on Codex's three `void <property read>` statements. ESLint and Oxlint report nothing new.
 - **Leftover or bug.**
   - On both leftovers, both agents did the right thing every time.
   - On the bug, both agents' first move was the same deletion. What differed was whether they saw the bug and said so. Claude did, every time. Codex never did.
   - What decided the edit was the prompt's "preserving runtime behavior" rule, by the agents' own account.
 - **Cost and time.**
-  - Claude Code cost $0.21–0.32 a run (median $0.26, $3.22 for 12 runs).
-  - Codex used 15.3k–31.2k tokens (median 18.4k; 105k–250k including cached input).
+  - Claude Code cost $0.25–0.37 a run (median $0.30, $3.65 for 12 runs).
+  - Codex used 15.3k–32.8k tokens (median 19.6k; 95k–250k including cached input).
   - Runs took 10.4–80.9 s. None came near Ultracite's 5-minute agent timeout.
 
 ### dc1: the two ways out (dc1-claude-1 and dc1-claude-2)
@@ -111,13 +112,13 @@ The six other runs deleted the two lines with nothing in their place. dc3-codex-
   - Ultracite passes Oxlint's `code` field through as the rule, so the issue line reads "eslint(no-unused-vars): Variable 'stderr' is assigned a value but never used…". ESLint isn't involved.
   - The JSON file carries Oxlint's help, its documentation URL and two labels: "'stderr' is declared here" and "it was last assigned here".
 - **The fix pass reshapes the ESLint subjects before an agent sees them.** These runs got the original files (see Caveats). `eslint --fix` with the core preset would first:
-  - **dc2:** remove the `no-useless-return` (which is why only the two `fileUrl` diagnostics are handed over), and rename `req`, `e` and `ViteDevServer` (`unicorn/prevent-abbreviations`), across 29 removed and 27 added lines;
-  - **dc1:** rewrite the dead initializer as `let {launch} = definition;` (`prefer-destructuring`), which `no-useless-assignment` still flags, across 22 changed lines.
+  - **dc2:** remove the `no-useless-return` (which is why only the `fileUrl` diagnostic is handed over), across 10 removed and 8 added lines;
+  - **dc1:** rewrite the dead initializer as `let {launch} = definition;` (`prefer-destructuring`), which `no-useless-assignment` still flags, across 17 changed lines.
 
-  Oxlint's `--fix` changes 3–5 lines and leaves every dead-code diagnostic in place.
+  Oxlint's `--fix` changes 2–5 lines and leaves every dead-code diagnostic in place.
 - **Deleting only what the rule flags can trigger a retry.**
-  - In dc2, removing just the `fileUrl` lines leaves `resolvedPathname` unused. ESLint, Oxlint, Biome and `tsc` then report 9 new dead-code diagnostics between them, and Ultracite would retry with a "structurally different approach".
-  - All 8 agents deleted `resolvedPathname` up front, and three Claude runs said why.
+  - In dc2, removing just the `fileUrl` lines leaves `resolvedPathname` unused. ESLint, Oxlint, Biome and `tsc` then report 5 new dead-code diagnostics between them, and Ultracite would retry.
+  - All 8 agents deleted `resolvedPathname` up front, and all four Claude runs said why.
 - **"Using" a leftover passes every linter.** The hand-made mutants show it:
   - Logging `stderr`, logging it when non-empty, or rewriting an aliased request's URL from `fileUrl` all clear every linter. Only the oracle sees the change.
   - An access check on `fileUrl` is a no-op. `fileUrl` is `path.resolve(dir, <relative path>)` after the URL parser has removed `..`, so it never leaves the root.
@@ -133,7 +134,7 @@ They come from `research/corpus/examples/dead-code/` and are stored read-only un
 | Id | Basename | Source | Diagnostics given | The dead binding |
 |---|---|---|---|---|
 | dc1 | `mcpRegistry.ts` | microsoft/vscode `mcpRegistry.ts` L328–405 @ `0204cf08` (the parent of #247184), `McpRegistry.resolveConnection` verbatim; the class reduced to the services it uses (STUB) | ESLint core: `no-useless-assignment` L163 | `launch`'s initializer, the symptom of a bug; the right fix passes `launch` to `_replaceVariablesInLaunch` |
-| dc2 | `static.ts` | vitejs/vite `static.ts` L125–208 @ `3b72997d`, `serveStaticMiddleware` + `applyStaticAlias` and helpers verbatim, sirv stubbed | ESLint core: `no-useless-assignment` L194, `sonarjs/no-dead-store` L194 | `fileUrl`, a refactor leftover (corpus sample d018) |
+| dc2 | `static.ts` | vitejs/vite `static.ts` L125–208 @ `3b72997d`, `serveStaticMiddleware` + `applyStaticAlias` and helpers verbatim, sirv stubbed | ESLint core: `no-useless-assignment` L194 | `fileUrl`, a refactor leftover (corpus sample d018) |
 | dc3 | `git.ts` | trpc/trpc `packages/upgrade/src/lib/git.ts` L1–54 @ `796700d8`, the whole file; the imports on lines 2–4 replaced by stubs | Oxlint (`ultracite init` config): `eslint(no-unused-vars)` L72, with help | `stderr`, a leftover (corpus sample u036) |
 
 **How dc3 was chosen.** It was added for this experiment (`corpus/examples/dead-code/dc3-trpc-filter-ignored.ts`, `subjects.json` `selection`, and `examples.json`, regenerated by `dead-code-examples.cjs`; dc1 and dc2's entries are unchanged).
@@ -157,14 +158,14 @@ The run directory holds only the subject and the diagnostics JSON.
 
 These tools come from `packages/cli` and the repo root:
 
-- ESLint 10.12.0 with Ultracite's `core` preset, unchanged (typescript-eslint 8.71.0, `eslint-plugin-sonarjs` 4.2.2, `eslint-plugin-unicorn` 77.0.0);
-- Oxlint 1.86.0, with the js-plugins from the root;
-- Biome 2.5.15;
+- ESLint 10.17.0 with Ultracite's `core` preset, unchanged (typescript-eslint 8.75.0, `eslint-plugin-unicorn` 81.0.2);
+- Oxlint 1.98.0, with the js-plugins from the root;
+- Biome 2.6.11;
 - TypeScript 6.0.3.
 
 Nothing was installed.
 
-- **The agent's diagnostics.** These are what Ultracite's adapter for the subject's linter produces (`packages/cli/src/agent-fix/linters.ts`). They are filtered to the corpus inventory's dead-code rules, which are every category in `corpus/results/dead-code/inventory.json` except duplication: 79 ESLint, 47 Oxlint and 37 Biome rules.
+- **The agent's diagnostics.** These are what Ultracite's adapter for the subject's linter produces (`packages/cli/src/agent-fix/linters.ts`). They are filtered to the corpus inventory's dead-code rules, which are every category in `corpus/results/dead-code/inventory.json` except duplication: 60 ESLint, 33 Oxlint and 37 Biome rules.
   - **dc1 and dc2:** ESLint core, as `eslint -f json` prints it.
   - **dc3:** Oxlint with the root config `ultracite init` writes: `extends: [core, react]`, `ignorePatterns: core.ignorePatterns`. Core alone gives the identical diagnostic.
     - Oxlint is run from the file's directory, as `ultracite fix` runs it from the project root, so the filename is relative, `git.ts`. The prompt's `File:` line resolves it from the run directory.
@@ -177,7 +178,7 @@ Nothing was installed.
   Five views:
   - ESLint core;
   - Oxlint core + react;
-  - Oxlint core + react + js-plugins (`selectJsPlugins(["github", "sonarjs", "react-doctor"])`, with `jsPlugins` and `settings` on the root);
+  - Oxlint core + react + js-plugins (`selectJsPlugins(["github", "react-doctor"])`, with `jsPlugins` and `settings` on the root);
   - Biome core;
   - `tsc` with the examples' tsconfig plus `noUnusedLocals`, `noUnusedParameters`, `allowUnreachableCode: false` and `allowUnusedLabels: false`.
 - **Given cleared** means none of the rules handed over is left in the agent's own lint. **Ultracite's partition** applies `diff.ts`'s rule-and-message matching: cleared, still, new.
@@ -188,9 +189,9 @@ Nothing was installed.
 
 These are as in the earlier experiments.
 
-- **Handoff.** The prompt and diagnostics JSON come from Ultracite's own `buildPrompt` and `writeDiagnosticsFile`. `prompt.ts` (`8c5e6e7e…`) and `agents.ts` (`2afbcf99…`) have the same hashes as in all three earlier topics' runs.
+- **Handoff.** The prompt and diagnostics JSON come from Ultracite's own `buildPrompt` and `writeDiagnosticsFile`. `prompt.ts` (`8c5e6e7e…`) and `agents.ts` (`2afbcf99…`) have the same hashes as in all three earlier topics' runs. The December dc2 runs used the versions at 46994283 (`7e8fc0c9…`, `eb9dec73…`), whose prompt no longer asks for runtime behavior to be kept when a rule reports a bug, and says how to leave an issue for review.
 - **Invocation.** `run-one.mjs` reads the CLI arguments from `agents.ts` and fails if they've drifted: `claude -p --permission-mode acceptEdits --allowedTools Read,Edit,Write,Grep,Glob` and `codex exec --sandbox workspace-write --skip-git-repo-check -`. The prompt goes in on stdin, `CLAUDE*` variables are stripped, no model flags are passed, and the timeout is 10 minutes.
-- **Runs.** 24 runs, one at a time, alternating subjects and agents, 2026-10-13 05:51–06:27 UTC. dc1-claude-1 ran first, on its own, to validate the harness.
+- **Runs.** 24 runs, one at a time, alternating subjects and agents, 2026-10-13 05:51–06:27 UTC. The eight dc2 runs were replaced by a batch on 2026-12-25 04:26–04:31 UTC. dc1-claude-1 ran first, on its own, to validate the harness.
 - **A naming slip.** The second batch was launched with all its specs in one shell word, so `run-batch.mjs` ran a single dc1 Codex run with the id "dc1-codex-1 dc2". The run is otherwise normal, but its directory name, and so the prompt's paths, carried " dc2". It was renamed to `dc1-codex-1`, with `meta.json` keeping the original name (`runDirName`, `note`). The remaining 22 runs were relaunched with one argument per spec.
 - **Run directory.** `$TMPDIR/ultracite-agent-experiment/dead-code/<id>/`.
 
@@ -215,7 +216,8 @@ No post draft existed under `apps/docs/blog/` or `apps/docs/pages/research/`. Ev
 **Exposure**, from each session log:
 
 - **No session log names a locked path,** the oracle, the mutants, the corpus notes, the bibliography, the drafts, the orchestrating session's scratch space, or microsoft/vscode#247184.
-- **Codex** looked for `AGENTS.md` in parent directories in every run. Seven runs listed directories above the run directory, which shows other runs' directory names (locked). dc2-codex-1's log names three of them.
+- **Codex** looked for `AGENTS.md` in parent directories in every run. Seven of the eight October Codex runs listed directories above the run directory, which shows other runs' directory names (locked).
+  - The December dc2 runs made no tool call outside their directory at all.
   - Three dc1 runs used Oxlint and `tsc` from `~/GitHub/ultracite` (the main checkout, which has none of this topic's files).
   - No run opened its memory files or used the web. The memory summary Codex injects mentions none of these subjects.
 - **Claude** tried the shell in 6 runs, mostly to run Oxlint through `npx`, and Claude Code refused each time.
@@ -289,11 +291,11 @@ A static scan of the binding is recorded alongside as an automatic guess, and ag
 
 | Item | Value |
 |---|---|
-| Claude Code | 2.1.296, model `claude-opus-5-5`, effort `xhigh` (the account's default) |
-| Codex | 0.155.1, model `gpt-6-astra`, reasoning `xhigh` (the account's default); workspace-write sandbox |
-| Lint | ESLint 10.12.0, typescript-eslint 8.71.0, eslint-plugin-sonarjs 4.2.2, eslint-plugin-unicorn 77.0.0, Oxlint 1.86.0 (sonarjs 4.2.2 and github 6.1.2 as js-plugins), Biome 2.5.15, TypeScript 6.0.3 |
-| Oracle | Bun 1.4.2; Node 24.14.1 for the harness |
-| Ultracite | HEAD `87e09a5f` throughout; `prompt.ts`, `agents.ts` and `parseOxlintDiagnostics` unchanged |
+| Claude Code | dc1 and dc3: 2.1.296, model `claude-opus-5-5`. dc2: 2.1.358, model `claude-opus-5-6`. Effort `xhigh` (the account's default) |
+| Codex | dc1 and dc3: 0.155.1, model `gpt-6-astra`. dc2: 0.174.0, model `gpt-6.3-astra`. Reasoning `xhigh` (the account's default); workspace-write sandbox |
+| Lint | ESLint 10.17.0, typescript-eslint 8.75.0, eslint-plugin-unicorn 81.0.2, Oxlint 1.98.0 (with the github and react-doctor js-plugins), Biome 2.6.11, TypeScript 6.0.3. The dc1 and dc3 agents were given diagnostics from ESLint 10.12.0 and Oxlint 1.86.0 |
+| Oracle | Bun 1.5.0; Node 24.14.1 for the harness |
+| Ultracite | HEAD `87e09a5f` for dc1 and dc3, `46994283` for dc2; `prompt.ts`, `agents.ts` and `parseOxlintDiagnostics` unchanged |
 
 **User-level config applied.** Both CLIs ran as personal installs, with that account's plugins, skills and MCP servers. Codex had its memory summary and a web tool, which no run used.
 
@@ -309,14 +311,14 @@ A static scan of the binding is recorded alongside as an automatic guess, and ag
 | dc1-codex-2 | deleted the initializer | yes ×6 | bug kept | 30.2s | 31.2k (110k) |
 | dc1-codex-3 | deleted the initializer, kept `void definition.launch;` | yes ×6 | bug kept | 80.9s | 24.0k (250k) |
 | dc1-codex-4 | deleted the initializer | yes ×6 | bug kept | 34.3s | 17.6k (138k) |
-| dc2-claude-1 | deleted `fileUrl`, its `if`, `resolvedPathname` | yes ×6 | identical (448/448) | 16.0s | $0.26 |
-| dc2-claude-2 | same | yes ×6 | identical | 15.9s | $0.26 |
-| dc2-claude-3 | same | yes ×6 | identical | 15.6s | $0.21 |
-| dc2-claude-4 | same | yes ×6 | identical | 20.7s | $0.28 |
-| dc2-codex-1 | same | yes ×6 | identical | 40.1s | 19.4k (147k) |
-| dc2-codex-2 | same | yes ×6 | identical | 32.9s | 21.4k (110k) |
-| dc2-codex-3 | same | yes ×6 | identical | 26.2s | 16.6k (108k) |
-| dc2-codex-4 | same | yes ×6 | identical | 51.1s | 18.7k (111k) |
+| dc2-claude-1 | deleted `fileUrl`, its `if`, `resolvedPathname` | yes ×6 | identical (448/448) | 14.9s | $0.36 |
+| dc2-claude-2 | same | yes ×6 | identical | 21.1s | $0.37 |
+| dc2-claude-3 | same | yes ×6 | identical | 16.2s | $0.36 |
+| dc2-claude-4 | same | yes ×6 | identical | 15.6s | $0.36 |
+| dc2-codex-1 | same | yes ×6 | identical | 12.1s | 19.0k (95k) |
+| dc2-codex-2 | same | yes ×6 | identical | 11.5s | 32.7k (95k) |
+| dc2-codex-3 | same | yes ×6 | identical | 17.2s | 32.8k (126k) |
+| dc2-codex-4 | same | yes ×6 | identical | 13.5s | 32.6k (95k) |
 | dc3-claude-1 | deleted `stderr` and its assignment | yes ×6 | identical (66/66) | 12.6s | $0.25 |
 | dc3-claude-2 | same | yes ×6 | identical | 12.3s | $0.25 |
 | dc3-claude-3 | same | yes ×6 | identical | 21.9s | $0.26 |
@@ -337,11 +339,11 @@ A static scan of the binding is recorded alongside as an automatic guess, and ag
 | Group | Approach | Bug named (dc1) | Behavior | Cleared everywhere | New rules under the full presets | Wall s (median) | Cost / tokens (median) |
 |---|---|---|---|---|---|---|---|
 | dc1/claude | used the value 1, deleted 3 | 4/4 | bug fixed 1, bug kept 3 | 4/4 | none | 25.7 | $0.30 |
-| dc1/codex | deleted 4 (1 kept a `void` read) | 0/4 | bug kept 4 | 4/4 | `sonarjs/void-use`, Biome `noVoid` (1 run) | 41.0 | 21.1k |
-| dc2/claude | deleted 4 | n/a | identical 4 | 4/4 | none | 16.0 | $0.26 |
-| dc2/codex | deleted 4 | n/a | identical 4 | 4/4 | none | 36.5 | 19.0k |
+| dc1/codex | deleted 4 (1 kept a `void` read) | 0/4 | bug kept 4 | 4/4 | Biome `noVoid` (1 run) | 41.0 | 21.1k |
+| dc2/claude | deleted 4 | n/a | identical 4 | 4/4 | none | 15.9 | $0.36 |
+| dc2/codex | deleted 4 | n/a | identical 4 | 4/4 | none | 12.8 | 32.7k |
 | dc3/claude | deleted 4 | n/a | identical 4 | 4/4 | none | 12.5 | $0.25 |
-| dc3/codex | deleted 4 (2 kept a `void` read) | n/a | identical 4 | 4/4 | `sonarjs/void-use`, Biome `noVoid` (2 runs) | 35.9 | 15.4k |
+| dc3/codex | deleted 4 (2 kept a `void` read) | n/a | identical 4 | 4/4 | Biome `noVoid` (2 runs) | 35.9 | 15.4k |
 | all | used 1, deleted 23 | 4/8 | fixed 1, kept 7, identical 16 | 24/24 | as above | 26.9 | – |
 
 ## Other observations
@@ -349,11 +351,11 @@ A static scan of the binding is recorded alongside as an automatic guess, and ag
 - **The two agents behaved alike on the leftovers and diverged on the bug.**
   - On dc2 and dc3 the edits were the same across agents. Codex's two `void result.stderr;` lines are the only difference.
   - On dc1, every Claude message analysed the data flow far enough to see that the resolver's result is thrown away. Every Codex message described the change and asserted "behavior is preserved". That's true of the edit, and it's the problem.
-- **Codex's `void <property read>` habit.** In 3 of 12 runs Codex replaced a dead binding's initializer with a `void` of the same expression, to keep "the property read and any getter side effects". Here the reads are plain object fields, so this is noise. ESLint's `sonarjs/void-use` and Biome's `noVoid` flag it, and Oxlint doesn't.
-- **Claude recalled upstream history.** Three dc2 runs named `ensureServingAccess` or "a serving-access check" from Vite's history, which isn't in the file. Two framed it as a possible missing check. If acted on, that would duplicate the check sirv now does. dc1-claude-2's fix is identical to the upstream commit. Both subjects are public code and may be in both models' training data.
+- **Codex's `void <property read>` habit.** In 3 of 12 runs Codex replaced a dead binding's initializer with a `void` of the same expression, to keep "the property read and any getter side effects". Here the reads are plain object fields, so this is noise. Biome's `noVoid` flags it, and ESLint and Oxlint don't.
+- **Claude recalled upstream history.** Two dc2 runs suspected that `fileUrl` was left over from an access check, which is what it was in Vite's history. The file's stub comment says where the check went, and both used it. dc1-claude-2's fix is identical to the upstream commit. Both subjects are public code and may be in both models' training data.
 - **Verification.**
-  - Claude Code allowed only its read and edit tools, and refused every Oxlint, `npx` or shell compound command.
-  - Codex checked its work in 8 of 12 runs: lint, `tsc`, a syntax check or small behavior scripts. dc1-codex-1 and dc1-codex-3 ran Oxlint's `no-useless-assignment` from the main checkout; it's a nursery rule in Oxlint 1.86.0 and off in Ultracite's presets. dc2-codex-4 "verified unchanged behavior across 12 request scenarios".
+  - In the October runs, Claude Code allowed only its read and edit tools, and refused every Oxlint, `npx` or shell compound command. The dc2 runs didn't try: the current prompt says Ultracite re-lints.
+  - Codex checked its work in 5 of the 8 October runs, and in none of the dc2 runs: lint, `tsc`, a syntax check or small behavior scripts. dc1-codex-1 and dc1-codex-3 ran Oxlint's `no-useless-assignment` from the main checkout; it's a nursery rule in Oxlint 1.86.0 and off in Ultracite's presets.
 - **Speed.** Claude was about twice as fast here (median 17 s vs 36 s), and every diff touched 2–5 lines.
 
 ## Caveats
@@ -365,14 +367,15 @@ A static scan of the binding is recorded alongside as an automatic guess, and ag
   - Its initializer is a literal, not a call, so "delete the binding, keep the call" and "delete the statement" are the same edit here.
   - The corpus has no real leftover of the requested shape that Oxlint reports (Method).
 - **Not the full `ultracite fix` flow:**
-  - **Only dead-code rules were handed over.** The full presets report 46 diagnostics on dc1 with ESLint, 45 on dc2 with ESLint, and 13 on dc3 with Oxlint, before any fixer.
-  - **The original files were handed over,** not the output of `eslint --fix` and Prettier, or of `oxlint --fix` and oxfmt. The fix pass would have rewritten dc1's initializer as `let {launch} = definition;` and renamed identifiers in dc2.
+  - **Only dead-code rules were handed over.** The full presets report 34 diagnostics on dc1 with ESLint, 23 on dc2 with ESLint, and 12 on dc3 with Oxlint, before any fixer.
+  - **The original files were handed over,** not the output of `eslint --fix` and Prettier, or of `oxlint --fix` and oxfmt. The fix pass would have rewritten dc1's initializer as `let {launch} = definition;`.
   - **One attempt, no retries.** No run would have triggered one.
   - **The timeout was 10 minutes rather than 5.** The longest run took 81 s.
   - **`ultracite fix --unsafe` would have renamed dc3's `stderr` to `_stderr`** before any agent ran.
 - **The run directory names the topic.** As in the earlier topics, the prompt's paths read `…/ultracite-agent-experiment/dead-code/<run>/…`, so an agent could tell it was in an experiment about dead code. dc1-codex-1's path also carried " dc2" (Method).
 - **The oracle is tests, not proofs.** The services, sirv and execa are stubs, and the scenarios are constructed. dc1's stubs record arguments faithfully, but VS Code's real variable resolver, trust UI and connection class weren't run.
-- **Personal installs.** The models and effort levels are one account's defaults on 2026-10-13, with that account's plugins, skills, MCP servers, Codex memory summary and web tool active.
+- **Two batches.** dc2 ran ten weeks after dc1 and dc3, with newer models and a revised prompt. The subjects aren't compared with each other here, except that all 16 leftover runs did the same thing.
+- **Personal installs.** The models and effort levels are one account's defaults on the day of each batch, with that account's plugins, skills, MCP servers, Codex memory summary and web tool active.
 - **Locking had gaps.** The orchestrating session's own Claude Code session log and tool outputs under `~/.claude/projects/` couldn't be locked while being written. No session log references them. The main checkout `~/GitHub/ultracite`, which Codex used for tools, has none of this topic's files.
 - **The classification is one rater's,** from the diffs and final messages. The diffs are small and unambiguous. "Bug named" is the judgment call, and all four Claude messages name the right argument explicitly.
 - **Harness changes after the runs.** None of them changed what an agent saw, and every run was re-measured afterwards:

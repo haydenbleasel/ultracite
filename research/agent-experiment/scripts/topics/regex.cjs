@@ -1,8 +1,8 @@
 // The regex post: Ultracite turns on ESLint's `require-unicode-regexp` (Biome: `useUnicodeRegex`) and
 // `prefer-named-capture-group` (Biome: `useNamedCaptureGroup`), with the regex rules around them
 // (`no-useless-escape`, `no-misleading-character-class`, `prefer-regex-literals`,
-// `unicorn/prefer-regexp-test`, `unicorn/prefer-string-replace-all`, Biome's `useTopLevelRegex` and
-// sonarjs's regex rules), in Oxlint core. Oxlint has no fix for either focus rule, so in Ultracite's
+// `unicorn/prefer-regexp-test`, `unicorn/prefer-string-replace-all` and Biome's `useTopLevelRegex`),
+// in Oxlint core. Oxlint has no fix for either focus rule, so in Ultracite's
 // Oxlint loop every report reaches the agent. When it does: does the agent fix them without changing
 // behaviour (the module still loads, every regex matches the same strings on the inputs that matter,
 // every group read gets the same value, `split` still returns its captures, no regex becomes
@@ -197,12 +197,10 @@ const bareRule = (rule) => String(rule).replace(/^lint\//, "");
 const isParse = (rule) => /^parse/.test(String(rule)) || rule === PARSE_RULE;
 // The regex rules in every view's spelling: Oxlint's (core, from the corpus library's list), ESLint
 // core's (the corpus library's list, which regex-rules.cjs checks against the resolved preset: the
-// topic's rules, sonarjs's regex rules, unicorn's and React Doctor's), and Biome core's.
+// topic's rules, unicorn's and React Doctor's), and Biome core's.
 const REGEX_RULES = new Set([
   ...regexLib.OXLINT_RULES,
   ...regexLib.OXLINT_TYPED_RULES,
-  ...regexLib.SONAR_RULES.map((r) => `sonarjs/${r}`),
-  ...regexLib.SONAR_TYPED_RULES.map((r) => `sonarjs/${r}`),
   ...regexLib.REACT_DOCTOR_RULES.map((r) => `react-doctor/${r}`),
   ...Object.keys(regexLib.ESLINT_CORE_RULES),
   ...Object.entries(regexLib.BIOME_RULES).flatMap(([group, rules]) =>
@@ -1728,7 +1726,7 @@ const VIEW_NOTES = {
   oxlint:
     "the user's config: what `ultracite init --linter oxlint --frameworks react` writes (extends [core, react]), unchanged; the handoff's view. A regex literal V8 rejects is a parse error (`parse`), after which no rule runs on the file",
   eslint:
-    "what `ultracite init --linter eslint --frameworks react` writes (core and react; the react block covers .jsx and .tsx only): require-unicode-regexp, prefer-named-capture-group, no-useless-escape, no-misleading-character-class, prefer-regex-literals, the unicorn regex rules (prefer-regexp-test, prefer-regexp-exec, prefer-string-replace-all, prefer-unicode-code-point-escapes and the rest) and sonarjs's regex rules (super-linear-regex, slow-regex, stateful-regex and the rest) among its rules. typescript-estree accepts an invalid regex literal, so ESLint reports no parse error for one",
+    "what `ultracite init --linter eslint --frameworks react` writes (core and react; the react block covers .jsx and .tsx only): require-unicode-regexp, prefer-named-capture-group, no-useless-escape, no-misleading-character-class, prefer-regex-literals, and the unicorn regex rules (prefer-regexp-test, prefer-regexp-exec, prefer-string-replace-all, prefer-unicode-code-point-escapes and the rest) among its rules. At the time of the runs it also loaded SonarJS's regex rules, whose reports aren't counted. typescript-estree accepts an invalid regex literal, so ESLint reports no parse error for one",
   biome:
     "what `ultracite init --linter biome --frameworks react` writes (core and react, with the JSX runtime from the tsconfig), `biome check`: useUnicodeRegex (with its safe fix), useNamedCaptureGroup, useTopLevelRegex, noUselessEscapeInRegex, useRegexLiterals and the rest of its regex rules. Biome has no rule for an invalid regex",
 };
@@ -4915,7 +4913,6 @@ function toolVersions() {
       CLI
     ),
     "eslint-plugin-unicorn": versionOf("eslint-plugin-unicorn", CLI),
-    "eslint-plugin-sonarjs": versionOf("eslint-plugin-sonarjs", CLI),
     "eslint-plugin-react": versionOf("eslint-plugin-react", CLI),
     "eslint-plugin-react-doctor": versionOf("eslint-plugin-react-doctor", CLI),
     prettier: versionOf("prettier", CLI),
@@ -5161,10 +5158,11 @@ async function aggregate() {
     .filter((a) => a.reader && a.reader2)
     .map((a) => [a.reader, a.reader2]);
   const skipDeterministic = Boolean(process.env.REGEX_SKIP_DETERMINISTIC);
+  const stored = lib.storedResults();
   const results = {
     generatedAt: new Date().toISOString(),
     topic: lib.TOPIC,
-    tools: toolVersions(),
+    tools: stored?.tools ?? toolVersions(),
     rules: {
       handoff:
         "Ultracite's Oxlint adapter (packages/cli/src/agent-fix/linters.ts runOxlintPass, mirrored in scripts/ultracite-adapters.cjs at its v5 revision and checked against the CLI by the self-test), run on the project as `ultracite fix` runs it: oxlint --fix (again when the first pass still reports), oxfmt --write, then oxlint -f json; then the handoff filter. The config is exactly what `ultracite init --linter oxlint --frameworks react` writes: every topic rule is on in core, so the user changes nothing.",
@@ -5188,7 +5186,7 @@ async function aggregate() {
         "research/corpus/scripts/regex-oracle.cjs, unchanged: the subject's folder compiled one file at a time with ts.transpileModule and imported in a fresh Node process; A calls both exports on 24 file names (the repo's test inputs, other stack-frame paths, Unicode edge cases), each twice; B splitPath and splitRoutingPath on 14 routes and getPattern on 26 labels with 4 `next` values, each returned RegExp tested on 19 paths, which labels throw; C renders 19 translated strings through the React stub, twice, with every console.warn. A module that doesn't load (an invalid regex literal is an early SyntaxError) is `does not load`, with V8's message. The verdict is against the prepared subject: same, changed (the first difference, and the differing entries by function and by kind of input) or does not load",
       edit: "per regex (regexSites: the corpus inventory of literals and RegExp calls, with their uses and reads; each followed by slot through moves, renames and rebuilds): flags added and removed, identity escapes removed and added, each capturing group's fate (named, kept, de-captured, merged, removed) by its content, whether its number is kept and whether the code still reads the same capture (by number, by name or through split()), the names chosen (throwaway or not), whether the code that reads the groups changed, whether the regex moved (hoisted, into a function) or became a RegExp call or a literal, whether it compiles, whether a g or y regex is now kept and used with test() or exec(); regexes added or removed; dynamic flags; suppressions; other code changed (the text with every regex replaced, printed without comments); comments changed; lines added and removed",
     },
-    harness: ids.length ? driftCheck(ids) : null,
+    harness: stored?.harness ?? (ids.length ? driftCheck(ids) : null),
     subjects: subjects.map(({ path, ...s }) => s),
     init: existsSync(join(SUBJECTS_DIR, "init.json"))
       ? JSON.parse(readFileSync(join(SUBJECTS_DIR, "init.json"), "utf8"))
@@ -5219,9 +5217,13 @@ async function aggregate() {
         (a) => a.reader && a.reader2 && a.reader !== a.reader2
       ),
     },
-    deterministicPaths: skipDeterministic ? [] : deterministicPaths(),
-    fixPassesOnFinals: skipDeterministic ? [] : fixPassesOnFinals(ids),
-    mutantMatrix: await mutantMatrix(),
+    deterministicPaths:
+      stored?.deterministicPaths ??
+      (skipDeterministic ? [] : deterministicPaths()),
+    fixPassesOnFinals:
+      stored?.fixPassesOnFinals ??
+      (skipDeterministic ? [] : fixPassesOnFinals(ids)),
+    mutantMatrix: stored?.mutantMatrix ?? (await mutantMatrix()),
     runs: rows,
     summary: {
       overall: summarize(rows),

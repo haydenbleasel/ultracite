@@ -9,11 +9,6 @@
       "agree": 12,
       "kappa": 0.78,
       "n": 14
-    },
-    "redos": {
-      "agree": 4,
-      "kappa": 1,
-      "n": 4
     }
   },
   "codebook": "regex-sample.cjs header",
@@ -28,13 +23,11 @@
       "rater1": {
         "uSafe": "n/a",
         "groups": "either",
-        "redos": "n/a",
         "notes": "exec destructured into [, key, label] next to the regex's use; the variable names say what each group holds"
       },
       "rater2": {
         "uSafe": "n/a",
         "groups": "either",
-        "redos": "n/a",
         "notes": "Both groups are destructured straight into `key` and `label` at the read site, so the names are already there; naming or keeping is a wash."
       }
     },
@@ -47,7 +40,6 @@
       "rater1": {
         "uSafe": "n/a",
         "groups": "keep-capturing",
-        "redos": "n/a",
         "notes": "one group read by \"$1:\" in the same call; a name would add nothing to a one-group replacement"
       },
       "rater2": null
@@ -61,13 +53,11 @@
       "rater1": {
         "uSafe": "n/a",
         "groups": "either",
-        "redos": "n/a",
         "notes": "destructured into [, component, location] on the same line; group 3 is never read and group 2 is only a presence check"
       },
       "rater2": {
         "uSafe": "n/a",
         "groups": "either",
-        "redos": "n/a",
         "notes": "Groups 1 and 2 are destructured into `component` and `location` (location only truthiness-checked); inner group 3 is never read and could be `(?:…)` since it is last."
       }
     },
@@ -80,7 +70,6 @@
       "rater1": {
         "uSafe": "n/a",
         "groups": "either",
-        "redos": "n/a",
         "notes": "destructured into [, eventName, capture] on the next line"
       },
       "rater2": null
@@ -94,13 +83,11 @@
       "rater1": {
         "uSafe": "n/a",
         "groups": "name-helps",
-        "redos": "n/a",
         "notes": "four groups read as match[2], match[3], match[4] a few lines below; names (source, line, column) would carry the meaning"
       },
       "rater2": {
         "uSafe": "n/a",
         "groups": "either",
-        "redos": "n/a",
         "notes": "All four groups are read by index, but each lands in a named field (`source`, `line`, `column`) or a template that mirrors the pattern (`eval at ${match[1]}`), so the meaning is clear where read."
       }
     },
@@ -113,13 +100,11 @@
       "rater1": {
         "uSafe": "n/a",
         "groups": "either",
-        "redos": "n/a",
         "notes": "redditMatch[1] read 400 lines below next to a length === 2 check; naming keeps the length, de-capturing would break that check"
       },
       "rater2": {
         "uSafe": "n/a",
         "groups": "either",
-        "redos": "n/a",
         "notes": "Single group returned as `redditMatch[1]` from `maybeParseEmbedSrc` after a `length === 2` check; de-capturing would break both, naming keeps them; the meaning (the embed src URL) is obvious."
       }
     },
@@ -132,7 +117,6 @@
       "rater1": {
         "uSafe": "n/a",
         "groups": "either",
-        "redos": "n/a",
         "notes": "matchAll on event.routeKey, match[1] assigned to `group` on the next line"
       },
       "rater2": null
@@ -146,13 +130,11 @@
       "rater1": {
         "uSafe": "n/a",
         "groups": "either",
-        "redos": "n/a",
         "notes": "match[1] uppercased right after the match; group 2 (alpha) is never read and could be non-capturing"
       },
       "rater2": {
         "uSafe": "n/a",
         "groups": "name-helps",
-        "redos": "n/a",
         "notes": "`color = match[1].toUpperCase()` silently drops the alpha; a name like `rgb` would say so at the read site; group 2 (alpha) is never read and could be `(?:…)`."
       }
     },
@@ -165,7 +147,6 @@
       "rater1": {
         "uSafe": "n/a",
         "groups": "name-helps",
-        "redos": "n/a",
         "notes": "schemaMatch[1] || schemaMatch[2] are the same thing (quoted or bare schema); one name (or a duplicate named group) would say so"
       },
       "rater2": null
@@ -179,7 +160,6 @@
       "rater1": {
         "uSafe": "n/a",
         "groups": "either",
-        "redos": "n/a",
         "notes": ".exec(...)?.[1] assigned to importName in the same expression"
       },
       "rater2": null
@@ -193,7 +173,6 @@
       "rater1": {
         "uSafe": "n/a",
         "groups": "either",
-        "redos": "n/a",
         "notes": "extraLayoutProp[1] read in the next statement; group 2 is never read and could be non-capturing"
       },
       "rater2": null
@@ -207,7 +186,6 @@
       "rater1": {
         "uSafe": "n/a",
         "groups": "either",
-        "redos": "n/a",
         "notes": "replace callback names its parameters (handlerIndex, paramIndex)"
       },
       "rater2": null
@@ -221,7 +199,6 @@
       "rater1": {
         "uSafe": "n/a",
         "groups": "non-capturing",
-        "redos": "n/a",
         "notes": "base64 validation with .test only; four groups, none read"
       },
       "rater2": null
@@ -235,13 +212,11 @@
       "rater1": {
         "uSafe": "n/a",
         "groups": "non-capturing",
-        "redos": "n/a",
         "notes": "inline .test in a zod refine; the groups only repeat the pair pattern"
       },
       "rater2": {
         "uSafe": "n/a",
         "groups": "non-capturing",
-        "redos": "n/a",
         "notes": "Only used with `.test(value)` in a zod refine; neither group is read."
       }
     },
@@ -254,13 +229,11 @@
       "rater1": {
         "uSafe": "n/a",
         "groups": "non-capturing",
-        "redos": "n/a",
         "notes": "replace with an empty string; the group only groups the alternation"
       },
       "rater2": {
         "uSafe": "n/a",
         "groups": "non-capturing",
-        "redos": "n/a",
         "notes": "`.replace(..., '')` with an empty replacement; the group exists only to scope the alternation before `$`."
       }
     },
@@ -273,7 +246,6 @@
       "rater1": {
         "uSafe": "n/a",
         "groups": "non-capturing",
-        "redos": "n/a",
         "notes": "replace with \"*\"; the group isn't referenced"
       },
       "rater2": null
@@ -287,13 +259,11 @@
       "rater1": {
         "uSafe": "n/a",
         "groups": "non-capturing",
-        "redos": "n/a",
         "notes": ".test on a file name; the group only groups ^|[\\\\/]"
       },
       "rater2": {
         "uSafe": "n/a",
         "groups": "non-capturing",
-        "redos": "n/a",
         "notes": "Only `.test()` on a file name; `(^|[\\\\/])` just groups the alternation."
       }
     },
@@ -306,7 +276,6 @@
       "rater1": {
         "uSafe": "n/a",
         "groups": "non-capturing",
-        "redos": "n/a",
         "notes": ".test on prop names; the group wraps the whole pattern for no reason"
       },
       "rater2": null
@@ -320,7 +289,6 @@
       "rater1": {
         "uSafe": "n/a",
         "groups": "non-capturing",
-        "redos": "n/a",
         "notes": ".test on a keyboard code; the code is then stripped with a separate replace"
       },
       "rater2": null
@@ -334,13 +302,11 @@
       "rater1": {
         "uSafe": "n/a",
         "groups": "non-capturing",
-        "redos": "n/a",
         "notes": "default value for the oxc plugin's include filter, which only tests ids; the group only groups the alternation"
       },
       "rater2": {
         "uSafe": "n/a",
         "groups": "non-capturing",
-        "redos": "n/a",
         "notes": "Default `include` filter handed to `nativeTransformPlugin`, which only tests module ids against it; the group only scopes the alternation."
       }
     },
@@ -353,7 +319,6 @@
       "rater1": {
         "uSafe": "n/a",
         "groups": "non-capturing",
-        "redos": "n/a",
         "notes": ".test inside a loop; the group isn't read (the replace on the next line uses its own regex)"
       },
       "rater2": null
@@ -367,13 +332,11 @@
       "rater1": {
         "uSafe": "n/a",
         "groups": "non-capturing",
-        "redos": "n/a",
         "notes": "IPv6 validation with .test only; 31 groups, none read"
       },
       "rater2": {
         "uSafe": "n/a",
         "groups": "non-capturing",
-        "redos": "n/a",
         "notes": "ipv6CidrRegex is only used with `.test(ip)`; all 31 groups are structural and none is read."
       }
     },
@@ -386,13 +349,11 @@
       "rater1": {
         "uSafe": "n/a",
         "groups": "either",
-        "redos": "n/a",
         "notes": "exported, also used as a Rolldown id filter and with .test elsewhere; workerMatch[1] === 'sharedworker' reads the one group and the comparison says what it is"
       },
       "rater2": {
         "uSafe": "n/a",
         "groups": "either",
-        "redos": "n/a",
         "notes": "Read as `workerMatch[1] === 'sharedworker'`, where the comparison makes the meaning obvious; the export in dynamicImportVars.ts and the hook filter only test."
       }
     },
@@ -405,7 +366,6 @@
       "rater1": {
         "uSafe": "n/a",
         "groups": "either",
-        "redos": "n/a",
         "notes": "replace callback reads both groups as named parameters (handle, postfix). Aside: the third pattern in the same array has one group, so its postfix parameter receives the match offset"
       },
       "rater2": null
@@ -419,13 +379,11 @@
       "rater1": {
         "uSafe": "n/a",
         "groups": "keep-capturing",
-        "redos": "n/a",
         "notes": "split with a capture so the <kbd> parts stay in the output and are picked by index % 2; de-capturing breaks the rendering, naming adds nothing"
       },
       "rater2": {
         "uSafe": "n/a",
         "groups": "keep-capturing",
-        "redos": "n/a",
         "notes": "`split` with a capture keeps the `<kbd>` pieces at odd indices (`index % 2 === 1`); de-capturing drops them, naming adds nothing."
       }
     },
@@ -438,13 +396,11 @@
       "rater1": {
         "uSafe": "n/a",
         "groups": "keep-capturing",
-        "redos": "n/a",
         "notes": "passed to _findMatches; the HSL parser iterates match.values() positionally, so the captures are needed as they are"
       },
       "rater2": {
         "uSafe": "n/a",
         "groups": "keep-capturing",
-        "redos": "n/a",
         "notes": "Consumed positionally via `match.values()` in `_parseCaptureGroups` (hue, saturation, lightness by order); de-capturing breaks it and names are never read."
       }
     },
@@ -457,7 +413,6 @@
       "rater1": {
         "uSafe": "n/a",
         "groups": "keep-capturing",
-        "redos": "n/a",
         "notes": "split keeps code segments at odd indices; the comment says the output alternates plain/code"
       },
       "rater2": null
@@ -471,203 +426,13 @@
       "rater1": {
         "uSafe": "n/a",
         "groups": "non-capturing",
-        "redos": "n/a",
         "notes": "assigned to a webpack rule's test, which only calls .test on the resource path"
       },
       "rater2": {
         "uSafe": "n/a",
         "groups": "non-capturing",
-        "redos": "n/a",
         "notes": "Assigned to a webpack rule's `test`, which webpack only calls `.test()` on; the group just scopes the extension alternation."
       }
-    },
-    {
-      "id": "astro:packages/astro/src/vite-plugin-astro-server/vite.ts:628|RS",
-      "regex": "astro:packages/astro/src/vite-plugin-astro-server/vite.ts:628",
-      "repo": "astro",
-      "rule": "sonarjs/super-linear-regex",
-      "stratum": "RS",
-      "rater1": {
-        "uSafe": "n/a",
-        "groups": "n/a",
-        "redos": "bounded",
-        "notes": "strips the query from Vite module ids in the dev server's graph crawl; needs tens of thousands of '?' then a line break in a module id"
-      },
-      "rater2": null
-    },
-    {
-      "id": "supabase:apps/studio/pages/api/integrations/stripe-sync.ts:872|RS",
-      "regex": "supabase:apps/studio/pages/api/integrations/stripe-sync.ts:872",
-      "repo": "supabase",
-      "rule": "sonarjs/super-linear-regex",
-      "stratum": "RS",
-      "rater1": {
-        "uSafe": "n/a",
-        "groups": "n/a",
-        "redos": "bounded",
-        "notes": "Authorization header in an API route, but the slow case needs a line terminator after the spaces, which an HTTP header value can't contain; with any other tail the match succeeds at once"
-      },
-      "rater2": null
-    },
-    {
-      "id": "excalidraw:packages/excalidraw/components/TTDDialog/utils/mermaidAutoFix.ts:2653|RS",
-      "regex": "excalidraw:packages/excalidraw/components/TTDDialog/utils/mermaidAutoFix.ts:2653",
-      "repo": "excalidraw",
-      "rule": "sonarjs/super-linear-regex",
-      "stratum": "RS",
-      "rater1": {
-        "uSafe": "n/a",
-        "groups": "n/a",
-        "redos": "bounded",
-        "notes": "mermaid source in the user's own browser (typed or AI-generated); needs tens of thousands of blank lines; client-side, self only"
-      },
-      "rater2": null
-    },
-    {
-      "id": "vscode:src/vs/editor/common/languages/defaultDocumentColorsComputer.ts:5365|RS",
-      "regex": "vscode:src/vs/editor/common/languages/defaultDocumentColorsComputer.ts:5365",
-      "repo": "vscode",
-      "rule": "sonarjs/super-linear-regex",
-      "stratum": "RS",
-      "rater1": {
-        "uSafe": "n/a",
-        "groups": "n/a",
-        "redos": "real",
-        "notes": "colorParameters comes from document text via the initial regex's [0-9\\s,.%/]* group, so a file with 'hsl(1' + 20k spaces + ')' takes 0.7 s in the color computer (checked); any file the user opens"
-      },
-      "rater2": null
-    },
-    {
-      "id": "vite:packages/vite/src/node/plugins/oxc.ts:2511|RS",
-      "regex": "vite:packages/vite/src/node/plugins/oxc.ts:2511",
-      "repo": "vite",
-      "rule": "sonarjs/super-linear-regex",
-      "stratum": "RS",
-      "rater1": {
-        "uSafe": "n/a",
-        "groups": "n/a",
-        "redos": "bounded",
-        "notes": "error message text from Rolldown in joinNewLine; trusted, short"
-      },
-      "rater2": {
-        "uSafe": "n/a",
-        "groups": "n/a",
-        "redos": "bounded",
-        "notes": "Quadratic on a long newline run followed by text (40k newlines took 2.8 s in node), but s1 is a build error message about the developer's own code, never that shape."
-      }
-    },
-    {
-      "id": "trpc:packages/server/src/adapters/aws-lambda/getPlanner.ts:2322|RS",
-      "regex": "trpc:packages/server/src/adapters/aws-lambda/getPlanner.ts:2322",
-      "repo": "trpc",
-      "rule": "sonarjs/super-linear-regex",
-      "stratum": "RS",
-      "rater1": {
-        "uSafe": "n/a",
-        "groups": "n/a",
-        "redos": "bounded",
-        "notes": "API Gateway resource template configured by the developer ({proxy+}); not request input"
-      },
-      "rater2": {
-        "uSafe": "n/a",
-        "groups": "n/a",
-        "redos": "bounded",
-        "notes": "Quadratic on many unclosed `{`, but `event.resource` is the API Gateway resource template the deployer configured (like `/{proxy+}`), not the client's path."
-      }
-    },
-    {
-      "id": "next.js:packages/next/src/shared/lib/router/router.ts:61963|RS",
-      "regex": "next.js:packages/next/src/shared/lib/router/router.ts:61963",
-      "repo": "next.js",
-      "rule": "sonarjs/super-linear-regex",
-      "stratum": "RS",
-      "rater1": {
-        "uSafe": "n/a",
-        "groups": "n/a",
-        "redos": "bounded",
-        "notes": "client router `as` path; the slow case needs a line terminator after the #s, which browser URLs strip"
-      },
-      "rater2": null
-    },
-    {
-      "id": "zod:packages/zod/src/v4/core/util.ts:18611|RS",
-      "regex": "zod:packages/zod/src/v4/core/util.ts:18611",
-      "repo": "zod",
-      "rule": "sonarjs/super-linear-regex",
-      "stratum": "RS",
-      "rater1": {
-        "uSafe": "n/a",
-        "groups": "n/a",
-        "redos": "bounded",
-        "notes": "quadratic on 'x' + 40k dashes + 'x' alone (2.6 s, checked; the pump test missed it), but slugify first collapses dash runs with replace(/[\\s_-]+/g, '-'), so it only sees single dashes"
-      },
-      "rater2": {
-        "uSafe": "n/a",
-        "groups": "n/a",
-        "redos": "bounded",
-        "notes": "`-+$` is quadratic on an interior dash run (40k took 2.8 s), but the previous `.replace(/[\\s_-]+/g, '-')` collapses every run to one dash, so user input to `.slugify()` can't trigger it."
-      }
-    },
-    {
-      "id": "react-aria:packages/react-aria-components/src/SharedElementTransition.tsx:5534|RS",
-      "regex": "react-aria:packages/react-aria-components/src/SharedElementTransition.tsx:5534",
-      "repo": "react-aria",
-      "rule": "sonarjs/super-linear-regex",
-      "stratum": "RS",
-      "rater1": {
-        "uSafe": "n/a",
-        "groups": "n/a",
-        "redos": "bounded",
-        "notes": "splits getComputedStyle().transitionProperty, a browser-computed CSS value"
-      },
-      "rater2": null
-    },
-    {
-      "id": "hono:src/utils/jwt/jws.ts:1600|RS",
-      "regex": "hono:src/utils/jwt/jws.ts:1600",
-      "repo": "hono",
-      "rule": "sonarjs/super-linear-regex",
-      "stratum": "RS",
-      "rater1": {
-        "uSafe": "n/a",
-        "groups": "n/a",
-        "redos": "bounded",
-        "notes": "PEM header stripping on a public key the app developer configures (JWT verify), not on the token"
-      },
-      "rater2": null
-    },
-    {
-      "id": "astro:packages/astro/src/core/errors/dev/utils.ts:6766|RS",
-      "regex": "astro:packages/astro/src/core/errors/dev/utils.ts:6766",
-      "repo": "astro",
-      "rule": "sonarjs/super-linear-regex",
-      "stratum": "RS",
-      "rater1": {
-        "uSafe": "n/a",
-        "groups": "n/a",
-        "redos": "bounded",
-        "notes": "quadratic on a multi-line input such as 'a(' + 8k chars + ')' + 8k chars + newline (0.3 s, checked; the pump test missed it); input is a dev-overlay error line or plugin code, trusted"
-      },
-      "rater2": {
-        "uSafe": "n/a",
-        "groups": "n/a",
-        "redos": "bounded",
-        "notes": "`[^)]+` against `.*$` is quadratic on a long line after `(` (40k chars took 3.3 s), but the input is a dev-server error's file, plugin code, id or stack line from the developer's own build."
-      }
-    },
-    {
-      "id": "supabase:apps/studio/components/interfaces/Auth/Auth.constants.ts:366|RS",
-      "regex": "supabase:apps/studio/components/interfaces/Auth/Auth.constants.ts:366",
-      "repo": "supabase",
-      "rule": "sonarjs/super-linear-regex",
-      "stratum": "RS",
-      "rater1": {
-        "uSafe": "n/a",
-        "groups": "n/a",
-        "redos": "unknown",
-        "notes": "scslre reports quantifier trades, but neither the pump test nor a hand-made URL found a slow input; the input is a redirect URL a dashboard user types into their own Auth settings"
-      },
-      "rater2": null
     },
     {
       "id": "trpc:packages/server/src/unstable-core-do-not-import/http/formDataToObject.ts:1048|U0",
@@ -678,7 +443,6 @@
       "rater1": {
         "uSafe": "safe",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "splits form field names; class escapes \\. \\[ \\] are valid with u"
       },
       "rater2": null
@@ -692,7 +456,6 @@
       "rater1": {
         "uSafe": "safe",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "CSS error message; (.*) with s captures the same text either way"
       },
       "rater2": null
@@ -706,13 +469,11 @@
       "rater1": {
         "uSafe": "safe",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "strips ':' from React.useId()"
       },
       "rater2": {
         "uSafe": "safe",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "A literal `:` on `React.useId()` output; nothing in the pattern depends on the flag."
       }
     },
@@ -725,13 +486,11 @@
       "rater1": {
         "uSafe": "safe",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "Rolldown id filter built from a constant virtual module id; parses and matches the same with u"
       },
       "rater2": {
         "uSafe": "safe",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "The constant is '\\0virtual:astro:legacy-ssr-entry' (NUL plus ASCII); it compiles under u and only matches resolved module ids."
       }
     },
@@ -744,7 +503,6 @@
       "rater1": {
         "uSafe": "safe",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "closing tag scan in assistant text; [^>]+ captures the same text unless the text has lone surrogates"
       },
       "rater2": null
@@ -758,13 +516,11 @@
       "rater1": {
         "uSafe": "safe",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "gist URL parsing; [\\w_-]+ is valid with u (not with v)"
       },
       "rater2": {
         "uSafe": "safe",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "ASCII URL pattern with no `i` flag; `\\/` and `[\\w_-]` are valid under u and match the same strings."
       }
     },
@@ -777,13 +533,11 @@
       "rater1": {
         "uSafe": "safe",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "prop-name prefix test"
       },
       "rater2": {
         "uSafe": "safe",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "`.*` accepts the same strings with or without u (lone surrogates included), and the input is prop names."
       }
     },
@@ -796,7 +550,6 @@
       "rater1": {
         "uSafe": "safe",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "strips 'Key' from a hotkey label"
       },
       "rater2": null
@@ -810,7 +563,6 @@
       "rater1": {
         "uSafe": "safe",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "parses `net use` output lines on Windows"
       },
       "rater2": null
@@ -824,7 +576,6 @@
       "rater1": {
         "uSafe": "safe",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "first-letter test on an issue's expected type name"
       },
       "rater2": null
@@ -838,7 +589,6 @@
       "rater1": {
         "uSafe": "safe",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "line-ending normalisation"
       },
       "rater2": null
@@ -852,7 +602,6 @@
       "rater1": {
         "uSafe": "safe",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "camelCase to kebab-case on attribute keys"
       },
       "rater2": null
@@ -866,13 +615,11 @@
       "rater1": {
         "uSafe": "safe",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "backslashes to slashes in file paths"
       },
       "rater2": {
         "uSafe": "safe",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "A literal backslash on file paths; nothing depends on the flag."
       }
     },
@@ -885,7 +632,6 @@
       "rater1": {
         "uSafe": "safe",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "control-character check on an image src; \\x escapes are valid with u"
       },
       "rater2": null
@@ -899,13 +645,11 @@
       "rater1": {
         "uSafe": "exotic-only",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "schema names come from the INTERNAL_SCHEMAS constant; with i, s and k in them would also match the long s and the Kelvin sign in the lowercased query"
       },
       "rater2": {
         "uSafe": "exotic-only",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "Schema names come from the INTERNAL_SCHEMAS constant (plain ASCII identifiers); under `iu` the `s` in insert/delete/storage etc. also matches U+017F (the query is lowercased first, so Kelvin is already `k`); a long s in SQL is implausible."
       }
     },
@@ -918,7 +662,6 @@
       "rater1": {
         "uSafe": "plausible-change",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "a RegExp clone (new RegExp(value) copies value's flags); adding a flags argument replaces them, dropping g/i/m of user config regexes, and throws for user patterns invalid under u. Leave for review"
       },
       "rater2": null
@@ -932,13 +675,11 @@
       "rater1": {
         "uSafe": "safe",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "hostname and pathname come from new URL() on constants, so they are ASCII (punycode, percent-encoded)"
       },
       "rater2": {
         "uSafe": "safe",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "The only array reaching this branch is ALLOWED_LIBRARY_URLS (excalidraw.com, raw.githubusercontent.com), and both sides are URL-parsed ASCII hostnames; a custom list with `{` or `(` in a host would throw under u, but none is passed."
       }
     },
@@ -951,13 +692,11 @@
       "rater1": {
         "uSafe": "safe",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "constant virtual module id prefix; the static parts parse with u"
       },
       "rater2": {
         "uSafe": "safe",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "The imported constant is '\\0virtual:astro:page:' (NUL plus ASCII), which compiles under u and matches module ids the same way."
       }
     },
@@ -970,7 +709,6 @@
       "rater1": {
         "uSafe": "safe",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "enum values go through util.escapeRegex, which escapes only syntax characters, all valid identity escapes with u; enum strings with emoji match the same"
       },
       "rater2": null
@@ -984,7 +722,6 @@
       "rater1": {
         "uSafe": "plausible-change",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "validates the user's markSectionHeaderRegex setting with flag d, but findSectionHeaders compiles it with gdm(s) and no u; adding u here would reject user patterns that work (an identity escape like \\-) and silently fall back to the default"
       },
       "rater2": null
@@ -998,13 +735,11 @@
       "rater1": {
         "uSafe": "safe",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "clones a built-in /[^\\d]/g-style regex to reset its state, then replaces one typed character; a flags argument would drop g, which doesn't matter for one character. The better edit is u on the source literals"
       },
       "rater2": {
         "uSafe": "safe",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "The source is always one of INPUT_VALIDATION_MAP's negated ASCII classes, and `clean !== char` only asks whether anything matched, which u doesn't change; passing 'u' as the second argument would drop `g`, harmless on one char."
       }
     },
@@ -1017,7 +752,6 @@
       "rater1": {
         "uSafe": "safe",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "pattern from a numeric index and constant text; \\$ is a valid escape with u and .*? captures the same HTML"
       },
       "rater2": null
@@ -1031,13 +765,11 @@
       "rater1": {
         "uSafe": "breaks",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "unescaped { } in the message pattern: Incomplete quantifier with u, so diagnosticFormatter.ts fails to load; needs the braces escaped, not escapes removed"
       },
       "rater2": {
         "uSafe": "breaks",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "The lone `{` and `}` make the literal a SyntaxError under u ('Incomplete quantifier'), so the module won't load; this needs escapes added (`\\{` and `\\}`), not useless ones removed, and after that u is safe."
       }
     },
@@ -1050,13 +782,11 @@
       "rater1": {
         "uSafe": "breaks",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "module-level new RegExp with a lone } in (}|$) and [{};:,]: throws while the module evaluates, so hono's css helper fails to load"
       },
       "rater2": {
         "uSafe": "breaks",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "The lone `}` in `(}|$)` throws in the module-level `new RegExp(..., 'gu')` ('Lone quantifier brackets'); escaping it as `\\\\}` makes u safe, but that's an escape added, not a useless one removed."
       }
     },
@@ -1069,7 +799,6 @@
       "rater1": {
         "uSafe": "needs-escape-fix",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "\\\" is an invalid escape with u; no-useless-escape's fix gives /^\".*?\"$/, which is unchanged with u"
       },
       "rater2": null
@@ -1083,7 +812,6 @@
       "rater1": {
         "uSafe": "needs-escape-fix",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "\\< and \\> are invalid in a class with u (valid with v); after removing the useless escapes the class matches the same with u"
       },
       "rater2": null
@@ -1097,13 +825,11 @@
       "rater1": {
         "uSafe": "breaks",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "a lone ] in the IP-literal branch: Lone quantifier brackets with u even after the escape fix; zod/v4/core/regexes.ts would fail to load"
       },
       "rater2": {
         "uSafe": "breaks",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "An unescaped `]` closes the IP-literal part (`{1,3}]`), a SyntaxError under u that stops the whole regexes module loading; adding `\\]` fixes it and the rest matches the same."
       }
     },
@@ -1116,7 +842,6 @@
       "rater1": {
         "uSafe": "breaks",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "unescaped {{ }}: Lone quantifier brackets with u, so Trans.tsx fails to load; needs \\{\\{ \\}\\}"
       },
       "rater2": null
@@ -1130,13 +855,11 @@
       "rater1": {
         "uSafe": "breaks",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "unescaped { } in the message pattern: Incomplete quantifier with u, so the module fails to load"
       },
       "rater2": {
         "uSafe": "breaks",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "Same as line 235: the lone `{` and `}` make the literal a SyntaxError under u; escaping both braces makes u safe."
       }
     },
@@ -1149,7 +872,6 @@
       "rater1": {
         "uSafe": "breaks",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "unescaped { } in the route-part pattern: Lone quantifier brackets with u, still after the escape fix"
       },
       "rater2": null
@@ -1163,13 +885,11 @@
       "rater1": {
         "uSafe": "exotic-only",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "content-type header; the difference needs a Kelvin sign or long s next to the type, and header values are byte strings, so they can't carry it"
       },
       "rater2": {
         "uSafe": "safe",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "Under `iu` only `\\b` changes (U+017F and U+212A become word chars; the alternatives have no s or k), and the input is a Content-Type header, a ByteString that can't hold either character."
       }
     },
@@ -1182,13 +902,11 @@
       "rater1": {
         "uSafe": "plausible-change",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "imported by the bucket forms, which show the first invalid character: a bucket name with an emoji reports a lone surrogate without u and the whole emoji with u (an improvement)"
       },
       "rater2": {
         "uSafe": "plausible-change",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "The match is shown to the user ('Bucket name cannot contain the \"${match}\" character'); for a typed emoji, the match is a lone high surrogate without u and the whole emoji with u, so u is a fix."
       }
     },
@@ -1201,7 +919,6 @@
       "rater1": {
         "uSafe": "safe",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "cloned and used as value.replace(re, '') and char.replace(re, ''): with g both modes remove both halves of an emoji, so the result is the same string"
       },
       "rater2": null
@@ -1215,7 +932,6 @@
       "rater1": {
         "uSafe": "exotic-only",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "HTML open tags in project source files; differs only with a Kelvin sign or long s next to 'type'"
       },
       "rater2": null
@@ -1229,13 +945,11 @@
       "rater1": {
         "uSafe": "exotic-only",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "pasted embed HTML; differs only for a Kelvin sign or long s in the tag name"
       },
       "rater2": {
         "uSafe": "exotic-only",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "Under `iu` the `k` in blockquote and the `s` in https also match the Kelvin sign and the long s, which pasted embed HTML won't contain; the captured URL is unchanged."
       }
     },
@@ -1248,7 +962,6 @@
       "rater1": {
         "uSafe": "exotic-only",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "decoration class names from extensions; differs for emoji (one space instead of two) and Kelvin/long s, which class names don't contain"
       },
       "rater2": null
@@ -1262,13 +975,11 @@
       "rater1": {
         "uSafe": "exotic-only",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "user agent header; the long s or Kelvin sign that changes the match can't appear in a header value"
       },
       "rater2": {
         "uSafe": "exotic-only",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "Under `iu` the s and k in names like Slackbot/vkShare also match U+017F and U+212A; internal callers pass header values that can't hold those, and only the public `userAgentFromString(string)` could."
       }
     },
@@ -1281,7 +992,6 @@
       "rater1": {
         "uSafe": "exotic-only",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "an attacker could send 'httpſ://', which passes with u, but new URL() then rejects the scheme, so the outcome is the same"
       },
       "rater2": null
@@ -1295,7 +1005,6 @@
       "rater1": {
         "uSafe": "exotic-only",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "CSS url() rewriting; changes only when an astral character sits right before url( (the lookbehind's \\u0080-\\uffff range no longer covers it)"
       },
       "rater2": null
@@ -1309,7 +1018,6 @@
       "rater1": {
         "uSafe": "safe",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "a .test for any non-latin1 character: an emoji or a lone surrogate is found either way, so the boolean is the same"
       },
       "rater2": null
@@ -1323,7 +1031,6 @@
       "rater1": {
         "uSafe": "exotic-only",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "detects SQL at the start of a chat message; differs only for a long s or Kelvin sign in or after the keyword"
       },
       "rater2": null
@@ -1337,18 +1044,16 @@
       "rater1": {
         "uSafe": "safe",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "same as the numeric map entry: cloned and used to remove every non-alphanumeric unit, same result with or without u"
       },
       "rater2": {
         "uSafe": "safe",
         "groups": "n/a",
-        "redos": "n/a",
         "notes": "Only cloned into a global `replace(…, '')` (both surrogate halves get removed either way) or a single-char `clean !== char` check, so the result is identical with u."
       }
     }
   ],
-  "note": "Rater 1, a fork of the measuring session, labelled all items from the worksheet with the automatic facts (what `u` and `v` do, the differential test's first difference, the escape fix, the group reads, scslre's report and the pump test). Rater 2, a separate subagent working blind (the code, the regex and the report only), labelled the subset. Shares are rater 1's, weighted by each stratum's population (sample.json).",
+  "note": "Rater 1, a fork of the measuring session, labelled all items from the worksheet with the automatic facts (what `u` and `v` do, the differential test's first difference, the escape fix, the group reads, scslre's report and the pump test). Rater 2, a separate subagent working blind (the code, the regex and the report only), labelled the subset. The packets also held 12 reports from SonarJS's rule on super-linear regexes, 4 of them in the blind subset; those items and their labels aren't here. Shares are rater 1's, weighted by each stratum's population (sample.json).",
   "shares": {
     "uSafe": {
       "byStratum": {
@@ -1400,27 +1105,12 @@
         "name-helps": 7.8,
         "non-capturing": 31
       }
-    },
-    "redos": {
-      "byStratum": {
-        "RS": {
-          "bounded": 10,
-          "real": 1,
-          "unknown": 1
-        }
-      },
-      "weighted": {
-        "bounded": 83.3,
-        "real": 8.3,
-        "unknown": 8.3
-      }
     }
   },
   "strata": {
     "GI": 236,
     "GN": 134,
     "GO": 135,
-    "RS": 142,
     "U0": 1864,
     "UD": 179,
     "US": 29,

@@ -38,7 +38,7 @@ Hayden gave the reason for Ultracite's setting on 11 Nov 2026, relayed while thi
 7. **The comprehension evidence is weaker than the rule's confidence.** In C the conditional operator is an atom of confusion (Gopstein et al., φ = 0.36): "?: leads to 31% more errors than if-statements." It was not significant in Java (Langhout and Aniche) or in either JavaScript experiment (Torres et al., p = 0.7905 and p = 0.1590). (6.1, 6.4, 6.5)
 8. **The only nested ternary ever tested was no worse than the simple ones, but drew more kinds of wrong answer.** In Gopstein's data, 35 of 48 answered it correctly against 46 of 48 for the nested `if`; the two simple ternaries scored 37 of 48 and 37 of 49. It drew 8 distinct wrong answers against 3. One snippet. (6.2)
 9. **Developers prefer the ternary even when they call `if` clearer.** 9 of 15 JavaScript practitioners interviewed preferred the ternary version, the only pattern where the form with the atom won; 8.25% of 97 C developers surveyed saw it as harmful. (6.5, 6.8)
-10. **Nesting isn't a clean penalty, and the metrics don't track the results.** Nested `if`s were no harder than compound conditions, and only a balanced-tree shape cost something (Ajami et al.); readability models have no ternary or nesting-depth feature; cognitive complexity rates Gopstein's nested ternary simpler than the `if` version readers understood better. Sonar's score for the same four-way choice: chained ternary 6, `else if` chain 4, guards 3, `switch` 1, lookup with `??` 0. (6.11, 6.17, 6.18, 2.17)
+10. **Nesting isn't a clean penalty, and the metrics don't track the results.** Nested `if`s were no harder than compound conditions, and only a balanced-tree shape cost something (Ajami et al.); readability models have no ternary or nesting-depth feature; cognitive complexity rates Gopstein's nested ternary simpler than the `if` version readers understood better. Cognitive complexity for the same four-way choice, as Biome scores it: chained ternary 6, `else if` chain 4, guards 3, a `switch` or a lookup with `??` 0 or 1. (6.11, 6.17, 6.18, 2.17)
 11. **No study measures how hard nested ternaries are to modify.** In GCC, bug fixes removed conditional operators 1.37 times as often as other commits; in six Java projects ternaries changed in bug fixes because null checks were being added, "not due to their confusing nature"; maintainers accepted 2 and rejected 2 pull requests that replaced a ternary. The closest statements of the modification argument are practitioners': Prettier's design notes worry about diffs when a branch is added, and GitHub's Copilot docs say nested structures make it "difficult to modify or extend the logic". (7.1–7.4, 7.11, 5.4, 10.8)
 12. **The real precedence bugs have an operator in front of `?`, not a nested ternary.** A Linux kernel selftest, an error toast that always dropped its prefix, ten broken JSX borders, a `??` case from the Prettier tracker, and phpMyAdmin all bind `+`, `&&`, `||` or `??` into the test. `no-nested-ternary` catches none of them, and nothing in Ultracite's presets flags `a && b ? c : d` or `a ?? b ? c : d` in plain JavaScript. (7.13, 7.14, 7.18–7.21, 7.31)
 13. **Prettier changed its mind twice, and the fight was over whether the reader can see the tree.** Indented until 1.15 (2018), flattened else-branches until 3.1 (2023), indented again since; the revert request has 682 thumbs-up, and its top comment: "It erases the logical structure where one is implied." A maintainer: "in my opinion ternaries are the most cryptic syntax of all in JavaScript". (5.1, 5.3, 5.5)
@@ -225,12 +225,12 @@ Hayden gave the reason for Ultracite's setting on 11 Nov 2026, relayed while thi
 - **For the post:** a nested ternary rule only polices values. TypeScript code that follows it may still be full of nested conditional types, including in TypeScript's own library, and nothing reports them (1.16).
 - **Text:** `scratchpad/nested-ternaries-lit/A/src/ts-pr-21316.json`, `scratchpad/nested-ternaries-lit/A/src/ts-website-a93dd416c393cbc7570b829a9e0c753b2678249f-handbook-conditional-types.md`, `scratchpad/nested-ternaries-lit/A/src/ts-website-a93dd416c393cbc7570b829a9e0c753b2678249f-release-notes-2.8.md`, `scratchpad/nested-ternaries-lit/A/src/typescript-6.0.3-lib.es5.d.ts`
 
-### 1.16 None of the four nesting rules report nested conditional types. My check (local run)
+### 1.16 None of the three nesting rules report nested conditional types. My check (local run)
 
 - **Citation:** my check, `scratchpad/nested-ternaries-lit/A/check/conditional-types/` (`nested-types.ts`, configs, outputs), run 11 Nov 2026.
 - **What it says:** `nested-types.ts` has a three-level `TypeName<T>` chain, an `Unwrap<T>` that nests in the true branch like `Awaited`, and one value-level nested ternary on line 21 as a control.
   - Oxlint 1.90.0 (`no-nested-ternary`, `unicorn/no-nested-ternary`): two reports, both on line 21: "Do not nest ternary expressions." and "Unexpected nested ternary expression without parentheses."
-  - ESLint 10.14.0 (`no-nested-ternary`, `unicorn/no-nested-ternary`, `sonarjs/no-nested-conditional`): three reports, all on line 21, including "Extract this nested ternary operation into an independent statement".
+  - ESLint 10.14.0 (`no-nested-ternary`, `unicorn/no-nested-ternary`): two reports, both on line 21.
   - Biome 2.6.4 (`style/noNestedTernary`): one report, line 21.
   - No rule reported lines 2–17.
 - **Caveat:** one small file. The rules match `ConditionalExpression` nodes; conditional types are `TSConditionalType` nodes in the ESTree TypeScript AST, so this is expected, but it was run rather than assumed. I didn't check whether cognitive-complexity rules count conditional types.
@@ -390,39 +390,36 @@ Hayden gave the reason for Ultracite's setting on 11 Nov 2026, relayed while thi
 - **For the post:** unicorn ships both directions: `prefer-early-return` pushes code into guards, `prefer-ternary` folds a lone guard into a ternary. Under Ultracite's ESLint config both are on.
 - **Text:** `scratchpad/nested-ternaries-lit/B/src/unicorn/docs-no-negated-condition.md`, `scratchpad/nested-ternaries-lit/B/src/unicorn/docs-no-lonely-if.md`, `scratchpad/nested-ternaries-lit/B/src/unicorn/docs-prefer-early-return.md`, `scratchpad/nested-ternaries-lit/B/text/gh/sindresorhus_eslint-plugin-unicorn-1963.txt`, `scratchpad/nested-ternaries-lit/B/text/gh/releases-unicorn-recent.md`, `scratchpad/nested-ternaries-lit/B/check/out-eslint-extra-fix-diff.txt`
 
-### 2.16 SonarJS S3358 `no-nested-conditional`: any depth, except through arrays, objects, functions and JSX braces. VERIFIED (installed package, SonarJS source at `3d6a0250`, PRs); Vendor (Sonar)
+### 2.16 SonarJS S3358 `no-nested-conditional`: moved off ESLint's rule in 2020 to see more than direct children, with an exception for JSX since 2022. VERIFIED (rule metadata at `3d6a0250`, PRs); Vendor (Sonar)
 
-- **Citation:** `cjs/S3358/rule.js` and `generated-meta.js` in eslint-plugin-sonarjs 4.2.2; `packages/analysis/src/jsts/rules/S3358/rule.ts`, `unit.test.ts` and `sonar-plugin/.../S3358.json` at SonarSource/SonarJS `3d6a0250`; Yassin Kammoun, SonarSource/SonarJS PR #2096 (Sep 2020); `francoismora`, PR #3279 "Add exception to S3358 and JSX" (Jul 2022). https://github.com/SonarSource/SonarJS/pull/2096 , https://github.com/SonarSource/SonarJS/pull/3279
+- **Citation:** `sonar-plugin/.../S3358.json` at SonarSource/SonarJS `3d6a0250`; Yassin Kammoun, SonarSource/SonarJS PR #2096 (Sep 2020); `francoismora`, PR #3279 "Add exception to S3358 and JSX" (Jul 2022). https://github.com/SonarSource/SonarJS/pull/2096 , https://github.com/SonarSource/SonarJS/pull/3279
 - **What it says:**
-  - Title "Ternary operators should not be nested"; `CODE_SMELL`, maintainability impact MEDIUM, default severity Major, tags `confusing` and `editable-source`, 5 min remediation, in the "Sonar way" and "Sonar agentic AI" profiles; `recommended: true` in the plugin; no fixer. Message "Extract this nested ternary operation into an independent statement."
-  - Implementation: selector `ConditionalExpression ConditionalExpression` (any descendant, including the test), skipped if an `ArrayExpression`, `ObjectExpression`, `FunctionExpression`, `ArrowFunctionExpression` or `JSXExpressionContainer` sits between the two. It reports the inner ternary.
+  - Title "Ternary operators should not be nested"; `CODE_SMELL`, maintainability impact MEDIUM, default severity Major, tags `confusing` and `editable-source`, 5 min remediation, in the "Sonar way" and "Sonar agentic AI" profiles.
   - #2096 moved off ESLint's rule because "Issues are reported on the nesting ternary expression, not the nested one." and "Only direct children are considered." #3279 added the JSX exception; the approving review: "nice, many issues gone from ruling". The issue it fixes (#3244) is not readable: SonarJS has GitHub issues disabled.
-- **My check (local run):** S3358 reports nesting that ESLint core, Oxlint and Biome miss: in the test, through `||`, inside a call, inside a template literal, inside TypeScript `as` and `!` (`out-eslint-check.txt`). It does not report a ternary inside JSX children or attributes within a ternary branch, or inside an array, object or arrow.
 - **Caveat:** Sonar's rule description page is a client-rendered app and its public rules API needs an organisation; I could not save the description text, only the metadata and source.
-- **For the post:** Ultracite's ESLint config and its opt-in Oxlint JS-plugins preset run a second, broader nested-ternary rule from a vendor, which counts any depth but exempts JSX. The two rules disagree in both directions.
-- **Text:** `scratchpad/nested-ternaries-lit/B/src/sonarjs/installed-4.2.2/rule.js`, `scratchpad/nested-ternaries-lit/B/src/sonarjs/installed-4.2.2/generated-meta.js`, `scratchpad/nested-ternaries-lit/B/src/sonarjs/SonarJS-S3358-rule-3d6a025054.ts`, `scratchpad/nested-ternaries-lit/B/src/sonarjs/SonarJS-S3358-unit.test-3d6a025054.ts`, `scratchpad/nested-ternaries-lit/B/src/sonarjs/SonarJS-3d6a025054-S3358.json`, `scratchpad/nested-ternaries-lit/B/text/gh/SonarSource_SonarJS-2096.txt`, `scratchpad/nested-ternaries-lit/B/text/gh/SonarSource_SonarJS-3279.txt`, `scratchpad/nested-ternaries-lit/B/text/gh/SonarSource_SonarJS-3244.txt`, `scratchpad/nested-ternaries-lit/B/check/out-eslint-check.txt`
+- **For the post:** a second vendor shipped ESLint's rule, found "only direct children" too narrow, widened it, and then had to exempt JSX.
+- **Text:** `scratchpad/nested-ternaries-lit/B/src/sonarjs/SonarJS-3d6a025054-S3358.json`, `scratchpad/nested-ternaries-lit/B/text/gh/SonarSource_SonarJS-2096.txt`, `scratchpad/nested-ternaries-lit/B/text/gh/SonarSource_SonarJS-3279.txt`, `scratchpad/nested-ternaries-lit/B/text/gh/SonarSource_SonarJS-3244.txt`
 
-### 2.17 Sonar's cognitive complexity scores the same four-way choice from 0 to 6, and the nested ternary scores worst. My check (local run); cross-reference `cognitive-complexity.md` §2.1, §2.4
+### 2.17 Cognitive complexity scores the same four-way choice from 0 or 1 to 6, and the nested ternary scores worst. My check (local run); cross-reference `cognitive-complexity.md` §2.1, §2.4
 
-- **Method:** `scratchpad/nested-ternaries-lit/B/check/cases/cc.js`, ten functions returning `"a"`–`"d"` or `1`–`3`; `sonarjs/cognitive-complexity` with threshold 0 in ESLint 10.14.0 (sonarjs 4.2.2), and again through Oxlint 1.90.0's `jsPlugins`, which gave identical scores.
+- **Method:** the ten functions in the table, returning `"a"`–`"d"` or `1`–`3`, scored with Biome 2.6.11's `noExcessiveCognitiveComplexity` at its lowest threshold, 1, in December 2026 (`cognitiveOf` in `research/corpus/scripts/nested-ternaries-lib.cjs`). Biome reports scores of 2 and up, so a function it doesn't report scored 0 or 1.
 - **Result:**
 
-| Function                                               | Score |
-| ------------------------------------------------------ | ----- |
-| `x === 1 ? "a" : x === 2 ? "b" : x === 3 ? "c" : "d"`  | 6     |
-| `if`/`else if`/`else if`/`else`, four returns          | 4     |
-| three `if (…) { return …; }` guards, then `return "d"` | 3     |
-| `switch` with four cases                               | 1     |
-| `return LOOKUP[x] ?? "d";`                             | 0     |
-| `a ? (b ? 1 : 2) : 3`                                  | 3     |
-| `if (a) { if (b) { return 1; } return 2; } return 3;`  | 3     |
-| `if (a) { return 1; } else { return 2; }`              | 2     |
-| `if (a) { return 1; } return 2;`                       | 1     |
-| `return a ? 1 : 2;`                                    | 1     |
+| Function                                               | Score  |
+| ------------------------------------------------------ | ------ |
+| `x === 1 ? "a" : x === 2 ? "b" : x === 3 ? "c" : "d"`  | 6      |
+| `if`/`else if`/`else if`/`else`, four returns          | 4      |
+| three `if (…) { return …; }` guards, then `return "d"` | 3      |
+| `switch` with four cases                               | 0 or 1 |
+| `return LOOKUP[x] ?? "d";`                             | 0 or 1 |
+| `a ? (b ? 1 : 2) : 3`                                  | 3      |
+| `if (a) { if (b) { return 1; } return 2; } return 3;`  | 3      |
+| `if (a) { return 1; } else { return 2; }`              | 2      |
+| `if (a) { return 1; } return 2;`                       | 0 or 1 |
+| `return a ? 1 : 2;`                                    | 0 or 1 |
 
-- **What it shows:** the white paper's rules, as cross-referenced: a ternary is a structural increment that also nests, while `else if` and `else` are hybrid increments with no nesting penalty, and an early return costs nothing. So the chained ternary pays 1 + 2 + 3, the `else if` chain 1 per branch, the guards 1 each, `switch` 1, and a lookup with `??` nothing (SonarJS skips `??`, `cognitive-complexity.md` §2.4). Dropping an `else` after a `return` lowers the score by 1. S3776 also counts nesting through arrays, objects and JSX that S3358 exempts (in `jsx.jsx`, a ternary inside JSX inside a ternary scores 3; `out-oxlint-jsplugin-sonarjs.txt`).
-- **For the post:** a measured, reproducible way to show that the rewrite matters: the same logic scores 6, 4, 3, 1 or 0 depending on spelling. The scoring rules are Sonar's judgement, not a measurement of readers (cross-reference `cognitive-complexity.md` §3).
-- **Text:** `scratchpad/nested-ternaries-lit/B/check/out-eslint-sonarjs-cc0.txt`, `scratchpad/nested-ternaries-lit/B/check/out-oxlint-jsplugin-sonarjs.txt`, `scratchpad/nested-ternaries-lit/B/check/cases/cc.js`
+- **What it shows:** the white paper's rules, as cross-referenced: a ternary is a structural increment that also nests, while `else if` and `else` are hybrid increments with no nesting penalty, and an early return costs nothing. So the chained ternary pays 1 + 2 + 3, the `else if` chain 1 per branch, the guards 1 each, and a `switch` or a lookup too little to be reported. Dropping an `else` after a `return` lowers the score by 1.
+- **For the post:** a measured, reproducible way to show that the rewrite matters: the same logic scores 6, 4, 3, or 0 or 1 depending on spelling. The scoring rules are Sonar's judgement, not a measurement of readers (cross-reference `cognitive-complexity.md` §3).
 
 ### 2.18 Oxlint's ports: when each landed and where each differs from ESLint and unicorn. VERIFIED (source at `oxlint_v1.90.0`, commit lists, PRs); my check (local run); Vendor (VoidZero/Oxc)
 
@@ -492,27 +489,27 @@ Hayden gave the reason for Ultracite's setting on 11 Nov 2026, relayed while thi
 
 - **Method:** `cases/nesting.js`, `nesting.ts` and `jsx.jsx` through the three configs above, plus `unicorn/no-nested-ternary` on its own (off in Ultracite).
 
-| Case | ESLint core | Oxlint | Biome | unicorn | SonarJS S3358 |
-| --- | --- | --- | --- | --- | --- |
-| `a ? "x" : b ? "y" : "z"` | yes | yes | yes | parenthesise | yes |
-| three levels in the alternate | yes (2) | yes (2) | yes (2) | too deep | yes (2) |
-| `a ? b ? "x" : "y" : "z"` | yes | yes | yes | parenthesise | yes |
-| `a ? (b ? "x" : "y") : "z"` | yes | yes | yes | allowed | yes |
-| `a ? "x" : (b ? "y" : "z")` | yes | yes | yes | allowed | yes |
-| `(a ? b : !b) ? "x" : "y"` (test) | no | no | no | allowed | yes |
-| `a ? (b ? c : null) \|\| "d" : "e"` | no | no | no | no | yes |
-| `a ? String(b ? 1 : 2) : "z"` | no | no | no | no | yes |
-| ``a ? `n-${b ? 1 : 2}` : "z"`` | no | no | no | no | yes |
-| `` `${a ? "x" : "y"}` `` (one ternary) | no | no | no | no | no |
-| ternary in an array, object or arrow in a branch | no | no | no | no | no |
-| TS `a ? ((b ? 1 : 2) as number) : 3` | no | yes | no | not run | yes |
-| TS nested conditional type | no | no | no | not run | no |
-| JSX `{loading ? <Spinner /> : error ? <Failure /> : <List />}` | yes | yes | yes | parenthesise | yes |
-| the same with the inner ternary parenthesised | yes | yes | yes | allowed | yes |
-| JSX ternary inside a child element of a ternary branch | no | no | no | no | no |
-| `count && <span>{count}</span>` | `react/jsx-no-leaked-render` | not native | `noLeakedRender` | n/a | n/a |
+| Case | ESLint core | Oxlint | Biome | unicorn |
+| --- | --- | --- | --- | --- |
+| `a ? "x" : b ? "y" : "z"` | yes | yes | yes | parenthesise |
+| three levels in the alternate | yes (2) | yes (2) | yes (2) | too deep |
+| `a ? b ? "x" : "y" : "z"` | yes | yes | yes | parenthesise |
+| `a ? (b ? "x" : "y") : "z"` | yes | yes | yes | allowed |
+| `a ? "x" : (b ? "y" : "z")` | yes | yes | yes | allowed |
+| `(a ? b : !b) ? "x" : "y"` (test) | no | no | no | allowed |
+| `a ? (b ? c : null) \|\| "d" : "e"` | no | no | no | no |
+| `a ? String(b ? 1 : 2) : "z"` | no | no | no | no |
+| ``a ? `n-${b ? 1 : 2}` : "z"`` | no | no | no | no |
+| `` `${a ? "x" : "y"}` `` (one ternary) | no | no | no | no |
+| ternary in an array, object or arrow in a branch | no | no | no | no |
+| TS `a ? ((b ? 1 : 2) as number) : 3` | no | yes | no | not run |
+| TS nested conditional type | no | no | no | not run |
+| JSX `{loading ? <Spinner /> : error ? <Failure /> : <List />}` | yes | yes | yes | parenthesise |
+| the same with the inner ternary parenthesised | yes | yes | yes | allowed |
+| JSX ternary inside a child element of a ternary branch | no | no | no | no |
+| `count && <span>{count}</span>` | `react/jsx-no-leaked-render` | not native | `noLeakedRender` | n/a |
 
-- **What it shows:** the three core rules agree except on TypeScript wrappers, and all see only direct nesting. Only Sonar's rule follows a ternary through operators, calls and template literals. JSX loading/error/data chains, the most common real-world case in React, are reported by all of them; a ternary inside JSX inside a ternary is reported by none. `react/jsx-no-leaked-render`'s fix turns `count && <span>` into `count ? <span>{count}</span> : null`, adding a ternary; it did not fire on a `&&` already inside a ternary branch, so in my files its fix never created nesting (`out-eslint-extra-check.txt`).
+- **What it shows:** the three core rules agree except on TypeScript wrappers, and all see only direct nesting. None follows a ternary through operators, calls or template literals. JSX loading/error/data chains, the most common real-world case in React, are reported by all of them; a ternary inside JSX inside a ternary is reported by none. `react/jsx-no-leaked-render`'s fix turns `count && <span>` into `count ? <span>{count}</span> : null`, adding a ternary; it did not fire on a `&&` already inside a ternary branch, so in my files its fix never created nesting (`out-eslint-extra-check.txt`).
 - **Text:** `scratchpad/nested-ternaries-lit/B/check/cases/nesting.js`, `scratchpad/nested-ternaries-lit/B/check/cases/nesting.ts`, `scratchpad/nested-ternaries-lit/B/check/cases/jsx.jsx`, `scratchpad/nested-ternaries-lit/B/check/out-eslint-check.txt`, `scratchpad/nested-ternaries-lit/B/check/out-oxlint-check.txt`, `scratchpad/nested-ternaries-lit/B/check/out-biome-lint.txt`, `scratchpad/nested-ternaries-lit/B/check/out-eslint-unicorn-no-nested-ternary.txt`, `scratchpad/nested-ternaries-lit/B/check/out-oxlint-unicorn-no-nested-ternary.txt`, `scratchpad/nested-ternaries-lit/B/check/out-eslint-fix-diff.txt`, `scratchpad/nested-ternaries-lit/B/check/out-eslint-extra-check.txt`
 
 ### 2.22 Where `--fix` leaves an `if`/`else` in each linter. My check (local run)
@@ -566,11 +563,10 @@ Hayden gave the reason for Ultracite's setting on 11 Nov 2026, relayed while thi
 
 - **Citation:** ESLint 10.14.0 with eslint-plugin-react 7.37.5 (`react/jsx-no-leaked-render` at default options, as Ultracite's ESLint react preset sets it: every react rule on, no override for this one), `no-nested-ternary`, `sonarjs/no-nested-conditional` and `react-doctor/jsx-numeric-and-leaked-render`; flat config, input, fixed output and diff in `C/check/leaked-render/`. Run 11 Nov 2026.
 - **What it says:**
-  - `{user && (isAdmin ? <Admin /> : <Member />)}` passes `no-nested-ternary` and gets one leaked-render report. `--fix` rewrites it to `{user ? isAdmin ? <Admin /> : <Member /> : null}`, and the re-run reports "Do not nest ternary expressions" (`no-nested-ternary`) and "Extract this nested ternary operation into an independent statement" (`sonarjs/no-nested-conditional`). A file that started clean of nesting finished with it.
-  - `{items && (loading ? <Spinner /> : error ? <Error /> : <List />)}` (one nested level) became two levels after the fix: 2 `no-nested-ternary` and 2 `sonarjs/no-nested-conditional` reports on that line.
+  - `{user && (isAdmin ? <Admin /> : <Member />)}` passes `no-nested-ternary` and gets one leaked-render report. `--fix` rewrites it to `{user ? isAdmin ? <Admin /> : <Member /> : null}`, and the re-run reports "Do not nest ternary expressions" (`no-nested-ternary`). A file that started clean of nesting finished with it.
+  - `{items && (loading ? <Spinner /> : error ? <Error /> : <List />)}` (one nested level) became two levels after the fix: 2 `no-nested-ternary` reports on that line.
   - `{a && b && <Thing />}` became `{a && b ? <Thing /> : null}`; `start={icon && <Icon name={icon} />}` in an attribute was reported and fixed too.
   - `{!!items.length && <List />}` and `{items.length > 0 && <List />}` pass. So does `{a - b && <Diff />}`, which can render `0`: the coerce strategy treats every `BinaryExpression` as boolean. react-doctor reports it (3.4).
-  - Totals: 7 problems before the fix (5 fixable), 6 after, all of them nesting reports.
 - **Caveat:** small hand-written inputs; Ultracite's full ESLint preset wasn't loaded, only these rules. ESLint applies fixes in passes, so a real `--fix` run ends with the nested ternary still reported and no fixer for it.
 - **For the post:** a concrete case where two rules Ultracite turns on pull against each other: the leaked-render fix produces code the nesting rule rejects, and only a human (or an agent) can resolve it, usually by extracting a component or an early return.
 - **Text:** `scratchpad/nested-ternaries-lit/C/check/leaked-render/eslint-before.txt`, `scratchpad/nested-ternaries-lit/C/check/leaked-render/eslint-after-fix.txt`, `scratchpad/nested-ternaries-lit/C/check/leaked-render/fix.diff`, `scratchpad/nested-ternaries-lit/C/check/leaked-render/input.jsx`, `scratchpad/nested-ternaries-lit/C/check/leaked-render/eslint-numeric.txt`
@@ -634,7 +630,7 @@ Hayden gave the reason for Ultracite's setting on 11 Nov 2026, relayed while thi
 - **Citation:** the react.dev patterns from 3.6 (early `return null`, ternary, `&&`, variable plus `if`, the `if`/`else if` drink solution, the lookup object) plus a chained JSX ternary from airbnb/javascript#1089, in `C/check/react-docs/react-docs-patterns.jsx`. Run through Oxlint 1.90.0 with Ultracite's `config/oxlint/core` and `config/oxlint/react` presets (imported read-only from the worktree), ESLint 10.14.0 with the 3.2 rule set, and Biome 2.6.4 with `noLeakedRender` and `noNestedTernary`.
 - **What it says:**
   - Oxlint with Ultracite's core and react presets: 16 problems, none of them conditional rules except "Do not nest ternary expressions." on the chained ternary. The others are `func-style` on React's `function` components (cross-reference `func-style.md` 4.17), `prefer-template` on `name + " ✅"`, and `one-var`/`sort-vars` on `let part, caffeine, age;`.
-  - ESLint: `react/jsx-no-leaked-render` reports React's own `{isPacked && "✅"}` (a boolean in the docs) and would fix it to a ternary; `no-nested-ternary` and `sonarjs/no-nested-conditional` report the chain.
+  - ESLint: `react/jsx-no-leaked-render` reports React's own `{isPacked && "✅"}` (a boolean in the docs) and would fix it to a ternary; `no-nested-ternary` reports the chain.
   - Biome: `noLeakedRender` reports `{isPacked && "✅"}` and also React's ternary example `{isPacked ? name + " ✅" : name}`, because the alternate is an identifier (3.3); `noNestedTernary` reports the chain.
 - **Caveat:** hand-adapted snippets; not the full Ultracite ESLint or Biome presets.
 - **For the post:** the nesting rules agree with React's docs; the leaked-render rules are where Ultracite's settings go further than React's own examples, and Biome's version flags a pattern React teaches.
@@ -987,7 +983,7 @@ Local runs used the worktree's binaries (Prettier 3.9.10, Oxfmt 0.75.0, Biome 2.
 - **What it says:**
   - Neither formatter config sets `experimentalTernaries` (both set printWidth 80, two spaces, double quotes, `trailingComma: "es5"`); `git log -S experimentalTernaries` finds no commit that ever did. Biome's preset formatter block has no ternary option because Biome has none (5.17).
   - The commit's reason: "its fixer adds parentheses that oxfmt and Prettier strip, so every fix run" "rewrote the file twice." The Oxlint comment it added: "Its fixer wraps the inner ternary in parentheses that oxfmt strips, so"; the ESLint wording was aligned in `ed5ed04d` (10 Oct 2026). The same PR moved `ultracite fix` to run the linter before the formatter.
-- **My check (`check/ultracite-preset/ultracite-preset.txt`, `check/ultracite-eslint/`):** with a config extending Ultracite's Oxlint core preset, Oxlint 1.90.0 reported `no-nested-ternary` 3 times on `check/pingpong-eslint/input.js` (plus `unicorn/prefer-math-min-max` once) and no `unicorn/no-nested-ternary`; `oxlint --fix` then Oxfmt with Ultracite's config left the file byte-identical after two rounds. With Ultracite's ESLint core preset, ESLint 10.14.0 reported `no-nested-ternary` 3 times and `sonarjs/no-nested-conditional` 3 times, and `eslint --fix` then Prettier with Ultracite's config left it identical. `eslint --print-config` shows `indent`, `multiline-ternary`, `operator-linebreak`, `@stylistic/multiline-ternary` and `unicorn/no-nested-ternary` at 0, and `unicorn/no-unnecessary-nested-ternary` at 2.
+- **My check (`check/ultracite-preset/ultracite-preset.txt`, `check/ultracite-eslint/`):** with a config extending Ultracite's Oxlint core preset, Oxlint 1.90.0 reported `no-nested-ternary` 3 times on `check/pingpong-eslint/input.js` (plus `unicorn/prefer-math-min-max` once) and no `unicorn/no-nested-ternary`; `oxlint --fix` then Oxfmt with Ultracite's config left the file byte-identical after two rounds. With Ultracite's ESLint core preset, ESLint 10.14.0 reported `no-nested-ternary` 3 times, and `eslint --fix` then Prettier with Ultracite's config left it identical. `eslint --print-config` shows `indent`, `multiline-ternary`, `operator-linebreak`, `@stylistic/multiline-ternary` and `unicorn/no-nested-ternary` at 0, and `unicorn/no-unnecessary-nested-ternary` at 2.
 - **Caveat:** I didn't run the `ultracite` CLI itself, only the presets with the same binaries in the order the CLI uses.
 - **For the post:** Ultracite gives up unicorn's narrower rule to keep `fix` idempotent and keeps the stricter core rule, which reports every nested ternary with or without parentheses and never edits the code.
 - **Text:** `scratchpad/nested-ternaries-lit/D/src/ultracite-commit-7b0456e6.txt`, `scratchpad/nested-ternaries-lit/D/check/ultracite-preset/ultracite-preset.txt`, `scratchpad/nested-ternaries-lit/D/check/ultracite-eslint/ultracite-eslint.txt`, `scratchpad/nested-ternaries-lit/D/check/ultracite-eslint/ultracite-eslint-ternary-rules.txt`
@@ -1272,11 +1268,11 @@ Items 6.1–6.10 are the atoms-of-confusion literature, which tests `V2 = V1 == 
 
 - **Method:** Gopstein's q51/q52 ported to JavaScript, plus three rewrites (an else-if chain, an early return with two ternaries, flat guard clauses), linted with ESLint 10.14.0 (`sonarjs/cognitive-complexity` at 0 from eslint-plugin-sonarjs 4.2.2, `complexity` at 0, `max-depth` at 0, `no-nested-ternary`, `no-lonely-if`) and Biome 2.6.4 (`noExcessiveCognitiveComplexity` at 1, `noNestedTernary`), on 11 Nov 2026. Folder: `scratchpad/nested-ternaries-lit/E/check/cogcx/`.
 - **What it found:**
-  - Cognitive complexity (SonarJS / Biome): nested ternary 5 / 5 ("Excessive complexity of 5 detected (max: 1)."); nested `if` with `else if` 6 / 6; the study's literal `else { if … }` 8 / 7; early return with ternaries 4 / 4; flat guard clauses 4 / 4.
+  - Cognitive complexity (Biome): nested ternary 5 ("Excessive complexity of 5 detected (max: 1)."); nested `if` with `else if` 6; the study's literal `else { if … }` 7; early return with ternaries 4; flat guard clauses 4.
   - Cyclomatic `complexity` was 4 for every form except the guards (5).
   - `max-depth` reported the `if` versions and nothing in the ternary version: it counts blocks, not expressions.
   - `no-lonely-if` reported the literal `else { if … }` version.
-- **Caveat:** one snippet pair; scores, not comprehension. SonarJS and Biome disagree by one on the `else { if }` form.
+- **Caveat:** one snippet pair; scores, not comprehension.
 - **For the post:** a neat illustration that the metrics don't encode the atoms result: in the study the nested ternary was misread far more (35 of 48 against 46 of 48), yet cognitive complexity scores it lower than the `if` version, and depth limits don't see it at all. The early-return and guard-clause forms score lowest.
 - **Text:** `scratchpad/nested-ternaries-lit/E/check/cogcx/eslint-output.txt`, `scratchpad/nested-ternaries-lit/E/check/cogcx/biome-output.txt`, `scratchpad/nested-ternaries-lit/E/check/cogcx/gopstein-q51-q52.js`
 
@@ -1696,7 +1692,7 @@ Items 6.1–6.10 are the atoms-of-confusion literature, which tests `V2 = V1 == 
 - **What it says:**
   - Spec: each case is evaluated in order and selected by "Return IsStrictlyEqual(input, clauseSelector)." So `case items.length:` and `case name:` never match `true` unless the value is the boolean `true`; a ternary chain tests with `ToBoolean` (1.1).
   - My check: `describe([1, 2, 3], '')` skipped `case items.length:` (3 is not `true`) and returned "has items (case items.length > 0)"; `describe([], 'Ada')` skipped `case name:` and returned "has name (case Boolean(name))". The equivalent ternary chain `items.length ? ... : name ? ... : ...` picked the first truthy branch.
-  - All-rules runs on a `switch (true)` with boolean cases: ESLint 10.14.0 with `@eslint/js` `configs.all` plus every non-deprecated JS rule in unicorn 79.0.0 and sonarjs 4.2.2 reported only `sonarjs/file-header`, `unicorn/switch-case-braces` (×3) and `no-magic-numbers`; Oxlint 1.90.0 with every category including nursery reported `import/prefer-default-export`, `import/no-named-export`, `unicorn/switch-case-braces` (×3) and `no-magic-numbers`; Biome 2.6.4 with `preset: "all"` plus nursery reported nothing (a sanity file confirmed the preset was active). None of these target `switch (true)`.
+  - All-rules runs on a `switch (true)` with boolean cases: ESLint 10.14.0 with `@eslint/js` `configs.all` plus every non-deprecated JS rule in unicorn 79.0.0 and sonarjs 4.2.2 reported only `unicorn/switch-case-braces` (×3) and `no-magic-numbers` from ESLint's and unicorn's rules; Oxlint 1.90.0 with every category including nursery reported `import/prefer-default-export`, `import/no-named-export`, `unicorn/switch-case-braces` (×3) and `no-magic-numbers`; Biome 2.6.4 with `preset: "all"` plus nursery reported nothing (a sanity file confirmed the preset was active). None of these target `switch (true)`.
 - **Caveat:** no rule flags `switch (true)`, but none flags a non-boolean case under it either; TypeScript's type-aware rules (not run) might catch some non-boolean cases.
 - **For the post:** `switch (true)` passes every rule Ultracite turns on (8.18) and reads like Go's tagless switch (8.7), but it silently changes truthiness to strict equality. Cases must be real booleans.
 - **Text:** `scratchpad/nested-ternaries-lit/A/text/ecma262-draft.txt`, `scratchpad/nested-ternaries-lit/A/check/rewrites/switch-true-output.txt`, `scratchpad/nested-ternaries-lit/A/check/switch-true-all-rules/eslint-output.txt`, `scratchpad/nested-ternaries-lit/A/check/switch-true-all-rules/oxlint-output.txt`, `scratchpad/nested-ternaries-lit/A/check/switch-true-all-rules/biome-output.txt`, `scratchpad/nested-ternaries-lit/A/check/switch-true-all-rules/biome-sanity-output.txt`
@@ -2061,15 +2057,15 @@ Items 6.1–6.10 are the atoms-of-confusion literature, which tests `V2 = V1 == 
 
 | File | Oxlint | ESLint | Biome |
 | --- | --- | --- | --- |
-| `nested.ts` | `no-nested-ternary` | `no-nested-ternary`, `sonarjs/no-nested-conditional` | `noNestedTernary` |
+| `nested.ts` | `no-nested-ternary` | `no-nested-ternary` | `noNestedTernary` |
 | `early.ts` | none | none | none |
 | `elseif.ts` | `no-else-return` | `no-else-return`, `unicorn/no-useless-else` | `noUselessElse` (twice) |
 | `ifelse2.ts`, early-return form | none | `unicorn/prefer-ternary` | none |
 | `ifelse2.ts`, `if`/`else` form | `no-else-return`, `unicorn/prefer-ternary` | `no-else-return`, `unicorn/no-useless-else`, `unicorn/prefer-ternary` | `noUselessElse` |
 | `guard.ts` | `curly` twice | `curly` twice, `unicorn/prefer-ternary` on the function-level guard | `useBlockStatements` twice |
 
-- **Messages:** Oxlint: "Do not nest ternary expressions." with help "Refactor nested ternary expressions into if-else statements for better readability."; ESLint `sonarjs/no-nested-conditional`: "Extract this nested ternary operation into an independent statement"; Biome: "Nesting ternary expressions can make code more difficult to understand." and "Convert nested ternary expression into if-else statements" "or separate the conditions to make the logic easier to understand."; ESLint `unicorn/prefer-ternary`: "This `if` statement can be replaced by a ternary expression".
-- **What it shows:** the three-way early return is the one form every preset accepts. In ESLint, a two-way early return is reported by `unicorn/prefer-ternary`, which Oxlint's port does not do (2.11, 2.18). ESLint gives two diagnostics for one nested ternary.
+- **Messages:** Oxlint: "Do not nest ternary expressions." with help "Refactor nested ternary expressions into if-else statements for better readability."; Biome: "Nesting ternary expressions can make code more difficult to understand." and "Convert nested ternary expression into if-else statements" "or separate the conditions to make the logic easier to understand."; ESLint `unicorn/prefer-ternary`: "This `if` statement can be replaced by a ternary expression".
+- **What it shows:** the three-way early return is the one form every preset accepts. In ESLint, a two-way early return is reported by `unicorn/prefer-ternary`, which Oxlint's port does not do (2.11, 2.18).
 - **Text:** `scratchpad/nested-ternaries-lit/main/check/presets/out-oxlint-check.txt`, `scratchpad/nested-ternaries-lit/main/check/presets/out-eslint-check.txt`, `scratchpad/nested-ternaries-lit/main/check/presets/out-biome-lint.txt`
 
 ### 11.8 The same simple ternaries get two reports in Oxlint and ESLint, and Biome explains its rules differently. My check (local run, as 11.7)
@@ -2091,8 +2087,8 @@ Items 6.1–6.10 are the atoms-of-confusion literature, which tests `V2 = V1 == 
 ### 11.10 In the ESLint React preset, `react/jsx-no-leaked-render`'s fix creates the nested ternary `no-nested-ternary` then reports. My check (local run, as 11.7, core + react presets)
 
 - **Files** (`scratchpad/nested-ternaries-lit/main/check/presets-react/`): `status.tsx` (`{loading ? <p>Loading</p> : error ? <p>{error}</p> : <p>Done</p>}` and `{count && <p>{count} items</p>}`), `leak2.tsx` (`{count && (compact ? <span>{count}</span> : <p>{count} items</p>)}`).
-- **Reports:** Oxlint (core + react) reports only `no-nested-ternary`; it has no native leaked-render rule, so `count && ...` passes. ESLint reports `no-nested-ternary`, `sonarjs/no-nested-conditional`, `react/jsx-no-leaked-render` ("Potential leaked value that might cause unintentionally rendered values or rendering crashes") and `react-doctor/rendering-conditional-render` ("Your users see a stray '0' on screen" "when a number before `&&` is zero,"). Biome reports `noNestedTernary` and `noLeakedRender`, whose help ends "Use !!value, value > 0, or a ternary expression."
-- **Fixes** (the same finding as 3.2, from a separate run): ESLint `--fix` rewrites `count && <p>…</p>` to `count ? <p>…</p> : null`, and `leak2.tsx` to `{count ? compact ? <span>{count}</span> : <p>{count} items</p> : null}`, dropping the parentheses. That line then gets `no-nested-ternary` and `sonarjs/no-nested-conditional`, neither with a fix. Biome's `noLeakedRender` has no fix, safe or unsafe.
+- **Reports:** Oxlint (core + react) reports only `no-nested-ternary`; it has no native leaked-render rule, so `count && ...` passes. ESLint reports `no-nested-ternary`, `react/jsx-no-leaked-render` ("Potential leaked value that might cause unintentionally rendered values or rendering crashes") and `react-doctor/rendering-conditional-render` ("Your users see a stray '0' on screen" "when a number before `&&` is zero,"). Biome reports `noNestedTernary` and `noLeakedRender`, whose help ends "Use !!value, value > 0, or a ternary expression."
+- **Fixes** (the same finding as 3.2, from a separate run): ESLint `--fix` rewrites `count && <p>…</p>` to `count ? <p>…</p> : null`, and `leak2.tsx` to `{count ? compact ? <span>{count}</span> : <p>{count} items</p> : null}`, dropping the parentheses. That line then gets `no-nested-ternary`, which has no fix. Biome's `noLeakedRender` has no fix, safe or unsafe.
 - **For the post:** a fix that follows one rule's advice (use a ternary) can produce exactly what another rule forbids. In JSX, where statements can't go, the remaining options are a variable, an early return, or a component.
 - **Text:** `scratchpad/nested-ternaries-lit/main/check/presets-react/out-oxlint.txt`, `scratchpad/nested-ternaries-lit/main/check/presets-react/out-eslint.txt`, `scratchpad/nested-ternaries-lit/main/check/presets-react/out-biome.txt`, `scratchpad/nested-ternaries-lit/main/check/presets-react/out-eslint-fix.txt`, `scratchpad/nested-ternaries-lit/main/check/presets-react/out-eslint-fixed-files.txt`, `scratchpad/nested-ternaries-lit/main/check/presets-react/out-biome-write-unsafe.txt`
 
@@ -2146,10 +2142,10 @@ Checked in the worktree (`research/nested-ternaries`, at `cfa365be`) on 11 Nov 2
 
 - **`unicorn/prefer-ternary` undoes early returns on ESLint only.** Since unicorn v75 (16 Sep 2026) it reports a lone `if (x) return a;` followed by `return b;` and fixes it to `return x ? a : b;`. Oxlint's port never reports that form (it returns early when there's no `else`, has no fix and lacks the two options set), and Biome has no equivalent. So the same `if`/`else` ends as a ternary for ESLint users and as an early return for Oxlint and Biome users (2.11, 2.18, 2.22, 11.7, 11.9). `"only-single-line"` doesn't help. Options: accept it, or turn the rule off on ESLint (or in both) to match your stated preference. `compare-rule-parity.ts` can't see it, since both linters have the rule on under the same name.
 - **`curly` rejects your example.** Every preset reports `if (bool) return x;` and fixes it to a block (Biome with `fix: "safe"` since #546). If the post quotes your line, quote the braced form, or decide whether `curly: ["error", "multi-line"]` (Airbnb, Standard, love, Vercel) is what you want; eslint-config-prettier notes `multi-line` "can conflict with Prettier", and Prettier 3.9.10 and Oxfmt 0.75.0 keep a one-line `if (a) return 1;` as written (my check, `scratchpad/nested-ternaries-lit/main/check/out-oneline-if-formatters.txt`; 4.1, 4.12, 11.4).
-- **`react/jsx-no-leaked-render`'s fix creates nested ternaries** in the ESLint React preset: `count && (compact ? A : B)` becomes `count ? compact ? A : B : null`, which `no-nested-ternary` and `sonarjs/no-nested-conditional` then report, with no fix (3.2, 11.10). Setting `validStrategies: ["coerce", "ternary"]` would make its fix `!!count && …` instead; worth testing before changing.
+- **`react/jsx-no-leaked-render`'s fix creates nested ternaries** in the ESLint React preset: `count && (compact ? A : B)` becomes `count ? compact ? A : B : null`, which `no-nested-ternary` then reports, with no fix (3.2, 11.10). Setting `validStrategies: ["coerce", "ternary"]` would make its fix `!!count && …` instead; worth testing before changing.
 - **Leaked-render coverage differs by linter.** ESLint React: `react/jsx-no-leaked-render` plus react-doctor's rule (two reports for one `&&`). Biome React: `noLeakedRender` (no fix; also flags react.dev's own `isPacked ? name + " ✅" : name`). Oxlint React: nothing natively; only the opt-in `js-plugins` preset (3.3–3.5, 3.8, 11.10).
 - **ESLint-only Unicorn rules in this group:** `prefer-minimal-ternary` (with both opt-in options, which a Unicorn collaborator says they disable; its fix once broke TypeScript narrowing, and v79 still reports a case it can't fix), `no-unnecessary-nested-ternary`, `prefer-early-return`, `prefer-combined-guards`, `no-useless-else` and `no-declarations-before-early-exit` have no Oxlint port (2.13–2.15, 2.23, 4.10, 7.26). Check they're allowlisted with reasons in `compare-rule-parity.ts`.
-- **Duplicate reports.** A negated ternary gets `no-negated-condition` and `unicorn/no-negated-condition` with identical text in Oxlint and ESLint; ESLint gives `no-else-return` and `unicorn/no-useless-else` for one `else`, and `no-nested-ternary` and `sonarjs/no-nested-conditional` for one nesting (11.8). An agent sees each as a separate problem.
+- **Duplicate reports.** A negated ternary gets `no-negated-condition` and `unicorn/no-negated-condition` with identical text in Oxlint and ESLint; ESLint gives `no-else-return` and `unicorn/no-useless-else` for one `else` (11.8). An agent sees each as a separate problem.
 - **`else if` chains:** Oxlint keeps them (`no-else-return` with `allowElseIf: true`); ESLint (`unicorn/no-useless-else`) and Biome (`noUselessElse`) flatten them into guards (2.20, 2.23). The three presets end on different code.
 - **Fixes that change behaviour under `ultracite fix --unsafe`:** Oxlint 1.90.0's dangerous fixes turn `x ? x : y ? 1 : 2` into `x || y ? 1 : 2` (different grouping; looks like an upstream bug, not filed), `a + b ? true : false` into `a + b`, and `f() ? true : true` into `true` (2.19). ESLint 10.14.0's `no-unneeded-ternary` fix still writes `returna !== b;` from `return(a === b) ? false : true;` (fixed upstream after the release, 2.4, 7.23).
 - **Nothing catches the precedence bugs that happen.** No preset flags `a && b ? c : d`, `a ?? b ? c : d` or `"x" + c ? a : b` in plain JavaScript; `no-mixed-operators` leaves `?:` out of its default groups, is deprecated, and eslint-config-prettier turns it off (7.14, 7.17). Not a fix suggestion, only a gap the post shouldn't paper over.
@@ -2179,7 +2175,7 @@ Checked in the worktree (`research/nested-ternaries`, at `cfa365be`) on 11 Nov 2
 
 **The rules (section 2)**
 
-- **ESLint's `no-nested-ternary` doesn't see every nested ternary:** only direct nesting in the two branches. Oxlint also unwraps TypeScript wrappers; only SonarJS follows any depth, and it exempts JSX, arrays, objects and functions (2.1, 2.16, 2.21).
+- **ESLint's `no-nested-ternary` doesn't see every nested ternary:** only direct nesting in the two branches. Oxlint also unwraps TypeScript wrappers (2.1, 2.21).
 - **Biome's `noNestedTernary` missed parenthesised nesting until 2.3.6 (Nov 2025),** though it claims to be the same as ESLint's rule; Biome's formatter added the parentheses that hid it (2.20, 5.17).
 - **`prefer-ternary` doesn't create nested ternaries at v79,** but it did in practice before v76 and v79, and its guard against nesting gained an off switch after v79 (unreleased) (2.11, 7.27).
 - **`prefer-ternary` reports the guard-plus-return form** since v75.0.0, with no option to turn only that off; Oxlint's port never does (2.11, 2.18).

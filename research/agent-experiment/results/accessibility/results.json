@@ -13,7 +13,6 @@
     "eslint-plugin-react-doctor": "0.9.16",
     "oxlint-plugin-react-doctor": "0.9.16",
     "eslint-plugin-github (Oxlint js-plugin, root)": "6.1.2",
-    "eslint-plugin-sonarjs (Oxlint js-plugin, root)": "4.2.2",
     "typescript": "6.0.3",
     "react": "19.3.0 (Bun store)"
   },
@@ -22,13 +21,13 @@
     "retryLoop": "index.ts attemptFileFix: after each attempt, verify (the fix pass, the formatter and the lint on the file, in place) and, while diagnostics remain and the agent didn't time out, another attempt with buildRetryPrompt and those diagnostics, up to MAX_AGENT_ATTEMPTS; each attempt under AGENT_TIMEOUT_MS",
     "accessibilityRuleSets": {
       "oxlint core+react": 36,
-      "oxlint core+react+js-plugins": 52,
-      "eslint core+react": 65,
+      "oxlint core+react+js-plugins": 48,
+      "eslint core+react": 61,
       "biome core": 37
     },
     "views": {
       "oxlint core+react": "the root config `ultracite init` writes for React: env, extends [core, react], ignorePatterns",
-      "oxlint core+react+js-plugins": "init's config with all three js-plugins: selectJsPlugins([github, sonarjs, react-doctor]), jsPlugins and jsPluginSettings on the root",
+      "oxlint core+react+js-plugins": "init's config with the js-plugins preset's GitHub and React Doctor plugins: selectJsPlugins([github, react-doctor]), jsPlugins and jsPluginSettings on the root",
       "eslint core+react": "Ultracite's ESLint core and react presets (the shared ignores block dropped)",
       "biome core": "a root biome.json extending Ultracite's core preset, VCS off",
       "modes": "honor = inline config honoured; ignore = every eslint-/oxlint-disable, biome-ignore and @ts-* directive neutralised (ESLint: noInlineConfig)",
@@ -1236,12 +1235,10 @@
           "no-unused-vars": 1
         },
         "oxlint core+react+js-plugins": {
-          "no-unused-vars": 1,
-          "sonarjs/no-unused-function-argument": 1
+          "no-unused-vars": 1
         },
         "eslint core+react": {
-          "@typescript-eslint/no-unused-vars": 1,
-          "sonarjs/no-unused-function-argument": 1
+          "@typescript-eslint/no-unused-vars": 1
         },
         "biome core": {
           "correctness/noUnusedFunctionParameters": 1
@@ -1775,14 +1772,8 @@
       },
       "newRules": {
         "oxlint core+react": {},
-        "oxlint core+react+js-plugins": {
-          "sonarjs/no-nested-conditional": 1,
-          "sonarjs/no-nested-template-literals": 2
-        },
-        "eslint core+react": {
-          "sonarjs/no-nested-conditional": 1,
-          "sonarjs/no-nested-template-literals": 2
-        },
+        "oxlint core+react+js-plugins": {},
+        "eslint core+react": {},
         "biome core": {}
       },
       "ultraciteVerify": {

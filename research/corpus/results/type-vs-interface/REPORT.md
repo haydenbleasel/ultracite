@@ -11,7 +11,7 @@ Machine-readable results:
 
 - `inventory.json`: every type alias by class and every interface with its heritage, merging and ambient context, and every method signature and function-typed property with its shape, per repo and file group, with consistency by file and directory.
 - `linters.json`: what each rule reports in Oxlint, ESLint and Biome, file by file, raw and with the repos' disable comments; every message; every disagreement with its reason; why a fix leaves a report alone.
-- `rule-census.json`, `rule-census.md`: the shared Oxlint census with the core, react and js-plugins presets.
+- `rule-census.json`, `rule-census.md`: the shared Oxlint census with the core and react presets and js-plugins' GitHub and React Doctor plugins.
 - `fixes.json`: what each fix path converts, the new type errors with a first, automatic cause (the first 100 per path and repo; the totals are complete), the emitted JavaScript, and each repo's strict flags.
 - `sample.json`, `classifications.json`: the hand reading of every distinct new error from the method fix (64) and from Oxlint's alias fix (26), with a blind second rater on 40.
 - `perf.json`: type-check time, types, instantiations, cache sizes and memory, before and after, for Zod, Hono and the generated projects, with the machine and load average of each part.
@@ -164,7 +164,7 @@ Terms:
 ### 4.2 What the rules report (`tables.md` §3, `rule-census.md`)
 
 - **Coverage.** In external source, ctd reports 1,544 aliases and mss 1,572 methods: every object alias and every method signature the inventory finds. Across all file groups the counts are 2,346 and 1,632.
-- **Census rank.** In the shared census with Ultracite's core, react and js-plugins presets, they come 17th (mss) and 18th (ctd) by hits, between `arrow-body-style` and `sonarjs/shorthand-property-grouping`. `func-style` is first, with 10,134. The neighbouring rules have:
+- **Census rank.** In the shared census with Ultracite's core and react presets and js-plugins' GitHub and React Doctor plugins, they come 17th (mss) and 18th (ctd) by hits, between `arrow-body-style` and `unicorn/no-negated-condition`. `func-style` is first, with 10,134. The neighbouring rules have:
   - `consistent-indexed-object-style`: 461
   - `no-empty-interface`: 343
   - `prefer-function-type`: 34

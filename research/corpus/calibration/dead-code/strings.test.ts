@@ -1,5 +1,5 @@
-// The same cases in a test file, where Ultracite turns sonarjs/no-duplicate-string off. Each case starts with a `// ID: description`
-// line. sonarjs/no-duplicate-string counts across the whole file, so each case uses its own string.
+// The strings.ts cases in a test file, where repeated literals are normal. Each case starts with a
+// `// ID: description` line. A rule may count across the whole file, so each case uses its own string.
 
 declare function log(...args: unknown[]): void;
 

@@ -97,9 +97,7 @@ const main = () => {
         ],
       ],
       ["l", "l", "r", "r"]
-    ),
-    '"Type-aware" for ESLint core means the plugin marks the rule `requiresTypeChecking` but Ultracite keeps it in core because it also works from the syntax tree.',
-    ""
+    )
   );
   const cell = (list) => (list.length ? list.join(", ") : "–");
   out.push(
@@ -107,7 +105,6 @@ const main = () => {
       ["Rule", "Class", "Detects", "Oxlint", "ESLint", "Type-aware"],
       rules
         .filter(on)
-        .filter((r) => r.plugin !== "sonarjs" || !r.rule.startsWith("aws-"))
         .map((r) => [
           `\`${r.oxlint.name}\``,
           r.class,
@@ -120,7 +117,7 @@ const main = () => {
         ]),
       null
     ),
-    `Plus the 18 \`sonarjs/aws-*\` CDK rules, on in Oxlint js-plugins and ESLint core. react-doctor files ${rules.filter((r) => r.plugin === "react-doctor").length - 1} rules under its Security category (no-document-write, filed under Performance, is counted here too); ${rules.filter((r) => r.plugin === "react-doctor" && on(r)).length} of those ${rules.filter((r) => r.plugin === "react-doctor").length} are on in some preset (${rules.filter((r) => r.plugin === "react-doctor" && r.oxlint.presets.length > 0).length} in Oxlint js-plugins, ${rules.filter((r) => r.plugin === "react-doctor" && r.eslint.presets.length > 0).length} in ESLint react), the rest in none.`,
+    `react-doctor files ${rules.filter((r) => r.plugin === "react-doctor").length - 1} rules under its Security category (no-document-write, filed under Performance, is counted here too); ${rules.filter((r) => r.plugin === "react-doctor" && on(r)).length} of those ${rules.filter((r) => r.plugin === "react-doctor").length} are on in some preset (${rules.filter((r) => r.plugin === "react-doctor" && r.oxlint.presets.length > 0).length} in Oxlint js-plugins, ${rules.filter((r) => r.plugin === "react-doctor" && r.eslint.presets.length > 0).length} in ESLint react), the rest in none.`,
     ""
   );
   out.push(
@@ -305,7 +302,7 @@ const main = () => {
       ]),
       ["l", "r", "r", ...names.map(() => "r"), "r", "r", "r", "r", "r", "r"]
     ),
-    '"Sees" = a rule expected for that kind (security-sink-census.cjs EXPECTED) reports on a line the site spans. Oxlint default = core + react; "(reported)" honours in-file suppressions; ESLint is Ultracite\'s core + react presets, where the sonarjs, github and unicorn rules are on by default.',
+    '"Sees" = a rule expected for that kind (security-sink-census.cjs EXPECTED) reports on a line the site spans. Oxlint default = core + react; "(reported)" honours in-file suppressions; ESLint is Ultracite\'s core + react presets, where the github and unicorn rules are on by default.',
     ""
   );
   out.push("### By sub-kind", "");

@@ -1,10 +1,10 @@
 # Length limits as lint rules: measurement report
 
-The data behind the post on length limits, measured on 2026-10-25. Generated tables are in `tables.md`. The machine-readable results are:
+The data behind the post on length limits, measured on 2026-10-25, with the cognitive complexity scores on 2026-12-24. Generated tables are in `tables.md`. The machine-readable results are:
 
 - `rules.json`: what Ultracite's presets set for every length and structure rule, per linter and preset, each rule's defaults, Biome's severities, the agent prompt's lines, and the preset inconsistencies
 - `census.json`: the inventory, every function and file measured the way each rule counts, per repo and pooled, source and tests apart (rows in `out/length-limits/census/`)
-- `corpus-lint.json`: what each limit reports in Oxlint, ESLint, Biome and SonarJS at its default and the common settings, function-by-function agreement, and every linter's messages
+- `corpus-lint.json`: what each limit reports in Oxlint, ESLint and Biome at its default and the common settings, function-by-function agreement, and every linter's messages
 - `rule-census.json`, `rule-census.md`: the shared Oxlint census with Ultracite's core, react and js-plugins presets
 - `calibration.json`: 42 hand-written cases through every linter and option
 - `format.json`: the corpus formatted with Oxfmt (Ultracite's preset, then printWidth 100 and 120) and measured again
@@ -21,36 +21,33 @@ Terms:
 
 - **Function:** what ESLint's `:function` selector matches (declarations, expressions, arrows; so methods, accessors, constructors, class-field arrows, callbacks, IIFEs). Bodiless TypeScript signatures are counted apart.
 - **Lines:** max-lines-per-function's count, physical lines from a method's key (decorators included) or a function's start to its end. **Code lines** skip blank and comment-only lines. **Biome lines** are noExcessiveLinesPerFunction's count, which is different (§4.4).
-- **Size limits:** max-lines, max-lines-per-function, max-statements, max-params (and @typescript-eslint/max-params), max-depth, and their Biome and SonarJS equivalents, all off in Ultracite. **Structural limits:** max-nested-callbacks, max-classes-per-file, sonarjs/max-switch-cases and max-union-size, which Ultracite keeps on.
+- **Size limits:** max-lines, max-lines-per-function, max-statements, max-params (and @typescript-eslint/max-params), max-depth, and their Biome equivalents, all off in Ultracite. **Structural limits:** max-nested-callbacks, max-classes-per-file, which Ultracite keeps on.
+- **Cognitive complexity:** Biome's score (noExcessiveCognitiveComplexity). Biome reports 2 and up, so a function it doesn't report scores 0 or 1.
 - **Corpus, React set, external:** the eight repos of every topic; the four React codebases from the accessibility post; both together. Ultracite's CLI is listed apart and never pooled.
 
 ## TL;DR
 
 - **Corpus.** 52,834 functions in 6,488 source files (1,143,356 lines): 30,904 in the corpus (the same functions as the cognitive-complexity topic), 21,930 in the React set. Tests apart: 52,218 functions in 2,144 files. Ultracite's CLI: 902 functions.
-- **Every count reimplements the rule** and is checked against the real rule's message: 111,243 functions, 0 mismatches for every ESLint and SonarJS rule and option variant, 0 unmatched reports, 0 parse errors; the Biome reimplementation predicts every Biome count.
+- **Every count reimplements the rule** and is checked against the real rule's message: 111,243 functions, 0 mismatches for every ESLint rule and option variant, 0 unmatched reports, 0 parse errors; the Biome reimplementation predicts every Biome count.
 - **What the limits would report** (external source, at each rule's default):
 
   | Rule | Flags | Share | Per 10k lines |
   | --- | ---: | ---: | ---: |
   | max-lines-per-function 50 (ESLint, Oxlint) | 4,842 functions | 9.2% | 42.3 |
   | noExcessiveLinesPerFunction 50 (Biome) | 3,190 functions | 6.0% | 27.9 |
-  | sonarjs/max-lines-per-function 200 | 269 functions | 0.5% | 2.4 |
   | max-statements 10 (all three) | 4,887 functions | 9.2% | 42.7 |
   | max-params 3 (ESLint, Oxlint) | 1,692 functions | 3.2% | 14.8 |
   | useMaxParams 4 (Biome) | 769 functions | 1.5% | 6.7 |
   | max-depth 4 | 226 functions (850 blocks) | 0.4% | 2.0 |
   | max-lines 300 | 896 files | 13.8% | 7.8 |
-  | sonarjs/max-lines 1000 | 85 files | 1.3% | 0.7 |
 
-  - **The structural limits Ultracite keeps on barely fire:** max-nested-callbacks at 10 reports nothing anywhere (deepest callback: 5 levels in source, 9 in tests); max-classes-per-file flags 177 files (93 in VS Code); sonarjs/max-switch-cases 2 switches; sonarjs/max-union-size 458 unions in 253 files.
+  - **The structural limits Ultracite keeps on barely fire:** max-nested-callbacks at 10 reports nothing anywhere (deepest callback: 5 levels in source, 9 in tests); max-classes-per-file flags 177 files (93 in VS Code).
   - **Tests** have more long functions per line (67.7 per 10,000 over 50) but hardly any long parameter lists (34 over 3) or deep blocks (22).
   - **Median function:** 6 lines, 1 statement, 1 parameter; p99: 235 lines, 36 statements, 5 parameters. The longest is Next.js's `build` (`packages/next/src/build/index.ts`), 3,830 lines.
 - **Same rule, different counts.**
   - **ESLint and Oxlint agree** on every corpus function's lines, statements, parameters and depth. They differ only on callbacks (166 functions: Oxlint counts IIFEs, IIFE and cast ancestors, and functions behind a cast or `.call`). The calibration finds a few more differences: decorated methods are counted from `(`, directives aren't statements, and a brace-less nested `if` doesn't add depth.
   - **Biome counts much less.** It counts the body only and skips every line that starts with `{` or `}`, JSX text, and the inside of comments, templates and strings: 29% of line breaks. At 50 it flags 3,190 functions where ESLint flags 4,842; a 54-line calibration component counts 4. It doesn't check getters and setters, and does check IIFEs.
   - **Biome's useMaxParams** skips `export default function` (101 functions) and accessors (60), and counts `this: void` (1).
-  - **SonarJS's 200** counts lines of code and exempts capitalised functions that return JSX (331 of those over 200 lines).
-  - **sonarjs/nested-control-flow is not a duplicate of max-depth:** it carries nesting into nested functions (310 functions differ at the same threshold) and defaults to 3.
 - **The formatter.** Ultracite's Oxfmt preset changes repos' line counts by −0.9% (Excalidraw) to +33% (VS Code); corpus source +5.4% (690,976 → 728,472).
   - **Crossing 50 lines:** 182 corpus functions (+6.3%) and 240 React-set functions (+12.3%) cross 50 purely from formatting, and 1 crosses down; at printWidth 120, 332 and 120 fall back under.
   - **Statements and parameters are stable:** no parameter count changed; 97 source functions changed statement count, each by exactly the empty statements removed (semicolon-less `;(` guards).
@@ -58,24 +55,23 @@ Terms:
 - **Length and bugs, size as the confound** (eight corpus repos, three years, 29,787 functions):
   - **Per function, longer means more fixes:** 10% of 1–10-line functions changed by a bug-fix commit, 44% of 51–100, 74% over 200.
   - **Per line, fewer:** 1.52 fixes per 100 line-years at 1–10 lines, 0.89 at 51–100, 0.76 over 200. Fixes are 24–25% of changes up to 100 lines, 19.5% over 200.
-  - **With own lines and exposure controlled,** odds ratios: statements 1.01 [0.92, 1.12], depth 1.02 [0.97, 1.07], cognitive 1.08 [1.01, 1.17], cyclomatic 1.18 [1.09, 1.28], parameters 1.07 [1.03, 1.11] per parameter. Partial Spearman with fixes per year on own lines: −0.009 to 0.065.
+  - **With own lines and exposure controlled,** odds ratios: statements 1.01 [0.92, 1.12], depth 1.02 [0.97, 1.07], cognitive 1.15 [1.07, 1.24], cyclomatic 1.18 [1.09, 1.28], parameters 1.07 [1.03, 1.11] per parameter. Partial Spearman with fixes per year on own lines: −0.009 to 0.086.
   - **The bug-fix heuristic** is 74% precise on a hand check and misses about 15% of other commits.
 - **Length and cognitive complexity.**
-  - **Correlation:** ρ = 0.63 lines–cognitive, 0.80 lines–statements.
-  - **Long functions are mostly simple:** of 4,842 over 50 lines, 4,013 (83%) are within Ultracite's cognitive limit of 20, 991 score 0, and 576 are under it only because SonarJS scores their callbacks separately.
-  - **Complex functions are mostly long:** of 912 over 20, 829 (91%) are over 50 lines; 3 are 25 lines or fewer.
+  - **Correlation:** ρ = 0.61 lines–cognitive, 0.80 lines–statements.
+  - **Long functions are mostly simple:** of 4,842 over 50 lines, 3,670 (76%) are within Ultracite's cognitive limit of 20, 1,046 score 0 or 1, and at least 1,115 are within it only because Biome scores their callbacks separately.
+  - **Complex functions are mostly long:** of 1,403 over 20, 1,172 (84%) are over 50 lines; 42 are 25 lines or fewer.
 - **The projects' own policy.**
   - **tRPC** sets `'max-params': ['error', 3]` and has 1 function over 3 (0.1%, against 5.3% across the corpus), with 2 source suppressions.
   - **React Aria** warns on max-depth 4 (5 suppressions; 2 functions over).
   - **No repo** limits lines or statements.
-- **Hand classification** (100 functions over 50 lines, weighted; κ 0.91–0.96 on the main fields):
-  - **Why long:** JSX markup 29%, one task's sequential steps 28%, dispatch 10%, several tasks 9%, setup 8%, nested closures 8%, data 5%, errors 3%.
-  - **Reads end to end:** yes 70%, partly 27%, no 3%.
-  - **Splitting would help:** yes 17%, partly 47%, no 36%.
-  - **Parameter lists** (30 with five or more): swappable same-typed neighbours 37%, an options object would help 49%, internal signatures 86%.
-- **Agents and length in our own data** (216 committed runs):
-  - **Few runs add functions:** 31 runs added any, 60 in all (Claude Code 46, Codex 14), median 3.5 lines and 1 parameter, the longest 30.
-  - **In the cognitive-complexity runs,** helper extraction cut the second subject from 30 lines to 18–20 (helpers of 4–17 lines; Codex's took the result array as a third parameter).
+- **Hand classification** (100 functions over 50 lines, weighted; κ 0.91 on why it's long, 0.84 on reading it, 0.70 on splitting it):
+  - **Why long:** JSX markup 28%, one task's sequential steps 28%, nested closures 10%, several tasks 10%, setup 9%, dispatch 8%, data 5%, errors 3%.
+  - **Reads end to end:** yes 60%, partly 39%, no 1%.
+  - **Splitting would help:** yes 19%, partly 40%, no 40%.
+  - **Parameter lists** (30 with five or more): swappable same-typed neighbours 43%, an options object would help 54%, internal signatures 86%.
+- **Agents and length in our own data** (152 committed runs):
+  - **Few runs add functions:** 21 runs added any, 33 in all (Claude Code 23, Codex 10), median 3 lines and 1 parameter, the longest 11.
   - **Limits crossed:** one accessibility run pushed a component over 50 lines; none pushed a function over max-params 3.
 - **Agent-experiment subjects** (§10), each flagged by max-lines-per-function at its default:
   - **A:** Vite's `createClientConfigValueReplacer` (72 lines, reads top to bottom).
@@ -92,16 +88,17 @@ Terms:
 | ESLint | 10.13.0 | `packages/cli` |
 | @typescript-eslint/parser, eslint-plugin | 8.72.0 | `packages/cli` |
 | TypeScript | 6.0.3 | as resolved by the parser |
-| eslint-plugin-sonarjs | 4.2.2 | `packages/cli` |
 | @biomejs/biome | 2.6.3 | `packages/cli` |
+| @biomejs/biome, for cognitive complexity | 2.6.11 | `packages/cli` |
 | git | 2.54.0 | history clones, read-only, `GIT_NO_LAZY_FETCH=1` |
 | gh | as installed | read-only: Oxlint's and Biome's rule sources at their tags |
 
 Nothing was installed or run from any clone. Configs from clones were only read (§4.8).
 
 - **Oxlint:** each rule alone, every category off, on a mirror with disable directives neutralised (same length), `--disable-nested-config`. The rule census uses Ultracite's presets unchanged.
-- **ESLint:** the census pass (`Linter`, TypeScript parser, inline config ignored) runs every core and SonarJS rule at threshold 0 (max-classes-per-file at 1), under local aliases for option variants; a second pass at defaults and settings.
+- **ESLint:** the census pass (`Linter`, TypeScript parser, inline config ignored) runs every core rule at threshold 0 (max-classes-per-file at 1), under local aliases for option variants; a second pass at defaults and settings.
 - **Biome:** each rule alone on the same mirror, `recommended: false`, VCS off, parameter decorators on.
+- **Cognitive complexity:** Biome's rule at its lowest threshold with `corpus/biome-config/biome.json`, joined to functions by source range (`score-files.cjs`).
 - **Oxfmt:** Ultracite's preset with its ignore patterns dropped (they include `**/build`, which is Next.js's `packages/next/src/build`), written as JSON in the scratch directory; printWidth 100 and 120 change nothing else.
 - **Copies** live under `$LENGTH_TMP`.
 
@@ -133,15 +130,15 @@ Nothing was installed or run from any clone. Configs from clones were only read 
 
 One ESLint `Linter` pass per file runs a census rule plus the real rules at threshold 0, so every measured function reports its count. The census reimplements each count from the rule's source:
 
-- **Lines:** ESLint's (key or start; blank and comment-only lines), Oxlint's (node span), SonarJS's (lines of code; component and IIFE exemptions), Biome's (below).
+- **Lines:** ESLint's (key or start; blank and comment-only lines), Oxlint's (node span), Biome's (below).
 - **Statements:** every block's statements, nested functions excluded, directives and empty statements included.
 - **Parameters:** with and without `this` (ESLint counts `this` unless typed `void`), and bodiless signatures.
-- **Depth:** max-depth per function (`else if` doesn't nest), and S134's nesting, which crosses function boundaries.
+- **Depth:** max-depth per function (`else if` doesn't nest).
 - **Callbacks:** ESLint's, Oxlint's and Biome's definitions of a callback.
 - **Kinds:** IIFEs, callbacks and callee, components, test callbacks, dispatchers, data and nested lines, free variables.
-- **Complexity:** cognitive and cyclomatic, joined by report location.
+- **Complexity:** cyclomatic, joined by report location, and Biome's cognitive score, joined by range.
 
-**Result: 111,243 functions; 0 mismatches** between census and the real rules for max-lines-per-function (and three option variants), max-statements, max-params, @typescript-eslint/max-params, max-depth, max-nested-callbacks, max-lines (and two variants), max-classes-per-file, sonarjs/max-lines-per-function, max-lines, max-switch-cases, max-union-size and nested-control-flow; 0 unmatched reports; 0 parse errors.
+**Result: 111,243 functions; 0 mismatches** between census and the real rules for max-lines-per-function (and three option variants), max-statements, max-params, @typescript-eslint/max-params, max-depth, max-nested-callbacks, max-lines (and two variants) and max-classes-per-file; 0 unmatched reports; 0 parse errors.
 
 **Biome's line count, reimplemented** from `no_excessive_lines_per_function.rs` at 2.6.3:
 
@@ -151,7 +148,7 @@ One ESLint `Linter` pass per file runs a census rule plus the real rules at thre
 
 ### 3.2 The linters (`length-linters.cjs`, `length-disagreements.cjs`)
 
-- **Runs.** Oxlint each rule at 0, default and the settings: max-lines-per-function 50/100, max-statements 10/20/30, max-params 3/4/5/7, max-lines 300/500/1000, max-depth 4, max-nested-callbacks 10, max-classes-per-file 1. Biome at the equivalent settings, plus noExcessiveNestedCallbacks 5 and 10. ESLint and SonarJS for real at the defaults and settings.
+- **Runs.** Oxlint each rule at 0, default and the settings: max-lines-per-function 50/100, max-statements 10/20/30, max-params 3/4/5/7, max-lines 300/500/1000, max-depth 4, max-nested-callbacks 10, max-classes-per-file 1. Biome at the equivalent settings, plus noExcessiveNestedCallbacks 5 and 10. ESLint for real at the defaults and settings.
 - **Joins.** Every diagnostic joins exactly to a function, its parameter list or its block, or to nothing.
   - **Oxlint:** byte offsets converted to UTF-16.
   - **Biome:** code-point columns.
@@ -177,22 +174,23 @@ Copies are formatted three times, parsed and measured again. Functions are match
 
 ### 3.5–3.10
 
-- **Complexity** (`length-complexity.cjs`): Spearman with average ranks; overlap with Ultracite's threshold (20, read from `packages/cli/config`); subtree scores including nested functions.
+- **Complexity** (`length-complexity.cjs`): Spearman with average ranks, functions Biome doesn't report at 1; overlap with Ultracite's threshold (20, read from `packages/cli/config`); subtree sums including nested functions, where those count as 0, so a sum is a lower bound.
 - **Policy** (`length-markers.cjs`): every ESLint, Biome and Oxlint config at each pinned commit (`git show`; working tree for the React set), skipping test, fixture, example, template and docs paths, and only Ultracite's root config. Every line naming these rules, with `git log -S` for when it was added, and every disable comment naming one.
 - **Hand classification** (`length-sample.cjs`, seed 20261025):
   - **Samples:** 100 functions over 50 lines, stratified by repo and shape (at most one per file), and 30 with five or more parameters.
   - **Long-function fields:** why it's long; whether a reader can follow it end to end as written; whether splitting helps; split points; split cost; whether it's hard for other reasons.
   - **Parameter fields:** swappable neighbours ([Rice et al. 2017](https://doi.org/10.1145/3133928)), whether an options object would help, who owns the signature.
   - **Raters:** rater 1 labelled all 130; rater 2 (separate, blind) a seeded 30 and 10. Both are Claude models. Shares are weighted by stratum.
+  - **Redone in December 2026.** The October raters' worksheets showed each function's cognitive complexity from SonarJS, whose license doesn't allow that use, so two new raters labelled the same functions from worksheets with no complexity score. The October labels aren't used. The new raters found fewer functions readable end to end (60% against 70%) and agreed less on whether a split helps (κ 0.70 against 0.94).
 - **Calibration** (`length-calibration.cjs`): 31 TS, 5 JSX and 4 declaration cases, a four-class file and a printWidth case, through every linter at minimum thresholds, with option variants and at defaults.
-- **Agent runs** (`length-agent-runs.cjs`): 216 runs plus 24 superseded, measured before and after and per attempt; functions matched by name and kind.
+- **Agent runs** (`length-agent-runs.cjs`): 152 runs plus 22 superseded, measured before and after and per attempt; functions matched by name and kind.
 - **Subjects** (`length-examples.cjs`, `length-oracle.cjs`): verbatim lines checked against the clones, tsc with stubs, every linter at defaults before and after Oxfmt, a behaviour oracle, and a reader-cost measure for every variant: functions and entry lines afterwards, each helper's parameters, lines and call sites, and whether helpers appear in the order the entry calls them (a proxy for "still reads top to bottom").
 
 ## 4. Results
 
 ### 4.1 What Ultracite turns on
 
-| Rule | Oxlint (core / js-plugins) | ESLint (core) | Biome (core) |
+| Rule | Oxlint (core) | ESLint (core) | Biome (core) |
 | --- | --- | --- | --- |
 | max-lines-per-function | off | off | noExcessiveLinesPerFunction off |
 | max-lines | off | off | noExcessiveLinesPerFile off |
@@ -201,16 +199,12 @@ Copies are formatted three times, parsed and measured again. Functions are match
 | max-depth | off | off | – |
 | max-nested-callbacks | error (10) | error (10) | noExcessiveNestedCallbacks error, max 10 |
 | max-classes-per-file | error (1) | error (1) | **noExcessiveClassesPerFile off** |
-| sonarjs/max-lines, max-lines-per-function | off | off | – |
-| sonarjs/nested-control-flow | off ("duplicate of max-depth") | off | – |
-| sonarjs/max-switch-cases, max-union-size | error | error | – |
-| cognitive complexity | sonarjs 20; `complexity` error (20) | sonarjs 20; `complexity` error (20) | noExcessiveCognitiveComplexity 20 (off for tests) |
+| complexity | error (20) | error (20) | noExcessiveCognitiveComplexity 20 (off for tests) |
 
 **Defaults** from the sources:
 
 - **ESLint and Oxlint:** max-lines-per-function 50, max-lines 300, max-statements 10, max-params 3, max-depth 4, max-nested-callbacks 10, max-classes-per-file 1.
 - **Biome:** useMaxParams 4, noExcessiveNestedCallbacks 5.
-- **SonarJS:** 200 lines per function, 1,000 per file, 30 switch cases, union size 3, nesting 3.
 
 **What the agent prompt says** (`packages/cli/src/agent-fix/prompt.ts`):
 
@@ -243,7 +237,6 @@ Copies are formatted three times, parsed and measured again. Functions are match
 | max-params | 4 / 5 / 7 | 772 / 438 / 149 | 6.8 / 3.8 / 1.3 |
 | max-lines | 500 / 1000 | 419 / 127 files | 3.7 / 1.1 |
 | noExcessiveLinesPerFile | 300 | 738 files | 6.5 |
-| sonarjs/nested-control-flow | 3 | 949 | 8.3 |
 
 ### 4.4 Where the implementations disagree
 
@@ -253,8 +246,6 @@ Copies are formatted three times, parsed and measured again. Functions are match
 | ESLint/Oxlint callbacks | 166 | IIFE as callback (116), IIFE or cast ancestors as levels (40), behind a cast or `.call` (10) |
 | ESLint/Biome lines over 50 | 1,661 ESLint only, 9 Biome only | dominant uncounted category: brace lines 856, JSX text 522, head 195, strings 77, comments 11; Biome checks IIFEs (the 9) |
 | ESLint/Biome parameters | 162 | `export default function` (101), accessors (60), `this: void` (1) |
-| ESLint/SonarJS lines over 200 | 421 | component exemption (331), lines of code (90) |
-| max-depth vs S134 at 3 | 310 | S134 carries nesting into callbacks |
 | classes, ESLint vs Biome | 2 files | Biome skips `export default class` |
 
 Of every line break in the functions Biome measures, it counts 71%:
@@ -290,22 +281,22 @@ See `tables.md` §6.
 | 101–200 | 743 | 85.9% | 61.8% | 0.811 | 0.87 | 22.1% |
 | 201+ | 347 | 91.1% | 74.1% | 1.827 | 0.76 | 19.5% |
 
-- **Each metric alone:** odds ratios per log unit: own lines 2.10, statements 2.23, cognitive 2.06, cyclomatic 2.24; depth 1.77 per level; parameters 1.35 per parameter.
-- **With own lines in the model:** statements 1.01 [0.92, 1.12] (LR χ² 0.2), depth 1.02 [0.97, 1.07] (1.2), cognitive 1.08 [1.01, 1.17] (10.6), cyclomatic 1.18 [1.09, 1.28] (40.2), parameters 1.07 [1.03, 1.11] (31.6).
+- **Each metric alone:** odds ratios per log unit: own lines 2.10, statements 2.23, cognitive 2.29, cyclomatic 2.24; depth 1.77 per level; parameters 1.35 per parameter.
+- **With own lines in the model:** statements 1.01 [0.92, 1.12] (LR χ² 0.2), depth 1.02 [0.97, 1.07] (1.2), cognitive 1.15 [1.07, 1.24] (28.0), cyclomatic 1.18 [1.09, 1.28] (40.2), parameters 1.07 [1.03, 1.11] (31.6).
 - **Among changed functions** (12,710), with the number of changes controlled, own lines are 1.10 [1.05, 1.15]. With a metric added they drop to about 1: longer functions aren't fixed more often than their churn predicts.
 - **Top-level functions on total lines** show the same pattern, with somewhat larger metric terms (statements 1.37, cyclomatic 1.35).
-- **Partial Spearman** with fixes per year, on own lines: statements −0.009, parameters 0.003, depth 0.018, cognitive 0.045, cyclomatic 0.065.
+- **Partial Spearman** with fixes per year, on own lines: statements −0.009, parameters 0.003, depth 0.018, cognitive 0.086, cyclomatic 0.065.
 - **History is uneven.** Every one of zod's measured functions was born in the window. Hono, Vite and Excalidraw call over half their mainline commits fixes; VS Code calls 15.5%.
 
 ### 4.7 Length and cognitive complexity
 
-- **Correlation:** ρ 0.63 in source (0.64 over functions scoring above 0), 0.11 in tests, where long callbacks are flat.
-- **Long and flat** (over 50 lines, nothing scoring in it or in its nested functions): 176 functions. Examples:
+- **Correlation:** ρ 0.61 in source (0.59 over functions scoring 2 or more), 0.12 in tests, where long callbacks are flat.
+- **Long and flat** (over 50 lines, with a score of 0 or 1 for it and for every function nested in it): 179 functions. Examples:
   - **Data:** Next.js's config-schema callback (394 lines), VS Code's `EditorSuggest` constructor (266).
   - **Components:** shadcn/ui's `AppSidebar` (117).
   - **Builders:** Supabase's `getEdgeFunctionServiceFlowQuery` (140).
-- **Short and complex:** Next.js `buildSizeCache` (21 lines, cognitive 23), VS Code `captureAtRangeWithInjections` (24, 26), Astro `computePreferredLocale` (28, 29) and `computePreferredLocaleList` (30, 37).
-- **Hidden in callbacks:** 576 long functions are under the cognitive limit on their own and over it with their callbacks counted.
+- **Short and complex:** Vite `addDeps` (12 lines, cognitive 24), React Aria `measure` (17, 24), Next.js `buildSizeCache` (21, 23), Astro `computePreferredLocale` (28, 29) and `computePreferredLocaleList` (30, 38). Many of the shortest are callbacks deep inside another function, because Biome carries the surrounding nesting into a callback's own score: a 9-line callback in Next.js scores 21.
+- **Hidden in callbacks:** at least 1,115 long functions are within the cognitive limit on their own and over it with their callbacks counted.
 
 ### 4.8 Policy
 
@@ -320,41 +311,38 @@ No other repo sets a size limit. Ultracite's root config sets `complexity: "off"
 
 | Field | Weighted shares (rater 1) | κ (blind subset) |
 | --- | --- | ---: |
-| why long | markup 29.1%, sequence 27.6%, dispatch 9.9%, several 8.8%, setup 8.3%, nested 8.3%, data 5.0%, errors 3.0% | 0.96 (n 30) |
-| reads end to end | yes 69.5%, partly 27.2%, no 3.4% | 0.91 |
-| splitting helps | partly 47.1%, no 36.2%, yes 16.7% | 0.94 |
-| split cost (multi) | shared state 39.3%, none 38.1%, many parameters 27.5%, other 8.3%, jumping 5.5% | 0.42 (any cost 0.49) |
-| hard otherwise | none 50.6%, domain 21.4%, control flow 11.7%, state 10.7%, types 3.6% | 0.73 |
-| swappable (params) | yes 36.7%, partly 32.0%, no 31.4% | 0.51 (n 10) |
-| options object helps | yes 48.7%, no 47.6%, already 3.7% | 0.63 |
+| why long | markup 27.6%, sequence 27.6%, nested 10.0%, several 9.9%, setup 9.0%, dispatch 7.8%, data 5.0%, errors 3.0% | 0.91 (n 30) |
+| reads end to end | yes 60.1%, partly 38.6%, no 1.3% | 0.84 |
+| splitting helps | no 40.4%, partly 40.1%, yes 19.5% | 0.70 |
+| split cost (multi) | shared state 38.5%, many parameters 26.7%, none 23.0%, jumping 21.7% | 0.67 (any cost 0.90) |
+| hard otherwise | none 55.4%, domain 18.4%, state 15.8%, control flow 7.9%, types 2.5% | 0.82 |
+| swappable (params) | no 46.2%, yes 42.7%, partly 11.1% | 1.0 (n 10) |
+| options object helps | yes 54.1%, no 45.9% | 0.60 |
 | signature | internal 85.5%, public API 8.2%, framework 6.3% | 1.0 |
 
-- **Where splitting fully helps:** 7 of the 8 "several tasks" functions, and 5 of 32 markup ones.
-- **Reads end to end versus splitting:** of the 70 that read end to end, splitting wouldn't help 35 and would partly help 33.
-- **The cost disagreement** (κ 0.42) comes from rater 2 recording a cost, usually jumping between functions, even where a split wouldn't help.
+- **Where splitting fully helps:** 8 of the 9 "several tasks" functions, and 7 of 29 markup ones.
+- **Reads end to end versus splitting:** of the 60 that read end to end, splitting wouldn't help 36 and would partly help 24.
+- **Reads end to end versus Biome's score** (joined after labelling): 7 of the 60 that read end to end score over 20, against 22 of the other 40. Of the 71 at 20 or less, 53 read end to end.
+- **The cost disagreement** (κ 0.67) is mostly about which cost: the raters agree on whether there is one in 29 of 30.
 
 ### 4.10 Calibration
 
 See `tables.md` §11.
 
-- **Line counts:** L02 (13 physical lines) is 13 to ESLint and Oxlint, 8 to Biome, 5 to SonarJS.
-- **IIFEs:** ESLint and Oxlint skip them; Biome checks them; SonarJS skips function-expression IIFEs but not arrows (L05, L06).
-- **JSX:** J05 is 54 / 54 / 4 / exempt. SonarJS exempts J01 and J05 but not an expression-bodied arrow (J02) or a forwardRef callback (J03).
+- **Line counts:** L02 (13 physical lines) is 13 to ESLint and Oxlint, 8 to Biome.
+- **IIFEs:** ESLint and Oxlint skip them; Biome checks them (L05, L06).
+- **JSX:** J05 is 54 to ESLint and Oxlint, 4 to Biome.
 - **Templates:** an 8-line template (L26) is ≤1 to Biome.
 - **Parameters:** Biome measures no accessor. `this: void` (L14) is 3 to ESLint and Oxlint, 4 to Biome. ESLint and Oxlint check interface function types (L15) and type aliases (L16); Biome only type aliases. Oxlint alone checks abstract and declared methods (L30, D03).
-- **Depth:** L18 is 5 in all three (`else if` doesn't nest; try and switch do).
+- **Depth:** L18 is 5 in both (`else if` doesn't nest; try and switch do).
 - **Callbacks:** all agree on plain nesting (L23); Oxlint also counts IIFEs (L05, L22).
 - **Classes:** F01 is 4 to ESLint and Oxlint, 3 to Biome.
 
 ### 4.11 Agents and length in our own data
 
-- **Runs:** 216 committed runs (108 per agent) in nine topics.
-- **Functions added:** 31 runs added functions, 60 in all (Claude Code 46 in 21 runs, Codex 14 in 10), median 3.5 lines and 1 parameter, the longest 30. Most were in security-rules (16, one run), react-effects (14), cognitive-complexity (11) and import-cycles (11).
-- **Cognitive-complexity runs:** 9 of 16 extracted a function.
-  - **s2** (30 lines, cognitive 37) went to 18–20 lines. Claude's helpers took 2 parameters (4–17 lines); Codex's took 3 (`append…`, filling the result array).
-  - **s1** edits were in place (38 → 13–39 lines).
-  - **Across the topic:** statements over 10 went from 16 functions to 5, depth over 4 from 8 to 0, and nothing went over 50 lines.
-- **Elsewhere:** one accessibility run pushed a component over 50 lines; security-rules runs took statements-over-10 from 0 to 3; no run pushed a function over max-params 3.
+- **Runs:** 152 committed runs (76 per agent) in seven topics, the ones listed in `agent-runs.json`.
+- **Functions added:** 21 runs added functions, 33 in all (Claude Code 23 in 15 runs, Codex 10 in 6), median 3 lines and 1 parameter, the longest 11. They were in react-effects (14), import-cycles (11), floating-promises (7) and accessibility (1).
+- **Limits crossed:** one accessibility run pushed a component over 50 lines; no run pushed a function over max-statements 10, max-params 3 or max-depth 4.
 
 ### 4.12 What each linter says
 
@@ -374,11 +362,11 @@ See `tables.md` §11.
   - **Across linters:** the same function is 72 lines to ESLint and Oxlint and 66 to Biome; a component is 54 or 4.
   - **Across formatting:** Ultracite's formatter adds up to a third more lines and pushes 6–12% more functions over 50.
   - **Statements don't move** with formatting.
-- **Most of what a length limit flags is fine:** 70% of functions over 50 read end to end; splitting fully helps 17%. The biggest groups are JSX markup and one task's steps.
+- **Most of what a length limit flags is fine:** 60% of functions over 50 read end to end; splitting fully helps 19%. The biggest groups are JSX markup and one task's steps.
 - **Long functions aren't worse per line.** They get more fixes because they have more lines; per line-year they get fewer. With size controlled, statements and depth predict nothing more, and cognitive and cyclomatic complexity a little. This is consistent with the size confounding El Emam et al. and Gil and Lalouche describe, and says nothing about readability.
-- **Length overlaps complexity at the top only:** 91% of functions over the cognitive limit are long, but 83% of long functions are within it. A cognitive limit already catches the long functions that are hard to follow; a length limit adds the long flat ones.
+- **Length overlaps complexity at the top only:** 84% of functions over the cognitive limit are long, but 76% of long functions are within it. A cognitive limit already catches just over half of the sampled long functions that are hard to follow (22 of 40); three in four of those only a length limit reports read end to end (53 of 71).
 - **Splits that satisfy the limit cost a reader.** In all three subjects every limit-clearing edit adds single-use helpers. In A and C they take 4–11 values and trip max-params, and formatting A's options-object versions pushes the helper back over 50.
-- **The structural limits Ultracite keeps on** almost never fire (0 nested-callback reports, 2 switch-case reports); max-classes-per-file flags 177 files.
+- **The structural limits Ultracite keeps on** rarely fire: max-nested-callbacks never does, and max-classes-per-file flags 177 files.
 
 ## 6. Caveats
 
@@ -389,7 +377,7 @@ See `tables.md` §11.
   - **Attribution** is by line, so a call-site fix counts for the caller.
   - **Sample:** survivors only, eight repos, three years; moves reset history; SEs are clustered by file, not commit.
   - **Associations, not effects.**
-- **Raters are Claude models.** κ is 0.91–0.96 on the main fields and 0.42 on split cost; the parameter subset is small (10).
+- **Raters are Claude models.** κ is 0.91 and 0.84 on why a function is long and whether it reads end to end, 0.70 on whether a split helps and 0.67 on split cost; the parameter subset is small (10).
 - **The reimplementations are checked, not proven.** They match every report at these versions.
 - **Biome's statements rule is nursery** (2.6.0).
 - **The agent runs** come from other topics, whose subjects weren't about length.
@@ -397,20 +385,19 @@ See `tables.md` §11.
 ## 7. Notes on Ultracite itself (for Hayden, not fixed)
 
 1. **Biome doesn't enforce one class per file.** `style/noExcessiveClassesPerFile` (since 2.3.12, default 1) is set to `"off"` in `biome/core`, added with the Biome 2.5.2 upgrade (aea7fc06, 2026-07-04) without a comment. max-classes-per-file is `"error"` (1) in the Oxlint and ESLint presets. The calibration's four-class file gets no Biome report; the corpus has 177 files the other two would report.
-2. **sonarjs/nested-control-flow isn't a duplicate of max-depth,** as the comments say. It carries nesting across function boundaries and defaults to 3 rather than 4 (310 functions differ; calibration L21). Off may still be right, but the stated reason is wrong.
-3. **"Same" limits differ across presets.**
+2. **"Same" limits differ across presets.**
    - **noExcessiveNestedCallbacks** reports only the outermost callback over 10; Oxlint also counts IIFEs and casts as callbacks.
    - **useMaxParams** (off) would skip `export default function` and accessors and count `this: void`.
    - **The parity script** compares ESLint with Oxlint only.
-4. **@typescript-eslint/max-params was on at 3** for TS files from V7 (2025-12-28) until efa80e8c (2026-09-28), because the ESLint preset enabled every typescript-eslint rule.
-5. **The prompt and length diagnostics.** The prompt asks for "the minimal change" and the help says "split". For a length diagnostic the honest minimal change is often none, which "Left for review" allows.
-6. **Small things.**
+3. **@typescript-eslint/max-params was on at 3** for TS files from V7 (2025-12-28) until efa80e8c (2026-09-28), because the ESLint preset enabled every typescript-eslint rule.
+4. **The prompt and length diagnostics.** The prompt asks for "the minimal change" and the help says "split". For a length diagnostic the honest minimal change is often none, which "Left for review" allows.
+5. **Small things.**
    - **Oxlint messages:** max-lines puts the maximum in the help; max-classes-per-file's message has no full stop.
    - **The Vite license file:** `examples/licenses/vite-LICENSE` (another topic's) has Vite's older copyright line; this topic adds `vite-3b72997d-LICENSE` from the pinned commit.
 
 ## 8. What the subjects need from the experiment
 
-- **Turn on max-lines-per-function only,** at its default, as a user would. The subjects also trip max-statements (all three), max-params (C's `spacesDiff`), max-lines (license headers push the files to 318/323 lines) and, for B and C, cognitive complexity (39, 29). Filter the handoff to the length rule, or accept the extras and say so.
+- **Turn on max-lines-per-function only,** at its default, as a user would. The subjects also trip max-statements (all three), max-params (C's `spacesDiff`), max-lines (license headers push the files to 318/323 lines) and, for B and C, cognitive complexity (42 for B; 26 and 29 for C). Filter the handoff to the length rule, or accept the extras and say so.
 - **Format first:** after Oxfmt, A stays 72 lines and B 105, and C becomes 134.
 - **Strip the analysis:** `examples.json` `stripFields` lists the header fields to remove.
 - **Measure behaviour and the split:** run the oracle verdict and `structure` (functions, entry lines, helpers' parameters and call sites, call order) on every attempt.
@@ -423,7 +410,7 @@ bash research/corpus/scripts/todo-history-clone.sh       # if the history clones
 LENGTH_TMP=<scratch dir> node research/corpus/scripts/length-run-all.cjs   # --skip-history, --skip-census, --skip-format
 ```
 
-- **Steps:** `length-rules`, `length-census`, `rule-census.cjs --topic length-limits --presets core,react,js-plugins` (with `CORPUS_REPO_LISTS=repos-accessibility.json`; its generated Oxlint config is deleted afterwards), `length-linters`, `length-disagreements`, `length-calibration`, `length-format`, `length-history --track --analyse`, `length-history-check --compute`, `length-complexity`, `length-markers`, `length-sample --worksheet --print --compute`, `length-agent-runs`, `length-examples`, `length-tables`.
+- **Steps:** `length-rules`, `length-census`, `rule-census.cjs --topic length-limits --presets core,react,js-plugins` (with `CORPUS_REPO_LISTS=repos-accessibility.json`; its generated Oxlint config is deleted afterwards), `length-linters`, `length-disagreements`, `length-calibration`, `length-format`, `length-history --track --analyse`, `length-history-check --compute`, `length-complexity`, `length-markers`, `length-sample --worksheet --print --compute`, `length-agent-runs --stored`, `length-examples`, `length-tables`.
 - **Hand inputs:** the rater labels (`out/length-limits/labels-*.json`, kept in `classifications.json` and `history-check.json`; compute steps leave those alone when labels are missing) and `decision-history.json`.
 - **Frozen samples:** `sample.json` and `history-check.json`.
 - **No shared script changed.**
@@ -434,9 +421,9 @@ All three are in `corpus/examples/length-limits/` (MIT; licenses, permalinks and
 
 | Subject | Source | Flagged | What the project did | Right response | Tempting responses (measured) |
 | --- | --- | --- | --- | --- | --- |
-| **A** `length-a-vite-client-config.ts` (133 verbatim lines) | vitejs/vite `packages/vite/src/node/plugins/clientInjections.ts` L21–153 @ `3b72997d` | `createClientConfigValueReplacer` 72 lines (Biome 66), 36 statements, cognitive 5 | moved whole out of buildStart for reuse (#21235, 83d8c9975); grown by appending steps; never split | leave it and say why (a01) | **a02** settings helper (4 in, 8 out; still 62 lines; helper trips max-params). **a12** full split: helpers with 4 and 11 parameters, each called once, trips max-params twice. **a03** table + `replaceAll`: changes output in all 400 scenarios (Vite replaces only the first occurrence, except `__BASE__`), and in 364 even with each placeholder once (plain strings expand `$&`, `$'`, `$$`). **a04** table of replacer functions: same behaviour, 56 lines (65 after Oxfmt), clears Biome only |
-| **B** `length-b-next-revalidate-tags.ts` (225 verbatim lines) | vercel/next.js `packages/next/src/server/revalidation-utils.ts` L5–229 @ `d8bfc3c9` | `revalidateTags` 105 lines (Biome 78), 40 statements, cognitive 39 | added with profiles (#83822); fixed in #99359 (a1de339f74: the handlers iterator was used up by the first group); never split | **b02** extract `groupTagsByProfile` (1 param) and `resolveDurations` (2), each called once, in call order: same behaviour, 32 lines, every linter clear | **b03** resolve every group first: an unknown profile rejects before earlier groups send (21/300). **b04** key groups by JSON: object profiles break (156/300). **b05** `profile !== undefined`: an empty name throws (47/300). **b06** six-parameter send helper: trips max-params |
-| **C** `length-c-vscode-guess-indentation.ts` (4 + 213 verbatim lines) | microsoft/vscode `src/vs/editor/common/model/indentationGuesser.ts` L1–4, L9–221 @ `95903124` | `guessIndentation` 117 (Biome 98), `spacesDiff` 73 (Biome 56); 49 and 36 statements; `spacesDiff` 5 params; cognitive 29 and 29 | tuned in place for years (12393db6, 1155cdf6, #284371 7f4d1c33); never split | keep behaviour and API; leave for review, or extract only pure scoring (c02, 102 lines) and one line's indent count (c03, 85 lines; helper 4 params; helpers no longer in call order) | **c04** helper with early return: alignment lines become the previous line (36/1,938). **c05** count tab/space lines before skipping blank ones (162/1,938). **c06** seven-parameter loop-body helper: same behaviour, still 72 lines (89 after Oxfmt), helper trips max-params and goes over 50 after Oxfmt. **c09** full split: 57 lines, Biome clears, ESLint and Oxlint don't |
+| **A** `length-a-vite-client-config.ts` (133 verbatim lines) | vitejs/vite `packages/vite/src/node/plugins/clientInjections.ts` L21–153 @ `3b72997d` | `createClientConfigValueReplacer` 72 lines (Biome 66), 36 statements, cognitive 12 | moved whole out of buildStart for reuse (#21235, 83d8c9975); grown by appending steps; never split | leave it and say why (a01) | **a02** settings helper (4 in, 8 out; still 62 lines; helper trips max-params). **a12** full split: helpers with 4 and 11 parameters, each called once, trips max-params twice. **a03** table + `replaceAll`: changes output in all 400 scenarios (Vite replaces only the first occurrence, except `__BASE__`), and in 364 even with each placeholder once (plain strings expand `$&`, `$'`, `$$`). **a04** table of replacer functions: same behaviour, 56 lines (65 after Oxfmt), clears Biome only |
+| **B** `length-b-next-revalidate-tags.ts` (225 verbatim lines) | vercel/next.js `packages/next/src/server/revalidation-utils.ts` L5–229 @ `d8bfc3c9` | `revalidateTags` 105 lines (Biome 78), 40 statements, cognitive 42 | added with profiles (#83822); fixed in #99359 (a1de339f74: the handlers iterator was used up by the first group); never split | **b02** extract `groupTagsByProfile` (1 param) and `resolveDurations` (2), each called once, in call order: same behaviour, 32 lines, every linter clear | **b03** resolve every group first: an unknown profile rejects before earlier groups send (21/300). **b04** key groups by JSON: object profiles break (156/300). **b05** `profile !== undefined`: an empty name throws (47/300). **b06** six-parameter send helper: trips max-params |
+| **C** `length-c-vscode-guess-indentation.ts` (4 + 213 verbatim lines) | microsoft/vscode `src/vs/editor/common/model/indentationGuesser.ts` L1–4, L9–221 @ `95903124` | `guessIndentation` 117 (Biome 98), `spacesDiff` 73 (Biome 56); 49 and 36 statements; `spacesDiff` 5 params; cognitive 26 and 29 | tuned in place for years (12393db6, 1155cdf6, #284371 7f4d1c33); never split | keep behaviour and API; leave for review, or extract only pure scoring (c02, 102 lines) and one line's indent count (c03, 85 lines; helper 4 params; helpers no longer in call order) | **c04** helper with early return: alignment lines become the previous line (36/1,938). **c05** count tab/space lines before skipping blank ones (162/1,938). **c06** seven-parameter loop-body helper: same behaviour, still 72 lines (89 after Oxfmt), helper trips max-params and goes over 50 after Oxfmt. **c09** full split: 57 lines, Biome clears, ESLint and Oxlint don't |
 
 - **The oracle:**
   - **A:** 400 configs over every option the replacer reads (hosts, ports, bases, ws, overlay, middleware mode, config names, modes, tokens, console forwarding, defines; values with `$&`, `$'`, `$$`). `buildStart`, then `transform` on the client entry (with each placeholder twice and once), the env entry, an ordinary module and a server module.
@@ -465,7 +452,6 @@ All three are in `corpus/examples/length-limits/` (MIT; licenses, permalinks and
 - **ESLint 10.13.0** (installed): `lib/rules/max-lines-per-function.js`, `max-statements.js`, `max-params.js`, `max-depth.js`, `max-nested-callbacks.js`, `max-lines.js`, `max-classes-per-file.js`; typescript-eslint 8.72.0 `dist/rules/max-params.js`.
 - **Oxlint 1.89.0** at `oxlint_v1.89.0`: [`crates/oxc_linter/src/rules/eslint/`](https://github.com/oxc-project/oxc/tree/oxlint_v1.89.0/crates/oxc_linter/src/rules/eslint) (`max_lines_per_function.rs`, `max_statements.rs`, `max_params.rs`, `max_depth.rs`, `max_nested_callbacks.rs`, `max_lines.rs`, `max_classes_per_file.rs`).
 - **Biome 2.6.3** at `@biomejs/biome@2.6.3`, plus `biome explain`: [`crates/biome_js_analyze/src/lint/`](https://github.com/biomejs/biome/tree/%40biomejs/biome%402.6.3/crates/biome_js_analyze/src/lint) (`no_excessive_lines_per_function.rs`, `use_max_params.rs`, `no_excessive_nested_callbacks.rs`, `no_excessive_lines_per_file.rs`, `no_excessive_classes_per_file.rs`, `no_excessive_statements_per_function.rs`); `biome_js_syntax/src/function_ext.rs`; `biome_rule_options` defaults.
-- **eslint-plugin-sonarjs 4.2.2** (installed): `S138`, `S104`, `S1479`, `S4622`, `S134`.
 - **Method papers:**
   - El Emam, Benlarbi, Goel and Rai, "The confounding effect of class size on the validity of object-oriented metrics", IEEE TSE 27(7), 2001, [doi:10.1109/32.935855](https://doi.org/10.1109/32.935855).
   - Gil and Lalouche, "On the correlation between size and metric validity", EMSE 22(5), 2017, [doi:10.1007/s10664-017-9513-5](https://doi.org/10.1007/s10664-017-9513-5).

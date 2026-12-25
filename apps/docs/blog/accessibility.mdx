@@ -3,6 +3,7 @@ title: How much of accessibility a linter can see
 description: Where the rules for alt text, labels, roles and keyboard handlers came from, what automated checks can and can't find, what they catch in seven React codebases and their history, and what agents do with a clickable div.
 summary: "The rules for alt text, labels, roles and keyboard handlers: what automated checks can and can't find, and what agents do with a clickable div."
 date: 2026-10-16
+updated: 2026-12-24
 author: hayden
 next:
   - label: Pick the preset for your framework
@@ -76,7 +77,7 @@ Checker output in the loop helps less than you might expect. When the authors of
 
 Most of the codebases we've used for earlier posts have little JSX, so for this one we added four React codebases to Excalidraw, Next.js and tRPC: [shadcn/ui's](https://github.com/shadcn-ui/ui) component registry, [Radix Primitives](https://github.com/radix-ui/primitives), [React Aria Components](https://github.com/adobe/react-spectrum) and [Supabase Studio](https://github.com/supabase/supabase). That's 2,793 `.tsx` and `.jsx` files and 476,153 lines, pinned to commits, linted with each linter's accessibility rules as Ultracite configures them in October 2026.
 
-The rules fire about 11 to 18 times per 10,000 lines, depending on the linter. The most common is `prefer-tag-over-role`, followed by rules about `title` attributes, clickable elements and SVGs without names. Twenty-two of the 52 rules we measured never fired at all.
+The rules fire about 11 to 18 times per 10,000 lines, depending on the linter. The most common is `prefer-tag-over-role`, followed by rules about `title` attributes, clickable elements and SVGs without names. Eighteen of the 48 rules we measured never fired at all.
 
 Most of what they flag is deliberate. We sampled 72 flagged sites, 12 from each codebase with hits, and classified each by hand; a second, blind rater agreed on 19 of 20. Fifty-two were intentional or decorative, such as Radix's select trigger, a `<button role="combobox">` that follows the ARIA combobox pattern to the letter, or a logo SVG inside a button labeled "Continue with Apple". Ten were false positives. Ten were real barriers, and for only five of them did a rule name the actual problem. In the other five, the rule complained about something else on the same element, such as the role on a working custom checkbox whose real problem was that it had no name.
 

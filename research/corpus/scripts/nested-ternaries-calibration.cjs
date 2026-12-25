@@ -2,15 +2,13 @@
 // every linter configuration this topic measures, both formatters and every fix pass, and the
 // runnable behaviour cases in calibration/nested-ternaries/behaviour/:
 //
-//   Oxlint      the topic's rules alone (nested-ternaries-linters.cjs's pass, plus sonarjs's
-//               no-nested-conditional through Oxlint's JS plugins), and Ultracite's presets as
-//               `ultracite init` wires them: core (core + react for .tsx), and with js-plugins
-//               (its plugins re-declared on the root by path, as init re-declares them)
+//   Oxlint      the topic's rules alone (nested-ternaries-linters.cjs's pass), and Ultracite's
+//               presets as `ultracite init` wires them: core (core + react for .tsx)
 //   ESLint      the census pass (nested-ternaries-lib.cjs ESLINT_RULES), and Ultracite's own
 //               ESLint core preset (+ react for .tsx)
 //   Biome       the topic's rules alone, and the core preset (+ react)
-//   cognitive   sonarjs/cognitive-complexity at 0, Biome's noExcessiveCognitiveComplexity at 1,
-//               and ESLint's cyclomatic `complexity` at 0, per function
+//   cognitive   Biome's noExcessiveCognitiveComplexity at 1 (a function it doesn't report scored 0
+//               or 1), and ESLint's cyclomatic `complexity` at 0, per function
 //   formatters  Oxfmt with Ultracite's preset; Prettier with Ultracite's config, with and without
 //               experimentalTernaries
 //   fixes       what each `ultracite fix` path does to each case: oxlint --fix (and
@@ -24,8 +22,9 @@
 //
 // The cases are this repo's own hand-written files, so running them is safe.
 //
-// Usage: node research/corpus/scripts/nested-ternaries-calibration.cjs
-// Writes results/nested-ternaries/calibration.json.
+// Usage: node research/corpus/scripts/nested-ternaries-calibration.cjs [--scores]
+// Writes results/nested-ternaries/calibration.json. --scores replaces only the cognitive complexity
+// in it.
 "use strict";
 
 const {
@@ -48,7 +47,7 @@ const CASES = lib.CALIBRATION_DIR;
 const BEHAVIOUR = join(CASES, "behaviour");
 
 const TOPIC_RULE =
-  /(?:ternary|Ternary|nested-conditional|negated-condition|NegationElse|else-return|UselessElse|lonely-if|CollapsedIf|CollapsedElseIf|^curly$|BlockStatements|prefer-const|useConst|func-style|use-before-define|UseBeforeDeclaration|cognitive|Cognitive|^complexity$|logical-operator|jsx-no-leaked-render|LeakedRender|no-useless-return|prefer-immediate-return)/;
+  /(?:ternary|Ternary|negated-condition|NegationElse|else-return|UselessElse|lonely-if|CollapsedIf|CollapsedElseIf|^curly$|BlockStatements|prefer-const|useConst|func-style|use-before-define|UseBeforeDeclaration|cognitive|Cognitive|^complexity$|logical-operator|jsx-no-leaked-render|LeakedRender|no-useless-return)/;
 const OXLINT_RULES = {
   "no-else-return": "error",
   "no-negated-condition": "error",
@@ -74,19 +73,10 @@ const BIOME_RULES = {
     useBlockStatements: "error",
   },
 };
-const sonarMain = require.resolve("eslint-plugin-sonarjs", {
-  paths: [lib.ULTRACITE],
-});
 
 // ── configs ────────────────────────────────────────────────────────────
-// Ultracite's presets, extended by path. With js-plugins, the root config `ultracite init` writes
-// (dead-code-lib.cjs) goes under out/nested-ternaries/configs/ in the repo, so the preset's bare
-// plugin specifiers resolve; the directory is removed at the end.
-const REPO_CONFIGS = join(lib.OUT_DIR, "configs");
-const oxlintPresetConfig = async (presets) => {
-  if (presets.includes("js-plugins")) {
-    return lib.dc.writeOxlintConfig(presets, REPO_CONFIGS);
-  }
+// Ultracite's presets, extended by path.
+const oxlintPresetConfig = (presets) => {
   mkdirSync(CONFIGS, { recursive: true });
   const file = join(CONFIGS, `oxlint.${presets.join("+")}.config.mjs`);
   const url = (p) =>
@@ -94,21 +84,8 @@ const oxlintPresetConfig = async (presets) => {
       pathToFileURL(join(lib.CLI, "config/oxlint", p, "index.mjs")).href
     );
   const lines = presets.map((p, i) => `import preset${i} from ${url(p)};`);
-  let tail = "";
-  if (presets.includes("js-plugins")) {
-    const m = await import(
-      pathToFileURL(join(lib.CLI, "config/oxlint/js-plugins/index.mjs")).href
-    );
-    const plugins = m.default.jsPlugins.map((p) => ({
-      name: p.name,
-      specifier: pathToFileURL(
-        require.resolve(p.specifier, { paths: [lib.ULTRACITE] })
-      ).href,
-    }));
-    tail = `, jsPlugins: ${JSON.stringify(plugins)}, settings: ${JSON.stringify(m.jsPluginSettings)}`;
-  }
   lines.push(
-    `export default { extends: [${presets.map((_, i) => `preset${i}`).join(", ")}]${tail} };`,
+    `export default { extends: [${presets.map((_, i) => `preset${i}`).join(", ")}] };`,
     ""
   );
   writeFileSync(file, lines.join("\n"));
@@ -147,23 +124,9 @@ const oxlintAlone = (dir, files) => {
   const cfg = lib.writeOxlintRules(CONFIGS, "cal-topic", OXLINT_RULES, {
     plugins: ["eslint", "unicorn"],
   });
-  const sonar = lib.writeOxlintRules(
-    CONFIGS,
-    "cal-sonar",
-    { "sonarjs/no-nested-conditional": "error" },
-    {
-      jsPlugins: [
-        { name: "sonarjs", specifier: pathToFileURL(sonarMain).href },
-      ],
-      plugins: [],
-    }
-  );
-  return [
-    ...lib.runOxlint({ configFile: cfg, cwd: dir, files }),
-    ...lib.runOxlint({ configFile: sonar, cwd: dir, files }),
-  ];
+  return lib.runOxlint({ configFile: cfg, cwd: dir, files });
 };
-const oxlintPresets = async (dir, files, extra = []) => {
+const oxlintPresets = (dir, files) => {
   const out = [];
   for (const sel of [
     files.filter((f) => !f.endsWith(".tsx")),
@@ -172,7 +135,7 @@ const oxlintPresets = async (dir, files, extra = []) => {
     if (sel.length === 0) {
       continue;
     }
-    const cfg = await oxlintPresetConfig([...presetsFor(sel[0]), ...extra]);
+    const cfg = oxlintPresetConfig(presetsFor(sel[0]));
     out.push(
       ...lib.dc.runOxlint({
         configFile: cfg,
@@ -244,14 +207,23 @@ const cyclomatic = (text, rel) => {
       score: Number(/complexity of (\d+)/.exec(m.message)?.[1]),
     }));
 };
-const biomeCognitive = (dir, files) =>
-  biomeAlone(dir, files)
-    .filter((d) => d.rule === "complexity/noExcessiveCognitiveComplexity")
-    .map((d) => ({
-      file: d.file,
-      line: d.line,
-      score: Number(/complexity of (\d+)/.exec(d.message ?? "")?.[1]),
-    }));
+// Biome's cognitive complexity, per function: null is 0 or 1
+const cognitive = async (files) => {
+  const inventories = await lib.cognitiveOf(
+    "calibration",
+    files.map((f) => ({ rel: f, text: readFileSync(join(CASES, f), "utf8") }))
+  );
+  return new Map(
+    files.map((f, i) => [
+      f,
+      (inventories[i].functions ?? []).map((fn) => ({
+        line: fn.line,
+        name: fn.name,
+        score: fn.cognitive,
+      })),
+    ])
+  );
+};
 
 // ── fix passes ─────────────────────────────────────────────────────────
 const copyCases = (label, files) => {
@@ -265,7 +237,7 @@ const copyCases = (label, files) => {
 };
 const readAll = (dir, files) =>
   Object.fromEntries(files.map((f) => [f, readFileSync(join(dir, f), "utf8")]));
-const oxlintFixPass = async (dir, files, dangerously) => {
+const oxlintFixPass = (dir, files, dangerously) => {
   for (const sel of [
     files.filter((f) => !f.endsWith(".tsx")),
     files.filter((f) => f.endsWith(".tsx")),
@@ -274,7 +246,7 @@ const oxlintFixPass = async (dir, files, dangerously) => {
       continue;
     }
     lib.sk.oxlintFix({
-      configFile: await oxlintPresetConfig(presetsFor(sel[0])),
+      configFile: oxlintPresetConfig(presetsFor(sel[0])),
       cwd: dir,
       dangerously,
       files: sel,
@@ -353,11 +325,11 @@ const runFixPaths = async (files) => {
       await lib.formatInPlace({ cwd: dir, files, tool: "prettier" });
     },
     "oxlint --fix, oxfmt": async (dir) => {
-      await oxlintFixPass(dir, files, false);
+      oxlintFixPass(dir, files, false);
       await lib.formatInPlace({ cwd: dir, files, tool: "oxfmt" });
     },
     "oxlint --fix-dangerously, oxfmt": async (dir) => {
-      await oxlintFixPass(dir, files, true);
+      oxlintFixPass(dir, files, true);
       await lib.formatInPlace({ cwd: dir, files, tool: "oxfmt" });
     },
   };
@@ -370,9 +342,7 @@ const runFixPaths = async (files) => {
       eslint: name.startsWith("eslint")
         ? await eslintPresets(dir, files)
         : null,
-      oxlint: name.startsWith("oxlint")
-        ? await oxlintPresets(dir, files)
-        : null,
+      oxlint: name.startsWith("oxlint") ? oxlintPresets(dir, files) : null,
     };
     out[name] = Object.fromEntries(
       files.map((f) => {
@@ -566,10 +536,22 @@ const main = async () => {
   const files = readdirSync(CASES)
     .filter((f) => /^c\d+.*\.tsx?$/.test(f))
     .sort();
+  const scores = await cognitive(files);
+  const scoredWith = lib.scoredWith();
+  if (lib.flag("scores")) {
+    const file = join(lib.RESULTS_DIR, "calibration.json");
+    const cases = Object.fromEntries(
+      files.map((f) => [f, { cognitive: scores.get(f) }])
+    );
+    const stored = lib.readJson(file, null);
+    lib.writeJson(file, { ...lib.mergeScores(stored, { cases }), scoredWith });
+    return;
+  }
   const dir = copyCases("lint", files);
   const result = {
     generated: new Date().toISOString(),
-    note: "See the header of nested-ternaries-calibration.cjs. Per case: each view's diagnostics (line, rule, message, help or fix flag), the sonarjs, Biome and cyclomatic scores per function, each formatter's output, and what each fix path leaves. behaviour: each runnable case's original against each rewrite.",
+    note: "See the header of nested-ternaries-calibration.cjs. Per case: each view's diagnostics (line, rule, message, help or fix flag), Biome's cognitive complexity (null: 0 or 1, which it doesn't report) and ESLint's cyclomatic complexity per function, each formatter's output, and what each fix path leaves. behaviour: each runnable case's original against each rewrite.",
+    scoredWith,
     tools: lib.toolVersions(),
   };
   const views = {
@@ -577,12 +559,8 @@ const main = async () => {
     "biome/presets": biomePresets(dir, files),
     "eslint/presets": await eslintPresets(dir, files),
     "oxlint/alone": oxlintAlone(dir, files),
-    "oxlint/presets": await oxlintPresets(dir, files),
-    "oxlint/presets+js-plugins": await oxlintPresets(dir, files, [
-      "js-plugins",
-    ]),
+    "oxlint/presets": oxlintPresets(dir, files),
   };
-  const biomeScores = biomeCognitive(dir, files);
   // formatters
   const formatted = {};
   for (const [label, opts] of Object.entries({
@@ -613,14 +591,7 @@ const main = async () => {
           (a, b) => a.line - b.line || String(a.rule).localeCompare(b.rule)
         );
     result.cases[f] = {
-      biomeCognitive: biomeScores
-        .filter((d) => d.file === f || d.file?.endsWith(`/${f}`))
-        .map(({ line, score }) => ({ line, score })),
-      cognitive: (inv.functions ?? []).map((fn) => ({
-        line: fn.line,
-        name: fn.name,
-        score: fn.cognitive,
-      })),
+      cognitive: scores.get(f),
       conditionalTypes: inv.condTypes?.length ?? null,
       cyclomatic: cyclomatic(text, f),
       description: text.split("\n")[0].replace(/^\/\/\s*/, ""),
@@ -658,7 +629,6 @@ const main = async () => {
     JSON.parse(lib.scrub(JSON.stringify(result)))
   );
   rmSync(CONFIGS, { force: true, recursive: true });
-  rmSync(REPO_CONFIGS, { force: true, recursive: true });
   // a compact print
   for (const [f, c] of Object.entries(result.cases)) {
     const byView = Object.fromEntries(
@@ -668,7 +638,7 @@ const main = async () => {
       ])
     );
     console.log(
-      `${f}: trees ${c.trees.map((t) => `${t.shape}/${t.position}/${t.depth}`).join(" ")}; cog ${c.cognitive.map((x) => `${x.name}=${x.score}`).join(" ")}; ${JSON.stringify(byView)}`
+      `${f}: trees ${c.trees.map((t) => `${t.shape}/${t.position}/${t.depth}`).join(" ")}; cog ${c.cognitive.map((x) => `${x.name}=${x.score ?? "<=1"}`).join(" ")}; ${JSON.stringify(byView)}`
     );
   }
   for (const [f, b] of Object.entries(result.behaviour)) {

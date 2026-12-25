@@ -123,8 +123,6 @@ const main = async () => {
       }
       const r = cfg?.rules ?? {};
       eslint.resolved[key][file] = {
-        "sonarjs/shorthand-property-grouping":
-          r["sonarjs/shorthand-property-grouping"] ?? null,
         "sort-keys": r["sort-keys"] ?? null,
         others: Object.fromEntries(
           Object.entries(r)

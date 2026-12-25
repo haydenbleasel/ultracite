@@ -382,7 +382,7 @@ node scripts/report-tables.cjs > results/func-style/tables.md
   | cognitive-complexity | tool versions in `results.json` |
   | floating-promises | the known 947ca03e drift; tool versions |
   | security-rules | the known preset drift; Unicorn 79 and Biome 2.6 rules in the per-run counts and hits |
-  | dead-code | the known `sonarjs/void-use` drift |
+  | dead-code | identical |
   | import-cycles | Unicorn 79 and Biome 2.6 rules; Biome's shorter barrel message |
   | accessibility | `hasSessionLog`; tool versions |
   | todo-comments | `hasSessionLog`; the 947ca03e drift; Unicorn 79 and Biome 2.6 rules |

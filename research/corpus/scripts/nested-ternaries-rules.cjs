@@ -35,12 +35,6 @@ const OXLINT_RULES = [
   "unicorn/no-negated-condition",
   "unicorn/no-lonely-if",
   "unicorn/no-useless-undefined",
-  "sonarjs/no-nested-conditional",
-  "sonarjs/cognitive-complexity",
-  "sonarjs/prefer-single-boolean-return",
-  "sonarjs/no-collapsible-if",
-  "sonarjs/prefer-immediate-return",
-  "sonarjs/no-redundant-jump",
   "react/jsx-no-useless-fragment",
   "react-doctor/rendering-conditional-render",
 ];
@@ -232,13 +226,10 @@ const main = async () => {
     "no-nested-ternary",
     "no-unneeded-ternary",
     "no-else-return",
-    "sonarjs/no-nested-conditional",
   ]) {
     if (![2, "error"].includes(sev(ts[r])) || opts(ts[r]).length > 0) {
       // the census runs these at their defaults; resolved options must be the defaults too
-      const meta =
-        lib.builtinRules.get(r)?.meta ??
-        lib.sonarjs.rules[r.replace("sonarjs/", "")]?.meta;
+      const meta = lib.builtinRules.get(r)?.meta;
       if (!same(opts(ts[r]), meta?.defaultOptions ?? [])) {
         drift.push(`${r}: ${JSON.stringify(ts[r])}`);
       }
@@ -264,8 +255,6 @@ const main = async () => {
   for (const r of ESLINT_RULES) {
     if (r.startsWith("unicorn/")) {
       out.eslintMeta[r] = meta(lib.unicorn.rules[r.slice(8)]);
-    } else if (r.startsWith("sonarjs/")) {
-      out.eslintMeta[r] = meta(lib.sonarjs.rules[r.slice(8)]);
     } else if (!r.includes("/")) {
       out.eslintMeta[r] = meta(lib.builtinRules.get(r));
     }

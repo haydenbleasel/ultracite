@@ -57,6 +57,7 @@ const flags = read("flags.json");
 const linters = read("linters.json");
 const fixes = read("fixes.json");
 const redos = read("redos.json");
+const redosSample = read("redos-sample.json");
 const rules = read("rules.json");
 const cls = read("classifications.json");
 const cal = read("calibration.json");
@@ -569,30 +570,16 @@ p(
 h(3, "5.3 require-unicode-regexp by the regex's shape");
 p(
   table(
-    [
-      "Shape",
-      "Regexes",
-      "ESLint",
-      "Oxlint",
-      "Biome",
-      "sonarjs unicode-aware-regex",
-    ],
+    ["Shape", "Regexes", "ESLint", "Oxlint", "Biome"],
     Object.entries(linters.requireUnicodeByShape)
       .sort((a, b) => b[1].regexes - a[1].regexes)
-      .map(([k, v]) => [
-        k,
-        v.regexes,
-        v.eslint,
-        v.oxlint,
-        v.biome,
-        v.sonarUnicodeAware,
-      ])
+      .map(([k, v]) => [k, v.regexes, v.eslint, v.oxlint, v.biome])
   )
 );
 h(3, "5.4 Messages and help text");
 for (const [k, v] of Object.entries(linters.messages)) {
   if (
-    !/require-unicode|named-capture|NamedCapture|UnicodeRegex|useless-escape|UselessEscape|super-linear|slow-regex|TopLevel|hoist|prefer-regexp-test|RegexpTest|regex-literals|RegexLiterals|stateful/.test(
+    !/require-unicode|named-capture|NamedCapture|UnicodeRegex|useless-escape|UselessEscape|TopLevel|hoist|prefer-regexp-test|RegexpTest|regex-literals|RegexLiterals/.test(
       k
     )
   ) {
@@ -820,47 +807,54 @@ if (readability) {
 
 // ── ReDoS ──────────────────────────────────────────────────────────────
 h(2, "9. ReDoS and hoisting");
+const P9 = redos.pump;
+const parts9 = [P9.source, P9.tests, P9.ultracite];
 p(
+  `The pump test on every resolved regex with an unbounded quantifier (${P9.generated.slice(0, 10)}, Node ${P9.node}, V8 ${P9.v8}, ${P9.cpu}).`,
+  "",
   table(
-    ["", "Regexes"],
+    ["", "External (source)", "External (tests)", "Ultracite"],
     [
+      ["regexes", ...parts9.map((x) => fmt(x.regexes))],
+      ["pattern and flags resolved", ...parts9.map((x) => fmt(x.resolved))],
       [
-        "reported (super-linear-regex or slow-regex), external",
-        fmt(redos.reports.regexes),
+        "with an unbounded quantifier (tested)",
+        ...parts9.map((x) => fmt(x.withUnboundedQuantifier)),
       ],
-      ["source", fmt(redos.reports.source)],
-      ["tests", fmt(redos.reports.tests)],
-      ["exponential (slow-regex)", fmt(redos.reports.exponential)],
-      ...Object.entries(redos.reports.agreement).map(([k, v]) => [k, fmt(v)]),
-      ...Object.entries(redos.reports.verdicts).map(([k, v]) => [
-        `pump test (source): ${k}`,
-        fmt(v),
-      ]),
-      ...Object.entries(redos.reports.types).map(([k, v]) => [
-        `scslre report type: ${k}`,
-        fmt(v),
-      ]),
+      ["super-linear on some string", ...parts9.map((x) => fmt(x.superLinear))],
+      ...[...new Set(parts9.flatMap((x) => Object.keys(x.verdicts)))].map(
+        (v) => [`verdict: ${v}`, ...parts9.map((x) => fmt(x.verdicts[v] ?? 0))]
+      ),
     ]
   )
 );
 p(
   "",
-  "By repo (source):",
+  "Super-linear by repo (source):",
   "",
-  table(
-    ["Repo", "Reports"],
-    Object.entries(redos.reports.byRepo).map(([k, v]) => [k, v])
+  table(["Repo", "Regexes"], Object.entries(P9.source.byRepo))
+);
+p(
+  "",
+  "Patterns with known growth, tested first:",
+  "",
+  tableL(
+    ["Pattern", "Flags", "Verdict"],
+    P9.controls.map((c) => [code(c.pattern), c.flags, c.verdict])
   )
 );
 p(
   "",
-  "Confirmed super-linear, slowest first:",
+  "Super-linear, by the fitted exponent (the first 25). Slowest is the last run timed, at a pumped length of n:",
   "",
   tableL(
-    ["Pattern", "Pump", "Exponent", "Slowest", "Where", "Applied to"],
-    redos.examples.confirmed.slice(0, 20).map((e) => [
+    ["Pattern", "Verdict", "String", "Exponent", "Slowest", "Where", "Uses"],
+    redos.superLinear.slice(0, 25).map((e) => [
       code(e.pattern, 60),
-      JSON.stringify(`${e.best.prefix}${e.best.pump}…${e.best.suffix}`),
+      e.verdict,
+      code(
+        `${JSON.stringify(e.best.prefix)} + ${JSON.stringify(e.best.pump)}… + ${JSON.stringify(e.best.suffix)}`
+      ),
       e.exponent,
       `${e.maxMs} ms at n=${fmt(e.n)}`,
       e.permalink,
@@ -871,20 +865,53 @@ p(
     ])
   )
 );
+if (redosSample) {
+  p(
+    "",
+    `Read by hand: ${redosSample.items.length} of the ${redosSample.population} (seed ${redosSample.seed}, one repo at a time; one rater). ${redosSample.codebook}`,
+    "",
+    tableL(
+      ["Pattern", "Verdict", "Input", "Notes", "Where"],
+      redosSample.items.map((x) => [
+        code(x.pattern, 60),
+        x.verdict,
+        x.input,
+        x.notes,
+        x.permalink,
+      ])
+    )
+  );
+}
+const C9 = redos.checks;
 p(
   "",
-  "No slow input found:",
+  "The regexes the corpus's ReDoS fixes removed, read at the commit before each fix:",
   "",
   tableL(
-    ["Pattern", "scslre", "Where"],
-    redos.examples.notFound
-      .slice(0, 15)
-      .map((e) => [
-        code(e.pattern, 60),
-        e.reports.map((x) => `${x.type} ${JSON.stringify(x.pick)}`).join("; "),
-        e.permalink,
-      ])
+    ["Fix", "Date", "Regexes removed", "Super-linear", "Verdicts"],
+    C9.fixes.map((x) => [
+      `${x.repo} \`${x.sha.slice(0, 10)}\``,
+      x.date.slice(0, 10),
+      x.regexes,
+      x.superLinear.length,
+      Object.entries(lib.countBy(x.superLinear, (r) => r.verdict))
+        .map(([k, v]) => `${k} ${v}`)
+        .join(", "),
+    ])
   )
+);
+p(
+  "",
+  "Regexes under a `regexp/no-super-linear-*` disable:",
+  "",
+  tableL(
+    ["Where", "Pattern", "Verdict"],
+    C9.disabled.map((x) => [`\`${x.id}\``, code(x.pattern, 60), x.verdict])
+  )
+);
+p(
+  "",
+  `VS Code's color regex (${C9.hsl.permalink}) on ${C9.hsl.input}, the fastest of three runs: ${C9.hsl.series.map((x) => `${x.ms} ms at n=${fmt(x.n)}`).join(", ")}.`
 );
 h(3, "9.1 Hoisting");
 p(
@@ -1149,7 +1176,7 @@ if (cls) {
       cls.labels
         .filter((l) => l.rater2)
         .flatMap((l) =>
-          ["uSafe", "groups", "redos"]
+          ["uSafe", "groups"]
             .filter((f) => l.rater1[f] !== l.rater2[f])
             .map((f) => [l.id, f, l.rater1[f], l.rater2[f]])
         )

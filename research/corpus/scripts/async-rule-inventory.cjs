@@ -48,7 +48,6 @@ const NOT_ASYNC = new Set([
   "react-doctor/rendering-script-defer-async",
   "github/async-currenttarget",
   "github/async-preventdefault",
-  "sonarjs/void-use",
   "noVoidElementsWithChildren",
   "noVoidTypeReturn",
   "noConfusingVoidType",
@@ -57,9 +56,6 @@ const NOT_ASYNC = new Set([
   "@typescript-eslint/no-meaningless-void-operator",
   "typescript/no-meaningless-void-operator",
   "noMeaninglessVoidOperator",
-  "sonarjs/array-callback-without-return",
-  "sonarjs/synchronous-suite-callback",
-  "sonarjs/async-test-assertions",
   "react-doctor/no-prop-callback-in-effect",
   "useIterableCallbackReturn",
   "noDoneCallback",
@@ -115,8 +111,12 @@ const oxlint = async () => {
     const mod = await import(
       pathToFileURL(join(CLI, "config/oxlint", preset, "index.mjs")).href
     );
-    const rules = mod.default.rules ?? {};
-    const overrides = (mod.default.overrides ?? []).flatMap((o) =>
+    const config =
+      preset === "js-plugins"
+        ? mod.selectJsPlugins(["github", "react-doctor"])
+        : mod.default;
+    const rules = config.rules ?? {};
+    const overrides = (config.overrides ?? []).flatMap((o) =>
       Object.entries(o.rules ?? {})
         .filter(([name]) => isAsyncRule(name))
         .map(([name, value]) => ({ files: o.files, rule: name, value }))
@@ -172,9 +172,6 @@ const eslint = async () => {
     ),
     promise: require(
       require.resolve("eslint-plugin-promise", { paths: [CLI] })
-    ),
-    sonarjs: require(
-      require.resolve("eslint-plugin-sonarjs", { paths: [CLI] })
     ),
     unicorn: null,
     github: require(require.resolve("eslint-plugin-github", { paths: [CLI] })),

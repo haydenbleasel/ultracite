@@ -403,8 +403,8 @@ Also noted, not Ultracite's code:
   | --- | --- | --- | --- |
   | cognitive-complexity | passes | identical | identical |
   | floating-promises | passes | identical | **new drift:** `fp1-claude-3`'s added-rule counts lose `promise/prefer-await-to-then` and `github/no-then`, which 947ca03e ("Turn off name-only promise chain rules") turned off after the runs |
-  | security-rules | passes | identical | the known preset drift: Biome's `noUndeclaredDependencies` (c9b606af) in the s2 runs, and `sonarjs/regex-complexity` (7984c6e9) |
-  | dead-code | passes | identical | the known `sonarjs/void-use` drift (7984c6e9) |
+  | security-rules | passes | identical | the known preset drift: Biome's `noUndeclaredDependencies` (c9b606af) in the s2 runs |
+  | dead-code | passes | identical | identical |
   | import-cycles | passes | identical | identical |
   | accessibility | passes | identical | `hasSessionLog` flips to false (its gitignored session logs aren't in this worktree) |
   | todo-comments | passes | identical | `hasSessionLog`, as above. **New drift from 947ca03e:** `promise/prefer-await-to-then`, `github/no-then` and `unicorn/prefer-await` drop out of the per-run rule counts, and the mirror check's diagnostic counts in `oracle-self-test.json` fall by 1–2 |

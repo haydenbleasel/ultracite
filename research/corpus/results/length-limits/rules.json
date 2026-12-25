@@ -8,8 +8,6 @@
     "@eslint/js": "10.0.1",
     "@typescript-eslint/eslint-plugin": "8.72.0",
     "@typescript-eslint/typescript-estree": "8.72.0",
-    "eslint-plugin-sonarjs (ESLint)": "4.2.2",
-    "eslint-plugin-sonarjs (Oxlint JS plugin)": "4.2.2",
     "eslint-plugin-unicorn": "79.0.0",
     "eslint-plugin-unused-imports": "4.4.1",
     "eslint-plugin-import-x": "4.17.1",
@@ -17,7 +15,6 @@
     "typescript": "6.0.3",
     "@typescript-eslint/typescript-estree (inventory parser)": "8.72.0",
     "git": "git version 2.54.0 (Apple Git-157)",
-    "eslint-plugin-sonarjs (ESLint, packages/cli)": "4.2.2",
     "oxfmt": "0.74.0"
   },
   "oxlint": {
@@ -30,24 +27,6 @@
       "max-nested-callbacks": "error",
       "max-classes-per-file": "error",
       "complexity": "error"
-    },
-    "js-plugins": {
-      "sonarjs/max-lines": "off",
-      "sonarjs/max-lines-per-function": "off",
-      "sonarjs/max-switch-cases": "error",
-      "sonarjs/max-union-size": "error",
-      "sonarjs/nested-control-flow": "off",
-      "sonarjs/cognitive-complexity": [
-        "error",
-        20
-      ],
-      "sonarjs/no-nested-functions": [
-        "error",
-        {
-          "threshold": 4
-        }
-      ],
-      "sonarjs/expression-complexity": "error"
     }
   },
   "oxlintRules": [
@@ -134,50 +113,6 @@
         2,
         20
       ],
-      "sonarjs/max-lines": [
-        0,
-        {
-          "maximum": 1000
-        }
-      ],
-      "sonarjs/max-lines-per-function": [
-        0,
-        {
-          "maximum": 200
-        }
-      ],
-      "sonarjs/max-switch-cases": [
-        2,
-        30
-      ],
-      "sonarjs/max-union-size": [
-        2,
-        {
-          "threshold": 3
-        }
-      ],
-      "sonarjs/nested-control-flow": [
-        0,
-        {
-          "maximumNestingLevel": 3
-        }
-      ],
-      "sonarjs/cognitive-complexity": [
-        2,
-        20
-      ],
-      "sonarjs/no-nested-functions": [
-        2,
-        {
-          "threshold": 4
-        }
-      ],
-      "sonarjs/expression-complexity": [
-        2,
-        {
-          "max": 3
-        }
-      ],
       "@typescript-eslint/max-params": [
         0
       ]
@@ -215,50 +150,6 @@
         2,
         20
       ],
-      "sonarjs/max-lines": [
-        0,
-        {
-          "maximum": 1000
-        }
-      ],
-      "sonarjs/max-lines-per-function": [
-        0,
-        {
-          "maximum": 200
-        }
-      ],
-      "sonarjs/max-switch-cases": [
-        2,
-        30
-      ],
-      "sonarjs/max-union-size": [
-        2,
-        {
-          "threshold": 3
-        }
-      ],
-      "sonarjs/nested-control-flow": [
-        0,
-        {
-          "maximumNestingLevel": 3
-        }
-      ],
-      "sonarjs/cognitive-complexity": [
-        2,
-        20
-      ],
-      "sonarjs/no-nested-functions": [
-        2,
-        {
-          "threshold": 4
-        }
-      ],
-      "sonarjs/expression-complexity": [
-        2,
-        {
-          "max": 3
-        }
-      ],
       "@typescript-eslint/max-params": [
         0
       ]
@@ -295,50 +186,6 @@
       "complexity": [
         2,
         20
-      ],
-      "sonarjs/max-lines": [
-        0,
-        {
-          "maximum": 1000
-        }
-      ],
-      "sonarjs/max-lines-per-function": [
-        0,
-        {
-          "maximum": 200
-        }
-      ],
-      "sonarjs/max-switch-cases": [
-        2,
-        30
-      ],
-      "sonarjs/max-union-size": [
-        2,
-        {
-          "threshold": 3
-        }
-      ],
-      "sonarjs/nested-control-flow": [
-        0,
-        {
-          "maximumNestingLevel": 3
-        }
-      ],
-      "sonarjs/cognitive-complexity": [
-        2,
-        20
-      ],
-      "sonarjs/no-nested-functions": [
-        2,
-        {
-          "threshold": 4
-        }
-      ],
-      "sonarjs/expression-complexity": [
-        2,
-        {
-          "max": 3
-        }
       ],
       "@typescript-eslint/max-params": [
         0
@@ -402,57 +249,6 @@
       "category": "lint/style/noExcessiveClassesPerFile",
       "defaultSeverity": "info",
       "since": "2.3.12"
-    }
-  },
-  "sonarjs": {
-    "max-lines": {
-      "description": "Files should not have too many lines of code",
-      "messages": {
-        "maxFileLine": "This file has {{lineCount}} lines, which is greater than {{threshold}} authorized. Split it into smaller files."
-      },
-      "recommended": false,
-      "url": "https://sonarsource.github.io/rspec/#/rspec/S104/javascript"
-    },
-    "max-lines-per-function": {
-      "description": "Functions should not have too many lines of code",
-      "messages": {
-        "functionMaxLine": "This function has {{lineCount}} lines, which is greater than the {{threshold}} lines authorized. Split it into smaller functions."
-      },
-      "recommended": false,
-      "url": "https://sonarsource.github.io/rspec/#/rspec/S138/javascript"
-    },
-    "max-switch-cases": {
-      "description": "\"switch\" statements should not have too many \"case\" clauses",
-      "messages": {
-        "reduceNumberOfNonEmptySwitchCases": "Reduce the number of non-empty switch cases from {{numSwitchCases}} to at most {{maxSwitchCases}}."
-      },
-      "recommended": true,
-      "url": "https://sonarsource.github.io/rspec/#/rspec/S1479/javascript"
-    },
-    "max-union-size": {
-      "description": "Union types should not have too many elements",
-      "messages": {
-        "refactorUnion": "Refactor this union type to have less than {{threshold}} elements."
-      },
-      "recommended": false,
-      "url": "https://sonarsource.github.io/rspec/#/rspec/S4622/javascript"
-    },
-    "nested-control-flow": {
-      "description": "Control flow statements \"if\", \"for\", \"while\", \"switch\" and \"try\" should not be nested too deeply",
-      "messages": {
-        "sonarRuntime": "{{sonarRuntimeData}}"
-      },
-      "recommended": false,
-      "url": "https://sonarsource.github.io/rspec/#/rspec/S134/javascript"
-    },
-    "cognitive-complexity": {
-      "description": "Cognitive Complexity of functions should not be too high",
-      "messages": {
-        "refactorFunction": "Refactor this function to reduce its Cognitive Complexity from {{complexityAmount}} to the {{threshold}} allowed.",
-        "sonarRuntime": "{{sonarRuntimeData}}"
-      },
-      "recommended": true,
-      "url": "https://sonarsource.github.io/rspec/#/rspec/S3776/javascript"
     }
   },
   "defaults": {
@@ -551,26 +347,6 @@
         "ignoreTopLevelFunctions": false,
         "max": 10
       }
-    },
-    "sonarjs": {
-      "cognitive-complexity": {
-        "threshold": 15
-      },
-      "max-lines": {
-        "maximum": 1000
-      },
-      "max-lines-per-function": {
-        "maximum": 200
-      },
-      "max-switch-cases": {
-        "maximum": 30
-      },
-      "max-union-size": {
-        "threshold": 3
-      },
-      "nested-control-flow": {
-        "maximumNestingLevel": 3
-      }
     }
   },
   "prompt": [
@@ -583,7 +359,6 @@
     "`- This run is non-interactive: nobody can answer a question or approve a step. Don't ask for input or wait for a reply. If an issue needs a person's decision, leave it, explain why in your final message, and end the message with a line listing the numbers of the issues you left, like \\`${LEFT_FOR_REVIEW_LABEL}: 2, 3\\`.`,"
   ],
   "notes": [
-    "Biome's noExcessiveClassesPerFile (style, since 2.3.12, default 1) is \"off\" in the Biome core preset (added with the Biome 2.5.2 upgrade, aea7fc06, 2026-07-04, without a comment), while max-classes-per-file is \"error\" (1) in the Oxlint and ESLint presets, so a Biome user gets no one-class-per-file limit. Checked by linting calibration/length-limits/classes.ts with the core preset: no report.",
-    "sonarjs/nested-control-flow is off as \"a duplicate of max-depth\". It isn't one: it counts nesting across function boundaries (a callback inside two loops starts at depth 2) and defaults to 3, where max-depth resets at each function and defaults to 4 (corpus-lint.json, calibration L21)."
+    "Biome's noExcessiveClassesPerFile (style, since 2.3.12, default 1) is \"off\" in the Biome core preset (added with the Biome 2.5.2 upgrade, aea7fc06, 2026-07-04, without a comment), while max-classes-per-file is \"error\" (1) in the Oxlint and ESLint presets, so a Biome user gets no one-class-per-file limit. Checked by linting calibration/length-limits/classes.ts with the core preset: no report."
   ]
 }

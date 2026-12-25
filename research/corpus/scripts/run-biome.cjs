@@ -17,7 +17,7 @@ const { biomeBin } = require("./tools.cjs");
 const HERE = resolve(__dirname, "..");
 
 // Suppression comments are neutralised (same length, so every position is unchanged), mirroring
-// ESLint's `noInlineConfig: true` on the sonarjs side: suppressed functions are still measured.
+// ESLint's `noInlineConfig: true`: suppressed functions are still measured.
 const SUPPRESSION = /biome-ignore/g;
 const NEUTRAL = "biome_ignore";
 

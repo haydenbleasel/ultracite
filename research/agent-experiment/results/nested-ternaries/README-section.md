@@ -23,7 +23,7 @@ Subjects are three files from `corpus/examples/nested-ternaries/`:
 
 **Measurement.** Each attempt is measured as the agent left the file and as verify left it:
 
-- **Lint, inline config honoured and ignored, in three views:** Oxlint (init's config, core and react), ESLint (init's core and react: `no-nested-ternary`, `sonarjs/no-nested-conditional`, `unicorn/prefer-ternary` with Ultracite's options, `curly`, `no-else-return`, `react/jsx-no-leaked-render`; React Doctor's rules left out of every count) and Biome (core and react). The nested-ternary rules, 49 conditional rules, and every rule a state adds.
+- **Lint, inline config honoured and ignored, in three views:** Oxlint (init's config, core and react), ESLint (init's core and react: `no-nested-ternary`, `sonarjs/no-nested-conditional`, `unicorn/prefer-ternary` with Ultracite's options, `curly`, `no-else-return`, `react/jsx-no-leaked-render`; React Doctor's rules left out of every count) and Biome (core and react). The nested-ternary rules, 44 conditional rules, and every rule a state adds.
 - **`tsc`**, strict, with the stub module and Node's types.
 - **The oracle:** exactly, and ignoring key order, class order and a regular expression's printed flags.
 - **The edit, from the AST:** guards and whether each is the one-line `if (bool) return x;`, if/else returns, `let` + if/else, helpers, child components, switches, lookups, IIFEs, `&&`/`||` (and a `.length &&` in JSX), a ternary moved into a const, the nested trees left, C's counter and where each update of it runs, B's wrappers, cognitive complexity with the corpus's scorer, lines, and everything else that changed.

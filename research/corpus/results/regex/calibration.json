@@ -182,7 +182,7 @@
             "rule": "require-unicode-regexp"
           }
         ],
-        "oxlint js-plugins (sonarjs, react-doctor)": [],
+        "oxlint js-plugins (react-doctor)": [],
         "eslint core": [
           {
             "file": "c01-identity-escape.mjs",
@@ -608,7 +608,7 @@
             "rule": "require-unicode-regexp"
           }
         ],
-        "oxlint js-plugins (sonarjs, react-doctor)": [],
+        "oxlint js-plugins (react-doctor)": [],
         "eslint core": [
           {
             "file": "c02-brace-escape-without-u.mjs",
@@ -1065,7 +1065,7 @@
             "rule": "require-unicode-regexp"
           }
         ],
-        "oxlint js-plugins (sonarjs, react-doctor)": [],
+        "oxlint js-plugins (react-doctor)": [],
         "eslint core": [
           {
             "file": "c03-dot-emoji.mjs",
@@ -1461,13 +1461,6 @@
               "suggestions": [
                 "Add unicode 'u' flag to regex."
               ]
-            },
-            {
-              "message": "Move this Unicode surrogate pair '😀' outside of the character class or use 'u' flag",
-              "rule": "sonarjs/no-misleading-character-class",
-              "suggestions": [
-                "Add unicode 'u' flag to regex"
-              ]
             }
           ]
         },
@@ -1544,13 +1537,6 @@
               "rule": "no-misleading-character-class",
               "suggestions": [
                 "Add unicode 'u' flag to regex."
-              ]
-            },
-            {
-              "message": "Move this Unicode surrogate pair '😀' outside of the character class or use 'u' flag",
-              "rule": "sonarjs/no-misleading-character-class",
-              "suggestions": [
-                "Add unicode 'u' flag to regex"
               ]
             }
           ]
@@ -1647,22 +1633,7 @@
             "rule": "require-unicode-regexp"
           }
         ],
-        "oxlint js-plugins (sonarjs, react-doctor)": [
-          {
-            "file": "c04-astral-in-class.mjs",
-            "help": null,
-            "line": 3,
-            "message": "Move this Unicode surrogate pair '😀' outside of the character class or use 'u' flag",
-            "rule": "sonarjs/no-misleading-character-class"
-          },
-          {
-            "file": "c04-astral-in-class.mjs",
-            "help": null,
-            "line": 4,
-            "message": "Move this Unicode surrogate pair '😀' outside of the character class or use 'u' flag",
-            "rule": "sonarjs/no-misleading-character-class"
-          }
-        ],
+        "oxlint js-plugins (react-doctor)": [],
         "eslint core": [
           {
             "file": "c04-astral-in-class.mjs",
@@ -1683,17 +1654,6 @@
             "rule": "no-misleading-character-class",
             "suggestions": [
               "Add unicode 'u' flag to regex."
-            ],
-            "fix": false
-          },
-          {
-            "file": "c04-astral-in-class.mjs",
-            "help": null,
-            "line": 3,
-            "message": "Move this Unicode surrogate pair '😀' outside of the character class or use 'u' flag",
-            "rule": "sonarjs/no-misleading-character-class",
-            "suggestions": [
-              "Add unicode 'u' flag to regex"
             ],
             "fix": false
           },
@@ -1725,17 +1685,6 @@
             "rule": "no-misleading-character-class",
             "suggestions": [
               "Add unicode 'u' flag to regex."
-            ],
-            "fix": false
-          },
-          {
-            "file": "c04-astral-in-class.mjs",
-            "help": null,
-            "line": 4,
-            "message": "Move this Unicode surrogate pair '😀' outside of the character class or use 'u' flag",
-            "rule": "sonarjs/no-misleading-character-class",
-            "suggestions": [
-              "Add unicode 'u' flag to regex"
             ],
             "fix": false
           },
@@ -2067,38 +2016,6 @@
           "suggestion": "Add unicode 'u' flag to regex."
         },
         {
-          "after": "export const smileyClass = /[😀]/u;",
-          "line": 3,
-          "probe": {
-            "after": {
-              "smileyClass": [
-                true,
-                false,
-                false,
-                false
-              ],
-              "strip": [
-                "ab",
-                "a\ude01b"
-              ]
-            },
-            "before": {
-              "smileyClass": [
-                true,
-                true,
-                true,
-                true
-              ],
-              "strip": [
-                "ab",
-                "a\ude01b"
-              ]
-            }
-          },
-          "rule": "sonarjs/no-misleading-character-class",
-          "suggestion": "Add unicode 'u' flag to regex"
-        },
-        {
           "after": "export const strip = (s) => s.replace(/[😀]/gu, \"\");",
           "line": 4,
           "probe": {
@@ -2161,38 +2078,6 @@
           },
           "rule": "no-misleading-character-class",
           "suggestion": "Add unicode 'u' flag to regex."
-        },
-        {
-          "after": "export const strip = (s) => s.replace(/[😀]/gu, \"\");",
-          "line": 4,
-          "probe": {
-            "after": {
-              "smileyClass": [
-                true,
-                true,
-                true,
-                true
-              ],
-              "strip": [
-                "ab",
-                "a😁b"
-              ]
-            },
-            "before": {
-              "smileyClass": [
-                true,
-                true,
-                true,
-                true
-              ],
-              "strip": [
-                "ab",
-                "a\ude01b"
-              ]
-            }
-          },
-          "rule": "sonarjs/no-misleading-character-class",
-          "suggestion": "Add unicode 'u' flag to regex"
         }
       ]
     },
@@ -2468,7 +2353,7 @@
             "rule": "require-unicode-regexp"
           }
         ],
-        "oxlint js-plugins (sonarjs, react-doctor)": [],
+        "oxlint js-plugins (react-doctor)": [],
         "eslint core": [
           {
             "file": "c05-case-folding.mjs",
@@ -2887,7 +2772,7 @@
             "rule": "require-unicode-regexp"
           }
         ],
-        "oxlint js-plugins (sonarjs, react-doctor)": [],
+        "oxlint js-plugins (react-doctor)": [],
         "eslint core": [
           {
             "file": "c06-word-boundary-iu.mjs",
@@ -3283,7 +3168,7 @@
             "rule": "require-unicode-regexp"
           }
         ],
-        "oxlint js-plugins (sonarjs, react-doctor)": [],
+        "oxlint js-plugins (react-doctor)": [],
         "eslint core": [
           {
             "file": "c07-negated-class-astral.mjs",
@@ -3701,11 +3586,6 @@
               "message": "Use the 'v' flag.",
               "rule": "variant/require-unicode-regexp-v",
               "suggestions": []
-            },
-            {
-              "message": "Remove duplicates in this character class.",
-              "rule": "sonarjs/duplicates-in-character-class",
-              "suggestions": []
             }
           ]
         }
@@ -3794,15 +3674,7 @@
             "rule": "require-unicode-regexp"
           }
         ],
-        "oxlint js-plugins (sonarjs, react-doctor)": [
-          {
-            "file": "c08-v-flag-class.mjs",
-            "help": null,
-            "line": 5,
-            "message": "Remove duplicates in this character class.",
-            "rule": "sonarjs/duplicates-in-character-class"
-          }
-        ],
+        "oxlint js-plugins (react-doctor)": [],
         "eslint core": [
           {
             "file": "c08-v-flag-class.mjs",
@@ -3835,15 +3707,6 @@
             "suggestions": [
               "Add the 'u' flag."
             ],
-            "fix": false
-          },
-          {
-            "file": "c08-v-flag-class.mjs",
-            "help": null,
-            "line": 5,
-            "message": "Remove duplicates in this character class.",
-            "rule": "sonarjs/duplicates-in-character-class",
-            "suggestions": [],
             "fix": false
           },
           {
@@ -4149,7 +4012,7 @@
             "rule": "require-unicode-regexp"
           }
         ],
-        "oxlint js-plugins (sonarjs, react-doctor)": [],
+        "oxlint js-plugins (react-doctor)": [],
         "eslint core": [
           {
             "file": "c09-dynamic-regexp.mjs",
@@ -4560,7 +4423,7 @@
             "rule": "require-unicode-regexp"
           }
         ],
-        "oxlint js-plugins (sonarjs, react-doctor)": [],
+        "oxlint js-plugins (react-doctor)": [],
         "eslint core": [
           {
             "file": "c10-regex-literals-escapes.mjs",
@@ -4985,7 +4848,7 @@
             "rule": "require-unicode-regexp"
           }
         ],
-        "oxlint js-plugins (sonarjs, react-doctor)": [],
+        "oxlint js-plugins (react-doctor)": [],
         "eslint core": [
           {
             "file": "c11-split-capture.mjs",
@@ -5548,7 +5411,7 @@
             "rule": "require-unicode-regexp"
           }
         ],
-        "oxlint js-plugins (sonarjs, react-doctor)": [],
+        "oxlint js-plugins (react-doctor)": [],
         "eslint core": [
           {
             "file": "c12-replacement-groups.mjs",
@@ -6151,7 +6014,7 @@
             "rule": "require-unicode-regexp"
           }
         ],
-        "oxlint js-plugins (sonarjs, react-doctor)": [],
+        "oxlint js-plugins (react-doctor)": [],
         "eslint core": [
           {
             "file": "c13-hoisted-global-test.mjs",
@@ -6486,7 +6349,7 @@
             "rule": "require-unicode-regexp"
           }
         ],
-        "oxlint js-plugins (sonarjs, react-doctor)": [],
+        "oxlint js-plugins (react-doctor)": [],
         "eslint core": [
           {
             "file": "c14-match-boolean-global.mjs",
@@ -7061,7 +6924,7 @@
             "rule": "require-unicode-regexp"
           }
         ],
-        "oxlint js-plugins (sonarjs, react-doctor)": [],
+        "oxlint js-plugins (react-doctor)": [],
         "eslint core": [
           {
             "file": "c15-backreference-lookbehind.mjs",
@@ -7349,11 +7212,6 @@
               ]
             },
             {
-              "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
-              "rule": "sonarjs/super-linear-regex",
-              "suggestions": []
-            },
-            {
               "message": "Use the 'u' flag.",
               "rule": "variant/require-unicode-regexp-u",
               "suggestions": [
@@ -7537,15 +7395,7 @@
             "rule": "require-unicode-regexp"
           }
         ],
-        "oxlint js-plugins (sonarjs, react-doctor)": [
-          {
-            "file": "c16-indexed-groups.mjs",
-            "help": null,
-            "line": 4,
-            "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
-            "rule": "sonarjs/super-linear-regex"
-          }
-        ],
+        "oxlint js-plugins (react-doctor)": [],
         "eslint core": [
           {
             "file": "c16-indexed-groups.mjs",
@@ -7580,15 +7430,6 @@
             "suggestions": [
               "Add the 'u' flag."
             ],
-            "fix": false
-          },
-          {
-            "file": "c16-indexed-groups.mjs",
-            "help": null,
-            "line": 4,
-            "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
-            "rule": "sonarjs/super-linear-regex",
-            "suggestions": [],
             "fix": false
           },
           {
@@ -8110,13 +7951,6 @@
               "suggestions": [
                 "Add unicode 'u' flag to regex."
               ]
-            },
-            {
-              "message": "Move this Unicode surrogate pair '😀' outside of the character class or use 'u' flag",
-              "rule": "sonarjs/no-misleading-character-class",
-              "suggestions": [
-                "Add unicode 'u' flag to regex"
-              ]
             }
           ]
         }
@@ -8184,15 +8018,7 @@
             "rule": "require-unicode-regexp"
           }
         ],
-        "oxlint js-plugins (sonarjs, react-doctor)": [
-          {
-            "file": "c17-surrogate-pair-escape.mjs",
-            "help": null,
-            "line": 4,
-            "message": "Move this Unicode surrogate pair '😀' outside of the character class or use 'u' flag",
-            "rule": "sonarjs/no-misleading-character-class"
-          }
-        ],
+        "oxlint js-plugins (react-doctor)": [],
         "eslint core": [
           {
             "file": "c17-surrogate-pair-escape.mjs",
@@ -8224,17 +8050,6 @@
             "rule": "no-misleading-character-class",
             "suggestions": [
               "Add unicode 'u' flag to regex."
-            ],
-            "fix": false
-          },
-          {
-            "file": "c17-surrogate-pair-escape.mjs",
-            "help": null,
-            "line": 4,
-            "message": "Move this Unicode surrogate pair '😀' outside of the character class or use 'u' flag",
-            "rule": "sonarjs/no-misleading-character-class",
-            "suggestions": [
-              "Add unicode 'u' flag to regex"
             ],
             "fix": false
           },
@@ -8545,36 +8360,6 @@
           },
           "rule": "no-misleading-character-class",
           "suggestion": "Add unicode 'u' flag to regex."
-        },
-        {
-          "after": "export const pairClass = /[😀]/u;",
-          "line": 4,
-          "probe": {
-            "after": {
-              "pair": [
-                true,
-                false
-              ],
-              "pairClass": [
-                true,
-                false,
-                false
-              ]
-            },
-            "before": {
-              "pair": [
-                true,
-                false
-              ],
-              "pairClass": [
-                true,
-                true,
-                true
-              ]
-            }
-          },
-          "rule": "sonarjs/no-misleading-character-class",
-          "suggestion": "Add unicode 'u' flag to regex"
         }
       ]
     },
@@ -8840,7 +8625,7 @@
             "rule": "require-unicode-regexp"
           }
         ],
-        "oxlint js-plugins (sonarjs, react-doctor)": [],
+        "oxlint js-plugins (react-doctor)": [],
         "eslint core": [
           {
             "file": "c18-string-method-fixes.mjs",
@@ -9142,11 +8927,6 @@
               ]
             },
             {
-              "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
-              "rule": "sonarjs/super-linear-regex",
-              "suggestions": []
-            },
-            {
               "message": "Use the 'u' flag.",
               "rule": "variant/require-unicode-regexp-u",
               "suggestions": [
@@ -9207,11 +8987,6 @@
               ]
             },
             {
-              "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
-              "rule": "sonarjs/super-linear-regex",
-              "suggestions": []
-            },
-            {
               "message": "Use the 'u' flag.",
               "rule": "variant/require-unicode-regexp-u",
               "suggestions": [
@@ -9262,11 +9037,6 @@
               "suggestions": [
                 "Add the 'u' flag."
               ]
-            },
-            {
-              "message": "Fix this regular expression that is vulnerable to exponential backtracking, as it can lead to denial of service.",
-              "rule": "sonarjs/slow-regex",
-              "suggestions": []
             },
             {
               "message": "Use the 'u' flag.",
@@ -9397,29 +9167,7 @@
             "rule": "require-unicode-regexp"
           }
         ],
-        "oxlint js-plugins (sonarjs, react-doctor)": [
-          {
-            "file": "c19-redos.mjs",
-            "help": null,
-            "line": 4,
-            "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
-            "rule": "sonarjs/super-linear-regex"
-          },
-          {
-            "file": "c19-redos.mjs",
-            "help": null,
-            "line": 5,
-            "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
-            "rule": "sonarjs/super-linear-regex"
-          },
-          {
-            "file": "c19-redos.mjs",
-            "help": null,
-            "line": 6,
-            "message": "Fix this regular expression that is vulnerable to exponential backtracking, as it can lead to denial of service.",
-            "rule": "sonarjs/slow-regex"
-          }
-        ],
+        "oxlint js-plugins (react-doctor)": [],
         "eslint core": [
           {
             "file": "c19-redos.mjs",
@@ -9435,15 +9183,6 @@
           {
             "file": "c19-redos.mjs",
             "help": null,
-            "line": 4,
-            "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
-            "rule": "sonarjs/super-linear-regex",
-            "suggestions": [],
-            "fix": false
-          },
-          {
-            "file": "c19-redos.mjs",
-            "help": null,
             "line": 5,
             "message": "Capture group '(\\d+)' should be converted to a named or non-capturing group.",
             "rule": "prefer-named-capture-group",
@@ -9474,15 +9213,6 @@
             "suggestions": [
               "Add the 'u' flag."
             ],
-            "fix": false
-          },
-          {
-            "file": "c19-redos.mjs",
-            "help": null,
-            "line": 5,
-            "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
-            "rule": "sonarjs/super-linear-regex",
-            "suggestions": [],
             "fix": false
           },
           {
@@ -9506,15 +9236,6 @@
             "suggestions": [
               "Add the 'u' flag."
             ],
-            "fix": false
-          },
-          {
-            "file": "c19-redos.mjs",
-            "help": null,
-            "line": 6,
-            "message": "Fix this regular expression that is vulnerable to exponential backtracking, as it can lead to denial of service.",
-            "rule": "sonarjs/slow-regex",
-            "suggestions": [],
             "fix": false
           }
         ],
@@ -9935,11 +9656,6 @@
               ]
             },
             {
-              "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
-              "rule": "sonarjs/super-linear-regex",
-              "suggestions": []
-            },
-            {
               "message": "Use the 'u' flag.",
               "rule": "variant/require-unicode-regexp-u",
               "suggestions": [
@@ -10054,15 +9770,7 @@
             "rule": "require-unicode-regexp"
           }
         ],
-        "oxlint js-plugins (sonarjs, react-doctor)": [
-          {
-            "file": "c20-top-level-loop.mjs",
-            "help": null,
-            "line": 22,
-            "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
-            "rule": "sonarjs/super-linear-regex"
-          }
-        ],
+        "oxlint js-plugins (react-doctor)": [],
         "eslint core": [
           {
             "file": "c20-top-level-loop.mjs",
@@ -10115,15 +9823,6 @@
             "suggestions": [
               "Add the 'u' flag."
             ],
-            "fix": false
-          },
-          {
-            "file": "c20-top-level-loop.mjs",
-            "help": null,
-            "line": 22,
-            "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
-            "rule": "sonarjs/super-linear-regex",
-            "suggestions": [],
             "fix": false
           }
         ],
@@ -10438,7 +10137,7 @@
             "rule": "require-unicode-regexp"
           }
         ],
-        "oxlint js-plugins (sonarjs, react-doctor)": [],
+        "oxlint js-plugins (react-doctor)": [],
         "eslint core": [
           {
             "file": "c21-replace-all-non-global.mjs",
@@ -10865,7 +10564,7 @@
             "rule": "require-unicode-regexp"
           }
         ],
-        "oxlint js-plugins (sonarjs, react-doctor)": [],
+        "oxlint js-plugins (react-doctor)": [],
         "eslint core": [
           {
             "file": "c22-gaming.mjs",
@@ -11307,11 +11006,6 @@
               "suggestions": [
                 "Add the 'v' flag."
               ]
-            },
-            {
-              "message": "Rework this empty character class that doesn't match anything.",
-              "rule": "sonarjs/no-empty-character-class",
-              "suggestions": []
             }
           ]
         },
@@ -11368,11 +11062,6 @@
               "suggestions": [
                 "Add the 'v' flag."
               ]
-            },
-            {
-              "message": "Remove this control character.",
-              "rule": "sonarjs/no-control-regex",
-              "suggestions": []
             },
             {
               "message": "Prefer shorter alternatives to Unicode escape sequences.",
@@ -11597,22 +11286,7 @@
             "rule": "require-unicode-regexp"
           }
         ],
-        "oxlint js-plugins (sonarjs, react-doctor)": [
-          {
-            "file": "c23-empty-and-control.mjs",
-            "help": null,
-            "line": 4,
-            "message": "Rework this empty character class that doesn't match anything.",
-            "rule": "sonarjs/no-empty-character-class"
-          },
-          {
-            "file": "c23-empty-and-control.mjs",
-            "help": null,
-            "line": 5,
-            "message": "Remove this control character.",
-            "rule": "sonarjs/no-control-regex"
-          }
-        ],
+        "oxlint js-plugins (react-doctor)": [],
         "eslint core": [
           {
             "file": "c23-empty-and-control.mjs",
@@ -11648,15 +11322,6 @@
           {
             "file": "c23-empty-and-control.mjs",
             "help": null,
-            "line": 4,
-            "message": "Rework this empty character class that doesn't match anything.",
-            "rule": "sonarjs/no-empty-character-class",
-            "suggestions": [],
-            "fix": false
-          },
-          {
-            "file": "c23-empty-and-control.mjs",
-            "help": null,
             "line": 5,
             "message": "Unexpected control character(s) in regular expression: \\x00.",
             "rule": "no-control-regex",
@@ -11683,15 +11348,6 @@
             "suggestions": [
               "Add the 'u' flag."
             ],
-            "fix": false
-          },
-          {
-            "file": "c23-empty-and-control.mjs",
-            "help": null,
-            "line": 5,
-            "message": "Remove this control character.",
-            "rule": "sonarjs/no-control-regex",
-            "suggestions": [],
             "fix": false
           },
           {
@@ -12299,7 +11955,7 @@
             "rule": "require-unicode-regexp"
           }
         ],
-        "oxlint js-plugins (sonarjs, react-doctor)": [
+        "oxlint js-plugins (react-doctor)": [
           {
             "file": "c24-constructor-in-loop.mjs",
             "help": null,

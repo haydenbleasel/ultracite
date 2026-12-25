@@ -1,21 +1,31 @@
 --- a/utils.ts
 +++ b/utils.ts
-@@ -77,6 +77,11 @@
+@@ -77,6 +77,20 @@
  declare function normalizeTheLocale(locale: string): string;
  // --- end stubs ---
  
-+function getMatchingLocaleCodes(loopLocale: Locales[number], browserLocale: string): string[] {
-+	const codes = typeof loopLocale === 'string' ? [loopLocale] : loopLocale.codes;
-+	return codes.filter((code) => normalizeTheLocale(code) === normalizeTheLocale(browserLocale));
++/** Returns the configured locale codes that match `browserLocale`, in configuration order. */
++function getMatchingCodes(browserLocale: string, locales: Locales): string[] {
++	const matches: string[] = [];
++	for (const loopLocale of locales) {
++		const codes = typeof loopLocale === 'string' ? [loopLocale] : loopLocale.codes;
++		for (const code of codes) {
++			if (normalizeTheLocale(code) === normalizeTheLocale(browserLocale)) {
++				matches.push(code);
++			}
++		}
++	}
++	return matches;
 +}
 +
  export function computePreferredLocaleList(request: Request, locales: Locales): string[] {
  	const acceptHeader = request.headers.get('Accept-Language');
  	let result: string[] = [];
-@@ -89,17 +94,7 @@
+@@ -88,19 +102,7 @@
+ 			return getAllCodes(locales);
  		} else if (browserLocaleList.length > 0) {
  			for (const browserLocale of browserLocaleList) {
- 				for (const loopLocale of locales) {
+-				for (const loopLocale of locales) {
 -					if (typeof loopLocale === 'string') {
 -						if (normalizeTheLocale(loopLocale) === normalizeTheLocale(browserLocale.locale)) {
 -							result.push(loopLocale);
@@ -27,7 +37,8 @@
 -							}
 -						}
 -					}
-+					result.push(...getMatchingLocaleCodes(loopLocale, browserLocale.locale));
- 				}
+-				}
++				result.push(...getMatchingCodes(browserLocale.locale, locales));
  			}
  		}
+ 	}

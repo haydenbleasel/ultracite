@@ -85,7 +85,7 @@ export const v21 = (): void => writeFileSync("/tmp/upload.json", input);
 // V22: world-writable permissions through a named import
 export const v22 = (): void => chmodSync(input, 0o777);
 
-// ── cookies and SQL through the libraries sonarjs models ─────────────
+// ── cookies and SQL through common libraries ─────────────────────────
 // V23: express-session with secure and httpOnly turned off
 app.use(session({ cookie: { httpOnly: false, secure: false }, secret: input }));
 // V24: SQL built by concatenation through node-postgres

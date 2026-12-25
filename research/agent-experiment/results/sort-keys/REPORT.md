@@ -83,7 +83,7 @@ Those files, as Ultracite's fix pass formats them, plus `tsconfig.json`, are the
 
 ### 1.4 The handoff and the filter: a deviation from a real project
 
-After normalising, ESLint core still reports 23, 9 and 25 other diagnostics on A, B and C (`func-style`, `no-param-reassign`, `require-unicode-regexp`, `@typescript-eslint/member-ordering`, `sonarjs/cognitive-complexity`, …; `tables.md` lists them). Ultracite would hand all of them over with `sort-keys`. So the experiment filters, in the handoff and in every re-lint, as the todo-comments topic did:
+After normalising, ESLint core still reports 18, 9 and 19 other diagnostics on A, B and C (`func-style`, `no-param-reassign`, `require-unicode-regexp`, `@typescript-eslint/member-ordering`, …; `tables.md` lists them). Ultracite would hand all of them over with `sort-keys`. So the experiment filters, in the handoff and in every re-lint, as the todo-comments topic did:
 
 - **Kept:** `sort-keys`, and any other diagnostic that isn't one of the prepared project's own, matched by rule and message file by file, as Ultracite's `diff.ts` matches them.
 - **So it models a project that lints clean apart from the keys.** An edit that trips a new rule is handed back as Ultracite would hand it back. The subject's pre-existing diagnostics never are.
@@ -330,7 +330,7 @@ Also noted, not Ultracite's code:
   | cognitive-complexity | passes | identical | identical |
   | floating-promises | passes | identical | identical |
   | security-rules | passes | identical | the known preset drift (todo-comments REPORT §10): Biome's `noUndeclaredDependencies` (c9b606af) in the s2 runs |
-  | dead-code | passes | identical | the known `sonarjs/void-use` drift in the Oxlint +js-plugins view (7984c6e9) |
+  | dead-code | passes | identical | identical |
   | import-cycles | passes | identical | identical |
   | accessibility | passes | identical | `hasSessionLog` flips to false in all 39 attempts (its gitignored session logs aren't in this worktree) |
   | todo-comments | passes | identical | `hasSessionLog` flips to false in all 48 attempts, for the same reason |

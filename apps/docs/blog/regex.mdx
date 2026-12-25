@@ -3,7 +3,7 @@ title: Regular expressions in strict mode
 description: Why one JavaScript regex can be read with two grammars, what adding the u flag and naming every group would do to 2,338 regexes in twelve codebases, why no project in their history did either, and what coding agents did with a stack-frame cleaner, a router and a translation splitter.
 summary: "Why one JavaScript regex can be read with two grammars, what the u flag and named groups would change in 2,338 regexes, and what agents did with them."
 date: 2026-11-29
-updated: 2026-12-13
+updated: 2026-12-24
 author: hayden
 next:
   - label: Change or turn off a rule in your project
@@ -21,7 +21,6 @@ rules:
   - no-useless-escape
   - unicorn/prefer-regexp-test
   - useTopLevelRegex
-  - sonarjs/super-linear-regex
 ---
 
 A JavaScript regular expression can be read two ways. Without a flag, the engine uses the forgiving grammar browsers have accepted since the 1990s and reads the string one UTF-16 code unit at a time. With the `u` flag, it reads code points and rejects anything that isn't valid syntax. ESLint's `require-unicode-regexp` asks for `u` (or its newer extension, `v`) on every regex, and `prefer-named-capture-group` asks for every capture group to have a name, as in `(?<year>\d{4})`. Oxlint implements both, Biome has them as `useUnicodeRegex` and `useNamedCaptureGroup`, and Ultracite turns them on along with the rest of the regex rules, which cover useless escapes, `test` over `match`, regexes created inside functions and patterns that backtrack.
@@ -86,7 +85,7 @@ We used the same twelve codebases as the earlier posts, each at a pinned commit:
 
 Most groups aren't read the way the rule assumes. Of the 544 regexes with a capturing group, nothing reads a group in 139, some group is read in 256, 12 feed `split`, and 137 pass the match somewhere we couldn't follow. Only 75 regexes read two or more unnamed groups by index, the case where a reader has to count parentheses to know what `m[2]` holds.
 
-The three linters report exactly the same regexes: 2,310 for the flag, and 860 reports on 505 regexes for named groups. `require-unicode-regexp` was the 10th most frequent of the 1,241 rules in our census of Ultracite's Oxlint presets. Oxlint fixes neither rule, so with Oxlint that's 27.7 reports per 10,000 lines for a person or an agent to clear.
+The three linters report exactly the same regexes: 2,310 for the flag, and 860 reports on 505 regexes for named groups. `require-unicode-regexp` was the 10th most frequent of the 1,012 rules in our census of Ultracite's Oxlint presets. Oxlint fixes neither rule, so with Oxlint that's 27.7 reports per 10,000 lines for a person or an agent to clear.
 
 ## Unchanged, broken or exotic
 
@@ -120,7 +119,7 @@ We [reported](https://github.com/biomejs/biome/issues/13544) the changed matches
 
 For named groups, ESLint's two suggestions are where the risk is. "Add name to capture group." kept the numbering in every case we found. "Convert group to non-capturing." changed what the code reads in 368 of the 860 reports, 42.8%. In 318 the group itself was read, in 102 a later index shifted, in 27 a replace callback's arguments moved, and in 17 `split` lost a capture.
 
-We also read a sample of 82 reports by hand, and a second rater labeled 36 of them blind. For the flag, adding `u` was safe for 88% of reports (weighted by how common each kind is), changed only edge cases for 8%, plausibly changed behavior for 3% and broke the code for 1%. For named groups, a name would help a reader in 7.8% of reports, about one in thirteen. 31% are better non-capturing, because nothing reads them, 17% need the capture as it is, and the rest read fine either way. The raters agreed closely (κ 0.91 for the flag, 0.78 for groups), but both are Claude models.
+We also read a sample of 70 reports by hand, and a second rater labeled 32 of them blind. For the flag, adding `u` was safe for 88% of reports (weighted by how common each kind is), changed only edge cases for 8%, plausibly changed behavior for 3% and broke the code for 1%. For named groups, a name would help a reader in 7.8% of reports, about one in thirteen. 31% are better non-capturing, because nothing reads them, 17% need the capture as it is, and the rest read fine either way. The raters agreed closely (κ 0.91 for the flag, 0.78 for groups), but both are Claude models.
 
 ## A shared regex remembers
 
@@ -130,7 +129,7 @@ Rules that tell you to hoist regexes push code toward that shape. Biome's `useTo
 
 One fix does make a regex stateful. In our calibration, Oxlint's fix for `unicorn/prefer-regexp-test`, which plain `ultracite fix` applies, rewrote `str.match(COMMA)` with a stored `/,/g` as `COMMA.test(str)`, and the function started alternating. unicorn [fixed the same bug](https://github.com/sindresorhus/eslint-plugin-unicorn/issues/1114) in its own rule in 2021 and now only suggests the edit. No file in the corpus hit it.
 
-The performance question that matters more is backtracking, which our [post on security rules](/research/security-rules) covers. SonarJS's `super-linear-regex` reported 142 regexes, and a pump test confirmed that 103 take quadratic time on a long enough input. But in a hand sample, 1 of 12 could be reached by long untrusted input: VS Code's color regex, where `"hsl(1"` followed by 20,000 spaces takes 0.7 seconds. That fits the research. About 1% of unique regexes on npm are super-linear, and only 7% of those are exponential, by [Davis and colleagues' count](https://doi.org/10.1145/3236024.3236027) in 2018.
+The performance question that matters more is backtracking, which our [post on security rules](/research/security-rules) covers. In December 2026 we timed the 824 regexes in the source that repeat something without a limit, on long strings built from their own patterns. 214 of them took quadratic time or worse on some input, and none took exponential time. That rarely looks like a way in. In a hand sample of 12, 8 only ever read short or trusted text. The other 4 read text of any length from outside the project, but in someone's own editor or browser, not on a server. One is VS Code's color regex, where `"hsl(1"` followed by 20,000 spaces takes 0.6 seconds. On npm, [Davis and colleagues](https://doi.org/10.1145/3236024.3236027) counted only the regexes that could be made to run for ten seconds or more. In 2018 that was about 1% of unique regexes, and only 7% of those were exponential.
 
 ## Three files built to trip an agent
 

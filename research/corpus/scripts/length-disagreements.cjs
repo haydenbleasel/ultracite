@@ -53,12 +53,6 @@ const FN_VIEWS = [
     (f, l) => l.bi["lines@100"] !== undefined,
     100,
   ],
-  [
-    "sonarjs/max-lines-per-function",
-    "sonarjs",
-    (f) => !f.iifeSonar && !f.sonarReactExempt && f.sonarLines > 200,
-    200,
-  ],
   ["max-statements", "eslint", (f) => f.statements > 10, 10],
   ["max-statements", "eslint", (f) => f.statements > 20, 20],
   ["max-statements", "eslint", (f) => f.statements > 30, 30],
@@ -112,7 +106,6 @@ const FN_VIEWS = [
   ["useMaxParams", "biome", (f, l) => l.bi["params@7"] !== undefined, 7],
   ["max-depth", "eslint", (f) => f.maxDepth > 4, 4],
   ["max-depth", "oxlint", (f, l) => (l.ox["depth@4"] ?? 0) > 0, 4],
-  ["sonarjs/nested-control-flow", "sonarjs", (f) => f.sonarNestMax > 3, 3],
   ["max-nested-callbacks", "eslint", (f) => (f.callbackDepth ?? 0) > 10, 10],
   [
     "max-nested-callbacks",
@@ -132,7 +125,6 @@ const FN_VIEWS = [
     (f, l) => l.bi["callbacks@10"] === true,
     10,
   ],
-  ["sonarjs/cognitive-complexity", "sonarjs", (f) => f.cognitive > 20, 20],
 ];
 // Reports that aren't one per function: max-depth reports each block over the limit,
 // max-nested-callbacks each callback.
@@ -170,7 +162,6 @@ const FILE_VIEWS = [
     (fr, l) => l.bi["fileLines@1000"] !== undefined,
     1000,
   ],
-  ["sonarjs/max-lines", "sonarjs", (fr) => fr.sonarLines > 1000, 1000],
   ["max-classes-per-file", "eslint", (fr) => fr.classes > 1, 1],
   [
     "max-classes-per-file",
@@ -184,8 +175,6 @@ const FILE_VIEWS = [
     (fr, l) => l.bi["classes@1"] !== undefined,
     1,
   ],
-  ["sonarjs/max-switch-cases", "sonarjs", (fr) => fr.switchesOver30 > 0, 30],
-  ["sonarjs/max-union-size", "sonarjs", (fr) => fr.unionsOver3 > 0, 3],
 ];
 
 const load = (name) => {
@@ -340,27 +329,6 @@ const agreement = (sets) => {
         f
       );
     }
-    // SonarJS at 200 vs ESLint at 200
-    const sonarOver = !f.iifeSonar && !f.sonarReactExempt && f.sonarLines > 200;
-    const es200 = !f.iife && f.lines > 200;
-    if (es200 && !sonarOver) {
-      add(
-        f.sonarReactExempt
-          ? "lines over 200: ESLint only (SonarJS exempts a function component)"
-          : f.iifeSonar
-            ? "lines over 200: ESLint only (an IIFE)"
-            : "lines over 200: ESLint only (SonarJS counts only lines of code)",
-        f
-      );
-    }
-    if (!es200 && sonarOver) {
-      add(
-        f.iife
-          ? "lines over 200: SonarJS only (an arrow IIFE, which SonarJS counts)"
-          : "lines over 200: SonarJS only (other)",
-        f
-      );
-    }
     // statements
     const oxs = l.ox["statements@0"] ?? 0;
     if (oxs !== f.statements) {
@@ -396,14 +364,6 @@ const agreement = (sets) => {
     if (oxd !== f.maxDepth) {
       add(
         "depth eslint/oxlint: other (an `if` as another `if`'s brace-less body?)",
-        f
-      );
-    }
-    if (f.sonarNestMax > 3 !== f.maxDepth > 3) {
-      add(
-        f.sonarNestBase > 0 && f.sonarNestMax > 3 && f.maxDepth <= 3
-          ? "nesting S134/max-depth at 3: S134 carries the enclosing function's nesting into a callback"
-          : "nesting S134/max-depth at 3: other",
         f
       );
     }

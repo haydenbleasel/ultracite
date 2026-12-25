@@ -5,7 +5,7 @@ The data behind the post on how functions are written and ordered, measured on 2
 - `rules.json`: what Ultracite's presets set for every function-style and order rule, per linter and preset (ESLint resolved per file type, including a TanStack route file), fix kinds, Biome's rules with `biome explain`, the agent prompt's and AGENTS.md template's lines, and the preset inconsistencies
 - `census.json`: the inventory (every function's form, scope, body, types and what converting it would need), file order, mutual recursion, and every use-before-define candidate with its runtime class, per repo and pooled, source and tests apart (rows in `out/func-style/census/`)
 - `linters.json`: each rule alone in Oxlint, ESLint and Biome with its option variants, raw and reported, every disagreement with a reason, and every message
-- `rule-census.json`, `rule-census.md`: the shared Oxlint census with Ultracite's core, react and js-plugins presets
+- `rule-census.json`, `rule-census.md`: the shared Oxlint census with Ultracite's core and react presets and js-plugins' GitHub and React Doctor plugins
 - `calibration.json`: 44 hand-written cases through every linter configuration, `tsc` and Node, as written and converted, and every fix pass
 - `convert.json`: every reported declaration converted on copies, the references and crashes that creates, the reordering that would satisfy both rules, and the type checks
 - `cycles.json`: runtime import cycles that are safe only because of a hoisted declaration
@@ -270,7 +270,7 @@ External source, each rule alone. No measured file has a directive naming these 
 | prefer-arrow-callback | 453 | 453 | 124 (useArrowFunction) | 4.0 |
 | arrow-body-style | 1,714 | 1,714 | 1,547 (useConsistentArrowReturn) | 15.0 |
 
-Tests: func-style 1,512, no-use-before-define 506. With Ultracite's presets unchanged (the rule census), func-style and no-use-before-define are the second and fourth most frequent of every rule enabled.
+Tests: func-style 1,512, no-use-before-define 506. In the rule census (core, react and js-plugins' GitHub and React Doctor plugins), func-style and no-use-before-define are the second and fourth most frequent of every rule enabled.
 
 ### 4.6 Where the implementations disagree
 

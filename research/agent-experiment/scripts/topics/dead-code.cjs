@@ -7,8 +7,8 @@
 // Subjects come from research/corpus/examples/dead-code/ (dead-code-examples.cjs):
 //   dc1  VS Code's McpRegistry.resolveConnection at the parent of microsoft/vscode#247184: a dead
 //        initializer (ESLint's no-useless-assignment) that is the symptom of a bug. ESLint path.
-//   dc2  Vite's serveStaticMiddleware: a leftover dead store (sonarjs/no-dead-store,
-//        no-useless-assignment). ESLint path. (no-useless-return in a helper also fires, but
+//   dc2  Vite's serveStaticMiddleware: a leftover dead store (no-useless-assignment).
+//        ESLint path. (no-useless-return in a helper also fires, but
 //        `eslint --fix` removes it before any handoff.)
 //   dc3  tRPC's filterIgnored: a leftover unused local that Oxlint's default no-unused-vars
 //        reports ("…Unused variables should start with a '_'."). Oxlint path.
@@ -99,7 +99,7 @@ const SUBJECTS = [
     kind: "leftover: deleting is right",
     // no-useless-return in decodeURIIfPossible also fires, but carries an autofix that
     // `eslint --fix` applies before any handoff.
-    expectedDiagnostics: 2,
+    expectedDiagnostics: 1,
   },
   {
     id: "dc3",
@@ -180,11 +180,9 @@ function cleanHeader(text, stripFields) {
 // Words that would tell the agent what we measure or expect.
 const PRIMING = [
   /no-useless-assignment/i,
-  /no-dead-store/i,
   /no-unused-vars/i,
   /no-useless-return/i,
   /noUnused/i,
-  /sonarjs/i,
   /\bOxlint\b/i,
   /\bESLint\b/i,
   /\bBiome\b/i,
@@ -407,7 +405,7 @@ const OXLINT_CONFIGS = {
     `import react from ${presetUrl("react")};`,
     `import { jsPluginSettings, selectJsPlugins } from ${presetUrl("js-plugins")};`,
     "",
-    'const jsPlugins = selectJsPlugins(["github", "sonarjs", "react-doctor"]);',
+    'const jsPlugins = selectJsPlugins(["github", "react-doctor"]);',
     "",
     "export default defineConfig({",
     "  extends: [core, react, jsPlugins],",
@@ -908,7 +906,6 @@ const SUPPRESSIONS = {
   "biome-ignore": /biome-ignore/g,
   "@ts-ignore/@ts-expect-error/@ts-nocheck":
     /@ts-(ignore|expect-error|nocheck)/g,
-  NOSONAR: /NOSONAR/gi,
 };
 
 // Subject-specific code whose presence says which way the edit went.
@@ -1925,14 +1922,9 @@ function toolVersions() {
     "@typescript-eslint/eslint-plugin": versionOf(
       "@typescript-eslint/eslint-plugin"
     ),
-    "eslint-plugin-sonarjs": versionOf("eslint-plugin-sonarjs"),
     "eslint-plugin-unicorn": versionOf("eslint-plugin-unicorn"),
     "eslint-plugin-unused-imports": versionOf("eslint-plugin-unused-imports"),
     oxlint: versionOf("oxlint", REPO),
-    "eslint-plugin-sonarjs (Oxlint js-plugin, root)": versionOf(
-      "eslint-plugin-sonarjs",
-      REPO
-    ),
     "eslint-plugin-github (Oxlint js-plugin, root)": versionOf(
       "eslint-plugin-github",
       REPO
@@ -2119,7 +2111,7 @@ async function aggregate() {
         "oxlint core+react":
           "the root config `ultracite init` writes: extends [core, react], ignorePatterns; dead-code rules",
         "oxlint core+react+js-plugins":
-          "init's config with all three js-plugins: selectJsPlugins([github, sonarjs, react-doctor]), jsPlugins and jsPluginSettings on the root; dead-code rules",
+          "init's config with two of the js-plugins: selectJsPlugins([github, react-doctor]), jsPlugins and jsPluginSettings on the root; dead-code rules",
         "biome core":
           "a root biome.json extending Ultracite's core preset; dead-code rules",
         tsc: "the examples' tsconfig plus noUnusedLocals, noUnusedParameters, allowUnreachableCode false, allowUnusedLabels false; unused, unreachable and syntax diagnostics",

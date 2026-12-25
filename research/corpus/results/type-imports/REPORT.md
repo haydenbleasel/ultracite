@@ -9,7 +9,7 @@ This is the data behind the post on type-only imports. It was measured on 2026-1
   - Each repo's tsconfig settings and build tool. Rows are in `out/type-imports/census/`.
 - `compilers.json`: Hayden's reason for `prefer-top-level`, tested. It records what every installed compiler does with `import { type X }`, `import type { X }` and a mix, with the output run. It also covers every inline-only import in the corpus.
 - `linters.json`: each rule and option variant alone in Oxlint, ESLint and Biome, raw and as reported. It also has the typed runs, TypeScript's own errors, every message and help text, and the disagreements.
-- `rule-census.json`, `rule-census.md`: the shared Oxlint census with Ultracite's core, react and js-plugins presets.
+- `rule-census.json`, `rule-census.md`: the shared Oxlint census with Ultracite's core and react presets and js-plugins' GitHub and React Doctor plugins.
 - `fixes.json`: each linter's fix path on copies of every repo.
   - Lines changed, how imports changed, what's left, and what a second pass changes.
   - What each fixed file loads under nine compilers and modes, runtime cycles, decorator metadata and the type check.
@@ -58,7 +58,7 @@ Terms:
   - **`import()` types:** 578 (508 with `typeof`), 565 of them in Next.js.
   - **Decorators:** 37, all in VS Code, in 15 files. 53 type references sit where emitDecoratorMetadata would serialise them, but no corpus repo has both decorators and that flag.
 - **What the rules report** (external source, raw):
-  - consistent-type-imports: 2,930 in ESLint, 2,929 in Oxlint (7th of the 1,242 rules Ultracite's Oxlint presets enable). That's 1,432 "all imports … only used as types", 920 "some", and 578 `import()` annotations.
+  - consistent-type-imports: 2,930 in ESLint, 2,929 in Oxlint (7th of the 1,011 rules the shared census enables). That's 1,432 "all imports … only used as types", 920 "some", and 578 `import()` annotations.
   - prefer-top-level: 1,834 in ESLint, 1,891 in Oxlint. The opposite style, prefer-inline, would report 6,336.
   - no-import-type-side-effects: 228. no-duplicates: 584 in ESLint, 218 in Oxlint.
   - Biome's useImportType: 2,706.
@@ -319,12 +319,12 @@ External source, each rule alone, raw. No directive names these rules, so raw eq
 | TypeScript TS1484 (verbatimModuleSyntax on) | | | | 1,644 errors: VS Code 600, React Aria 318, Supabase 726 |
 | TypeScript TS1205 (isolatedModules on) | | | | 0 |
 
-- **In Ultracite's Oxlint presets** (the shared census, core + react + js-plugins), ranked among 1,242 enabled rules:
+- **In Ultracite's Oxlint presets** (the shared census: core, react and js-plugins' GitHub and React Doctor plugins), ranked among 1,011 enabled rules:
   - consistent-type-imports 2,929 (7th);
   - consistent-type-specifier-style 1,891 (14th);
-  - no-duplicate-imports 330 (73rd);
-  - no-import-type-side-effects 228 (92nd);
-  - import/no-duplicates 218 (94th);
+  - no-duplicate-imports 330 (62nd);
+  - no-import-type-side-effects 228 (77th);
+  - import/no-duplicates 218 (79th);
   - consistent-type-exports 0 (it needs `--type-aware`).
 - **Messages and help text** (what the agent handoff carries; Oxlint's help in brackets):
   - "All imports in the declaration are only used as types. Use `import type`." [help: "Replace the `import` declaration with `import type`. …"; note: "Using `import type` for type-only imports helps with tree-shaking, makes it clear that these imports don't affect runtime code, …"]

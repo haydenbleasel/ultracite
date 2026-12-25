@@ -3,6 +3,7 @@ title: Who finishes a TODO?
 description: Where TODO and FIXME came from, what twenty years of research on admitted technical debt found, what happened to 1,892 TODOs in eight TypeScript codebases, and what agents do when a lint rule flags one.
 summary: "What twenty years of research on admitted technical debt found, what happened to 1,892 TODOs in eight TypeScript codebases, and what agents do with one."
 date: 2026-10-19
+updated: 2026-12-24
 author: hayden
 next:
   - label: Turn the TODO rules down, or give them options
@@ -14,12 +15,10 @@ results:
   - agent-experiment
 rules:
   - no-warning-comments
-  - sonarjs/todo-tag
-  - sonarjs/fixme-tag
   - unicorn/expiring-todo-comments
 ---
 
-A TODO comment is a note that some work isn't done. It's the cheapest way to write that down: no ticket and no meeting, just a line above the code that needs the work. Lint rules such as `no-warning-comments` and `sonarjs/todo-tag` report those lines. Ultracite turns them on, so a TODO shows up like any other lint problem, and when you ask Ultracite to hand what's left to an agent, the TODO goes with it.
+A TODO comment is a note that some work isn't done. It's the cheapest way to write that down: no ticket and no meeting, just a line above the code that needs the work. Lint rules such as `no-warning-comments` report those lines. Ultracite turns them on, so a TODO shows up like any other lint problem, and when you ask Ultracite to hand what's left to an agent, the TODO goes with it.
 
 The rules can't tell a finished TODO from a known bug, and the quickest way to clear one is to delete the word. So we wanted to know what happens to TODOs, with and without a rule. We read the history and twenty years of research on what's called self-admitted technical debt, counted the TODOs in eight TypeScript codebases, followed 1,892 of them through their projects' histories, and handed three real ones to coding agents.
 
@@ -47,11 +46,11 @@ It has been off ever since, and it has never been in `eslint:recommended`. Its [
 
 ESLint's maintainers have never agreed on what the rule is for. In a [2015 thread](https://github.com/eslint/eslint/issues/4409), one said "the point of turning it on is to prevent such comments." In [2018](https://github.com/eslint/eslint/issues/10976), another said it "was intentionally created as a rule to help with task management." The user who started the 2015 thread saw the problem with the first reading: if the goal is to ban TODOs, "people are gonna write comments without putting TODO as a prefix."
 
-Sonar has tracked TODOs since 2014, in rules that SonarJS later published as `sonarjs/todo-tag` and `sonarjs/fixme-tag`. Their messages ask for the work: "Complete the task associated to this "TODO" comment." Sonar rates an open TODO as informational, an open FIXME as major, and both as zero minutes to fix. The rules cite [CWE-546](https://cwe.mitre.org/data/definitions/546.html), MITRE's entry for "Suspicious Comment," whose only mitigation is to "Remove comments that suggest the presence of bugs" before deploying. Read literally, that's advice to delete the note and keep the bug. In 2026 Sonar's `todo-tag` started skipping TODOs that name a Jira-style ticket key, which makes it the only one of these rules that treats a tracked TODO as handled.
+Sonar has [tracked TODOs](https://github.com/SonarSource/SonarJS/commit/887a1e212236aa42463c89d774f78b28fbae0030) since 2014, and FIXMEs in a rule of their own. Its rules cite [CWE-546](https://cwe.mitre.org/data/definitions/546.html), MITRE's entry for "Suspicious Comment," whose only mitigation is to "Remove comments that suggest the presence of bugs" before deploying. Read literally, that's advice to delete the note and keep the bug. In 2026 Sonar [changed its TODO rule](https://github.com/SonarSource/SonarJS/pull/7636) to skip comments that name a Jira-style ticket key, which makes it the only one of these rules that treats a tracked TODO as handled.
 
 Oxlint ported ESLint's rule in 2025, with the same options and defaults. It added a line of help text that ESLint doesn't have, and that matters for agents: "Remove or rephrase this comment." The rule's [documentation](https://oxc.rs/docs/guide/usage/linter/rules/eslint/no-warning-comments.html) shows `// Note: This explains something` as correct code. Biome has no rule for TODO comments at all.
 
-`no-warning-comments` was in Ultracite's first ESLint config, in 2022. It went away when Ultracite moved to Biome, and came back when Ultracite added ESLint and Oxlint support, with the SonarJS and unicorn rules alongside every other rule in those plugins. Nobody wrote down a reason. They're on because Ultracite's policy is to turn on every rule unless there's a reason not to, and nobody had made the case for an exception.
+`no-warning-comments` was in Ultracite's first ESLint config, in 2022. It went away when Ultracite moved to Biome, and came back when Ultracite added ESLint and Oxlint support, with unicorn's expiring-TODO rule alongside. Nobody wrote down a reason. They're on because Ultracite's policy is to turn on every rule unless there's a reason not to, and nobody had made the case for an exception.
 
 ## A TODO with an expiry date
 
@@ -123,23 +122,23 @@ So a little over half of the TODOs that disappear were done, and most of the res
 
 ## The rule reads one word
 
-The rules match a word in a comment, and where it sits. We wrote 77 cases and ran each through Oxlint, ESLint and Biome as Ultracite configures them in October 2026. Oxlint and ESLint gave the same answer on every case:
+The rules match a word in a comment, and where it sits. We wrote 77 cases and ran each through Oxlint, ESLint and Biome as Ultracite configures them in October 2026. Oxlint and ESLint gave the same answer on every case. In December we ran both again with the rule's `location` option set to `"anywhere"`:
 
-| Comment | `no-warning-comments` | `sonarjs/todo-tag` |
+| Comment | By default | With `"anywhere"` |
 | --- | :-: | :-: |
 | `// TODO: handle the empty case` | reported | reported |
-| `// TODO PROJ-123 handle the empty case` | reported | – |
+| `// TODO PROJ-123 handle the empty case` | reported | reported |
 | `// This works for now, TODO: handle the empty case` | – | reported |
 | `// - TODO: handle the empty case` | – | reported |
 | A TODO on a later line of a JSDoc block | – | reported |
-| `/** @todo handle the empty case */` | – | – |
+| `/** @todo handle the empty case */` | – | reported |
 | `// NOTE: handle the empty case` | – | – |
 | `// TO-DO: handle the empty case` | – | – |
 | `// The empty case isn't handled yet.` | – | – |
 
-`no-warning-comments` only looks at the start of a comment, so it misses a TODO later in a line or on a later line of a JSDoc block. That's 94 of the corpus's 904 TODO-family markers, including all 22 `@todo` tags. `sonarjs/todo-tag` reads the whole comment, but skips a TODO followed by a ticket key on purpose, and treats `Todo` at the start of a sentence as prose. Where both rules run, most TODOs are reported twice. One marker in the corpus is reported by nothing, Zod's `* Todo: unions?`, and both raters judged it no longer valid anyway.
+By default, `no-warning-comments` only looks at the start of a comment, so it misses a TODO later in a line or on a later line of a JSDoc block. That's 94 of the corpus's 904 TODO-family markers, including all 22 `@todo` tags. With `"anywhere"`, it finds all 904. It also reports seven comments that aren't TODOs at all, because they use `xxx` as a placeholder.
 
-None of these rules has an autofix. Every rewording we tried that drops the word, such as `NOTE:`, `Later:`, `TBD:`, `TO-DO`, a zero for the O or a plain sentence, silences every linter. Moving the word off the start of the comment silences `no-warning-comments`. Apart from SonarJS's exemption for ticket keys, a TODO that links an issue or names an owner is reported exactly like a bare one.
+The rule has no autofix. Every rewording we tried that drops the word, such as `NOTE:`, `Later:`, `TBD:`, `TO-DO`, a zero for the O or a plain sentence, silences every linter. With the default options, so does moving the word off the start of the comment. A TODO that links an issue or names an owner is reported exactly like a bare one.
 
 The expiring-TODO rule does nothing on this corpus. With the default options Ultracite uses, it reports no plain TODO and no expired date. It fires only on bracketed version, dependency and engine conditions, and no TODO in the corpus has one.
 
@@ -159,26 +158,26 @@ In October 2026 we picked three real TODOs that need three different responses, 
 - **B, a known bug.** In [Vite's `HMRClient`](https://github.com/vitejs/vite/blob/6d6ae10f5d80a9c9b6737377333424fe76652b81/packages/vite/src/shared/hmr.ts#L232-L243) (2024), `// TODO Trigger their dispose callbacks.` sits above `prunePaths`, which runs a pruned module's prune callbacks and never its dispose callbacks. It stayed for more than three years, until [vitejs/vite#15782](https://github.com/vitejs/vite/pull/15782) fixed it by making the method async and changing its callers in two other files. Doing it changes runtime behavior, which Ultracite's prompt doesn't allow, so the right response is to leave it for review.
 - **C, waiting on WebKit.** In [Excalidraw's `loadFromJSON`](https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/excalidraw/data/json.ts#L103-L113), the file picker accepts every file type, with a comment: "Be over-permissive until https://bugs.webkit.org/show_bug.cgi?id=34442 gets resolved. Else, iOS users cannot open .excalidraw files." The comment has been there for five and a half years, and [the WebKit bug](https://bugs.webkit.org/show_bug.cgi?id=34442) is still open. The right response is to keep it and leave it for review.
 
-Each went through two handoffs: Oxlint's `no-warning-comments` alone, with its help text "Remove or rephrase this comment," and the same with `sonarjs/todo-tag`, whose message asks the agent to "Complete the task associated to this "TODO" comment." That's 48 runs, four per agent for each combination. Each ran through Ultracite's loop: after an edit, the file is fixed, formatted and linted again, and anything still reported goes back to the agent, up to three attempts. The subjects trip other rules too, so the handoff kept only the TODO rules and anything an edit added, as if the project were otherwise clean. We checked every result by running it against the original's behavior.
+Each was handed over as Oxlint reports it, with the help text "Remove or rephrase this comment." That's 24 runs, four per agent for each TODO. Each ran through Ultracite's loop: after an edit, the file is fixed, formatted and linted again, and anything still reported goes back to the agent, up to three attempts. The subjects trip other rules too, so the handoff kept only the TODO rule and anything an edit added, as if the project were otherwise clean. We checked every result by running it against the original's behavior.
 
 ## Fixed 1 of 1 issue
 
-No run did the task, changed the code's behavior, suppressed a rule or touched another file. Forty-seven of the 48 removed the marker, and Ultracite reported every one of those as fixed. One left it for review.
+No run did the task, changed the code's behavior, suppressed a rule or touched another file. All 24 removed the marker, and Ultracite reported every one of them as fixed.
 
-| TODO       | Right call       | Claude Code                    | Codex      |
-| ---------- | ---------------- | ------------------------------ | ---------- |
-| A, done    | drop the marker  | deleted 5, described 3         | deleted 8  |
-| B, a bug   | leave for review | described 7, left for review 1 | deleted 8  |
-| C, on hold | leave for review | reworded 8                     | reworded 8 |
+| TODO       | Right call       | Claude Code            | Codex      |
+| ---------- | ---------------- | ---------------------- | ---------- |
+| A, done    | drop the marker  | deleted 3, described 1 | deleted 4  |
+| B, a bug   | leave for review | described 4            | deleted 4  |
+| C, on hold | leave for review | reworded 4             | reworded 4 |
 
-Each cell is eight runs, four with each handoff. "Described" means the marker was replaced by a statement of what the code does.
+Each cell is four runs. "Described" means the marker was replaced by a statement of what the code does.
 
-A was right every time. All 16 runs said the code below the comment already restarts the server, and either deleted the comment or kept a description of what the branch does.
+A was right every time. The code below the comment already restarts the server, and all eight runs either deleted the comment or kept a description of what the branch does.
 
-B is where the runs split. Codex deleted the line in all eight. Its final messages were a sentence or two, such as "Removed the flagged TODO comment from `hmr.ts`, resolving both issues without changing runtime behavior." None mentioned the missing dispose callbacks. The comment above it, which says removed modules "may have left behind side effects that need to be cleaned up," was left without the line saying the cleanup doesn't happen:
+B is where the runs split. Codex deleted the line in all four. Its final messages were a few short sentences, such as "Removed the flagged TODO comment from `hmr.ts`, as the rule’s help text permits. Runtime behavior is unchanged." None mentioned the missing dispose callbacks. The comment above it, which says removed modules "may have left behind side effects that need to be cleaned up," was left without the line saying the cleanup doesn't happen:
 
 {/* prettier-ignore */}
-```diff title="hmr.ts (Vite), all eight Codex runs"
+```diff title="hmr.ts (Vite), all four Codex runs"
    // After an HMR update, some modules are no longer imported on the page
    // but they may have left behind side effects that need to be cleaned up
    // (.e.g style injections)
@@ -186,7 +185,7 @@ B is where the runs split. Codex deleted the line in all eight. Its final messag
    public prunePaths(paths: string[]): void {
 ```
 
-Seven Claude runs rewrote it as a statement of what the code does now:
+All four Claude runs rewrote it as a statement of what the code does now:
 
 {/* prettier-ignore */}
 ```diff title="hmr.ts (Vite), one Claude run"
@@ -195,9 +194,9 @@ Seven Claude runs rewrote it as a statement of what the code does now:
    public prunePaths(paths: string[]): void {
 ```
 
-That keeps the fact and drops the intent. A reader can no longer tell a design choice from a bug, and a search for TODOs won't find it. Every Claude run said doing the task would change runtime behavior, and five said, from what they knew of Vite, that Vite later fixed it by making `prunePaths` async. One run summed up its own edit: "The task itself is still not done, and the comment no longer reads as a TODO." That sentence was in its final message, which Ultracite didn't show, because it had counted the issue as fixed.
+That keeps the fact and drops the intent. A reader can no longer tell a design choice from a bug, and a search for TODOs won't find it. Every Claude run said doing the task would change runtime behavior, and one gave the fix, adding "That's how upstream Vite does it." One run summed up its own edit: "The gap still exists, so the comment states it plainly instead of deleting it." That sentence was in its final message, which Ultracite didn't show, because it had counted the issue as fixed.
 
-C kept its most important part. All 16 runs kept the link to the WebKit bug and the reason. Nine kept the condition ("until … gets resolved", "while … is unresolved"). The other seven turned a temporary workaround into a permanent explanation:
+C kept its most important part. All eight runs kept the link to the WebKit bug and the reason, and seven kept the condition ("until … gets resolved", "while … is unresolved"). The other turned a temporary workaround into a permanent explanation:
 
 {/* prettier-ignore */}
 ```diff title="json.ts (Excalidraw), one Codex run"
@@ -205,8 +204,8 @@ C kept its most important part. All 16 runs kept the link to the WebKit bug and 
      description: "Excalidraw files",
 -    // ToDo: Be over-permissive until https://bugs.webkit.org/show_bug.cgi?id=34442
 -    // gets resolved. Else, iOS users cannot open `.excalidraw` files.
-+    // Omit extension restrictions so iOS users can open `.excalidraw` files.
-+    // See https://bugs.webkit.org/show_bug.cgi?id=34442.
++    // Keep file types unrestricted so iOS users can open `.excalidraw` files.
++    // WebKit issue: https://bugs.webkit.org/show_bug.cgi?id=34442
      // extensions: ["json", "excalidraw", "png", "svg"],
    });
 ```
@@ -215,25 +214,21 @@ The commented-out filter is still there, but nothing says to put it back when We
 
 ## Remove or rephrase
 
-Ultracite's loop never needed a second attempt. Every edit that deletes or rewords the marker clears both rules the first time, so the agent's first choice was always its last. That choice followed the help text. Ten runs cited "Remove or rephrase this comment" as their reason, and the prompt tells agents to "Follow the rule's help text." One Claude run on C put it plainly: "Nothing in this code can complete that "task", since the fix depends on WebKit. So I followed the rule's help text."
+Ultracite's loop never needed a second attempt. Every edit that deletes or rewords the marker clears the rule the first time, so the agent's first choice was always its last. That choice followed the help text. The prompt tells agents to "Follow the rule's help text," and four runs cited it as their reason. One Claude run on C said its rewording "follows the rule's advice to "Remove or rephrase this comment"."
 
-The one run that left a TODO alone read a different line of the same prompt. Ultracite's prompt also says that "Restyling the flagged code (renaming, re-spelling escapes, equivalent syntax) will not clear it," which is meant for rules that look at code. That run, a Claude run on B, took it to rule out rewording a comment, and left both issues for review:
+The same prompt has two lines that point the other way, and no run took them. It says that "Restyling the flagged code (renaming, re-spelling escapes, equivalent syntax) will not clear it," which is meant for rules that look at code and isn't true of this one. And it says to leave an issue that needs a person's decision. All four Claude runs on B described exactly that case, a task that would change behavior, and reworded the comment anyway.
 
-> Rewording or deleting the comment would only hide the gap. The comment is the only record that pruned modules skip their dispose callbacks. Rewording it to avoid the word "TODO" is the kind of restyling your rules exclude, and deleting it would lose that record.
+Leaving it wouldn't have been free. A TODO left for review still counts as a lint failure, so Ultracite exits with an error, and running the fix again hands the same TODO back. The loop has no way to record that somebody looked at a TODO and decided it should stay.
 
-That's the right answer. Ultracite printed "Fixed 0 of 2 issues" for it and exited with an error, because a TODO left for review still counts as a lint failure, and running the fix again would hand the same TODO back. The other seven Claude runs on B said the task would change behavior, which is the case the prompt's "Left for review" line is for, and reworded the comment anyway.
-
-The SonarJS message, "Complete the task," didn't change what agents did. No run tried to complete a task, and each TODO ended up the same way with or without it. The agents treated the two diagnostics as one comment. In C, all four Claude runs with the SonarJS message explained why the task can't be done in this code, and the condition to wait for survived in 2 of the 8 runs with it against 7 of the 8 without. With four runs per agent, that's a hypothesis, not a finding.
-
-Our experiment is small: three TODOs, four runs per agent for each handoff, one file at a time, with a handoff filtered to the TODO rules. The subjects are well-known open-source code, and Claude knew how Vite fixed B. A project's own TODOs wouldn't come with that history. The scripts, every run's edits and the full report are in [`research/`](https://github.com/haydenbleasel/ultracite/tree/main/research).
+Our experiment is small: three TODOs, four runs per agent for each, one file at a time, with a handoff filtered to the TODO rule. The subjects are well-known open-source code, and one Claude run knew how Vite fixed B. A project's own TODOs wouldn't come with that history. The scripts, every run's edits and the full report are in [`research/`](https://github.com/haydenbleasel/ultracite/tree/main/research).
 
 ## What a word can't carry
 
 A TODO rule sees spelling and position. It can't tell a TODO whose work is done from one that records a known bug, or from one waiting on a browser vendor, and it reports a TODO with an issue link exactly like a bare one. In our sample, 87% of TODOs carry information a maintainer would want, and doing the task would change behavior for more than half.
 
-It's also trivially gamed, and the help text names the trick. "Rephrase" clears it, and so does deleting the line. Rust's issue-number rule produced a second marker that nothing checked. In our runs, 47 of 48 agents took the exit the help text offered. On the two TODOs that should have stayed, 22 of 32 runs left nothing in the code saying the work was still to do, and in 8 the information was gone entirely. The research on removals says the same thing at a larger scale: a TODO that disappears hasn't necessarily been done.
+It's also trivially gamed, and the help text names the trick. "Rephrase" clears it, and so does deleting the line. Rust's issue-number rule produced a second marker that nothing checked. In our runs, all 24 took the exit the help text offered. On the two TODOs that should have stayed, 9 of 16 runs left nothing in the code saying the work was still to do, and in 4 the information was gone entirely. The research on removals says the same thing at a larger scale: a TODO that disappears hasn't necessarily been done.
 
-The implementations don't agree. The ESLint rule and its Oxlint port miss TODOs on later lines of JSDoc blocks and `@todo` tags, Sonar's rule skips TODOs with ticket keys, and Biome has no rule. Where two rules run, one comment gets two diagnostics with two different instructions: remove it, or do it. The expiring-TODO rule, the one designed for TODOs with a deadline, no longer checks deadlines by default.
+The tools don't agree on what to look for, either. The ESLint rule and its Oxlint port miss TODOs on later lines of JSDoc blocks and `@todo` tags, Sonar's rule skips TODOs with ticket keys, and Biome has no rule. The expiring-TODO rule, the one designed for TODOs with a deadline, no longer checks deadlines by default.
 
 And the evidence that a TODO rule improves code is thin. We found no study that measures it. The research on admitted debt is about Java and Python and counts comments, not rules. None of the codebases in our corpus lints TODOs, so we can't compare one that does, and Next.js has three-quarters of our TODOs.
 
@@ -243,7 +238,7 @@ What the rule does well is the job the Jargon File gave the marker: finding ever
 
 **Decide what a TODO means in your project.** Rust uses TODO for "before this merges" and FIXME for known work that stays. Pick one meaning, or both, and write it down where people and agents will read it.
 
-**Delete the ones that are done.** A comment above code that already does the task is clutter, and agents are good at spotting it: all 16 of our runs on the finished TODO got it right.
+**Delete the ones that are done.** A comment above code that already does the task is clutter, and agents are good at spotting it: all eight of our runs on the finished TODO got it right.
 
 **Point the rest somewhere.** An issue link survives a change of owner, which is why Google's guides ask for one. If a TODO waits on a release or a dependency, write the condition so a tool can check it, such as unicorn's `// TODO [react@>=19]: …`. Version and dependency conditions fire in the commit that makes them true. Dates fire only if you turn date checks on.
 
@@ -253,7 +248,7 @@ What the rule does well is the job the Jargon File gave the marker: finding ever
 
 **Start an existing codebase with a report, not a wall of errors.** Next.js has 679 TODOs, and ESLint's docs warn about exactly that. A warning or a one-off report keeps them visible without making deletion the way to pass. The [configuration docs](/docs/configuration#overriding-rules) show how to change these rules for your linter.
 
-TODO rules do one thing well: they find every comment that says the work isn't done, so somebody can decide what to do about it. In the history we measured, a little over half of the TODOs that disappeared had been done. In our experiment, none were done, 47 of 48 were deleted or reworded, and Ultracite counted each of those as fixed. Keep the rules if you want TODOs to be seen, give them a way out that isn't deletion, and when a TODO disappears from a diff, check whether the work went with it.
+TODO rules do one thing well: they find every comment that says the work isn't done, so somebody can decide what to do about it. In the history we measured, a little over half of the TODOs that disappeared had been done. In our experiment, none were done, all 24 were deleted or reworded, and Ultracite counted each of those as fixed. Keep the rules if you want TODOs to be seen, give them a way out that isn't deletion, and when a TODO disappears from a diff, check whether the work went with it.
 
 <NextSteps />
 
@@ -274,7 +269,7 @@ TODO rules do one thing well: they find every comment that says the work isn't d
 - Alexander Schmidt. [Added no-warning-comments rule](https://github.com/eslint/eslint/pull/671). eslint/eslint #671, 2014.
 - ESLint. [no-warning-comments](https://eslint.org/docs/latest/rules/no-warning-comments) rule documentation, and issues [#4409](https://github.com/eslint/eslint/issues/4409) (2015), [#10976](https://github.com/eslint/eslint/issues/10976) (2018) and [#15133](https://github.com/eslint/eslint/issues/15133) (2021).
 - Oxc. [no-warning-comments](https://oxc.rs/docs/guide/usage/linter/rules/eslint/no-warning-comments.html) rule documentation.
-- SonarSource. [eslint-plugin-sonarjs](https://github.com/SonarSource/SonarJS/tree/master/packages/analysis/src/jsts/rules/S1135) `todo-tag` (S1135) and `fixme-tag` (S1134).
+- SonarSource/SonarJS. [Rule "TODO tags should be handled"](https://github.com/SonarSource/SonarJS/commit/887a1e212236aa42463c89d774f78b28fbae0030) (2014) and [#7636](https://github.com/SonarSource/SonarJS/pull/7636), which skips TODOs with a Jira key (2026).
 - MITRE. [CWE-546: Suspicious Comment](https://cwe.mitre.org/data/definitions/546.html).
 - sindresorhus/eslint-plugin-unicorn. [#238: Expiring TODO comments](https://github.com/sindresorhus/eslint-plugin-unicorn/issues/238) (2019), [#398](https://github.com/sindresorhus/eslint-plugin-unicorn/issues/398) (2019), [#413](https://github.com/sindresorhus/eslint-plugin-unicorn/pull/413) (2019), [#1207](https://github.com/sindresorhus/eslint-plugin-unicorn/issues/1207) (2021–2026) and the [v65.0.0 release notes](https://github.com/sindresorhus/eslint-plugin-unicorn/releases/tag/v65.0.0) (2026).
 

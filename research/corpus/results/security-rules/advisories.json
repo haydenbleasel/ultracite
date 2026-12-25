@@ -26,7 +26,7 @@
     "lint": {
       "flagged": "A rule in an Ultracite preset reports the vulnerable construct itself, and doing what it asks removes the vulnerability.",
       "sink-only": "A rule reports the sink or line involved but not the defect: it fires the same way on safe code, or for a different weakness, and the fix doesn't change it.",
-      "not-flagged": "Nothing in the presets reports the vulnerable code; the defect is a missing or wrong check, escape, canonicalization, limit or configuration.",
+      "not-flagged": "Nothing in the presets reports the vulnerable code; the defect is a missing or wrong check, escape, canonicalization, limit or configuration, or a construct none of the rules looks at.",
       "unknown": "The advisory gives too little detail to judge."
     },
     "basis": {
@@ -2069,7 +2069,7 @@
         "basis": "summary",
         "class": "crypto-auth",
         "lint": "not-flagged",
-        "note": "JWT algorithm taken from the token header when the JWK lacks alg. sonarjs/insecure-jwt-token only models the jsonwebtoken package's none algorithm."
+        "note": "JWT algorithm taken from the token header when the JWK lacks alg. No rule in the presets reads JWT code."
       }
     },
     {
@@ -3017,7 +3017,7 @@
         "basis": "summary",
         "class": "csrf-origin",
         "lint": "not-flagged",
-        "note": "CORS middleware reflected any Origin with credentials. sonarjs/cors models the cors package and literal header values; hono sets the header from a variable, and calibration V09 shows even a literal res.setHeader(\"Access-Control-Allow-Origin\", \"*\") isn't flagged."
+        "note": "CORS middleware reflected any Origin with credentials; the header is set from a variable. No rule in the presets checks CORS headers: calibration V09 shows even a literal res.setHeader(\"Access-Control-Allow-Origin\", \"*\") isn't flagged."
       }
     },
     {
@@ -3353,9 +3353,8 @@
       "label": {
         "basis": "fix-lint",
         "class": "redos",
-        "lint": "flagged",
-        "rule": "sonarjs/super-linear-regex",
-        "note": "requestHeaders.split(/\\s*,\\s*/) is flagged by super-linear-regex in both Oxlint (js-plugins) and ESLint; the fix replaces the regex and the hit goes away."
+        "lint": "not-flagged",
+        "note": "requestHeaders.split(/\\s*,\\s*/) backtracks on long runs of whitespace; the fix replaces the regex. No rule in the presets analyses backtracking, and none fires before or after."
       }
     },
     {
@@ -5035,7 +5034,7 @@
         "basis": "summary",
         "class": "cache",
         "lint": "not-flagged",
-        "note": "Collisions in a short cache-busting hash. sonarjs/hashing only flags MD5/SHA-1 through crypto APIs."
+        "note": "Collisions in a short cache-busting hash. No rule in the presets looks at hashes."
       }
     },
     {
@@ -6874,9 +6873,8 @@
       "label": {
         "basis": "fix-lint",
         "class": "code-execution",
-        "lint": "sink-only",
-        "rule": "sonarjs/no-os-command-from-path",
-        "note": "Command injection through cmd.exe in launch-editor. sonarjs/no-os-command-from-path fires on the vulnerable spawn('cmd.exe', ...) line, but for resolving cmd.exe through PATH, not for the unescaped arguments; the fix (exec with escaping) isn't flagged."
+        "lint": "not-flagged",
+        "note": "Command injection through cmd.exe in launch-editor: the arguments of spawn('cmd.exe', ...) weren't escaped. The fix switches to exec with escaping. No rule fires before or after."
       }
     },
     {
@@ -8570,9 +8568,8 @@
       "label": {
         "basis": "fix-lint",
         "class": "redos",
-        "lint": "flagged",
-        "rule": "sonarjs/slow-regex",
-        "note": "The email regex /^([A-Z0-9_+-]+\\.?)*…/ is flagged by sonarjs/slow-regex in ESLint (core preset); the fix's regex isn't. Oxlint misses it: slow-regex isn't in the js-plugins preset (sonarjs marks it type-aware), and super-linear-regex doesn't report this pattern."
+        "lint": "not-flagged",
+        "note": "The email regex /^([A-Z0-9_+-]+\\.?)*…/ backtracks catastrophically; the fix rewrites it. No rule in the presets analyses backtracking, and none fires before or after."
       }
     }
   ]

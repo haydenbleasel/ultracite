@@ -9,8 +9,8 @@
  *            to the fields and services the method uses (marked STUB).
  * Rules it hits, measured with dead-code-examples.cjs (see examples.json):
  *   ESLint core: no-useless-assignment on `let launch: McpServerLaunch | undefined = definition.launch;`
- *   ("The value assigned to 'launch' is not used in subsequent statements."). Nothing in Oxlint
- *   (default or js-plugins: sonarjs/no-dead-store doesn't report it), Biome or tsc.
+ *   ("The value assigned to 'launch' is not used in subsequent statements."). Nothing in Oxlint,
+ *   Biome or tsc.
  * The bug: when the collection has `resolveServerLanch` (an extension resolving the server's launch
  *   configuration), its result is stored in `launch` and checked for cancellation, then thrown away:
  *   variable substitution runs on the unresolved `definition.launch`, and that is what the

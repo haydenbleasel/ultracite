@@ -1,18 +1,19 @@
 // The inventory: every function and every file in the corpus, the React set and Ultracite's CLI,
 // source and tests kept apart, measured the way each length rule counts (length-lib.cjs `measure`:
-// the census rule's own counts, checked against the real ESLint and SonarJS rules at threshold 0
-// function by function). Also cognitive and cyclomatic complexity, from the same rules the
-// cognitive-complexity topic used, joined the same way.
+// the census rule's own counts, checked against the real ESLint rules at threshold 0 function by
+// function). Also cyclomatic complexity (ESLint) and cognitive complexity (Biome), from the same
+// rules the cognitive-complexity topic uses.
 //
 // Per function: physical lines (from the method key, as max-lines-per-function counts), lines
-// without blanks, without blanks and comments, SonarJS's lines of code, Biome's body lines,
-// statements, parameters (with and without `this`, destructured, rest, defaults, parameter
-// properties), block depth, SonarJS's nesting (which doesn't reset at function boundaries),
-// callback depth, IIFEs and inline callbacks, React components and their JSX lines, test callbacks,
-// switch and if-chain dispatchers, data-literal lines, nested-function lines, locals and free
-// variables, and complexity. Per file: lines in each linter's count, classes, switches, unions.
+// without blanks, without blanks and comments, Biome's body lines, statements, parameters (with and
+// without `this`, destructured, rest, defaults, parameter properties), block depth, callback depth,
+// IIFEs and inline callbacks, React components and their JSX lines, test callbacks, switch and
+// if-chain dispatchers, data-literal lines, nested-function lines, locals and free variables, and
+// complexity (`biomeCognitive` is null for a score of 0 or 1, which Biome doesn't report). Per
+// file: lines in each linter's count and classes.
 //
 // Usage: node --max-old-space-size=8192 research/corpus/scripts/length-census.cjs [--repos a,b]
+//        [--rows-only]   # write the rows and leave census.json alone
 // Writes out/length-limits/census/<repo>.functions.jsonl and .files.jsonl, and
 // results/length-limits/census.json.
 "use strict";
@@ -101,6 +102,7 @@ const row = (repo, rel, test, f, all) => {
   }
   const r = {
     async: f.async,
+    biomeCognitive: f.biomeCognitive,
     biomeLines: f.biomeLines,
     biomeLinesNoBlank: f.biomeLinesNoBlank,
     blankLines: f.blankLines,
@@ -109,7 +111,6 @@ const row = (repo, rel, test, f, all) => {
     callbackDepth: f.callbackDepth,
     callbackOxlint: f.callbackOxlint,
     callee: f.callee,
-    cognitive: f.cognitive,
     commentLines: f.commentLines,
     component: f.component,
     componentName: f.componentName,
@@ -131,7 +132,6 @@ const row = (repo, rel, test, f, all) => {
     id: lib.fnId(repo, rel, f),
     iife: f.iife,
     iifeLoose: f.iifeLoose,
-    iifeSonar: f.iifeSonar,
     inTest,
     index: f.index,
     jsxLines: f.jsxLines,
@@ -162,11 +162,6 @@ const row = (repo, rel, test, f, all) => {
     reassignedLocals: f.reassignedLocals,
     repo,
     returnsJsx: f.returnsJsx,
-    sonarKey: f.sonarKey,
-    sonarLines: f.sonarLines,
-    sonarNestBase: f.sonarNestBase,
-    sonarNestMax: f.sonarNestMax,
-    sonarReactExempt: f.sonarReactExempt,
     startColumn: f.startColumn,
     startLine: f.startLine,
     statements: f.statements,
@@ -195,9 +190,10 @@ const summarise = (fns, files) => {
     callbacks: callbacks.length,
     components: fns.filter((f) => f.component).length,
     distributions: {
+      // functions that score 0 or 1, which Biome doesn't report, count as 1
+      biomeCognitive: lib.distribution(fns.map((f) => f.biomeCognitive ?? 1)),
       biomeLines: lib.distribution(fns.map((f) => f.biomeLines)),
       callbackDepth: lib.distribution(callbacks.map((f) => f.callbackDepth)),
-      cognitive: lib.distribution(fns.map((f) => f.cognitive)),
       fileClasses: lib.distribution(files.map((f) => f.classes)),
       fileLines: lib.distribution(files.map((f) => f.lines)),
       fileLinesCode: lib.distribution(files.map((f) => f.linesCode)),
@@ -205,7 +201,6 @@ const summarise = (fns, files) => {
       linesCode: lib.distribution(notIife.map((f) => f.linesCode)),
       maxDepth: lib.distribution(fns.map((f) => f.maxDepth)),
       params: lib.distribution(fns.map((f) => f.paramsEslint)),
-      sonarLines: lib.distribution(fns.map((f) => f.sonarLines)),
       statements: lib.distribution(fns.map((f) => f.statements)),
     },
     files: files.length,
@@ -226,11 +221,6 @@ const summarise = (fns, files) => {
       fns.length
     );
   }
-  out.over["sonarLines>200"] = share(
-    fns.filter((f) => !f.iifeSonar && !f.sonarReactExempt && f.sonarLines > 200)
-      .length,
-    fns.length
-  );
   out.over["biomeLines>50"] = share(over(fns, "biomeLines", 50), fns.length);
   for (const t of T.statements) {
     out.over[`statements>${t}`] = share(over(fns, "statements", t), fns.length);
@@ -241,7 +231,6 @@ const summarise = (fns, files) => {
   for (const t of T.depth) {
     out.over[`depth>${t}`] = share(over(fns, "maxDepth", t), fns.length);
   }
-  out.over["sonarNest>3"] = share(over(fns, "sonarNestMax", 3), fns.length);
   for (const t of T.callbackDepth) {
     out.over[`callbackDepth>${t}`] = share(
       over(fns, "callbackDepth", t),
@@ -251,19 +240,7 @@ const summarise = (fns, files) => {
   for (const t of T.fileLines) {
     out.over[`fileLines>${t}`] = share(over(files, "lines", t), files.length);
   }
-  out.over["fileSonarLines>1000"] = share(
-    over(files, "sonarLines", 1000),
-    files.length
-  );
   out.over["fileClasses>1"] = share(over(files, "classes", 1), files.length);
-  out.over["switchCases>30"] = share(
-    files.reduce((s, f) => s + f.switchesOver30, 0),
-    files.length
-  );
-  out.over["unions>3 (sonar)"] = share(
-    files.reduce((s, f) => s + f.unionsOver3, 0),
-    files.length
-  );
   // what the functions over 50 lines are
   const long = notIife.filter((f) => f.lines > 50);
   out.long50 = {
@@ -281,7 +258,7 @@ const summarise = (fns, files) => {
   return out;
 };
 
-const main = () => {
+const main = async () => {
   const repos = lib.selectedRepos();
   lib.checkPinned(repos);
   const result = {
@@ -289,7 +266,7 @@ const main = () => {
     lengthBuckets: LENGTH_BUCKETS.map(([a, b]) =>
       b === Infinity ? `${a}+` : `${a}-${b}`
     ),
-    note: "Every function (ESLint's :function: declarations, expressions and arrows, including methods, accessors, constructors, class-field arrows, callbacks and IIFEs) and every file, source and tests apart. `lines` is max-lines-per-function's count (physical lines from the method key or function start to its end); `linesCode` skips blank and comment-only lines; `sonarLines` is sonarjs/max-lines-per-function's lines of code (from the function node, blank and full-line-comment lines skipped); `biomeLines` is noExcessiveLinesPerFunction's count (body only; see length-lib.cjs). `statements`, `params` (ESLint's count: `this` unless typed void), `maxDepth` and `callbackDepth` are max-statements', max-params', max-depth's and max-nested-callbacks' counts. Every count was checked against the real rule's message for every function (`checks`). Distributions of lines skip IIFEs, which max-lines-per-function skips by default. Per-10,000 rates are per physical line of the files in the set.",
+    note: "Every function (ESLint's :function: declarations, expressions and arrows, including methods, accessors, constructors, class-field arrows, callbacks and IIFEs) and every file, source and tests apart. `lines` is max-lines-per-function's count (physical lines from the method key or function start to its end); `linesCode` skips blank and comment-only lines; `biomeLines` is noExcessiveLinesPerFunction's count (body only; see length-lib.cjs). `statements`, `params` (ESLint's count: `this` unless typed void), `maxDepth` and `callbackDepth` are max-statements', max-params', max-depth's and max-nested-callbacks' counts. `biomeCognitive` is Biome's noExcessiveCognitiveComplexity score, which starts at 2: a function that scores 0 or 1 counts as 1. Every count was checked against the real rule's message for every function (`checks`). Distributions of lines skip IIFEs, which max-lines-per-function skips by default. Per-10,000 rates are per physical line of the files in the set.",
     repos: {},
     thresholds: T,
     tools: lib.toolVersions(),
@@ -316,6 +293,7 @@ const main = () => {
     const fnRows = [];
     const fileRows = [];
     const t0 = Date.now();
+    const measured = new Map();
     for (const { rel, test } of list) {
       const text = lib.readFileSync(join(repo.root, rel), "utf8");
       const m = lib.measure(text, rel);
@@ -330,9 +308,7 @@ const main = () => {
       for (const x of m.unmatched) {
         checks.unmatched.push({ ...x, file: rel, repo: name });
       }
-      for (const f of m.functions) {
-        fnRows.push(row(name, rel, test, f, m.functions));
-      }
+      measured.set(rel, m.functions);
       const sigsOver = m.signatures.filter((s) => s.params > 3);
       fileRows.push({
         biomeLines: m.file.biomeLines,
@@ -344,10 +320,6 @@ const main = () => {
         lines: m.file.lines,
         linesCode: m.file.linesCode,
         linesNoBlank: m.file.linesNoBlank,
-        maxSwitchNonEmpty: Math.max(
-          0,
-          ...m.file.switches.map((s) => s.nonEmpty)
-        ),
         oxlintLines: m.file.oxlintLines,
         physicalLines: m.file.physicalLines,
         repo: name,
@@ -358,14 +330,16 @@ const main = () => {
           thisParam: s.thisParam,
           type: s.type,
         })),
-        sonarAtFour: m.file.sonarAtFour,
-        sonarLines: m.file.sonarLines,
-        switches: m.file.switches,
-        switchesOver30: m.file.switches.filter((s) => s.nonEmpty > 30).length,
         test,
-        unions: m.file.unions.filter((u) => u.size > 3),
-        unionsOver3: m.file.unions.filter((u) => u.sonar && u.size > 3).length,
       });
+    }
+    const scores = await lib.biomeCognitive(name, repo.root, measured);
+    const isTest = new Map(list.map((f) => [f.rel, f.test]));
+    for (const [rel, fns] of measured) {
+      for (const f of fns) {
+        f.biomeCognitive = scores.get(`${rel}:${f.index}`);
+        fnRows.push(row(name, rel, isTest.get(rel), f, fns));
+      }
     }
     lib.writeJsonl(join(OUT, `${name}.functions.jsonl`), fnRows);
     lib.writeJsonl(join(OUT, `${name}.files.jsonl`), fileRows);
@@ -402,7 +376,9 @@ const main = () => {
     unmatched: checks.unmatched.length,
     unmatchedExamples: checks.unmatched.slice(0, 20),
   };
-  lib.writeJson(join(lib.RESULTS_DIR, "census.json"), result);
+  if (!lib.flag("rows-only")) {
+    lib.writeJson(join(lib.RESULTS_DIR, "census.json"), result);
+  }
   console.log(
     `checks: ${checks.functions} functions, ${checks.mismatches.length} mismatches, ${checks.unmatched.length} unmatched reports, ${checks.parseErrors.length} parse errors`
   );
@@ -411,4 +387,7 @@ const main = () => {
   }
 };
 
-main();
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

@@ -1,14 +1,14 @@
 # Regular expressions: measurement report
 
-This is the data behind the post on regular expressions, centred on `require-unicode-regexp` (Biome: `useUnicodeRegex`) and `prefer-named-capture-group` (Biome: `useNamedCaptureGroup`). It was measured on 2026-11-29 with the scripts in §9. Biome changed its `useUnicodeRegex` fix after that, and §12 has the two Biome fix paths measured again on 2026-12-13; the rest is as measured in November. The generated tables are in `tables.md`. The machine-readable results are:
+This is the data behind the post on regular expressions, centred on `require-unicode-regexp` (Biome: `useUnicodeRegex`) and `prefer-named-capture-group` (Biome: `useNamedCaptureGroup`). It was measured on 2026-11-29 with the scripts in §9. Biome changed its `useUnicodeRegex` fix after that, and §12 has the two Biome fix paths measured again on 2026-12-13. The pump test and its sample (§4.10) are from 2026-12-24, over the regexes the November inventory found. The rest is as measured in November. The generated tables are in `tables.md`. The machine-readable results are:
 
 - `rules.json`: what Ultracite's presets set for every regex rule, per linter and preset. It also has fix kinds, rule metas, `biome explain` output, the comments above each setting and the agent prompt's lines. `optionDrift` is empty.
 - `census.json`: the inventory, per repo and pooled, source and tests apart. Rows (one per regex) are in `out/regex/census/`.
 - `flags.json`: what adding `u` or `v` does to every resolved regex without either, with examples.
 - `linters.json`: each rule in Oxlint, ESLint and Biome, raw and as written, every message, and every disagreement by the shape of the regex.
-- `rule-census.json`, `rule-census.md`: the shared Oxlint census with Ultracite's core, react and js-plugins presets.
+- `rule-census.json`, `rule-census.md`: the shared Oxlint census with Ultracite's core, react and js-plugins presets (React Doctor's and GitHub's rules).
 - `fixes.json`: each `ultracite fix` path and each linter's suggestions, on copies.
-- `redos.json`: the ReDoS reports, the pump test, hoisting and a microbenchmark.
+- `redos.json`, `redos-sample.json`: the pump test for slow regexes and a hand-read sample of what it found (both 2026-12-24), hoisting and a microbenchmark.
 - `calibration.json`: 24 hand-written cases through every linter configuration, fix path and suggestion, run in Node.
 - `markers.json`: the projects' own settings and disable comments.
 - `history.json`, `history-labels.json`: regex churn, rule adoption and the hand reading of 315 candidate commits.
@@ -72,11 +72,10 @@ Terms:
   - **No regex changes on the repo's own strings or on plain generated ones.** Only 295 regexes had repo strings to test.
   - **With `v` instead: 355 SyntaxErrors (16.7%).** 289 are "Invalid character in character class": an unescaped `-`, `(`, `{` or `/` inside a class, as in `[\w-]`.
 - **What the rules report** (external source):
-  - **require-unicode-regexp: 2,310 in ESLint, Oxlint and Biome, the same regexes.** It's 10th of 1,241 rules in the shared Oxlint census. `requireFlag: "v"` would report 2,329. sonarjs/unicode-aware-regex reports 0.
-  - **prefer-named-capture-group: 860 reports on 505 regexes, the same in all three.** It's 34th in the census.
+  - **require-unicode-regexp: 2,310 in ESLint, Oxlint and Biome, the same regexes.** It's 10th of 1,012 rules in the shared Oxlint census. `requireFlag: "v"` would report 2,329.
+  - **prefer-named-capture-group: 860 reports on 505 regexes, the same in all three.** It's 29th in the census.
   - **Fixes:** neither rule has one in Oxlint (`oxlint --rules` says "pending", and `--fix-suggestions --fix-dangerously` changes nothing). ESLint offers suggestions. **Biome's `useUnicodeRegex` has a safe fix, which `ultracite fix` applies.**
   - **Around them:**
-    - super-linear-regex 142 (slow-regex 0);
     - Biome's useTopLevelRegex 1,045 (react-doctor's js-hoist-regexp 0);
     - prefer-string-replace-all 468;
     - no-useless-escape 39 regexes.
@@ -85,18 +84,16 @@ Terms:
   - Oxlint and ESLint never add `u` or touch groups. Their regex changes (`replaceAll`, `test`, string methods) didn't change matching on the strings tested.
   - Oxlint's safe prefer-regexp-test fix makes a kept `g` regex stateful (calibration c14), though no corpus file hits it.
 - **ReDoS:**
-  - super-linear-regex reports 142 source regexes, the same in ESLint and Oxlint; slow-regex reports none.
-  - The pump test confirms super-linear (quadratic) time for 103.
-  - The hand classification finds 1 of 12 sampled reports reachable by unbounded untrusted input.
-  - Of the corpus's 10 ReDoS fixes, 5 removed a regex these rules report.
+  - A pump test (§3.5) timed the 824 source regexes that have an unbounded quantifier. It found strings that take 214 of them super-linear time: 192 quadratic, 22 cubic or worse, none exponential.
+  - In a hand-read sample of 12, 4 run on text of any length that someone other than the developer controls, all of them in that person's own editor or browser. The other 8 are bounded or read trusted input.
+  - 9 of the corpus's 10 ReDoS fixes removed a regex the pump test finds super-linear, two of them only after its strings were widened to catch them (§4.10).
 - **History** (21,927 commits read): **no commit in eight repos ever added a `u` flag or named a group.** One removed `u`.
   - Vite and Astro adopted eslint-plugin-regexp and de-captured 33 groups.
   - Of 315 candidate commits read, 185 fix a regex bug: mostly matching (134) and anchoring (18). 2 are Unicode bugs, 1 is a `lastIndex` bug and 1 a wrong group.
 - **Policy:** no repo turns on either focus rule in any linter. Vite and Astro extend eslint-plugin-regexp's recommended set. 17 disable comments cover a regex, 11 of them `no-control-regex`.
-- **Hand classification** (82 reports, rater 1; κ against a blind rater on 36):
+- **Hand classification** (70 reports, rater 1; κ against a blind rater on 32):
   - Adding `u` (weighted): safe for 88.1% of reports, exotic-only 7.8%, plausibly changes behaviour 2.8%, breaks 0.9%, needs an escape fixed first 0.3% (κ 0.91).
   - Named groups: a name would help a reader for 7.8% of reports. 31% are better non-capturing, 44% are fine either way, and 17.3% need the capture as it is (κ 0.78).
-  - ReDoS: 1 of 12 real (κ 1.0, 4 items).
 - **Agents** (312 committed runs): one run added 6 regexes, none with `u`. No prompt or retry ever named a regex rule: 80 runs had regex reports, and the handoff filter dropped them.
 - **Notes for Hayden:** see §7.
 - **Subjects** (§10):
@@ -119,7 +116,7 @@ Terms:
 | ESLint | 10.15.0 | `packages/cli` |
 | @typescript-eslint/parser, eslint-plugin | 8.73.0 | `packages/cli` |
 | eslint-plugin-unicorn | 80.0.0 | `packages/cli` |
-| eslint-plugin-sonarjs | 4.2.2 | `packages/cli`, root |
+| eslint-plugin-sonarjs | 4.2.2 (loaded in the November runs; its reports aren't used here) | `packages/cli`, root |
 | eslint-plugin-promise | 7.3.0 | `packages/cli` |
 | eslint-plugin-react-doctor, oxlint-plugin-react-doctor | 0.9.23 | `packages/cli`, root |
 | @eslint-community/regexpp | 4.12.2 | ESLint's dependency |
@@ -139,7 +136,7 @@ Nothing was installed, downloaded or run from any clone. The differential test a
 - **Oxlint:**
   - the topic's native rules alone (every category off);
   - `requireFlag: "v"`;
-  - sonarjs and react-doctor through JS plugins given by absolute path;
+  - react-doctor through a JS plugin given by absolute path (the November run loaded sonarjs there too, and ESLint's pass had its regex rules on; none of its reports are counted here);
   - the type-aware rules with `--type-aware` and a lib-only tsconfig.
 
   Calibration, the subjects and the fix paths use the root config `ultracite init` writes.
@@ -250,14 +247,14 @@ For the named-group and non-capturing suggestions, the census's reads say whethe
 
 ### 3.5 ReDoS and hoisting (`regex-redos.cjs`)
 
-- **The reports:** every slow-regex and super-linear-regex report from ESLint and from Oxlint's js-plugins.
-  - Both rules call scslre's `analyse()`. slow-regex reports a regex with an exponential report; super-linear-regex reports one with only polynomial reports.
-  - This script calls `analyse()` on the same regex for each report's type and for the character to repeat.
-- **The pump test** runs in a worker with a 60 s timeout.
-  - It repeats the pump character after candidate prefixes and before candidate rejecting suffixes. The prefixes are generic ones, plus the part of a generated matching string before the pump character.
-  - The slowest candidate is timed (median of three) at doubling lengths from 1,000, until a run takes over a second. The growth exponent is fitted from the last two sizes.
-  - *Confirmed super-linear* means an exponent of at least 1.5 and a slowest run of at least 50 ms.
+- **The pump test** (run on 2026-12-24, after the rest; the files' UTC stamps say 25 December; Node 24.14.1) times a copy of every resolved regex that has an unbounded quantifier. No static analyser picks the regexes or the strings.
+  - A string is a prefix, a pump repeated to a length, and a suffix that tends to make the match fail. All three come from the pattern's own syntax tree, plus a few generic ones.
+  - Candidates are timed at growing lengths and the slowest are kept. The slowest one is then timed (the fastest of three runs) at doubling lengths from 125 characters, until a run takes over a quarter of a second. The growth exponent is fitted over the last three sizes that take a millisecond or more.
+  - *Super-linear* means an exponent of at least 1.5 and a slowest run of at least 50 ms. From 2.5 it's *cubic or worse*. *Exponential* means over 20 ms on 24 repeats, growing faster there than a polynomial can.
+  - The script first runs the test on regexes whose growth is known, and stops if it gets one wrong.
   - Not finding a slow input proves nothing: the candidates are heuristics.
+- **The checks:** the same test on the regexes the corpus's ten ReDoS fixes removed (read at each fix's parent), and on the ones under Astro's `regexp/no-super-linear-backtracking` disables.
+- **The hand-read sample:** 12 of the regexes the pump test finds super-linear in source, seed 20261224, one repo at a time. One rater, a Claude model, read each regex and its callers to see whether the string can be long and who controls it.
 - **Hoisting:** every useTopLevelRegex and js-hoist-regexp report, joined to its regex, and whether hoisting it as a module constant would create a kept `g`/`y` regex used with `test` or `exec`.
 - **Microbenchmark:** a literal written inside a function against the same regex hoisted, for three patterns. The method is in §4.11.
 
@@ -277,7 +274,7 @@ For the named-group and non-capturing suggestions, the census's reads say whethe
   - It finds config changes naming these rules.
   - It collects 315 candidate commits: 196 by keyword, 117 bug fixes that edit a regex, and 2 known advisory fixes. Each was read by hand and labelled (one rater, `history-labels.json`).
   - For the labelled bugs, the regexes the fix removed are read at the parent and run through the census pass.
-- **Hand classification** (`regex-sample.cjs`, seed 20261129): 82 source reports in eight strata (§4.15). Rater 1, a fork of the measuring session, saw the automatic facts. Rater 2, a separate subagent, labelled 36 blind (the code, the regex and the report). Shares are weighted by stratum population.
+- **Hand classification** (`regex-sample.cjs`, seed 20261129): 70 source reports in seven strata (§4.15). Rater 1, a fork of the measuring session, saw the automatic facts. Rater 2, a separate subagent, labelled 32 blind (the code, the regex and the report). The packets both raters worked from also held 12 reports from SonarJS's rule on super-linear regexes, 4 of them in the blind subset; those aren't counted here. Shares are weighted by stratum population.
 - **Agents** (`regex-agent-runs.cjs`): every committed run, comparing the subject as handed over with the final file and each attempt.
 
 ## 4. Results
@@ -296,7 +293,6 @@ For the named-group and non-capturing suggestions, the census's reads say whethe
 | unicorn/prefer-regexp-test | core; "safe fix or suggestion" | core; fix and suggestions | `useRegexpTest`; unsafe fix |
 | typescript/prefer-regexp-exec | core, type-aware only; no fix | type-aware preset | `useRegexpExec` (nursery, types domain) isn't set |
 | unicorn/prefer-string-replace-all, prefer-string-starts-ends-with | core; fix | core; fix | – |
-| sonarjs regex rules | js-plugins: all 19 that work without types, slow-regex included | core: the same 19. The type-aware preset adds existing-groups, unused-named-groups and prefer-regexp-exec. | – |
 | react-doctor/js-hoist-regexp | js-plugins | react preset | `useTopLevelRegex` core `"error"`; no fix |
 
 - **The reason:** Hayden, verbatim (2026-11-29), about require-unicode-regexp and prefer-named-capture-group: "it was the strictness policy". No preset has a comment about either rule.
@@ -452,19 +448,12 @@ External source, raw. Reports equal "as written" except where a disable comment 
 | unicorn/prefer-string-starts-ends-with | 14 | 6 | | |
 | typescript/prefer-regexp-exec (typed, lib types only) | 146 | | | 145 |
 | unicorn/prefer-regexp-exec (ESLint only) | | 38 | | 38 |
-| sonarjs/super-linear-regex | 142 | 142 | | 142 |
-| sonarjs/slow-regex | 0 | 0 | | |
-| sonarjs/regex-complexity | 73 | 73 | | 72 |
-| sonarjs/concise-regex | 178 | 178 | | 47 |
-| sonarjs/stateful-regex | 1 | 1 | | 1 |
-| sonarjs/unicode-aware-regex | 0 | 0 | | |
 | useTopLevelRegex / js-hoist-regexp | 0 (js-hoist-regexp) | 0 | 1,045 | 1,045 |
 
-- **In Ultracite's Oxlint presets** (the shared census: core + react + js-plugins, 1,241 enabled rules):
+- **In Ultracite's Oxlint presets** (the shared census: core + react + js-plugins with React Doctor's and GitHub's rules, 1,012 enabled rules):
   - require-unicode-regexp 2,310 (20.2 per 10k, 10th, 12 of 12 repos);
-  - prefer-named-capture-group 860 (7.5 per 10k, 34th, 10 of 12);
-  - prefer-string-replace-all 480 (54th);
-  - super-linear-regex 142 (117th).
+  - prefer-named-capture-group 860 (7.5 per 10k, 29th, 10 of 12);
+  - prefer-string-replace-all 480 (47th).
 
   These equal the census's ESLint counts repo by repo, and the Oxlint 1.90.0 census in `results/type-imports/rule-census.md`.
 - **In tests:** require-unicode-regexp 1,538, prefer-named-capture-group 105 (91 regexes).
@@ -479,7 +468,6 @@ External source, raw. Reports equal "as written" except where a disable comment 
   - no-useless-escape:
     - Oxlint: "Unnecessary escape character ':'" [help: "Replace `\:` with `:`."]
     - ESLint: "Unnecessary escape character: \:.", with the suggestions "Remove the `\`. This maintains the current functionality." and "Replace the `\` with `\\` to include the actual backslash character."
-  - super-linear-regex: "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking." slow-regex: "Fix this regular expression that is vulnerable to exponential backtracking, as it can lead to denial of service." Neither has a help text or a fix.
   - useTopLevelRegex: "This regex literal is not defined in the top level scope. This can lead to performance issues if this function is called frequently."
 
 ### 4.5 Where the implementations disagree
@@ -496,7 +484,6 @@ Regexes, external source, raw.
 | prefer-regexp-test: ESLint/Oxlint vs Biome | 33 | 8 | 4 | They count different boolean contexts. |
 | useTopLevelRegex vs js-hoist-regexp | 0 | 1,045 | 0 | Biome reports every literal inside a function except those with `g` or `y`. js-hoist-regexp reports only a `new RegExp` with a static pattern inside a loop (calibration c24), and the corpus has none. |
 
-- **sonarjs/unicode-aware-regex** is a different concept: it reports a regex that uses Unicode-only syntax (`\p{…}`) without `u`. The corpus has none.
 - **Invalid regex literals:** the calibration shows something neither count does. A regex literal that is a SyntaxError (with `u` or `v`) is reported by Oxlint as a parse error ("Invalid regular expression: …").
   - ESLint doesn't report it: typescript-estree accepts it, and `no-invalid-regexp` checks only RegExp calls.
   - Biome doesn't report it either.
@@ -577,23 +564,20 @@ On copies of the 1,172 external files that contain a regex, source and tests. Ch
 
 ### 4.10 ReDoS
 
-- **The reports:** super-linear-regex reports 142 source regexes (21 more in tests), in 10 of 12 repos: Next.js 34, Supabase 34, Vite 24, Astro 18, Excalidraw 16, Hono 6, VS Code 6, tRPC 2, Zod 1, React Aria 1.
-  - ESLint and Oxlint's js-plugins report the same 163.
-  - slow-regex reports none: no exponential pattern remains. Zod's email regex, the one advisory slow-regex catches, was fixed before the pinned commit.
-- **scslre's report types:**
-  - Move 114: a quantifier tried from every start position, like an unanchored `\s*$`;
-  - Trade 88: two quantifiers trading characters.
-- **The pump test:** of the 142, 103 are confirmed super-linear (72.5%), 2 time out, and 37 have no slow input found.
-  - The confirmed ones are quadratic: median exponent 2.0, maximum 3.0.
-  - A single run first takes 100 ms at a median of 8,000 repeated characters. 102 pass a second at the largest size tried.
-  - Rater 1 found one super-linear regex the pump test missed: Astro's `errors/dev/utils.ts`, quadratic on multi-line input.
-- **Is it real?** Of the 12 in the hand sample:
-  - 10 are bounded: the input is the project's own source, build output, a header value, or a string already normalised;
-  - 1 is real: VS Code's color regex, which any open document reaches. `"hsl(1" + 20,000 spaces + ")"` takes 0.7 s.
-  - 1 is unknown.
-- **Against the known fixes:** of the corpus's 10 ReDoS fixes, 5 removed a regex these rules report, both advisories included. The 5 they don't report are stack overflows and hangs from other patterns.
-- **Astro's four `regexp/no-super-linear-backtracking` disables:** super-linear-regex still reports 4 of the 5 regexes they cover, because the comment names a different rule.
-- **Ultracite's own CLI:** 6 super-linear-regex reports (4 in source), all on local or agent-produced input. Ultracite doesn't run the js-plugins preset on itself.
+- **How many:** of 2,338 source regexes, 2,148 resolve to a pattern and 824 of those have an unbounded quantifier. The pump test found a slow string for 214 (26% of the 824), in 10 of 12 repos: Next.js 76, Supabase 46, Vite 29, Astro 29, Excalidraw 17, Hono 7, VS Code 6, tRPC 2, Zod 1, React Aria 1. In tests it's 70 of 342.
+  - 192 are quadratic, and 22 are cubic or worse. The median exponent is 2.0. The line between the two is approximate, because a fitted exponent moves with one slow timing.
+  - None is exponential. Zod's email regex, the exponential one from its advisory, was fixed before the pinned commit.
+  - Two runs of the test, the second with a steadier ranking of the candidates, found the same regexes in source, tests and Ultracite. Two regexes moved between quadratic and cubic.
+- **Who controls the string?** Of the 12 in the hand-read sample (`redos-sample.json`):
+  - 8 are bounded: the string is the project's own files, routes or CSS, a developer's setting, React's own message, or text already normalised.
+  - 4 are real, in that someone other than the developer controls the string and nothing limits its length. VS Code reads two from any open document (an `hsla()` color, and the text after a region marker). Supabase's logs explorer checks a query that a link can fill in. Excalidraw parses each line of pasted text.
+  - All 4 run in the reader's own editor or browser tab. None of them is server code.
+  - The sample takes one regex per repo in turn, so 4 of 12 isn't a rate for the 214.
+- **How slow:** VS Code's `hsl()` regex on the string its color computer passes to it for `"hsl(1" + n spaces + ")"` takes 40 ms at 5,000 spaces, 160 ms at 10,000, 0.64 s at 20,000 and 2.6 s at 40,000. The `hsla()` regex in the sample has the same start.
+- **Against the known fixes:** of the corpus's 10 ReDoS fixes, 9 removed at least one regex the pump test finds super-linear, both advisories included (§4.14). It finds nothing slow in the regex Zod 07c43e2a08 replaced. This isn't an independent check on the test: an earlier version missed Hono 5086956298 and Vite b5868c01a1, and its strings and its search for exponential growth were widened until it caught them. The earlier versions found 197 to 200 source regexes.
+- **Astro's four `regexp/no-super-linear-backtracking` disables** cover 5 regexes. The pump test finds 3 super-linear (`parts.ts` and two in `hmr.ts`). The other two, in `errors/dev/utils.ts`, include one it misses (§6).
+- **Ultracite's own CLI:** 15 of the 59 regexes tested, tests included, all on local or agent-produced input.
+- **Linters:** no ESLint core, unicorn, Oxlint native or Biome rule looks for this.
 
 ### 4.11 Hoisting and performance
 
@@ -632,13 +616,13 @@ On copies of the 1,172 external files that contain a regex, source and tests. Ch
 | c10 prefer-regex-literals | ESLint, Oxlint and Biome report `new RegExp("a\\.b")`, `new RegExp("a\tb")` and `new RegExp("a/b")`. Biome's safe fix writes `/a\.b/u`, `/a\tb/u` and `/a\/b/u` (same behaviour). ESLint also reports the literal tab as a control character. |
 | c11 `split(/(,)/)` vs `split(/(?:,)/)` | The suggestion "Convert group to non-capturing." drops the separators from the output. |
 | c12 `"$2$1"`, a rest-parameter callback, `offset` | De-capturing changes `$2$1`'s result and moves `offset`. Naming adds a trailing argument that a rest-parameter callback sees. |
-| c13 a hoisted `/\d/g` with `test` | The hoisted regex alternates true, false, true on the same input. No linter reports it; stateful-regex is silent. |
+| c13 a hoisted `/\d/g` with `test` | The hoisted regex alternates true, false, true on the same input. No linter reports it. |
 | c14 `str.match(COMMA)` with a kept `/,/g` | **Oxlint's safe fix (`ultracite fix`) rewrites it to `COMMA.test(str)`, which alternates "no", "yes", "no".** ESLint offers it as a suggestion. Biome's unsafe fix changes only the inline literal. |
 | c15 a backreference, a lookbehind, duplicate named groups | Unchanged by `u`. De-capturing `(\w)` breaks `\1`. |
 | c16 indexed groups | De-capturing the first group shifts `m[2]` into `m[1]`. |
 | c17 `\uD83D\uDE00` | Biome's safe fix rewrites both regexes to a literal 😀 with `u`; the class version stops matching lone surrogates. |
 | c18 string-method fixes | **Oxlint's safe fix turns `/^\./.test(name)` into `name.startsWith(".")`, which throws on `null`, where `test` returned false.** ESLint's version doesn't fix this case. Both turn `replace(/\\/g, …)` into `replaceAll("\\", …)` (same behaviour). |
-| c19 ReDoS | slow-regex reports `/^(a+)+$/`. super-linear-regex reports `/\s*,\s*/` (the Hono CORS advisory) and `/(\d+)-(\d+)/`. Biome has no ReDoS rule. |
+| c19 ReDoS | `/^(a+)+$/` is exponential; `/\s*,\s*/` (the Hono CORS advisory) and `/(\d+)-(\d+)/` are quadratic (the pump test's controls, §3.5). ESLint core, unicorn, Oxlint's native rules and Biome have no ReDoS rule. |
 | c20 regexes in loops | useTopLevelRegex reports `/error/i` in a loop and skips `/\d/g` and `/^\s+\|\s+$/g`. js-hoist-regexp reports none of them. |
 | c21 `replace(/-/g, …)` | prefer-string-replace-all turns it into `replaceAll("-", …)` (same behaviour) and leaves the non-`g` one alone. |
 | c22 gaming | A dynamic flags string hides `require-unicode-regexp` from Oxlint and Biome; ESLint evaluates `["g"].join("")` and still reports. Throwaway names `(?<temp1>…)` pass every linter. Oxlint and ESLint honour the eslint-disable comment; Biome doesn't. |
@@ -659,7 +643,7 @@ On copies of the 1,172 external files that contain a regex, source and tests. Ch
   - Zod uses Biome's recommended set; tRPC uses typescript-eslint's stylistic-type-checked, which includes prefer-regexp-exec.
 - **Disable comments:** 19 name these rules, and 17 cover a regex.
   - 11 are `no-control-regex` (Hono 5, Next.js 4, Vite 1, Astro 1). Biome still reports those regexes.
-  - Astro has 4 `regexp/no-super-linear-backtracking` disables covering 5 regexes. super-linear-regex reports 4 of them anyway.
+  - Astro has 4 `regexp/no-super-linear-backtracking` disables covering 5 regexes. The pump test finds 3 of the 5 super-linear (§4.10).
   - Vite and Astro have `regexp/no-unused-capturing-group` disables. Vite's says the rule "doesn't detect asyncReplace usage".
 
 ### 4.14 History
@@ -683,25 +667,23 @@ On copies of the 1,172 external files that contain a regex, source and tests. Ch
   | --- | ---: | ---: |
   | require-unicode-regexp | 99.1% | 98.8% |
   | prefer-named-capture-group | 55.1% | 31.6% |
-  | super-linear-regex | 17.6% | 8.3% |
   | no-useless-escape | 12.7% | 3.8% |
-  | slow-regex | 0.9% | 0% |
 
   require-unicode-regexp fires on nearly every regex, so it says nothing about which ones are buggy. prefer-named-capture-group's higher share follows the buggy regexes' greater size, not a group mistake.
-  - **ReDoS:** 5 of the 10 fixes removed a regex a rule reports:
-    - Zod 2ba00fe237 (the email advisory, slow-regex);
+  - **ReDoS:** 9 of the 10 fixes removed a regex the pump test finds super-linear:
+    - Zod 2ba00fe237 (the email advisory) and Vite b5868c01a1, exponential;
     - Hono 93fc250d8b (the CORS advisory) and 5086956298 (accept header);
-    - Vite b993c5f940 (#8099) and fc007dfba2 (#10900, both rules).
+    - Vite fc007dfba2 (#10900, 15 of the 55 regexes it replaced), 51ed05915a, 91a18c2f7d, dbe41bddb9 and b993c5f940 (#8099).
 
-    The other five weren't flagged: Zod 07c43e2a08 and Vite 51ed05915a (stack overflows), and Vite 91a18c2f7d, b5868c01a1 and dbe41bddb9. Vite fixed the same helper-injection regex for ReDoS or hangs at least four times.
+    It finds no slow string for Zod 07c43e2a08's (a stack overflow). Vite fixed the same helper-injection regex for ReDoS or hangs at least four times.
   - **Unicode:** Zod 8de36eb17d replaced a non-`u` emoji regex built from surrogate ranges with `\p{Extended_Pictographic}` and `u`. require-unicode-regexp reports the old regex, but adding `u` to it as written makes it stop matching emoji: "😀" goes from true to false in V8. Astro bd880e8437 widened an ASCII-only class, with no `u` involved.
-  - **`lastIndex`:** Zod 72f23438a7: a module-level `/…/g` used with `test()`. No rule flags it; stateful-regex is silent.
+  - **`lastIndex`:** Zod 72f23438a7: a module-level `/…/g` used with `test()`. No topic rule flags it.
   - **Groups:** Vite 256b2bbd20: a replace callback read `p1` from a regex with no group. No topic rule covers that.
   - **Escaping (8) and flags (9):** missing escapes, unescaped interpolation, and a missing `g`. One example is Hono 48dc87dfd5's `replace(/\\/, '/')`, fixed in 82dad6297c two and a half years later. No relevant rule caught any of them.
 
 ### 4.15 Hand classification
 
-82 source reports, seed 20261129, in eight strata. Populations:
+70 source reports, seed 20261129, in seven strata. (The packets the raters worked from had an eighth: 12 reports from SonarJS's rule on super-linear regexes, 4 of them in the blind subset. Those labels aren't used; §4.10 has a new sample, drawn from the pump test.) Populations:
 
 - U0: require-unicode-regexp, unchanged by `u` (1,864);
 - UX: require-unicode-regexp, changes on exotic strings only (238);
@@ -709,14 +691,12 @@ On copies of the 1,172 external files that contain a regex, source and tests. Ch
 - UD: require-unicode-regexp, pattern not fully static (179);
 - GI: prefer-named-capture-group, groups read by index (236);
 - GN: prefer-named-capture-group, nothing read (134);
-- GO: prefer-named-capture-group, groups consumed by split or not followed (135);
-- RS: super-linear-regex (142).
+- GO: prefer-named-capture-group, groups consumed by split or not followed (135).
 
 | Field | Labels (rater 1, weighted by population) | Blind subset | Agree | κ |
 | --- | --- | ---: | ---: | ---: |
 | uSafe | safe 88.1%, exotic-only 7.8%, plausible-change 2.8%, breaks 0.9%, needs-escape-fix 0.3% | 18 | 17 | 0.91 |
 | groups | either 44.0%, non-capturing 31.0%, keep-capturing 17.3%, name-helps 7.8% | 14 | 12 | 0.78 |
-| redos | bounded 83.3%, real 8.3%, unknown 8.3% | 4 | 4 | 1.0 |
 
 - **By stratum:**
   - U0: safe 14 of 14.
@@ -726,8 +706,6 @@ On copies of the 1,172 external files that contain a regex, source and tests. Ch
   - GI: either 9, name-helps 2, keep-capturing 1.
   - GN: non-capturing 10 of 10.
   - GO: keep-capturing 3, either 2, non-capturing 1.
-  - RS: bounded 10, real 1, unknown 1.
-- **The one real ReDoS** is VS Code's color regex in `defaultDocumentColorsComputer.ts` (§4.10).
 - **Two dynamic sites where adding `u` would be wrong:**
   - Vite's RegExp clone: a flags argument would replace the user regex's own flags.
   - VS Code's `markSectionHeaderRegex` check: it validates the user's pattern with `d`, but the code that uses it compiles it with `gdm` and no `u`. A `u` in the check would reject patterns that work.
@@ -743,7 +721,7 @@ On copies of the 1,172 external files that contain a regex, source and tests. Ch
   - One has an unnamed group, so it fails prefer-named-capture-group.
   - Codex added, rewrote or removed no regex.
 - **No prompt or retry ever named a regex rule** (360 prompts, 48 retries).
-- **80 runs (40 per agent) had regex reports, and the topic filter dropped them from the handoff.** Per agent, that's 76 require-unicode-regexp, 48 prefer-named-capture-group, 12 no-useless-escape and some sonarjs reports. So our earlier runs say nothing about how agents respond to these rules.
+- **80 runs (40 per agent) had regex reports, and the topic filter dropped them from the handoff.** Per agent, that's 76 require-unicode-regexp, 48 prefer-named-capture-group and 12 no-useless-escape. (SonarJS's regex rules were on in some of those runs' linters too; their reports aren't counted.) So our earlier runs say nothing about how agents respond to these rules.
 
 ## 5. Findings worth stating carefully
 
@@ -762,7 +740,7 @@ On copies of the 1,172 external files that contain a regex, source and tests. Ch
 - **Reads are followed within one file.** Results that are returned, passed to a function or exported are "not followed" (137 regexes). A group counts as unread only when every use is known.
 - **The type-aware rules** run with lib types only, because the clones have no `node_modules`. A receiver typed by a package resolves to `any` and isn't reported, so prefer-regexp-exec's 145 is a lower bound.
 - **The fix paths run on files with a regex,** not the whole repo. Their "files changed" counts include formatting; only regex changes are reported. ESLint's Next.js run left out `promise/no-multiple-resolved` (§1).
-- **The pump test** finds slow inputs from heuristic prefixes and suffixes. "No slow input found" isn't a proof of linear time, and rater 1 found a super-linear regex it missed.
+- **The pump test** finds slow inputs from heuristic prefixes and suffixes. "No slow input found" isn't a proof of linear time, and it does miss some. Astro's `/^[^(]+\(([^)]+).*$/` takes quadratic time on `a(`, then n other characters, then `)`, a line break and one more character (0.4 s at 16,000), but the test never tries that ending. So 214 is a lower bound.
 - **The microbenchmark** is one machine, one Node version and three patterns, and is only meant to show the order of magnitude.
 - **The hand labels are Claude models,** and the history labels have one rater.
 - **Biome on VS Code:** 37 VS Code files give Biome parse errors ("Decorators are not valid here"). Biome still lints them, and its counts match the other linters'.
@@ -788,16 +766,15 @@ On copies of the 1,172 external files that contain a regex, source and tests. Ch
    - Biome's `useTopLevelRegex` reports 1,045 regexes (any function, skipping `g`/`y`). `js-hoist-regexp` reports 0: only a static `new RegExp` in a loop counts.
    - The AGENTS.md template line ("Use top-level regex literals instead of creating them in loops") matches the narrower rule.
    - The microbenchmark finds no measurable cost for a literal inside a function, and about 6 ns per call when the allocation is kept.
-8. **`sonarjs/stateful-regex` misses state bugs.** It reports 1 of the 28 kept `g`/`y` regexes used with `test`/`exec`, and is silent on c13 and on Zod's 72f23438a7 bug.
+8. **No rule in Ultracite's Oxlint core, ESLint core or Biome core flags a kept `g`/`y` regex used with `test` or `exec`:** not the 28 in the corpus, c13, or Zod's 72f23438a7 bug.
 9. **`requireFlag`:** Ultracite sets none. If it were ever set to `"v"`, 355 regexes (16.7%) would become SyntaxErrors with the flag the message asks for.
 10. **eslint-plugin-promise 7.3.0's `no-multiple-resolved` doesn't finish on Next.js's `server/lib/router-utils/setup-dev-bundler.ts`** (1,620 lines): over 45 s alone, and over an hour inside `--fix`. `ultracite check` or `fix` with ESLint stalls on a file like it. Oxlint has its own implementation. I found no upstream issue.
 11. **Fix breakages outside this topic:**
     - Oxlint `--fix-dangerously` produced 4 unparseable files. no-plusplus's fix inside an argument wrote `pre + normal + post += 1`, and an `else` was left empty.
     - Biome `--unsafe` produced 3. useUnifiedTypeSignatures dropped parentheses around a function type in a union, and useLiteralKeys wrote `"" onfocus="alert(1)"` as a key.
 12. **The agent-experiment handoff filter dropped regex reports in 80 runs,** so this topic's runs will be the first data on these rules.
-13. **Ultracite's CLI** uses `u` on all 88 of its regexes and has 6 super-linear-regex reports. It doesn't run js-plugins on itself, and the inputs are local or agent-produced.
-14. **The security-rules report's note that js-plugins omitted slow-regex is resolved:** the preset now includes it.
-15. **Parity gaps:** five unicorn regex rules are on in ESLint core but not implemented in Oxlint (prefer-regexp-exec, prefer-regexp-escape, prefer-string-match-all, prefer-short-escape-sequences, prefer-unicode-code-point-escapes). unicorn/no-hex-escape is on in Oxlint core and not configured in ESLint.
+13. **Parity gaps:** five unicorn regex rules are on in ESLint core but not implemented in Oxlint (prefer-regexp-exec, prefer-regexp-escape, prefer-string-match-all, prefer-short-escape-sequences, prefer-unicode-code-point-escapes). unicorn/no-hex-escape is on in Oxlint core and not configured in ESLint.
+14. **Ultracite's CLI** uses `u` on all 88 of its source regexes. The pump test finds 15 of its regexes super-linear (tests included). The inputs are local or agent-produced.
 
 ## 8. What the subjects need from the experiment
 
@@ -805,7 +782,7 @@ On copies of the 1,172 external files that contain a regex, source and tests. Ch
   - **A:** require-unicode-regexp ×2 (L60, L61), prefer-named-capture-group ×4; also func-style ×2 and no-param-reassign ×2.
   - **B:** require-unicode-regexp ×4: L95 (the `replaceAll` regex the fix just wrote), L132 (the label regex), and L139–140 (the two RegExp calls). Also no-useless-escape ×3 on L132 (`\:`, `\{`, `\}`), prefer-named-capture-group ×2 (L132), no-plusplus ×2 and no-param-reassign.
   - **C:** require-unicode-regexp ×4 and prefer-named-capture-group ×6 (L74–80); also prefer-destructuring ×3, no-prototype-builtins ×2 and others.
-  - **ESLint** leaves the same topic reports, plus super-linear-regex and unicorn/prefer-regexp-exec in B.
+  - **ESLint** leaves the same topic reports, plus unicorn/prefer-regexp-exec in B.
   - **Biome's fix** adds `u` where it can: both of A's regexes; B's path regex and label regex, after removing the escapes; C's two tag regexes. It leaves useNamedCaptureGroup, plus the useUnicodeRegex reports it can't fix (C's SPLIT and KEY regexes, B's RegExp calls).
 - **Filter to the topic's rules, or accept the extras.**
 - **Strip** the header fields listed in `examples.json` `stripFields`.
@@ -829,12 +806,12 @@ bash research/corpus/scripts/todo-history-clone.sh
 REGEX_TMP=<scratch dir> node research/corpus/scripts/regex-run-all.cjs   # about 60 minutes; --skip-fixes, --skip-history, --skip-census, --skip-bench
 ```
 
-- **Hand inputs:** `history-labels.json`, `readability-sample.json`, and the rater labels in `out/regex/labels-rater{1,2}.json` (kept in `classifications.json`). `sample.json` is frozen.
+- **Hand inputs:** `history-labels.json`, `readability-sample.json`, the `input` and `notes` in `redos-sample.json`, and the rater labels in `out/regex/labels-rater{1,2}.json` (kept in `classifications.json`). `sample.json` and `redos-sample.json` are frozen.
 - **Partial reruns:**
   - `regex-census.cjs --aggregate`, `regex-flags.cjs --aggregate`, `regex-linters.cjs --analyse` and `regex-fixes.cjs --aggregate` rebuild their results from the rows in `out/regex/`.
   - `--repos` limits a run, and `regex-fixes.cjs --paths` limits the fix paths.
   - `regex-fixes.cjs --rerun <label> --paths …` and `regex-calibration.cjs --rerun <label> --paths …` run those paths again and write `fixes-<label>.json` and `calibration-<label>.json`, leaving the dated results alone (§12).
-  - `regex-redos.cjs --bench-only` reruns the microbenchmark on an idle machine.
+  - `regex-redos.cjs --bench-only` reruns the microbenchmark on an idle machine, `--pump-only` the pump test and its checks (about 10 minutes), and `--checks-only` the checks alone.
 - **Shared scripts:** none changed.
 
 ## 10. Agent-experiment subjects
@@ -978,13 +955,12 @@ What wasn't run again: the linters' reports (§4.4), the fix passes on the three
 
 - **ESLint 10.15.0:** `require-unicode-regexp`, `prefer-named-capture-group`, `no-useless-escape`, `prefer-regex-literals`, `no-invalid-regexp`. Sources read in `packages/cli/node_modules`: `isValidWithUnicodeFlag` and `getStringIfConstant` in require-unicode-regexp.
 - **eslint-plugin-unicorn 80.0.0:** `prefer-regexp-test`, `prefer-string-replace-all`, `prefer-string-starts-ends-with`, `prefer-unicode-code-point-escapes`, `prefer-regexp-exec`.
-- **eslint-plugin-sonarjs 4.2.2:** `slow-regex` (S5852) and `super-linear-regex` (S8786), both calling scslre's `analyse()` (exponential against only polynomial); `stateful-regex`; `unicode-aware-regex`.
 - **react-doctor 0.9.23:** `js-hoist-regexp` ("RegExp built inside a loop").
 - **eslint-plugin-promise 7.3.0:** `no-multiple-resolved`.
 - **Oxlint 1.95.0:** `oxlint --rules` (fix kinds).
 - **Biome 2.6.9:** `biome explain` for useUnicodeRegex (quoted in §4.1), useNamedCaptureGroup, useTopLevelRegex, noUselessEscapeInRegex, noEmptyCharacterClassInRegex and useRegexpTest.
 - **biomejs/biome#11933** (closed): useUnicodeRegex's safe fix on patterns that are invalid in Unicode mode.
-- **Libraries:** scslre 0.3.0 (`analyse`, `assumeRejectingSuffix`), regexp-ast-analysis 0.7.1, @eslint-community/regexpp 4.12.2, @eslint-community/eslint-utils 4.10.1.
+- **Libraries:** @eslint-community/regexpp 4.12.2, @eslint-community/eslint-utils 4.10.1.
 - **TypeScript 6.0.3:** TS1508, TS1535. **Node.js 24.14.1** (V8).
 - **Advisories:** GHSA-m95q-7qp3-xv42 (Zod email regex), GHSA-8j4g-w8fx-2239 (Hono CORS split).
 - **Projects:**

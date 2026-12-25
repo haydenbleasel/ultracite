@@ -179,18 +179,10 @@ const main = () => {
     h(3, "1.4 The same concept in each linter");
     out.push(
       ...table(
-        [
-          "Concept",
-          "Oxlint core",
-          "Oxlint js-plugins",
-          "ESLint",
-          "Biome",
-          "TypeScript",
-        ],
+        ["Concept", "Oxlint", "ESLint", "Biome", "TypeScript"],
         inventory.concepts.map((c) => [
           c.concept,
           c.oxlintCoreOn.map(code).join(", ") || "–",
-          c.oxlintJsPluginsOn.map(code).join(", ") || "–",
           c.eslintOn.map(code).join(", ") ||
             (c.eslint.length ? `off: ${c.eslint.map(code).join(", ")}` : "–"),
           c.biomeOn.map(code).join(", ") || "–",
@@ -216,17 +208,12 @@ const main = () => {
       ""
     );
     const main =
-      /no-unused-vars|noUnused|unused-imports|unused-import|no-unused-function-argument|no-dead-store|no-useless-assignment|no-unassigned|noUnassigned|no-unreachable|noUnreachable|no-unused-expressions|noUnusedExpressions|identical-functions|duplicated-branches|no-duplicate-string|no-unused-collection|no-useless-increment|no-ignored-return|no-unused-builtin|TS6|TS7|private-class|noUselessCatchBinding/;
+      /no-unused-vars|noUnused|unused-imports|no-useless-assignment|no-unassigned|noUnassigned|no-unreachable|noUnreachable|no-unused-expressions|noUnusedExpressions|no-duplicate-if-branches|no-unused-builtin|TS6|TS7|private-class|noUselessCatchBinding/;
     out.push(
       ...table(
         ["Linter", "Rule", "Message(s)", "Help / suggestions / notes"],
         linters.calibration.messageMap
-          .filter(
-            (m) =>
-              main.test(m.rule) &&
-              m.tool !== "eslint +type-aware" &&
-              m.tool !== "oxlint +js-plugins"
-          )
+          .filter((m) => main.test(m.rule) && m.tool !== "eslint +type-aware")
           .map((m) => [
             m.tool,
             code(m.rule),
@@ -275,14 +262,7 @@ const main = () => {
       "Dead-code and duplication rules only (`other` rules are in `linters.json`). Oxlint = core + react as `ultracite init` writes it.",
       ""
     );
-    const tools = [
-      "oxlint",
-      "oxlint +js-plugins",
-      "eslint",
-      "eslint +type-aware",
-      "biome",
-      "tsc",
-    ];
+    const tools = ["oxlint", "eslint", "eslint +type-aware", "biome", "tsc"];
     const cell = (row, t) =>
       [...new Set((row.hits[t] ?? []).map((x) => x.rule))].join(", ") || "–";
     const added = (row, t, base) => {
@@ -295,23 +275,14 @@ const main = () => {
     };
     out.push(
       ...table(
-        [
-          "Case",
-          "Oxlint",
-          "+ js-plugins adds",
-          "ESLint",
-          "+ type-aware adds",
-          "Biome",
-          "tsc",
-        ],
+        ["Case", "Oxlint", "ESLint", "+ type-aware adds", "Biome", "tsc"],
         linters.calibration.cases.map((row) => [
           `${row.id} ${row.description}`,
           cell(row, tools[0]),
-          added(row, tools[1], tools[0]),
-          cell(row, tools[2]),
-          added(row, tools[3], tools[2]),
+          cell(row, tools[1]),
+          added(row, tools[2], tools[1]),
+          cell(row, tools[3]),
           cell(row, tools[4]),
-          cell(row, tools[5]),
         ])
       )
     );
@@ -388,7 +359,7 @@ const main = () => {
       for (const k of [
         "unused names",
         "unused expressions",
-        "useless assignment vs dead store",
+        "useless assignments",
         "duplicate imports",
       ]) {
         const rows = [];
@@ -404,11 +375,7 @@ const main = () => {
         out.push(
           `**${k}** (names counted individually for unused names)`,
           "",
-          ...table(["Reported only by", "Reason", "Count"], rows, [
-            null,
-            null,
-            "r",
-          ])
+          ...table(["Reported by", "Reason", "Count"], rows, [null, null, "r"])
         );
       }
     }
@@ -619,10 +586,7 @@ const main = () => {
         })
       )
     );
-    h(
-      3,
-      "8.2 What sonarjs/no-identical-functions can see (source function clones)"
-    );
+    h(3, "8.2 Where copied functions sit, and identical branches (source)");
     const sum = (key, mode) => {
       const acc = {};
       for (const n of repos) {
@@ -632,56 +596,54 @@ const main = () => {
       }
       return acc;
     };
-    const reasons = [
-      ...new Set([
-        ...Object.keys(sum("reachOfSourceFunctionClonesAtRuleThreshold", "t1")),
-        ...Object.keys(sum("reachOfSourceFunctionClonesAtRuleThreshold", "t2")),
-        ...Object.keys(sum("reachOfSourceFunctionClones", "t2")),
-      ]),
-    ];
+    const byTokens = "sourceFunctionClonesByPlace";
+    const byLines = "sourceFunctionClonesByPlaceAtMinBodyLines";
+    const { minBodyLines, minTokens } = clones.method;
     out.push(
       ...table(
         [
           "Where the clone class sits",
-          "Type-1, body >= 3 lines",
-          "Type-2, body >= 3 lines",
-          "Type-1, >= 50 tokens",
-          "Type-2, >= 50 tokens",
+          `Type-1, body >= ${minBodyLines} lines`,
+          `Type-2, body >= ${minBodyLines} lines`,
+          `Type-1, >= ${minTokens} tokens`,
+          `Type-2, >= ${minTokens} tokens`,
         ],
-        reasons.map((r) => [
-          r,
-          fmt(sum("reachOfSourceFunctionClonesAtRuleThreshold", "t1")[r] ?? 0),
-          fmt(sum("reachOfSourceFunctionClonesAtRuleThreshold", "t2")[r] ?? 0),
-          fmt(sum("reachOfSourceFunctionClones", "t1")[r] ?? 0),
-          fmt(sum("reachOfSourceFunctionClones", "t2")[r] ?? 0),
-        ])
+        [
+          "in the same file",
+          "in different files",
+          "renamed identifiers or changed literals (Type-2 only)",
+        ].map((place) => [
+          place,
+          fmt(sum(byLines, "t1")[place] ?? 0),
+          fmt(sum(byLines, "t2")[place] ?? 0),
+          fmt(sum(byTokens, "t1")[place] ?? 0),
+          fmt(sum(byTokens, "t2")[place] ?? 0),
+        ]),
+        [null, "r", "r", "r", "r"]
       )
     );
     out.push(
       ...table(
         [
           "Repo",
-          "Rule hits",
-          "Detector's prediction",
-          "Matched",
-          "Branch statements with an identical pair (source)",
+          "Branch statements with an identical pair",
           "Pairs multi-line / single-line",
-          "no-duplicated-branches + no-all-duplicated-branches hits",
+          "`unicorn/no-duplicate-if-branches` hits (ESLint)",
         ],
         repos.map((n) => {
-          const r = clones.repos[n];
-          const s = r.sonarIdenticalFunctions;
-          const b = r.branches;
+          const b = clones.repos[n].branches;
           return [
             n,
-            s.actual,
-            s.expectedByDetector,
-            s.matched,
             b.statementsWithDuplicate,
             `${b.identicalPairsMultiLine} / ${b.identicalPairsSingleLine}`,
-            Object.values(b.sonarHits).reduce((a, x) => a + x, 0),
+            fmt(
+              linters?.corpus?.perRepo?.[n]?.eslint?.[
+                "unicorn/no-duplicate-if-branches"
+              ] ?? 0
+            ),
           ];
-        })
+        }),
+        [null, "r", "r", "r"]
       )
     );
   }
@@ -783,7 +745,6 @@ const main = () => {
           "Kind",
           "What broke",
           "Oxlint (core+react)",
-          "+ js-plugins",
           "ESLint",
           "Biome",
           "tsc",
@@ -797,7 +758,6 @@ const main = () => {
             b.kind,
             b.description,
             f("oxlint"),
-            f("oxlint +js-plugins"),
             f("eslint"),
             f("biome"),
             f("tsc"),

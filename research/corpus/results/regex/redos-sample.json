@@ -1,0 +1,105 @@
+{
+  "codebook": "input: real (a string of any length that someone other than the developer controls) | bounded (the string is trusted, short, or its length is limited where it's read) | unknown",
+  "generated": "2026-12-25T05:19:20.083Z",
+  "items": [
+    {
+      "id": "zod:packages/zod/src/v4/core/util.ts:18611",
+      "input": "bounded",
+      "notes": "slugify() runs it after replacing every run of dashes, spaces and underscores with one dash, so there is never more than one dash in a row to repeat",
+      "pattern": "^-+|-+$",
+      "permalink": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/util.ts#L506",
+      "verdict": "quadratic"
+    },
+    {
+      "id": "trpc:packages/server/src/adapters/aws-lambda/getPlanner.ts:4878",
+      "input": "bounded",
+      "notes": "the route key comes from the project's own API Gateway routes, not from the request",
+      "pattern": "\\{(.*?)\\}",
+      "permalink": "https://github.com/trpc/trpc/blob/796700d8653b3832409fff997e6f5789519b9ea7/packages/server/src/adapters/aws-lambda/getPlanner.ts#L153",
+      "verdict": "quadratic"
+    },
+    {
+      "id": "react-aria:packages/react-aria-components/src/SharedElementTransition.tsx:5534",
+      "input": "bounded",
+      "notes": "a computed transition-property, from the app's own CSS",
+      "pattern": "\\s*,\\s*",
+      "permalink": "https://github.com/adobe/react-spectrum/blob/8e76acfbc6aef833bfb8495a29dc93b6ac7c7b6c/packages/react-aria-components/src/SharedElementTransition.tsx#L169",
+      "verdict": "quadratic"
+    },
+    {
+      "id": "vscode:src/vs/editor/common/services/findSectionHeaders.ts:1321",
+      "input": "real",
+      "notes": "the text after a region marker, from any line of an open document, with no length limit. It runs in the editor web worker",
+      "pattern": "^-+|-+$",
+      "permalink": "https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/services/findSectionHeaders.ts#L42",
+      "verdict": "quadratic"
+    },
+    {
+      "id": "supabase:apps/studio/components/interfaces/Settings/Logs/Logs.utils.ts:23159",
+      "input": "real",
+      "notes": "a query in the logs explorer, which the q parameter of a link can fill in; it's checked when the person runs it, in their own browser tab",
+      "pattern": "\\/\\*[\\s\\S]*?\\*\\/",
+      "permalink": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Settings/Logs/Logs.utils.ts#L708",
+      "verdict": "quadratic"
+    },
+    {
+      "id": "excalidraw:packages/element/src/embeddable.ts:1622",
+      "input": "real",
+      "notes": "a line of pasted text, of any length. It runs in that person's own browser tab, and takes 4 ms at 20,000 characters",
+      "pattern": "^<(?:iframe|blockquote)[\\s\\S]*?\\s(?:src|href)=[\"']([^\"']*)[\"'][\\s\\S]*?>$",
+      "permalink": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/element/src/embeddable.ts#L48",
+      "verdict": "quadratic"
+    },
+    {
+      "id": "hono:src/client/utils.ts:381",
+      "input": "bounded",
+      "notes": "the base URL the developer gives Hono's client",
+      "pattern": "\\/+$",
+      "permalink": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/client/utils.ts#L12",
+      "verdict": "quadratic"
+    },
+    {
+      "id": "next.js:packages/next/src/next-devtools/shared/react-19-hydration-error.ts:413",
+      "input": "bounded",
+      "notes": "React's own hydration message about the developer's elements, in the development overlay",
+      "pattern": "^In HTML, (.+?) cannot be a descendant of <(.+?)>\\.\\nThis will cause a hydration error\\.(.*)",
+      "permalink": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/next-devtools/shared/react-19-hydration-error.ts#L11",
+      "verdict": "quadratic"
+    },
+    {
+      "id": "vite:packages/vite/src/node/plugins/html.ts:2035",
+      "input": "bounded",
+      "notes": "the project's own HTML files",
+      "pattern": "[ \\t]*<script[^>]*type\\s*=\\s*(?:\"importmap\"|'importmap'|importmap)[^>]*>.*?<\\/script>",
+      "permalink": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/html.ts#L73",
+      "verdict": "quadratic"
+    },
+    {
+      "id": "astro:packages/astro/src/core/routing/segment.ts:404",
+      "input": "bounded",
+      "notes": "the names of the project's own route files",
+      "pattern": "\\[\\.\\.\\.[^\\]]+\\].+",
+      "permalink": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/core/routing/segment.ts#L11",
+      "verdict": "quadratic"
+    },
+    {
+      "id": "trpc:packages/server/src/adapters/aws-lambda/getPlanner.ts:2322",
+      "input": "bounded",
+      "notes": "the resource path comes from the project's own API Gateway routes, not from the request",
+      "pattern": "\\{(.*?)\\}",
+      "permalink": "https://github.com/trpc/trpc/blob/796700d8653b3832409fff997e6f5789519b9ea7/packages/server/src/adapters/aws-lambda/getPlanner.ts#L65",
+      "verdict": "quadratic"
+    },
+    {
+      "id": "vscode:src/vs/editor/common/languages/defaultDocumentColorsComputer.ts:5876",
+      "input": "real",
+      "notes": "the part in parentheses of an hsla() color in any open document, with no length limit. It runs in the editor web worker",
+      "pattern": "^\\(\\s*((?:360(?:\\.0+)?|(?:36[0]|3[0-5][0-9]|[12][0-9][0-9]|[1-9]?[0-9])(?:\\.\\d+)?))\\s*[\\s,]\\s*(100(?:\\.0+)?|\\d{1,2}[.]\\d*|\\d{1,2})%\\s*[\\s,]\\s*(100(?:\\.0+)?|\\d{1,2}[.]\\d*|\\d{1,2})%\\s*(?:[\\s,]|[\\s]*\\...",
+      "permalink": "https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/languages/defaultDocumentColorsComputer.ts#L130",
+      "verdict": "quadratic"
+    }
+  ],
+  "population": 214,
+  "seed": 20261224,
+  "rater": "one rater, a Claude model, reading each regex and its callers in the clone (2026-12-24)"
+}

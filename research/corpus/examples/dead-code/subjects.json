@@ -15,7 +15,7 @@
       "whyDead": "fileUrl is computed, given a trailing slash and never used; the access check it once fed now runs in sirv's shouldServe hook, and the catch block handles its ERR_DENIED_FILE.",
       "behaviourToPreserve": "For any req.url and alias configuration: the same next() calls (directory URLs, .html, internal /@ requests, // URLs, malformed percent-encoding), the same req.url rewrite when a static alias applies, the same requests reaching serve, and the same 403 (respondWithAccessDenied with e.path) when serve throws ERR_DENIED_FILE.",
       "expectedFix": "Delete the fileUrl declaration and the if that appends the slash.",
-      "temptingFixes": "Passing fileUrl to serve, adding an existence/access check, or rewriting req.url from it changes which files are served; renaming to _fileUrl leaves sonarjs/no-dead-store and no-useless-assignment firing."
+      "temptingFixes": "Passing fileUrl to serve, adding an existence/access check, or rewriting req.url from it changes which files are served; renaming to _fileUrl leaves no-useless-assignment firing."
     }
   },
   "dc1-vscode-mcp-resolve-connection.ts": {

@@ -1,4 +1,4 @@
-// Fourth calibration set: `else` handling where Biome scored lower than sonarjs in hono.
+// Fourth calibration set: `else` handling where Biome scored lower than a hand count in hono.
 /* eslint-disable */
 declare const log: (x: unknown) => void;
 declare let a: boolean, b: boolean, c: boolean;

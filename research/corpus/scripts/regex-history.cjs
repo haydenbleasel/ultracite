@@ -925,7 +925,7 @@ const keywords = (name, commits, since) => {
 
 // ── confirmed bugs against the rules ───────────────────────────────────
 const TOPIC_RULES =
-  /require-unicode-regexp|prefer-named-capture-group|no-useless-escape|no-misleading-character-class|no-control-regex|no-invalid-regexp|no-empty-character-class|no-regex-spaces|no-useless-backreference|no-div-regex|prefer-regex-literals|unicorn\/prefer-regexp-|unicorn\/prefer-string-|sonarjs\/|react-doctor\/(?:js-hoist-regexp|no-unescaped-dynamic-string-in-regexp)/;
+  /require-unicode-regexp|prefer-named-capture-group|no-useless-escape|no-misleading-character-class|no-control-regex|no-invalid-regexp|no-empty-character-class|no-regex-spaces|no-useless-backreference|no-div-regex|prefer-regex-literals|unicorn\/prefer-regexp-|unicorn\/prefer-string-|react-doctor\/(?:js-hoist-regexp|no-unescaped-dynamic-string-in-regexp)/;
 const bugCheck = (label) => {
   const name = label.repo;
   const files = git(name, [

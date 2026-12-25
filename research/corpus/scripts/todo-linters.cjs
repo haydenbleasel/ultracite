@@ -1,26 +1,32 @@
 // Runs the TODO-comment rules as Ultracite configures them.
 //
 //   --calibration  calibration/todo-comments/cases.tsx through Oxlint (core + react, as `ultracite
-//                  init` writes the root config; then with js-plugins), ESLint (core + react,
-//                  inline config ignored and honoured) and Biome (core). Records every focus-rule
+//                  init` writes the root config), ESLint (core + react, inline config ignored and
+//                  honoured) and Biome (core). Records every focus-rule
 //                  diagnostic with its message and the help Ultracite's agent handoff carries
 //                  (Oxlint's `help`, ESLint's rule docs description), plus the other comment rules
 //                  that fire on the same lines. Checks the reimplemented matchers in todo-lib.cjs
 //                  against what each rule reported, case by case.
 //   --autofix      what each fix pass `ultracite fix` runs does to the cases' comments:
-//                  oxlint --fix and --fix-dangerously (both configs), eslint --fix,
-//                  biome check --write and --write --unsafe. Copies live under the system temp
-//                  directory, because the presets ignore **/out.
-//   --corpus       the focus rules on every corpus file, Oxlint (both configs) and ESLint (core),
+//                  oxlint --fix and --fix-dangerously, eslint --fix, biome check --write and
+//                  --write --unsafe. Copies live under the system temp directory, because the
+//                  presets ignore **/out.
+//   --corpus       the focus rules on every corpus file, Oxlint (default) and ESLint (core),
 //                  reported (disable comments honoured) and raw (Oxlint on a mirror with every
 //                  disable directive neutralised, as rule-census.cjs does; ESLint with
 //                  noInlineConfig). Every diagnostic is joined to the comment and marker it
 //                  reports (out/todo-comments/markers.json from todo-census.cjs), every marker gets
-//                  the rules that catch it, and the matchers predict each rule comment by comment.
+//                  the rules that catch it, and the matcher predicts no-warning-comments comment by
+//                  comment.
+//   --options      no-warning-comments alone, in ESLint and Oxlint, on the eight corpus repos and the
+//                  React set with other values of its own options (`decoration`, `location`, `terms`):
+//                  how many TODO-family markers each catches, how many comments without a marker it
+//                  reports, and which calibration cases. No preset is involved.
 //
-// Usage: node --max-old-space-size=8192 research/corpus/scripts/todo-linters.cjs --calibration --autofix --corpus [--repos a,b]
-// Writes results/todo-comments/linters.json (calibration, autofix) and corpus-lint.json (corpus),
-// and out/todo-comments/corpus-diagnostics.json (every corpus diagnostic, gitignored).
+// Usage: node --max-old-space-size=8192 research/corpus/scripts/todo-linters.cjs --calibration --autofix --corpus --options [--repos a,b]
+// Writes results/todo-comments/linters.json (calibration, autofix), corpus-lint.json (corpus) and
+// options.json (options), and out/todo-comments/corpus-diagnostics.json (every corpus diagnostic,
+// gitignored).
 "use strict";
 
 const {
@@ -73,9 +79,6 @@ const eslintHelp = async () => {
   const { builtinRules } = require(
     require.resolve("eslint/use-at-your-own-risk", { paths: [lib.CLI] })
   );
-  const sonarjs = require(
-    require.resolve("eslint-plugin-sonarjs", { paths: [lib.CLI] })
-  );
   const { pathToFileURL } = require("node:url");
   const unicornDir = dirname(
     require.resolve("eslint-plugin-unicorn", { paths: [lib.CLI] })
@@ -90,15 +93,12 @@ const eslintHelp = async () => {
       builtinRules.get("no-inline-comments").meta.docs.description,
     "no-warning-comments": builtinRules.get("no-warning-comments").meta.docs
       .description,
-    "sonarjs/fixme-tag": sonarjs.rules["fixme-tag"].meta.docs.description,
-    "sonarjs/todo-tag": sonarjs.rules["todo-tag"].meta.docs.description,
     "unicorn/expiring-todo-comments": unicorn.meta.docs.description,
   };
 };
 
 const lintCalibration = async (dir, file) => {
   const oxDefault = lib.oxlintConfig("default");
-  const oxJs = lib.oxlintConfig("js-plugins");
   const biome = lib.biomeUltracite(["core"]);
   return {
     biome: lib.runBiome({ configDir: biome, cwd: dir, files: [file] }),
@@ -115,11 +115,6 @@ const lintCalibration = async (dir, file) => {
     }),
     "oxlint default": lib.runOxlint({
       configFile: oxDefault,
-      cwd: dir,
-      files: [file],
-    }),
-    "oxlint js-plugins": lib.runOxlint({
-      configFile: oxJs,
       cwd: dir,
       files: [file],
     }),
@@ -151,10 +146,6 @@ const calibration = async () => {
     const own = comments.filter((c) => c.line >= r.line && c.line <= r.end);
     const predicted = {
       "no-warning-comments": own.flatMap((c) => lib.nwcTerms(c.value)).length,
-      "sonarjs/fixme-tag": own.flatMap((c) => lib.sonarLines(c.value, "fixme"))
-        .length,
-      "sonarjs/todo-tag": own.flatMap((c) => lib.sonarLines(c.value, "todo"))
-        .length,
       unicornCandidate: own.some((c) => lib.unicornCandidate(c.value)),
     };
     const byConfig = {};
@@ -188,21 +179,9 @@ const calibration = async () => {
       "eslint no-warning-comments":
         count("eslint raw", "no-warning-comments") ===
         predicted["no-warning-comments"],
-      "eslint sonarjs/fixme-tag":
-        count("eslint raw", "sonarjs/fixme-tag") ===
-        predicted["sonarjs/fixme-tag"],
-      "eslint sonarjs/todo-tag":
-        count("eslint raw", "sonarjs/todo-tag") ===
-        predicted["sonarjs/todo-tag"],
       "oxlint no-warning-comments":
         count("oxlint default", "no-warning-comments") ===
         predicted["no-warning-comments"],
-      "oxlint sonarjs/fixme-tag":
-        count("oxlint js-plugins", "sonarjs/fixme-tag") ===
-        predicted["sonarjs/fixme-tag"],
-      "oxlint sonarjs/todo-tag":
-        count("oxlint js-plugins", "sonarjs/todo-tag") ===
-        predicted["sonarjs/todo-tag"],
       "unicorn only on candidates":
         count("eslint raw", "unicorn/expiring-todo-comments") === 0 ||
         predicted.unicornCandidate,
@@ -258,18 +237,6 @@ const FIXERS = [
     config: "default",
     flag: "--fix-dangerously",
     name: "oxlint --fix-dangerously",
-    tool: "oxlint",
-  },
-  {
-    config: "js-plugins",
-    flag: "--fix",
-    name: "oxlint --fix (js-plugins)",
-    tool: "oxlint",
-  },
-  {
-    config: "js-plugins",
-    flag: "--fix-dangerously",
-    name: "oxlint --fix-dangerously (js-plugins)",
     tool: "oxlint",
   },
   { name: "eslint --fix", tool: "eslint" },
@@ -353,7 +320,6 @@ const writeMirror = (name, root, files) => {
 const corpus = async (names) => {
   const markers = lib.readJson(join(lib.OUT_DIR, "markers.json")).rows;
   const oxDefault = lib.oxlintConfig("default");
-  const oxJs = lib.oxlintConfig("js-plugins");
   const keep = (rule) => isFocus(rule);
   const diagnostics = [];
   const perRepo = {};
@@ -386,28 +352,13 @@ const corpus = async (names) => {
         files,
         keep,
       }),
-      "oxlint js-plugins raw": lib.runOxlint({
-        configFile: oxJs,
-        cwd: mirror,
-        files,
-        keep,
-      }),
-      "oxlint js-plugins reported": lib.runOxlint({
-        configFile: oxJs,
-        cwd: meta.root,
-        files,
-        keep,
-      }),
     };
     rmSync(mirror, { force: true, recursive: true });
     // Every ESLint diagnostic from a rule outside the focus set is a parse error (keep filters the rest).
     const parseErrors = runs["eslint raw"]
       .filter((d) => d.rule.startsWith("parse:"))
       .map((d) => ({ file: d.file, message: d.rule }));
-    perRepo[name] = {
-      parseErrors,
-      seconds: Math.round((Date.now() - started) / 100) / 10,
-    };
+    perRepo[name] = { parseErrors };
     for (const [run, ds] of Object.entries(runs)) {
       for (const d of ds) {
         // ESLint also returns "rule not found" and "inline config ignored" messages for the
@@ -430,7 +381,7 @@ const corpus = async (names) => {
     console.log(
       `${name}: ${files.length} files, ${Object.entries(runs)
         .map(([k, v]) => `${k} ${v.length}`)
-        .join(", ")} (${perRepo[name].seconds}s)`
+        .join(", ")} (${Math.round((Date.now() - started) / 1000)}s)`
     );
   }
 
@@ -443,8 +394,7 @@ const corpus = async (names) => {
     }
     commentsByFile.get(key).set(m.commentId, m.comment);
   }
-  // Diagnostics can land on comments with no marker occurrence at all (e.g. "todos" for sonarjs);
-  // re-scan those files for the comment.
+  // Diagnostics can land on comments with no marker in them; re-scan those files for the comment.
   const scanned = new Map();
   const commentAt = (repo, file, line) => {
     const key = `${repo}:${file}`;
@@ -472,29 +422,16 @@ const corpus = async (names) => {
     }
     runsByComment.get(k).push(d);
   }
-  // no-warning-comments reports a comment; the sonarjs rules report the line of their own term,
-  // so todo-tag counts only for TODO and @todo markers and fixme-tag only for FIXME.
-  const SONAR_TERMS = {
-    "sonarjs/fixme-tag": ["FIXME"],
-    "sonarjs/todo-tag": ["TODO", "@todo"],
-  };
+  // no-warning-comments reports a comment, so a marker is caught when its comment is reported.
   const caughtBy = (m, run, rule) =>
-    (!SONAR_TERMS[rule] || SONAR_TERMS[rule].includes(m.term)) &&
     (runsByComment.get(m.commentId) ?? []).some(
-      (d) =>
-        d.run === run &&
-        d.rule === rule &&
-        (SONAR_TERMS[rule] ? d.line === m.line : true)
+      (d) => d.run === run && d.rule === rule
     );
   const markerRows = markers
     .filter((m) => m.kind === "marker" && names.includes(m.repo))
     .map((m) => {
       const lower = m.term.toLowerCase();
       const nwc = lib.nwcTerms(m.comment.value);
-      const skips =
-        m.term === "TODO" || m.term === "@todo"
-          ? lib.sonarTodoSkips(m.comment.value)
-          : [];
       return {
         id: m.id,
         repo: m.repo,
@@ -508,16 +445,6 @@ const corpus = async (names) => {
             "eslint raw",
             "no-warning-comments"
           ),
-          "eslint sonarjs/fixme-tag": caughtBy(
-            m,
-            "eslint raw",
-            "sonarjs/fixme-tag"
-          ),
-          "eslint sonarjs/todo-tag": caughtBy(
-            m,
-            "eslint raw",
-            "sonarjs/todo-tag"
-          ),
           "eslint unicorn/expiring-todo-comments": caughtBy(
             m,
             "eslint raw",
@@ -528,26 +455,13 @@ const corpus = async (names) => {
             "oxlint default raw",
             "no-warning-comments"
           ),
-          "oxlint sonarjs/fixme-tag": caughtBy(
-            m,
-            "oxlint js-plugins raw",
-            "sonarjs/fixme-tag"
-          ),
-          "oxlint sonarjs/todo-tag": caughtBy(
-            m,
-            "oxlint js-plugins raw",
-            "sonarjs/todo-tag"
-          ),
         },
         // Whether the comment as a whole matches no-warning-comments for this marker's term.
         nwcCommentMatches: nwc.includes(lower === "@todo" ? "todo" : lower),
-        sonarSkip:
-          skips.find((s) => s.lineIdx === m.line - m.comment.line)?.reason ??
-          null,
       };
     });
 
-  // ── do the matchers predict the rules, comment by comment? ─────────
+  // ── does the matcher predict the rule, comment by comment? ─────────
   const predictionChecks = [];
   const allComments = new Map();
   for (const [key, list] of scanned) {
@@ -567,22 +481,15 @@ const corpus = async (names) => {
       (d) => d.run === run && d.rule === rule
     ).length;
   for (const [commentId, c] of allComments) {
-    // Oxlint's raw runs lint the mirror, where "eslint-disable" reads "xxxxxx-disable", so sonarjs
-    // no longer skips those comments there.
+    // Oxlint's raw runs lint the mirror, where "eslint-disable" reads "xxxxxx-disable".
     const predictFor = (value) => ({
       "no-warning-comments": lib.nwcTerms(value).length,
-      "sonarjs/fixme-tag": lib.sonarLines(value, "fixme").length,
-      "sonarjs/todo-tag": lib.sonarLines(value, "todo").length,
     });
     const original = predictFor(c.value);
     const mirrored = predictFor(neutralise(c.value));
     for (const [run, rule] of [
       ["eslint raw", "no-warning-comments"],
       ["oxlint default raw", "no-warning-comments"],
-      ["eslint raw", "sonarjs/todo-tag"],
-      ["oxlint js-plugins raw", "sonarjs/todo-tag"],
-      ["eslint raw", "sonarjs/fixme-tag"],
-      ["oxlint js-plugins raw", "sonarjs/fixme-tag"],
     ]) {
       const actual = actualCount(commentId, run, rule);
       const predicted = (run.startsWith("oxlint") ? mirrored : original)[rule];
@@ -607,13 +514,8 @@ const corpus = async (names) => {
     counts[run] = {};
     for (const rule of rules) {
       const ds = diagnostics.filter((d) => d.run === run && d.rule === rule);
-      // Only the rules each configuration has: Oxlint has no unicorn port, and its default presets
-      // have no sonarjs rules.
-      const has =
-        run.startsWith("eslint") ||
-        rule === "no-warning-comments" ||
-        (run.includes("js-plugins") && rule.startsWith("sonarjs/"));
-      if (!has) {
+      // Only the rules each configuration has: Oxlint has no unicorn port.
+      if (!run.startsWith("eslint") && rule !== "no-warning-comments") {
         continue;
       }
       counts[run][rule] = Object.fromEntries(
@@ -631,19 +533,13 @@ const corpus = async (names) => {
       messages[key].examples.push(d.message);
     }
   }
-  // ── which markers each rule catches, and why it misses the rest ─────
+  // ── which markers the rules catch, and what the rest look like ─────
   const catches = {};
   for (const set of ["core", "react", "dogfood"]) {
     const rows = markerRows.filter(
       (m) => m.set === set && ["TODO", "FIXME", "XXX", "@todo"].includes(m.term)
     );
     const nwcMiss = rows.filter((m) => !m.caught["oxlint no-warning-comments"]);
-    const sonarRows = rows.filter(
-      (m) => m.term === "TODO" || m.term === "@todo"
-    );
-    const sonarMiss = sonarRows.filter(
-      (m) => !m.caught["eslint sonarjs/todo-tag"]
-    );
     const count = (xs, f) =>
       xs.reduce((a, x) => ({ ...a, [f(x)]: (a[f(x)] ?? 0) + 1 }), {});
     catches[set] = {
@@ -659,17 +555,11 @@ const corpus = async (names) => {
       caughtByNone: rows
         .filter((m) => !Object.values(m.caught).some(Boolean))
         .map((m) => m.id),
-      // Oxlint's default presets see only no-warning-comments.
-      caughtByOxlintDefault: rows.filter(
-        (m) => m.caught["oxlint no-warning-comments"]
-      ).length,
       markers: rows.length,
       noWarningCommentsMisses: count(
         nwcMiss,
         (m) => `${m.term}, ${m.position}, ${m.commentKind}`
       ),
-      sonarTodoMarkers: sonarRows.length,
-      sonarTodoMisses: count(sonarMiss, (m) => m.sonarSkip ?? "unexplained"),
     };
   }
   return {
@@ -690,8 +580,192 @@ const corpus = async (names) => {
   };
 };
 
+// ── no-warning-comments with other options ─────────────────────────────
+const DEFAULT_TERMS = ["todo", "fixme", "xxx"];
+const OPTION_SETS = {
+  default: {},
+  'decoration: ["*"]': { decoration: ["*"] },
+  'decoration: ["*"], terms + "@todo"': {
+    decoration: ["*"],
+    terms: [...DEFAULT_TERMS, "@todo"],
+  },
+  'decoration: ["*", "@"]': { decoration: ["*", "@"] },
+  'location: "anywhere"': { location: "anywhere" },
+  'location: "anywhere", terms without "xxx"': {
+    location: "anywhere",
+    terms: ["todo", "fixme"],
+  },
+};
+const NWC = "no-warning-comments";
+const FAMILY = new Set(["TODO", "FIXME", "XXX", "@todo"]);
+
+const options = async (names) => {
+  // Every comment, and the TODO-family markers in it.
+  const comments = new Map();
+  const markers = [];
+  for (const name of names) {
+    const { root } = lib.repoMeta(name);
+    for (const file of lib.collect(name).files) {
+      const scan = lib.analyseFile(
+        readFileSync(join(root, file), "utf8"),
+        file,
+        null
+      );
+      const byLine = new Map();
+      for (const c of scan.comments) {
+        c.key = `${name}:${file}:${c.line}:${c.column}`;
+        c.set = lib.setOf(name);
+        c.markers = 0;
+        comments.set(c.key, c);
+        byLine.set(c.line, [...(byLine.get(c.line) ?? []), c]);
+      }
+      comments.set(`${name}:${file}`, byLine);
+      for (const o of scan.occurrences) {
+        if (o.kind === "marker" && FAMILY.has(o.term)) {
+          const c = scan.comments[o.commentIndex];
+          c.markers += 1;
+          markers.push({
+            comment: c,
+            id: `${name}:${file}:${o.line}:${o.offsetInValue}`,
+            kind: `${o.term}, ${o.position}, ${c.jsdoc ? "jsdoc" : c.type.toLowerCase()}`,
+            set: c.set,
+          });
+        }
+      }
+    }
+  }
+  // Both linters report the comment at its opening delimiter.
+  const commentOf = (repo, d) => {
+    const here = comments.get(`${repo}:${d.file}`)?.get(d.line) ?? [];
+    return (
+      here.find((c) => c.column === d.column || c.column === d.column - 1) ??
+      (here.length === 1 ? here[0] : null)
+    );
+  };
+  const ranges = caseRanges(readFileSync(CASES, "utf8"));
+  const casesOf = (ds) => [
+    ...new Set(ds.map((d) => caseOf(ranges, d.line)).filter(Boolean)),
+  ];
+  const run = async ({ configFile, cwd, files, rules }) => ({
+    eslint: (
+      await lib.runEslint({
+        cwd,
+        extra: [{ rules }],
+        files,
+        keep: (rule) => rule === NWC,
+      })
+    ).filter((d) => d.rule === NWC),
+    oxlint: lib.runOxlint({
+      configFile,
+      cwd,
+      files,
+      keep: (rule) => rule === NWC,
+    }),
+  });
+  const out = {};
+  for (const [label, opts] of Object.entries(OPTION_SETS)) {
+    const rules = { [NWC]: ["error", opts] };
+    const configFile = join(lib.OUT_DIR, "oxlint.no-warning-comments.json");
+    lib.writeJson(configFile, {
+      categories: { correctness: "off" },
+      plugins: [],
+      rules,
+    });
+    const reported = { eslint: new Map(), oxlint: new Map() };
+    const diagnostics = { eslint: {}, oxlint: {} };
+    let unmatched = 0;
+    for (const name of names) {
+      const { root } = lib.repoMeta(name);
+      const { files } = lib.collect(name);
+      const runs = await run({ configFile, cwd: root, files, rules });
+      const set = lib.setOf(name);
+      for (const [linter, ds] of Object.entries(runs)) {
+        diagnostics[linter][set] = (diagnostics[linter][set] ?? 0) + ds.length;
+        for (const d of ds) {
+          const c = commentOf(name, d);
+          if (c) {
+            reported[linter].set(c.key, (reported[linter].get(c.key) ?? 0) + 1);
+          } else {
+            unmatched += 1;
+          }
+        }
+      }
+    }
+    const { decoration, location, terms } = opts;
+    const predictionMismatches = [...comments.values()].filter(
+      (c) =>
+        c.key &&
+        lib.nwcTerms(c.value, { decoration, location, terms }).length !==
+          (reported.eslint.get(c.key) ?? 0)
+    ).length;
+    const linterMismatches = [
+      ...new Set([...reported.eslint.keys(), ...reported.oxlint.keys()]),
+    ].filter((k) => reported.eslint.has(k) !== reported.oxlint.has(k)).length;
+    const cases = await run({
+      configFile,
+      cwd: lib.CALIBRATION_DIR,
+      files: ["cases.tsx"],
+      rules,
+    });
+    out[label] = {
+      calibrationCases: {
+        eslint: casesOf(cases.eslint),
+        oxlint: casesOf(cases.oxlint),
+      },
+      linterMismatches,
+      options: opts,
+      predictionMismatches,
+      sets: Object.fromEntries(
+        [...new Set(names.map((n) => lib.setOf(n)))].map((set) => {
+          const own = markers.filter((m) => m.set === set);
+          const missed = own.filter((m) => !reported.eslint.has(m.comment.key));
+          const hit = [...reported.eslint.keys()].filter(
+            (k) => comments.get(k).set === set
+          );
+          return [
+            set,
+            {
+              caught: own.length - missed.length,
+              commentsReported: hit.length,
+              commentsWithoutMarker: hit
+                .filter((k) => comments.get(k).markers === 0)
+                .sort(),
+              diagnostics: {
+                eslint: diagnostics.eslint[set] ?? 0,
+                oxlint: diagnostics.oxlint[set] ?? 0,
+              },
+              markers: own.length,
+              missed: missed.length,
+              missedByKind: missed.reduce(
+                (a, m) => ({ ...a, [m.kind]: (a[m.kind] ?? 0) + 1 }),
+                {}
+              ),
+            },
+          ];
+        })
+      ),
+      unmatched,
+    };
+    console.log(`${label}: ${JSON.stringify(out[label])}`);
+  }
+  return out;
+};
+
 // ── main ───────────────────────────────────────────────────────────────
 const main = async () => {
+  if (lib.flag("options")) {
+    const names = lib.selectedRepos().filter((n) => lib.setOf(n) !== "dogfood");
+    lib.checkPinned(names);
+    lib.writeJson(join(lib.RESULTS_DIR, "options.json"), {
+      generated: new Date().toISOString().slice(0, 10),
+      note: "no-warning-comments alone, no preset, with each set of options, on every file of the eight corpus repos (core) and the React set. A marker is caught when its comment is reported; commentsWithoutMarker lists reported comments that hold no TODO, FIXME, XXX or @todo marker (placeholders and prose). The markers are ESLint's; linterMismatches counts comments only one of ESLint and Oxlint reports, predictionMismatches comments where todo-lib.cjs's matcher and ESLint disagree, and unmatched diagnostics that didn't land on a scanned comment. calibrationCases lists the cases in calibration/todo-comments/cases.tsx each linter reports. ESLint reports a comment once per term in it and Oxlint once, so their diagnostics can differ.",
+      options: await options(names),
+      tools: lib.toolVersions(),
+    });
+  }
+  if (!["autofix", "calibration", "corpus"].some((f) => lib.flag(f))) {
+    return;
+  }
   const resultFile = join(lib.RESULTS_DIR, "linters.json");
   const result = existsSync(resultFile) ? lib.readJson(resultFile) : {};
   result.generated = new Date().toISOString().slice(0, 10);
@@ -699,13 +773,11 @@ const main = async () => {
   result.configs = {
     biome: "Ultracite's core preset, extended by absolute path",
     "eslint raw":
-      "Ultracite's core + react presets, inline config ignored (noInlineConfig); the corpus run keeps only the four focus rules",
+      "Ultracite's core + react presets, inline config ignored (noInlineConfig); the corpus run keeps only the two focus rules",
     "eslint reported":
       "the same, with the file's own disable comments honoured",
     "oxlint default":
       "the root config `ultracite init` writes for core + react",
-    "oxlint js-plugins":
-      "the same with js-plugins (jsPlugins and settings re-declared on the root)",
   };
   if (lib.flag("calibration")) {
     result.calibration = await calibration();
@@ -735,7 +807,7 @@ const main = async () => {
       counts: c.counts,
       generated: result.generated,
       messages: c.messages,
-      note: "Focus rules only. 'raw' runs ignore disable comments (Oxlint on a mirror with them neutralised, ESLint with noInlineConfig); 'reported' runs honour them. predictionChecks lists every comment where todo-lib.cjs's matchers and a real rule disagree (none expected); unmatched lists diagnostics that didn't land on a scanned comment (none expected).",
+      note: "Focus rules only. 'raw' runs ignore disable comments (Oxlint on a mirror with them neutralised, ESLint with noInlineConfig); 'reported' runs honour them. predictionChecks lists every comment where todo-lib.cjs's matcher and no-warning-comments disagree (none expected); unmatched lists diagnostics that didn't land on a scanned comment (none expected).",
       perRepo: c.perRepo,
       predictionChecks: c.predictionChecks,
       repos: Object.fromEntries(

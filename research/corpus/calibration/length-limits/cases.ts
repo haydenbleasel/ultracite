@@ -252,7 +252,7 @@ export function L20() {
   }
 }
 
-// L21: nesting across functions: S134 carries the outer nesting into a callback; max-depth resets
+// L21: nesting across functions: max-depth resets in a callback
 export function L21() {
   for (const i of items) {
     if (i) {
@@ -334,7 +334,7 @@ export function L26(name: string) {
   `;
 }
 
-// L27: union types: in a type alias (S4622 skips it), in a parameter, in a utility type
+// L27: union types: in a type alias, in a parameter, in a utility type
 export type L27 = "a" | "b" | "c" | "d";
 export function L27f(x: "a" | "b" | "c" | "d", y: Exclude<"a" | "b" | "c" | "d", "a">) {
   return [x, y];

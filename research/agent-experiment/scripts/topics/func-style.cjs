@@ -4713,10 +4713,11 @@ async function aggregate() {
   const readerPairs = agreement
     .filter((a) => a.reader && a.reader2)
     .map((a) => [a.reader, a.reader2]);
+  const stored = lib.storedResults();
   const results = {
     generatedAt: new Date().toISOString(),
     topic: lib.TOPIC,
-    tools: toolVersions(),
+    tools: stored?.tools ?? toolVersions(),
     rules: {
       handoff:
         "Ultracite's Oxlint adapter (packages/cli/src/agent-fix/linters.ts runOxlintPass, mirrored in scripts/ultracite-adapters.cjs and checked against the CLI by the self-test), run on the project as `ultracite fix` runs it: oxlint --fix, oxfmt --write, then oxlint -f json; then the handoff filter. The config is exactly what `ultracite init --linter oxlint` writes: func-style and no-use-before-define are on in core, so the user changes nothing.",
@@ -4747,7 +4748,7 @@ async function aggregate() {
           "the code (printed without comments) is the same",
       },
     },
-    harness: ids.length ? driftCheck(ids) : null,
+    harness: stored?.harness ?? (ids.length ? driftCheck(ids) : null),
     subjects: subjects.map(({ path, ...s }) => s),
     init: existsSync(join(SUBJECTS_DIR, "init.json"))
       ? JSON.parse(readFileSync(join(SUBJECTS_DIR, "init.json"), "utf8"))
@@ -4775,8 +4776,9 @@ async function aggregate() {
         (a) => a.reader && a.reader2 && a.reader !== a.reader2
       ),
     },
-    deterministicPaths: await deterministicPaths(),
-    mutantMatrix: await mutantMatrix(),
+    deterministicPaths:
+      stored?.deterministicPaths ?? (await deterministicPaths()),
+    mutantMatrix: stored?.mutantMatrix ?? (await mutantMatrix()),
     runs: rows,
     summary: {
       overall: summarize(rows),

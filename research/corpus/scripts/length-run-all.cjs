@@ -36,7 +36,7 @@ if (!skip("census")) {
       "--presets",
       "core,react,js-plugins",
       "--focus",
-      "max-classes-per-file,max-nested-callbacks,complexity,sonarjs/max-switch-cases,sonarjs/max-union-size,sonarjs/cognitive-complexity,sonarjs/no-nested-functions,sonarjs/expression-complexity",
+      "max-classes-per-file,max-nested-callbacks,complexity",
     ],
     { CORPUS_REPO_LISTS: "repos-accessibility.json" }
   );
@@ -60,6 +60,6 @@ node("length-history-check.cjs", ["--compute"]);
 node("length-complexity.cjs");
 node("length-markers.cjs");
 node("length-sample.cjs", ["--worksheet", "--print", "--compute"]);
-node("length-agent-runs.cjs");
+node("length-agent-runs.cjs", ["--stored"]);
 node("length-examples.cjs");
 node("length-tables.cjs");

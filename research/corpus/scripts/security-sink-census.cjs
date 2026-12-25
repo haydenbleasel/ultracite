@@ -770,15 +770,9 @@ const EXPECTED = {
     "unicorn/no-unsafe-dom-html",
     "react-doctor/no-document-write",
   ],
-  eval: [
-    "no-eval",
-    "react-doctor/no-eval",
-    "sonarjs/code-eval",
-    "security/noGlobalEval",
-  ],
+  eval: ["no-eval", "react-doctor/no-eval", "security/noGlobalEval"],
   "function-constructor": [
     "no-new-func",
-    "sonarjs/code-eval",
     "react-doctor/no-eval",
     "typescript/no-implied-eval",
     "@typescript-eslint/no-implied-eval",
@@ -787,27 +781,14 @@ const EXPECTED = {
   "html-method": ["unicorn/no-unsafe-dom-html"],
   "html-property": ["github/no-inner-html", "unicorn/no-unsafe-dom-html"],
   "html-read": ["github/no-inner-html"],
-  "ip-literal": ["sonarjs/no-hardcoded-ip"],
   "javascript-url": [
     "no-script-url",
     "react/jsx-no-script-url",
     "security/noScriptUrl",
-    "sonarjs/code-eval",
   ],
-  "math-random": ["sonarjs/pseudo-random"],
   "script-element": ["github/no-dynamic-script-tag"],
-  secret: [
-    "sonarjs/no-hardcoded-passwords",
-    "sonarjs/no-hardcoded-secrets",
-    "sonarjs/hardcoded-secret-signatures",
-    "react-doctor/no-secrets-in-client-code",
-    "security/noSecrets",
-  ],
-  "target-blank": [
-    "react/jsx-no-target-blank",
-    "security/noBlankTarget",
-    "sonarjs/link-with-target-blank",
-  ],
+  secret: ["react-doctor/no-secrets-in-client-code", "security/noSecrets"],
+  "target-blank": ["react/jsx-no-target-blank", "security/noBlankTarget"],
   "timer-string": [
     "no-implied-eval",
     "typescript/no-implied-eval",
@@ -815,8 +796,6 @@ const EXPECTED = {
     "@typescript-eslint/no-implied-eval",
     "nursery/noImpliedEval",
   ],
-  vm: ["sonarjs/code-eval"],
-  "window-open": ["sonarjs/link-with-target-blank"],
 };
 // Kinds that are sinks (classified by hand); the rest are counted for context.
 const SINK_KINDS = [
