@@ -3,6 +3,7 @@ title: An interface isn't a faster type alias
 description: Where the rule to write object types as interfaces came from, what the speed argument for it measures, why methods get a looser check than function properties, what converting 2,341 type aliases and 1,451 method signatures in twelve codebases broke, and what Claude Code and Codex did with the type errors left behind.
 summary: "Where the interface rule came from, what its speed argument measures, what converting thousands of declarations broke, and how agents repaired it."
 date: 2026-12-13
+updated: 2026-12-24
 author: hayden
 next:
   - label: Change or turn off a rule in your project
@@ -267,7 +268,7 @@ Without an agent, `ultracite fix` on Oxlint converts C's aliases and prints 39 e
 
 **Some declarations are methods on purpose.** React's `bivarianceHack`, Zod's fluent methods that return `this` and methods that merge with the standard library's are all reported like any other.
 
-**The fixers have bugs of their own.** In December 2026, typescript-eslint's and Biome's alias fixes still put the `{` inside a line comment that comes before `=`, which leaves code that doesn't parse. We filed [typescript-eslint#13366](https://github.com/typescript-eslint/typescript-eslint/issues/13366) and [biome#13741](https://github.com/biomejs/biome/issues/13741). typescript-eslint's method fix also writes `any` as the return type of a method that has none, which hides a strict-mode error ([typescript-eslint#13367](https://github.com/typescript-eslint/typescript-eslint/issues/13367)).
+**The fixers have bugs of their own.** When we ran them in December 2026, typescript-eslint's and Biome's alias fixes put the `{` inside a line comment that comes before `=`, which leaves code that doesn't parse. We filed [typescript-eslint#13366](https://github.com/typescript-eslint/typescript-eslint/issues/13366), which was fixed the same month, and [biome#13741](https://github.com/biomejs/biome/issues/13741). typescript-eslint's method fix also writes `any` as the return type of a method that has none, which hides a strict-mode error ([typescript-eslint#13367](https://github.com/typescript-eslint/typescript-eslint/issues/13367)).
 
 **The evidence is thin.** Our type error counts are lower bounds, since we installed no packages. The timings come from one machine. The experiment ran four times per agent per cell, on cut-down projects with stubs, and our hand labels come from Claude models.
 
