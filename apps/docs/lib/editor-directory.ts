@@ -66,12 +66,6 @@ export const editorDirectory = {
     tagline:
       "ByteDance’s AI IDE, built on VS Code, with an Agent window beside the IDE window since October 2026.",
   },
-  void: {
-    maker: "Glass Devtools",
-    name: "Void",
-    tagline:
-      "An open-source AI code editor built on VS Code 1.99, now archived; its last release shipped in June 2025.",
-  },
   vscode: {
     agent: "copilot",
     maker: "Microsoft",

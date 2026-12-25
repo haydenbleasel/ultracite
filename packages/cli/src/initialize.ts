@@ -256,12 +256,39 @@ const resolveAgentIds = (
   });
 };
 
+// Init set up Void while it was a VS Code fork. It's now an app for running
+// agents that reads neither VS Code's settings nor its extensions, so the old
+// ID stands for the settings file the fork reads.
+const RETIRED_VOID_EDITOR = "void";
+
+const resolveEditorIds = (
+  values: readonly string[] | undefined
+): string[] | undefined => {
+  const resolved = resolveRenamedIds("--editors", values, editors);
+
+  if (!resolved?.includes(RETIRED_VOID_EDITOR)) {
+    return resolved;
+  }
+
+  log.warn(
+    `Ultracite no longer sets up Void, so --editors "${RETIRED_VOID_EDITOR}" is set up as "vscode", which writes the .vscode/settings.json the legacy Void editor reads.`
+  );
+
+  return [
+    ...new Set(
+      resolved.map((value) =>
+        value === RETIRED_VOID_EDITOR ? "vscode" : value
+      )
+    ),
+  ];
+};
+
 export const normalizeInitializeFlags = (
   flags: InitializeFlags
 ): InitializeFlags => ({
   ...flags,
   agents: resolveAgentIds(flags.agents),
-  editors: resolveRenamedIds("--editors", flags.editors, editors),
+  editors: resolveEditorIds(flags.editors),
   hooks: resolveRenamedIds("--hooks", flags.hooks, hookIntegrations),
 });
 

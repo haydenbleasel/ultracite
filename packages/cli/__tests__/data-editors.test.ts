@@ -57,7 +57,7 @@ describe("VS Code settings", () => {
       .map((editor) => editor.id)
       .toSorted();
 
-    expect(withLegacy).toEqual(["antigravity", "codebuddy", "trae", "void"]);
+    expect(withLegacy).toEqual(["antigravity", "codebuddy", "trae"]);
 
     for (const editor of editors.filter((e) => e.config.extensionClis)) {
       expect(editor.config.getContent("oxlint")).toHaveProperty(

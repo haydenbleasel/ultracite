@@ -30,7 +30,6 @@ export const editorLogos = logoMap([
   "devin",
   "kiro",
   "trae",
-  "void",
   "vscode",
   "zed",
 ]);

@@ -27,7 +27,7 @@ You can optionally pass the following flags to the `init` command:
 | `--pm` | The package manager to use. | `pnpm`, `bun`, `yarn`, `npm`, `deno`, `nub`, `aube` |
 | `--frameworks` | The frameworks to configure. | Space-separated: `react`, `next`, `solid`, `vue`, `svelte`, `qwik`, `remix`, `tanstack`, `angular`, `astro`, `nestjs`, `jest`, `vitest`, `cypress`, `storybook`, `playwright`, `react-native`, `drizzle`, `turborepo` |
 | `--workspace-framework` | Frameworks for one workspace of a monorepo, as `<path>=<framework>`. Writes a config in that workspace that extends the root config. See [Monorepos](/docs/monorepos#different-frameworks-per-workspace). | Space-separated: `apps/web=react`, `apps/docs=astro` |
-| `--editors` | The editors to configure. | Space-separated: `universal`, `vscode`, `cursor`, `devin`, `antigravity`, `kiro`, `trae`, `void`, `bob`, `codebuddy`, `zed`. Use `universal` to write `.vscode/settings.json` for every VS Code-based editor. |
+| `--editors` | The editors to configure. | Space-separated: `universal`, `vscode`, `cursor`, `devin`, `antigravity`, `kiro`, `trae`, `bob`, `codebuddy`, `zed`. Use `universal` to write `.vscode/settings.json` for every VS Code-based editor. |
 | `--agents` | The AI agents to configure. | Space-separated: `universal`, `claude`, `codex`, `replit`, `devin`, `lovable`, `zencoder`, `ona`, `openclaw`, `snowflake-coco`, `deepagents`, `qoder`, `kimi-code`, `xum`, `pi`, `copilot`, `cline`, `amp`, `aider`, `open-hands`, `gemini`, `junie`, `augmentcode`, `bob`, `kilo-code`, `goose`, `warp`, `droid`, `opencode`, `crush`, `qwen`, `kiro-cli`, `mistral-vibe`, `vercel`, `fx`, `antigravity`, `grok` |
 | `--hooks` | The agent hooks to configure. | Space-separated: `cursor`, `devin`, `codebuddy`, `claude`, `codex`, `deepagents`, `copilot`, `grok` |
 | `--integrations` | Additional integrations to set up. | Space-separated: `husky`, `lefthook`, `lint-staged`, `pre-commit` |
@@ -42,7 +42,7 @@ Every prompt, including the skill one, is skipped when you pass `--yes` or any o
 
 `init` asks every question before it changes anything. When you pick a different linter, an interactive run lists the other linters' config files and packages and asks before removing them; if you keep them, `ultracite check` may still find and run the old linter. When type-aware linting is on, it also lists the tsconfig files that don't have `strictNullChecks` yet and asks before turning it on. `--yes` does both without asking. An ESLint setup keeps legacy `.eslintrc` files, which ESLint 10 doesn't read.
 
-`init` checks every flag value before it changes anything. An unknown value (for example, `--linter eslnt`) stops it with a list of the valid values, and `--js-plugins` with `--linter biome` or `--linter eslint` stops it too. `--agents` is the exception: an agent ID `init` doesn't know gets `AGENTS.md`, which most agents read, and a warning. The old IDs of renamed agents and editors (`amazon-q-cli`, `mux`, `kimi-cli`, `snowflake-cortex`, `cursor-cli` and `windsurf`) still work, with a note to switch to the new one.
+`init` checks every flag value before it changes anything. An unknown value (for example, `--linter eslnt`) stops it with a list of the valid values, and `--js-plugins` with `--linter biome` or `--linter eslint` stops it too. `--agents` is the exception: an agent ID `init` doesn't know gets `AGENTS.md`, which most agents read, and a warning. The old IDs of renamed agents and editors (`amazon-q-cli`, `mux`, `kimi-cli`, `snowflake-cortex`, `cursor-cli` and `windsurf`) still work, with a note to switch to the new one. `--editors void` sets up `vscode`, since `init` no longer supports Void.
 
 ### Vite+
 
@@ -94,7 +94,7 @@ npx ultracite init --yes --linter eslint --pm npm
 
 ### Editor Extensions
 
-When `init` creates `.vscode/settings.json`, it installs the extension your linter needs: the Oxc extension for Oxlint and Bun, the Biome extension for Biome, or the ESLint and Prettier extensions for ESLint. It installs them with your editor's own command-line launcher (`code`, `cursor`, `devin-desktop` or `windsurf`, `buddy` for CodeBuddy, `antigravity-ide`, `bobide` for IBM Bob, `kiro`, `trae` or `void`), so they land in the editor you picked. Install them yourself from the editor's Extensions view if the settings file already existed, the launcher isn't on your `PATH`, or the install failed or took more than two minutes. The Stylelint extension is never installed for you. For VS Code (use your editor's launcher in place of `code`):
+When `init` creates `.vscode/settings.json`, it installs the extension your linter needs: the Oxc extension for Oxlint and Bun, the Biome extension for Biome, or the ESLint and Prettier extensions for ESLint. It installs them with your editor's own command-line launcher (`code`, `cursor`, `devin-desktop` or `windsurf`, `buddy` for CodeBuddy, `antigravity-ide`, `bobide` for IBM Bob, `kiro` or `trae`), so they land in the editor you picked. Install them yourself from the editor's Extensions view if the settings file already existed, the launcher isn't on your `PATH`, or the install failed or took more than two minutes. The Stylelint extension is never installed for you. For VS Code (use your editor's launcher in place of `code`):
 
 ```bash title="Terminal"
 # Oxlint + Oxfmt, or Bun

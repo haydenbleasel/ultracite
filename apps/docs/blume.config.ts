@@ -303,6 +303,8 @@ export default defineConfig({
     { from: "/agents/adal", to: "/agents" },
     // Windsurf became Devin Desktop; the old editor page used its old id.
     { from: "/editors/windsurf", to: "/editors/devin" },
+    // Void dropped its VS Code fork for an app that runs agents.
+    { from: "/editors/void", to: "/editors" },
     // Release notes from the old site that search engines still request
     { from: "/updates/5.6.2", to: "/changelog/ultracite-5-6-2" },
     { from: "/updates/7.7.0", to: "/changelog/ultracite-7-7-0" },

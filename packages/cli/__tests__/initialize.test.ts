@@ -6366,6 +6366,15 @@ describe("normalizeInitializeFlags", () => {
     expect(prompts.warn).toHaveBeenCalledTimes(1);
   });
 
+  test("sets up VS Code for the retired Void editor, once", () => {
+    const prompts = recordingPrompts();
+
+    expect(
+      normalizeInitializeFlags({ editors: ["vscode", "void", "zed"] }).editors
+    ).toEqual(["vscode", "zed"]);
+    expect(prompts.warn).toHaveBeenCalledTimes(1);
+  });
+
   test("still rejects an unknown editor", () => {
     recordingPrompts();
 

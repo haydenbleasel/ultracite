@@ -332,7 +332,6 @@ describe("installing editor extensions", () => {
     ["bob", "bobide"],
     ["kiro", "kiro"],
     ["trae", "trae"],
-    ["void", "void"],
   ])("installs into %s with %s", (editorId, cli) => {
     const spawn = mockSpawn();
 

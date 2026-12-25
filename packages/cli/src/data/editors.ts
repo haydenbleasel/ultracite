@@ -411,16 +411,6 @@ export const editors: Editor[] = [
   },
   {
     config: {
-      // Archived, on VS Code 1.99.
-      extensionClis: ["void"],
-      getContent: getPre111VscodeConfig,
-      path: VSCODE_SETTINGS_PATH,
-    },
-    id: "void",
-    name: "Void",
-  },
-  {
-    config: {
       getContent: getZedConfig,
       path: ".zed/settings.json",
     },
