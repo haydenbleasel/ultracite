@@ -3,11 +3,11 @@ import type { EditorPageContent } from "./types";
 export const cursor: EditorPageContent = {
   afterInit: [
     "If `init` couldn’t run `grok-build` or `cursor`, install the Oxc extension from the editor’s Extensions view (Cmd+Shift+X), or Biome’s if you picked Biome.",
-    "With `--hooks cursor`, open Customize → Hooks and check that `afterFileEdit` is listed.",
+    "With `--hooks cursor`, open Customize → Hooks and check that `postToolUse` is listed.",
     "Save a file in the editor: Oxfmt formats it and Oxlint’s safe fixes apply.",
   ],
   agent: {
-    body: "Grok Build merges every rule that applies, team rules first, then project rules, then user rules, and reads `AGENTS.md` and `CLAUDE.md` as plain Markdown. The `afterFileEdit` hook from `--hooks cursor` fixes and formats each file the agent edits, but the docs define no output for that event, so the agent never sees what the hook printed. In the editor, the agent reads linter errors to fix issues, as it has since Cursor 0.44.",
+    body: "Grok Build merges every rule that applies, team rules first, then project rules, then user rules, and reads `AGENTS.md` and `CLAUDE.md` as plain Markdown. The `postToolUse` hook from `--hooks cursor` fixes and formats each file the agent edits, then adds the problems it couldn’t fix to the conversation. In the editor, the agent also reads linter errors to fix issues, as it has since Cursor 0.44.",
     lookup: [
       {
         note: "Set in the dashboard on Team and Enterprise plans. They take precedence, and enforced ones can’t be turned off.",
@@ -35,12 +35,12 @@ export const cursor: EditorPageContent = {
       },
     ],
     steps: [
-      "The agent edits a file and writes it to disk, and Grok Build fires `afterFileEdit` with the file’s path.",
-      "`npx ultracite fix --hook` fixes and formats that one file. If problems remain, the hook fails; Grok Build logs it in the Hooks output channel and the agent carries on.",
-      "In the editor, the Oxc, Biome or ESLint extension reports what’s left as linter errors, as it does for your own edits.",
-      "The agent reads those linter errors and fixes what it can. The docs don’t say whether an agent in the Agents Window sees them, so ask it to run `npx ultracite check` there.",
+      "The agent edits a file and writes it to disk, and Grok Build fires `postToolUse` with the file’s path.",
+      "`npx ultracite fix --hook` fixes and formats that one file. If problems remain, it prints them as the hook’s `additional_context`.",
+      "Grok Build adds that to the conversation after the edit’s result, so the agent can fix what’s left in its next step.",
+      "In the editor, the Oxc, Biome or ESLint extension also reports what’s left as linter errors. The docs don’t say whether an agent in the Agents Window sees those.",
     ],
-    title: "The hook fixes, the agent reads the lints",
+    title: "The hook fixes, then tells the agent",
   },
   checked: {
     date: "2026-12-24",
@@ -49,7 +49,7 @@ export const cursor: EditorPageContent = {
   faqs: [
     {
       answer:
-        "Yes. Cursor became the Grok Build desktop app on November 30, 2026. It still reads `.vscode/settings.json` and `.cursor/hooks.json`, so a project you set up for Cursor needs no changes, and Ultracite’s ID for it is still `cursor`. The `grok` ID is for Grok Build’s terminal agent, which has its own hook file.",
+        "Yes. Cursor became the Grok Build desktop app on November 30, 2026. It still reads `.vscode/settings.json` and `.cursor/hooks.json`, so a project you set up for Cursor keeps working, and Ultracite’s ID for it is still `cursor`. The `grok` ID is for Grok Build’s terminal agent, which has its own hook file.",
       question: "Is this the page for Cursor?",
     },
     {
@@ -69,7 +69,7 @@ export const cursor: EditorPageContent = {
     },
     {
       answer:
-        "No. The docs define no output for `afterFileEdit`, so the hook fixes and formats the file and stops there. In the editor, the agent finds what’s left through the linter errors it reads.",
+        "Yes. It adds what it couldn’t fix to the conversation, up to 4,000 characters at a time. Hooks that `init` wrote before this used `afterFileEdit`, which has no output. Run `npx ultracite init --hooks cursor` again to replace one.",
       question: "Does the hook tell the agent what’s left to fix?",
     },
     {
@@ -81,7 +81,7 @@ export const cursor: EditorPageContent = {
   headline: "Oxlint in Grok Build Desktop, formerly Cursor",
   highlights: [
     {
-      body: "Grok Build fires `afterTabFileEdit` for Tab completions and `afterFileEdit` only for the agent, so Ultracite’s hook doesn’t touch what you accept from Tab. Format on save covers those edits when you save the file.",
+      body: "Grok Build fires `afterTabFileEdit` for Tab completions and `postToolUse` only for the agent, so Ultracite’s hook doesn’t touch what you accept from Tab. Format on save covers those edits when you save the file.",
       title: "Tab edits skip the hook",
     },
     {
@@ -89,14 +89,14 @@ export const cursor: EditorPageContent = {
       title: "Claude Code hooks run too",
     },
     {
-      body: "Cloud agents run the command hooks in your repository’s `.cursor/hooks.json`, `afterFileEdit` included. They skip hooks during early read-only turns and start running them once the agent has a writable environment.",
+      body: "Cloud agents run the command hooks in your repository’s `.cursor/hooks.json`, `postToolUse` included. They skip hooks during early read-only turns and start running them once the agent has a writable environment.",
       title: "Cloud agents keep the hook",
     },
   ],
   intro:
-    "Cursor is now the Grok Build desktop app, and `ultracite init --editors cursor` still sets it up. It writes `.vscode/settings.json`, so the editor formats on save and applies your linter’s safe fixes, and installs the extension from Open VSX. `--hooks cursor` adds an `afterFileEdit` hook that fixes each file the agent edits, but nothing the hook prints reaches the agent.",
+    "Cursor is now the Grok Build desktop app, and `ultracite init --editors cursor` still sets it up. It writes `.vscode/settings.json`, so the editor formats on save and applies your linter’s safe fixes, and installs the extension from Open VSX. `--hooks cursor` adds a `postToolUse` hook that fixes each file the agent edits and tells the agent what’s left.",
   metaDescription:
-    "Set up Ultracite in Grok Build Desktop, formerly Cursor: format on save, your linter’s extension from Open VSX, and an afterFileEdit hook for agent edits.",
+    "Set up Ultracite in Grok Build Desktop, formerly Cursor: format on save, your linter’s extension from Open VSX, and a hook that fixes agent edits.",
   metaTitle: "Ultracite for Grok Build Desktop, formerly Cursor",
   related: ["vscode", "devin", "zed"],
   setup: {

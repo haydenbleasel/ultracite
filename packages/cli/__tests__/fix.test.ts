@@ -2114,6 +2114,80 @@ describe("fix reporting to Devin", () => {
   });
 });
 
+// What the agent gets when the linter prints `stdout` on every pass.
+const reportProblems = (stdout: string): string => {
+  mockOxlintPasses([
+    { status: 1, stdout },
+    { status: 1, stdout },
+    { status: 1, stdout },
+  ]);
+
+  const write = spyOn(process.stdout, "write").mockImplementation(() => true);
+
+  try {
+    fix(["src/a.ts"], [], { report: "cursor-context" });
+
+    const [[printed]] = write.mock.calls;
+    const output = JSON.parse(String(printed));
+    expect(Object.keys(output)).toEqual(["additional_context"]);
+
+    return output.additional_context;
+  } finally {
+    write.mockRestore();
+  }
+};
+
+describe("fix reporting to Grok Build Desktop", () => {
+  afterEach(() => {
+    mock.restore();
+  });
+
+  test("hands what's left to the agent as additional_context", () => {
+    const context = reportProblems("src/a.ts:3:7 no-var");
+
+    expect(context).toContain("src/a.ts:3:7 no-var");
+    expect(context).not.toContain("There are more.");
+  });
+
+  test("cuts a long report at a line, under the app's limit", () => {
+    const lines = Array.from(
+      { length: 500 },
+      (_, index) => `src/a.ts:${index + 1}:7 no-var`
+    );
+
+    const context = reportProblems(lines.join("\n"));
+
+    expect(context.length).toBeLessThanOrEqual(4000);
+    expect(context).toEndWith("your next edit to the file lists what's left.");
+
+    const reported = context
+      .split("\n")
+      .filter((line) => line.startsWith("src/a.ts"));
+
+    expect(reported.length).toBeGreaterThan(50);
+    expect(reported).toEqual(lines.slice(0, reported.length));
+  });
+
+  test("cuts inside a line too long to keep whole", () => {
+    const context = reportProblems(
+      `Finished\nsrc/a.ts:1:1 ${"x".repeat(9000)}`
+    );
+
+    expect(context.length).toBeLessThanOrEqual(4000);
+    expect(context).toContain("src/a.ts:1:1 xxx");
+  });
+
+  test("prints nothing when everything was fixed", () => {
+    mockOutput(0);
+    const write = spyOn(process.stdout, "write").mockImplementation(() => true);
+
+    fix(["src/a.ts"], [], { report: "cursor-context" });
+
+    expect(write).not.toHaveBeenCalled();
+    write.mockRestore();
+  });
+});
+
 const mockVp = (status: number) => {
   const mockSpawn = mock(
     (_cmd: string, _args: string[], _opts: SpawnSyncOptions) => ({
@@ -2651,7 +2725,10 @@ interface HookRunResult {
   stdout: string;
 }
 
-const runHook = (report: "context" | "stderr", files = ["src/a.ts"]) => {
+const runHook = (
+  report: "context" | "cursor-context" | "stderr",
+  files = ["src/a.ts"]
+) => {
   const result: HookRunResult = { stderr: "", stdout: "" };
 
   const stdout = spyOn(process.stdout, "write").mockImplementation((text) => {
@@ -2715,7 +2792,7 @@ describe("fix from a hook on a project with SonarJS", () => {
     restoreFileSystemMock();
   });
 
-  test.each(["stderr", "context"] as const)(
+  test.each(["stderr", "context", "cursor-context"] as const)(
     "hands over the other rules' reports and not SonarJS's (%s)",
     (report) => {
       const mockSpawn = mockHookLinter("eslint", {
@@ -2729,12 +2806,13 @@ describe("fix from a hook on a project with SonarJS", () => {
 
       // The context is printed as JSON, which escapes a Windows path's
       // backslashes, so read it the way the agent does.
-      const output: string =
-        report === "stderr"
-          ? stderr
-          : JSON.parse(stdout).hookSpecificOutput.additionalContext;
+      const readOutput = {
+        context: () => JSON.parse(stdout).hookSpecificOutput.additionalContext,
+        "cursor-context": () => JSON.parse(stdout).additional_context,
+        stderr: () => stderr,
+      };
 
-      expect(output).toContain(
+      expect(readOutput[report]()).toContain(
         `${path.join("src", "a.ts")}:3:7 error no-var: Unexpected var.`
       );
       expect(stderr + stdout).not.toMatch(/sonarjs|Stub message/u);

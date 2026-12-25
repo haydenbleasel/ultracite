@@ -483,20 +483,56 @@ interface FixOptions {
   /**
    * Running from a post-edit hook, how the problems left after fixing reach
    * the agent (see HookReport): `"stderr"` sends everything the tools print
-   * to stderr and exits with HOOK_FEEDBACK_EXIT_CODE; `"context"` prints it
-   * to stdout as the hook's `additionalContext` and exits with 0.
+   * to stderr and exits with HOOK_FEEDBACK_EXIT_CODE; `"context"` and
+   * `"cursor-context"` print it to stdout as context for the agent, each in
+   * its host's format, and exit with 0.
    */
   report?: HookReport;
 }
 
-// A PostToolUse hook's output that adds the problems to the agent's context.
-const hookContextOutput = (problems: string): string =>
-  `${JSON.stringify({
-    hookSpecificOutput: {
-      additionalContext: `\`ultracite fix\` left these problems in the files you edited:\n\n${problems}`,
-      hookEventName: "PostToolUse",
-    },
-  })}\n`;
+const HOOK_CONTEXT_INTRO =
+  "`ultracite fix` left these problems in the files you edited:\n\n";
+
+// Grok Build Desktop joins the context of every hook that ran for an edit and
+// drops all of it above 10,000 characters. It runs Claude Code's hooks too, so
+// Ultracite's may be in there twice: this leaves room for both and for a hook
+// of the project's own.
+const CURSOR_CONTEXT_MAX_LENGTH = 4000;
+
+const CURSOR_CONTEXT_CUT_NOTICE =
+  "\n\nThere are more. Fix these first: your next edit to the file lists what's left.";
+
+// `problems` cut to fit, at the end of a line unless that loses most of it.
+const cutToCursorLimit = (problems: string): string => {
+  const room = CURSOR_CONTEXT_MAX_LENGTH - HOOK_CONTEXT_INTRO.length;
+
+  if (problems.length <= room) {
+    return problems;
+  }
+
+  const end = room - CURSOR_CONTEXT_CUT_NOTICE.length;
+  const lineEnd = problems.lastIndexOf("\n", end);
+
+  return `${problems.slice(0, lineEnd > end / 2 ? lineEnd : end)}${CURSOR_CONTEXT_CUT_NOTICE}`;
+};
+
+// A post-edit hook's output that adds the problems to the agent's context.
+const hookContextOutput = (
+  problems: string,
+  report: "context" | "cursor-context"
+): string => {
+  const output =
+    report === "cursor-context"
+      ? { additional_context: HOOK_CONTEXT_INTRO + cutToCursorLimit(problems) }
+      : {
+          hookSpecificOutput: {
+            additionalContext: HOOK_CONTEXT_INTRO + problems,
+            hookEventName: "PostToolUse",
+          },
+        };
+
+  return `${JSON.stringify(output)}\n`;
+};
 
 const printToStderr = (text: string): void => {
   if (text) {
@@ -761,8 +797,8 @@ export const fix = (
       return;
     }
 
-    if (report === "context") {
-      process.stdout.write(hookContextOutput(problems));
+    if (report === "context" || report === "cursor-context") {
+      process.stdout.write(hookContextOutput(problems, report));
 
       return;
     }

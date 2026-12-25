@@ -10,6 +10,17 @@ import {
   readHookStdin,
 } from "../src/hook-input";
 
+const cursorPayload = (toolName: string, file: string) =>
+  JSON.stringify({
+    conversation_id: "3f8d1c2a",
+    cursor_version: "3.36.4",
+    hook_event_name: "postToolUse",
+    tool_input: { file_path: file },
+    tool_name: toolName,
+    tool_output: JSON.stringify({ file_path: file, success: true }),
+    workspace_roots: ["/repo"],
+  });
+
 describe("editedFilesFromHookPayload", () => {
   test("reads tool_input.file_path from Claude Code and CodeBuddy", () => {
     const payload = JSON.stringify({
@@ -20,6 +31,15 @@ describe("editedFilesFromHookPayload", () => {
 
     expect(editedFilesFromHookPayload(payload)).toEqual(["/repo/src/a.ts"]);
   });
+
+  test.each(["Write", "StrReplace", "EditNotebook"])(
+    "reads tool_input.file_path from Grok Build Desktop's postToolUse (%s)",
+    (toolName) => {
+      expect(
+        editedFilesFromHookPayload(cursorPayload(toolName, "/repo/src/b.ts"))
+      ).toEqual(["/repo/src/b.ts"]);
+    }
+  );
 
   test("reads file_path from Grok Build Desktop's afterFileEdit", () => {
     const payload = JSON.stringify({
@@ -540,6 +560,9 @@ describe("hookFeedsAgent", () => {
         })
       )
     ).toBe(false);
+    expect(hookFeedsAgent(cursorPayload("Write", "/repo/src/b.ts"))).toBe(
+      false
+    );
     expect(
       hookFeedsAgent(
         JSON.stringify({ toolArgs: { path: "src/a.ts" }, toolName: "edit" })
@@ -598,6 +621,12 @@ describe("hookReport", () => {
 
   test("hands what's left to Devin as additionalContext", () => {
     expect(hookReport(payload, { DEVIN_PROJECT_DIR: "/repo" })).toBe("context");
+  });
+
+  test("hands it to Grok Build Desktop's postToolUse in that app's format", () => {
+    expect(hookReport(cursorPayload("Write", "/repo/src/a.ts"), {})).toBe(
+      "cursor-context"
+    );
   });
 
   test("sends it to stderr for other hosts that read a PostToolUse hook's stderr", () => {

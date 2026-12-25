@@ -144,9 +144,10 @@ const patchPathsIn = (input: JsonValue | null): string[] =>
   );
 
 /**
- * The files an agent's post-edit hook payload names: Claude Code sends
- * `tool_input.file_path`, Grok Build Desktop's `afterFileEdit` `file_path`,
- * Windsurf sends `tool_info.file_path`, VS Code and CodeBuddy send
+ * The files an agent's post-edit hook payload names: Claude Code and Grok
+ * Build Desktop's `postToolUse` send `tool_input.file_path`, Grok Build
+ * Desktop's `afterFileEdit` (which earlier hooks used) `file_path`, Windsurf
+ * sends `tool_info.file_path`, VS Code and CodeBuddy send
  * `tool_input.filePath`, the Copilot CLI `toolArgs.path`, and Codex and
  * Devin an `apply_patch` patch in `tool_input`.
  *
@@ -204,9 +205,9 @@ export const editedFilesFromHookPayload = (payload: string): string[] => {
 // The hosts that hand a post-edit hook's stderr to the agent when the hook
 // exits with 2: Claude Code, CodeBuddy, Codex, VS Code, Deep Agents and Grok
 // Build send a `PostToolUse` payload, and Windsurf's Cascade a
-// `post_write_code` one. Grok Build Desktop's (formerly Cursor's)
-// `afterFileEdit` has no way to reach the agent (and reads 2 as "block"), and
-// the Copilot CLI only shows a hook's stderr to the user, so neither is listed.
+// `post_write_code` one. Grok Build Desktop (formerly Cursor) reads 2 as
+// "block" and drops the hook's output, and the Copilot CLI only shows a hook's
+// stderr to the user, so neither is listed.
 const feedbackPayloadSchema = z.union([
   z.looseObject({ hook_event_name: z.literal("PostToolUse") }),
   z.looseObject({ agent_action_name: z.literal("post_write_code") }),
@@ -224,12 +225,21 @@ export const hookFeedsAgent = (payload: string): boolean =>
  *   `hookSpecificOutput.additionalContext` and exit with 0. Devin (Devin
  *   Local in Devin Desktop, and Devin CLI) adds that to the agent's context
  *   and reads exit code 2 as "block";
- * - `"none"`: keep the linter's own output and exit code.
+ * - `"cursor-context"`: the same for Grok Build Desktop (formerly Cursor),
+ *   which reads a `postToolUse` hook's `additional_context`;
+ * - `"none"`: keep the linter's own output and exit code. That includes Grok
+ *   Build Desktop's `afterFileEdit`, which has no way to reach the agent.
  */
-export type HookReport = "context" | "none" | "stderr";
+export type HookReport = "context" | "cursor-context" | "none" | "stderr";
 
 const postToolUsePayloadSchema = z.looseObject({
   hook_event_name: z.literal("PostToolUse"),
+});
+
+// Grok Build Desktop sends its own spelling of the event to every hook it
+// runs, including the ones it reads from `.claude/settings.json`.
+const cursorPostToolUsePayloadSchema = z.looseObject({
+  hook_event_name: z.literal("postToolUse"),
 });
 
 /** How to report back to the host that sent this payload. */
@@ -237,6 +247,10 @@ export const hookReport = (
   payload: string,
   env: NodeJS.ProcessEnv = process.env
 ): HookReport => {
+  if (cursorPostToolUsePayloadSchema.safeParse(parseJson(payload)).success) {
+    return "cursor-context";
+  }
+
   if (!hookFeedsAgent(payload)) {
     return "none";
   }

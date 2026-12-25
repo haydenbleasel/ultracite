@@ -317,11 +317,22 @@ export const editors: Editor[] = [
       path: VSCODE_SETTINGS_PATH,
     },
     hooks: {
+      // `postToolUse` can add to the agent's context, which `afterFileEdit`,
+      // the event earlier versions used, can't. The app names every file edit
+      // `Write` in its docs, and has names of its own for partial and
+      // notebook edits that it can send instead.
       getContent: (command) => ({
+        hooks: {
+          postToolUse: [
+            { command, matcher: "^(Write|StrReplace|EditNotebook)$" },
+          ],
+        },
+        version: 1,
+      }),
+      getLegacyContent: (command) => ({
         hooks: {
           afterFileEdit: [{ command }],
         },
-        version: 1,
       }),
       path: ".cursor/hooks.json",
     },

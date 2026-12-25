@@ -24,7 +24,7 @@ const npmBiomeCommandWithoutHook =
 
 // Updates a hooks file holding `existing`; returns what's written, if anything.
 const runUpdateText = async (
-  hook: "claude" | "copilot",
+  hook: "claude" | "copilot" | "cursor",
   existing: string,
   packageManager: "bun" | "npm" | "pnpm" = "npm"
 ) => {
@@ -225,8 +225,14 @@ describe("createHooks", () => {
       expect(writeCall[0]).toBe(".cursor/hooks.json");
       const content = JSON.parse(writeCall[1]);
       expect(content.version).toBe(1);
-      expect(content.hooks.afterFileEdit).toHaveLength(1);
-      expect(content.hooks.afterFileEdit[0].command).toBe(npmBiomeCommand);
+      expect(content.hooks).toEqual({
+        postToolUse: [
+          {
+            command: npmBiomeCommand,
+            matcher: "^(Write|StrReplace|EditNotebook)$",
+          },
+        ],
+      });
     });
 
     test("update creates hooks.json if it doesn't exist", async () => {
@@ -251,7 +257,7 @@ describe("createHooks", () => {
 
     test("update adds ultracite hook when not present in hooks.json", async () => {
       const existingHooks =
-        '{"version": 1, "hooks": {"afterFileEdit": [{"command": "echo test"}]}}';
+        '{"version": 1, "hooks": {"postToolUse": [{"command": "echo test"}]}}';
 
       const mockWriteFile = mock((_path: string, _content: string) =>
         Promise.resolve()
@@ -277,12 +283,12 @@ describe("createHooks", () => {
       const [hooksWrite] = mockWriteFile.mock.calls;
       expect(hooksWrite[0]).toBe(".cursor/hooks.json");
       const hooksContent = JSON.parse(hooksWrite[1]);
-      expect(hooksContent.hooks.afterFileEdit.length).toBe(2);
-      expect(hooksContent.hooks.afterFileEdit[1].command).toBe(npmBiomeCommand);
+      expect(hooksContent.hooks.postToolUse.length).toBe(2);
+      expect(hooksContent.hooks.postToolUse[1].command).toBe(npmBiomeCommand);
     });
 
     test("update skips adding hook when ultracite hook already exists in hooks.json", async () => {
-      const existingHooks = `{"version": 1, "hooks": {"afterFileEdit": [{"command": "${npmBiomeCommand}"}]}}`;
+      const existingHooks = `{"version": 1, "hooks": {"postToolUse": [{"command": "${npmBiomeCommand}", "matcher": "Write"}]}}`;
 
       const mockWriteFile = mock((_path: string, _content: string) =>
         Promise.resolve()
@@ -306,6 +312,49 @@ describe("createHooks", () => {
 
       // Should not write anything since hook already exists
       expect(mockWriteFile).not.toHaveBeenCalled();
+    });
+
+    test.each([npmBiomeCommand, npmScriptBiomeCommand])(
+      "update moves an afterFileEdit hook to postToolUse (%s)",
+      async (command) => {
+        const written = await runUpdate(
+          "cursor",
+          JSON.stringify({
+            hooks: { afterFileEdit: [{ command }] },
+            version: 1,
+          })
+        );
+
+        expect(written).toEqual({
+          hooks: {
+            postToolUse: [
+              {
+                command: npmBiomeCommand,
+                matcher: "^(Write|StrReplace|EditNotebook)$",
+              },
+            ],
+          },
+          version: 1,
+        });
+      }
+    );
+
+    test("update keeps the project's own afterFileEdit hooks", async () => {
+      const written = await runUpdate(
+        "cursor",
+        JSON.stringify({
+          hooks: {
+            afterFileEdit: [
+              { command: "./audit.sh" },
+              { command: npmBiomeCommand },
+            ],
+          },
+          version: 1,
+        })
+      );
+
+      expect(written.hooks.afterFileEdit).toEqual([{ command: "./audit.sh" }]);
+      expect(written.hooks.postToolUse).toHaveLength(1);
     });
   });
 
