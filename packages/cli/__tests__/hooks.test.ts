@@ -22,8 +22,8 @@ const npmScriptBiomeCommand =
 const npmBiomeCommandWithoutHook =
   "npm run fix -- --skip=correctness/noUnusedImports";
 
-// Updates `path` holding `existing`; returns the parsed write, if any.
-const runUpdate = async (
+// Updates a hooks file holding `existing`; returns what's written, if anything.
+const runUpdateText = async (
   hook: "claude" | "copilot",
   existing: string,
   packageManager: "bun" | "npm" | "pnpm" = "npm"
@@ -47,9 +47,13 @@ const runUpdate = async (
 
   await createHooks(hook, packageManager).update();
 
-  const [write] = mockWriteFile.mock.calls;
+  return mockWriteFile.mock.calls[0]?.[1];
+};
 
-  return write ? JSON.parse(write[1]) : undefined;
+const runUpdate = async (...args: Parameters<typeof runUpdateText>) => {
+  const written = await runUpdateText(...args);
+
+  return written === undefined ? undefined : JSON.parse(written);
 };
 
 const claudeCommands = (settings: {
@@ -87,6 +91,16 @@ describe("createHooks", () => {
       warn.mockRestore();
     });
 
+    test("is left unchanged when it holds a list instead of an object", async () => {
+      const warn = spyOn(log, "warn").mockImplementation(() => {});
+
+      expect(await runUpdate("claude", '[{ "mine": true }]')).toBeUndefined();
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining("Could not parse")
+      );
+      warn.mockRestore();
+    });
+
     test("still takes comments and trailing commas", async () => {
       const written = await runUpdate(
         "claude",
@@ -96,6 +110,16 @@ describe("createHooks", () => {
       expect(written.permissions.deny).toEqual(["Bash(rm:*)"]);
       expect(written.hooks.PostToolUse).toHaveLength(1);
     });
+  });
+
+  test("keeps the settings file's indentation and line endings", async () => {
+    const written = await runUpdateText(
+      "claude",
+      '{\r\n\t"model": "opus"\r\n}\r\n'
+    );
+
+    expect(written).toStartWith('{\r\n\t"model": "opus",\r\n\t"hooks": {\r\n');
+    expect(written?.replaceAll("\r\n", "")).not.toContain("\n");
   });
 
   describe("invalid editor or hook integration", () => {

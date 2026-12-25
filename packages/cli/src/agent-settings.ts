@@ -11,6 +11,8 @@ import { z } from "zod";
 
 import type { AgentSettings } from "./data/agents";
 import { isGeneratedUltraciteFixCommand } from "./integrations/project-command";
+import { renderYamlDocument } from "./integrations/yaml-document";
+import { detectJsonFormatting } from "./schemas";
 
 // Earlier versions wrote Aider's rules to this file, which nothing loaded.
 const LEGACY_RULES_PATH = "ultracite.md";
@@ -168,14 +170,14 @@ const mergeYaml = (
     }
   }
 
-  return changed ? document.toString() : existing;
+  return changed ? renderYamlDocument(document, existing) : existing;
 };
 
 const editJson = (source: string, key: string[], value: Strings): string =>
   applyEdits(
     source,
     modify(source, key, value, {
-      formattingOptions: { insertSpaces: true, tabSize: 2 },
+      formattingOptions: detectJsonFormatting(source),
     })
   );
 

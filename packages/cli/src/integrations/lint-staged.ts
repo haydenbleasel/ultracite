@@ -1,8 +1,6 @@
 import { readFile } from "node:fs/promises";
 
 import { log } from "@clack/prompts";
-import { parse } from "jsonc-parser";
-import type { ParseError } from "jsonc-parser";
 import { generateCode, parseModule } from "magicast";
 import type { ASTNode } from "magicast";
 import { addDevDependency } from "nypm";
@@ -12,8 +10,17 @@ import YAML from "yaml";
 import type { JsonObject, JsonValue } from "../data/types";
 import { parseProgram } from "../linters/config-module";
 import { getRootInstallOptions } from "../package-manager";
-import { parsePackageJson } from "../schemas";
-import { editPackageJson, exists, writeProjectFile } from "../utils";
+import {
+  jsonObjectSchema,
+  parseJsoncStrict,
+  readPackageJson,
+} from "../schemas";
+import {
+  editPackageJson,
+  exists,
+  isJsonObject,
+  writeProjectFile,
+} from "../utils";
 import {
   isGeneratedUltraciteFixCommand,
   ultraciteFixCommand,
@@ -69,9 +76,6 @@ const configFiles = [
   "./lint-staged.config.mts",
   "./lint-staged.config.ts",
 ];
-
-const isJsonObject = (value: JsonValue | undefined): value is JsonObject =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 const mentionsUltracite = (config: JsonValue): boolean =>
   JSON.stringify(config).includes("ultracite");
@@ -168,27 +172,10 @@ const mergeUltraciteTask = (
   return null;
 };
 
-const readJsonObject = (content: string): JsonObject | null => {
-  const errors: ParseError[] = [];
-
-  // jsonc-parser's output is untyped; a JSON document parses to a JSON value,
-  // and only a clean parse to an object counts.
-  const parsed: JsonValue | undefined = parse(content, errors, {
-    allowTrailingComma: true,
-  });
-
-  return errors.length === 0 && isJsonObject(parsed) ? parsed : null;
-};
-
 const hasPackageJsonLintStaged = async (): Promise<boolean> => {
-  try {
-    const content = await readFile(packageJsonPath, "utf-8");
-    const packageJson = parsePackageJson(content);
+  const packageJson = await readPackageJson(packageJsonPath);
 
-    return Boolean(packageJson?.[LINT_STAGED_KEY]);
-  } catch {
-    return false;
-  }
+  return Boolean(packageJson?.[LINT_STAGED_KEY]);
 };
 
 const hasYamlLintStagedKey = async (file: string): Promise<boolean> => {
@@ -212,14 +199,9 @@ const findPackageYamlWithLintStaged = async (): Promise<string | undefined> => {
 
 // Check if project uses ESM
 const isProjectEsm = async (): Promise<boolean> => {
-  try {
-    const content = await readFile(packageJsonPath, "utf-8");
-    const packageJson = parsePackageJson(content);
+  const packageJson = await readPackageJson(packageJsonPath);
 
-    return packageJson?.type === "module";
-  } catch {
-    return false;
-  }
+  return packageJson?.type === "module";
 };
 
 const writeJson = async (filename: string, value: JsonValue): Promise<void> => {
@@ -230,7 +212,11 @@ const writeJson = async (filename: string, value: JsonValue): Promise<void> => {
 const updatePackageJson = async (
   packageManager: PackageManagerName
 ): Promise<void> => {
-  const packageJson = readJsonObject(await readFile(packageJsonPath, "utf-8"));
+  const packageJson = parseJsoncStrict(
+    await readFile(packageJsonPath, "utf-8"),
+    jsonObjectSchema
+  );
+
   const existingConfig = packageJson?.[LINT_STAGED_KEY];
 
   if (!(packageJson && isJsonObject(existingConfig))) {
@@ -264,7 +250,7 @@ const updateJsonConfig = async (
   content: string,
   packageManager: PackageManagerName
 ): Promise<void> => {
-  const existingConfig = readJsonObject(content);
+  const existingConfig = parseJsoncStrict(content, jsonObjectSchema);
 
   if (!existingConfig) {
     warnUnmergeableConfig(filename, packageManager);
@@ -450,16 +436,6 @@ const updateEsmConfig = async (
 ): Promise<void> => {
   const command = ultraciteFixCommand(packageManager);
 
-  if (content.includes("ultracite")) {
-    const upgraded = upgradeCommandLiterals(content, command);
-
-    if (upgraded !== content) {
-      await writeProjectFile(filename, upgraded);
-    }
-
-    return;
-  }
-
   try {
     const mod = parseModule(content);
     const config = mod.exports.default;
@@ -599,16 +575,6 @@ const updateCjsConfig = async (
 ): Promise<void> => {
   const command = ultraciteFixCommand(packageManager);
 
-  if (content.includes("ultracite")) {
-    const upgraded = upgradeCommandLiterals(content, command);
-
-    if (upgraded !== content) {
-      await writeProjectFile(filename, upgraded);
-    }
-
-    return;
-  }
-
   const updated = addEntryToCjsConfig(content, command);
 
   if (updated === null) {
@@ -651,7 +617,7 @@ const handleConfigFileUpdate = async (
   // lint-staged reads an extension-less .lintstagedrc as YAML, which JSON is
   // a subset of: keep JSON files JSON, and edit anything else as YAML.
   if (filename === "./.lintstagedrc") {
-    await (readJsonObject(content)
+    await (parseJsoncStrict(content, jsonObjectSchema)
       ? updateJsonConfig(filename, content, packageManager)
       : updateYamlConfig(filename, content, packageManager));
 
@@ -660,6 +626,22 @@ const handleConfigFileUpdate = async (
 
   if (isYamlFile(filename)) {
     await updateYamlConfig(filename, content, packageManager);
+
+    return;
+  }
+
+  // The rest are modules. One that already runs Ultracite only gets its
+  // generated commands updated, which edits the text and so works on any
+  // module format.
+  if (content.includes("ultracite")) {
+    const upgraded = upgradeCommandLiterals(
+      content,
+      ultraciteFixCommand(packageManager)
+    );
+
+    if (upgraded !== content) {
+      await writeProjectFile(filename, upgraded);
+    }
 
     return;
   }

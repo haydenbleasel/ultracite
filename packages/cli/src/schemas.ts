@@ -75,6 +75,10 @@ export const readPackageJson = async (
   }
 };
 
+// -- JSON documents --
+
+export const jsonObjectSchema = z.record(z.string(), z.json());
+
 // -- Config files --
 
 // Biome's `extends` is a list of configs, or the string "//" in a nested

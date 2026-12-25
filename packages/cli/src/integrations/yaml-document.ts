@@ -24,18 +24,23 @@ export const usesIndentedSequences = (content: string): boolean => {
 
 /**
  * Renders an edited YAML document in the sequence style of the file it came
- * from. Line folding is off so long commands stay on one line, and inline
- * lists render as `[a, b]`.
+ * from, with its line endings. Line folding is off so long commands stay on
+ * one line, and inline lists render as `[a, b]`.
  */
 export const renderYamlDocument = (
   doc: YAML.Document,
   original: string
-): string =>
-  doc.toString({
+): string => {
+  const rendered = doc.toString({
     flowCollectionPadding: false,
     indentSeq: usesIndentedSequences(original),
     lineWidth: 0,
   });
+
+  return original.includes("\r\n")
+    ? rendered.replaceAll(/\r?\n/gu, "\r\n")
+    : rendered;
+};
 
 /** A node that holds a value itself, and so isn't an alias. */
 export type YamlValueNode = YAML.Scalar | YAML.YAMLMap | YAML.YAMLSeq;

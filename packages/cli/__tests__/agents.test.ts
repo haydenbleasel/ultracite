@@ -1,4 +1,5 @@
 import { describe, expect, mock, test } from "bun:test";
+import nodePath from "node:path";
 
 import {
   getAgentChoices,
@@ -387,6 +388,22 @@ describe("symbolic links", () => {
     expect([...written.keys()]).toEqual(["AGENTS.md"]);
     expect(written.get("AGENTS.md")).toBe(`# Ours\n\n${rules}`);
     expect(result).toEqual({ created: false, files: [], warnings: [] });
+  });
+
+  test("follows an AGENTS.md that links to a folder whose name starts with dots", async () => {
+    const file = nodePath.join("..docs", "AGENTS.md");
+    const target = nodePath.resolve(file);
+
+    const { result, written } = await setUp(
+      { [file]: "# Ours\n", [target]: "# Ours\n" },
+      [],
+      "npm",
+      "biome",
+      { "AGENTS.md": target }
+    );
+
+    expect([...written.keys()]).toEqual([file]);
+    expect(result.warnings).toEqual([]);
   });
 
   test("keeps a GEMINI.md that links to an AGENTS.md holding only the rules", async () => {

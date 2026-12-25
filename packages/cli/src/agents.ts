@@ -13,6 +13,7 @@ import { getRules, RULES_END, RULES_START } from "./data/rules";
 import { localBinCommand } from "./integrations/project-command";
 import {
   exists,
+  isInsidePath,
   projectPathRefusal,
   removeProjectFile,
   writeProjectFile,
@@ -236,14 +237,12 @@ const agentsFileTarget = (): string | null => {
   }
 
   try {
-    const target = path.relative(
-      realpathSync(process.cwd()),
-      realpathSync(AGENTS_FILE)
-    );
+    const root = realpathSync(process.cwd());
+    const target = realpathSync(AGENTS_FILE);
 
-    return target === "" || target.startsWith("..") || path.isAbsolute(target)
-      ? null
-      : target;
+    return target !== root && isInsidePath(target, root)
+      ? path.relative(root, target)
+      : null;
   } catch {
     return null;
   }

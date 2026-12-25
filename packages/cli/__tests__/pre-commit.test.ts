@@ -261,6 +261,19 @@ repos:
       expect(output).not.toContain("dlx");
     });
 
+    test("adds no second hook beside a hand-written one that runs ultracite", async () => {
+      const output = await runUpdate(`repos:
+  - repo: local
+    hooks:
+      - id: lint
+        name: lint
+        entry: npx ultracite fix
+        language: system
+`);
+
+      expect(output).toBeUndefined();
+    });
+
     test("leaves a hand-written ultracite entry alone", async () => {
       const output = await runUpdate(`repos:
   - repo: local

@@ -7,10 +7,15 @@ import YAML from "yaml";
 import { exists, writeProjectFile } from "../utils";
 import {
   isGeneratedUltraciteFixCommand,
+  runsUltraciteFix,
   ultraciteFixCommand,
 } from "./project-command";
 import { stagedFileExtensions } from "./staged-files";
-import { renderYamlDocument, replaceYamlStrings } from "./yaml-document";
+import {
+  renderYamlDocument,
+  replaceYamlStrings,
+  someYamlString,
+} from "./yaml-document";
 
 const path = "./.pre-commit-config.yaml";
 const HOOK_ID = "ultracite";
@@ -22,23 +27,11 @@ const FILES_PATTERN = String.raw`\.(${stagedFileExtensions.join("|")})$`;
 // The `types_or` init wrote before v8, which missed most of those types.
 const LEGACY_FILE_TYPES = ["javascript", "jsx", "ts", "tsx", "json", "css"];
 
-// pre-commit passes the staged files that match `files` (and stashes
-// unstaged changes while the hook runs), so only those are fixed.
-// require_serial keeps it to one `ultracite fix` run rather than one per CPU,
-// each of which would load the whole toolchain.
-const createPreCommitConfig = (packageManager: PackageManagerName) => `repos:
-  - repo: local
-    hooks:
-      - id: ${HOOK_ID}
-        name: ultracite
-        entry: ${ultraciteFixCommand(packageManager)}
-        language: system
-        files: ${FILES_PATTERN}
-        require_serial: true
-`;
-
 // The local repo entry holding the ultracite hook, as a YAML node. Maps keep
-// the key order of a hand-written config.
+// the key order of a hand-written config. pre-commit passes the staged files
+// that match `files` (and stashes unstaged changes while the hook runs), so
+// only those are fixed. require_serial keeps it to one `ultracite fix` run
+// rather than one per CPU, each of which would load the whole toolchain.
 const createRepoNode = (doc: YAML.Document, command: string): YAML.Node => {
   const hook = new Map<string, boolean | string>([
     ["id", HOOK_ID],
@@ -148,8 +141,10 @@ const warnManualEdit = (command: string): void => {
 
 export const preCommit = {
   create: async (packageManager: PackageManagerName) => {
-    const config = createPreCommitConfig(packageManager);
-    await writeProjectFile(path, config);
+    const doc = new YAML.Document({});
+    const command = ultraciteFixCommand(packageManager);
+    doc.set("repos", doc.createNode([createRepoNode(doc, command)]));
+    await writeProjectFile(path, renderYamlDocument(doc, ""));
   },
   exists: () => exists(path),
   update: async (packageManager: PackageManagerName) => {
@@ -188,6 +183,11 @@ export const preCommit = {
           await writeProjectFile(path, renderYamlDocument(doc, content));
         }
 
+        return;
+      }
+
+      // A hand-written hook already runs ultracite.
+      if (someYamlString(repos, runsUltraciteFix, doc)) {
         return;
       }
 

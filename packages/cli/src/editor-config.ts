@@ -2,7 +2,6 @@ import { readFile } from "node:fs/promises";
 
 import { log } from "@clack/prompts";
 import { applyEdits, modify } from "jsonc-parser";
-import { z } from "zod";
 
 import {
   editors,
@@ -11,15 +10,17 @@ import {
 } from "./data/editors";
 import type { ProviderId } from "./data/providers";
 import type { JsonObject, JsonValue } from "./data/types";
-import { detectJsonFormatting, parseJsoncStrict } from "./schemas";
+import {
+  detectJsonFormatting,
+  jsonObjectSchema,
+  parseJsoncStrict,
+} from "./schemas";
 import { spawnSync } from "./spawn-sync";
 import type { SpawnSyncResult } from "./spawn-sync";
 import { exists, isJsonObject, writeProjectFile } from "./utils";
 
 const CODE_ACTIONS = "editor.codeActionsOnSave";
 const DEFAULT_FORMATTER = "editor.defaultFormatter";
-
-const settingsSchema = z.record(z.string(), z.json());
 
 // The leaf settings `content` sets, as JSON paths, descending into objects the
 // existing settings already have so their other keys (and comments) survive.
@@ -164,7 +165,10 @@ export const createEditorConfig = (
       const existingContents =
         fileContents.trim() === "" ? "{}\n" : fileContents;
 
-      const existingConfig = parseJsoncStrict(existingContents, settingsSchema);
+      const existingConfig = parseJsoncStrict(
+        existingContents,
+        jsonObjectSchema
+      );
 
       // A settings file with a syntax error must not be rewritten: the parser
       // only recovers part of it, and writing that back would drop the rest.

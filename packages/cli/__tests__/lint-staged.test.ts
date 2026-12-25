@@ -1310,6 +1310,23 @@ export default {
       });
     });
 
+    test("says nothing about a CommonJS TypeScript config that runs ultracite", async () => {
+      const warn = spyOn(log, "warn").mockImplementation(() => {});
+
+      const written = mockProject({
+        "./lint-staged.config.cts":
+          'module.exports = { "*.ts": ["npx ultracite fix"] };\n',
+        "./package.json": "{}",
+      });
+
+      await lintStaged.update("npm");
+      restoreFileSystemMock();
+
+      expect(written.size).toBe(0);
+      expect(warn).not.toHaveBeenCalled();
+      warn.mockRestore();
+    });
+
     test("updates lint-staged.config.ts in place instead of shadowing it", async () => {
       const written = mockProject({
         "./lint-staged.config.ts": `import type { Configuration } from "lint-staged";

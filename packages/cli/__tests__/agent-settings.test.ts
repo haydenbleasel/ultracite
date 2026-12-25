@@ -62,6 +62,14 @@ describe("mergeAgentSettings", () => {
     );
   });
 
+  test("keeps the file's list style and long lines when it adds to it", () => {
+    const testCommand = `test-cmd: npm test -- ${"--flag ".repeat(15)}--last\n`;
+
+    expect(merge(`read:\n- CONVENTIONS.md\nauto: [a, b]\n${testCommand}`)).toBe(
+      `read:\n- CONVENTIONS.md\n- AGENTS.md\nauto: [a, b]\n${testCommand}lint-cmd: npx ultracite fix\n`
+    );
+  });
+
   test("replaces a read of the old ultracite.md", () => {
     expect(merge("read: ultracite.md\n")).toBe(
       "read: AGENTS.md\nlint-cmd: npx ultracite fix\n"
@@ -151,6 +159,12 @@ describe("mergeAgentSettings with JSON", () => {
     expect(output).toContain("// ours");
     expect(output).toContain('"theme": "Dracula"');
     expect(output).toContain('"AGENTS.md"');
+  });
+
+  test("indents what it adds like the rest of the file", () => {
+    expect(mergeJson('{\n\t"theme": "Dracula"\n}\n')).toBe(
+      '{\n\t"theme": "Dracula",\n\t"context": {\n\t\t"fileName": [\n\t\t\t"GEMINI.md",\n\t\t\t"AGENTS.md"\n\t\t]\n\t}\n}\n'
+    );
   });
 
   test("refuses invalid JSON", () => {

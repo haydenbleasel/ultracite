@@ -20,6 +20,7 @@ import { eslintPluginTurboPeerRange } from "./dependencies";
 import { UltraciteSetupError } from "./errors";
 import {
   detectJsonFormatting,
+  jsonObjectSchema,
   packageJsonSchema,
   parseJsoncStrict,
   readPackageJson,
@@ -61,7 +62,8 @@ export const ensureDirectory = (filePath: string): void => {
   }
 };
 
-const isInsidePath = (target: string, root: string): boolean => {
+/** Whether `target` is `root` or somewhere below it. Both are absolute. */
+export const isInsidePath = (target: string, root: string): boolean => {
   const relativePath = path.relative(root, target);
 
   // Only a leading `..` segment leaves the root; a directory can be named
@@ -185,15 +187,18 @@ export const writeProjectFile = async (
 
 const packageJsonPath = "package.json";
 
-const jsonObjectSchema = z.record(z.string(), z.json());
-
 export const isJsonObject = (
   value: JsonValue | undefined
 ): value is JsonObject =>
-  value !== undefined &&
-  value !== null &&
-  !Array.isArray(value) &&
-  jsonObjectSchema.safeParse(value).success;
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** `value` as JSON, with the indentation and line endings of `original`. */
+export const renderJsonLike = (value: JsonValue, original: string): string => {
+  const { eol = "\n", insertSpaces, tabSize } = detectJsonFormatting(original);
+  const indent = insertSpaces ? tabSize : "\t";
+
+  return `${JSON.stringify(value, null, indent)}\n`.replaceAll("\n", eol);
+};
 
 /**
  * Read package.json, let `edit` change it in place, and write it back with the
@@ -231,15 +236,7 @@ export const editPackageJson = async (
     return false;
   }
 
-  const { eol = "\n", insertSpaces, tabSize } = detectJsonFormatting(content);
-  const indent = insertSpaces ? tabSize : "\t";
-
-  const serialized = JSON.stringify(packageJson, null, indent).replaceAll(
-    "\n",
-    eol
-  );
-
-  await writeProjectFile(packageJsonPath, `${serialized}${eol}`);
+  await writeProjectFile(packageJsonPath, renderJsonLike(packageJson, content));
 
   return true;
 };

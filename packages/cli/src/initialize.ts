@@ -50,7 +50,6 @@ import type { HuskyHookMode } from "./integrations/husky";
 import { lefthook } from "./integrations/lefthook";
 import { lintStaged } from "./integrations/lint-staged";
 import { preCommit } from "./integrations/pre-commit";
-import { chainScript } from "./integrations/project-command";
 import { biome } from "./linters/biome";
 import { eslint } from "./linters/eslint";
 import { oxfmt } from "./linters/oxfmt";
@@ -106,7 +105,6 @@ import type { WorkspaceFrameworks } from "./workspace-frameworks";
 const ultraciteVersion = packageJson.version;
 
 const OPERATION_CANCELLED = "Operation cancelled.";
-const HUSKY_PREPARE_RE = /\bhusky\b/u;
 const LINT_STAGED = "lint-staged";
 
 type Linter = (typeof options.linters)[number];
@@ -1242,13 +1240,7 @@ export const initializePrecommitHook = async (
     const existingPackageJson = await readPackageJson();
     await updatePackageJson({
       devDependencies: missingHookTool(existingPackageJson, "husky"),
-      scripts: {
-        prepare: chainScript(
-          existingPackageJson?.scripts?.prepare,
-          "husky",
-          HUSKY_PREPARE_RE
-        ),
-      },
+      scripts: husky.prepareScript(existingPackageJson?.scripts?.prepare),
     });
   }
 

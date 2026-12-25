@@ -2,8 +2,6 @@ import { readFile } from "node:fs/promises";
 
 import { log } from "@clack/prompts";
 import deepmerge from "deepmerge";
-import { parse } from "jsonc-parser";
-import type { ParseError } from "jsonc-parser";
 import { runScriptCommand } from "nypm";
 import type { PackageManagerName } from "nypm";
 
@@ -15,15 +13,15 @@ import {
   assertSupportedPackageManagerName,
   supportedPackageManagers,
 } from "./package-manager";
+import { jsonObjectSchema, parseJsoncStrict } from "./schemas";
 import {
   exists,
+  isJsonObject,
   projectPathRefusal,
   removeProjectFile,
+  renderJsonLike,
   writeProjectFile,
 } from "./utils";
-
-const isJsonObject = (value: JsonValue | undefined): value is JsonObject =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 /**
  * `existing` with the hook command replaced by `command` wherever `template`
@@ -212,29 +210,21 @@ const generatedFixCommands = (): Set<string> =>
     )
   );
 
-// The file's contents, or null when it has a syntax error. jsonc-parser
-// recovers what it can from one, and writing that back would drop the rest
-// (one side of a merge conflict, say).
-const readJson = async (filePath: string): Promise<JsonObject | null> => {
+interface SettingsFile {
+  contents: string;
+  json: JsonObject;
+}
+
+// A settings file, or null when it has a syntax error or isn't an object:
+// writing back what could be read from it would drop the rest (one side of a
+// merge conflict, say).
+const readSettings = async (filePath: string): Promise<SettingsFile | null> => {
   const contents = await readFile(filePath, "utf-8");
 
-  if (contents.trim() === "") {
-    return {};
-  }
+  const json =
+    contents.trim() === "" ? {} : parseJsoncStrict(contents, jsonObjectSchema);
 
-  const errors: ParseError[] = [];
-
-  // jsonc-parser's output is untyped; a JSONC document parses to a JSON
-  // value.
-  const parsed: JsonValue | undefined = parse(contents, errors, {
-    allowTrailingComma: true,
-  });
-
-  if (errors.length > 0) {
-    return null;
-  }
-
-  return isJsonObject(parsed) ? parsed : {};
+  return json ? { contents, json } : null;
 };
 
 export const createHooks = (
@@ -305,64 +295,59 @@ export const createHooks = (
       return;
     }
 
-    const existing = await readJson(filePath);
+    const existing = await readSettings(filePath);
 
     if (!existing) {
       return;
     }
 
     const pruned = removeGeneratedEntries(
-      existing,
+      existing.json,
       template,
       command,
       isGeneratedCommand
     );
 
-    if (JSON.stringify(pruned) === JSON.stringify(existing)) {
+    if (JSON.stringify(pruned) === JSON.stringify(existing.json)) {
       return;
     }
 
     await (isJsonObject(pruned) && Object.keys(pruned).length === 0
       ? removeProjectFile(filePath)
-      : writeProjectFile(filePath, `${JSON.stringify(pruned, null, 2)}\n`));
+      : writeProjectFile(filePath, renderJsonLike(pruned, existing.contents)));
   };
 
-  const retireLegacyPath = async (): Promise<void> => {
-    const { legacyPath, retiredFiles = [] } = hookIntegration.hooks;
+  const pruneRetiredFiles = async (): Promise<void> => {
+    const { retiredFiles = [] } = hookIntegration.hooks;
 
-    await Promise.all([
-      ...(legacyPath ? [pruneFile(legacyPath, content)] : []),
-      ...retiredFiles.map((retired) =>
+    await Promise.all(
+      retiredFiles.map((retired) =>
         pruneFile(retired.path, retired.getContent(command))
-      ),
-    ]);
+      )
+    );
   };
 
   const updateConfig = async (): Promise<void> => {
-    const { legacyPath, path } = hookIntegration.hooks;
-    const doesExist = exists(path);
-    // A new hooks file starts from the old one, so the user's own hooks keep
-    // running once the host switches to it.
-    const seedPath = doesExist ? path : legacyPath;
+    const { path } = hookIntegration.hooks;
 
-    if (!(seedPath && exists(seedPath))) {
+    if (!exists(path)) {
       await writeProjectFile(path, `${JSON.stringify(content, null, 2)}\n`);
-      await retireLegacyPath();
+      await pruneRetiredFiles();
 
       return;
     }
 
-    const existingJson = await readJson(seedPath);
+    const existing = await readSettings(path);
 
-    if (!existingJson) {
+    if (!existing) {
       log.warn(
-        `Could not parse ${seedPath}, so the ${hookIntegration.name} hook was not added. Fix its syntax and re-run \`ultracite init\`.`
+        `Could not parse ${path}, so the ${hookIntegration.name} hook was not added. Fix its syntax and re-run \`ultracite init\`.`
       );
 
       return;
     }
 
-    const current = retireLegacyFormat(existingJson);
+    const current = retireLegacyFormat(existing.json);
 
     const upgraded = upgradeCommand(
       current,
@@ -379,20 +364,16 @@ export const createHooks = (
       ? upgraded
       : deepmerge(upgraded, content);
 
-    if (!doesExist || JSON.stringify(next) !== JSON.stringify(existingJson)) {
-      await writeProjectFile(path, `${JSON.stringify(next, null, 2)}\n`);
+    if (JSON.stringify(next) !== JSON.stringify(existing.json)) {
+      await writeProjectFile(path, renderJsonLike(next, existing.contents));
     }
 
-    await retireLegacyPath();
+    await pruneRetiredFiles();
   };
 
   return {
-    create: async () => {
-      await updateConfig();
-    },
+    create: updateConfig,
     exists: () => exists(hookIntegration.hooks.path),
-    update: async () => {
-      await updateConfig();
-    },
+    update: updateConfig,
   };
 };

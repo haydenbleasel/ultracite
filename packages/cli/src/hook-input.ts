@@ -8,6 +8,7 @@ import { z } from "zod";
 
 import type { JsonValue } from "./data/types";
 import { isGlobPattern } from "./linter-args";
+import { isInsidePath } from "./utils";
 
 // An empty path names no file; it is dropped after parsing so the fields next
 // to it still count.
@@ -299,19 +300,6 @@ export const readHookStdin = async (
   return text;
 };
 
-const isInside = (directory: string, file: string): boolean => {
-  const relative = path.relative(directory, file);
-
-  // Only a leading `..` segment leaves the directory; a file named `..env`
-  // at the root is inside it.
-  return (
-    relative !== "" &&
-    relative !== ".." &&
-    !relative.startsWith(`..${path.sep}`) &&
-    !path.isAbsolute(relative)
-  );
-};
-
 // The real path of a target, or null when it does not exist. Both the project
 // root and the edited file go through this, so a project opened through a
 // symlink (`/tmp` is `/private/tmp` on macOS) still contains its own files.
@@ -325,7 +313,7 @@ const realPath = (target: string): string | null => {
 
 // Whether a command line target (a real path) is the file or contains it.
 const covers = (target: string | null, file: string): boolean =>
-  target !== null && (target === file || isInside(target, file));
+  target !== null && isInsidePath(file, target);
 
 interface HookTargetsOptions {
   cwd?: string;
@@ -349,7 +337,10 @@ const targetsFromPayload = (
 
   const resolved = files
     .map((file) => resolvePath(path.resolve(cwd, file)))
-    .filter((file): file is string => file !== null && isInside(root, file));
+    .filter(
+      (file): file is string =>
+        file !== null && file !== root && isInsidePath(file, root)
+    );
 
   if (resolved.length === 0) {
     return [];

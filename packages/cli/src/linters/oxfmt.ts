@@ -1,11 +1,10 @@
 import { readFile } from "node:fs/promises";
 
 import { log } from "@clack/prompts";
-import { z } from "zod";
 
 import type { options } from "../data/options";
 import type { JsonObject } from "../data/types";
-import { parseJsoncStrict } from "../schemas";
+import { jsonObjectSchema, parseJsoncStrict } from "../schemas";
 import {
   configMigrationRefusal,
   exists,
@@ -355,8 +354,6 @@ const readExistingConfig = (config: ConfigModule): OxfmtExtras | null => {
   return extras;
 };
 
-const rcSchema = z.record(z.string(), z.json());
-
 const ARRAY_ITEM_INDENT = "    ";
 
 /**
@@ -477,7 +474,7 @@ export const oxfmt = {
     const rcConfigs: JsonObject[] = [];
 
     for (const [index, contents] of rcContents.entries()) {
-      const config = parseJsoncStrict(contents, rcSchema);
+      const config = parseJsoncStrict(contents, jsonObjectSchema);
       const rcFile = rcPaths[index]?.slice(2);
 
       // Writing the TS config next to an rc file that can't be migrated

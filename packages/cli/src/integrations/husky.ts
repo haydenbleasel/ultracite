@@ -175,6 +175,10 @@ const findSectionEnd = (lines: string[], markerIndex: number): number => {
   return lines.length;
 };
 
+const prepareScript = (existing: string | undefined) => ({
+  prepare: chainScript(existing, "husky", /\bhusky\b/u),
+});
+
 export const husky = {
   create: async (
     packageManager: PackageManagerName,
@@ -219,12 +223,10 @@ export const husky = {
       " "
     );
 
-    const result = spawnSync(command, args, { stdio: "pipe" });
-
-    if (result.error || (result.status !== null && result.status !== 0)) {
-      // If setup fails (e.g. not a git repository yet), continue anyway —
-      // the prepare script will initialize hooks on the next install
-    }
+    // The result is deliberately ignored: if setup fails (e.g. not a git
+    // repository yet), the prepare script initializes the hooks on the next
+    // install.
+    spawnSync(command, args, { stdio: "pipe" });
   },
   install: async (packageManager: PackageManager) => {
     await addDevDependency("husky", {
@@ -237,15 +239,10 @@ export const husky = {
     // already has (e.g. `svelte-kit sync`, or lefthook's).
     const packageJson = await readPackageJson();
     await updatePackageJson({
-      scripts: {
-        prepare: chainScript(
-          packageJson?.scripts?.prepare,
-          "husky",
-          /\bhusky\b/u
-        ),
-      },
+      scripts: prepareScript(packageJson?.scripts?.prepare),
     });
   },
+  prepareScript,
   update: async (
     packageManager: PackageManagerName,
     mode: HuskyHookMode = "script"

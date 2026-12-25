@@ -61,6 +61,13 @@ describe("renderYamlDocument", () => {
     );
   });
 
+  test("keeps the file's CRLF line endings", () => {
+    const source =
+      "# Ours\r\nrepos:\r\n  - repo: local\r\n    script: |\r\n      one\r\n      two\r\n";
+
+    expect(renderYamlDocument(YAML.parseDocument(source), source)).toBe(source);
+  });
+
   test("never folds long commands", () => {
     const command = `npx ultracite fix ${"src/".repeat(40)}`;
     const doc = YAML.parseDocument("run: x\n");

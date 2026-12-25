@@ -10,10 +10,15 @@ import { options } from "../data/options";
 import type { JsonObject, JsonValue } from "../data/types";
 import { findPlaywrightTestFiles } from "../playwright-test-files";
 import type { PlaywrightTestFiles } from "../playwright-test-files";
-import { parseJsoncStrict, readPackageJsonSync } from "../schemas";
+import {
+  jsonObjectSchema,
+  parseJsoncStrict,
+  readPackageJsonSync,
+} from "../schemas";
 import {
   configMigrationRefusal,
   exists,
+  isJsonObject,
   removeProjectFile,
   resolveEsmConfigPath,
   validateFrameworkName,
@@ -1656,8 +1661,6 @@ export const findLoadedJsPlugins = (
   );
 };
 
-const rcSchema = z.record(z.string(), z.json());
-
 const JSON_ARRAY_INDENT = "    ";
 
 const renderArrayItems = (items: JsonValue[]): string[] =>
@@ -1694,9 +1697,6 @@ const renderSpreadObject = (
 
 const isJsonArray = (value: JsonValue): value is JsonValue[] =>
   Array.isArray(value);
-
-const isJsonObject = (value: JsonValue): value is JsonObject =>
-  value !== null && !Array.isArray(value) && value === Object(value);
 
 /**
  * Carry an .oxlintrc.json's settings over into the regenerated config: its
@@ -1781,7 +1781,7 @@ const readOxlintRc = async (): Promise<OxlintRc> => {
 
   const config = parseJsoncStrict(
     await readFile(`./${file}`, "utf-8"),
-    rcSchema
+    jsonObjectSchema
   );
 
   return config ? { config, file, kind: "config" } : { file, kind: "invalid" };
