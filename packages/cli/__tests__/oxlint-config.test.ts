@@ -294,36 +294,53 @@ interface OxlintRuleCatalogEntry {
   value: string;
 }
 
+let ruleCatalog: OxlintRuleCatalogEntry[] | undefined;
+
 /**
  * Parse `oxlint --rules --format=json`, the rule catalog of the installed
  * oxlint. The plain markdown output of `--rules` is empty as of oxlint 1.72,
  * which made the previous text-parsing version of this helper silently
- * return nothing.
+ * return nothing. The catalog doesn't change during a run, so it's read once.
  */
 const readOxlintRuleCatalog = (): OxlintRuleCatalogEntry[] => {
+  if (ruleCatalog) {
+    return ruleCatalog;
+  }
+
   // Bun.spawnSync rather than the ../src/spawn-sync adapter — several test
   // files install module-level mocks of that adapter which leak across files
   // when the suite runs without --isolate.
   //
-  // Run from the system temp dir with an absolute binary path so oxlint
-  // does not walk up and auto-discover the repo's `oxlint.config.ts`. The
-  // rule catalog is config-independent, and node <22.18 (e.g. the node-20
-  // CI matrix runtime) cannot load a TypeScript config file, which would
-  // otherwise make oxlint print a load error instead of the rules JSON.
+  // Run from outside the repo with an absolute binary path so oxlint does not
+  // walk up and auto-discover the repo's `oxlint.config.ts`, which the
+  // config-independent catalog has no use for. The directory is a new, empty
+  // one because `--rules` still walks the working directory for files: from
+  // the system temp directory itself that took seconds.
+  const { mkdtempSync, rmdirSync } = globalThis.__realFileSystem;
+  const emptyDir = mkdtempSync(path.join(os.tmpdir(), "ultracite-rules-"));
+
   const oxlintBin = path.join(
     import.meta.dirname,
     "../node_modules/.bin/oxlint"
   );
 
-  const result = Bun.spawnSync([oxlintBin, "--rules", "--format=json"], {
-    cwd: os.tmpdir(),
-  });
+  try {
+    const result = Bun.spawnSync([oxlintBin, "--rules", "--format=json"], {
+      cwd: emptyDir,
+    });
 
-  const output = result.stdout.toString();
+    // SAFETY: decoding oxlint's own `--rules --format=json` output, whose
+    // entries carry scope/value/category strings and a type_aware flag.
+    const catalog = JSON.parse(
+      result.stdout.toString()
+    ) as OxlintRuleCatalogEntry[];
 
-  // SAFETY: decoding oxlint's own `--rules --format=json` output, whose
-  // entries carry scope/value/category strings and a type_aware flag.
-  return JSON.parse(output) as OxlintRuleCatalogEntry[];
+    ruleCatalog = catalog;
+
+    return catalog;
+  } finally {
+    rmdirSync(emptyDir);
+  }
 };
 
 // A rule's name in config files: "no-eval", "typescript/no-explicit-any".

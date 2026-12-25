@@ -3,70 +3,69 @@ import path from "node:path";
 import { $ } from "bun";
 
 const scriptsDir = import.meta.dirname;
+const cliDir = path.join(scriptsDir, "../packages/cli");
+const cliScriptsDir = path.join(cliDir, "scripts");
+
+const steps = [
+  {
+    script: path.join(scriptsDir, "validate-biome.ts"),
+    title: "Validating Biome configs",
+  },
+  {
+    script: path.join(cliScriptsDir, "biome-smoke.ts"),
+    title: "Linting fixtures with every Biome preset",
+  },
+  {
+    script: path.join(scriptsDir, "validate-eslint.ts"),
+    title: "Validating ESLint configs",
+  },
+  {
+    script: path.join(cliScriptsDir, "eslint-smoke.ts"),
+    title: "Linting fixtures with every ESLint preset",
+  },
+  {
+    script: path.join(scriptsDir, "validate-oxlint.ts"),
+    title: "Validating Oxlint configs",
+  },
+  {
+    script: path.join(cliScriptsDir, "stylelint-smoke.ts"),
+    title: "Linting fixtures with the Stylelint preset",
+  },
+  {
+    cwd: cliDir,
+    script: path.join(cliScriptsDir, "compare-rule-parity.ts"),
+    title: "Checking ESLint/oxlint rule parity",
+  },
+];
 
 const main = async () => {
-  console.log("Validating Biome configs...\n");
+  // The steps don't share any state, so they run at the same time. Each one's
+  // output is held back and printed in order, so the report reads the same.
+  const results = await Promise.all(
+    steps.map(async ({ cwd = process.cwd(), script, title }) => {
+      const { exitCode, stdout } = await $`bun ${script} 2>&1`
+        .cwd(cwd)
+        .quiet()
+        .nothrow();
 
-  const biome =
-    await $`bun ${path.join(scriptsDir, "validate-biome.ts")}`.nothrow();
-
-  console.log("\nLinting fixtures with every Biome preset...\n");
-
-  const biomeSmoke = await $`bun ${path.join(
-    scriptsDir,
-    "../packages/cli/scripts/biome-smoke.ts"
-  )}`.nothrow();
-
-  console.log("\nValidating ESLint configs...\n");
-
-  const eslint =
-    await $`bun ${path.join(scriptsDir, "validate-eslint.ts")}`.nothrow();
-
-  console.log("\nLinting fixtures with every ESLint preset...\n");
-
-  const eslintSmoke = await $`bun ${path.join(
-    scriptsDir,
-    "../packages/cli/scripts/eslint-smoke.ts"
-  )}`.nothrow();
-
-  console.log("\nValidating Oxlint configs...\n");
-
-  const oxlint =
-    await $`bun ${path.join(scriptsDir, "validate-oxlint.ts")}`.nothrow();
-
-  console.log("\nLinting fixtures with the Stylelint preset...\n");
-
-  const stylelint = await $`bun ${path.join(
-    scriptsDir,
-    "../packages/cli/scripts/stylelint-smoke.ts"
-  )}`.nothrow();
-
-  console.log("\nChecking ESLint/oxlint rule parity...\n");
-
-  const parityScript = path.join(
-    scriptsDir,
-    "../packages/cli/scripts/compare-rule-parity.ts"
+      return { exitCode, output: stdout.toString(), title };
+    })
   );
 
-  const parity = await $`bun ${parityScript}`
-    .cwd(path.join(scriptsDir, "../packages/cli"))
-    .nothrow();
+  for (const { output, title } of results) {
+    console.log(`${title}...\n\n${output}`);
+  }
 
-  const failed = [
-    biome,
-    biomeSmoke,
-    eslint,
-    eslintSmoke,
-    oxlint,
-    stylelint,
-    parity,
-  ].filter((r) => r.exitCode !== 0);
+  const failed = results.filter(({ exitCode }) => exitCode !== 0);
 
   if (failed.length > 0) {
+    console.error(
+      `✗ Failed: ${failed.map(({ title }) => title.toLowerCase()).join(", ")}`
+    );
     process.exit(1);
   }
 
-  console.log("\n✓ All configs valid");
+  console.log("✓ All configs valid");
 };
 
 main();
