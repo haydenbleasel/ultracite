@@ -301,6 +301,11 @@ export default defineConfig({
     { from: "/agents/jules", to: "/agents" },
     { from: "/agents/firebender", to: "/agents" },
     { from: "/agents/adal", to: "/agents" },
+    // Retired in v8, before these pages: init no longer offers them.
+    { from: "/agents/roo-code", to: "/agents" },
+    { from: "/agents/continue", to: "/agents" },
+    { from: "/agents/firebase-studio", to: "/agents" },
+    { from: "/agents/mcpjam", to: "/agents" },
     // Windsurf became Devin Desktop; the old editor page used its old id.
     { from: "/editors/windsurf", to: "/editors/devin" },
     // Void dropped its VS Code fork for an app that runs agents.
@@ -308,6 +313,18 @@ export default defineConfig({
     // Release notes from the old site that search engines still request
     { from: "/updates/5.6.2", to: "/changelog/ultracite-5-6-2" },
     { from: "/updates/7.7.0", to: "/changelog/ultracite-7-7-0" },
+    { from: "/updates", to: "/changelog" },
+    { from: "/updates/1.0.14", to: "/changelog/v1-0-14" },
+    { from: "/updates/1.0.15", to: "/changelog/v1-0-15" },
+    { from: "/updates/1.0.27", to: "/changelog/v1-0-27" },
+    { from: "/updates/2.0.9", to: "/changelog/v2-0-9" },
+    { from: "/updates/2.0.11", to: "/changelog/v2-0-11" },
+    { from: "/updates/5.0.20", to: "/changelog/v5-0-20" },
+    { from: "/updates/7.4.0", to: "/changelog/ultracite-7-4-0" },
+    { from: "/updates/7.5.9", to: "/changelog/ultracite-7-5-9" },
+    { from: "/updates/7.6.1", to: "/changelog/ultracite-7-6-1" },
+    { from: "/updates/7.6.2", to: "/changelog/ultracite-7-6-2" },
+    { from: "/updates/7.6.3", to: "/changelog/ultracite-7-6-3" },
     // Retired MCP server pages
     { from: "/mcp", to: "/" },
     { from: "/mcp-server", to: "/" },
@@ -317,8 +334,13 @@ export default defineConfig({
     { from: "/examples", to: "/docs/usage" },
     { from: "/support", to: "/docs/troubleshooting" },
     { from: "/preset/core", to: "/docs/configuration" },
+    { from: "/migrate", to: "/docs/migrate" },
+    { from: "/upgrade", to: "/docs/upgrade" },
+    { from: "/privacy", to: "/docs/privacy" },
     { from: "/integration/husky", to: "/docs/git-hooks" },
     { from: "/integration/lefthook", to: "/docs/git-hooks" },
+    { from: "/integration/lint-staged", to: "/docs/git-hooks" },
+    { from: "/integration/pre-commit", to: "/docs/git-hooks" },
   ],
 
   seo: {
