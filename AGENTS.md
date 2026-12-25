@@ -38,6 +38,7 @@ apps/docs/                    Docs + marketing site (blume on Astro, deployed to
 skills/ultracite/             Source of the agent skill; copied into packages/cli/skills on pack
 benchmark/                    PR-time performance regression gate for check/fix across all providers
 research/                     Research harnesses: verified bibliography, real-codebase corpus, agent fix experiment (see research/README.md)
+visibility/                   Tests of how people and agents find Ultracite, such as which linter an agent picks unprompted (see visibility/README.md)
 scripts/                      validate-configs (loads every preset + runs the ESLint/oxlint parity check)
 patches/                      bun patchedDependencies (currently oxfmt)
 upstream.md                   Issues and pull requests we've opened or added findings to on the tools Ultracite depends on
