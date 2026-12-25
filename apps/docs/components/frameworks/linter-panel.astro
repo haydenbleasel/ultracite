@@ -1,0 +1,158 @@
+---
+// One linter's section of a framework's page: the command that sets the pair
+// up, the config it writes beside what's worth knowing, and every rule.
+import CodeBlock from "blume/components/content/CodeBlock.astro";
+
+import type { Framework } from "../../../../packages/cli/src/data/options";
+import { eslintFrameworkDevDependencies } from "../../../../packages/cli/src/dependencies";
+import type { FrameworkData } from "../../lib/framework-data/types";
+import { plural } from "../../lib/framework-links";
+import type { Coverage } from "../../lib/framework-links";
+import type { LinterCopy } from "../../lib/framework-pages/types";
+import { withCounts } from "../../lib/frameworks";
+import Icon from "../home/icon.astro";
+import Installer from "../home/installer.astro";
+import RichText from "../landing/rich-text.astro";
+import RuleLists from "./rule-lists.astro";
+
+interface Props {
+  copy: LinterCopy;
+  coverage: Coverage;
+  data: FrameworkData;
+  jsPlugins?: string;
+  presets: Framework[];
+  /** The linter tabs stick above it, so a link here has to clear them too. */
+  tabbed: boolean;
+}
+
+const { coverage, data, jsPlugins, presets, tabbed } = Astro.props;
+const { engine, id, name, optIn, rules } = coverage;
+const { config, optIn: optInPresets } = data[engine.id];
+
+const copy = withCounts(Astro.props.copy, {
+  core: engine.core,
+  optIn: optInPresets.reduce((sum, preset) => sum + preset.rules.length, 0),
+  rules,
+});
+
+const langs = { biome: "jsonc", eslint: "javascript", oxlint: "typescript" };
+const optInPlugin = optIn ? jsPlugins : undefined;
+
+const command = [
+  `npx ultracite@latest init --linter ${engine.id} --frameworks ${presets.join(" ")}`,
+  ...(optInPlugin ? [`--js-plugins ${optInPlugin}`] : []),
+].join(" ");
+
+const plugins =
+  engine.id === "eslint" ? Object.keys(eslintFrameworkDevDependencies[id]) : [];
+
+const installNote = (): string => {
+  if (plugins.length > 0) {
+    const list = new Intl.ListFormat("en", { type: "conjunction" }).format(
+      plugins.map((plugin) => `\`${plugin}\``)
+    );
+
+    return `\`init\` installs ${list} next to ESLint, at ${plugins.length === 1 ? "the version" : "versions"} tested with the preset.`;
+  }
+
+  return optInPlugin
+    ? `\`init\` installs \`${optInPlugin}\` when you pass \`--js-plugins\`. Oxlint runs it as a JavaScript plugin, which is slower than its built-in rules.`
+    : `Nothing beyond ${engine.id === "oxlint" ? "Oxlint and Oxfmt" : "Biome itself"}. The ${name} rules are built into the linter.`;
+};
+
+// Bun and Vite+ run Oxlint's presets, though Bun doesn't have every rule.
+const bunNote =
+  data.bunRules === rules
+    ? `\`bun lint\` has all ${rules} of its rules`
+    : `\`bun lint\` has ${data.bunRules === 0 ? "none" : data.bunRules} of its ${rules} rules`;
+
+const notes = [
+  ...copy.highlights,
+  { body: installNote(), title: "What it installs" },
+  ...(engine.id === "oxlint" && !optIn
+    ? [
+        {
+          body: `Both use this preset. Vite+ runs all of it, and ${bunNote}.`,
+          title: "On Vite+ or Bun",
+        },
+      ]
+    : []),
+];
+---
+
+<section
+  aria-labelledby={`${engine.id}-heading`}
+  class:list={[
+    "border-border border-b",
+    tabbed ? "scroll-mt-12" : "-scroll-mt-2",
+  ]}
+  data-linter-panel={engine.id}
+  id={engine.id}
+>
+  <div class="hp-frame border-border mx-auto max-w-7xl border-x">
+    <div class="px-4 pt-14 pb-12 sm:px-6 lg:px-10 lg:pt-20 lg:pb-16">
+      <p class="flex items-center gap-3 text-[15px]/6">
+        <img
+          alt=""
+          class="size-8 shrink-0 rounded-md"
+          height="32"
+          loading="lazy"
+          src={`/logos/${engine.id}.svg`}
+          width="32"
+        />
+        <span class="font-medium">{engine.name}</span>
+        <span class="text-muted-foreground">
+          {plural(rules, optIn ? "opt-in rule" : "rule")} for {name}
+        </span>
+      </p>
+      <h2
+        class="mt-6 max-w-[20ch] text-4xl font-medium tracking-[-0.04em] text-balance sm:text-5xl lg:text-6xl"
+        id={`${engine.id}-heading`}
+      >
+        {copy.headline}
+      </h2>
+      <div class="mt-8 grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-10">
+        <p class="text-muted-foreground max-w-[50ch] text-lg/8 text-pretty lg:col-span-6">
+          <RichText text={copy.intro} />
+        </p>
+        <div class="flex lg:col-span-6 lg:justify-end">
+          <Installer command={command} wide wrap />
+        </div>
+      </div>
+    </div>
+    <div class="border-border grid border-t lg:grid-cols-12">
+      <div class="lp-code border-border bg-muted/60 min-w-0 p-2 sm:p-6 lg:col-span-7 lg:border-r lg:p-10">
+        <div class="lg:sticky lg:top-40">
+          <CodeBlock
+            code={config.code}
+            lang={langs[engine.id]}
+            title={config.path}
+          />
+        </div>
+      </div>
+      <div class="divide-border border-border flex flex-col divide-y max-lg:border-t lg:col-span-5">
+        {notes.map((note) => (
+          <div class="flex flex-1 flex-col justify-center gap-1.5 px-4 py-6 sm:px-6 lg:px-8">
+            <h3 class="text-base/7 font-medium">
+              <RichText text={note.title} />
+            </h3>
+            <p class="text-muted-foreground text-[15px]/6 text-pretty">
+              <RichText text={note.body} />
+            </p>
+          </div>
+        ))}
+        <a
+          class="group hover:bg-muted/50 flex items-center justify-between gap-4 px-4 py-5 text-[15px]/6 font-medium sm:px-6 lg:px-8"
+          href={`/providers/${engine.id}`}
+        >
+          Everything Ultracite sets up on {engine.name}
+          <Icon
+            class="text-muted-foreground group-hover:text-foreground size-4 shrink-0 transition-transform group-hover:translate-x-0.5"
+            name="arrow-right"
+          />
+        </a>
+      </div>
+    </div>
+    <RuleLists coverage={coverage} data={data} />
+  </div>
+</section>

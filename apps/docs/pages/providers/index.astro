@@ -1,5 +1,6 @@
 ---
 import Cta from "../../components/home/cta.astro";
+import Icon from "../../components/home/icon.astro";
 import Installer from "../../components/home/installer.astro";
 import SectionHeading from "../../components/home/section-heading.astro";
 import Faq from "../../components/landing/faq.astro";
@@ -20,11 +21,12 @@ import {
   vitePlus,
   vitePlusRunFor,
 } from "../../lib/benchmarks";
+import { frameworksOf } from "../../lib/framework-links";
 import { providerLogos } from "../../lib/logos";
 import type { ToolchainId } from "../../lib/providers";
 import { ruleCounts } from "../../lib/rule-counts";
 
-const lastModified = "2026-12-24";
+const lastModified = "2026-12-25";
 
 const breadcrumbs: Crumb[] = [{ href: "/providers", name: "Providers" }];
 
@@ -145,6 +147,16 @@ const toolchains: Toolchain[] = [
 const featured = toolchains.filter((toolchain) => toolchain.featured);
 const others = toolchains.filter((toolchain) => !toolchain.featured);
 
+const biomeFrameworks = frameworksOf("biome").length;
+const eslintFrameworks = frameworksOf("eslint").length;
+const oxlintFrameworks = frameworksOf("oxlint");
+
+const oxlintBuiltIn = oxlintFrameworks.filter(
+  (framework) => !framework.optIn
+).length;
+
+const oxlintOptIn = oxlintFrameworks.length - oxlintBuiltIn;
+
 // The table's rows are keyed by toolchain, and its columns follow the cards'
 // order.
 const rows: { label: string; values: Record<ToolchainId, string> }[] = [
@@ -166,6 +178,16 @@ const rows: { label: string; values: Record<ToolchainId, string> }[] = [
       eslint: String(ruleCounts.eslint.core),
       oxlint: String(ruleCounts.oxlint.core),
       "vite-plus": `Oxlint’s ${ruleCounts.oxlint.core}`,
+    },
+  },
+  {
+    label: "Frameworks with rules of their own",
+    values: {
+      biome: String(biomeFrameworks),
+      bun: "Oxlint’s, with the rules Bun has",
+      eslint: String(eslintFrameworks),
+      oxlint: `${oxlintBuiltIn}, and ${oxlintOptIn} more as opt-in plugins`,
+      "vite-plus": "Oxlint’s",
     },
   },
   {
@@ -395,6 +417,16 @@ const faqs: FaqItem[] = [
           </tbody>
         </table>
       </div>
+      <a
+        class="group border-border hover:bg-muted/50 flex items-center justify-between gap-4 border-t px-4 py-5 text-[15px]/6 font-medium sm:px-6 lg:px-10"
+        href="/presets"
+      >
+        Compare the rules for your framework in each linter
+        <Icon
+          class="text-muted-foreground group-hover:text-foreground size-4 shrink-0 transition-transform group-hover:translate-x-0.5"
+          name="arrow-right"
+        />
+      </a>
       <p class="border-border text-muted-foreground border-t px-4 py-5 text-sm/6 text-pretty sm:px-6 lg:px-10">
         Ultracite 8.3.1. Times are medians of five runs of{" "}
         <code class="font-mono text-[13px]">ultracite check</code> on{" "}

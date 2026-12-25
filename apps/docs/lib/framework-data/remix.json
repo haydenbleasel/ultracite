@@ -1,0 +1,123 @@
+{
+  "biome": {
+    "added": [],
+    "off": ["style/useFilenamingConvention"],
+    "optIn": [],
+    "version": "2.6.12",
+    "config": {
+      "code": "{\n  \"$schema\": \"./node_modules/@biomejs/biome/configuration_schema.json\",\n  \"extends\": [\n    \"ultracite/biome/core\",\n    \"ultracite/biome/react\",\n    \"ultracite/biome/remix\"\n  ]\n}",
+      "path": "biome.jsonc"
+    },
+    "findings": [
+      {
+        "column": 7,
+        "line": 15,
+        "message": "Provide a text alternative through the alt, aria-label or aria-labelledby attribute",
+        "rule": "a11y/useAltText"
+      },
+      {
+        "column": 7,
+        "line": 15,
+        "message": "Missing width or height attribute on img element.",
+        "rule": "correctness/useImageSize"
+      },
+      {
+        "column": 18,
+        "line": 17,
+        "message": "Template literals are preferred over string concatenation.",
+        "rule": "style/useTemplate"
+      },
+      {
+        "column": 39,
+        "line": 17,
+        "message": "Avoid using the index of an array as key property in an element.",
+        "rule": "suspicious/noArrayIndexKey"
+      }
+    ]
+  },
+  "bunRules": 0,
+  "eslint": {
+    "added": [
+      {
+        "name": "remix",
+        "rules": ["remix/node-server-imports", "remix/use-loader-data-types"]
+      }
+    ],
+    "off": [],
+    "optIn": [],
+    "version": "10.17.0",
+    "config": {
+      "code": "import core from \"ultracite/eslint/core\";\nimport react from \"ultracite/eslint/react\";\nimport remix from \"ultracite/eslint/remix\";\n\nexport default [...core, ...react, ...remix];",
+      "path": "eslint.config.mjs"
+    },
+    "findings": [
+      {
+        "column": 8,
+        "line": 4,
+        "message": "Expected a function expression.",
+        "rule": "func-style"
+      },
+      {
+        "column": 26,
+        "line": 5,
+        "message": "`fetch()` resolves (does not reject) on HTTP 4xx/5xx, so this unchecked body read may treat an HTTP error payload like a successful response. Check `response.ok`/`response.status`, or deliberately handle the API's error payload, before reading the body.",
+        "rule": "react-doctor/no-fetch-response-used-without-status-check"
+      },
+      {
+        "column": 16,
+        "line": 10,
+        "message": "Prefer using an explicit `<typeof loader>` type parameter to safely type this call.",
+        "rule": "remix/use-loader-data-types"
+      },
+      {
+        "column": 7,
+        "line": 15,
+        "message": "img elements must have an alt prop, either with meaningful text, or an empty string for decorative images.",
+        "rule": "jsx-a11y/alt-text"
+      },
+      {
+        "column": 18,
+        "line": 17,
+        "message": "Unexpected string concatenation.",
+        "rule": "prefer-template"
+      },
+      {
+        "column": 34,
+        "line": 17,
+        "message": "Your users can see & submit the wrong data when this list reorders or filters, so use a stable id like `key={item.id}`, not the array index \"index\".",
+        "rule": "react-doctor/no-array-index-as-key"
+      }
+    ]
+  },
+  "oxlint": {
+    "added": [],
+    "off": ["unicorn/filename-case", "unicorn/no-abusive-eslint-disable"],
+    "optIn": [],
+    "version": "1.99.0",
+    "config": {
+      "code": "import { defineConfig } from \"oxlint\";\nimport core from \"ultracite/oxlint/core\";\nimport react from \"ultracite/oxlint/react\";\nimport remix from \"ultracite/oxlint/remix\";\n\nexport default defineConfig({\n  env: core.env,\n  extends: [core, react, remix],\n  ignorePatterns: core.ignorePatterns,\n});",
+      "path": "oxlint.config.ts"
+    },
+    "findings": [
+      {
+        "column": 8,
+        "line": 4,
+        "message": "Expected a function expression.",
+        "rule": "func-style"
+      },
+      {
+        "column": 7,
+        "line": 15,
+        "message": "Missing `alt` attribute.",
+        "rule": "jsx-a11y/alt-text"
+      },
+      {
+        "column": 18,
+        "line": 17,
+        "message": "Unexpected string concatenation.",
+        "rule": "prefer-template"
+      }
+    ]
+  },
+  "source": "ad99e803aa116789"
+}

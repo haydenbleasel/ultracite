@@ -1,0 +1,324 @@
+{
+  "biome": {
+    "added": [
+      {
+        "name": "correctness",
+        "rules": [
+          "correctness/noBeforeInteractiveScriptOutsideDocument",
+          "correctness/noNextAsyncClientComponent",
+          "correctness/useInlineScriptId"
+        ]
+      },
+      {
+        "name": "suspicious",
+        "rules": [
+          "suspicious/noDocumentImportInPage",
+          "suspicious/noHeadImportInDocument"
+        ]
+      },
+      {
+        "name": "performance",
+        "rules": ["performance/noImgElement"]
+      },
+      {
+        "name": "style",
+        "rules": ["style/noHeadElement"]
+      }
+    ],
+    "off": ["suspicious/useAwait"],
+    "optIn": [],
+    "version": "2.6.12",
+    "config": {
+      "code": "{\n  \"$schema\": \"./node_modules/@biomejs/biome/configuration_schema.json\",\n  \"extends\": [\n    \"ultracite/biome/core\",\n    \"ultracite/biome/react\",\n    \"ultracite/biome/next\"\n  ]\n}",
+      "path": "biome.jsonc"
+    },
+    "findings": [
+      {
+        "column": 14,
+        "line": 18,
+        "message": "The Google Font link is missing the display parameter.",
+        "rule": "suspicious/useGoogleFontDisplay"
+      },
+      {
+        "column": 7,
+        "line": 21,
+        "message": "Unexpected synchronous script.",
+        "rule": "performance/noSyncScripts"
+      },
+      {
+        "column": 7,
+        "line": 22,
+        "message": "Provide a text alternative through the alt, aria-label or aria-labelledby attribute",
+        "rule": "a11y/useAltText"
+      },
+      {
+        "column": 7,
+        "line": 22,
+        "message": "Missing width or height attribute on img element.",
+        "rule": "correctness/useImageSize"
+      },
+      {
+        "column": 7,
+        "line": 22,
+        "message": "Don't use <img> element.",
+        "rule": "performance/noImgElement"
+      }
+    ]
+  },
+  "bunRules": 21,
+  "eslint": {
+    "added": [
+      {
+        "name": "react-doctor",
+        "rules": [
+          "react-doctor/nextjs-async-client-component",
+          "react-doctor/nextjs-async-dynamic-api-not-awaited",
+          "react-doctor/nextjs-error-boundary-missing-use-client",
+          "react-doctor/nextjs-global-error-missing-html-body",
+          "react-doctor/nextjs-image-missing-sizes",
+          "react-doctor/nextjs-inline-script-missing-id",
+          "react-doctor/nextjs-metadata-url-consistency",
+          "react-doctor/nextjs-missing-metadata",
+          "react-doctor/nextjs-no-a-element",
+          "react-doctor/nextjs-no-client-fetch-for-server-data",
+          "react-doctor/nextjs-no-client-side-redirect",
+          "react-doctor/nextjs-no-css-link",
+          "react-doctor/nextjs-no-default-export-in-route-handler",
+          "react-doctor/nextjs-no-edge-og-runtime",
+          "react-doctor/nextjs-no-font-link",
+          "react-doctor/nextjs-no-google-analytics-script",
+          "react-doctor/nextjs-no-head-import",
+          "react-doctor/nextjs-no-img-element",
+          "react-doctor/nextjs-no-native-script",
+          "react-doctor/nextjs-no-polyfill-script",
+          "react-doctor/nextjs-no-redirect-in-try-catch",
+          "react-doctor/nextjs-no-script-in-head",
+          "react-doctor/nextjs-no-side-effect-in-get-handler",
+          "react-doctor/nextjs-no-use-search-params-without-suspense",
+          "react-doctor/nextjs-no-vercel-og-import"
+        ]
+      },
+      {
+        "name": "@next/next",
+        "rules": [
+          "@next/next/google-font-display",
+          "@next/next/google-font-preconnect",
+          "@next/next/inline-script-id",
+          "@next/next/next-script-for-ga",
+          "@next/next/no-assign-module-variable",
+          "@next/next/no-async-client-component",
+          "@next/next/no-before-interactive-script-outside-document",
+          "@next/next/no-css-tags",
+          "@next/next/no-document-import-in-page",
+          "@next/next/no-duplicate-head",
+          "@next/next/no-head-element",
+          "@next/next/no-head-import-in-document",
+          "@next/next/no-html-link-for-pages",
+          "@next/next/no-img-element",
+          "@next/next/no-location-assign-relative-destination",
+          "@next/next/no-page-custom-font",
+          "@next/next/no-script-component-in-head",
+          "@next/next/no-styled-jsx-in-document",
+          "@next/next/no-sync-scripts",
+          "@next/next/no-title-in-document-head",
+          "@next/next/no-typos",
+          "@next/next/no-unwanted-polyfillio"
+        ]
+      }
+    ],
+    "off": [],
+    "optIn": [],
+    "version": "10.17.0",
+    "config": {
+      "code": "import core from \"ultracite/eslint/core\";\nimport react from \"ultracite/eslint/react\";\nimport next from \"ultracite/eslint/next\";\n\nexport default [...core, ...react, ...next];",
+      "path": "eslint.config.mjs"
+    },
+    "findings": [
+      {
+        "column": 1,
+        "line": 1,
+        "message": "This page has no metadata, so search engines and social previews get no title or description.",
+        "rule": "react-doctor/nextjs-missing-metadata"
+      },
+      {
+        "column": 1,
+        "line": 1,
+        "message": "next/head silently does nothing in the App Router, so your meta tags never render.",
+        "rule": "react-doctor/nextjs-no-head-import"
+      },
+      {
+        "column": 3,
+        "line": 6,
+        "message": "Prop 'params' should be read-only.",
+        "rule": "react/prefer-read-only-props"
+      },
+      {
+        "column": 30,
+        "line": 10,
+        "message": "This Next.js request API returns a Promise. Synchronous property access warns in Next.js 15 and is removed in Next.js 16; await it or unwrap it with React `use()`.",
+        "rule": "react-doctor/nextjs-async-dynamic-api-not-awaited"
+      },
+      {
+        "column": 7,
+        "line": 17,
+        "message": "A font-display parameter is missing (adding `&display=optional` is recommended). See: https://nextjs.org/docs/messages/google-font-display",
+        "rule": "@next/next/google-font-display"
+      },
+      {
+        "column": 7,
+        "line": 17,
+        "message": "Custom fonts not added in `pages/_document.js` will only load for a single page. This is discouraged. See: https://nextjs.org/docs/messages/no-page-custom-font",
+        "rule": "@next/next/no-page-custom-font"
+      },
+      {
+        "column": 7,
+        "line": 17,
+        "message": "Loading Google Fonts with <link> blocks rendering & shifts layout.",
+        "rule": "react-doctor/nextjs-no-font-link"
+      },
+      {
+        "column": 7,
+        "line": 21,
+        "message": "Synchronous scripts should not be used. See: https://nextjs.org/docs/messages/no-sync-scripts",
+        "rule": "@next/next/no-sync-scripts"
+      },
+      {
+        "column": 7,
+        "line": 21,
+        "message": "Plain <script> has no Next.js loading strategy, so it can block rendering.",
+        "rule": "react-doctor/nextjs-no-native-script"
+      },
+      {
+        "column": 7,
+        "line": 21,
+        "message": "This <script> blocks the page from showing to your users until it loads. Add defer or async so it loads in the background.",
+        "rule": "react-doctor/no-undeferred-third-party"
+      },
+      {
+        "column": 7,
+        "line": 21,
+        "message": "This blocks the page from loading until the script downloads because <script src> has no defer or async, so add defer for scripts that need the page, or async for standalone ones",
+        "rule": "react-doctor/rendering-script-defer-async"
+      },
+      {
+        "column": 7,
+        "line": 22,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "rule": "@next/next/no-img-element"
+      },
+      {
+        "column": 7,
+        "line": 22,
+        "message": "img elements must have an alt prop, either with meaningful text, or an empty string for decorative images.",
+        "rule": "jsx-a11y/alt-text"
+      },
+      {
+        "column": 7,
+        "line": 22,
+        "message": "Plain <img> ships unoptimized, oversized images.",
+        "rule": "react-doctor/nextjs-no-img-element"
+      }
+    ]
+  },
+  "oxlint": {
+    "added": [
+      {
+        "name": "nextjs",
+        "rules": [
+          "nextjs/google-font-display",
+          "nextjs/google-font-preconnect",
+          "nextjs/inline-script-id",
+          "nextjs/next-script-for-ga",
+          "nextjs/no-assign-module-variable",
+          "nextjs/no-async-client-component",
+          "nextjs/no-before-interactive-script-outside-document",
+          "nextjs/no-css-tags",
+          "nextjs/no-document-import-in-page",
+          "nextjs/no-duplicate-head",
+          "nextjs/no-head-element",
+          "nextjs/no-head-import-in-document",
+          "nextjs/no-html-link-for-pages",
+          "nextjs/no-img-element",
+          "nextjs/no-page-custom-font",
+          "nextjs/no-script-component-in-head",
+          "nextjs/no-styled-jsx-in-document",
+          "nextjs/no-sync-scripts",
+          "nextjs/no-title-in-document-head",
+          "nextjs/no-typos",
+          "nextjs/no-unwanted-polyfillio"
+        ]
+      }
+    ],
+    "off": [],
+    "optIn": [
+      {
+        "name": "next/js-plugins",
+        "rules": [
+          "react-doctor/nextjs-async-client-component",
+          "react-doctor/nextjs-async-dynamic-api-not-awaited",
+          "react-doctor/nextjs-error-boundary-missing-use-client",
+          "react-doctor/nextjs-global-error-missing-html-body",
+          "react-doctor/nextjs-image-missing-sizes",
+          "react-doctor/nextjs-inline-script-missing-id",
+          "react-doctor/nextjs-metadata-url-consistency",
+          "react-doctor/nextjs-missing-metadata",
+          "react-doctor/nextjs-no-a-element",
+          "react-doctor/nextjs-no-client-fetch-for-server-data",
+          "react-doctor/nextjs-no-client-side-redirect",
+          "react-doctor/nextjs-no-css-link",
+          "react-doctor/nextjs-no-default-export-in-route-handler",
+          "react-doctor/nextjs-no-edge-og-runtime",
+          "react-doctor/nextjs-no-font-link",
+          "react-doctor/nextjs-no-google-analytics-script",
+          "react-doctor/nextjs-no-head-import",
+          "react-doctor/nextjs-no-img-element",
+          "react-doctor/nextjs-no-native-script",
+          "react-doctor/nextjs-no-polyfill-script",
+          "react-doctor/nextjs-no-redirect-in-try-catch",
+          "react-doctor/nextjs-no-script-in-head",
+          "react-doctor/nextjs-no-side-effect-in-get-handler",
+          "react-doctor/nextjs-no-use-search-params-without-suspense",
+          "react-doctor/nextjs-no-vercel-og-import"
+        ]
+      }
+    ],
+    "version": "1.99.0",
+    "config": {
+      "code": "import { defineConfig } from \"oxlint\";\nimport core from \"ultracite/oxlint/core\";\nimport next from \"ultracite/oxlint/next\";\nimport react from \"ultracite/oxlint/react\";\n\nexport default defineConfig({\n  env: core.env,\n  extends: [core, react, next],\n  ignorePatterns: core.ignorePatterns,\n});",
+      "path": "oxlint.config.ts"
+    },
+    "findings": [
+      {
+        "column": 7,
+        "line": 17,
+        "message": "Custom fonts not added in `pages/_document.js` will only load for a single page. This is discouraged.",
+        "rule": "nextjs/no-page-custom-font"
+      },
+      {
+        "column": 8,
+        "line": 17,
+        "message": "A font-display parameter is missing (adding `&display=optional` is recommended).",
+        "rule": "nextjs/google-font-display"
+      },
+      {
+        "column": 8,
+        "line": 21,
+        "message": "Prevent synchronous scripts.",
+        "rule": "nextjs/no-sync-scripts"
+      },
+      {
+        "column": 7,
+        "line": 22,
+        "message": "Missing `alt` attribute.",
+        "rule": "jsx-a11y/alt-text"
+      },
+      {
+        "column": 8,
+        "line": 22,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth.",
+        "rule": "nextjs/no-img-element"
+      }
+    ]
+  },
+  "source": "c4a2ed14f1f0cce2"
+}

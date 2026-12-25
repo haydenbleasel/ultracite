@@ -9,6 +9,7 @@ import type {
 } from "../../components/landing/landing-layout.astro";
 import NextSteps from "../../components/landing/next-steps.astro";
 import type { NextStep } from "../../components/landing/next-steps.astro";
+import FrameworkLinks from "../../components/providers/framework-links.astro";
 import ConfigFiles from "../../components/providers/oxlint/config-files.astro";
 import Coverage from "../../components/providers/oxlint/coverage.astro";
 import Everywhere from "../../components/providers/oxlint/everywhere.astro";
@@ -43,8 +44,9 @@ import { ruleCounts } from "../../lib/rule-counts";
 // gained five padding rules each. Recounted on 2026-12-14 for Oxlint 1.98.0,
 // from main at 95ce7885: Oxlint has 889 rules, and core turns on 478 with the
 // two jsdoc rules Oxlint 1.97.0 added. The Oxfmt example, the agent output
-// and the timings are still the 2026-11-18 ones, on Oxlint 1.94.0.
-const lastModified = "2026-12-14";
+// and the timings are still the 2026-11-18 ones, on Oxlint 1.94.0. On
+// 2026-12-25 the frameworks section was added, from lib/framework-data.
+const lastModified = "2026-12-25";
 const small = runFor(42);
 const large = runFor(420);
 const command = "npx ultracite@latest init --linter oxlint";
@@ -161,6 +163,15 @@ const nextSteps: NextStep[] = [
   <Coverage />
   <Speed />
   <Plugins />
+  <FrameworkLinks
+    engine="oxlint"
+    id="ox-frameworks"
+    title="Rules for your framework"
+  >
+    The rules each preset adds to core. The opt-in ones come from a plugin
+    Oxlint runs in JavaScript, which{" "}
+    <code class="font-mono text-base">init --js-plugins</code> sets up.
+  </FrameworkLinks>
   <Formatter />
   <Everywhere />
   <Faq id="ox-faq" items={faqs} title="Oxlint questions, answered" />

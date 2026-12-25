@@ -1,93 +1,57 @@
 ---
-import { ruleCounts } from "../../../lib/rule-counts";
+import type { Framework } from "../../../../../packages/cli/src/data/options";
+import { dataFor, frameworksOf } from "../../../lib/framework-links";
 import SectionHeading from "../../home/section-heading.astro";
 import AnnotatedCode from "../../landing/annotated-code.astro";
 import Terminal from "../../landing/terminal.astro";
 
-// Rules each ultracite/eslint/<framework> preset turns on (Ultracite 8.3.1,
-// recounted 2026-11-18 from main at 71744dd4, before it was published, and
-// turborepo from main at 94e14261 when it was added; counted by importing each
-// preset; for Vue, Svelte, Astro and Angular, only their plugins' rules, as
-// those presets also run core's rules on component scripts (Angular: on the
-// inline scripts of HTML files), and for Playwright only its plugin's, not the
-// no-empty-pattern option it sets). `typeAware`
-// counts the rules in the preset's ultracite/eslint/<framework>/type-aware
-// add-on. Vue, Svelte, Astro and Angular register their plugin's template
-// parser, so ESLint reads the markup as well as the script.
-const presets: {
-  count: number;
-  name: string;
-  plugins: string;
-  templates?: boolean;
-  typeAware?: number;
-}[] = [
-  {
-    count: ruleCounts.eslint.react,
-    name: "react",
-    plugins: "React, hooks, jsx-a11y, React Doctor",
-  },
-  // 210 from eslint-plugin-vue and 21 from eslint-plugin-vuejs-accessibility.
-  {
-    count: ruleCounts.eslint.vue,
-    name: "vue",
-    plugins: "eslint-plugin-vue, vuejs-accessibility",
-    templates: true,
-  },
-  // 46 from @angular-eslint/eslint-plugin and 41 from its template plugin.
-  {
-    count: 87,
-    name: "angular",
-    plugins: "@angular-eslint, its template plugin",
-    templates: true,
-    typeAware: 6,
-  },
-  // 36 from eslint-plugin-solid and 34 from eslint-plugin-jsx-a11y.
-  { count: 70, name: "solid", plugins: "eslint-plugin-solid, jsx-a11y" },
-  { count: 68, name: "vitest", plugins: "@vitest/eslint-plugin", typeAware: 2 },
-  {
-    count: 68,
-    name: "svelte",
-    plugins: "eslint-plugin-svelte",
-    templates: true,
-  },
-  { count: 64, name: "playwright", plugins: "eslint-plugin-playwright" },
-  { count: 63, name: "jest", plugins: "eslint-plugin-jest", typeAware: 4 },
-  { count: 52, name: "astro", plugins: "eslint-plugin-astro", templates: true },
-  {
-    count: 47,
-    name: "next",
-    plugins: "@next/eslint-plugin-next, React Doctor",
-  },
-  // 11 from eslint-plugin-qwik and 34 from eslint-plugin-jsx-a11y.
-  {
-    count: 45,
-    name: "qwik",
-    plugins: "eslint-plugin-qwik, jsx-a11y",
-    typeAware: 1,
-  },
-  {
-    count: 34,
-    name: "tanstack",
-    plugins: "Query, Router, React Doctor",
-    typeAware: 2,
-  },
-  {
-    count: 22,
-    name: "nestjs",
-    plugins: "eslint-plugin-nestjs-typed",
-    typeAware: 3,
-  },
-  { count: 16, name: "storybook", plugins: "eslint-plugin-storybook" },
-  { count: 12, name: "cypress", plugins: "eslint-plugin-cypress" },
-  {
-    count: 9,
-    name: "react-native",
-    plugins: "eslint-plugin-react-native, @react-native/eslint-plugin",
-  },
-  { count: 2, name: "drizzle", plugins: "eslint-plugin-drizzle" },
-  { count: 2, name: "remix", plugins: "eslint-plugin-remix" },
-  { count: 1, name: "turborepo", plugins: "eslint-plugin-turbo" },
-];
+// What each ultracite/eslint/<framework> preset adds comes from the generated
+// lib/framework-data; the plugins behind it are written here. For Vue, Svelte,
+// Astro and Angular the counts are the framework's own rules, as those presets
+// also run core's rules on component scripts. Those four register their
+// plugin's template parser, so ESLint reads the markup as well as the script.
+const plugins = {
+  angular: "@angular-eslint, its template plugin",
+  astro: "eslint-plugin-astro",
+  cypress: "eslint-plugin-cypress",
+  drizzle: "eslint-plugin-drizzle",
+  jest: "eslint-plugin-jest",
+  nestjs: "eslint-plugin-nestjs-typed",
+  next: "@next/eslint-plugin-next, React Doctor",
+  playwright: "eslint-plugin-playwright",
+  qwik: "eslint-plugin-qwik, jsx-a11y",
+  react: "React, hooks, jsx-a11y, React Doctor",
+  "react-native": "eslint-plugin-react-native, @react-native/eslint-plugin",
+  remix: "eslint-plugin-remix",
+  solid: "eslint-plugin-solid, jsx-a11y",
+  storybook: "eslint-plugin-storybook",
+  svelte: "eslint-plugin-svelte",
+  tanstack: "Query, Router, React Doctor",
+  turborepo: "eslint-plugin-turbo",
+  vitest: "@vitest/eslint-plugin",
+  vue: "eslint-plugin-vue, vuejs-accessibility",
+} satisfies Record<Framework, string>;
+
+const readsTemplates = new Set<Framework>([
+  "angular",
+  "astro",
+  "svelte",
+  "vue",
+]);
+
+const presets = frameworksOf("eslint")
+  .map(({ href, id, rules }) => ({
+    count: rules,
+    href,
+    name: id,
+    plugins: plugins[id],
+    templates: readsTemplates.has(id),
+    typeAware: dataFor(id).eslint.optIn.reduce(
+      (sum, preset) => sum + preset.rules.length,
+      0
+    ),
+  }))
+  .toSorted((a, b) => b.count - a.count);
 
 const scale = Math.max(...presets.map((preset) => preset.count));
 const width = (count: number): string => `${(count / scale) * 100}%`;
@@ -153,7 +117,12 @@ const problems = [
             <li class="flex flex-col gap-1.5">
               <p class="flex items-baseline justify-between gap-4 text-[15px]/6">
                 <span class="min-w-0">
-                  <code class="font-mono text-sm">{preset.name}</code>
+                  <a
+                    class="hover:text-accent font-mono text-sm underline underline-offset-2"
+                    href={preset.href}
+                  >
+                    {preset.name}
+                  </a>
                   <span class="text-muted-foreground"> · {preset.plugins}</span>
                   {preset.templates && (
                     <span class="bg-foreground text-background ml-1.5 rounded-sm px-1 py-px font-mono text-[11px]/4">
@@ -163,7 +132,7 @@ const problems = [
                 </span>
                 <span class="shrink-0 font-mono text-sm tabular-nums">
                   {preset.count}
-                  {preset.typeAware && (
+                  {preset.typeAware > 0 && (
                     <span class="text-muted-foreground ml-1">
                       +{preset.typeAware}
                     </span>

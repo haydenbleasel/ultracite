@@ -1,0 +1,258 @@
+{
+  "biome": {
+    "added": [
+      {
+        "name": "correctness",
+        "rules": [
+          "correctness/noQwikUseVisibleTask",
+          "correctness/useQwikClasslist",
+          "correctness/useQwikLoaderLocation",
+          "correctness/useQwikMethodUsage",
+          "correctness/useQwikValidLexicalScope"
+        ]
+      },
+      {
+        "name": "suspicious",
+        "rules": ["suspicious/noReactSpecificProps"]
+      }
+    ],
+    "off": [],
+    "optIn": [],
+    "version": "2.6.12",
+    "config": {
+      "code": "{\n  \"$schema\": \"./node_modules/@biomejs/biome/configuration_schema.json\",\n  \"extends\": [\"ultracite/biome/core\", \"ultracite/biome/qwik\"]\n}",
+      "path": "biome.jsonc"
+    },
+    "findings": [
+      {
+        "column": 7,
+        "line": 4,
+        "message": "The loader function routeLoader$() is not being exported.",
+        "rule": "correctness/useQwikLoaderLocation"
+      },
+      {
+        "column": 18,
+        "line": 12,
+        "message": "Non-serializable expression must be wrapped with $(...)",
+        "rule": "correctness/useQwikValidLexicalScope"
+      },
+      {
+        "column": 3,
+        "line": 14,
+        "message": "Avoid useVisibleTask$ for non-interactive initialization",
+        "rule": "correctness/noQwikUseVisibleTask"
+      },
+      {
+        "column": 9,
+        "line": 19,
+        "message": "This JSX attribute is specific to React.",
+        "rule": "suspicious/noReactSpecificProps"
+      },
+      {
+        "column": 11,
+        "line": 22,
+        "message": "Provide a text alternative through the alt, aria-label or aria-labelledby attribute",
+        "rule": "a11y/useAltText"
+      },
+      {
+        "column": 11,
+        "line": 22,
+        "message": "Missing width or height attribute on img element.",
+        "rule": "correctness/useImageSize"
+      }
+    ]
+  },
+  "bunRules": 34,
+  "eslint": {
+    "added": [
+      {
+        "name": "jsx-a11y",
+        "rules": [
+          "jsx-a11y/alt-text",
+          "jsx-a11y/anchor-ambiguous-text",
+          "jsx-a11y/anchor-has-content",
+          "jsx-a11y/anchor-is-valid",
+          "jsx-a11y/aria-activedescendant-has-tabindex",
+          "jsx-a11y/aria-props",
+          "jsx-a11y/aria-proptypes",
+          "jsx-a11y/aria-role",
+          "jsx-a11y/aria-unsupported-elements",
+          "jsx-a11y/autocomplete-valid",
+          "jsx-a11y/click-events-have-key-events",
+          "jsx-a11y/control-has-associated-label",
+          "jsx-a11y/heading-has-content",
+          "jsx-a11y/html-has-lang",
+          "jsx-a11y/iframe-has-title",
+          "jsx-a11y/img-redundant-alt",
+          "jsx-a11y/interactive-supports-focus",
+          "jsx-a11y/label-has-associated-control",
+          "jsx-a11y/lang",
+          "jsx-a11y/media-has-caption",
+          "jsx-a11y/mouse-events-have-key-events",
+          "jsx-a11y/no-access-key",
+          "jsx-a11y/no-aria-hidden-on-focusable",
+          "jsx-a11y/no-distracting-elements",
+          "jsx-a11y/no-interactive-element-to-noninteractive-role",
+          "jsx-a11y/no-noninteractive-element-interactions",
+          "jsx-a11y/no-noninteractive-element-to-interactive-role",
+          "jsx-a11y/no-noninteractive-tabindex",
+          "jsx-a11y/no-redundant-roles",
+          "jsx-a11y/no-static-element-interactions",
+          "jsx-a11y/role-has-required-aria-props",
+          "jsx-a11y/role-supports-aria-props",
+          "jsx-a11y/scope",
+          "jsx-a11y/tabindex-no-positive"
+        ]
+      },
+      {
+        "name": "qwik",
+        "rules": [
+          "qwik/jsx-a",
+          "qwik/jsx-img",
+          "qwik/jsx-key",
+          "qwik/jsx-no-script-url",
+          "qwik/loader-location",
+          "qwik/no-async-prevent-default",
+          "qwik/no-react-props",
+          "qwik/no-use-visible-task",
+          "qwik/prefer-classlist",
+          "qwik/unused-server",
+          "qwik/use-method-usage"
+        ]
+      }
+    ],
+    "off": [],
+    "optIn": [
+      {
+        "name": "qwik/type-aware",
+        "rules": ["qwik/valid-lexical-scope"]
+      }
+    ],
+    "version": "10.17.0",
+    "config": {
+      "code": "import core from \"ultracite/eslint/core\";\nimport qwik from \"ultracite/eslint/qwik\";\n\nexport default [...core, ...qwik];",
+      "path": "eslint.config.mjs"
+    },
+    "findings": [
+      {
+        "column": 7,
+        "line": 4,
+        "message": "The return of `routeLoader$()` needs to be exported in the same module, like this",
+        "rule": "qwik/loader-location"
+      },
+      {
+        "column": 21,
+        "line": 4,
+        "message": "This invocation may cause side effects when the module is imported.",
+        "rule": "unicorn/no-top-level-side-effects"
+      },
+      {
+        "column": 16,
+        "line": 9,
+        "message": "This invocation may cause side effects when the module is imported.",
+        "rule": "unicorn/no-top-level-side-effects"
+      },
+      {
+        "column": 34,
+        "line": 12,
+        "message": "Move arrow function 'format' to the outer scope.",
+        "rule": "unicorn/consistent-function-scoping"
+      },
+      {
+        "column": 3,
+        "line": 14,
+        "message": "useVisibleTask$() runs eagerly and blocks the main thread, preventing user interaction until the task is finished. Consider using useTask$(), useOn(), useOnDocument(), or useOnWindow() instead. If you have to use a useVisibleTask$(), you can disable the warning with a '// eslint-disable-next-line qwik/no-use-visible-task' comment.",
+        "rule": "qwik/no-use-visible-task"
+      },
+      {
+        "column": 9,
+        "line": 19,
+        "message": "Prefer the `class` prop over the deprecated `className` prop.",
+        "rule": "qwik/no-react-props"
+      },
+      {
+        "column": 9,
+        "line": 21,
+        "message": "Missing \"key\" prop for element in iterator.",
+        "rule": "qwik/jsx-key"
+      },
+      {
+        "column": 11,
+        "line": 22,
+        "message": "img elements must have an alt prop, either with meaningful text, or an empty string for decorative images.",
+        "rule": "jsx-a11y/alt-text"
+      },
+      {
+        "column": 11,
+        "line": 22,
+        "message": "Missing \"width\" or \"height\" attribute.",
+        "rule": "qwik/jsx-img"
+      }
+    ]
+  },
+  "oxlint": {
+    "added": [
+      {
+        "name": "jsx-a11y",
+        "rules": [
+          "jsx-a11y/alt-text",
+          "jsx-a11y/anchor-ambiguous-text",
+          "jsx-a11y/anchor-has-content",
+          "jsx-a11y/anchor-is-valid",
+          "jsx-a11y/aria-activedescendant-has-tabindex",
+          "jsx-a11y/aria-props",
+          "jsx-a11y/aria-proptypes",
+          "jsx-a11y/aria-role",
+          "jsx-a11y/aria-unsupported-elements",
+          "jsx-a11y/autocomplete-valid",
+          "jsx-a11y/click-events-have-key-events",
+          "jsx-a11y/control-has-associated-label",
+          "jsx-a11y/heading-has-content",
+          "jsx-a11y/html-has-lang",
+          "jsx-a11y/iframe-has-title",
+          "jsx-a11y/img-redundant-alt",
+          "jsx-a11y/interactive-supports-focus",
+          "jsx-a11y/lang",
+          "jsx-a11y/media-has-caption",
+          "jsx-a11y/mouse-events-have-key-events",
+          "jsx-a11y/no-access-key",
+          "jsx-a11y/no-aria-hidden-on-focusable",
+          "jsx-a11y/no-distracting-elements",
+          "jsx-a11y/no-interactive-element-to-noninteractive-role",
+          "jsx-a11y/no-noninteractive-element-interactions",
+          "jsx-a11y/no-noninteractive-element-to-interactive-role",
+          "jsx-a11y/no-noninteractive-tabindex",
+          "jsx-a11y/no-redundant-roles",
+          "jsx-a11y/no-static-element-interactions",
+          "jsx-a11y/prefer-tag-over-role",
+          "jsx-a11y/role-has-required-aria-props",
+          "jsx-a11y/role-supports-aria-props",
+          "jsx-a11y/scope",
+          "jsx-a11y/tabindex-no-positive"
+        ]
+      }
+    ],
+    "off": [],
+    "optIn": [],
+    "version": "1.99.0",
+    "config": {
+      "code": "import { defineConfig } from \"oxlint\";\nimport core from \"ultracite/oxlint/core\";\nimport qwik from \"ultracite/oxlint/qwik\";\n\nexport default defineConfig({\n  env: core.env,\n  extends: [core, qwik],\n  ignorePatterns: core.ignorePatterns,\n});",
+      "path": "oxlint.config.ts"
+    },
+    "findings": [
+      {
+        "column": 9,
+        "line": 12,
+        "message": "Function `format` does not capture any variables from its parent scope",
+        "rule": "unicorn/consistent-function-scoping"
+      },
+      {
+        "column": 11,
+        "line": 22,
+        "message": "Missing `alt` attribute.",
+        "rule": "jsx-a11y/alt-text"
+      }
+    ]
+  },
+  "source": "74d0c1133ac0ec04"
+}

@@ -1,0 +1,386 @@
+{
+  "biome": {
+    "added": [
+      {
+        "name": "suspicious",
+        "rules": [
+          "suspicious/noConditionalExpect",
+          "suspicious/noDuplicateTestHooks",
+          "suspicious/noExportsInTest",
+          "suspicious/noFocusedTests",
+          "suspicious/noIdenticalTestTitle",
+          "suspicious/noMisplacedAssertion",
+          "suspicious/noPlaywrightForceOption",
+          "suspicious/noPlaywrightNetworkidle",
+          "suspicious/noPlaywrightPagePause",
+          "suspicious/noPlaywrightWaitForNavigation",
+          "suspicious/noPlaywrightWaitForTimeout",
+          "suspicious/noSkippedTests",
+          "suspicious/useExpect"
+        ]
+      },
+      {
+        "name": "style",
+        "rules": [
+          "style/noDoneCallback",
+          "style/noPlaywrightElementHandle",
+          "style/noPlaywrightEval",
+          "style/noPlaywrightWaitForSelector",
+          "style/useTestHooksInOrder",
+          "style/useTestHooksOnTop"
+        ]
+      },
+      {
+        "name": "complexity",
+        "rules": [
+          "complexity/noExcessiveNestedTestSuites",
+          "complexity/noPlaywrightUselessAwait"
+        ]
+      },
+      {
+        "name": "correctness",
+        "rules": [
+          "correctness/noPlaywrightMissingAwait",
+          "correctness/usePlaywrightValidDescribeCallback"
+        ]
+      }
+    ],
+    "off": ["correctness/noEmptyPattern"],
+    "optIn": [],
+    "version": "2.6.12",
+    "config": {
+      "code": "{\n  \"$schema\": \"./node_modules/@biomejs/biome/configuration_schema.json\",\n  \"extends\": [\"ultracite/biome/core\", \"ultracite/biome/playwright\"]\n}",
+      "path": "biome.jsonc"
+    },
+    "findings": [
+      {
+        "column": 8,
+        "line": 4,
+        "message": "Don't focus the test.",
+        "rule": "suspicious/noFocusedTests"
+      },
+      {
+        "column": 11,
+        "line": 5,
+        "message": "Unexpected use of networkidle option.",
+        "rule": "suspicious/noPlaywrightNetworkidle"
+      },
+      {
+        "column": 11,
+        "line": 6,
+        "message": "Unexpected use of page.waitForTimeout().",
+        "rule": "suspicious/noPlaywrightWaitForTimeout"
+      },
+      {
+        "column": 26,
+        "line": 8,
+        "message": "Unexpected use of element handles.",
+        "rule": "style/noPlaywrightElementHandle"
+      },
+      {
+        "column": 5,
+        "line": 12,
+        "message": "Async matcher toHaveText must be awaited or returned.",
+        "rule": "correctness/noPlaywrightMissingAwait"
+      },
+      {
+        "column": 3,
+        "line": 16,
+        "message": "Test callback is missing an expect() assertion.",
+        "rule": "suspicious/useExpect"
+      },
+      {
+        "column": 11,
+        "line": 18,
+        "message": "Unexpected use of page.pause().",
+        "rule": "suspicious/noPlaywrightPagePause"
+      }
+    ]
+  },
+  "bunRules": 0,
+  "eslint": {
+    "added": [
+      {
+        "name": "playwright",
+        "rules": [
+          "playwright/consistent-spacing-between-blocks",
+          "playwright/expect-expect",
+          "playwright/max-expects",
+          "playwright/max-nested-describe",
+          "playwright/missing-playwright-await",
+          "playwright/no-action-timeout",
+          "playwright/no-commented-out-tests",
+          "playwright/no-conditional-expect",
+          "playwright/no-conditional-in-test",
+          "playwright/no-duplicate-hooks",
+          "playwright/no-duplicate-slow",
+          "playwright/no-element-handle",
+          "playwright/no-eval",
+          "playwright/no-export",
+          "playwright/no-focused-test",
+          "playwright/no-force-option",
+          "playwright/no-get-by-title",
+          "playwright/no-identical-title",
+          "playwright/no-magic-timeouts",
+          "playwright/no-nested-step",
+          "playwright/no-networkidle",
+          "playwright/no-nth-methods",
+          "playwright/no-page-pause",
+          "playwright/no-raw-locators",
+          "playwright/no-restricted-locators",
+          "playwright/no-restricted-matchers",
+          "playwright/no-restricted-roles",
+          "playwright/no-skipped-test",
+          "playwright/no-slowed-test",
+          "playwright/no-standalone-expect",
+          "playwright/no-template-literal-title",
+          "playwright/no-test-return-statement",
+          "playwright/no-unnecessary-assertions",
+          "playwright/no-unsafe-references",
+          "playwright/no-unused-locators",
+          "playwright/no-useless-await",
+          "playwright/no-useless-not",
+          "playwright/no-wait-for-navigation",
+          "playwright/no-wait-for-selector",
+          "playwright/no-wait-for-timeout",
+          "playwright/prefer-comparison-matcher",
+          "playwright/prefer-ending-with-an-expect",
+          "playwright/prefer-equality-matcher",
+          "playwright/prefer-hooks-in-order",
+          "playwright/prefer-hooks-on-top",
+          "playwright/prefer-locator",
+          "playwright/prefer-lowercase-title",
+          "playwright/prefer-native-locators",
+          "playwright/prefer-strict-equal",
+          "playwright/prefer-to-be",
+          "playwright/prefer-to-contain",
+          "playwright/prefer-to-have-count",
+          "playwright/prefer-to-have-length",
+          "playwright/prefer-web-first-assertions",
+          "playwright/require-annotation-reason",
+          "playwright/require-hook",
+          "playwright/require-to-pass-timeout",
+          "playwright/require-to-throw-message",
+          "playwright/require-top-level-describe",
+          "playwright/valid-describe-callback",
+          "playwright/valid-expect",
+          "playwright/valid-expect-in-promise",
+          "playwright/valid-test-tags",
+          "playwright/valid-title"
+        ]
+      }
+    ],
+    "off": [],
+    "optIn": [],
+    "version": "10.17.0",
+    "config": {
+      "code": "import core from \"ultracite/eslint/core\";\nimport { scopePlaywright } from \"ultracite/eslint/playwright\";\n\nexport default [\n  ...core,\n  ...scopePlaywright({\n    basePath: import.meta.dirname,\n    files: [\"e2e/**/*.{test,spec}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}\"],\n  }),\n];",
+      "path": "eslint.config.mjs"
+    },
+    "findings": [
+      {
+        "column": 8,
+        "line": 4,
+        "message": "Unexpected focused test.",
+        "rule": "playwright/no-focused-test"
+      },
+      {
+        "column": 46,
+        "line": 5,
+        "message": "Unexpected use of networkidle.",
+        "rule": "playwright/no-networkidle"
+      },
+      {
+        "column": 11,
+        "line": 6,
+        "message": "Unexpected use of page.waitForTimeout().",
+        "rule": "playwright/no-wait-for-timeout"
+      },
+      {
+        "column": 26,
+        "line": 8,
+        "message": "Unexpected use of element handles.",
+        "rule": "playwright/no-element-handle"
+      },
+      {
+        "column": 27,
+        "line": 9,
+        "message": "Unexpected use of { force: true } option.",
+        "rule": "playwright/no-force-option"
+      },
+      {
+        "column": 5,
+        "line": 12,
+        "message": "'toHaveText' must be awaited or returned.",
+        "rule": "playwright/missing-playwright-await"
+      },
+      {
+        "column": 5,
+        "line": 13,
+        "message": "Replace isVisible() with toBeVisible().",
+        "rule": "playwright/prefer-web-first-assertions"
+      },
+      {
+        "column": 3,
+        "line": 16,
+        "message": "Test has no assertions",
+        "rule": "playwright/expect-expect"
+      },
+      {
+        "column": 3,
+        "line": 16,
+        "message": "Tests should end with an assertion",
+        "rule": "playwright/prefer-ending-with-an-expect"
+      },
+      {
+        "column": 11,
+        "line": 18,
+        "message": "Unexpected use of page.pause().",
+        "rule": "playwright/no-page-pause"
+      }
+    ]
+  },
+  "oxlint": {
+    "added": [],
+    "off": [],
+    "optIn": [
+      {
+        "name": "playwright/js-plugins",
+        "rules": [
+          "playwright/consistent-spacing-between-blocks",
+          "playwright/expect-expect",
+          "playwright/max-expects",
+          "playwright/max-nested-describe",
+          "playwright/missing-playwright-await",
+          "playwright/no-action-timeout",
+          "playwright/no-commented-out-tests",
+          "playwright/no-conditional-expect",
+          "playwright/no-conditional-in-test",
+          "playwright/no-duplicate-hooks",
+          "playwright/no-duplicate-slow",
+          "playwright/no-element-handle",
+          "playwright/no-eval",
+          "playwright/no-export",
+          "playwright/no-focused-test",
+          "playwright/no-force-option",
+          "playwright/no-get-by-title",
+          "playwright/no-identical-title",
+          "playwright/no-magic-timeouts",
+          "playwright/no-nested-step",
+          "playwright/no-networkidle",
+          "playwright/no-nth-methods",
+          "playwright/no-page-pause",
+          "playwright/no-raw-locators",
+          "playwright/no-restricted-locators",
+          "playwright/no-restricted-matchers",
+          "playwright/no-restricted-roles",
+          "playwright/no-skipped-test",
+          "playwright/no-slowed-test",
+          "playwright/no-standalone-expect",
+          "playwright/no-template-literal-title",
+          "playwright/no-test-return-statement",
+          "playwright/no-unnecessary-assertions",
+          "playwright/no-unsafe-references",
+          "playwright/no-unused-locators",
+          "playwright/no-useless-await",
+          "playwright/no-useless-not",
+          "playwright/no-wait-for-navigation",
+          "playwright/no-wait-for-selector",
+          "playwright/no-wait-for-timeout",
+          "playwright/prefer-comparison-matcher",
+          "playwright/prefer-ending-with-an-expect",
+          "playwright/prefer-equality-matcher",
+          "playwright/prefer-hooks-in-order",
+          "playwright/prefer-hooks-on-top",
+          "playwright/prefer-locator",
+          "playwright/prefer-lowercase-title",
+          "playwright/prefer-native-locators",
+          "playwright/prefer-strict-equal",
+          "playwright/prefer-to-be",
+          "playwright/prefer-to-contain",
+          "playwright/prefer-to-have-count",
+          "playwright/prefer-to-have-length",
+          "playwright/prefer-web-first-assertions",
+          "playwright/require-annotation-reason",
+          "playwright/require-hook",
+          "playwright/require-to-pass-timeout",
+          "playwright/require-to-throw-message",
+          "playwright/require-top-level-describe",
+          "playwright/valid-describe-callback",
+          "playwright/valid-expect",
+          "playwright/valid-expect-in-promise",
+          "playwright/valid-test-tags",
+          "playwright/valid-title"
+        ]
+      }
+    ],
+    "version": "1.99.0",
+    "config": {
+      "code": "import { defineConfig } from \"oxlint\";\nimport core from \"ultracite/oxlint/core\";\nimport playwright from \"ultracite/oxlint/playwright\";\nimport { scopePlaywright } from \"ultracite/oxlint/playwright/js-plugins\";\n\nconst playwrightJsPlugins = scopePlaywright({\n  files: [\"e2e/**/*.{test,spec}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}\"],\n});\n\nexport default defineConfig({\n  env: core.env,\n  extends: [core, playwright, playwrightJsPlugins],\n  ignorePatterns: core.ignorePatterns,\n  jsPlugins: playwrightJsPlugins.jsPlugins,\n});",
+      "path": "oxlint.config.ts"
+    },
+    "findings": [
+      {
+        "column": 8,
+        "line": 4,
+        "message": "Unexpected focused test.",
+        "rule": "playwright/no-focused-test"
+      },
+      {
+        "column": 46,
+        "line": 5,
+        "message": "Unexpected use of networkidle.",
+        "rule": "playwright/no-networkidle"
+      },
+      {
+        "column": 11,
+        "line": 6,
+        "message": "Unexpected use of page.waitForTimeout().",
+        "rule": "playwright/no-wait-for-timeout"
+      },
+      {
+        "column": 26,
+        "line": 8,
+        "message": "Unexpected use of element handles.",
+        "rule": "playwright/no-element-handle"
+      },
+      {
+        "column": 27,
+        "line": 9,
+        "message": "Unexpected use of { force: true } option.",
+        "rule": "playwright/no-force-option"
+      },
+      {
+        "column": 5,
+        "line": 12,
+        "message": "'toHaveText' must be awaited or returned.",
+        "rule": "playwright/missing-playwright-await"
+      },
+      {
+        "column": 5,
+        "line": 13,
+        "message": "Replace isVisible() with toBeVisible().",
+        "rule": "playwright/prefer-web-first-assertions"
+      },
+      {
+        "column": 3,
+        "line": 16,
+        "message": "Test has no assertions",
+        "rule": "playwright/expect-expect"
+      },
+      {
+        "column": 3,
+        "line": 16,
+        "message": "Tests should end with an assertion",
+        "rule": "playwright/prefer-ending-with-an-expect"
+      },
+      {
+        "column": 11,
+        "line": 18,
+        "message": "Unexpected use of page.pause().",
+        "rule": "playwright/no-page-pause"
+      }
+    ]
+  },
+  "source": "bfb742a5b03c6ff7"
+}

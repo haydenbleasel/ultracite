@@ -1,0 +1,73 @@
+{
+  "biome": {
+    "added": [
+      {
+        "name": "suspicious",
+        "rules": ["suspicious/noUndeclaredEnvVars"]
+      }
+    ],
+    "off": [],
+    "optIn": [],
+    "version": "2.6.12",
+    "config": {
+      "code": "{\n  \"$schema\": \"./node_modules/@biomejs/biome/configuration_schema.json\",\n  \"extends\": [\"ultracite/biome/core\", \"ultracite/biome/turborepo\"]\n}",
+      "path": "biome.jsonc"
+    },
+    "findings": [
+      {
+        "column": 16,
+        "line": 2,
+        "message": "The environment variable ANALYTICS_ID is not listed as a dependency in turbo.json.",
+        "rule": "suspicious/noUndeclaredEnvVars"
+      },
+      {
+        "column": 14,
+        "line": 5,
+        "message": "The environment variable STRIPE_SECRET_KEY is not listed as a dependency in turbo.json.",
+        "rule": "suspicious/noUndeclaredEnvVars"
+      }
+    ]
+  },
+  "bunRules": 0,
+  "eslint": {
+    "added": [
+      {
+        "name": "turbo",
+        "rules": ["turbo/no-undeclared-env-vars"]
+      }
+    ],
+    "off": [],
+    "optIn": [],
+    "version": "10.17.0",
+    "config": {
+      "code": "import core from \"ultracite/eslint/core\";\nimport turborepo from \"ultracite/eslint/turborepo\";\n\nexport default [...core, ...turborepo];",
+      "path": "eslint.config.mjs"
+    },
+    "findings": [
+      {
+        "column": 16,
+        "line": 2,
+        "message": "ANALYTICS_ID is not listed as a dependency in turbo.json",
+        "rule": "turbo/no-undeclared-env-vars"
+      },
+      {
+        "column": 14,
+        "line": 5,
+        "message": "STRIPE_SECRET_KEY is not listed as a dependency in turbo.json",
+        "rule": "turbo/no-undeclared-env-vars"
+      }
+    ]
+  },
+  "oxlint": {
+    "added": [],
+    "off": [],
+    "optIn": [],
+    "version": "1.99.0",
+    "config": {
+      "code": "import { defineConfig } from \"oxlint\";\nimport core from \"ultracite/oxlint/core\";\nimport turborepo from \"ultracite/oxlint/turborepo\";\n\nexport default defineConfig({\n  env: core.env,\n  extends: [core, turborepo],\n  ignorePatterns: core.ignorePatterns,\n});",
+      "path": "oxlint.config.ts"
+    },
+    "findings": []
+  },
+  "source": "fe6d1692d1b426f6"
+}

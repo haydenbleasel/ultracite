@@ -1,0 +1,126 @@
+---
+// Mistakes in the framework, each with the rule that reports it in every
+// linter, or that the linter has none.
+import type { EngineId, FrameworkData } from "../../lib/framework-data/types";
+import type { Coverage } from "../../lib/framework-links";
+import type { Catch } from "../../lib/framework-pages/types";
+import SectionHeading from "../home/section-heading.astro";
+import RichText from "../landing/rich-text.astro";
+
+interface Props {
+  catches: Catch[];
+  data: FrameworkData;
+  linters: Coverage[];
+  name: string;
+}
+
+const { catches, data, linters, name } = Astro.props;
+
+const baseName = (rule: string): string => rule.split("/").at(-1) ?? rule;
+
+/**
+ * The rule under the same name in one of the linter's opt-in presets, for a
+ * mistake its default rules miss.
+ */
+const optInRuleFor = (item: Catch, engine: EngineId): string | undefined => {
+  const names = new Set(Object.values(item.rules).map(baseName));
+
+  return data[engine].optIn
+    .flatMap((preset) => preset.rules)
+    .find((rule) => names.has(baseName(rule)));
+};
+
+const items = catches.map((item) => ({
+  ...item,
+  rows: linters.map(({ engine, optIn }) => {
+    const rule = item.rules[engine.id];
+    const extra = rule ? undefined : optInRuleFor(item, engine.id);
+
+    return {
+      engine,
+      optIn: rule ? optIn : extra !== undefined,
+      rule: rule ?? extra,
+    };
+  }),
+}));
+
+const anyOptIn = items.some((item) => item.rows.some((row) => row.optIn));
+---
+
+<section aria-labelledby="fw-catches" class="border-border border-b">
+  <div class="hp-frame border-border mx-auto max-w-7xl border-x">
+    <SectionHeading id="fw-catches" title={`What gets caught in ${name}`}>
+      {linters.length > 1
+        ? "Mistakes that compile, and the rule that reports each one in every linter."
+        : "Mistakes that compile, and the rule that reports each one."}
+      {anyOptIn && (
+        <>
+          {" "}
+          Opt-in rules run once you{" "}
+          <a
+            class="text-foreground underline underline-offset-4"
+            href="/docs/presets"
+          >
+            add a JavaScript plugin
+          </a>
+          .
+        </>
+      )}
+    </SectionHeading>
+    <ul
+      class="border-border bg-border grid gap-px border-t bg-clip-padding md:grid-cols-2"
+      role="list"
+    >
+      {items.map((item) => (
+        <li class="bg-background flex flex-col gap-2 px-4 py-7 sm:px-6 lg:px-10 lg:py-8">
+          <h3 class="text-lg/7 font-medium tracking-[-0.01em] text-pretty">
+            <RichText text={item.title} />
+          </h3>
+          <p class="text-muted-foreground max-w-[58ch] text-base/7 text-pretty">
+            <RichText text={item.body} />
+          </p>
+          <ul
+            class="mt-auto flex flex-col gap-1 pt-3 text-[13px]/6"
+            role="list"
+          >
+            {item.rows.map(({ engine, optIn, rule }) => (
+              <li class="flex min-w-0 gap-2.5">
+                <img
+                  alt={engine.name}
+                  class:list={[
+                    "mt-1 size-4 shrink-0 rounded-[3px]",
+                    !rule && "opacity-40 grayscale",
+                  ]}
+                  height="16"
+                  loading="lazy"
+                  src={`/logos/${engine.id}.svg`}
+                  title={engine.name}
+                  width="16"
+                />
+                {rule ? (
+                  <span class="min-w-0">
+                    <code class="font-mono [overflow-wrap:anywhere]">
+                      {rule}
+                    </code>
+                    {optIn && (
+                      <span class="border-border text-muted-foreground ml-2 rounded-sm border px-1.5 font-mono text-[11px]/5 tracking-wider whitespace-nowrap uppercase">
+                        Opt-in
+                      </span>
+                    )}
+                  </span>
+                ) : (
+                  <span class="text-muted-foreground">
+                    No rule in {engine.name}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+      {items.length % 2 === 1 && (
+        <li aria-hidden="true" class="hatch bg-background max-md:hidden" />
+      )}
+    </ul>
+  </div>
+</section>

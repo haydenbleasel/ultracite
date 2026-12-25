@@ -1,0 +1,225 @@
+{
+  "biome": {
+    "added": [],
+    "off": ["style/useFilenamingConvention"],
+    "optIn": [],
+    "version": "2.6.12",
+    "config": {
+      "code": "{\n  \"$schema\": \"./node_modules/@biomejs/biome/configuration_schema.json\",\n  \"extends\": [\n    \"ultracite/biome/core\",\n    \"ultracite/biome/react\",\n    \"ultracite/biome/tanstack\"\n  ]\n}",
+      "path": "biome.jsonc"
+    },
+    "findings": []
+  },
+  "bunRules": 0,
+  "eslint": {
+    "added": [
+      {
+        "name": "react-doctor",
+        "rules": [
+          "react-doctor/query-destructure-result",
+          "react-doctor/query-floating-mutate-async",
+          "react-doctor/query-mutation-missing-invalidation",
+          "react-doctor/query-no-mutation-in-effect-as-read",
+          "react-doctor/query-no-query-in-effect",
+          "react-doctor/query-no-rest-destructuring",
+          "react-doctor/query-no-usequery-for-mutation",
+          "react-doctor/query-no-void-query-fn",
+          "react-doctor/query-stable-query-client",
+          "react-doctor/tanstack-start-get-mutation",
+          "react-doctor/tanstack-start-loader-parallel-fetch",
+          "react-doctor/tanstack-start-missing-head-content",
+          "react-doctor/tanstack-start-missing-scripts",
+          "react-doctor/tanstack-start-no-anchor-element",
+          "react-doctor/tanstack-start-no-direct-fetch-in-loader",
+          "react-doctor/tanstack-start-no-dynamic-server-fn-import",
+          "react-doctor/tanstack-start-no-navigate-in-render",
+          "react-doctor/tanstack-start-no-secrets-in-loader",
+          "react-doctor/tanstack-start-no-use-server-in-handler",
+          "react-doctor/tanstack-start-no-useeffect-fetch",
+          "react-doctor/tanstack-start-redirect-in-try-catch",
+          "react-doctor/tanstack-start-route-property-order",
+          "react-doctor/tanstack-start-server-fn-method-order",
+          "react-doctor/tanstack-start-server-fn-validate-input"
+        ]
+      },
+      {
+        "name": "@tanstack/query",
+        "rules": [
+          "@tanstack/query/exhaustive-deps",
+          "@tanstack/query/infinite-query-property-order",
+          "@tanstack/query/mutation-property-order",
+          "@tanstack/query/no-rest-destructuring",
+          "@tanstack/query/no-unstable-deps",
+          "@tanstack/query/no-void-query-fn",
+          "@tanstack/query/prefer-query-options",
+          "@tanstack/query/stable-query-client"
+        ]
+      },
+      {
+        "name": "@tanstack/router",
+        "rules": [
+          "@tanstack/router/create-route-property-order",
+          "@tanstack/router/no-unselected-router-state",
+          "@tanstack/router/route-param-names"
+        ]
+      }
+    ],
+    "off": [],
+    "optIn": [
+      {
+        "name": "tanstack/type-aware",
+        "rules": [
+          "@tanstack/router/prefer-structural-sharing",
+          "@tanstack/start/no-async-client-component",
+          "@tanstack/start/no-client-code-in-server-component"
+        ]
+      }
+    ],
+    "version": "10.17.0",
+    "config": {
+      "code": "import core from \"ultracite/eslint/core\";\nimport react from \"ultracite/eslint/react\";\nimport tanstack from \"ultracite/eslint/tanstack\";\n\nexport default [...core, ...react, ...tanstack];",
+      "path": "eslint.config.mjs"
+    },
+    "findings": [
+      {
+        "column": 26,
+        "line": 5,
+        "message": "`fetch()` resolves (does not reject) on HTTP 4xx/5xx, so this unchecked body read may treat an HTTP error payload like a successful response. Check `response.ok`/`response.status`, or deliberately handle the API's error payload, before reading the body.",
+        "rule": "react-doctor/no-fetch-response-used-without-status-check"
+      },
+      {
+        "column": 22,
+        "line": 9,
+        "message": "This invocation may cause side effects when the module is imported.",
+        "rule": "unicorn/no-top-level-side-effects"
+      },
+      {
+        "column": 56,
+        "line": 9,
+        "message": "Invalid order of properties for `createFileRoute`.",
+        "rule": "@tanstack/router/create-route-property-order"
+      },
+      {
+        "column": 56,
+        "line": 9,
+        "message": "Ordering route property \"beforeLoad\" after \"loader\" breaks type inference.",
+        "rule": "react-doctor/tanstack-start-route-property-order"
+      },
+      {
+        "column": 14,
+        "line": 10,
+        "message": "'PostPage' was used before it was defined.",
+        "rule": "@typescript-eslint/no-use-before-define"
+      },
+      {
+        "column": 1,
+        "line": 15,
+        "message": "Expected a function expression.",
+        "rule": "func-style"
+      },
+      {
+        "column": 9,
+        "line": 17,
+        "message": "Object rest destructuring on a query will observe all changes to the query, leading to excessive re-renders.",
+        "rule": "@tanstack/query/no-rest-destructuring"
+      },
+      {
+        "column": 9,
+        "line": 17,
+        "message": "Rest-destructuring useQuery() subscribes to every field, so it re-renders on each change.",
+        "rule": "react-doctor/query-no-rest-destructuring"
+      },
+      {
+        "column": 38,
+        "line": 17,
+        "message": "The following dependencies are missing in your queryKey: postId",
+        "rule": "@tanstack/query/exhaustive-deps"
+      },
+      {
+        "column": 38,
+        "line": 17,
+        "message": "Prefer using queryOptions() or infiniteQueryOptions() to co-locate queryKey and queryFn.",
+        "rule": "@tanstack/query/prefer-query-options"
+      },
+      {
+        "column": 3,
+        "line": 22,
+        "message": "This `if` statement can be replaced by a ternary expression.",
+        "rule": "unicorn/prefer-ternary"
+      }
+    ]
+  },
+  "oxlint": {
+    "added": [],
+    "off": ["unicorn/filename-case", "unicorn/no-abusive-eslint-disable"],
+    "optIn": [
+      {
+        "name": "tanstack/js-plugins",
+        "rules": [
+          "react-doctor/query-destructure-result",
+          "react-doctor/query-floating-mutate-async",
+          "react-doctor/query-mutation-missing-invalidation",
+          "react-doctor/query-no-mutation-in-effect-as-read",
+          "react-doctor/query-no-query-in-effect",
+          "react-doctor/query-no-rest-destructuring",
+          "react-doctor/query-no-usequery-for-mutation",
+          "react-doctor/query-no-void-query-fn",
+          "react-doctor/query-stable-query-client",
+          "react-doctor/tanstack-start-get-mutation",
+          "react-doctor/tanstack-start-loader-parallel-fetch",
+          "react-doctor/tanstack-start-missing-head-content",
+          "react-doctor/tanstack-start-missing-scripts",
+          "react-doctor/tanstack-start-no-anchor-element",
+          "react-doctor/tanstack-start-no-direct-fetch-in-loader",
+          "react-doctor/tanstack-start-no-dynamic-server-fn-import",
+          "react-doctor/tanstack-start-no-navigate-in-render",
+          "react-doctor/tanstack-start-no-secrets-in-loader",
+          "react-doctor/tanstack-start-no-use-server-in-handler",
+          "react-doctor/tanstack-start-no-useeffect-fetch",
+          "react-doctor/tanstack-start-redirect-in-try-catch",
+          "react-doctor/tanstack-start-route-property-order",
+          "react-doctor/tanstack-start-server-fn-method-order",
+          "react-doctor/tanstack-start-server-fn-validate-input"
+        ]
+      }
+    ],
+    "version": "1.99.0",
+    "config": {
+      "code": "import { defineConfig } from \"oxlint\";\nimport core from \"ultracite/oxlint/core\";\nimport { jsPluginSettings, selectJsPlugins } from \"ultracite/oxlint/js-plugins\";\nimport react from \"ultracite/oxlint/react\";\nimport tanstack from \"ultracite/oxlint/tanstack\";\nimport tanstackJsPlugins from \"ultracite/oxlint/tanstack/js-plugins\";\n\nconst jsPlugins = selectJsPlugins([\"react-doctor\"]);\n\nexport default defineConfig({\n  env: core.env,\n  extends: [core, react, tanstack, jsPlugins, tanstackJsPlugins],\n  ignorePatterns: core.ignorePatterns,\n  jsPlugins: jsPlugins.jsPlugins,\n  settings: jsPluginSettings,\n});",
+      "path": "oxlint.config.ts"
+    },
+    "findings": [
+      {
+        "column": 26,
+        "line": 5,
+        "message": "`fetch()` resolves (does not reject) on HTTP 4xx/5xx, so this unchecked body read may treat an HTTP error payload like a successful response. Check `response.ok`/`response.status`, or deliberately handle the API's error payload, before reading the body.",
+        "rule": "react-doctor/no-fetch-response-used-without-status-check"
+      },
+      {
+        "column": 56,
+        "line": 9,
+        "message": "Ordering route property \"beforeLoad\" after \"loader\" breaks type inference.",
+        "rule": "react-doctor/tanstack-start-route-property-order"
+      },
+      {
+        "column": 14,
+        "line": 10,
+        "message": "'PostPage' was used before it was defined.",
+        "rule": "no-use-before-define"
+      },
+      {
+        "column": 1,
+        "line": 15,
+        "message": "Expected a function expression.",
+        "rule": "func-style"
+      },
+      {
+        "column": 9,
+        "line": 17,
+        "message": "Rest-destructuring useQuery() subscribes to every field, so it re-renders on each change.",
+        "rule": "react-doctor/query-no-rest-destructuring"
+      }
+    ]
+  },
+  "source": "1ec75205fd718c58"
+}

@@ -219,6 +219,10 @@ export default defineConfig({
         path: "/providers",
       },
       {
+        label: "Presets",
+        path: "/presets",
+      },
+      {
         label: "Agents",
         path: "/agents",
       },
@@ -335,6 +339,16 @@ export default defineConfig({
     { from: "/examples", to: "/docs/usage" },
     { from: "/support", to: "/docs/troubleshooting" },
     { from: "/preset/core", to: "/docs/configuration" },
+    // The old preset pages.
+    { from: "/preset/angular", to: "/presets/angular" },
+    { from: "/preset/astro", to: "/presets/astro" },
+    { from: "/preset/next", to: "/presets/next" },
+    { from: "/preset/qwik", to: "/presets/qwik" },
+    { from: "/preset/react", to: "/presets/react" },
+    { from: "/preset/remix", to: "/presets/remix" },
+    { from: "/preset/solid", to: "/presets/solid" },
+    { from: "/preset/svelte", to: "/presets/svelte" },
+    { from: "/preset/vue", to: "/presets/vue" },
     { from: "/migrate", to: "/docs/migrate" },
     { from: "/upgrade", to: "/docs/upgrade" },
     { from: "/privacy", to: "/docs/privacy" },

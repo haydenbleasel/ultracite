@@ -1,0 +1,335 @@
+{
+  "biome": {
+    "added": [
+      {
+        "name": "suspicious",
+        "rules": [
+          "suspicious/noConditionalExpect",
+          "suspicious/noDuplicateTestHooks",
+          "suspicious/noExportsInTest",
+          "suspicious/noFocusedTests",
+          "suspicious/noIdenticalTestTitle",
+          "suspicious/noMisplacedAssertion",
+          "suspicious/noSkippedTests",
+          "suspicious/useExpect"
+        ]
+      },
+      {
+        "name": "style",
+        "rules": [
+          "style/noDoneCallback",
+          "style/useConsistentTestIt",
+          "style/useTestHooksInOrder",
+          "style/useTestHooksOnTop"
+        ]
+      },
+      {
+        "name": "complexity",
+        "rules": ["complexity/noExcessiveNestedTestSuites"]
+      }
+    ],
+    "off": [],
+    "optIn": [],
+    "version": "2.6.12",
+    "config": {
+      "code": "{\n  \"$schema\": \"./node_modules/@biomejs/biome/configuration_schema.json\",\n  \"extends\": [\"ultracite/biome/core\", \"ultracite/biome/vitest\"]\n}",
+      "path": "biome.jsonc"
+    },
+    "findings": [
+      {
+        "column": 6,
+        "line": 6,
+        "message": "Don't focus the test.",
+        "rule": "suspicious/noFocusedTests"
+      },
+      {
+        "column": 3,
+        "line": 10,
+        "message": "Test callback is missing an expect() assertion.",
+        "rule": "suspicious/useExpect"
+      },
+      {
+        "column": 7,
+        "line": 19,
+        "message": "Unexpected conditional expect() call.",
+        "rule": "suspicious/noConditionalExpect"
+      }
+    ]
+  },
+  "bunRules": 62,
+  "eslint": {
+    "added": [
+      {
+        "name": "vitest",
+        "rules": [
+          "vitest/consistent-each-for",
+          "vitest/consistent-test-filename",
+          "vitest/consistent-test-it",
+          "vitest/consistent-vitest-vi",
+          "vitest/expect-expect",
+          "vitest/hoisted-apis-on-top",
+          "vitest/max-expects",
+          "vitest/max-nested-describe",
+          "vitest/no-alias-methods",
+          "vitest/no-commented-out-tests",
+          "vitest/no-conditional-expect",
+          "vitest/no-conditional-tests",
+          "vitest/no-disabled-tests",
+          "vitest/no-duplicate-hooks",
+          "vitest/no-focused-tests",
+          "vitest/no-identical-title",
+          "vitest/no-import-node-test",
+          "vitest/no-interpolation-in-snapshots",
+          "vitest/no-large-snapshots",
+          "vitest/no-mocks-import",
+          "vitest/no-restricted-matchers",
+          "vitest/no-restricted-vi-methods",
+          "vitest/no-standalone-expect",
+          "vitest/no-test-prefixes",
+          "vitest/no-test-return-statement",
+          "vitest/no-unneeded-async-expect-function",
+          "vitest/padding-around-after-all-blocks",
+          "vitest/padding-around-after-each-blocks",
+          "vitest/padding-around-before-all-blocks",
+          "vitest/padding-around-before-each-blocks",
+          "vitest/padding-around-describe-blocks",
+          "vitest/padding-around-expect-groups",
+          "vitest/padding-around-test-blocks",
+          "vitest/prefer-called-exactly-once-with",
+          "vitest/prefer-called-once",
+          "vitest/prefer-called-with",
+          "vitest/prefer-comparison-matcher",
+          "vitest/prefer-each",
+          "vitest/prefer-equality-matcher",
+          "vitest/prefer-expect-resolves",
+          "vitest/prefer-expect-type-of",
+          "vitest/prefer-hooks-in-order",
+          "vitest/prefer-hooks-on-top",
+          "vitest/prefer-import-in-mock",
+          "vitest/prefer-mock-promise-shorthand",
+          "vitest/prefer-mock-return-shorthand",
+          "vitest/prefer-snapshot-hint",
+          "vitest/prefer-spy-on",
+          "vitest/prefer-strict-equal",
+          "vitest/prefer-to-be",
+          "vitest/prefer-to-be-falsy",
+          "vitest/prefer-to-be-object",
+          "vitest/prefer-to-be-truthy",
+          "vitest/prefer-to-contain",
+          "vitest/prefer-to-have-been-called-times",
+          "vitest/prefer-to-have-length",
+          "vitest/prefer-todo",
+          "vitest/prefer-vi-mocked",
+          "vitest/require-awaited-expect-poll",
+          "vitest/require-local-test-context-for-concurrent-snapshots",
+          "vitest/require-mock-type-parameters",
+          "vitest/require-to-throw-message",
+          "vitest/require-top-level-describe",
+          "vitest/valid-describe-callback",
+          "vitest/valid-expect",
+          "vitest/valid-expect-in-promise",
+          "vitest/warn-todo"
+        ]
+      }
+    ],
+    "off": [],
+    "optIn": [
+      {
+        "name": "vitest/type-aware",
+        "rules": [
+          "vitest/prefer-describe-function-title",
+          "vitest/unbound-method"
+        ]
+      }
+    ],
+    "version": "10.17.0",
+    "config": {
+      "code": "import core from \"ultracite/eslint/core\";\nimport vitest from \"ultracite/eslint/vitest\";\n\nexport default [...core, ...vitest];",
+      "path": "eslint.config.mjs"
+    },
+    "findings": [
+      {
+        "column": 6,
+        "line": 6,
+        "message": "Focused tests are not allowed",
+        "rule": "vitest/no-focused-tests"
+      },
+      {
+        "column": 34,
+        "line": 7,
+        "message": "Prefer using one of the equality matchers instead",
+        "rule": "vitest/prefer-equality-matcher"
+      },
+      {
+        "column": 34,
+        "line": 7,
+        "message": "Prefer using `toBeTruthy` to test value is `true`",
+        "rule": "vitest/prefer-to-be-truthy"
+      },
+      {
+        "column": 3,
+        "line": 10,
+        "message": "Test has no assertions",
+        "rule": "vitest/expect-expect"
+      },
+      {
+        "column": 20,
+        "line": 15,
+        "message": "Missing type parameters",
+        "rule": "vitest/require-mock-type-parameters"
+      },
+      {
+        "column": 7,
+        "line": 19,
+        "message": "Avoid calling `expect` inside conditional statements",
+        "rule": "vitest/no-conditional-expect"
+      },
+      {
+        "column": 5,
+        "line": 21,
+        "message": "expect blank line before this statement",
+        "rule": "vitest/padding-around-expect-groups"
+      },
+      {
+        "column": 17,
+        "line": 21,
+        "message": "Prefer toHaveBeenCalledWith(/* expected args */)",
+        "rule": "vitest/prefer-called-with"
+      }
+    ]
+  },
+  "oxlint": {
+    "added": [
+      {
+        "name": "vitest",
+        "rules": [
+          "vitest/consistent-each-for",
+          "vitest/consistent-test-filename",
+          "vitest/consistent-test-it",
+          "vitest/consistent-vitest-vi",
+          "vitest/expect-expect",
+          "vitest/hoisted-apis-on-top",
+          "vitest/max-expects",
+          "vitest/max-nested-describe",
+          "vitest/no-alias-methods",
+          "vitest/no-commented-out-tests",
+          "vitest/no-conditional-expect",
+          "vitest/no-conditional-tests",
+          "vitest/no-disabled-tests",
+          "vitest/no-duplicate-hooks",
+          "vitest/no-focused-tests",
+          "vitest/no-identical-title",
+          "vitest/no-import-node-test",
+          "vitest/no-interpolation-in-snapshots",
+          "vitest/no-large-snapshots",
+          "vitest/no-mocks-import",
+          "vitest/no-restricted-matchers",
+          "vitest/no-restricted-vi-methods",
+          "vitest/no-standalone-expect",
+          "vitest/no-test-prefixes",
+          "vitest/no-test-return-statement",
+          "vitest/no-unneeded-async-expect-function",
+          "vitest/padding-around-after-all-blocks",
+          "vitest/padding-around-after-each-blocks",
+          "vitest/padding-around-before-all-blocks",
+          "vitest/padding-around-before-each-blocks",
+          "vitest/padding-around-describe-blocks",
+          "vitest/padding-around-expect-groups",
+          "vitest/padding-around-test-blocks",
+          "vitest/prefer-called-exactly-once-with",
+          "vitest/prefer-called-once",
+          "vitest/prefer-called-with",
+          "vitest/prefer-comparison-matcher",
+          "vitest/prefer-describe-function-title",
+          "vitest/prefer-each",
+          "vitest/prefer-equality-matcher",
+          "vitest/prefer-expect-resolves",
+          "vitest/prefer-expect-type-of",
+          "vitest/prefer-hooks-in-order",
+          "vitest/prefer-hooks-on-top",
+          "vitest/prefer-import-in-mock",
+          "vitest/prefer-mock-promise-shorthand",
+          "vitest/prefer-mock-return-shorthand",
+          "vitest/prefer-snapshot-hint",
+          "vitest/prefer-spy-on",
+          "vitest/prefer-strict-equal",
+          "vitest/prefer-to-be",
+          "vitest/prefer-to-be-falsy",
+          "vitest/prefer-to-be-object",
+          "vitest/prefer-to-be-truthy",
+          "vitest/prefer-to-contain",
+          "vitest/prefer-to-have-been-called-times",
+          "vitest/prefer-to-have-length",
+          "vitest/prefer-todo",
+          "vitest/require-awaited-expect-poll",
+          "vitest/require-local-test-context-for-concurrent-snapshots",
+          "vitest/require-mock-type-parameters",
+          "vitest/require-to-throw-message",
+          "vitest/require-top-level-describe",
+          "vitest/valid-describe-callback",
+          "vitest/valid-expect",
+          "vitest/valid-expect-in-promise",
+          "vitest/warn-todo"
+        ]
+      }
+    ],
+    "off": ["no-empty-function"],
+    "optIn": [],
+    "version": "1.99.0",
+    "config": {
+      "code": "import { defineConfig } from \"oxlint\";\nimport core from \"ultracite/oxlint/core\";\nimport vitest from \"ultracite/oxlint/vitest\";\n\nexport default defineConfig({\n  env: core.env,\n  extends: [core, vitest],\n  ignorePatterns: core.ignorePatterns,\n});",
+      "path": "oxlint.config.ts"
+    },
+    "findings": [
+      {
+        "column": 6,
+        "line": 6,
+        "message": "Unexpected focused test.",
+        "rule": "vitest/no-focused-tests"
+      },
+      {
+        "column": 34,
+        "line": 7,
+        "message": "Suggest using the built-in equality matchers.",
+        "rule": "vitest/prefer-equality-matcher"
+      },
+      {
+        "column": 34,
+        "line": 7,
+        "message": "Use `toBeTruthy` instead.",
+        "rule": "vitest/prefer-to-be-truthy"
+      },
+      {
+        "column": 3,
+        "line": 10,
+        "message": "Test has no assertions",
+        "rule": "vitest/expect-expect"
+      },
+      {
+        "column": 20,
+        "line": 15,
+        "message": "Missing type parameters on mock function call",
+        "rule": "vitest/require-mock-type-parameters"
+      },
+      {
+        "column": 7,
+        "line": 19,
+        "message": "Unexpected conditional expect",
+        "rule": "vitest/no-conditional-expect"
+      },
+      {
+        "column": 5,
+        "line": 21,
+        "message": "Expected blank line before this statement",
+        "rule": "vitest/padding-around-expect-groups"
+      },
+      {
+        "column": 17,
+        "line": 21,
+        "message": "Suggest using `toBeCalledWith()` or `toHaveBeenCalledWith()`.",
+        "rule": "vitest/prefer-called-with"
+      }
+    ]
+  },
+  "source": "dfa4bc20bdcad932"
+}

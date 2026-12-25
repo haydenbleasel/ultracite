@@ -1,0 +1,192 @@
+{
+  "biome": {
+    "added": [
+      {
+        "name": "style",
+        "rules": ["style/noInlineStyles"]
+      },
+      {
+        "name": "suspicious",
+        "rules": ["suspicious/noReactSpecificProps"]
+      }
+    ],
+    "off": [
+      "a11y/useValidLang",
+      "correctness/noUndeclaredVariables",
+      "correctness/noUnusedImports"
+    ],
+    "optIn": [],
+    "version": "2.6.12",
+    "config": {
+      "code": "{\n  \"$schema\": \"./node_modules/@biomejs/biome/configuration_schema.json\",\n  \"extends\": [\"ultracite/biome/core\", \"ultracite/biome/svelte\"]\n}",
+      "path": "biome.jsonc"
+    },
+    "findings": [
+      {
+        "column": 9,
+        "line": 12,
+        "message": "Unexpected style attribute.",
+        "rule": "style/noInlineStyles"
+      },
+      {
+        "column": 7,
+        "line": 13,
+        "message": "Provide a text alternative through the alt, aria-label, or aria-labelledby attribute.",
+        "rule": "a11y/useAltText"
+      },
+      {
+        "column": 7,
+        "line": 14,
+        "message": "Provide an explicit type attribute for the button element.",
+        "rule": "a11y/useButtonType"
+      },
+      {
+        "column": 31,
+        "line": 14,
+        "message": "Return statements should not contain assignments.",
+        "rule": "suspicious/noReturnAssign"
+      }
+    ]
+  },
+  "bunRules": 0,
+  "eslint": {
+    "added": [
+      {
+        "name": "svelte",
+        "rules": [
+          "svelte/block-lang",
+          "svelte/button-has-type",
+          "svelte/comment-directive",
+          "svelte/consistent-selector-style",
+          "svelte/derived-has-same-inputs-outputs",
+          "svelte/experimental-require-slot-types",
+          "svelte/experimental-require-strict-events",
+          "svelte/infinite-reactive-loop",
+          "svelte/no-add-event-listener",
+          "svelte/no-at-const-tags",
+          "svelte/no-at-debug-tags",
+          "svelte/no-at-html-tags",
+          "svelte/no-bind-value-on-checkable-inputs",
+          "svelte/no-conflicting-module-names",
+          "svelte/no-dom-manipulating",
+          "svelte/no-dupe-else-if-blocks",
+          "svelte/no-dupe-on-directives",
+          "svelte/no-dupe-style-properties",
+          "svelte/no-dupe-use-directives",
+          "svelte/no-export-load-in-svelte-module-in-kit-pages",
+          "svelte/no-extra-reactive-curlies",
+          "svelte/no-ignored-unsubscribe",
+          "svelte/no-immutable-reactive-statements",
+          "svelte/no-inline-styles",
+          "svelte/no-inner-declarations",
+          "svelte/no-inspect",
+          "svelte/no-navigation-without-resolve",
+          "svelte/no-nested-style-tag",
+          "svelte/no-not-function-handler",
+          "svelte/no-object-in-text-mustaches",
+          "svelte/no-raw-special-elements",
+          "svelte/no-reactive-functions",
+          "svelte/no-reactive-literals",
+          "svelte/no-reactive-reassign",
+          "svelte/no-shorthand-style-property-overrides",
+          "svelte/no-store-async",
+          "svelte/no-svelte-internal",
+          "svelte/no-target-blank",
+          "svelte/no-top-level-browser-globals",
+          "svelte/no-unknown-style-directive-property",
+          "svelte/no-unnecessary-state-wrap",
+          "svelte/no-unused-class-name",
+          "svelte/no-unused-props",
+          "svelte/no-unused-svelte-ignore",
+          "svelte/no-useless-children-snippet",
+          "svelte/no-useless-mustaches",
+          "svelte/prefer-attribute-interpolation",
+          "svelte/prefer-class-directive",
+          "svelte/prefer-const",
+          "svelte/prefer-derived-over-derived-by",
+          "svelte/prefer-destructured-store-props",
+          "svelte/prefer-style-directive",
+          "svelte/prefer-svelte-reactivity",
+          "svelte/prefer-writable-derived",
+          "svelte/require-each-key",
+          "svelte/require-event-dispatcher-types",
+          "svelte/require-event-prefix",
+          "svelte/require-optimized-style-attribute",
+          "svelte/require-store-callbacks-use-set-param",
+          "svelte/require-store-reactive-access",
+          "svelte/require-stores-init",
+          "svelte/sort-attributes",
+          "svelte/spaced-html-comment",
+          "svelte/system",
+          "svelte/valid-compile",
+          "svelte/valid-each-key",
+          "svelte/valid-prop-names-in-kit-pages",
+          "svelte/valid-style-parse"
+        ]
+      }
+    ],
+    "off": ["prefer-const", "unicorn/no-top-level-assignment-in-function"],
+    "optIn": [],
+    "version": "10.17.0",
+    "config": {
+      "code": "import core from \"ultracite/eslint/core\";\nimport svelte from \"ultracite/eslint/svelte\";\n\nexport default [...core, ...svelte];",
+      "path": "eslint.config.mjs"
+    },
+    "findings": [
+      {
+        "column": 7,
+        "line": 3,
+        "message": "Prefer using writable $derived instead of $state and $effect",
+        "rule": "svelte/prefer-writable-derived"
+      },
+      {
+        "column": 3,
+        "line": 11,
+        "message": "Each block should have a key",
+        "rule": "svelte/require-each-key"
+      },
+      {
+        "column": 9,
+        "line": 12,
+        "message": "Found disallowed style attribute.",
+        "rule": "svelte/no-inline-styles"
+      },
+      {
+        "column": 16,
+        "line": 12,
+        "message": "Can use style directives instead.",
+        "rule": "svelte/prefer-style-directive"
+      },
+      {
+        "column": 7,
+        "line": 13,
+        "message": "`<img>` element should have an alt attribute",
+        "rule": "svelte/valid-compile"
+      },
+      {
+        "column": 7,
+        "line": 14,
+        "message": "Missing an explicit type attribute for button.",
+        "rule": "svelte/button-has-type"
+      },
+      {
+        "column": 7,
+        "line": 15,
+        "message": "`{@html}` can lead to XSS attack.",
+        "rule": "svelte/no-at-html-tags"
+      }
+    ]
+  },
+  "oxlint": {
+    "added": [],
+    "off": [],
+    "optIn": [],
+    "version": "1.99.0",
+    "config": {
+      "code": "import { defineConfig } from \"oxlint\";\nimport core from \"ultracite/oxlint/core\";\nimport svelte from \"ultracite/oxlint/svelte\";\n\nexport default defineConfig({\n  env: core.env,\n  extends: [core, svelte],\n  ignorePatterns: core.ignorePatterns,\n});",
+      "path": "oxlint.config.ts"
+    },
+    "findings": []
+  },
+  "source": "39f2e12eae54e608"
+}

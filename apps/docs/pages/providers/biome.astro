@@ -17,6 +17,7 @@ import Everywhere from "../../components/providers/biome/everywhere.astro";
 import Formatter from "../../components/providers/biome/formatter.astro";
 import Speed from "../../components/providers/biome/speed.astro";
 import Videos from "../../components/providers/biome/videos.astro";
+import FrameworkLinks from "../../components/providers/framework-links.astro";
 import { formatMs, runFor } from "../../lib/benchmarks";
 import { providerLogos } from "../../lib/logos";
 import { compareToolchains } from "../../lib/providers";
@@ -40,8 +41,9 @@ import { ruleCounts } from "../../lib/rule-counts";
 // Ultracite turns on and the examples. The catalog figures are still Biome
 // 2.6.8's. On 2026-12-13 the FAQ took Oxlint's core count up to 476, with
 // the rule Oxlint 1.96.0 added, and on 2026-12-14 up to 478, with the two
-// Oxlint 1.97.0 added; nothing of Biome's was rechecked.
-const lastModified = "2026-12-14";
+// Oxlint 1.97.0 added; nothing of Biome's was rechecked. On 2026-12-25 the
+// frameworks section was added, from lib/framework-data.
+const lastModified = "2026-12-25";
 const command = "npx ultracite@latest init --linter biome";
 const small = runFor(42);
 const large = runFor(420);
@@ -155,6 +157,14 @@ const nextSteps: NextStep[] = [
     <ConfigFiles slot="visual" />
   </LandingHero>
   <Coverage />
+  <FrameworkLinks
+    engine="biome"
+    id="bi-frameworks"
+    title="Rules for your framework"
+  >
+    The rules each preset adds to core. They’re all built into Biome, so there’s
+    no plugin to install.
+  </FrameworkLinks>
   <Speed />
   <Formatter />
   <AgentFixes />

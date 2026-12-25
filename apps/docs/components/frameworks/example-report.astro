@@ -1,0 +1,150 @@
+---
+// A file with real mistakes beside what each linter reports on it, one linter
+// at a time. The lines the shown linter reports are marked in the code
+// (styles/home.css), and the reports name the line they're for.
+import { codeBlockHtml } from "blume/components/content/code-block.ts";
+import data from "blume:data";
+
+import type { FrameworkData } from "../../lib/framework-data/types";
+import { plural } from "../../lib/framework-links";
+import type { Coverage } from "../../lib/framework-links";
+import type { FrameworkPageContent } from "../../lib/framework-pages/types";
+
+interface Props {
+  data: FrameworkData;
+  example: FrameworkPageContent["example"];
+  linters: Coverage[];
+}
+
+const { data: frameworkData, example, linters } = Astro.props;
+const LINE_START = '<span class="line';
+
+const reports = linters.map(({ engine }) => {
+  const { findings, version } = frameworkData[engine.id];
+
+  // Reports by line, then rule: one rule can report a line more than once.
+  const byLine = new Map<number, Map<string, string>>();
+
+  for (const { line, message, rule } of findings) {
+    const rules = byLine.get(line) ?? new Map<string, string>();
+    byLine.set(line, rules);
+
+    if (!rules.has(rule)) {
+      rules.set(rule, message);
+    }
+  }
+
+  return { byLine, count: findings.length, engine, version };
+});
+
+const html =
+  (await codeBlockHtml(
+    { code: example.code.trimEnd(), lang: example.lang, title: example.path },
+    data.config.codeThemes
+  )) ?? "";
+
+const [open = "", body = "", close = ""] = html.split(
+  /(?<=<code>)|(?=<\/code>)/u
+);
+
+const marked = body
+  .split("\n")
+  .map((line, index) => {
+    const reportedBy = reports
+      .filter((report) => report.byLine.has(index + 1))
+      .map((report) => report.engine.id);
+
+    return reportedBy.length > 0
+      ? line.replace(
+          LINE_START,
+          `<span data-reported="${reportedBy.join(" ")}" class="line`
+        )
+      : line;
+  })
+  .join("\n");
+
+const presets = new Intl.ListFormat("en", { type: "conjunction" }).format([
+  "core",
+  ...example.presets,
+]);
+---
+
+<div class="fw-report grid gap-2 sm:gap-4 lg:min-h-[26rem] lg:grid-cols-12">
+  <div class="lp-code lp-code-fill min-w-0 lg:col-span-7">
+    <div class="prose max-w-none">
+      <Fragment set:html={`${open}${marked}${close}`} />
+    </div>
+  </div>
+  <div class="relative min-w-0 lg:col-span-5">
+    <div class="rounded-blume border-border bg-code flex min-w-0 flex-col overflow-hidden border lg:absolute lg:inset-0">
+      {reports.length > 1 && (
+        <ul
+          aria-label="Show the reports from"
+          class="border-border divide-border flex shrink-0 divide-x border-b"
+          data-blume-visibility="web"
+          role="list"
+        >
+          {reports.map(({ count, engine }) => (
+            <li class="flex min-w-0 flex-1">
+              <a
+                class="fw-tab text-muted-foreground hover:text-foreground flex h-11 w-full items-center gap-2 px-3 text-xs font-medium sm:px-4"
+                data-linter-link={engine.id}
+                data-linter-stay
+                href={`#${engine.id}`}
+              >
+                <img
+                  alt=""
+                  class="size-4 shrink-0 rounded-[3px]"
+                  height="16"
+                  src={`/logos/${engine.id}.svg`}
+                  width="16"
+                />
+                {engine.name}
+                <span class="ml-auto font-mono tabular-nums">{count}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+      {reports.map(({ byLine, count, engine, version }) => (
+        <div class="flex min-h-0 flex-1 flex-col" data-linter-panel={engine.id}>
+          <p class="border-border text-muted-foreground order-last flex shrink-0 justify-between gap-4 border-t px-4 py-3 text-xs/5">
+            <span class="min-w-0 truncate">
+              {engine.name} {version}, with {presets}
+            </span>
+            <span class="text-accent shrink-0 font-mono">
+              {plural(count, "report")}
+            </span>
+          </p>
+          <ol
+            aria-label={`${engine.name}’s reports on ${example.path}`}
+            class="divide-border divide-y overflow-y-auto max-lg:max-h-[26rem] lg:min-h-0 lg:flex-1"
+            role="list"
+            tabindex="0"
+          >
+            {[...byLine].map(([line, rules]) => (
+              <li class="flex gap-4 px-4 py-2.5">
+                <span class="text-accent w-6 shrink-0 text-right font-mono text-xs/6 tabular-nums">
+                  <span class="sr-only">Line </span>
+                  {line}
+                </span>
+                <span class="flex min-w-0 flex-col gap-2">
+                  {[...rules].map(([rule, message]) => (
+                    <span class="flex flex-col">
+                      <span class="font-mono text-[13px]/6 [overflow-wrap:anywhere]">
+                        {rule}
+                      </span>
+                      <span class="text-muted-foreground line-clamp-2 text-[13px]/5">
+                        {message}
+                      </span>
+                    </span>
+                  ))}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+    </div>
+  </div>
+</div>

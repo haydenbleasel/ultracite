@@ -1,0 +1,72 @@
+---
+// How the preset gets into a new project, one that already runs Ultracite,
+// and one workspace of a monorepo. The same on every linter.
+import type { Framework } from "../../../../packages/cli/src/data/options";
+import { frameworkDirectory } from "../../lib/framework-directory";
+import SectionHeading from "../home/section-heading.astro";
+import RichText from "../landing/rich-text.astro";
+
+interface Props {
+  id: Framework;
+  /** The plugin that holds Oxlint's rules, when they're opt-in. */
+  jsPlugins?: string;
+  presets: Framework[];
+}
+
+const { id, jsPlugins, presets } = Astro.props;
+const { detectedBy, name } = frameworkDirectory[id];
+
+const format = (items: string[], type: "conjunction" | "disjunction") =>
+  new Intl.ListFormat("en", { type }).format(
+    items.map((item) => `\`${item}\``)
+  );
+
+const packages = format(detectedBy, "disjunction");
+const selected = format(presets, "conjunction");
+
+const steps = [
+  {
+    body: `Run \`init\` in a terminal. It asks which linter you want, finds ${packages} in your \`package.json\`${id === "turborepo" ? ", beside a `turbo.json`," : ""} and preselects ${selected}.${jsPlugins ? " On Oxlint, the plugin is a separate question." : ""} With \`--linter\` and \`--frameworks\`, those questions are skipped.`,
+    title: "In a new project",
+  },
+  {
+    body: "Run the same command. It adds the presets you’re missing to the config you have, and keeps your own rules.",
+    title: "Already on Ultracite",
+  },
+  {
+    body:
+      id === "turborepo"
+        ? "The preset goes in the root config, so it covers every app and package. An app can add its own framework, with `--workspace-framework apps/web=next`."
+        : `\`--workspace-framework apps/web=${id}\` writes a config inside that workspace, so ${name}’s rules stay out of the packages that don’t use it.`,
+    title: "In one workspace of a monorepo",
+  },
+];
+---
+
+<section aria-labelledby="fw-setup" class="border-border border-b">
+  <div class="hp-frame border-border mx-auto max-w-7xl border-x">
+    <SectionHeading id="fw-setup" title="Add it to your project">
+      The config is a few lines in a file you own, where you can{" "}
+      <a
+        class="text-foreground underline underline-offset-4"
+        href="/docs/configuration#overriding-rules"
+      >
+        change or turn off any rule
+      </a>{" "}
+      the preset sets.
+    </SectionHeading>
+    <ul
+      class="border-border bg-border grid gap-px border-t bg-clip-padding md:grid-cols-3"
+      role="list"
+    >
+      {steps.map((step) => (
+        <li class="bg-background flex flex-col gap-2 px-4 py-8 sm:px-6 lg:px-10">
+          <h3 class="text-lg/7 font-medium tracking-[-0.01em]">{step.title}</h3>
+          <p class="text-muted-foreground text-base/7 text-pretty">
+            <RichText text={step.body} />
+          </p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

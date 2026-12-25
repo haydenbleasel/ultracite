@@ -5,11 +5,10 @@ import {
   frameworks,
   integrations,
 } from "../../../../packages/cli/src/data/options";
-import type {
-  Framework,
-  Integration,
-} from "../../../../packages/cli/src/data/options";
+import type { Integration } from "../../../../packages/cli/src/data/options";
 import { editors } from "../../lib/editors";
+import { frameworkDirectory } from "../../lib/framework-directory";
+import { frameworkHref } from "../../lib/framework-links";
 import { editorLogos, providerLogos } from "../../lib/logos";
 import { toolchains } from "../../lib/providers";
 import SectionHeading from "./section-heading.astro";
@@ -24,28 +23,6 @@ const PRESETS = ["core", "react", "next"];
 const rank = (id: string): number => (id === "oxlint" ? 0 : 1);
 const ordered = toolchains.toSorted((a, b) => rank(a.id) - rank(b.id));
 const defaultProvider = ordered[0]?.id;
-
-const frameworkNames = {
-  angular: "Angular",
-  astro: "Astro",
-  cypress: "Cypress",
-  drizzle: "Drizzle",
-  jest: "Jest",
-  nestjs: "NestJS",
-  next: "Next.js",
-  playwright: "Playwright",
-  qwik: "Qwik",
-  react: "React",
-  "react-native": "React Native",
-  remix: "Remix",
-  solid: "Solid",
-  storybook: "Storybook",
-  svelte: "Svelte",
-  tanstack: "TanStack",
-  turborepo: "Turborepo",
-  vitest: "Vitest",
-  vue: "Vue",
-} satisfies Record<Framework, string>;
 
 const integrationNames = {
   husky: "Husky",
@@ -122,12 +99,19 @@ const editorTiles = editors.map((editor) => ({
       <div class="divide-border border-border flex flex-col divide-y border-t lg:col-span-4 lg:border-t-0">
         <div class="flex flex-col gap-4 px-4 py-6 sm:px-6 lg:px-8">
           <p class="text-base/7 font-medium">
-            {frameworks.length} framework presets
+            <a class="hover:underline" href="/presets">
+              {frameworks.length} framework presets
+            </a>
           </p>
           <ul class="flex flex-wrap gap-1.5 text-sm/5" role="list">
             {frameworks.map((framework) => (
-              <li class="border-border bg-code rounded-sm border px-2 py-1">
-                {frameworkNames[framework]}
+              <li>
+                <a
+                  class="border-border bg-code hover:border-foreground/30 block rounded-sm border px-2 py-1"
+                  href={frameworkHref(framework)}
+                >
+                  {frameworkDirectory[framework].name}
+                </a>
               </li>
             ))}
           </ul>

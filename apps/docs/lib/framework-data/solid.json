@@ -1,0 +1,258 @@
+{
+  "biome": {
+    "added": [
+      {
+        "name": "correctness",
+        "rules": ["correctness/noSolidDestructuredProps"]
+      },
+      {
+        "name": "performance",
+        "rules": ["performance/useSolidForComponent"]
+      },
+      {
+        "name": "suspicious",
+        "rules": ["suspicious/noReactSpecificProps"]
+      }
+    ],
+    "off": [],
+    "optIn": [],
+    "version": "2.6.12",
+    "config": {
+      "code": "{\n  \"$schema\": \"./node_modules/@biomejs/biome/configuration_schema.json\",\n  \"extends\": [\"ultracite/biome/core\", \"ultracite/biome/solid\"]\n}",
+      "path": "biome.jsonc"
+    },
+    "findings": [
+      {
+        "column": 14,
+        "line": 15,
+        "message": "This JSX attribute is specific to React.",
+        "rule": "suspicious/noReactSpecificProps"
+      },
+      {
+        "column": 8,
+        "line": 18,
+        "message": "Avoid using Array.prototype.map to render a list in Solid.",
+        "rule": "performance/useSolidForComponent"
+      },
+      {
+        "column": 9,
+        "line": 19,
+        "message": "Unexpected event handler on non-interactive element.",
+        "rule": "a11y/noNoninteractiveElementInteractions"
+      },
+      {
+        "column": 9,
+        "line": 19,
+        "message": "Unexpected event handler on static element.",
+        "rule": "a11y/noStaticElementInteractions"
+      },
+      {
+        "column": 9,
+        "line": 19,
+        "message": "Enforce to have the onClick mouse event with the onKeyUp, the onKeyDown, or the onKeyPress keyboard event.",
+        "rule": "a11y/useKeyWithClickEvents"
+      },
+      {
+        "column": 29,
+        "line": 19,
+        "message": "This variable shouldn't be destructured.",
+        "rule": "correctness/noSolidDestructuredProps"
+      }
+    ]
+  },
+  "bunRules": 34,
+  "eslint": {
+    "added": [
+      {
+        "name": "solid",
+        "rules": [
+          "solid/action-yield-after-await",
+          "solid/components-return-once",
+          "solid/event-handlers",
+          "solid/imports",
+          "solid/jsx-no-duplicate-props",
+          "solid/jsx-no-script-url",
+          "solid/jsx-no-undef",
+          "solid/jsx-uses-vars",
+          "solid/no-accessor-as-prop",
+          "solid/no-array-handlers",
+          "solid/no-boolean-enumerated-attribute",
+          "solid/no-browser-globals-in-server-function",
+          "solid/no-destructure",
+          "solid/no-innerhtml",
+          "solid/no-invalid-server-capture",
+          "solid/no-module-scope-reactive-primitive",
+          "solid/no-proxy-apis",
+          "solid/no-react-deps",
+          "solid/no-react-specific-props",
+          "solid/no-restated-default-options",
+          "solid/no-single-arg-create-effect",
+          "solid/no-store-mutation-outside-setter",
+          "solid/no-unassigned-vars",
+          "solid/no-unknown-namespaces",
+          "solid/no-unused-signal",
+          "solid/no-write-in-pure-computation",
+          "solid/prefer-for",
+          "solid/prefer-onSettled-for-side-effects",
+          "solid/prefer-show",
+          "solid/prefer-structured-class",
+          "solid/reactivity",
+          "solid/require-async-server-function",
+          "solid/self-closing-comp",
+          "solid/style-prop",
+          "solid/valid-use-server",
+          "solid/validate-jsx-nesting"
+        ]
+      },
+      {
+        "name": "jsx-a11y",
+        "rules": [
+          "jsx-a11y/alt-text",
+          "jsx-a11y/anchor-ambiguous-text",
+          "jsx-a11y/anchor-has-content",
+          "jsx-a11y/anchor-is-valid",
+          "jsx-a11y/aria-activedescendant-has-tabindex",
+          "jsx-a11y/aria-props",
+          "jsx-a11y/aria-proptypes",
+          "jsx-a11y/aria-role",
+          "jsx-a11y/aria-unsupported-elements",
+          "jsx-a11y/autocomplete-valid",
+          "jsx-a11y/click-events-have-key-events",
+          "jsx-a11y/control-has-associated-label",
+          "jsx-a11y/heading-has-content",
+          "jsx-a11y/html-has-lang",
+          "jsx-a11y/iframe-has-title",
+          "jsx-a11y/img-redundant-alt",
+          "jsx-a11y/interactive-supports-focus",
+          "jsx-a11y/label-has-associated-control",
+          "jsx-a11y/lang",
+          "jsx-a11y/media-has-caption",
+          "jsx-a11y/mouse-events-have-key-events",
+          "jsx-a11y/no-access-key",
+          "jsx-a11y/no-aria-hidden-on-focusable",
+          "jsx-a11y/no-distracting-elements",
+          "jsx-a11y/no-interactive-element-to-noninteractive-role",
+          "jsx-a11y/no-noninteractive-element-interactions",
+          "jsx-a11y/no-noninteractive-element-to-interactive-role",
+          "jsx-a11y/no-noninteractive-tabindex",
+          "jsx-a11y/no-redundant-roles",
+          "jsx-a11y/no-static-element-interactions",
+          "jsx-a11y/role-has-required-aria-props",
+          "jsx-a11y/role-supports-aria-props",
+          "jsx-a11y/scope",
+          "jsx-a11y/tabindex-no-positive"
+        ]
+      }
+    ],
+    "off": ["no-unassigned-vars"],
+    "optIn": [],
+    "version": "10.17.0",
+    "config": {
+      "code": "import core from \"ultracite/eslint/core\";\nimport solid from \"ultracite/eslint/solid\";\n\nexport default [...core, ...solid];",
+      "path": "eslint.config.mjs"
+    },
+    "findings": [
+      {
+        "column": 26,
+        "line": 8,
+        "message": "Destructuring component props breaks Solid's reactivity; use property access instead.",
+        "rule": "solid/no-destructure"
+      },
+      {
+        "column": 14,
+        "line": 15,
+        "message": "Prefer the `class` prop over the deprecated `className` prop.",
+        "rule": "solid/no-react-specific-props"
+      },
+      {
+        "column": 8,
+        "line": 17,
+        "message": "Use Solid's `<Show />` component for conditionally showing content.",
+        "rule": "solid/prefer-show"
+      },
+      {
+        "column": 8,
+        "line": 18,
+        "message": "Use Solid's `<For />` component for efficiently rendering lists. Array#map causes DOM elements to be recreated.",
+        "rule": "solid/prefer-for"
+      },
+      {
+        "column": 9,
+        "line": 19,
+        "message": "Visible, non-interactive elements with click handlers must have at least one keyboard listener.",
+        "rule": "jsx-a11y/click-events-have-key-events"
+      },
+      {
+        "column": 9,
+        "line": 19,
+        "message": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element.",
+        "rule": "jsx-a11y/no-static-element-interactions"
+      }
+    ]
+  },
+  "oxlint": {
+    "added": [
+      {
+        "name": "jsx-a11y",
+        "rules": [
+          "jsx-a11y/alt-text",
+          "jsx-a11y/anchor-ambiguous-text",
+          "jsx-a11y/anchor-has-content",
+          "jsx-a11y/anchor-is-valid",
+          "jsx-a11y/aria-activedescendant-has-tabindex",
+          "jsx-a11y/aria-props",
+          "jsx-a11y/aria-proptypes",
+          "jsx-a11y/aria-role",
+          "jsx-a11y/aria-unsupported-elements",
+          "jsx-a11y/autocomplete-valid",
+          "jsx-a11y/click-events-have-key-events",
+          "jsx-a11y/control-has-associated-label",
+          "jsx-a11y/heading-has-content",
+          "jsx-a11y/html-has-lang",
+          "jsx-a11y/iframe-has-title",
+          "jsx-a11y/img-redundant-alt",
+          "jsx-a11y/interactive-supports-focus",
+          "jsx-a11y/lang",
+          "jsx-a11y/media-has-caption",
+          "jsx-a11y/mouse-events-have-key-events",
+          "jsx-a11y/no-access-key",
+          "jsx-a11y/no-aria-hidden-on-focusable",
+          "jsx-a11y/no-distracting-elements",
+          "jsx-a11y/no-interactive-element-to-noninteractive-role",
+          "jsx-a11y/no-noninteractive-element-interactions",
+          "jsx-a11y/no-noninteractive-element-to-interactive-role",
+          "jsx-a11y/no-noninteractive-tabindex",
+          "jsx-a11y/no-redundant-roles",
+          "jsx-a11y/no-static-element-interactions",
+          "jsx-a11y/prefer-tag-over-role",
+          "jsx-a11y/role-has-required-aria-props",
+          "jsx-a11y/role-supports-aria-props",
+          "jsx-a11y/scope",
+          "jsx-a11y/tabindex-no-positive"
+        ]
+      }
+    ],
+    "off": ["no-unassigned-vars"],
+    "optIn": [],
+    "version": "1.99.0",
+    "config": {
+      "code": "import { defineConfig } from \"oxlint\";\nimport core from \"ultracite/oxlint/core\";\nimport solid from \"ultracite/oxlint/solid\";\n\nexport default defineConfig({\n  env: core.env,\n  extends: [core, solid],\n  ignorePatterns: core.ignorePatterns,\n});",
+      "path": "oxlint.config.ts"
+    },
+    "findings": [
+      {
+        "column": 9,
+        "line": 19,
+        "message": "Enforce a clickable non-interactive element has at least one keyboard event listener.",
+        "rule": "jsx-a11y/click-events-have-key-events"
+      },
+      {
+        "column": 10,
+        "line": 19,
+        "message": "Static HTML elements with event handlers require a role.",
+        "rule": "jsx-a11y/no-static-element-interactions"
+      }
+    ]
+  },
+  "source": "e6033fb7705c6c23"
+}

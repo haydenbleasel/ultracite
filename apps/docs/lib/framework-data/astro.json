@@ -1,0 +1,217 @@
+{
+  "biome": {
+    "added": [
+      {
+        "name": "suspicious",
+        "rules": [
+          "suspicious/noReactSpecificProps",
+          "suspicious/useScopedStyles"
+        ]
+      }
+    ],
+    "off": ["correctness/noUnusedImports"],
+    "optIn": [],
+    "version": "2.6.12",
+    "config": {
+      "code": "{\n  \"$schema\": \"./node_modules/@biomejs/biome/configuration_schema.json\",\n  \"extends\": [\"ultracite/biome/core\", \"ultracite/biome/astro\"]\n}",
+      "path": "biome.jsonc"
+    },
+    "findings": [
+      {
+        "column": 1,
+        "line": 5,
+        "message": "This let declares a variable that is only assigned once.",
+        "rule": "style/useConst"
+      },
+      {
+        "column": 5,
+        "line": 5,
+        "message": "Use array destructuring instead of accessing array elements by index.",
+        "rule": "style/useDestructuring"
+      },
+      {
+        "column": 1,
+        "line": 9,
+        "message": "Provide a text alternative through the alt, aria-label, or aria-labelledby attribute.",
+        "rule": "a11y/useAltText"
+      },
+      {
+        "column": 47,
+        "line": 14,
+        "message": "Avoid positive values for the tabindex prop.",
+        "rule": "a11y/noPositiveTabindex"
+      },
+      {
+        "column": 8,
+        "line": 21,
+        "message": "This is:global directive is making the styles in this block global.",
+        "rule": "suspicious/useScopedStyles"
+      },
+      {
+        "column": 3,
+        "line": 28,
+        "message": "Use let or const instead of var.",
+        "rule": "suspicious/noVar"
+      }
+    ]
+  },
+  "bunRules": 0,
+  "eslint": {
+    "added": [
+      {
+        "name": "astro/jsx-a11y",
+        "rules": [
+          "astro/jsx-a11y/alt-text",
+          "astro/jsx-a11y/anchor-ambiguous-text",
+          "astro/jsx-a11y/anchor-has-content",
+          "astro/jsx-a11y/anchor-is-valid",
+          "astro/jsx-a11y/aria-activedescendant-has-tabindex",
+          "astro/jsx-a11y/aria-props",
+          "astro/jsx-a11y/aria-proptypes",
+          "astro/jsx-a11y/aria-role",
+          "astro/jsx-a11y/aria-unsupported-elements",
+          "astro/jsx-a11y/autocomplete-valid",
+          "astro/jsx-a11y/click-events-have-key-events",
+          "astro/jsx-a11y/control-has-associated-label",
+          "astro/jsx-a11y/heading-has-content",
+          "astro/jsx-a11y/html-has-lang",
+          "astro/jsx-a11y/iframe-has-title",
+          "astro/jsx-a11y/img-redundant-alt",
+          "astro/jsx-a11y/interactive-supports-focus",
+          "astro/jsx-a11y/label-has-associated-control",
+          "astro/jsx-a11y/lang",
+          "astro/jsx-a11y/media-has-caption",
+          "astro/jsx-a11y/mouse-events-have-key-events",
+          "astro/jsx-a11y/no-access-key",
+          "astro/jsx-a11y/no-aria-hidden-on-focusable",
+          "astro/jsx-a11y/no-distracting-elements",
+          "astro/jsx-a11y/no-interactive-element-to-noninteractive-role",
+          "astro/jsx-a11y/no-noninteractive-element-interactions",
+          "astro/jsx-a11y/no-noninteractive-element-to-interactive-role",
+          "astro/jsx-a11y/no-noninteractive-tabindex",
+          "astro/jsx-a11y/no-redundant-roles",
+          "astro/jsx-a11y/no-static-element-interactions",
+          "astro/jsx-a11y/prefer-tag-over-role",
+          "astro/jsx-a11y/role-has-required-aria-props",
+          "astro/jsx-a11y/role-supports-aria-props",
+          "astro/jsx-a11y/scope",
+          "astro/jsx-a11y/tabindex-no-positive"
+        ]
+      },
+      {
+        "name": "astro",
+        "rules": [
+          "astro/missing-client-only-directive-value",
+          "astro/no-conflict-set-directives",
+          "astro/no-deprecated-astro-canonicalurl",
+          "astro/no-deprecated-astro-fetchcontent",
+          "astro/no-deprecated-astro-resolve",
+          "astro/no-deprecated-getentrybyslug",
+          "astro/no-exports-from-components",
+          "astro/no-prerender-export-outside-pages",
+          "astro/no-set-html-directive",
+          "astro/no-set-text-directive",
+          "astro/no-unsafe-inline-scripts",
+          "astro/no-unused-css-selector",
+          "astro/no-unused-define-vars-in-style",
+          "astro/prefer-class-list-directive",
+          "astro/prefer-object-class-list",
+          "astro/prefer-split-class-list",
+          "astro/sort-attributes"
+        ]
+      },
+      {
+        "name": "import-x",
+        "rules": ["import-x/no-commonjs"]
+      }
+    ],
+    "off": ["unicorn/prefer-module"],
+    "optIn": [],
+    "version": "10.17.0",
+    "config": {
+      "code": "import core from \"ultracite/eslint/core\";\nimport astro from \"ultracite/eslint/astro\";\n\nexport default [...core, ...astro];",
+      "path": "eslint.config.mjs"
+    },
+    "findings": [
+      {
+        "column": 5,
+        "line": 5,
+        "message": "'latest' is never reassigned. Use 'const' instead.",
+        "rule": "prefer-const"
+      },
+      {
+        "column": 5,
+        "line": 5,
+        "message": "Use array destructuring.",
+        "rule": "prefer-destructuring"
+      },
+      {
+        "column": 1,
+        "line": 9,
+        "message": "img elements must have an alt prop, either with meaningful text, or an empty string for decorative images.",
+        "rule": "astro/jsx-a11y/alt-text"
+      },
+      {
+        "column": 38,
+        "line": 14,
+        "message": "Avoid positive integer values for tabIndex.",
+        "rule": "astro/jsx-a11y/tabindex-no-positive"
+      },
+      {
+        "column": 12,
+        "line": 15,
+        "message": "`set:html` can lead to XSS attack.",
+        "rule": "astro/no-set-html-directive"
+      },
+      {
+        "column": 2,
+        "line": 27,
+        "message": "Unsafe inline <script> detected. Move code to an external file (use src) or a safer pattern.",
+        "rule": "astro/no-unsafe-inline-scripts"
+      },
+      {
+        "column": 3,
+        "line": 28,
+        "message": "Unexpected var, use let or const instead.",
+        "rule": "no-var"
+      }
+    ]
+  },
+  "oxlint": {
+    "added": [],
+    "off": [],
+    "optIn": [],
+    "version": "1.99.0",
+    "config": {
+      "code": "import { defineConfig } from \"oxlint\";\nimport astro from \"ultracite/oxlint/astro\";\nimport core from \"ultracite/oxlint/core\";\n\nexport default defineConfig({\n  env: core.env,\n  extends: [core, astro],\n  ignorePatterns: core.ignorePatterns,\n});",
+      "path": "oxlint.config.ts"
+    },
+    "findings": [
+      {
+        "column": 5,
+        "line": 5,
+        "message": "`latest` is never reassigned.",
+        "rule": "prefer-const"
+      },
+      {
+        "column": 14,
+        "line": 5,
+        "message": "Use Array destructuring.",
+        "rule": "prefer-destructuring"
+      },
+      {
+        "column": 3,
+        "line": 28,
+        "message": "Unexpected var, use let or const instead.",
+        "rule": "no-var"
+      },
+      {
+        "column": 7,
+        "line": 28,
+        "message": "Unexpected 'var' declaration in the global scope.",
+        "rule": "no-implicit-globals"
+      }
+    ]
+  },
+  "source": "1b046da91ba72247"
+}

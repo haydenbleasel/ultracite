@@ -1,0 +1,100 @@
+{
+  "biome": {
+    "added": [],
+    "off": [],
+    "optIn": [],
+    "version": "2.6.12",
+    "config": {
+      "code": "{\n  \"$schema\": \"./node_modules/@biomejs/biome/configuration_schema.json\",\n  \"extends\": [\"ultracite/biome/core\", \"ultracite/biome/cypress\"]\n}",
+      "path": "biome.jsonc"
+    },
+    "findings": []
+  },
+  "bunRules": 0,
+  "eslint": {
+    "added": [
+      {
+        "name": "cypress",
+        "rules": [
+          "cypress/assertion-before-screenshot",
+          "cypress/no-and",
+          "cypress/no-assigning-return-values",
+          "cypress/no-async-before",
+          "cypress/no-async-tests",
+          "cypress/no-chained-get",
+          "cypress/no-debug",
+          "cypress/no-force",
+          "cypress/no-pause",
+          "cypress/no-unnecessary-assertions",
+          "cypress/no-unnecessary-waiting",
+          "cypress/prefer-cypress-actions",
+          "cypress/require-data-selectors",
+          "cypress/unsafe-to-chain-command"
+        ]
+      }
+    ],
+    "off": [],
+    "optIn": [],
+    "version": "10.17.0",
+    "config": {
+      "code": "import core from \"ultracite/eslint/core\";\nimport cypress from \"ultracite/eslint/cypress\";\n\nexport default [...core, ...cypress];",
+      "path": "eslint.config.mjs"
+    },
+    "findings": [
+      {
+        "column": 5,
+        "line": 8,
+        "message": "Do not wait for arbitrary time periods",
+        "rule": "cypress/no-unnecessary-waiting"
+      },
+      {
+        "column": 5,
+        "line": 10,
+        "message": "Do not assign the return value of a Cypress command",
+        "rule": "cypress/no-assigning-return-values"
+      },
+      {
+        "column": 20,
+        "line": 10,
+        "message": "use data-* attribute selectors instead of classes or tag names",
+        "rule": "cypress/require-data-selectors"
+      },
+      {
+        "column": 5,
+        "line": 14,
+        "message": "Do not use force on click and type calls",
+        "rule": "cypress/no-force"
+      },
+      {
+        "column": 5,
+        "line": 14,
+        "message": "use data-* attribute selectors instead of classes or tag names",
+        "rule": "cypress/require-data-selectors"
+      },
+      {
+        "column": 5,
+        "line": 14,
+        "message": "It is unsafe to chain further commands that rely on the subject after this command. It is best to split the chain, chaining again from `cy.` in a next command line.",
+        "rule": "cypress/unsafe-to-chain-command"
+      },
+      {
+        "column": 5,
+        "line": 15,
+        "message": "Do not use cy.pause command",
+        "rule": "cypress/no-pause"
+      }
+    ]
+  },
+  "oxlint": {
+    "added": [],
+    "off": [],
+    "optIn": [],
+    "version": "1.99.0",
+    "config": {
+      "code": "import { defineConfig } from \"oxlint\";\nimport core from \"ultracite/oxlint/core\";\nimport cypress from \"ultracite/oxlint/cypress\";\n\nexport default defineConfig({\n  env: core.env,\n  extends: [core, cypress],\n  ignorePatterns: core.ignorePatterns,\n});",
+      "path": "oxlint.config.ts"
+    },
+    "findings": []
+  },
+  "source": "d3172d066ebd2079"
+}

@@ -1,0 +1,121 @@
+---
+// Every framework preset against the three linters with presets of their own,
+// each count linking to that linter's section of the framework's page. Bun
+// and Vite+ run Oxlint's presets.
+import {
+  frameworkDirectory,
+  frameworkGroups,
+  frameworkIds,
+} from "../../lib/framework-directory";
+import {
+  coverageOf,
+  engines,
+  frameworkHref,
+  plural,
+} from "../../lib/framework-links";
+import { providerLogos } from "../../lib/logos";
+import RichText from "../landing/rich-text.astro";
+
+const groups = frameworkGroups.map((group) => ({
+  ...group,
+  frameworks: frameworkIds
+    .filter((id) => frameworkDirectory[id].group === group.id)
+    .map((id) => ({
+      cells: engines.map((engine) => coverageOf(engine, id)),
+      href: frameworkHref(id),
+      id,
+      name: frameworkDirectory[id].name,
+      tagline: frameworkDirectory[id].tagline,
+    })),
+}));
+---
+
+<table
+  aria-label="Rules each framework preset adds to core, by linter"
+  class="w-full border-collapse text-left text-[15px]/6"
+>
+  <thead>
+    <tr class="border-border border-b">
+      <th
+        class="text-muted-foreground w-[43%] py-4 pr-2 pl-4 font-normal sm:w-[52%] sm:px-6"
+        scope="col"
+      >
+        Rules added to core
+      </th>
+      {engines.map((engine) => (
+        <th
+          class="w-[19%] py-4 pr-2 font-medium sm:w-[16%] sm:px-4"
+          scope="col"
+        >
+          <span class="flex gap-2.5 max-sm:flex-col max-sm:gap-1.5 max-sm:text-sm/5 sm:items-center">
+            <img
+              alt=""
+              class="size-5 rounded-[3px]"
+              height="20"
+              src={providerLogos[engine.id]}
+              width="20"
+            />
+            {engine.name}
+          </span>
+        </th>
+      ))}
+    </tr>
+  </thead>
+  {groups.map((group) => (
+    <tbody>
+      <tr class="border-border bg-muted/60 border-b">
+        <th
+          class="text-muted-foreground px-4 py-2 font-mono text-xs/5 font-normal tracking-wider uppercase sm:px-6"
+          colspan={engines.length + 1}
+          scope="colgroup"
+        >
+          {group.title}
+        </th>
+      </tr>
+      {group.frameworks.map((framework) => (
+        <tr class="border-border border-b last:border-b-0">
+          <th class="py-3.5 pr-2 pl-4 font-normal sm:px-6" scope="row">
+            <span class="flex items-center gap-3 sm:gap-4">
+              <img
+                alt=""
+                class="ring-foreground/10 size-6 shrink-0 rounded-md ring-1 sm:size-9 sm:rounded-lg"
+                height="36"
+                loading="lazy"
+                src={`/logos/${framework.id}.svg`}
+                width="36"
+              />
+              <span class="flex min-w-0 flex-col">
+                <a class="hover:text-accent font-medium" href={framework.href}>
+                  {framework.name}
+                </a>
+                <span class="text-muted-foreground text-sm/6 text-pretty max-md:hidden">
+                  <RichText text={framework.tagline} />
+                </span>
+              </span>
+            </span>
+          </th>
+          {framework.cells.map((cell) => (
+            <td class="py-3.5 pr-2 tabular-nums sm:px-4">
+              {cell ? (
+                <a
+                  aria-label={`${cell.name} on ${cell.engine.name}: ${plural(cell.rules, "rule")}${cell.optIn ? ", opt-in" : ""}`}
+                  class="hover:text-accent decoration-foreground/30 underline underline-offset-4"
+                  href={cell.href}
+                >
+                  {cell.rules}
+                </a>
+              ) : (
+                <span class="text-muted-foreground">None</span>
+              )}
+              {cell?.optIn && (
+                <span class="text-muted-foreground text-sm max-sm:block sm:ml-1.5">
+                  opt-in
+                </span>
+              )}
+            </td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  ))}
+</table>

@@ -1,0 +1,234 @@
+---
+import Table from "../../components/frameworks/table.astro";
+import Cta from "../../components/home/cta.astro";
+import Icon from "../../components/home/icon.astro";
+import Installer from "../../components/home/installer.astro";
+import SectionHeading from "../../components/home/section-heading.astro";
+import Faq from "../../components/landing/faq.astro";
+import LandingLayout from "../../components/landing/landing-layout.astro";
+import type {
+  Crumb,
+  Faq as FaqItem,
+} from "../../components/landing/landing-layout.astro";
+import RichText from "../../components/landing/rich-text.astro";
+import { frameworkIds } from "../../lib/framework-directory";
+import { engines } from "../../lib/framework-links";
+
+const lastModified = "2026-12-25";
+
+const breadcrumbs: Crumb[] = [{ href: "/presets", name: "Presets" }];
+const count = frameworkIds.length;
+
+const coreCounts = new Intl.ListFormat("en", { type: "conjunction" }).format(
+  engines.map((engine) => `${engine.core} on ${engine.name}`)
+);
+
+const layers = [
+  {
+    body: `Every project gets it: types, imports, async code, promises and the mistakes any JavaScript can have. Rules it turns on: ${coreCounts}.`,
+    title: "Core",
+  },
+  {
+    body: "What your framework adds: its own rules, the files they apply to, and a core rule turned off where the framework needs it. `init` picks these from your `package.json`, and you can have several.",
+    title: "Framework presets",
+  },
+  {
+    body: "For rules that suit some projects and not others. `init` never turns these on by itself. You choose them, one at a time.",
+    title: "Opt-in presets",
+  },
+];
+
+const optIn = [
+  {
+    description:
+      "The GitHub, SonarJS and React Doctor plugins, run inside Oxlint.",
+    href: "/docs/presets#eslint-parity",
+    title: "ESLint parity",
+  },
+  {
+    description:
+      "Unjustified type assertions, `unknown` in signatures, mocked modules and other escape hatches.",
+    href: "/docs/presets#anti-slop-rules",
+    title: "anti-slop",
+  },
+  {
+    description:
+      "Classes that break your Tailwind design system, with what to use instead.",
+    href: "/docs/presets#design-system-rules-with-shadcnlint",
+    title: "@shadcn/lint",
+  },
+  {
+    description:
+      "The shortcuts a coding agent takes to get a green check, from sleeps to raised timeouts.",
+    href: "/docs/presets#agent-shortcut-rules-with-landmines",
+    title: "landmines",
+  },
+  {
+    description:
+      "TSDoc syntax, and a doc comment on everything a package exports.",
+    href: "/docs/presets#tsdoc-and-public-api-documentation",
+    title: "TSDoc",
+  },
+  {
+    description:
+      "Cognitive complexity and the other SonarJS rules, on ESLint. Check its license first.",
+    href: "/docs/presets#sonarjs-on-eslint",
+    title: "SonarJS",
+  },
+  {
+    description:
+      "Rules that stop an authorization proof from being forged with a type assertion.",
+    href: "/docs/presets#authorization-proofs-with-gdp-ts",
+    title: "gdp-ts",
+  },
+  {
+    description:
+      "Rules about `any`, turned back on for JavaScript that declares its types in JSDoc.",
+    href: "/docs/presets#type-aware-rules-on-typed-javascript",
+    title: "Typed JavaScript",
+  },
+];
+
+const faqs: FaqItem[] = [
+  {
+    answer:
+      "It reads the dependencies in your `package.json` and preselects the presets that match. To skip the question, name them: `npx ultracite@latest init --linter oxlint --frameworks react next vitest`.",
+    question: "How does Ultracite know which presets I need?",
+  },
+  {
+    answer:
+      "Yes, and most projects do. A Next.js app has `react` and `next`, plus one for its test runner. In a monorepo, `--workspace-framework apps/web=next` keeps a framework’s rules in the workspace that uses it.",
+    question: "Can I use more than one framework preset?",
+  },
+  {
+    answer:
+      "Each linter only has the rules someone has written for it. ESLint runs the plugins the frameworks and their communities maintain, so it has the most. Oxlint and Biome have to build a rule in before they can run it natively.",
+    question: "Why do the counts differ so much between linters?",
+  },
+  {
+    answer:
+      "Yes. The core preset isn’t about any framework, so it works in every JavaScript or TypeScript project. On ESLint, you can add your framework’s own plugin to `eslint.config.mjs` after Ultracite’s presets.",
+    question: "My framework isn’t listed. Can I still use Ultracite?",
+  },
+  {
+    answer:
+      "They use Oxlint’s. Vite+ runs them as they are, and Bun runs the rules in them that it has.",
+    question: "Which presets do Vite+ and Bun use?",
+  },
+  {
+    answer:
+      "Add it to `rules` in the config `init` wrote. That file is yours, and what you set there wins over the presets it extends.",
+    question: "How do I turn off a rule from a preset?",
+  },
+];
+---
+
+<LandingLayout
+  breadcrumbs={breadcrumbs}
+  description={`Strict lint rules for React, Next.js, Vue, Svelte, Angular and ${count - 5} more, compared across Oxlint, Biome and ESLint, and set up with one command.`}
+  faqs={faqs}
+  lastModified={lastModified}
+  schemaType="CollectionPage"
+  title={`Lint presets for ${count} JavaScript frameworks | Ultracite`}
+>
+  <section class="border-border border-y">
+    <div class="hp-frame border-border mx-auto max-w-7xl border-x">
+      <div class="px-4 pt-10 pb-12 sm:px-6 sm:pt-14 lg:px-10 lg:pt-16 lg:pb-14">
+        <p class="text-muted-foreground font-mono text-xs/5">Presets</p>
+        <h1 class="mt-10 max-w-[17ch] text-5xl font-medium tracking-[-0.045em] text-balance sm:text-6xl lg:mt-12 lg:text-7xl">
+          Lint rules for the framework you use
+        </h1>
+        <div class="mt-10 grid gap-8 lg:mt-12 lg:grid-cols-12 lg:items-end lg:gap-10">
+          <p class="text-muted-foreground max-w-[48ch] text-lg/8 text-pretty lg:col-span-6">
+            <code class="text-foreground font-mono text-base">
+              ultracite init
+            </code>{" "}
+            finds your framework and adds its preset to the core rules. There
+            are {count}, and how much each one checks depends on your linter, so
+            compare them here first.
+          </p>
+          <div class="flex flex-col gap-3 lg:col-span-6 lg:items-end">
+            <Installer />
+          </div>
+        </div>
+      </div>
+      <div class="border-border bg-signal border-t p-2 sm:p-6 lg:p-10">
+        <div class="rounded-blume border-border bg-code overflow-hidden border">
+          <Table />
+          <p class="border-border text-muted-foreground border-t px-4 py-4 text-sm/6 text-pretty sm:px-6">
+            Some presets also change a core rule, such as letting route files
+            keep their names, and those changes aren’t counted. Vite+ and Bun
+            use Oxlint’s presets.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="ps-layers" class="border-border border-b">
+    <div class="hp-frame border-border mx-auto max-w-7xl border-x">
+      <SectionHeading id="ps-layers" title="How presets stack">
+        A preset is a list of rules your config extends. They go in order, so a
+        later one can change what an earlier one set, and your own rules come
+        last.
+      </SectionHeading>
+      <ol
+        class="border-border bg-border grid gap-px border-t bg-clip-padding md:grid-cols-3"
+        role="list"
+      >
+        {layers.map((layer, index) => (
+          <li class="bg-background flex flex-col gap-2 px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
+            <span
+              aria-hidden="true"
+              class="text-accent font-mono text-xs/5 tabular-nums"
+            >
+              {index + 1}
+            </span>
+            <h3 class="text-lg/7 font-medium tracking-[-0.01em]">
+              {layer.title}
+            </h3>
+            <p class="text-muted-foreground text-base/7 text-pretty">
+              <RichText text={layer.body} />
+            </p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section aria-labelledby="ps-opt-in" class="border-border border-b">
+    <div class="hp-frame border-border mx-auto max-w-7xl border-x">
+      <SectionHeading id="ps-opt-in" title="Rules you opt in to">
+        Presets that aren’t about a framework. Most run in Oxlint as JavaScript
+        plugins, which are slower than its built-in rules.
+      </SectionHeading>
+      <ul
+        class="border-border bg-border grid gap-px border-t bg-clip-padding sm:grid-cols-2 lg:grid-cols-4"
+        role="list"
+      >
+        {optIn.map((preset) => (
+          <li class="bg-background flex">
+            <a
+              class="group hover:bg-muted/50 flex w-full flex-col gap-2 px-4 py-7 sm:px-6 lg:px-8"
+              href={preset.href}
+            >
+              <span class="flex items-center justify-between gap-4 text-lg/7 font-medium tracking-[-0.01em]">
+                {preset.title}
+                <Icon
+                  class="text-muted-foreground group-hover:text-foreground size-4 shrink-0 transition-transform group-hover:translate-x-0.5"
+                  name="arrow-right"
+                />
+              </span>
+              <span class="text-muted-foreground text-[15px]/6 text-pretty">
+                <RichText text={preset.description} />
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <Faq id="ps-faq" items={faqs} title="Preset questions, answered" />
+  <Cta />
+</LandingLayout>

@@ -1,0 +1,190 @@
+{
+  "biome": {
+    "added": [
+      {
+        "name": "correctness",
+        "rules": [
+          "correctness/noReactNativeRawText",
+          "correctness/useReactNativePlatformComponents"
+        ]
+      },
+      {
+        "name": "style",
+        "rules": ["style/noReactNativeLiteralColors"]
+      },
+      {
+        "name": "suspicious",
+        "rules": ["suspicious/noReactNativeDeepImports"]
+      }
+    ],
+    "off": [],
+    "optIn": [],
+    "version": "2.6.12",
+    "config": {
+      "code": "{\n  \"$schema\": \"./node_modules/@biomejs/biome/configuration_schema.json\",\n  \"extends\": [\n    \"ultracite/biome/core\",\n    \"ultracite/biome/react\",\n    \"ultracite/biome/react-native\"\n  ]\n}",
+      "path": "biome.jsonc"
+    },
+    "findings": [
+      {
+        "column": 8,
+        "line": 3,
+        "message": "This import is unused.",
+        "rule": "correctness/noUnusedImports"
+      },
+      {
+        "column": 26,
+        "line": 3,
+        "message": "Deep imports from react-native are not allowed.",
+        "rule": "suspicious/noReactNativeDeepImports"
+      },
+      {
+        "column": 20,
+        "line": 13,
+        "message": "Color literals are not allowed inside styles.",
+        "rule": "style/noReactNativeLiteralColors"
+      },
+      {
+        "column": 63,
+        "line": 13,
+        "message": "Raw text (",
+        "rule": "correctness/noReactNativeRawText"
+      },
+      {
+        "column": 10,
+        "line": 17,
+        "message": "Potential leaked value that might cause unintended rendering.",
+        "rule": "suspicious/noLeakedRender"
+      },
+      {
+        "column": 11,
+        "line": 24,
+        "message": "Color literals are not allowed inside styles.",
+        "rule": "style/noReactNativeLiteralColors"
+      }
+    ]
+  },
+  "bunRules": 0,
+  "eslint": {
+    "added": [
+      {
+        "name": "react-native",
+        "rules": [
+          "react-native/no-color-literals",
+          "react-native/no-inline-styles",
+          "react-native/no-raw-text",
+          "react-native/no-single-element-style-arrays",
+          "react-native/no-unused-styles",
+          "react-native/sort-styles",
+          "react-native/split-platform-components"
+        ]
+      },
+      {
+        "name": "@react-native",
+        "rules": [
+          "@react-native/no-deep-imports",
+          "@react-native/platform-colors"
+        ]
+      }
+    ],
+    "off": [],
+    "optIn": [],
+    "version": "10.17.0",
+    "config": {
+      "code": "import core from \"ultracite/eslint/core\";\nimport react from \"ultracite/eslint/react\";\nimport reactNative from \"ultracite/eslint/react-native\";\n\nexport default [...core, ...react, ...reactNative];",
+      "path": "eslint.config.mjs"
+    },
+    "findings": [
+      {
+        "column": 8,
+        "line": 3,
+        "message": "'Pressability' is defined but never used. Allowed unused vars must match /^_/u.",
+        "rule": "@typescript-eslint/no-unused-vars"
+      },
+      {
+        "column": 8,
+        "line": 3,
+        "message": "'Pressability' is defined but never used.",
+        "rule": "unused-imports/no-unused-imports"
+      },
+      {
+        "column": 26,
+        "line": 3,
+        "message": "'react-native/Libraries/Pressability/Pressability' React Native deep imports are deprecated. Please use the top level import instead.",
+        "rule": "@react-native/no-deep-imports"
+      },
+      {
+        "column": 3,
+        "line": 6,
+        "message": "Prop 'name' should be read-only.",
+        "rule": "react/prefer-read-only-props"
+      },
+      {
+        "column": 18,
+        "line": 13,
+        "message": "Color literal: { backgroundColor: '#ffffff' }",
+        "rule": "react-native/no-color-literals"
+      },
+      {
+        "column": 18,
+        "line": 13,
+        "message": "Inline style: { backgroundColor: '#ffffff', padding: 16 }",
+        "rule": "react-native/no-inline-styles"
+      },
+      {
+        "column": 63,
+        "line": 13,
+        "message": "Raw text (Profile) cannot be used outside of a <Text> tag",
+        "rule": "react-native/no-raw-text"
+      },
+      {
+        "column": 13,
+        "line": 15,
+        "message": "Single element style arrays are not necessary and cause unnecessary re-renders",
+        "rule": "react-native/no-single-element-style-arrays"
+      },
+      {
+        "column": 10,
+        "line": 17,
+        "message": "Potential leaked value that might cause unintentionally rendered values or rendering crashes",
+        "rule": "react/jsx-no-leaked-render"
+      },
+      {
+        "column": 16,
+        "line": 23,
+        "message": "This invocation may cause side effects when the module is imported.",
+        "rule": "unicorn/no-top-level-side-effects"
+      },
+      {
+        "column": 9,
+        "line": 24,
+        "message": "Color literal: { color: 'black' }",
+        "rule": "react-native/no-color-literals"
+      },
+      {
+        "column": 3,
+        "line": 25,
+        "message": "Unused style detected: styles.unused",
+        "rule": "react-native/no-unused-styles"
+      }
+    ]
+  },
+  "oxlint": {
+    "added": [],
+    "off": [],
+    "optIn": [],
+    "version": "1.99.0",
+    "config": {
+      "code": "import { defineConfig } from \"oxlint\";\nimport core from \"ultracite/oxlint/core\";\nimport react from \"ultracite/oxlint/react\";\nimport reactNative from \"ultracite/oxlint/react-native\";\n\nexport default defineConfig({\n  env: core.env,\n  extends: [core, react, reactNative],\n  ignorePatterns: core.ignorePatterns,\n});",
+      "path": "oxlint.config.ts"
+    },
+    "findings": [
+      {
+        "column": 8,
+        "line": 3,
+        "message": "Identifier 'Pressability' is imported but never used.",
+        "rule": "no-unused-vars"
+      }
+    ]
+  },
+  "source": "09f186543ca3dab4"
+}

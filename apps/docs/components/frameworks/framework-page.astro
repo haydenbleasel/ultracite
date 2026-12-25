@@ -1,0 +1,309 @@
+---
+// One framework's rules in every linter that has some
+// (pages/presets/<id>.astro). Rule counts and names, the reports on the
+// example and the configs are generated (lib/framework-data/<id>.json, by
+// scripts/framework-data.ts); what `init` installs comes from the CLI; the
+// rest is the researched content (lib/framework-pages/<id>.ts).
+//
+// Each linter has its own reports, config and rules on the page, and one
+// linter shows at a time (the script below, and styles/home.css). All of them
+// are in the HTML, so the page reads in full without the script, and in the
+// Markdown copy agents get.
+import { NEW_TAB_HINT_ID } from "blume/core/new-tab.ts";
+
+import type { Framework } from "../../../../packages/cli/src/data/options";
+import { frameworkDirectory } from "../../lib/framework-directory";
+import {
+  dataFor,
+  engines,
+  frameworkHref,
+  lintersOf,
+} from "../../lib/framework-links";
+import type { FrameworkPageContent } from "../../lib/framework-pages/types";
+import { sourceHash, withCounts } from "../../lib/frameworks";
+import Cta from "../home/cta.astro";
+import Faq from "../landing/faq.astro";
+import LandingHero from "../landing/landing-hero.astro";
+import LandingLayout from "../landing/landing-layout.astro";
+import type { Crumb } from "../landing/landing-layout.astro";
+import NextSteps from "../landing/next-steps.astro";
+import type { NextStep } from "../landing/next-steps.astro";
+import RichText from "../landing/rich-text.astro";
+import Catches from "./catches.astro";
+import Comparison from "./comparison.astro";
+import ExampleReport from "./example-report.astro";
+import LinterPanel from "./linter-panel.astro";
+import LinterTabs from "./linter-tabs.astro";
+import Setup from "./setup.astro";
+
+interface Props {
+  content: FrameworkPageContent;
+  id: Framework;
+}
+
+const { id } = Astro.props;
+const data = dataFor(id);
+const linters = lintersOf(id);
+
+if (data.source !== sourceHash(Astro.props.content)) {
+  throw new Error(
+    `lib/framework-data/${id}.json is out of date: run bun run apps/docs/scripts/framework-data.ts ${id}`
+  );
+}
+
+const content = withCounts(
+  Astro.props.content,
+  Object.fromEntries(
+    engines.map((engine) => [
+      engine.id,
+      linters.find((linter) => linter.engine.id === engine.id)?.rules ?? 0,
+    ])
+  )
+);
+
+const sections = linters.map((coverage) => {
+  const copy = content.linters[coverage.engine.id];
+
+  if (!copy) {
+    throw new Error(
+      `lib/framework-pages/${id}.ts has nothing about ${coverage.engine.name}`
+    );
+  }
+
+  return { copy, coverage };
+});
+
+// Oxlint is the default where its rules are on by default. Elsewhere it's
+// ESLint, which has rules for every framework.
+const initial =
+  linters.find((linter) => linter.engine.id === "oxlint" && !linter.optIn) ??
+  linters.find((linter) => linter.engine.id === "eslint");
+
+const { detectedBy, name } = frameworkDirectory[id];
+
+const packages = new Intl.ListFormat("en", { type: "disjunction" }).format(
+  detectedBy.map((item) => `\`${item}\``)
+);
+
+const breadcrumbs: Crumb[] = [
+  { href: "/presets", name: "Presets" },
+  { href: frameworkHref(id), name },
+];
+
+// Four cards: what to read about these rules, then the neighbors.
+const NEXT_STEPS = 4;
+
+const nextSteps: NextStep[] = [
+  ...content.reading.map((item) => ({
+    description: item.description,
+    href: item.href,
+    label: item.href.startsWith("/research") ? "Research" : "Docs",
+    title: item.title,
+  })),
+  ...content.related.map((related) => ({
+    description: frameworkDirectory[related].tagline,
+    href: frameworkHref(related),
+    label: "Preset",
+    title: frameworkDirectory[related].name,
+  })),
+].slice(0, NEXT_STEPS);
+
+const sources = [
+  ...new Map(
+    [
+      ...content.sources,
+      ...sections.flatMap((section) => section.copy.sources ?? []),
+    ].map((source) => [source.url, source])
+  ).values(),
+];
+---
+
+<LandingLayout
+  breadcrumbs={breadcrumbs}
+  description={content.metaDescription}
+  faqs={content.faqs}
+  lastModified={content.checked.date}
+  title={content.metaTitle}
+>
+  <div
+    class="fw-page"
+    data-initial={initial?.engine.id}
+    data-linters={linters.map((linter) => linter.engine.id).join(" ")}
+  >
+    {/*
+      Picks the linter before the first paint, from the address or the
+      default, so the others never flash. The module script below does it again
+      for client-router navigations.
+    */}
+    <script is:inline>
+      {
+        const page = document.currentScript?.closest(".fw-page");
+        const asked = location.hash.slice(1);
+
+        if (page) {
+          page.dataset.linter = page.dataset.linters.split(" ").includes(asked)
+            ? asked
+            : page.dataset.initial;
+        }
+      }
+    </script>
+    <LandingHero
+      breadcrumbs={breadcrumbs}
+      logo={`/logos/${id}.svg`}
+      name={name}
+      title={content.headline}
+    >
+      <RichText text={content.intro} />
+      <Fragment slot="note">
+        <span>
+          <RichText
+            text={`Finds ${packages} in your \`package.json\`. Checked against ${content.checked.version}.`}
+          />
+        </span>
+      </Fragment>
+      <ExampleReport
+        data={data}
+        example={content.example}
+        linters={linters}
+        slot="visual"
+      />
+    </LandingHero>
+    <Catches
+      catches={content.catches}
+      data={data}
+      linters={linters}
+      name={name}
+    />
+    <Comparison data={data} id={id} />
+    <div>
+      {linters.length > 1 && <LinterTabs linters={linters} name={name} />}
+      {sections.map(({ copy, coverage }) => (
+        <LinterPanel
+          copy={copy}
+          coverage={coverage}
+          data={data}
+          jsPlugins={content.jsPlugins}
+          presets={content.example.presets}
+          tabbed={linters.length > 1}
+        />
+      ))}
+    </div>
+    <Setup
+      id={id}
+      jsPlugins={
+        linters.some((linter) => linter.optIn) ? content.jsPlugins : undefined
+      }
+      presets={content.example.presets}
+    />
+    <Faq id="fw-faq" items={content.faqs} title={`Linting ${name}, answered`} />
+    <section aria-labelledby="fw-sources" class="border-border border-b">
+      <div class="hp-frame border-border mx-auto max-w-7xl border-x">
+        <div class="flex flex-col gap-4 px-4 py-10 sm:px-6 lg:flex-row lg:gap-10 lg:px-10">
+          <h2 class="shrink-0 text-lg/7 font-medium lg:w-56" id="fw-sources">
+            Sources
+          </h2>
+          <ul class="flex flex-col gap-1.5 text-[15px]/6" role="list">
+            {sources.map((source) => (
+              <li>
+                <a
+                  aria-describedby={NEW_TAB_HINT_ID}
+                  class="text-muted-foreground hover:text-foreground underline underline-offset-2"
+                  href={source.url}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  {source.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+    <NextSteps id="fw-next" items={nextSteps} title="Keep going" />
+    <Cta />
+  </div>
+</LandingLayout>
+
+<script>
+  const findPage = () => document.querySelector<HTMLElement>(".fw-page");
+
+  /** The linter a link's hash names, when the page has that one. */
+  const linterIn = (page: HTMLElement, hash: string) => {
+    const id = hash.slice(1);
+
+    return page.dataset.linters?.split(" ").includes(id) ? id : undefined;
+  };
+
+  const show = (page: HTMLElement, linter: string) => {
+    page.dataset.linter = linter;
+
+    for (const link of page.querySelectorAll<HTMLElement>(
+      "[data-linter-link]"
+    )) {
+      link.setAttribute(
+        "aria-current",
+        String(link.dataset.linterLink === linter)
+      );
+    }
+  };
+
+  const setup = () => {
+    const page = findPage();
+
+    if (!page || page.dataset.bound) {
+      return;
+    }
+
+    page.dataset.bound = "true";
+    const asked = linterIn(page, location.hash);
+    const linter = asked ?? page.dataset.initial;
+
+    if (linter) {
+      show(page, linter);
+    }
+
+    // Hiding the other linters moves the section the address points to.
+    if (asked) {
+      document
+        .querySelector(`#${asked}`)
+        ?.scrollIntoView({ behavior: "instant" });
+    }
+
+    page.addEventListener("click", (event) => {
+      const link =
+        event.target instanceof Element
+          ? event.target.closest<HTMLAnchorElement>('a[href^="#"]')
+          : null;
+
+      const picked = link && linterIn(page, link.hash);
+
+      if (!picked) {
+        return;
+      }
+
+      // Show the section first, so the browser has somewhere to scroll to.
+      show(page, picked);
+
+      // The tabs on the example swap its reports where they are.
+      if (link.dataset.linterStay !== undefined) {
+        event.preventDefault();
+      }
+    });
+  };
+
+  // Blume's client router runs this module once per session, so setup runs
+  // again on every `astro:page-load`; `bound` keeps it from binding twice.
+  setup();
+
+  document.addEventListener("astro:page-load", setup);
+
+  globalThis.addEventListener("hashchange", () => {
+    const page = findPage();
+    const linter = page && linterIn(page, location.hash);
+
+    if (linter) {
+      show(page, linter);
+    }
+  });
+</script>

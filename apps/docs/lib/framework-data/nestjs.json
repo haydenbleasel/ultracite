@@ -1,0 +1,251 @@
+{
+  "biome": {
+    "added": [],
+    "off": [
+      "complexity/noStaticOnlyClass",
+      "complexity/noUselessConstructor",
+      "style/noEnum",
+      "style/noParameterProperties",
+      "style/useImportType"
+    ],
+    "optIn": [],
+    "version": "2.6.12",
+    "config": {
+      "code": "{\n  \"$schema\": \"./node_modules/@biomejs/biome/configuration_schema.json\",\n  \"extends\": [\"ultracite/biome/core\", \"ultracite/biome/nestjs\"]\n}",
+      "path": "biome.jsonc"
+    },
+    "findings": [
+      {
+        "column": 1,
+        "line": 1,
+        "message": "File exceeds the maximum of 1 class, found 2 classes.",
+        "rule": "style/noExcessiveClassesPerFile"
+      },
+      {
+        "column": 28,
+        "line": 21,
+        "message": "Unexpected any. Specify a different type.",
+        "rule": "suspicious/noExplicitAny"
+      },
+      {
+        "column": 3,
+        "line": 25,
+        "message": "This async function lacks an await expression.",
+        "rule": "suspicious/useAwait"
+      }
+    ]
+  },
+  "bunRules": 0,
+  "eslint": {
+    "added": [
+      {
+        "name": "@darraghor/nestjs-typed",
+        "rules": [
+          "@darraghor/nestjs-typed/all-properties-are-whitelisted",
+          "@darraghor/nestjs-typed/api-method-should-specify-api-operation",
+          "@darraghor/nestjs-typed/api-method-should-specify-api-response",
+          "@darraghor/nestjs-typed/api-methods-should-be-guarded",
+          "@darraghor/nestjs-typed/api-operation-summary-description-capitalized",
+          "@darraghor/nestjs-typed/api-property-matches-property-optionality",
+          "@darraghor/nestjs-typed/api-property-returning-array-should-set-array",
+          "@darraghor/nestjs-typed/api-property-should-have-api-extra-models",
+          "@darraghor/nestjs-typed/controllers-should-supply-api-tags",
+          "@darraghor/nestjs-typed/forward-ref-injection-should-use-wrapper-type",
+          "@darraghor/nestjs-typed/injectable-should-be-provided",
+          "@darraghor/nestjs-typed/no-duplicate-decorators",
+          "@darraghor/nestjs-typed/param-decorator-name-matches-route-param",
+          "@darraghor/nestjs-typed/provided-injected-should-match-factory-parameters",
+          "@darraghor/nestjs-typed/sort-module-metadata-arrays",
+          "@darraghor/nestjs-typed/swagger-file-upload-should-be-documented",
+          "@darraghor/nestjs-typed/uploaded-file-should-be-validated",
+          "@darraghor/nestjs-typed/use-correct-endpoint-naming-convention",
+          "@darraghor/nestjs-typed/use-dependency-injection",
+          "@darraghor/nestjs-typed/use-injectable-provided-token",
+          "@darraghor/nestjs-typed/validate-nested-of-array-should-set-each",
+          "@darraghor/nestjs-typed/validation-pipe-should-use-forbid-unknown"
+        ]
+      }
+    ],
+    "off": ["@typescript-eslint/consistent-type-imports"],
+    "optIn": [
+      {
+        "name": "nestjs/type-aware",
+        "rules": [
+          "@darraghor/nestjs-typed/all-properties-have-explicit-defined",
+          "@darraghor/nestjs-typed/api-enum-property-best-practices",
+          "@darraghor/nestjs-typed/validated-non-primitive-property-needs-type-decorator"
+        ]
+      }
+    ],
+    "version": "10.17.0",
+    "config": {
+      "code": "import core from \"ultracite/eslint/core\";\nimport nestjs from \"ultracite/eslint/nestjs\";\n\nexport default [...core, ...nestjs];",
+      "path": "eslint.config.mjs"
+    },
+    "findings": [
+      {
+        "column": 1,
+        "line": 1,
+        "message": "File has too many classes (2). Maximum allowed is 1.",
+        "rule": "max-classes-per-file"
+      },
+      {
+        "column": 3,
+        "line": 7,
+        "message": "Property has no class-validator decorator (use @Allow() if you don't need a validation)",
+        "rule": "@darraghor/nestjs-typed/all-properties-are-whitelisted"
+      },
+      {
+        "column": 3,
+        "line": 9,
+        "message": "Member age should be declared before all public instance field definitions.",
+        "rule": "@typescript-eslint/member-ordering"
+      },
+      {
+        "column": 4,
+        "line": 9,
+        "message": "This invocation may cause side effects when the module is imported.",
+        "rule": "unicorn/no-top-level-side-effects"
+      },
+      {
+        "column": 4,
+        "line": 10,
+        "message": "This invocation may cause side effects when the module is imported.",
+        "rule": "unicorn/no-top-level-side-effects"
+      },
+      {
+        "column": 3,
+        "line": 13,
+        "message": "Property has no class-validator decorator (use @Allow() if you don't need a validation)",
+        "rule": "@darraghor/nestjs-typed/all-properties-are-whitelisted"
+      },
+      {
+        "column": 2,
+        "line": 16,
+        "message": "This invocation may cause side effects when the module is imported.",
+        "rule": "unicorn/no-top-level-side-effects"
+      },
+      {
+        "column": 8,
+        "line": 17,
+        "message": "Controllers should use @ApiTags decorator. This makes it much easier to navigate swagger UI. This ApiTags decorator is in the @nestjs/swagger package on npm.",
+        "rule": "@darraghor/nestjs-typed/controllers-should-supply-api-tags"
+      },
+      {
+        "column": 8,
+        "line": 17,
+        "message": "Controller \"UsersController\" is missing from the controllers array of every scanned module.",
+        "rule": "@darraghor/nestjs-typed/injectable-should-be-provided"
+      },
+      {
+        "column": 15,
+        "line": 18,
+        "message": "Property usersService should be declared as a class property.",
+        "rule": "@typescript-eslint/parameter-properties"
+      },
+      {
+        "column": 3,
+        "line": 20,
+        "message": "A method decorated with @Get, @Post etc. should specify the expected ApiOperation e.g. @ApiOperation({description: \"\"}). These decorators are in the @nestjs/swagger npm package.",
+        "rule": "@darraghor/nestjs-typed/api-method-should-specify-api-operation"
+      },
+      {
+        "column": 3,
+        "line": 20,
+        "message": "A method decorated with @Get, @Post etc. should specify the expected ApiResponse e.g. @ApiOkResponse(type: MyType). These decorators are in the @nestjs/swagger npm package.",
+        "rule": "@darraghor/nestjs-typed/api-method-should-specify-api-response"
+      },
+      {
+        "column": 3,
+        "line": 20,
+        "message": "All controller endpoints should have @UseGuards decorators, or one decorating the root of the Controller.",
+        "rule": "@darraghor/nestjs-typed/api-methods-should-be-guarded"
+      },
+      {
+        "column": 4,
+        "line": 20,
+        "message": "This invocation may cause side effects when the module is imported.",
+        "rule": "unicorn/no-top-level-side-effects"
+      },
+      {
+        "column": 11,
+        "line": 21,
+        "message": "The Param \"id\" could not be found in the related route or controller",
+        "rule": "@darraghor/nestjs-typed/param-decorator-name-matches-route-param"
+      },
+      {
+        "column": 28,
+        "line": 21,
+        "message": "Unexpected any. Specify a different type.",
+        "rule": "@typescript-eslint/no-explicit-any"
+      },
+      {
+        "column": 3,
+        "line": 25,
+        "message": "A method decorated with @Get, @Post etc. should specify the expected ApiOperation e.g. @ApiOperation({description: \"\"}). These decorators are in the @nestjs/swagger npm package.",
+        "rule": "@darraghor/nestjs-typed/api-method-should-specify-api-operation"
+      },
+      {
+        "column": 3,
+        "line": 25,
+        "message": "A method decorated with @Get, @Post etc. should specify the expected ApiResponse e.g. @ApiOkResponse(type: MyType). These decorators are in the @nestjs/swagger npm package.",
+        "rule": "@darraghor/nestjs-typed/api-method-should-specify-api-response"
+      },
+      {
+        "column": 3,
+        "line": 25,
+        "message": "All controller endpoints should have @UseGuards decorators, or one decorating the root of the Controller.",
+        "rule": "@darraghor/nestjs-typed/api-methods-should-be-guarded"
+      },
+      {
+        "column": 3,
+        "line": 25,
+        "message": "Async method 'create' has no 'await' expression.",
+        "rule": "require-await"
+      },
+      {
+        "column": 4,
+        "line": 25,
+        "message": "This invocation may cause side effects when the module is imported.",
+        "rule": "unicorn/no-top-level-side-effects"
+      }
+    ]
+  },
+  "oxlint": {
+    "added": [],
+    "off": ["typescript/consistent-type-imports"],
+    "optIn": [],
+    "version": "1.99.0",
+    "config": {
+      "code": "import { defineConfig } from \"oxlint\";\nimport core from \"ultracite/oxlint/core\";\nimport nestjs from \"ultracite/oxlint/nestjs\";\n\nexport default defineConfig({\n  env: core.env,\n  extends: [core, nestjs],\n  ignorePatterns: core.ignorePatterns,\n});",
+      "path": "oxlint.config.ts"
+    },
+    "findings": [
+      {
+        "column": 1,
+        "line": 1,
+        "message": "File has too many classes (2). Maximum allowed is 1",
+        "rule": "max-classes-per-file"
+      },
+      {
+        "column": 15,
+        "line": 18,
+        "message": "Property usersService should be declared as a class property.",
+        "rule": "typescript/parameter-properties"
+      },
+      {
+        "column": 28,
+        "line": 21,
+        "message": "Unexpected `any`. Specify a different type.",
+        "rule": "typescript/no-explicit-any"
+      },
+      {
+        "column": 9,
+        "line": 26,
+        "message": "Async function has no `await` expression.",
+        "rule": "require-await"
+      }
+    ]
+  },
+  "source": "e8a23bbd4fdaf9c2"
+}

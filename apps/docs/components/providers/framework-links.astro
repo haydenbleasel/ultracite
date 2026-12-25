@@ -1,0 +1,55 @@
+---
+// A provider page's frameworks, with the rules each preset adds on that
+// linter. A cell links to the linter's section of the framework's page.
+import type { EngineId } from "../../lib/framework-data/types";
+import { frameworksOf, plural } from "../../lib/framework-links";
+import SectionHeading from "../home/section-heading.astro";
+
+interface Props {
+  engine: EngineId;
+  id: string;
+  title: string;
+}
+
+const { engine, id, title } = Astro.props;
+const frameworks = frameworksOf(engine);
+---
+
+<section aria-labelledby={id} class="border-border border-b">
+  <div class="hp-frame border-border mx-auto max-w-7xl border-x">
+    <SectionHeading id={id} title={title}>
+      <slot />
+    </SectionHeading>
+    <ul
+      class="border-border grid grid-cols-2 overflow-hidden border-t sm:grid-cols-3 lg:grid-cols-5"
+      role="list"
+    >
+      {frameworks.map((framework) => (
+        <li class="border-border -mr-px -mb-px flex border-r border-b">
+          <a
+            class="group flex w-full flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
+            href={framework.href}
+          >
+            <img
+              alt=""
+              class="ring-foreground/10 size-9 rounded-lg ring-1"
+              height="36"
+              loading="lazy"
+              src={`/logos/${framework.id}.svg`}
+              width="36"
+            />
+            <span class="flex flex-col gap-0.5">
+              <span class="group-hover:text-accent text-base/6 font-medium">
+                {framework.name}
+              </span>
+              <span class="text-muted-foreground text-sm/6">
+                {plural(framework.rules, "rule")}
+                {framework.optIn && ", opt-in"}
+              </span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

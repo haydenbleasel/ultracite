@@ -1,0 +1,89 @@
+---
+// Every rule the preset turns on in this linter, by plugin, then the core
+// rules it turns off. Closed until asked for, except a list short enough to
+// read at a glance.
+import type { FrameworkData } from "../../lib/framework-data/types";
+import { plural } from "../../lib/framework-links";
+import type { Coverage } from "../../lib/framework-links";
+import RichText from "../landing/rich-text.astro";
+
+interface Props {
+  coverage: Coverage;
+  data: FrameworkData;
+}
+
+const { coverage, data } = Astro.props;
+const { engine, id, name } = coverage;
+const { added, off, optIn } = data[engine.id];
+
+// Longer lists stay out of the page's Markdown copy, which names the preset
+// to read instead: React's on ESLint alone would be most of the text.
+const COPY_LIMIT = 100;
+const OPEN_LIMIT = 24;
+
+const groups = [
+  ...added.map((group) => ({ ...group, state: "On" })),
+  ...optIn.map((preset) => ({ ...preset, state: "Opt-in" })),
+  ...(off.length > 0
+    ? [{ name: "Core rules it turns off", rules: off, state: "Off" }]
+    : []),
+];
+
+const total = groups.reduce((sum, group) => sum + group.rules.length, 0);
+const [first] = groups;
+---
+
+<div class="border-border border-t">
+  <div class="flex flex-col gap-2 px-4 pt-12 pb-8 sm:px-6 lg:px-10 lg:pt-16">
+    <h3 class="text-2xl font-medium tracking-[-0.02em]">
+      Every {name} rule in the {engine.name} preset
+    </h3>
+    <p class="text-muted-foreground max-w-[60ch] text-base/7 text-pretty">
+      <RichText
+        text={`Under the names your config uses to change them. The preset is \`ultracite/${engine.id}/${id}\`.`}
+      />
+    </p>
+  </div>
+  <div class="border-border divide-border divide-y border-t">
+    {groups.map((group) => (
+      <details
+        class="group"
+        data-blume-visibility={total > COPY_LIMIT ? "web" : undefined}
+        open={group === first && group.rules.length <= OPEN_LIMIT}
+      >
+        <summary class="hover:bg-muted/50 flex cursor-pointer list-none items-center gap-4 px-4 py-4 sm:px-6 lg:px-10 [&::-webkit-details-marker]:hidden">
+          <span
+            class:list={[
+              "min-w-0 truncate text-[15px]/6",
+              group.state === "Off" ? "font-medium" : "font-mono",
+            ]}
+          >
+            {group.name}
+          </span>
+          {group.state === "Opt-in" && (
+            <span class="border-border text-muted-foreground rounded-sm border px-1.5 font-mono text-[11px]/5 tracking-wider uppercase">
+              Opt-in
+            </span>
+          )}
+          <span class="text-muted-foreground ml-auto shrink-0 font-mono text-xs/5 tabular-nums">
+            {plural(group.rules.length, "rule")}
+          </span>
+          <span
+            aria-hidden="true"
+            class="text-muted-foreground w-4 shrink-0 text-center font-mono text-lg/none group-open:rotate-45"
+          >
+            +
+          </span>
+        </summary>
+        <ul
+          class="border-border text-muted-foreground gap-x-8 border-t px-4 py-6 font-mono text-[13px]/6 sm:columns-2 sm:px-6 lg:columns-3 lg:px-10"
+          role="list"
+        >
+          {group.rules.map((rule) => (
+            <li class="break-inside-avoid [overflow-wrap:anywhere]">{rule}</li>
+          ))}
+        </ul>
+      </details>
+    ))}
+  </div>
+</div>

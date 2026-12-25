@@ -1,0 +1,106 @@
+---
+// How much each linter has for the framework, side by side.
+import type { Framework } from "../../../../packages/cli/src/data/options";
+import type { FrameworkData } from "../../lib/framework-data/types";
+import { frameworkDirectory } from "../../lib/framework-directory";
+import { coverageOf, engines } from "../../lib/framework-links";
+import Icon from "../home/icon.astro";
+import SectionHeading from "../home/section-heading.astro";
+
+interface Props {
+  data: FrameworkData;
+  id: Framework;
+}
+
+const { data, id } = Astro.props;
+const { name } = frameworkDirectory[id];
+
+const cards = engines.map((engine) => {
+  const { added, optIn } = data[engine.id];
+
+  return {
+    coverage: coverageOf(engine, id),
+    engine,
+    groups: [
+      ...added.map((group) => ({
+        count: group.rules.length,
+        name: group.name,
+      })),
+      ...optIn.map((preset) => ({
+        count: preset.rules.length,
+        name: `${preset.name} (opt-in)`,
+      })),
+    ],
+  };
+});
+---
+
+<section aria-labelledby="fw-linters" class="border-border border-b">
+  <div class="hp-frame border-border mx-auto max-w-7xl border-x">
+    <SectionHeading id="fw-linters" title={`${name} rules, linter by linter`}>
+      Every project gets Ultracite’s core rules. The {name} preset adds more,
+      and how many depends on the linter.
+    </SectionHeading>
+    <ul
+      class="border-border bg-border grid gap-px border-t bg-clip-padding lg:grid-cols-3"
+      role="list"
+    >
+      {cards.map(({ coverage, engine, groups }) => (
+        <li class="bg-background flex min-w-0 flex-col gap-6 px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
+          <p class="flex items-center gap-3 text-lg/6 font-medium tracking-[-0.01em]">
+            <img
+              alt=""
+              class="size-8 shrink-0 rounded-md"
+              height="32"
+              loading="lazy"
+              src={`/logos/${engine.id}.svg`}
+              width="32"
+            />
+            {engine.name}
+          </p>
+          <p class="flex flex-col gap-2">
+            <span
+              class:list={[
+                "text-5xl font-medium tracking-[-0.04em] tabular-nums",
+                !coverage && "text-muted-foreground",
+              ]}
+            >
+              {coverage?.rules ?? 0}
+            </span>
+            <span class="text-muted-foreground text-[15px]/6 text-pretty">
+              {coverage?.optIn ? "opt-in " : ""}
+              {name} {coverage?.rules === 1 ? "rule" : "rules"}, on top of
+              core’s {engine.core}
+            </span>
+          </p>
+          {groups.length > 0 && (
+            <ul
+              class="divide-border border-border flex flex-col divide-y border-y font-mono text-[13px]/6"
+              role="list"
+            >
+              {groups.map((group) => (
+                <li class="flex justify-between gap-4 py-2">
+                  <span class="truncate">{group.name}</span>
+                  <span class="text-muted-foreground tabular-nums">
+                    {group.count}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <a
+            class="group mt-auto flex w-fit items-center gap-2 text-[15px]/6 font-medium"
+            data-blume-visibility="web"
+            href={coverage ? `#${engine.id}` : `/providers/${engine.id}`}
+          >
+            {coverage ? `${name} on ${engine.name}` : `About ${engine.name}`}
+            <Icon
+              class="size-4 transition-transform group-hover:translate-x-0.5"
+              name="arrow-right"
+            />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

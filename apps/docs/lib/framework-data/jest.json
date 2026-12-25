@@ -1,0 +1,422 @@
+{
+  "biome": {
+    "added": [
+      {
+        "name": "suspicious",
+        "rules": [
+          "suspicious/noConditionalExpect",
+          "suspicious/noDuplicateTestHooks",
+          "suspicious/noExportsInTest",
+          "suspicious/noFocusedTests",
+          "suspicious/noIdenticalTestTitle",
+          "suspicious/noMisplacedAssertion",
+          "suspicious/noSkippedTests",
+          "suspicious/useExpect"
+        ]
+      },
+      {
+        "name": "style",
+        "rules": [
+          "style/noDoneCallback",
+          "style/useConsistentTestIt",
+          "style/useTestHooksInOrder",
+          "style/useTestHooksOnTop"
+        ]
+      },
+      {
+        "name": "complexity",
+        "rules": ["complexity/noExcessiveNestedTestSuites"]
+      }
+    ],
+    "off": [],
+    "optIn": [],
+    "version": "2.6.12",
+    "config": {
+      "code": "{\n  \"$schema\": \"./node_modules/@biomejs/biome/configuration_schema.json\",\n  \"extends\": [\"ultracite/biome/core\", \"ultracite/biome/jest\"]\n}",
+      "path": "biome.jsonc"
+    },
+    "findings": [
+      {
+        "column": 6,
+        "line": 4,
+        "message": "Don't focus the test.",
+        "rule": "suspicious/noFocusedTests"
+      },
+      {
+        "column": 11,
+        "line": 4,
+        "message": "The test title \"adds an item\" is used more than once in the same scope.",
+        "rule": "suspicious/noIdenticalTestTitle"
+      },
+      {
+        "column": 7,
+        "line": 12,
+        "message": "Unexpected conditional expect() call.",
+        "rule": "suspicious/noConditionalExpect"
+      },
+      {
+        "column": 31,
+        "line": 22,
+        "message": "This async function lacks an await expression.",
+        "rule": "suspicious/useAwait"
+      },
+      {
+        "column": 3,
+        "line": 26,
+        "message": "Lifecycle hook beforeEach appears after a test case.",
+        "rule": "style/useTestHooksOnTop"
+      }
+    ]
+  },
+  "bunRules": 56,
+  "eslint": {
+    "added": [
+      {
+        "name": "jest",
+        "rules": [
+          "jest/consistent-test-it",
+          "jest/expect-expect",
+          "jest/max-expects",
+          "jest/max-nested-describe",
+          "jest/no-alias-methods",
+          "jest/no-commented-out-tests",
+          "jest/no-conditional-expect",
+          "jest/no-confusing-set-timeout",
+          "jest/no-deprecated-functions",
+          "jest/no-disabled-tests",
+          "jest/no-done-callback",
+          "jest/no-duplicate-hooks",
+          "jest/no-export",
+          "jest/no-focused-tests",
+          "jest/no-identical-title",
+          "jest/no-interpolation-in-snapshots",
+          "jest/no-jasmine-globals",
+          "jest/no-large-snapshots",
+          "jest/no-mocks-import",
+          "jest/no-restricted-jest-methods",
+          "jest/no-restricted-matchers",
+          "jest/no-standalone-expect",
+          "jest/no-test-prefixes",
+          "jest/no-test-return-statement",
+          "jest/no-unneeded-async-expect-function",
+          "jest/no-untyped-mock-factory",
+          "jest/padding-around-after-all-blocks",
+          "jest/padding-around-after-each-blocks",
+          "jest/padding-around-before-all-blocks",
+          "jest/padding-around-before-each-blocks",
+          "jest/padding-around-describe-blocks",
+          "jest/padding-around-expect-groups",
+          "jest/padding-around-test-blocks",
+          "jest/prefer-called-with",
+          "jest/prefer-comparison-matcher",
+          "jest/prefer-each",
+          "jest/prefer-ending-with-an-expect",
+          "jest/prefer-equality-matcher",
+          "jest/prefer-expect-resolves",
+          "jest/prefer-hooks-in-order",
+          "jest/prefer-hooks-on-top",
+          "jest/prefer-importing-jest-globals",
+          "jest/prefer-jest-mocked",
+          "jest/prefer-lowercase-title",
+          "jest/prefer-mock-promise-shorthand",
+          "jest/prefer-mock-return-shorthand",
+          "jest/prefer-snapshot-hint",
+          "jest/prefer-spy-on",
+          "jest/prefer-strict-equal",
+          "jest/prefer-to-be",
+          "jest/prefer-to-contain",
+          "jest/prefer-to-have-been-called",
+          "jest/prefer-to-have-been-called-times",
+          "jest/prefer-to-have-length",
+          "jest/prefer-todo",
+          "jest/require-to-throw-message",
+          "jest/require-top-level-describe",
+          "jest/valid-describe-callback",
+          "jest/valid-expect",
+          "jest/valid-expect-in-promise",
+          "jest/valid-mock-module-path",
+          "jest/valid-title"
+        ]
+      }
+    ],
+    "off": [],
+    "optIn": [
+      {
+        "name": "jest/type-aware",
+        "rules": [
+          "jest/no-error-equal",
+          "jest/no-unnecessary-assertion",
+          "jest/unbound-method",
+          "jest/valid-expect-with-promise"
+        ]
+      }
+    ],
+    "version": "10.17.0",
+    "config": {
+      "code": "import core from \"ultracite/eslint/core\";\nimport jest from \"ultracite/eslint/jest\";\n\nexport default [...core, ...jest];",
+      "path": "eslint.config.mjs"
+    },
+    "findings": [
+      {
+        "column": 1,
+        "line": 3,
+        "message": "Import the following Jest functions from '@jest/globals': describe, it, expect, beforeEach, jest",
+        "rule": "jest/prefer-importing-jest-globals"
+      },
+      {
+        "column": 6,
+        "line": 4,
+        "message": "Unexpected focused test",
+        "rule": "jest/no-focused-tests"
+      },
+      {
+        "column": 5,
+        "line": 6,
+        "message": "Expected blank line before this statement.",
+        "rule": "jest/padding-around-expect-groups"
+      },
+      {
+        "column": 25,
+        "line": 6,
+        "message": "Use toHaveLength() instead",
+        "rule": "jest/prefer-to-have-length"
+      },
+      {
+        "column": 3,
+        "line": 9,
+        "message": "Tests should end with an assertion",
+        "rule": "jest/prefer-ending-with-an-expect"
+      },
+      {
+        "column": 6,
+        "line": 9,
+        "message": "Test title is used multiple times in the same describe block",
+        "rule": "jest/no-identical-title"
+      },
+      {
+        "column": 7,
+        "line": 12,
+        "message": "Avoid calling `expect` conditionally`",
+        "rule": "jest/no-conditional-expect"
+      },
+      {
+        "column": 3,
+        "line": 16,
+        "message": "Tests should end with an assertion",
+        "rule": "jest/prefer-ending-with-an-expect"
+      },
+      {
+        "column": 5,
+        "line": 17,
+        "message": "This promise should either be returned or awaited to ensure the expects in its chain are called",
+        "rule": "jest/valid-expect-in-promise"
+      },
+      {
+        "column": 5,
+        "line": 17,
+        "message": "Expected catch() or return",
+        "rule": "promise/catch-or-return"
+      },
+      {
+        "column": 29,
+        "line": 17,
+        "message": "Each then() should return a value or throw",
+        "rule": "promise/always-return"
+      },
+      {
+        "column": 40,
+        "line": 22,
+        "message": "Async arrow function has no 'await' expression.",
+        "rule": "require-await"
+      },
+      {
+        "column": 5,
+        "line": 23,
+        "message": "Async assertions must be awaited or returned",
+        "rule": "jest/valid-expect"
+      },
+      {
+        "column": 34,
+        "line": 23,
+        "message": "Add an error message to toThrow()",
+        "rule": "jest/require-to-throw-message"
+      },
+      {
+        "column": 3,
+        "line": 26,
+        "message": "Hooks should come before test cases",
+        "rule": "jest/prefer-hooks-on-top"
+      }
+    ]
+  },
+  "oxlint": {
+    "added": [
+      {
+        "name": "jest",
+        "rules": [
+          "jest/consistent-test-it",
+          "jest/expect-expect",
+          "jest/max-expects",
+          "jest/max-nested-describe",
+          "jest/no-alias-methods",
+          "jest/no-commented-out-tests",
+          "jest/no-conditional-expect",
+          "jest/no-confusing-set-timeout",
+          "jest/no-deprecated-functions",
+          "jest/no-disabled-tests",
+          "jest/no-done-callback",
+          "jest/no-duplicate-hooks",
+          "jest/no-export",
+          "jest/no-focused-tests",
+          "jest/no-identical-title",
+          "jest/no-interpolation-in-snapshots",
+          "jest/no-jasmine-globals",
+          "jest/no-large-snapshots",
+          "jest/no-mocks-import",
+          "jest/no-restricted-jest-methods",
+          "jest/no-restricted-matchers",
+          "jest/no-standalone-expect",
+          "jest/no-test-prefixes",
+          "jest/no-test-return-statement",
+          "jest/no-unneeded-async-expect-function",
+          "jest/no-untyped-mock-factory",
+          "jest/padding-around-after-all-blocks",
+          "jest/padding-around-after-each-blocks",
+          "jest/padding-around-before-all-blocks",
+          "jest/padding-around-before-each-blocks",
+          "jest/padding-around-describe-blocks",
+          "jest/padding-around-expect-groups",
+          "jest/padding-around-test-blocks",
+          "jest/prefer-called-with",
+          "jest/prefer-comparison-matcher",
+          "jest/prefer-each",
+          "jest/prefer-ending-with-an-expect",
+          "jest/prefer-equality-matcher",
+          "jest/prefer-expect-resolves",
+          "jest/prefer-hooks-in-order",
+          "jest/prefer-hooks-on-top",
+          "jest/prefer-importing-jest-globals",
+          "jest/prefer-jest-mocked",
+          "jest/prefer-lowercase-title",
+          "jest/prefer-mock-promise-shorthand",
+          "jest/prefer-mock-return-shorthand",
+          "jest/prefer-snapshot-hint",
+          "jest/prefer-spy-on",
+          "jest/prefer-strict-equal",
+          "jest/prefer-to-be",
+          "jest/prefer-to-contain",
+          "jest/prefer-to-have-been-called",
+          "jest/prefer-to-have-been-called-times",
+          "jest/prefer-to-have-length",
+          "jest/prefer-todo",
+          "jest/require-to-throw-message",
+          "jest/require-top-level-describe",
+          "jest/valid-describe-callback",
+          "jest/valid-expect",
+          "jest/valid-expect-in-promise",
+          "jest/valid-title"
+        ]
+      }
+    ],
+    "off": ["no-empty-function"],
+    "optIn": [],
+    "version": "1.99.0",
+    "config": {
+      "code": "import { defineConfig } from \"oxlint\";\nimport core from \"ultracite/oxlint/core\";\nimport jest from \"ultracite/oxlint/jest\";\n\nexport default defineConfig({\n  env: core.env,\n  extends: [core, jest],\n  ignorePatterns: core.ignorePatterns,\n});",
+      "path": "oxlint.config.ts"
+    },
+    "findings": [
+      {
+        "column": 3,
+        "line": 4,
+        "message": "Import the following Jest functions from `@jest/globals`: beforeEach, describe, expect, it, jest",
+        "rule": "jest/prefer-importing-jest-globals"
+      },
+      {
+        "column": 6,
+        "line": 4,
+        "message": "Unexpected focused test.",
+        "rule": "jest/no-focused-tests"
+      },
+      {
+        "column": 5,
+        "line": 6,
+        "message": "Expected blank line before this statement",
+        "rule": "jest/padding-around-expect-groups"
+      },
+      {
+        "column": 25,
+        "line": 6,
+        "message": "Suggest using `toHaveLength()`.",
+        "rule": "jest/prefer-to-have-length"
+      },
+      {
+        "column": 3,
+        "line": 9,
+        "message": "Test must end with an assertion",
+        "rule": "jest/prefer-ending-with-an-expect"
+      },
+      {
+        "column": 6,
+        "line": 9,
+        "message": "Test title is used multiple times in the same describe block.",
+        "rule": "jest/no-identical-title"
+      },
+      {
+        "column": 7,
+        "line": 12,
+        "message": "Unexpected conditional expect",
+        "rule": "jest/no-conditional-expect"
+      },
+      {
+        "column": 3,
+        "line": 16,
+        "message": "Test must end with an assertion",
+        "rule": "jest/prefer-ending-with-an-expect"
+      },
+      {
+        "column": 5,
+        "line": 17,
+        "message": "Expect in a promise chain must be awaited or returned",
+        "rule": "jest/valid-expect-in-promise"
+      },
+      {
+        "column": 5,
+        "line": 17,
+        "message": "Expected `catch` or `return`.",
+        "rule": "promise/catch-or-return"
+      },
+      {
+        "column": 29,
+        "line": 17,
+        "message": "Each then() should return a value or throw",
+        "rule": "promise/always-return"
+      },
+      {
+        "column": 31,
+        "line": 22,
+        "message": "Async function has no `await` expression.",
+        "rule": "require-await"
+      },
+      {
+        "column": 5,
+        "line": 23,
+        "message": "Async assertions must be awaited.",
+        "rule": "jest/valid-expect"
+      },
+      {
+        "column": 34,
+        "line": 23,
+        "message": "Require a message for \"toThrow\".",
+        "rule": "jest/require-to-throw-message"
+      },
+      {
+        "column": 3,
+        "line": 26,
+        "message": "Suggest having hooks before any test cases.",
+        "rule": "jest/prefer-hooks-on-top"
+      }
+    ]
+  },
+  "source": "0fd156e82a8489a8"
+}

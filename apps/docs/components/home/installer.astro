@@ -6,6 +6,8 @@ interface Props {
   command?: string;
   /** `inverse` is the dark field that sits on the signal-orange slab. */
   tone?: "default" | "inverse";
+  /** Wrap a command too long for one line, so no flag is cut off. */
+  wrap?: boolean;
   /** Room for a longer command, like one with an `--agents` flag. */
   wide?: boolean;
 }
@@ -15,6 +17,7 @@ const {
   command,
   tone = "default",
   wide = false,
+  wrap = false,
 } = Astro.props;
 
 const inverse = tone === "inverse";
@@ -74,7 +77,8 @@ const modes = [
   )}
   <div
     class:list={[
-      "flex h-14 items-center gap-3 rounded-md pr-1.5 pl-4 font-mono text-[15px]",
+      "flex gap-3 rounded-md pr-1.5 pl-4 font-mono text-[15px]",
+      wrap ? "items-start py-1.5" : "h-14 items-center",
       inverse
         ? "bg-panel text-panel-foreground"
         : "border-foreground/90 bg-code text-foreground border",
@@ -82,7 +86,7 @@ const modes = [
   >
     <span
       aria-hidden="true"
-      class:list={[inverse ? "text-signal" : "text-accent"]}
+      class:list={[inverse ? "text-signal" : "text-accent", wrap && "py-2.5"]}
       data-hp-only="terminal"
     >
       $
@@ -101,13 +105,30 @@ const modes = [
       No outline-none here: Blume's base :focus-visible ring is the only focus
       indicator these read-only fields have.
     */}
-    <input
-      aria-label="Install command"
-      class="hp-cmd min-w-0 flex-1 truncate rounded-sm bg-transparent"
-      data-hp-only="terminal"
-      readonly
-      value={terminal}
-    />
+    {wrap ? (
+      <code
+        class="hp-cmd min-w-0 flex-1 py-2.5"
+        data-hp-copy={terminal}
+        data-hp-only="terminal"
+      >
+        {/* Break between words only, never after a flag's dashes. */}
+        {terminal.split(" ").map((word) => (
+          <>
+            <span class="inline-block max-w-full [overflow-wrap:anywhere]">
+              {word}
+            </span>{" "}
+          </>
+        ))}
+      </code>
+    ) : (
+      <input
+        aria-label="Install command"
+        class="hp-cmd min-w-0 flex-1 truncate rounded-sm bg-transparent"
+        data-hp-only="terminal"
+        readonly
+        value={terminal}
+      />
+    )}
     {prompt && (
       <input
         aria-label="Install prompt for a coding agent"
@@ -167,6 +188,18 @@ const modes = [
     }
   };
 
+  const textOf = (field: HTMLElement) =>
+    field.dataset.hpCopy ??
+    (field instanceof HTMLInputElement ? field.value : "");
+
+  const selectField = (field: HTMLElement) => {
+    if (field instanceof HTMLInputElement) {
+      field.select();
+    } else {
+      getSelection()?.selectAllChildren(field);
+    }
+  };
+
   // Blume's layouts use Astro's client router, which runs this module once per
   // session and never again after a navigation swaps the homepage back in. So
   // setup runs now (interactive before `load`) and again on every
@@ -176,7 +209,7 @@ const modes = [
       return;
     }
 
-    const input = el.querySelector<HTMLInputElement>(".hp-cmd");
+    const input = el.querySelector<HTMLElement>(".hp-cmd");
     const prompt = el.querySelector<HTMLInputElement>(".hp-prompt");
     const copyBtn = el.querySelector<HTMLButtonElement>(".hp-copy");
     const copyIcon = el.querySelector<SVGElement>(".hp-copy-icon");
@@ -220,15 +253,14 @@ const modes = [
       const field = prompt && currentMode === "prompt" ? prompt : input;
 
       try {
-        // The prompt field shows one flattened line; copy it as written.
-        await navigator.clipboard.writeText(
-          field.dataset.hpCopy ?? field.value
-        );
+        // The prompt field shows one flattened line, and a wrapped command is
+        // split into words; copy either as written.
+        await navigator.clipboard.writeText(textOf(field));
       } catch {
         // Clipboard access can be blocked (permissions, insecure context).
         // Select the text so it can be copied by hand instead of flashing a
         // success check for a copy that never happened.
-        field.select();
+        selectField(field);
         status.textContent = `Copy failed. The ${field === prompt ? "prompt" : "command"} is selected.`;
 
         return;

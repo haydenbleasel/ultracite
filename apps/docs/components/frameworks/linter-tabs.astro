@@ -1,0 +1,44 @@
+---
+// Switches the section below between linters. It sticks under the header, so
+// the choice stays in reach on a long rule list. The tabs are links to each
+// linter's section, which is what they do without the page's script.
+import type { Coverage } from "../../lib/framework-links";
+
+interface Props {
+  linters: Coverage[];
+  name: string;
+}
+
+const { linters, name } = Astro.props;
+---
+
+<nav
+  aria-label={`${name} rules by linter`}
+  class="border-border bg-background sticky top-16 z-10 border-b"
+  data-blume-visibility="web"
+>
+  <ul
+    class="hp-frame border-border divide-border mx-auto flex max-w-7xl divide-x border-x"
+    role="list"
+  >
+    {linters.map(({ engine, href, rules }) => (
+      <li class="flex min-w-0 flex-1">
+        <a
+          class="fw-tab text-muted-foreground hover:text-foreground flex h-14 w-full items-center gap-2.5 px-4 text-[15px]/6 font-medium sm:px-6 lg:px-10"
+          data-linter-link={engine.id}
+          href={href.slice(href.indexOf("#"))}
+        >
+          <img
+            alt=""
+            class="size-5 shrink-0 rounded-[4px]"
+            height="20"
+            src={`/logos/${engine.id}.svg`}
+            width="20"
+          />
+          {engine.name}
+          <span class="ml-auto font-mono text-xs/5 tabular-nums">{rules}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>

@@ -34,6 +34,7 @@ apps/docs/                    Docs + marketing site (blume on Astro, deployed to
   docs/**/*.mdx               Documentation content; meta.ts files order the sidebar
   blog/*.mdx                  Research posts (served at /research), each with a page in pages/research (see "Research posts" below)
   pages/                      Custom .astro routes: the homepage, landing pages, the research index and posts
+  scripts/framework-data.ts   Writes the rules and reports the framework pages show (see "Docs site" below)
   blume.config.ts             Site config, content sources, redirects under /docs/*
 skills/ultracite/             Source of the agent skill; copied into packages/cli/skills on pack
 benchmark/                    PR-time performance regression gate for check/fix across all providers
@@ -135,7 +136,7 @@ SonarJS (`eslint-plugin-sonarjs`) stays out of ESLint's `core` and `type-aware` 
 2. Add the framework to `src/data/options.ts` and, for ESLint, the plugin versions to `src/dependencies.ts` (`eslintFrameworkDevDependencies`).
 3. Make sure each linter adapter in `src/linters/` extends the new preset when the framework is selected, and add tests in the matching `__tests__` file. Add a fixture to `packages/cli/scripts/biome-smoke.ts` and `eslint-smoke.ts`, which fail for a preset without one; both load the preset with the installed linter and check that its rules report.
 4. Run `bun run validate:configs`; the parity script must pass or get an allowlisted, justified exception.
-5. Document it in `apps/docs/docs/(get-started)/languages.mdx` and the provider pages.
+5. Document it in `apps/docs/docs/(get-started)/languages.mdx` and the provider pages, and give it a page at `/presets/<name>` (see "Docs site").
 
 ### Oxlint JS plugins
 
@@ -227,6 +228,7 @@ Some rules are off, or missing, only until a linter or plugin changes. Nothing e
 - Redirects: declare every redirect in `blume.config.ts`, as exact paths. Blume doesn't take wildcards, and the Worker answers every page path without reading `public/_redirects`.
 - Keep the site fully static Astro. Do not introduce React or client-side component libraries.
 - The rule counts on the provider pages come from `lib/rule-counts.ts`. Change them there after a recount, along with the breakdown in the component that shows one (`coverage.astro`, `plugins.astro`, `rules.astro`).
+- `/presets/<framework>` has a page for each framework preset, with a section for each linter that has rules for it, by default or opt-in (`/presets/next#eslint`), and `/presets` compares the counts. A page shows one linter at a time, through a script in `components/frameworks/framework-page.astro`, but every section is in the HTML, so keep ids unique and don't write copy that depends on which one shows. The copy is in `lib/framework-pages/<framework>.ts`, and `lib/framework-directory.ts` lists the frameworks. The rules, counts, reports and configs on the page are in `lib/framework-data/<framework>.json`, which `bun run apps/docs/scripts/framework-data.ts [framework…]` writes by loading the presets and running the linters on the page's example. Run it after changing a preset or a linter version, then read the diff, since the copy may need to follow. It fails when a page names a rule that isn't on. Each page is its own `.astro` file, for the sitemap, and the build fails when a framework has none.
 - Code is highlighted with the Shiki themes in `lib/code-theme.ts`: Vitesse, with the colors under 4.5:1 contrast replaced. Check new colors against the code background in both modes.
 - Blume writes a Markdown copy of every custom page from its rendered `<main>` for `llms.txt`, `llms-full.txt` and `Accept: text/markdown`. Mark anything that means nothing as text, such as calls to action, color legends and code annotations, with `data-blume-visibility="web"`, and put `aria-hidden="true"` on decorative numbers a list already provides.
 - Deploy is `wrangler deploy --config dist/server/wrangler.json` after `blume build`; CI handles it.
