@@ -94,6 +94,9 @@ This keeps the project's current linter and your changes to its configs. Alterna
 3. **Code Formatting**: Ultracite formats the edited code according to your linter configuration
 4. **Linting Fixes**: Auto-fixable linting issues are resolved automatically
 5. **Remaining Problems Go Back to the Agent**: When issues remain that need a manual fix, the hook prints them to stderr and exits with code 2. Claude Code, CodeBuddy, Codex, Deep Agents, Grok Build, and VS Code's Local agent show a hook's stderr to the agent on that exit code, so the agent sees what's left and fixes it in its next step. Devin reads exit code 2 as "block", so there the hook exits with 0 and prints what's left as the hook's `additionalContext`, which Devin adds to the agent's context. Codex shows it in place of the patch's own result, though the edit has already been applied. Cursor's `afterFileEdit` hook doesn't pass a hook's output to the agent, and the Copilot CLI, the Copilot cloud agent and Copilot sessions on VS Code's Agent Host show it only to you. There the hook keeps the linter's own output and exit code.
+
+   If your config loads SonarJS (`eslint-plugin-sonarjs`), which the ESLint core preset includes, the hook leaves SonarJS's reports out of what it hands the agent. The agent still sees every other rule's. Run `npx ultracite check` yourself to see them all.
+
 6. **Seamless Integration**: The process happens transparently without interrupting your workflow
 
 ## Benefits

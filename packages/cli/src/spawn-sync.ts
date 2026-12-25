@@ -5,16 +5,12 @@ import { execaSync } from "execa";
 import { npmRunPathEnv } from "npm-run-path";
 import { whichCommandSync } from "which-command";
 
-// Inherit stdin and stderr, and send the child's stdout to this process's
-// stderr (fd 2), so everything the command prints lands on stderr.
-export type StdoutToStderr = readonly ["inherit", 2, "inherit"];
-
 export interface SpawnSyncOptions {
   cwd?: string;
   /** Variables to set on top of the current environment. */
   env?: Record<string, string>;
   maxBuffer?: number;
-  stdio?: "ignore" | "inherit" | "pipe" | StdoutToStderr;
+  stdio?: "ignore" | "inherit" | "pipe";
   /** Milliseconds before the command is killed; it then has no exit code. */
   timeout?: number;
 }

@@ -1,3 +1,4 @@
+import path from "node:path";
 import process from "node:process";
 import { stripVTControlCharacters } from "node:util";
 
@@ -5,6 +6,13 @@ import { log } from "@clack/prompts";
 import { z } from "zod";
 
 import { runAgentFix } from "../agent-fix";
+import { getLinterAdapter } from "../agent-fix/linters";
+import {
+  findSonarNames,
+  mentionsSonar,
+  withoutSonar,
+} from "../agent-fix/sonarjs";
+import type { Diagnostic } from "../agent-fix/types";
 import {
   buildUnresolvableBiomeConfigMessage,
   findUnresolvableBiomeConfig,
@@ -35,11 +43,7 @@ import {
   STYLELINT_MISSING_MESSAGE,
 } from "../run-command";
 import { spawnSync } from "../spawn-sync";
-import type {
-  SpawnSyncOptions,
-  SpawnSyncResult,
-  StdoutToStderr,
-} from "../spawn-sync";
+import type { SpawnSyncOptions, SpawnSyncResult } from "../spawn-sync";
 
 const UNSAFE_FLAG = "--unsafe";
 
@@ -49,29 +53,50 @@ const UNSAFE_FLAG = "--unsafe";
 // on those hosts so the agent sees them and fixes them next.
 export const HOOK_FEEDBACK_EXIT_CODE = 2;
 
-// Hosts that report back to the agent read what the tools print from stderr.
-const STDOUT_TO_STDERR: StdoutToStderr = ["inherit", 2, "inherit"];
-
-type FixStdio = NonNullable<SpawnSyncOptions["stdio"]>;
-
-// Where a fix step's tools print: a stdio mode, plus, for a hook that hands
-// the output to the agent in one piece, a list it's collected in.
-interface FixIo {
-  collected?: string[];
-  stdio: FixStdio;
+// What one tool printed in a hook run.
+interface ToolOutput {
+  failed: boolean;
+  /** Whether the tool can run SonarJS: ESLint, Oxlint, `bun lint` or `vp`. */
+  linter: boolean;
+  text: string;
 }
+
+// Where a fix step's tools print: straight to the terminal, or, in a hook
+// that reports to the agent, into a list, so that nothing reaches the agent
+// before SonarJS's reports are out of it.
+interface FixIo {
+  collected?: ToolOutput[];
+  stdio: "inherit" | "pipe";
+}
+
+// A project with a few thousand diagnostics prints more than the default
+// output buffer holds, which would kill the captured pass.
+const CAPTURE_MAX_BUFFER = 512 * 1024 * 1024;
 
 const printed = (text: string | undefined): text is string =>
   text !== undefined && text.trim() !== "";
 
-const collectOutput = (result: SpawnSyncResult, io: FixIo) => {
-  io.collected?.push(...[result.stdout, result.stderr].filter(printed));
+const collectOutput = (
+  result: SpawnSyncResult,
+  io: FixIo,
+  { linter = false } = {}
+) => {
+  io.collected?.push({
+    failed: result.status !== 0,
+    linter,
+    text: [result.stdout, result.stderr].filter(printed).join("\n"),
+  });
 
   return result;
 };
 
+const toolOptions = ({ stdio }: FixIo): SpawnSyncOptions =>
+  stdio === "pipe" ? { maxBuffer: CAPTURE_MAX_BUFFER, stdio } : { stdio };
+
 const runTool = (command: string, args: string[], io: FixIo) =>
-  collectOutput(spawnSync(command, args, { stdio: io.stdio }), io);
+  collectOutput(spawnSync(command, args, toolOptions(io)), io, {
+    linter: command === "eslint",
+  });
 
 // ESLint has no unsafe tier of fixes and rejects an unknown --unsafe flag, so
 // it's dropped rather than failing the whole run.
@@ -170,10 +195,6 @@ const runStylelintFix = (
 
   exitOnCommandFailure("Stylelint", result);
 };
-
-// A project with a few thousand diagnostics prints more than the default
-// output buffer holds, which would kill the captured pass.
-const CAPTURE_MAX_BUFFER = 512 * 1024 * 1024;
 
 // Everything Oxlint prints when it has nothing to report: its summary, and
 // under an agent only the timing line.
@@ -282,19 +303,13 @@ const reportedNothing = (
 // Print a captured run where `io` would have sent it.
 const replay = (result: SpawnSyncResult, io: FixIo): void => {
   if (io.stdio === "pipe") {
-    io.collected?.push(...[result.stdout, result.stderr].filter(printed));
+    collectOutput(result, io, { linter: true });
 
-    return;
-  }
-
-  if (io.stdio === "ignore") {
     return;
   }
 
   if (printed(result.stdout)) {
-    (io.stdio === "inherit" ? process.stdout : process.stderr).write(
-      `${result.stdout}\n`
-    );
+    process.stdout.write(`${result.stdout}\n`);
   }
 
   if (printed(result.stderr)) {
@@ -302,13 +317,17 @@ const replay = (result: SpawnSyncResult, io: FixIo): void => {
   }
 };
 
-// The flags that make Oxlint write to files. The check pass that follows the
+// The flags that make a linter write to files. A pass that follows the
 // formatter must change nothing, so none of them reach it.
-const OXLINT_FIX_FLAGS = new Set([
+const FIX_FLAGS = new Set([
+  UNSAFE_FLAG,
   "--fix",
   "--fix-dangerously",
   "--fix-suggestions",
 ]);
+
+const withoutFixFlags = (passthrough: string[]): string[] =>
+  passthrough.filter((arg) => !FIX_FLAGS.has(arg));
 
 /**
  * Whether a captured fixing pass is the result of the fix. One with nothing
@@ -404,13 +423,14 @@ const runOxlintCheck = (
 ): void => {
   const args = [
     ...oxlintIgnoredFileArgs(files),
-    ...passthrough.filter(
-      (arg) => arg !== UNSAFE_FLAG && !OXLINT_FIX_FLAGS.has(arg)
-    ),
+    ...withoutFixFlags(passthrough),
     ...toOxlintTargets(files),
   ];
 
-  const result = collectOutput(linter.run(args, { stdio: io.stdio }), io);
+  const result = collectOutput(linter.run(args, toolOptions(io)), io, {
+    linter: true,
+  });
+
   exitOnCommandFailure(linter.name, result);
 };
 
@@ -447,7 +467,7 @@ const runBunFmtFix = (
     ...(files.length > 0 ? files : ["."]),
   ];
 
-  const result = collectOutput(spawnBun("fmt", args, { stdio: io.stdio }), io);
+  const result = collectOutput(spawnBun("fmt", args, toolOptions(io)), io);
   exitOnCommandFailure("bun fmt", result);
 };
 
@@ -501,13 +521,101 @@ interface FixOptions {
 }
 
 // A PostToolUse hook's output that adds the problems to the agent's context.
-const hookContextOutput = (collected: string[]): string =>
+const hookContextOutput = (problems: string): string =>
   `${JSON.stringify({
     hookSpecificOutput: {
-      additionalContext: `\`ultracite fix\` left these problems in the files you edited:\n\n${collected.join("\n").trim()}`,
+      additionalContext: `\`ultracite fix\` left these problems in the files you edited:\n\n${problems}`,
       hookEventName: "PostToolUse",
     },
   })}\n`;
+
+const printToStderr = (text: string): void => {
+  if (text) {
+    process.stderr.write(`${text}\n`);
+  }
+};
+
+const joinOutput = (texts: string[]): string =>
+  texts.filter(printed).join("\n").trim();
+
+// What the tools printed, less any linter output that names a SonarJS rule.
+const plainOutput = (collected: ToolOutput[]): string =>
+  joinOutput(
+    collected.flatMap(({ linter, text }) =>
+      linter && mentionsSonar(text) ? [] : [text]
+    )
+  );
+
+const formatDiagnostic = (diagnostic: Diagnostic): string => {
+  const { column, help, line, message, rule, severity } = diagnostic;
+  const file = path.relative(process.cwd(), path.resolve(diagnostic.file));
+  const report = `${file}:${line}:${column} ${severity} ${rule}: ${message}`;
+
+  return help ? `${report}\n  help: ${help}` : report;
+};
+
+interface HookFeedbackOptions {
+  collected: ToolOutput[];
+  files: string[];
+  linter: NonNullable<ReturnType<typeof detectToolchain>["linter"]>;
+  passthrough: string[];
+  vitePlus: ReturnType<typeof detectToolchain>["vitePlus"];
+}
+
+/**
+ * What a hook hands the agent after a run that left problems: what the tools
+ * printed. SonarJS's license restricts using AI on its reports, so an agent
+ * never gets one. When the config loads SonarJS, or the output names one of
+ * its rules because a config we didn't read does, the files are linted again
+ * for a report that can be filtered. Null when SonarJS's reports were all that
+ * was left.
+ */
+const hookFeedback = ({
+  collected,
+  files,
+  linter,
+  passthrough,
+  vitePlus,
+}: HookFeedbackOptions): string | null => {
+  const names = findSonarNames(
+    linter,
+    files,
+    passthrough,
+    vitePlus ?? undefined
+  );
+
+  const reported = collected.some(
+    (output) => output.linter && mentionsSonar(output.text)
+  );
+
+  if (names.length === 0 && !reported) {
+    return joinOutput(collected.map(({ text }) => text));
+  }
+
+  const adapter = getLinterAdapter(linter, vitePlus ?? undefined);
+  const lintFailed = collected.some((output) => output.linter && output.failed);
+
+  const diagnostics = lintFailed
+    ? withoutSonar(
+        adapter.report?.(files, withoutFixFlags(passthrough)) ?? [],
+        names
+      )
+    : [];
+
+  // Warnings alone don't fail a run, so they aren't handed over alone.
+  const hasError = diagnostics.some(({ severity }) => severity === "error");
+
+  const others = collected.filter((output) => output.failed && !output.linter);
+
+  if (!hasError && others.length === 0) {
+    return null;
+  }
+
+  return joinOutput([
+    ...(hasError ? diagnostics.map(formatDiagnostic) : []),
+    ...others.map(({ text }) => text),
+  ]);
+};
 
 const runLinterFixes = (
   linter: NonNullable<ReturnType<typeof detectToolchain>["linter"]>,
@@ -644,7 +752,7 @@ export const fix = (
         fix: true,
         stdio: io.stdio,
         onResult: (result) => {
-          io.collected?.push(...[result.stdout, result.stderr].filter(printed));
+          collectOutput(result, io, { linter: true });
         },
       });
     } else {
@@ -658,34 +766,45 @@ export const fix = (
     return;
   }
 
-  if (report === "context") {
-    const collected: string[] = [];
-
-    try {
-      runFixes({
-        collected,
-        stdio: "pipe",
-      });
-    } catch (error) {
-      if (!(error instanceof LinterExitError)) {
-        throw error;
-      }
-
-      process.stdout.write(hookContextOutput(collected));
-    }
-
-    return;
-  }
+  const collected: ToolOutput[] = [];
 
   try {
-    runFixes({
-      stdio: STDOUT_TO_STDERR,
-    });
+    runFixes({ collected, stdio: "pipe" });
   } catch (error) {
-    if (error instanceof LinterExitError) {
-      throw new LinterExitError(error.commandName, HOOK_FEEDBACK_EXIT_CODE);
+    // A setup problem isn't the agent's to fix. The hook exits with a code
+    // that only shows it to the user, with what the other tools printed.
+    if (!(error instanceof LinterExitError)) {
+      if (report === "stderr") {
+        printToStderr(plainOutput(collected));
+      }
+
+      throw error;
     }
 
-    throw error;
+    const problems = hookFeedback({
+      collected,
+      files: normalizedFiles,
+      linter,
+      passthrough,
+      vitePlus,
+    });
+
+    if (problems === null) {
+      return;
+    }
+
+    if (report === "context") {
+      process.stdout.write(hookContextOutput(problems));
+
+      return;
+    }
+
+    printToStderr(problems);
+
+    throw new LinterExitError(error.commandName, HOOK_FEEDBACK_EXIT_CODE);
+  }
+
+  if (report === "stderr") {
+    printToStderr(plainOutput(collected));
   }
 };

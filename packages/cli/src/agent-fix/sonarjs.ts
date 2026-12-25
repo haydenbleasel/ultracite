@@ -22,6 +22,9 @@ import type { Diagnostic } from "./types";
 
 const SONARJS = "eslint-plugin-sonarjs";
 
+// The names its rules are reported under when a config doesn't rename it.
+const SONARJS_NAMES = ["sonarjs", SONARJS];
+
 const SONARJS_MESSAGE =
   "`ultracite fix --claude` and `ultracite fix --codex` are disabled when the lint configuration uses SonarJS (eslint-plugin-sonarjs). Run `ultracite fix` without an agent flag to apply automatic fixes.";
 
@@ -49,6 +52,16 @@ const usesSonar = (
 
   return findLoadedJsPlugins(code, lint ?? undefined).includes(SONARJS);
 };
+
+// Oxlint takes a plugin as `{ name, specifier }` too, and then reports its
+// rules under that name.
+const SONARJS_ENTRY_RE = /\{[^{}]*["']eslint-plugin-sonarjs["'][^{}]*\}/gu;
+const ENTRY_NAME_RE = /\bname["']?\s*:\s*["'](?<name>[^"']+)["']/u;
+
+const readSonarNames = (source: string): string[] =>
+  [...withoutModuleComments(source).matchAll(SONARJS_ENTRY_RE)].flatMap(
+    ([entry]) => ENTRY_NAME_RE.exec(entry)?.groups?.name ?? []
+  );
 
 // ESLint accepts both the plugin shorthand and its full package name.
 const addsSonarPlugin = (flags: string[]) =>
@@ -87,19 +100,22 @@ const targetDirs = (files: string[], passthrough: string[]) => {
   );
 };
 
-/** Check before probing the agent or running any of the tools that write files. */
-export const assertAgentConfig = (
+/**
+ * The names SonarJS's rules are reported under in the configs that lint these
+ * files. Empty when none of them loads it.
+ */
+export const findSonarNames = (
   linter: Linter,
   files: string[],
   passthrough: string[],
   vitePlus?: VitePlusSetup
-): void => {
+): string[] => {
   if (linter === "biome") {
-    return;
+    return [];
   }
 
   if (linter === "eslint" && addsSonarPlugin(passthrough)) {
-    throw new UltraciteSetupError(SONARJS_MESSAGE);
+    return SONARJS_NAMES;
   }
 
   const named = namedLinterConfig(passthrough) ?? vitePlus?.configPath;
@@ -128,7 +144,7 @@ export const assertAgentConfig = (
     const source = readConfig(config);
 
     if (usesSonar(source, linter, vitePlus)) {
-      throw new UltraciteSetupError(SONARJS_MESSAGE);
+      return [...SONARJS_NAMES, ...readSonarNames(source)];
     }
 
     // Workspace configs written by init import the root config. The Set
@@ -143,19 +159,59 @@ export const assertAgentConfig = (
       }
     }
   }
+
+  return [];
 };
 
+/** Check before probing the agent or running any of the tools that write files. */
+export const assertAgentConfig = (
+  linter: Linter,
+  files: string[],
+  passthrough: string[],
+  vitePlus?: VitePlusSetup
+): void => {
+  if (findSonarNames(linter, files, passthrough, vitePlus).length > 0) {
+    throw new UltraciteSetupError(SONARJS_MESSAGE);
+  }
+};
+
+// ESLint includes rule URLs even for plugin aliases.
+const isSonarDiagnostic = (
+  { rule, url }: Diagnostic,
+  names: string[]
+): boolean =>
+  names.some((name) => rule.startsWith(`${name}/`)) ||
+  url?.startsWith("https://sonarsource.github.io/rspec/") === true;
+
 // A nested or dynamically composed config can load the plugin without naming
-// it in the file we checked. ESLint includes rule URLs even for plugin aliases.
+// it in the file we checked.
 export const assertAgentDiagnostics = (diagnostics: Diagnostic[]): void => {
   if (
-    diagnostics.some(
-      ({ rule, url }) =>
-        rule.startsWith("sonarjs/") ||
-        rule.startsWith(`${SONARJS}/`) ||
-        url?.startsWith("https://sonarsource.github.io/rspec/")
+    diagnostics.some((diagnostic) =>
+      isSonarDiagnostic(diagnostic, SONARJS_NAMES)
     )
   ) {
     throw new UltraciteSetupError(SONARJS_MESSAGE);
   }
 };
+
+// ESLint and Bun print a rule as `sonarjs/rule`, Oxlint as `sonarjs(rule)`.
+const SONARJS_RULE_RE = /sonarjs[/(]/u;
+
+/** Whether what a linter printed names a SonarJS rule. */
+export const mentionsSonar = (output: string): boolean =>
+  SONARJS_RULE_RE.test(output);
+
+/**
+ * The diagnostics an agent can be given: all but SonarJS's own, and those
+ * about a comment that disables one of its rules, which say what it reported.
+ */
+export const withoutSonar = (
+  diagnostics: Diagnostic[],
+  names: string[]
+): Diagnostic[] =>
+  diagnostics.filter(
+    (diagnostic) =>
+      !isSonarDiagnostic(diagnostic, [...SONARJS_NAMES, ...names]) &&
+      !mentionsSonar(diagnostic.message)
+  );

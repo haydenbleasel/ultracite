@@ -1867,9 +1867,9 @@ describe("fix reporting to the agent", () => {
     fix(["src/a.ts"], [], { report: "stderr" });
 
     const stdios = mockSpawn.mock.calls.map((call) => call[2].stdio);
-    // The first Oxlint pass is captured; with nothing to report it's the
-    // only one.
-    expect(stdios).toEqual(["pipe", ["inherit", 2, "inherit"]]);
+    // Every tool is captured and its output printed to stderr at the end.
+    // With nothing to report, the first Oxlint pass is the only one.
+    expect(stdios).toEqual(["pipe", "pipe"]);
   });
 
   test("sends the check pass's output, and a clean fixing pass's, to stderr", () => {
@@ -1879,8 +1879,7 @@ describe("fix reporting to the agent", () => {
       fix(["src/a.ts"], [], { report: "stderr" })
     );
 
-    // Both fixing passes are captured; oxfmt and the check pass, whose
-    // failure is the feedback, print to stderr.
+    // The check pass's failure is the feedback.
     expect(error).toMatchObject({
       commandName: "Oxlint",
       exitCode: HOOK_FEEDBACK_EXIT_CODE,
@@ -1888,8 +1887,8 @@ describe("fix reporting to the agent", () => {
     expect(mockSpawn.mock.calls.map((call) => call[2].stdio)).toEqual([
       "pipe",
       "pipe",
-      ["inherit", 2, "inherit"],
-      ["inherit", 2, "inherit"],
+      "pipe",
+      "pipe",
     ]);
     expect(mockSpawn.mock.calls.map((call) => call[1])).toEqual([
       ["--fix", "src/a.ts"],
@@ -2606,5 +2605,242 @@ describe("fix with Bun", () => {
 
     expect(thrown).toBeInstanceOf(LinterExitError);
     expect(thrown).toHaveProperty("exitCode", HOOK_FEEDBACK_EXIT_CODE);
+  });
+});
+
+// A linter whose plain runs print `text` and whose JSON runs print `json`,
+// both failing, beside formatters that print and exit as `others` says.
+const mockHookLinter = (
+  command: string,
+  { json = "", text }: { json?: string; text: string },
+  others: Record<string, { status: number; stdout: string }> = {}
+) => {
+  const mockSpawn = mock(
+    (cmd: string, args: string[], _opts: SpawnSyncOptions) =>
+      cmd === command
+        ? {
+            status: 1,
+            stderr: "",
+            stdout: args.includes("-f") ? json : text,
+          }
+        : { stderr: "", ...(others[cmd] ?? { status: 0, stdout: "Finished" }) }
+  );
+
+  mock.module("../src/spawn-sync", () => ({ spawnSync: mockSpawn }));
+  mock.module("../src/utils", () => ({
+    detectLinter: mock(() => (command === "eslint" ? "eslint" : "oxlint")),
+  }));
+
+  return mockSpawn;
+};
+
+interface HookRunResult {
+  error?: unknown;
+  stderr: string;
+  stdout: string;
+}
+
+const runHook = (report: "context" | "stderr", files = ["src/a.ts"]) => {
+  const result: HookRunResult = { stderr: "", stdout: "" };
+
+  const stdout = spyOn(process.stdout, "write").mockImplementation((text) => {
+    result.stdout += String(text);
+
+    return true;
+  });
+
+  const stderr = spyOn(process.stderr, "write").mockImplementation((text) => {
+    result.stderr += String(text);
+
+    return true;
+  });
+
+  try {
+    fix(files, [], { hook: true, report });
+  } catch (error) {
+    result.error = error;
+  } finally {
+    stdout.mockRestore();
+    stderr.mockRestore();
+  }
+
+  return result;
+};
+
+const eslintJson = (
+  messages: { message: string; ruleId: string | null; severity?: number }[],
+  rulesMeta = {}
+) =>
+  JSON.stringify({
+    metadata: { rulesMeta },
+    results: [
+      {
+        filePath: path.resolve("src/a.ts"),
+        messages: messages.map((message) => ({
+          column: 7,
+          line: 3,
+          severity: 2,
+          ...message,
+        })),
+      },
+    ],
+  });
+
+const noVar = { message: "Unexpected var.", ruleId: "no-var" };
+
+const sonarMessage = {
+  message: "Stub message.",
+  ruleId: "sonarjs/stub",
+};
+
+const eslintCoreConfig = {
+  [path.resolve("eslint.config.mjs")]:
+    'import core from "ultracite/eslint/core"; export default [...core];',
+};
+
+describe("fix from a hook on a project with SonarJS", () => {
+  afterEach(() => {
+    mock.restore();
+    restoreFileSystemMock();
+  });
+
+  test.each(["stderr", "context"] as const)(
+    "hands over the other rules' reports and not SonarJS's (%s)",
+    (report) => {
+      const mockSpawn = mockHookLinter("eslint", {
+        json: eslintJson([noVar, sonarMessage]),
+        text: "3:7 no-var\n3:7 Stub message. sonarjs/stub",
+      });
+
+      mockFileSystem(eslintCoreConfig);
+
+      const { error, stderr, stdout } = runHook(report);
+      const output = report === "stderr" ? stderr : stdout;
+
+      expect(output).toContain(
+        `${path.join("src", "a.ts")}:3:7 error no-var: Unexpected var.`
+      );
+      expect(stderr + stdout).not.toMatch(/sonarjs|Stub message/u);
+
+      if (report === "stderr") {
+        expect(error).toHaveProperty("exitCode", HOOK_FEEDBACK_EXIT_CODE);
+      } else {
+        expect(error).toBeUndefined();
+      }
+
+      // It still fixes and formats, and the report pass changes nothing.
+      expect(mockSpawn.mock.calls.map(([cmd]) => cmd)).toEqual([
+        "eslint",
+        "prettier",
+        "eslint",
+      ]);
+      expect(mockSpawn.mock.calls[0]?.[1]).toContain("--fix");
+      expect(mockSpawn.mock.calls[2]?.[1]).not.toContain("--fix");
+    }
+  );
+
+  test("succeeds and says nothing when only SonarJS's reports are left", () => {
+    mockHookLinter("eslint", {
+      json: eslintJson([
+        sonarMessage,
+        {
+          message:
+            "Unused eslint-disable directive (no problems were reported from 'sonarjs/stub').",
+          ruleId: null,
+        },
+        { ...noVar, severity: 1 },
+      ]),
+      text: "3:7 Stub message. sonarjs/stub",
+    });
+    mockFileSystem(eslintCoreConfig);
+
+    expect(runHook("stderr")).toEqual({ stderr: "", stdout: "" });
+  });
+
+  test("filters a renamed ESLint plugin by its documentation URL", () => {
+    mockHookLinter("eslint", {
+      json: eslintJson([noVar, { ...sonarMessage, ruleId: "quality/stub" }], {
+        "quality/stub": {
+          docs: { url: "https://sonarsource.github.io/rspec/#/rspec/S1/js" },
+        },
+      }),
+      text: "3:7 Stub message. quality/stub",
+    });
+    mockFileSystem({
+      [path.resolve("eslint.config.mjs")]:
+        'import quality from "eslint-plugin-sonarjs"; export default [{ plugins: { quality } }];',
+    });
+
+    const { stderr } = runHook("stderr");
+
+    expect(stderr).toContain("no-var");
+    expect(stderr).not.toMatch(/quality|Stub message/u);
+  });
+
+  test("filters a renamed Oxlint plugin by the name in the config", () => {
+    mockHookLinter("oxlint", {
+      json: oxlintReport([
+        ["src/a.ts", "eslint(no-var)"],
+        ["src/a.ts", "quality(stub)"],
+      ]),
+      text: "src/a.ts:3:7 quality(stub)",
+    });
+    mockFileSystem({
+      [path.resolve(".oxlintrc.json")]:
+        '{"jsPlugins":[{"name":"quality","specifier":"eslint-plugin-sonarjs"}]}',
+    });
+
+    const { stderr } = runHook("stderr");
+
+    expect(stderr).toContain("no-var");
+    expect(stderr).not.toContain("quality");
+  });
+
+  test("filters SonarJS loaded by a shared config that isn't read", () => {
+    mockHookLinter("oxlint", {
+      json: oxlintReport([
+        ["src/a.ts", "eslint(no-var)"],
+        ["src/a.ts", "sonarjs(stub)"],
+      ]),
+      text: "src/a.ts:3:7 no-var\nsrc/a.ts:3:7 sonarjs(stub)",
+    });
+    mockFileSystem({
+      [path.resolve("oxlint.config.ts")]:
+        'import shared from "@acme/oxlint-config"; export default { extends: [shared] };',
+    });
+
+    const { stderr } = runHook("stderr");
+
+    expect(stderr).toContain("no-var");
+    expect(stderr).not.toContain("sonarjs");
+  });
+
+  test("still hands over what a formatter failed on", () => {
+    mockHookLinter(
+      "eslint",
+      { json: eslintJson([sonarMessage]), text: "3:7 sonarjs/stub" },
+      { prettier: { status: 2, stdout: "SyntaxError: src/a.ts" } }
+    );
+    mockFileSystem(eslintCoreConfig);
+
+    const { error, stderr } = runHook("stderr");
+
+    expect(stderr).toBe("SyntaxError: src/a.ts\n");
+    expect(error).toHaveProperty("exitCode", HOOK_FEEDBACK_EXIT_CODE);
+  });
+
+  test("lints once more only when SonarJS is involved", () => {
+    const mockSpawn = mockHookLinter("oxlint", { text: "src/a.ts:3:7 no-var" });
+
+    mockFileSystem({
+      [path.resolve("oxlint.config.ts")]: selectedJsPluginConfig("github"),
+    });
+
+    const { stderr } = runHook("stderr");
+
+    expect(stderr).toContain("src/a.ts:3:7 no-var");
+    expect(mockSpawn.mock.calls.some(([, args]) => args.includes("-f"))).toBe(
+      false
+    );
   });
 });

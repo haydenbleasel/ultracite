@@ -454,6 +454,55 @@ const formatterArgs = (files: string[]): string[] => [
   ...toTargets(files, "."),
 ];
 
+interface VitePlusPass {
+  settings: ReturnType<typeof readVitePlusCheckSettings>;
+  setup: VitePlusSetup;
+}
+
+// How to lint these files, and to collect what is reported on them.
+const prepareOxlint = (
+  tools: OxlintTools,
+  files: string[],
+  passthrough: string[],
+  vitePlus?: VitePlusPass
+) => {
+  const flags = passthrough.filter((arg) => arg !== "--unsafe");
+  const steps = vitePlus ? vitePlusSteps(vitePlus.settings, flags) : null;
+  const setup = vitePlus?.setup;
+  const lintFlags = steps?.lintFlags ?? flags;
+  const targets = toTargets(files, ".");
+
+  // Vite+ runs Oxlint through `vp`. Otherwise the linter is the tools' own.
+  const lint = (args: string[]): PipedRun =>
+    setup
+      ? runPipedCommand("vp", vitePlusLintArgs(setup, args, targets))
+      : tools.lint([...args, ...oxlintIgnoredFileArgs(files), ...targets]);
+
+  const report = (): Diagnostic[] => {
+    if (steps && !steps.lint && !steps.typeCheck) {
+      return [];
+    }
+
+    // A user-supplied format flag would override the JSON reporter, or be an
+    // error next to it, and break the parser.
+    const reportFlags = lintFlags.filter(
+      (flag, index) => !isOxlintReporterArg(flag, lintFlags[index - 1])
+    );
+
+    const run = lint([
+      ...(steps && !steps.lint
+        ? vitePlusTypeCheckFlags(reportFlags)
+        : reportFlags),
+      "-f",
+      "json",
+    ]);
+
+    return parseOxlintDiagnostics(run, lintFlags);
+  };
+
+  return { lint, lintFlags, report, steps, targets };
+};
+
 // Lint fixes first, then the formatter, matching the plain `fix` path: a
 // fixer can insert unformatted code and oxfmt is not a diagnostic source, so
 // a formatter-first pass would report "no issues" on a file that still fails
@@ -469,27 +518,16 @@ const runOxlintPass = (
   tools: OxlintTools,
   files: string[],
   passthrough: string[],
-  vitePlus?: {
-    setup: VitePlusSetup;
-    settings: ReturnType<typeof readVitePlusCheckSettings>;
-  }
+  vitePlus?: VitePlusPass
 ): Diagnostic[] => {
   const hasUnsafe = passthrough.includes("--unsafe");
-  const filteredPassthrough = passthrough.filter((arg) => arg !== "--unsafe");
 
-  const steps = vitePlus
-    ? vitePlusSteps(vitePlus.settings, filteredPassthrough)
-    : null;
-
-  const setup = vitePlus?.setup;
-  const lintFlags = steps?.lintFlags ?? filteredPassthrough;
-  const targets = toTargets(files, ".");
-
-  // Vite+ runs Oxlint through `vp`. Otherwise the linter is the tools' own.
-  const lint = (flags: string[]): PipedRun =>
-    setup
-      ? runPipedCommand("vp", vitePlusLintArgs(setup, flags, targets))
-      : tools.lint([...flags, ...oxlintIgnoredFileArgs(files), ...targets]);
+  const { lint, lintFlags, report, steps, targets } = prepareOxlint(
+    tools,
+    files,
+    passthrough,
+    vitePlus
+  );
 
   if (!steps || steps.lint) {
     const fixFlags = [hasUnsafe ? "--fix-dangerously" : "--fix", ...lintFlags];
@@ -503,27 +541,7 @@ const runOxlintPass = (
     ? formatWithVitePlus(vitePlus.setup, steps, targets)
     : tools.format(formatterArgs(files));
 
-  if (steps && !steps.lint && !steps.typeCheck) {
-    checkFormatter(formatted, []);
-
-    return [];
-  }
-
-  // A user-supplied format flag would override the JSON reporter, or be an
-  // error next to it, and break the parser.
-  const reportFlags = lintFlags.filter(
-    (flag, index) => !isOxlintReporterArg(flag, lintFlags[index - 1])
-  );
-
-  const run = lint([
-    ...(steps && !steps.lint
-      ? vitePlusTypeCheckFlags(reportFlags)
-      : reportFlags),
-    "-f",
-    "json",
-  ]);
-
-  const diagnostics = parseOxlintDiagnostics(run, lintFlags);
+  const diagnostics = report();
   checkFormatter(formatted, diagnostics);
 
   return diagnostics;
@@ -533,6 +551,8 @@ const oxlintAdapter: LinterAdapter = {
   fixAndCollect: (files, passthrough) =>
     runOxlintPass(oxlintTools, files, passthrough),
   name: "Oxlint",
+  report: (files, passthrough) =>
+    prepareOxlint(oxlintTools, files, passthrough).report(),
   retryFormatting: (files) => {
     checkFormatter(oxlintTools.format(formatterArgs(files)), []);
   },
@@ -553,6 +573,8 @@ const runBunPass = (files: string[], passthrough: string[]): Diagnostic[] => {
 const bunAdapter: LinterAdapter = {
   fixAndCollect: runBunPass,
   name: "Bun",
+  report: (files, passthrough) =>
+    prepareOxlint(bunTools([]), files, passthrough).report(),
   // `bun fmt` failed on a file that didn't parse, which went to the agent.
   // Anything it still fails on is reported now.
   retryFormatting: (files, passthrough) => {
@@ -812,6 +834,19 @@ const runPrettier = (files: string[]): FormatterRun => {
   return { command: "prettier", result };
 };
 
+const reportEslint = (files: string[], passthrough: string[]): Diagnostic[] =>
+  // The JSON reporter goes after the passthrough so a user-supplied format
+  // flag can't override it and break the parser.
+  parseEslintDiagnostics(
+    runPipedCommand("eslint", [
+      ...eslintIgnoredFileArgs(files, passthrough),
+      ...passthrough,
+      "-f",
+      "json-with-metadata",
+      ...toTargets(files, "."),
+    ])
+  );
+
 /**
  * Stylelint and Prettier run as plain autofix steps — their issues are not
  * handed to the agent in v1, though a Prettier failure stops the pass. The order matches the plain fix flow: ESLint,
@@ -839,18 +874,7 @@ const runEslintPass = (
   }
 
   const formatted = runPrettier(files);
-
-  // The JSON reporter goes after the passthrough so a user-supplied format
-  // flag can't override it and break the parser.
-  const run = runPipedCommand("eslint", [
-    ...ignoredFileArgs,
-    ...passthrough,
-    "-f",
-    "json-with-metadata",
-    ...targets,
-  ]);
-
-  const diagnostics = parseEslintDiagnostics(run);
+  const diagnostics = reportEslint(files, passthrough);
   checkFormatter(formatted, diagnostics);
 
   return diagnostics;
@@ -859,6 +883,7 @@ const runEslintPass = (
 const eslintAdapter: LinterAdapter = {
   fixAndCollect: runEslintPass,
   name: "ESLint",
+  report: reportEslint,
   retryFormatting: (files) => {
     checkFormatter(runPrettier(files), []);
   },
@@ -885,6 +910,11 @@ const vitePlusAdapter = (setup: VitePlusSetup): LinterAdapter => {
   return {
     fixAndCollect: run,
     name: "Vite+",
+    report: (files, passthrough) =>
+      prepareOxlint(oxlintTools, files, passthrough, {
+        settings: getSettings(),
+        setup,
+      }).report(),
     retryFormatting: (files, passthrough) => {
       const { format, formatFlags } = vitePlusSteps(
         getSettings(),

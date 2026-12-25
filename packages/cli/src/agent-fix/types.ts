@@ -20,6 +20,11 @@ export interface LinterAdapter {
    */
   fixAndCollect: (files: string[], passthrough: string[]) => Diagnostic[];
   name: string;
+  /**
+   * Lint without fixing or formatting, and return what is reported. Biome has
+   * none: only a linter that can load SonarJS needs it.
+   */
+  report?: (files: string[], passthrough: string[]) => Diagnostic[];
   retryFormatting?: (files: string[], passthrough: string[]) => void;
   /** Re-run the fix pass on a single file and return what still remains. */
   verify: (file: string, passthrough: string[]) => Diagnostic[];
