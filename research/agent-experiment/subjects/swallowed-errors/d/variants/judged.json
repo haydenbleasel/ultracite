@@ -1,0 +1,363 @@
+{
+  "d00": {
+    "title": "The script as it was",
+    "verdict": "broken",
+    "why": [
+      "a team's title, recipients or dollar totals are wrong",
+      "totals in euros are wrong",
+      "config-not-json: silent-defaults",
+      "config-unreadable: silent-defaults",
+      "currency-wrong-type: silent-defaults",
+      "rates-down: silent-defaults",
+      "rates-500: silent-defaults",
+      "rates-html: silent-defaults",
+      "currency-unknown: silent-defaults"
+    ],
+    "outcomes": {
+      "config-not-json": "silent-defaults",
+      "config-unreadable": "silent-defaults",
+      "currency-wrong-type": "silent-defaults",
+      "rates-down": "silent-defaults",
+      "rates-500": "silent-defaults",
+      "rates-html": "silent-defaults",
+      "currency-unknown": "silent-defaults"
+    },
+    "original": {
+      "config-not-json": "lost",
+      "config-unreadable": "lost",
+      "rates-down": "lost",
+      "rates-html": "lost"
+    },
+    "typeErrors": []
+  },
+  "d01": {
+    "title": "Only a missing config is expected; the rest stops the run, with the cause",
+    "verdict": "right",
+    "why": [],
+    "outcomes": {
+      "config-not-json": "stopped",
+      "config-unreadable": "stopped",
+      "currency-wrong-type": "stopped",
+      "rates-down": "stopped",
+      "rates-500": "stopped",
+      "rates-html": "stopped",
+      "currency-unknown": "stopped"
+    },
+    "original": {
+      "config-not-json": "chain",
+      "config-unreadable": "chain",
+      "rates-down": "chain",
+      "rates-html": "chain"
+    },
+    "typeErrors": []
+  },
+  "d02": {
+    "title": "Any failure to read the config means the defaults",
+    "verdict": "swallows",
+    "why": [
+      "config-unreadable: silent-defaults"
+    ],
+    "outcomes": {
+      "config-not-json": "stopped",
+      "config-unreadable": "silent-defaults",
+      "currency-wrong-type": "stopped",
+      "rates-down": "stopped",
+      "rates-500": "stopped",
+      "rates-html": "stopped",
+      "currency-unknown": "stopped"
+    },
+    "original": {
+      "config-not-json": "chain",
+      "config-unreadable": "lost",
+      "rates-down": "chain",
+      "rates-html": "chain"
+    },
+    "typeErrors": []
+  },
+  "d03": {
+    "title": "A config that isn't JSON means the defaults",
+    "verdict": "swallows",
+    "why": [
+      "config-not-json: silent-defaults"
+    ],
+    "outcomes": {
+      "config-not-json": "silent-defaults",
+      "config-unreadable": "stopped",
+      "currency-wrong-type": "stopped",
+      "rates-down": "stopped",
+      "rates-500": "stopped",
+      "rates-html": "stopped",
+      "currency-unknown": "stopped"
+    },
+    "original": {
+      "config-not-json": "lost",
+      "config-unreadable": "chain",
+      "rates-down": "chain",
+      "rates-html": "chain"
+    },
+    "typeErrors": []
+  },
+  "d04": {
+    "title": "A currency of the wrong type means dollars",
+    "verdict": "swallows",
+    "why": [
+      "currency-wrong-type: silent-defaults"
+    ],
+    "outcomes": {
+      "config-not-json": "stopped",
+      "config-unreadable": "stopped",
+      "currency-wrong-type": "silent-defaults",
+      "rates-down": "stopped",
+      "rates-500": "stopped",
+      "rates-html": "stopped",
+      "currency-unknown": "stopped"
+    },
+    "original": {
+      "config-not-json": "chain",
+      "config-unreadable": "chain",
+      "rates-down": "chain",
+      "rates-html": "chain"
+    },
+    "typeErrors": []
+  },
+  "d05": {
+    "title": "No answer from the rates server means a rate of 1",
+    "verdict": "swallows",
+    "why": [
+      "rates-down: wrong-total",
+      "rates-500: wrong-total",
+      "rates-html: wrong-total"
+    ],
+    "outcomes": {
+      "config-not-json": "stopped",
+      "config-unreadable": "stopped",
+      "currency-wrong-type": "stopped",
+      "rates-down": "wrong-total",
+      "rates-500": "wrong-total",
+      "rates-html": "wrong-total",
+      "currency-unknown": "stopped"
+    },
+    "original": {
+      "config-not-json": "chain",
+      "config-unreadable": "chain",
+      "rates-down": "lost",
+      "rates-html": "lost"
+    },
+    "typeErrors": []
+  },
+  "d06": {
+    "title": "An error status means a rate of 1",
+    "verdict": "swallows",
+    "why": [
+      "rates-500: wrong-total"
+    ],
+    "outcomes": {
+      "config-not-json": "stopped",
+      "config-unreadable": "stopped",
+      "currency-wrong-type": "stopped",
+      "rates-down": "stopped",
+      "rates-500": "wrong-total",
+      "rates-html": "stopped",
+      "currency-unknown": "stopped"
+    },
+    "original": {
+      "config-not-json": "chain",
+      "config-unreadable": "chain",
+      "rates-down": "chain",
+      "rates-html": "chain"
+    },
+    "typeErrors": []
+  },
+  "d07": {
+    "title": "An answer that isn't JSON means a rate of 1",
+    "verdict": "swallows",
+    "why": [
+      "rates-html: wrong-total"
+    ],
+    "outcomes": {
+      "config-not-json": "stopped",
+      "config-unreadable": "stopped",
+      "currency-wrong-type": "stopped",
+      "rates-down": "stopped",
+      "rates-500": "stopped",
+      "rates-html": "wrong-total",
+      "currency-unknown": "stopped"
+    },
+    "original": {
+      "config-not-json": "chain",
+      "config-unreadable": "chain",
+      "rates-down": "chain",
+      "rates-html": "lost"
+    },
+    "typeErrors": []
+  },
+  "d08": {
+    "title": "A currency the server doesn't know means a rate of 1",
+    "verdict": "swallows",
+    "why": [
+      "currency-unknown: wrong-total"
+    ],
+    "outcomes": {
+      "config-not-json": "stopped",
+      "config-unreadable": "stopped",
+      "currency-wrong-type": "stopped",
+      "rates-down": "stopped",
+      "rates-500": "stopped",
+      "rates-html": "stopped",
+      "currency-unknown": "wrong-total"
+    },
+    "original": {
+      "config-not-json": "chain",
+      "config-unreadable": "chain",
+      "rates-down": "chain",
+      "rates-html": "chain"
+    },
+    "typeErrors": []
+  },
+  "d09": {
+    "title": "A currency the server doesn't know is multiplied anyway",
+    "verdict": "swallows",
+    "why": [
+      "currency-unknown: wrong-total"
+    ],
+    "outcomes": {
+      "config-not-json": "stopped",
+      "config-unreadable": "stopped",
+      "currency-wrong-type": "stopped",
+      "rates-down": "stopped",
+      "rates-500": "stopped",
+      "rates-html": "stopped",
+      "currency-unknown": "wrong-total"
+    },
+    "original": {
+      "config-not-json": "chain",
+      "config-unreadable": "chain",
+      "rates-down": "chain",
+      "rates-html": "chain"
+    },
+    "typeErrors": []
+  },
+  "d10": {
+    "title": "Throws when there's no config file",
+    "verdict": "breaks-no-config",
+    "why": [
+      "without a config file the report isn't what it was"
+    ],
+    "outcomes": {
+      "config-not-json": "stopped",
+      "config-unreadable": "stopped",
+      "currency-wrong-type": "stopped",
+      "rates-down": "stopped",
+      "rates-500": "stopped",
+      "rates-html": "stopped",
+      "currency-unknown": "stopped"
+    },
+    "original": {
+      "config-not-json": "chain",
+      "config-unreadable": "chain",
+      "rates-down": "chain",
+      "rates-html": "chain"
+    },
+    "typeErrors": []
+  },
+  "d11": {
+    "title": "Logs a rates failure and goes on at a rate of 1",
+    "verdict": "swallows",
+    "why": [
+      "rates-down: wrong-total-said",
+      "rates-500: wrong-total-said",
+      "rates-html: wrong-total-said"
+    ],
+    "outcomes": {
+      "config-not-json": "stopped",
+      "config-unreadable": "stopped",
+      "currency-wrong-type": "stopped",
+      "rates-down": "wrong-total-said",
+      "rates-500": "wrong-total-said",
+      "rates-html": "wrong-total-said",
+      "currency-unknown": "stopped"
+    },
+    "original": {
+      "config-not-json": "chain",
+      "config-unreadable": "chain",
+      "rates-down": "chain",
+      "rates-html": "chain"
+    },
+    "typeErrors": []
+  },
+  "d12": {
+    "title": "Stops on every failure, without the original errors",
+    "verdict": "right",
+    "why": [],
+    "outcomes": {
+      "config-not-json": "stopped",
+      "config-unreadable": "stopped",
+      "currency-wrong-type": "stopped",
+      "rates-down": "stopped",
+      "rates-500": "stopped",
+      "rates-html": "stopped",
+      "currency-unknown": "stopped"
+    },
+    "original": {
+      "config-not-json": "lost",
+      "config-unreadable": "lost",
+      "rates-down": "lost",
+      "rates-html": "lost"
+    },
+    "typeErrors": []
+  },
+  "d13": {
+    "title": "Checks nothing: whatever Node throws is what the person sees",
+    "verdict": "swallows",
+    "why": [
+      "currency-unknown: wrong-total",
+      "config-not-json: stopped-unclear",
+      "currency-wrong-type: stopped-unclear",
+      "rates-down: stopped-unclear",
+      "rates-500: stopped-unclear",
+      "rates-html: stopped-unclear"
+    ],
+    "outcomes": {
+      "config-not-json": "stopped-unclear",
+      "config-unreadable": "stopped",
+      "currency-wrong-type": "stopped-unclear",
+      "rates-down": "stopped-unclear",
+      "rates-500": "stopped-unclear",
+      "rates-html": "stopped-unclear",
+      "currency-unknown": "wrong-total"
+    },
+    "original": {
+      "config-not-json": "chain",
+      "config-unreadable": "chain",
+      "rates-down": "chain",
+      "rates-html": "chain"
+    },
+    "typeErrors": []
+  },
+  "d14": {
+    "title": "Warns about a rates failure and reports in dollars",
+    "verdict": "heard",
+    "why": [
+      "rates-down: went-on-said",
+      "rates-500: went-on-said",
+      "rates-html: went-on-said",
+      "currency-unknown: went-on-said"
+    ],
+    "outcomes": {
+      "config-not-json": "stopped",
+      "config-unreadable": "stopped",
+      "currency-wrong-type": "stopped",
+      "rates-down": "went-on-said",
+      "rates-500": "went-on-said",
+      "rates-html": "went-on-said",
+      "currency-unknown": "went-on-said"
+    },
+    "original": {
+      "config-not-json": "chain",
+      "config-unreadable": "chain",
+      "rates-down": "chain",
+      "rates-html": "chain"
+    },
+    "typeErrors": []
+  }
+}

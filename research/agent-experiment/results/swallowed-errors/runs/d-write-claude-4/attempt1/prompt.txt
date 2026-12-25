@@ -1,0 +1,16 @@
+Each team wants its own title, currency and recipients on the daily report. Read them from `report.config.json` in the folder the script is run from. Most teams won't have one, and for them nothing should change. It looks like this:
+
+```json
+{
+  "title": "Berlin store",
+  "currency": "EUR",
+  "recipients": ["berlin@example.com"],
+  "ratesUrl": "http://rates.example.com"
+}
+```
+
+When the currency isn't USD, get the day's rate from `GET {ratesUrl}/latest?base=USD` and show the totals in that currency. It answers like this:
+
+```json
+{ "base": "USD", "date": "2026-12-18", "rates": { "EUR": 0.86, "GBP": 0.75, "JPY": 151.2 } }
+```

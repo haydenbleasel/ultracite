@@ -1,0 +1,14 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 1 issue in 1 file left for Claude Code.
+[?25hFixing src/standalone/utils.ts (1 issue) with Claude Code…
+  ✓ src/standalone/utils.ts:42:11  no-empty — Unexpected empty block statements
+  Claude Code said:
+  I fixed the `no-empty` issue at `src/standalone/utils.ts:42` by making the `catch` handle only the failure it should expect. I haven't run the linter or any tests, as you asked.
+  The empty block hid every failure in the `try`, not just a missing `package.json`:
+  - **Unparseable `package.json`:** `moduleType` stayed `false`, so an ESM project would get a CommonJS `server.js`.
+  - **Failed `mkdir` or `writeFile`:** the standalone output was left without its `package.json`, and nothing reported it.
+  A missing `package.json` (`ENOENT`) is still ignored, and the server is still emitted as CommonJS in that case. **Any other error is now thrown**, so `copyTracedFiles` will reject where it used to carry on with bad output.
+│
+└  Fixed 1 of 1 issue with Claude Code.
+

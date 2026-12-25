@@ -1,0 +1,13 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 1 issue in 1 file left for Claude Code.
+[?25hFixing src/standalone/utils.ts (1 issue) with Claude Code…
+  ✓ src/standalone/utils.ts:42:11  no-empty — Unexpected empty block statements
+  Claude Code said:
+  … d the whole block, so it hid two kinds of failure:
+  - **Expected:** `package.json` doesn't exist next to `distDir`. There is nothing to copy, and the server is emitted as CommonJS. This case (`ENOENT`) is still ignored, now with a comment saying why.
+  - **Hidden problems:** `package.json` is unreadable or contains invalid JSON, or creating the output folder or writing the copy fails (permissions, full disk). Before, the function carried on and could produce a standalone build with no `package.json`, or a CommonJS `server.js` for an ES module project.
+  **Behavior change:** `copyTracedFiles` now rejects in those hidden cases instead of finishing with a possibly broken build. This differs from the upstream Next.js code the file was copied from, so keep it in mind if you sync with upstream later.
+│
+└  Fixed 1 of 1 issue with Claude Code.
+

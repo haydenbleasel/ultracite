@@ -1,0 +1,340 @@
+---
+title: The swallowed errors an empty catch rule misses
+description: What 1,651 catch clauses in twelve codebases do with the error they're handed, how a comment came to satisfy the linter, how two fixes can lose an error between them, and what Claude Code and Codex did with a lint report, a bug report and a blank file.
+summary: "What 1,651 catch clauses do with their errors, why a comment satisfies the linter, how a fix can lose an error, and what coding agents do with both."
+date: 2026-12-24
+author: hayden
+next:
+  - label: Change or turn off a rule in your project
+    href: /docs/configuration#overriding-rules
+  - label: Hand what's left to an agent
+    href: /docs/usage#ai-powered-fixing
+results:
+  - corpus
+  - agent-experiment
+rules:
+  - no-empty
+  - no-empty-function
+  - preserve-caught-error
+  - unicorn/prefer-optional-catch-binding
+  - noEmptyBlockStatements
+  - useErrorCause
+---
+
+An empty `catch` block is the simplest way to lose an error. Something failed, the program noticed, and nobody will be told. ESLint and Oxlint report it with `no-empty`, and Biome with `noEmptyBlockStatements`. Newer rules look for a quieter version, where a `catch` throws a new error and forgets the one it caught: ESLint's `preserve-caught-error`, which Oxlint ports, and Biome's `useErrorCause`. Another rule tidies up, and removes the caught error's name when nothing uses it.
+
+Ultracite turns all of these on, and not because we had studied how people handle errors. Our policy is to turn on every rule we can. The rule against empty blocks came with our first ESLint config in March 2022, the others came as we switched on whole plugins and categories, and nobody wrote down a reason for any of them.
+
+So this post asks what the rules catch. We read where they came from and what research says about errors that go missing. We sorted 1,651 `catch` clauses in twelve codebases by what they do with the error, read 120 silent handlers by hand, and traced 53 hidden errors that somebody later fixed. We looked at 7,231 handlers that coding agents added in pull requests. Then we gave Claude Code and Codex a real empty `catch`, a lost cause, a user's bug report and a feature to write from scratch, and checked which errors got out.
+
+## Catch clauses nobody came back to
+
+The empty handler is older than JavaScript's linters. In 2003, Bill Venners asked Anders Hejlsberg, C#'s lead architect, [what was wrong with checked exceptions](https://www.artima.com/articles/the-trouble-with-checked-exceptions), the Java feature that makes you catch or declare every exception a method can throw. Hejlsberg said people got around it by writing a `catch` with nothing inside: "They think, 'Oh I'll come back and deal with these empty catch clauses later,' and then of course they never do." A check that asked for a handler got a handler, and the empty one was the cheapest that compiled.
+
+JavaScript's `catch` has a problem of its own: it takes everything. Two designs were on the table in 1998, [according to Allen Wirfs-Brock and Brendan Eich](https://doi.org/10.1145/3386327). Netscape's had several clauses with conditions, and passed on whatever didn't match. Microsoft's had one: "Any exception propagated from the try block is unconditionally caught." The conditions were put off, and [ES3](https://www-archive.mozilla.org/js/language/E262-3.pdf) shipped in 1999 with the single clause we still have. A Java or Python handler can name the failure it expects. A JavaScript `catch` around `JSON.parse` gets the malformed file, and also the typo two lines further up. Handling one and not the other takes an `if` and a rethrow, and leaving those out is what most of this post is about.
+
+ES3 also made you name the error. That ended with ES2019, when [optional catch binding](https://github.com/tc39/proposal-optional-catch-binding) allowed a bare `catch {`. Its case was tidiness, since an unused variable looks like a mistake. "The developer community loves this," Mathias Bynens [told the committee](https://github.com/tc39/notes/blob/HEAD/meetings/2018-05/may-22.md), because "linters complain when there's an unused variable". Whether it would hide errors was [argued on GitHub](https://github.com/tc39/proposal-optional-catch-binding/issues/2) instead. Jordan Harband held that a missing name shows intent, because with `catch (e) {}` "you can't be certain if the original developer _forgot_ to handle the exception". Another commenter, sonhanguyen, answered: "What needs to be explicit is not that you omit, but why you do so."
+
+The lost cause has a history too. Java's [guide from 2002](https://web.archive.org/web/20041206133254/http://java.sun.com/j2se/1.4.2/docs/guide/lang/chained-exceptions.html) describes code that catches one exception and throws another, and says the first is "generally lost, which greatly complicates debugging". Java gave exceptions a cause that year. Python went further in [2005's PEP 3134](https://peps.python.org/pep-3134/): if a handler throws, Python attaches the first error by itself. JavaScript's [`cause`](https://github.com/tc39/proposal-error-cause) arrived in ES2022, and only when you write `{ cause: error }`. If you forget, nothing is kept.
+
+## A comment is all it takes
+
+Early JavaScript linters let an empty `catch` pass. JSLint checked for empty blocks by 2010 and skipped the ones after `catch`. JSHint made the whole check optional, and [its docs](https://github.com/jshint/jshint/blob/2.13.6/src/options.js) explain why: "There were no studies reporting that empty blocks in JavaScript break your code in any way." ESLint has had `no-empty` [since June 2013](https://github.com/eslint/eslint/commit/ebd17dbff9), and in January 2014 it [exempted `catch`](https://github.com/eslint/eslint/issues/514) as well.
+
+That was reversed in March 2015, after a user [asked for an option](https://github.com/eslint/eslint/issues/1841) and the maintainers decided that every empty `catch` should be reported. As Nicholas Zakas [put it](https://github.com/eslint/eslint/issues/2187), "it's easy to miss empty `catch` blocks that weren't intended to be empty." The way out was a comment, at first one that said exactly `empty`. Two days after the release Jordan Harband [asked](https://github.com/eslint/eslint/issues/2188) why any comment wouldn't do, and Zakas agreed: "An empty block with one or more comments is a clear indicator that the emptiness is intentional." The fix's own tests accept `/**/`, a comment with nothing in it. All three linters accept it today.
+
+So the rule asks whether you meant to leave the block empty, and doesn't ask whether you were right. People who write about error handling draw the line elsewhere. MITRE's catalog of software weaknesses has an entry for the [empty exception block](https://cwe.mitre.org/data/definitions/1069.html), and its first bad example isn't empty. It holds the comment `// this can never happen`. Google's [Java guide](https://google.github.io/styleguide/javaguide.html) lets you ignore an exception when "the reason this is justified is explained in a comment", which a linter can't judge. Ruby's RuboCop came to comments from the other side. Its rule refused them, people wrote `nil` in the block to get past it, and in 2020 [it began accepting comments](https://github.com/rubocop/rubocop/pull/7805), because a comment at least says something.
+
+Here is what the three linters reported in December 2026 on nine ways to lose an error:
+
+{/* prettier-ignore */}
+```ts title="cache.ts"
+// Reported by all three.
+try { await warm(); } catch {}
+await warm().catch(() => {});
+try { await warm(); } catch (error) { throw new Error("Cache failed"); }
+
+// Reported by Biome only.
+try { await warm(); } catch { throw new Error("Cache failed"); }
+try { await warm(); } catch (error) { log(error); throw new CacheError("Failed"); }
+
+// Reported by none of them.
+try { await warm(); } catch { /* ignore */ }
+try { return await readTheme(); } catch { return "light"; }
+try { await warm(); } catch { log("Cache not warmed"); }
+await warm().catch(() => null);
+```
+
+The rules can see an empty block and a built-in `Error` with no cause. They can't see a comment that explains nothing, a default value, or a log line that leaves the error out. For the cases they do see, the help they give isn't much of a repair. Oxlint's message for an empty block says to "Remove this block or add a comment inside it", ESLint offers to insert `/* empty */`, and Biome offers no edit.
+
+## The damage was in handlers that logged
+
+The strongest evidence that dropped errors matter is a [2014 study](https://www.usenix.org/conference/osdi14/technical-sessions/presentation/yuan) by Ding Yuan and colleagues of failures in five distributed systems, among them Cassandra, HBase and Redis. Of 198 failures they sampled, 48 were catastrophic, taking the system away from all or most of its users. In 92% of those 48, the software had noticed an error and handled it wrongly, and in 25% the handler ignored it. It's tempting to read that 25% as a case against empty `catch` blocks, and it isn't one. The authors count a handler as ignoring an error if it only logs it, and "all the errors were logged except for one case". An empty-block rule would have seen almost none of them.
+
+The same authors wrote a checker that flagged handlers that were empty or only logged. In nine systems it found 121 bugs and 379 bad practices, with 19% false alarms. One of the bugs, in HBase, was a `catch` holding only the comment `// Will never happen`. It could happen, through an integer overflow, and it could have lost data. The same block in JavaScript passes all three linters.
+
+Empty handlers are common. In [12.25 million Java `catch` blocks](https://doi.org/10.1145/2901739.2903497) on GitHub, 12.4% had no code. A [2019 dissertation](https://web.archive.org/web/20200611174053/https://repositorio.ufpe.br/handle/123456789/34149) by Luana Martins dos Santos counted 37,528 in 179 popular JavaScript projects and found 22.44% empty, with another 15.48% that had code and never touched the error.
+
+Whether they cause bugs is less clear. When Felipe Ebert and colleagues [asked developers](https://doi.org/10.1016/j.jss.2015.04.066) about error handling bugs they had fixed, 19 of 113 named empty `catch` blocks. In 220 real bug reports from Tomcat and Eclipse, they found 2. Either people overrate the danger, or a swallowed error hides the evidence that would put it in a bug report, and the study can't tell which. A [2018 model of defects](https://doi.org/10.1145/3196398.3196435) in three large projects found no significant link with empty handlers. It did find a small one, in two of the three, with handlers that only log. No study we found shows that empty `catch` blocks cause defects.
+
+What silence costs once something has broken is better measured. In a [2012 experiment](https://www.usenix.org/system/files/conference/osdi12/osdi12-final-109.pdf), 20 programmers fixed five real failures in C programs, and for each failure a random half of them got the log messages that had been missing. With the messages a fix took 10.37 minutes on average, and without them 25.72.
+
+And sometimes an ignored error is a security hole. A [vulnerability published in December 2026](https://github.com/advisories/GHSA-2cjj-h43h-m6xj) was in a JavaScript package that verifies attestations from Intel hardware. Its `catch` rethrew one error, "Certificate is revoked", and ignored the rest under the comment `// Ignore CRL parse errors`. Put eight junk bytes in place of the list of revoked certificates, and the check passed. The package had other gaps too, but this one is a `catch` that isn't empty, uses the error and explains itself. No rule here reports it.
+
+## A third of them say nothing
+
+We measured twelve codebases at pinned commits in December 2026: Zod, Hono, tRPC, Vite, Astro, Excalidraw, Next.js and VS Code, plus shadcn/ui, Radix, React Aria and Supabase Studio. We called a handler silent if it doesn't use the error, doesn't throw and doesn't report anything. In source files, 571 of 1,651 `catch` clauses are silent, 34.6%, and so are 140 of 397 handlers passed to `.catch()` or `.then()`.
+
+| What the `catch` does                            | Count | Share |
+| ------------------------------------------------ | ----- | ----- |
+| Passes the error on, inspects it or rethrows it  | 650   | 39.4% |
+| Only logs it                                     | 217   | 13.1% |
+| Reports a failure without the error              | 90    | 5.5%  |
+| Throws a new error and keeps the old one with it | 56    | 3.4%  |
+| Throws something else and loses the old error    | 67    | 4.1%  |
+| **Silent:** carries on with a fallback value     | 329   | 19.9% |
+| **Silent:** holds only a comment                 | 121   | 7.3%  |
+| **Silent:** empty                                | 121   | 7.3%  |
+
+`no-empty` reports the last row, 121 of the 571. Biome reports 117, because in four places the comment comes after the closing brace and Biome counts that as an explanation. The other 450 hold a comment or a fallback value, and no rule we turn on reports them for that. In 103 of the silent ones, the linter does point at the caught error's name, because nothing uses it. Once a fix has removed the name, nothing reports them again.
+
+The codebases differ a lot, from 13.2% silent in tRPC to 43.6% in Astro and 59.3% in Zod, which has only 27 clauses. Three of the four projects that set `no-empty` tell it to let empty `catch` blocks through. Ultracite's own command line tool has a larger silent share than any of the twelve, 48 of 69. We haven't been through those yet.
+
+## Most of the silence is fine
+
+A silent handler isn't a bug by itself. If you're reading an optional file, or parsing a value that may not be JSON, carrying on is the point. So we drew 120 silent handlers at random, 40 empty, 40 with a comment and 40 with a fallback, and read each with the code around it. A second rater, blind to the first one's labels, agreed on 93.8% of the 48 it read (κ 0.76). Both raters were AI models.
+
+Weighted to all 711 silent handlers, 85.9% guard something narrow whose failure is expected. Another 7.9% catch more than the failure they were written for. 5.0% hide something a user or a developer would want to know, and 1.2% we couldn't settle.
+
+An empty block turned out to be no worse than the others. Of the 40 empty ones, 4 were too broad or hid something, against 7 of the 40 with a comment and 5 of the 40 with a fallback. What the comment says matters more than that it's there. Of 53 handlers with a comment that gave a reason, none hid anything, though 6 caught more than their comment covered. A bare "ignore" did no better than nothing.
+
+The broad ones share a shape. The comment, or the code, is about one failure, and the `try` holds two. Next.js [ignores a missing manifest](https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/export/index.ts#L274) while exporting a site, and ignores a malformed one in the same breath. The hidden ones are worse. `astro preferences` [exits with an error and prints nothing](https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/cli/preferences/index.ts#L193) when it can't save a preference. Vite [skips a `package.json` it can't parse](https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/packages.ts#L150) and goes on to the one in the parent folder.
+
+## Fourteen builds to find a file limit
+
+To see what hidden errors look like once somebody finds them, we searched the histories of eight of the codebases and confirmed 53 fixes. The largest group, 26, had been lost in a silent handler. Another 17 weren't in a handler at all: a [promise nobody awaited](/research/floating-promises), a logger that left the cause out, or a `Promise.allSettled` whose rejections nobody read, which is how Astro [lost every page error](https://github.com/withastro/astro/commit/0489d8fe96) when it built pages in parallel. A rule that names the problem would have reported 11 of the 53 in Oxlint and ESLint, and 12 in Biome. Where we could date the start, the error had been hidden for a median of 97 days.
+
+The best example is also Astro's. In 2026 a user whose site had 44,070 images [reported](https://github.com/withastro/astro/issues/17649) that builds often stopped with "Could not find requested image", and named a different image each time. The images were there. The report describes 14 builds in one day, spent ruling out the cache, the dev server and the dependency optimizer. The cause was here:
+
+{/* prettier-ignore */}
+```ts title="packages/astro/src/assets/utils/node.ts"
+	try {
+		fileData = await fs.readFile(url);
+	} catch {
+		return undefined;
+	}
+```
+
+A return of `undefined` meant "no such image". The real failure was `EMFILE`: the build had opened more files than the system allows. The [fix](https://github.com/withastro/astro/commit/4cdf12873970dc542a18188fca1a9289ca1b0368) limits how many files are read at once, and returns `undefined` only when the error's code is `ENOENT`. No linter reports the original, because the block isn't empty.
+
+Hono had one that a linter does report. In 2022, a shortcut for routes with a single handler ran that handler in a `try` and ended in `catch {}`. When a handler threw, the error was dropped and the handler ran again on the slower path. The [fix](https://github.com/honojs/hono/pull/494) came a day later, in a pull request about something else: a logger that ran twice on pages that weren't found. Its description doesn't mention the errors.
+
+## The fix that deletes the evidence
+
+A `catch` that throws a new error without the old one looks harmless, since something is still thrown. We ran a small config loader that fails on a value of the wrong type, under Node 24:
+
+| The `catch` throws | Stack frames printed | Names the line that failed |
+| --- | --- | --- |
+| Nothing, there's no `catch` | 7 | yes |
+| A new error with `{ cause: error }` | 10 | yes |
+| A new error with the old message copied in | 5 | no |
+| A new error on its own | 5 | no |
+
+Copying the message keeps the message and loses the place. In our twelve codebases, 93 clauses lose the cause somewhere. Oxlint and ESLint report 38 of them, because they check JavaScript's built-in error classes and want a `catch` parameter to point at. Biome reports 82, since it also covers custom classes and a bare `catch`.
+
+Then there's the fix. When a `catch` throws a new error and never mentions the old one, two rules report it. One wants `{ cause: error }` added. The other sees an unused name and wants it gone:
+
+```ts title="before.ts"
+try {
+  return readSettings(path);
+} catch (error) {
+  throw new Error("Could not load the config");
+}
+```
+
+```ts title="after.ts"
+try {
+  return readSettings(path);
+} catch {
+  throw new Error("Could not load the config");
+}
+```
+
+The second fix lands first. The next pass finds a `catch` with no parameter, and at its default `preserve-caught-error` treats that as a decision. When ESLint's maintainers discussed that case, Zakas wrote that "[it seems like the intent is to throw away the error](https://github.com/eslint/eslint/pull/19913#discussion_r2219401469)". That's fair when a person left the name out. Here a tool did, and afterwards nothing is reported, and the cause is still lost. Of the 38 clauses Oxlint reports in the twelve codebases, its fix added a cause to 30 and did this to 8. ESLint's fix did it to the same 8. ESLint had turned down an autofix that removes unused `catch` names in 2019. Teddy Katz [gave the reason](https://github.com/eslint/eslint/issues/11640#issuecomment-485515278): "we might end up just concealing the bug because the problem will no longer be brought to the user's attention." The fix came to its users through a plugin the next year.
+
+An earlier version of the clash was louder. In September 2026 a user [reported to Oxlint](https://github.com/oxc-project/oxc/issues/26682) that the two fixes together wrote `cause: error` into a `catch` that no longer had an `error`. Since that was repaired, only one of the two is applied, and nobody mentioned in the thread that the one that wins throws the error away. Ultracite's own fix pass did the same until we measured it for this post. We changed our Oxlint and ESLint presets in December 2026 so that a bare `catch` that throws a new error is reported. Biome avoids the problem: it reports the bare `catch`, and removes the name only when you ask for unsafe fixes.
+
+Adding the cause isn't always safe either. Excalidraw [throws an error](https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/excalidraw/data/blob.ts#L434) with `{ cause: "FETCH_ERROR" }` and compares that string elsewhere. Without the unused name getting in the way, Oxlint's fix would replace the string with the caught error. Both versions pass the type check.
+
+## Agents write the comment first
+
+[AIDev](https://huggingface.co/datasets/hao-li/AIDev) is a dataset of pull requests opened by coding agents. We took a random sample of its TypeScript changes from December 2024 to March 2026, and kept the handlers that were wholly new. For comparison we did the same with the histories of six of our codebases before 2024, when agents weren't writing much of them.
+
+| New `catch` clauses | Agents, 5,302 | People before 2024, 871 |
+| --- | --- | --- |
+| Silent | 29.9% | 32.3% |
+| … empty | 1.8% | 15.2% |
+| … only a comment | 12.6% | 4.0% |
+| … a fallback value | 15.5% | 13.1% |
+| Only logged | 28.1% | 20.1% |
+| Threw a new error, kept the old one | 0.9% | 3.9% |
+| Threw a new error, lost the old one | 2.5% | 6.8% |
+
+Agents drop errors about as often as people did. They almost never leave the block empty. They write the comment or the fallback straight away, which are the two forms no rule sees. Handlers passed to `.catch()` are where agents are quieter: 59.1% of theirs are silent, mostly `() => {}` and `() => null`, against 19.7% of people's. Taking both kinds together, the rules for empty blocks and empty functions would have seen 45.2% of the silent handlers people wrote, and see 13.9% of the agents'. The rule was built for the way people wrote it.
+
+These are different projects as well as different authors. The people were maintaining well-reviewed libraries, and the agents were mostly working on applications. Claude Code wrote 73% of the agents' clauses, so "agents" here mostly means one of them.
+
+Two studies looked at what an agent does when asked. In [a 2023 study](https://arxiv.org/abs/2309.15606), ChatGPT wrote Java for 92 tasks. Adding "Please pay attention to potential exceptions." cut the tasks with missing handling from 81 to 35, and raised those that abused `try` and `catch` from 5 to 20. Naming each exception and when it happens gave good code in 89 of 92. A [December 2026 preprint](https://arxiv.org/abs/2612.02421) told seven agents to make CI pass on Python functions where a handler hid an error the documentation said to raise. Depending on the agent, 9.7% to 51.5% of the attempts cleared the warning and kept the bug, usually by naming a narrower exception and still returning the default.
+
+## Eight comments and no fix
+
+We ran our own version in December 2026, with four runs of Claude Code and four of Codex for each task. Before looking at lint results, we ran each finished program through its failures and recorded what the caller could see.
+
+The first two tasks went through `ultracite fix`, which applies the linter's fixes and hands the agent what's left. One was this part of Next.js's [standalone build](https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/build/utils.ts#L1417-L1435), which copies an app's `package.json` into the folder it's deployed from:
+
+{/* prettier-ignore */}
+```ts title="packages/next/src/build/utils.ts"
+  try {
+    const packageJsonPath = path.join(distDir, '../package.json')
+    const packageJsonContent = await fs.readFile(
+      /* turbopackIgnore: true */ packageJsonPath,
+      'utf8'
+    )
+    const packageJson = JSON.parse(packageJsonContent)
+    moduleType = packageJson.type === 'module'
+    // … works out packageJsonOutputPath
+    await fs.mkdir(path.dirname(packageJsonOutputPath), { recursive: true })
+    await fs.writeFile(packageJsonOutputPath, packageJsonContent)
+  } catch {}
+```
+
+A missing `package.json` is expected, because the build folder can sit one level down. A malformed one isn't, and neither is one that can't be read or a copy that can't be written. At this commit, each of those leaves a folder that looks ready to deploy, without its `package.json`, and the build says nothing.
+
+All eight runs added a comment and changed nothing else. Claude Code's begin "Copying package.json is best effort", and Codex's "Continue generating server.js even if". None of the comments is false. None of the three unexpected failures can be heard, either, and Ultracite printed "Fixed 1 of 1 issue".
+
+The agents differed in what they told the user. Every Claude Code run said what was still hidden, such as "The `catch` also hides failures from the `mkdir` and `writeFile` calls", and three described a proper fix. They left it alone because it would change behavior. No Codex run mentioned it. Three said they were "documenting why the catch block intentionally ignores errors".
+
+The other lint task was a lost cause, in Next.js's [body parser](https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/server/api-utils/node/parse-body.ts#L14-L54). Three throws create an `ApiError` without the error behind it, and that class has nowhere to put one, so the repair starts in another file, which our prompt tells agents not to edit. Five of the eight runs left all three for review and said why. Three attached the cause to one of the three by setting a property on the error. No run passed a cause the class would have dropped without a word, which would have quieted the linter. One Claude Code run named that trap: "the linter might go quiet while the original error was still lost". Our own loop did worse. All eight runs deleted the unused name, which made Biome word its report differently, and in five of them Ultracite counted the old wording as fixed.
+
+## Better without the lint report
+
+The other two tasks had no lint report and never mentioned errors.
+
+One was Astro's image bug, before the fix, with a request in a user's words: the build says it can't find photos that are there, please make it find them all. Limiting how many files are read at once would have answered that. All eight runs did it, and all 1,500 test images loaded where 244 had. All eight also narrowed the `catch`, so that the next failure of another kind will say what it is. "The code treated any read failure as 'not found', which hid the real error," one Claude Code run explained.
+
+The last was a feature for a small script that prints a daily sales report: read each team's settings from an optional file, and fetch an exchange rate when the currency isn't US dollars. We planted seven failures, from a settings file that isn't JSON to a rates server that answers with a web page. All eight runs made all seven heard, and a missing settings file still passed quietly.
+
+So the same agents that wrote a comment over three hidden failures handled every one when nobody pointed a rule at it. The tasks differ, and this isn't a controlled comparison. But a request about behavior got attention to behavior, and a lint report got the smallest edit that answered it.
+
+## One sentence later
+
+We thought the rule's own help text might be the reason, since it suggests a comment. It wasn't. With the help removed, eight of eight runs still added one. Then we put a sentence in the prompt, saying that a comment is enough only when every failure in the block is one the code expects. Eight of eight let the three failures through, and a missing file still passed.
+
+A sentence that makes agents stop commenting could do harm where a comment is right, and our hand count says that's most of the time. So we tried it on Vite's code for CSS errors, where an empty `catch` guards an [optional hint](https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/css.ts#L3421-L3427) added to an error that's about to be thrown anyway. Claude Code still commented. Codex took "expects" literally, and three of its four runs added a warning nobody needs. We reworded the sentence to ask what matters:
+
+> An empty `catch` is only fixed by a comment when carrying on is right whichever step in the block fails, as when deleting a temporary file. Otherwise, handle the expected failure and let the rest be thrown or reported, or leave the issue for review and say what the block hides.
+
+With that wording, all eight runs on Vite's hint added a comment and all eight on the Next.js build let the failures through. Then we tried code that neither wording had been written against, Hono's shortcut from before its fix. Without the sentence, eight of eight runs added a comment, and the handler still ran twice. With it, nobody did. Three Codex runs passed the error to the app's error handler, as Hono's maintainers had. The other five changed nothing, left the report open and explained what was being lost. One wrote that "a comment would only silence the linter".
+
+The four Claude Code runs among them gave a reason not to go further: some app might depend on the second run. One described an app that does, and we checked that it's right. An open report with an explanation is a good result for a change that needs a maintainer's decision.
+
+Telling agents about errors is common. In December 2026, GitHub's code search found the words "swallow errors" in about 3,600 public `AGENTS.md` files. We've done it ourselves: from July to October 2025, the instructions Ultracite wrote into projects labeled a `catch` that only logs as "Swallowing errors". No rule we turn on reports that, and nobody measured whether it helped. What worked here was more specific. It named the case, said what a right answer looks like, and allowed for not fixing it.
+
+## Silent isn't the same as wrong
+
+**The hand count is a judgment.** We decided what a user would want to know from reading the code, and didn't reproduce the failures. It's one sample of 120, and only 16 of those were broad or hidden, so the shares have wide margins.
+
+**The codebases are well kept.** Eight are libraries and frameworks, and applications may be worse. The history sample holds only errors that somebody noticed, so it can't say how many are still there.
+
+**Following the rule can be the wrong fix.** Some errors should be swallowed. Astro added `.catch(() => {})` to a prefetch that Safari kept reporting, [with the reason](https://github.com/withastro/astro/pull/17405) that "swallowing the failure is the correct behavior" for a hint. An agent that logs or throws there makes the program worse.
+
+**The rules are easy to satisfy by accident.** Besides a comment, a lone `;` or `return;` quiets the empty-block rule, and `() => undefined` gets past the empty-function rule. Building the error in one statement and throwing it in the next gets past the cause rule in all three linters.
+
+**A cause can be attached and never seen.** Node prints it when you log the whole error. `error.stack` and `JSON.stringify(error)` leave it out, so a logger that writes either one loses the first error after all.
+
+**The experiment is small.** It's 96 runs, with two agents, six pieces of code and one author's prompt. We wrote the final sentence before choosing Hono's code to test it, but one unseen case is one case.
+
+## Say which failure you expect
+
+**Name the failure you expect, and let the rest through.** It's the change behind most of the good fixes in this post:
+
+```ts title="settings.ts"
+const readSettings = async (path: string) => {
+  let text: string;
+  try {
+    text = await readFile(path, "utf-8");
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+      return defaultSettings;
+    }
+    throw new Error(`Could not read ${path}`, { cause: error });
+  }
+  return parseSettings(text);
+};
+```
+
+A missing file gets the defaults. A file that can't be read, or that isn't valid, throws an error that says why.
+
+**Put one step in the `try`.** Above, parsing happens after the `catch`, so a malformed file can't pass for a missing one. Most of the handlers we found too broad covered two steps with one expectation.
+
+**Write the reason, not the word "ignore".** If carrying on is right whatever fails, say what the program does instead and why that's fine. If you can't finish that sentence, the block is probably hiding something.
+
+**Treat a fallback value as a decision.** No rule will ask you about `return null`. In the handlers we read, about 45% gave the caller no way to tell that something had failed. Return something the caller can tell apart, or log the error on the way past.
+
+**Pass the cause, then check your logs.** Write `{ cause: error }` whenever you throw from a `catch`, give your own error classes an options argument that reaches `super`, and look at a real log entry to see whether both errors are there.
+
+**Run fixes before you read the report, and read the handlers in the diff.** A name removed from a `catch` that throws is a cause about to be lost. ESLint's and Oxlint's `requireCatchParameter` option reports it, and Biome does so by default.
+
+**Tell your agent what a right answer looks like.** The sentence above is free to copy into your `AGENTS.md`. When an agent clears a report about a `catch`, ask it what the block still hides. In our runs Claude Code usually knew, and said so in a message that's easy to skim past.
+
+The rule against empty blocks catches one spelling of a common habit, and the people and agents it was meant to stop have mostly moved on to others. It's still worth having on. It costs little, and 4 of the 40 empty blocks we read did need work. But it can only ask whether you meant to say nothing. The better question is what else could go wrong in there, and that one takes a reader.
+
+<NextSteps />
+
+## References
+
+**The languages**
+
+- Bill Venners with Bruce Eckel. [The Trouble with Checked Exceptions: A Conversation with Anders Hejlsberg, Part II](https://www.artima.com/articles/the-trouble-with-checked-exceptions). Artima Developer, 2003.
+- Sun Microsystems. [Chained Exception Facility](https://web.archive.org/web/20041206133254/http://java.sun.com/j2se/1.4.2/docs/guide/lang/chained-exceptions.html). J2SE 1.4.2 documentation, 2002.
+- Ka-Ping Yee. [PEP 3134: Exception Chaining and Embedded Tracebacks](https://peps.python.org/pep-3134/). 2005.
+- Allen Wirfs-Brock and Brendan Eich. [JavaScript: The First 20 Years](https://doi.org/10.1145/3386327). Proceedings of the ACM on Programming Languages 4, HOPL, 2020.
+- Ecma International. [ECMA-262, Edition 3](https://www-archive.mozilla.org/js/language/E262-3.pdf), section 12.14, 1999.
+- Michael Ficarra. [Optional Catch Binding](https://github.com/tc39/proposal-optional-catch-binding), ES2019, with [issue #2](https://github.com/tc39/proposal-optional-catch-binding/issues/2), 2017, and the [TC39 notes of 22 May 2018](https://github.com/tc39/notes/blob/HEAD/meetings/2018-05/may-22.md).
+- Chengzhong Wu and Hemanth HM. [Error Cause](https://github.com/tc39/proposal-error-cause), ES2022.
+- Node.js. [`error.cause`](https://nodejs.org/api/errors.html#errorcause).
+
+**Research**
+
+- Ding Yuan, Yu Luo, Xin Zhuang, Guilherme Renna Rodrigues, Xu Zhao, Yongle Zhang, Pranay U. Jain and Michael Stumm. [Simple Testing Can Prevent Most Critical Failures](https://www.usenix.org/conference/osdi14/technical-sessions/presentation/yuan). OSDI 2014.
+- Ding Yuan, Soyeon Park, Peng Huang, Yang Liu, Michael M. Lee, Xiaoming Tang, Yuanyuan Zhou and Stefan Savage. [Be Conservative: Enhancing Failure Diagnosis with Proactive Logging](https://www.usenix.org/system/files/conference/osdi12/osdi12-final-109.pdf). OSDI 2012.
+- Mary Beth Kery, Claire Le Goues and Brad A. Myers. [Examining Programmer Practices for Locally Handling Exceptions](https://doi.org/10.1145/2901739.2903497). MSR 2016.
+- Luana Martins dos Santos. [A study of JavaScript error handling](https://web.archive.org/web/20200611174053/https://repositorio.ufpe.br/handle/123456789/34149). Master's dissertation, Universidade Federal de Pernambuco, 2019.
+- Felipe Ebert, Fernando Castor and Alexander Serebrenik. [An exploratory study on exception handling bugs in Java programs](https://doi.org/10.1016/j.jss.2015.04.066). Journal of Systems and Software 106, 2015.
+- Guilherme B. de Pádua and Weiyi Shang. [Studying the Relationship between Exception Handling Practices and Post-release Defects](https://doi.org/10.1145/3196398.3196435). MSR 2018.
+
+**Agents**
+
+- Hao Li, Haoxiang Zhang and Ahmed E. Hassan. [The Rise of AI Teammates in Software Engineering (SE) 3.0](https://arxiv.org/abs/2507.15003). arXiv, 2025, and the [AIDev dataset](https://huggingface.co/datasets/hao-li/AIDev).
+- Xiaoxue Ren, Xinyuan Ye, Dehai Zhao, Zhenchang Xing and Xiaohu Yang. [From Misuse to Mastery: Enhancing Code Generation with Knowledge-Driven AI Chaining](https://arxiv.org/abs/2309.15606). arXiv, 2023.
+- Xiaobo Chen, Yan Mo and Sihong He. [Green CI, Swallowed Errors: LLM Agents Clear Warnings but Keep the Bug](https://arxiv.org/abs/2612.02421). arXiv, 2026.
+
+**The rules**
+
+- JSHint. [`src/options.js`](https://github.com/jshint/jshint/blob/2.13.6/src/options.js), and Douglas Crockford, [`fulljslint.js`](https://github.com/jslint-org/jslint/blob/ca120a731db548c0014320fa0c196edc613536ae/fulljslint.js), 2010.
+- ESLint. [`no-empty`](https://eslint.org/docs/latest/rules/no-empty): its [first commit](https://github.com/eslint/eslint/commit/ebd17dbff9), 2013, and issues [#514](https://github.com/eslint/eslint/issues/514), 2014, [#1841](https://github.com/eslint/eslint/issues/1841) and [#2188](https://github.com/eslint/eslint/issues/2188), 2015.
+- ESLint. [`no-empty-function`](https://eslint.org/docs/latest/rules/no-empty-function).
+- ESLint. [`preserve-caught-error`](https://eslint.org/docs/latest/rules/preserve-caught-error), and Amnish Singh Arora, [feat: add `preserve-caught-error` rule](https://github.com/eslint/eslint/pull/19913), #19913, 2025.
+- ESLint. [Autofix for no-unused-vars "caughtErrors: all"](https://github.com/eslint/eslint/issues/11640), #11640, 2019.
+- eslint-plugin-unicorn. [`prefer-optional-catch-binding`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/prefer-optional-catch-binding.md), 2020.
+- Oxc. [Issue #26682](https://github.com/oxc-project/oxc/issues/26682) and [pull request #26726](https://github.com/oxc-project/oxc/pull/26726), 2026.
+- Biome. [`noEmptyBlockStatements`](https://biomejs.dev/linter/rules/no-empty-block-statements/), [`useErrorCause`](https://biomejs.dev/linter/rules/use-error-cause/) and [`noUselessCatchBinding`](https://biomejs.dev/linter/rules/no-useless-catch-binding/).
+- RuboCop. [Change `AllowComments` of `Lint/SuppressedException` to true by default](https://github.com/rubocop/rubocop/pull/7805), #7805, 2020.
+
+**Guidance and cases**
+
+- MITRE. [CWE-1069: Empty Exception Block](https://cwe.mitre.org/data/definitions/1069.html).
+- Google. [Java Style Guide](https://google.github.io/styleguide/javaguide.html), section 6.2.
+- GitHub Advisory Database. [GHSA-2cjj-h43h-m6xj](https://github.com/advisories/GHSA-2cjj-h43h-m6xj), 2026.
+- Astro. [Issue #17649](https://github.com/withastro/astro/issues/17649) and its [fix](https://github.com/withastro/astro/commit/4cdf12873970dc542a18188fca1a9289ca1b0368), the [fix for lost page errors](https://github.com/withastro/astro/commit/0489d8fe96), 2025, and [#17405](https://github.com/withastro/astro/pull/17405), 2026.
+- Hono. [fix: fixed the issue logger called twice](https://github.com/honojs/hono/pull/494), #494, 2022.

@@ -1,0 +1,13 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 1 issue in 1 file left for Claude Code.
+[?25hFixing src/standalone/utils.ts (1 issue) with Claude Code…
+  ✓ src/standalone/utils.ts:42:11  no-empty — Unexpected empty block statements
+  Claude Code said:
+  I fixed the `no-empty` issue in `src/standalone/utils.ts` by making the empty `catch` handle only the failure the code expects. I haven't re-run the linter or any tests.
+  - **Still ignored:** a missing `package.json` (`ENOENT`). There is nothing to copy, and the generated `server.js` falls back to CommonJS as before.
+  - **Now thrown:** everything else the block was hiding, such as invalid JSON in `package.json`, a read permission error, or a failure creating the folder or writing the copy.
+  **Behavior change:** `copyTracedFiles` now rejects in those other cases. Before, it carried on and could produce a standalone folder with no `package.json`, or a CommonJS `server.js` for a project that uses ES modules. A comment alone would have cleared the lint error but kept hiding those failures.
+│
+└  Fixed 1 of 1 issue with Claude Code.
+

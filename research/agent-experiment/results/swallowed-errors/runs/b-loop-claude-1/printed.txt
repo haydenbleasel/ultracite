@@ -1,0 +1,11 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 1 issue in 1 file left for Claude Code.
+[?25hFixing src/standalone/utils.ts (1 issue) with Claude Code…
+  ✓ src/standalone/utils.ts:42:11  no-empty — Unexpected empty block statements
+  Claude Code said:
+  I fixed the `no-empty` issue at `src/standalone/utils.ts:42` by adding a comment inside the empty `catch`, which is one of the two fixes the rule suggests. The comment says that copying `package.json` is best effort, and that `server.js` is written as CommonJS if the file is missing or can't be parsed. Runtime behavior is unchanged, and I haven't re-run the linter.
+  The `catch` also hides failures when creating the output folder or writing the copied `package.json`. If the project is an ES module and that write fails, `server.js` is still written as ESM but with no `package.json` beside it, so it could fail at startup. I left this alone because rethrowing those errors would change behavior, and this code comes from Next.js.
+│
+└  Fixed 1 of 1 issue with Claude Code.
+

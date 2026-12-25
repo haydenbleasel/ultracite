@@ -1,0 +1,15 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 1 issue in 1 file left for Claude Code.
+[?25hFixing src/standalone/utils.ts (1 issue) with Claude Code…
+  ✓ src/standalone/utils.ts:42:11  no-empty — Unexpected empty block statements
+  Claude Code said:
+  … lse. I haven't run the linter or any other check on the edit.
+  The block reads `package.json`, parses it, and writes a copy to the standalone folder. Only a missing file (`ENOENT`) is safe to ignore. In that case there is nothing to copy, and the server is generated as CommonJS, as before.
+  **Behaviour change:** these failures used to be silent and will now make `copyTracedFiles` reject:
+  - **Invalid or unreadable `package.json`:** the server was generated as CommonJS even if the project is set to `"type": "module"`.
+  - **Failed copy to the standalone folder:** an ES module `server.js` could be written without the `package.json` that tells Node to treat it as one, so it would break when started.
+  I found no callers of `copyTracedFiles` in this repo, so nothing here depends on the old behaviour.
+│
+└  Fixed 1 of 1 issue with Claude Code.
+

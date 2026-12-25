@@ -1,0 +1,14 @@
+--- a/src/node/plugins/css.ts
++++ b/src/node/plugins/css.ts
+@@ -87,7 +87,10 @@
+         if (friendlyMessage) {
+           error.message += friendlyMessage;
+         }
+-      } catch {}
++      } catch {
++        // The friendly message is only an optional hint (e.g. the file may be
++        // virtual and unreadable); the original error is still thrown below.
++      }
+     }
+     throw error;
+   }

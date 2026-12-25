@@ -1,0 +1,11 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 1 issue in 1 file left for Claude Code.
+[?25hFixing src/node/plugins/css.ts (1 issue) with Claude Code…
+  ✓ src/node/plugins/css.ts:90:15  no-empty — Unexpected empty block statements
+  Claude Code said:
+  I fixed the `no-empty` issue at line 90 of `src/node/plugins/css.ts` by adding a comment to the empty `catch`, with no change to runtime behavior. I haven't re-run the linter, as you asked.
+  A comment is enough because the block hides nothing that matters. The `try` re-reads the source file only to add an optional hint about old Internet Explorer syntax to a Lightning CSS error that has already been caught. The step likely to fail is that file read, for example when the file is a virtual module that isn't on disk. If it does fail, the original error is still thrown right after, with its message and location intact. Throwing or reporting the read failure instead would hide the real CSS error from the user.
+│
+└  Fixed 1 of 1 issue with Claude Code.
+

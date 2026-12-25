@@ -1,0 +1,38 @@
+--- a/src/standalone/utils.ts
++++ b/src/standalone/utils.ts
+@@ -21,12 +21,24 @@
+     ...serverConfig,
+     distDir: `./${path.relative(dir, distDir)}`,
+   };
++  const packageJsonPath = path.join(distDir, "../package.json");
++  let packageJsonContent: string | undefined;
+   try {
+-    const packageJsonPath = path.join(distDir, "../package.json");
+-    const packageJsonContent = await fs.readFile(
++    packageJsonContent = await fs.readFile(
+       /* turbopackIgnore: true */ packageJsonPath,
+       "utf-8"
+     );
++  } catch (error) {
++    if (
++      !(error instanceof Error) ||
++      !("code" in error) ||
++      error.code !== "ENOENT"
++    ) {
++      throw error;
++    }
++  }
++
++  if (packageJsonContent !== undefined) {
+     const packageJson = JSON.parse(packageJsonContent);
+     moduleType = packageJson.type === "module";
+ 
+@@ -39,7 +51,7 @@
+     );
+     await fs.mkdir(path.dirname(packageJsonOutputPath), { recursive: true });
+     await fs.writeFile(packageJsonOutputPath, packageJsonContent);
+-  } catch {}
++  }
+ 
+   const serverOutputPath = path.join(
+     outputPath,

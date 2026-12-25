@@ -16,7 +16,10 @@ const dirs = {
   eslint: pkgDir("eslint", CLI),
   tsParser: pkgDir("@typescript-eslint/parser", CLI),
   biome: pkgDir("@biomejs/biome", CLI),
-  sonarjs: pkgDir("eslint-plugin-sonarjs", ULTRACITE),
+  // Looked up when a caller asks for it, so a topic that doesn't use the plugin never touches it.
+  get sonarjs() {
+    return pkgDir("eslint-plugin-sonarjs", ULTRACITE);
+  },
 };
 // typescript as seen by the parser (the parser's own resolution)
 dirs.typescript = pkgDir("typescript", dirs.tsParser);
@@ -29,12 +32,22 @@ const entry = (name, base) => require.resolve(name, { paths: [base] });
 function load() {
   const { ESLint } = require(entry("eslint", CLI));
   const tsParser = require(entry("@typescript-eslint/parser", CLI));
-  const sonarjs = require(entry("eslint-plugin-sonarjs", ULTRACITE));
   // Internal helpers, loaded by absolute path (bypassing "exports") so the census rule can
   // compute exactly the same report locations the two real rules use.
   const astUtils = require(join(dirs.eslint, "lib/rules/utils/ast-utils.js"));
-  const sonarLocation = require(join(dirs.sonarjs, "cjs/helpers/location.js"));
-  return { ESLint, tsParser, sonarjs, astUtils, sonarLocation };
+  return {
+    ESLint,
+    tsParser,
+    astUtils,
+    // eslint-plugin-sonarjs and its location helper load on first use: every script that loads the
+    // shared library gets here, and most never read them.
+    get sonarjs() {
+      return require(entry("eslint-plugin-sonarjs", ULTRACITE));
+    },
+    get sonarLocation() {
+      return require(join(dirs.sonarjs, "cjs/helpers/location.js"));
+    },
+  };
 }
 
 function versions() {

@@ -1,0 +1,11 @@
+--- a/src/server/api-utils/node/parse-body.ts
++++ b/src/server/api-utils/node/parse-body.ts
+@@ -19,7 +19,7 @@
+ 
+   try {
+     return JSON.parse(str);
+-  } catch (e) {
++  } catch {
+     throw new ApiError(400, "Invalid JSON");
+   }
+ }

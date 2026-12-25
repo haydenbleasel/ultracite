@@ -1,0 +1,17 @@
+--- a/src/node/plugins/css.ts
++++ b/src/node/plugins/css.ts
+@@ -87,7 +87,13 @@
+         if (friendlyMessage) {
+           error.message += friendlyMessage;
+         }
+-      } catch {}
++      } catch (hintError) {
++        if (hintError?.code !== "ENOENT") {
++          environment.logger.warn(
++            `[vite:css][lightningcss] Failed to generate a syntax hint for ${error.fileName}: ${hintError}`
++          );
++        }
++      }
+     }
+     throw error;
+   }

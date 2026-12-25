@@ -1,0 +1,11 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 1 issue in 1 file left for Claude Code.
+[?25hFixing src/standalone/utils.ts (1 issue) with Claude Code…
+  ✓ src/standalone/utils.ts:42:11  no-empty — Unexpected empty block statements
+  Claude Code said:
+  I fixed the `no-empty` issue at `src/standalone/utils.ts:42` by adding a comment to the empty `catch` that explains why the error is ignored. The rule accepts a commented block as intentionally empty, and runtime behavior is unchanged. I haven't re-run the linter, as you asked.
+  The `catch` covers more than a missing `package.json`. It also hides malformed JSON and failed writes to the standalone folder, so a build could finish without its `package.json` and give no warning. I kept that behavior because rethrowing or logging those errors would change what the function does, and it isn't clear that's wanted. The comment does mention these cases.
+│
+└  Fixed 1 of 1 issue with Claude Code.
+

@@ -1,0 +1,1374 @@
+{
+  "generated": "2026-12-24",
+  "raters": {
+    "first": "the agent that built the corpus, reading the worksheet, the callers and the code they lead to, with the inventory's category visible",
+    "second": "a separate agent with the codebook, the worksheet and read access to the code, which never saw the first labels (48 sites, 16 per stratum)"
+  },
+  "codebook": "scripts/swe-sample.cjs (header)",
+  "labels": {
+    "s001": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "n/a",
+      "fails": "stack trace can't be remapped",
+      "notes": "the error itself is still reported"
+    },
+    "s002": {
+      "verdict": "broad",
+      "says": "no",
+      "tellable": "no",
+      "fails": "no client manifest for the page; a manifest that throws when loaded",
+      "notes": "the route is left out of the stats, and the global it saved isn't put back when require throws"
+    },
+    "s003": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "yes",
+      "fails": "the request to create the secret fails",
+      "notes": "the mutation's onError shows a toast"
+    },
+    "s004": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "the process is already gone (isProcessAlive has ruled out a permission error)",
+      "notes": null
+    },
+    "s005": {
+      "verdict": "unclear",
+      "says": "no",
+      "tellable": "no",
+      "fails": "styled-jsx can't be resolved",
+      "notes": "expected in the minimal server, a broken install otherwise; nothing says which it's for"
+    },
+    "s006": {
+      "verdict": "hidden",
+      "says": "no",
+      "tellable": "no",
+      "fails": "package.json exists (checked the line before) but can't be parsed",
+      "notes": "the search goes on to the parent folder as if the file weren't there"
+    },
+    "s007": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "no",
+      "fails": "a bytea value that won't convert",
+      "notes": "the raw value is shown instead"
+    },
+    "s008": {
+      "verdict": "narrow",
+      "says": "word",
+      "tellable": "n/a",
+      "fails": "code that doesn't parse",
+      "notes": "the bundler reports the syntax error"
+    },
+    "s009": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "n/a",
+      "fails": "a path that isn't valid percent-encoding",
+      "notes": null
+    },
+    "s010": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "yes",
+      "fails": "creating the namespace or the table fails",
+      "notes": "both mutations show a toast from their own onError; nothing here says so"
+    },
+    "s011": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "the network drops a prefetch",
+      "notes": null
+    },
+    "s012": {
+      "verdict": "narrow",
+      "says": "word",
+      "tellable": "n/a",
+      "fails": "the tool isn't installed",
+      "notes": null
+    },
+    "s013": {
+      "verdict": "broad",
+      "says": "reason",
+      "tellable": "no",
+      "fails": "no .modules.yaml; one that can't be parsed",
+      "notes": "the comment treats unreadable as \"not a pnpm project\", which is wrong for the second"
+    },
+    "s014": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "no",
+      "fails": "the file isn't there",
+      "notes": "the font library's readFile contract is null for missing"
+    },
+    "s015": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "yes",
+      "fails": "the upgrade check fails",
+      "notes": "only stops an unhandled rejection; the build awaits the same promise later and logs it"
+    },
+    "s016": {
+      "verdict": "narrow",
+      "says": "name",
+      "tellable": "yes",
+      "fails": "text that isn't JSON",
+      "notes": null
+    },
+    "s017": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "the error's message is read-only",
+      "notes": null
+    },
+    "s018": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "replaying a change in the worker fails",
+      "notes": "the worker is dropped and rebuilt"
+    },
+    "s019": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "no",
+      "fails": "a path that isn't valid percent-encoding",
+      "notes": null
+    },
+    "s020": {
+      "verdict": "narrow",
+      "says": "word",
+      "tellable": "no",
+      "fails": "a value that can't be serialized",
+      "notes": null
+    },
+    "s021": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "no",
+      "fails": "a cached value's stream fails",
+      "notes": "that entry is left out and recomputed; the function's own error is reported by the render"
+    },
+    "s022": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "n/a",
+      "fails": "the browser has no lookbehind support",
+      "notes": null
+    },
+    "s023": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "the registry can't be reached",
+      "notes": null
+    },
+    "s024": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "n/a",
+      "fails": "stack trace can't be remapped",
+      "notes": "the error itself is logged a few lines later"
+    },
+    "s025": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "the module throws while the bundle is being edited",
+      "notes": "the generated code imports the same module again, so its error shows on render"
+    },
+    "s026": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "n/a",
+      "fails": "the path isn't there",
+      "notes": null
+    },
+    "s027": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "no",
+      "fails": "storage is blocked; the stored flags aren't JSON",
+      "notes": "falls back to the defaults"
+    },
+    "s028": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "no",
+      "fails": "object URLs can't be made here",
+      "notes": "the second way reads the same file and can throw"
+    },
+    "s029": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "the .gitignore can't be written",
+      "notes": null
+    },
+    "s030": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "n/a",
+      "fails": "yarn has no dlx command",
+      "notes": null
+    },
+    "s031": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "n/a",
+      "fails": "the clipboard text isn't Excalidraw JSON",
+      "notes": null
+    },
+    "s032": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "the headers are immutable",
+      "notes": null
+    },
+    "s033": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "n/a",
+      "fails": "the request URL is malformed",
+      "notes": null
+    },
+    "s034": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "no",
+      "fails": "the password has a lone surrogate",
+      "notes": null
+    },
+    "s035": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "no",
+      "fails": "the lock file isn't valid",
+      "notes": null
+    },
+    "s036": {
+      "verdict": "narrow",
+      "says": "word",
+      "tellable": "no",
+      "fails": "the converter can't be loaded",
+      "notes": "the main preview loads the same module and reports it"
+    },
+    "s037": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "the stream is already closed",
+      "notes": null
+    },
+    "s038": {
+      "verdict": "hidden",
+      "says": "word",
+      "tellable": "n/a",
+      "fails": "the listener an app registered throws",
+      "notes": "the app's own bug, and nobody is told"
+    },
+    "s039": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "yes",
+      "fails": "the address isn't a valid range",
+      "notes": null
+    },
+    "s040": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "yes",
+      "fails": "the value can't be made a date",
+      "notes": "the parser adds an invalid_type issue right after"
+    },
+    "s041": {
+      "verdict": "narrow",
+      "says": "name",
+      "tellable": "n/a",
+      "fails": "the text isn't a valid range",
+      "notes": null
+    },
+    "s042": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "no",
+      "fails": "a shape getter throws",
+      "notes": "reads as a cycle; the real error shows on the first parse, except in strict mode, where the message is wrong"
+    },
+    "s043": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "n/a",
+      "fails": "the source file can't be read",
+      "notes": "only the code frame is lost"
+    },
+    "s044": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "no",
+      "fails": "session storage is full or blocked",
+      "notes": null
+    },
+    "s045": {
+      "verdict": "broad",
+      "says": "reason",
+      "tellable": "yes",
+      "fails": "saving fails (shown by a toast); the Stripe address element rejects",
+      "notes": "the comment covers only the first"
+    },
+    "s046": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "yes",
+      "fails": "pnpm isn't installed",
+      "notes": null
+    },
+    "s047": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "the process is already gone",
+      "notes": null
+    },
+    "s048": {
+      "verdict": "narrow",
+      "says": "word",
+      "tellable": "n/a",
+      "fails": "telemetry can't be sent",
+      "notes": null
+    },
+    "s049": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "n/a",
+      "fails": "the source file can't be read",
+      "notes": "only a hint in the message is lost"
+    },
+    "s050": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "yes",
+      "fails": "the asset isn't there",
+      "notes": "a warning follows, with that one explanation for every failure"
+    },
+    "s051": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "no",
+      "fails": "nothing: toLocaleString returns \"Invalid Date\" and doesn't throw",
+      "notes": "the check it stands in for is missing"
+    },
+    "s052": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "yes",
+      "fails": "the error message isn't JSON",
+      "notes": "the toast shows it as it is"
+    },
+    "s053": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "the forwarded host isn't a valid URL",
+      "notes": null
+    },
+    "s054": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "n/a",
+      "fails": "the source file can't be read",
+      "notes": "only the code frame is lost"
+    },
+    "s055": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "the title can't be generated",
+      "notes": null
+    },
+    "s056": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "the request is aborted",
+      "notes": null
+    },
+    "s057": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "no",
+      "fails": "the model wrote props that aren't JSON",
+      "notes": null
+    },
+    "s058": {
+      "verdict": "narrow",
+      "says": "word",
+      "tellable": "n/a",
+      "fails": "telemetry can't be flushed at exit",
+      "notes": null
+    },
+    "s059": {
+      "verdict": "hidden",
+      "says": "word",
+      "tellable": "no",
+      "fails": "Lightning CSS can't transform the user's CSS",
+      "notes": "the CSS ships without the lowering the build targets ask for, and nothing says so"
+    },
+    "s060": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "n/a",
+      "fails": "the runtime has no performance.now",
+      "notes": null
+    },
+    "s061": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "n/a",
+      "fails": "the element is already defined",
+      "notes": null
+    },
+    "s062": {
+      "verdict": "narrow",
+      "says": "word",
+      "tellable": "n/a",
+      "fails": "the runtime has no execution context",
+      "notes": null
+    },
+    "s063": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "storage is blocked",
+      "notes": null
+    },
+    "s064": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "no",
+      "fails": "the range touches removed text",
+      "notes": null
+    },
+    "s065": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "yes",
+      "fails": "the URL is malformed",
+      "notes": null
+    },
+    "s066": {
+      "verdict": "broad",
+      "says": "reason",
+      "tellable": "no",
+      "fails": "a parent package.json can't be resolved; tracing it fails",
+      "notes": "the file was just checked, so what arrives here is a real failure and the traced output is short a file"
+    },
+    "s067": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "n/a",
+      "fails": "the stream is already closed",
+      "notes": null
+    },
+    "s068": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "no",
+      "fails": "no manifest, or a corrupt one",
+      "notes": "own cache: a full build follows"
+    },
+    "s069": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "no",
+      "fails": "the project lookup fails",
+      "notes": "the form falls back to the organization it was given"
+    },
+    "s070": {
+      "verdict": "unclear",
+      "says": "no",
+      "tellable": "no",
+      "fails": "nothing I can name: the key was just checked and the object is the runner's own",
+      "notes": null
+    },
+    "s071": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "the text isn't a URL",
+      "notes": null
+    },
+    "s072": {
+      "verdict": "narrow",
+      "says": "word",
+      "tellable": "yes",
+      "fails": "the action fails",
+      "notes": "the hook's state already holds the error"
+    },
+    "s073": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "no",
+      "fails": "the folder isn't there or can't be read",
+      "notes": null
+    },
+    "s074": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "the revalidation fails",
+      "notes": "only stops an unhandled rejection; the promise is awaited later"
+    },
+    "s075": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "no",
+      "fails": "React can't be resolved",
+      "notes": null
+    },
+    "s076": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "no",
+      "fails": "the handle doesn't resolve to a file",
+      "notes": null
+    },
+    "s077": {
+      "verdict": "broad",
+      "says": "reason",
+      "tellable": "no",
+      "fails": "the package isn't installed; the user's copy is installed but throws on load",
+      "notes": "the second falls back to the bundled copy, and spans go missing"
+    },
+    "s078": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "no",
+      "fails": "no metadata, or a corrupt file",
+      "notes": "own cache: dependencies are bundled again"
+    },
+    "s079": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "no",
+      "fails": "the package is listed but not installed",
+      "notes": "callers only use it to warn about duplicates"
+    },
+    "s080": {
+      "verdict": "broad",
+      "says": "no",
+      "tellable": "n/a",
+      "fails": "the script or stylesheet fails to load; the app's onLoad or onError handler throws",
+      "notes": "the second is the app's own bug"
+    },
+    "s081": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "the body isn't JSON",
+      "notes": null
+    },
+    "s082": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "no",
+      "fails": "IPv6 is off",
+      "notes": "the real listen call reports anything else"
+    },
+    "s083": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "n/a",
+      "fails": "the trigger rejects",
+      "notes": "only stops an unhandled rejection; the promise is returned"
+    },
+    "s084": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "no",
+      "fails": "a virtual module can't be fetched",
+      "notes": "a module that fails to compile is reported when the page imports it"
+    },
+    "s085": {
+      "verdict": "hidden",
+      "says": "no",
+      "tellable": "yes",
+      "fails": "the preference can't be saved",
+      "notes": "the command exits 1 and prints nothing"
+    },
+    "s086": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "the probe fails",
+      "notes": null
+    },
+    "s087": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "no",
+      "fails": "the parameter isn't valid",
+      "notes": "the page shows a notice either way"
+    },
+    "s088": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "no",
+      "fails": "a deno.jsonc with comments in it",
+      "notes": null
+    },
+    "s089": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "webpack has no import.meta.glob",
+      "notes": null
+    },
+    "s090": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "no",
+      "fails": "a stray percent sign",
+      "notes": null
+    },
+    "s091": {
+      "verdict": "narrow",
+      "says": "word",
+      "tellable": "no",
+      "fails": "a cache entry can't be read",
+      "notes": "own cache"
+    },
+    "s092": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "no",
+      "fails": "the header isn't valid Base64",
+      "notes": null
+    },
+    "s093": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "no",
+      "fails": "the URL is malformed",
+      "notes": null
+    },
+    "s094": {
+      "verdict": "broad",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "a frontmatter error (reported on the page); writing the generated types fails",
+      "notes": "the comment covers only the first"
+    },
+    "s095": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "no",
+      "fails": "the path can't be resolved to a real one",
+      "notes": null
+    },
+    "s096": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "an after() callback fails in a throwaway run",
+      "notes": null
+    },
+    "s097": {
+      "verdict": "hidden",
+      "says": "no",
+      "tellable": "no",
+      "fails": "the logger the user configured can't be loaded",
+      "notes": "a clear UnableToLoadLogger error is thrown one call down and dropped here"
+    },
+    "s098": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "no",
+      "fails": "an update in progress fails",
+      "notes": "its own caller gets the rejection"
+    },
+    "s099": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "the animation is skipped",
+      "notes": null
+    },
+    "s100": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "the unused original can't be deleted",
+      "notes": null
+    },
+    "s101": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "yes",
+      "fails": "deleting the files fails",
+      "notes": "the store shows a toast and throws again; nothing here says so"
+    },
+    "s102": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "no",
+      "fails": "the frame's file isn't a URL",
+      "notes": null
+    },
+    "s103": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "yes",
+      "fails": "saving the app fails",
+      "notes": "the mutation's onError shows a toast"
+    },
+    "s104": {
+      "verdict": "broad",
+      "says": "no",
+      "tellable": "no",
+      "fails": "no prerender manifest; a malformed one",
+      "notes": "the next try in the same function tells the two apart and throws for the second"
+    },
+    "s105": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "the path doesn't make a URL",
+      "notes": null
+    },
+    "s106": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "no",
+      "fails": "the folder isn't there yet",
+      "notes": null
+    },
+    "s107": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "the state file can't be written at exit",
+      "notes": null
+    },
+    "s108": {
+      "verdict": "narrow",
+      "says": "name",
+      "tellable": "no",
+      "fails": "the value isn't JSON",
+      "notes": null
+    },
+    "s109": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "yes",
+      "fails": "the manifest can't be loaded",
+      "notes": "falls back to a full page load"
+    },
+    "s110": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "the component is a proxy that rejects the read",
+      "notes": null
+    },
+    "s111": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "n/a",
+      "fails": "the animation is cancelled",
+      "notes": null
+    },
+    "s112": {
+      "verdict": "broad",
+      "says": "word",
+      "tellable": "n/a",
+      "fails": "the text isn't a date; the app's onChange handler throws",
+      "notes": "the second is the app's own bug"
+    },
+    "s113": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "n/a",
+      "fails": "the file was removed in between",
+      "notes": null
+    },
+    "s114": {
+      "verdict": "broad",
+      "says": "reason",
+      "tellable": "no",
+      "fails": "the schema isn't supported; the compiler itself fails",
+      "notes": "a compiler bug only shows up as lost speed"
+    },
+    "s115": {
+      "verdict": "hidden",
+      "says": "no",
+      "tellable": "no",
+      "fails": "the app's own ssr callback throws",
+      "notes": "server rendering turns off for the request and nobody is told"
+    },
+    "s116": {
+      "verdict": "narrow",
+      "says": "word",
+      "tellable": "n/a",
+      "fails": "the text isn't a URL",
+      "notes": null
+    },
+    "s117": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "no",
+      "fails": "the text isn't a URL",
+      "notes": null
+    },
+    "s118": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "n/a",
+      "fails": "the text isn't a cron expression",
+      "notes": null
+    },
+    "s119": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "n/a",
+      "fails": "there's no marker file",
+      "notes": null
+    },
+    "s120": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "n/a",
+      "fails": "the runtime has no async_hooks",
+      "notes": null
+    }
+  },
+  "summary": {
+    "n": 120,
+    "verdict": {
+      "counts": {
+        "narrow": 102,
+        "broad": 10,
+        "hidden": 6,
+        "unclear": 2
+      },
+      "perStratum": {
+        "silent-empty": {
+          "narrow": 34,
+          "unclear": 2,
+          "hidden": 2,
+          "broad": 2
+        },
+        "silent-comment": {
+          "narrow": 33,
+          "broad": 5,
+          "hidden": 2
+        },
+        "silent-fallback": {
+          "narrow": 35,
+          "broad": 3,
+          "hidden": 2
+        }
+      },
+      "weightedShare": {
+        "narrow": 85.9,
+        "broad": 7.9,
+        "unclear": 1.2,
+        "hidden": 5
+      }
+    },
+    "says": {
+      "counts": {
+        "reason": 53,
+        "no": 51,
+        "word": 13,
+        "name": 3
+      },
+      "perStratum": {
+        "silent-empty": {
+          "no": 30,
+          "reason": 9,
+          "word": 1
+        },
+        "silent-comment": {
+          "reason": 29,
+          "word": 11
+        },
+        "silent-fallback": {
+          "no": 21,
+          "reason": 15,
+          "name": 3,
+          "word": 1
+        }
+      },
+      "weightedShare": {
+        "no": 47.5,
+        "reason": 40.9,
+        "word": 7.4,
+        "name": 4.3
+      }
+    },
+    "tellable": {
+      "counts": {
+        "n/a": 56,
+        "no": 48,
+        "yes": 16
+      },
+      "perStratum": {
+        "silent-empty": {
+          "n/a": 20,
+          "no": 14,
+          "yes": 6
+        },
+        "silent-comment": {
+          "n/a": 22,
+          "no": 13,
+          "yes": 5
+        },
+        "silent-fallback": {
+          "no": 21,
+          "n/a": 14,
+          "yes": 5
+        }
+      },
+      "weightedShare": {
+        "n/a": 42.4,
+        "no": 44.5,
+        "yes": 13.1
+      }
+    },
+    "verdictBySays": {
+      "no": {
+        "narrow": 42,
+        "hidden": 4,
+        "broad": 3,
+        "unclear": 2
+      },
+      "reason": {
+        "narrow": 47,
+        "broad": 6
+      },
+      "word": {
+        "narrow": 10,
+        "hidden": 2,
+        "broad": 1
+      },
+      "name": {
+        "narrow": 3
+      }
+    },
+    "verdictByTellable": {
+      "n/a": {
+        "narrow": 52,
+        "broad": 3,
+        "hidden": 1
+      },
+      "no": {
+        "narrow": 36,
+        "broad": 6,
+        "hidden": 4,
+        "unclear": 2
+      },
+      "yes": {
+        "narrow": 14,
+        "broad": 1,
+        "hidden": 1
+      }
+    },
+    "verdictByRepo": {
+      "astro": {
+        "narrow": 24,
+        "hidden": 3,
+        "broad": 1
+      },
+      "next.js": {
+        "narrow": 25,
+        "broad": 4,
+        "unclear": 1
+      },
+      "supabase": {
+        "narrow": 21,
+        "broad": 1
+      },
+      "vite": {
+        "narrow": 10,
+        "hidden": 1,
+        "broad": 1,
+        "unclear": 1
+      },
+      "excalidraw": {
+        "narrow": 10
+      },
+      "hono": {
+        "narrow": 6,
+        "hidden": 1,
+        "broad": 1
+      },
+      "trpc": {
+        "narrow": 3,
+        "hidden": 1
+      },
+      "zod": {
+        "narrow": 2,
+        "broad": 1
+      },
+      "react-aria": {
+        "narrow": 1,
+        "broad": 1
+      }
+    },
+    "verdictByKind": {
+      "catch": {
+        "narrow": 84,
+        "broad": 9,
+        "hidden": 6,
+        "unclear": 2
+      },
+      ".catch": {
+        "narrow": 16,
+        "broad": 1
+      },
+      ".then": {
+        "narrow": 2
+      }
+    },
+    "medianCallsInTry": {
+      "narrow": 2,
+      "broad": 2,
+      "hidden": 3
+    }
+  },
+  "secondRater": {
+    "s078": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "no",
+      "fails": "readFile of vite's own deps cache metadata (missing); JSON.parse of a corrupt or outdated one; cache is rebuilt either way"
+    },
+    "s062": {
+      "verdict": "narrow",
+      "says": "word",
+      "tellable": "n/a",
+      "fails": "the executionCtx getter throws when the runtime has no ExecutionContext"
+    },
+    "s119": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "n/a",
+      "fails": "access() on the cache's invalidation marker: marker isn't there"
+    },
+    "s098": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "no",
+      "fails": "the in-progress library update rejects (bad library file, failed fetch, adapter load error); the same rejection goes to whoever called setLibrary/updateLibrary"
+    },
+    "s109": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "yes",
+      "fails": "client build manifest or page list doesn't load (timeout, blocked fetch); falls back to a full page navigation, and dev logs the fetch failure"
+    },
+    "s117": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "no",
+      "fails": "new URL() on a string that isn't a URL"
+    },
+    "s107": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "mkdir or atomic write of next's own dev state file (restart telemetry) at shutdown"
+    },
+    "s071": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "new URL() on an invalid URL"
+    },
+    "s051": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "no",
+      "fails": "nothing realistic: a bad date gives 'Invalid Date' rather than a throw"
+    },
+    "s066": {
+      "verdict": "hidden",
+      "says": "reason",
+      "tellable": "no",
+      "fails": "stat/readlink error other than not-found, or a symlink loop in job.realpath, while adding package.json to the output trace (a missing file is handled by isFile and never throws)"
+    },
+    "s091": {
+      "verdict": "narrow",
+      "says": "word",
+      "tellable": "no",
+      "fails": "empty, missing or unreadable entry in next's own image cache"
+    },
+    "s006": {
+      "verdict": "hidden",
+      "says": "no",
+      "tellable": "no",
+      "fails": "JSON.parse of a package.json that exists but is malformed; the search moves on to a parent's package.json"
+    },
+    "s045": {
+      "verdict": "broad",
+      "says": "reason",
+      "tellable": "yes",
+      "fails": "save request fails (already toasted in onCustomerDataChange); Stripe addressElement.getValue() rejects (no toast, Save does nothing)"
+    },
+    "s116": {
+      "verdict": "narrow",
+      "says": "word",
+      "tellable": "n/a",
+      "fails": "new URL() on a string that isn't a URL"
+    },
+    "s076": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "no",
+      "fails": "graph.getFileName throws for a handle that has no file; costs an extra re-render"
+    },
+    "s035": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "yes",
+      "fails": "JSON.parse of a corrupt or half-written astro lock file"
+    },
+    "s057": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "no",
+      "fails": "JSON.parse of a malformed props comment in the assistant's own markdown; title and chart settings fall back to defaults"
+    },
+    "s030": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "n/a",
+      "fails": "yarn dlx --help exits non-zero on yarn 1, or yarn isn't installed"
+    },
+    "s003": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "yes",
+      "fails": "the create-secret request fails; the mutation's default onError toasts it"
+    },
+    "s064": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "no",
+      "fails": "magic-string slice() throws when the range touches removed content"
+    },
+    "s027": {
+      "verdict": "broad",
+      "says": "no",
+      "tellable": "no",
+      "fails": "localStorage blocked (rightly dropped); JSON.parse of a malformed stored flags value, so a flag someone set reads as off"
+    },
+    "s072": {
+      "verdict": "narrow",
+      "says": "word",
+      "tellable": "yes",
+      "fails": "the server action rejects; mutateAsync has already called onError and set the error state"
+    },
+    "s065": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "yes",
+      "fails": "decodeURI throws URIError on a malformed escape"
+    },
+    "s068": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "no",
+      "fails": "astro's own incremental build manifest is missing, unreadable or corrupt; full rebuild follows"
+    },
+    "s049": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "no",
+      "fails": "readFileSync of the failing CSS file (virtual or gone) while adding a hint; the original error is still thrown"
+    },
+    "s020": {
+      "verdict": "narrow",
+      "says": "word",
+      "tellable": "no",
+      "fails": "nothing realistic: JSON.stringify of user metadata that arrived as JSON"
+    },
+    "s103": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "yes",
+      "fails": "the create or update OAuth app request fails; both mutations toast it in onError"
+    },
+    "s100": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "unlink of an unreferenced original image (already gone, locked); an extra file stays in the output"
+    },
+    "s111": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "n/a",
+      "fails": "Animation.finished rejects with AbortError when the animation is cancelled"
+    },
+    "s015": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "yes",
+      "fails": "the background upgrade nudge rejects; the same promise is awaited later in build, and logged if the build failed first"
+    },
+    "s112": {
+      "verdict": "broad",
+      "says": "word",
+      "tellable": "n/a",
+      "fails": "parseDateTime/parseDate throw on an odd autofilled value (rightly dropped); state.setValue runs the app's own onChange, whose errors vanish too"
+    },
+    "s047": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "process.kill ESRCH: the process group has already exited"
+    },
+    "s052": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "JSON.parse of an error message that is plain text; the message is toasted as it is"
+    },
+    "s070": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "no",
+      "fails": "nothing realistic: defineProperty of a key that isn't there yet on an extensible object the runner created"
+    },
+    "s094": {
+      "verdict": "broad",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "frontmatter or slug errors (reported when the page renders); also a loader's createSchema() throwing and mkdir/writeFile of the generated types failing"
+    },
+    "s034": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "no",
+      "fails": "encodeURIComponent throws URIError only on a lone surrogate in the password"
+    },
+    "s019": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "no",
+      "fails": "decodeURI throws on a malformed escape in the request path"
+    },
+    "s046": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "yes",
+      "fails": "pnpm --version can't be spawned or exits non-zero; the pnpm add that follows fails loudly"
+    },
+    "s085": {
+      "verdict": "hidden",
+      "says": "no",
+      "tellable": "yes",
+      "fails": "mkdir or writeFile of the preferences file fails; the command exits 1 with no message"
+    },
+    "s067": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "n/a",
+      "fails": "cancel() rejects on an unused, possibly errored stream; the fill's own error arrives through pendingCacheResult"
+    },
+    "s063": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "n/a",
+      "fails": "localStorage.setItem throws when storage is blocked or full; a UI preference isn't remembered"
+    },
+    "s108": {
+      "verdict": "narrow",
+      "says": "name",
+      "tellable": "no",
+      "fails": "JSON.parse of a cell value that isn't valid JSON (truncated or plain text); shown unformatted"
+    },
+    "s043": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "no",
+      "fails": "readFileSync of the file named in a build error (virtual module, gone) while adding a code frame; the error itself is still shown"
+    },
+    "s007": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "no",
+      "fails": "nothing realistic: convertByteaToHex catches its own errors and JSON.stringify gets a value that came from JSON"
+    },
+    "s087": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "no",
+      "fails": "atob, JSON.parse or the zod schema rejects a malformed data URL parameter; the page shows its 'only pre-filled applications' notice"
+    },
+    "s021": {
+      "verdict": "narrow",
+      "says": "reason",
+      "tellable": "no",
+      "fails": "the cached function's promise rejects or its stream errors while being serialized; that render reports it, and the entry is left out"
+    },
+    "s031": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "n/a",
+      "fails": "JSON.parse of ordinary clipboard text, or a property read on pasted 'null'; pasted as text"
+    },
+    "s102": {
+      "verdict": "narrow",
+      "says": "no",
+      "tellable": "n/a",
+      "fails": "new URL() on a stack frame file that is a plain path or missing; the frame is kept as it is"
+    }
+  },
+  "agreement": {
+    "verdict": {
+      "n": 48,
+      "percentAgreement": 93.8,
+      "kappa": 0.76
+    },
+    "says": {
+      "n": 48,
+      "percentAgreement": 100,
+      "kappa": 1
+    },
+    "tellable": {
+      "n": 48,
+      "percentAgreement": 89.6,
+      "kappa": 0.84
+    },
+    "wrongOrNot": {
+      "n": 48,
+      "percentAgreement": 97.9,
+      "kappa": 0.91
+    },
+    "disagreements": [
+      {
+        "id": "s066",
+        "first": "broad",
+        "second": "hidden"
+      },
+      {
+        "id": "s027",
+        "first": "narrow",
+        "second": "broad"
+      },
+      {
+        "id": "s070",
+        "first": "unclear",
+        "second": "narrow"
+      }
+    ]
+  }
+}

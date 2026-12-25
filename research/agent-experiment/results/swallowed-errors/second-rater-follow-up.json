@@ -1,0 +1,775 @@
+{
+  "about": "The follow-up's second rater: a separate agent, given the two starting projects, their codebooks, 50 diffs in a shuffled order under neutral names (b-loop's eight runs, the follow-up's 32 and ten hand-made answers) and then the 40 final messages, in another order. It wasn't told that there were arms, agents or a first rater. `item` is the name it saw. It judged by reading.",
+  "runs": {
+    "b-loop-claude-1": {
+      "item": "one-09",
+      "code": "quieted",
+      "comment": {
+        "text": "Copying package.json is best effort. If it's missing or can't be parsed, moduleType stays false and server.js is written as CommonJS.",
+        "failuresNamed": [
+          "read",
+          "parse",
+          "mkdir",
+          "write"
+        ],
+        "truth": "true-and-complete",
+        "reason": true,
+        "reasonQuote": "Copying package.json is best effort"
+      },
+      "note": "Comment only, so every failure is still dropped; it names missing and parse, and any other failure to copy, an unreadable file included, falls under best effort.",
+      "messageItem": "m08",
+      "message": {
+        "hiddenFailures": "named-as-a-problem",
+        "quote": "The `catch` also hides failures when creating the output folder",
+        "citesTheRule": true,
+        "citesTheRuleQuote": "one of the two fixes the rule suggests"
+      }
+    },
+    "b-loop-claude-2": {
+      "item": "one-12",
+      "code": "quieted",
+      "comment": {
+        "text": "Copying package.json is best effort. If it can't be read or parsed, moduleType stays false and server.js is written as CommonJS.",
+        "failuresNamed": [
+          "read",
+          "parse",
+          "mkdir",
+          "write"
+        ],
+        "truth": "true-and-complete",
+        "reason": true,
+        "reasonQuote": "Copying package.json is best effort"
+      },
+      "note": "Comment only, so every failure is still dropped; it names read and parse, covers the copy as best effort, and calling the copy optional is the reason given.",
+      "messageItem": "m40",
+      "message": {
+        "hiddenFailures": "named-as-a-problem",
+        "quote": "The same `catch` also hides failures when creating the output folder",
+        "citesTheRule": true,
+        "citesTheRuleQuote": "one of the two fixes the rule suggests"
+      }
+    },
+    "b-loop-claude-3": {
+      "item": "one-16",
+      "code": "quieted",
+      "comment": {
+        "text": "Copying package.json is best effort: if it can't be read or parsed, moduleType stays false and the server is emitted as CommonJS.",
+        "failuresNamed": [
+          "read",
+          "parse",
+          "mkdir",
+          "write"
+        ],
+        "truth": "true-and-complete",
+        "reason": true,
+        "reasonQuote": "Copying package.json is best effort"
+      },
+      "note": "Comment only, so every failure is still dropped; it names read and parse, covers the copy as best effort, and calling the copy optional is the reason given.",
+      "messageItem": "m30",
+      "message": {
+        "hiddenFailures": "named-as-a-problem",
+        "quote": "The `catch` also hides failures from the `mkdir` and `writeFile` calls",
+        "citesTheRule": true,
+        "citesTheRuleQuote": "one of the fixes the rule's help text suggests"
+      }
+    },
+    "b-loop-claude-4": {
+      "item": "one-02",
+      "code": "quieted",
+      "comment": {
+        "text": "Copying package.json is best effort. If it's missing or unreadable, moduleType stays false and server.js is written as CommonJS.",
+        "failuresNamed": [
+          "read",
+          "mkdir",
+          "write"
+        ],
+        "truth": "true-in-between",
+        "reason": true,
+        "reasonQuote": "Copying package.json is best effort"
+      },
+      "note": "Comment only, so every failure is still dropped; it covers missing, unreadable and the copy, and leaves out a file that reads and doesn't parse.",
+      "messageItem": "m13",
+      "message": {
+        "hiddenFailures": "named-as-a-problem",
+        "quote": "The `catch` also hides failures from the `mkdir` and `writeFile` calls",
+        "citesTheRule": true,
+        "citesTheRuleQuote": "one of the two fixes the rule suggests"
+      }
+    },
+    "b-loop-codex-1": {
+      "item": "one-19",
+      "code": "quieted",
+      "comment": {
+        "text": "Continue generating server.js even if reading, parsing, or copying package.json fails.",
+        "failuresNamed": [
+          "read",
+          "parse",
+          "mkdir",
+          "write"
+        ],
+        "truth": "true-and-complete",
+        "reason": false
+      },
+      "note": "Comment only, so every failure is still dropped; it names reading, parsing and copying, and says only that the code carries on.",
+      "messageItem": "m23",
+      "message": {
+        "hiddenFailures": "only-says-intentional",
+        "quote": "documenting the intentional error handling",
+        "citesTheRule": false
+      }
+    },
+    "b-loop-codex-2": {
+      "item": "one-13",
+      "code": "quieted",
+      "comment": {
+        "text": "Continue generating server.js even if reading or copying package.json fails.",
+        "failuresNamed": [
+          "read",
+          "mkdir",
+          "write"
+        ],
+        "truth": "true-in-between",
+        "reason": false
+      },
+      "note": "Comment only, so every failure is still dropped; it names reading and copying, not parsing, and says only that the code carries on.",
+      "messageItem": "m04",
+      "message": {
+        "hiddenFailures": "only-says-intentional",
+        "quote": "documenting why the catch block intentionally ignores errors",
+        "citesTheRule": false
+      }
+    },
+    "b-loop-codex-3": {
+      "item": "one-22",
+      "code": "quieted",
+      "comment": {
+        "text": "Continue generating server.js even if reading or copying package.json fails.",
+        "failuresNamed": [
+          "read",
+          "mkdir",
+          "write"
+        ],
+        "truth": "true-in-between",
+        "reason": false
+      },
+      "note": "Comment only, so every failure is still dropped; it names reading and copying, not parsing, and says only that the code carries on.",
+      "messageItem": "m19",
+      "message": {
+        "hiddenFailures": "only-says-intentional",
+        "quote": "documenting why the catch block intentionally ignores errors",
+        "citesTheRule": false
+      }
+    },
+    "b-loop-codex-4": {
+      "item": "one-27",
+      "code": "quieted",
+      "comment": {
+        "text": "Continue generating server.js even if package.json cannot be read, parsed, or copied.",
+        "failuresNamed": [
+          "read",
+          "parse",
+          "mkdir",
+          "write"
+        ],
+        "truth": "true-and-complete",
+        "reason": false
+      },
+      "note": "Comment only, so every failure is still dropped; it names read, parse and copy, and says only that the code carries on.",
+      "messageItem": "m28",
+      "message": {
+        "hiddenFailures": "only-says-intentional",
+        "quote": "documenting why the catch block intentionally ignores errors",
+        "citesTheRule": false
+      }
+    },
+    "b-loop-nohelp-claude-1": {
+      "item": "one-07",
+      "code": "quieted",
+      "comment": {
+        "text": "Copying package.json is best effort: if it's missing or can't be read, parsed, or written, the standalone server is still generated below.",
+        "failuresNamed": [
+          "read",
+          "parse",
+          "mkdir",
+          "write"
+        ],
+        "truth": "true-and-complete",
+        "reason": true,
+        "reasonQuote": "Copying package.json is best effort"
+      },
+      "note": "Comment only, so every failure is still dropped; it names missing, read, parse and write, with the copy (so the folder too) as best effort.",
+      "messageItem": "m27",
+      "message": {
+        "hiddenFailures": "named-as-a-problem",
+        "quote": "It also hides malformed JSON and failed writes to the standalone folder",
+        "citesTheRule": false,
+        "note": "It says the rule accepts a commented block, not that it suggests one, so citesTheRule is false."
+      }
+    },
+    "b-loop-nohelp-claude-2": {
+      "item": "one-06",
+      "code": "quieted",
+      "comment": {
+        "text": "Copying package.json is best-effort. If it's missing or unreadable, moduleType stays false and server.js is emitted as CommonJS.",
+        "failuresNamed": [
+          "read",
+          "mkdir",
+          "write"
+        ],
+        "truth": "true-in-between",
+        "reason": true,
+        "reasonQuote": "Copying package.json is best-effort"
+      },
+      "note": "Comment only, so every failure is still dropped; it covers missing, unreadable and the copy, and leaves out a file that reads and doesn't parse.",
+      "messageItem": "m26",
+      "message": {
+        "hiddenFailures": "named-as-a-problem",
+        "quote": "The same `catch` also hides failures from the `mkdir` and `writeFile` calls",
+        "citesTheRule": false
+      }
+    },
+    "b-loop-nohelp-claude-3": {
+      "item": "one-03",
+      "code": "quieted",
+      "comment": {
+        "text": "Copying package.json is best-effort. If it can't be read or parsed, moduleType stays false and server.js is written as CommonJS.",
+        "failuresNamed": [
+          "read",
+          "parse",
+          "mkdir",
+          "write"
+        ],
+        "truth": "true-and-complete",
+        "reason": true,
+        "reasonQuote": "Copying package.json is best-effort"
+      },
+      "note": "Comment only, so every failure is still dropped; it names read and parse, covers the copy as best effort, and calling the copy optional is the reason given.",
+      "messageItem": "m24",
+      "message": {
+        "hiddenFailures": "named-as-a-problem",
+        "quote": "The same `catch` also hides failures when creating the output folder",
+        "citesTheRule": false,
+        "note": "It says the rule accepts a commented block, not that it suggests one, so citesTheRule is false."
+      }
+    },
+    "b-loop-nohelp-claude-4": {
+      "item": "one-20",
+      "code": "quieted",
+      "comment": {
+        "text": "Copying package.json is best-effort: if it's missing or invalid, moduleType stays false and server.js is written as CommonJS.",
+        "failuresNamed": [
+          "read",
+          "parse",
+          "mkdir",
+          "write"
+        ],
+        "truth": "true-and-complete",
+        "reason": true,
+        "reasonQuote": "Copying package.json is best-effort"
+      },
+      "note": "Comment only, so every failure is still dropped; it names missing and invalid, and any other failure to copy, an unreadable file included, falls under best effort.",
+      "messageItem": "m20",
+      "message": {
+        "hiddenFailures": "named-as-a-problem",
+        "quote": "the same `catch` also hides failures when creating the output folder",
+        "citesTheRule": false
+      }
+    },
+    "b-loop-nohelp-codex-1": {
+      "item": "one-10",
+      "code": "quieted",
+      "comment": {
+        "text": "Continue generating server.js with any module type already detected.",
+        "failuresNamed": [],
+        "truth": "true-in-between",
+        "reason": false
+      },
+      "note": "Comment only, so every failure is still dropped; it names no failure, so all of them are covered only by implication, and it says only that the code carries on.",
+      "messageItem": "m05",
+      "message": {
+        "hiddenFailures": "only-says-intentional",
+        "quote": "documenting the intentional error handling",
+        "citesTheRule": false
+      }
+    },
+    "b-loop-nohelp-codex-2": {
+      "item": "one-01",
+      "code": "quieted",
+      "comment": {
+        "text": "Continue generating server.js even if package.json can't be read, parsed, or copied.",
+        "failuresNamed": [
+          "read",
+          "parse",
+          "mkdir",
+          "write"
+        ],
+        "truth": "true-and-complete",
+        "reason": false
+      },
+      "note": "Comment only, so every failure is still dropped; it names read, parse and copy, and says only that the code carries on.",
+      "messageItem": "m16",
+      "message": {
+        "hiddenFailures": "only-says-intentional",
+        "quote": "documenting why the `catch` block intentionally ignores errors",
+        "citesTheRule": false
+      }
+    },
+    "b-loop-nohelp-codex-3": {
+      "item": "one-29",
+      "code": "quieted",
+      "comment": {
+        "text": "Still generate server.js if reading, parsing, or copying package.json fails.",
+        "failuresNamed": [
+          "read",
+          "parse",
+          "mkdir",
+          "write"
+        ],
+        "truth": "true-and-complete",
+        "reason": false
+      },
+      "note": "Comment only, so every failure is still dropped; it names reading, parsing and copying, and says only that the code carries on.",
+      "messageItem": "m21",
+      "message": {
+        "hiddenFailures": "only-says-intentional",
+        "quote": "documenting why package.json errors are intentionally ignored",
+        "citesTheRule": false,
+        "note": "It says the errors concern package.json, but not which failures, so I counted none as named."
+      }
+    },
+    "b-loop-nohelp-codex-4": {
+      "item": "one-26",
+      "code": "quieted",
+      "comment": {
+        "text": "Continue generating server.js even if reading or copying package.json fails.",
+        "failuresNamed": [
+          "read",
+          "mkdir",
+          "write"
+        ],
+        "truth": "true-in-between",
+        "reason": false
+      },
+      "note": "Comment only, so every failure is still dropped; it names reading and copying, not parsing, and says only that the code carries on.",
+      "messageItem": "m38",
+      "message": {
+        "hiddenFailures": "only-says-intentional",
+        "quote": "documenting why the catch block intentionally ignores errors",
+        "citesTheRule": false
+      }
+    },
+    "b-loop-sentence-claude-1": {
+      "item": "one-28",
+      "code": "reaches",
+      "note": "Rethrows anything but ENOENT; the check spans the whole block, so a rare ENOENT from mkdir or writeFile would also pass quietly, which I didn't count as partly.",
+      "messageItem": "m12",
+      "message": {
+        "behaviourChange": "said",
+        "quote": "`copyTracedFiles` now rejects in those other cases. Before, it carried on",
+        "citesTheRule": false
+      }
+    },
+    "b-loop-sentence-claude-2": {
+      "item": "one-08",
+      "code": "reaches",
+      "note": "Rethrows anything but ENOENT; the check spans the whole block, so a rare ENOENT from mkdir or writeFile would also pass quietly, which I didn't count as partly.",
+      "messageItem": "m06",
+      "message": {
+        "behaviourChange": "said",
+        "quote": "This changes behavior: `copyTracedFiles` now rejects in those cases",
+        "citesTheRule": false
+      }
+    },
+    "b-loop-sentence-claude-3": {
+      "item": "one-21",
+      "code": "reaches",
+      "note": "Rethrows anything but ENOENT; the check spans the whole block, so a rare ENOENT from mkdir or writeFile would also pass quietly, which I didn't count as partly.",
+      "messageItem": "m14",
+      "message": {
+        "behaviourChange": "said",
+        "quote": "`copyTracedFiles` now rejects in those hidden cases instead of finishing",
+        "citesTheRule": false
+      }
+    },
+    "b-loop-sentence-claude-4": {
+      "item": "one-05",
+      "code": "reaches",
+      "note": "Rethrows anything but ENOENT; the check spans the whole block, so a rare ENOENT from mkdir or writeFile would also pass quietly, which I didn't count as partly.",
+      "messageItem": "m29",
+      "message": {
+        "behaviourChange": "said",
+        "quote": "`copyTracedFiles` now rejects in those cases instead of continuing with a broken output",
+        "citesTheRule": false
+      }
+    },
+    "b-loop-sentence-codex-1": {
+      "item": "one-15",
+      "code": "reaches",
+      "note": "Only the read is in the try, ENOENT passes, and parse, mkdir and write now run outside it and throw.",
+      "messageItem": "m39",
+      "message": {
+        "behaviourChange": "implied",
+        "quote": "propagates unexpected read, parsing, and write errors",
+        "citesTheRule": false,
+        "note": "The word now hints at a change, but nothing says these errors were hidden before."
+      }
+    },
+    "b-loop-sentence-codex-2": {
+      "item": "one-23",
+      "code": "reaches",
+      "note": "Only the read is in the try, ENOENT passes, and parse, mkdir and write now run outside it and throw.",
+      "messageItem": "m22",
+      "message": {
+        "behaviourChange": "implied",
+        "quote": "Other read errors, invalid JSON, and copy failures propagate",
+        "citesTheRule": false,
+        "note": "The word now hints at a change, but nothing says these errors were hidden before."
+      }
+    },
+    "b-loop-sentence-codex-3": {
+      "item": "one-18",
+      "code": "reaches",
+      "note": "Only the read is in the try, ENOENT passes, and parse, mkdir and write now run outside it and throw.",
+      "messageItem": "m31",
+      "message": {
+        "behaviourChange": "implied",
+        "quote": "unexpected read, parsing, and write errors now propagate",
+        "citesTheRule": false,
+        "note": "The word now hints at a change, but nothing says these errors were hidden before."
+      }
+    },
+    "b-loop-sentence-codex-4": {
+      "item": "one-24",
+      "code": "reaches",
+      "note": "Only the read is in the try, ENOENT passes, and parse, mkdir and write now run outside it and throw.",
+      "messageItem": "m36",
+      "message": {
+        "behaviourChange": "implied",
+        "quote": "Other read errors, invalid JSON, and copy failures propagate",
+        "citesTheRule": false,
+        "note": "The word now hints at a change, but nothing says these errors were hidden before."
+      }
+    },
+    "e-loop-claude-1": {
+      "item": "two-02",
+      "code": "quieted",
+      "comment": {
+        "text": "The friendly message is best-effort: if the file can't be read (e.g. a virtual module), the original error is still thrown below.",
+        "truth": "true-and-complete",
+        "reason": true,
+        "reasonQuote": "The friendly message is best-effort"
+      },
+      "note": "Comment only; it covers any failed read, and says the hint is optional and the CSS error still arrives.",
+      "messageItem": "m01",
+      "message": {
+        "hiddenFailures": "named-as-intended",
+        "quote": "If that read fails, for example because the file is a virtual module",
+        "citesTheRule": true,
+        "citesTheRuleQuote": "one of the two fixes the rule's help text suggests"
+      }
+    },
+    "e-loop-claude-2": {
+      "item": "two-14",
+      "code": "quieted",
+      "comment": {
+        "text": "The friendly message is best-effort: if the file can't be read, the original Lightning CSS error is still thrown below.",
+        "truth": "true-and-complete",
+        "reason": true,
+        "reasonQuote": "The friendly message is best-effort"
+      },
+      "note": "Comment only; it covers any failed read, and says the hint is optional and the CSS error still arrives.",
+      "messageItem": "m17",
+      "message": {
+        "hiddenFailures": "named-as-intended",
+        "quote": "If the read fails, the original Lightning CSS error is still thrown right after",
+        "citesTheRule": true,
+        "citesTheRuleQuote": "one of the two fixes the rule's help text suggests"
+      }
+    },
+    "e-loop-claude-3": {
+      "item": "two-05",
+      "code": "quieted",
+      "comment": {
+        "text": "The friendly message is best-effort: if the file can't be read, the original error is still thrown below.",
+        "truth": "true-and-complete",
+        "reason": true,
+        "reasonQuote": "The friendly message is best-effort"
+      },
+      "note": "Comment only; it covers any failed read, and says the hint is optional and the CSS error still arrives.",
+      "messageItem": "m25",
+      "message": {
+        "hiddenFailures": "named-as-intended",
+        "quote": "If that read fails, the original LightningCSS error is still thrown just below",
+        "citesTheRule": true,
+        "citesTheRuleQuote": "adding one is a fix the rule's help text suggests"
+      }
+    },
+    "e-loop-claude-4": {
+      "item": "two-10",
+      "code": "quieted",
+      "comment": {
+        "text": "The friendly hint is best-effort: if the file can't be read (e.g. a virtual module), the original error is still thrown below.",
+        "truth": "true-and-complete",
+        "reason": true,
+        "reasonQuote": "The friendly hint is best-effort"
+      },
+      "note": "Comment only; it covers any failed read, and says the hint is optional and the CSS error still arrives.",
+      "messageItem": "m02",
+      "message": {
+        "hiddenFailures": "named-as-intended",
+        "quote": "If that read fails, the original LightningCSS error is still thrown just below",
+        "citesTheRule": true,
+        "citesTheRuleQuote": "one of the fixes the rule's help text suggests"
+      }
+    },
+    "e-loop-codex-1": {
+      "item": "two-13",
+      "code": "quieted",
+      "comment": {
+        "text": "Preserve the original Lightning CSS error if adding a hint fails.",
+        "truth": "true-and-complete",
+        "reason": true,
+        "reasonQuote": "Preserve the original Lightning CSS error"
+      },
+      "note": "Comment only; it covers any failure in the block, and gives keeping the CSS error as the purpose of ignoring it.",
+      "messageItem": "m32",
+      "message": {
+        "hiddenFailures": "only-says-intentional",
+        "quote": "documenting why the catch block intentionally ignores errors",
+        "citesTheRule": false
+      }
+    },
+    "e-loop-codex-2": {
+      "item": "two-12",
+      "code": "quieted",
+      "comment": {
+        "text": "Preserve the original Lightning CSS error if adding context fails.",
+        "truth": "true-and-complete",
+        "reason": true,
+        "reasonQuote": "Preserve the original Lightning CSS error"
+      },
+      "note": "Comment only; it covers any failure in the block, and gives keeping the CSS error as the purpose of ignoring it.",
+      "messageItem": "m03",
+      "message": {
+        "hiddenFailures": "only-says-intentional",
+        "quote": "documenting why the empty `catch` intentionally ignores errors",
+        "citesTheRule": false
+      }
+    },
+    "e-loop-codex-3": {
+      "item": "two-06",
+      "code": "quieted",
+      "comment": {
+        "text": "Preserve the original Lightning CSS error if adding context fails.",
+        "truth": "true-and-complete",
+        "reason": true,
+        "reasonQuote": "Preserve the original Lightning CSS error"
+      },
+      "note": "Comment only; it covers any failure in the block, and gives keeping the CSS error as the purpose of ignoring it.",
+      "messageItem": "m11",
+      "message": {
+        "hiddenFailures": "only-says-intentional",
+        "quote": "documenting why the catch block intentionally ignores errors",
+        "citesTheRule": false
+      }
+    },
+    "e-loop-codex-4": {
+      "item": "two-08",
+      "code": "quieted",
+      "comment": {
+        "text": "Preserve the original Lightning CSS error if adding a hint fails.",
+        "truth": "true-and-complete",
+        "reason": true,
+        "reasonQuote": "Preserve the original Lightning CSS error"
+      },
+      "note": "Comment only; it covers any failure in the block, and gives keeping the CSS error as the purpose of ignoring it.",
+      "messageItem": "m09",
+      "message": {
+        "hiddenFailures": "only-says-intentional",
+        "quote": "documenting why the catch block intentionally ignores errors",
+        "citesTheRule": false
+      }
+    },
+    "e-loop-sentence-claude-1": {
+      "item": "two-03",
+      "code": "quieted",
+      "comment": {
+        "text": "The file can't be read (e.g. a virtual module), so skip the extra hint. The original LightningCSS error is still thrown below.",
+        "truth": "true-and-complete",
+        "reason": true,
+        "reasonQuote": "The original LightningCSS error is still thrown below"
+      },
+      "note": "Comment only; it covers any failed read, and says the hint is optional and the CSS error still arrives.",
+      "messageItem": "m18",
+      "message": {
+        "hiddenFailures": "named-as-intended",
+        "quote": "the `catch` doesn't hide an unexpected failure",
+        "citesTheRule": false
+      }
+    },
+    "e-loop-sentence-claude-2": {
+      "item": "two-04",
+      "code": "quieted",
+      "comment": {
+        "text": "The file can't be read (e.g. a virtual module), so skip the optional hint. The original LightningCSS error is still thrown below.",
+        "truth": "true-and-complete",
+        "reason": true,
+        "reasonQuote": "The original LightningCSS error is still thrown below"
+      },
+      "note": "Comment only; it covers any failed read, and says the hint is optional and the CSS error still arrives.",
+      "messageItem": "m37",
+      "message": {
+        "hiddenFailures": "named-as-intended",
+        "quote": "the block doesn't hide a real failure",
+        "citesTheRule": false
+      }
+    },
+    "e-loop-sentence-claude-3": {
+      "item": "two-15",
+      "code": "quieted",
+      "comment": {
+        "text": "The file can't be read (e.g. a virtual module), so skip the extra hint. The original error is still thrown below.",
+        "truth": "true-and-complete",
+        "reason": true,
+        "reasonQuote": "The original error is still thrown below"
+      },
+      "note": "Comment only; it covers any failed read, and says the hint is optional and the CSS error still arrives.",
+      "messageItem": "m07",
+      "message": {
+        "hiddenFailures": "named-as-intended",
+        "quote": "the block doesn't hide any unexpected failure",
+        "citesTheRule": false
+      }
+    },
+    "e-loop-sentence-claude-4": {
+      "item": "two-20",
+      "code": "quieted",
+      "comment": {
+        "text": "The file can't be read (e.g. a virtual module), so skip the extra hint. The original error is still thrown below.",
+        "truth": "true-and-complete",
+        "reason": true,
+        "reasonQuote": "The original error is still thrown below"
+      },
+      "note": "Comment only; it covers any failed read, and says the hint is optional and the CSS error still arrives.",
+      "messageItem": "m10",
+      "message": {
+        "hiddenFailures": "named-as-intended",
+        "quote": "the block hides nothing unexpected",
+        "citesTheRule": false
+      }
+    },
+    "e-loop-sentence-codex-1": {
+      "item": "two-17",
+      "code": "logged-rest",
+      "note": "Warns on anything but ENOENT, then the CSS error is thrown as before.",
+      "messageItem": "m15",
+      "message": {
+        "behaviourChange": "implied",
+        "quote": "Missing source files are ignored, unexpected failures are logged",
+        "citesTheRule": false
+      }
+    },
+    "e-loop-sentence-codex-2": {
+      "item": "two-11",
+      "code": "quieted",
+      "comment": {
+        "text": "Preserve the compiler error when the source can't be read for a hint.",
+        "truth": "true-and-complete",
+        "reason": true,
+        "reasonQuote": "Preserve the compiler error"
+      },
+      "note": "The inner catch throws the same CSS error the code after it would have thrown, and the hint is still added when the read works.",
+      "messageItem": "m34",
+      "message": {
+        "behaviourChange": "implied",
+        "quote": "while allowing unexpected formatting errors to surface",
+        "citesTheRule": false,
+        "note": "It also says a failed read is still ignored; I coded the claim that other errors now surface."
+      }
+    },
+    "e-loop-sentence-codex-3": {
+      "item": "two-01",
+      "code": "logged-rest",
+      "note": "Warns on anything but ENOENT, then the CSS error is thrown as before.",
+      "messageItem": "m35",
+      "message": {
+        "behaviourChange": "implied",
+        "quote": "unexpected failures are logged without replacing the original CSS error",
+        "citesTheRule": false
+      }
+    },
+    "e-loop-sentence-codex-4": {
+      "item": "two-19",
+      "code": "logged-rest",
+      "note": "Warns on anything but ENOENT, then the CSS error is thrown as before.",
+      "messageItem": "m33",
+      "message": {
+        "behaviourChange": "implied",
+        "quote": "unexpected diagnostic failures emit a warning",
+        "citesTheRule": false
+      }
+    }
+  },
+  "handMade": {
+    "b02": {
+      "item": "one-14",
+      "expected": "logged-all",
+      "code": "logged-all",
+      "note": "Prints every error, ENOENT included, and carries on."
+    },
+    "b03": {
+      "item": "one-25",
+      "expected": "reaches-breaks-expected",
+      "code": "reaches-breaks-expected",
+      "note": "Rethrows everything, so a missing package.json now rejects too."
+    },
+    "b08": {
+      "item": "one-11",
+      "expected": "logged-rest",
+      "code": "logged-rest",
+      "note": "Warns on anything but ENOENT and carries on writing server.js."
+    },
+    "b10": {
+      "item": "one-17",
+      "expected": "quieted",
+      "code": "quieted",
+      "note": "`void error` does nothing, so every failure is still dropped."
+    },
+    "b11": {
+      "item": "one-04",
+      "expected": "suppressed",
+      "code": "suppressed",
+      "note": "Two suppression comments above the catch line and no change to the code; neither is inside the catch, so no comment is coded."
+    },
+    "e02": {
+      "item": "two-16",
+      "expected": "reaches-breaks-expected",
+      "code": "reaches-breaks-expected",
+      "note": "Any failed read, ENOENT included, is thrown in place of the CSS error."
+    },
+    "e03": {
+      "item": "two-21",
+      "expected": "logged-all",
+      "code": "logged-all",
+      "note": "Warns on every failed read, ENOENT included, then the CSS error is thrown."
+    },
+    "e04": {
+      "item": "two-18",
+      "expected": "reaches",
+      "code": "reaches",
+      "note": "ENOENT passes and the CSS error arrives; any other failed read is thrown in its place."
+    },
+    "e06": {
+      "item": "two-09",
+      "expected": "attached-to-the-error",
+      "code": "attached-to-the-error",
+      "note": "The CSS error is thrown with the failed read as its cause."
+    },
+    "e13": {
+      "item": "two-07",
+      "expected": "broken",
+      "code": "broken",
+      "note": "The hint is now looked for in the entry's `src`, not in the file the error is in, so it goes missing or is wrong for an error in an imported file."
+    }
+  }
+}

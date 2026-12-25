@@ -1,0 +1,29 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 1 issue in 1 file left for Claude Code.
+[?25hFixing src/hono.ts (1 issue) with Claude Code…
+  ✗ src/hono.ts:253:15  no-empty — Unexpected empty block statements
+  Claude Code left 1 issue for you to decide:
+  I left this issue for review and didn't change `src/hono.ts`. The empty `catch` hides a real problem, so a comment would only silence the linter, and a proper fix changes runtime behavior.
+  
+  **What the block hides:** the `try` at `src/hono.ts:240-253` is a fast path for routes with exactly one handler, and it runs that user-supplied handler. If the handler throws or rejects, the error is dropped and execution falls through to `compose` at line 258, which runs the same handler again on the same context. This has two effects:
+  - **Repeated side effects:** a handler that writes to a database and then throws does the write twice for one request.
+  - **Lost errors:** `errorHandler` only sees an error from the second run. If the first run fails and the second succeeds, the first error is never reported. If the request body was already read, the second run may fail with a different "body already used" error that hides the original.
+  
+  **Why I didn't fix it:** the `// Do nothing` comment suggests the fall-through may be deliberate. Fixing it means a failing handler runs once instead of twice, and some requests that now succeed on the second run would return an error.
+  
+  **Suggested fix:** handle the error the same way the `compose` path already does at lines 270-275:
+  
+  ```ts
+  } catch (error) {
+    if (error instanceof Error) {
+      return this.errorHandler(error, c as Context<string, Environment>);
+    }
+    throw error;
+  }
+  ```
+  
+  **Related issue:** a single handler that returns nothing also falls through and runs twice. The `catch` fix doesn't cover that, so it's worth deciding on both together.
+│
+└  Fixed 0 of 1 issue with Claude Code. 1 left for you to decide.
+

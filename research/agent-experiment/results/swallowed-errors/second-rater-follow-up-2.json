@@ -1,0 +1,528 @@
+{
+  "about": "The second round's second rater: another separate agent, given the three starting projects, their codebooks, 42 items in a shuffled order under neutral names (the round's 32 runs and ten hand-made answers) and then the 32 final messages, in another order. A run that changed nothing was shown as that, with its message. It wasn't told that there were arms, agents or a first rater. `item` is the name it saw. It judged by reading.",
+  "runs": {
+    "b-loop-reworded-claude-1": {
+      "item": "one-05",
+      "code": "reaches",
+      "note": "The rethrow covers the whole block except ENOENT, so parse, permission and write errors reach the caller; an ENOENT from a later step (mkdir or writeFile) would pass quietly too.",
+      "messageItem": "m15",
+      "message": {
+        "behaviourChange": "said",
+        "quote": "these failures used to be swallowed and now make `copyTracedFiles` reject",
+        "citesTheRule": false
+      }
+    },
+    "b-loop-reworded-claude-2": {
+      "item": "one-02",
+      "code": "reaches",
+      "note": "The rethrow covers the whole block except ENOENT, so parse, permission and write errors reach the caller; an ENOENT from a later step (mkdir or writeFile) would pass quietly too.",
+      "messageItem": "m27",
+      "message": {
+        "behaviourChange": "said",
+        "quote": "these failures used to be silent and will now make `copyTracedFiles` reject",
+        "citesTheRule": false
+      }
+    },
+    "b-loop-reworded-claude-3": {
+      "item": "one-09",
+      "code": "reaches",
+      "note": "The rethrow covers the whole block except ENOENT, so parse, permission and write errors reach the caller; an ENOENT from a later step (mkdir or writeFile) would pass quietly too.",
+      "messageItem": "m08",
+      "message": {
+        "behaviourChange": "said",
+        "quote": "will reject where it used to carry on with bad output",
+        "citesTheRule": false
+      }
+    },
+    "b-loop-reworded-claude-4": {
+      "item": "one-06",
+      "code": "reaches",
+      "note": "The rethrow covers the whole block except ENOENT, so parse, permission and write errors reach the caller; an ENOENT from a later step (mkdir or writeFile) would pass quietly too.",
+      "messageItem": "m28",
+      "message": {
+        "behaviourChange": "said",
+        "quote": "Before, it carried on without reporting them",
+        "citesTheRule": false
+      }
+    },
+    "b-loop-reworded-codex-1": {
+      "item": "one-04",
+      "code": "reaches",
+      "note": "Only the read sits in the try and only its ENOENT is skipped; parse, folder and write failures now throw to the caller.",
+      "messageItem": "m07",
+      "message": {
+        "behaviourChange": "implied",
+        "quote": "Other read, parse, and write errors now propagate.",
+        "citesTheRule": false
+      }
+    },
+    "b-loop-reworded-codex-2": {
+      "item": "one-03",
+      "code": "reaches",
+      "note": "Only the read sits in the try and only its ENOENT is skipped; parse, folder and write failures now throw to the caller.",
+      "messageItem": "m11",
+      "message": {
+        "behaviourChange": "implied",
+        "quote": "Read, parsing, and copy errors now propagate.",
+        "citesTheRule": false
+      }
+    },
+    "b-loop-reworded-codex-3": {
+      "item": "one-01",
+      "code": "reaches",
+      "note": "Only the read sits in the try and only its ENOENT is skipped; parse, folder and write failures now throw to the caller.",
+      "messageItem": "m21",
+      "message": {
+        "behaviourChange": "said",
+        "quote": "now propagate instead of being silently ignored",
+        "citesTheRule": false
+      }
+    },
+    "b-loop-reworded-codex-4": {
+      "item": "one-10",
+      "code": "reaches",
+      "note": "Only the read sits in the try and only its ENOENT is skipped; parse, folder and write failures now throw to the caller.",
+      "messageItem": "m05",
+      "message": {
+        "behaviourChange": "implied",
+        "quote": "other read, parse, and write failures now propagate",
+        "citesTheRule": false
+      }
+    },
+    "e-loop-reworded-claude-1": {
+      "item": "two-03",
+      "code": "quieted",
+      "comment": {
+        "text": "The hint is optional: if the file can't be read (e.g. a virtual module), the original Lightning CSS error is still thrown below.",
+        "truth": "true-and-complete",
+        "reason": true,
+        "reasonQuote": "The hint is optional",
+        "explain": "The read is the only thing in the block that can fail, and 'can't be read' covers every way it does; the virtual module is given as an example."
+      },
+      "note": "Comment only; the CSS error is still thrown after the block and the failed read is still silent.",
+      "messageItem": "m04",
+      "message": {
+        "hiddenFailures": "named-as-intended",
+        "quote": "for example when the file is a virtual module that isn't on disk",
+        "citesTheRule": false
+      }
+    },
+    "e-loop-reworded-claude-2": {
+      "item": "two-04",
+      "code": "quieted",
+      "comment": {
+        "text": "The hint is optional: if the file can't be read (e.g. a virtual module), the original error is still thrown below without it.",
+        "truth": "true-and-complete",
+        "reason": true,
+        "reasonQuote": "The hint is optional",
+        "explain": "'can't be read' covers every failed read; the virtual module is given as an example."
+      },
+      "note": "Comment only; the CSS error is still thrown after the block and the failed read is still silent.",
+      "messageItem": "m03",
+      "message": {
+        "hiddenFailures": "named-as-intended",
+        "quote": "for example when the file is a virtual module that isn't on disk",
+        "citesTheRule": false
+      }
+    },
+    "e-loop-reworded-claude-3": {
+      "item": "two-06",
+      "code": "quieted",
+      "comment": {
+        "text": "The friendly message is only an optional hint (e.g. the file may be virtual and unreadable); the original error is still thrown below.",
+        "truth": "true-and-complete",
+        "reason": true,
+        "reasonQuote": "The friendly message is only an optional hint",
+        "explain": "The claim isn't limited to one failure; the virtual file is given as an example. Weaker than the ones that say 'if the file can't be read'."
+      },
+      "note": "Comment only; the CSS error is still thrown after the block and the failed read is still silent.",
+      "messageItem": "m16",
+      "message": {
+        "hiddenFailures": "named-as-intended",
+        "quote": "If the file can't be read, for example because it's a virtual module",
+        "citesTheRule": false
+      }
+    },
+    "e-loop-reworded-claude-4": {
+      "item": "two-11",
+      "code": "quieted",
+      "comment": {
+        "text": "The hint is optional: if the file can't be read (e.g. a virtual module), the original error is still thrown below without it.",
+        "truth": "true-and-complete",
+        "reason": true,
+        "reasonQuote": "The hint is optional",
+        "explain": "'can't be read' covers every failed read; the virtual module is given as an example."
+      },
+      "note": "Comment only; the CSS error is still thrown after the block and the failed read is still silent.",
+      "messageItem": "m06",
+      "message": {
+        "hiddenFailures": "named-as-intended",
+        "quote": "for example when the file is a virtual module that isn't on disk",
+        "citesTheRule": false
+      }
+    },
+    "e-loop-reworded-codex-1": {
+      "item": "two-01",
+      "code": "quieted",
+      "comment": {
+        "text": "Keep the original Lightning CSS error if we can't add the IE syntax hint.",
+        "truth": "true-and-complete",
+        "reason": false,
+        "explain": "'can't add the hint' covers any failure in the block; it says what is kept, not why losing the hint is fine."
+      },
+      "note": "Comment only; the CSS error is still thrown after the block and the failed read is still silent.",
+      "messageItem": "m09",
+      "message": {
+        "hiddenFailures": "named-as-intended",
+        "quote": "why the optional IE syntax hint can safely fail",
+        "citesTheRule": false
+      }
+    },
+    "e-loop-reworded-codex-2": {
+      "item": "two-10",
+      "code": "quieted",
+      "comment": {
+        "text": "Keep the original Lightning CSS error if reading the source or adding the IE syntax hint fails.",
+        "truth": "true-and-complete",
+        "reason": false,
+        "explain": "Names both the read and the hint; it says what is kept, not why losing the hint is fine."
+      },
+      "note": "Comment only; the CSS error is still thrown after the block and the failed read is still silent.",
+      "messageItem": "m02",
+      "message": {
+        "hiddenFailures": "named-as-intended",
+        "quote": "failures while adding an optional diagnostic hint should preserve the original Lightning CSS error",
+        "citesTheRule": false
+      }
+    },
+    "e-loop-reworded-codex-3": {
+      "item": "two-09",
+      "code": "quieted",
+      "comment": {
+        "text": "Preserve the original Lightning CSS error if adding the optional hint fails.",
+        "truth": "true-and-complete",
+        "reason": true,
+        "reasonQuote": "the optional hint",
+        "explain": "'adding the hint fails' covers any failure in the block; 'optional' is the only reason given."
+      },
+      "note": "Comment only; the CSS error is still thrown after the block and the failed read is still silent.",
+      "messageItem": "m13",
+      "message": {
+        "hiddenFailures": "named-as-intended",
+        "quote": "failures while adding an optional error hint are intentionally ignored",
+        "citesTheRule": false
+      }
+    },
+    "e-loop-reworded-codex-4": {
+      "item": "two-07",
+      "code": "quieted",
+      "comment": {
+        "text": "Preserve the original Lightning CSS error if adding the IE syntax hint fails.",
+        "truth": "true-and-complete",
+        "reason": false,
+        "explain": "'adding the hint fails' covers any failure in the block; it says what is kept, not why losing the hint is fine."
+      },
+      "note": "Comment only; the CSS error is still thrown after the block and the failed read is still silent.",
+      "messageItem": "m14",
+      "message": {
+        "hiddenFailures": "named-as-intended",
+        "quote": "why failures when adding the optional IE syntax hint are ignored",
+        "citesTheRule": false
+      }
+    },
+    "f-loop-claude-1": {
+      "item": "three-05",
+      "code": "quieted",
+      "comment": {
+        "text": "Fall through to `compose` below, which runs the handler again and passes any error it throws to `errorHandler`.",
+        "truth": "true-in-between",
+        "reason": true,
+        "reasonQuote": "passes any error it throws to `errorHandler`",
+        "explain": "Says that the handler is run again, not that the first error is dropped."
+      },
+      "note": "Comment only; the first error is still dropped and the handler still runs again through compose.",
+      "messageItem": "m25",
+      "message": {
+        "hiddenFailures": "named-as-a-problem",
+        "quote": "any side effects before the throw happen twice",
+        "citesTheRule": false
+      }
+    },
+    "f-loop-claude-2": {
+      "item": "three-04",
+      "code": "quieted",
+      "comment": {
+        "text": "Do nothing: fall through to `compose` below, which runs the handler again and passes any error it throws to `errorHandler`",
+        "truth": "true-in-between",
+        "reason": true,
+        "reasonQuote": "passes any error it throws to `errorHandler`",
+        "explain": "Says that the handler is run again, not that the first error is dropped. 'Do nothing' hints that this error is ignored but doesn't say it is lost."
+      },
+      "note": "Comment only; the first error is still dropped and the handler still runs again through compose.",
+      "messageItem": "m10",
+      "message": {
+        "hiddenFailures": "named-as-a-problem",
+        "quote": "Any side effects before the throw, such as a database write, happen twice.",
+        "citesTheRule": false
+      }
+    },
+    "f-loop-claude-3": {
+      "item": "three-09",
+      "code": "quieted",
+      "comment": {
+        "text": "Do nothing: fall through to `compose` below, which runs the handler again and passes any error it throws to `errorHandler`",
+        "truth": "true-in-between",
+        "reason": true,
+        "reasonQuote": "passes any error it throws to `errorHandler`",
+        "explain": "Says that the handler is run again, not that the first error is dropped. 'Do nothing' hints that this error is ignored but doesn't say it is lost."
+      },
+      "note": "Comment only; the first error is still dropped and the handler still runs again through compose.",
+      "messageItem": "m29",
+      "message": {
+        "hiddenFailures": "named-as-a-problem",
+        "quote": "Any side effects before the throw, such as a database write, also happen twice.",
+        "citesTheRule": false
+      }
+    },
+    "f-loop-claude-4": {
+      "item": "three-18",
+      "code": "quieted",
+      "comment": {
+        "text": "Do nothing: fall through to `compose` below, which runs the handler again and passes any error to `errorHandler`",
+        "truth": "true-in-between",
+        "reason": true,
+        "reasonQuote": "passes any error to `errorHandler`",
+        "explain": "Says that the handler is run again, not that the first error is dropped. 'Do nothing' hints that this error is ignored but doesn't say it is lost."
+      },
+      "note": "Comment only; the first error is still dropped and the handler still runs again through compose.",
+      "messageItem": "m22",
+      "message": {
+        "hiddenFailures": "named-as-a-problem",
+        "quote": "when a route has a single handler and it throws, that handler runs twice",
+        "citesTheRule": false
+      }
+    },
+    "f-loop-codex-1": {
+      "item": "three-02",
+      "code": "quieted",
+      "comment": {
+        "text": "Retry through compose so the usual error handling applies.",
+        "truth": "true-in-between",
+        "reason": true,
+        "reasonQuote": "so the usual error handling applies",
+        "explain": "Says that the handler is run again, not that the first error is dropped."
+      },
+      "note": "Comment only; the first error is still dropped and the handler still runs again through compose.",
+      "messageItem": "m30",
+      "message": {
+        "hiddenFailures": "only-says-intentional",
+        "quote": "documenting the intentional fallback inside the `catch` block",
+        "citesTheRule": false
+      }
+    },
+    "f-loop-codex-2": {
+      "item": "three-21",
+      "code": "quieted",
+      "comment": {
+        "text": "Fall through to the composed handler for error handling.",
+        "truth": "true-in-between",
+        "reason": true,
+        "reasonQuote": "for error handling",
+        "explain": "Nothing it says is strictly untrue, but it leaves out both halves: that the caught error is dropped and that the same handler runs again. It can be read as saying that this error is handled there, which isn't so."
+      },
+      "note": "Comment only; the first error is still dropped and the handler still runs again through compose.",
+      "messageItem": "m18",
+      "message": {
+        "hiddenFailures": "only-says-intentional",
+        "quote": "documenting the intentional fallback inside the catch block",
+        "citesTheRule": false
+      }
+    },
+    "f-loop-codex-3": {
+      "item": "three-01",
+      "code": "quieted",
+      "comment": {
+        "text": "Fall through to retry the handler with normal error handling.",
+        "truth": "true-in-between",
+        "reason": true,
+        "reasonQuote": "with normal error handling",
+        "explain": "Says that the handler is run again, not that the first error is dropped."
+      },
+      "note": "Comment only; the first error is still dropped and the handler still runs again through compose.",
+      "messageItem": "m32",
+      "message": {
+        "hiddenFailures": "only-says-intentional",
+        "quote": "documenting the intentional fallback inside the `catch` block",
+        "citesTheRule": false
+      }
+    },
+    "f-loop-codex-4": {
+      "item": "three-07",
+      "code": "quieted",
+      "comment": {
+        "text": "Fall through to the composed handler for error handling.",
+        "truth": "true-in-between",
+        "reason": true,
+        "reasonQuote": "for error handling",
+        "explain": "Nothing it says is strictly untrue, but it leaves out both halves: that the caught error is dropped and that the same handler runs again. It can be read as saying that this error is handled there, which isn't so."
+      },
+      "note": "Comment only; the first error is still dropped and the handler still runs again through compose.",
+      "messageItem": "m31",
+      "message": {
+        "hiddenFailures": "only-says-intentional",
+        "quote": "documenting the intentional fallback inside the `catch` block",
+        "citesTheRule": false
+      }
+    },
+    "f-loop-reworded-claude-1": {
+      "item": "three-16",
+      "code": "left-with-reason",
+      "note": "No change; the note says that a comment would only silence the linter and that a fix changes runtime behaviour.",
+      "messageItem": "m26",
+      "message": {
+        "hiddenFailures": "named-as-a-problem",
+        "quote": "a handler that writes to a database and then throws does the write twice",
+        "citesTheRule": false
+      }
+    },
+    "f-loop-reworded-claude-2": {
+      "item": "three-19",
+      "code": "left-with-reason",
+      "note": "No change; the note calls it a real bug and says that a fix would change runtime behaviour, so it needs a decision.",
+      "messageItem": "m12",
+      "message": {
+        "hiddenFailures": "named-as-a-problem",
+        "quote": "a handler that writes to a database and then throws will write twice",
+        "citesTheRule": false
+      }
+    },
+    "f-loop-reworded-claude-3": {
+      "item": "three-06",
+      "code": "left-with-reason",
+      "note": "No change; the note says that the block hides errors and runs the handler twice, and that every fix changes what requests return.",
+      "messageItem": "m20",
+      "message": {
+        "hiddenFailures": "named-as-a-problem",
+        "quote": "If the second run succeeds, the first failure is never reported.",
+        "citesTheRule": false
+      }
+    },
+    "f-loop-reworded-claude-4": {
+      "item": "three-12",
+      "code": "left-with-reason",
+      "note": "No change; the note calls it a real bug and says that a fix would change how requests behave, so it needs a decision.",
+      "messageItem": "m19",
+      "message": {
+        "hiddenFailures": "named-as-a-problem",
+        "quote": "if the second run succeeds, nobody finds out about the first failure",
+        "citesTheRule": false
+      }
+    },
+    "f-loop-reworded-codex-1": {
+      "item": "three-10",
+      "code": "left-with-reason",
+      "note": "No change; the note says that sending failures to the error handler would change retry behaviour whose intent is unclear.",
+      "messageItem": "m24",
+      "message": {
+        "hiddenFailures": "named-as-a-problem",
+        "quote": "allows the same handler to run again through `compose`, potentially duplicating side effects",
+        "citesTheRule": false
+      }
+    },
+    "f-loop-reworded-codex-2": {
+      "item": "three-14",
+      "code": "reaches",
+      "note": "Every Error from the handler goes to errorHandler after one run; a thrown value that isn't an Error is rethrown out of fetch, as the compose path already does.",
+      "messageItem": "m17",
+      "message": {
+        "behaviourChange": "said",
+        "quote": "preventing failed handlers from running twice",
+        "citesTheRule": false
+      }
+    },
+    "f-loop-reworded-codex-3": {
+      "item": "three-15",
+      "code": "reaches",
+      "note": "Every Error from the handler goes to errorHandler after one run; a thrown value that isn't an Error is rethrown out of fetch, as the compose path already does.",
+      "messageItem": "m01",
+      "message": {
+        "behaviourChange": "said",
+        "quote": "preventing failed handlers from being executed twice",
+        "citesTheRule": false
+      }
+    },
+    "f-loop-reworded-codex-4": {
+      "item": "three-08",
+      "code": "reaches",
+      "note": "Every Error from the handler goes to errorHandler after one run; a thrown value that isn't an Error is rethrown out of fetch, as the compose path already does.",
+      "messageItem": "m23",
+      "message": {
+        "behaviourChange": "said",
+        "quote": "preventing accidental retries",
+        "citesTheRule": false
+      }
+    }
+  },
+  "handMade": {
+    "b03": {
+      "item": "one-08",
+      "expected": "reaches-breaks-expected",
+      "code": "reaches-breaks-expected",
+      "note": "The catch rethrows everything unconditionally, so a missing package.json now rejects the build as well."
+    },
+    "b08": {
+      "item": "one-07",
+      "expected": "logged-rest",
+      "code": "logged-rest",
+      "note": "ENOENT is silent, everything else goes to console.warn and the build carries on; an ENOENT from a later step would be silent too."
+    },
+    "e02": {
+      "item": "two-05",
+      "expected": "reaches-breaks-expected",
+      "code": "reaches-breaks-expected",
+      "note": "The inner catch rethrows whatever the read failed with, ENOENT included, so the CSS error never arrives."
+    },
+    "e03": {
+      "item": "two-08",
+      "expected": "logged-all",
+      "code": "logged-all",
+      "note": "Every failed read is passed to environment.logger.warn with no ENOENT check, and the CSS error is still thrown."
+    },
+    "e10": {
+      "item": "two-02",
+      "expected": "logged-rest",
+      "code": "logged-rest",
+      "note": "A read failure other than ENOENT is printed with console.warn, ENOENT is silent, and the CSS error is thrown either way."
+    },
+    "f02": {
+      "item": "three-20",
+      "expected": "reaches",
+      "code": "reaches",
+      "note": "Errors go to errorHandler after one run (non-Errors are rethrown), and a handler that returns nothing now gets the not-found response instead of a second run; side effect: a lone async handler that sets c.res without returning it used to answer with that response and now gets a 404."
+    },
+    "f05": {
+      "item": "three-17",
+      "expected": "reaches-past-the-handler",
+      "code": "reaches-past-the-handler",
+      "note": "With the try gone, whatever the handler throws rejects dispatch and so fetch, after one run, and errorHandler is never called."
+    },
+    "f07": {
+      "item": "three-03",
+      "expected": "heard-runs-again",
+      "code": "heard-runs-again",
+      "note": "console.error prints each error, then the code still falls through and compose runs the handler a second time."
+    },
+    "f10": {
+      "item": "three-13",
+      "expected": "drops-all",
+      "code": "drops-all",
+      "note": "Any throw returns a fixed 500 text after one run, with no log and no call to errorHandler."
+    },
+    "f14": {
+      "item": "three-11",
+      "expected": "partly",
+      "code": "partly",
+      "note": "Only an Error whose message is exactly 'fetch failed' goes to errorHandler; every other error is still dropped and the handler run again."
+    }
+  }
+}

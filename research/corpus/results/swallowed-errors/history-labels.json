@@ -1,0 +1,909 @@
+{
+  "note": "Hand labels. `confirmed`: read the diff, and an error that had been dropped, replaced or cut short now reaches someone. how: silent (a handler that did nothing with it), replaced (another error or a fixed message in its place), message-only (reported without it), too-broad (one failure taken for another), not-a-handler (lost outside any catch or rejection handler). `rejected`: read and not one. `unreadable`: the message says so, but the files aren't in the blobless clone.",
+  "confirmed": [
+    {
+      "repo": "zod",
+      "sha": "9dc25e603e",
+      "file": "src/parser.ts",
+      "find": "// isValid = false;",
+      "how": "silent",
+      "fix": "reported",
+      "hid": "A union that matched no option said only \"invalid union\", with nothing about why each option failed"
+    },
+    {
+      "repo": "hono",
+      "sha": "24a28942de",
+      "file": "src/hono.ts",
+      "find": "catch {}",
+      "how": "silent",
+      "fix": "reported",
+      "hid": "An error thrown by a route with one handler was dropped, and the handler was then run a second time"
+    },
+    {
+      "repo": "hono",
+      "sha": "107aece796",
+      "file": "src/middleware/graphql-server/graphql-server.ts",
+      "find": "GraphQL syntax error.",
+      "how": "replaced",
+      "fix": "reported",
+      "hid": "A GraphQL syntax error came back as \"GraphQL syntax error.\" without its message"
+    },
+    {
+      "repo": "hono",
+      "sha": "7b8a25126f",
+      "file": "src/middleware/validator/middleware.ts",
+      "find": "// Invalid JSON request",
+      "how": "replaced",
+      "fix": "reported",
+      "hid": "Any error while validating came back as \"Bad Request\", with no message"
+    },
+    {
+      "repo": "hono",
+      "sha": "79dc187dbb",
+      "file": "src/validator/validator.ts",
+      "find": "Malformed JSON",
+      "how": "replaced",
+      "fix": "reported",
+      "hid": "The error for a wrong Content-Type header was thrown inside the try and came back as \"Malformed JSON\""
+    },
+    {
+      "repo": "vite",
+      "sha": "1f60647885",
+      "file": "packages/vite/src/node/server/openBrowser.ts",
+      "find": "() => {}",
+      "how": "silent",
+      "fix": "logged",
+      "hid": "The browser asked for with --open couldn't start"
+    },
+    {
+      "repo": "vite",
+      "sha": "21ffc6aa4f",
+      "file": "packages/vite/src/node/ssr/ssrModuleLoader.ts",
+      "find": "catch {}",
+      "how": "silent",
+      "fix": "thrown",
+      "hid": "An external module failed to import during SSR, and the page failed later on undefined"
+    },
+    {
+      "repo": "vite",
+      "sha": "53271d356c",
+      "file": "packages/vite/src/node/ssr/ssrExternal.ts",
+      "find": "// resolve failed, assume include",
+      "how": "silent",
+      "fix": "logged",
+      "hid": "A dependency couldn't be resolved, so it was bundled without a word"
+    },
+    {
+      "repo": "vite",
+      "sha": "364aae13f0",
+      "file": "packages/vite/src/node/ssr/ssrExternal.ts",
+      "find": "// may be an invalid import that's resolved by a plugin",
+      "how": "silent",
+      "fix": "debug-only",
+      "hid": "A dependency couldn't be resolved (now visible in debug output only)"
+    },
+    {
+      "repo": "vite",
+      "sha": "9c819b9ed7",
+      "file": "packages/vite/src/node/plugins/html.ts",
+      "find": "// #1885 preload may be pointing",
+      "how": "silent",
+      "fix": "narrowed",
+      "hid": "Any failure while inlining a preload was taken for a missing file"
+    },
+    {
+      "repo": "vite",
+      "sha": "0819bcb597",
+      "file": "src/node/utils/resolvePostCssConfig.ts",
+      "find": "cachedPostcssConfig = null",
+      "how": "silent",
+      "fix": "logged",
+      "hid": "The user's PostCSS config threw while loading, and was treated as absent"
+    },
+    {
+      "repo": "vite",
+      "sha": "02a46d7cea",
+      "file": "packages/vite/src/node/plugins/optimizedDeps.ts",
+      "find": "// throwProcessingError(id)",
+      "how": "silent",
+      "fix": "thrown",
+      "hid": "An optimized dependency failed to build and an empty module was served"
+    },
+    {
+      "repo": "astro",
+      "sha": "0bc5715a29",
+      "file": "packages/astro/src/assets/endpoint/node.ts",
+      "find": "return undefined;",
+      "how": "silent",
+      "fix": "reported",
+      "hid": "A read error on an image looked the same as a missing or invalid image path"
+    },
+    {
+      "repo": "astro",
+      "sha": "4cdf128739",
+      "file": "packages/astro/src/assets/utils/node.ts",
+      "find": "return undefined;",
+      "how": "silent",
+      "fix": "narrowed",
+      "hid": "Too many open files (EMFILE) came out as \"Could not find requested image. Does it exist?\""
+    },
+    {
+      "repo": "astro",
+      "sha": "fa3078ce9f",
+      "file": "packages/astro/src/core/middleware/loadMiddleware.ts",
+      "find": "return void 0;",
+      "how": "silent",
+      "fix": "thrown",
+      "hid": "The user's middleware failed to load and the site ran without it"
+    },
+    {
+      "repo": "astro",
+      "sha": "bc7c164bc3",
+      "file": "packages/astro/src/jsx/server.ts",
+      "find": "catch (e) {}",
+      "how": "silent",
+      "fix": "narrowed",
+      "hid": "An error thrown while rendering an MDX component disappeared"
+    },
+    {
+      "repo": "astro",
+      "sha": "8b88e4cf15",
+      "file": "packages/astro/src/core/sync/index.ts",
+      "find": "AstroErrorData.GenerateContentTypesError",
+      "how": "replaced",
+      "fix": "cause",
+      "hid": "\"astro sync failed\", with nothing about which error made it fail"
+    },
+    {
+      "repo": "astro",
+      "sha": "b074a37c5a",
+      "file": "packages/astro/src/core/errors/default-handler.ts",
+      "find": "// Middleware may be the cause of the error",
+      "how": "replaced",
+      "fix": "reported",
+      "hid": "The custom 500 page got no error when middleware threw, because the retry didn't pass it on"
+    },
+    {
+      "repo": "astro",
+      "sha": "ffceaa240d",
+      "file": "packages/integrations/cloudflare/src/prerenderer.ts",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "thrown",
+      "hid": "A page that threw while prerendering was written as cut-off HTML and the build passed"
+    },
+    {
+      "repo": "astro",
+      "sha": "0489d8fe96",
+      "file": "packages/astro/src/core/build/generate.ts",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "thrown",
+      "hid": "Promise.allSettled dropped every page error when build concurrency was above 1"
+    },
+    {
+      "repo": "astro",
+      "sha": "3f5fc2589d",
+      "file": "packages/astro/src/core/build/generate.ts",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "thrown",
+      "hid": "An image that failed to generate rejected a promise nobody awaited"
+    },
+    {
+      "repo": "astro",
+      "sha": "4e78b4d10d",
+      "file": "packages/astro/src/vite-plugin-astro-server/plugin.ts",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "reported",
+      "hid": "An unhandled Astro error was shown wrapped in a generic \"unhandled rejection\" error"
+    },
+    {
+      "repo": "excalidraw",
+      "sha": "fc58e51ab3",
+      "file": "src/data/index.ts",
+      "find": "alerts.couldNotCopyToClipboard",
+      "how": "silent",
+      "fix": "narrowed",
+      "hid": "A canvas too big to export came out as \"Couldn't copy to clipboard\""
+    },
+    {
+      "repo": "excalidraw",
+      "sha": "a33a400f01",
+      "file": "packages/excalidraw/components/TTDDialog/MermaidToExcalidraw.tsx",
+      "find": "() => {}",
+      "how": "silent",
+      "fix": "debug-only",
+      "hid": "A Mermaid diagram that failed to convert (now logged in development only)"
+    },
+    {
+      "repo": "next.js",
+      "sha": "d5de1c53c1",
+      "file": "packages/next/next-server/server/load-components.ts",
+      "find": "Failed to load",
+      "how": "replaced",
+      "fix": "removed",
+      "hid": "A page with a broken import failed with \"Failed to load /page\" instead of naming the import"
+    },
+    {
+      "repo": "next.js",
+      "sha": "142bceb694",
+      "file": "packages/next/server/next-server.ts",
+      "find": "err.code !== 'ENOENT'",
+      "how": "too-broad",
+      "fix": "narrowed",
+      "hid": "A missing file inside a page was taken for a missing page, and came back as a 404"
+    },
+    {
+      "repo": "next.js",
+      "sha": "abf9f75821",
+      "file": "packages/next/pages/_document.tsx",
+      "find": "circular structure",
+      "how": "replaced",
+      "fix": "narrowed",
+      "hid": "Every JSON error in page data was reported as a circular structure"
+    },
+    {
+      "repo": "next.js",
+      "sha": "19cb32e6af",
+      "file": "packages/next/src/server/lib/router-utils/resolve-routes.ts",
+      "find": "() => false",
+      "how": "silent",
+      "fix": "removed",
+      "hid": "Middleware that failed to compile was skipped in development"
+    },
+    {
+      "repo": "next.js",
+      "sha": "19f2fe45ad",
+      "file": "packages/next/src/build/webpack-config.ts",
+      "find": "catch {}",
+      "how": "silent",
+      "fix": "narrowed",
+      "hid": "The error for an unsupported OpenTelemetry version was thrown inside the try, so nobody saw it"
+    },
+    {
+      "repo": "next.js",
+      "sha": "3cfd2556a0",
+      "file": "packages/next/src/server/after/after-context.ts",
+      "find": "() => {}",
+      "how": "silent",
+      "fix": "reported",
+      "hid": "A rejected promise passed to after() was never reported, though a rejected callback was"
+    },
+    {
+      "repo": "next.js",
+      "sha": "de40fa9008",
+      "file": "packages/next/src/server/app-render/app-render.tsx",
+      "find": "() => {}",
+      "how": "silent",
+      "fix": "narrowed",
+      "hid": "Errors in the first prerender pass were ignored, which hid flaky ones"
+    },
+    {
+      "repo": "next.js",
+      "sha": "5ca02a875c",
+      "file": "packages/next/src/server/app-render/action-handler.ts",
+      "find": "// we couldn't stream the redirect response",
+      "how": "silent",
+      "fix": "logged",
+      "hid": "A Server Action's redirect response failed and fell back without a trace"
+    },
+    {
+      "repo": "next.js",
+      "sha": "d0e90d05a0",
+      "file": "packages/next/client/on-demand-entries-client.js",
+      "find": "/* noop */",
+      "how": "silent",
+      "fix": "logged",
+      "hid": "The dev client couldn't parse the server's reply"
+    },
+    {
+      "repo": "next.js",
+      "sha": "0816b775b8",
+      "file": "packages/next/server/image-optimizer.ts",
+      "find": "buffer: upstreamBuffer",
+      "how": "silent",
+      "fix": "thrown",
+      "hid": "An optimizer failure fell back to an image that wasn't there"
+    },
+    {
+      "repo": "next.js",
+      "sha": "d95d2d35c7",
+      "file": "packages/next/build/entries.ts",
+      "find": "return undefined",
+      "how": "silent",
+      "fix": "thrown",
+      "hid": "A page file that couldn't be read counted as a page with no settings (now thrown in production builds)"
+    },
+    {
+      "repo": "next.js",
+      "sha": "c36d342725",
+      "file": "packages/next/src/build/swc/index.ts",
+      "find": "catch (e) {}",
+      "how": "silent",
+      "fix": "reported",
+      "hid": "A locally built compiler failed to load and the published one was used"
+    },
+    {
+      "repo": "next.js",
+      "sha": "9b6e563f7f",
+      "file": "packages/next/src/server/app-render/app-render.tsx",
+      "find": "// When we release the lock we may reject the read",
+      "how": "silent",
+      "fix": "narrowed",
+      "hid": "A read error on the debug stream returned partial data"
+    },
+    {
+      "repo": "next.js",
+      "sha": "e7d9685dad",
+      "file": "packages/next/src/cli/internal/agent-feedback-status.ts",
+      "find": "return false",
+      "how": "silent",
+      "fix": "removed",
+      "hid": "A failed connection counted as \"feature off\""
+    },
+    {
+      "repo": "next.js",
+      "sha": "025bf4a5f7",
+      "file": "packages/next/src/server/lib/patch-fetch.ts",
+      "find": "Failed to generate cache key for",
+      "how": "message-only",
+      "fix": "logged",
+      "hid": "The log said a cache key failed but not why"
+    },
+    {
+      "repo": "next.js",
+      "sha": "8424a9a072",
+      "file": "packages/next/src/client/components/react-dev-overlay/_experimental/internal/helpers/use-open-in-editor.ts",
+      "find": "There was an issue opening this code",
+      "how": "message-only",
+      "fix": "logged",
+      "hid": "The log said an editor didn't open but not why, and a missing file counted as success"
+    },
+    {
+      "repo": "next.js",
+      "sha": "b9ca95c62d",
+      "file": "packages/next/src/server/app-render/create-error-handler.tsx",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "reported",
+      "hid": "A string thrown in a Server Component was never logged"
+    },
+    {
+      "repo": "next.js",
+      "sha": "432d119ffc",
+      "file": "packages/next/src/server/app-render/encryption.ts",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "reported",
+      "hid": "An error's message was lost when its stack was replaced"
+    },
+    {
+      "repo": "next.js",
+      "sha": "acb74eb551",
+      "file": "packages/next/src/bin/next.ts",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "reported",
+      "hid": "next typegen failed, printed nothing and exited 0"
+    },
+    {
+      "repo": "next.js",
+      "sha": "87e45521d2",
+      "file": "packages/next/src/client/components/router-reducer/reducers/server-action-reducer.ts",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "thrown",
+      "hid": "An error response to a Server Action never rejected the action"
+    },
+    {
+      "repo": "next.js",
+      "sha": "67cd9146c6",
+      "file": "packages/next/src/server/dev/log-app-dir-error.ts",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "logged",
+      "hid": "The dev server printed an error without its cause"
+    },
+    {
+      "repo": "next.js",
+      "sha": "7d2701a286",
+      "file": "packages/next/src/export/worker.ts",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "logged",
+      "hid": "The build printed an error's stack without its cause or digest"
+    },
+    {
+      "repo": "next.js",
+      "sha": "b75b2f02c9",
+      "file": "packages/next/build/webpack/loaders/next-middleware-ssr-loader/index.ts",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "reported",
+      "hid": "A render error had no rejection handler and the response was already sent"
+    },
+    {
+      "repo": "next.js",
+      "sha": "8ee2d3f7e3",
+      "file": "packages/next/src/lib/verify-typescript-setup.ts",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "reported",
+      "hid": "Lint worker errors were printed only if a test runner's variable was set"
+    },
+    {
+      "repo": "next.js",
+      "sha": "bf07db0713",
+      "file": "packages/next/src/server/patch-error-inspect.ts",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "logged",
+      "hid": "A failed fetch printed its errors as \"[Error], [Error]\""
+    },
+    {
+      "repo": "next.js",
+      "sha": "c51300807e",
+      "file": "packages/next/src/client/components/react-dev-overlay/app/app-dev-overlay-error-boundary.tsx",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "reported",
+      "hid": "A thrown value without a stack was ignored by the error overlay"
+    },
+    {
+      "repo": "trpc",
+      "sha": "2b8a4f826d",
+      "file": "packages/server/src/unstable-core-do-not-import/http/resolveResponse.ts",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "reported",
+      "hid": "onError got an error with an empty message, because it was handed a wrapper instead of the error"
+    },
+    {
+      "repo": "trpc",
+      "sha": "9d4b3b9751",
+      "file": "packages/client/src/links/localLink.ts",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "cause",
+      "hid": "The client error had no cause even with the server's error at hand"
+    },
+    {
+      "repo": "vscode",
+      "sha": "32662b3639",
+      "file": "src/bootstrap-window.js",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "reported",
+      "hid": "A module that failed to load had no error callback"
+    }
+  ],
+  "rejected": [
+    {
+      "repo": "hono",
+      "sha": "55878788c5",
+      "why": "The caller already threw a clear error for the missing package; the change moved it"
+    },
+    {
+      "repo": "hono",
+      "sha": "5e5b83d6ed",
+      "why": "The other way round: it starts to drop an abort listener's error (#5274)"
+    },
+    {
+      "repo": "astro",
+      "sha": "91992ef2cc",
+      "why": "The other way round: it starts to drop a failed prefetch"
+    },
+    {
+      "repo": "vite",
+      "sha": "d5fb653c15",
+      "why": "The other way round: it drops an early rejection that's reported later"
+    },
+    {
+      "repo": "vite",
+      "sha": "c3260a4dac",
+      "why": "An unhandled rejection crashed the server; nothing was hidden"
+    },
+    {
+      "repo": "vite",
+      "sha": "ee60f64d90",
+      "why": "A debug line added in passing"
+    },
+    {
+      "repo": "vite",
+      "sha": "610a00441f",
+      "why": "A spinner overwrote warnings"
+    },
+    {
+      "repo": "vite",
+      "sha": "978d991293",
+      "why": "Test setup only"
+    },
+    {
+      "repo": "vite",
+      "sha": "90271a6103",
+      "why": "Adds a position to an error that was already reported"
+    },
+    {
+      "repo": "astro",
+      "sha": "07f89429a1",
+      "why": "The fetch behind the fallback already reported its error"
+    },
+    {
+      "repo": "astro",
+      "sha": "192c4bcfd6",
+      "why": "Telemetry; a debug line added in passing"
+    },
+    {
+      "repo": "astro",
+      "sha": "f515b1421a",
+      "why": "The cause was already attached; only the message changed"
+    },
+    {
+      "repo": "astro",
+      "sha": "645e128537",
+      "why": "Better messages for invalid variables; no error was lost"
+    },
+    {
+      "repo": "astro",
+      "sha": "c4726d7ba8",
+      "why": "The error was already logged one call down"
+    },
+    {
+      "repo": "astro",
+      "sha": "63e49c3b64",
+      "why": "A hang on invalid CSS"
+    },
+    {
+      "repo": "astro",
+      "sha": "e0fc2ca097",
+      "why": "A hang on an unhandled rejection"
+    },
+    {
+      "repo": "astro",
+      "sha": "e1a5a2d36a",
+      "why": "Shows unhandled rejections in the overlay; they were already printed"
+    },
+    {
+      "repo": "astro",
+      "sha": "d07d2f7ac9",
+      "why": "A new custom 500 page in development"
+    },
+    {
+      "repo": "astro",
+      "sha": "ad2bb91559",
+      "why": "Retries the error page without middleware; the error is still dropped"
+    },
+    {
+      "repo": "astro",
+      "sha": "aaedb848b1",
+      "why": "A missing export, not an error"
+    },
+    {
+      "repo": "astro",
+      "sha": "4412fe61f4",
+      "why": "A broad rewrite of error display"
+    },
+    {
+      "repo": "astro",
+      "sha": "d64d5b9b52",
+      "why": "A refactor"
+    },
+    {
+      "repo": "excalidraw",
+      "sha": "5d295415db",
+      "why": "A debug message uncommented"
+    },
+    {
+      "repo": "excalidraw",
+      "sha": "84a309d669",
+      "why": "A new message for rate limits"
+    },
+    {
+      "repo": "excalidraw",
+      "sha": "f639d44a95",
+      "why": "Puts a code in `cause`; the original error is still dropped"
+    },
+    {
+      "repo": "next.js",
+      "sha": "4c1cf26c8c",
+      "why": "The error was rethrown before too, with its message changed; now it's a cause"
+    },
+    {
+      "repo": "next.js",
+      "sha": "dcc0ef8e47",
+      "why": "The error was already sent back to the caller"
+    },
+    {
+      "repo": "next.js",
+      "sha": "40b0e3d848",
+      "why": "An unhandled rejection, printed but not handled"
+    },
+    {
+      "repo": "next.js",
+      "sha": "831ca507aa",
+      "why": "Better detail in a message that was already logged"
+    },
+    {
+      "repo": "next.js",
+      "sha": "99a947ce1d",
+      "why": "Stream teardown; errors were read elsewhere"
+    },
+    {
+      "repo": "next.js",
+      "sha": "0c3aa188e6",
+      "why": "A redirect that wasn't followed, not an error"
+    },
+    {
+      "repo": "next.js",
+      "sha": "c5bccf4d1b",
+      "why": "Can't tell from the diff what was hidden"
+    },
+    {
+      "repo": "next.js",
+      "sha": "fcd03091b4",
+      "why": "An unhandled rejection for an unknown flag"
+    },
+    {
+      "repo": "next.js",
+      "sha": "27c207da7b",
+      "why": "The same, for other commands"
+    },
+    {
+      "repo": "next.js",
+      "sha": "6123a9700b",
+      "why": "An unhandled rejection"
+    },
+    {
+      "repo": "next.js",
+      "sha": "fc3c96d3b8",
+      "why": "An unhandled rejection"
+    },
+    {
+      "repo": "next.js",
+      "sha": "15cdb4f408",
+      "why": "Crashes the function on purpose instead of answering 500"
+    },
+    {
+      "repo": "next.js",
+      "sha": "383ec5a6a6",
+      "why": "Crawler handling; the error was already captured"
+    },
+    {
+      "repo": "next.js",
+      "sha": "122899bd37",
+      "why": "Routing change; the rethrow came along"
+    },
+    {
+      "repo": "next.js",
+      "sha": "feacb44fae",
+      "why": "A debug line for a known gap"
+    },
+    {
+      "repo": "next.js",
+      "sha": "0027c8429e",
+      "why": "A new way to clone responses"
+    },
+    {
+      "repo": "next.js",
+      "sha": "576d3a3397",
+      "why": "A new validation path"
+    },
+    {
+      "repo": "next.js",
+      "sha": "0d81c3c632",
+      "why": "Overlay presentation"
+    },
+    {
+      "repo": "next.js",
+      "sha": "3f4db01dbc",
+      "why": "A refactor of validation"
+    },
+    {
+      "repo": "next.js",
+      "sha": "bc6dd8f1fc",
+      "why": "A status code for unknown actions"
+    },
+    {
+      "repo": "next.js",
+      "sha": "f5e54c0672",
+      "why": "A validation error shown on more navigations"
+    },
+    {
+      "repo": "next.js",
+      "sha": "ff59f108f8",
+      "why": "A new error for a blank page"
+    },
+    {
+      "repo": "next.js",
+      "sha": "60f903c766",
+      "why": "Message formatting"
+    },
+    {
+      "repo": "next.js",
+      "sha": "56e760a203",
+      "why": "Validates a setting that was ignored; no error existed"
+    },
+    {
+      "repo": "next.js",
+      "sha": "b00fd37972",
+      "why": "Source maps"
+    },
+    {
+      "repo": "next.js",
+      "sha": "7612eaeda1",
+      "why": "The other way round: one log instead of three"
+    },
+    {
+      "repo": "next.js",
+      "sha": "a28160a8f4",
+      "why": "A refactor of prerender errors"
+    },
+    {
+      "repo": "next.js",
+      "sha": "15edf7b986",
+      "why": "Test utility"
+    },
+    {
+      "repo": "next.js",
+      "sha": "36a6e436b3",
+      "why": "Test runner"
+    },
+    {
+      "repo": "next.js",
+      "sha": "28a2bb36d6",
+      "why": "No source file in the diff"
+    },
+    {
+      "repo": "next.js",
+      "sha": "d5caafb86e",
+      "why": "Changes how build errors are printed"
+    },
+    {
+      "repo": "next.js",
+      "sha": "7dc4cdd48c",
+      "why": "A new cause for a validation error"
+    },
+    {
+      "repo": "trpc",
+      "sha": "6b9193ea45",
+      "why": "Renames `originalError` to `cause`; the error was already carried"
+    }
+  ],
+  "unreadable": [
+    {
+      "repo": "next.js",
+      "sha": "261eb16308",
+      "subject": "Only check if BUILD_ID exists when reading throws error (#5834)"
+    },
+    {
+      "repo": "next.js",
+      "sha": "aaa94cd6e0",
+      "subject": "fix(font): expose loading error for debugging (#53284)"
+    },
+    {
+      "repo": "next.js",
+      "sha": "702d3d291c",
+      "subject": "Add retries and clear message to font fetching (#51890)"
+    },
+    {
+      "repo": "vscode",
+      "sha": "956c028b6a",
+      "subject": "Local history: Errors when restoring contents are silently swallowed (fix #149459) (#150681)"
+    },
+    {
+      "repo": "vscode",
+      "sha": "29f707c1f0",
+      "subject": "dont swallow keytar errors on desktop"
+    },
+    {
+      "repo": "vscode",
+      "sha": "01041ab518",
+      "subject": "jump to cursor surface error returned from goto request"
+    },
+    {
+      "repo": "vscode",
+      "sha": "c2e20cb17f",
+      "subject": "Silent warning when argv.json has syntax errors (fix #212671) (#215551)"
+    },
+    {
+      "repo": "vscode",
+      "sha": "afea1bf7cf",
+      "subject": "Log error for invalid chatContext icon format instead of silently ignoring (#288885)"
+    },
+    {
+      "repo": "vscode",
+      "sha": "8b0480db30",
+      "subject": "Should not silently ignore undefined input variables"
+    },
+    {
+      "repo": "vscode",
+      "sha": "2916260958",
+      "subject": "debug: fix silent error when trying to edit breakpoint (#239725)"
+    },
+    {
+      "repo": "vscode",
+      "sha": "ec8c47db22",
+      "subject": "mcp: fix servers that don't provide tools fail silently (#243814)"
+    },
+    {
+      "repo": "vscode",
+      "sha": "51df2a1e86",
+      "subject": "VS Code fails silently when no default browser is set"
+    },
+    {
+      "repo": "vscode",
+      "sha": "ca06d326b2",
+      "subject": "Configuring a non-existing browser alias fails silently (fix #223349) (#225999)"
+    },
+    {
+      "repo": "vscode",
+      "sha": "07a9dc6328",
+      "subject": "IPC transform error cause (#235632)"
+    },
+    {
+      "repo": "vscode",
+      "sha": "1db7d3c47f",
+      "subject": "agentHost: surface Codex skill validation errors (#335053)"
+    },
+    {
+      "repo": "vscode",
+      "sha": "e210f86937",
+      "subject": "server: improve error logging for remote extension host startup (#321261)"
+    },
+    {
+      "repo": "vscode",
+      "sha": "16178b0c53",
+      "subject": "Give sandbox task creation a realistic budget and diagnosable failures (#332454)"
+    },
+    {
+      "repo": "vscode",
+      "sha": "12d0b63ceb",
+      "subject": "more robust credentials service (#160725)"
+    },
+    {
+      "repo": "vscode",
+      "sha": "fa16d826ef",
+      "subject": "Classify Agent Host Copilot startup failures (#329714)"
+    },
+    {
+      "repo": "vscode",
+      "sha": "401bbd9f91",
+      "subject": "agentHost: narrow Copilot resume fallback to true empty-session errors (#319456)"
+    }
+  ],
+  "causeAdded": {
+    "note": "The 22 changes the scan read as adding a cause to a handler that was already there, read by hand. `adds`: a new error now carries the caught one. `renames`: tRPC's own `originalError` property became `cause`. `parameterRenamed`: only the parameter is now called cause. `other`: a code or a message passed as the cause, an inner error's cause copied, a log line or a comment.",
+    "adds": [
+      "hono eb97ee2e",
+      "astro 3f5fc258",
+      "astro 630f8c8e",
+      "astro 8b88e4cf",
+      "next.js eb0a0a2f",
+      "next.js 4c1cf26c",
+      "next.js f0f322c0"
+    ],
+    "renames": [
+      "trpc 6b9193ea packages/server/src/http/internals/getQueryInput.ts",
+      "trpc 6b9193ea packages/server/src/procedure.ts",
+      "trpc 6b9193ea packages/server/src/ws/wssHandler.ts"
+    ],
+    "parameterRenamed": [
+      "trpc e62bbfc3",
+      "trpc 9347d26f packages/client/src/internals/dataLoader.ts",
+      "trpc 9347d26f packages/client/src/links/httpBatchLink.ts",
+      "trpc 9347d26f packages/client/src/links/httpLink.ts",
+      "trpc 9347d26f packages/server/src/subscription.ts"
+    ],
+    "other": [
+      "vite 90271a61 packages/vite/src/node/plugins/importAnalysisBuild.ts",
+      "vite 90271a61 packages/vite/src/node/ssr/ssrManifestPlugin.ts",
+      "astro ad2bb915",
+      "excalidraw f639d44a packages/excalidraw/components/App.tsx",
+      "excalidraw f639d44a packages/excalidraw/data/blob.ts",
+      "next.js 025bf4a5",
+      "next.js 8424a9a0"
+    ]
+  }
+}

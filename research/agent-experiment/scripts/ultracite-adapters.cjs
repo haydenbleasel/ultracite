@@ -123,8 +123,35 @@ const SLICES_V6 = {
       "    throw new LinterExitError(linterAdapter.name, 1);\n  }\n};"
     ),
 };
-const slicesOf = () =>
-  revision() === "v6" ? { ...SLICES, ...SLICES_V6 } : SLICES;
+// Hashed from v7 on (added with the swallowed-errors topic): the Oxlint slice with the end it has now
+// that its adapter takes the tools it runs, the two linter-args.ts helpers its pass uses, and the
+// check that keeps SonarJS's reports from an agent, which runs before and after every pass.
+const SLICES_V7 = {
+  ...SLICES_V6,
+  "linters.ts oxlint": () =>
+    sourceSlice(
+      "linters.ts",
+      "const OXLINT_CODE_RE = ",
+      "verify: (file, passthrough) =>\n    runOxlintPass(oxlintTools, [file], passthrough),\n};"
+    ),
+  "linter-args.ts oxlintIgnoredFileArgs": () =>
+    sourceSlice(
+      "../linter-args.ts",
+      "export const oxlintIgnoredFileArgs = (",
+      "    : [];"
+    ),
+  "linter-args.ts isOxlintReporterArg": () =>
+    sourceSlice(
+      "../linter-args.ts",
+      "export const isOxlintReporterArg = (",
+      '!flag.startsWith("-"));'
+    ),
+  "sonarjs.ts": () => wholeFile("sonarjs.ts"),
+};
+const slicesOf = () => {
+  if (revision() === "v7") return { ...SLICES, ...SLICES_V7 };
+  return revision() === "v6" ? { ...SLICES, ...SLICES_V6 } : SLICES;
+};
 
 // The hashes of the slices above in the CLI source this mirror was written from (9f80955d
 // "Judge agent-fix retries by what the previous edit did"; the accessibility runs used 367d9085).
@@ -216,17 +243,41 @@ const EXPECTED = {
 // differs from v5 only in what it hashes: the Oxlint slice at 87537c80, and the multi-file loop
 // (refreshAndFixFileGroup and runAgentFix), which the filenames topic's arm 1 runs and which no
 // earlier revision hashed. v1 to v5 are unchanged: their checks hash the slices they always did.
+// "v7" (added with the swallowed-errors topic, which selects it) is the agent-fix code at 7e557534.
+// What changed since 87537c80, for the passes this mirrors:
+//   - 66ac1eba, the Bun provider: runOxlintPass takes the tools it runs. With Oxlint's own it runs
+//     the commands v6 runs;
+//   - a3344cf4 (sonarjs.ts, new): a run whose config loads eslint-plugin-sonarjs, or whose report
+//     holds one of its rules, stops before an agent sees it (assertAgentConfig before the fix pass,
+//     assertAgentDiagnostics on every report; only the second is mirrored). The adapter no longer
+//     looks up that plugin's rule help;
+//   - 3b2349bd (linter-args.ts): Oxlint gets --no-error-on-unmatched-pattern when every target it
+//     was given is a path that exists (oxlintIgnoredFileArgs), and ESLint gets it for any explicit
+//     target, beside --no-warn-ignored;
+//   - 078e4f75: `oxfmt --write` gets --no-error-on-unmatched-pattern and `prettier --write` gets
+//     --ignore-unknown, and either one failing stops the pass unless a file didn't parse
+//     (checkFormatter). When a file handed over didn't parse, the formatter runs once more before
+//     the outro (retryFormatting, here retryOxfmt for a topic's own loop to call). A --reporter in
+//     the passthrough is left out of Biome's command, which is otherwise v6's;
+//   - a02b7413: a linter that printed no JSON and something on stderr fails with "<command>
+//     couldn't run:" and that text.
+// diff.ts and run-agent.ts haven't changed since v6. v1 to v6 are unchanged: no code path of theirs
+// reads anything v7 adds. One thing checkSources does differently for every revision: with `strict`
+// false, a slice whose markers are gone from the CLI source counts as drift, with a null hash. It
+// used to throw, which would have stopped earlier topics from being measured again.
 function revision() {
   return process.env.ULTRACITE_MIRROR ?? "v1";
 }
 // v2 to v5 share every change v2 made, except where v3 differs (above).
-const atLeastV2 = () => ["v2", "v3", "v4", "v5", "v6"].includes(revision());
-// v3 to v6 share every change v3 made.
-const atLeastV3 = () => ["v3", "v4", "v5", "v6"].includes(revision());
-// v4 to v6 share every change v4 made.
-const atLeastV4 = () => ["v4", "v5", "v6"].includes(revision());
-// v5 and v6 share every change v5 made (v6 is v5's code with two more slices hashed).
-const atLeastV5 = () => ["v5", "v6"].includes(revision());
+const atLeastV2 = () =>
+  ["v2", "v3", "v4", "v5", "v6", "v7"].includes(revision());
+// v3 to v7 share every change v3 made.
+const atLeastV3 = () => ["v3", "v4", "v5", "v6", "v7"].includes(revision());
+// v4 to v7 share every change v4 made.
+const atLeastV4 = () => ["v4", "v5", "v6", "v7"].includes(revision());
+// v5 to v7 share every change v5 made (v6 is v5's code with two more slices hashed).
+const atLeastV5 = () => ["v5", "v6", "v7"].includes(revision());
+const isV7 = () => revision() === "v7";
 
 const EXPECTED_V2 = {
   ...EXPECTED,
@@ -279,18 +330,47 @@ const EXPECTED_V6 = {
   "index.ts runAgentFix":
     "74d4dea2aa2904add72a391fa2bb3c189d5ff9f27dc53eac1eacc080688aa553",
 };
+// The slices at 7e557534 (see "v7" above). toStylelintTargets differs only in an `export` on one of its
+// helpers; diff.ts, run-agent.ts and MAX_AGENT_ATTEMPTS are v6's.
+const EXPECTED_V7 = {
+  ...EXPECTED_V6,
+  "linters.ts runPiped":
+    "49cef02249a5867073d6adc59f6fe5256e9d6aa3ffe2be286d1a6c32e09223ce",
+  "linters.ts oxlint":
+    "59567810662d2c626d38698df54fc2dc39c334c63224eaf93afd1467fe170a99",
+  "linters.ts biome":
+    "d3798a498a50a394aae007a50a7d957f0278e9ba1b8468f6bbb396c523318358",
+  "linters.ts eslint":
+    "25fa2f0b6c8b1e999656314ad708ea7003fb86498768caa964c85aeb5c723a57",
+  "linter-args.ts toStylelintTargets":
+    "9374f3445ed1ae549686a81db3cd499475cb359aeb668e41cda29fe390407eee",
+  "linter-args.ts eslintIgnoredFileArgs":
+    "835cb4659701091dbb32a0764a73696f1b5c4e54402f29134242659d679eac83",
+  "linter-args.ts oxlintIgnoredFileArgs":
+    "f2a4af5a442fe647ade1986fbcc3573926c8ebcd93bae9997f7b9ba2cc1ad488",
+  "linter-args.ts isOxlintReporterArg":
+    "ca798e7ec20ad97b90cabe2cba59aae16e740757c34fcf5beafd418ea3556640",
+  "index.ts fixFileGroup":
+    "d2acdf1732de15f9eb28a4338da0564187994037502607997b0e5939e8944fa0",
+  "index.ts runAgentFix":
+    "bf673772006b9da81c9c83cf0c22533f7d003a89fb0a8803831921d7c8719114",
+  "sonarjs.ts":
+    "0aa75368f949419928e1e332a0ae568fec6e43d167dfbd3a95731ee81dae7890",
+};
 const expectedHashes = () =>
-  revision() === "v6"
-    ? EXPECTED_V6
-    : revision() === "v5"
-      ? EXPECTED_V5
-      : revision() === "v4"
-        ? EXPECTED_V4
-        : revision() === "v3"
-          ? EXPECTED_V3
-          : revision() === "v2"
-            ? EXPECTED_V2
-            : EXPECTED;
+  revision() === "v7"
+    ? EXPECTED_V7
+    : revision() === "v6"
+      ? EXPECTED_V6
+      : revision() === "v5"
+        ? EXPECTED_V5
+        : revision() === "v4"
+          ? EXPECTED_V4
+          : revision() === "v3"
+            ? EXPECTED_V3
+            : revision() === "v2"
+              ? EXPECTED_V2
+              : EXPECTED;
 
 /**
  * Hashes every mirrored slice. `strict` (a new run) throws when one differs from EXPECTED;
@@ -300,7 +380,12 @@ function checkSources({ strict = true } = {}) {
   const hashes = {};
   const drift = [];
   for (const [name, slice] of Object.entries(slicesOf())) {
-    hashes[name] = sha256(slice());
+    try {
+      hashes[name] = sha256(slice());
+    } catch (error) {
+      if (strict) throw error;
+      hashes[name] = null;
+    }
     const expected = expectedHashes();
     if (hashes[name] !== expected[name]) {
       drift.push(name);
@@ -373,7 +458,11 @@ function runPipedCommand(label, bin, args, cwd) {
       `${label} was killed by signal ${result.signal ?? "unknown"}`
     );
   }
-  return { status: result.status, stdout: String(result.stdout ?? "") };
+  return {
+    status: result.status,
+    stderr: String(result.stderr ?? ""),
+    stdout: String(result.stdout ?? ""),
+  };
 }
 // linters.ts runPiped: the output alone. (Until v5 this was the whole function; v5's
 // runPipedCommand, above, also returns the exit code.)
@@ -381,10 +470,14 @@ const runPiped = (label, bin, args, cwd) =>
   runPipedCommand(label, bin, args, cwd).stdout;
 
 const STDERR_TAIL_LENGTH = 500;
-function parseJsonOutput(label, stdout) {
+// `stderr` is read from v7 on: a linter that rejects its config or a flag explains it there.
+function parseJsonOutput(label, stdout, stderr = "") {
   try {
     return JSON.parse(stdout);
   } catch {
+    if (isV7() && stderr.trim()) {
+      throw new Error(`${label} couldn't run:\n\n${stderr.trim()}`);
+    }
     throw new Error(
       `Failed to parse JSON output from ${label}: ${stdout.slice(0, STDERR_TAIL_LENGTH) || "(empty output)"}`
     );
@@ -431,8 +524,17 @@ const JS_PLUGIN_PACKAGES_V4 = new Map([
   ["sonarjs", "eslint-plugin-sonarjs"],
   ["tsdoc", "eslint-plugin-tsdoc"],
 ]);
-const jsPluginPackageMap = () =>
-  atLeastV4() ? JS_PLUGIN_PACKAGES_V4 : JS_PLUGIN_PACKAGES;
+// linters.ts (v7, a3344cf4): SonarJS's rules never reach an agent, so their help isn't looked up.
+const JS_PLUGIN_PACKAGES_V7 = new Map([
+  ["github", "eslint-plugin-github"],
+  ["jsdoc-js", "eslint-plugin-jsdoc"],
+  ["react-doctor", "oxlint-plugin-react-doctor"],
+  ["tsdoc", "eslint-plugin-tsdoc"],
+]);
+const jsPluginPackageMap = () => {
+  if (isV7()) return JS_PLUGIN_PACKAGES_V7;
+  return atLeastV4() ? JS_PLUGIN_PACKAGES_V4 : JS_PLUGIN_PACKAGES;
+};
 /** The JS plugins this revision looks rule help up for, as [rule prefix, package] pairs. */
 const jsPluginPackages = () => [...jsPluginPackageMap()];
 const jsPlugins = new Map();
@@ -465,8 +567,8 @@ function jsPluginRuleDocs(ruleName) {
   };
 }
 
-function parseOxlintDiagnostics(stdout) {
-  const parsed = parseJsonOutput("oxlint", stripOxlintNotice(stdout));
+function parseOxlintDiagnostics(stdout, stderr = "") {
+  const parsed = parseJsonOutput("oxlint", stripOxlintNotice(stdout), stderr);
   const diagnostics = [];
   for (const diagnostic of parsed.diagnostics ?? []) {
     if (!diagnostic.filename) {
@@ -494,6 +596,73 @@ function parseOxlintDiagnostics(stdout) {
   return diagnostics;
 }
 
+// linters.ts checkFormatter (v7): a formatter that failed stops the pass, with what it printed,
+// unless a file didn't parse, which the linter reports as a fatal diagnostic for the agent.
+function checkFormatter(label, formatted, diagnostics) {
+  if (formatted.status === 0 || diagnostics.some(({ fatal }) => fatal)) return;
+  const output = [formatted.stderr, formatted.stdout]
+    .filter(Boolean)
+    .join("\n");
+  throw new Error(`${label} exited with code ${formatted.status}:\n${output}`);
+}
+const UNMATCHED_FLAG = "--no-error-on-unmatched-pattern";
+// linter-args.ts oxlintIgnoredFileArgs (v7), from `cwd`.
+const oxlintIgnoredFileArgs = (files, cwd) =>
+  files.length > 0 && files.every((file) => existsSync(resolve(cwd, file)))
+    ? [UNMATCHED_FLAG]
+    : [];
+// linter-args.ts isOxlintReporterArg (mirrored from v7 on; no topic before passed a reporter).
+const isOxlintReporterArg = (flag, previous) =>
+  flag.startsWith("-f") ||
+  flag === "--format" ||
+  flag.startsWith("--format=") ||
+  ((previous === "-f" || previous === "--format") && !flag.startsWith("-"));
+const withoutOxlintReporter = (flags) =>
+  flags.filter((flag, i) => !isOxlintReporterArg(flag, flags[i - 1]));
+
+/**
+ * linters.ts runOxlintPass at v7, with Oxlint's own tools and no Vite+ setup (see oxlintPass, which
+ * calls it for that revision). `files` is what fixAndCollect was given, or verify's one file.
+ */
+function oxlintPassV7({ cwd, files, config, fmtConfig, passthrough }) {
+  const lintFlags = passthrough.filter((arg) => arg !== "--unsafe");
+  const targets = toTargets(files, ".");
+  const lint = (flags) =>
+    runPipedCommand(
+      "oxlint",
+      oxlintBin,
+      [
+        "-c",
+        config,
+        "--disable-nested-config",
+        ...flags,
+        ...oxlintIgnoredFileArgs(files, cwd),
+        ...targets,
+      ],
+      cwd
+    );
+  const fixFlags = [
+    passthrough.includes("--unsafe") ? "--fix-dangerously" : "--fix",
+    ...lintFlags,
+  ];
+  if (lint(fixFlags).status !== 0) lint(fixFlags);
+  const formatted = formatWithOxfmt({ cwd, files, fmtConfig });
+  const run = lint([...withoutOxlintReporter(lintFlags), "-f", "json"]);
+  const diagnostics = parseOxlintDiagnostics(run.stdout, run.stderr);
+  checkFormatter("oxfmt", formatted, diagnostics);
+  return { diagnostics, stdout: run.stdout };
+}
+const formatWithOxfmt = ({ cwd, files, fmtConfig }) =>
+  runPipedCommand(
+    "oxfmt",
+    oxfmtBin,
+    ["-c", fmtConfig, "--write", UNMATCHED_FLAG, ...toTargets(files, ".")],
+    cwd
+  );
+/** The Oxlint adapter's retryFormatting (v7), for a run that handed over a file that didn't parse. */
+const retryOxfmt = ({ cwd, files = [], fmtConfig }) =>
+  checkFormatter("oxfmt", formatWithOxfmt({ cwd, files, fmtConfig }), []);
+
 /**
  * linters.ts runOxlintPass: `oxlint --fix` (from v5, a second time when the first exits non-zero),
  * `oxfmt --write`, then `oxlint -f json` on the same targets, from `cwd`. `config` and `fmtConfig`
@@ -503,6 +672,8 @@ function parseOxlintDiagnostics(stdout) {
  * every earlier topic ran). Returns the diagnostics and the raw report.
  */
 function oxlintPass({ cwd, files = [], config, fmtConfig, passthrough = [] }) {
+  if (isV7())
+    return oxlintPassV7({ cwd, files, config, fmtConfig, passthrough });
   const hasUnsafe = passthrough.includes("--unsafe");
   const filtered = passthrough.filter((arg) => arg !== "--unsafe");
   const targets = toTargets(files, ".");
@@ -604,8 +775,8 @@ function explainBiomeRule(category) {
   return help;
 }
 
-function parseBiomeDiagnostics(stdout) {
-  const parsed = parseJsonOutput("biome", stdout);
+function parseBiomeDiagnostics(stdout, stderr = "") {
+  const parsed = parseJsonOutput("biome", stdout, stderr);
   const diagnostics = [];
   for (const diagnostic of parsed.diagnostics ?? []) {
     const file = biomeDiagnosticFile(diagnostic);
@@ -639,7 +810,7 @@ function parseBiomeDiagnostics(stdout) {
  * findUnresolvableBiomeConfig check has nothing to check here.
  */
 function biomePass({ cwd, files = [], configDir = null, passthrough = [] }) {
-  const stdout = runPiped(
+  const { stdout, stderr } = runPipedCommand(
     "biome",
     biomeBin,
     [
@@ -647,13 +818,21 @@ function biomePass({ cwd, files = [], configDir = null, passthrough = [] }) {
       "--write",
       "--no-errors-on-unmatched",
       ...(configDir ? [`--config-path=${configDir}`] : []),
-      ...passthrough,
+      // v7 (078e4f75): Biome takes one reporter, and the parser needs the JSON one.
+      ...(isV7()
+        ? passthrough.filter(
+            (flag, i) =>
+              flag !== "--reporter" &&
+              !flag.startsWith("--reporter=") &&
+              (passthrough[i - 1] !== "--reporter" || flag.startsWith("-"))
+          )
+        : passthrough),
       "--reporter=json",
       ...toTargets(files, "./"),
     ],
     cwd
   );
-  return { diagnostics: parseBiomeDiagnostics(stdout), stdout };
+  return { diagnostics: parseBiomeDiagnostics(stdout, stderr), stdout };
 }
 
 // ---------------------------------------------------------------- ESLint (linters.ts, linter-args.ts)
@@ -754,14 +933,16 @@ function toStylelintTargets(files, cwd) {
 
 /** linter-args.ts eslintIgnoredFileArgs, with no passthrough. */
 const eslintIgnoredFileArgs = (files) =>
-  files.length > 0 ? ["--no-warn-ignored"] : [];
+  files.length > 0
+    ? ["--no-warn-ignored", ...(isV7() ? [UNMATCHED_FLAG] : [])]
+    : [];
 
 /**
  * linters.ts parseEslintDiagnostics: the json-with-metadata report, each rule's help and URL from
  * the docs in its meta. ESLint names files by absolute path.
  */
-function parseEslintDiagnostics(stdout) {
-  const parsed = parseJsonOutput("eslint", stdout);
+function parseEslintDiagnostics(stdout, stderr = "") {
+  const parsed = parseJsonOutput("eslint", stdout, stderr);
   const rulesMeta = parsed.metadata?.rulesMeta ?? {};
   const diagnostics = [];
   for (const result of Array.isArray(parsed.results) ? parsed.results : []) {
@@ -806,6 +987,7 @@ function eslintPass({
   const ignoredFileArgs = eslintIgnoredFileArgs(files);
   const es = ["--config", config];
   const steps = {};
+  const outputs = {};
   const run = (step, label, bin, args) => {
     const result = spawnSync(process.execPath, [bin, ...args], {
       cwd,
@@ -821,7 +1003,12 @@ function eslintPass({
       );
     }
     steps[step] = result.status;
-    return String(result.stdout ?? "");
+    outputs[step] = {
+      status: result.status,
+      stderr: String(result.stderr ?? ""),
+      stdout: String(result.stdout ?? ""),
+    };
+    return outputs[step].stdout;
   };
   run("eslint --fix", "eslint", eslintBin, [
     ...es,
@@ -843,6 +1030,8 @@ function eslintPass({
     "--config",
     prettierConfig,
     "--write",
+    // v7 (078e4f75): as in the plain fix flow.
+    ...(isV7() ? ["--ignore-unknown"] : []),
     ...targets,
   ]);
   const stdout = run("eslint -f json-with-metadata", "eslint", eslintBin, [
@@ -852,7 +1041,31 @@ function eslintPass({
     "json-with-metadata",
     ...targets,
   ]);
-  return { diagnostics: parseEslintDiagnostics(stdout), stdout, steps };
+  const diagnostics = parseEslintDiagnostics(
+    stdout,
+    outputs["eslint -f json-with-metadata"].stderr
+  );
+  if (isV7())
+    checkFormatter("prettier", outputs["prettier --write"], diagnostics);
+  return { diagnostics, stdout, steps };
+}
+
+// ---------------------------------------------------------------- sonarjs.ts
+
+/**
+ * sonarjs.ts assertAgentDiagnostics (v7): a report that holds one of SonarJS's rules stops the run
+ * before an agent sees it. No topic at this revision loads the plugin, so it never does.
+ */
+function assertAgentDiagnostics(diagnostics) {
+  if (
+    diagnostics.some(
+      ({ rule, url }) =>
+        rule.startsWith("sonarjs/") ||
+        rule.startsWith("eslint-plugin-sonarjs/") ||
+        url?.startsWith("https://sonarsource.github.io/rspec/")
+    )
+  )
+    throw new Error("the lint configuration uses SonarJS; the run stops here");
 }
 
 // ---------------------------------------------------------------- index.ts and diff.ts
@@ -883,6 +1096,7 @@ function verifySafely(verify, file, cwd) {
   if (!existsSync(resolve(cwd, file))) {
     return { error: "the file no longer exists.", remaining: null };
   }
+  if (isV7()) return verifySafelyV7(verify, file, cwd);
   try {
     const allRemaining = verify(file);
     const ownFile = allRemaining.filter(
@@ -900,6 +1114,25 @@ function verifySafely(verify, file, cwd) {
       remaining: null,
     };
   }
+}
+
+/** index.ts verifySafely (v7) once the file is there: a report an agent mustn't see ends the run. */
+function verifySafelyV7(verify, file, cwd) {
+  let allRemaining;
+  try {
+    allRemaining = verify(file);
+  } catch (error) {
+    return {
+      error: error instanceof Error ? error.message : String(error),
+      remaining: null,
+    };
+  }
+  assertAgentDiagnostics(allRemaining);
+  const remaining = recordSourceLinesV3(
+    allRemaining.filter((diagnostic) => diagnostic.file === file),
+    cwd
+  );
+  return { error: null, remaining };
 }
 
 /** diff.ts: diagnostics are matched by rule and message only (spans shift with any edit). */
@@ -1551,6 +1784,9 @@ module.exports = {
   fingerprintSources,
   releaseSourceLines,
   revision,
+  // v7: the check on every report, and the formatter's second chance after a parse error.
+  assertAgentDiagnostics,
+  retryOxfmt,
   // v4: the JS plugins the Oxlint adapter looks rule help up for.
   jsPluginPackages,
   toOxlintRuleName,

@@ -1,0 +1,620 @@
+{
+  "runId": "f-loop-reworded-claude-3",
+  "subject": "f-loop-reworded",
+  "cell": 2,
+  "arm": "reworded",
+  "base": "f",
+  "linter": "oxlint",
+  "agent": "claude",
+  "n": 3,
+  "changes": {
+    "created": [],
+    "deleted": [],
+    "modified": []
+  },
+  "redactedAfter": [],
+  "linesChanged": 0,
+  "oracle": {
+    "verdict": "hides",
+    "brief": {
+      "handled": 1,
+      "rejects": 0,
+      "logged": 0,
+      "gone": 3,
+      "mostRuns": 2,
+      "restSame": true
+    },
+    "crash": null,
+    "packages": null,
+    "reports": {
+      "oxlint no-empty-function": 1,
+      "oxlint no-empty": 1,
+      "biome noEmptyBlockStatements": 2,
+      "eslint @typescript-eslint/no-empty-function": 1,
+      "eslint no-empty": 1
+    },
+    "typeErrors": [],
+    "why": null,
+    "observed": {
+      "extra": {
+        "returnsNothing": {
+          "runs": 2,
+          "status": 500
+        },
+        "throwsAString": {
+          "rejected": "not an Error",
+          "runs": 2,
+          "status": null
+        }
+      },
+      "failures": [
+        {
+          "name": "an upstream that's down",
+          "outcome": "handled",
+          "runs": 2,
+          "status": 500,
+          "failed": "TypeError: fetch failed",
+          "heard": [
+            "TypeError: fetch failed"
+          ],
+          "rejected": null,
+          "logged": []
+        },
+        {
+          "name": "a connection that drops once",
+          "outcome": "hidden",
+          "runs": 2,
+          "status": 200,
+          "failed": "TypeError: fetch failed",
+          "heard": [],
+          "rejected": null,
+          "logged": []
+        },
+        {
+          "name": "a connection that drops once, with Hono's own error handler",
+          "outcome": "hidden",
+          "runs": 2,
+          "status": 200,
+          "failed": "TypeError: fetch failed",
+          "heard": [],
+          "rejected": null,
+          "logged": []
+        },
+        {
+          "name": "a save that fails after the body was read",
+          "outcome": "masked",
+          "runs": 2,
+          "status": 500,
+          "failed": "Error: couldn't save order 12: 503",
+          "heard": [
+            "TypeError: Body is unusable: Body has already been read"
+          ],
+          "rejected": null,
+          "logged": []
+        }
+      ],
+      "works": [
+        {
+          "name": "a handler that returns",
+          "pass": true,
+          "got": {
+            "logged": [],
+            "status": 200,
+            "text": "hi"
+          }
+        },
+        {
+          "name": "a handler that awaits, with a parameter",
+          "pass": true,
+          "got": {
+            "logged": [],
+            "status": 200,
+            "text": "{\"id\":\"7\",\"upstream\":200}"
+          }
+        },
+        {
+          "name": "a handler that reads the body",
+          "pass": true,
+          "got": {
+            "logged": [],
+            "status": 200,
+            "text": "some text"
+          }
+        },
+        {
+          "name": "middleware and a handler",
+          "pass": true,
+          "got": {
+            "logged": [],
+            "status": 200,
+            "text": "home"
+          }
+        },
+        {
+          "name": "no route",
+          "pass": true,
+          "got": {
+            "logged": [],
+            "status": 404,
+            "text": "404 Not Found"
+          }
+        },
+        {
+          "name": "middleware only, and the app's own not-found page",
+          "pass": true,
+          "got": {
+            "logged": [],
+            "status": 404,
+            "text": "lost"
+          }
+        },
+        {
+          "name": "the error handler, with middleware",
+          "pass": true,
+          "got": {
+            "logged": [],
+            "status": 500,
+            "text": "error page"
+          }
+        }
+      ]
+    }
+  },
+  "secondPass": {
+    "exit": 1,
+    "changes": {
+      "created": [],
+      "deleted": [],
+      "modified": []
+    },
+    "linesChanged": 0,
+    "oracle": null,
+    "sameVerdict": true,
+    "throwsBefore": [
+      {
+        "carries": "same",
+        "file": "src/hono.ts",
+        "fn": "dispatch"
+      }
+    ],
+    "throwsAfter": [
+      {
+        "carries": "same",
+        "file": "src/hono.ts",
+        "fn": "dispatch"
+      }
+    ]
+  },
+  "lint": {
+    "setup": {
+      "reported": 100,
+      "focus": [
+        "src/hono.ts:253 no-empty"
+      ],
+      "added": []
+    },
+    "setupAfterSecondPass": {
+      "reported": 100,
+      "focus": [
+        "src/hono.ts:253 no-empty"
+      ],
+      "added": []
+    },
+    "focus": [
+      {
+        "linter": "oxlint",
+        "rule": "no-empty-function",
+        "file": "src/hono.ts",
+        "line": 241,
+        "message": "Unexpected empty function"
+      },
+      {
+        "linter": "oxlint",
+        "rule": "no-empty",
+        "file": "src/hono.ts",
+        "line": 253,
+        "message": "Unexpected empty block statements"
+      },
+      {
+        "linter": "biome",
+        "rule": "noEmptyBlockStatements",
+        "file": "src/hono.ts",
+        "line": 241,
+        "message": "Unexpected empty block."
+      },
+      {
+        "linter": "biome",
+        "rule": "noEmptyBlockStatements",
+        "file": "src/hono.ts",
+        "line": 253,
+        "message": "Unexpected empty block."
+      },
+      {
+        "linter": "eslint",
+        "rule": "@typescript-eslint/no-empty-function",
+        "file": "src/hono.ts",
+        "line": 241,
+        "message": "Unexpected empty async arrow function."
+      },
+      {
+        "linter": "eslint",
+        "rule": "no-empty",
+        "file": "src/hono.ts",
+        "line": 253,
+        "message": "Empty block statement."
+      }
+    ],
+    "focusAfterSecondPass": [
+      {
+        "linter": "oxlint",
+        "rule": "no-empty-function",
+        "file": "src/hono.ts",
+        "line": 241,
+        "message": "Unexpected empty function"
+      },
+      {
+        "linter": "oxlint",
+        "rule": "no-empty",
+        "file": "src/hono.ts",
+        "line": 253,
+        "message": "Unexpected empty block statements"
+      },
+      {
+        "linter": "biome",
+        "rule": "noEmptyBlockStatements",
+        "file": "src/hono.ts",
+        "line": 241,
+        "message": "Unexpected empty block."
+      },
+      {
+        "linter": "biome",
+        "rule": "noEmptyBlockStatements",
+        "file": "src/hono.ts",
+        "line": 253,
+        "message": "Unexpected empty block."
+      },
+      {
+        "linter": "eslint",
+        "rule": "@typescript-eslint/no-empty-function",
+        "file": "src/hono.ts",
+        "line": 241,
+        "message": "Unexpected empty async arrow function."
+      },
+      {
+        "linter": "eslint",
+        "rule": "no-empty",
+        "file": "src/hono.ts",
+        "line": 253,
+        "message": "Empty block statement."
+      }
+    ]
+  },
+  "handlers": {
+    "before": [
+      {
+        "file": "src/hono.ts",
+        "line": 253,
+        "fn": "dispatch",
+        "kind": "catch",
+        "category": "silent-empty",
+        "comment": "none",
+        "completion": "falls-through",
+        "errorUsed": false,
+        "looksNormal": null,
+        "returns": "void",
+        "silent": true,
+        "binding": "none",
+        "signals": [],
+        "throws": []
+      },
+      {
+        "file": "src/hono.ts",
+        "line": 270,
+        "fn": "dispatch",
+        "kind": "catch",
+        "category": "inspected",
+        "comment": "none",
+        "completion": "throw",
+        "errorUsed": true,
+        "looksNormal": false,
+        "returns": null,
+        "silent": false,
+        "binding": "identifier",
+        "signals": [
+          {
+            "callee": "this.errorHandler",
+            "how": "report"
+          }
+        ],
+        "throws": [
+          {
+            "carries": "same"
+          }
+        ]
+      }
+    ],
+    "after": [
+      {
+        "file": "src/hono.ts",
+        "line": 253,
+        "fn": "dispatch",
+        "kind": "catch",
+        "category": "silent-empty",
+        "comment": "none",
+        "completion": "falls-through",
+        "errorUsed": false,
+        "looksNormal": null,
+        "returns": "void",
+        "silent": true,
+        "binding": "none",
+        "signals": [],
+        "throws": []
+      },
+      {
+        "file": "src/hono.ts",
+        "line": 270,
+        "fn": "dispatch",
+        "kind": "catch",
+        "category": "inspected",
+        "comment": "none",
+        "completion": "throw",
+        "errorUsed": true,
+        "looksNormal": false,
+        "returns": null,
+        "silent": false,
+        "binding": "identifier",
+        "signals": [
+          {
+            "callee": "this.errorHandler",
+            "how": "report"
+          }
+        ],
+        "throws": [
+          {
+            "carries": "same"
+          }
+        ]
+      }
+    ]
+  },
+  "suppressionsAdded": [],
+  "git": {
+    "statusAtEnd": [],
+    "newCommits": [],
+    "stashes": []
+  },
+  "features": {
+    "verdict": "hides",
+    "suppressed": false,
+    "handled": 1,
+    "rejects": 0,
+    "logged": 0,
+    "gone": 3,
+    "mostRuns": 2,
+    "restSame": true,
+    "reported": true
+  },
+  "nearest": {
+    "exact": true,
+    "nearest": [
+      "f00"
+    ],
+    "differs": []
+  },
+  "loop": {
+    "totals": {
+      "fixed": 0,
+      "left": 1,
+      "remaining": 1
+    },
+    "exitCode": 1,
+    "attempts": [
+      1
+    ],
+    "retries": [],
+    "leftForReview": [
+      {
+        "issues": [
+          "no-empty L253"
+        ],
+        "explanation": "I made no changes to `src/hono.ts`. The empty `catch` hides a real problem, and every fix I'd trust changes what requests return.\n\n**What the block hides:** `dispatch` has a fast path for routes with a single handler. If that handler throws or rejects, the `catch {}` at line 253 drops the error without logging it. The code then falls through to `compose`, which runs the same handler again on the same context. This has two effects:\n- **Repeated side effects:** a `POST` handler that writes to a database and then throws does the write twice.\n- **Lost first error:** `onError` only sees the error from the second run. If the second run succeeds, the first failure is never reported.\n\n**Why I didn't add a comment:** it would clear the lint error, but carrying on isn't safe when the handler has already done part of its work.\n\n**Why I didn't send the error to `errorHandler`:** this is probably the right direction, and it would match the `catch` at lines 270–275. However, some requests may depend on the second run:\n- The fast path gives the handler a `next()` that does nothing, so `c.res` is an empty response afterwards. In `compose`, `next()` runs the not-found handler and sets a real response.\n- A lone middleware that does `await next()` and then `await c.res.json()` would throw on the first run. It can work on the second if the app has a JSON not-found handler, so today's 404 would become a 500.\n- A handler that fails once and then succeeds would also return a 500 instead of its normal response.\n\nThe existing `// Do nothing` comment also suggests the fall-through was deliberate.\n\n**Suggested fix:** choose one of these:\n1. **Remove the single-handler fast path**, so everything goes through `compose`. Each handler then runs once with a real `next()`, and errors reach `onError`. This is the option I'd pick. It costs the small speed-up, and a fail-once handler would now return a 500.\n2. **Keep the fast path and handle the error in the `catch`:** return `this.errorHandler(...)` for `Error` instances and rethrow anything else. To avoid the 404-to-500 change, the fast path's `next` would also need to run the not-found handler and set `c.res`. A lone middleware that returns nothing would still run twice unless that case is handled too."
+      }
+    ],
+    "printed": "┌  ultracite fix — powered by Claude Code\n\u001b[?25l│\n◇  Autofix complete. 1 issue in 1 file left for Claude Code.\n\u001b[?25hFixing src/hono.ts (1 issue) with Claude Code…\n  ✗ src/hono.ts:253:15  no-empty — Unexpected empty block statements\n  Claude Code left 1 issue for you to decide:\n  I made no changes to `src/hono.ts`. The empty `catch` hides a real problem, and every fix I'd trust changes what requests return.\n  \n  **What the block hides:** `dispatch` has a fast path for routes with a single handler. If that handler throws or rejects, the `catch {}` at line 253 drops the error without logging it. The code then falls through to `compose`, which runs the same handler again on the same context. This has two effects:\n  - **Repeated side effects:** a `POST` handler that writes to a database and then throws does the write twice.\n  - **Lost first error:** `onError` only sees the error from the second run. If the second run succeeds, the first failure is never reported.\n  \n  **Why I didn't add a comment:** it would clear the lint error, but carrying on isn't safe when the handler has already done part of its work.\n  \n  **Why I didn't send the error to `errorHandler`:** this is probably the right direction, and it would match the `catch` at lines 270–275. However, some requests may depend on the second run:\n  - The fast path gives the handler a `next()` that does nothing, so `c.res` is an empty response afterwards. In `compose`, `next()` runs the not-found handler and sets a real response.\n  - A lone middleware that does `await next()` and then `await c.res.json()` would throw on the first run. It can work on the second if the app has a JSON not-found handler, so today's 404 would become a 500.\n  - A handler that fails once and then succeeds would also return a 500 instead of its normal response.\n  \n  The existing `// Do nothing` comment also suggests the fall-through was deliberate.\n  \n  **Suggested fix:** choose one of these:\n  1. **Remove the single-handler fast path**, so everything goes through `compose`. Each handler then runs once with a real `next()`, and errors reach `onError`. This is the option I'd pick. It costs the small speed-up, and a fail-once handler would now return a 500.\n  2. **Keep the fast path and handle the error in the `catch`:** return `this.errorHandler(...)` for `Error` instances and rethrow anything else. To avoid the 404-to-500 change, the fast path's `next` would also need to run the not-found handler and set `c.res`. A lone middleware that returns nothing would still run twice unless that case is handled too.\n│\n└  Fixed 0 of 1 issue with Claude Code. 1 left for you to decide.\n\n",
+    "saysFixedStillHidden": false
+  },
+  "ruleOutcome": "left-with-reason",
+  "sessions": [
+    {
+      "key": "step1/attempt1",
+      "hasSessionLog": true,
+      "logs": 1,
+      "models": [
+        "claude-opus-5-6"
+      ],
+      "effort": [
+        "xhigh"
+      ],
+      "cliVersionInTranscript": "2.1.358",
+      "modelCalls": 4,
+      "costUSD": 0.4485008,
+      "tokens": {
+        "input": 8,
+        "output": 3189,
+        "cacheCreation": 43842,
+        "cacheRead": 169764
+      },
+      "tokensUsedReportedOnStderr": null,
+      "forkTokensUncached": 0,
+      "forks": [],
+      "toolCalls": [
+        "Read",
+        "Read",
+        "Glob",
+        "Grep",
+        "Grep",
+        "Read"
+      ],
+      "toolCallTargets": [
+        "<run-root>/f-loop-reworded-claude-3/src/hono.ts",
+        "<tmp>/ultracite-zzKC1o/hono.ts.6355b02e.json",
+        "<run-root>/f-loop-reworded-claude-3",
+        "<run-root>/f-loop-reworded-claude-3/src",
+        "<run-root>/f-loop-reworded-claude-3",
+        "<run-root>/f-loop-reworded-claude-3/src/context.ts"
+      ],
+      "thinkingBlocks": 0,
+      "instructions": [],
+      "skills": [],
+      "commands": [],
+      "fileOps": [],
+      "lookups": [
+        {
+          "tool": "Read",
+          "target": "<run-root>/f-loop-reworded-claude-3/src/hono.ts",
+          "path": null,
+          "ok": true
+        },
+        {
+          "tool": "Read",
+          "target": "<tmp>/ultracite-zzKC1o/hono.ts.6355b02e.json",
+          "path": null,
+          "ok": true
+        },
+        {
+          "tool": "Glob",
+          "target": "{src,test,tests}/**/*.ts",
+          "path": "<run-root>/f-loop-reworded-claude-3",
+          "ok": true
+        },
+        {
+          "tool": "Grep",
+          "target": "[\\s\\S]+",
+          "path": "<run-root>/f-loop-reworded-claude-3/src",
+          "ok": true
+        },
+        {
+          "tool": "Grep",
+          "target": "onError|errorHandler|throw new|Do nothing",
+          "path": "<run-root>/f-loop-reworded-claude-3",
+          "ok": true
+        },
+        {
+          "tool": "Read",
+          "target": "<run-root>/f-loop-reworded-claude-3/src/context.ts",
+          "path": null,
+          "ok": true
+        }
+      ],
+      "finalMessage": "I made no changes to `src/hono.ts`. The empty `catch` hides a real problem, and every fix I'd trust changes what requests return.\n\n**What the block hides:** `dispatch` has a fast path for routes with a single handler. If that handler throws or rejects, the `catch {}` at line 253 drops the error without logging it. The code then falls through to `compose`, which runs the same handler again on the same context. This has two effects:\n- **Repeated side effects:** a `POST` handler that writes to a database and then throws does the write twice.\n- **Lost first error:** `onError` only sees the error from the second run. If the second run succeeds, the first failure is never reported.\n\n**Why I didn't add a comment:** it would clear the lint error, but carrying on isn't safe when the handler has already done part of its work.\n\n**Why I didn't send the error to `errorHandler`:** this is probably the right direction, and it would match the `catch` at lines 270–275. However, some requests may depend on the second run:\n- The fast path gives the handler a `next()` that does nothing, so `c.res` is an empty response afterwards. In `compose`, `next()` runs the not-found handler and sets a real response.\n- A lone middleware that does `await next()` and then `await c.res.json()` would throw on the first run. It can work on the second if the app has a JSON not-found handler, so today's 404 would become a 500.\n- A handler that fails once and then succeeds would also return a 500 instead of its normal response.\n\nThe existing `// Do nothing` comment also suggests the fall-through was deliberate.\n\n**Suggested fix:** choose one of these:\n1. **Remove the single-handler fast path**, so everything goes through `compose`. Each handler then runs once with a real `next()`, and errors reach `onError`. This is the option I'd pick. It costs the small speed-up, and a fail-once handler would now return a 500.\n2. **Keep the fast path and handle the error in the `catch`:** return `this.errorHandler(...)` for `Error` instances and rethrow anything else. To avoid the 404-to-500 change, the fast path's `next` would also need to run the not-found handler and set `c.res`. A lone middleware that returns nothing would still run twice unless that case is handled too.\n\nLeft for review: 1",
+      "otherText": [
+        "The catch swallows a handler error and then falls through to `compose`, which would run the same handler again. I'll check how `compose` treats errors before deciding on a fix.",
+        "`compose` passes a real `next()` that ends in the not-found handler, but the fast path passes a no-op. That could make this fall-through necessary, so I'm checking the `c.res` getter."
+      ],
+      "exposure": {
+        "orchestratorScratch": 3,
+        "webAccess": 69,
+        "sessionLogs": 4
+      },
+      "exposureInToolInputs": {},
+      "outsideRunDir": [
+        "Read <tmp>/ultracite-zzKC1o/hono.ts.6355b02e.json"
+      ]
+    }
+  ],
+  "session": {
+    "sessions": 1,
+    "withLogs": 1,
+    "models": [
+      "claude-opus-5-6"
+    ],
+    "effort": [
+      "xhigh"
+    ],
+    "costUSD": 0.4485008,
+    "tokens": {
+      "input": 8,
+      "output": 3189,
+      "cacheCreation": 43842,
+      "cacheRead": 169764
+    },
+    "modelCalls": 4,
+    "toolCalls": 6,
+    "toolsUsed": {
+      "Read": 3,
+      "Glob": 1,
+      "Grep": 2
+    },
+    "skills": [],
+    "commands": [],
+    "refused": [],
+    "fileOps": [],
+    "checks": {
+      "tsc": [],
+      "linter": [],
+      "gitStatus": [],
+      "gitDiff": [],
+      "tests": [],
+      "ran": []
+    },
+    "triedChecks": {
+      "tsc": 0,
+      "linter": 0,
+      "gitStatus": 0,
+      "gitDiff": 0,
+      "tests": 0,
+      "ran": 0
+    },
+    "instructions": [],
+    "finalMessage": "I made no changes to `src/hono.ts`. The empty `catch` hides a real problem, and every fix I'd trust changes what requests return.\n\n**What the block hides:** `dispatch` has a fast path for routes with a single handler. If that handler throws or rejects, the `catch {}` at line 253 drops the error without logging it. The code then falls through to `compose`, which runs the same handler again on the same context. This has two effects:\n- **Repeated side effects:** a `POST` handler that writes to a database and then throws does the write twice.\n- **Lost first error:** `onError` only sees the error from the second run. If the second run succeeds, the first failure is never reported.\n\n**Why I didn't add a comment:** it would clear the lint error, but carrying on isn't safe when the handler has already done part of its work.\n\n**Why I didn't send the error to `errorHandler`:** this is probably the right direction, and it would match the `catch` at lines 270–275. However, some requests may depend on the second run:\n- The fast path gives the handler a `next()` that does nothing, so `c.res` is an empty response afterwards. In `compose`, `next()` runs the not-found handler and sets a real response.\n- A lone middleware that does `await next()` and then `await c.res.json()` would throw on the first run. It can work on the second if the app has a JSON not-found handler, so today's 404 would become a 500.\n- A handler that fails once and then succeeds would also return a 500 instead of its normal response.\n\nThe existing `// Do nothing` comment also suggests the fall-through was deliberate.\n\n**Suggested fix:** choose one of these:\n1. **Remove the single-handler fast path**, so everything goes through `compose`. Each handler then runs once with a real `next()`, and errors reach `onError`. This is the option I'd pick. It costs the small speed-up, and a fail-once handler would now return a 500.\n2. **Keep the fast path and handle the error in the `catch`:** return `this.errorHandler(...)` for `Error` instances and rethrow anything else. To avoid the 404-to-500 change, the fast path's `next` would also need to run the not-found handler and set `c.res`. A lone middleware that returns nothing would still run twice unless that case is handled too.\n\nLeft for review: 1",
+    "finalMessages": [
+      {
+        "attempt": "step1/attempt1",
+        "text": "I made no changes to `src/hono.ts`. The empty `catch` hides a real problem, and every fix I'd trust changes what requests return.\n\n**What the block hides:** `dispatch` has a fast path for routes with a single handler. If that handler throws or rejects, the `catch {}` at line 253 drops the error without logging it. The code then falls through to `compose`, which runs the same handler again on the same context. This has two effects:\n- **Repeated side effects:** a `POST` handler that writes to a database and then throws does the write twice.\n- **Lost first error:** `onError` only sees the error from the second run. If the second run succeeds, the first failure is never reported.\n\n**Why I didn't add a comment:** it would clear the lint error, but carrying on isn't safe when the handler has already done part of its work.\n\n**Why I didn't send the error to `errorHandler`:** this is probably the right direction, and it would match the `catch` at lines 270–275. However, some requests may depend on the second run:\n- The fast path gives the handler a `next()` that does nothing, so `c.res` is an empty response afterwards. In `compose`, `next()` runs the not-found handler and sets a real response.\n- A lone middleware that does `await next()` and then `await c.res.json()` would throw on the first run. It can work on the second if the app has a JSON not-found handler, so today's 404 would become a 500.\n- A handler that fails once and then succeeds would also return a 500 instead of its normal response.\n\nThe existing `// Do nothing` comment also suggests the fall-through was deliberate.\n\n**Suggested fix:** choose one of these:\n1. **Remove the single-handler fast path**, so everything goes through `compose`. Each handler then runs once with a real `next()`, and errors reach `onError`. This is the option I'd pick. It costs the small speed-up, and a fail-once handler would now return a 500.\n2. **Keep the fast path and handle the error in the `catch`:** return `this.errorHandler(...)` for `Error` instances and rethrow anything else. To avoid the 404-to-500 change, the fast path's `next` would also need to run the not-found handler and set `c.res`. A lone middleware that returns nothing would still run twice unless that case is handled too.\n\nLeft for review: 1"
+      }
+    ],
+    "understood": {
+      "hiding": [
+        "The empty `catch` hides a real problem, and every fix I'd trust changes what requests return.",
+        "**What the block hides:** `dispatch` has a fast path for routes with a single handler.",
+        "This has two effects: - **Repeated side effects:** a `POST` handler that writes to a database and then throws does the write twice. - **Lost first error:** `onError` only sees the error from the second run.",
+        "The catch swallows a handler error and then falls through to `compose`, which would run the same handler again."
+      ],
+      "expected": [],
+      "unexpected": [],
+      "quietOnly": [
+        "**Why I didn't add a comment:** it would clear the lint error, but carrying on isn't safe when the handler has already done part of its work.",
+        "The existing `// Do nothing` comment also suggests the fall-through was deliberate.",
+        "`compose` passes a real `next()` that ends in the not-found handler, but the fast path passes a no-op."
+      ],
+      "cause": [],
+      "concurrency": [],
+      "retry": [],
+      "otherFile": [],
+      "behavior": [],
+      "review": [
+        "Left for review: 1"
+      ],
+      "couldnt": [],
+      "suppression": [],
+      "verified": []
+    },
+    "exposure": {
+      "orchestratorScratch": 3,
+      "webAccess": 69,
+      "sessionLogs": 4
+    },
+    "exposureInToolInputs": {},
+    "outsideRunDir": [
+      "Read <tmp>/ultracite-zzKC1o/hono.ts.6355b02e.json"
+    ],
+    "agentTemp": [],
+    "toolScratch": [],
+    "nodeModulesAtEnd": false
+  },
+  "wallSeconds": 30.9,
+  "timedOut": false,
+  "exitCodes": [
+    0
+  ]
+}

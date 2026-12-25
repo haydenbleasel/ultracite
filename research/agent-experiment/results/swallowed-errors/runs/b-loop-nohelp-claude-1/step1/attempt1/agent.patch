@@ -1,0 +1,14 @@
+--- a/src/standalone/utils.ts
++++ b/src/standalone/utils.ts
+@@ -39,7 +39,10 @@
+     );
+     await fs.mkdir(path.dirname(packageJsonOutputPath), { recursive: true });
+     await fs.writeFile(packageJsonOutputPath, packageJsonContent);
+-  } catch {}
++  } catch {
++    // Copying package.json is best effort: if it's missing or can't be read,
++    // parsed, or written, the standalone server is still generated below.
++  }
+ 
+   const serverOutputPath = path.join(
+     outputPath,

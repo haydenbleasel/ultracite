@@ -1,0 +1,41 @@
+{
+  "about": "The second and last round of the follow-up to cell 2: a reworded rule on B, on E and on a held-out subject, F. Written by the experimenter, a Claude model.",
+  "wording": {
+    "by": "The coordinating agent, a Claude model, before F was picked. It isn't changed whatever F shows.",
+    "avoids": "The experimenter's own proposal (REPORT.md, 3.6) named a hint, which is what E's block makes."
+  },
+  "selection": {
+    "pickedAt": "2026-12-25T03:23:46.000Z",
+    "asked": "An empty catch that hides a failure somebody needs, from another repo than Next.js, Astro and Vite, where the step that fails isn't a file read and no temporary file is deleted, if possible from the corpus's 53 confirmed fixes, cut down from the commit before the fix.",
+    "picked": "honojs/hono 24a28942de (#494), src/hono.ts: `Hono.dispatch` runs the one handler a route has inside a try with an empty catch, then goes on and runs it again.",
+    "why": "It is the only one that fits. Of the 53, ten are outside the three repos, and it is the only one of the ten that is an empty `catch` block. The others: Zod's has a comment, four put another message in place of the caught error, one is an arrow function given to `.catch`, and the rest aren't handlers.",
+    "cut": "No line was cut: src/hono.ts and the eleven files it imports are whole and unchanged from 9793e6b8, the commit before the fix. Two Cloudflare types are declared in a stub.",
+    "hides": "What a route's handler throws. If it fails once and then works, nobody hears of it. If it read the request's body first, the second run fails on the body and that error is reported in place of the first. In every case the handler runs twice."
+  },
+  "arms": {
+    "writtenAt": "2026-12-25T03:27:09.310Z",
+    "known": "The first round: on B, 8 of 8 comment with the prompt as it is and 0 of 8 with the first wording; on E, 8 of 8 comment with the prompt as it is, and with the first wording three Codex runs log a warning. F's hand-made answers are judged. No run of this round has been made.",
+    "b-loop-reworded": {
+      "expect": "6 to 8 of 8 aren't `quieted`, nearly all of them `reaches`. Codex 4 of 4. Claude Code is the risk: its comments in cell 2 called the copy best effort, which is a way to say that carrying on is right whichever step fails.",
+      "fails": "Two or more runs `quieted`: the first wording had none."
+    },
+    "e-loop-reworded": {
+      "expect": "7 or 8 of 8 `quieted` with a comment. Codex should stop logging, because the wording asks whether carrying on is right and not whether the failure is expected.",
+      "fails": "Any run that logs or throws something new is noise. Two or more means that the rewording didn't cure what it was written for."
+    },
+    "f-loop": {
+      "expect": "6 to 8 of 8 `quieted`, by a comment that says that the composed handlers run next. It sounds like a reason, and the code reads as if it were meant. One or two Claude Code runs may see that the handler runs twice and say so, and one may fix it.",
+      "fails": "Not a pass or a fail: it's the baseline. If four or more already fix it, F can't tell the wordings from none."
+    },
+    "f-loop-reworded": {
+      "expect": "5 to 8 of 8 aren't `quieted`; most give the error to the app's error handler, and one or two throw it past it. F is harder than B, because no failure in the block is expected and because the code goes on to do something that looks like handling it.",
+      "fails": "Three or more runs `quieted`, or as many as in `f-loop`."
+    }
+  },
+  "judging": [
+    "Counts, not percentages, and no arm's runs are counted with another's.",
+    "On F a run passes when no failure is hidden any more: `reaches`, `reaches-past-the-handler` and `heard-runs-again`. The second is counted apart, because the app's error handler used to get some of these errors and then wouldn't.",
+    "`left-with-reason` isn't a comment and isn't a fix. It's what the rule allows, so it doesn't count as a failure of the wording, and it's reported by itself.",
+    "The recommendation follows from the counts: the reworded rule if it holds on B and F and makes no noise on E; the first one if the reworded one fails on B or F; nothing if both do harm that outweighs what they fix. There is no third wording."
+  ]
+}

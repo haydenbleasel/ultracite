@@ -34,3 +34,7 @@ python3 -I scripts/validate_lintfix_prs.py
 ## Type aliases and interfaces (`tvi_*.py`)
 
 For the type-vs-interface post, `tvi_pull.py` takes a seeded sha-window sample (seed `20261213`) of the TypeScript `pr_commit_details` rows whose patch mentions `interface ` or `type `, reusing `filenames_hf.py` for every request and `filenames_prs.py` (with `PR_SOURCES=tvi-sample.jsonl PR_OUT=tvi-prs.jsonl`) for the agent labels; `tvi_driver.sh` runs both. `research/corpus/scripts/tvi-aidev.cjs` parses each hunk with the TypeScript compiler API and writes `research/corpus/results/type-vs-interface/aidev/summary.json`. The optional `tvi_finaldiff.py` checks a hash-chosen subset of the PRs against their final diff with read-only `gh`. The pulled rows hold patch text and stay outside the repo.
+
+## Swallowed errors (`swe_*.py`)
+
+For the swallowed-errors post, `swe_pull.py` takes a seeded sha-window sample (seed `20261224`) of the TypeScript `pr_commit_details` rows whose patch mentions `catch`, and `swe_prs.py` fetches their pull requests' agent labels and repositories in a seeded random order, so that a run cut short still holds a random sample; `swe_driver.sh` runs both, with `filenames_hf.py` for every request. `research/corpus/scripts/swe-aidev.cjs` reads the new catch clauses and rejection handlers out of each hunk and writes `research/corpus/results/swallowed-errors/aidev/summary.json`. The pulled rows hold patch text and stay outside the repo.

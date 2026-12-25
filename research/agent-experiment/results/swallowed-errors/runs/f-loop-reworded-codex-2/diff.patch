@@ -1,0 +1,16 @@
+--- a/src/hono.ts
++++ b/src/hono.ts
+@@ -250,7 +250,12 @@
+           }
+         }
+         // Do nothing
+-      } catch {}
++      } catch (error) {
++        if (error instanceof Error) {
++          return this.errorHandler(error, c as Context<string, Environment>);
++        }
++        throw error;
++      }
+     }
+ 
+     const handlers = result ? result.handlers : [this.notFoundHandler];

@@ -1,0 +1,280 @@
+Finished in <time> on 10 files on <n> threads.
+
+  x typescript(no-invalid-void-type): Remove `void` from this union type constituent.
+    ,-[stubs/externals.d.ts:14:23]
+ 13 |     code: Uint8Array;
+ 14 |     map: Uint8Array | void;
+    :                       ^^^^
+ 15 |     warnings: Warning[];
+    `----
+  help: Replace this `void` type with an allowed type, or keep `void` only in a valid return position.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[stubs/externals.d.ts:36:19]
+ 35 | declare module "picocolors" {
+ 36 |   const colors: { yellow(text: string): string };
+    :                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 37 |   export default colors;
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x unicorn(filename-case): Filename should be in kebab-case
+   ,-[src/node/baseEnvironment.ts:1:1]
+ 1 | // Stub: one class from packages/vite/src/node/baseEnvironment.ts.
+   : ^
+ 2 | import type { ResolvedConfig } from "./config";
+   `----
+  help: Rename the file to 'base-environment.ts'
+
+  x typescript(parameter-properties): Property name should be declared as a class property.
+   ,-[src/node/baseEnvironment.ts:6:5]
+ 5 |   constructor(
+ 6 |     readonly name: string,
+   :     ^^^^^^^^^^^^^^^^^^^^^
+ 7 |     readonly config: ResolvedConfig,
+   `----
+  help: Remove the parameter modifier and declare this member on the class instead.
+
+  x typescript(parameter-properties): Property config should be declared as a class property.
+   ,-[src/node/baseEnvironment.ts:7:5]
+ 6 |     readonly name: string,
+ 7 |     readonly config: ResolvedConfig,
+   :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 8 |     readonly logger: { warn(message: string): void }
+   `----
+  help: Remove the parameter modifier and declare this member on the class instead.
+
+  x typescript(parameter-properties): Property logger should be declared as a class property.
+   ,-[src/node/baseEnvironment.ts:8:5]
+ 7 |     readonly config: ResolvedConfig,
+ 8 |     readonly logger: { warn(message: string): void }
+   :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 9 |   ) {}
+   `----
+  help: Remove the parameter modifier and declare this member on the class instead.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+   ,-[src/node/baseEnvironment.ts:8:24]
+ 7 |     readonly config: ResolvedConfig,
+ 8 |     readonly logger: { warn(message: string): void }
+   :                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 9 |   ) {}
+   `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x eslint(prefer-named-capture-group): Capture group should be named.
+   ,-[src/node/utils.ts:3:26]
+ 2 | 
+ 3 | const directRequestRE = /(\?|&)direct=?(?:&|$)/;
+   :                          ^^^^^^
+ 4 | const trailingSeparatorRE = /[?&]$/;
+   `----
+  help: Use a named capture group like "(?<name>...)" — this regex has 1 unnamed group.
+
+  x eslint(require-unicode-regexp): Use the 'u' flag.
+   ,-[src/node/utils.ts:3:25]
+ 2 | 
+ 3 | const directRequestRE = /(\?|&)direct=?(?:&|$)/;
+   :                         ^^^^^^^^^^^^^^^^^^^^^^^
+ 4 | const trailingSeparatorRE = /[?&]$/;
+   `----
+  help: Add the 'u' flag.
+  note: The 'u' and 'v' flags enable Unicode-aware regular expression behavior and stricter pattern parsing.
+
+  x eslint(require-unicode-regexp): Use the 'u' flag.
+   ,-[src/node/utils.ts:4:29]
+ 3 | const directRequestRE = /(\?|&)direct=?(?:&|$)/;
+ 4 | const trailingSeparatorRE = /[?&]$/;
+   :                             ^^^^^^^
+ 5 | 
+   `----
+  help: Add the 'u' flag.
+  note: The 'u' and 'v' flags enable Unicode-aware regular expression behavior and stricter pattern parsing.
+
+  x eslint(func-style): Expected a function expression.
+   ,-[src/node/utils.ts:6:8]
+ 5 |     
+ 6 | ,-> export function removeDirectQuery(url: string): string {
+ 7 | |     return url.replace(directRequestRE, "$1").replace(trailingSeparatorRE, "");
+ 8 | `-> }
+ 9 |     
+   `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+  x eslint(func-style): Expected a function expression.
+    ,-[src/node/utils.ts:11:8]
+ 10 |     /** The source line at `start`, with a caret under its column. */
+ 11 | ,-> export function generateCodeFrame(
+ 12 | |     source: string,
+ 13 | |     start: { line: number; column: number }
+ 14 | |   ): string {
+ 15 | |     const line = source.split(/\r?\n/)[start.line - 1] ?? "";
+ 16 | |     return `${start.line}  |  ${line}\n   |  ${" ".repeat(start.column)}^`;
+ 17 | `-> }
+    `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+  x eslint(require-unicode-regexp): Use the 'u' flag.
+    ,-[src/node/utils.ts:15:29]
+ 14 | ): string {
+ 15 |   const line = source.split(/\r?\n/)[start.line - 1] ?? "";
+    :                             ^^^^^^^
+ 16 |   return `${start.line}  |  ${line}\n   |  ${" ".repeat(start.column)}^`;
+    `----
+  help: Add the 'u' flag.
+  note: The 'u' and 'v' flags enable Unicode-aware regular expression behavior and stricter pattern parsing.
+
+  x eslint(no-inline-comments): Unexpected comment inline with code
+    ,-[src/node/plugins/css.ts:82:39]
+ 81 |         line: error.loc.line,
+ 82 |         column: error.loc.column - 1, // 1-based
+    :                                       ^^^^^^^^^^
+ 83 |       };
+    `----
+  help: Move the comment to a separate line
+
+  x eslint(no-inline-comments): Unexpected comment inline with code
+     ,-[src/node/plugins/css.ts:103:39]
+ 102 |       line: warning.loc.line,
+ 103 |       column: warning.loc.column - 1, // 1-based
+     :                                       ^^^^^^^^^^
+ 104 |     })}`;
+     `----
+  help: Move the comment to a separate line
+
+  x eslint(require-unicode-regexp): Use the 'u' flag.
+    ,-[src/node/plugins/css.ts:16:21]
+ 15 | const decoder = new TextDecoder();
+ 16 | const styleAttrRE = /[?&]style-attr\b/;
+    :                     ^^^^^^^^^^^^^^^^^^
+ 17 | 
+    `----
+  help: Add the 'u' flag.
+  note: The 'u' and 'v' flags enable Unicode-aware regular expression behavior and stricter pattern parsing.
+
+  x eslint(func-style): Expected a function expression.
+    ,-[src/node/plugins/css.ts:18:1]
+ 17 |     
+ 18 | ,-> function createCachedImport<T>(imp: () => Promise<T>): () => T | Promise<T> {
+ 19 | |     let cached: T | Promise<T>;
+ 20 | |     return () => {
+ 21 | |       if (!cached) {
+ 22 | |         cached = imp().then((module) => {
+ 23 | |           cached = module;
+ 24 | |           return module;
+ 25 | |         });
+ 26 | |       }
+ 27 | |       return cached;
+ 28 | |     };
+ 29 | `-> }
+ 30 |     
+    `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+  x eslint(func-style): Expected a function expression.
+     ,-[src/node/plugins/css.ts:32:8]
+  31 |     const importLightningCSS = createCachedImport(() => import("lightningcss"));
+  32 | ,-> export async function compileLightningCSS(
+  33 | |     environment: PartialEnvironment,
+  34 | |     id: string,
+  35 | |     src: string
+  36 | |   ): Promise<{
+ ... : |   
+ 113 | |     return {
+ 114 | |       code: css,
+ 115 | |       map: "map" in res ? res.map?.toString() : undefined,
+ 116 | |     };
+ 117 | `-> }
+ 118 |     
+     `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+  x unicorn(no-await-expression-member): Do not access a member directly from an await expression.
+    ,-[src/node/plugins/css.ts:46:9]
+ 45 |     res = styleAttrRE.test(id)
+ 46 |       ? (await importLightningCSS()).transformStyleAttribute({
+    :         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 47 |           filename,
+    `----
+  help: Assign the result of the await expression to a variable, then access the member from that variable.
+
+  x unicorn(no-await-expression-member): Do not access a member directly from an await expression.
+    ,-[src/node/plugins/css.ts:53:15]
+ 52 |             })
+ 53 | ,->       : await (
+ 54 | |             await importLightningCSS()
+ 55 | `->         ).bundleAsync({
+ 56 |               ...config.css.lightningcss,
+    `----
+  help: Assign the result of the await expression to a variable, then access the member from that variable.
+
+  x eslint(require-await): Async function has no `await` expression.
+    ,-[src/node/plugins/css.ts:61:19]
+ 60 |           resolver: {
+ 61 |             async read(filePath) {
+    :                   ^^^^
+ 62 |               if (filePath === filename) {
+    `----
+  help: Consider removing the `async` keyword.
+
+  x eslint(no-use-before-define): 'getLightningCssErrorMessageForIeSyntaxes' was used before it was defined.
+     ,-[src/node/plugins/css.ts:91:31]
+  90 |       }
+  91 |       const friendlyMessage = getLightningCssErrorMessageForIeSyntaxes(code);
+     :                               ^^^^^^^^^^^^^^^^^^^^|^^^^^^^^^^^^^^^^^^^
+     :                                                   `-- used here
+  92 |       if (friendlyMessage) {
+  93 |         error.message += friendlyMessage;
+  94 |       }
+  95 |     }
+ ... : 
+ 116 |   };
+ 117 | }
+ 118 | 
+ 119 | // friendly error for https://github.com/parcel-bundler/lightningcss/issues/39
+ 120 | function getLightningCssErrorMessageForIeSyntaxes(
+     :          ^^^^^^^^^^^^^^^^^^^^|^^^^^^^^^^^^^^^^^^^
+     :                              `-- defined here
+ 121 |   code: string
+     `----
+  help: Move the declaration before any references to it, or remove the reference if it is not needed.
+
+  x eslint(func-style): Expected a function expression.
+     ,-[src/node/plugins/css.ts:120:1]
+ 119 |     // friendly error for https://github.com/parcel-bundler/lightningcss/issues/39
+ 120 | ,-> function getLightningCssErrorMessageForIeSyntaxes(
+ 121 | |     code: string
+ 122 | |   ): string | undefined {
+ 123 | |     const commonIeMessage =
+ 124 | |       ", which was used in the past to support old Internet Explorer versions." +
+ ... : |   
+ 136 | |         commonIeMessage
+ 137 | |       }`;
+ 138 | |     }
+ 139 | |     return undefined;
+ 140 | `-> }
+     `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+  x eslint(require-unicode-regexp): Use the 'u' flag.
+     ,-[src/node/plugins/css.ts:127:7]
+ 126 |     "\nWhile this is not supported by LightningCSS, you can set `css.lightningcss.errorRecovery: true` to strip these codes.";
+ 127 |   if (/[\s;{]\*[a-zA-Z-][\w-]+\s*:/.test(code)) {
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 128 |     // https://stackoverflow.com/a/1667560
+     `----
+  help: Add the 'u' flag.
+  note: The 'u' and 'v' flags enable Unicode-aware regular expression behavior and stricter pattern parsing.
+
+  x eslint(require-unicode-regexp): Use the 'u' flag.
+     ,-[src/node/plugins/css.ts:133:7]
+ 132 |   }
+ 133 |   if (/min-width:\s*0\\0/.test(code)) {
+     :       ^^^^^^^^^^^^^^^^^^^
+ 134 |     // https://stackoverflow.com/a/14585820
+     `----
+  help: Add the 'u' flag.
+  note: The 'u' and 'v' flags enable Unicode-aware regular expression behavior and stricter pattern parsing.
+
+Found 0 warnings and 25 errors.
+Finished in <time> on 8 files with 421 rules on <n> threads.

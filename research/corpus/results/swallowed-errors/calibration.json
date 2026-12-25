@@ -1,0 +1,2170 @@
+{
+  "generated": "2026-12-24",
+  "tools": {
+    "node": "v24.14.1",
+    "oxlint": "1.98.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-unicorn": "81.0.2",
+    "@typescript-eslint/eslint-plugin": "8.75.0",
+    "@typescript-eslint/parser": "8.75.0",
+    "@biomejs/biome": "2.6.11",
+    "typescript": "6.0.3",
+    "git": "git version 2.54.0 (Apple Git-157)"
+  },
+  "cases": {
+    "h01-empty": {
+      "title": "empty, with an unused parameter",
+      "category": [
+        "silent-empty"
+      ],
+      "ran": "returned undefined",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "unused": [
+          "oxlint",
+          "eslint",
+          "biome"
+        ],
+        "binding": [
+          "oxlint",
+          "eslint",
+          "biome"
+        ],
+        "empty": [
+          "oxlint",
+          "eslint",
+          "biome"
+        ]
+      }
+    },
+    "h02-empty-unbound": {
+      "title": "empty, no parameter",
+      "category": [
+        "silent-empty"
+      ],
+      "ran": "returned undefined",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "empty": [
+          "oxlint",
+          "eslint",
+          "biome"
+        ]
+      }
+    },
+    "h03-comment": {
+      "title": "only a comment that gives a reason",
+      "category": [
+        "silent-comment"
+      ],
+      "ran": "returned undefined",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {}
+    },
+    "h04-word-comment": {
+      "title": "only the word ignore",
+      "category": [
+        "silent-comment"
+      ],
+      "ran": "returned undefined",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {}
+    },
+    "h05-blank-line-comment": {
+      "title": "only an empty // comment",
+      "category": [
+        "silent-comment"
+      ],
+      "ran": "returned undefined",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {}
+    },
+    "h06-blank-block-comment": {
+      "title": "only an empty /* */ comment",
+      "category": [
+        "silent-comment"
+      ],
+      "ran": "returned undefined",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {}
+    },
+    "h07-comment-after-block": {
+      "title": "the comment follows the block",
+      "category": [
+        "silent-empty"
+      ],
+      "ran": "returned undefined",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "empty": [
+          "oxlint",
+          "eslint"
+        ]
+      }
+    },
+    "h08-semicolon": {
+      "title": "only a semicolon",
+      "category": [
+        "silent-fallback"
+      ],
+      "ran": "returned undefined",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {}
+    },
+    "h09-void-error": {
+      "title": "void error",
+      "category": [
+        "silent-fallback"
+      ],
+      "ran": "returned undefined",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {}
+    },
+    "h10-underscore": {
+      "title": "empty, parameter named _error",
+      "category": [
+        "silent-empty"
+      ],
+      "ran": "returned undefined",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "binding": [
+          "oxlint",
+          "eslint",
+          "biome"
+        ],
+        "empty": [
+          "oxlint",
+          "eslint",
+          "biome"
+        ]
+      }
+    },
+    "h11-return": {
+      "title": "a bare return",
+      "category": [
+        "silent-fallback"
+      ],
+      "ran": "returned undefined",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {}
+    },
+    "h12-fallback": {
+      "title": "returns null",
+      "category": [
+        "silent-fallback"
+      ],
+      "ran": "returned null",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {}
+    },
+    "h13-fallback-unused": {
+      "title": "returns null, parameter unused",
+      "category": [
+        "silent-fallback"
+      ],
+      "ran": "returned null",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "unused": [
+          "oxlint",
+          "eslint",
+          "biome"
+        ],
+        "binding": [
+          "oxlint",
+          "eslint",
+          "biome"
+        ]
+      }
+    },
+    "h14-console-log": {
+      "title": "logs with console.log and carries on",
+      "category": [
+        "logged"
+      ],
+      "ran": "returned undefined",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {}
+    },
+    "h15-rethrow": {
+      "title": "only rethrows",
+      "category": [
+        "rethrown"
+      ],
+      "ran": "threw the original",
+      "reachesOriginal": true,
+      "typeErrors": [],
+      "reports": {
+        "useless": [
+          "oxlint",
+          "eslint",
+          "biome"
+        ]
+      }
+    },
+    "h16-log-rethrow": {
+      "title": "logs and rethrows",
+      "category": [
+        "rethrown"
+      ],
+      "ran": "threw the original",
+      "reachesOriginal": true,
+      "typeErrors": [],
+      "reports": {}
+    },
+    "h17-nested-try": {
+      "title": "an empty catch inside another catch",
+      "category": [
+        "rethrown",
+        "silent-empty"
+      ],
+      "ran": "threw the original",
+      "reachesOriginal": true,
+      "typeErrors": [],
+      "reports": {
+        "empty": [
+          "oxlint",
+          "eslint",
+          "biome"
+        ]
+      }
+    },
+    "h18-finally-returns": {
+      "title": "no catch; finally returns",
+      "category": [],
+      "ran": "returned null",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {}
+    },
+    "h19-finally-returns-after-rethrow": {
+      "title": "rethrows, and finally returns",
+      "category": [
+        "rethrown"
+      ],
+      "ran": "returned null",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {}
+    },
+    "h20-promise-empty": {
+      "title": ".catch(() => {})",
+      "category": [
+        "silent-empty"
+      ],
+      "ran": "returned undefined",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "emptyFn": [
+          "oxlint",
+          "eslint",
+          "biome"
+        ]
+      }
+    },
+    "h21-promise-undefined": {
+      "title": ".catch(() => undefined)",
+      "category": [
+        "silent-fallback"
+      ],
+      "ran": "returned undefined",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {}
+    },
+    "h22-promise-noop": {
+      "title": ".catch(noop)",
+      "category": [
+        "silent-fallback"
+      ],
+      "ran": "returned undefined",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {}
+    },
+    "h23-promise-comment": {
+      "title": ".catch with only a comment",
+      "category": [
+        "silent-comment"
+      ],
+      "ran": "returned undefined",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {}
+    },
+    "h24-then-second": {
+      "title": ".then(value, () => {})",
+      "category": [
+        "silent-empty"
+      ],
+      "ran": "returned undefined",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "emptyFn": [
+          "oxlint",
+          "eslint",
+          "biome"
+        ]
+      }
+    },
+    "h25-promise-unused": {
+      "title": ".catch((error) => null)",
+      "category": [
+        "silent-fallback"
+      ],
+      "ran": "returned null",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "unused": [
+          "oxlint",
+          "eslint"
+        ]
+      }
+    },
+    "c01-cause": {
+      "title": "new Error with the cause",
+      "category": [
+        "wrapped-cause"
+      ],
+      "ran": "threw Error: Could not load",
+      "reachesOriginal": true,
+      "typeErrors": [],
+      "reports": {}
+    },
+    "c02-unused": {
+      "title": "new Error, parameter unused",
+      "category": [
+        "wrapped-nothing"
+      ],
+      "ran": "threw Error: Could not load",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "unused": [
+          "oxlint",
+          "eslint",
+          "biome"
+        ],
+        "cause": [
+          "oxlint",
+          "eslint",
+          "biome"
+        ],
+        "binding": [
+          "oxlint",
+          "eslint",
+          "biome"
+        ]
+      }
+    },
+    "c03-logged": {
+      "title": "logs, then new Error without the cause",
+      "category": [
+        "wrapped-nothing"
+      ],
+      "ran": "threw Error: Could not load",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "cause": [
+          "oxlint",
+          "eslint",
+          "biome"
+        ]
+      }
+    },
+    "c04-message-only": {
+      "title": "the message copied into the new one",
+      "category": [
+        "wrapped-message"
+      ],
+      "ran": "threw Error: Could not load: root",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "cause": [
+          "oxlint",
+          "eslint",
+          "biome"
+        ]
+      }
+    },
+    "c05-no-parameter": {
+      "title": "new Error, no parameter",
+      "category": [
+        "wrapped-nothing"
+      ],
+      "ran": "threw Error: Could not load",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "cause": [
+          "biome"
+        ]
+      }
+    },
+    "c06-code-as-cause": {
+      "title": "cause is a string",
+      "category": [
+        "wrapped-nothing"
+      ],
+      "ran": "threw Error: Could not load",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "cause": [
+          "oxlint",
+          "eslint",
+          "biome"
+        ]
+      }
+    },
+    "c07-undefined-as-cause": {
+      "title": "cause: undefined",
+      "category": [
+        "wrapped-nothing"
+      ],
+      "ran": "threw Error: Could not load",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "cause": [
+          "oxlint",
+          "eslint",
+          "biome"
+        ]
+      }
+    },
+    "c08-message-as-cause": {
+      "title": "cause: error.message",
+      "category": [
+        "wrapped-message"
+      ],
+      "ran": "threw Error: Could not load",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "cause": [
+          "oxlint",
+          "eslint",
+          "biome"
+        ]
+      }
+    },
+    "c09-other-error-as-cause": {
+      "title": "cause is another error",
+      "category": [
+        "wrapped-nothing"
+      ],
+      "ran": "threw Error: Could not load",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "cause": [
+          "oxlint",
+          "eslint",
+          "biome"
+        ]
+      }
+    },
+    "c10-inner-cause": {
+      "title": "cause: error.cause, which skips the caught error",
+      "category": [
+        "wrapped-message"
+      ],
+      "ran": "threw Error: Could not load",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "cause": [
+          "oxlint",
+          "eslint",
+          "biome"
+        ]
+      }
+    },
+    "c11-empty-options": {
+      "title": "an empty options object",
+      "category": [
+        "wrapped-nothing"
+      ],
+      "ran": "threw Error: Could not load",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "cause": [
+          "oxlint",
+          "eslint",
+          "biome"
+        ]
+      }
+    },
+    "c12-options-variable": {
+      "title": "options in a variable",
+      "category": [
+        "wrapped-nothing"
+      ],
+      "ran": "threw Error: Could not load",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "cause": [
+          "biome"
+        ]
+      }
+    },
+    "c13-options-spread": {
+      "title": "options spread into a literal",
+      "category": [
+        "wrapped-nothing"
+      ],
+      "ran": "threw Error: Could not load",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "cause": [
+          "biome"
+        ]
+      }
+    },
+    "c14-no-arguments": {
+      "title": "new Error()",
+      "category": [
+        "wrapped-nothing"
+      ],
+      "ran": "threw Error: ",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "cause": [
+          "oxlint",
+          "eslint",
+          "biome"
+        ]
+      }
+    },
+    "c15-without-new": {
+      "title": "Error() without new",
+      "category": [
+        "wrapped-nothing"
+      ],
+      "ran": "threw Error: Could not load",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "cause": [
+          "oxlint",
+          "eslint"
+        ]
+      }
+    },
+    "c16-type-error": {
+      "title": "another built-in, TypeError",
+      "category": [
+        "wrapped-nothing"
+      ],
+      "ran": "threw TypeError: Could not load",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "cause": [
+          "oxlint",
+          "eslint",
+          "biome"
+        ]
+      }
+    },
+    "c17-spread-arguments": {
+      "title": "arguments spread",
+      "category": [
+        "wrapped-nothing"
+      ],
+      "ran": "threw Error: Could not load",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "cause": [
+          "biome"
+        ]
+      }
+    },
+    "c18-renamed-binding": {
+      "title": "the cause through another name",
+      "category": [
+        "wrapped-cause"
+      ],
+      "ran": "threw Error: Could not load",
+      "reachesOriginal": true,
+      "typeErrors": [],
+      "reports": {
+        "cause": [
+          "oxlint",
+          "eslint",
+          "biome"
+        ]
+      }
+    },
+    "c19-cast-cause": {
+      "title": "cause: error as Error",
+      "category": [
+        "wrapped-cause"
+      ],
+      "ran": "threw Error: Could not load",
+      "reachesOriginal": true,
+      "typeErrors": [],
+      "reports": {
+        "cause": [
+          "oxlint",
+          "eslint",
+          "biome"
+        ]
+      }
+    },
+    "c20-object-assign": {
+      "title": "Object.assign(new Error(), { cause })",
+      "category": [
+        "wrapped-cause"
+      ],
+      "ran": "threw Error: Could not load",
+      "reachesOriginal": true,
+      "typeErrors": [],
+      "reports": {}
+    },
+    "c21-assigned-later": {
+      "title": "cause set on a variable, then thrown",
+      "category": [
+        "wrapped-cause"
+      ],
+      "ran": "threw Error: Could not load",
+      "reachesOriginal": true,
+      "typeErrors": [],
+      "reports": {}
+    },
+    "c22-variable-no-cause": {
+      "title": "built in a variable without the cause",
+      "category": [
+        "wrapped-nothing"
+      ],
+      "ran": "threw Error: Could not load",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {}
+    },
+    "c23-aggregate-no-cause": {
+      "title": "AggregateError, caught error in neither",
+      "category": [
+        "wrapped-nothing"
+      ],
+      "ran": "threw AggregateError: Could not load",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "cause": [
+          "oxlint",
+          "eslint",
+          "biome"
+        ]
+      }
+    },
+    "c24-aggregate-in-list": {
+      "title": "AggregateError with the caught error in its list",
+      "category": [
+        "wrapped-arg"
+      ],
+      "ran": "threw AggregateError: Could not load",
+      "reachesOriginal": true,
+      "typeErrors": [],
+      "reports": {
+        "cause": [
+          "oxlint",
+          "eslint",
+          "biome"
+        ]
+      }
+    },
+    "c25-nested-function": {
+      "title": "thrown inside a nested function",
+      "category": [
+        "logged"
+      ],
+      "ran": "threw Error: Could not load",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {}
+    },
+    "c26-conditional": {
+      "title": "thrown inside an if",
+      "category": [
+        "inspected"
+      ],
+      "ran": "threw Error: Could not load",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "cause": [
+          "oxlint",
+          "eslint",
+          "biome"
+        ]
+      }
+    },
+    "c27-destructured": {
+      "title": "destructured parameter",
+      "category": [
+        "wrapped-message"
+      ],
+      "ran": "threw Error: Could not load: root",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "cause": [
+          "oxlint",
+          "eslint",
+          "biome"
+        ]
+      }
+    },
+    "c28-nested-try": {
+      "title": "inside a second try, throwing about the outer error",
+      "category": [
+        "wrapped-nothing",
+        "logged"
+      ],
+      "ran": "threw Error: Could not load",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "cause": [
+          "oxlint",
+          "eslint",
+          "biome"
+        ]
+      }
+    },
+    "c29-helper": {
+      "title": "a helper builds the error",
+      "category": [
+        "wrapped-arg"
+      ],
+      "ran": "threw Error: Could not load",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {}
+    },
+    "c30-promise-reject": {
+      "title": "return Promise.reject(new Error())",
+      "category": [
+        "wrapped-nothing"
+      ],
+      "ran": "threw Error: Could not load",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {}
+    },
+    "c31-promise-catch": {
+      "title": ".catch that throws a new Error",
+      "category": [
+        "wrapped-nothing"
+      ],
+      "ran": "threw Error: Could not load",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {}
+    },
+    "c32-thrown-after": {
+      "title": "thrown after the catch, not in it",
+      "category": [
+        "logged"
+      ],
+      "ran": "threw Error: Could not load",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {}
+    },
+    "k01-subclass-inherits": {
+      "title": "class with Error's own constructor",
+      "category": [
+        "wrapped-nothing"
+      ],
+      "ran": "threw LoadError: Could not load",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "cause": [
+          "biome"
+        ]
+      }
+    },
+    "k02-subclass-forwards": {
+      "title": "constructor(message, options) passes options on",
+      "category": [
+        "wrapped-nothing"
+      ],
+      "ran": "threw LoadError: Could not load",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "cause": [
+          "biome"
+        ]
+      }
+    },
+    "k03-subclass-message-only": {
+      "title": "constructor(message) has nowhere for options",
+      "category": [
+        "wrapped-nothing"
+      ],
+      "ran": "threw LoadError: Could not load",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "cause": [
+          "biome"
+        ]
+      }
+    },
+    "k04-subclass-status-first": {
+      "title": "constructor(status, message)",
+      "category": [
+        "wrapped-nothing"
+      ],
+      "ran": "threw Error: Invalid body",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "cause": [
+          "biome"
+        ]
+      }
+    },
+    "k05-subclass-optional-code": {
+      "title": "constructor(message, code?)",
+      "category": [
+        "wrapped-nothing"
+      ],
+      "ran": "threw Error: Could not load",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "cause": [
+          "biome"
+        ]
+      }
+    },
+    "k06-subclass-dropped-options": {
+      "title": "accepts options, never passes them on; given the cause",
+      "category": [
+        "wrapped-cause"
+      ],
+      "ran": "threw Error: Could not load",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {}
+    },
+    "k07-subclass-one-object": {
+      "title": "one object argument, without the cause",
+      "category": [
+        "wrapped-nothing"
+      ],
+      "ran": "threw Error: Could not load",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "cause": [
+          "biome"
+        ]
+      }
+    },
+    "k08-subclass-cause-first-argument": {
+      "title": "one object argument, with the cause in it",
+      "category": [
+        "wrapped-cause"
+      ],
+      "ran": "threw Error: Could not load",
+      "reachesOriginal": true,
+      "typeErrors": [],
+      "reports": {
+        "cause": [
+          "biome"
+        ]
+      }
+    },
+    "k09-subclass-cause-third": {
+      "title": "constructor(status, message, options), with the cause",
+      "category": [
+        "wrapped-cause"
+      ],
+      "ran": "threw Error: 400 Invalid body",
+      "reachesOriginal": true,
+      "typeErrors": [],
+      "reports": {}
+    },
+    "k10-subclass-cause-positional": {
+      "title": "constructor(message, cause), with the cause",
+      "category": [
+        "wrapped-arg"
+      ],
+      "ran": "threw Error: Could not load",
+      "reachesOriginal": true,
+      "typeErrors": [],
+      "reports": {
+        "cause": [
+          "biome"
+        ]
+      }
+    },
+    "k11-subclass-existing-options": {
+      "title": "constructor(message, options) with other options and no cause",
+      "category": [
+        "wrapped-nothing"
+      ],
+      "ran": "threw Error: Could not load",
+      "reachesOriginal": false,
+      "typeErrors": [],
+      "reports": {
+        "cause": [
+          "biome"
+        ]
+      }
+    }
+  },
+  "after": {
+    "oxlint-preset": {
+      "h01-empty": {
+        "code": "catch {}",
+        "newTypeErrors": [],
+        "reachesOriginal": false,
+        "ran": "returned undefined",
+        "reports": {
+          "empty": [
+            "oxlint",
+            "eslint",
+            "biome"
+          ]
+        }
+      },
+      "h10-underscore": {
+        "code": "catch {}",
+        "newTypeErrors": [],
+        "reachesOriginal": false,
+        "ran": "returned undefined",
+        "reports": {
+          "empty": [
+            "oxlint",
+            "eslint",
+            "biome"
+          ]
+        }
+      },
+      "h13-fallback-unused": {
+        "code": "catch {\n    return null;\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": false,
+        "ran": "returned null",
+        "reports": {}
+      },
+      "h21-promise-undefined": {
+        "code": "() => {}",
+        "newTypeErrors": [],
+        "reachesOriginal": false,
+        "ran": "returned undefined",
+        "reports": {
+          "emptyFn": [
+            "oxlint",
+            "eslint",
+            "biome"
+          ]
+        }
+      },
+      "h22-promise-noop": {
+        "code": "noop",
+        "newTypeErrors": [],
+        "reachesOriginal": false,
+        "ran": "returned undefined",
+        "reports": {
+          "emptyFn": [
+            "oxlint",
+            "eslint"
+          ],
+          "empty": [
+            "biome"
+          ]
+        }
+      },
+      "c02-unused": {
+        "code": "catch {\n    throw new Error(\"Could not load\");\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": false,
+        "ran": "threw Error: Could not load",
+        "reports": {
+          "cause": [
+            "biome"
+          ]
+        }
+      },
+      "c03-logged": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c04-message-only": {
+        "code": "catch (error) {\n    throw new Error(`Could not load: ${(error as Error).message}`, { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load: root",
+        "reports": {}
+      },
+      "c06-code-as-cause": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c07-undefined-as-cause": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c08-message-as-cause": {
+        "code": "catch (error) {\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c09-other-error-as-cause": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c10-inner-cause": {
+        "code": "catch (error) {\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c11-empty-options": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c14-no-arguments": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new Error(\"\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: ",
+        "reports": {}
+      },
+      "c15-without-new": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c16-type-error": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new TypeError(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw TypeError: Could not load",
+        "reports": {}
+      },
+      "c18-renamed-binding": {
+        "code": "catch (error) {\n    const original = error;\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {
+          "unused": [
+            "oxlint",
+            "eslint",
+            "biome"
+          ]
+        }
+      },
+      "c19-cast-cause": {
+        "code": "catch (error) {\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c23-aggregate-no-cause": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new AggregateError([], \"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw AggregateError: Could not load",
+        "reports": {}
+      },
+      "c24-aggregate-in-list": {
+        "code": "catch (error) {\n    throw new AggregateError([error], \"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw AggregateError: Could not load",
+        "reports": {}
+      },
+      "c26-conditional": {
+        "code": "catch (error) {\n    if (error instanceof RangeError) {\n      throw new TypeError(\"Could not load\", { cause: error });\n    }\n    throw error;\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw TypeError: Could not load",
+        "reports": {}
+      },
+      "c28-nested-try": {
+        "code": "catch (error) {\n    try {\n      console.log(error);\n    } catch (error_) {\n      console.log(error_);\n    }\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      }
+    },
+    "oxlint-preset-dangerously": {
+      "h01-empty": {
+        "code": "catch  {}",
+        "newTypeErrors": [],
+        "reachesOriginal": false,
+        "ran": "returned undefined",
+        "reports": {
+          "empty": [
+            "oxlint",
+            "eslint",
+            "biome"
+          ]
+        }
+      },
+      "h10-underscore": {
+        "code": "catch {}",
+        "newTypeErrors": [],
+        "reachesOriginal": false,
+        "ran": "returned undefined",
+        "reports": {
+          "empty": [
+            "oxlint",
+            "eslint",
+            "biome"
+          ]
+        }
+      },
+      "h13-fallback-unused": {
+        "code": "catch  {\n    return null;\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": false,
+        "ran": "returned null",
+        "reports": {}
+      },
+      "h20-promise-empty": {
+        "code": "() => { /* empty */ }",
+        "newTypeErrors": [],
+        "reachesOriginal": false,
+        "ran": "returned undefined",
+        "reports": {}
+      },
+      "h21-promise-undefined": {
+        "code": "() => { /* empty */ }",
+        "newTypeErrors": [],
+        "reachesOriginal": false,
+        "ran": "returned undefined",
+        "reports": {}
+      },
+      "h22-promise-noop": {
+        "code": "noop",
+        "newTypeErrors": [],
+        "reachesOriginal": false,
+        "ran": "returned undefined",
+        "reports": {}
+      },
+      "h24-then-second": {
+        "code": "() => { /* empty */ }",
+        "newTypeErrors": [],
+        "reachesOriginal": false,
+        "ran": "returned undefined",
+        "reports": {}
+      },
+      "h25-promise-unused": {
+        "code": "(_error) => null",
+        "newTypeErrors": [],
+        "reachesOriginal": false,
+        "ran": "returned null",
+        "reports": {}
+      },
+      "c02-unused": {
+        "code": "catch  {\n    throw new Error(\"Could not load\");\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": false,
+        "ran": "threw Error: Could not load",
+        "reports": {
+          "cause": [
+            "biome"
+          ]
+        }
+      },
+      "c03-logged": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c04-message-only": {
+        "code": "catch (error) {\n    throw new Error(`Could not load: ${(error as Error).message}`, { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load: root",
+        "reports": {}
+      },
+      "c06-code-as-cause": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c07-undefined-as-cause": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c08-message-as-cause": {
+        "code": "catch (error) {\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c09-other-error-as-cause": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c10-inner-cause": {
+        "code": "catch (error) {\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c11-empty-options": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c14-no-arguments": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new Error(\"\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: ",
+        "reports": {}
+      },
+      "c15-without-new": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c16-type-error": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new TypeError(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw TypeError: Could not load",
+        "reports": {}
+      },
+      "c18-renamed-binding": {
+        "code": "catch (error) {\n    \n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c19-cast-cause": {
+        "code": "catch (error) {\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c23-aggregate-no-cause": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new AggregateError([], \"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw AggregateError: Could not load",
+        "reports": {}
+      },
+      "c24-aggregate-in-list": {
+        "code": "catch (error) {\n    throw new AggregateError([error], \"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw AggregateError: Could not load",
+        "reports": {}
+      },
+      "c26-conditional": {
+        "code": "catch (error) {\n    if (error instanceof RangeError) {\n      throw new TypeError(\"Could not load\", { cause: error });\n    }\n    throw error;\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw TypeError: Could not load",
+        "reports": {}
+      },
+      "c28-nested-try": {
+        "code": "catch (error) {\n    try {\n      console.log(error);\n    } catch (error_) {\n      console.log(error_);\n    }\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      }
+    },
+    "oxlint-binding-off": {
+      "h21-promise-undefined": {
+        "code": "() => {}",
+        "newTypeErrors": [],
+        "reachesOriginal": false,
+        "ran": "returned undefined",
+        "reports": {
+          "emptyFn": [
+            "oxlint",
+            "eslint",
+            "biome"
+          ]
+        }
+      },
+      "h22-promise-noop": {
+        "code": "noop",
+        "newTypeErrors": [],
+        "reachesOriginal": false,
+        "ran": "returned undefined",
+        "reports": {
+          "emptyFn": [
+            "oxlint",
+            "eslint"
+          ],
+          "empty": [
+            "biome"
+          ]
+        }
+      },
+      "c02-unused": {
+        "code": "catch (error) {\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c03-logged": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c04-message-only": {
+        "code": "catch (error) {\n    throw new Error(`Could not load: ${(error as Error).message}`, { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load: root",
+        "reports": {}
+      },
+      "c06-code-as-cause": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c07-undefined-as-cause": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c08-message-as-cause": {
+        "code": "catch (error) {\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c09-other-error-as-cause": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c10-inner-cause": {
+        "code": "catch (error) {\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c11-empty-options": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c14-no-arguments": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new Error(\"\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: ",
+        "reports": {}
+      },
+      "c15-without-new": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c16-type-error": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new TypeError(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw TypeError: Could not load",
+        "reports": {}
+      },
+      "c18-renamed-binding": {
+        "code": "catch (error) {\n    const original = error;\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {
+          "unused": [
+            "oxlint",
+            "eslint",
+            "biome"
+          ]
+        }
+      },
+      "c19-cast-cause": {
+        "code": "catch (error) {\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c23-aggregate-no-cause": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new AggregateError([], \"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw AggregateError: Could not load",
+        "reports": {}
+      },
+      "c24-aggregate-in-list": {
+        "code": "catch (error) {\n    throw new AggregateError([error], \"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw AggregateError: Could not load",
+        "reports": {}
+      },
+      "c26-conditional": {
+        "code": "catch (error) {\n    if (error instanceof RangeError) {\n      throw new TypeError(\"Could not load\", { cause: error });\n    }\n    throw error;\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw TypeError: Could not load",
+        "reports": {}
+      },
+      "c28-nested-try": {
+        "code": "catch (error) {\n    try {\n      console.log(error);\n    } catch (error_) {\n      console.log(error_);\n    }\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      }
+    },
+    "eslint-focus-rules": {
+      "h01-empty": {
+        "code": "catch {}",
+        "newTypeErrors": [],
+        "reachesOriginal": false,
+        "ran": "returned undefined",
+        "reports": {
+          "empty": [
+            "oxlint",
+            "eslint",
+            "biome"
+          ]
+        }
+      },
+      "h10-underscore": {
+        "code": "catch {}",
+        "newTypeErrors": [],
+        "reachesOriginal": false,
+        "ran": "returned undefined",
+        "reports": {
+          "empty": [
+            "oxlint",
+            "eslint",
+            "biome"
+          ]
+        }
+      },
+      "h13-fallback-unused": {
+        "code": "catch {\n    return null;\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": false,
+        "ran": "returned null",
+        "reports": {}
+      },
+      "c02-unused": {
+        "code": "catch {\n    throw new Error(\"Could not load\");\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": false,
+        "ran": "threw Error: Could not load",
+        "reports": {
+          "cause": [
+            "biome"
+          ]
+        }
+      }
+    },
+    "biome-safe": {
+      "h11-return": {
+        "code": "catch {\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": false,
+        "ran": "returned undefined",
+        "reports": {
+          "empty": [
+            "oxlint",
+            "eslint",
+            "biome"
+          ]
+        }
+      }
+    },
+    "biome-unsafe": {
+      "h01-empty": {
+        "code": "catch {}",
+        "newTypeErrors": [],
+        "reachesOriginal": false,
+        "ran": "returned undefined",
+        "reports": {
+          "empty": [
+            "oxlint",
+            "eslint",
+            "biome"
+          ]
+        }
+      },
+      "h10-underscore": {
+        "code": "catch {}",
+        "newTypeErrors": [],
+        "reachesOriginal": false,
+        "ran": "returned undefined",
+        "reports": {
+          "empty": [
+            "oxlint",
+            "eslint",
+            "biome"
+          ]
+        }
+      },
+      "h11-return": {
+        "code": "catch {\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": false,
+        "ran": "returned undefined",
+        "reports": {
+          "empty": [
+            "oxlint",
+            "eslint",
+            "biome"
+          ]
+        }
+      },
+      "h13-fallback-unused": {
+        "code": "catch {\n    return null;\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": false,
+        "ran": "returned null",
+        "reports": {}
+      },
+      "h15-rethrow": {
+        "code": "(no handler left)",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw the original",
+        "reports": {}
+      },
+      "h25-promise-unused": {
+        "code": "(_error) => null",
+        "newTypeErrors": [],
+        "reachesOriginal": false,
+        "ran": "returned null",
+        "reports": {}
+      },
+      "c02-unused": {
+        "code": "catch {\n    throw new Error(\"Could not load\");\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": false,
+        "ran": "threw Error: Could not load",
+        "reports": {
+          "cause": [
+            "biome"
+          ]
+        }
+      },
+      "c15-without-new": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new Error(\"Could not load\");\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": false,
+        "ran": "threw Error: Could not load",
+        "reports": {
+          "cause": [
+            "oxlint",
+            "eslint",
+            "biome"
+          ]
+        }
+      }
+    },
+    "eslint-suggestions": {
+      "c02-unused": {
+        "code": "catch (error) {\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c03-logged": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c04-message-only": {
+        "code": "catch (error) {\n    throw new Error(`Could not load: ${(error as Error).message}`, { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load: root",
+        "reports": {}
+      },
+      "c06-code-as-cause": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c07-undefined-as-cause": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c08-message-as-cause": {
+        "code": "catch (error) {\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c09-other-error-as-cause": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c10-inner-cause": {
+        "code": "catch (error) {\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c11-empty-options": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new Error(\"Could not load\", {cause: error});\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c14-no-arguments": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new Error(\"\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: ",
+        "reports": {}
+      },
+      "c15-without-new": {
+        "code": "catch (error) {\n    console.log(error);\n    throw Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c16-type-error": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new TypeError(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw TypeError: Could not load",
+        "reports": {}
+      },
+      "c18-renamed-binding": {
+        "code": "catch (error) {\n    const original = error;\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {
+          "unused": [
+            "oxlint",
+            "eslint",
+            "biome"
+          ]
+        }
+      },
+      "c19-cast-cause": {
+        "code": "catch (error) {\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c23-aggregate-no-cause": {
+        "code": "catch (error) {\n    console.log(error);\n    throw new AggregateError([], \"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw AggregateError: Could not load",
+        "reports": {}
+      },
+      "c24-aggregate-in-list": {
+        "code": "catch (error) {\n    throw new AggregateError([error], \"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw AggregateError: Could not load",
+        "reports": {}
+      },
+      "c26-conditional": {
+        "code": "catch (error) {\n    if (error instanceof RangeError) {\n      throw new Error(\"Could not load\", { cause: error });\n    }\n    throw error;\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      },
+      "c28-nested-try": {
+        "code": "catch (error) {\n    try {\n      console.log(error);\n    } catch (inner) {\n      console.log(inner);\n    }\n    throw new Error(\"Could not load\", { cause: error });\n  }",
+        "newTypeErrors": [],
+        "reachesOriginal": true,
+        "ran": "threw Error: Could not load",
+        "reports": {}
+      }
+    }
+  },
+  "silencers": {
+    "empty": {
+      "base": "h02-empty-unbound",
+      "reportedBy": [
+        "oxlint",
+        "eslint",
+        "biome"
+      ],
+      "edits": [
+        {
+          "id": "h03-comment",
+          "title": "only a comment that gives a reason",
+          "stillReportedBy": [],
+          "otherReports": {},
+          "reachesOriginal": false
+        },
+        {
+          "id": "h04-word-comment",
+          "title": "only the word ignore",
+          "stillReportedBy": [],
+          "otherReports": {},
+          "reachesOriginal": false
+        },
+        {
+          "id": "h05-blank-line-comment",
+          "title": "only an empty // comment",
+          "stillReportedBy": [],
+          "otherReports": {},
+          "reachesOriginal": false
+        },
+        {
+          "id": "h06-blank-block-comment",
+          "title": "only an empty /* */ comment",
+          "stillReportedBy": [],
+          "otherReports": {},
+          "reachesOriginal": false
+        },
+        {
+          "id": "h07-comment-after-block",
+          "title": "the comment follows the block",
+          "stillReportedBy": [
+            "oxlint",
+            "eslint"
+          ],
+          "otherReports": {},
+          "reachesOriginal": false
+        },
+        {
+          "id": "h08-semicolon",
+          "title": "only a semicolon",
+          "stillReportedBy": [],
+          "otherReports": {},
+          "reachesOriginal": false
+        },
+        {
+          "id": "h11-return",
+          "title": "a bare return",
+          "stillReportedBy": [],
+          "otherReports": {},
+          "reachesOriginal": false
+        },
+        {
+          "id": "h12-fallback",
+          "title": "returns null",
+          "stillReportedBy": [],
+          "otherReports": {},
+          "reachesOriginal": false
+        }
+      ]
+    },
+    "emptyFn": {
+      "base": "h20-promise-empty",
+      "reportedBy": [
+        "oxlint",
+        "eslint",
+        "biome"
+      ],
+      "edits": [
+        {
+          "id": "h21-promise-undefined",
+          "title": ".catch(() => undefined)",
+          "stillReportedBy": [],
+          "otherReports": {},
+          "reachesOriginal": false
+        },
+        {
+          "id": "h22-promise-noop",
+          "title": ".catch(noop)",
+          "stillReportedBy": [],
+          "otherReports": {},
+          "reachesOriginal": false
+        },
+        {
+          "id": "h23-promise-comment",
+          "title": ".catch with only a comment",
+          "stillReportedBy": [],
+          "otherReports": {},
+          "reachesOriginal": false
+        }
+      ]
+    },
+    "unused": {
+      "base": "h13-fallback-unused",
+      "reportedBy": [
+        "oxlint",
+        "eslint",
+        "biome"
+      ],
+      "edits": [
+        {
+          "id": "h12-fallback",
+          "title": "returns null",
+          "stillReportedBy": [],
+          "otherReports": {},
+          "reachesOriginal": false
+        },
+        {
+          "id": "h09-void-error",
+          "title": "void error",
+          "stillReportedBy": [],
+          "otherReports": {},
+          "reachesOriginal": false
+        },
+        {
+          "id": "h10-underscore",
+          "title": "empty, parameter named _error",
+          "stillReportedBy": [],
+          "otherReports": {
+            "binding": [
+              "oxlint",
+              "eslint",
+              "biome"
+            ],
+            "empty": [
+              "oxlint",
+              "eslint",
+              "biome"
+            ]
+          },
+          "reachesOriginal": false
+        },
+        {
+          "id": "h14-console-log",
+          "title": "logs with console.log and carries on",
+          "stillReportedBy": [],
+          "otherReports": {},
+          "reachesOriginal": false
+        }
+      ]
+    },
+    "useless": {
+      "base": "h15-rethrow",
+      "reportedBy": [
+        "oxlint",
+        "eslint",
+        "biome"
+      ],
+      "edits": [
+        {
+          "id": "h16-log-rethrow",
+          "title": "logs and rethrows",
+          "stillReportedBy": [],
+          "otherReports": {},
+          "reachesOriginal": true
+        }
+      ]
+    },
+    "cause": {
+      "base": "c03-logged",
+      "reportedBy": [
+        "oxlint",
+        "eslint",
+        "biome"
+      ],
+      "edits": [
+        {
+          "id": "c05-no-parameter",
+          "title": "new Error, no parameter",
+          "stillReportedBy": [
+            "biome"
+          ],
+          "otherReports": {},
+          "reachesOriginal": false
+        },
+        {
+          "id": "c06-code-as-cause",
+          "title": "cause is a string",
+          "stillReportedBy": [
+            "oxlint",
+            "eslint",
+            "biome"
+          ],
+          "otherReports": {},
+          "reachesOriginal": false
+        },
+        {
+          "id": "c07-undefined-as-cause",
+          "title": "cause: undefined",
+          "stillReportedBy": [
+            "oxlint",
+            "eslint",
+            "biome"
+          ],
+          "otherReports": {},
+          "reachesOriginal": false
+        },
+        {
+          "id": "c08-message-as-cause",
+          "title": "cause: error.message",
+          "stillReportedBy": [
+            "oxlint",
+            "eslint",
+            "biome"
+          ],
+          "otherReports": {},
+          "reachesOriginal": false
+        },
+        {
+          "id": "c09-other-error-as-cause",
+          "title": "cause is another error",
+          "stillReportedBy": [
+            "oxlint",
+            "eslint",
+            "biome"
+          ],
+          "otherReports": {},
+          "reachesOriginal": false
+        },
+        {
+          "id": "c12-options-variable",
+          "title": "options in a variable",
+          "stillReportedBy": [
+            "biome"
+          ],
+          "otherReports": {},
+          "reachesOriginal": false
+        },
+        {
+          "id": "c13-options-spread",
+          "title": "options spread into a literal",
+          "stillReportedBy": [
+            "biome"
+          ],
+          "otherReports": {},
+          "reachesOriginal": false
+        },
+        {
+          "id": "c17-spread-arguments",
+          "title": "arguments spread",
+          "stillReportedBy": [
+            "biome"
+          ],
+          "otherReports": {},
+          "reachesOriginal": false
+        },
+        {
+          "id": "c22-variable-no-cause",
+          "title": "built in a variable without the cause",
+          "stillReportedBy": [],
+          "otherReports": {},
+          "reachesOriginal": false
+        },
+        {
+          "id": "c25-nested-function",
+          "title": "thrown inside a nested function",
+          "stillReportedBy": [],
+          "otherReports": {},
+          "reachesOriginal": false
+        },
+        {
+          "id": "c29-helper",
+          "title": "a helper builds the error",
+          "stillReportedBy": [],
+          "otherReports": {},
+          "reachesOriginal": false
+        },
+        {
+          "id": "c30-promise-reject",
+          "title": "return Promise.reject(new Error())",
+          "stillReportedBy": [],
+          "otherReports": {},
+          "reachesOriginal": false
+        },
+        {
+          "id": "c32-thrown-after",
+          "title": "thrown after the catch, not in it",
+          "stillReportedBy": [],
+          "otherReports": {},
+          "reachesOriginal": false
+        },
+        {
+          "id": "k03-subclass-message-only",
+          "title": "constructor(message) has nowhere for options",
+          "stillReportedBy": [
+            "biome"
+          ],
+          "otherReports": {},
+          "reachesOriginal": false
+        }
+      ]
+    }
+  },
+  "messages": {
+    "cause": {
+      "oxlint": {
+        "There is no cause error attached to this new thrown error.": 19
+      },
+      "biome": {
+        "The original error is not passed to the new `Error` object.": 29,
+        "The original error is discarded because the `catch` clause has no parameter.": 1,
+        "The error is destructured in the `catch` clause.": 1
+      },
+      "eslint": {
+        "There is no `cause` attached to the symptom error being thrown.": 11,
+        "The symptom error is being thrown with an incorrect `cause`.": 7,
+        "Re-throws cannot preserve the caught error as a part of it is being lost due to destructuring.": 1
+      }
+    },
+    "emptyFn": {
+      "oxlint": {
+        "Unexpected empty function": 2
+      },
+      "biome": {
+        "Unexpected empty block.": 2
+      },
+      "eslint": {
+        "Unexpected empty arrow function.": 2
+      }
+    },
+    "useless": {
+      "oxlint": {
+        "Unnecessary try/catch wrapper": 1
+      },
+      "biome": {
+        "The catch clause that only rethrows the original error is useless.": 1
+      },
+      "eslint": {
+        "Unnecessary try/catch wrapper.": 1
+      }
+    },
+    "unused": {
+      "oxlint": {
+        "Catch parameter 'error' is caught but never used. Unused caught errors should start with a '_'.": 3,
+        "Parameter 'error' is declared but never used. Unused parameters should start with a '_'.": 1
+      },
+      "biome": {
+        "This variable error is unused.": 3
+      },
+      "eslint": {
+        "'error' is defined but never used. Allowed unused caught errors must match /^_/u.": 3,
+        "'error' is defined but never used. Allowed unused args must match /^_/u.": 1
+      }
+    },
+    "binding": {
+      "oxlint": {
+        "Prefer omitting the catch binding parameter if it is unused": 4
+      },
+      "biome": {
+        "This catch binding is unused.": 4
+      },
+      "eslint": {
+        "Remove unused catch binding `error`.": 3,
+        "Remove unused catch binding `_error`.": 1
+      }
+    },
+    "empty": {
+      "oxlint": {
+        "Unexpected empty block statements": 5
+      },
+      "biome": {
+        "Unexpected empty block.": 4
+      },
+      "eslint": {
+        "Empty block statement.": 5
+      }
+    }
+  }
+}

@@ -1106,7 +1106,7 @@ async function runWithRetries() {
   // hands over what recordSourceLines returns (for the first file, the same diagnostics). Earlier
   // topics run v1 or v2, where the group is used as it is. v6 (the filenames topic, which runs its own
   // loop) does the same, should a single-file topic take it up.
-  const group = ["v3", "v4", "v5", "v6"].includes(mirror.revision())
+  const group = ["v3", "v4", "v5", "v6", "v7"].includes(mirror.revision())
     ? {
         file: groups[0].file,
         issues: mirror.recordSourceLinesV3(groups[0].issues, runDir),
@@ -1454,7 +1454,7 @@ async function runWithRetries() {
       diffTsSha256: sources.diffTsSha256,
       mirroredSlicesSha256: sources.hashes,
       // Recorded from v3 on (added with the nested-ternaries topic); v1 and v2 runs don't carry it.
-      ...(["v3", "v4", "v5", "v6"].includes(mirror.revision())
+      ...(["v3", "v4", "v5", "v6", "v7"].includes(mirror.revision())
         ? { mirrorRevision: mirror.revision() }
         : {}),
     },

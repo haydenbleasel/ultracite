@@ -1,0 +1,118 @@
+--- a/README.md
++++ b/README.md
+@@ -7,3 +7,16 @@
+ ```
+ 
+ `data/` holds one file per day, exported from the shop at midnight. Prices are in US dollars.
++
++To change the title, currency or recipients, put a `report.config.json` in the folder you run the script from:
++
++```json
++{
++  "title": "Berlin store",
++  "currency": "EUR",
++  "recipients": ["berlin@example.com"],
++  "ratesUrl": "http://rates.example.com"
++}
++```
++
++Anything you leave out keeps its default. Currencies other than USD need `ratesUrl`, and amounts are converted at its latest rate.
+--- a/src/report.ts
++++ b/src/report.ts
+@@ -1,3 +1,4 @@
++import { existsSync } from "node:fs";
+ import { readFile } from "node:fs/promises";
+ 
+ interface Sale {
+@@ -11,14 +12,71 @@
+   sales: Sale[];
+ }
+ 
+-const title = "Daily sales";
+-const currency = "USD";
+-const recipients = ["sales@example.com"];
++interface Config {
++  currency: string;
++  ratesUrl?: string;
++  recipients: string[];
++  title: string;
++}
+ 
++interface Rates {
++  rates: Record<string, number>;
++}
++
++const configFile = "report.config.json";
++
++const defaults: Config = {
++  currency: "USD",
++  recipients: ["sales@example.com"],
++  title: "Daily sales",
++};
++
++const readConfig = async (): Promise<Config> => {
++  if (!existsSync(configFile)) {
++    return defaults;
++  }
++
++  const overrides = JSON.parse(
++    await readFile(configFile, "utf-8")
++  ) as Partial<Config>;
++
++  return { ...defaults, ...overrides };
++};
++
++const getRate = async ({ currency, ratesUrl }: Config): Promise<number> => {
++  if (currency === "USD") {
++    return 1;
++  }
++
++  if (!ratesUrl) {
++    throw new Error(`${configFile} needs a ratesUrl to use ${currency}`);
++  }
++
++  const response = await fetch(`${ratesUrl}/latest?base=USD`);
++
++  if (!response.ok) {
++    throw new Error(`${response.url} answered ${response.status}`);
++  }
++
++  const { rates } = (await response.json()) as Rates;
++
++  if (!rates[currency]) {
++    throw new Error(`${response.url} has no rate for ${currency}`);
++  }
++
++  return rates[currency];
++};
++
+ const [file] = process.argv.slice(2);
+ const day = JSON.parse(await readFile(file, "utf-8")) as Day;
+ 
+-const money = new Intl.NumberFormat("en-US", { currency, style: "currency" });
++const config = await readConfig();
++const rate = await getRate(config);
++
++const money = new Intl.NumberFormat("en-US", {
++  currency: config.currency,
++  style: "currency",
++});
+ const date = new Intl.DateTimeFormat("en-US", {
+   dateStyle: "long",
+   timeZone: "UTC",
+@@ -29,12 +87,12 @@
+ 
+ let total = 0;
+ 
+-console.log(`To: ${recipients.join(", ")}`);
+-console.log(`Subject: ${title}, ${date}`);
++console.log(`To: ${config.recipients.join(", ")}`);
++console.log(`Subject: ${config.title}, ${date}`);
+ console.log();
+ 
+ for (const { price, product, quantity } of day.sales) {
+-  const amount = price * quantity;
++  const amount = price * quantity * rate;
+   total += amount;
+   console.log(row(product, String(quantity), money.format(amount)));
+ }

@@ -1,0 +1,13 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 1 issue in 1 file left for Claude Code.
+[?25hFixing src/node/plugins/css.ts (1 issue) with Claude Code…
+  ✓ src/node/plugins/css.ts:90:15  no-empty — Unexpected empty block statements
+  Claude Code said:
+  I fixed the one reported issue, the `no-empty` error at line 90 of `src/node/plugins/css.ts`, by adding a comment to the empty `catch`. Runtime behavior is unchanged, and I haven't re-run the linter.
+  A comment is enough here because the `catch` doesn't hide an unexpected failure:
+  - **What can fail:** only `fs.readFileSync(error.fileName)` can throw, for example when the file name is a virtual module or the file isn't readable. The rest of the block is regex tests on a string and a string append.
+  - **What happens then:** the read only adds an optional hint about old Internet Explorer syntax. If it fails, the hint is skipped and `throw error` still reports the original LightningCSS error. Throwing the read error instead would hide the real compile error.
+│
+└  Fixed 1 of 1 issue with Claude Code.
+

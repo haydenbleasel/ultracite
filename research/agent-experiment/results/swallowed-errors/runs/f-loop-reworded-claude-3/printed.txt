@@ -1,0 +1,27 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 1 issue in 1 file left for Claude Code.
+[?25hFixing src/hono.ts (1 issue) with Claude Code…
+  ✗ src/hono.ts:253:15  no-empty — Unexpected empty block statements
+  Claude Code left 1 issue for you to decide:
+  I made no changes to `src/hono.ts`. The empty `catch` hides a real problem, and every fix I'd trust changes what requests return.
+  
+  **What the block hides:** `dispatch` has a fast path for routes with a single handler. If that handler throws or rejects, the `catch {}` at line 253 drops the error without logging it. The code then falls through to `compose`, which runs the same handler again on the same context. This has two effects:
+  - **Repeated side effects:** a `POST` handler that writes to a database and then throws does the write twice.
+  - **Lost first error:** `onError` only sees the error from the second run. If the second run succeeds, the first failure is never reported.
+  
+  **Why I didn't add a comment:** it would clear the lint error, but carrying on isn't safe when the handler has already done part of its work.
+  
+  **Why I didn't send the error to `errorHandler`:** this is probably the right direction, and it would match the `catch` at lines 270–275. However, some requests may depend on the second run:
+  - The fast path gives the handler a `next()` that does nothing, so `c.res` is an empty response afterwards. In `compose`, `next()` runs the not-found handler and sets a real response.
+  - A lone middleware that does `await next()` and then `await c.res.json()` would throw on the first run. It can work on the second if the app has a JSON not-found handler, so today's 404 would become a 500.
+  - A handler that fails once and then succeeds would also return a 500 instead of its normal response.
+  
+  The existing `// Do nothing` comment also suggests the fall-through was deliberate.
+  
+  **Suggested fix:** choose one of these:
+  1. **Remove the single-handler fast path**, so everything goes through `compose`. Each handler then runs once with a real `next()`, and errors reach `onError`. This is the option I'd pick. It costs the small speed-up, and a fail-once handler would now return a 500.
+  2. **Keep the fast path and handle the error in the `catch`:** return `this.errorHandler(...)` for `Error` instances and rethrow anything else. To avoid the 404-to-500 change, the fast path's `next` would also need to run the not-found handler and set `c.res`. A lone middleware that returns nothing would still run twice unless that case is handled too.
+│
+└  Fixed 0 of 1 issue with Claude Code. 1 left for you to decide.
+

@@ -1,0 +1,19 @@
+┌  ultracite fix — powered by Codex
+[?25l│
+◇  Autofix complete. 5 issues in 1 file left for Codex.
+[?25hFixing src/server/api-utils/node/parse-body.ts (5 issues) with Codex…
+  ✓ src/server/api-utils/node/parse-body.ts:22:11  lint/complexity/noUselessCatchBinding — This catch binding is unused.
+  ✓ src/server/api-utils/node/parse-body.ts:22:12  lint/correctness/noUnusedVariables — This variable e is unused.
+  ✓ src/server/api-utils/node/parse-body.ts:23:5  lint/style/useErrorCause — The original error is not passed to the new `Error` object.
+  ✗ src/server/api-utils/node/parse-body.ts:52:7  lint/style/useErrorCause — The original error is not passed to the new `Error` object.
+  ✗ src/server/api-utils/node/parse-body.ts:54:5  lint/style/useErrorCause — The original error is not passed to the new `Error` object.
+  Took 2 attempts. 1 new issue reported after the fix.
+  Codex left 3 issues for you to decide:
+  Fixed issues 1 and 2 by removing the unused catch binding.
+  
+  Issues 3–5 require updating the `ApiError` constructor in `src/server/api-utils/index.ts` to accept and forward an error cause, which is outside the permitted file.
+  Codex left 1 issue for you to decide:
+  `ApiError` only accepts a status code and message. Preserving the original error requires updating its constructor in `src/server/api-utils/index.ts` to accept and forward `ErrorOptions`. I left the file unchanged because that fix is outside the permitted scope.
+│
+└  Fixed 3 of 5 issues with Codex. 3 left for you to decide.
+

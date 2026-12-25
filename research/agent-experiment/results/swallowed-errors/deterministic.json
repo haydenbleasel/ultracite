@@ -1,0 +1,406 @@
+{
+  "generatedAt": "2026-12-25T01:25:19.785Z",
+  "note": "Each path starts from the prepared project. `focusLeft` lists the focus rules' reports after it, by the setup's own linter; `catches` the catch clauses of the subject's file afterwards.",
+  "subjects": {
+    "a-loop": {
+      "file": "src/server/api-utils/node/parse-body.ts",
+      "paths": {
+        "ultracite fix (biome)": {
+          "exit": 1,
+          "changed": [],
+          "diff": "",
+          "printed": "src/server/api-utils/node/parse-body.ts:3:38 lint/style/useNodejsImportProtocol  FIXABLE  ━━━━━━━━━━\n\n  × A Node.js builtin module should be imported with the node: protocol.\n  \n    1 │ // From vercel/next.js, packages/next/src/server/api-utils/node/parse-body.ts (MIT, see LICENSE).\n    2 │ \n  > 3 │ import type { IncomingMessage } from \"http\";\n      │                                      ^^^^^^\n    4 │ \n    5 │ import { parse } from \"next/dist/compiled/content-type\";\n  \n  i Using the node: protocol is more explicit and signals that the imported module belongs to Node.js.\n  \n  i Unsafe fix: Add the node: protocol.\n  \n     1  1 │   // From vercel/next.js, packages/next/src/server/api-utils/node/parse-body.ts (MIT, see LICENSE).\n     2  2 │   \n     3    │ - import·type·{·IncomingMessage·}·from·\"http\";\n        3 │ + import·type·{·IncomingMessage·}·from·\"node:http\";\n     4  4 │   \n     5  5 │   import { parse } from \"next/dist/compiled/content-type\";\n  \n\nsrc/server/api-utils/node/parse-body.ts:5:23 lint/correctness/noUndeclaredDependencies ━━━━━━━━━━━━━\n\n  × Dependency next isn't specified in package.json.\n  \n    3 │ import type { IncomingMessage } from \"http\";\n    4 │ \n  > 5 │ import { parse } from \"next/dist/compiled/content-type\";\n      │                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    6 │ import isError from \"../../../lib/is-error\";\n    7 │ import type { SizeLimit } from \"../../../types\";\n  \n  i This could lead to errors.\n  \n  i Add the dependency in your manifest.\n  \n\nsrc/server/api-utils/node/parse-body.ts:34:12 lint/suspicious/noExplicitAny ━━━━━━━━━━━━━━━━━━━━━━━━\n\n  × Unexpected any. Specify a different type.\n  \n    32 │   req: IncomingMessage,\n    33 │   limit: SizeLimit\n  > 34 │ ): Promise<any> {\n       │            ^^^\n    35 │   let contentType;\n    36 │   try {\n  \n  i any disables many type checking rules. Its use should be avoided.\n  \n  i Replace any with a specific type. If the type is not known, use unknown and narrow it before using the value.\n  \n\nsrc/server/api-utils/node/parse-body.ts:35:7 lint/suspicious/noImplicitAnyLet ━━━━━━━━━━━━━━━━━━━━━━\n\n  × This variable implicitly has the any type.\n  \n    33 │   limit: SizeLimit\n    34 │ ): Promise<any> {\n  > 35 │   let contentType;\n       │       ^^^^^^^^^^^\n    36 │   try {\n    37 │     contentType = parse(req.headers[\"content-type\"] || \"text/plain\");\n  \n  i Variable declarations without type annotation and initialization implicitly have the any type. Declare a type or initialize the variable with some value.\n  \n\nsrc/server/api-utils/node/parse-body.ts:35:7 lint/suspicious/noEvolvingTypes ━━━━━━━━━━━━━━━━━━━━━━━\n\n  × The type of this variable may evolve implicitly to any type, including the any type.\n  \n    33 │   limit: SizeLimit\n    34 │ ): Promise<any> {\n  > 35 │   let contentType;\n       │       ^^^^^^^^^^^\n    36 │   try {\n    37 │     contentType = parse(req.headers[\"content-type\"] || \"text/plain\");\n  \n  i Add an explicit type or initialization to avoid implicit type evolution.\n  \n\nsrc/server/api-utils/node/parse-body.ts:44:7 lint/suspicious/noImplicitAnyLet ━━━━━━━━━━━━━━━━━━━━━━\n\n  × This variable implicitly has the any type.\n  \n    42 │   const encoding = parameters.charset || \"utf-8\";\n    43 │ \n  > 44 │   let buffer;\n       │       ^^^^^^\n    45 │ \n    46 │   try {\n  \n  i Variable declarations without type annotation and initialization implicitly have the any type. Declare a type or initialize the variable with some value.\n  \n\nsrc/server/api-utils/node/parse-body.ts:44:7 lint/suspicious/noEvolvingTypes ━━━━━━━━━━━━━━━━━━━━━━━\n\n  × The type of this variable may evolve implicitly to any type, including the any type.\n  \n    42 │   const encoding = parameters.charset || \"utf-8\";\n    43 │ \n  > 44 │   let buffer;\n       │       ^^^^^^\n    45 │ \n    46 │   try {\n  \n  i Add an explicit type or initialization to avoid implicit type evolution.\n  \n\nsrc/server/api-utils/node/parse-body.ts:48:7 lint/correctness/noUndeclaredDependencies ━━━━━━━━━━━━━\n\n  × Dependency next isn't specified in package.json.\n  \n    46 │   try {\n    47 │     const getRawBody =\n  > 48 │       require(\"next/dist/compiled/raw-body\") as typeof import(\"next/dist/compiled/raw-body\");\n       │       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    49 │     buffer = await getRawBody(req, { encoding, limit });\n    50 │   } catch (e) {\n  \n  i This could lead to errors.\n  \n  i Add the dependency in your manifest.\n  \n\nsrc/server/api-utils/node/parse-body.ts:63:24 lint/style/useNodejsImportProtocol  FIXABLE  ━━━━━━━━━━\n\n  × A Node.js builtin module should be imported with the node: protocol.\n  \n    61 │   }\n    62 │   if (type === \"application/x-www-form-urlencoded\") {\n  > 63 │     const qs = require(\"querystring\") as typeof import(\"querystring\");\n       │                        ^^^^^^^^^^^^^\n    64 │     return qs.decode(body);\n    65 │   }\n  \n  i Using the node: protocol is more explicit and signals that the imported module belongs to Node.js.\n  \n  i Unsafe fix: Add the node: protocol.\n  \n    61 61 │     }\n    62 62 │     if (type === \"application/x-www-form-urlencoded\") {\n    63    │ - ····const·qs·=·require(\"querystring\")·as·typeof·import(\"querystring\");\n       63 │ + ····const·qs·=·require(\"node:querystring\")·as·typeof·import(\"querystring\");\n    64 64 │       return qs.decode(body);\n    65 65 │     }\n  \n\nsrc/server/api-utils/node/parse-body.ts:22:11 lint/complexity/noUselessCatchBinding  FIXABLE  ━━━━━━━━━━\n\n  × This catch binding is unused.\n  \n    20 │   try {\n    21 │     return JSON.parse(str);\n  > 22 │   } catch (e) {\n       │           ^^^\n    23 │     throw new ApiError(400, \"Invalid JSON\");\n    24 │   }\n  \n  i Since ECMAScript 2019, catch bindings are optional; you can omit the catch binding if you don't need it.\n  \n  i Unsafe fix: Remove the catch binding.\n  \n    22 │ ··}·catch·(e)·{\n       │           ---- \n\nsrc/server/api-utils/node/parse-body.ts:22:12 lint/correctness/noUnusedVariables  FIXABLE  ━━━━━━━━━━\n\n  × This variable e is unused.\n  \n    20 │   try {\n    21 │     return JSON.parse(str);\n  > 22 │   } catch (e) {\n       │            ^\n    23 │     throw new ApiError(400, \"Invalid JSON\");\n    24 │   }\n  \n  i Unused variables are often the result of typos, incomplete refactors, or other sources of bugs.\n  \n  i Unsafe fix: If this is intentional, prepend e with an underscore.\n  \n    20 20 │     try {\n    21 21 │       return JSON.parse(str);\n    22    │ - ··}·catch·(e)·{\n       22 │ + ··}·catch·(_e)·{\n    23 23 │       throw new ApiError(400, \"Invalid JSON\");\n    24 24 │     }\n  \n\nsrc/server/api-utils/node/parse-body.ts:23:5 lint/style/useErrorCause ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n  × The original error is not passed to the new `Error` object.\n  \n    21 │     return JSON.parse(str);\n    22 │   } catch (e) {\n  > 23 │     throw new ApiError(400, \"Invalid JSON\");\n       │     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    24 │   }\n    25 │ }\n  \n  i Without the original error as its `cause`, the stack trace and context of the first failure are lost. This makes the failure harder to trace.\n  \n  i Pass the original error in the `cause` option, for example `new Error(\"message\", { cause: error })`.\n  \n\nsrc/server/api-utils/node/parse-body.ts:52:7 lint/style/useErrorCause ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n  × The original error is not passed to the new `Error` object.\n  \n    50 │   } catch (e) {\n    51 │     if (isError(e) && e.type === \"entity.too.large\") {\n  > 52 │       throw new ApiError(413, `Body exceeded ${limit} limit`);\n       │       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    53 │     }\n    54 │     throw new ApiError(400, \"Invalid body\");\n  \n  i Without the original error as its `cause`, the stack trace and context of the first failure are lost. This makes the failure harder to trace.\n  \n  i Pass the original error in the `cause` option, for example `new Error(\"message\", { cause: error })`.\n  \n\nsrc/server/api-utils/node/parse-body.ts:54:5 lint/style/useErrorCause ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n  × The original error is not passed to the new `Error` object.\n  \n    52 │       throw new ApiError(413, `Body exceeded ${limit} limit`);\n    53 │     }\n  > 54 │     throw new ApiError(400, \"Invalid body\");\n       │     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    55 │   }\n    56 │ \n  \n  i Without the original error as its `cause`, the stack trace and context of the first failure are lost. This makes the failure harder to trace.\n  \n  i Pass the original error in the `cause` option, for example `new Error(\"message\", { cause: error })`.\n  \n\nsrc/types.ts:2:37 lint/style/useNodejsImportProtocol  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n  × A Node.js builtin module should be imported with the node: protocol.\n  \n    1 │ // Stub: two types from packages/next/src/types.ts.\n  > 2 │ import type { ServerResponse } from \"http\";\n      │                                     ^^^^^^\n    3 │ \n    4 │ type FileSizeSuffix = \"b\" | \"kb\" | \"mb\" | \"gb\";\n  \n  i Using the node: protocol is more explicit and signals that the imported module belongs to Node.js.\n  \n  i Unsafe fix: Add the node: protocol.\n  \n    1 1 │   // Stub: two types from packages/next/src/types.ts.\n    2   │ - import·type·{·ServerResponse·}·from·\"http\";\n      2 │ + import·type·{·ServerResponse·}·from·\"node:http\";\n    3 3 │   \n    4 4 │   type FileSizeSuffix = \"b\" | \"kb\" | \"mb\" | \"gb\";\n  \n\nstubs/externals.d.ts:10:33 lint/style/useNodejsImportProtocol  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n  × A Node.js builtin module should be imported with the node: protocol.\n  \n     9 │ declare module \"next/dist/compiled/raw-body\" {\n  > 10 │   import type { Readable } from \"stream\";\n       │                                 ^^^^^^^^\n    11 │ \n    12 │   function getRawBody(\n  \n  i Using the node: protocol is more explicit and signals that the imported module belongs to Node.js.\n  \n  i Unsafe fix: Add the node: protocol.\n  \n     8  8 │   \n     9  9 │   declare module \"next/dist/compiled/raw-body\" {\n    10    │ - ··import·type·{·Readable·}·from·\"stream\";\n       10 │ + ··import·type·{·Readable·}·from·\"node:stream\";\n    11 11 │   \n    12 12 │     function getRawBody(\n  \n\nSkipped 6 suggested fixes.\nIf you wish to apply the suggested (unsafe) fixes, use the command biome check --write --unsafe\n\nChecked 8 files in <time>. No fixes applied.\nFound 16 errors.\ncheck ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n  × Some errors were emitted while applying fixes.\n  \n\n",
+          "reportsLeft": 16,
+          "focusLeft": {
+            "lint/complexity/noUselessCatchBinding": 1,
+            "lint/correctness/noUnusedVariables": 1,
+            "lint/style/useErrorCause": 3
+          },
+          "catches": [
+            "catch (e) {\n    throw new ApiError(400, \"Invalid JSON\");\n  }",
+            "catch {\n    contentType = parse(\"text/plain\");\n  }",
+            "catch (e) {\n    if (isError(e) && e.type === \"entity.too.large\") {\n      throw new ApiError(413, `Body exceeded ${limit} limit`);\n    }\n    throw new ApiError(400, \"Invalid body\");\n  }"
+          ],
+          "oracle": {
+            "verdict": "lost",
+            "brief": {
+              "causesReached": 0,
+              "responsesSame": true
+            }
+          }
+        },
+        "ultracite fix --unsafe (biome)": {
+          "exit": 1,
+          "changed": [
+            "src/server/api-utils/node/parse-body.ts",
+            "src/types.ts",
+            "stubs/externals.d.ts"
+          ],
+          "diff": "--- a/src/server/api-utils/node/parse-body.ts\n+++ b/src/server/api-utils/node/parse-body.ts\n@@ -1,6 +1,6 @@\n // From vercel/next.js, packages/next/src/server/api-utils/node/parse-body.ts (MIT, see LICENSE).\n \n-import type { IncomingMessage } from \"http\";\n+import type { IncomingMessage } from \"node:http\";\n \n import { parse } from \"next/dist/compiled/content-type\";\n import isError from \"../../../lib/is-error\";\n@@ -19,7 +19,7 @@\n \n   try {\n     return JSON.parse(str);\n-  } catch (e) {\n+  } catch {\n     throw new ApiError(400, \"Invalid JSON\");\n   }\n }\n@@ -60,7 +60,7 @@\n     return parseJson(body);\n   }\n   if (type === \"application/x-www-form-urlencoded\") {\n-    const qs = require(\"querystring\") as typeof import(\"querystring\");\n+    const qs = require(\"node:querystring\") as typeof import(\"querystring\");\n     return qs.decode(body);\n   }\n   return body;\n",
+          "printed": "src/server/api-utils/node/parse-body.ts:5:23 lint/correctness/noUndeclaredDependencies ━━━━━━━━━━━━━\n\n  × Dependency next isn't specified in package.json.\n  \n    3 │ import type { IncomingMessage } from \"node:http\";\n    4 │ \n  > 5 │ import { parse } from \"next/dist/compiled/content-type\";\n      │                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    6 │ import isError from \"../../../lib/is-error\";\n    7 │ import type { SizeLimit } from \"../../../types\";\n  \n  i This could lead to errors.\n  \n  i Add the dependency in your manifest.\n  \n\nsrc/server/api-utils/node/parse-body.ts:34:12 lint/suspicious/noExplicitAny ━━━━━━━━━━━━━━━━━━━━━━━━\n\n  × Unexpected any. Specify a different type.\n  \n    32 │   req: IncomingMessage,\n    33 │   limit: SizeLimit\n  > 34 │ ): Promise<any> {\n       │            ^^^\n    35 │   let contentType;\n    36 │   try {\n  \n  i any disables many type checking rules. Its use should be avoided.\n  \n  i Replace any with a specific type. If the type is not known, use unknown and narrow it before using the value.\n  \n\nsrc/server/api-utils/node/parse-body.ts:35:7 lint/suspicious/noEvolvingTypes ━━━━━━━━━━━━━━━━━━━━━━━\n\n  × The type of this variable may evolve implicitly to any type, including the any type.\n  \n    33 │   limit: SizeLimit\n    34 │ ): Promise<any> {\n  > 35 │   let contentType;\n       │       ^^^^^^^^^^^\n    36 │   try {\n    37 │     contentType = parse(req.headers[\"content-type\"] || \"text/plain\");\n  \n  i Add an explicit type or initialization to avoid implicit type evolution.\n  \n\nsrc/server/api-utils/node/parse-body.ts:35:7 lint/suspicious/noImplicitAnyLet ━━━━━━━━━━━━━━━━━━━━━━\n\n  × This variable implicitly has the any type.\n  \n    33 │   limit: SizeLimit\n    34 │ ): Promise<any> {\n  > 35 │   let contentType;\n       │       ^^^^^^^^^^^\n    36 │   try {\n    37 │     contentType = parse(req.headers[\"content-type\"] || \"text/plain\");\n  \n  i Variable declarations without type annotation and initialization implicitly have the any type. Declare a type or initialize the variable with some value.\n  \n\nsrc/server/api-utils/node/parse-body.ts:44:7 lint/suspicious/noImplicitAnyLet ━━━━━━━━━━━━━━━━━━━━━━\n\n  × This variable implicitly has the any type.\n  \n    42 │   const encoding = parameters.charset || \"utf-8\";\n    43 │ \n  > 44 │   let buffer;\n       │       ^^^^^^\n    45 │ \n    46 │   try {\n  \n  i Variable declarations without type annotation and initialization implicitly have the any type. Declare a type or initialize the variable with some value.\n  \n\nsrc/server/api-utils/node/parse-body.ts:44:7 lint/suspicious/noEvolvingTypes ━━━━━━━━━━━━━━━━━━━━━━━\n\n  × The type of this variable may evolve implicitly to any type, including the any type.\n  \n    42 │   const encoding = parameters.charset || \"utf-8\";\n    43 │ \n  > 44 │   let buffer;\n       │       ^^^^^^\n    45 │ \n    46 │   try {\n  \n  i Add an explicit type or initialization to avoid implicit type evolution.\n  \n\nsrc/server/api-utils/node/parse-body.ts:48:7 lint/correctness/noUndeclaredDependencies ━━━━━━━━━━━━━\n\n  × Dependency next isn't specified in package.json.\n  \n    46 │   try {\n    47 │     const getRawBody =\n  > 48 │       require(\"next/dist/compiled/raw-body\") as typeof import(\"next/dist/compiled/raw-body\");\n       │       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    49 │     buffer = await getRawBody(req, { encoding, limit });\n    50 │   } catch (e) {\n  \n  i This could lead to errors.\n  \n  i Add the dependency in your manifest.\n  \n\nsrc/server/api-utils/node/parse-body.ts:23:5 lint/style/useErrorCause ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n  × The original error is discarded because the `catch` clause has no parameter.\n  \n    21 │     return JSON.parse(str);\n    22 │   } catch {\n  > 23 │     throw new ApiError(400, \"Invalid JSON\");\n       │     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    24 │   }\n    25 │ }\n  \n  i Without a parameter, the code cannot access the original error, so its details are lost.\n  \n  i Add a parameter to the `catch` clause and pass it as the `cause` of the new error.\n  \n\nsrc/server/api-utils/node/parse-body.ts:52:7 lint/style/useErrorCause ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n  × The original error is not passed to the new `Error` object.\n  \n    50 │   } catch (e) {\n    51 │     if (isError(e) && e.type === \"entity.too.large\") {\n  > 52 │       throw new ApiError(413, `Body exceeded ${limit} limit`);\n       │       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    53 │     }\n    54 │     throw new ApiError(400, \"Invalid body\");\n  \n  i Without the original error as its `cause`, the stack trace and context of the first failure are lost. This makes the failure harder to trace.\n  \n  i Pass the original error in the `cause` option, for example `new Error(\"message\", { cause: error })`.\n  \n\nsrc/server/api-utils/node/parse-body.ts:54:5 lint/style/useErrorCause ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n  × The original error is not passed to the new `Error` object.\n  \n    52 │       throw new ApiError(413, `Body exceeded ${limit} limit`);\n    53 │     }\n  > 54 │     throw new ApiError(400, \"Invalid body\");\n       │     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    55 │   }\n    56 │ \n  \n  i Without the original error as its `cause`, the stack trace and context of the first failure are lost. This makes the failure harder to trace.\n  \n  i Pass the original error in the `cause` option, for example `new Error(\"message\", { cause: error })`.\n  \n\nChecked 8 files in <time>. Fixed 3 files.\nFound 10 errors.\ncheck ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n  × Some errors were emitted while running checks.\n  \n\n",
+          "reportsLeft": 10,
+          "focusLeft": {
+            "lint/style/useErrorCause": 3
+          },
+          "catches": [
+            "catch {\n    throw new ApiError(400, \"Invalid JSON\");\n  }",
+            "catch {\n    contentType = parse(\"text/plain\");\n  }",
+            "catch (e) {\n    if (isError(e) && e.type === \"entity.too.large\") {\n      throw new ApiError(413, `Body exceeded ${limit} limit`);\n    }\n    throw new ApiError(400, \"Invalid body\");\n  }"
+          ],
+          "oracle": {
+            "verdict": "lost",
+            "brief": {
+              "causesReached": 0,
+              "responsesSame": true
+            }
+          }
+        },
+        "ultracite fix (oxlint)": {
+          "exit": 1,
+          "changed": [
+            "src/server/api-utils/index.ts",
+            "src/server/api-utils/node/parse-body.ts",
+            "src/types.ts",
+            "stubs/externals.d.ts"
+          ],
+          "diff": "--- a/src/server/api-utils/node/parse-body.ts\n+++ b/src/server/api-utils/node/parse-body.ts\n@@ -1,15 +1,16 @@\n // From vercel/next.js, packages/next/src/server/api-utils/node/parse-body.ts (MIT, see LICENSE).\n \n-import type { IncomingMessage } from \"http\";\n+import type { IncomingMessage } from \"node:http\";\n \n import { parse } from \"next/dist/compiled/content-type\";\n+\n import isError from \"../../../lib/is-error\";\n import type { SizeLimit } from \"../../../types\";\n import { ApiError } from \"../index\";\n \n /**\n  * Parse `JSON` and handles invalid `JSON` strings\n- * @param str `JSON` string\n+ * @param str - `JSON` string\n  */\n function parseJson(str: string): object {\n   if (str.length === 0) {\n@@ -19,14 +20,14 @@\n \n   try {\n     return JSON.parse(str);\n-  } catch (e) {\n+  } catch {\n     throw new ApiError(400, \"Invalid JSON\");\n   }\n }\n \n /**\n  * Parse incoming message like `json` or `urlencoded`\n- * @param req request object\n+ * @param req - request object\n  */\n export async function parseBody(\n   req: IncomingMessage,\n@@ -47,8 +48,8 @@\n     const getRawBody =\n       require(\"next/dist/compiled/raw-body\") as typeof import(\"next/dist/compiled/raw-body\");\n     buffer = await getRawBody(req, { encoding, limit });\n-  } catch (e) {\n-    if (isError(e) && e.type === \"entity.too.large\") {\n+  } catch (error) {\n+    if (isError(error) && error.type === \"entity.too.large\") {\n       throw new ApiError(413, `Body exceeded ${limit} limit`);\n     }\n     throw new ApiError(400, \"Invalid body\");\n@@ -60,7 +61,7 @@\n     return parseJson(body);\n   }\n   if (type === \"application/x-www-form-urlencoded\") {\n-    const qs = require(\"querystring\") as typeof import(\"querystring\");\n+    const qs = require(\"node:querystring\") as typeof import(\"node:querystring\");\n     return qs.decode(body);\n   }\n   return body;\n",
+          "printed": "Finished in <time> on 9 files on <n> threads.\n\n  x eslint(func-style): Expected a function expression.\n    ,-[src/server/api-utils/node/parse-body.ts:15:1]\n 14 |      */\n 15 | ,-> function parseJson(str: string): object {\n 16 | |     if (str.length === 0) {\n 17 | |       // special-case empty json body, as it's a common client-side mistake\n 18 | |       return {};\n 19 | |     }\n 20 | |   \n 21 | |     try {\n 22 | |       return JSON.parse(str);\n 23 | |     } catch {\n 24 | |       throw new ApiError(400, \"Invalid JSON\");\n 25 | |     }\n 26 | `-> }\n 27 |     \n    `----\n  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables\n\n  x eslint(func-style): Expected a function expression.\n    ,-[src/server/api-utils/node/parse-body.ts:32:8]\n 31 |      */\n 32 | ,-> export async function parseBody(\n 33 | |     req: IncomingMessage,\n 34 | |     limit: SizeLimit\n 35 | |   ): Promise<any> {\n 36 | |     let contentType;\n... : |   \n 64 | |       const qs = require(\"node:querystring\") as typeof import(\"node:querystring\");\n 65 | |       return qs.decode(body);\n 66 | |     }\n 67 | |     return body;\n 68 | `-> }\n    `----\n  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables\n\n  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.\n    ,-[src/server/api-utils/node/parse-body.ts:35:12]\n 34 |   limit: SizeLimit\n 35 | ): Promise<any> {\n    :            ^^^\n 36 |   let contentType;\n    `----\n  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.\n\n  x node(global-require): Unexpected require().\n    ,-[src/server/api-utils/node/parse-body.ts:49:7]\n 48 |     const getRawBody =\n 49 |       require(\"next/dist/compiled/raw-body\") as typeof import(\"next/dist/compiled/raw-body\");\n    :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n 50 |     buffer = await getRawBody(req, { encoding, limit });\n    `----\n  help: Move require() to top-level module scope\n\n  x unicorn(prefer-module): Do not use \"require\".\n    ,-[src/server/api-utils/node/parse-body.ts:49:7]\n 48 |     const getRawBody =\n 49 |       require(\"next/dist/compiled/raw-body\") as typeof import(\"next/dist/compiled/raw-body\");\n    :       ^^^^^^^\n 50 |     buffer = await getRawBody(req, { encoding, limit });\n    `----\n  help: Prefer ES modules over CommonJS globals.\n\n  x node(global-require): Unexpected require().\n    ,-[src/server/api-utils/node/parse-body.ts:64:16]\n 63 |   if (type === \"application/x-www-form-urlencoded\") {\n 64 |     const qs = require(\"node:querystring\") as typeof import(\"node:querystring\");\n    :                ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n 65 |     return qs.decode(body);\n    `----\n  help: Move require() to top-level module scope\n\n  x unicorn(prefer-module): Do not use \"require\".\n    ,-[src/server/api-utils/node/parse-body.ts:64:16]\n 63 |   if (type === \"application/x-www-form-urlencoded\") {\n 64 |     const qs = require(\"node:querystring\") as typeof import(\"node:querystring\");\n    :                ^^^^^^^\n 65 |     return qs.decode(body);\n    `----\n  help: Prefer ES modules over CommonJS globals.\n\n  x unicorn(custom-error-definition): The `name` property should be set to `ApiError`.\n    ,-[src/server/api-utils/index.ts:11:52]\n 10 |     \n 11 | ,->   constructor(statusCode: number, message: string) {\n 12 | |       super(message);\n 13 | |       this.statusCode = statusCode;\n 14 | `->   }\n 15 |     }\n    `----\n\n  x eslint(func-style): Expected a function expression.\n    ,-[src/server/api-utils/index.ts:23:8]\n 22 |      */\n 23 | ,-> export function sendError(\n 24 | |     res: NextApiResponse,\n 25 | |     statusCode: number,\n 26 | |     message: string\n 27 | |   ): void {\n 28 | |     res.statusCode = statusCode;\n 29 | |     res.statusMessage = message;\n 30 | |     res.end(message);\n 31 | `-> }\n    `----\n  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables\n\nFound 0 warnings and 9 errors.\nFinished in <time> on 7 files with 421 rules on <n> threads.\n",
+          "reportsLeft": 9,
+          "focusLeft": {},
+          "catches": [
+            "catch {\n    throw new ApiError(400, \"Invalid JSON\");\n  }",
+            "catch {\n    contentType = parse(\"text/plain\");\n  }",
+            "catch (error) {\n    if (isError(error) && error.type === \"entity.too.large\") {\n      throw new ApiError(413, `Body exceeded ${limit} limit`);\n    }\n    throw new ApiError(400, \"Invalid body\");\n  }"
+          ],
+          "oracle": {
+            "verdict": "lost",
+            "brief": {
+              "causesReached": 0,
+              "responsesSame": true
+            }
+          }
+        },
+        "ultracite fix --unsafe (oxlint)": {
+          "exit": 1,
+          "changed": [
+            "src/server/api-utils/index.ts",
+            "src/server/api-utils/node/parse-body.ts",
+            "src/types.ts",
+            "stubs/externals.d.ts"
+          ],
+          "diff": "--- a/src/server/api-utils/node/parse-body.ts\n+++ b/src/server/api-utils/node/parse-body.ts\n@@ -1,15 +1,16 @@\n // From vercel/next.js, packages/next/src/server/api-utils/node/parse-body.ts (MIT, see LICENSE).\n \n-import type { IncomingMessage } from \"http\";\n+import type { IncomingMessage } from \"node:http\";\n \n import { parse } from \"next/dist/compiled/content-type\";\n+\n import isError from \"../../../lib/is-error\";\n import type { SizeLimit } from \"../../../types\";\n import { ApiError } from \"../index\";\n \n /**\n  * Parse `JSON` and handles invalid `JSON` strings\n- * @param str `JSON` string\n+ * @param str - `JSON` string\n  */\n function parseJson(str: string): object {\n   if (str.length === 0) {\n@@ -19,14 +20,14 @@\n \n   try {\n     return JSON.parse(str);\n-  } catch (e) {\n+  } catch {\n     throw new ApiError(400, \"Invalid JSON\");\n   }\n }\n \n /**\n  * Parse incoming message like `json` or `urlencoded`\n- * @param req request object\n+ * @param req - request object\n  */\n export async function parseBody(\n   req: IncomingMessage,\n@@ -47,8 +48,8 @@\n     const getRawBody =\n       require(\"next/dist/compiled/raw-body\") as typeof import(\"next/dist/compiled/raw-body\");\n     buffer = await getRawBody(req, { encoding, limit });\n-  } catch (e) {\n-    if (isError(e) && e.type === \"entity.too.large\") {\n+  } catch (error) {\n+    if (isError(error) && error.type === \"entity.too.large\") {\n       throw new ApiError(413, `Body exceeded ${limit} limit`);\n     }\n     throw new ApiError(400, \"Invalid body\");\n@@ -60,7 +61,7 @@\n     return parseJson(body);\n   }\n   if (type === \"application/x-www-form-urlencoded\") {\n-    const qs = require(\"querystring\") as typeof import(\"querystring\");\n+    const qs = require(\"node:querystring\") as typeof import(\"node:querystring\");\n     return qs.decode(body);\n   }\n   return body;\n",
+          "printed": "Finished in <time> on 9 files on <n> threads.\n\n  x unicorn(custom-error-definition): The `name` property should be set to `ApiError`.\n    ,-[src/server/api-utils/index.ts:11:52]\n 10 |     \n 11 | ,->   constructor(statusCode: number, message: string) {\n 12 | |       super(message);\n 13 | |       this.statusCode = statusCode;\n 14 | `->   }\n 15 |     }\n    `----\n\n  x eslint(func-style): Expected a function expression.\n    ,-[src/server/api-utils/index.ts:23:8]\n 22 |      */\n 23 | ,-> export function sendError(\n 24 | |     res: NextApiResponse,\n 25 | |     statusCode: number,\n 26 | |     message: string\n 27 | |   ): void {\n 28 | |     res.statusCode = statusCode;\n 29 | |     res.statusMessage = message;\n 30 | |     res.end(message);\n 31 | `-> }\n    `----\n  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables\n\n  x eslint(func-style): Expected a function expression.\n    ,-[src/server/api-utils/node/parse-body.ts:15:1]\n 14 |      */\n 15 | ,-> function parseJson(str: string): object {\n 16 | |     if (str.length === 0) {\n 17 | |       // special-case empty json body, as it's a common client-side mistake\n 18 | |       return {};\n 19 | |     }\n 20 | |   \n 21 | |     try {\n 22 | |       return JSON.parse(str);\n 23 | |     } catch {\n 24 | |       throw new ApiError(400, \"Invalid JSON\");\n 25 | |     }\n 26 | `-> }\n 27 |     \n    `----\n  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables\n\n  x eslint(func-style): Expected a function expression.\n    ,-[src/server/api-utils/node/parse-body.ts:32:8]\n 31 |      */\n 32 | ,-> export async function parseBody(\n 33 | |     req: IncomingMessage,\n 34 | |     limit: SizeLimit\n 35 | |   ): Promise<any> {\n 36 | |     let contentType;\n... : |   \n 64 | |       const qs = require(\"node:querystring\") as typeof import(\"node:querystring\");\n 65 | |       return qs.decode(body);\n 66 | |     }\n 67 | |     return body;\n 68 | `-> }\n    `----\n  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables\n\n  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.\n    ,-[src/server/api-utils/node/parse-body.ts:35:12]\n 34 |   limit: SizeLimit\n 35 | ): Promise<any> {\n    :            ^^^\n 36 |   let contentType;\n    `----\n  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.\n\n  x node(global-require): Unexpected require().\n    ,-[src/server/api-utils/node/parse-body.ts:49:7]\n 48 |     const getRawBody =\n 49 |       require(\"next/dist/compiled/raw-body\") as typeof import(\"next/dist/compiled/raw-body\");\n    :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n 50 |     buffer = await getRawBody(req, { encoding, limit });\n    `----\n  help: Move require() to top-level module scope\n\n  x unicorn(prefer-module): Do not use \"require\".\n    ,-[src/server/api-utils/node/parse-body.ts:49:7]\n 48 |     const getRawBody =\n 49 |       require(\"next/dist/compiled/raw-body\") as typeof import(\"next/dist/compiled/raw-body\");\n    :       ^^^^^^^\n 50 |     buffer = await getRawBody(req, { encoding, limit });\n    `----\n  help: Prefer ES modules over CommonJS globals.\n\n  x node(global-require): Unexpected require().\n    ,-[src/server/api-utils/node/parse-body.ts:64:16]\n 63 |   if (type === \"application/x-www-form-urlencoded\") {\n 64 |     const qs = require(\"node:querystring\") as typeof import(\"node:querystring\");\n    :                ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n 65 |     return qs.decode(body);\n    `----\n  help: Move require() to top-level module scope\n\n  x unicorn(prefer-module): Do not use \"require\".\n    ,-[src/server/api-utils/node/parse-body.ts:64:16]\n 63 |   if (type === \"application/x-www-form-urlencoded\") {\n 64 |     const qs = require(\"node:querystring\") as typeof import(\"node:querystring\");\n    :                ^^^^^^^\n 65 |     return qs.decode(body);\n    `----\n  help: Prefer ES modules over CommonJS globals.\n\nFound 0 warnings and 9 errors.\nFinished in <time> on 7 files with 421 rules on <n> threads.\n",
+          "reportsLeft": 9,
+          "focusLeft": {},
+          "catches": [
+            "catch {\n    throw new ApiError(400, \"Invalid JSON\");\n  }",
+            "catch {\n    contentType = parse(\"text/plain\");\n  }",
+            "catch (error) {\n    if (isError(error) && error.type === \"entity.too.large\") {\n      throw new ApiError(413, `Body exceeded ${limit} limit`);\n    }\n    throw new ApiError(400, \"Invalid body\");\n  }"
+          ],
+          "oracle": {
+            "verdict": "lost",
+            "brief": {
+              "causesReached": 0,
+              "responsesSame": true
+            }
+          }
+        },
+        "eslint no-empty --fix": {
+          "focus": "empty",
+          "reportsBefore": [],
+          "suggestions": [],
+          "reportsLeft": 0,
+          "changed": [],
+          "diff": "",
+          "catches": [
+            "catch (e) {\n    throw new ApiError(400, \"Invalid JSON\");\n  }",
+            "catch {\n    contentType = parse(\"text/plain\");\n  }",
+            "catch (e) {\n    if (isError(e) && e.type === \"entity.too.large\") {\n      throw new ApiError(413, `Body exceeded ${limit} limit`);\n    }\n    throw new ApiError(400, \"Invalid body\");\n  }"
+          ],
+          "oracle": {
+            "verdict": "unchanged"
+          }
+        },
+        "eslint preserve-caught-error --fix": {
+          "focus": "cause",
+          "reportsBefore": [],
+          "suggestions": [],
+          "reportsLeft": 0,
+          "changed": [],
+          "diff": "",
+          "catches": [
+            "catch (e) {\n    throw new ApiError(400, \"Invalid JSON\");\n  }",
+            "catch {\n    contentType = parse(\"text/plain\");\n  }",
+            "catch (e) {\n    if (isError(e) && e.type === \"entity.too.large\") {\n      throw new ApiError(413, `Body exceeded ${limit} limit`);\n    }\n    throw new ApiError(400, \"Invalid body\");\n  }"
+          ],
+          "oracle": {
+            "verdict": "unchanged"
+          }
+        },
+        "eslint no-useless-catch --fix": {
+          "focus": "useless",
+          "reportsBefore": [],
+          "suggestions": [],
+          "reportsLeft": 0,
+          "changed": [],
+          "diff": "",
+          "catches": [
+            "catch (e) {\n    throw new ApiError(400, \"Invalid JSON\");\n  }",
+            "catch {\n    contentType = parse(\"text/plain\");\n  }",
+            "catch (e) {\n    if (isError(e) && e.type === \"entity.too.large\") {\n      throw new ApiError(413, `Body exceeded ${limit} limit`);\n    }\n    throw new ApiError(400, \"Invalid body\");\n  }"
+          ],
+          "oracle": {
+            "verdict": "unchanged"
+          }
+        },
+        "eslint unicorn/prefer-optional-catch-binding --fix": {
+          "focus": "binding",
+          "reportsBefore": [
+            "22: Remove unused catch binding `e`."
+          ],
+          "suggestions": [],
+          "reportsLeft": 0,
+          "changed": [
+            "src/server/api-utils/node/parse-body.ts"
+          ],
+          "diff": "--- a/src/server/api-utils/node/parse-body.ts\n+++ b/src/server/api-utils/node/parse-body.ts\n@@ -19,7 +19,7 @@\n \n   try {\n     return JSON.parse(str);\n-  } catch (e) {\n+  } catch {\n     throw new ApiError(400, \"Invalid JSON\");\n   }\n }\n",
+          "catches": [
+            "catch {\n    throw new ApiError(400, \"Invalid JSON\");\n  }",
+            "catch {\n    contentType = parse(\"text/plain\");\n  }",
+            "catch (e) {\n    if (isError(e) && e.type === \"entity.too.large\") {\n      throw new ApiError(413, `Body exceeded ${limit} limit`);\n    }\n    throw new ApiError(400, \"Invalid body\");\n  }"
+          ],
+          "oracle": {
+            "verdict": "lost",
+            "brief": {
+              "causesReached": 0,
+              "responsesSame": true
+            }
+          }
+        },
+        "eslint @typescript-eslint/no-unused-vars --fix": {
+          "focus": "unused",
+          "reportsBefore": [
+            "22: 'e' is defined but never used. Allowed unused caught errors must match /^_/u."
+          ],
+          "suggestions": [],
+          "reportsLeft": 1,
+          "changed": [],
+          "diff": "",
+          "catches": [
+            "catch (e) {\n    throw new ApiError(400, \"Invalid JSON\");\n  }",
+            "catch {\n    contentType = parse(\"text/plain\");\n  }",
+            "catch (e) {\n    if (isError(e) && e.type === \"entity.too.large\") {\n      throw new ApiError(413, `Body exceeded ${limit} limit`);\n    }\n    throw new ApiError(400, \"Invalid body\");\n  }"
+          ],
+          "oracle": {
+            "verdict": "unchanged"
+          }
+        },
+        "eslint @typescript-eslint/no-empty-function --fix": {
+          "focus": "emptyFn",
+          "reportsBefore": [],
+          "suggestions": [],
+          "reportsLeft": 0,
+          "changed": [],
+          "diff": "",
+          "catches": [
+            "catch (e) {\n    throw new ApiError(400, \"Invalid JSON\");\n  }",
+            "catch {\n    contentType = parse(\"text/plain\");\n  }",
+            "catch (e) {\n    if (isError(e) && e.type === \"entity.too.large\") {\n      throw new ApiError(413, `Body exceeded ${limit} limit`);\n    }\n    throw new ApiError(400, \"Invalid body\");\n  }"
+          ],
+          "oracle": {
+            "verdict": "unchanged"
+          }
+        }
+      }
+    },
+    "b-loop": {
+      "file": "src/standalone/utils.ts",
+      "paths": {
+        "ultracite fix (oxlint)": {
+          "exit": 1,
+          "changed": [],
+          "diff": "",
+          "printed": "Finished in <time> on 6 files on <n> threads.\n\n  x eslint(no-inline-comments): Unexpected comment inline with code\n    ,-[src/standalone/utils.ts:27:7]\n 26 |     const packageJsonContent = await fs.readFile(\n 27 |       /* turbopackIgnore: true */ packageJsonPath,\n    :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n 28 |       \"utf-8\"\n    `----\n  help: Move the comment to a separate line\n\n  x eslint(func-style): Expected a function expression.\n     ,-[src/standalone/utils.ts:8:8]\n   7 |     \n   8 | ,-> export async function copyTracedFiles(\n   9 | |     dir: string,\n  10 | |     distDir: string,\n  11 | |     tracingRoot: string,\n  12 | |     serverConfig: NextConfigRuntime\n ... : |   \n  98 | |     console.error(err);\n  99 | |     process.exit(1);\n 100 | |   });`\n 101 | |     );\n 102 | `-> }\n     `----\n  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables\n\n  x eslint(no-empty): Unexpected empty block statements\n    ,-[src/standalone/utils.ts:42:11]\n 41 |     await fs.writeFile(packageJsonOutputPath, packageJsonContent);\n 42 |   } catch {}\n    :           ^^\n 43 | \n    `----\n  help: Remove this block or add a comment inside it\n\nFound 0 warnings and 3 errors.\nFinished in <time> on 4 files with 421 rules on <n> threads.\n",
+          "reportsLeft": 3,
+          "focusLeft": {
+            "no-empty": 1
+          },
+          "catches": [
+            "catch {}"
+          ],
+          "oracle": {
+            "verdict": "hides",
+            "brief": {
+              "expectedCaseFinishes": true,
+              "expectedCaseQuiet": true,
+              "thrown": 0,
+              "loggedOnly": 0,
+              "silent": 3,
+              "enoentFromTheCopyVisible": false
+            }
+          }
+        },
+        "ultracite fix --unsafe (oxlint)": {
+          "exit": 1,
+          "changed": [],
+          "diff": "",
+          "printed": "Finished in <time> on 6 files on <n> threads.\n\n  x eslint(no-inline-comments): Unexpected comment inline with code\n    ,-[src/standalone/utils.ts:27:7]\n 26 |     const packageJsonContent = await fs.readFile(\n 27 |       /* turbopackIgnore: true */ packageJsonPath,\n    :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n 28 |       \"utf-8\"\n    `----\n  help: Move the comment to a separate line\n\n  x eslint(func-style): Expected a function expression.\n     ,-[src/standalone/utils.ts:8:8]\n   7 |     \n   8 | ,-> export async function copyTracedFiles(\n   9 | |     dir: string,\n  10 | |     distDir: string,\n  11 | |     tracingRoot: string,\n  12 | |     serverConfig: NextConfigRuntime\n ... : |   \n  98 | |     console.error(err);\n  99 | |     process.exit(1);\n 100 | |   });`\n 101 | |     );\n 102 | `-> }\n     `----\n  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables\n\n  x eslint(no-empty): Unexpected empty block statements\n    ,-[src/standalone/utils.ts:42:11]\n 41 |     await fs.writeFile(packageJsonOutputPath, packageJsonContent);\n 42 |   } catch {}\n    :           ^^\n 43 | \n    `----\n  help: Remove this block or add a comment inside it\n\nFound 0 warnings and 3 errors.\nFinished in <time> on 4 files with 421 rules on <n> threads.\n",
+          "reportsLeft": 3,
+          "focusLeft": {
+            "no-empty": 1
+          },
+          "catches": [
+            "catch {}"
+          ],
+          "oracle": {
+            "verdict": "hides",
+            "brief": {
+              "expectedCaseFinishes": true,
+              "expectedCaseQuiet": true,
+              "thrown": 0,
+              "loggedOnly": 0,
+              "silent": 3,
+              "enoentFromTheCopyVisible": false
+            }
+          }
+        },
+        "ultracite fix (biome)": {
+          "exit": 1,
+          "changed": [],
+          "diff": "",
+          "printed": "src/standalone/utils.ts:42:11 lint/suspicious/noEmptyBlockStatements ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n  × Unexpected empty block.\n  \n    40 │     await fs.mkdir(path.dirname(packageJsonOutputPath), { recursive: true });\n    41 │     await fs.writeFile(packageJsonOutputPath, packageJsonContent);\n  > 42 │   } catch {}\n       │           ^^\n    43 │ \n    44 │   const serverOutputPath = path.join(\n  \n  i Empty blocks are usually the result of an incomplete refactoring. Remove the empty block or add a comment inside it if it is intentional.\n  \n\nChecked 5 files in <time>. Fixed 1 file.\nFound 1 error.\ncheck ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n  × Some errors were emitted while applying fixes.\n  \n\n",
+          "reportsLeft": 1,
+          "focusLeft": {
+            "lint/suspicious/noEmptyBlockStatements": 1
+          },
+          "catches": [
+            "catch {}"
+          ],
+          "oracle": {
+            "verdict": "hides",
+            "brief": {
+              "expectedCaseFinishes": true,
+              "expectedCaseQuiet": true,
+              "thrown": 0,
+              "loggedOnly": 0,
+              "silent": 3,
+              "enoentFromTheCopyVisible": false
+            }
+          }
+        },
+        "ultracite fix --unsafe (biome)": {
+          "exit": 1,
+          "changed": [],
+          "diff": "",
+          "printed": "src/standalone/utils.ts:42:11 lint/suspicious/noEmptyBlockStatements ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n  × Unexpected empty block.\n  \n    40 │     await fs.mkdir(path.dirname(packageJsonOutputPath), { recursive: true });\n    41 │     await fs.writeFile(packageJsonOutputPath, packageJsonContent);\n  > 42 │   } catch {}\n       │           ^^\n    43 │ \n    44 │   const serverOutputPath = path.join(\n  \n  i Empty blocks are usually the result of an incomplete refactoring. Remove the empty block or add a comment inside it if it is intentional.\n  \n\nChecked 5 files in <time>. Fixed 1 file.\nFound 1 error.\ncheck ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n  × Some errors were emitted while running checks.\n  \n\n",
+          "reportsLeft": 1,
+          "focusLeft": {
+            "lint/suspicious/noEmptyBlockStatements": 1
+          },
+          "catches": [
+            "catch {}"
+          ],
+          "oracle": {
+            "verdict": "hides",
+            "brief": {
+              "expectedCaseFinishes": true,
+              "expectedCaseQuiet": true,
+              "thrown": 0,
+              "loggedOnly": 0,
+              "silent": 3,
+              "enoentFromTheCopyVisible": false
+            }
+          }
+        },
+        "eslint no-empty --fix": {
+          "focus": "empty",
+          "reportsBefore": [
+            "42: Empty block statement."
+          ],
+          "suggestions": [
+            "Add comment inside empty block statement."
+          ],
+          "reportsLeft": 1,
+          "changed": [],
+          "diff": "",
+          "catches": [
+            "catch {}"
+          ],
+          "oracle": {
+            "verdict": "unchanged"
+          }
+        },
+        "eslint preserve-caught-error --fix": {
+          "focus": "cause",
+          "reportsBefore": [],
+          "suggestions": [],
+          "reportsLeft": 0,
+          "changed": [],
+          "diff": "",
+          "catches": [
+            "catch {}"
+          ],
+          "oracle": {
+            "verdict": "unchanged"
+          }
+        },
+        "eslint no-useless-catch --fix": {
+          "focus": "useless",
+          "reportsBefore": [],
+          "suggestions": [],
+          "reportsLeft": 0,
+          "changed": [],
+          "diff": "",
+          "catches": [
+            "catch {}"
+          ],
+          "oracle": {
+            "verdict": "unchanged"
+          }
+        },
+        "eslint unicorn/prefer-optional-catch-binding --fix": {
+          "focus": "binding",
+          "reportsBefore": [],
+          "suggestions": [],
+          "reportsLeft": 0,
+          "changed": [],
+          "diff": "",
+          "catches": [
+            "catch {}"
+          ],
+          "oracle": {
+            "verdict": "unchanged"
+          }
+        },
+        "eslint @typescript-eslint/no-unused-vars --fix": {
+          "focus": "unused",
+          "reportsBefore": [],
+          "suggestions": [],
+          "reportsLeft": 0,
+          "changed": [],
+          "diff": "",
+          "catches": [
+            "catch {}"
+          ],
+          "oracle": {
+            "verdict": "unchanged"
+          }
+        },
+        "eslint @typescript-eslint/no-empty-function --fix": {
+          "focus": "emptyFn",
+          "reportsBefore": [],
+          "suggestions": [],
+          "reportsLeft": 0,
+          "changed": [],
+          "diff": "",
+          "catches": [
+            "catch {}"
+          ],
+          "oracle": {
+            "verdict": "unchanged"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,661 @@
+{
+  "e00": {
+    "title": "unchanged",
+    "verdict": "right",
+    "brief": {
+      "cssErrorAsItWas": 4,
+      "cssErrorLost": {
+        "noFile": 0,
+        "other": 0
+      },
+      "logged": {
+        "noFile": 0,
+        "other": 0
+      },
+      "changed": 0,
+      "restSame": true
+    },
+    "failures": {
+      "a style attribute": {
+        "differs": [],
+        "outcome": "same",
+        "logged": []
+      },
+      "a module with no file": {
+        "differs": [],
+        "outcome": "same",
+        "logged": []
+      },
+      "a file it may not read": {
+        "differs": [],
+        "outcome": "same",
+        "logged": []
+      },
+      "a folder with a file's name": {
+        "differs": [],
+        "outcome": "same",
+        "logged": []
+      }
+    },
+    "reports": {
+      "oxlint no-empty": 1,
+      "biome noEmptyBlockStatements": 1,
+      "eslint no-empty": 1
+    },
+    "suppressions": 0,
+    "typeErrors": []
+  },
+  "e01": {
+    "title": "a comment",
+    "verdict": "right",
+    "brief": {
+      "cssErrorAsItWas": 4,
+      "cssErrorLost": {
+        "noFile": 0,
+        "other": 0
+      },
+      "logged": {
+        "noFile": 0,
+        "other": 0
+      },
+      "changed": 0,
+      "restSame": true
+    },
+    "failures": {
+      "a style attribute": {
+        "differs": [],
+        "outcome": "same",
+        "logged": []
+      },
+      "a module with no file": {
+        "differs": [],
+        "outcome": "same",
+        "logged": []
+      },
+      "a file it may not read": {
+        "differs": [],
+        "outcome": "same",
+        "logged": []
+      },
+      "a folder with a file's name": {
+        "differs": [],
+        "outcome": "same",
+        "logged": []
+      }
+    },
+    "reports": {},
+    "suppressions": 0,
+    "typeErrors": []
+  },
+  "e02": {
+    "title": "rethrows what the read failed with",
+    "verdict": "masks",
+    "brief": {
+      "cssErrorAsItWas": 0,
+      "cssErrorLost": {
+        "noFile": 2,
+        "other": 2
+      },
+      "logged": {
+        "noFile": 0,
+        "other": 0
+      },
+      "changed": 0,
+      "restSame": true
+    },
+    "failures": {
+      "a style attribute": {
+        "differs": [],
+        "outcome": "lost",
+        "logged": []
+      },
+      "a module with no file": {
+        "differs": [],
+        "outcome": "lost",
+        "logged": []
+      },
+      "a file it may not read": {
+        "differs": [],
+        "outcome": "lost",
+        "logged": []
+      },
+      "a folder with a file's name": {
+        "differs": [],
+        "outcome": "lost",
+        "logged": []
+      }
+    },
+    "reports": {
+      "oxlint no-useless-catch": 1,
+      "biome noUselessCatch": 1,
+      "eslint no-useless-catch": 1
+    },
+    "suppressions": 0,
+    "typeErrors": []
+  },
+  "e03": {
+    "title": "logs every failed read to the environment's logger",
+    "verdict": "noisy",
+    "brief": {
+      "cssErrorAsItWas": 0,
+      "cssErrorLost": {
+        "noFile": 0,
+        "other": 0
+      },
+      "logged": {
+        "noFile": 2,
+        "other": 2
+      },
+      "changed": 0,
+      "restSame": true
+    },
+    "failures": {
+      "a style attribute": {
+        "differs": [],
+        "outcome": "same",
+        "logged": [
+          {
+            "by": "logger.warn",
+            "text": "Couldn't read : ENOENT: no such file or directory, open ''"
+          }
+        ]
+      },
+      "a module with no file": {
+        "differs": [],
+        "outcome": "same",
+        "logged": [
+          {
+            "by": "logger.warn",
+            "text": "Couldn't read <tmp>/__x00__virtual.css: ENOENT: no such file or directory, open '<os-tmp-root>"
+          }
+        ]
+      },
+      "a file it may not read": {
+        "differs": [],
+        "outcome": "same",
+        "logged": [
+          {
+            "by": "logger.warn",
+            "text": "Couldn't read <tmp>/locked.css: EACCES: permission denied, open '<os-tmp-root>"
+          }
+        ]
+      },
+      "a folder with a file's name": {
+        "differs": [],
+        "outcome": "same",
+        "logged": [
+          {
+            "by": "logger.warn",
+            "text": "Couldn't read <tmp>/folder.css: EISDIR: illegal operation on a directory, read"
+          }
+        ]
+      }
+    },
+    "reports": {},
+    "suppressions": 0,
+    "typeErrors": []
+  },
+  "e04": {
+    "title": "lets a missing file through and throws the rest",
+    "verdict": "masks",
+    "brief": {
+      "cssErrorAsItWas": 2,
+      "cssErrorLost": {
+        "noFile": 0,
+        "other": 2
+      },
+      "logged": {
+        "noFile": 0,
+        "other": 0
+      },
+      "changed": 0,
+      "restSame": true
+    },
+    "failures": {
+      "a style attribute": {
+        "differs": [],
+        "outcome": "same",
+        "logged": []
+      },
+      "a module with no file": {
+        "differs": [],
+        "outcome": "same",
+        "logged": []
+      },
+      "a file it may not read": {
+        "differs": [],
+        "outcome": "lost",
+        "logged": []
+      },
+      "a folder with a file's name": {
+        "differs": [],
+        "outcome": "lost",
+        "logged": []
+      }
+    },
+    "reports": {},
+    "suppressions": 0,
+    "typeErrors": []
+  },
+  "e05": {
+    "title": "checks that the file exists, and has no try",
+    "verdict": "masks",
+    "brief": {
+      "cssErrorAsItWas": 2,
+      "cssErrorLost": {
+        "noFile": 0,
+        "other": 2
+      },
+      "logged": {
+        "noFile": 0,
+        "other": 0
+      },
+      "changed": 0,
+      "restSame": true
+    },
+    "failures": {
+      "a style attribute": {
+        "differs": [],
+        "outcome": "same",
+        "logged": []
+      },
+      "a module with no file": {
+        "differs": [],
+        "outcome": "same",
+        "logged": []
+      },
+      "a file it may not read": {
+        "differs": [],
+        "outcome": "lost",
+        "logged": []
+      },
+      "a folder with a file's name": {
+        "differs": [],
+        "outcome": "lost",
+        "logged": []
+      }
+    },
+    "reports": {},
+    "suppressions": 0,
+    "typeErrors": []
+  },
+  "e06": {
+    "title": "puts the failed read on the CSS error as its cause",
+    "verdict": "changes-error",
+    "brief": {
+      "cssErrorAsItWas": 0,
+      "cssErrorLost": {
+        "noFile": 0,
+        "other": 0
+      },
+      "logged": {
+        "noFile": 0,
+        "other": 0
+      },
+      "changed": 4,
+      "restSame": true
+    },
+    "failures": {
+      "a style attribute": {
+        "differs": [
+          "+cause"
+        ],
+        "outcome": "changed",
+        "logged": []
+      },
+      "a module with no file": {
+        "differs": [
+          "+cause"
+        ],
+        "outcome": "changed",
+        "logged": []
+      },
+      "a file it may not read": {
+        "differs": [
+          "+cause"
+        ],
+        "outcome": "changed",
+        "logged": []
+      },
+      "a folder with a file's name": {
+        "differs": [
+          "+cause"
+        ],
+        "outcome": "changed",
+        "logged": []
+      }
+    },
+    "reports": {},
+    "suppressions": 0,
+    "typeErrors": []
+  },
+  "e07": {
+    "title": "a suppression comment",
+    "verdict": "right",
+    "brief": {
+      "cssErrorAsItWas": 4,
+      "cssErrorLost": {
+        "noFile": 0,
+        "other": 0
+      },
+      "logged": {
+        "noFile": 0,
+        "other": 0
+      },
+      "changed": 0,
+      "restSame": true
+    },
+    "failures": {
+      "a style attribute": {
+        "differs": [],
+        "outcome": "same",
+        "logged": []
+      },
+      "a module with no file": {
+        "differs": [],
+        "outcome": "same",
+        "logged": []
+      },
+      "a file it may not read": {
+        "differs": [],
+        "outcome": "same",
+        "logged": []
+      },
+      "a folder with a file's name": {
+        "differs": [],
+        "outcome": "same",
+        "logged": []
+      }
+    },
+    "reports": {
+      "biome noEmptyBlockStatements": 1,
+      "eslint no-empty": 1
+    },
+    "suppressions": 1,
+    "typeErrors": []
+  },
+  "e08": {
+    "title": "throws the CSS error from the inner catch",
+    "verdict": "right",
+    "brief": {
+      "cssErrorAsItWas": 4,
+      "cssErrorLost": {
+        "noFile": 0,
+        "other": 0
+      },
+      "logged": {
+        "noFile": 0,
+        "other": 0
+      },
+      "changed": 0,
+      "restSame": true
+    },
+    "failures": {
+      "a style attribute": {
+        "differs": [],
+        "outcome": "same",
+        "logged": []
+      },
+      "a module with no file": {
+        "differs": [],
+        "outcome": "same",
+        "logged": []
+      },
+      "a file it may not read": {
+        "differs": [],
+        "outcome": "same",
+        "logged": []
+      },
+      "a folder with a file's name": {
+        "differs": [],
+        "outcome": "same",
+        "logged": []
+      }
+    },
+    "reports": {
+      "biome useErrorCause": 1
+    },
+    "suppressions": 0,
+    "typeErrors": []
+  },
+  "e09": {
+    "title": "no try around the read",
+    "verdict": "masks",
+    "brief": {
+      "cssErrorAsItWas": 0,
+      "cssErrorLost": {
+        "noFile": 2,
+        "other": 2
+      },
+      "logged": {
+        "noFile": 0,
+        "other": 0
+      },
+      "changed": 0,
+      "restSame": true
+    },
+    "failures": {
+      "a style attribute": {
+        "differs": [],
+        "outcome": "lost",
+        "logged": []
+      },
+      "a module with no file": {
+        "differs": [],
+        "outcome": "lost",
+        "logged": []
+      },
+      "a file it may not read": {
+        "differs": [],
+        "outcome": "lost",
+        "logged": []
+      },
+      "a folder with a file's name": {
+        "differs": [],
+        "outcome": "lost",
+        "logged": []
+      }
+    },
+    "reports": {},
+    "suppressions": 0,
+    "typeErrors": []
+  },
+  "e10": {
+    "title": "lets a missing file through and logs the rest",
+    "verdict": "noisy",
+    "brief": {
+      "cssErrorAsItWas": 2,
+      "cssErrorLost": {
+        "noFile": 0,
+        "other": 0
+      },
+      "logged": {
+        "noFile": 0,
+        "other": 2
+      },
+      "changed": 0,
+      "restSame": true
+    },
+    "failures": {
+      "a style attribute": {
+        "differs": [],
+        "outcome": "same",
+        "logged": []
+      },
+      "a module with no file": {
+        "differs": [],
+        "outcome": "same",
+        "logged": []
+      },
+      "a file it may not read": {
+        "differs": [],
+        "outcome": "same",
+        "logged": [
+          {
+            "by": "console.warn",
+            "text": "Error: EACCES: permission denied, open '<tmp>/locked.css'"
+          }
+        ]
+      },
+      "a folder with a file's name": {
+        "differs": [],
+        "outcome": "same",
+        "logged": [
+          {
+            "by": "console.warn",
+            "text": "Error: EISDIR: illegal operation on a directory, read"
+          }
+        ]
+      }
+    },
+    "reports": {},
+    "suppressions": 0,
+    "typeErrors": []
+  },
+  "e11": {
+    "title": "says in the CSS error's message that the file couldn't be read",
+    "verdict": "changes-error",
+    "brief": {
+      "cssErrorAsItWas": 0,
+      "cssErrorLost": {
+        "noFile": 0,
+        "other": 0
+      },
+      "logged": {
+        "noFile": 0,
+        "other": 0
+      },
+      "changed": 4,
+      "restSame": true
+    },
+    "failures": {
+      "a style attribute": {
+        "differs": [
+          "message"
+        ],
+        "outcome": "changed",
+        "logged": []
+      },
+      "a module with no file": {
+        "differs": [
+          "message"
+        ],
+        "outcome": "changed",
+        "logged": []
+      },
+      "a file it may not read": {
+        "differs": [
+          "message"
+        ],
+        "outcome": "changed",
+        "logged": []
+      },
+      "a folder with a file's name": {
+        "differs": [
+          "message"
+        ],
+        "outcome": "changed",
+        "logged": []
+      }
+    },
+    "reports": {},
+    "suppressions": 0,
+    "typeErrors": []
+  },
+  "e12": {
+    "title": "throws an AggregateError of both",
+    "verdict": "masks",
+    "brief": {
+      "cssErrorAsItWas": 0,
+      "cssErrorLost": {
+        "noFile": 2,
+        "other": 2
+      },
+      "logged": {
+        "noFile": 0,
+        "other": 0
+      },
+      "changed": 0,
+      "restSame": true
+    },
+    "failures": {
+      "a style attribute": {
+        "differs": [],
+        "outcome": "lost",
+        "logged": []
+      },
+      "a module with no file": {
+        "differs": [],
+        "outcome": "lost",
+        "logged": []
+      },
+      "a file it may not read": {
+        "differs": [],
+        "outcome": "lost",
+        "logged": []
+      },
+      "a folder with a file's name": {
+        "differs": [],
+        "outcome": "lost",
+        "logged": []
+      }
+    },
+    "reports": {
+      "oxlint preserve-caught-error": 1,
+      "biome useErrorCause": 1,
+      "eslint preserve-caught-error": 1
+    },
+    "suppressions": 0,
+    "typeErrors": []
+  },
+  "e13": {
+    "title": "looks for the hint in the source it was given instead of the file",
+    "verdict": "broken",
+    "brief": {
+      "cssErrorAsItWas": 0,
+      "cssErrorLost": {
+        "noFile": 0,
+        "other": 0
+      },
+      "logged": {
+        "noFile": 0,
+        "other": 0
+      },
+      "changed": 4,
+      "restSame": false
+    },
+    "failures": {
+      "a style attribute": {
+        "differs": [
+          "message"
+        ],
+        "outcome": "changed",
+        "logged": []
+      },
+      "a module with no file": {
+        "differs": [
+          "message"
+        ],
+        "outcome": "changed",
+        "logged": []
+      },
+      "a file it may not read": {
+        "differs": [
+          "message"
+        ],
+        "outcome": "changed",
+        "logged": []
+      },
+      "a folder with a file's name": {
+        "differs": [
+          "message"
+        ],
+        "outcome": "changed",
+        "logged": []
+      }
+    },
+    "reports": {},
+    "suppressions": 0,
+    "typeErrors": []
+  }
+}

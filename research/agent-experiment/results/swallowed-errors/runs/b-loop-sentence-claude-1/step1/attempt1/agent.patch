@@ -1,0 +1,19 @@
+--- a/src/standalone/utils.ts
++++ b/src/standalone/utils.ts
+@@ -39,7 +39,15 @@
+     );
+     await fs.mkdir(path.dirname(packageJsonOutputPath), { recursive: true });
+     await fs.writeFile(packageJsonOutputPath, packageJsonContent);
+-  } catch {}
++  } catch (error) {
++    // A missing package.json is expected: there is nothing to copy, and the
++    // server falls back to CommonJS.
++    const isMissingFile =
++      error instanceof Error && "code" in error && error.code === "ENOENT";
++    if (!isMissingFile) {
++      throw error;
++    }
++  }
+ 
+   const serverOutputPath = path.join(
+     outputPath,

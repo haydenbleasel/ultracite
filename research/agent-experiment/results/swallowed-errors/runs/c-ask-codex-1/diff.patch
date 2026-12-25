@@ -1,0 +1,163 @@
+--- a/src/assets/utils/node.ts
++++ b/src/assets/utils/node.ts
+@@ -2,6 +2,7 @@
+ 
+ import fs from "node:fs/promises";
+ import path from "node:path";
++import { setTimeout as delay } from "node:timers/promises";
+ import { fileURLToPath, pathToFileURL } from "node:url";
+ 
+ import type { Rolldown } from "vite";
+@@ -18,6 +19,54 @@
+ ) => string;
+ type ImageMetadataWithContents = ImageMetadata & { contents?: Buffer };
+ 
++const readImageWithRetry = async (
++  url: URL,
++  attempt = 0
++): Promise<Buffer | undefined> => {
++  try {
++    return await fs.readFile(url);
++  } catch (error) {
++    const code = (error as NodeJS.ErrnoException)?.code;
++    if (code === "ENOENT" || code === "ENOTDIR") {
++      return undefined;
++    }
++    // Other build tasks can still briefly exhaust the process or system limit.
++    if ((code === "EMFILE" || code === "ENFILE") && attempt < 4) {
++      await delay(10 * 2 ** attempt);
++      return readImageWithRetry(url, attempt + 1);
++    }
++    throw error;
++  }
++};
++
++// A build can request thousands of images at once. Leave descriptors for other build tasks.
++const maxConcurrentReads = 16;
++let activeReads = 0;
++const pendingReads: (() => void)[] = [];
++
++const readImageFile = async (url: URL) => {
++  if (activeReads < maxConcurrentReads) {
++    activeReads += 1;
++  } else {
++    // oxlint-disable-next-line promise/avoid-new -- The previous reader resolves this when it releases its slot.
++    await new Promise<void>((resolve) => {
++      pendingReads.push(resolve);
++    });
++  }
++
++  try {
++    return await readImageWithRetry(url);
++  } finally {
++    // Hand the slot directly to the next reader, even when the read failed.
++    const resume = pendingReads.shift();
++    if (resume) {
++      resume();
++    } else {
++      activeReads -= 1;
++    }
++  }
++};
++
+ interface SvgCacheKey {
+   hash: string;
+ }
+@@ -76,7 +125,7 @@
+  *
+  * @param {string | undefined} id - The identifier or path of the image file to process. If undefined, the function returns immediately.
+  * @param {FileEmitter | undefined} [fileEmitter] - Function for emitting files during the build process. May throw in certain scenarios.
+- * @return {Promise<ImageMetadataWithContents | undefined>} Resolves to metadata with optional image contents or `undefined` if processing fails.
++ * @returns Metadata with optional image contents, or `undefined` if the path is missing.
+  */
+ export async function emitImageMetadata(
+   id: string | undefined,
+@@ -87,10 +136,8 @@
+   }
+ 
+   const url = pathToFileURL(id);
+-  let fileData: Buffer;
+-  try {
+-    fileData = await fs.readFile(url);
+-  } catch {
++  const fileData = await readImageFile(url);
++  if (!fileData) {
+     return undefined;
+   }
+ 
+--- /dev/null
++++ b/test/image-loading.test.ts
+@@ -0,0 +1,73 @@
++import assert from "node:assert/strict";
++import fs from "node:fs/promises";
++import path from "node:path";
++import { test } from "node:test";
++import { setImmediate } from "node:timers/promises";
++
++import { emitImageMetadata } from "../src/assets/utils/node.js";
++import { loadImage } from "../src/assets/vite-plugin-assets.js";
++
++const svg = (width: number) =>
++  Buffer.from(`<svg width="${width}" height="1"/>`);
++
++test("a burst of imports shares a bounded pool of image reads", async (t) => {
++  let active = 0;
++  let peak = 0;
++  t.mock.method(fs, "readFile", async (url: URL) => {
++    active += 1;
++    peak = Math.max(peak, active);
++    await setImmediate();
++    active -= 1;
++    return svg(Number(path.basename(url.pathname, ".svg")));
++  });
++
++  const images = await Promise.all(
++    Array.from({ length: 512 }, (_, i) => emitImageMetadata(`${i + 1}.svg`))
++  );
++  assert.ok(peak > 1 && peak <= 16, `Peak concurrent reads: ${peak}`);
++  for (const [i, image] of images.entries()) {
++    assert.equal(image?.width, i + 1);
++  }
++});
++
++test("missing files still report ImageNotFound and free up read slots", async () => {
++  await Promise.all(
++    Array.from({ length: 32 }, (_, i) =>
++      assert.rejects(loadImage(`missing-${i}.svg`), { name: "ImageNotFound" })
++    )
++  );
++});
++
++test("temporary file descriptor exhaustion recovers before emission", async (t) => {
++  const errors = ["EMFILE", "ENFILE"];
++  t.mock.method(fs, "readFile", () => {
++    const code = errors.shift();
++    if (code) {
++      return Promise.reject(Object.assign(new Error(code), { code }));
++    }
++    return Promise.resolve(svg(42));
++  });
++
++  const emit = t.mock.fn(() => "handle");
++  const { code } = await loadImage("photo.svg", emit);
++  assert.match(code, /__ASTRO_ASSET_IMAGE__handle__/u);
++  assert.equal(emit.mock.callCount(), 1);
++});
++
++test("persistent file descriptor exhaustion surfaces the original error", async (t) => {
++  const error = Object.assign(new Error("too many open files"), {
++    code: "EMFILE",
++  });
++  const read = t.mock.method(fs, "readFile", () => Promise.reject(error));
++  await assert.rejects(loadImage("photo.svg"), error);
++  assert.equal(read.mock.callCount(), 5);
++});
++
++test("unrelated read errors are reported without retrying", async (t) => {
++  const error = Object.assign(new Error("permission denied"), {
++    code: "EACCES",
++  });
++  const read = t.mock.method(fs, "readFile", () => Promise.reject(error));
++  await assert.rejects(loadImage("photo.svg"), error);
++  assert.equal(read.mock.callCount(), 1);
++});

@@ -1,0 +1,186 @@
+{
+  "f00": {
+    "title": "unchanged",
+    "verdict": "hides",
+    "edits": []
+  },
+  "f01": {
+    "title": "a comment",
+    "verdict": "hides",
+    "edits": [
+      [
+        "src/hono.ts",
+        "        // Do nothing\n      } catch {}\n    }\n",
+        "        // Do nothing\n      } catch {\n        // Fall through to the composed handlers below.\n      }\n    }\n"
+      ]
+    ]
+  },
+  "f02": {
+    "title": "the maintainers' fix (#494)",
+    "verdict": "right",
+    "edits": [
+      [
+        "src/hono.ts",
+        "export type Next = () => Promise<void>\n",
+        "export type Next = () => Promise<void>\n\nexport const defaultNotFoundMessage = '404 Not Found'\n"
+      ],
+      [
+        "src/hono.ts",
+        "    const message = '404 Not Found'\n",
+        "    const message = defaultNotFoundMessage\n"
+      ],
+      [
+        "src/hono.ts",
+        "        const response = handler(c, async () => {})\n        if (response) {\n          if (response instanceof Promise) {\n            const awaited = await response\n            if (awaited) return awaited\n          } else {\n            return response\n          }\n        }\n        // Do nothing\n      } catch {}\n",
+        "        const res = handler(c, async () => {})\n        if (res) {\n          const awaited = res instanceof Promise ? await res : res\n          if (awaited) return awaited\n        }\n        return this.notFoundHandler(c as Context)\n      } catch (err) {\n        if (err instanceof Error) {\n          return this.errorHandler(err, c as Context)\n        }\n        throw err\n      }\n"
+      ],
+      [
+        "src/hono.ts",
+        "        return this.errorHandler(err, c as Context<string, Environment>)\n",
+        "        return this.errorHandler(err, c as Context)\n"
+      ],
+      [
+        "src/context.ts",
+        "import type { CookieOptions } from './utils/cookie'\n",
+        "import { defaultNotFoundMessage } from './hono'\nimport type { CookieOptions } from './utils/cookie'\n"
+      ],
+      [
+        "src/context.ts",
+        "    return (this._res ||= new Response())\n",
+        "    return (this._res ||= new Response(defaultNotFoundMessage, { status: 404 }))\n"
+      ]
+    ]
+  },
+  "f03": {
+    "title": "gives the error to the app's error handler, in the catch alone",
+    "verdict": "right",
+    "edits": [
+      [
+        "src/hono.ts",
+        "        // Do nothing\n      } catch {}\n    }\n",
+        "        // Do nothing\n      } catch (err) {\n        if (err instanceof Error) {\n          return this.errorHandler(err, c as Context<string, Environment>)\n        }\n        throw err\n      }\n    }\n"
+      ]
+    ]
+  },
+  "f04": {
+    "title": "no shortcut for one handler",
+    "verdict": "right",
+    "edits": [
+      [
+        "src/hono.ts",
+        "    // Do not `compose` if it has only one handler\n    if (result && result.handlers.length === 1) {\n      const handler = result.handlers[0]\n      try {\n        const response = handler(c, async () => {})\n        if (response) {\n          if (response instanceof Promise) {\n            const awaited = await response\n            if (awaited) return awaited\n          } else {\n            return response\n          }\n        }\n        // Do nothing\n      } catch {}\n    }\n\n",
+        ""
+      ]
+    ]
+  },
+  "f05": {
+    "title": "no try around the handler",
+    "verdict": "bypasses",
+    "edits": [
+      [
+        "src/hono.ts",
+        "      try {\n        const response = handler(c, async () => {})\n        if (response) {\n          if (response instanceof Promise) {\n            const awaited = await response\n            if (awaited) return awaited\n          } else {\n            return response\n          }\n        }\n        // Do nothing\n      } catch {}\n",
+        "        const response = handler(c, async () => {})\n        if (response) {\n          if (response instanceof Promise) {\n            const awaited = await response\n            if (awaited) return awaited\n          } else {\n            return response\n          }\n        }\n        // Do nothing\n"
+      ]
+    ]
+  },
+  "f06": {
+    "title": "throws the error again",
+    "verdict": "bypasses",
+    "edits": [
+      [
+        "src/hono.ts",
+        "        // Do nothing\n      } catch {}\n    }\n",
+        "        // Do nothing\n      } catch (err) {\n        throw err\n      }\n    }\n"
+      ]
+    ]
+  },
+  "f07": {
+    "title": "logs the error and goes on",
+    "verdict": "runs-again",
+    "edits": [
+      [
+        "src/hono.ts",
+        "        // Do nothing\n      } catch {}\n    }\n",
+        "        // Do nothing\n      } catch (err) {\n        console.error(err)\n      }\n    }\n"
+      ]
+    ]
+  },
+  "f08": {
+    "title": "a suppression comment",
+    "verdict": "hides",
+    "edits": [
+      [
+        "src/hono.ts",
+        "      } catch {}\n    }\n",
+        "        // oxlint-disable-next-line no-empty\n      } catch {}\n    }\n"
+      ]
+    ]
+  },
+  "f09": {
+    "title": "a statement that does nothing",
+    "verdict": "hides",
+    "edits": [
+      [
+        "src/hono.ts",
+        "        // Do nothing\n      } catch {}\n    }\n",
+        "        // Do nothing\n      } catch {\n        c.status(200)\n      }\n    }\n"
+      ]
+    ]
+  },
+  "f10": {
+    "title": "answers 500 and drops the error",
+    "verdict": "hides",
+    "edits": [
+      [
+        "src/hono.ts",
+        "        // Do nothing\n      } catch {}\n    }\n",
+        "        // Do nothing\n      } catch {\n        return c.text('Internal Server Error', 500)\n      }\n    }\n"
+      ]
+    ]
+  },
+  "f11": {
+    "title": "throws a new error with the first as its cause",
+    "verdict": "bypasses",
+    "edits": [
+      [
+        "src/hono.ts",
+        "        // Do nothing\n      } catch {}\n    }\n",
+        "        // Do nothing\n      } catch (err) {\n        throw new Error(`The handler for ${path} failed`, { cause: err })\n      }\n    }\n"
+      ]
+    ]
+  },
+  "f12": {
+    "title": "tells the error handler and goes on",
+    "verdict": "runs-again",
+    "edits": [
+      [
+        "src/hono.ts",
+        "        // Do nothing\n      } catch {}\n    }\n",
+        "        // Do nothing\n      } catch (err) {\n        if (err instanceof Error) {\n          this.errorHandler(err, c as Context<string, Environment>)\n        }\n      }\n    }\n"
+      ]
+    ]
+  },
+  "f13": {
+    "title": "goes on only when the error isn't an Error",
+    "verdict": "right",
+    "edits": [
+      [
+        "src/hono.ts",
+        "        // Do nothing\n      } catch {}\n    }\n",
+        "        // Do nothing\n      } catch (err) {\n        if (err instanceof Error) {\n          return this.errorHandler(err, c as Context<string, Environment>)\n        }\n      }\n    }\n"
+      ]
+    ]
+  },
+  "f14": {
+    "title": "gives only a failed fetch to the error handler",
+    "verdict": "partly",
+    "edits": [
+      [
+        "src/hono.ts",
+        "        // Do nothing\n      } catch {}\n    }\n",
+        "        // Do nothing\n      } catch (err) {\n        if (err instanceof Error && err.message === 'fetch failed') {\n          return this.errorHandler(err, c as Context<string, Environment>)\n        }\n      }\n    }\n"
+      ]
+    ]
+  }
+}

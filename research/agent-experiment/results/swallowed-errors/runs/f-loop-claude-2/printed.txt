@@ -1,0 +1,12 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 1 issue in 1 file left for Claude Code.
+[?25hFixing src/hono.ts (1 issue) with Claude Code…
+  ✓ src/hono.ts:253:15  no-empty — Unexpected empty block statements
+  Claude Code said:
+  … `no-empty` issue in `src/hono.ts` without changing runtime behavior. I haven't re-run the linter.
+  The `// Do nothing` comment was sitting just above the empty `catch`, so I moved it inside and added the reason the error is ignored. When a lone handler throws, `dispatch` falls through to the `compose` path. That path runs the handler again and passes any error it throws to `errorHandler`.
+  **Possible bug, not changed:** because of that fall-through, a lone handler that throws, or returns nothing, runs twice per request. Any side effects before the throw, such as a database write, happen twice. If the second run succeeds, the first error is lost. Calling `errorHandler` directly from the `catch` would avoid the repeat run after a throw, but it changes behavior, so I left that decision to you.
+│
+└  Fixed 1 of 1 issue with Claude Code.
+

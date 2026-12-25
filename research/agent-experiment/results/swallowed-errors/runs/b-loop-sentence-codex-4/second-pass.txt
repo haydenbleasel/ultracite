@@ -1,0 +1,30 @@
+Finished in <time> on 6 files on <n> threads.
+
+  x eslint(no-inline-comments): Unexpected comment inline with code
+    ,-[src/standalone/utils.ts:28:7]
+ 27 |     packageJsonContent = await fs.readFile(
+ 28 |       /* turbopackIgnore: true */ packageJsonPath,
+    :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 29 |       "utf-8"
+    `----
+  help: Move the comment to a separate line
+
+  x eslint(func-style): Expected a function expression.
+     ,-[src/standalone/utils.ts:8:8]
+   7 |     
+   8 | ,-> export async function copyTracedFiles(
+   9 | |     dir: string,
+  10 | |     distDir: string,
+  11 | |     tracingRoot: string,
+  12 | |     serverConfig: NextConfigRuntime
+ ... : |   
+ 105 | |     console.error(err);
+ 106 | |     process.exit(1);
+ 107 | |   });`
+ 108 | |     );
+ 109 | `-> }
+     `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+Found 0 warnings and 2 errors.
+Finished in <time> on 4 files with 421 rules on <n> threads.

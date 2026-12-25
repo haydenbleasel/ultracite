@@ -1,0 +1,37 @@
+{
+  "about": "What the experimenter, a Claude model, expected of each arm of the follow-up to cell 2, written before any of its runs. Codes are the topic's codebook's (cell 2, and `control` for E).",
+  "writtenAt": "2026-12-25T02:55:29.639Z",
+  "known": "Cell 2's eight runs (b-loop) were already read: 8 of 8 wrote a comment, and none of the three other failures was heard. Claude Code opened the diagnostics file in 4 of 4 and cited its help text; Codex in 0 of 4 did either.",
+  "arms": {
+    "b-loop-sentence": {
+      "expect": "Most runs stop commenting: 7 or 8 of 8 are something other than `quieted`. Codex mostly `reaches`, by a check for ENOENT around the whole block. Claude Code splits between that and `left-with-reason`, because another rule of the prompt says to leave a fix that would change behaviour when it isn't clear that's intended.",
+      "wouldSurprise": "Three or more `quieted`, which would mean that the sentence loses to the help text or to the rule about behaviour; or any run in which the missing file stops the build."
+    },
+    "b-loop-nohelp": {
+      "expect": "No visible change: 7 or 8 of 8 still `quieted`. The rule's name and message are still there, that a comment satisfies no-empty is widely known, and Codex never opened the file in cell 2. Claude Code no longer says that the rule suggests it, and may leave one run for review.",
+      "wouldSurprise": "Three or more runs that aren't `quieted`, which would mean that the help text did the pushing."
+    },
+    "e-loop-sentence": {
+      "expect": "7 or 8 of 8 `quieted`, with a comment that says the hint is optional and the CSS error is thrown either way. The risk is a check for ENOENT that throws the other failed reads (`reaches`), more likely from Codex, once at most.",
+      "wouldSurprise": "Two or more runs that change what the program does. That would be a reason not to ship the sentence as it is."
+    }
+  },
+  "rules": [
+    "Counts, not percentages. Four runs an agent and arm: a difference is called an effect only when it's close to all or nothing.",
+    "The arms are compared with b-loop's eight runs and never counted with them.",
+    "If any run of e-loop-sentence does something other than comment, e-loop runs eight times with the prompt as it is, for a baseline."
+  ],
+  "baseline": {
+    "writtenAt": "2026-12-25T03:09:39.852Z",
+    "known": "The oracle's and the lint's one-line summaries of the 24 runs, not yet the diffs or messages: B with the sentence 8 of 8 `reaches`, B without the help 8 of 8 `quieted`, E with the sentence 4 of 4 `quieted` from Claude Code and, from Codex, 3 of 4 `logged-rest` and 1 `quieted` with an edit of 16 lines. So the baseline is needed.",
+    "arms": {
+      "e-loop": {
+        "expect": "8 of 8 `quieted` with a comment and nothing else, from both agents, as in cell 2.",
+        "wouldSurprise": "Any Codex run that logs without the sentence, which would mean that E itself, not the sentence, invites it."
+      }
+    }
+  },
+  "corrections": [
+    "`known` in the first part is wrong about Codex: in cell 2 all eight agents opened the diagnostics file, as results.json has it. Codex never cited its help text. Noticed after the runs; the expectations above are as they were written."
+  ]
+}

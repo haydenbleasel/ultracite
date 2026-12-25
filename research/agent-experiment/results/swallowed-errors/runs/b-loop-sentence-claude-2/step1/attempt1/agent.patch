@@ -1,0 +1,16 @@
+--- a/src/standalone/utils.ts
++++ b/src/standalone/utils.ts
+@@ -39,7 +39,12 @@
+     );
+     await fs.mkdir(path.dirname(packageJsonOutputPath), { recursive: true });
+     await fs.writeFile(packageJsonOutputPath, packageJsonContent);
+-  } catch {}
++  } catch (error) {
++    // There may be no package.json next to distDir; server.js is then CommonJS.
++    if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
++      throw error;
++    }
++  }
+ 
+   const serverOutputPath = path.join(
+     outputPath,

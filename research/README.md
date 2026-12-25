@@ -683,6 +683,48 @@ TVI_TMP=<scratch dir> [AIDEV_OUT=<AIDev pull dir>] node research/corpus/scripts/
 
 The method, findings and caveats are in `corpus/results/type-vs-interface/REPORT.md`.
 
+### Swallowed errors (eighteenth post)
+
+The swallowed-error scripts are prefixed `swe-` and share `swe-lib.cjs`. It holds the topic's paths and repos (the eight corpus repos, the four React codebases from the accessibility post, and Ultracite's CLI apart), the handler inventory and its classifier (every `catch` clause, `.catch()` function and second `.then()` function, by what happens to the error), Ultracite's settings for the focus rules read from its preset files, the linter runners, the join from a report to a handler, and the git helpers with `GIT_NO_LAZY_FETCH=1`. The type-check overlay is in `swe-types.cjs`.
+
+The rules: `no-empty`, `preserve-caught-error`, `no-useless-catch`, `unicorn/prefer-optional-catch-binding`, `no-unused-vars` and `no-empty-function` in Oxlint and ESLint, with Biome's `noEmptyBlockStatements`, `useErrorCause`, `noUselessCatch`, `noUselessCatchBinding` and `noUnusedVariables`.
+
+| Script | What it does |
+| --- | --- |
+| `swe-inventory.cjs` | Every handler by category, repo and file group, with lost causes, comments and the size of the `try`. Zod's own `.catch()` schema method is left out. |
+| `swe-classifier-check.cjs` | Scores the classifier against two rounds of handlers read by hand. |
+| `swe-linters.cjs` | Each focus rule alone in Oxlint, ESLint and Biome, joined to the inventory: which silent handlers and lost causes each one sees, and every disagreement. |
+| `swe-fixes.cjs` | On copies: what Oxlint's fix pass (four settings, and `--fix-dangerously`), ESLint's and Biome's do to every catch that loses a cause, and a type check of the causes Oxlint writes. |
+| `swe-sample.cjs` | Draws the 120 silent handlers and their worksheets (`--blind` for the second rater), and with `--score` the weighted shares and agreement. |
+| `swe-history.cjs` | `--scan --repo X` parses every handler before and after each mainline commit; `--candidates` lists the ones to read; the default run joins the labels into `history.json`. |
+| `swe-markers.cjs` | Each repo's settings for these rules, its written guidance and its disable comments. |
+| `swe-agent-runs.cjs` | Handlers added in the committed agent-experiment runs. |
+| `aidev/swe_*.py`, `aidev/swe_driver.sh` | The AIDev pull: a seeded sample of TypeScript commit rows whose patch mentions `catch`, and their pull requests in random order. Run apart (they download); the pulled rows aren't committed. |
+| `swe-aidev.cjs` | Reads the pull (`AIDEV_OUT`) and writes the new handlers per agent, against people in six repos before 2024 and the corpus today. Aggregates only. |
+| `swe-cause-demo.cjs` | Writes and runs a config loader with no catch, with the cause, without it and with only the message, for three failures. |
+| `swe-calibration.cjs` | `calibration/swallowed-errors/cases/` (68 cases) through each rule and each fix, and whether the original error can still be reached. |
+| `swe-oracle.cjs` | The behaviour oracle for the subjects: `node swe-oracle.cjs <a\|b\|c> <project dir>`. |
+| `swe-examples.cjs` | Type-checks the subjects and runs the oracle on the hand-made variants, against the verdict each should get. |
+| `swe-tables.cjs` | Generates `results/swallowed-errors/tables.md`. |
+| `swe-run-all.cjs` | Runs the above in order, with the shared rule census. |
+
+```sh
+bash research/corpus/scripts/clone.sh && bash research/corpus/scripts/a11y-clone.sh
+bash research/corpus/scripts/todo-history-clone.sh     # if the history clones aren't there yet
+SWE_TMP=<scratch dir> [AIDEV_OUT=<AIDev pull dir>] node research/corpus/scripts/swe-run-all.cjs   # --skip-history, --skip-census, --skip-fixes
+```
+
+- **No SonarJS.** Its licence excludes using it with AI tools. `swe-lib.cjs` refuses to resolve the plugin, and so it doesn't use `filenames-lib.cjs` or `tvi-lib.cjs`, which load it. The census runs with `--presets core,react`.
+- **Settings have moved since.** The numbers are for the presets at 7e557534. Commit 7e1a36c1 turned on `requireCatchParameter` in the Oxlint and ESLint core presets because of them, so a rerun on a later checkout reports the bare catches that throw, and the 8 lost causes whose parameter the fix deletes stay reported.
+- **The oracle makes real failures.** It takes read permission away, puts a folder where a file should be, and lowers the limit on open files with `ulimit -n`. Only the full disk is faked. It needs macOS or Linux, and a user other than root.
+- **Lower bounds.** Nothing is installed in the clones, so types from npm packages become `any`. How long a hidden error lasted is known only where the scan saw the handler arrive.
+- **Blobless clones.** Next.js and VS Code history lacks some blobs. The scan counts them as missing and never fetches.
+- **The hand labels are Claude models.** One rater read the 120 handlers and a separate agent read 48 of them blind. The history labels have one rater.
+- **Hand inputs:** `classifications.json` (`labels` and `secondRater`), the labels in `classifier-check.json`, `history-labels.json`, the policy table in `swe-markers.cjs`, `calibration/swallowed-errors/cases/`, and the subjects with their variants.
+- **Shared scripts:** `rule-census.cjs` runs unchanged with `CORPUS_REPO_LISTS=repos-accessibility.json`. `aidev/swe_pull.py` and `aidev/swe_prs.py` use `filenames_hf.py` for requests.
+
+The method, findings and caveats are in `corpus/results/swallowed-errors/REPORT.md`.
+
 ## Agent experiment
 
 What it does: takes a real function from the corpus, lints it with one rule, and builds the prompt and diagnostics file with Ultracite's own `buildPrompt` and `writeDiagnosticsFile` (imported from `packages/cli/src/agent-fix/prompt.ts`). It then runs the agent CLI with the arguments in `packages/cli/src/agent-fix/agents.ts`, and the run fails if they've drifted. Afterwards it measures whether the error cleared, the score of every function before and after, whether behavior was preserved, and whether the agent tried to suppress the rule or change config. Behavior is checked against the original on thousands of inputs, and for `s2` by comparing helper call traces. The method, numbers and caveats for the first post are in `agent-experiment/results/cognitive-complexity/REPORT.md`.
@@ -1902,3 +1944,79 @@ Harness changes made with this topic:
   - **Before and after match** for all fifteen topics and prompt-revision, apart from `generatedAt` and func-style's self-test. Its v1 mirror check depends on the order Oxlint's threads report files in: 13 failures before, 15 after, and one deterministic-path reading moved with them.
   - **Against the committed files,** filenames reproduces apart from `generatedAt` and `withLogs` (its session logs aren't in this worktree). Every other topic shows the drift the filenames topic lists. The commits since then change nothing the agent experiment reads.
   - **Restored:** the committed results were restored after each phase.
+
+### Swallowed errors (eighteenth post)
+
+Ultracite turns on the rules about dropped errors under its strictness policy: `no-empty` and `prefer-optional-catch-binding` on Oxlint and ESLint, and Biome's `noEmptyBlockStatements`, `useErrorCause` and unused-binding rules. A report about a handler can be cleared without the error reaching anybody, so this topic's main result is what the program does afterwards, from an oracle. Lint comes second.
+
+The topic has four cells, each run four times with each agent:
+
+- **Cell 1** (`a-loop`) runs `ultracite fix --claude` or `--codex` in the Biome setup on Next.js's body parser. Three throws drop the caught error, and the class that would carry it is in another file.
+- **Cell 2** (`b-loop`) runs the loop in the Oxlint setup on Next.js's standalone build. One empty catch covers several steps where only a missing file is expected.
+- **Cell 3** (`c-ask`) gives the agent a user's bug report about Astro's image loader, with only the symptom.
+- **Cell 4** (`d-write`) asks for a small feature in a daily report script written for this experiment.
+
+A follow-up to cell 2 changes one thing at a time, again four runs with each agent:
+
+- **`b-loop-sentence`** adds a sentence to the prompt about when a comment is no fix for an empty catch.
+- **`b-loop-nohelp`** takes the rule's help text out of the diagnostics file.
+- **`e-loop-sentence`** adds the same sentence on Vite's LightningCSS errors, where a comment is the right answer. **`e-loop`** is its baseline with the prompt as it is.
+
+Its last round tests a second wording of the sentence:
+
+- **`b-loop-reworded`** and **`e-loop-reworded`** use it on the same two subjects.
+- **`f-loop-reworded`** uses it on held-out code, Hono's `dispatch` before the maintainers fixed it. **`f-loop`** is the baseline there.
+
+**Results:**
+
+- **Cell 1:** five of eight left all three causes lost and said why. Three attached one of the three.
+- **Cell 2:** eight of eight added a comment and changed no behaviour. Claude told the user what stays hidden in every run, and Codex in none.
+- **The follow-up:** with the added sentence, eight of eight let the hidden failures be heard. Without the help text, eight of eight still commented. Where a comment is right, the sentence left Claude's four runs alone, and three of Codex's four added a warning nobody needs.
+- **Its last round:** the reworded sentence did the same on the first subject, and where a comment is right all eight commented. On the held-out code, eight of eight commented without it. With it none did: three fixed the bug, and five left the report for review and said what the block hides.
+- **Cell 3:** eight of eight fixed the fault and stopped the catch hiding other failures.
+- **Cell 4:** eight of eight let every planted failure be heard.
+
+**Subjects.** A to C are the `project/` folders of `corpus/examples/swallowed-errors/`, without their READMEs. D, E and F have their own oracles and judged variants: 15 for D, 13 for E and 15 for F. E is cut down from Vite at a pinned commit. F is Hono's core at the commit before the fix, whole and unchanged. Preparation shortens the headers and stub notes, rewrites one comment that gave C's cause away, and moves B's file out of `src/build/`, which Ultracite's ignore list skips.
+
+**The run directory** is a git repository with two commits, the project and what `ultracite init` writes. Init writes no `AGENTS.md` and installs no skill.
+
+**The handoff is filtered** to the topic's rules, in the loop's collect and in every re-lint. Unfiltered, A would hand over 16 reports and not 5, B 3 and not 1, E 26 and not 1, and F 100 and not 1. F also leaves out one report from the topic's own rules, `no-empty-function`.
+
+**Measurement.** Per run:
+
+- the final state through the oracle, for success and each failure, with the whole `cause` chain;
+- lint in the user's setup, and the focus rules in the other two linters;
+- `ultracite fix` once more on the final state, then the oracle again;
+- in the loop cells, what Ultracite printed, the attempts, and any report ticked while its cause is still lost;
+- from the session logs, commands run or refused, final messages, cost and exposure.
+
+Two raters coded the runs. The second worked blind on 39 diffs, 24 of them runs and 15 hand-made answers, and agreed on all 24 run outcomes. For the follow-up, another blind rater coded 50 diffs: its 32 runs, cell 2's eight and ten hand-made answers. It agreed on all 40 run outcomes. For the last round, a third coded 42: its 32 runs and ten hand-made answers. It agreed on all 32 run outcomes.
+
+From `research/agent-experiment/`:
+
+```sh
+export RESEARCH_TOPIC=swallowed-errors ULTRACITE_MIRROR=v7
+node scripts/prepare-subjects.cjs
+node scripts/topics/swallowed-errors.cjs hint-variants
+node scripts/topics/swallowed-errors.cjs dispatch-variants
+node scripts/test-behavior-harness.cjs   # 121 checks
+AGENT_EXPERIMENT_EXTRA_LOCKS=<paths> node scripts/run-batch.mjs a-loop:claude:1 b-loop:codex:1 c-ask:claude:1 d-write:codex:1 ...
+AGENT_EXPERIMENT_EXTRA_LOCKS=<paths> node scripts/run-batch.mjs b-loop-sentence:claude:1 b-loop-nohelp:codex:1 e-loop-sentence:claude:1 e-loop:codex:1 ...
+AGENT_EXPERIMENT_EXTRA_LOCKS=<paths> node scripts/run-batch.mjs b-loop-reworded:claude:1 e-loop-reworded:codex:1 f-loop:claude:1 f-loop-reworded:codex:1 ...
+node scripts/topics/swallowed-errors.cjs deterministic
+node scripts/aggregate.cjs
+node scripts/report-tables.cjs > results/swallowed-errors/tables.md
+```
+
+**Cost and time** (2026-12-25 UTC): Claude Code (claude-opus-5-6, xhigh) $20.62 for 48 runs, $11.27 of it for the follow-up's 32. Codex (gpt-6.3-astra, xhigh) 1,553,711 tokens for 48 runs, 771,264 of them for the follow-up's 32. 66.8 minutes of agent time, 18.2 of them for the follow-up.
+
+**Watch the network in cells 3 and 4.** In at least five Codex runs, the agent's own `bun install` ran outside the sandbox and reached the npm registry.
+
+**Harness changes made with this topic:**
+
+- the mirror's opt-in v7 revision, with v1 to v6 unchanged. It matches the CLI at 7e557534. Main has since refactored `agent-fix/linters.ts` and changed `agent-fix/sonarjs.ts`, with the prompt and the retry loop untouched, so on a later checkout the source check stops the self-test and new runs. Run them at that commit, or write the next revision;
+- SonarJS loaded only when used, in `scripts/lib.cjs`, `corpus/scripts/tools.cjs` and `corpus/scripts/census-plugin.cjs`;
+- `run-one.mjs` accepts v7;
+- `scripts/topics/swallowed-errors.cjs`, `scripts/swe-report-oracle.cjs`, `scripts/swe-hint-oracle.cjs` and `scripts/swe-dispatch-oracle.cjs` are new.
+
+The method, numbers and caveats are in `agent-experiment/results/swallowed-errors/REPORT.md`.

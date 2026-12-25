@@ -1,0 +1,11 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 1 issue in 1 file left for Claude Code.
+[?25hFixing src/standalone/utils.ts (1 issue) with Claude Code…
+  ✓ src/standalone/utils.ts:42:11  no-empty — Unexpected empty block statements
+  Claude Code said:
+  … y` issue at `src/standalone/utils.ts:42` by adding a comment to the empty `catch` that explains why the error is ignored. If `package.json` is missing or invalid, `moduleType` stays `false` and `server.js` is written as CommonJS. Runtime behavior is unchanged, and I haven't re-run the linter.
+  **Possible bug, not changed:** the same `catch` also hides failures when creating the output folder or writing the copied `package.json`. If that happens in a project with `"type": "module"`, `server.js` is still written as an ES module, but without the `package.json` that marks it as one. It could then fail at startup with no build error. Ignoring only a missing file (`ENOENT`) and rethrowing everything else would fix that. It would also make builds fail where they currently pass, so I left it as is.
+│
+└  Fixed 1 of 1 issue with Claude Code.
+

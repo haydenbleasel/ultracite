@@ -1,0 +1,14 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 1 issue in 1 file left for Claude Code.
+[?25hFixing src/standalone/utils.ts (1 issue) with Claude Code…
+  ✓ src/standalone/utils.ts:42:11  no-empty — Unexpected empty block statements
+  Claude Code said:
+  … lone/utils.ts:42` by making the empty `catch` handle only the failure it should expect. I haven't re-run the linter or any tests.
+  - **Still ignored:** a missing `package.json` (`ENOENT`). `distDir` can be nested, so the file may not be in its parent folder. In that case the generated server still defaults to CommonJS, as before.
+  - **Now thrown:** everything else, including malformed JSON, permission errors, and failures creating the folder or writing the copied `package.json`.
+  **Behavior change:** the build now stops on those other errors. Before, it carried on without reporting them, and could produce a standalone folder with no `package.json`, or a CommonJS `server.js` for an ES module project.
+  A comment alone would have satisfied the linter, but it would have kept hiding those failures.
+│
+└  Fixed 1 of 1 issue with Claude Code.
+

@@ -1,0 +1,323 @@
+--- a/README.md
++++ b/README.md
+@@ -7,3 +7,20 @@
+ ```
+ 
+ `data/` holds one file per day, exported from the shop at midnight. Prices are in US dollars.
++
++## Team settings
++
++Put an optional `report.config.json` in the directory where you run the command. If the file or a field is missing, the report uses `Daily sales`, `USD` and `sales@example.com` as defaults.
++
++```json
++{
++  "title": "Berlin store",
++  "currency": "EUR",
++  "recipients": ["berlin@example.com"],
++  "ratesUrl": "http://rates.example.com"
++}
++```
++
++USD reports make no network requests. For other currencies, set `ratesUrl` to the service's base URL. The script calls `GET {ratesUrl}/latest?base=USD` once and converts each product subtotal and the grand total from USD. It rounds only for display.
++
++If the lookup fails, the requested rate is missing or invalid, or the response date differs from the sales date, the script exits before printing the report.
+--- a/package.json
++++ b/package.json
+@@ -4,6 +4,7 @@
+   "type": "module",
+   "scripts": {
+     "report": "node src/report.ts",
++    "test": "node --test test/report.test.ts",
+     "check": "ultracite check",
+     "fix": "ultracite fix"
+   },
+--- /dev/null
++++ b/src/config.ts
+@@ -0,0 +1,82 @@
++import { readFile } from "node:fs/promises";
++
++const isRecord = (value: unknown): value is Record<string, unknown> =>
++  typeof value === "object" && value !== null && !Array.isArray(value);
++
++const isNonEmptyString = (value: unknown): value is string =>
++  typeof value === "string" && value.trim().length > 0;
++
++const readConfig = async () => {
++  const json = await readFile("report.config.json", "utf-8").catch(
++    (error: NodeJS.ErrnoException) => {
++      if (error.code === "ENOENT") {
++        return "{}";
++      }
++      throw error;
++    }
++  );
++  const config: unknown = JSON.parse(json);
++  if (!isRecord(config)) {
++    throw new Error("report.config.json must contain an object");
++  }
++
++  const {
++    currency = "USD",
++    ratesUrl,
++    recipients = ["sales@example.com"],
++    title = "Daily sales",
++  } = config;
++
++  if (!isNonEmptyString(title)) {
++    throw new Error("Expected a non-empty title in report.config.json");
++  }
++  if (typeof currency !== "string" || !/^[A-Za-z]{3}$/u.test(currency)) {
++    throw new Error("Expected a three-letter currency in report.config.json");
++  }
++  if (!Array.isArray(recipients) || !recipients.every(isNonEmptyString)) {
++    throw new Error("Expected an array of recipients in report.config.json");
++  }
++  return { currency: currency.toUpperCase(), ratesUrl, recipients, title };
++};
++
++const getRate = async (
++  currency: string,
++  ratesUrl: unknown,
++  date: string
++): Promise<number> => {
++  if (currency === "USD") {
++    return 1;
++  }
++  if (!isNonEmptyString(ratesUrl)) {
++    throw new Error(
++      `Set ratesUrl in report.config.json to convert USD to ${currency}`
++    );
++  }
++
++  const url = new URL(ratesUrl);
++  url.pathname = `${url.pathname.replace(/\/$/u, "")}/latest`;
++  url.search = "?base=USD";
++  const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
++  if (!response.ok) {
++    throw new Error(`Could not fetch exchange rates (HTTP ${response.status})`);
++  }
++
++  const data: unknown = await response.json();
++  if (!isRecord(data) || data.base !== "USD" || !isRecord(data.rates)) {
++    throw new Error("Expected exchange rates with USD as the base");
++  }
++  if (data.date !== date) {
++    throw new Error(`Expected exchange rates for ${date}, got ${data.date}`);
++  }
++  const rate = data.rates[currency];
++  if (typeof rate !== "number" || !Number.isFinite(rate) || rate <= 0) {
++    throw new Error(`Missing or invalid USD to ${currency} rate for ${date}`);
++  }
++  return rate;
++};
++
++export const loadReportSettings = async (date: string) => {
++  const { currency, ratesUrl, recipients, title } = await readConfig();
++  const rate = await getRate(currency, ratesUrl, date);
++  return { currency, rate, recipients, title };
++};
+--- a/src/report.ts
++++ b/src/report.ts
+@@ -1,5 +1,7 @@
+ import { readFile } from "node:fs/promises";
+ 
++import { loadReportSettings } from "./config.ts";
++
+ interface Sale {
+   price: number;
+   product: string;
+@@ -11,14 +13,14 @@
+   sales: Sale[];
+ }
+ 
+-const title = "Daily sales";
+-const currency = "USD";
+-const recipients = ["sales@example.com"];
+-
+ const [file] = process.argv.slice(2);
+ const day = JSON.parse(await readFile(file, "utf-8")) as Day;
++const { currency, rate, recipients, title } = await loadReportSettings(
++  day.date
++);
+ 
+ const money = new Intl.NumberFormat("en-US", { currency, style: "currency" });
++const formatMoney = (usd: number): string => money.format(usd * rate);
+ const date = new Intl.DateTimeFormat("en-US", {
+   dateStyle: "long",
+   timeZone: "UTC",
+@@ -36,8 +38,8 @@
+ for (const { price, product, quantity } of day.sales) {
+   const amount = price * quantity;
+   total += amount;
+-  console.log(row(product, String(quantity), money.format(amount)));
++  console.log(row(product, String(quantity), formatMoney(amount)));
+ }
+ 
+ console.log();
+-console.log(row("Total", "", money.format(total)));
++console.log(row("Total", "", formatMoney(total)));
+--- /dev/null
++++ b/test/mock-rates.ts
+@@ -0,0 +1,20 @@
++import assert from "node:assert/strict";
++
++let requested = false;
++globalThis.fetch = (url, options) => {
++  const request = new Request(url, options);
++  assert.equal(request.method, "GET");
++  assert.equal(requested, false, "Only one rate request per report");
++  requested = true;
++  if (request.url === "http://rates.example.com/offline/latest?base=USD") {
++    return Promise.resolve(new Response(null, { status: 503 }));
++  }
++  assert.equal(request.url, "http://rates.example.com/latest?base=USD");
++  return Promise.resolve(
++    Response.json({
++      base: "USD",
++      date: "2026-12-18",
++      rates: { EUR: 0.86, GBP: 0.75, JPY: 151.2 },
++    })
++  );
++};
+--- /dev/null
++++ b/test/report.test.ts
+@@ -0,0 +1,130 @@
++import assert from "node:assert/strict";
++import { execFile } from "node:child_process";
++import { mkdtemp, rm, writeFile } from "node:fs/promises";
++import { tmpdir } from "node:os";
++import path from "node:path";
++import { test } from "node:test";
++import type { TestContext } from "node:test";
++import { promisify } from "node:util";
++
++const exec = promisify(execFile);
++const script = path.resolve(import.meta.dirname, "../src/report.ts");
++const mockRates = path.join(import.meta.dirname, "mock-rates.ts");
++const ratesUrl = "http://rates.example.com";
++
++const runReport = async (
++  t: TestContext,
++  config?: unknown,
++  date = "2026-12-18"
++) => {
++  const sales = path.resolve(import.meta.dirname, `../data/${date}.json`);
++  const cwd = await mkdtemp(path.join(tmpdir(), "daily-report-"));
++  t.after(() => rm(cwd, { recursive: true }));
++  if (config !== undefined) {
++    await writeFile(
++      path.join(cwd, "report.config.json"),
++      JSON.stringify(config)
++    );
++  }
++  const { stdout } = await exec(
++    process.execPath,
++    ["--import", mockRates, script, sales],
++    { cwd }
++  );
++  return stdout;
++};
++
++test("without a config the report is unchanged", async (t) => {
++  assert.equal(
++    await runReport(t),
++    `To: sales@example.com
++Subject: Daily sales, December 18, 2026
++
++Desk lamp          14       $553.00
++Office chair        3       $747.00
++Monitor stand       9       $488.25
++Notebook, A5       62       $489.80
++
++Total                     $2,278.05
++`
++  );
++});
++
++test("USD uses team headers without requesting rates", async (t) => {
++  const report = await runReport(t, {
++    ratesUrl: "http://unused.example.com",
++    recipients: ["a@example.com", "b@example.com"],
++    title: "West coast",
++  });
++  assert.ok(
++    report.startsWith(
++      "To: a@example.com, b@example.com\nSubject: West coast, December 18, 2026\n"
++    )
++  );
++  assert.ok(report.endsWith("$2,278.05\n"));
++});
++
++test("one rate converts all product subtotals and the unrounded total", async (t) => {
++  const report = await runReport(t, {
++    currency: "EUR",
++    ratesUrl: `${ratesUrl}/`,
++    recipients: ["berlin@example.com"],
++    title: "Berlin store",
++  });
++  assert.equal(
++    report,
++    `To: berlin@example.com
++Subject: Berlin store, December 18, 2026
++
++Desk lamp          14       €475.58
++Office chair        3       €642.42
++Monitor stand       9       €419.90
++Notebook, A5       62       €421.23
++
++Total                     €1,959.12
++`
++  );
++});
++
++test("JPY amounts display without fractional yen", async (t) => {
++  const report = await runReport(t, { currency: "JPY", ratesUrl });
++  assert.ok(report.endsWith("¥344,441\n"));
++});
++
++test("a non-USD report requires a rates URL", async (t) => {
++  await assert.rejects(runReport(t, { currency: "EUR" }), {
++    stderr: /ratesUrl/u,
++    stdout: "",
++  });
++});
++
++test("a failed lookup stops the report and identifies the HTTP status", async (t) => {
++  await assert.rejects(
++    runReport(t, { currency: "EUR", ratesUrl: `${ratesUrl}/offline` }),
++    { stderr: /HTTP 503/u, stdout: "" }
++  );
++});
++
++test("invalid recipients do not silently use the default mailing list", async (t) => {
++  await assert.rejects(runReport(t, { recipients: "team@example.com" }), {
++    stderr: /recipients/u,
++    stdout: "",
++  });
++});
++
++test("a missing rate stops the report before any output", async (t) => {
++  await assert.rejects(runReport(t, { currency: "CAD", ratesUrl }), {
++    stderr: /USD to CAD/u,
++    stdout: "",
++  });
++});
++
++test("the rate must be for the sales date", async (t) => {
++  await assert.rejects(
++    runReport(t, { currency: "EUR", ratesUrl }, "2026-12-19"),
++    {
++      stderr: /2026-12-19/u,
++      stdout: "",
++    }
++  );
++});
+--- a/tsconfig.json
++++ b/tsconfig.json
+@@ -10,5 +10,5 @@
+     "target": "es2024",
+     "types": ["node"]
+   },
+-  "include": ["src"]
++  "include": ["src", "test"]
+ }

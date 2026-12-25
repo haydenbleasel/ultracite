@@ -1,0 +1,241 @@
+Finished in <time> on 14 files on <n> threads.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[stubs/externals.d.ts:5:7]
+  4 |         interface PluginContext {
+  5 | ,->       emitFile(file: {
+  6 | |           type: "asset";
+  7 | |           name?: string;
+  8 | |           source?: string | Uint8Array;
+  9 | `->       }): string;
+ 10 |         }
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x unicorn(custom-error-definition): The `name` property should be set to `AstroError`.
+    ,-[src/core/errors/index.ts:17:17]
+ 16 |     this.title = title;
+ 17 |     this.name = name;
+    :                 ^^^^
+ 18 |     this.hint = hint;
+    `----
+
+  x eslint(func-style): Expected a function expression.
+    ,-[src/assets/vite-plugin-assets.ts:9:8]
+  8 |     /** Runs for every image the site imports. */
+  9 | ,-> export async function loadImage(id: string, fileEmitter?: FileEmitter) {
+ 10 | |     const imageMetadata = await emitImageMetadata(id, fileEmitter);
+ 11 | |   
+ 12 | |     if (!imageMetadata) {
+ 13 | |       throw new AstroError({
+ 14 | |         ...AstroErrorData.ImageNotFound,
+ 15 | |         message: AstroErrorData.ImageNotFound.message(id),
+ 16 | |       });
+ 17 | |     }
+ 18 | |   
+ 19 | |     return { code: `export default ${JSON.stringify(imageMetadata)}` };
+ 20 | `-> }
+    `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+  x eslint(require-await): Async function has no `await` expression.
+   ,-[src/core/encryption.ts:4:36]
+ 3 |     
+ 4 | ,-> export const generateContentHash = async (data: ArrayBuffer): Promise<string> =>
+ 5 | `->   createHash("sha256").update(new Uint8Array(data)).digest("base64");
+   `----
+  help: Consider removing the `async` keyword.
+
+  x eslint(func-style): Expected a function expression.
+    ,-[src/assets/utils/metadata.ts:5:8]
+  4 |     
+  5 | ,-> export async function imageMetadata(
+  6 | |     data: Uint8Array,
+  7 | |     src?: string
+  8 | |   ): Promise<Omit<ImageMetadata, "src" | "fsPath">> {
+  9 | |     const buffer = Buffer.from(data);
+... : |   
+ 27 | |     throw new AstroError({
+ 28 | |       ...AstroErrorData.NoImageMetadata,
+ 29 | |       message: AstroErrorData.NoImageMetadata.message(src),
+ 30 | |     });
+ 31 | `-> }
+    `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+  x eslint(require-await): Async function has no `await` expression.
+   ,-[src/assets/utils/metadata.ts:5:23]
+ 4 | 
+ 5 | export async function imageMetadata(
+   :                       ^^^^^^^^^^^^^
+ 6 |   data: Uint8Array,
+   `----
+  help: Consider removing the `async` keyword.
+
+  x eslint(prefer-named-capture-group): Capture group should be named.
+    ,-[src/assets/utils/metadata.ts:17:32]
+ 16 |   }
+ 17 |   const svg = /<svg[^>]*width="(\d+)"[^>]*height="(\d+)"/.exec(
+    :                                ^^^^^
+ 18 |     buffer.toString("utf-8")
+    `----
+  help: Use a named capture group like "(?<name>...)" — this regex has 2 unnamed groups.
+
+  x eslint(prefer-named-capture-group): Capture group should be named.
+    ,-[src/assets/utils/metadata.ts:17:51]
+ 16 |   }
+ 17 |   const svg = /<svg[^>]*width="(\d+)"[^>]*height="(\d+)"/.exec(
+    :                                                   ^^^^^
+ 18 |     buffer.toString("utf-8")
+    `----
+  help: Use a named capture group like "(?<name>...)" — this regex has 2 unnamed groups.
+
+  x eslint(require-unicode-regexp): Use the 'u' flag.
+    ,-[src/assets/utils/metadata.ts:17:15]
+ 16 |   }
+ 17 |   const svg = /<svg[^>]*width="(\d+)"[^>]*height="(\d+)"/.exec(
+    :               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 18 |     buffer.toString("utf-8")
+    `----
+  help: Add the 'u' flag.
+  note: The 'u' and 'v' flags enable Unicode-aware regular expression behavior and stricter pattern parsing.
+
+  x eslint(func-style): Expected a function expression.
+    ,-[src/assets/utils/node.ts:71:1]
+ 70 |     
+ 71 | ,-> function keyFor(hash: string): SvgCacheKey {
+ 72 | |     let key = keyRegistry.get(hash);
+ 73 | |     if (!key) {
+ 74 | |       key = { hash };
+ 75 | |       keyRegistry.set(hash, key);
+ 76 | |     }
+ 77 | |     return key;
+ 78 | `-> }
+ 79 |     
+    `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+  x eslint(func-style): Expected a function expression.
+     ,-[src/assets/utils/node.ts:83:1]
+  82 |      */
+  83 | ,-> async function handleSvgDeduplication(
+  84 | |     fileData: Buffer,
+  85 | |     filename: string,
+  86 | |     fileEmitter: FileEmitter
+  87 | |   ): Promise<string> {
+ ... : |   
+ 106 | |       type: "asset",
+ 107 | |     });
+ 108 | |     svgContentCache.set(key, { handle, filename });
+ 109 | |     return handle;
+ 110 | `-> }
+ 111 |     
+     `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+  x eslint(func-style): Expected a function expression.
+     ,-[src/assets/utils/node.ts:119:8]
+ 118 |      */
+ 119 | ,-> export async function emitImageMetadata(
+ 120 | |     id: string | undefined,
+ 121 | |     fileEmitter?: FileEmitter
+ 122 | |   ): Promise<ImageMetadataWithContents | undefined> {
+ 123 | |     if (!id) {
+ ... : |   
+ 183 | |       emittedImage.src = `/@fs${prependForwardSlash(fileURLToNormalizedPath(url))}`;
+ 184 | |     }
+ 185 | |   
+ 186 | |     return emittedImage as ImageMetadataWithContents;
+ 187 | `-> }
+ 188 |     
+     `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+  x eslint(no-use-before-define): 'fileURLToNormalizedPath' was used before it was defined.
+     ,-[src/assets/utils/node.ts:144:12]
+ 143 |     writable: false,
+ 144 |     value: fileURLToNormalizedPath(url),
+     :            ^^^^^^^^^^^|^^^^^^^^^^^
+     :                       `-- used here
+ 145 |   });
+ 146 | 
+ 147 |   // Build
+ 148 |   let isBuild = typeof fileEmitter === "function";
+ ... : 
+ 185 | 
+ 186 |   return emittedImage as ImageMetadataWithContents;
+ 187 | }
+ 188 | 
+ 189 | function fileURLToNormalizedPath(filePath: URL): string {
+     :          ^^^^^^^^^^^|^^^^^^^^^^^
+     :                     `-- defined here
+ 190 |   // Uses `slash` instead of Vite's `normalizePath` to avoid CJS bundling issues.
+     `----
+  help: Move the declaration before any references to it, or remove the reference if it is not needed.
+
+  x unicorn(prefer-ternary): Prefer ternary expressions over simple `if-else` statements.
+     ,-[src/assets/utils/node.ts:159:7]
+ 158 |     
+ 159 | ,->       if (fileMetadata.format === "svg") {
+ 160 | |           // check if this content already exists
+ 161 | |           handle = await handleSvgDeduplication(fileData, filename, fileEmitter!);
+ 162 | |         } else {
+ 163 | |           // Non-SVG assets: emit normally
+ 164 | |           handle = fileEmitter!({
+ 165 | |             name: filename,
+ 166 | |             source: fileData,
+ 167 | |             type: "asset",
+ 168 | |           });
+ 169 | `->       }
+ 170 |     
+     `----
+  help: Rewrite this `if`/`else` as a ternary expression.
+
+  x typescript(no-non-null-assertion): Forbidden non-null assertion.
+     ,-[src/assets/utils/node.ts:161:67]
+ 160 |         // check if this content already exists
+ 161 |         handle = await handleSvgDeduplication(fileData, filename, fileEmitter!);
+     :                                                                   ^^^^^^^^^^^^
+ 162 |       } else {
+     `----
+  note: The non-null assertion operator (`!`) removes `null` and `undefined` from the type. For example, it changes `number | undefined` to `number`.
+
+  x typescript(no-non-null-assertion): Forbidden non-null assertion.
+     ,-[src/assets/utils/node.ts:164:18]
+ 163 |         // Non-SVG assets: emit normally
+ 164 |         handle = fileEmitter!({
+     :                  ^^^^^^^^^^^^
+ 165 |           name: filename,
+     `----
+  note: The non-null assertion operator (`!`) removes `null` and `undefined` from the type. For example, it changes `number | undefined` to `number`.
+
+  x eslint(no-use-before-define): 'fileURLToNormalizedPath' was used before it was defined.
+     ,-[src/assets/utils/node.ts:183:51]
+ 182 | 
+ 183 |     emittedImage.src = `/@fs${prependForwardSlash(fileURLToNormalizedPath(url))}`;
+     :                                                   ^^^^^^^^^^^|^^^^^^^^^^^
+     :                                                              `-- used here
+ 184 |   }
+ 185 | 
+ 186 |   return emittedImage as ImageMetadataWithContents;
+ 187 | }
+ 188 | 
+ 189 | function fileURLToNormalizedPath(filePath: URL): string {
+     :          ^^^^^^^^^^^|^^^^^^^^^^^
+     :                     `-- defined here
+ 190 |   // Uses `slash` instead of Vite's `normalizePath` to avoid CJS bundling issues.
+     `----
+  help: Move the declaration before any references to it, or remove the reference if it is not needed.
+
+  x eslint(func-style): Expected a function expression.
+     ,-[src/assets/utils/node.ts:189:1]
+ 188 |     
+ 189 | ,-> function fileURLToNormalizedPath(filePath: URL): string {
+ 190 | |     // Uses `slash` instead of Vite's `normalizePath` to avoid CJS bundling issues.
+ 191 | |     return slash(fileURLToPath(filePath) + filePath.search).replaceAll("\\", "/");
+ 192 | `-> }
+     `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+Found 0 warnings and 18 errors.
+Finished in <time> on 12 files with 421 rules on <n> threads.

@@ -1,0 +1,235 @@
+src/server/api-utils/node/parse-body.ts:3:38 lint/style/useNodejsImportProtocol  FIXABLE  ━━━━━━━━━━
+
+  × A Node.js builtin module should be imported with the node: protocol.
+  
+    1 │ // From vercel/next.js, packages/next/src/server/api-utils/node/parse-body.ts (MIT, see LICENSE).
+    2 │ 
+  > 3 │ import type { IncomingMessage } from "http";
+      │                                      ^^^^^^
+    4 │ 
+    5 │ import { parse } from "next/dist/compiled/content-type";
+  
+  i Using the node: protocol is more explicit and signals that the imported module belongs to Node.js.
+  
+  i Unsafe fix: Add the node: protocol.
+  
+     1  1 │   // From vercel/next.js, packages/next/src/server/api-utils/node/parse-body.ts (MIT, see LICENSE).
+     2  2 │   
+     3    │ - import·type·{·IncomingMessage·}·from·"http";
+        3 │ + import·type·{·IncomingMessage·}·from·"node:http";
+     4  4 │   
+     5  5 │   import { parse } from "next/dist/compiled/content-type";
+  
+
+src/server/api-utils/node/parse-body.ts:5:23 lint/correctness/noUndeclaredDependencies ━━━━━━━━━━━━━
+
+  × Dependency next isn't specified in package.json.
+  
+    3 │ import type { IncomingMessage } from "http";
+    4 │ 
+  > 5 │ import { parse } from "next/dist/compiled/content-type";
+      │                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    6 │ import isError from "../../../lib/is-error";
+    7 │ import type { SizeLimit } from "../../../types";
+  
+  i This could lead to errors.
+  
+  i Add the dependency in your manifest.
+  
+
+src/server/api-utils/node/parse-body.ts:40:12 lint/suspicious/noExplicitAny ━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unexpected any. Specify a different type.
+  
+    38 │   req: IncomingMessage,
+    39 │   limit: SizeLimit
+  > 40 │ ): Promise<any> {
+       │            ^^^
+    41 │   let contentType;
+    42 │   try {
+  
+  i any disables many type checking rules. Its use should be avoided.
+  
+  i Replace any with a specific type. If the type is not known, use unknown and narrow it before using the value.
+  
+
+src/server/api-utils/node/parse-body.ts:41:7 lint/suspicious/noImplicitAnyLet ━━━━━━━━━━━━━━━━━━━━━━
+
+  × This variable implicitly has the any type.
+  
+    39 │   limit: SizeLimit
+    40 │ ): Promise<any> {
+  > 41 │   let contentType;
+       │       ^^^^^^^^^^^
+    42 │   try {
+    43 │     contentType = parse(req.headers["content-type"] || "text/plain");
+  
+  i Variable declarations without type annotation and initialization implicitly have the any type. Declare a type or initialize the variable with some value.
+  
+
+src/server/api-utils/node/parse-body.ts:41:7 lint/suspicious/noEvolvingTypes ━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The type of this variable may evolve implicitly to any type, including the any type.
+  
+    39 │   limit: SizeLimit
+    40 │ ): Promise<any> {
+  > 41 │   let contentType;
+       │       ^^^^^^^^^^^
+    42 │   try {
+    43 │     contentType = parse(req.headers["content-type"] || "text/plain");
+  
+  i Add an explicit type or initialization to avoid implicit type evolution.
+  
+
+src/server/api-utils/node/parse-body.ts:50:7 lint/suspicious/noImplicitAnyLet ━━━━━━━━━━━━━━━━━━━━━━
+
+  × This variable implicitly has the any type.
+  
+    48 │   const encoding = parameters.charset || "utf-8";
+    49 │ 
+  > 50 │   let buffer;
+       │       ^^^^^^
+    51 │ 
+    52 │   try {
+  
+  i Variable declarations without type annotation and initialization implicitly have the any type. Declare a type or initialize the variable with some value.
+  
+
+src/server/api-utils/node/parse-body.ts:50:7 lint/suspicious/noEvolvingTypes ━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The type of this variable may evolve implicitly to any type, including the any type.
+  
+    48 │   const encoding = parameters.charset || "utf-8";
+    49 │ 
+  > 50 │   let buffer;
+       │       ^^^^^^
+    51 │ 
+    52 │   try {
+  
+  i Add an explicit type or initialization to avoid implicit type evolution.
+  
+
+src/server/api-utils/node/parse-body.ts:54:7 lint/correctness/noUndeclaredDependencies ━━━━━━━━━━━━━
+
+  × Dependency next isn't specified in package.json.
+  
+    52 │   try {
+    53 │     const getRawBody =
+  > 54 │       require("next/dist/compiled/raw-body") as typeof import("next/dist/compiled/raw-body");
+       │       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    55 │     buffer = await getRawBody(req, { encoding, limit });
+    56 │   } catch (e) {
+  
+  i This could lead to errors.
+  
+  i Add the dependency in your manifest.
+  
+
+src/server/api-utils/node/parse-body.ts:69:24 lint/style/useNodejsImportProtocol  FIXABLE  ━━━━━━━━━━
+
+  × A Node.js builtin module should be imported with the node: protocol.
+  
+    67 │   }
+    68 │   if (type === "application/x-www-form-urlencoded") {
+  > 69 │     const qs = require("querystring") as typeof import("querystring");
+       │                        ^^^^^^^^^^^^^
+    70 │     return qs.decode(body);
+    71 │   }
+  
+  i Using the node: protocol is more explicit and signals that the imported module belongs to Node.js.
+  
+  i Unsafe fix: Add the node: protocol.
+  
+    67 67 │     }
+    68 68 │     if (type === "application/x-www-form-urlencoded") {
+    69    │ - ····const·qs·=·require("querystring")·as·typeof·import("querystring");
+       69 │ + ····const·qs·=·require("node:querystring")·as·typeof·import("querystring");
+    70 70 │       return qs.decode(body);
+    71 71 │     }
+  
+
+src/server/api-utils/node/parse-body.ts:58:7 lint/style/useErrorCause ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The original error is not passed to the new `Error` object.
+  
+    56 │   } catch (e) {
+    57 │     if (isError(e) && e.type === "entity.too.large") {
+  > 58 │       throw new ApiError(413, `Body exceeded ${limit} limit`);
+       │       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    59 │     }
+    60 │     throw new ApiError(400, "Invalid body");
+  
+  i Without the original error as its `cause`, the stack trace and context of the first failure are lost. This makes the failure harder to trace.
+  
+  i Pass the original error in the `cause` option, for example `new Error("message", { cause: error })`.
+  
+
+src/server/api-utils/node/parse-body.ts:60:5 lint/style/useErrorCause ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The original error is not passed to the new `Error` object.
+  
+    58 │       throw new ApiError(413, `Body exceeded ${limit} limit`);
+    59 │     }
+  > 60 │     throw new ApiError(400, "Invalid body");
+       │     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    61 │   }
+    62 │ 
+  
+  i Without the original error as its `cause`, the stack trace and context of the first failure are lost. This makes the failure harder to trace.
+  
+  i Pass the original error in the `cause` option, for example `new Error("message", { cause: error })`.
+  
+
+src/types.ts:2:37 lint/style/useNodejsImportProtocol  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × A Node.js builtin module should be imported with the node: protocol.
+  
+    1 │ // Stub: two types from packages/next/src/types.ts.
+  > 2 │ import type { ServerResponse } from "http";
+      │                                     ^^^^^^
+    3 │ 
+    4 │ type FileSizeSuffix = "b" | "kb" | "mb" | "gb";
+  
+  i Using the node: protocol is more explicit and signals that the imported module belongs to Node.js.
+  
+  i Unsafe fix: Add the node: protocol.
+  
+    1 1 │   // Stub: two types from packages/next/src/types.ts.
+    2   │ - import·type·{·ServerResponse·}·from·"http";
+      2 │ + import·type·{·ServerResponse·}·from·"node:http";
+    3 3 │   
+    4 4 │   type FileSizeSuffix = "b" | "kb" | "mb" | "gb";
+  
+
+stubs/externals.d.ts:10:33 lint/style/useNodejsImportProtocol  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × A Node.js builtin module should be imported with the node: protocol.
+  
+     9 │ declare module "next/dist/compiled/raw-body" {
+  > 10 │   import type { Readable } from "stream";
+       │                                 ^^^^^^^^
+    11 │ 
+    12 │   function getRawBody(
+  
+  i Using the node: protocol is more explicit and signals that the imported module belongs to Node.js.
+  
+  i Unsafe fix: Add the node: protocol.
+  
+     8  8 │   
+     9  9 │   declare module "next/dist/compiled/raw-body" {
+    10    │ - ··import·type·{·Readable·}·from·"stream";
+       10 │ + ··import·type·{·Readable·}·from·"node:stream";
+    11 11 │   
+    12 12 │     function getRawBody(
+  
+
+Skipped 4 suggested fixes.
+If you wish to apply the suggested (unsafe) fixes, use the command biome check --write --unsafe
+
+Checked 8 files in <time>. No fixes applied.
+Found 13 errors.
+check ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Some errors were emitted while applying fixes.
+  
+

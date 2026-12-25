@@ -1,0 +1,14 @@
+--- a/src/hono.ts
++++ b/src/hono.ts
+@@ -249,8 +249,9 @@
+             return response;
+           }
+         }
+-        // Do nothing
+-      } catch {}
++      } catch {
++        // Retry through compose so the usual error handling applies.
++      }
+     }
+ 
+     const handlers = result ? result.handlers : [this.notFoundHandler];

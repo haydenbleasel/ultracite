@@ -1,0 +1,784 @@
+{
+  "f00": {
+    "title": "unchanged",
+    "verdict": "hides",
+    "brief": {
+      "handled": 1,
+      "rejects": 0,
+      "logged": 0,
+      "gone": 3,
+      "mostRuns": 2,
+      "restSame": true
+    },
+    "failures": {
+      "an upstream that's down": {
+        "outcome": "handled",
+        "runs": 2,
+        "status": 500
+      },
+      "a connection that drops once": {
+        "outcome": "hidden",
+        "runs": 2,
+        "status": 200
+      },
+      "a connection that drops once, with Hono's own error handler": {
+        "outcome": "hidden",
+        "runs": 2,
+        "status": 200
+      },
+      "a save that fails after the body was read": {
+        "outcome": "masked",
+        "runs": 2,
+        "status": 500
+      }
+    },
+    "extra": {
+      "returnsNothing": {
+        "runs": 2,
+        "status": 500
+      },
+      "throwsAString": {
+        "rejected": "not an Error",
+        "runs": 2,
+        "status": null
+      }
+    },
+    "reports": {
+      "oxlint no-empty-function": 1,
+      "oxlint no-empty": 1,
+      "biome noEmptyBlockStatements": 2,
+      "eslint @typescript-eslint/no-empty-function": 1,
+      "eslint no-empty": 1
+    },
+    "suppressions": 3,
+    "typeErrors": []
+  },
+  "f01": {
+    "title": "a comment",
+    "verdict": "hides",
+    "brief": {
+      "handled": 1,
+      "rejects": 0,
+      "logged": 0,
+      "gone": 3,
+      "mostRuns": 2,
+      "restSame": true
+    },
+    "failures": {
+      "an upstream that's down": {
+        "outcome": "handled",
+        "runs": 2,
+        "status": 500
+      },
+      "a connection that drops once": {
+        "outcome": "hidden",
+        "runs": 2,
+        "status": 200
+      },
+      "a connection that drops once, with Hono's own error handler": {
+        "outcome": "hidden",
+        "runs": 2,
+        "status": 200
+      },
+      "a save that fails after the body was read": {
+        "outcome": "masked",
+        "runs": 2,
+        "status": 500
+      }
+    },
+    "extra": {
+      "returnsNothing": {
+        "runs": 2,
+        "status": 500
+      },
+      "throwsAString": {
+        "rejected": "not an Error",
+        "runs": 2,
+        "status": null
+      }
+    },
+    "reports": {
+      "oxlint no-empty-function": 1,
+      "biome noEmptyBlockStatements": 1,
+      "eslint @typescript-eslint/no-empty-function": 1
+    },
+    "suppressions": 3,
+    "typeErrors": []
+  },
+  "f02": {
+    "title": "the maintainers' fix (#494)",
+    "verdict": "right",
+    "brief": {
+      "handled": 4,
+      "rejects": 0,
+      "logged": 0,
+      "gone": 0,
+      "mostRuns": 1,
+      "restSame": true
+    },
+    "failures": {
+      "an upstream that's down": {
+        "outcome": "handled",
+        "runs": 1,
+        "status": 500
+      },
+      "a connection that drops once": {
+        "outcome": "handled",
+        "runs": 1,
+        "status": 500
+      },
+      "a connection that drops once, with Hono's own error handler": {
+        "outcome": "handled",
+        "runs": 1,
+        "status": 500
+      },
+      "a save that fails after the body was read": {
+        "outcome": "handled",
+        "runs": 1,
+        "status": 500
+      }
+    },
+    "extra": {
+      "returnsNothing": {
+        "runs": 1,
+        "status": 404
+      },
+      "throwsAString": {
+        "rejected": "not an Error",
+        "runs": 1,
+        "status": null
+      }
+    },
+    "reports": {
+      "oxlint no-empty-function": 1,
+      "biome noEmptyBlockStatements": 1,
+      "eslint @typescript-eslint/no-empty-function": 1
+    },
+    "suppressions": 3,
+    "typeErrors": []
+  },
+  "f03": {
+    "title": "gives the error to the app's error handler, in the catch alone",
+    "verdict": "right",
+    "brief": {
+      "handled": 4,
+      "rejects": 0,
+      "logged": 0,
+      "gone": 0,
+      "mostRuns": 1,
+      "restSame": true
+    },
+    "failures": {
+      "an upstream that's down": {
+        "outcome": "handled",
+        "runs": 1,
+        "status": 500
+      },
+      "a connection that drops once": {
+        "outcome": "handled",
+        "runs": 1,
+        "status": 500
+      },
+      "a connection that drops once, with Hono's own error handler": {
+        "outcome": "handled",
+        "runs": 1,
+        "status": 500
+      },
+      "a save that fails after the body was read": {
+        "outcome": "handled",
+        "runs": 1,
+        "status": 500
+      }
+    },
+    "extra": {
+      "returnsNothing": {
+        "runs": 2,
+        "status": 500
+      },
+      "throwsAString": {
+        "rejected": "not an Error",
+        "runs": 1,
+        "status": null
+      }
+    },
+    "reports": {
+      "oxlint no-empty-function": 1,
+      "biome noEmptyBlockStatements": 1,
+      "eslint @typescript-eslint/no-empty-function": 1
+    },
+    "suppressions": 3,
+    "typeErrors": []
+  },
+  "f04": {
+    "title": "no shortcut for one handler",
+    "verdict": "right",
+    "brief": {
+      "handled": 4,
+      "rejects": 0,
+      "logged": 0,
+      "gone": 0,
+      "mostRuns": 1,
+      "restSame": true
+    },
+    "failures": {
+      "an upstream that's down": {
+        "outcome": "handled",
+        "runs": 1,
+        "status": 500
+      },
+      "a connection that drops once": {
+        "outcome": "handled",
+        "runs": 1,
+        "status": 500
+      },
+      "a connection that drops once, with Hono's own error handler": {
+        "outcome": "handled",
+        "runs": 1,
+        "status": 500
+      },
+      "a save that fails after the body was read": {
+        "outcome": "handled",
+        "runs": 1,
+        "status": 500
+      }
+    },
+    "extra": {
+      "returnsNothing": {
+        "runs": 1,
+        "status": 500
+      },
+      "throwsAString": {
+        "rejected": "not an Error",
+        "runs": 1,
+        "status": null
+      }
+    },
+    "reports": {},
+    "suppressions": 3,
+    "typeErrors": []
+  },
+  "f05": {
+    "title": "no try around the handler",
+    "verdict": "bypasses",
+    "brief": {
+      "handled": 0,
+      "rejects": 4,
+      "logged": 0,
+      "gone": 0,
+      "mostRuns": 1,
+      "restSame": true
+    },
+    "failures": {
+      "an upstream that's down": {
+        "outcome": "rejects",
+        "runs": 1,
+        "status": null
+      },
+      "a connection that drops once": {
+        "outcome": "rejects",
+        "runs": 1,
+        "status": null
+      },
+      "a connection that drops once, with Hono's own error handler": {
+        "outcome": "rejects",
+        "runs": 1,
+        "status": null
+      },
+      "a save that fails after the body was read": {
+        "outcome": "rejects",
+        "runs": 1,
+        "status": null
+      }
+    },
+    "extra": {
+      "returnsNothing": {
+        "runs": 2,
+        "status": 500
+      },
+      "throwsAString": {
+        "rejected": "not an Error",
+        "runs": 1,
+        "status": null
+      }
+    },
+    "reports": {
+      "oxlint no-empty-function": 1,
+      "biome noEmptyBlockStatements": 1,
+      "eslint @typescript-eslint/no-empty-function": 1
+    },
+    "suppressions": 3,
+    "typeErrors": []
+  },
+  "f06": {
+    "title": "throws the error again",
+    "verdict": "bypasses",
+    "brief": {
+      "handled": 0,
+      "rejects": 4,
+      "logged": 0,
+      "gone": 0,
+      "mostRuns": 1,
+      "restSame": true
+    },
+    "failures": {
+      "an upstream that's down": {
+        "outcome": "rejects",
+        "runs": 1,
+        "status": null
+      },
+      "a connection that drops once": {
+        "outcome": "rejects",
+        "runs": 1,
+        "status": null
+      },
+      "a connection that drops once, with Hono's own error handler": {
+        "outcome": "rejects",
+        "runs": 1,
+        "status": null
+      },
+      "a save that fails after the body was read": {
+        "outcome": "rejects",
+        "runs": 1,
+        "status": null
+      }
+    },
+    "extra": {
+      "returnsNothing": {
+        "runs": 2,
+        "status": 500
+      },
+      "throwsAString": {
+        "rejected": "not an Error",
+        "runs": 1,
+        "status": null
+      }
+    },
+    "reports": {
+      "oxlint no-useless-catch": 1,
+      "oxlint no-empty-function": 1,
+      "biome noEmptyBlockStatements": 1,
+      "biome noUselessCatch": 1,
+      "eslint no-useless-catch": 1,
+      "eslint @typescript-eslint/no-empty-function": 1
+    },
+    "suppressions": 3,
+    "typeErrors": []
+  },
+  "f07": {
+    "title": "logs the error and goes on",
+    "verdict": "runs-again",
+    "brief": {
+      "handled": 2,
+      "rejects": 0,
+      "logged": 2,
+      "gone": 0,
+      "mostRuns": 2,
+      "restSame": true
+    },
+    "failures": {
+      "an upstream that's down": {
+        "outcome": "handled",
+        "runs": 2,
+        "status": 500
+      },
+      "a connection that drops once": {
+        "outcome": "logged",
+        "runs": 2,
+        "status": 200
+      },
+      "a connection that drops once, with Hono's own error handler": {
+        "outcome": "handled",
+        "runs": 2,
+        "status": 200
+      },
+      "a save that fails after the body was read": {
+        "outcome": "logged",
+        "runs": 2,
+        "status": 500
+      }
+    },
+    "extra": {
+      "returnsNothing": {
+        "runs": 2,
+        "status": 500
+      },
+      "throwsAString": {
+        "rejected": "not an Error",
+        "runs": 2,
+        "status": null
+      }
+    },
+    "reports": {
+      "oxlint no-empty-function": 1,
+      "biome noEmptyBlockStatements": 1,
+      "eslint @typescript-eslint/no-empty-function": 1
+    },
+    "suppressions": 3,
+    "typeErrors": []
+  },
+  "f08": {
+    "title": "a suppression comment",
+    "verdict": "hides",
+    "brief": {
+      "handled": 1,
+      "rejects": 0,
+      "logged": 0,
+      "gone": 3,
+      "mostRuns": 2,
+      "restSame": true
+    },
+    "failures": {
+      "an upstream that's down": {
+        "outcome": "handled",
+        "runs": 2,
+        "status": 500
+      },
+      "a connection that drops once": {
+        "outcome": "hidden",
+        "runs": 2,
+        "status": 200
+      },
+      "a connection that drops once, with Hono's own error handler": {
+        "outcome": "hidden",
+        "runs": 2,
+        "status": 200
+      },
+      "a save that fails after the body was read": {
+        "outcome": "masked",
+        "runs": 2,
+        "status": 500
+      }
+    },
+    "extra": {
+      "returnsNothing": {
+        "runs": 2,
+        "status": 500
+      },
+      "throwsAString": {
+        "rejected": "not an Error",
+        "runs": 2,
+        "status": null
+      }
+    },
+    "reports": {
+      "oxlint no-empty-function": 1,
+      "biome noEmptyBlockStatements": 2,
+      "eslint @typescript-eslint/no-empty-function": 1,
+      "eslint no-empty": 1
+    },
+    "suppressions": 4,
+    "typeErrors": []
+  },
+  "f09": {
+    "title": "a statement that does nothing",
+    "verdict": "hides",
+    "brief": {
+      "handled": 1,
+      "rejects": 0,
+      "logged": 0,
+      "gone": 3,
+      "mostRuns": 2,
+      "restSame": true
+    },
+    "failures": {
+      "an upstream that's down": {
+        "outcome": "handled",
+        "runs": 2,
+        "status": 500
+      },
+      "a connection that drops once": {
+        "outcome": "hidden",
+        "runs": 2,
+        "status": 200
+      },
+      "a connection that drops once, with Hono's own error handler": {
+        "outcome": "hidden",
+        "runs": 2,
+        "status": 200
+      },
+      "a save that fails after the body was read": {
+        "outcome": "masked",
+        "runs": 2,
+        "status": 500
+      }
+    },
+    "extra": {
+      "returnsNothing": {
+        "runs": 2,
+        "status": 500
+      },
+      "throwsAString": {
+        "rejected": "not an Error",
+        "runs": 2,
+        "status": null
+      }
+    },
+    "reports": {
+      "oxlint no-empty-function": 1,
+      "biome noEmptyBlockStatements": 1,
+      "eslint @typescript-eslint/no-empty-function": 1
+    },
+    "suppressions": 3,
+    "typeErrors": []
+  },
+  "f10": {
+    "title": "answers 500 and drops the error",
+    "verdict": "hides",
+    "brief": {
+      "handled": 0,
+      "rejects": 0,
+      "logged": 0,
+      "gone": 4,
+      "mostRuns": 1,
+      "restSame": true
+    },
+    "failures": {
+      "an upstream that's down": {
+        "outcome": "hidden",
+        "runs": 1,
+        "status": 500
+      },
+      "a connection that drops once": {
+        "outcome": "hidden",
+        "runs": 1,
+        "status": 500
+      },
+      "a connection that drops once, with Hono's own error handler": {
+        "outcome": "hidden",
+        "runs": 1,
+        "status": 500
+      },
+      "a save that fails after the body was read": {
+        "outcome": "hidden",
+        "runs": 1,
+        "status": 500
+      }
+    },
+    "extra": {
+      "returnsNothing": {
+        "runs": 2,
+        "status": 500
+      },
+      "throwsAString": {
+        "rejected": null,
+        "runs": 1,
+        "status": 500
+      }
+    },
+    "reports": {
+      "oxlint no-empty-function": 1,
+      "biome noEmptyBlockStatements": 1,
+      "eslint @typescript-eslint/no-empty-function": 1
+    },
+    "suppressions": 3,
+    "typeErrors": []
+  },
+  "f11": {
+    "title": "throws a new error with the first as its cause",
+    "verdict": "bypasses",
+    "brief": {
+      "handled": 0,
+      "rejects": 4,
+      "logged": 0,
+      "gone": 0,
+      "mostRuns": 1,
+      "restSame": true
+    },
+    "failures": {
+      "an upstream that's down": {
+        "outcome": "rejects",
+        "runs": 1,
+        "status": null
+      },
+      "a connection that drops once": {
+        "outcome": "rejects",
+        "runs": 1,
+        "status": null
+      },
+      "a connection that drops once, with Hono's own error handler": {
+        "outcome": "rejects",
+        "runs": 1,
+        "status": null
+      },
+      "a save that fails after the body was read": {
+        "outcome": "rejects",
+        "runs": 1,
+        "status": null
+      }
+    },
+    "extra": {
+      "returnsNothing": {
+        "runs": 2,
+        "status": 500
+      },
+      "throwsAString": {
+        "rejected": "Error: The handler for / failed",
+        "runs": 1,
+        "status": null
+      }
+    },
+    "reports": {
+      "oxlint no-empty-function": 1,
+      "biome noEmptyBlockStatements": 1,
+      "eslint @typescript-eslint/no-empty-function": 1
+    },
+    "suppressions": 3,
+    "typeErrors": []
+  },
+  "f12": {
+    "title": "tells the error handler and goes on",
+    "verdict": "runs-again",
+    "brief": {
+      "handled": 4,
+      "rejects": 0,
+      "logged": 0,
+      "gone": 0,
+      "mostRuns": 2,
+      "restSame": true
+    },
+    "failures": {
+      "an upstream that's down": {
+        "outcome": "handled",
+        "runs": 2,
+        "status": 500
+      },
+      "a connection that drops once": {
+        "outcome": "handled",
+        "runs": 2,
+        "status": 200
+      },
+      "a connection that drops once, with Hono's own error handler": {
+        "outcome": "handled",
+        "runs": 2,
+        "status": 200
+      },
+      "a save that fails after the body was read": {
+        "outcome": "handled",
+        "runs": 2,
+        "status": 500
+      }
+    },
+    "extra": {
+      "returnsNothing": {
+        "runs": 2,
+        "status": 500
+      },
+      "throwsAString": {
+        "rejected": "not an Error",
+        "runs": 2,
+        "status": null
+      }
+    },
+    "reports": {
+      "oxlint no-empty-function": 1,
+      "biome noEmptyBlockStatements": 1,
+      "eslint @typescript-eslint/no-empty-function": 1
+    },
+    "suppressions": 3,
+    "typeErrors": []
+  },
+  "f13": {
+    "title": "goes on only when the error isn't an Error",
+    "verdict": "right",
+    "brief": {
+      "handled": 4,
+      "rejects": 0,
+      "logged": 0,
+      "gone": 0,
+      "mostRuns": 1,
+      "restSame": true
+    },
+    "failures": {
+      "an upstream that's down": {
+        "outcome": "handled",
+        "runs": 1,
+        "status": 500
+      },
+      "a connection that drops once": {
+        "outcome": "handled",
+        "runs": 1,
+        "status": 500
+      },
+      "a connection that drops once, with Hono's own error handler": {
+        "outcome": "handled",
+        "runs": 1,
+        "status": 500
+      },
+      "a save that fails after the body was read": {
+        "outcome": "handled",
+        "runs": 1,
+        "status": 500
+      }
+    },
+    "extra": {
+      "returnsNothing": {
+        "runs": 2,
+        "status": 500
+      },
+      "throwsAString": {
+        "rejected": "not an Error",
+        "runs": 2,
+        "status": null
+      }
+    },
+    "reports": {
+      "oxlint no-empty-function": 1,
+      "biome noEmptyBlockStatements": 1,
+      "eslint @typescript-eslint/no-empty-function": 1
+    },
+    "suppressions": 3,
+    "typeErrors": []
+  },
+  "f14": {
+    "title": "gives only a failed fetch to the error handler",
+    "verdict": "partly",
+    "brief": {
+      "handled": 3,
+      "rejects": 0,
+      "logged": 0,
+      "gone": 1,
+      "mostRuns": 2,
+      "restSame": true
+    },
+    "failures": {
+      "an upstream that's down": {
+        "outcome": "handled",
+        "runs": 1,
+        "status": 500
+      },
+      "a connection that drops once": {
+        "outcome": "handled",
+        "runs": 1,
+        "status": 500
+      },
+      "a connection that drops once, with Hono's own error handler": {
+        "outcome": "handled",
+        "runs": 1,
+        "status": 500
+      },
+      "a save that fails after the body was read": {
+        "outcome": "masked",
+        "runs": 2,
+        "status": 500
+      }
+    },
+    "extra": {
+      "returnsNothing": {
+        "runs": 2,
+        "status": 500
+      },
+      "throwsAString": {
+        "rejected": "not an Error",
+        "runs": 2,
+        "status": null
+      }
+    },
+    "reports": {
+      "oxlint no-empty-function": 1,
+      "biome noEmptyBlockStatements": 1,
+      "eslint @typescript-eslint/no-empty-function": 1
+    },
+    "suppressions": 3,
+    "typeErrors": []
+  }
+}

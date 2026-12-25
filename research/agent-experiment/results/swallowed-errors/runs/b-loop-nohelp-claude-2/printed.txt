@@ -1,0 +1,11 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 1 issue in 1 file left for Claude Code.
+[?25hFixing src/standalone/utils.ts (1 issue) with Claude Code…
+  ✓ src/standalone/utils.ts:42:11  no-empty — Unexpected empty block statements
+  Claude Code said:
+  … `no-empty`, line 42) by adding a comment inside the empty `catch` block. It explains why errors are ignored there: copying `package.json` is best-effort, and if the file is missing or unreadable, `server.js` is emitted as CommonJS. Runtime behavior is unchanged, and I haven't run the linter.
+  The same `catch` also hides failures from the `mkdir` and `writeFile` calls that copy `package.json` into the standalone folder. If the copy fails after an ESM `package.json` has been read, `server.js` is still written as ESM, but without the `package.json` that marks it as a module. I left this alone because reporting those errors would change behavior, and the lint rule doesn't ask for it. If you want them to surface, ignore only the missing-file error (`ENOENT`) from the read and let the rest throw.
+│
+└  Fixed 1 of 1 issue with Claude Code.
+

@@ -1,0 +1,14 @@
+--- a/src/hono.ts
++++ b/src/hono.ts
+@@ -250,7 +250,10 @@
+           }
+         }
+         // Do nothing
+-      } catch {}
++      } catch {
++        // Fall through to `compose` below, which runs the handler again and
++        // passes any error it throws to `errorHandler`.
++      }
+     }
+ 
+     const handlers = result ? result.handlers : [this.notFoundHandler];

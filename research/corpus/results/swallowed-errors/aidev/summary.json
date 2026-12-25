@@ -1,0 +1,2621 @@
+{
+  "generated": "2026-12-24",
+  "dataset": {
+    "name": "hao-li/AIDev",
+    "pattern": {
+      "where": "(\"filename\" ILIKE '%.ts' OR \"filename\" ILIKE '%.tsx' OR \"filename\" ILIKE '%.mts' OR \"filename\" ILIKE '%.cts') AND \"patch\" LIKE '%catch%'",
+      "num_rows_total": null,
+      "error": "503 {\"error\":\"the dataset index is loading, this may take longer than usual\"}",
+      "at": "2026-12-25T00:03:23Z"
+    },
+    "design": {
+      "seed": 20261224,
+      "unit": "commit, by sha window",
+      "patternRows": 258048,
+      "patternRowsBasis": "estimated from window a3f x 4096",
+      "method": "random.Random(seed).sample(range(4096), k) gives k three-hex-digit sha prefixes, fetched in that order; each window is every TypeScript row (.ts .tsx .mts .cts, any status) whose patch contains \"catch\" and whose sha is >= the prefix and < the next prefix",
+      "whereTemplate": "(\"filename\" ILIKE '%.ts' OR \"filename\" ILIKE '%.tsx' OR \"filename\" ILIKE '%.mts' OR \"filename\" ILIKE '%.cts') AND \"patch\" LIKE '%catch%' AND \"sha\" >= 'a3f' AND \"sha\" < 'a40'",
+      "targetRows": 16000,
+      "windows": 254,
+      "windowFraction": 0.06201171875,
+      "order": [
+        "3aa",
+        "c90",
+        "fcc",
+        "8d2",
+        "0fb",
+        "a03",
+        "56e",
+        "01e",
+        "000",
+        "690",
+        "2a4",
+        "762",
+        "9c9",
+        "9b7",
+        "684",
+        "76e",
+        "44f",
+        "dfe",
+        "a49",
+        "404",
+        "429",
+        "eb7",
+        "12b",
+        "453",
+        "a25",
+        "16c",
+        "7e4",
+        "532",
+        "a46",
+        "c45",
+        "27f",
+        "68a",
+        "3b4",
+        "655",
+        "2e6",
+        "d9c",
+        "119",
+        "5dc",
+        "a96",
+        "f5d",
+        "d99",
+        "295",
+        "5e7",
+        "884",
+        "738",
+        "fb7",
+        "6e9",
+        "d71",
+        "ba6",
+        "4db",
+        "006",
+        "d7f",
+        "875",
+        "211",
+        "a72",
+        "f2d",
+        "fc5",
+        "ad4",
+        "873",
+        "8ab",
+        "47d",
+        "083",
+        "947",
+        "24f",
+        "b92",
+        "677",
+        "612",
+        "978",
+        "a13",
+        "3ad",
+        "241",
+        "5f8",
+        "f5f",
+        "041",
+        "603",
+        "24c",
+        "f6b",
+        "87f",
+        "238",
+        "ca5",
+        "42c",
+        "b1f",
+        "130",
+        "834",
+        "f59",
+        "b18",
+        "dbd",
+        "810",
+        "cf7",
+        "a44",
+        "c14",
+        "6eb",
+        "3b2",
+        "ee1",
+        "97a",
+        "f46",
+        "dcd",
+        "ec8",
+        "f3d",
+        "a73",
+        "562",
+        "4ef",
+        "2da",
+        "c37",
+        "69e",
+        "d75",
+        "2c5",
+        "375",
+        "ae6",
+        "490",
+        "715",
+        "9b0",
+        "d44",
+        "6c4",
+        "3d0",
+        "f7e",
+        "f11",
+        "193",
+        "c80",
+        "5b6",
+        "d25",
+        "b59",
+        "2fb",
+        "323",
+        "fd0",
+        "782",
+        "0a8",
+        "d1c",
+        "96e",
+        "0a6",
+        "229",
+        "b69",
+        "652",
+        "6cd",
+        "eab",
+        "b4a",
+        "b8c",
+        "32e",
+        "909",
+        "6c6",
+        "ac3",
+        "44a",
+        "ca2",
+        "887",
+        "44c",
+        "e86",
+        "c27",
+        "4d6",
+        "a7f",
+        "e4c",
+        "5d0",
+        "855",
+        "2fc",
+        "c73",
+        "3db",
+        "253",
+        "802",
+        "8f1",
+        "4ae",
+        "53f",
+        "2ab",
+        "a87",
+        "534",
+        "c18",
+        "b44",
+        "a23",
+        "30d",
+        "be0",
+        "ae0",
+        "6e0",
+        "9e4",
+        "0a5",
+        "38a",
+        "37d",
+        "4e7",
+        "f33",
+        "50e",
+        "4ad",
+        "b70",
+        "3a5",
+        "4a7",
+        "6a3",
+        "86b",
+        "91f",
+        "46e",
+        "4fc",
+        "219",
+        "ab5",
+        "935",
+        "f9c",
+        "133",
+        "269",
+        "54b",
+        "51f",
+        "e72",
+        "693",
+        "05d",
+        "91d",
+        "f6e",
+        "1c4",
+        "1f5",
+        "e83",
+        "299",
+        "1d7",
+        "a04",
+        "b35",
+        "45b",
+        "c75",
+        "099",
+        "d82",
+        "6b4",
+        "cc3",
+        "333",
+        "103",
+        "c09",
+        "c36",
+        "bcf",
+        "c97",
+        "502",
+        "4eb",
+        "408",
+        "1a8",
+        "6fa",
+        "9c7",
+        "442",
+        "5a8",
+        "310",
+        "fe7",
+        "010",
+        "a30",
+        "068",
+        "118",
+        "4b5",
+        "989",
+        "f0d",
+        "fbc",
+        "397",
+        "0c9",
+        "1f1",
+        "aff",
+        "79a",
+        "c67",
+        "c34",
+        "63a",
+        "7a1",
+        "5a0",
+        "7f6",
+        "f0b",
+        "1d9",
+        "3be",
+        "c7b",
+        "e97",
+        "683",
+        "b63"
+      ]
+    }
+  },
+  "pulled": {
+    "rows": 12107,
+    "commits": 3895,
+    "pullRequests": 3969,
+    "pullRequestRows": 3969,
+    "aside": {
+      "merge commit": 3705,
+      "same commit and file in another pull request": 1445,
+      "vendored, built or generated folder": 24,
+      "generated or declaration file": 22
+    },
+    "handlers": {
+      "cutOff": 283,
+      "edited": 1809,
+      "movedOrRewritten": 929,
+      "new": 7231
+    }
+  },
+  "agents": {
+    "all": {
+      "catch": {
+        "handlers": 5302,
+        "repositories": 692,
+        "repositoriesWithEnough": 354,
+        "raw": {
+          "silent": 29.9,
+          "silent-empty": 1.8,
+          "silent-comment": 12.6,
+          "silent-fallback": 15.5,
+          "only logged": 28.1,
+          "reported without the error": 5.3,
+          "passed on or returned": 22.3,
+          "inspected": 6.4,
+          "rethrown": 4.7,
+          "wrapped with the cause": 0.9,
+          "wrapped without it": 2.5,
+          "a lost cause in it": 3.8,
+          "no parameter": 32.5,
+          "unused parameter": 3.4,
+          "with a comment": 22
+        },
+        "byRepository": {
+          "silent": {
+            "share": 30.1,
+            "interval95": [
+              27.3,
+              33.1
+            ]
+          },
+          "silent-empty": {
+            "share": 1.6,
+            "interval95": [
+              0.8,
+              2.6
+            ]
+          },
+          "silent-comment": {
+            "share": 11.9,
+            "interval95": [
+              10,
+              13.9
+            ]
+          },
+          "silent-fallback": {
+            "share": 16.6,
+            "interval95": [
+              14.5,
+              18.7
+            ]
+          },
+          "only logged": {
+            "share": 28.9,
+            "interval95": [
+              25.9,
+              31.9
+            ]
+          },
+          "reported without the error": {
+            "share": 5.4,
+            "interval95": [
+              4.1,
+              6.8
+            ]
+          },
+          "passed on or returned": {
+            "share": 20.6,
+            "interval95": [
+              17.9,
+              23.2
+            ]
+          },
+          "inspected": {
+            "share": 6.1,
+            "interval95": [
+              4.8,
+              7.3
+            ]
+          },
+          "rethrown": {
+            "share": 4.2,
+            "interval95": [
+              2.9,
+              5.6
+            ]
+          },
+          "wrapped with the cause": {
+            "share": 1.2,
+            "interval95": [
+              0.5,
+              1.9
+            ]
+          },
+          "wrapped without it": {
+            "share": 3.6,
+            "interval95": [
+              2.5,
+              4.7
+            ]
+          },
+          "a lost cause in it": {
+            "share": 4.9,
+            "interval95": [
+              3.7,
+              6.2
+            ]
+          },
+          "no parameter": {
+            "share": 32.8,
+            "interval95": [
+              29.7,
+              35.9
+            ]
+          },
+          "unused parameter": {
+            "share": 4,
+            "interval95": [
+              2.8,
+              5.2
+            ]
+          },
+          "with a comment": {
+            "share": 22.7,
+            "interval95": [
+              20.1,
+              25.3
+            ]
+          }
+        }
+      },
+      "rejection": {
+        "handlers": 958,
+        "repositories": 205,
+        "repositoriesWithEnough": 69,
+        "raw": {
+          "silent": 59.1,
+          "silent-empty": 21.2,
+          "silent-comment": 4.8,
+          "silent-fallback": 33.1,
+          "only logged": 29.5,
+          "reported without the error": 2.3,
+          "passed on or returned": 7.3,
+          "inspected": 0.5,
+          "rethrown": 0.7,
+          "wrapped with the cause": 0.5,
+          "wrapped without it": 0,
+          "a lost cause in it": 0,
+          "no parameter": 62.8,
+          "unused parameter": 0,
+          "with a comment": 6.1
+        },
+        "byRepository": {
+          "silent": {
+            "share": 53.4,
+            "interval95": [
+              44.7,
+              62
+            ]
+          },
+          "silent-empty": {
+            "share": 17.7,
+            "interval95": [
+              11.9,
+              24
+            ]
+          },
+          "silent-comment": {
+            "share": 5.9,
+            "interval95": [
+              2.3,
+              10.4
+            ]
+          },
+          "silent-fallback": {
+            "share": 29.8,
+            "interval95": [
+              22.3,
+              38.2
+            ]
+          },
+          "only logged": {
+            "share": 27.9,
+            "interval95": [
+              20.3,
+              36
+            ]
+          },
+          "reported without the error": {
+            "share": 3.3,
+            "interval95": [
+              1.1,
+              5.8
+            ]
+          },
+          "passed on or returned": {
+            "share": 11.2,
+            "interval95": [
+              6.5,
+              16.5
+            ]
+          },
+          "inspected": {
+            "share": 2.1,
+            "interval95": [
+              0,
+              5.7
+            ]
+          },
+          "rethrown": {
+            "share": 2,
+            "interval95": [
+              0,
+              4.8
+            ]
+          },
+          "wrapped with the cause": {
+            "share": 0.2,
+            "interval95": [
+              0,
+              0.5
+            ]
+          },
+          "wrapped without it": {
+            "share": 0,
+            "interval95": [
+              0,
+              0
+            ]
+          },
+          "a lost cause in it": {
+            "share": 0,
+            "interval95": [
+              0,
+              0
+            ]
+          },
+          "no parameter": {
+            "share": 59.6,
+            "interval95": [
+              51.5,
+              67.5
+            ]
+          },
+          "unused parameter": {
+            "share": 0,
+            "interval95": [
+              0,
+              0
+            ]
+          },
+          "with a comment": {
+            "share": 7.2,
+            "interval95": [
+              3.2,
+              11.9
+            ]
+          }
+        }
+      },
+      "catchInTests": {
+        "handlers": 521,
+        "repositories": 132,
+        "repositoriesWithEnough": 56,
+        "raw": {
+          "silent": 46.3,
+          "silent-empty": 3.3,
+          "silent-comment": 26.9,
+          "silent-fallback": 16.1,
+          "only logged": 10.9,
+          "reported without the error": 8.1,
+          "passed on or returned": 24.4,
+          "inspected": 3.8,
+          "rethrown": 4.8,
+          "wrapped with the cause": 0.2,
+          "wrapped without it": 1.5,
+          "a lost cause in it": 1.7,
+          "no parameter": 33.4,
+          "unused parameter": 21.9,
+          "with a comment": 35.5
+        },
+        "byRepository": {
+          "silent": {
+            "share": 48.6,
+            "interval95": [
+              38.6,
+              58.8
+            ]
+          },
+          "silent-empty": {
+            "share": 3,
+            "interval95": [
+              0.1,
+              7.4
+            ]
+          },
+          "silent-comment": {
+            "share": 30.4,
+            "interval95": [
+              22.9,
+              38.9
+            ]
+          },
+          "silent-fallback": {
+            "share": 15.1,
+            "interval95": [
+              9.3,
+              22
+            ]
+          },
+          "only logged": {
+            "share": 9.9,
+            "interval95": [
+              4.8,
+              15.5
+            ]
+          },
+          "reported without the error": {
+            "share": 5.9,
+            "interval95": [
+              2.2,
+              10.2
+            ]
+          },
+          "passed on or returned": {
+            "share": 25.7,
+            "interval95": [
+              17.5,
+              36.1
+            ]
+          },
+          "inspected": {
+            "share": 4.6,
+            "interval95": [
+              1.5,
+              8.7
+            ]
+          },
+          "rethrown": {
+            "share": 3.8,
+            "interval95": [
+              0.8,
+              7.5
+            ]
+          },
+          "wrapped with the cause": {
+            "share": 0,
+            "interval95": [
+              0,
+              0
+            ]
+          },
+          "wrapped without it": {
+            "share": 1.5,
+            "interval95": [
+              0.4,
+              3
+            ]
+          },
+          "a lost cause in it": {
+            "share": 1.6,
+            "interval95": [
+              0.5,
+              3
+            ]
+          },
+          "no parameter": {
+            "share": 38.6,
+            "interval95": [
+              28.7,
+              49.3
+            ]
+          },
+          "unused parameter": {
+            "share": 16.5,
+            "interval95": [
+              8.6,
+              24.9
+            ]
+          },
+          "with a comment": {
+            "share": 37.4,
+            "interval95": [
+              29.5,
+              45.9
+            ]
+          }
+        }
+      }
+    },
+    "Claude_Code": {
+      "pullRequests": 1141,
+      "catch": {
+        "handlers": 3855,
+        "repositories": 460,
+        "repositoriesWithEnough": 234,
+        "raw": {
+          "silent": 30.9,
+          "silent-empty": 2.1,
+          "silent-comment": 14.3,
+          "silent-fallback": 14.5,
+          "only logged": 27.5,
+          "reported without the error": 6.1,
+          "passed on or returned": 21.5,
+          "inspected": 6.3,
+          "rethrown": 4.2,
+          "wrapped with the cause": 1.1,
+          "wrapped without it": 2.3,
+          "a lost cause in it": 3.5,
+          "no parameter": 34.3,
+          "unused parameter": 3.3,
+          "with a comment": 23.9
+        },
+        "byRepository": {
+          "silent": {
+            "share": 33.2,
+            "interval95": [
+              29.2,
+              36.9
+            ]
+          },
+          "silent-empty": {
+            "share": 1.8,
+            "interval95": [
+              0.7,
+              3.2
+            ]
+          },
+          "silent-comment": {
+            "share": 15,
+            "interval95": [
+              12.6,
+              17.8
+            ]
+          },
+          "silent-fallback": {
+            "share": 16.4,
+            "interval95": [
+              13.7,
+              19.1
+            ]
+          },
+          "only logged": {
+            "share": 27.1,
+            "interval95": [
+              23.7,
+              30.7
+            ]
+          },
+          "reported without the error": {
+            "share": 6.7,
+            "interval95": [
+              5,
+              8.5
+            ]
+          },
+          "passed on or returned": {
+            "share": 18.5,
+            "interval95": [
+              15.5,
+              21.6
+            ]
+          },
+          "inspected": {
+            "share": 6.2,
+            "interval95": [
+              4.6,
+              7.8
+            ]
+          },
+          "rethrown": {
+            "share": 3.6,
+            "interval95": [
+              2.4,
+              5.2
+            ]
+          },
+          "wrapped with the cause": {
+            "share": 1.5,
+            "interval95": [
+              0.5,
+              2.5
+            ]
+          },
+          "wrapped without it": {
+            "share": 3.2,
+            "interval95": [
+              1.9,
+              4.7
+            ]
+          },
+          "a lost cause in it": {
+            "share": 4.3,
+            "interval95": [
+              2.9,
+              5.9
+            ]
+          },
+          "no parameter": {
+            "share": 37.1,
+            "interval95": [
+              32.9,
+              41.1
+            ]
+          },
+          "unused parameter": {
+            "share": 3.7,
+            "interval95": [
+              2.5,
+              5.2
+            ]
+          },
+          "with a comment": {
+            "share": 25.6,
+            "interval95": [
+              22.7,
+              29
+            ]
+          }
+        }
+      },
+      "rejection": {
+        "handlers": 663,
+        "repositories": 138,
+        "repositoriesWithEnough": 51,
+        "raw": {
+          "silent": 65.9,
+          "silent-empty": 25.8,
+          "silent-comment": 5,
+          "silent-fallback": 35.1,
+          "only logged": 22.8,
+          "reported without the error": 3,
+          "passed on or returned": 7.1,
+          "inspected": 0.5,
+          "rethrown": 0.5,
+          "wrapped with the cause": 0.3,
+          "wrapped without it": 0,
+          "a lost cause in it": 0,
+          "no parameter": 70,
+          "unused parameter": 0,
+          "with a comment": 6.6
+        },
+        "byRepository": {
+          "silent": {
+            "share": 58.4,
+            "interval95": [
+              48.8,
+              68.1
+            ]
+          },
+          "silent-empty": {
+            "share": 21.6,
+            "interval95": [
+              14.5,
+              28.7
+            ]
+          },
+          "silent-comment": {
+            "share": 6.6,
+            "interval95": [
+              2.3,
+              12.2
+            ]
+          },
+          "silent-fallback": {
+            "share": 30.2,
+            "interval95": [
+              21.1,
+              39.1
+            ]
+          },
+          "only logged": {
+            "share": 25.4,
+            "interval95": [
+              16.3,
+              34.3
+            ]
+          },
+          "reported without the error": {
+            "share": 3.8,
+            "interval95": [
+              1.2,
+              7.4
+            ]
+          },
+          "passed on or returned": {
+            "share": 8.9,
+            "interval95": [
+              5,
+              13
+            ]
+          },
+          "inspected": {
+            "share": 2,
+            "interval95": [
+              0,
+              5.9
+            ]
+          },
+          "rethrown": {
+            "share": 1.3,
+            "interval95": [
+              0,
+              3.9
+            ]
+          },
+          "wrapped with the cause": {
+            "share": 0.2,
+            "interval95": [
+              0,
+              0.7
+            ]
+          },
+          "wrapped without it": {
+            "share": 0,
+            "interval95": [
+              0,
+              0
+            ]
+          },
+          "a lost cause in it": {
+            "share": 0,
+            "interval95": [
+              0,
+              0
+            ]
+          },
+          "no parameter": {
+            "share": 63.7,
+            "interval95": [
+              54.5,
+              73.3
+            ]
+          },
+          "unused parameter": {
+            "share": 0,
+            "interval95": [
+              0,
+              0
+            ]
+          },
+          "with a comment": {
+            "share": 8.9,
+            "interval95": [
+              3.5,
+              15.4
+            ]
+          }
+        }
+      }
+    },
+    "Copilot": {
+      "pullRequests": 172,
+      "catch": {
+        "handlers": 334,
+        "repositories": 89,
+        "repositoriesWithEnough": 38,
+        "raw": {
+          "silent": 23.4,
+          "silent-empty": 0.3,
+          "silent-comment": 7.2,
+          "silent-fallback": 15.9,
+          "only logged": 39.8,
+          "reported without the error": 3.9,
+          "passed on or returned": 17.7,
+          "inspected": 2.7,
+          "rethrown": 8.4,
+          "wrapped with the cause": 0.6,
+          "wrapped without it": 3.6,
+          "a lost cause in it": 4.5,
+          "no parameter": 20.4,
+          "unused parameter": 8.4,
+          "with a comment": 25.4
+        },
+        "byRepository": {
+          "silent": {
+            "share": 23.4,
+            "interval95": [
+              14.7,
+              33.2
+            ]
+          },
+          "silent-empty": {
+            "share": 0,
+            "interval95": [
+              0,
+              0
+            ]
+          },
+          "silent-comment": {
+            "share": 5.3,
+            "interval95": [
+              0.9,
+              11.7
+            ]
+          },
+          "silent-fallback": {
+            "share": 18.1,
+            "interval95": [
+              11.1,
+              25.9
+            ]
+          },
+          "only logged": {
+            "share": 37.3,
+            "interval95": [
+              26.1,
+              49.6
+            ]
+          },
+          "reported without the error": {
+            "share": 4.1,
+            "interval95": [
+              0.9,
+              8.2
+            ]
+          },
+          "passed on or returned": {
+            "share": 17.5,
+            "interval95": [
+              10.6,
+              25.7
+            ]
+          },
+          "inspected": {
+            "share": 2.8,
+            "interval95": [
+              0.4,
+              5.4
+            ]
+          },
+          "rethrown": {
+            "share": 9.4,
+            "interval95": [
+              3,
+              18
+            ]
+          },
+          "wrapped with the cause": {
+            "share": 0.4,
+            "interval95": [
+              0,
+              1.3
+            ]
+          },
+          "wrapped without it": {
+            "share": 5,
+            "interval95": [
+              1.4,
+              9.6
+            ]
+          },
+          "a lost cause in it": {
+            "share": 5.9,
+            "interval95": [
+              2,
+              10.7
+            ]
+          },
+          "no parameter": {
+            "share": 21.9,
+            "interval95": [
+              12.7,
+              32.3
+            ]
+          },
+          "unused parameter": {
+            "share": 7.6,
+            "interval95": [
+              2.9,
+              12.8
+            ]
+          },
+          "with a comment": {
+            "share": 25.2,
+            "interval95": [
+              16.8,
+              34
+            ]
+          }
+        }
+      },
+      "rejection": {
+        "handlers": 30,
+        "repositories": 20,
+        "repositoriesWithEnough": 2,
+        "raw": {
+          "silent": 16.7,
+          "silent-empty": 3.3,
+          "silent-comment": 3.3,
+          "silent-fallback": 10,
+          "only logged": 40,
+          "reported without the error": 3.3,
+          "passed on or returned": 36.7,
+          "inspected": 3.3,
+          "rethrown": 0,
+          "wrapped with the cause": 0,
+          "wrapped without it": 0,
+          "a lost cause in it": 0,
+          "no parameter": 30,
+          "unused parameter": 0,
+          "with a comment": 6.7
+        },
+        "byRepository": {
+          "silent": {
+            "share": 8.3
+          },
+          "silent-empty": {
+            "share": 0
+          },
+          "silent-comment": {
+            "share": 8.3
+          },
+          "silent-fallback": {
+            "share": 0
+          },
+          "only logged": {
+            "share": 8.3
+          },
+          "reported without the error": {
+            "share": 0
+          },
+          "passed on or returned": {
+            "share": 75
+          },
+          "inspected": {
+            "share": 8.3
+          },
+          "rethrown": {
+            "share": 0
+          },
+          "wrapped with the cause": {
+            "share": 0
+          },
+          "wrapped without it": {
+            "share": 0
+          },
+          "a lost cause in it": {
+            "share": 0
+          },
+          "no parameter": {
+            "share": 25
+          },
+          "unused parameter": {
+            "share": 0
+          },
+          "with a comment": {
+            "share": 8.3
+          }
+        }
+      }
+    },
+    "Cursor": {
+      "pullRequests": 111,
+      "catch": {
+        "handlers": 385,
+        "repositories": 61,
+        "repositoriesWithEnough": 35,
+        "raw": {
+          "silent": 22.6,
+          "silent-empty": 0.5,
+          "silent-comment": 8.1,
+          "silent-fallback": 14,
+          "only logged": 32.2,
+          "reported without the error": 3.4,
+          "passed on or returned": 33.5,
+          "inspected": 3.1,
+          "rethrown": 2.6,
+          "wrapped with the cause": 0.3,
+          "wrapped without it": 2.1,
+          "a lost cause in it": 2.9,
+          "no parameter": 24.2,
+          "unused parameter": 2.3,
+          "with a comment": 17.7
+        },
+        "byRepository": {
+          "silent": {
+            "share": 23.1,
+            "interval95": [
+              14.8,
+              31.7
+            ]
+          },
+          "silent-empty": {
+            "share": 1.1,
+            "interval95": [
+              0,
+              3.1
+            ]
+          },
+          "silent-comment": {
+            "share": 9.7,
+            "interval95": [
+              4.4,
+              15.4
+            ]
+          },
+          "silent-fallback": {
+            "share": 12.3,
+            "interval95": [
+              5.9,
+              20.7
+            ]
+          },
+          "only logged": {
+            "share": 36,
+            "interval95": [
+              24.8,
+              48.1
+            ]
+          },
+          "reported without the error": {
+            "share": 3.6,
+            "interval95": [
+              0.8,
+              7.8
+            ]
+          },
+          "passed on or returned": {
+            "share": 29.8,
+            "interval95": [
+              20.1,
+              40.1
+            ]
+          },
+          "inspected": {
+            "share": 2,
+            "interval95": [
+              0.4,
+              3.9
+            ]
+          },
+          "rethrown": {
+            "share": 2,
+            "interval95": [
+              0.4,
+              3.9
+            ]
+          },
+          "wrapped with the cause": {
+            "share": 1,
+            "interval95": [
+              0,
+              2.9
+            ]
+          },
+          "wrapped without it": {
+            "share": 1.7,
+            "interval95": [
+              0,
+              4.9
+            ]
+          },
+          "a lost cause in it": {
+            "share": 2,
+            "interval95": [
+              0,
+              5.3
+            ]
+          },
+          "no parameter": {
+            "share": 25.5,
+            "interval95": [
+              16.1,
+              35.3
+            ]
+          },
+          "unused parameter": {
+            "share": 2.2,
+            "interval95": [
+              0,
+              5
+            ]
+          },
+          "with a comment": {
+            "share": 18.6,
+            "interval95": [
+              11.3,
+              27.5
+            ]
+          }
+        }
+      },
+      "rejection": {
+        "handlers": 50,
+        "repositories": 11,
+        "repositoriesWithEnough": 4,
+        "raw": {
+          "silent": 54,
+          "silent-empty": 14,
+          "silent-comment": 0,
+          "silent-fallback": 40,
+          "only logged": 44,
+          "reported without the error": 0,
+          "passed on or returned": 2,
+          "inspected": 0,
+          "rethrown": 0,
+          "wrapped with the cause": 0,
+          "wrapped without it": 0,
+          "a lost cause in it": 0,
+          "no parameter": 58,
+          "unused parameter": 0,
+          "with a comment": 0
+        },
+        "byRepository": {
+          "silent": {
+            "share": 37.2
+          },
+          "silent-empty": {
+            "share": 8.3
+          },
+          "silent-comment": {
+            "share": 0
+          },
+          "silent-fallback": {
+            "share": 28.8
+          },
+          "only logged": {
+            "share": 61.5
+          },
+          "reported without the error": {
+            "share": 0
+          },
+          "passed on or returned": {
+            "share": 1.4
+          },
+          "inspected": {
+            "share": 0
+          },
+          "rethrown": {
+            "share": 0
+          },
+          "wrapped with the cause": {
+            "share": 0
+          },
+          "wrapped without it": {
+            "share": 0
+          },
+          "a lost cause in it": {
+            "share": 0
+          },
+          "no parameter": {
+            "share": 43.4
+          },
+          "unused parameter": {
+            "share": 0
+          },
+          "with a comment": {
+            "share": 0
+          }
+        }
+      }
+    },
+    "Devin": {
+      "pullRequests": 63,
+      "catch": {
+        "handlers": 153,
+        "repositories": 26,
+        "repositoriesWithEnough": 12,
+        "raw": {
+          "silent": 11.1,
+          "silent-empty": 1.3,
+          "silent-comment": 1.3,
+          "silent-fallback": 8.5,
+          "only logged": 32.7,
+          "reported without the error": 3.9,
+          "passed on or returned": 23.5,
+          "inspected": 19.6,
+          "rethrown": 5.2,
+          "wrapped with the cause": 0.7,
+          "wrapped without it": 3.3,
+          "a lost cause in it": 15.7,
+          "no parameter": 9.2,
+          "unused parameter": 7.2,
+          "with a comment": 11.8
+        },
+        "byRepository": {
+          "silent": {
+            "share": 11.8
+          },
+          "silent-empty": {
+            "share": 1.4
+          },
+          "silent-comment": {
+            "share": 0.4
+          },
+          "silent-fallback": {
+            "share": 10
+          },
+          "only logged": {
+            "share": 35.8
+          },
+          "reported without the error": {
+            "share": 2.6
+          },
+          "passed on or returned": {
+            "share": 29.8
+          },
+          "inspected": {
+            "share": 15.2
+          },
+          "rethrown": {
+            "share": 2.1
+          },
+          "wrapped with the cause": {
+            "share": 0.2
+          },
+          "wrapped without it": {
+            "share": 2.6
+          },
+          "a lost cause in it": {
+            "share": 8.7
+          },
+          "no parameter": {
+            "share": 6.4
+          },
+          "unused parameter": {
+            "share": 8.5
+          },
+          "with a comment": {
+            "share": 6.8
+          }
+        }
+      },
+      "rejection": {
+        "handlers": 84,
+        "repositories": 5,
+        "repositoriesWithEnough": 2,
+        "raw": {
+          "silent": 13.1,
+          "silent-empty": 13.1,
+          "silent-comment": 0,
+          "silent-fallback": 0,
+          "only logged": 83.3,
+          "reported without the error": 0,
+          "passed on or returned": 3.6,
+          "inspected": 0,
+          "rethrown": 0,
+          "wrapped with the cause": 0,
+          "wrapped without it": 0,
+          "a lost cause in it": 0,
+          "no parameter": 15.5,
+          "unused parameter": 0,
+          "with a comment": 0
+        },
+        "byRepository": {
+          "silent": {
+            "share": 7.1
+          },
+          "silent-empty": {
+            "share": 7.1
+          },
+          "silent-comment": {
+            "share": 0
+          },
+          "silent-fallback": {
+            "share": 0
+          },
+          "only logged": {
+            "share": 59.5
+          },
+          "reported without the error": {
+            "share": 0
+          },
+          "passed on or returned": {
+            "share": 33.3
+          },
+          "inspected": {
+            "share": 0
+          },
+          "rethrown": {
+            "share": 0
+          },
+          "wrapped with the cause": {
+            "share": 0
+          },
+          "wrapped without it": {
+            "share": 0
+          },
+          "a lost cause in it": {
+            "share": 0
+          },
+          "no parameter": {
+            "share": 40.5
+          },
+          "unused parameter": {
+            "share": 0
+          },
+          "with a comment": {
+            "share": 0
+          }
+        }
+      }
+    },
+    "Google_Jules": {
+      "pullRequests": 1,
+      "catch": {
+        "handlers": 0,
+        "repositories": 0,
+        "repositoriesWithEnough": 0,
+        "raw": {
+          "silent": null,
+          "silent-empty": null,
+          "silent-comment": null,
+          "silent-fallback": null,
+          "only logged": null,
+          "reported without the error": null,
+          "passed on or returned": null,
+          "inspected": null,
+          "rethrown": null,
+          "wrapped with the cause": null,
+          "wrapped without it": null,
+          "a lost cause in it": null,
+          "no parameter": null,
+          "unused parameter": null,
+          "with a comment": null
+        },
+        "byRepository": {
+          "silent": {
+            "share": null
+          },
+          "silent-empty": {
+            "share": null
+          },
+          "silent-comment": {
+            "share": null
+          },
+          "silent-fallback": {
+            "share": null
+          },
+          "only logged": {
+            "share": null
+          },
+          "reported without the error": {
+            "share": null
+          },
+          "passed on or returned": {
+            "share": null
+          },
+          "inspected": {
+            "share": null
+          },
+          "rethrown": {
+            "share": null
+          },
+          "wrapped with the cause": {
+            "share": null
+          },
+          "wrapped without it": {
+            "share": null
+          },
+          "a lost cause in it": {
+            "share": null
+          },
+          "no parameter": {
+            "share": null
+          },
+          "unused parameter": {
+            "share": null
+          },
+          "with a comment": {
+            "share": null
+          }
+        }
+      },
+      "rejection": {
+        "handlers": 0,
+        "repositories": 0,
+        "repositoriesWithEnough": 0,
+        "raw": {
+          "silent": null,
+          "silent-empty": null,
+          "silent-comment": null,
+          "silent-fallback": null,
+          "only logged": null,
+          "reported without the error": null,
+          "passed on or returned": null,
+          "inspected": null,
+          "rethrown": null,
+          "wrapped with the cause": null,
+          "wrapped without it": null,
+          "a lost cause in it": null,
+          "no parameter": null,
+          "unused parameter": null,
+          "with a comment": null
+        },
+        "byRepository": {
+          "silent": {
+            "share": null
+          },
+          "silent-empty": {
+            "share": null
+          },
+          "silent-comment": {
+            "share": null
+          },
+          "silent-fallback": {
+            "share": null
+          },
+          "only logged": {
+            "share": null
+          },
+          "reported without the error": {
+            "share": null
+          },
+          "passed on or returned": {
+            "share": null
+          },
+          "inspected": {
+            "share": null
+          },
+          "rethrown": {
+            "share": null
+          },
+          "wrapped with the cause": {
+            "share": null
+          },
+          "wrapped without it": {
+            "share": null
+          },
+          "a lost cause in it": {
+            "share": null
+          },
+          "no parameter": {
+            "share": null
+          },
+          "unused parameter": {
+            "share": null
+          },
+          "with a comment": {
+            "share": null
+          }
+        }
+      }
+    },
+    "OpenAI_Codex": {
+      "pullRequests": 230,
+      "catch": {
+        "handlers": 575,
+        "repositories": 113,
+        "repositoriesWithEnough": 52,
+        "raw": {
+          "silent": 36.9,
+          "silent-empty": 1.9,
+          "silent-comment": 9.9,
+          "silent-fallback": 25,
+          "only logged": 20.9,
+          "reported without the error": 2.3,
+          "passed on or returned": 22.8,
+          "inspected": 7.7,
+          "rethrown": 6.6,
+          "wrapped with the cause": 0.3,
+          "wrapped without it": 2.6,
+          "a lost cause in it": 3.5,
+          "no parameter": 39.3,
+          "unused parameter": 0.7,
+          "with a comment": 12.3
+        },
+        "byRepository": {
+          "silent": {
+            "share": 33.2,
+            "interval95": [
+              25.3,
+              40.8
+            ]
+          },
+          "silent-empty": {
+            "share": 0.7,
+            "interval95": [
+              0,
+              2
+            ]
+          },
+          "silent-comment": {
+            "share": 10.3,
+            "interval95": [
+              5.9,
+              14.6
+            ]
+          },
+          "silent-fallback": {
+            "share": 22.2,
+            "interval95": [
+              16.7,
+              28.3
+            ]
+          },
+          "only logged": {
+            "share": 24.1,
+            "interval95": [
+              15.7,
+              33.2
+            ]
+          },
+          "reported without the error": {
+            "share": 1.8,
+            "interval95": [
+              0.4,
+              3.8
+            ]
+          },
+          "passed on or returned": {
+            "share": 24.4,
+            "interval95": [
+              17.7,
+              32.2
+            ]
+          },
+          "inspected": {
+            "share": 7.9,
+            "interval95": [
+              3.9,
+              12.5
+            ]
+          },
+          "rethrown": {
+            "share": 4.6,
+            "interval95": [
+              1.3,
+              8.7
+            ]
+          },
+          "wrapped with the cause": {
+            "share": 0.2,
+            "interval95": [
+              0,
+              0.7
+            ]
+          },
+          "wrapped without it": {
+            "share": 3.7,
+            "interval95": [
+              1.2,
+              6.8
+            ]
+          },
+          "a lost cause in it": {
+            "share": 5,
+            "interval95": [
+              2.1,
+              8.6
+            ]
+          },
+          "no parameter": {
+            "share": 34.6,
+            "interval95": [
+              27.1,
+              42.1
+            ]
+          },
+          "unused parameter": {
+            "share": 1.4,
+            "interval95": [
+              0,
+              3.6
+            ]
+          },
+          "with a comment": {
+            "share": 15.3,
+            "interval95": [
+              10.3,
+              20.6
+            ]
+          }
+        }
+      },
+      "rejection": {
+        "handlers": 131,
+        "repositories": 40,
+        "repositoriesWithEnough": 14,
+        "raw": {
+          "silent": 65.6,
+          "silent-empty": 9.9,
+          "silent-comment": 9.2,
+          "silent-fallback": 46.6,
+          "only logged": 21.4,
+          "reported without the error": 0.8,
+          "passed on or returned": 6.1,
+          "inspected": 0.8,
+          "rethrown": 3.1,
+          "wrapped with the cause": 2.3,
+          "wrapped without it": 0,
+          "a lost cause in it": 0,
+          "no parameter": 66.4,
+          "unused parameter": 0,
+          "with a comment": 9.2
+        },
+        "byRepository": {
+          "silent": {
+            "share": 59.3
+          },
+          "silent-empty": {
+            "share": 8.5
+          },
+          "silent-comment": {
+            "share": 9.9
+          },
+          "silent-fallback": {
+            "share": 40.9
+          },
+          "only logged": {
+            "share": 20.1
+          },
+          "reported without the error": {
+            "share": 2.4
+          },
+          "passed on or returned": {
+            "share": 11.5
+          },
+          "inspected": {
+            "share": 1.8
+          },
+          "rethrown": {
+            "share": 4.9
+          },
+          "wrapped with the cause": {
+            "share": 0
+          },
+          "wrapped without it": {
+            "share": 0
+          },
+          "a lost cause in it": {
+            "share": 0
+          },
+          "no parameter": {
+            "share": 61.7
+          },
+          "unused parameter": {
+            "share": 0
+          },
+          "with a comment": {
+            "share": 9.9
+          }
+        }
+      }
+    }
+  },
+  "emptyOfSilent": {
+    "agents": {
+      "both": {
+        "handlers": 6260,
+        "silent": 2152,
+        "silentShare": 34.4,
+        "empty": 300,
+        "emptyShareOfSilent": 13.9
+      },
+      "catch": {
+        "handlers": 5302,
+        "silent": 1586,
+        "silentShare": 29.9,
+        "empty": 97,
+        "emptyShareOfSilent": 6.1
+      },
+      "rejection": {
+        "handlers": 958,
+        "silent": 566,
+        "silentShare": 59.1,
+        "empty": 203,
+        "emptyShareOfSilent": 35.9
+      }
+    },
+    "peopleBefore2024": {
+      "both": {
+        "handlers": 1028,
+        "silent": 312,
+        "silentShare": 30.4,
+        "empty": 141,
+        "emptyShareOfSilent": 45.2
+      },
+      "catch": {
+        "handlers": 871,
+        "silent": 281,
+        "silentShare": 32.3,
+        "empty": 132,
+        "emptyShareOfSilent": 47
+      },
+      "rejection": {
+        "handlers": 157,
+        "silent": 31,
+        "silentShare": 19.7,
+        "empty": 9,
+        "emptyShareOfSilent": 29
+      }
+    },
+    "corpusToday": {
+      "both": {
+        "handlers": 2048,
+        "silent": 711,
+        "silentShare": 34.7,
+        "empty": 165,
+        "emptyShareOfSilent": 23.2
+      },
+      "catch": {
+        "handlers": 1651,
+        "silent": 571,
+        "silentShare": 34.6,
+        "empty": 121,
+        "emptyShareOfSilent": 21.2
+      },
+      "rejection": {
+        "handlers": 397,
+        "silent": 140,
+        "silentShare": 35.3,
+        "empty": 44,
+        "emptyShareOfSilent": 31.4
+      }
+    }
+  },
+  "handCheck": {
+    "any": {
+      "read": 60,
+      "categoryRight": 56,
+      "silentOrNotRight": 60,
+      "note": "four calls to a function named error, debugLog or warning, put under logged for passed on or the other way round; one silent handler only counts the failure, which is debatable"
+    },
+    "rejection": {
+      "read": 40,
+      "categoryRight": 40,
+      "silentOrNotRight": 40
+    }
+  },
+  "merged": {
+    "merged": {
+      "handlers": 3152,
+      "repositories": 425,
+      "repositoriesWithEnough": 206,
+      "raw": {
+        "silent": 28,
+        "silent-empty": 1.9,
+        "silent-comment": 12,
+        "silent-fallback": 14,
+        "only logged": 29.6,
+        "reported without the error": 4.9,
+        "passed on or returned": 23.7,
+        "inspected": 6,
+        "rethrown": 4.4,
+        "wrapped with the cause": 1,
+        "wrapped without it": 2.3,
+        "a lost cause in it": 3.3,
+        "no parameter": 30.2,
+        "unused parameter": 3.4,
+        "with a comment": 20.5
+      },
+      "byRepository": {
+        "silent": {
+          "share": 31.4,
+          "interval95": [
+            27.5,
+            35.6
+          ]
+        },
+        "silent-empty": {
+          "share": 1.7,
+          "interval95": [
+            0.6,
+            3.1
+          ]
+        },
+        "silent-comment": {
+          "share": 13.6,
+          "interval95": [
+            11.2,
+            16.3
+          ]
+        },
+        "silent-fallback": {
+          "share": 16.1,
+          "interval95": [
+            13.3,
+            18.8
+          ]
+        },
+        "only logged": {
+          "share": 28.3,
+          "interval95": [
+            24.1,
+            32.5
+          ]
+        },
+        "reported without the error": {
+          "share": 5.3,
+          "interval95": [
+            3.6,
+            7.3
+          ]
+        },
+        "passed on or returned": {
+          "share": 20.2,
+          "interval95": [
+            17.1,
+            23.5
+          ]
+        },
+        "inspected": {
+          "share": 5.4,
+          "interval95": [
+            3.8,
+            7.1
+          ]
+        },
+        "rethrown": {
+          "share": 4.4,
+          "interval95": [
+            2.7,
+            6.2
+          ]
+        },
+        "wrapped with the cause": {
+          "share": 1.3,
+          "interval95": [
+            0.5,
+            2.2
+          ]
+        },
+        "wrapped without it": {
+          "share": 3.6,
+          "interval95": [
+            2.3,
+            5.2
+          ]
+        },
+        "a lost cause in it": {
+          "share": 4.7,
+          "interval95": [
+            3.1,
+            6.5
+          ]
+        },
+        "no parameter": {
+          "share": 35.1,
+          "interval95": [
+            30.8,
+            39.7
+          ]
+        },
+        "unused parameter": {
+          "share": 3.2,
+          "interval95": [
+            1.9,
+            4.6
+          ]
+        },
+        "with a comment": {
+          "share": 22.7,
+          "interval95": [
+            19.6,
+            25.8
+          ]
+        }
+      }
+    },
+    "notMerged": {
+      "handlers": 2150,
+      "repositories": 368,
+      "repositoriesWithEnough": 180,
+      "raw": {
+        "silent": 32.7,
+        "silent-empty": 1.7,
+        "silent-comment": 13.3,
+        "silent-fallback": 17.7,
+        "only logged": 25.9,
+        "reported without the error": 5.7,
+        "passed on or returned": 20.2,
+        "inspected": 6.9,
+        "rethrown": 5.1,
+        "wrapped with the cause": 0.8,
+        "wrapped without it": 2.7,
+        "a lost cause in it": 4.6,
+        "no parameter": 35.9,
+        "unused parameter": 3.3,
+        "with a comment": 24
+      },
+      "byRepository": {
+        "silent": {
+          "share": 28.2,
+          "interval95": [
+            24.1,
+            32
+          ]
+        },
+        "silent-empty": {
+          "share": 1.2,
+          "interval95": [
+            0.4,
+            2.3
+          ]
+        },
+        "silent-comment": {
+          "share": 10.4,
+          "interval95": [
+            7.8,
+            13.2
+          ]
+        },
+        "silent-fallback": {
+          "share": 16.5,
+          "interval95": [
+            13.5,
+            19.6
+          ]
+        },
+        "only logged": {
+          "share": 29.8,
+          "interval95": [
+            25.6,
+            34.7
+          ]
+        },
+        "reported without the error": {
+          "share": 5.7,
+          "interval95": [
+            3.9,
+            7.5
+          ]
+        },
+        "passed on or returned": {
+          "share": 22,
+          "interval95": [
+            18,
+            26
+          ]
+        },
+        "inspected": {
+          "share": 6.2,
+          "interval95": [
+            4.3,
+            8.3
+          ]
+        },
+        "rethrown": {
+          "share": 3.7,
+          "interval95": [
+            2,
+            5.7
+          ]
+        },
+        "wrapped with the cause": {
+          "share": 0.9,
+          "interval95": [
+            0.1,
+            2.1
+          ]
+        },
+        "wrapped without it": {
+          "share": 3.4,
+          "interval95": [
+            1.9,
+            5.2
+          ]
+        },
+        "a lost cause in it": {
+          "share": 4.7,
+          "interval95": [
+            2.9,
+            6.5
+          ]
+        },
+        "no parameter": {
+          "share": 30.9,
+          "interval95": [
+            26.8,
+            35
+          ]
+        },
+        "unused parameter": {
+          "share": 4,
+          "interval95": [
+            2.4,
+            5.6
+          ]
+        },
+        "with a comment": {
+          "share": 22.8,
+          "interval95": [
+            19.3,
+            26.6
+          ]
+        }
+      }
+    }
+  },
+  "months": {
+    "first": "2024-12",
+    "last": "2026-03"
+  },
+  "topRepositories": [
+    {
+      "share": 6.7
+    },
+    {
+      "share": 4.7
+    },
+    {
+      "share": 2.3
+    },
+    {
+      "share": 2.1
+    },
+    {
+      "share": 1.7
+    }
+  ],
+  "peopleBefore2024": {
+    "handlers": {
+      "zod": {
+        "cutOff": 15,
+        "edited": 84,
+        "movedOrRewritten": 9,
+        "new": 136
+      },
+      "hono": {
+        "cutOff": 7,
+        "edited": 35,
+        "movedOrRewritten": 10,
+        "new": 90
+      },
+      "trpc": {
+        "cutOff": 20,
+        "edited": 49,
+        "movedOrRewritten": 20,
+        "new": 77
+      },
+      "vite": {
+        "cutOff": 52,
+        "edited": 157,
+        "movedOrRewritten": 54,
+        "new": 275
+      },
+      "astro": {
+        "cutOff": 38,
+        "edited": 121,
+        "movedOrRewritten": 46,
+        "new": 206
+      },
+      "excalidraw": {
+        "cutOff": 25,
+        "edited": 144,
+        "movedOrRewritten": 61,
+        "new": 341
+      }
+    },
+    "catch": {
+      "handlers": 871,
+      "repositories": 6,
+      "repositoriesWithEnough": 6,
+      "raw": {
+        "silent": 32.3,
+        "silent-empty": 15.2,
+        "silent-comment": 4,
+        "silent-fallback": 13.1,
+        "only logged": 20.1,
+        "reported without the error": 4.1,
+        "passed on or returned": 15,
+        "inspected": 12.5,
+        "rethrown": 5.2,
+        "wrapped with the cause": 3.9,
+        "wrapped without it": 6.8,
+        "a lost cause in it": 9.4,
+        "no parameter": 14.4,
+        "unused parameter": 25.8,
+        "with a comment": 19.2
+      },
+      "byRepository": {
+        "silent": {
+          "share": 30.2
+        },
+        "silent-empty": {
+          "share": 16.3
+        },
+        "silent-comment": {
+          "share": 3.1
+        },
+        "silent-fallback": {
+          "share": 10.8
+        },
+        "only logged": {
+          "share": 13.4
+        },
+        "reported without the error": {
+          "share": 3.6
+        },
+        "passed on or returned": {
+          "share": 18.2
+        },
+        "inspected": {
+          "share": 12.9
+        },
+        "rethrown": {
+          "share": 7.1
+        },
+        "wrapped with the cause": {
+          "share": 6.1
+        },
+        "wrapped without it": {
+          "share": 8.5
+        },
+        "a lost cause in it": {
+          "share": 11.1
+        },
+        "no parameter": {
+          "share": 13.4
+        },
+        "unused parameter": {
+          "share": 26.2
+        },
+        "with a comment": {
+          "share": 17.2
+        }
+      }
+    },
+    "rejection": {
+      "handlers": 157,
+      "repositories": 5,
+      "repositoriesWithEnough": 5,
+      "raw": {
+        "silent": 19.7,
+        "silent-empty": 5.7,
+        "silent-comment": 5.1,
+        "silent-fallback": 8.9,
+        "only logged": 21,
+        "reported without the error": 6.4,
+        "passed on or returned": 42,
+        "inspected": 4.5,
+        "rethrown": 3.8,
+        "wrapped with the cause": 0,
+        "wrapped without it": 2.5,
+        "a lost cause in it": 3.2,
+        "no parameter": 32.5,
+        "unused parameter": 7.6,
+        "with a comment": 11.5
+      },
+      "byRepository": {
+        "silent": {
+          "share": 17
+        },
+        "silent-empty": {
+          "share": 4.4
+        },
+        "silent-comment": {
+          "share": 4.2
+        },
+        "silent-fallback": {
+          "share": 8.4
+        },
+        "only logged": {
+          "share": 17.9
+        },
+        "reported without the error": {
+          "share": 3.3
+        },
+        "passed on or returned": {
+          "share": 43.1
+        },
+        "inspected": {
+          "share": 6.4
+        },
+        "rethrown": {
+          "share": 7.4
+        },
+        "wrapped with the cause": {
+          "share": 0
+        },
+        "wrapped without it": {
+          "share": 4.9
+        },
+        "a lost cause in it": {
+          "share": 6.7
+        },
+        "no parameter": {
+          "share": 25
+        },
+        "unused parameter": {
+          "share": 4.7
+        },
+        "with a comment": {
+          "share": 14.8
+        }
+      }
+    },
+    "perRepo": {
+      "zod": {
+        "silent": 42.5,
+        "silent-empty": 33.8,
+        "silent-comment": 0,
+        "silent-fallback": 8.8,
+        "only logged": 6.3,
+        "reported without the error": 1.3,
+        "passed on or returned": 25,
+        "inspected": 16.3,
+        "rethrown": 7.5,
+        "wrapped with the cause": 0,
+        "wrapped without it": 1.3,
+        "a lost cause in it": 7.5,
+        "no parameter": 2.5,
+        "unused parameter": 42.5,
+        "with a comment": 11.3
+      },
+      "hono": {
+        "silent": 33.3,
+        "silent-empty": 22.2,
+        "silent-comment": 3.2,
+        "silent-fallback": 7.9,
+        "only logged": 6.3,
+        "reported without the error": 0,
+        "passed on or returned": 6.3,
+        "inspected": 15.9,
+        "rethrown": 20.6,
+        "wrapped with the cause": 0,
+        "wrapped without it": 17.5,
+        "a lost cause in it": 17.5,
+        "no parameter": 28.6,
+        "unused parameter": 19,
+        "with a comment": 11.1
+      },
+      "trpc": {
+        "silent": 2,
+        "silent-empty": 0,
+        "silent-comment": 0,
+        "silent-fallback": 2,
+        "only logged": 0,
+        "reported without the error": 6,
+        "passed on or returned": 40,
+        "inspected": 8,
+        "rethrown": 4,
+        "wrapped with the cause": 26,
+        "wrapped without it": 14,
+        "a lost cause in it": 16,
+        "no parameter": 2,
+        "unused parameter": 18,
+        "with a comment": 16
+      },
+      "vite": {
+        "silent": 43,
+        "silent-empty": 17.8,
+        "silent-comment": 3.3,
+        "silent-fallback": 22,
+        "only logged": 17.3,
+        "reported without the error": 8.4,
+        "passed on or returned": 7.5,
+        "inspected": 10.3,
+        "rethrown": 3.3,
+        "wrapped with the cause": 4.2,
+        "wrapped without it": 5.6,
+        "a lost cause in it": 7,
+        "no parameter": 16.8,
+        "unused parameter": 37.9,
+        "with a comment": 22.9
+      },
+      "astro": {
+        "silent": 39,
+        "silent-empty": 15.9,
+        "silent-comment": 8.7,
+        "silent-fallback": 14.4,
+        "only logged": 9.2,
+        "reported without the error": 2.6,
+        "passed on or returned": 14.9,
+        "inspected": 17.9,
+        "rethrown": 3.1,
+        "wrapped with the cause": 6.2,
+        "wrapped without it": 7.2,
+        "a lost cause in it": 11.3,
+        "no parameter": 20,
+        "unused parameter": 25.1,
+        "with a comment": 24.6
+      },
+      "excalidraw": {
+        "silent": 21.2,
+        "silent-empty": 8.2,
+        "silent-comment": 3.3,
+        "silent-fallback": 9.7,
+        "only logged": 41.3,
+        "reported without the error": 3.3,
+        "passed on or returned": 15.6,
+        "inspected": 9.3,
+        "rethrown": 4.1,
+        "wrapped with the cause": 0,
+        "wrapped without it": 5.2,
+        "a lost cause in it": 7.4,
+        "no parameter": 10.8,
+        "unused parameter": 14.9,
+        "with a comment": 17.1
+      }
+    }
+  },
+  "corpusToday": {
+    "catch": {
+      "handlers": 1651,
+      "repositories": 10,
+      "repositoriesWithEnough": 9,
+      "raw": {
+        "silent": 34.6,
+        "silent-empty": 7.3,
+        "silent-comment": 7.3,
+        "silent-fallback": 19.9,
+        "only logged": 13.1,
+        "reported without the error": 5.5,
+        "passed on or returned": 18,
+        "inspected": 14.8,
+        "rethrown": 6.6,
+        "wrapped with the cause": 3.4,
+        "wrapped without it": 3.9,
+        "a lost cause in it": 5.6,
+        "no parameter": 32.2,
+        "unused parameter": 10.2,
+        "with a comment": 25.7
+      },
+      "byRepository": {
+        "silent": {
+          "share": 32.4
+        },
+        "silent-empty": {
+          "share": 8.3
+        },
+        "silent-comment": {
+          "share": 5.8
+        },
+        "silent-fallback": {
+          "share": 18.3
+        },
+        "only logged": {
+          "share": 11.7
+        },
+        "reported without the error": {
+          "share": 4.4
+        },
+        "passed on or returned": {
+          "share": 22.1
+        },
+        "inspected": {
+          "share": 12.9
+        },
+        "rethrown": {
+          "share": 6.5
+        },
+        "wrapped with the cause": {
+          "share": 4.2
+        },
+        "wrapped without it": {
+          "share": 5.7
+        },
+        "a lost cause in it": {
+          "share": 7
+        },
+        "no parameter": {
+          "share": 30.8
+        },
+        "unused parameter": {
+          "share": 9.7
+        },
+        "with a comment": {
+          "share": 22.4
+        }
+      }
+    },
+    "rejection": {
+      "handlers": 397,
+      "repositories": 8,
+      "repositoriesWithEnough": 7,
+      "raw": {
+        "silent": 35.3,
+        "silent-empty": 11.1,
+        "silent-comment": 4.5,
+        "silent-fallback": 19.6,
+        "only logged": 18.4,
+        "reported without the error": 2,
+        "passed on or returned": 32.2,
+        "inspected": 5,
+        "rethrown": 5,
+        "wrapped with the cause": 1.3,
+        "wrapped without it": 0.8,
+        "a lost cause in it": 1.8,
+        "no parameter": 53.7,
+        "unused parameter": 0,
+        "with a comment": 12.8
+      },
+      "byRepository": {
+        "silent": {
+          "share": 28
+        },
+        "silent-empty": {
+          "share": 9.5
+        },
+        "silent-comment": {
+          "share": 4.3
+        },
+        "silent-fallback": {
+          "share": 14.2
+        },
+        "only logged": {
+          "share": 15.3
+        },
+        "reported without the error": {
+          "share": 3.7
+        },
+        "passed on or returned": {
+          "share": 43
+        },
+        "inspected": {
+          "share": 4.4
+        },
+        "rethrown": {
+          "share": 3.6
+        },
+        "wrapped with the cause": {
+          "share": 1.1
+        },
+        "wrapped without it": {
+          "share": 1
+        },
+        "a lost cause in it": {
+          "share": 2.4
+        },
+        "no parameter": {
+          "share": 44.9
+        },
+        "unused parameter": {
+          "share": 0
+        },
+        "with a comment": {
+          "share": 9
+        }
+      }
+    }
+  }
+}

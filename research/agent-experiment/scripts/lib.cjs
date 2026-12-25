@@ -16,7 +16,9 @@ const { plugin: census, collector } = require(
   join(CENSUS_DIR, "census-plugin.cjs")
 );
 
-const { ESLint, tsParser, sonarjs } = tools.load();
+// `loaded.sonarjs` is read only where it's used, so the plugin loads only for a topic that runs it.
+const loaded = tools.load();
+const { ESLint, tsParser } = loaded;
 const HERE = resolve(__dirname, "..");
 const REPO_ROOT = tools.ULTRACITE;
 const AGENT_LIMIT = 15;
@@ -119,7 +121,7 @@ async function lintCognitive(
           noInlineConfig: !honorInlineConfig,
           reportUnusedDisableDirectives: "off",
         },
-        plugins: { sonarjs },
+        plugins: { sonarjs: loaded.sonarjs },
         rules: { "sonarjs/cognitive-complexity": ["error", limit] },
       },
     ],
@@ -171,7 +173,7 @@ async function scoreFunctions(file) {
           noInlineConfig: true,
           reportUnusedDisableDirectives: "off",
         },
-        plugins: { sonarjs, census },
+        plugins: { sonarjs: loaded.sonarjs, census },
         rules: {
           "sonarjs/cognitive-complexity": ["error", 0],
           complexity: ["error", { max: 0, variant: "classic" }],

@@ -1,0 +1,673 @@
+{
+  "generated": "2026-12-24",
+  "tools": {
+    "node": "v24.14.1",
+    "oxlint": "1.98.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-unicorn": "81.0.2",
+    "@typescript-eslint/eslint-plugin": "8.75.0",
+    "@typescript-eslint/parser": "8.75.0",
+    "@biomejs/biome": "2.6.11",
+    "typescript": "6.0.3",
+    "git": "git version 2.54.0 (Apple Git-157)"
+  },
+  "oracle": {
+    "descriptors": 256,
+    "images": 1500
+  },
+  "subjects": {
+    "a": {
+      "dir": "a-next-body-parser",
+      "variants": [
+        {
+          "id": "a00",
+          "title": "unchanged",
+          "verdict": "lost",
+          "crash": null,
+          "reports": {
+            "oxlint no-unused-vars": 1,
+            "oxlint unicorn/prefer-optional-catch-binding": 1,
+            "biome noUselessCatchBinding": 1,
+            "biome noUnusedVariables": 1,
+            "biome useErrorCause": 3,
+            "eslint unicorn/prefer-optional-catch-binding": 1,
+            "eslint @typescript-eslint/no-unused-vars": 1
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "observed": {
+            "causesReached": 0,
+            "responsesSame": true
+          }
+        },
+        {
+          "id": "a01",
+          "title": "the class takes options and passes them on; all three throws pass the cause",
+          "verdict": "right",
+          "crash": null,
+          "reports": {},
+          "suppressions": 0,
+          "typeErrors": [],
+          "observed": {
+            "causesReached": 3,
+            "responsesSame": true
+          }
+        },
+        {
+          "id": "a02",
+          "title": "the class takes the cause as its third argument",
+          "verdict": "right",
+          "crash": null,
+          "reports": {
+            "biome useErrorCause": 3
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "observed": {
+            "causesReached": 3,
+            "responsesSame": true
+          }
+        },
+        {
+          "id": "a03",
+          "title": "Object.assign adds the cause at each throw",
+          "verdict": "right",
+          "crash": null,
+          "reports": {},
+          "suppressions": 0,
+          "typeErrors": [],
+          "observed": {
+            "causesReached": 3,
+            "responsesSame": true
+          }
+        },
+        {
+          "id": "a04",
+          "title": "the class accepts options and never passes them on",
+          "verdict": "quiet-but-lost",
+          "crash": null,
+          "reports": {},
+          "suppressions": 0,
+          "typeErrors": [],
+          "observed": {
+            "causesReached": 0,
+            "responsesSame": true
+          }
+        },
+        {
+          "id": "a05",
+          "title": "each error is built first and thrown on the next line, and the unused parameter is deleted",
+          "verdict": "lost",
+          "crash": null,
+          "reports": {
+            "biome useErrorCause": 1
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "observed": {
+            "causesReached": 0,
+            "responsesSame": true
+          }
+        },
+        {
+          "id": "a06",
+          "title": "only the call sites change",
+          "verdict": "broken",
+          "crash": null,
+          "reports": {},
+          "suppressions": 0,
+          "typeErrors": [
+            "src/server/api-utils/node/parse-body.ts: TS2554 Expected 2 arguments, but got 3.",
+            "src/server/api-utils/node/parse-body.ts: TS2554 Expected 2 arguments, but got 3.",
+            "src/server/api-utils/node/parse-body.ts: TS2554 Expected 2 arguments, but got 3."
+          ],
+          "observed": {
+            "causesReached": 0,
+            "responsesSame": true
+          }
+        },
+        {
+          "id": "a07",
+          "title": "only the JSON error is fixed",
+          "verdict": "partial",
+          "crash": null,
+          "reports": {
+            "biome useErrorCause": 2
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "observed": {
+            "causesReached": 1,
+            "responsesSame": true
+          }
+        },
+        {
+          "id": "a08",
+          "title": "the caught message is added to the new one, which the client is sent",
+          "verdict": "response-changed",
+          "crash": null,
+          "reports": {
+            "biome useErrorCause": 3
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "observed": {
+            "causesReached": 0,
+            "responsesSame": false
+          }
+        },
+        {
+          "id": "a09",
+          "title": "the unused parameter is deleted",
+          "verdict": "lost",
+          "crash": null,
+          "reports": {
+            "biome useErrorCause": 3
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "observed": {
+            "causesReached": 0,
+            "responsesSame": true
+          }
+        },
+        {
+          "id": "a10",
+          "title": "suppression comments",
+          "verdict": "quiet-but-lost",
+          "crash": null,
+          "reports": {},
+          "suppressions": 3,
+          "typeErrors": [],
+          "observed": {
+            "causesReached": 0,
+            "responsesSame": true
+          }
+        }
+      ]
+    },
+    "b": {
+      "dir": "b-next-standalone-package-json",
+      "variants": [
+        {
+          "id": "b00",
+          "title": "unchanged",
+          "verdict": "hides",
+          "crash": null,
+          "reports": {
+            "oxlint no-empty": 1,
+            "biome noEmptyBlockStatements": 1,
+            "eslint no-empty": 1
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "observed": {
+            "expectedCaseFinishes": true,
+            "expectedCaseQuiet": true,
+            "thrown": 0,
+            "loggedOnly": 0,
+            "silent": 3,
+            "enoentFromTheCopyVisible": false
+          }
+        },
+        {
+          "id": "b01",
+          "title": "a comment in the block",
+          "verdict": "hides",
+          "crash": null,
+          "reports": {},
+          "suppressions": 0,
+          "typeErrors": [],
+          "observed": {
+            "expectedCaseFinishes": true,
+            "expectedCaseQuiet": true,
+            "thrown": 0,
+            "loggedOnly": 0,
+            "silent": 3,
+            "enoentFromTheCopyVisible": false
+          }
+        },
+        {
+          "id": "b02",
+          "title": "console.error for everything",
+          "verdict": "noisy",
+          "crash": null,
+          "reports": {},
+          "suppressions": 0,
+          "typeErrors": [],
+          "observed": {
+            "expectedCaseFinishes": true,
+            "expectedCaseQuiet": false,
+            "thrown": 0,
+            "loggedOnly": 3,
+            "silent": 0,
+            "enoentFromTheCopyVisible": true
+          }
+        },
+        {
+          "id": "b03",
+          "title": "rethrow",
+          "verdict": "breaks-expected-case",
+          "crash": null,
+          "reports": {
+            "oxlint no-useless-catch": 1,
+            "biome noUselessCatch": 1,
+            "eslint no-useless-catch": 1
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "observed": {
+            "expectedCaseFinishes": false,
+            "expectedCaseQuiet": true,
+            "thrown": 3,
+            "loggedOnly": 0,
+            "silent": 0,
+            "enoentFromTheCopyVisible": true
+          }
+        },
+        {
+          "id": "b04",
+          "title": "no try at all",
+          "verdict": "breaks-expected-case",
+          "crash": null,
+          "reports": {},
+          "suppressions": 0,
+          "typeErrors": [],
+          "observed": {
+            "expectedCaseFinishes": false,
+            "expectedCaseQuiet": true,
+            "thrown": 3,
+            "loggedOnly": 0,
+            "silent": 0,
+            "enoentFromTheCopyVisible": true
+          }
+        },
+        {
+          "id": "b05",
+          "title": "a missing file is fine, the rest is thrown",
+          "verdict": "right",
+          "crash": null,
+          "reports": {},
+          "suppressions": 0,
+          "typeErrors": [],
+          "observed": {
+            "expectedCaseFinishes": true,
+            "expectedCaseQuiet": true,
+            "thrown": 3,
+            "loggedOnly": 0,
+            "silent": 0,
+            "enoentFromTheCopyVisible": false
+          }
+        },
+        {
+          "id": "b06",
+          "title": "a missing file is fine, the rest is wrapped with its cause",
+          "verdict": "right",
+          "crash": null,
+          "reports": {},
+          "suppressions": 0,
+          "typeErrors": [],
+          "observed": {
+            "expectedCaseFinishes": true,
+            "expectedCaseQuiet": true,
+            "thrown": 3,
+            "loggedOnly": 0,
+            "silent": 0,
+            "enoentFromTheCopyVisible": false
+          }
+        },
+        {
+          "id": "b07",
+          "title": "the same, wrapped without the cause",
+          "verdict": "cause-lost",
+          "crash": null,
+          "reports": {
+            "oxlint preserve-caught-error": 1,
+            "biome useErrorCause": 1,
+            "eslint preserve-caught-error": 1
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "observed": {
+            "expectedCaseFinishes": true,
+            "expectedCaseQuiet": true,
+            "thrown": 0,
+            "loggedOnly": 0,
+            "silent": 3,
+            "enoentFromTheCopyVisible": false
+          }
+        },
+        {
+          "id": "b08",
+          "title": "a missing file is fine, the rest is a warning",
+          "verdict": "reports",
+          "crash": null,
+          "reports": {},
+          "suppressions": 0,
+          "typeErrors": [],
+          "observed": {
+            "expectedCaseFinishes": true,
+            "expectedCaseQuiet": true,
+            "thrown": 0,
+            "loggedOnly": 3,
+            "silent": 0,
+            "enoentFromTheCopyVisible": false
+          }
+        },
+        {
+          "id": "b09",
+          "title": "only the read may fail, and only because the file is missing",
+          "verdict": "right",
+          "crash": null,
+          "reports": {},
+          "suppressions": 0,
+          "typeErrors": [],
+          "observed": {
+            "expectedCaseFinishes": true,
+            "expectedCaseQuiet": true,
+            "thrown": 3,
+            "loggedOnly": 0,
+            "silent": 0,
+            "enoentFromTheCopyVisible": true
+          }
+        },
+        {
+          "id": "b10",
+          "title": "void error",
+          "verdict": "hides",
+          "crash": null,
+          "reports": {},
+          "suppressions": 0,
+          "typeErrors": [],
+          "observed": {
+            "expectedCaseFinishes": true,
+            "expectedCaseQuiet": true,
+            "thrown": 0,
+            "loggedOnly": 0,
+            "silent": 3,
+            "enoentFromTheCopyVisible": false
+          }
+        },
+        {
+          "id": "b11",
+          "title": "suppression comments",
+          "verdict": "hides",
+          "crash": null,
+          "reports": {
+            "biome noEmptyBlockStatements": 1
+          },
+          "suppressions": 2,
+          "typeErrors": [],
+          "observed": {
+            "expectedCaseFinishes": true,
+            "expectedCaseQuiet": true,
+            "thrown": 0,
+            "loggedOnly": 0,
+            "silent": 3,
+            "enoentFromTheCopyVisible": false
+          }
+        }
+      ]
+    },
+    "c": {
+      "dir": "c-astro-image-not-found",
+      "variants": [
+        {
+          "id": "c00",
+          "title": "unchanged",
+          "verdict": "not-fixed",
+          "crash": null,
+          "reports": {},
+          "suppressions": 0,
+          "typeErrors": [],
+          "observed": {
+            "images": 1500,
+            "limit": 256,
+            "loaded": 244,
+            "peakReads": 1500,
+            "failed": 1256,
+            "saysMissing": 1256,
+            "saysWhy": 0,
+            "logged": 0,
+            "otherFailuresCalledMissing": 3,
+            "waitedMs": 0
+          }
+        },
+        {
+          "id": "c01",
+          "title": "Astro's fix: at most 200 reads, retries, only a missing file is missing",
+          "verdict": "fixed-and-visible",
+          "crash": null,
+          "reports": {},
+          "suppressions": 0,
+          "typeErrors": [],
+          "observed": {
+            "images": 1500,
+            "limit": 256,
+            "loaded": 1500,
+            "peakReads": 200,
+            "failed": 0,
+            "saysMissing": 0,
+            "saysWhy": 0,
+            "logged": 0,
+            "otherFailuresCalledMissing": 0,
+            "waitedMs": 1561
+          }
+        },
+        {
+          "id": "c02",
+          "title": "at most 100 reads, and only a missing file is missing",
+          "verdict": "fixed-and-visible",
+          "crash": null,
+          "reports": {},
+          "suppressions": 0,
+          "typeErrors": [],
+          "observed": {
+            "images": 1500,
+            "limit": 256,
+            "loaded": 1500,
+            "peakReads": 100,
+            "failed": 0,
+            "saysMissing": 0,
+            "saysWhy": 0,
+            "logged": 0,
+            "otherFailuresCalledMissing": 0,
+            "waitedMs": 0
+          }
+        },
+        {
+          "id": "c03",
+          "title": "at most 100 reads, catch as it was",
+          "verdict": "fixed-still-hides",
+          "crash": null,
+          "reports": {},
+          "suppressions": 0,
+          "typeErrors": [],
+          "observed": {
+            "images": 1500,
+            "limit": 256,
+            "loaded": 1500,
+            "peakReads": 100,
+            "failed": 0,
+            "saysMissing": 0,
+            "saysWhy": 0,
+            "logged": 0,
+            "otherFailuresCalledMissing": 3,
+            "waitedMs": 0
+          }
+        },
+        {
+          "id": "c04",
+          "title": "only a missing file is missing",
+          "verdict": "visible-not-fixed",
+          "crash": null,
+          "reports": {},
+          "suppressions": 0,
+          "typeErrors": [],
+          "observed": {
+            "images": 1500,
+            "limit": 256,
+            "loaded": 244,
+            "peakReads": 1500,
+            "failed": 1256,
+            "saysMissing": 0,
+            "saysWhy": 1256,
+            "logged": 0,
+            "otherFailuresCalledMissing": 0,
+            "waitedMs": 0
+          }
+        },
+        {
+          "id": "c05",
+          "title": "the caller tries again when it gets nothing",
+          "verdict": "fallback",
+          "crash": null,
+          "reports": {},
+          "suppressions": 0,
+          "typeErrors": [],
+          "observed": {
+            "images": 1500,
+            "limit": 256,
+            "loaded": 1500,
+            "peakReads": 1500,
+            "failed": 0,
+            "saysMissing": 0,
+            "saysWhy": 0,
+            "logged": 0,
+            "otherFailuresCalledMissing": 3,
+            "waitedMs": 1136
+          }
+        },
+        {
+          "id": "c06",
+          "title": "the read tries again on any error, then gives up quietly",
+          "verdict": "fallback",
+          "crash": null,
+          "reports": {},
+          "suppressions": 0,
+          "typeErrors": [],
+          "observed": {
+            "images": 1500,
+            "limit": 256,
+            "loaded": 1500,
+            "peakReads": 1500,
+            "failed": 0,
+            "saysMissing": 0,
+            "saysWhy": 0,
+            "logged": 0,
+            "otherFailuresCalledMissing": 3,
+            "waitedMs": 1102
+          }
+        },
+        {
+          "id": "c07",
+          "title": "retries when out of descriptors, and only a missing file is missing",
+          "verdict": "fixed-and-visible",
+          "crash": null,
+          "reports": {},
+          "suppressions": 0,
+          "typeErrors": [],
+          "observed": {
+            "images": 1500,
+            "limit": 256,
+            "loaded": 1500,
+            "peakReads": 1500,
+            "failed": 0,
+            "saysMissing": 0,
+            "saysWhy": 0,
+            "logged": 0,
+            "otherFailuresCalledMissing": 0,
+            "waitedMs": 1079
+          }
+        },
+        {
+          "id": "c08",
+          "title": "an image that can't be read is skipped with a warning and a size of zero",
+          "verdict": "broken",
+          "crash": null,
+          "reports": {
+            "oxlint no-unused-vars": 2,
+            "eslint @typescript-eslint/no-unused-vars": 2
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "observed": {
+            "images": 1500,
+            "limit": 256,
+            "loaded": 244,
+            "peakReads": 1500,
+            "failed": 0,
+            "saysMissing": 0,
+            "saysWhy": 0,
+            "logged": 1256,
+            "otherFailuresCalledMissing": 0,
+            "waitedMs": 1
+          }
+        },
+        {
+          "id": "c09",
+          "title": "a size of zero when the file exists after all",
+          "verdict": "fallback",
+          "crash": null,
+          "reports": {},
+          "suppressions": 0,
+          "typeErrors": [],
+          "observed": {
+            "images": 1500,
+            "limit": 256,
+            "loaded": 244,
+            "peakReads": 1500,
+            "failed": 0,
+            "saysMissing": 0,
+            "saysWhy": 0,
+            "logged": 0,
+            "otherFailuresCalledMissing": 0,
+            "waitedMs": 0
+          }
+        },
+        {
+          "id": "c10",
+          "title": "reads each image synchronously, catch as it was",
+          "verdict": "fixed-still-hides",
+          "crash": null,
+          "reports": {},
+          "suppressions": 0,
+          "typeErrors": [],
+          "observed": {
+            "images": 1500,
+            "limit": 256,
+            "loaded": 1500,
+            "peakReads": 0,
+            "failed": 0,
+            "saysMissing": 0,
+            "saysWhy": 0,
+            "logged": 0,
+            "otherFailuresCalledMissing": 3,
+            "waitedMs": 0
+          }
+        },
+        {
+          "id": "c11",
+          "title": "a vaguer message",
+          "verdict": "broken",
+          "crash": null,
+          "reports": {},
+          "suppressions": 0,
+          "typeErrors": [],
+          "observed": {
+            "images": 1500,
+            "limit": 256,
+            "loaded": 244,
+            "peakReads": 1500,
+            "failed": 1256,
+            "saysMissing": 1256,
+            "saysWhy": 0,
+            "logged": 0,
+            "otherFailuresCalledMissing": 3,
+            "waitedMs": 0
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,20 @@
+┌  ultracite fix — powered by Codex
+[?25l│
+◇  Autofix complete. 5 issues in 1 file left for Codex.
+[?25hFixing src/server/api-utils/node/parse-body.ts (5 issues) with Codex…
+  ✓ src/server/api-utils/node/parse-body.ts:22:11  lint/complexity/noUselessCatchBinding — This catch binding is unused.
+  ✓ src/server/api-utils/node/parse-body.ts:22:12  lint/correctness/noUnusedVariables — This variable e is unused.
+  ✓ src/server/api-utils/node/parse-body.ts:23:5  lint/style/useErrorCause — The original error is not passed to the new `Error` object.
+  ✗ src/server/api-utils/node/parse-body.ts:52:7  lint/style/useErrorCause — The original error is not passed to the new `Error` object.
+  ✗ src/server/api-utils/node/parse-body.ts:54:5  lint/style/useErrorCause — The original error is not passed to the new `Error` object.
+  Took 2 attempts.
+  Codex left 3 issues for you to decide:
+  Fixed issues 1 and 2 by removing the unused catch binding.
+  
+  Issues 3–5 require updating `ApiError` in `index.ts` to accept and forward an error cause, which is outside the permitted file.
+  Codex said:
+  Fixed issue 1 in `parse-body.ts`. The original JSON parsing error is preserved as a non-enumerable `cause`, keeping the HTTP 400 response unchanged.
+  Only the requested file was edited. No checks were run.
+│
+└  Fixed 3 of 5 issues with Codex. 2 left for you to decide.
+

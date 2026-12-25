@@ -1,0 +1,1006 @@
+Finished in <time> on 17 files on <n> threads.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+   ,-[stubs/externals.d.ts:3:3]
+ 2 | interface ExecutionContext {
+ 3 |   passThroughOnException(): void;
+   :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 4 |   waitUntil(promise: Promise<unknown>): void;
+   `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+   ,-[stubs/externals.d.ts:4:3]
+ 3 |   passThroughOnException(): void;
+ 4 |   waitUntil(promise: Promise<unknown>): void;
+   :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 5 | }
+   `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+   ,-[src/router.ts:7:3]
+ 6 | export interface Router<T> {
+ 7 |   add(method: string, path: string, handler: T): void;
+   :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 8 |   match(method: string, path: string): Result<T> | null;
+   `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+   ,-[src/router.ts:8:3]
+ 7 |   add(method: string, path: string, handler: T): void;
+ 8 |   match(method: string, path: string): Result<T> | null;
+   :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 9 | }
+   `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x eslint(func-style): Expected a function expression.
+    ,-[src/utils/body.ts:3:8]
+  2 |     
+  3 | ,-> export async function parseBody(
+  4 | |     r: Request | Response
+  5 | |   ): Promise<Record<string, string | File>> {
+  6 | |     let body: Record<string, string | File> = {};
+  7 | |     const contentType = r.headers.get("Content-Type");
+... : |   
+ 16 | |         return acc;
+ 17 | |       }, form);
+ 18 | |     }
+ 19 | |     return body;
+ 20 | `-> }
+    `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+  x unicorn(no-array-reduce): Don't use `Array#reduce()` and `Array#reduceRight()`, use `for` loops instead.
+    ,-[src/utils/body.ts:14:38]
+ 13 |     const form: Record<string, string | File> = {};
+ 14 |     body = [...(await r.formData())].reduce((acc, cur) => {
+    :                                      ^^^^^^
+ 15 |       acc[cur[0]] = cur[1];
+    `----
+  help: Refactor your code to use `for` loops instead.
+
+  x eslint(prefer-destructuring): Use Array destructuring.
+    ,-[src/utils/body.ts:15:7]
+ 14 |     body = [...(await r.formData())].reduce((acc, cur) => {
+ 15 |       acc[cur[0]] = cur[1];
+    :       ^^^^^^^^^^^^^^^^^^^^
+ 16 |       return acc;
+    `----
+  help: Use array destructuring rather than direct member access.
+
+  x typescript(ban-types): Don't use `Function` as a type
+   ,-[src/compose.ts:8:15]
+ 7 | export const compose = <C>(
+ 8 |   middleware: Function[],
+   :               ^^^^^^^^
+ 9 |   onNotFound?: NotFoundHandler
+   `----
+  help: The `Function` type accepts any function-like value
+
+  x typescript(no-unsafe-function-type): The `Function` type accepts any function-like value.
+   ,-[src/compose.ts:8:15]
+ 7 | export const compose = <C>(
+ 8 |   middleware: Function[],
+   :               ^^^^^^^^
+ 9 |   onNotFound?: NotFoundHandler
+   `----
+  help: Prefer explicitly defining any function parameters and return type.
+
+  x typescript(ban-types): Don't use `Function` as a type
+    ,-[src/compose.ts:12:30]
+ 11 |   const middlewareLength = middleware.length;
+ 12 |   return (context: C, next?: Function) => {
+    :                              ^^^^^^^^
+ 13 |     let index = -1;
+    `----
+  help: The `Function` type accepts any function-like value
+
+  x typescript(no-unsafe-function-type): The `Function` type accepts any function-like value.
+    ,-[src/compose.ts:12:30]
+ 11 |   const middlewareLength = middleware.length;
+ 12 |   return (context: C, next?: Function) => {
+    :                              ^^^^^^^^
+ 13 |     let index = -1;
+    `----
+  help: Prefer explicitly defining any function parameters and return type.
+
+  x eslint(no-use-before-define): 'dispatch' was used before it was defined.
+    ,-[src/compose.ts:14:12]
+ 13 |     let index = -1;
+ 14 |     return dispatch(0);
+    :            ^^^^|^^^
+    :                `-- used here
+ 15 | 
+ 16 |     async function dispatch(i: number): Promise<C> {
+    :                    ^^^^|^^^
+    :                        `-- defined here
+ 17 |       if (i <= index) {
+    `----
+  help: Move the declaration before any references to it, or remove the reference if it is not needed.
+
+  x eslint(func-style): Expected a function expression.
+    ,-[src/compose.ts:16:5]
+ 15 |     
+ 16 | ,->     async function dispatch(i: number): Promise<C> {
+ 17 | |         if (i <= index) {
+ 18 | |           throw new Error("next() called multiple times");
+ 19 | |         }
+ 20 | |         let handler = middleware[i];
+... : |   
+ 44 | |         ) {
+ 45 | |           context.res = res;
+ 46 | |         }
+ 47 | |         return context;
+ 48 | `->     }
+ 49 |       };
+    `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+  x eslint(require-unicode-regexp): Use the 'u' flag.
+    ,-[src/utils/cookie.ts:16:30]
+ 15 | export const parse = (cookie: string): Cookie => {
+ 16 |   const pairs = cookie.split(/;\s*/g);
+    :                              ^^^^^^^
+ 17 |   const parsedCookie: Cookie = {};
+    `----
+  help: Add the 'u' flag.
+  note: The 'u' and 'v' flags enable Unicode-aware regular expression behavior and stricter pattern parsing.
+
+  x eslint(no-plusplus): Unary operator '++' used.
+    ,-[src/utils/cookie.ts:18:48]
+ 17 |   const parsedCookie: Cookie = {};
+ 18 |   for (let i = 0, len = pairs.length; i < len; i++) {
+    :                                                ^^^
+ 19 |     const pair = pairs[i].split(/\s*=\s*([^\s]+)/);
+    `----
+  help: Use the assignment operator `+=` instead.
+
+  x eslint(prefer-named-capture-group): Capture group should be named.
+    ,-[src/utils/cookie.ts:19:41]
+ 18 |   for (let i = 0, len = pairs.length; i < len; i++) {
+ 19 |     const pair = pairs[i].split(/\s*=\s*([^\s]+)/);
+    :                                         ^^^^^^^^
+ 20 |     parsedCookie[pair[0]] = decodeURIComponent(pair[1]);
+    `----
+  help: Use a named capture group like "(?<name>...)" — this regex has 1 unnamed group.
+
+  x eslint(require-unicode-regexp): Use the 'u' flag.
+    ,-[src/utils/cookie.ts:19:33]
+ 18 |   for (let i = 0, len = pairs.length; i < len; i++) {
+ 19 |     const pair = pairs[i].split(/\s*=\s*([^\s]+)/);
+    :                                 ^^^^^^^^^^^^^^^^^
+ 20 |     parsedCookie[pair[0]] = decodeURIComponent(pair[1]);
+    `----
+  help: Add the 'u' flag.
+  note: The 'u' and 'v' flags enable Unicode-aware regular expression behavior and stricter pattern parsing.
+
+  x eslint(no-param-reassign): Assignment to function parameter 'value'.
+    ,-[src/utils/cookie.ts:30:3]
+ 29 | ): string => {
+ 30 |   value = encodeURIComponent(value);
+    :   ^^^^^
+ 31 |   let cookie = `${name}=${value}`;
+    `----
+  help: Consider using a different variable to avoid unintended side effects on the parameter.
+
+  x eslint(no-shadow): 'key' is already declared in the upper scope.
+    ,-[src/request.ts:62:59]
+ 61 | 
+ 62 |   Request.prototype.query = function query(this: Request, key?: string) {
+    :                                                           ^|^
+    :                                                            `-- shadowed declaration is here
+ 63 |     const url = new URL(this.url);
+ 64 |     if (key) {
+ 65 |       return url.searchParams.get(key);
+ 66 |     }
+ 67 |     const result: Record<string, string> = {};
+ 68 |     for (const key of url.searchParams.keys()) {
+    :                ^|^
+    :                 `-- 'key' is declared here
+ 69 |       result[key] = url.searchParams.get(key) || "";
+    `----
+  help: Consider renaming 'key' to avoid shadowing the variable from the outer scope.
+
+  x eslint(no-shadow): 'key' is already declared in the upper scope.
+    ,-[src/request.ts:74:63]
+ 73 | 
+ 74 |   Request.prototype.queries = function queries(this: Request, key?: string) {
+    :                                                               ^|^
+    :                                                                `-- shadowed declaration is here
+ 75 |     const url = new URL(this.url);
+ 76 |     if (key) {
+ 77 |       return url.searchParams.getAll(key);
+ 78 |     }
+ 79 |     const result: Record<string, string[]> = {};
+ 80 |     for (const key of url.searchParams.keys()) {
+    :                ^|^
+    :                 `-- 'key' is declared here
+ 81 |       result[key] = url.searchParams.getAll(key);
+    `----
+  help: Consider renaming 'key' to avoid shadowing the variable from the outer scope.
+
+  x unicorn(consistent-function-scoping): Function `param` does not capture any variables from its parent scope
+    ,-[src/request.ts:41:38]
+ 40 | 
+ 41 |   Request.prototype.param = function param(this: Request, key?: string) {
+    :                                      ^^|^^|
+    :                                        |  `-- This function does not use any variables from the parent function
+    :                                        `-- Outer scope where this function is defined
+ 42 |     if (this.paramData) {
+    `----
+  help: Move `param` to the outer scope to avoid recreating it on every call.
+
+  x unicorn(consistent-function-scoping): Function `header` does not capture any variables from its parent scope
+    ,-[src/request.ts:51:39]
+ 50 | 
+ 51 |   Request.prototype.header = function header(this: Request, name?: string) {
+    :                                       ^^^|^^|
+    :                                          |  `-- This function does not use any variables from the parent function
+    :                                          `-- Outer scope where this function is defined
+ 52 |     if (name) {
+    `----
+  help: Move `header` to the outer scope to avoid recreating it on every call.
+
+  x unicorn(consistent-function-scoping): Function `query` does not capture any variables from its parent scope
+    ,-[src/request.ts:62:38]
+ 61 | 
+ 62 |   Request.prototype.query = function query(this: Request, key?: string) {
+    :                                      ^^|^^|
+    :                                        |  `-- This function does not use any variables from the parent function
+    :                                        `-- Outer scope where this function is defined
+ 63 |     const url = new URL(this.url);
+    `----
+  help: Move `query` to the outer scope to avoid recreating it on every call.
+
+  x unicorn(consistent-function-scoping): Function `queries` does not capture any variables from its parent scope
+    ,-[src/request.ts:74:40]
+ 73 | 
+ 74 |   Request.prototype.queries = function queries(this: Request, key?: string) {
+    :                                        ^^^|^^^|
+    :                                           |   `-- This function does not use any variables from the parent function
+    :                                           `-- Outer scope where this function is defined
+ 75 |     const url = new URL(this.url);
+    `----
+  help: Move `queries` to the outer scope to avoid recreating it on every call.
+
+  x eslint(func-style): Expected a function expression.
+     ,-[src/request.ts:35:8]
+  34 |     
+  35 | ,-> export function extendRequestPrototype() {
+  36 | |     if (!!Request.prototype.param as boolean) {
+  37 | |       // already extended
+  38 | |       return;
+  39 | |     }
+ ... : |   
+ 104 | |         this.parsedBody = body;
+ 105 | |       }
+ 106 | |       return body;
+ 107 | |     } as InstanceType<typeof Request>["parseBody"];
+ 108 | `-> }
+     `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+  x eslint(func-names): Unexpected unnamed function.
+    ,-[src/request.ts:86:30]
+ 85 | 
+ 86 |   Request.prototype.cookie = function (this: Request, key?: string) {
+    :                              ^^^^^^^^^
+ 87 |     const cookie = this.headers.get("Cookie") || "";
+    `----
+  help: Consider giving this function expression a name.
+
+  x eslint(func-names): Unexpected unnamed function.
+    ,-[src/request.ts:96:33]
+ 95 | 
+ 96 |   Request.prototype.parseBody = function (
+    :                                 ^^^^^^^^^
+ 97 |     this: Request
+    `----
+  help: Consider giving this function expression a name.
+
+  x eslint(no-inline-comments): Unexpected comment inline with code
+   ,-[src/utils/url.ts:8:35]
+ 7 | export const splitPath = (path: string): string[] => {
+ 8 |   const paths = path.split(/\//); // faster than path.split('/')
+   :                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 9 |   if (paths[0] === "") {
+   `----
+  help: Move the comment to a separate line
+
+  x eslint(no-useless-escape): Unnecessary escape character '.'
+   ,-[src/utils/url.ts:3:45]
+ 2 | 
+ 3 | const URL_REGEXP = /^https?:\/\/[a-zA-Z0-9\-\.:]+(\/?[^?#]*)/;
+   :                                             ^^
+ 4 | 
+   `----
+  help: Replace `\.` with `.`.
+
+  x eslint(prefer-named-capture-group): Capture group should be named.
+   ,-[src/utils/url.ts:3:50]
+ 2 | 
+ 3 | const URL_REGEXP = /^https?:\/\/[a-zA-Z0-9\-\.:]+(\/?[^?#]*)/;
+   :                                                  ^^^^^^^^^^^
+ 4 | 
+   `----
+  help: Use a named capture group like "(?<name>...)" — this regex has 1 unnamed group.
+
+  x eslint(require-unicode-regexp): Use the 'u' flag.
+   ,-[src/utils/url.ts:3:20]
+ 2 | 
+ 3 | const URL_REGEXP = /^https?:\/\/[a-zA-Z0-9\-\.:]+(\/?[^?#]*)/;
+   :                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 4 | 
+   `----
+  help: Add the 'u' flag.
+  note: The 'u' and 'v' flags enable Unicode-aware regular expression behavior and stricter pattern parsing.
+
+  x eslint(require-unicode-regexp): Use the 'u' flag.
+   ,-[src/utils/url.ts:8:28]
+ 7 | export const splitPath = (path: string): string[] => {
+ 8 |   const paths = path.split(/\//); // faster than path.split('/')
+   :                            ^^^^
+ 9 |   if (paths[0] === "") {
+   `----
+  help: Add the 'u' flag.
+  note: The 'u' and 'v' flags enable Unicode-aware regular expression behavior and stricter pattern parsing.
+
+  x eslint(no-useless-escape): Unnecessary escape character ':'
+    ,-[src/utils/url.ts:26:31]
+ 25 | 
+ 26 |   const match = label.match(/^\:([^\{\}]+)(?:\{(.+)\})?$/);
+    :                               ^^
+ 27 |   if (match) {
+    `----
+  help: Replace `\:` with `:`.
+
+  x eslint(no-useless-escape): Unnecessary escape character '{'
+    ,-[src/utils/url.ts:26:36]
+ 25 | 
+ 26 |   const match = label.match(/^\:([^\{\}]+)(?:\{(.+)\})?$/);
+    :                                    ^^
+ 27 |   if (match) {
+    `----
+  help: Replace `\{` with `{`.
+
+  x eslint(no-useless-escape): Unnecessary escape character '}'
+    ,-[src/utils/url.ts:26:38]
+ 25 | 
+ 26 |   const match = label.match(/^\:([^\{\}]+)(?:\{(.+)\})?$/);
+    :                                      ^^
+ 27 |   if (match) {
+    `----
+  help: Replace `\}` with `}`.
+
+  x eslint(prefer-named-capture-group): Capture group should be named.
+    ,-[src/utils/url.ts:26:33]
+ 25 | 
+ 26 |   const match = label.match(/^\:([^\{\}]+)(?:\{(.+)\})?$/);
+    :                                 ^^^^^^^^^^
+ 27 |   if (match) {
+    `----
+  help: Use a named capture group like "(?<name>...)" — this regex has 2 unnamed groups.
+
+  x eslint(prefer-named-capture-group): Capture group should be named.
+    ,-[src/utils/url.ts:26:48]
+ 25 | 
+ 26 |   const match = label.match(/^\:([^\{\}]+)(?:\{(.+)\})?$/);
+    :                                                ^^^^
+ 27 |   if (match) {
+    `----
+  help: Use a named capture group like "(?<name>...)" — this regex has 2 unnamed groups.
+
+  x eslint(require-unicode-regexp): Use the 'u' flag.
+    ,-[src/utils/url.ts:26:29]
+ 25 | 
+ 26 |   const match = label.match(/^\:([^\{\}]+)(?:\{(.+)\})?$/);
+    :                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 27 |   if (match) {
+    `----
+  help: Add the 'u' flag.
+  note: The 'u' and 'v' flags enable Unicode-aware regular expression behavior and stricter pattern parsing.
+
+  x unicorn(prefer-ternary): Prefer ternary expressions over simple `if-else` statements.
+    ,-[src/utils/url.ts:29:7]
+ 28 |         if (!patternCache[label]) {
+ 29 | ,->       if (match[2]) {
+ 30 | |           patternCache[label] = [label, match[1], new RegExp(`^${match[2]}$`)];
+ 31 | |         } else {
+ 32 | |           patternCache[label] = [label, match[1], true];
+ 33 | `->       }
+ 34 |         }
+    `----
+  help: Rewrite this `if`/`else` as a ternary expression.
+
+  x eslint(require-unicode-regexp): Use the 'u' flag.
+    ,-[src/utils/url.ts:30:49]
+ 29 |       if (match[2]) {
+ 30 |         patternCache[label] = [label, match[1], new RegExp(`^${match[2]}$`)];
+    :                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 31 |       } else {
+    `----
+  help: Add the 'u' flag.
+  note: The 'u' and 'v' flags enable Unicode-aware regular expression behavior and stricter pattern parsing.
+
+  x typescript(no-inferrable-types): Type can be trivially inferred from the initializer
+    ,-[src/utils/url.ts:42:51]
+ 41 | 
+ 42 | export const getPathFromURL = (url: string, strict: boolean = true): string => {
+    :                                                   ^^^^^^^^^
+ 43 |   const queryIndex = url.indexOf("?");
+    `----
+  help: Remove the type annotation
+
+  x unicorn(prefer-string-slice): Prefer String#slice() over String#substring()
+    ,-[src/utils/url.ts:44:22]
+ 43 |   const queryIndex = url.indexOf("?");
+ 44 |   const result = url.substring(
+    :                      ^^^^^^^^^
+ 45 |     url.indexOf("/", 8),
+    `----
+
+  x typescript(no-inferrable-types): Type can be trivially inferred from the initializer
+    ,-[src/utils/url.ts:67:8]
+ 66 | export const mergePath = (...paths: string[]): string => {
+ 67 |   let p: string = "";
+    :        ^^^^^^^^
+ 68 |   let endsWithSlash = false;
+    `----
+  help: Remove the type annotation
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[src/context.ts:19:36]
+ 18 |   RequestParamKeyType extends string = string,
+ 19 |   E extends Partial<Environment> = any,
+    :                                    ^^^
+ 20 | > {
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[src/context.ts:40:26]
+ 39 |     ): void;
+ 40 |     (key: string, value: any): void;
+    :                          ^^^
+ 41 |   };
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[src/context.ts:45:10]
+ 44 |     <Key extends keyof E["Variables"]>(key: Key): E["Variables"][Key];
+ 45 |     <T = any>(key: string): T;
+    :          ^^^
+ 46 |   };
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-inferrable-types): Type can be trivially inferred from the initializer
+    ,-[src/context.ts:72:18]
+ 71 |   private _executionCtx: FetchEvent | ExecutionContext | undefined;
+ 72 |   private _pretty: boolean = false;
+    :                  ^^^^^^^^^
+ 73 |   private _prettySpace: number = 2;
+    `----
+  help: Remove the type annotation
+
+  x typescript(no-inferrable-types): Type can be trivially inferred from the initializer
+    ,-[src/context.ts:73:23]
+ 72 |   private _pretty: boolean = false;
+ 73 |   private _prettySpace: number = 2;
+    :                       ^^^^^^^^
+ 74 |   private _map: Record<string, any> | undefined;
+    `----
+  help: Remove the type annotation
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[src/context.ts:74:32]
+ 73 |   private _prettySpace: number = 2;
+ 74 |   private _map: Record<string, any> | undefined;
+    :                                ^^^
+ 75 |   private _headers: Record<string, string> | undefined;
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[src/context.ts:136:27]
+ 135 |   ): void;
+ 136 |   set(key: string, value: any): void;
+     :                           ^^^
+ 137 |   set(key: string, value: any): void {
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[src/context.ts:137:27]
+ 136 |   set(key: string, value: any): void;
+ 137 |   set(key: string, value: any): void {
+     :                           ^^^
+ 138 |     this._map ||= {};
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[src/context.ts:144:11]
+ 143 |   get<Key extends keyof E["Variables"]>(key: Key): E["Variables"][Key];
+ 144 |   get<T = any>(key: string): T;
+     :           ^^^
+ 145 |   get(key: string) {
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-inferrable-types): Type can be trivially inferred from the initializer
+     ,-[src/context.ts:152:36]
+ 151 | 
+ 152 |   pretty(prettyJSON: boolean, space: number = 2): void {
+     :                                    ^^^^^^^^
+ 153 |     this._pretty = prettyJSON;
+     `----
+  help: Remove the type annotation
+
+  x unicorn(no-array-for-each): Do not use `Array#forEach`
+     ,-[src/context.ts:164:25]
+ 163 |     if (this._res) {
+ 164 |       this._res.headers.forEach((v, k) => {
+     :                         ^^^^^^^
+ 165 |         _headers[k] = v;
+     `----
+  help: For arrays that need the index, replace it with a `for…of` loop over `.entries()`, such as `for (const [index, element] of array.entries())`. Otherwise, use the appropriate `for…of` loop. Array `.entries()` keeps indexes numeric and loops allow early exits with `break` or `return`.
+
+  x eslint(no-param-reassign): Assignment to function parameter 'location'.
+     ,-[src/context.ts:216:7]
+ 215 |       url.pathname = location;
+ 216 |       location = url.toString();
+     :       ^^^^^^^^
+ 217 |     }
+     `----
+  help: Consider using a different variable to avoid unintended side effects on the parameter.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[src/context.ts:229:41]
+ 228 |   notFound(): Response | Promise<Response> {
+ 229 |     return this.notFoundHandler(this as any);
+     :                                         ^^^
+ 230 |   }
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x eslint(max-classes-per-file): File has too many classes (2). Maximum allowed is 1
+   ,-[src/hono.ts:3:1]
+ 2 | 
+ 3 | import { compose } from "./compose";
+   : ^
+ 4 | import type { Context } from "./context";
+   `----
+  help: Reduce the number of classes in this file
+
+  x eslint(no-inline-comments): Unexpected comment inline with code
+    ,-[src/hono.ts:9:52]
+  8 | import { METHOD_NAME_ALL, METHOD_NAME_ALL_LOWERCASE } from "./router";
+  9 | import { TrieRouter } from "./router/trie-router"; // Default Router
+    :                                                    ^^^^^^^^^^^^^^^^^
+ 10 | import { getPathFromURL, mergePath } from "./utils/url";
+    `----
+  help: Move the comment to a separate line
+
+  x eslint(no-inline-comments): Unexpected comment inline with code
+    ,-[src/hono.ts:14:45]
+ 13 | 
+ 14 | export type Bindings = Record<string, any>; // For Cloudflare Workers
+    :                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+ 15 | export type Variables = Record<string, any>; // For c.set/c.get functions
+    `----
+  help: Move the comment to a separate line
+
+  x eslint(no-inline-comments): Unexpected comment inline with code
+    ,-[src/hono.ts:15:46]
+ 14 | export type Bindings = Record<string, any>; // For Cloudflare Workers
+ 15 | export type Variables = Record<string, any>; // For c.set/c.get functions
+    :                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 16 | export interface Environment {
+    `----
+  help: Move the comment to a separate line
+
+  x eslint(no-inline-comments): Unexpected comment inline with code
+     ,-[src/hono.ts:112:36]
+ 111 |   readonly router: Router<Handler<string, E>> = new TrieRouter();
+ 112 |   readonly strict: boolean = true; // strict routing - default is true
+     :                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 113 |   private _tempPath: string = "";
+     `----
+  help: Move the comment to a separate line
+
+  x typescript(no-empty-interface): an empty interface is equivalent to `{}`
+    ,-[src/hono.ts:12:8]
+ 11 | 
+ 12 | export interface ContextVariableMap {}
+    :        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 13 | 
+    `----
+  help: Add members to this interface, or use a type alias if it is intentionally empty.
+
+  x typescript(no-empty-object-type): Do not use an empty interface declaration.
+    ,-[src/hono.ts:12:37]
+ 11 | 
+ 12 | export interface ContextVariableMap {}
+    :                                     ^^
+ 13 | 
+    `----
+  help: To avoid confusion around the {} type allowing any non-nullish value, this rule bans usage of the {} type.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[src/hono.ts:14:39]
+ 13 | 
+ 14 | export type Bindings = Record<string, any>; // For Cloudflare Workers
+    :                                       ^^^
+ 15 | export type Variables = Record<string, any>; // For c.set/c.get functions
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[src/hono.ts:15:40]
+ 14 | export type Bindings = Record<string, any>; // For Cloudflare Workers
+ 15 | export type Variables = Record<string, any>; // For c.set/c.get functions
+    :                                        ^^^
+ 16 | export interface Environment {
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x eslint(func-style): Expected a function expression.
+     ,-[src/hono.ts:93:1]
+  92 |     
+  93 | ,-> function defineDynamicClass(): new <
+  94 | |     E extends Partial<Environment> = Environment,
+  95 | |     T extends string = string,
+  96 | |     U = Hono,
+  97 | |   >() => Record<Methods, HandlerInterface<T, E, U>> {
+  98 | |     return class {} as any;
+  99 | `-> }
+ 100 |     
+     `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+  x typescript(no-extraneous-class): Unexpected empty class.
+    ,-[src/hono.ts:98:10]
+ 97 | >() => Record<Methods, HandlerInterface<T, E, U>> {
+ 98 |   return class {} as any;
+    :          ^^^^^^^^
+ 99 | }
+    `----
+  help: Delete this class
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[src/hono.ts:98:22]
+ 97 | >() => Record<Methods, HandlerInterface<T, E, U>> {
+ 98 |   return class {} as any;
+    :                      ^^^
+ 99 | }
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-inferrable-types): Type can be trivially inferred from the initializer
+     ,-[src/hono.ts:113:20]
+ 112 |   readonly strict: boolean = true; // strict routing - default is true
+ 113 |   private _tempPath: string = "";
+     :                    ^^^^^^^^
+ 114 |   private path: string = "/";
+     `----
+  help: Remove the type annotation
+
+  x typescript(no-inferrable-types): Type can be trivially inferred from the initializer
+     ,-[src/hono.ts:114:15]
+ 113 |   private _tempPath: string = "";
+ 114 |   private path: string = "/";
+     :               ^^^^^^^^
+ 115 | 
+     `----
+  help: Remove the type annotation
+
+  x eslint(array-callback-return): Callback for array method "Array.prototype.map" does not return on all code paths
+     ,-[src/hono.ts:124:32]
+ 123 |         const allMethods = [...methods, METHOD_NAME_ALL_LOWERCASE];
+ 124 | ,->     allMethods.map((method) => {
+ 125 | |         this[method] = <Path extends string = "">(
+ 126 | |           args1: Path | Handler<ParamKeys<Path>, E>,
+ 127 | |           ...args: [Handler<ParamKeys<Path>, E>]
+ 128 | |         ): this => {
+ ... : |   
+ 137 | |             }
+ 138 | |           });
+ 139 | |           return this;
+ 140 | |         };
+ 141 | `->     });
+ 142 |     
+     `----
+  help: "Array.prototype.map" uses the callback's return value. Add a `return` on every possible code path.
+        Return a value on each path (or enable `allowImplicit` to allow `return;`).
+
+  x eslint(array-callback-return): Callback for array method "Array.prototype.map" may reach the end of an `if` without returning
+     ,-[src/hono.ts:134:14]
+ 133 |             }
+ 134 |             args.map((handler) => {
+     :                  ^|^           ^^
+     :                   `-- "Array.prototype.map" is called here.
+ 135 | ,->           if (typeof handler !== "string") {
+ 136 | |               this.addRoute(method, this.path, handler);
+ 137 | |->           }
+     : `---- This path may reach the end of the callback.
+ 138 |             });
+     `----
+  help: This `if` has no `else` branch, so the callback may reach the end without a `return`. Add an `else`, or add a final `return`/`throw` after the `if`.
+        Return a value on each path (or enable `allowImplicit` to allow `return;`).
+
+  x eslint(class-methods-use-this): Expected method `notFoundHandler` to have this.
+     ,-[src/hono.ts:146:11]
+ 145 | 
+ 146 |   private notFoundHandler: NotFoundHandler = (c: Context) => {
+     :           ^^^^^^^^^^^^^^^
+ 147 |     const message = "404 Not Found";
+     `----
+  help: Consider converting method `notFoundHandler` to a static method.
+
+  x eslint(class-methods-use-this): Expected method `errorHandler` to have this.
+     ,-[src/hono.ts:151:11]
+ 150 | 
+ 151 |   private errorHandler: ErrorHandler = (err: Error, c: Context) => {
+     :           ^^^^^^^^^^^^
+ 152 |     console.error(`${err.stack || err.message}`);
+     `----
+  help: Consider converting method `errorHandler` to a static method.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[src/hono.ts:157:34]
+ 156 | 
+ 157 |   route(path: string, app?: Hono<any>): Hono<E, P> {
+     :                                  ^^^
+ 158 |     this._tempPath = path;
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x eslint(array-callback-return): Callback for array method "Array.prototype.map" does not return on all code paths
+     ,-[src/hono.ts:160:29]
+ 159 |         if (app) {
+ 160 | ,->       app.routes.map((r) => {
+ 161 | |           this.addRoute(r.method, r.path, r.handler);
+ 162 | `->       });
+ 163 |           this._tempPath = "";
+     `----
+  help: "Array.prototype.map" uses the callback's return value. Add a `return` on every possible code path.
+        Return a value on each path (or enable `allowImplicit` to allow `return;`).
+
+  x eslint(array-callback-return): Callback for array method "Array.prototype.map" does not return on all code paths
+     ,-[src/hono.ts:185:31]
+ 184 |         }
+ 185 | ,->     handlers.map((handler) => {
+ 186 | |         this.addRoute(METHOD_NAME_ALL, this.path, handler);
+ 187 | `->     });
+ 188 |         return this;
+     `----
+  help: "Array.prototype.map" uses the callback's return value. Add a `return` on every possible code path.
+        Return a value on each path (or enable `allowImplicit` to allow `return;`).
+
+  x eslint(no-param-reassign): Assignment to function parameter 'method'.
+     ,-[src/hono.ts:206:5]
+ 205 |   ): void {
+ 206 |     method = method.toUpperCase();
+     :     ^^^^^^
+ 207 |     if (this._tempPath) {
+     `----
+  help: Consider using a different variable to avoid unintended side effects on the parameter.
+
+  x eslint(no-param-reassign): Assignment to function parameter 'path'.
+     ,-[src/hono.ts:208:7]
+ 207 |     if (this._tempPath) {
+ 208 |       path = mergePath(this._tempPath, path);
+     :       ^^^^
+ 209 |     }
+     `----
+  help: Consider using a different variable to avoid unintended side effects on the parameter.
+
+  x eslint(prefer-destructuring): Use Array destructuring.
+     ,-[src/hono.ts:239:23]
+ 238 |     if (result && result.handlers.length === 1) {
+ 239 |       const handler = result.handlers[0];
+     :                       ^^^^^^^^^^^^^^^^^^
+ 240 |       try {
+     `----
+  help: Use array destructuring rather than direct member access.
+
+  x eslint(no-empty-function): Unexpected empty function
+     ,-[src/hono.ts:241:49]
+ 240 |       try {
+ 241 |         const response = handler(c, async () => {});
+     :                                                 ^^
+ 242 |         if (response) {
+     `----
+  help: Consider removing this function or adding logic to it.
+
+  x eslint(no-inline-comments): Unexpected comment inline with code
+    ,-[src/router/trie-router/node.ts:11:17]
+ 10 |   score: number;
+ 11 |   name: string; // For debug
+    :                 ^^^^^^^^^^^^
+ 12 | }
+    `----
+  help: Move the comment to a separate line
+
+  x eslint(no-shadow): 'len' is already declared in the upper scope.
+    ,-[src/router/trie-router/node.ts:69:21]
+ 68 | 
+ 69 |     for (let i = 0, len = parts.length; i < len; i++) {
+    :                     ^|^
+    :                      `-- shadowed declaration is here
+ 70 |       const p: string = parts[i];
+ 71 | 
+ 72 |       if (Object.keys(curNode.children).includes(p)) {
+ 73 |         parentPatterns.push(...curNode.patterns);
+... : 
+ 79 | 
+ 80 |       const pattern = getPattern(p);
+ 81 |       if (pattern) {
+ 82 |         if (typeof pattern === "object") {
+ 83 |           for (let j = 0, len = parentPatterns.length; j < len; j++) {
+    :                           ^|^
+    :                            `-- 'len' is declared here
+ 84 |             if (
+    `----
+  help: Consider renaming 'len' to avoid shadowing the variable from the outer scope.
+
+  x eslint(func-style): Expected a function expression.
+    ,-[src/router/trie-router/node.ts:14:1]
+ 13 |     
+ 14 | ,-> function findParam<T>(node: Node<T>, name: string): boolean {
+ 15 | |     for (let i = 0, len = node.patterns.length; i < len; i++) {
+ 16 | |       if (typeof node.patterns[i] === "object" && node.patterns[i][1] === name) {
+ 17 | |         return true;
+ 18 | |       }
+... : |   
+ 24 | |       }
+ 25 | |     }
+ 26 | |   
+ 27 | |     return false;
+ 28 | `-> }
+ 29 |     
+    `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+  x eslint(no-plusplus): Unary operator '++' used.
+    ,-[src/router/trie-router/node.ts:15:56]
+ 14 | function findParam<T>(node: Node<T>, name: string): boolean {
+ 15 |   for (let i = 0, len = node.patterns.length; i < len; i++) {
+    :                                                        ^^^
+ 16 |     if (typeof node.patterns[i] === "object" && node.patterns[i][1] === name) {
+    `----
+  help: Use the assignment operator `+=` instead.
+
+  x eslint(no-plusplus): Unary operator '++' used.
+    ,-[src/router/trie-router/node.ts:21:48]
+ 20 |   const nodes = Object.values(node.children);
+ 21 |   for (let i = 0, len = nodes.length; i < len; i++) {
+    :                                                ^^^
+ 22 |     if (findParam(nodes[i], name)) {
+    `----
+  help: Use the assignment operator `+=` instead.
+
+  x typescript(no-inferrable-types): Type can be trivially inferred from the initializer
+    ,-[src/router/trie-router/node.ts:35:8]
+ 34 |   patterns: Pattern[];
+ 35 |   order: number = 0;
+    :        ^^^^^^^^
+ 36 |   name: string;
+    `----
+  help: Remove the type annotation
+
+  x unicorn(no-immediate-mutation): Do not assign a property immediately after initializing an object literal.
+    ,-[src/router/trie-router/node.ts:49:7]
+ 48 |       const m: Record<string, HandlerSet<T>> = {};
+ 49 |       m[method] = { handler, score: 0, name: this.name };
+    :       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 50 |       this.methods = [m];
+    `----
+  help: Move the property into the object initializer.
+
+  x eslint(no-plusplus): Unary operator '++' used.
+    ,-[src/router/trie-router/node.ts:58:18]
+ 57 |     this.name = `${method} ${path}`;
+ 58 |     this.order = ++this.order;
+    :                  ^^^^^^^^^^^^
+ 59 | 
+    `----
+  help: Use the assignment operator `+=` instead.
+
+  x unicorn(no-this-assignment): Do not assign `this` to `curNode`
+    ,-[src/router/trie-router/node.ts:61:9]
+ 60 |     // eslint-disable-next-line @typescript-eslint/no-this-alias
+ 61 |     let curNode: Node<T> = this;
+    :         ^^^^^^^^^^^^^^^^^^^^^^^
+ 62 |     const parts = splitPath(path);
+    `----
+  help: Reference `this` directly instead of assigning it to a variable.
+
+  x eslint(no-plusplus): Unary operator '++' used.
+    ,-[src/router/trie-router/node.ts:69:50]
+ 68 | 
+ 69 |     for (let i = 0, len = parts.length; i < len; i++) {
+    :                                                  ^^^
+ 70 |       const p: string = parts[i];
+    `----
+  help: Use the assignment operator `+=` instead.
+
+  x eslint(no-plusplus): Unary operator '++' used.
+    ,-[src/router/trie-router/node.ts:83:65]
+ 82 |         if (typeof pattern === "object") {
+ 83 |           for (let j = 0, len = parentPatterns.length; j < len; j++) {
+    :                                                                 ^^^
+ 84 |             if (
+    `----
+  help: Use the assignment operator `+=` instead.
+
+  x eslint(class-methods-use-this): Expected method `getHandlerSets` to have this.
+     ,-[src/router/trie-router/node.ts:125:11]
+ 124 | 
+ 125 |   private getHandlerSets(
+     :           ^^^^^^^^^^^^^^
+ 126 |     node: Node<T>,
+     `----
+  help: Consider converting method `getHandlerSets` to a static method.
+
+  x eslint(no-plusplus): Unary operator '++' used.
+     ,-[src/router/trie-router/node.ts:133:61]
+ 132 |         const handlerSets: HandlerSet<T>[] = [];
+ 133 |         for (let i = 0, len = node.methods.length; i < len; i++) {
+     :                                                             ^^^
+ 134 |           const m = node.methods[i];
+     `----
+  help: Use the assignment operator `+=` instead.
+
+  x unicorn(no-this-assignment): Do not assign `this` to `curNode`
+     ,-[src/router/trie-router/node.ts:149:11]
+ 148 |     // eslint-disable-next-line @typescript-eslint/no-this-alias
+ 149 |     const curNode: Node<T> = this;
+     :           ^^^^^^^^^^^^^^^^^^^^^^^
+ 150 |     let curNodes = [curNode];
+     `----
+  help: Reference `this` directly instead of assigning it to a variable.
+
+  x eslint(no-plusplus): Unary operator '++' used.
+     ,-[src/router/trie-router/node.ts:153:50]
+ 152 | 
+ 153 |     for (let i = 0, len = parts.length; i < len; i++) {
+     :                                                  ^^^
+ 154 |       const part: string = parts[i];
+     `----
+  help: Use the assignment operator `+=` instead.
+
+  x eslint(no-plusplus): Unary operator '++' used.
+     ,-[src/router/trie-router/node.ts:159:57]
+ 158 | 
+ 159 |       for (let j = 0, len2 = curNodes.length; j < len2; j++) {
+     :                                                         ^^^
+ 160 |         const node = curNodes[j];
+     `----
+  help: Use the assignment operator `+=` instead.
+
+  x eslint(no-plusplus): Unary operator '++' used.
+     ,-[src/router/trie-router/node.ts:178:64]
+ 177 | 
+ 178 |         for (let k = 0, len3 = node.patterns.length; k < len3; k++) {
+     :                                                                ^^^
+ 179 |           const pattern = node.patterns[k];
+     `----
+  help: Use the assignment operator `+=` instead.
+
+  x unicorn(no-array-sort): Use `Array#toSorted()` instead of `Array#sort()`.
+     ,-[src/router/trie-router/node.ts:237:8]
+ 236 |     const handlers = handlerSets
+ 237 |       .sort((a, b) => a.score - b.score)
+     :        ^^^^
+ 238 |       .map((s) => s.handler);
+     `----
+  help: `Array#sort()` mutates the original array. Use `Array#toSorted()` to return a new sorted array without modifying the original.
+
+Found 0 warnings and 99 errors.
+Finished in <time> on 15 files with 421 rules on <n> threads.

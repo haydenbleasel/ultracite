@@ -1,0 +1,35 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 1 issue in 1 file left for Claude Code.
+[?25hFixing src/hono.ts (1 issue) with Claude Code…
+  ✗ src/hono.ts:253:15  no-empty — Unexpected empty block statements
+  Claude Code left 1 issue for you to decide:
+  I made no change to `src/hono.ts`. The empty `catch` at line 253 hides a real bug, and fixing it would change how requests behave, so it needs your decision.
+  
+  **What the block hides:** the `try` runs the route's only handler. If that handler throws or rejects, the error is dropped without being logged. The code then carries on to `compose(...)`, which runs the same handler a second time with the same request and context. As a result:
+  - **Repeated side effects:** a handler that writes to a database or charges a card and then throws will do it twice.
+  - **Wrong error reported:** if the handler has already read the request body, the second run can fail with a "body already used" error. `onError` then gets that error, not the original one.
+  - **Hidden failures:** if the second run succeeds, nobody finds out about the first failure.
+  
+  Adding a comment would satisfy the linter but keep the double run.
+  
+  **Likely fix:** handle the error the same way the `compose` path does at lines 270–275:
+  
+  ```ts
+  } catch (error) {
+    if (error instanceof Error) {
+      return this.errorHandler(error, c as Context<string, Environment>);
+    }
+    throw error;
+  }
+  ```
+  
+  **Why I didn't apply it:**
+  - **Lost retry:** a handler that fails once and succeeds on the second run currently returns its normal response. With this fix it would go to the error handler, which returns a 500 by default.
+  - **Lone middleware:** this path gives the handler a `next` that does nothing. A single middleware that throws because of that currently recovers when `compose` runs it with a real `next`, but would return an error after the fix.
+  - **No test coverage:** I found no tests in the repo that show which behavior is intended.
+  
+  **Related issue:** a lone handler that returns nothing, such as a single logging middleware, also runs twice, because the code falls through to `compose` without an error. The fix above doesn't change that, so it's worth looking at both together.
+│
+└  Fixed 0 of 1 issue with Claude Code. 1 left for you to decide.
+

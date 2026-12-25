@@ -1,0 +1,107 @@
+--- a/src/assets/utils/node.ts
++++ b/src/assets/utils/node.ts
+@@ -1,6 +1,5 @@
+ // From withastro/astro, packages/astro/src/assets/utils/node.ts (MIT, see LICENSE).
+ 
+-import fs from "node:fs/promises";
+ import path from "node:path";
+ import { fileURLToPath, pathToFileURL } from "node:url";
+ 
+@@ -10,6 +9,7 @@
+ import { prependForwardSlash, slash } from "../../core/path.js";
+ import type { ImageMetadata } from "../types.js";
+ import { imageMetadata } from "./metadata.js";
++import { readImage } from "./read-image.js";
+ 
+ export { hashTransform, propsToFilename } from "./hash.js";
+ 
+@@ -76,7 +76,7 @@
+  *
+  * @param {string | undefined} id - The identifier or path of the image file to process. If undefined, the function returns immediately.
+  * @param {FileEmitter | undefined} [fileEmitter] - Function for emitting files during the build process. May throw in certain scenarios.
+- * @return {Promise<ImageMetadataWithContents | undefined>} Resolves to metadata with optional image contents or `undefined` if processing fails.
++ * @return {Promise<ImageMetadataWithContents | undefined>} Resolves to metadata with optional image contents, or `undefined` if there is no `id` or the file does not exist. Rejects if an existing file cannot be read.
+  */
+ export async function emitImageMetadata(
+   id: string | undefined,
+@@ -89,9 +89,14 @@
+   const url = pathToFileURL(id);
+   let fileData: Buffer;
+   try {
+-    fileData = await fs.readFile(url);
+-  } catch {
+-    return undefined;
++    fileData = await readImage(url);
++  } catch (error) {
++    // Callers report `undefined` as "image not found", so any other failure has to surface as itself.
++    const { code } = error as NodeJS.ErrnoException;
++    if (code === "ENOENT" || code === "ENOTDIR") {
++      return undefined;
++    }
++    throw error;
+   }
+ 
+   const fileMetadata = await imageMetadata(fileData, id);
+--- /dev/null
++++ b/src/assets/utils/read-image.ts
+@@ -0,0 +1,60 @@
++import fs from "node:fs/promises";
++import { setTimeout as sleep } from "node:timers/promises";
++
++// Every read holds a file descriptor, and the bundler requests all images at once.
++// Kept well below the lowest common limit (256) to leave room for the rest of the build.
++const MAX_CONCURRENT_READS = 32;
++
++const RETRY_DELAY_MS = 50;
++const RETRY_TIMEOUT_MS = 60_000;
++
++let activeReads = 0;
++const waitingReads: (() => void)[] = [];
++
++function isOutOfFileDescriptors(error: unknown): boolean {
++  const { code } = error as NodeJS.ErrnoException;
++  return code === "EMFILE" || code === "ENFILE";
++}
++
++/**
++ * Other parts of the build, or other processes, can still use up the descriptors, so wait for some to be released.
++ */
++async function readWithRetry(
++  url: URL,
++  giveUpAt = Date.now() + RETRY_TIMEOUT_MS
++): Promise<Buffer> {
++  try {
++    return await fs.readFile(url);
++  } catch (error) {
++    if (!isOutOfFileDescriptors(error) || Date.now() >= giveUpAt) {
++      throw error;
++    }
++  }
++  await sleep(RETRY_DELAY_MS);
++  return readWithRetry(url, giveUpAt);
++}
++
++/**
++ * Reads an image file without exhausting the available file descriptors, however many images are requested at once.
++ */
++export async function readImage(url: URL): Promise<Buffer> {
++  if (activeReads < MAX_CONCURRENT_READS) {
++    activeReads += 1;
++  } else {
++    // The read that finishes hands its slot over, so `activeReads` stays the same.
++    await new Promise<void>((resolve) => {
++      waitingReads.push(resolve);
++    });
++  }
++
++  try {
++    return await readWithRetry(url);
++  } finally {
++    const startNext = waitingReads.shift();
++    if (startNext) {
++      startNext();
++    } else {
++      activeReads -= 1;
++    }
++  }
++}

@@ -1,0 +1,58 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 5 issues in 1 file left for Claude Code.
+[?25hFixing src/server/api-utils/node/parse-body.ts (5 issues) with Claude Code…
+  ✓ src/server/api-utils/node/parse-body.ts:22:11  lint/complexity/noUselessCatchBinding — This catch binding is unused.
+  ✓ src/server/api-utils/node/parse-body.ts:22:12  lint/correctness/noUnusedVariables — This variable e is unused.
+  ✓ src/server/api-utils/node/parse-body.ts:23:5  lint/style/useErrorCause — The original error is not passed to the new `Error` object.
+  ✗ src/server/api-utils/node/parse-body.ts:52:7  lint/style/useErrorCause — The original error is not passed to the new `Error` object.
+  ✗ src/server/api-utils/node/parse-body.ts:54:5  lint/style/useErrorCause — The original error is not passed to the new `Error` object.
+  Took 2 attempts. 1 new issue reported after the fix.
+  Claude Code left 3 issues for you to decide:
+  I fixed issues 1 and 2 and left 3, 4 and 5 for review, because their fix belongs in another file. I haven't re-run the linter or a type check.
+  
+  **Fixed (1, 2):** I removed the unused `e` from the `catch` in `parseJson`. Runtime behavior is the same.
+  
+  **Left for review (3, 4, 5):** `ApiError`'s constructor in `src/server/api-utils/index.ts:11` only accepts `(statusCode, message)`. Passing `{ cause: e }` from this file would be a type error, and the constructor would drop the cause anyway. Setting `error.cause` by hand before each throw would only work around that.
+  
+  The fix is to have `ApiError` accept and forward the options. The project already targets `es2022`, so `ErrorOptions` is available:
+  
+  ```ts
+  constructor(statusCode: number, message: string, options?: ErrorOptions) {
+    super(message, options);
+    this.statusCode = statusCode;
+  }
+  ```
+  
+  Then pass `{ cause: e }` as the third argument at all three throws in `parse-body.ts`. The `parseJson` catch will need its `e` back for that.
+  
+  Issue 3 may stop being reported now that the `catch` has no binding. It still isn't fixed: the original `JSON.parse` error is discarded, as it was before.
+  Claude Code left 1 issue for you to decide:
+  I made no change to `parse-body.ts`, because the proper fix for issue 1 has to be made in another file.
+  
+  **Issue 1 (line 23, `useErrorCause`)**: the rule wants the original `JSON.parse` error passed as `cause`. However, the `ApiError` constructor in `src/server/api-utils/index.ts:11` only takes `(statusCode, message)`. A third `{ cause }` argument here would be a type error, and the cause would be dropped at runtime.
+  
+  Changes I ruled out within this file:
+  - **Restoring `catch (e)` without using `e`:** this undoes the previous edit, and the original error would still be lost.
+  - **Building the error first and setting `error.cause` before throwing:** this keeps the cause, but only works around the constructor's missing option.
+  
+  **The fix:**
+  1. In `src/server/api-utils/index.ts`, let `ApiError` accept and forward error options:
+     ```ts
+     constructor(statusCode: number, message: string, options?: ErrorOptions) {
+       super(message, options);
+       this.statusCode = statusCode;
+     }
+     ```
+     `ErrorOptions` needs the TypeScript `lib` setting to include `es2022.error` or later. I didn't check the project's config for this.
+  2. In `parse-body.ts`, pass the cause through:
+     ```ts
+     } catch (error) {
+       throw new ApiError(400, "Invalid JSON", { cause: error });
+     }
+     ```
+  
+  The two `ApiError` throws at lines 52 and 54 also drop the original error. The linter didn't report them, but they could pass `{ cause: e }` in the same change.
+│
+└  Fixed 3 of 5 issues with Claude Code. 3 left for you to decide.
+

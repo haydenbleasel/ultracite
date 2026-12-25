@@ -1,0 +1,172 @@
+{
+  "generated": "2026-12-24",
+  "summary": {
+    "empty": {
+      "off": 7,
+      "allowed": 3,
+      "unknown": 1,
+      "error": 1
+    },
+    "cause": {
+      "off": 11,
+      "unknown": 1
+    }
+  },
+  "policy": {
+    "zod": {
+      "sha": "284243fb0d6532665afdc9239188773bb624f73c",
+      "config": "biome.jsonc:22",
+      "empty": "off",
+      "cause": "off",
+      "note": "Biome 1.9 recommended; its empty-block rule isn't in that set"
+    },
+    "hono": {
+      "sha": "f78a245abc393368583085e19c7f5b28b460bf51",
+      "config": "vite.config.ts:210",
+      "empty": "allowed",
+      "cause": "off",
+      "note": "no-empty with allowEmptyCatch, no-useless-catch, no-empty-function except for arrow functions; Oxlint through Vite+"
+    },
+    "trpc": {
+      "sha": "796700d8653b3832409fff997e6f5789519b9ea7",
+      "config": "eslint.config.js:18",
+      "empty": "off",
+      "cause": "off",
+      "note": "typescript-eslint's presets without ESLint's own; no-floating-promises on for the packages"
+    },
+    "vite": {
+      "sha": "3b72997d42e7dd2b31898d0e68461e3025e836b6",
+      "config": "eslint.config.js:75",
+      "empty": "allowed",
+      "cause": "off",
+      "note": "no-empty with allowEmptyCatch; ESLint 9 recommended, which has no-useless-catch but not preserve-caught-error"
+    },
+    "astro": {
+      "sha": "9050e3819c51b0383cced278c278bc6f45c63468",
+      "config": "biome.jsonc:51",
+      "empty": "off",
+      "cause": "off",
+      "note": "typescript-eslint's presets without ESLint's own; no-empty-function and no-floating-promises off by name"
+    },
+    "excalidraw": {
+      "sha": "4c00f31ddcc20086bac1020428819fe0b9a30bce",
+      "config": ".eslintrc.json:2",
+      "empty": "unknown",
+      "cause": "unknown",
+      "note": "the lint config comes from packages that aren't in the clone"
+    },
+    "next.js": {
+      "sha": "d8bfc3c994670c367e6e31853b78f42e8b7fba85",
+      "config": "eslint.config.mjs:380",
+      "empty": "off",
+      "cause": "off",
+      "note": "no-empty isn't listed; unused rule set to ignore caught errors; no-empty-function off by name"
+    },
+    "vscode": {
+      "sha": "959031245ebb1fe077e0d512e1397c0ae82006e4",
+      "config": "eslint.config.js",
+      "empty": "off",
+      "cause": "off",
+      "note": "neither is listed"
+    },
+    "radix": {
+      "sha": "eb3a2b7091293e27df8f9ba906632d8daa3d81a3",
+      "config": ".oxlintrc.json:39",
+      "empty": "allowed",
+      "cause": "off",
+      "note": "no-empty with allowEmptyCatch"
+    },
+    "react-aria": {
+      "sha": "8e76acfbc6aef833bfb8495a29dc93b6ac7c7b6c",
+      "config": ".oxlintrc.json:93",
+      "empty": "error",
+      "cause": "off",
+      "note": "no-empty and no-useless-catch as errors"
+    },
+    "supabase": {
+      "sha": "09f80f528ec47569841408a81668dff90525c48a",
+      "config": "packages/eslint-config-supabase/next.js",
+      "empty": "off",
+      "cause": "off",
+      "note": "neither is listed"
+    },
+    "shadcn": {
+      "sha": "c2477f311c19982ef6e246085438e6cfec3e35ea",
+      "config": ".eslintrc.json:4",
+      "empty": "off",
+      "cause": "off",
+      "note": "Next.js's config, which has neither"
+    }
+  },
+  "guidance": [
+    {
+      "repo": "astro",
+      "file": ".agents/skills/astro-code-review/SKILL.md",
+      "quote": "empty or broad catches that silently convert unexpected failures into success"
+    },
+    {
+      "repo": "astro",
+      "file": ".agents/skills/astro-code-review/SKILL.md",
+      "quote": "lost error causes or messages that omit the failed operation or relevant path"
+    },
+    {
+      "repo": "astro",
+      "file": ".agents/skills/astro-code-review/SKILL.md",
+      "quote": "propagation is correct when the caller owns error presentation or recovery"
+    },
+    {
+      "repo": "excalidraw",
+      "file": ".github/copilot-instructions.md",
+      "quote": "Use try/catch blocks for async operations"
+    }
+  ],
+  "comments": {
+    "byRule": {
+      "@typescript-eslint/no-empty-function": 4
+    },
+    "byRepo": {
+      "vite": 3,
+      "trpc": 1
+    },
+    "withReason": 0,
+    "total": 4,
+    "rows": [
+      {
+        "directive": "eslint-disable-next-line",
+        "file": "packages/server/src/unstable-core-do-not-import/utils.ts",
+        "group": "source",
+        "line": 64,
+        "reason": null,
+        "repo": "trpc",
+        "rule": "@typescript-eslint/no-empty-function"
+      },
+      {
+        "directive": "eslint-disable-next-line",
+        "file": "packages/vite/src/node/optimizer/pluginConverter.ts",
+        "group": "source",
+        "line": 62,
+        "reason": null,
+        "repo": "vite",
+        "rule": "@typescript-eslint/no-empty-function"
+      },
+      {
+        "directive": "eslint-disable-next-line",
+        "file": "packages/vite/src/shared/hmr.ts",
+        "group": "source",
+        "line": 99,
+        "reason": null,
+        "repo": "vite",
+        "rule": "@typescript-eslint/no-empty-function"
+      },
+      {
+        "directive": "eslint-disable-next-line",
+        "file": "packages/vite/src/shared/utils.ts",
+        "group": "source",
+        "line": 55,
+        "reason": null,
+        "repo": "vite",
+        "rule": "@typescript-eslint/no-empty-function"
+      }
+    ]
+  }
+}

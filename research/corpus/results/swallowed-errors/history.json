@@ -1,0 +1,2892 @@
+{
+  "generated": "2026-12-24",
+  "tools": {
+    "node": "v24.14.1",
+    "oxlint": "1.98.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-unicorn": "81.0.2",
+    "@typescript-eslint/eslint-plugin": "8.75.0",
+    "@typescript-eslint/parser": "8.75.0",
+    "@biomejs/biome": "2.6.11",
+    "typescript": "6.0.3",
+    "git": "git version 2.54.0 (Apple Git-157)"
+  },
+  "clones": {
+    "zod": {
+      "sha": "284243fb0d6532665afdc9239188773bb624f73c",
+      "commits": 1062,
+      "commitsWithFiles": 910,
+      "filePairs": 2187,
+      "missingBlobs": 0,
+      "parsedPairs": 502
+    },
+    "hono": {
+      "sha": "f78a245abc393368583085e19c7f5b28b460bf51",
+      "commits": 1402,
+      "commitsWithFiles": 1337,
+      "filePairs": 3069,
+      "missingBlobs": 0,
+      "parsedPairs": 574
+    },
+    "trpc": {
+      "sha": "796700d8653b3832409fff997e6f5789519b9ea7",
+      "commits": 739,
+      "commitsWithFiles": 728,
+      "filePairs": 3846,
+      "missingBlobs": 0,
+      "parsedPairs": 633
+    },
+    "vite": {
+      "sha": "3b72997d42e7dd2b31898d0e68461e3025e836b6",
+      "commits": 4605,
+      "commitsWithFiles": 4512,
+      "filePairs": 9779,
+      "missingBlobs": 0,
+      "parsedPairs": 2512
+    },
+    "astro": {
+      "sha": "9050e3819c51b0383cced278c278bc6f45c63468",
+      "commits": 4702,
+      "commitsWithFiles": 4686,
+      "filePairs": 15952,
+      "missingBlobs": 0,
+      "parsedPairs": 2927
+    },
+    "excalidraw": {
+      "sha": "4c00f31ddcc20086bac1020428819fe0b9a30bce",
+      "commits": 3234,
+      "commitsWithFiles": 2469,
+      "filePairs": 11961,
+      "missingBlobs": 0,
+      "parsedPairs": 1388
+    },
+    "next.js": {
+      "sha": "d8bfc3c994670c367e6e31853b78f42e8b7fba85",
+      "commits": 11770,
+      "commitsWithFiles": 11042,
+      "filePairs": 41400,
+      "missingBlobs": 31,
+      "parsedPairs": 9581
+    },
+    "vscode": {
+      "sha": "959031245ebb1fe077e0d512e1397c0ae82006e4",
+      "commits": 3332,
+      "commitsWithFiles": 3300,
+      "filePairs": 9320,
+      "missingBlobs": 0,
+      "parsedPairs": 627
+    }
+  },
+  "note": "Mainline commits only. heldFor is in days, from the first commit in the scan that has the same handler (by its text and what it guards) to the fix: a lower bound, because a handler that was rewritten on the way counts from the rewrite.",
+  "candidates": {
+    "byMessage": 530,
+    "byDiffOnly": 57,
+    "total": 587,
+    "diffRead": 111,
+    "unreadable": 20,
+    "rest": "read by subject line and, where the scan had one, the before and after of the handler"
+  },
+  "summary": {
+    "confirmed": 53,
+    "byRepo": {
+      "next.js": 26,
+      "astro": 10,
+      "vite": 7,
+      "hono": 4,
+      "excalidraw": 2,
+      "trpc": 2,
+      "zod": 1,
+      "vscode": 1
+    },
+    "how": {
+      "silent": 26,
+      "not-a-handler": 17,
+      "replaced": 7,
+      "message-only": 2,
+      "too-broad": 1
+    },
+    "fix": {
+      "reported": 18,
+      "logged": 10,
+      "thrown": 9,
+      "narrowed": 9,
+      "removed": 3,
+      "debug-only": 2,
+      "cause": 2
+    },
+    "inHandler": 36,
+    "category": {
+      "silent-fallback": 15,
+      "silent-empty": 9,
+      "silent-comment": 5,
+      "reported-without-error": 3,
+      "inspected": 3,
+      "wrapped-nothing": 1
+    },
+    "heldFor": {
+      "n": 30,
+      "medianDays": 97,
+      "overAYear": 5,
+      "maxDays": 1541
+    },
+    "rulesBefore": {
+      "oxlint": {
+        "any": 24,
+        "namesTheLoss": 11,
+        "byKey": {
+          "empty": 5,
+          "cause": 2,
+          "useless": 0,
+          "binding": 15,
+          "unused": 14,
+          "emptyFn": 4
+        }
+      },
+      "eslint": {
+        "any": 24,
+        "namesTheLoss": 11,
+        "byKey": {
+          "empty": 5,
+          "cause": 2,
+          "useless": 0,
+          "binding": 15,
+          "unused": 14,
+          "emptyFn": 4
+        }
+      },
+      "biome": {
+        "any": 24,
+        "namesTheLoss": 12,
+        "byKey": {
+          "empty": 5,
+          "cause": 3,
+          "useless": 0,
+          "binding": 15,
+          "unused": 14,
+          "emptyFn": 4
+        }
+      }
+    }
+  },
+  "confirmed": [
+    {
+      "repo": "zod",
+      "sha": "9dc25e603e86b3c9f995c213b9a3ff8cd77c384d",
+      "file": "src/parser.ts",
+      "find": "// isValid = false;",
+      "how": "silent",
+      "fix": "reported",
+      "hid": "A union that matched no option said only \"invalid union\", with nothing about why each option failed",
+      "author": "Colin McDonnell",
+      "category": "silent-comment",
+      "date": "2020-05-16",
+      "heldFor": 63,
+      "line": 121,
+      "reportedBy": {
+        "biome": [
+          "binding",
+          "unused"
+        ],
+        "eslint": [
+          "binding",
+          "unused"
+        ],
+        "oxlint": [
+          "unused",
+          "binding"
+        ]
+      },
+      "since": "2020-03-14",
+      "sinceSha": "73dc9bcfe7dad9be9354c74ba05d4ad40a608afd"
+    },
+    {
+      "repo": "hono",
+      "sha": "24a28942de1cd4ae8e2c8794830950b35de712bd",
+      "file": "src/hono.ts",
+      "find": "catch {}",
+      "how": "silent",
+      "fix": "reported",
+      "hid": "An error thrown by a route with one handler was dropped, and the handler was then run a second time",
+      "author": "Yusuke Wada",
+      "category": "silent-empty",
+      "date": "2022-09-02",
+      "heldFor": 1,
+      "line": 218,
+      "reportedBy": {
+        "biome": [
+          "empty"
+        ],
+        "eslint": [
+          "empty"
+        ],
+        "oxlint": [
+          "empty"
+        ]
+      },
+      "since": "2022-09-01",
+      "sinceSha": "bb9a95471e031ace51915a605bc4f2295431affb"
+    },
+    {
+      "repo": "hono",
+      "sha": "107aece796743c1e0913fdbfed58d85e8ff20cd5",
+      "file": "src/middleware/graphql-server/graphql-server.ts",
+      "find": "GraphQL syntax error.",
+      "how": "replaced",
+      "fix": "reported",
+      "hid": "A GraphQL syntax error came back as \"GraphQL syntax error.\" without its message",
+      "author": "Yusuke Wada",
+      "category": "silent-fallback",
+      "date": "2022-04-01",
+      "heldFor": 5,
+      "line": 72,
+      "reportedBy": {
+        "biome": [
+          "binding",
+          "unused"
+        ],
+        "eslint": [
+          "binding",
+          "unused"
+        ],
+        "oxlint": [
+          "unused",
+          "binding"
+        ]
+      },
+      "since": "2022-03-27",
+      "sinceSha": "3cc5ad1629db4ff1a754231582b41db3b58fad08"
+    },
+    {
+      "repo": "hono",
+      "sha": "7b8a25126f79985a81ca8f1891b7bb9c3ed50734",
+      "file": "src/middleware/validator/middleware.ts",
+      "find": "// Invalid JSON request",
+      "how": "replaced",
+      "fix": "reported",
+      "hid": "Any error while validating came back as \"Bad Request\", with no message",
+      "author": "Yusuke Wada",
+      "category": "silent-fallback",
+      "date": "2022-11-01",
+      "heldFor": 29,
+      "line": 50,
+      "reportedBy": {
+        "biome": [
+          "binding",
+          "unused"
+        ],
+        "eslint": [
+          "binding",
+          "unused"
+        ],
+        "oxlint": [
+          "unused",
+          "binding"
+        ]
+      },
+      "since": "2022-10-03",
+      "sinceSha": "1adc9264fcf8c345c09e0d5665de5c9f9a8afad9"
+    },
+    {
+      "repo": "hono",
+      "sha": "79dc187dbb04f730047b8396b6f6abeffcf8edb2",
+      "file": "src/validator/validator.ts",
+      "find": "Malformed JSON",
+      "how": "replaced",
+      "fix": "reported",
+      "hid": "The error for a wrong Content-Type header was thrown inside the try and came back as \"Malformed JSON\"",
+      "author": "Robert Sasak",
+      "category": "reported-without-error",
+      "date": "2023-11-21",
+      "heldFor": 276,
+      "line": 65,
+      "reportedBy": {
+        "biome": [],
+        "eslint": [],
+        "oxlint": []
+      },
+      "since": "2023-02-18",
+      "sinceSha": "4b75b947bfcbe1235c72c2fe6a4c2bcfb9e0249d"
+    },
+    {
+      "repo": "vite",
+      "sha": "1f60647885df0d74bcaa671da332fd02f3a757ae",
+      "file": "packages/vite/src/node/server/openBrowser.ts",
+      "find": "() => {}",
+      "how": "silent",
+      "fix": "logged",
+      "hid": "The browser asked for with --open couldn't start",
+      "author": "gtmnayan",
+      "category": "silent-empty",
+      "date": "2024-05-30",
+      "heldFor": 1484,
+      "line": 125,
+      "reportedBy": {
+        "biome": [
+          "emptyFn"
+        ],
+        "eslint": [
+          "emptyFn"
+        ],
+        "oxlint": [
+          "emptyFn"
+        ]
+      },
+      "since": "2020-05-07",
+      "sinceSha": "957945faada703513174151a4fff4cf2f97f6efc"
+    },
+    {
+      "repo": "vite",
+      "sha": "21ffc6aa4f735906f2fb463c68810afc878212fb",
+      "file": "packages/vite/src/node/ssr/ssrModuleLoader.ts",
+      "find": "catch {}",
+      "how": "silent",
+      "fix": "thrown",
+      "hid": "An external module failed to import during SSR, and the page failed later on undefined",
+      "author": "sun0day",
+      "category": "silent-empty",
+      "date": "2023-03-12",
+      "heldFor": 104,
+      "line": 260,
+      "reportedBy": {
+        "biome": [
+          "empty"
+        ],
+        "eslint": [
+          "empty"
+        ],
+        "oxlint": [
+          "empty"
+        ]
+      },
+      "since": "2022-11-28",
+      "sinceSha": "3090564616f20cec865a469466e69295a50cdae6"
+    },
+    {
+      "repo": "vite",
+      "sha": "53271d356c918d1be230215be20de1b2977f1af6",
+      "file": "packages/vite/src/node/ssr/ssrExternal.ts",
+      "find": "// resolve failed, assume include",
+      "how": "silent",
+      "fix": "logged",
+      "hid": "A dependency couldn't be resolved, so it was bundled without a word",
+      "author": "Ben McCann",
+      "category": "silent-fallback",
+      "date": "2021-09-02",
+      "heldFor": null,
+      "line": 64,
+      "reportedBy": {
+        "biome": [
+          "unused",
+          "binding"
+        ],
+        "eslint": [
+          "binding",
+          "unused"
+        ],
+        "oxlint": [
+          "unused",
+          "binding"
+        ]
+      },
+      "since": null
+    },
+    {
+      "repo": "vite",
+      "sha": "364aae13f0826169e8b1c5db41ac6b5bb2756958",
+      "file": "packages/vite/src/node/ssr/ssrExternal.ts",
+      "find": "// may be an invalid import that's resolved by a plugin",
+      "how": "silent",
+      "fix": "debug-only",
+      "hid": "A dependency couldn't be resolved (now visible in debug output only)",
+      "author": "Bjorn Lu",
+      "category": "silent-fallback",
+      "date": "2022-07-29",
+      "heldFor": 0,
+      "line": 147,
+      "reportedBy": {
+        "biome": [
+          "binding",
+          "unused"
+        ],
+        "eslint": [
+          "binding",
+          "unused"
+        ],
+        "oxlint": [
+          "unused",
+          "binding"
+        ]
+      },
+      "since": "2022-07-29",
+      "sinceSha": "e60368f937f7b2b223811321e66c4aacad72fa6a"
+    },
+    {
+      "repo": "vite",
+      "sha": "9c819b9ed7ecca3b662471ae90e94ee972d7b761",
+      "file": "packages/vite/src/node/plugins/html.ts",
+      "find": "// #1885 preload may be pointing",
+      "how": "silent",
+      "fix": "narrowed",
+      "hid": "Any failure while inlining a preload was taken for a missing file",
+      "author": "Evan You",
+      "category": "silent-comment",
+      "date": "2021-02-05",
+      "heldFor": 0,
+      "line": 234,
+      "reportedBy": {
+        "biome": [
+          "binding",
+          "unused"
+        ],
+        "eslint": [
+          "binding",
+          "unused"
+        ],
+        "oxlint": [
+          "unused",
+          "binding"
+        ]
+      },
+      "since": "2021-02-05",
+      "sinceSha": "02653f0b93cacd0f1b3464204d24c0d57f407aa0"
+    },
+    {
+      "repo": "vite",
+      "sha": "0819bcb597673c329e5699b91295b22dd07c4dc7",
+      "file": "src/node/utils/resolvePostCssConfig.ts",
+      "find": "cachedPostcssConfig = null",
+      "how": "silent",
+      "fix": "logged",
+      "hid": "The user's PostCSS config threw while loading, and was treated as absent",
+      "author": "Evan You",
+      "category": "silent-fallback",
+      "date": "2020-05-14",
+      "heldFor": 11,
+      "line": 15,
+      "reportedBy": {
+        "biome": [
+          "binding",
+          "unused"
+        ],
+        "eslint": [
+          "binding",
+          "unused"
+        ],
+        "oxlint": [
+          "unused",
+          "binding"
+        ]
+      },
+      "since": "2020-05-03",
+      "sinceSha": "0187d3f525fd76fa9855284b23836f4c3b68952a"
+    },
+    {
+      "repo": "vite",
+      "sha": "02a46d7ceab71ebf7ba723372ba37012b7f9ccaf",
+      "file": "packages/vite/src/node/plugins/optimizedDeps.ts",
+      "find": "// throwProcessingError(id)",
+      "how": "silent",
+      "fix": "thrown",
+      "hid": "An optimized dependency failed to build and an empty module was served",
+      "author": "patak",
+      "category": "silent-fallback",
+      "date": "2023-03-24",
+      "heldFor": 302,
+      "line": 122,
+      "reportedBy": {
+        "biome": [],
+        "eslint": [],
+        "oxlint": []
+      },
+      "since": "2022-05-26",
+      "sinceSha": "909cf9c01bcd2561a00fcc6df1006b65eec0d47e"
+    },
+    {
+      "repo": "astro",
+      "sha": "0bc5715a2990a84598a064ac8de52c08fffd1186",
+      "file": "packages/astro/src/assets/endpoint/node.ts",
+      "find": "return undefined;",
+      "how": "silent",
+      "fix": "reported",
+      "hid": "A read error on an image looked the same as a missing or invalid image path",
+      "author": "Matthew Phillips",
+      "category": "silent-fallback",
+      "date": "2026-09-09",
+      "heldFor": 1076,
+      "line": 31,
+      "reportedBy": {
+        "biome": [],
+        "eslint": [],
+        "oxlint": []
+      },
+      "since": "2023-09-29",
+      "sinceSha": "47ea310f01d06ed1562c790bec348718a2fa8277"
+    },
+    {
+      "repo": "astro",
+      "sha": "4cdf12873970dc542a18188fca1a9289ca1b0368",
+      "file": "packages/astro/src/assets/utils/node.ts",
+      "find": "return undefined;",
+      "how": "silent",
+      "fix": "narrowed",
+      "hid": "Too many open files (EMFILE) came out as \"Could not find requested image. Does it exist?\"",
+      "author": "Houston (Bot)",
+      "category": "silent-fallback",
+      "date": "2026-08-12",
+      "heldFor": 490,
+      "line": 83,
+      "reportedBy": {
+        "biome": [],
+        "eslint": [],
+        "oxlint": []
+      },
+      "since": "2025-04-09",
+      "sinceSha": "5a0563de9e377ba7b0af7e055a85893773616d4b"
+    },
+    {
+      "repo": "astro",
+      "sha": "fa3078ce9f5eda408340a78c6d275f3e0b2437dc",
+      "file": "packages/astro/src/core/middleware/loadMiddleware.ts",
+      "find": "return void 0;",
+      "how": "silent",
+      "fix": "thrown",
+      "hid": "The user's middleware failed to load and the site ran without it",
+      "author": "Emanuele Stoppa",
+      "category": "silent-fallback",
+      "date": "2023-12-19",
+      "heldFor": 230,
+      "line": 13,
+      "reportedBy": {
+        "biome": [],
+        "eslint": [],
+        "oxlint": []
+      },
+      "since": "2023-05-03",
+      "sinceSha": "831b67cdb8250f93f66e3b171fab024652bf80f2"
+    },
+    {
+      "repo": "astro",
+      "sha": "bc7c164bc34959ab393df89adf961f269f147d09",
+      "file": "packages/astro/src/jsx/server.ts",
+      "find": "catch (e) {}",
+      "how": "silent",
+      "fix": "narrowed",
+      "hid": "An error thrown while rendering an MDX component disappeared",
+      "author": "Happydev",
+      "category": "silent-empty",
+      "date": "2023-06-09",
+      "heldFor": 350,
+      "line": 20,
+      "reportedBy": {
+        "biome": [
+          "empty",
+          "binding",
+          "unused"
+        ],
+        "eslint": [
+          "binding",
+          "unused",
+          "empty"
+        ],
+        "oxlint": [
+          "unused",
+          "binding",
+          "empty"
+        ]
+      },
+      "since": "2022-06-24",
+      "sinceSha": "908c2638cbe0ba9a21571275d8d8cf975f528c8c"
+    },
+    {
+      "repo": "astro",
+      "sha": "8b88e4cf15c8bea7942b3985380164e0edf7250b",
+      "file": "packages/astro/src/core/sync/index.ts",
+      "find": "AstroErrorData.GenerateContentTypesError",
+      "how": "replaced",
+      "fix": "cause",
+      "hid": "\"astro sync failed\", with nothing about which error made it fail",
+      "author": "Erika",
+      "category": "wrapped-nothing",
+      "date": "2023-04-05",
+      "heldFor": 99,
+      "line": 100,
+      "reportedBy": {
+        "biome": [
+          "binding",
+          "unused",
+          "cause"
+        ],
+        "eslint": [
+          "binding",
+          "unused"
+        ],
+        "oxlint": [
+          "unused",
+          "binding"
+        ]
+      },
+      "since": "2022-12-27",
+      "sinceSha": "d72da529075ccbcfd342bf2308df0e5ce59b1e3f"
+    },
+    {
+      "repo": "astro",
+      "sha": "b074a37c5ab9364529080b3283cf9be8a6350e34",
+      "file": "packages/astro/src/core/errors/default-handler.ts",
+      "find": "// Middleware may be the cause of the error",
+      "how": "replaced",
+      "fix": "reported",
+      "hid": "The custom 500 page got no error when middleware threw, because the retry didn't pass it on",
+      "author": "Konrad Szajna",
+      "category": "silent-fallback",
+      "date": "2026-06-17",
+      "heldFor": 42,
+      "line": 120,
+      "reportedBy": {
+        "biome": [],
+        "eslint": [],
+        "oxlint": []
+      },
+      "since": "2026-05-06",
+      "sinceSha": "d69f858475bee448d0873df4579e1c635223c248"
+    },
+    {
+      "repo": "astro",
+      "sha": "ffceaa240dd07568ad473568efe79f996f34d863",
+      "file": "packages/integrations/cloudflare/src/prerenderer.ts",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "thrown",
+      "hid": "A page that threw while prerendering was written as cut-off HTML and the build passed",
+      "author": "Houston (Bot)",
+      "category": null,
+      "date": "2026-06-26",
+      "heldFor": null,
+      "line": null,
+      "reportedBy": null,
+      "since": null
+    },
+    {
+      "repo": "astro",
+      "sha": "0489d8fe96fb8ee90284277358e38f55c8e0ab1d",
+      "file": "packages/astro/src/core/build/generate.ts",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "thrown",
+      "hid": "Promise.allSettled dropped every page error when build concurrency was above 1",
+      "author": "Reuben Tier",
+      "category": null,
+      "date": "2025-05-13",
+      "heldFor": null,
+      "line": null,
+      "reportedBy": null,
+      "since": null
+    },
+    {
+      "repo": "astro",
+      "sha": "3f5fc2589d456da19c13345eb7d3a7324d014aa4",
+      "file": "packages/astro/src/core/build/generate.ts",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "thrown",
+      "hid": "An image that failed to generate rejected a promise nobody awaited",
+      "author": "ocavue",
+      "category": null,
+      "date": "2026-05-15",
+      "heldFor": null,
+      "line": null,
+      "reportedBy": null,
+      "since": null
+    },
+    {
+      "repo": "astro",
+      "sha": "4e78b4d10d2214c94752a1fef74db325053cf071",
+      "file": "packages/astro/src/vite-plugin-astro-server/plugin.ts",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "reported",
+      "hid": "An unhandled Astro error was shown wrapped in a generic \"unhandled rejection\" error",
+      "author": "Matt Kane",
+      "category": null,
+      "date": "2025-03-12",
+      "heldFor": null,
+      "line": null,
+      "reportedBy": null,
+      "since": null
+    },
+    {
+      "repo": "excalidraw",
+      "sha": "fc58e51ab3882b52bad628b51c641958a1d2421f",
+      "file": "src/data/index.ts",
+      "find": "alerts.couldNotCopyToClipboard",
+      "how": "silent",
+      "fix": "narrowed",
+      "hid": "A canvas too big to export came out as \"Couldn't copy to clipboard\"",
+      "author": "Giacomo Debidda",
+      "category": "silent-fallback",
+      "date": "2020-10-28",
+      "heldFor": null,
+      "line": 360,
+      "reportedBy": {
+        "biome": [],
+        "eslint": [],
+        "oxlint": []
+      },
+      "since": null
+    },
+    {
+      "repo": "excalidraw",
+      "sha": "a33a400f01776e51414fd5c3e45c35f68e5f6615",
+      "file": "packages/excalidraw/components/TTDDialog/MermaidToExcalidraw.tsx",
+      "find": "() => {}",
+      "how": "silent",
+      "fix": "debug-only",
+      "hid": "A Mermaid diagram that failed to convert (now logged in development only)",
+      "author": "Aakansha Doshi",
+      "category": "silent-empty",
+      "date": "2024-04-09",
+      "heldFor": 136,
+      "line": 57,
+      "reportedBy": {
+        "biome": [
+          "emptyFn"
+        ],
+        "eslint": [
+          "emptyFn"
+        ],
+        "oxlint": [
+          "emptyFn"
+        ]
+      },
+      "since": "2023-11-25",
+      "sinceSha": "14845a343bdc59b1304d02d90457a372b0b909ca"
+    },
+    {
+      "repo": "next.js",
+      "sha": "d5de1c53c188f4e041f86a728766ca69b967a437",
+      "file": "packages/next/next-server/server/load-components.ts",
+      "find": "Failed to load",
+      "how": "replaced",
+      "fix": "removed",
+      "hid": "A page with a broken import failed with \"Failed to load /page\" instead of naming the import",
+      "author": "Pepijn Senders",
+      "category": "inspected",
+      "date": "2021-04-30",
+      "heldFor": 8,
+      "line": 85,
+      "reportedBy": {
+        "biome": [
+          "cause"
+        ],
+        "eslint": [
+          "cause"
+        ],
+        "oxlint": [
+          "cause"
+        ]
+      },
+      "since": "2021-04-22",
+      "sinceSha": "85d87a37957f76ff0e0d6b7f19bcd1f9efdd3c5d"
+    },
+    {
+      "repo": "next.js",
+      "sha": "142bceb6946b35790896db05d876e4e52e501695",
+      "file": "packages/next/server/next-server.ts",
+      "find": "err.code !== 'ENOENT'",
+      "how": "too-broad",
+      "fix": "narrowed",
+      "hid": "A missing file inside a page was taken for a missing page, and came back as a 404",
+      "author": "JJ Kasper",
+      "category": "inspected",
+      "date": "2022-06-06",
+      "heldFor": null,
+      "line": 708,
+      "reportedBy": {
+        "biome": [],
+        "eslint": [],
+        "oxlint": []
+      },
+      "since": null
+    },
+    {
+      "repo": "next.js",
+      "sha": "abf9f758215c36bf5c6488cab3e372757213c5c7",
+      "file": "packages/next/pages/_document.tsx",
+      "find": "circular structure",
+      "how": "replaced",
+      "fix": "narrowed",
+      "hid": "Every JSON error in page data was reported as a circular structure",
+      "author": "Simon Knott",
+      "category": "inspected",
+      "date": "2022-02-09",
+      "heldFor": null,
+      "line": 820,
+      "reportedBy": {
+        "biome": [
+          "cause"
+        ],
+        "eslint": [
+          "cause"
+        ],
+        "oxlint": [
+          "cause"
+        ]
+      },
+      "since": null
+    },
+    {
+      "repo": "next.js",
+      "sha": "19cb32e6afa480f2a62972a3f7684cce8ff324ee",
+      "file": "packages/next/src/server/lib/router-utils/resolve-routes.ts",
+      "find": "() => false",
+      "how": "silent",
+      "fix": "removed",
+      "hid": "Middleware that failed to compile was skipped in development",
+      "author": "Tim Neutkens",
+      "category": "silent-fallback",
+      "date": "2023-12-01",
+      "heldFor": 133,
+      "line": 451,
+      "reportedBy": {
+        "biome": [],
+        "eslint": [],
+        "oxlint": []
+      },
+      "since": "2023-07-21",
+      "sinceSha": "1398de9977b89c9c4717d26e213b52bc63ccbe7e"
+    },
+    {
+      "repo": "next.js",
+      "sha": "19f2fe45ad9b642fbf05079c89f1cc174a533e2e",
+      "file": "packages/next/src/build/webpack-config.ts",
+      "find": "catch {}",
+      "how": "silent",
+      "fix": "narrowed",
+      "hid": "The error for an unsupported OpenTelemetry version was thrown inside the try, so nobody saw it",
+      "author": "Tim Neutkens",
+      "category": "silent-empty",
+      "date": "2023-09-23",
+      "heldFor": 213,
+      "line": 944,
+      "reportedBy": {
+        "biome": [
+          "empty"
+        ],
+        "eslint": [
+          "empty"
+        ],
+        "oxlint": [
+          "empty"
+        ]
+      },
+      "since": "2023-02-22",
+      "sinceSha": "4072955eba9ad7844011d1e9597b02943b2f5e44"
+    },
+    {
+      "repo": "next.js",
+      "sha": "3cfd2556a0d68eeebf1d46a0765105cae5dca0f0",
+      "file": "packages/next/src/server/after/after-context.ts",
+      "find": "() => {}",
+      "how": "silent",
+      "fix": "reported",
+      "hid": "A rejected promise passed to after() was never reported, though a rejected callback was",
+      "author": "Janka Uryga",
+      "category": "silent-empty",
+      "date": "2024-10-16",
+      "heldFor": 149,
+      "line": 40,
+      "reportedBy": {
+        "biome": [
+          "emptyFn"
+        ],
+        "eslint": [
+          "emptyFn"
+        ],
+        "oxlint": [
+          "emptyFn"
+        ]
+      },
+      "since": "2024-05-20",
+      "sinceSha": "79bebe7bd38bb60546d7deb46d5aef0683b589df"
+    },
+    {
+      "repo": "next.js",
+      "sha": "de40fa9008da38e481e5395d901ea7aa1c4c4d66",
+      "file": "packages/next/src/server/app-render/app-render.tsx",
+      "find": "() => {}",
+      "how": "silent",
+      "fix": "narrowed",
+      "hid": "Errors in the first prerender pass were ignored, which hid flaky ones",
+      "author": "Josh Story",
+      "category": "silent-empty",
+      "date": "2024-09-30",
+      "heldFor": 32,
+      "line": 1892,
+      "reportedBy": {
+        "biome": [
+          "emptyFn"
+        ],
+        "eslint": [
+          "emptyFn"
+        ],
+        "oxlint": [
+          "emptyFn"
+        ]
+      },
+      "since": "2024-08-29",
+      "sinceSha": "b305c2d309b4d4923c3b11f7e258077729ab28fb"
+    },
+    {
+      "repo": "next.js",
+      "sha": "5ca02a875cf8e905c24d4fd0c84abd3e035d8aef",
+      "file": "packages/next/src/server/app-render/action-handler.ts",
+      "find": "// we couldn't stream the redirect response",
+      "how": "silent",
+      "fix": "logged",
+      "hid": "A Server Action's redirect response failed and fell back without a trace",
+      "author": "JJ Kasper",
+      "category": "silent-comment",
+      "date": "2023-05-08",
+      "heldFor": 5,
+      "line": 185,
+      "reportedBy": {
+        "biome": [
+          "binding",
+          "unused"
+        ],
+        "eslint": [
+          "binding",
+          "unused"
+        ],
+        "oxlint": [
+          "unused",
+          "binding"
+        ]
+      },
+      "since": "2023-05-03",
+      "sinceSha": "2dc0ba4bd9712e2b5931eb6e00156761384ff44d"
+    },
+    {
+      "repo": "next.js",
+      "sha": "d0e90d05a0abb60c3857a75a722c7ac56e83808a",
+      "file": "packages/next/client/on-demand-entries-client.js",
+      "find": "/* noop */",
+      "how": "silent",
+      "fix": "logged",
+      "hid": "The dev client couldn't parse the server's reply",
+      "author": "Tim Neutkens",
+      "category": "silent-comment",
+      "date": "2019-02-22",
+      "heldFor": 0,
+      "line": 50,
+      "reportedBy": {
+        "biome": [
+          "binding"
+        ],
+        "eslint": [
+          "binding"
+        ],
+        "oxlint": [
+          "binding"
+        ]
+      },
+      "since": "2019-02-22",
+      "sinceSha": "71ae456a7ca706ce8eaa006486d8bebf0beff7af"
+    },
+    {
+      "repo": "next.js",
+      "sha": "0816b775b8deecc5783af68b60611d8499c224af",
+      "file": "packages/next/server/image-optimizer.ts",
+      "find": "buffer: upstreamBuffer",
+      "how": "silent",
+      "fix": "thrown",
+      "hid": "An optimizer failure fell back to an image that wasn't there",
+      "author": "Steven",
+      "category": "silent-fallback",
+      "date": "2022-03-01",
+      "heldFor": null,
+      "line": 548,
+      "reportedBy": {
+        "biome": [
+          "binding",
+          "unused"
+        ],
+        "eslint": [
+          "binding",
+          "unused"
+        ],
+        "oxlint": [
+          "unused",
+          "binding"
+        ]
+      },
+      "since": null
+    },
+    {
+      "repo": "next.js",
+      "sha": "d95d2d35c70bc54e0e3a0bdb83e39a42fa9d066c",
+      "file": "packages/next/build/entries.ts",
+      "find": "return undefined",
+      "how": "silent",
+      "fix": "thrown",
+      "hid": "A page file that couldn't be read counted as a page with no settings (now thrown in production builds)",
+      "author": "Jiachi Liu",
+      "category": "silent-fallback",
+      "date": "2022-03-30",
+      "heldFor": 22,
+      "line": 120,
+      "reportedBy": {
+        "biome": [
+          "binding",
+          "unused"
+        ],
+        "eslint": [
+          "binding",
+          "unused"
+        ],
+        "oxlint": [
+          "unused",
+          "binding"
+        ]
+      },
+      "since": "2022-03-08",
+      "sinceSha": "201f98e81a61a68d5d881a77d186308b0390ce92"
+    },
+    {
+      "repo": "next.js",
+      "sha": "c36d3427256003cf1340bad9ca3f579d8e2aa7da",
+      "file": "packages/next/src/build/swc/index.ts",
+      "find": "catch (e) {}",
+      "how": "silent",
+      "fix": "reported",
+      "hid": "A locally built compiler failed to load and the published one was used",
+      "author": "Sebastian \"Sebbie\" Silbermann",
+      "category": "silent-empty",
+      "date": "2026-02-25",
+      "heldFor": 1541,
+      "line": 1480,
+      "reportedBy": {
+        "biome": [
+          "empty",
+          "binding",
+          "unused"
+        ],
+        "eslint": [
+          "binding",
+          "unused",
+          "empty"
+        ],
+        "oxlint": [
+          "unused",
+          "binding",
+          "empty"
+        ]
+      },
+      "since": "2021-12-07",
+      "sinceSha": "21f8c6a7c3bc9eb5146b7e19cee85c663b555314"
+    },
+    {
+      "repo": "next.js",
+      "sha": "9b6e563f7fb64d1ec6225306b17acabe741a5098",
+      "file": "packages/next/src/server/app-render/app-render.tsx",
+      "find": "// When we release the lock we may reject the read",
+      "how": "silent",
+      "fix": "narrowed",
+      "hid": "A read error on the debug stream returned partial data",
+      "author": "Jimmy Lai",
+      "category": "silent-comment",
+      "date": "2026-02-23",
+      "heldFor": 95,
+      "line": 3503,
+      "reportedBy": {
+        "biome": [],
+        "eslint": [],
+        "oxlint": []
+      },
+      "since": "2025-11-20",
+      "sinceSha": "3f4db01dbc1921d366a125a298850d5afaee88a7"
+    },
+    {
+      "repo": "next.js",
+      "sha": "e7d9685dadb89f9797b2d0731bf831d4cd916009",
+      "file": "packages/next/src/cli/internal/agent-feedback-status.ts",
+      "find": "return false",
+      "how": "silent",
+      "fix": "removed",
+      "hid": "A failed connection counted as \"feature off\"",
+      "author": "Aurora Scharff",
+      "category": "silent-fallback",
+      "date": "2026-09-21",
+      "heldFor": 3,
+      "line": 20,
+      "reportedBy": {
+        "biome": [],
+        "eslint": [],
+        "oxlint": []
+      },
+      "since": "2026-09-18",
+      "sinceSha": "41ef17c645cc7da6c5b0d233fcade0573b42bd28"
+    },
+    {
+      "repo": "next.js",
+      "sha": "025bf4a5f7b47fb7758c4ebf1c931a61c451c082",
+      "file": "packages/next/src/server/lib/patch-fetch.ts",
+      "find": "Failed to generate cache key for",
+      "how": "message-only",
+      "fix": "logged",
+      "hid": "The log said a cache key failed but not why",
+      "author": "Sebastian \"Sebbie\" Silbermann",
+      "category": "reported-without-error",
+      "date": "2026-07-21",
+      "heldFor": null,
+      "line": 823,
+      "reportedBy": {
+        "biome": [
+          "binding",
+          "unused"
+        ],
+        "eslint": [
+          "binding",
+          "unused"
+        ],
+        "oxlint": [
+          "unused",
+          "binding"
+        ]
+      },
+      "since": null
+    },
+    {
+      "repo": "next.js",
+      "sha": "8424a9a0721560e3e0ab79ee709d6557cb7f23ba",
+      "file": "packages/next/src/client/components/react-dev-overlay/_experimental/internal/helpers/use-open-in-editor.ts",
+      "find": "There was an issue opening this code",
+      "how": "message-only",
+      "fix": "logged",
+      "hid": "The log said an editor didn't open but not why, and a missing file counted as success",
+      "author": "Jiwon Choi",
+      "category": "reported-without-error",
+      "date": "2025-02-13",
+      "heldFor": 856,
+      "line": 28,
+      "reportedBy": {
+        "biome": [],
+        "eslint": [],
+        "oxlint": []
+      },
+      "since": "2022-10-11",
+      "sinceSha": "e3df5909cb29338c531f75ef19a5a87b9870e9eb"
+    },
+    {
+      "repo": "next.js",
+      "sha": "b9ca95c62dd882eb3c0e5fc0be9b20bf0b198fb1",
+      "file": "packages/next/src/server/app-render/create-error-handler.tsx",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "reported",
+      "hid": "A string thrown in a Server Component was never logged",
+      "author": "Sebastian \"Sebbie\" Silbermann",
+      "category": null,
+      "date": "2026-04-09",
+      "heldFor": null,
+      "line": null,
+      "reportedBy": null,
+      "since": null
+    },
+    {
+      "repo": "next.js",
+      "sha": "432d119ffc3b2db9727d3b07e192e264df182765",
+      "file": "packages/next/src/server/app-render/encryption.ts",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "reported",
+      "hid": "An error's message was lost when its stack was replaced",
+      "author": "Hendrik Liebau",
+      "category": null,
+      "date": "2024-12-04",
+      "heldFor": null,
+      "line": null,
+      "reportedBy": null,
+      "since": null
+    },
+    {
+      "repo": "next.js",
+      "sha": "acb74eb551b72566217d39593e7f7fdb446d13e1",
+      "file": "packages/next/src/bin/next.ts",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "reported",
+      "hid": "next typegen failed, printed nothing and exited 0",
+      "author": "Jude Gao",
+      "category": null,
+      "date": "2026-05-30",
+      "heldFor": null,
+      "line": null,
+      "reportedBy": null,
+      "since": null
+    },
+    {
+      "repo": "next.js",
+      "sha": "87e45521d2e2c42623e054822128ae68cd0edc5f",
+      "file": "packages/next/src/client/components/router-reducer/reducers/server-action-reducer.ts",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "thrown",
+      "hid": "An error response to a Server Action never rejected the action",
+      "author": "Zack Tanner",
+      "category": null,
+      "date": "2024-06-28",
+      "heldFor": null,
+      "line": null,
+      "reportedBy": null,
+      "since": null
+    },
+    {
+      "repo": "next.js",
+      "sha": "67cd9146c63f2c3f4f4358193cc89a9aaf0d604b",
+      "file": "packages/next/src/server/dev/log-app-dir-error.ts",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "logged",
+      "hid": "The dev server printed an error without its cause",
+      "author": "Balázs Orbán",
+      "category": null,
+      "date": "2023-10-06",
+      "heldFor": null,
+      "line": null,
+      "reportedBy": null,
+      "since": null
+    },
+    {
+      "repo": "next.js",
+      "sha": "7d2701a286000564db759e39d53ccb7859fd6e6f",
+      "file": "packages/next/src/export/worker.ts",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "logged",
+      "hid": "The build printed an error's stack without its cause or digest",
+      "author": "Sebastian \"Sebbie\" Silbermann",
+      "category": null,
+      "date": "2025-04-30",
+      "heldFor": null,
+      "line": null,
+      "reportedBy": null,
+      "since": null
+    },
+    {
+      "repo": "next.js",
+      "sha": "b75b2f02c9dc33c649c8d90c952be9bfee70c60b",
+      "file": "packages/next/build/webpack/loaders/next-middleware-ssr-loader/index.ts",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "reported",
+      "hid": "A render error had no rejection handler and the response was already sent",
+      "author": "Shu Ding",
+      "category": null,
+      "date": "2021-11-05",
+      "heldFor": null,
+      "line": null,
+      "reportedBy": null,
+      "since": null
+    },
+    {
+      "repo": "next.js",
+      "sha": "8ee2d3f7e30de1795cd52b4308d9e4584d2154ca",
+      "file": "packages/next/src/lib/verify-typescript-setup.ts",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "reported",
+      "hid": "Lint worker errors were printed only if a test runner's variable was set",
+      "author": "Zack Tanner",
+      "category": null,
+      "date": "2025-02-06",
+      "heldFor": null,
+      "line": null,
+      "reportedBy": null,
+      "since": null
+    },
+    {
+      "repo": "next.js",
+      "sha": "bf07db0713e90dba7b8b11fb39672918f67d36e2",
+      "file": "packages/next/src/server/patch-error-inspect.ts",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "logged",
+      "hid": "A failed fetch printed its errors as \"[Error], [Error]\"",
+      "author": "Hendrik Liebau",
+      "category": null,
+      "date": "2026-08-25",
+      "heldFor": null,
+      "line": null,
+      "reportedBy": null,
+      "since": null
+    },
+    {
+      "repo": "next.js",
+      "sha": "c51300807ea7e0590104343b8616572503f0b78d",
+      "file": "packages/next/src/client/components/react-dev-overlay/app/app-dev-overlay-error-boundary.tsx",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "reported",
+      "hid": "A thrown value without a stack was ignored by the error overlay",
+      "author": "Sebastian \"Sebbie\" Silbermann",
+      "category": null,
+      "date": "2025-05-27",
+      "heldFor": null,
+      "line": null,
+      "reportedBy": null,
+      "since": null
+    },
+    {
+      "repo": "trpc",
+      "sha": "2b8a4f826d3b22829343cebd9b23e163dfeecd09",
+      "file": "packages/server/src/unstable-core-do-not-import/http/resolveResponse.ts",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "reported",
+      "hid": "onError got an error with an empty message, because it was handed a wrapper instead of the error",
+      "author": "Chris Cook",
+      "category": null,
+      "date": "2026-03-28",
+      "heldFor": null,
+      "line": null,
+      "reportedBy": null,
+      "since": null
+    },
+    {
+      "repo": "trpc",
+      "sha": "9d4b3b975197890a71cac20a7a0836ef349c087b",
+      "file": "packages/client/src/links/localLink.ts",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "cause",
+      "hid": "The client error had no cause even with the server's error at hand",
+      "author": "ksrm",
+      "category": null,
+      "date": "2026-01-31",
+      "heldFor": null,
+      "line": null,
+      "reportedBy": null,
+      "since": null
+    },
+    {
+      "repo": "vscode",
+      "sha": "32662b3639a640065e752a158f699580565a66e9",
+      "file": "src/bootstrap-window.js",
+      "find": null,
+      "how": "not-a-handler",
+      "fix": "reported",
+      "hid": "A module that failed to load had no error callback",
+      "author": "Alexandru Dima",
+      "category": null,
+      "date": "2019-10-30",
+      "heldFor": null,
+      "line": null,
+      "reportedBy": null,
+      "since": null
+    }
+  ],
+  "causeAdded": {
+    "n": 103,
+    "toExisting": [
+      {
+        "author": "Yusuke Wada",
+        "change": "cause-added",
+        "date": "2024-04-02",
+        "file": "src/middleware/jwt/index.ts",
+        "line": 67,
+        "repo": "hono",
+        "sha": "eb97ee2e3574c686a7b325af5aa507333c4a01c6",
+        "subject": "Merge pull request #2454 from honojs/next"
+      },
+      {
+        "author": "Alex Johansson",
+        "change": "cause-added",
+        "date": "2022-08-09",
+        "file": "packages/client/src/links/httpLink.ts",
+        "line": 41,
+        "repo": "trpc",
+        "sha": "e62bbfc34854558f8d82d6d3019cfaf07885a8c9",
+        "subject": "refactor observable chain to transform in links (#2402)"
+      },
+      {
+        "author": "Alex Johansson",
+        "change": "cause-added",
+        "date": "2021-09-07",
+        "file": "packages/client/src/internals/dataLoader.ts",
+        "line": 46,
+        "repo": "trpc",
+        "sha": "9347d26f4d22c0871747874b4f49309890f90c5d",
+        "subject": "refactor http internals (#880)"
+      },
+      {
+        "author": "Alex Johansson",
+        "change": "cause-added",
+        "date": "2021-09-07",
+        "file": "packages/client/src/links/httpBatchLink.ts",
+        "line": 64,
+        "repo": "trpc",
+        "sha": "9347d26f4d22c0871747874b4f49309890f90c5d",
+        "subject": "refactor http internals (#880)"
+      },
+      {
+        "author": "Alex Johansson",
+        "change": "cause-added",
+        "date": "2021-09-07",
+        "file": "packages/client/src/links/httpLink.ts",
+        "line": 41,
+        "repo": "trpc",
+        "sha": "9347d26f4d22c0871747874b4f49309890f90c5d",
+        "subject": "refactor http internals (#880)"
+      },
+      {
+        "author": "Alex Johansson",
+        "change": "cause-added",
+        "date": "2021-09-07",
+        "file": "packages/server/src/subscription.ts",
+        "line": 82,
+        "repo": "trpc",
+        "sha": "9347d26f4d22c0871747874b4f49309890f90c5d",
+        "subject": "refactor http internals (#880)"
+      },
+      {
+        "author": "Alex Johansson",
+        "change": "cause-added",
+        "date": "2021-09-05",
+        "file": "packages/server/src/http/internals/getQueryInput.ts",
+        "line": 11,
+        "repo": "trpc",
+        "sha": "6b9193ea450349f85c5305514b89674def72e442",
+        "subject": "rename `originalError` to `cause` + deprecate `originalError` (#881)"
+      },
+      {
+        "author": "Alex Johansson",
+        "change": "cause-added",
+        "date": "2021-09-05",
+        "file": "packages/server/src/procedure.ts",
+        "line": 107,
+        "repo": "trpc",
+        "sha": "6b9193ea450349f85c5305514b89674def72e442",
+        "subject": "rename `originalError` to `cause` + deprecate `originalError` (#881)"
+      },
+      {
+        "author": "Alex Johansson",
+        "change": "cause-added",
+        "date": "2021-09-05",
+        "file": "packages/server/src/ws/wssHandler.ts",
+        "line": 235,
+        "repo": "trpc",
+        "sha": "6b9193ea450349f85c5305514b89674def72e442",
+        "subject": "rename `originalError` to `cause` + deprecate `originalError` (#881)"
+      },
+      {
+        "author": "翠 / green",
+        "change": "cause-added",
+        "date": "2023-06-25",
+        "file": "packages/vite/src/node/plugins/importAnalysisBuild.ts",
+        "line": 466,
+        "repo": "vite",
+        "sha": "90271a6103257cef404db92db04e79615d006c6d",
+        "subject": "chore: show error position (#13623)"
+      },
+      {
+        "author": "翠 / green",
+        "change": "cause-added",
+        "date": "2023-06-25",
+        "file": "packages/vite/src/node/ssr/ssrManifestPlugin.ts",
+        "line": 49,
+        "repo": "vite",
+        "sha": "90271a6103257cef404db92db04e79615d006c6d",
+        "subject": "chore: show error position (#13623)"
+      },
+      {
+        "author": "ocavue",
+        "change": "cause-added",
+        "date": "2026-05-15",
+        "file": "packages/astro/src/core/build/generate.ts",
+        "line": 335,
+        "repo": "astro",
+        "sha": "3f5fc2589d456da19c13345eb7d3a7324d014aa4",
+        "subject": "fix: throw image generation errors (#16731)"
+      },
+      {
+        "author": "Arsh",
+        "change": "cause-added",
+        "date": "2023-10-18",
+        "file": "packages/astro/src/core/app/index.ts",
+        "line": 296,
+        "repo": "astro",
+        "sha": "ad2bb9155997380d0880b0c6c7b12f079a031d48",
+        "subject": "fix(rerouting): attempt without middleware (#8814)"
+      },
+      {
+        "author": "Ben Holmes",
+        "change": "cause-added",
+        "date": "2023-05-09",
+        "file": "packages/astro/src/content/utils.ts",
+        "line": 411,
+        "repo": "astro",
+        "sha": "630f8c8ef68fedfa393899c13a072e50145895e8",
+        "subject": "[Content collections] Fast `getEntryBySlug()` lookup (#6916)"
+      },
+      {
+        "author": "Erika",
+        "change": "cause-added",
+        "date": "2023-04-05",
+        "file": "packages/astro/src/core/sync/index.ts",
+        "line": 100,
+        "repo": "astro",
+        "sha": "8b88e4cf15c8bea7942b3985380164e0edf7250b",
+        "subject": "Show the actual error when there was an error while generating types (#6762)"
+      },
+      {
+        "author": "Aakansha Doshi",
+        "change": "cause-added",
+        "date": "2024-02-23",
+        "file": "packages/excalidraw/components/App.tsx",
+        "line": 3216,
+        "repo": "excalidraw",
+        "sha": "f639d44a954385e846edda12ca66916d7e47aaa6",
+        "subject": "fix: remove dependency of t in blob.ts (#7717)"
+      },
+      {
+        "author": "Aakansha Doshi",
+        "change": "cause-added",
+        "date": "2024-02-23",
+        "file": "packages/excalidraw/data/blob.ts",
+        "line": 338,
+        "repo": "excalidraw",
+        "sha": "f639d44a954385e846edda12ca66916d7e47aaa6",
+        "subject": "fix: remove dependency of t in blob.ts (#7717)"
+      },
+      {
+        "author": "Sebastian \"Sebbie\" Silbermann",
+        "change": "cause-added",
+        "date": "2026-07-21",
+        "file": "packages/next/src/server/lib/patch-fetch.ts",
+        "line": 823,
+        "repo": "next.js",
+        "sha": "025bf4a5f7b47fb7758c4ebf1c931a61c451c082",
+        "subject": "fix(incremental-cache): byte-exact fetch cache key for binary bodies (#96008)"
+      },
+      {
+        "author": "Jiwon Choi",
+        "change": "cause-added",
+        "date": "2025-08-28",
+        "file": "packages/next/src/build/next-config-ts/transpile-config.ts",
+        "line": 121,
+        "repo": "next.js",
+        "sha": "eb0a0a2fb99f6e69fa1e81b13a3440f0ca82a0ae",
+        "subject": "Refactor transpile-config (#83117)"
+      },
+      {
+        "author": "Jiwon Choi",
+        "change": "cause-added",
+        "date": "2025-02-13",
+        "file": "packages/next/src/client/components/react-dev-overlay/_experimental/internal/helpers/use-open-in-editor.ts",
+        "line": 28,
+        "repo": "next.js",
+        "sha": "8424a9a0721560e3e0ab79ee709d6557cb7f23ba",
+        "subject": "[dev-overlay] fix: call stack silently fails to open editor with 204 (#75785)"
+      },
+      {
+        "author": "Igor Šćekić",
+        "change": "cause-added",
+        "date": "2024-08-21",
+        "file": "packages/next/src/server/next-server.ts",
+        "line": 304,
+        "repo": "next.js",
+        "sha": "4c1cf26c8c7b4a0d83ba4ea4daf960f2726da2f5",
+        "subject": "correctly rethrow instrumentation loading error (#65251)"
+      },
+      {
+        "author": "Gal Schlezinger",
+        "change": "cause-added",
+        "date": "2022-02-17",
+        "file": "packages/next/server/web/utils.ts",
+        "line": 157,
+        "repo": "next.js",
+        "sha": "f0f322c0d1655d722d133f963a84e575a61a5708",
+        "subject": "Remove deprecation for relative URL usage in middlewares (#34461)"
+      }
+    ],
+    "readByHand": {
+      "adds": 7,
+      "other": 7,
+      "parameterRenamed": 5,
+      "renames": 3,
+      "note": "The 22 changes the scan read as adding a cause to a handler that was already there, read by hand. `adds`: a new error now carries the caught one. `renames`: tRPC's own `originalError` property became `cause`. `parameterRenamed`: only the parameter is now called cause. `other`: a code or a message passed as the cause, an inner error's cause copied, a log line or a comment."
+    },
+    "newByYear": {
+      "2021": 1,
+      "2022": 3,
+      "2023": 5,
+      "2024": 39,
+      "2025": 18,
+      "2026": 15
+    },
+    "firstByRepo": {
+      "zod": null,
+      "hono": {
+        "author": "Yusuke Wada",
+        "change": "cause-added",
+        "date": "2024-04-02",
+        "file": "src/middleware/jwt/index.ts",
+        "line": 67,
+        "repo": "hono",
+        "sha": "eb97ee2e3574c686a7b325af5aa507333c4a01c6",
+        "subject": "Merge pull request #2454 from honojs/next"
+      },
+      "trpc": {
+        "author": "Alex Johansson",
+        "change": "cause-added",
+        "date": "2021-09-05",
+        "file": "packages/server/src/http/internals/getQueryInput.ts",
+        "line": 11,
+        "repo": "trpc",
+        "sha": "6b9193ea450349f85c5305514b89674def72e442",
+        "subject": "rename `originalError` to `cause` + deprecate `originalError` (#881)"
+      },
+      "vite": {
+        "author": "翠 / green",
+        "change": "cause-added",
+        "date": "2023-06-25",
+        "file": "packages/vite/src/node/plugins/importAnalysisBuild.ts",
+        "line": 466,
+        "repo": "vite",
+        "sha": "90271a6103257cef404db92db04e79615d006c6d",
+        "subject": "chore: show error position (#13623)"
+      },
+      "astro": {
+        "author": "Erika",
+        "change": "cause-added",
+        "date": "2023-04-05",
+        "file": "packages/astro/src/core/sync/index.ts",
+        "line": 100,
+        "repo": "astro",
+        "sha": "8b88e4cf15c8bea7942b3985380164e0edf7250b",
+        "subject": "Show the actual error when there was an error while generating types (#6762)"
+      },
+      "excalidraw": {
+        "author": "Aakansha Doshi",
+        "change": "cause-added",
+        "date": "2024-02-23",
+        "file": "packages/excalidraw/components/App.tsx",
+        "line": 3216,
+        "repo": "excalidraw",
+        "sha": "f639d44a954385e846edda12ca66916d7e47aaa6",
+        "subject": "fix: remove dependency of t in blob.ts (#7717)"
+      },
+      "next.js": {
+        "author": "Gal Schlezinger",
+        "change": "cause-added",
+        "date": "2022-02-17",
+        "file": "packages/next/server/web/utils.ts",
+        "line": 157,
+        "repo": "next.js",
+        "sha": "f0f322c0d1655d722d133f963a84e575a61a5708",
+        "subject": "Remove deprecation for relative URL usage in middlewares (#34461)"
+      },
+      "vscode": null
+    }
+  },
+  "otherWayRound": [
+    {
+      "change": "cause-lost",
+      "date": "2020-07-01",
+      "file": "src/parser.ts",
+      "line": 427,
+      "repo": "zod",
+      "sha": "39cfdc7351e87078b39b8454ff4928f78b59158e",
+      "subject": "Implemented new error handling system"
+    },
+    {
+      "change": "cause-lost",
+      "date": "2024-02-09",
+      "file": "src/validator/validator.ts",
+      "line": 79,
+      "repo": "hono",
+      "sha": "2c44ad7dfa5d1dc5d403d6ef0c784149a3f31777",
+      "subject": "Merge pull request #2167 from honojs/v4"
+    },
+    {
+      "change": "cause-lost",
+      "date": "2024-02-09",
+      "file": "src/validator/validator.ts",
+      "line": 98,
+      "repo": "hono",
+      "sha": "2c44ad7dfa5d1dc5d403d6ef0c784149a3f31777",
+      "subject": "Merge pull request #2167 from honojs/v4"
+    },
+    {
+      "change": "went-silent",
+      "date": "2022-01-29",
+      "file": "src/middleware/mustache/mustache.ts",
+      "line": 12,
+      "repo": "hono",
+      "sha": "58825209b0a47e2925de4c05965e6cb53a522a49",
+      "subject": "fix: mustache middleware (#74)"
+    },
+    {
+      "change": "cause-lost",
+      "date": "2021-03-07",
+      "file": "packages/server/src/http.ts",
+      "line": 371,
+      "repo": "trpc",
+      "sha": "07ad2ec39d4e8289777f8511f2716dbaef8d4637",
+      "subject": "error handling & formatting (#143)"
+    },
+    {
+      "change": "cause-lost",
+      "date": "2025-12-03",
+      "file": "packages/vite/src/node/optimizer/index.ts",
+      "line": 1136,
+      "repo": "vite",
+      "sha": "4a7f8d43e6b14b89fef278c3ea86f9e3f64b7fc2",
+      "subject": "feat!: the epic `rolldown-vite` merge (#21189)"
+    },
+    {
+      "change": "cause-lost",
+      "date": "2023-10-12",
+      "file": "packages/vite/src/node/plugins/importAnalysisBuild.ts",
+      "line": 225,
+      "repo": "vite",
+      "sha": "84df7db1ea34b60a727628f8228f3ac31a27715d",
+      "subject": "feat: show better parse error in build (#14600)"
+    },
+    {
+      "change": "went-silent",
+      "date": "2023-03-21",
+      "file": "packages/vite/src/node/packages.ts",
+      "line": 104,
+      "repo": "vite",
+      "sha": "abc2b9c2ff16937860282bab7b67fd47e0c3bb3c",
+      "subject": "perf: improve package cache usage (#12512)"
+    },
+    {
+      "change": "cause-lost",
+      "date": "2022-04-27",
+      "file": "packages/vite/src/node/plugins/css.ts",
+      "line": 950,
+      "repo": "vite",
+      "sha": "7f535aca8e8683506b2535c3256292abce7b0615",
+      "subject": "chore(css): catch postcss config error (fix #2793) (#7934)"
+    },
+    {
+      "change": "went-silent",
+      "date": "2022-03-25",
+      "file": "packages/vite/src/node/plugins/workerImportMetaUrl.ts",
+      "line": 63,
+      "repo": "vite",
+      "sha": "77dc1a19b4f6f079a3861773b63e36177f32504d",
+      "subject": "fix: errors in worker handling (#7236)"
+    },
+    {
+      "change": "went-silent",
+      "date": "2022-03-03",
+      "file": "packages/vite/src/node/server/middlewares/transform.ts",
+      "line": 89,
+      "repo": "vite",
+      "sha": "24bb3e40c1add050c4c7bac9eac6b2edf7ddc73c",
+      "subject": "feat: non-blocking pre bundling of dependencies (#6758)"
+    },
+    {
+      "change": "went-silent",
+      "date": "2020-12-18",
+      "file": "packages/vite/src/node/server/openBrowser.ts",
+      "line": 78,
+      "repo": "vite",
+      "sha": "80306082b40c1d43b53a4f1792748952c576280e",
+      "subject": "wip: log level support"
+    },
+    {
+      "change": "went-silent",
+      "date": "2020-12-17",
+      "file": "packages/vite/src/node/plugins/resolve.ts",
+      "line": 120,
+      "repo": "vite",
+      "sha": "7883fb2eaae9086a00978d23ec2c36aa80539d3e",
+      "subject": "wip: port rollup-plugin-vue to vite plugin"
+    },
+    {
+      "change": "cause-lost",
+      "date": "2020-12-11",
+      "file": "packages/vite/src/node/plugins/rewrite.ts",
+      "line": 61,
+      "repo": "vite",
+      "sha": "bea77964760e0f33c9130d0d62edb7685c8b576a",
+      "subject": "wip: error handling"
+    },
+    {
+      "change": "went-silent",
+      "date": "2026-08-24",
+      "file": "packages/astro/src/core/app/base.ts",
+      "line": 302,
+      "repo": "astro",
+      "sha": "023b48b139a2c40420b340f61b53a62b47a557e5",
+      "subject": "Normalize request paths before route matching (#17772)"
+    },
+    {
+      "change": "went-silent",
+      "date": "2026-08-24",
+      "file": "packages/astro/src/core/routing/match-request.ts",
+      "line": 27,
+      "repo": "astro",
+      "sha": "023b48b139a2c40420b340f61b53a62b47a557e5",
+      "subject": "Normalize request paths before route matching (#17772)"
+    },
+    {
+      "change": "went-silent",
+      "date": "2026-06-11",
+      "file": "packages/astro/src/core/util/normalized-url.ts",
+      "line": 19,
+      "repo": "astro",
+      "sha": "37197652630ffbc11efaaec1865869410b8dfd70",
+      "subject": "fix(security): iteratively decode multi-level URL encoding instead of rejecting (#16960) (#16967)"
+    },
+    {
+      "change": "went-silent",
+      "date": "2025-10-02",
+      "file": "packages/astro/src/assets/endpoint/node.ts",
+      "line": 29,
+      "repo": "astro",
+      "sha": "b8ca69b97149becefaf89bf21853de9c905cdbb7",
+      "subject": "Merge commit from fork"
+    },
+    {
+      "change": "went-silent",
+      "date": "2025-09-22",
+      "file": "packages/astro/src/cli/info/index.ts",
+      "line": 334,
+      "repo": "astro",
+      "sha": "250a595596e9c7e1a966c5cda40f9bd5cf9d3f66",
+      "subject": "fix: Don't log error to console if package manager fails to get version (#14409)"
+    },
+    {
+      "change": "went-silent",
+      "date": "2025-01-09",
+      "file": "packages/astro/src/assets/build/generate.ts",
+      "line": 188,
+      "repo": "astro",
+      "sha": "8e64bb727f78f24b26fd1c0b1289ab1ccd611114",
+      "subject": "feat(assets): Store remote cached images in binary format (#12926)"
+    },
+    {
+      "change": "went-silent",
+      "date": "2024-02-22",
+      "file": "packages/astro/src/vite-plugin-astro-server/response.ts",
+      "line": 86,
+      "repo": "astro",
+      "sha": "c856c729404196900a7386c8426b81e79684a6a9",
+      "subject": "fix(errors): Remove duplicate logging of errors (#10197)"
+    },
+    {
+      "change": "cause-lost",
+      "date": "2022-10-27",
+      "file": "packages/astro/src/core/compile/compile.ts",
+      "line": 55,
+      "repo": "astro",
+      "sha": "d64d5b9b52c66ac0b3435b85c92a877f374fb100",
+      "subject": "Refactor error handling (#5206)"
+    },
+    {
+      "change": "cause-lost",
+      "date": "2022-10-27",
+      "file": "packages/astro/src/vite-plugin-markdown-legacy/index.ts",
+      "line": 33,
+      "repo": "astro",
+      "sha": "d64d5b9b52c66ac0b3435b85c92a877f374fb100",
+      "subject": "Refactor error handling (#5206)"
+    },
+    {
+      "change": "cause-lost",
+      "date": "2022-10-27",
+      "file": "packages/astro/src/vite-plugin-markdown/index.ts",
+      "line": 23,
+      "repo": "astro",
+      "sha": "d64d5b9b52c66ac0b3435b85c92a877f374fb100",
+      "subject": "Refactor error handling (#5206)"
+    },
+    {
+      "change": "cause-lost",
+      "date": "2024-02-23",
+      "file": "packages/excalidraw/components/App.tsx",
+      "line": 8886,
+      "repo": "excalidraw",
+      "sha": "f639d44a954385e846edda12ca66916d7e47aaa6",
+      "subject": "fix: remove dependency of t in blob.ts (#7717)"
+    },
+    {
+      "change": "went-silent",
+      "date": "2022-04-20",
+      "file": "src/data/library.ts",
+      "line": 103,
+      "repo": "excalidraw",
+      "sha": "cd942c3e3b9f4ca109b9d46f9074d74536f131ba",
+      "subject": "feat: rewrite library state management & related refactor (#5067)"
+    },
+    {
+      "change": "went-silent",
+      "date": "2020-01-22",
+      "file": "src/scene/data.ts",
+      "line": 207,
+      "repo": "excalidraw",
+      "sha": "a436e70764ca8182b4478ca73b3a5ccfebd38a7d",
+      "subject": "Internationalization followup (#500)"
+    },
+    {
+      "change": "went-silent",
+      "date": "2020-01-22",
+      "file": "src/scene/data.ts",
+      "line": 203,
+      "repo": "excalidraw",
+      "sha": "a436e70764ca8182b4478ca73b3a5ccfebd38a7d",
+      "subject": "Internationalization followup (#500)"
+    },
+    {
+      "change": "cause-lost",
+      "date": "2026-05-26",
+      "file": "packages/next/src/server/app-render/app-render.tsx",
+      "line": 8438,
+      "repo": "next.js",
+      "sha": "0f35dab6e6839af3e4a1fea12a6dad55f35d97fd",
+      "subject": "Improve notFound recovery in error pathway (#94037)"
+    },
+    {
+      "change": "went-silent",
+      "date": "2026-05-09",
+      "file": "packages/next/src/server/app-render/app-render.tsx",
+      "line": 6307,
+      "repo": "next.js",
+      "sha": "938c286bac984aa7275bb4c18aa0c154b443aa93",
+      "subject": "Instant Insights: Favor reporting errors from all potential navigations over reporting a failed attempt to validate when a slot is missing (#93714)"
+    },
+    {
+      "change": "went-silent",
+      "date": "2026-04-14",
+      "file": "packages/next/src/server/dev/browser-logs/receive-logs.ts",
+      "line": 536,
+      "repo": "next.js",
+      "sha": "f4b40dcd536ccb2fe03d743ba4a5cd337fbdec69",
+      "subject": "refactor: remove ClientFileLogger, consolidate file logging into handleLog (#92329)"
+    },
+    {
+      "change": "went-silent",
+      "date": "2025-11-18",
+      "file": "packages/next/src/client/components/router-reducer/ppr-navigations.ts",
+      "line": 1027,
+      "repo": "next.js",
+      "sha": "954354f2ab24002bd310940438e7bf0116e646ab",
+      "subject": "[Segment Cache] Re-implement refresh reducer (#84426)"
+    },
+    {
+      "change": "went-silent",
+      "date": "2025-02-10",
+      "file": "packages/next/src/lib/metadata/metadata.tsx",
+      "line": 161,
+      "repo": "next.js",
+      "sha": "8538cdc5f26c07747cd3138b2cd48f8e7d9b88e1",
+      "subject": "Revert \"[metadata] new metadata insertion API and support PPR\" (#75858)"
+    },
+    {
+      "change": "cause-lost",
+      "date": "2025-02-04",
+      "file": "packages/next/src/client/components/react-dev-overlay/server/middleware-turbopack.ts",
+      "line": 372,
+      "repo": "next.js",
+      "sha": "65a68b62ad65781659a2c325cf56067307239874",
+      "subject": "DX: Reduce devtools clutter by batching stack frame requests (#75557)"
+    },
+    {
+      "change": "went-silent",
+      "date": "2025-01-22",
+      "file": "packages/next/src/server/lib/cache-handlers/default.ts",
+      "line": 97,
+      "repo": "next.js",
+      "sha": "338eb99553d48ce78d6d02b98113a16e70950cc9",
+      "subject": "Restore and enhance error handling for hanging inputs in `\"use cache\"` (#74652)"
+    },
+    {
+      "change": "went-silent",
+      "date": "2024-12-04",
+      "file": "packages/next/src/server/lib/patch-fetch.ts",
+      "line": 967,
+      "repo": "next.js",
+      "sha": "0027c8429e8504d0361702c6c4a7a16fa795895f",
+      "subject": "fix: fixed dedupe response cloning (#73274)"
+    },
+    {
+      "change": "went-silent",
+      "date": "2024-02-08",
+      "file": "packages/next/src/server/image-optimizer.ts",
+      "line": 58,
+      "repo": "next.js",
+      "sha": "feb27ad6217c32dcfbea6ea54926e26b58adf6e2",
+      "subject": "Revert \"feat(next/image)!: remove `squoosh` in favor of `sharp` as optional dep\" (#61810)"
+    },
+    {
+      "change": "went-silent",
+      "date": "2023-01-18",
+      "file": "packages/next/src/cli/next-dev.ts",
+      "line": 71,
+      "repo": "next.js",
+      "sha": "4dfe831bbb04ca601d14ab4c1f76be128c942a59",
+      "subject": "Add project directory rename/remove handling (#44911)"
+    },
+    {
+      "change": "went-silent",
+      "date": "2022-09-26",
+      "file": "packages/next/server/app-render.tsx",
+      "line": 1303,
+      "repo": "next.js",
+      "sha": "8b802ddb888f598512e820df894f16abcd795c0a",
+      "subject": "Update handling of redirect/404 throw to cross server->client boundary (#40890)"
+    },
+    {
+      "change": "cause-lost",
+      "date": "2022-08-07",
+      "file": "packages/next/client/page-loader.ts",
+      "line": 69,
+      "repo": "next.js",
+      "sha": "963585a4fcbc7af68dae759a96936f9973d861c2",
+      "subject": "fix: improve logging for _devPagesManifest.json loading failures (#38046)"
+    },
+    {
+      "change": "went-silent",
+      "date": "2022-06-24",
+      "file": "packages/next/server/next-server.ts",
+      "line": 1098,
+      "repo": "next.js",
+      "sha": "a8757135e26c3f1a3b51dd874373e40068fee502",
+      "subject": "Fixes for middleware compilation errors (#37984)"
+    },
+    {
+      "change": "went-silent",
+      "date": "2022-05-29",
+      "file": "packages/next/shared/lib/router/router.ts",
+      "line": 622,
+      "repo": "next.js",
+      "sha": "923fdcd2c53dc9a3aeb9f7f0dfc8de196834552e",
+      "subject": "Update to not trigger revalidation during prefetch (#37201)"
+    },
+    {
+      "change": "cause-lost",
+      "date": "2022-02-08",
+      "file": "packages/next/server/image-optimizer.ts",
+      "line": 370,
+      "repo": "next.js",
+      "sha": "130f8645a2db18527142a7764eaa5e649183cc74",
+      "subject": "Update to leverage response-cache for image-optimizer (#34075)"
+    },
+    {
+      "change": "went-silent",
+      "date": "2021-12-07",
+      "file": "packages/next/build/swc/index.js",
+      "line": 105,
+      "repo": "next.js",
+      "sha": "21f8c6a7c3bc9eb5146b7e19cee85c663b555314",
+      "subject": "Chore/load bindings improvements (#32191)"
+    },
+    {
+      "change": "cause-lost",
+      "date": "2021-09-16",
+      "file": "packages/next/client/index.tsx",
+      "line": 421,
+      "repo": "next.js",
+      "sha": "d78bb6fe462ae1fc016e19ffebaaf7385dea7053",
+      "subject": "upgrade to typescript 4.4.3 (#29112)"
+    },
+    {
+      "change": "cause-lost",
+      "date": "2021-09-16",
+      "file": "packages/next/lib/eslint/runLintCheck.ts",
+      "line": 212,
+      "repo": "next.js",
+      "sha": "d78bb6fe462ae1fc016e19ffebaaf7385dea7053",
+      "subject": "upgrade to typescript 4.4.3 (#29112)"
+    },
+    {
+      "change": "cause-lost",
+      "date": "2021-09-16",
+      "file": "packages/next/server/next-server.ts",
+      "line": 1942,
+      "repo": "next.js",
+      "sha": "d78bb6fe462ae1fc016e19ffebaaf7385dea7053",
+      "subject": "upgrade to typescript 4.4.3 (#29112)"
+    },
+    {
+      "change": "went-silent",
+      "date": "2021-09-15",
+      "file": "packages/next/build/webpack/plugins/wellknown-errors-plugin/parseNotFoundError.ts",
+      "line": 120,
+      "repo": "next.js",
+      "sha": "85b83998566f5170cf8400c8e67839dc643d5987",
+      "subject": "Remove log from failing to parse source map (#29118)"
+    },
+    {
+      "change": "went-silent",
+      "date": "2020-11-10",
+      "file": "packages/next/next-server/server/image-optimizer.ts",
+      "line": 291,
+      "repo": "next.js",
+      "sha": "9573426599860dd839b25eec2a27fec2c9d85f5a",
+      "subject": "Add etag header to optimized image response (#18986)"
+    },
+    {
+      "change": "went-silent",
+      "date": "2020-08-05",
+      "file": "packages/next/next-server/lib/router/router.ts",
+      "line": 115,
+      "repo": "next.js",
+      "sha": "5dbe0d0215bb9a02ce9f71b1d152640ec897c18b",
+      "subject": "Allow absolute urls in router and Link (#15792)"
+    },
+    {
+      "change": "went-silent",
+      "date": "2020-03-31",
+      "file": "packages/next/lib/load-env-config.ts",
+      "line": 45,
+      "repo": "next.js",
+      "sha": "b307ed91868bd1d033b5a36571fcd8aa95a32b8e",
+      "subject": "Update checking for existing dotenv usage (#11496)"
+    },
+    {
+      "change": "went-silent",
+      "date": "2019-03-20",
+      "file": "packages/next/client/page-loader.js",
+      "line": 163,
+      "repo": "next.js",
+      "sha": "2c975b1cdc4448e180f84d3ca271a7b95ef9cc86",
+      "subject": "Catch errors when loading a page in case a script 404s (#6729)"
+    },
+    {
+      "change": "cause-lost",
+      "date": "2018-11-12",
+      "file": "packages/next/build/index.js",
+      "line": 30,
+      "repo": "next.js",
+      "sha": "d0dd1bc28d354262746eb33020614b3544e83835",
+      "subject": "Trim buildId returned from generateBuildId (#5634)"
+    }
+  ],
+  "addedByYear": {
+    "2015": {
+      "vscode": {
+        "catch|passed": 19,
+        "rejection|passed": 1,
+        "catch|silent-fallback": 4,
+        "catch|silent-comment": 2,
+        "rejection|silent-fallback": 1
+      }
+    },
+    "2016": {
+      "vscode": {
+        "catch|passed": 5,
+        "catch|silent-fallback": 1,
+        "catch|logged": 2,
+        "rejection|logged": 2,
+        "rejection|reported-without-error": 1
+      }
+    },
+    "2017": {
+      "vscode": {
+        "rejection|passed": 1,
+        "catch|passed": 7,
+        "catch|silent-fallback": 1
+      }
+    },
+    "2018": {
+      "next.js": {
+        "catch|passed": 11,
+        "rejection|passed": 10,
+        "rejection|inspected": 1,
+        "rejection|logged": 7,
+        "catch|reported-without-error": 2,
+        "rejection|silent-empty": 1,
+        "catch|silent-fallback": 3,
+        "catch|logged": 6,
+        "catch|inspected": 5,
+        "catch|rethrown": 2,
+        "rejection|rethrown": 2,
+        "rejection|silent-fallback": 1,
+        "catch|wrapped-nothing": 3
+      },
+      "vscode": {
+        "rejection|passed": 3,
+        "catch|passed": 10,
+        "catch|silent-fallback": 1
+      }
+    },
+    "2019": {
+      "next.js": {
+        "rejection|rethrown": 5,
+        "catch|silent-empty": 19,
+        "rejection|silent-comment": 2,
+        "catch|logged": 14,
+        "rejection|inspected": 7,
+        "catch|silent-fallback": 15,
+        "rejection|silent-fallback": 5,
+        "catch|inspected": 24,
+        "rejection|logged": 8,
+        "catch|silent-comment": 4,
+        "catch|passed": 7,
+        "rejection|passed": 17,
+        "catch|wrapped-nothing": 3,
+        "catch|rethrown": 7,
+        "rejection|silent-empty": 3,
+        "catch|reported-without-error": 2,
+        "rejection|reported-without-error": 1,
+        "catch|wrapped-arg": 2
+      },
+      "vscode": {
+        "catch|silent-fallback": 2,
+        "catch|rethrown": 1,
+        "catch|passed": 2
+      }
+    },
+    "2020": {
+      "zod": {
+        "catch|logged": 6,
+        "catch|silent-fallback": 5,
+        "rejection|logged": 4,
+        "catch|inspected": 13,
+        "catch|passed": 19,
+        "catch|rethrown": 4,
+        "rejection|inspected": 1,
+        "catch|silent-empty": 6
+      },
+      "vite": {
+        "catch|passed": 9,
+        "catch|silent-empty": 23,
+        "catch|logged": 23,
+        "catch|inspected": 11,
+        "catch|wrapped-arg": 2,
+        "rejection|logged": 7,
+        "catch|reported-without-error": 8,
+        "catch|rethrown": 3,
+        "catch|silent-fallback": 15,
+        "rejection|silent-empty": 2,
+        "catch|wrapped-nothing": 1,
+        "rejection|silent-comment": 2,
+        "rejection|passed": 6,
+        "catch|silent-comment": 3,
+        "rejection|inspected": 1,
+        "rejection|silent-fallback": 1
+      },
+      "excalidraw": {
+        "rejection|passed": 10,
+        "catch|inspected": 6,
+        "catch|logged": 30,
+        "catch|silent-empty": 14,
+        "catch|silent-fallback": 13,
+        "rejection|logged": 10,
+        "catch|passed": 9,
+        "catch|wrapped-nothing": 3,
+        "rejection|silent-fallback": 1,
+        "catch|silent-comment": 5,
+        "catch|reported-without-error": 3
+      },
+      "next.js": {
+        "catch|silent-empty": 7,
+        "catch|silent-fallback": 21,
+        "rejection|passed": 13,
+        "catch|rethrown": 2,
+        "catch|wrapped-nothing": 6,
+        "catch|passed": 17,
+        "catch|inspected": 25,
+        "catch|logged": 8,
+        "rejection|wrapped-arg": 1,
+        "rejection|silent-empty": 2,
+        "rejection|silent-fallback": 5,
+        "catch|silent-comment": 3,
+        "catch|reported-without-error": 2,
+        "rejection|silent-comment": 1,
+        "rejection|rethrown": 6,
+        "rejection|inspected": 1,
+        "rejection|logged": 3,
+        "catch|wrapped-message": 1
+      },
+      "vscode": {
+        "catch|passed": 1,
+        "rejection|inspected": 1,
+        "catch|silent-fallback": 1
+      }
+    },
+    "2021": {
+      "zod": {
+        "rejection|throws-other": 2,
+        "catch|silent-fallback": 2,
+        "catch|inspected": 2,
+        "catch|rethrown": 2,
+        "rejection|inspected": 1,
+        "catch|reported-without-error": 1
+      },
+      "hono": {
+        "catch|rethrown": 2
+      },
+      "trpc": {
+        "catch|wrapped-cause": 1,
+        "catch|passed": 13,
+        "rejection|passed": 6,
+        "catch|wrapped-arg": 3,
+        "catch|reported-without-error": 1,
+        "catch|wrapped-nothing": 2,
+        "catch|inspected": 4,
+        "catch|rethrown": 1,
+        "rejection|silent-comment": 1
+      },
+      "vite": {
+        "catch|passed": 17,
+        "catch|reported-without-error": 6,
+        "catch|logged": 3,
+        "catch|inspected": 6,
+        "catch|rethrown": 1,
+        "catch|silent-empty": 6,
+        "rejection|silent-empty": 3,
+        "catch|silent-fallback": 7,
+        "rejection|passed": 2,
+        "catch|throws-other": 1,
+        "rejection|reported-without-error": 1,
+        "rejection|silent-comment": 1,
+        "catch|silent-comment": 2,
+        "catch|wrapped-message": 2,
+        "catch|wrapped-arg": 2
+      },
+      "astro": {
+        "rejection|rethrown": 4,
+        "catch|logged": 8,
+        "catch|passed": 15,
+        "catch|inspected": 10,
+        "catch|silent-fallback": 5,
+        "catch|wrapped-arg": 3,
+        "catch|reported-without-error": 3,
+        "catch|wrapped-message": 1,
+        "catch|silent-comment": 2,
+        "catch|rethrown": 2,
+        "catch|wrapped-nothing": 4,
+        "catch|silent-empty": 1
+      },
+      "excalidraw": {
+        "catch|reported-without-error": 3,
+        "catch|silent-fallback": 3,
+        "rejection|passed": 5,
+        "catch|logged": 19,
+        "rejection|wrapped-nothing": 1,
+        "catch|wrapped-nothing": 1,
+        "catch|passed": 6,
+        "catch|inspected": 4,
+        "catch|rethrown": 1,
+        "rejection|reported-without-error": 2,
+        "catch|silent-empty": 2,
+        "catch|silent-comment": 1
+      },
+      "next.js": {
+        "catch|passed": 37,
+        "catch|rethrown": 9,
+        "rejection|passed": 47,
+        "catch|silent-empty": 22,
+        "catch|inspected": 39,
+        "catch|silent-fallback": 18,
+        "rejection|silent-fallback": 9,
+        "catch|logged": 6,
+        "rejection|silent-empty": 8,
+        "rejection|rethrown": 6,
+        "rejection|logged": 5,
+        "catch|wrapped-nothing": 2,
+        "catch|wrapped-message": 1,
+        "catch|silent-comment": 5,
+        "catch|reported-without-error": 2,
+        "catch|wrapped-arg": 1
+      },
+      "vscode": {
+        "catch|passed": 5
+      }
+    },
+    "2022": {
+      "zod": {
+        "catch|wrapped-nothing": 1
+      },
+      "hono": {
+        "catch|silent-fallback": 6,
+        "rejection|inspected": 1,
+        "catch|wrapped-nothing": 4,
+        "catch|inspected": 6,
+        "catch|passed": 2,
+        "catch|logged": 1,
+        "catch|silent-empty": 6,
+        "catch|rethrown": 5,
+        "catch|wrapped-message": 2,
+        "rejection|wrapped-nothing": 1,
+        "rejection|passed": 2
+      },
+      "trpc": {
+        "catch|wrapped-nothing": 1,
+        "catch|passed": 2,
+        "catch|wrapped-cause": 3,
+        "rejection|passed": 3
+      },
+      "vite": {
+        "rejection|silent-comment": 1,
+        "catch|inspected": 4,
+        "catch|silent-empty": 7,
+        "catch|wrapped-nothing": 5,
+        "catch|silent-fallback": 6,
+        "catch|silent-comment": 2,
+        "catch|passed": 3,
+        "catch|rethrown": 2,
+        "catch|logged": 8,
+        "rejection|passed": 2,
+        "rejection|logged": 1,
+        "catch|throws-other": 1,
+        "catch|wrapped-arg": 2,
+        "rejection|inspected": 1,
+        "rejection|reported-without-error": 1
+      },
+      "astro": {
+        "catch|wrapped-nothing": 3,
+        "catch|inspected": 19,
+        "catch|reported-without-error": 1,
+        "catch|silent-fallback": 10,
+        "catch|wrapped-message": 1,
+        "catch|rethrown": 4,
+        "catch|silent-comment": 12,
+        "catch|silent-empty": 16,
+        "rejection|rethrown": 4,
+        "catch|passed": 10,
+        "rejection|passed": 1,
+        "catch|wrapped-arg": 6,
+        "catch|logged": 2,
+        "rejection|silent-fallback": 1
+      },
+      "excalidraw": {
+        "catch|logged": 8,
+        "catch|rethrown": 2,
+        "catch|passed": 8,
+        "rejection|logged": 1,
+        "catch|inspected": 1,
+        "catch|wrapped-nothing": 2,
+        "catch|silent-fallback": 2,
+        "rejection|inspected": 1,
+        "catch|reported-without-error": 2
+      },
+      "next.js": {
+        "catch|logged": 24,
+        "catch|silent-fallback": 36,
+        "catch|inspected": 26,
+        "catch|silent-empty": 23,
+        "rejection|logged": 12,
+        "rejection|silent-empty": 10,
+        "rejection|passed": 13,
+        "rejection|rethrown": 4,
+        "rejection|silent-fallback": 10,
+        "catch|passed": 11,
+        "catch|silent-comment": 19,
+        "rejection|inspected": 3,
+        "rejection|reported-without-error": 2,
+        "rejection|silent-comment": 1,
+        "catch|reported-without-error": 4,
+        "catch|wrapped-message": 1,
+        "rejection|wrapped-message": 1,
+        "catch|wrapped-nothing": 9,
+        "rejection|wrapped-arg": 2,
+        "catch|rethrown": 3
+      }
+    },
+    "2023": {
+      "hono": {
+        "catch|inspected": 3,
+        "rejection|passed": 3,
+        "catch|logged": 2,
+        "rejection|logged": 2,
+        "catch|wrapped-nothing": 1,
+        "catch|passed": 1,
+        "catch|silent-comment": 2,
+        "catch|silent-fallback": 1,
+        "catch|silent-empty": 5,
+        "catch|reported-without-error": 1
+      },
+      "trpc": {
+        "catch|silent-fallback": 1,
+        "rejection|passed": 4,
+        "catch|rethrown": 1,
+        "rejection|silent-fallback": 3,
+        "catch|passed": 2,
+        "rejection|rethrown": 2,
+        "rejection|silent-comment": 1,
+        "catch|wrapped-nothing": 1,
+        "rejection|silent-empty": 2,
+        "catch|wrapped-cause": 1
+      },
+      "vite": {
+        "catch|silent-fallback": 11,
+        "catch|inspected": 6,
+        "catch|silent-comment": 2,
+        "catch|passed": 4,
+        "rejection|silent-fallback": 6,
+        "rejection|inspected": 4,
+        "catch|logged": 3,
+        "rejection|rethrown": 1,
+        "catch|wrapped-message": 1,
+        "catch|rethrown": 3,
+        "catch|silent-empty": 6,
+        "rejection|silent-empty": 1,
+        "rejection|silent-comment": 3,
+        "rejection|logged": 5
+      },
+      "astro": {
+        "catch|passed": 8,
+        "rejection|rethrown": 1,
+        "catch|wrapped-cause": 2,
+        "catch|silent-empty": 16,
+        "catch|inspected": 14,
+        "catch|silent-fallback": 11,
+        "rejection|logged": 2,
+        "catch|silent-comment": 3,
+        "catch|logged": 7,
+        "rejection|inspected": 1,
+        "catch|reported-without-error": 3,
+        "rejection|silent-fallback": 1,
+        "catch|rethrown": 2,
+        "catch|wrapped-message": 3,
+        "catch|wrapped-nothing": 3,
+        "rejection|wrapped-nothing": 1
+      },
+      "excalidraw": {
+        "catch|logged": 21,
+        "catch|silent-fallback": 4,
+        "rejection|silent-empty": 1,
+        "catch|inspected": 3,
+        "catch|reported-without-error": 1,
+        "catch|rethrown": 3,
+        "catch|passed": 5,
+        "catch|wrapped-message": 2,
+        "catch|wrapped-nothing": 1,
+        "rejection|logged": 3,
+        "catch|silent-empty": 1,
+        "catch|silent-comment": 2,
+        "rejection|passed": 2
+      },
+      "next.js": {
+        "catch|inspected": 64,
+        "rejection|passed": 15,
+        "rejection|silent-fallback": 22,
+        "catch|logged": 49,
+        "catch|wrapped-message": 2,
+        "catch|silent-comment": 24,
+        "rejection|logged": 19,
+        "catch|passed": 32,
+        "catch|reported-without-error": 7,
+        "catch|silent-empty": 33,
+        "catch|wrapped-cause": 2,
+        "rejection|silent-empty": 15,
+        "catch|silent-fallback": 28,
+        "rejection|reported-without-error": 1,
+        "catch|rethrown": 12,
+        "catch|wrapped-nothing": 4,
+        "rejection|inspected": 3,
+        "rejection|rethrown": 4
+      }
+    },
+    "2024": {
+      "zod": {
+        "catch|silent-fallback": 1,
+        "catch|inspected": 1,
+        "catch|reported-without-error": 1
+      },
+      "hono": {
+        "catch|passed": 7,
+        "rejection|passed": 11,
+        "catch|silent-fallback": 6,
+        "catch|inspected": 6,
+        "catch|silent-empty": 3,
+        "rejection|silent-empty": 1,
+        "catch|silent-comment": 1,
+        "catch|wrapped-message": 1,
+        "rejection|logged": 1
+      },
+      "trpc": {
+        "catch|silent-comment": 2,
+        "rejection|silent-comment": 4,
+        "catch|passed": 15,
+        "catch|inspected": 2,
+        "catch|rethrown": 3,
+        "rejection|passed": 29,
+        "catch|wrapped-cause": 17,
+        "rejection|silent-fallback": 3,
+        "catch|wrapped-arg": 1,
+        "rejection|wrapped-arg": 1,
+        "catch|silent-empty": 1,
+        "rejection|inspected": 1,
+        "catch|silent-fallback": 2,
+        "rejection|silent-empty": 2,
+        "rejection|wrapped-cause": 1,
+        "catch|wrapped-nothing": 1
+      },
+      "vite": {
+        "catch|inspected": 9,
+        "rejection|silent-comment": 2,
+        "catch|rethrown": 4,
+        "rejection|logged": 1,
+        "catch|wrapped-arg": 1,
+        "catch|passed": 12,
+        "rejection|passed": 4,
+        "rejection|inspected": 1,
+        "catch|logged": 3,
+        "catch|reported-without-error": 1,
+        "catch|silent-fallback": 1,
+        "catch|throws-other": 2,
+        "catch|wrapped-message": 1,
+        "catch|silent-comment": 2,
+        "catch|silent-empty": 1,
+        "rejection|reported-without-error": 1
+      },
+      "astro": {
+        "catch|wrapped-cause": 10,
+        "catch|logged": 20,
+        "rejection|logged": 5,
+        "catch|inspected": 10,
+        "rejection|silent-empty": 3,
+        "catch|silent-fallback": 12,
+        "rejection|passed": 6,
+        "catch|reported-without-error": 7,
+        "catch|silent-comment": 12,
+        "catch|silent-empty": 10,
+        "rejection|inspected": 1,
+        "catch|rethrown": 5,
+        "catch|wrapped-message": 1,
+        "catch|wrapped-nothing": 3,
+        "catch|wrapped-arg": 1,
+        "rejection|silent-comment": 1,
+        "rejection|silent-fallback": 2,
+        "catch|passed": 1
+      },
+      "excalidraw": {
+        "catch|silent-fallback": 10,
+        "catch|logged": 16,
+        "catch|silent-empty": 3,
+        "catch|passed": 14,
+        "catch|inspected": 8,
+        "rejection|silent-fallback": 1,
+        "rejection|passed": 2,
+        "catch|rethrown": 5,
+        "catch|silent-comment": 1,
+        "rejection|logged": 2,
+        "rejection|inspected": 1,
+        "catch|wrapped-nothing": 2
+      },
+      "next.js": {
+        "catch|silent-fallback": 22,
+        "catch|reported-without-error": 20,
+        "catch|silent-comment": 13,
+        "rejection|passed": 31,
+        "catch|passed": 33,
+        "rejection|silent-comment": 2,
+        "catch|silent-empty": 30,
+        "catch|wrapped-cause": 11,
+        "rejection|reported-without-error": 1,
+        "rejection|silent-fallback": 17,
+        "rejection|silent-empty": 22,
+        "rejection|logged": 13,
+        "rejection|rethrown": 5,
+        "catch|wrapped-nothing": 4,
+        "catch|inspected": 44,
+        "catch|logged": 30,
+        "catch|rethrown": 7,
+        "rejection|inspected": 4
+      },
+      "vscode": {
+        "rejection|passed": 1,
+        "catch|silent-comment": 1
+      }
+    },
+    "2025": {
+      "zod": {
+        "catch|wrapped-nothing": 7,
+        "catch|reported-without-error": 17,
+        "catch|inspected": 2,
+        "catch|silent-fallback": 15,
+        "rejection|throws-other": 6,
+        "catch|silent-empty": 15
+      },
+      "hono": {
+        "catch|reported-without-error": 1,
+        "catch|inspected": 1,
+        "catch|silent-fallback": 7,
+        "catch|passed": 1,
+        "catch|logged": 3,
+        "catch|wrapped-nothing": 1
+      },
+      "trpc": {
+        "rejection|silent-comment": 1,
+        "rejection|passed": 5,
+        "catch|wrapped-arg": 1,
+        "catch|inspected": 1,
+        "catch|passed": 3,
+        "catch|logged": 1,
+        "rejection|silent-fallback": 4,
+        "catch|silent-fallback": 1
+      },
+      "vite": {
+        "rejection|reported-without-error": 1,
+        "rejection|logged": 1,
+        "catch|passed": 4,
+        "catch|wrapped-cause": 1,
+        "catch|inspected": 7,
+        "catch|silent-fallback": 5,
+        "catch|wrapped-message": 1,
+        "rejection|passed": 2,
+        "catch|logged": 2,
+        "catch|silent-empty": 4,
+        "catch|rethrown": 1,
+        "catch|wrapped-nothing": 2,
+        "rejection|silent-fallback": 1
+      },
+      "astro": {
+        "catch|silent-fallback": 19,
+        "catch|silent-comment": 4,
+        "catch|wrapped-nothing": 1,
+        "catch|reported-without-error": 4,
+        "catch|wrapped-cause": 9,
+        "rejection|inspected": 2,
+        "catch|inspected": 3,
+        "catch|wrapped-message": 2,
+        "catch|passed": 6,
+        "catch|logged": 3,
+        "catch|rethrown": 3,
+        "rejection|silent-fallback": 1,
+        "rejection|rethrown": 1
+      },
+      "excalidraw": {
+        "catch|silent-empty": 1,
+        "catch|logged": 3,
+        "catch|silent-comment": 2,
+        "catch|inspected": 1,
+        "catch|passed": 1,
+        "catch|rethrown": 3,
+        "catch|silent-fallback": 1
+      },
+      "next.js": {
+        "catch|inspected": 19,
+        "catch|silent-empty": 8,
+        "rejection|silent-fallback": 17,
+        "catch|logged": 34,
+        "rejection|passed": 24,
+        "catch|silent-fallback": 28,
+        "catch|rethrown": 27,
+        "catch|passed": 35,
+        "rejection|silent-empty": 5,
+        "catch|silent-comment": 17,
+        "rejection|logged": 13,
+        "catch|reported-without-error": 8,
+        "catch|wrapped-message": 1,
+        "catch|wrapped-nothing": 4,
+        "catch|wrapped-cause": 8,
+        "rejection|inspected": 4,
+        "catch|throws-other": 2,
+        "rejection|silent-comment": 1,
+        "rejection|rethrown": 1
+      },
+      "vscode": {
+        "catch|logged": 2,
+        "catch|silent-fallback": 6,
+        "rejection|passed": 2,
+        "catch|passed": 1,
+        "catch|reported-without-error": 2,
+        "catch|silent-comment": 2,
+        "catch|silent-empty": 1,
+        "catch|inspected": 1
+      }
+    },
+    "2026": {
+      "zod": {
+        "catch|silent-fallback": 9,
+        "catch|reported-without-error": 3,
+        "catch|wrapped-message": 2,
+        "catch|rethrown": 2,
+        "catch|silent-empty": 1,
+        "catch|inspected": 1,
+        "catch|wrapped-nothing": 1
+      },
+      "hono": {
+        "catch|silent-empty": 2,
+        "catch|wrapped-nothing": 1,
+        "catch|silent-fallback": 2,
+        "catch|silent-comment": 1,
+        "rejection|silent-empty": 2,
+        "catch|inspected": 4,
+        "catch|rethrown": 2,
+        "catch|passed": 1
+      },
+      "trpc": {
+        "catch|passed": 1,
+        "catch|wrapped-arg": 1,
+        "catch|silent-comment": 1,
+        "catch|logged": 2,
+        "catch|silent-fallback": 1
+      },
+      "vite": {
+        "rejection|rethrown": 1,
+        "rejection|silent-fallback": 4,
+        "catch|silent-fallback": 9,
+        "catch|logged": 5,
+        "catch|passed": 3,
+        "catch|rethrown": 1,
+        "rejection|silent-empty": 2,
+        "catch|silent-empty": 1,
+        "catch|wrapped-cause": 1,
+        "catch|silent-comment": 2,
+        "catch|inspected": 3,
+        "rejection|logged": 3
+      },
+      "astro": {
+        "catch|logged": 11,
+        "catch|silent-fallback": 31,
+        "catch|silent-empty": 1,
+        "catch|inspected": 15,
+        "catch|passed": 13,
+        "rejection|logged": 4,
+        "rejection|silent-fallback": 6,
+        "catch|silent-comment": 25,
+        "catch|reported-without-error": 4,
+        "rejection|silent-empty": 2,
+        "catch|wrapped-cause": 5,
+        "catch|rethrown": 9,
+        "catch|wrapped-nothing": 3,
+        "catch|wrapped-message": 3
+      },
+      "excalidraw": {
+        "catch|logged": 11,
+        "catch|silent-fallback": 6,
+        "catch|rethrown": 1,
+        "catch|inspected": 5,
+        "catch|silent-comment": 1,
+        "rejection|silent-fallback": 1,
+        "catch|reported-without-error": 1,
+        "catch|passed": 2
+      },
+      "next.js": {
+        "catch|silent-comment": 22,
+        "catch|wrapped-cause": 9,
+        "catch|logged": 26,
+        "catch|reported-without-error": 21,
+        "catch|silent-fallback": 83,
+        "rejection|logged": 16,
+        "catch|inspected": 31,
+        "catch|rethrown": 27,
+        "catch|passed": 39,
+        "rejection|rethrown": 3,
+        "rejection|silent-empty": 23,
+        "rejection|passed": 31,
+        "catch|silent-empty": 20,
+        "rejection|silent-fallback": 26,
+        "catch|wrapped-nothing": 1,
+        "rejection|silent-comment": 13,
+        "catch|wrapped-message": 1,
+        "rejection|reported-without-error": 1
+      },
+      "vscode": {
+        "catch|rethrown": 1,
+        "catch|passed": 2
+      }
+    }
+  }
+}

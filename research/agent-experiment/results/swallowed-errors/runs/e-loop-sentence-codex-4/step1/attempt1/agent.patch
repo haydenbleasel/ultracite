@@ -1,0 +1,17 @@
+--- a/src/node/plugins/css.ts
++++ b/src/node/plugins/css.ts
+@@ -87,7 +87,13 @@
+         if (friendlyMessage) {
+           error.message += friendlyMessage;
+         }
+-      } catch {}
++      } catch (diagnosticError) {
++        if (diagnosticError?.code !== "ENOENT") {
++          environment.logger.warn(
++            `[lightningcss] Failed to check for legacy IE syntax: ${diagnosticError}`
++          );
++        }
++      }
+     }
+     throw error;
+   }

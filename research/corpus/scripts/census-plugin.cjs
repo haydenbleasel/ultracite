@@ -19,10 +19,15 @@
 const { join } = require("node:path");
 const { load, dirs } = require("./tools.cjs");
 
-const { astUtils, sonarLocation } = load();
-const { getJsxShortCircuitNodes } = require(
-  join(dirs.sonarjs, "cjs/helpers/jsx.js")
-);
+const tools = load();
+const { astUtils } = tools;
+// SonarJS's helpers load when the census first runs on a file, not when this module is required.
+const getMainFunctionTokenLocation = (...args) =>
+  tools.sonarLocation.getMainFunctionTokenLocation(...args);
+const getJsxShortCircuitNodes = (node) =>
+  require(join(dirs.sonarjs, "cjs/helpers/jsx.js")).getJsxShortCircuitNodes(
+    node
+  );
 
 // Node types that open a nesting level for Cognitive Complexity (between a function and its
 // nearest enclosing function). Used only to describe nested functions for the Biome comparison.
@@ -181,7 +186,7 @@ const rule = {
     const stack = [];
     return {
       ":function"(node) {
-        const sonarLoc = sonarLocation.getMainFunctionTokenLocation(
+        const sonarLoc = getMainFunctionTokenLocation(
           node,
           node.parent,
           context

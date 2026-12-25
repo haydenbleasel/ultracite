@@ -1,0 +1,95 @@
+--- a/src/assets/utils/node.ts
++++ b/src/assets/utils/node.ts
+@@ -2,6 +2,7 @@
+ 
+ import fs from "node:fs/promises";
+ import path from "node:path";
++import { setTimeout as sleep } from "node:timers/promises";
+ import { fileURLToPath, pathToFileURL } from "node:url";
+ 
+ import type { Rolldown } from "vite";
+@@ -22,6 +23,13 @@
+   hash: string;
+ }
+ 
++const MAX_CONCURRENT_READS = 32;
++const READ_RETRY_DELAY_MS = 50;
++const READ_RETRY_TIMEOUT_MS = 60_000;
++
++let activeReads = 0;
++const waitingReads: (() => void)[] = [];
++
+ // Global cache for SVG content deduplication
+ const svgContentCache = new WeakMap<
+   SvgCacheKey,
+@@ -71,12 +79,52 @@
+   return handle;
+ }
+ 
++async function readFileWithRetry(url: URL, deadline: number): Promise<Buffer> {
++  try {
++    return await fs.readFile(url);
++  } catch (error) {
++    const { code } = error as NodeJS.ErrnoException;
++    const isOutOfDescriptors = code === "EMFILE" || code === "ENFILE";
++    if (!isOutOfDescriptors || Date.now() >= deadline) {
++      throw error;
++    }
++  }
++  await sleep(READ_RETRY_DELAY_MS);
++  return readFileWithRetry(url, deadline);
++}
++
+ /**
++ * Reads an image without exhausting file descriptors. The bundler can request every image at once, and each pending read
++ * holds a descriptor, so reads are capped. The rest of the build uses descriptors too, so running out is also retried.
++ */
++async function readImageFile(url: URL): Promise<Buffer> {
++  if (activeReads < MAX_CONCURRENT_READS) {
++    activeReads += 1;
++  } else {
++    // Resolved by a finishing read, which hands over its slot
++    await new Promise<void>((resolve) => {
++      waitingReads.push(resolve);
++    });
++  }
++
++  try {
++    return await readFileWithRetry(url, Date.now() + READ_RETRY_TIMEOUT_MS);
++  } finally {
++    const startNext = waitingReads.pop();
++    if (startNext) {
++      startNext();
++    } else {
++      activeReads -= 1;
++    }
++  }
++}
++
++/**
+  * Processes an image file and emits its metadata and optionally its contents. This function supports both build and development modes.
+  *
+  * @param {string | undefined} id - The identifier or path of the image file to process. If undefined, the function returns immediately.
+  * @param {FileEmitter | undefined} [fileEmitter] - Function for emitting files during the build process. May throw in certain scenarios.
+- * @return {Promise<ImageMetadataWithContents | undefined>} Resolves to metadata with optional image contents or `undefined` if processing fails.
++ * @return {Promise<ImageMetadataWithContents | undefined>} Resolves to metadata with optional image contents or `undefined` if the file does not exist. Rejects if the file exists but can't be read.
+  */
+ export async function emitImageMetadata(
+   id: string | undefined,
+@@ -89,9 +137,13 @@
+   const url = pathToFileURL(id);
+   let fileData: Buffer;
+   try {
+-    fileData = await fs.readFile(url);
+-  } catch {
+-    return undefined;
++    fileData = await readImageFile(url);
++  } catch (error) {
++    const { code } = error as NodeJS.ErrnoException;
++    if (code === "ENOENT" || code === "ENOTDIR") {
++      return undefined;
++    }
++    throw error;
+   }
+ 
+   const fileMetadata = await imageMetadata(fileData, id);
