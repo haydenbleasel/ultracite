@@ -6,7 +6,6 @@ import {
   editedFilesFromHookPayload,
   hookFeedsAgent,
   hookReport,
-  hookTargets,
   readHook,
   readHookStdin,
 } from "../src/hook-input";
@@ -316,7 +315,15 @@ const edited = path.join("src", "a.ts");
 const throughSrcLink = (target: string) =>
   target === inRepo("src-link") ? inRepo("src") : target;
 
-describe("hookTargets", () => {
+const hookTargets = async (
+  options: Parameters<typeof readHook>[0]
+): Promise<string[] | null> => {
+  const { targets } = await readHook(options);
+
+  return targets;
+};
+
+describe("readHook targets", () => {
   test("targets the edited file, relative to the project, when it exists inside it", async () => {
     expect(
       await hookTargets({

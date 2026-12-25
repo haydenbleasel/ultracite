@@ -250,6 +250,16 @@ const classicTsConfig =
 
 const biomeCoreConfig = '{ "extends": ["ultracite/biome/core"] }';
 
+// The two ways the CLI asks node:fs whether a file is there, which agree.
+const filesAt = (isThere: (filePath: string) => boolean) => ({
+  accessSync: mock((filePath: string) => {
+    if (!isThere(String(filePath))) {
+      throw new Error("ENOENT");
+    }
+  }),
+  existsSync: mock((filePath: string) => isThere(String(filePath))),
+});
+
 describe("doctor", () => {
   // ---------------------------------------------------------------------------
   // No linter detected
@@ -363,8 +373,7 @@ describe("doctor", () => {
       spawnSync: mock(() => ({ status: 0, stdout: "1.0.0" })),
     }));
     mock.module("node:fs", () => ({
-      accessSync: mock(() => {}),
-      existsSync: mock((path: string) => String(path).includes("biome.jsonc")),
+      ...filesAt((filePath) => filePath.includes("biome.jsonc")),
       readFileSync: mock((path: string) => {
         if (String(path).includes("biome.jsonc")) {
           throw new Error("Read error");
@@ -386,9 +395,8 @@ describe("doctor", () => {
     );
 
     mock.module("node:fs", () => ({
-      accessSync: mock(() => {}),
-      existsSync: mock(
-        (filePath: string) =>
+      ...filesAt(
+        (filePath) =>
           filePath === nodePath.join(nestedDir, "biome.json") ||
           filePath === rootConfig
       ),
@@ -425,8 +433,7 @@ describe("doctor", () => {
     const config = nodePath.join(process.cwd(), "biome.jsonc");
 
     mock.module("node:fs", () => ({
-      accessSync: mock(() => {}),
-      existsSync: mock((filePath: string) => filePath === config),
+      ...filesAt((filePath) => filePath === config),
       readFileSync: mock((filePath: string) => {
         if (filePath === config) {
           return '{ "extends": ["ultracite/biome/core"], "linter": { "rules": {';
@@ -485,8 +492,6 @@ describe("doctor", () => {
   });
 
   test("checks biome using the bare executable with shell disabled", () => {
-    const consoleLogSpy = spyOn(console, "log").mockImplementation(() => {});
-
     const mockSpawn = mock(
       (_cmd: string, _args: string[], _opts: SpawnSyncOptions) => ({
         status: 0,
@@ -494,9 +499,6 @@ describe("doctor", () => {
       })
     );
 
-    mock.module("../src/utils", () => ({
-      detectLinter: () => "biome",
-    }));
     mock.module("../src/spawn-sync", () => ({
       spawnSync: mockSpawn,
     }));
@@ -508,12 +510,7 @@ describe("doctor", () => {
       ),
     }));
 
-    // Will warn but not fail (config missing is warn-level for shared checks)
-    try {
-      doctor();
-    } catch {
-      // May fail due to missing config — that's OK, we're checking spawn args
-    }
+    runDiagnostics("biome");
 
     // Shell interpretation is disabled inside the spawn-sync adapter (see
     // spawn-sync.test.ts), so the bare executable name is spawned directly.
@@ -521,7 +518,6 @@ describe("doctor", () => {
     const [command, args] = firstCall;
     expect(command).toBe("biome");
     expect(args).toEqual(["--version"]);
-    consoleLogSpy.mockRestore();
   });
 
   test("warns about conflicting prettier for biome users", () => {

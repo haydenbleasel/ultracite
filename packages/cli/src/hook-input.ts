@@ -74,7 +74,7 @@ const editToolNames = new Set([
   "replace_string_in_file",
 ]);
 
-// Both hosts name their tools in lower case (`read_file`, `view`), while
+// These hosts name their tools in lower case (`read_file`, `view`), while
 // Claude Code's and CodeBuddy's are capitalised (`Write`, `Edit`).
 const LOWER_CASE_TOOL_RE = /^[a-z]/u;
 
@@ -323,7 +323,7 @@ interface HookTargetsOptions {
   targets?: string[];
 }
 
-// The edited files to lint, as `hookTargets` describes.
+// The edited files to lint, as HookRun's `targets` describes.
 const targetsFromPayload = (
   payload: string,
   {
@@ -370,7 +370,20 @@ const targetsFromPayload = (
 export interface HookRun {
   /** How to hand what's left to the agent. */
   report: HookReport;
-  /** What to lint, as `hookTargets` describes. */
+  /**
+   * What to lint:
+   * - the edited files that exist inside the project, as paths relative to the
+   *   project root.
+   * - `[]` when every named file is gone, outside the project, or outside the
+   *   command line's own targets, the tool edited nothing, or no file can be
+   *   read from the payload or stdin, so there is nothing to fix. An agent
+   *   editing its own notes or a temp file must not format them with this
+   *   project's config, and a payload the hook can't read must not reformat
+   *   the files the agent never touched.
+   * - `null` when the command line's targets are globs the files cannot be
+   *   checked against, which keeps the run of those globs the command would
+   *   have done without `--hook`.
+   */
   targets: string[] | null;
 }
 
@@ -391,26 +404,4 @@ export const readHook = async ({
     report: hookReport(payload),
     targets: targetsFromPayload(payload, options),
   };
-};
-
-/**
- * What `fix --hook` lints, read from the agent's payload on stdin:
- * - the edited files that exist inside the project, as paths relative to the
- *   project root.
- * - `[]` when every named file is gone, outside the project, or outside the
- *   command line's own targets, the tool edited nothing, or no file can be
- *   read from the payload or stdin, so there is nothing to fix. An agent
- *   editing its own notes or a temp file must not format them with this
- *   project's config, and a payload the hook can't read must not reformat
- *   the files the agent never touched.
- * - `null` when the command line's targets are globs the files cannot be
- *   checked against, which keeps the run of those globs the command would
- *   have done without `--hook`.
- */
-export const hookTargets = async (
-  options: HookTargetsOptions = {}
-): Promise<string[] | null> => {
-  const { targets } = await readHook(options);
-
-  return targets;
 };

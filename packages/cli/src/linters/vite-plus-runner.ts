@@ -5,7 +5,11 @@ import { parse } from "jsonc-parser";
 import { z } from "zod";
 
 import { UltraciteSetupError } from "../config-resolution";
-import { isOxlintReporterArg } from "../linter-args";
+import {
+  isOxlintReporterArg,
+  UNSAFE_FLAG,
+  withoutFixFlags,
+} from "../linter-args";
 import { exitOnCommandFailure, runSteps } from "../run-command";
 import { spawnSync } from "../spawn-sync";
 import type { SpawnSyncOptions, SpawnSyncResult } from "../spawn-sync";
@@ -91,16 +95,9 @@ const noLintStepFlags = (flags: string[]) => {
   return { formatFlags, lintFlags };
 };
 
-const lintFixFlags = new Set([
-  "--fix",
-  "--fix-dangerously",
-  "--fix-suggestions",
-  "--unsafe",
-]);
-
 export const vitePlusTypeCheckFlags = (flags: string[]): string[] => [
   "--type-check-only",
-  ...flags.filter((flag) => !lintFixFlags.has(flag)),
+  ...withoutFixFlags(flags),
 ];
 
 export const readVitePlusCheckSettings = (setup: VitePlusSetup) => {
@@ -192,7 +189,7 @@ export const runVitePlusCheck = (
     passthrough.includes("--fix-dangerously");
 
   const unsafe =
-    passthrough.includes("--unsafe") ||
+    passthrough.includes(UNSAFE_FLAG) ||
     passthrough.includes("--fix-dangerously");
 
   const mode = applyFix ? [unsafe ? "--fix-dangerously" : "--fix"] : [];
@@ -201,7 +198,7 @@ export const runVitePlusCheck = (
     (flag) =>
       flag !== "--fix" &&
       flag !== "--fix-dangerously" &&
-      !(applyFix && flag === "--unsafe")
+      !(applyFix && flag === UNSAFE_FLAG)
   );
 
   const run = (args: string[], cwd?: string): void => {

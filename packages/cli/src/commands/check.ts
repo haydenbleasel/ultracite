@@ -1,8 +1,7 @@
 import { log } from "@clack/prompts";
 
 import {
-  buildUnresolvableBiomeConfigMessage,
-  findUnresolvableBiomeConfig,
+  assertBiomeConfigResolvable,
   UltraciteSetupError,
   detectToolchain,
 } from "../config-resolution";
@@ -27,15 +26,10 @@ import {
   STYLELINT_MISSING_MESSAGE,
 } from "../run-command";
 import { spawnSync } from "../spawn-sync";
+import type { SpawnSyncResult } from "../spawn-sync";
 
 const runBiomeCheck = (files: string[], passthrough: string[]): void => {
-  const unresolvableConfig = findUnresolvableBiomeConfig();
-
-  if (unresolvableConfig) {
-    throw new UltraciteSetupError(
-      buildUnresolvableBiomeConfigMessage(unresolvableConfig)
-    );
-  }
+  assertBiomeConfigResolvable();
 
   const args = ["check", "--no-errors-on-unmatched", ...passthrough];
 
@@ -105,72 +99,65 @@ const runStylelintCheck = (files: string[], passthrough: string[]): void => {
   exitOnCommandFailure("Stylelint", result);
 };
 
-const runOxlintCheck = (files: string[], passthrough: string[]): void => {
+interface OxcTool {
+  name: string;
+  run: (args: string[]) => SpawnSyncResult;
+}
+
+const oxlintTool: OxcTool = {
+  name: "Oxlint",
+  run: (args) => spawnSync("oxlint", args, { stdio: "inherit" }),
+};
+
+const oxfmtTool: OxcTool = {
+  name: "oxfmt",
+  run: (args) => spawnSync("oxfmt", args, { stdio: "inherit" }),
+};
+
+// Bun reads the Oxlint and oxfmt configs and takes their flags, so its steps
+// are Oxlint's and oxfmt's with `bun lint` and `bun fmt` swapped in.
+const bunLintTool: OxcTool = {
+  name: "bun lint",
+  run: (args) => spawnBun("lint", args, { stdio: "inherit" }),
+};
+
+const bunFmtTool: OxcTool = {
+  name: "bun fmt",
+  run: (args) => spawnBun("fmt", args, { stdio: "inherit" }),
+};
+
+const runOxlintCheck = (
+  { name, run }: OxcTool,
+  files: string[],
+  passthrough: string[]
+): void => {
   // Oxlint exits 1 on an explicit file it doesn't lint (a README, a
   // Dockerfile), so those are dropped as they are for `fix`.
   const targets = toOxlintTargets(files);
 
-  if (targets.length === 0) {
-    return;
+  if (targets.length > 0) {
+    exitOnCommandFailure(
+      name,
+      run([...oxlintIgnoredFileArgs(files), ...passthrough, ...targets])
+    );
   }
-
-  const args = [...oxlintIgnoredFileArgs(files), ...passthrough, ...targets];
-
-  const result = spawnSync("oxlint", args, {
-    stdio: "inherit",
-  });
-
-  exitOnCommandFailure("Oxlint", result);
 };
 
-const runOxfmtCheck = (files: string[], passthrough: string[]): void => {
+const runOxfmtCheck = (
+  { name, run }: OxcTool,
+  files: string[],
+  passthrough: string[]
+): void => {
   // An explicit file oxfmt does not format is an error without
   // --no-error-on-unmatched-pattern, as it is for `fix`.
-  const args = [
+  const result = run([
     "--check",
     "--no-error-on-unmatched-pattern",
     ...passthrough,
     ...(files.length > 0 ? files : ["."]),
-  ];
+  ]);
 
-  const result = spawnSync("oxfmt", args, {
-    stdio: "inherit",
-  });
-
-  exitOnCommandFailure("oxfmt", result);
-};
-
-// Bun reads the Oxlint and oxfmt configs and takes their flags, so its
-// steps are Oxlint's and oxfmt's with `bun lint` and `bun fmt` swapped in.
-const runBunLintCheck = (files: string[], passthrough: string[]): void => {
-  const targets = toOxlintTargets(files);
-
-  if (targets.length === 0) {
-    return;
-  }
-
-  const result = spawnBun(
-    "lint",
-    [...oxlintIgnoredFileArgs(files), ...passthrough, ...targets],
-    {
-      stdio: "inherit",
-    }
-  );
-
-  exitOnCommandFailure("bun lint", result);
-};
-
-const runBunFmtCheck = (files: string[], passthrough: string[]): void => {
-  const args = [
-    "--check",
-    "--no-error-on-unmatched-pattern",
-    ...passthrough,
-    ...(files.length > 0 ? files : ["."]),
-  ];
-
-  const result = spawnBun("fmt", args, { stdio: "inherit" });
-
-  exitOnCommandFailure("bun fmt", result);
+  exitOnCommandFailure(name, result);
 };
 
 export const check = (
@@ -209,8 +196,8 @@ export const check = (
 
     case "oxlint": {
       runSteps([
-        () => runOxfmtCheck(normalizedFiles, []),
-        () => runOxlintCheck(normalizedFiles, passthrough),
+        () => runOxfmtCheck(oxfmtTool, normalizedFiles, []),
+        () => runOxlintCheck(oxlintTool, normalizedFiles, passthrough),
       ]);
       break;
     }
@@ -219,8 +206,12 @@ export const check = (
       assertBunCanLint();
       runSteps([
         () =>
-          runBunFmtCheck(normalizedFiles, bunFileSelectionArgs(passthrough)),
-        () => runBunLintCheck(normalizedFiles, passthrough),
+          runOxfmtCheck(
+            bunFmtTool,
+            normalizedFiles,
+            bunFileSelectionArgs(passthrough)
+          ),
+        () => runOxlintCheck(bunLintTool, normalizedFiles, passthrough),
       ]);
       break;
     }

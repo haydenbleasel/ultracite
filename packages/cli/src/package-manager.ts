@@ -1,12 +1,22 @@
 import { readFileSync } from "node:fs";
 import process from "node:process";
 
+import { log } from "@clack/prompts";
 import { detectPackageManager } from "nypm";
 import type { PackageManager, PackageManagerName } from "nypm";
 
 import { UltraciteSetupError } from "./config-resolution";
+import {
+  eslintPeerOverridesFor,
+  typescriptPeerOverridesFor,
+} from "./dependencies";
 import { npmTypescriptConflict } from "./typescript-version";
-import { findNearestFile, isMonorepo } from "./utils";
+import {
+  addEslintPeerOverrides,
+  addTypescriptPeerOverrides,
+  findNearestFile,
+  isMonorepo,
+} from "./utils";
 
 export const supportedPackageManagers = [
   "npm",
@@ -111,6 +121,50 @@ export const resolveRequestedPackageManager = async (
     detected?.name === name ? detected : { command: name, name },
     cwd
   );
+};
+
+/** The package manager `--pm` names, or the one the project uses. */
+export const resolvePackageManager = async (
+  requested: string | undefined,
+  command: "init" | "upgrade",
+  quiet = false
+): Promise<PackageManager> => {
+  if (requested) {
+    return await resolveRequestedPackageManager(requested);
+  }
+
+  const detected = await detectPackageManager(process.cwd());
+
+  if (!detected) {
+    throw new UltraciteSetupError(
+      `No package manager detected. Pass one with \`--pm\` (e.g. \`ultracite ${command} --pm npm\`).`
+    );
+  }
+
+  for (const warning of detected.warnings ?? []) {
+    log.warn(warning);
+  }
+
+  if (!quiet) {
+    log.info(`Using ${detected.name} (detected from the project)`);
+  }
+
+  return normalizePackageManager(detected);
+};
+
+/**
+ * npm rejects packages whose peer range hasn't caught up with ESLint 10 or
+ * TypeScript 7, and it checks the whole tree on every install, so the project
+ * overrides their peer before anything is installed.
+ */
+export const overridePeers = async (
+  packageManager: PackageManager,
+  specs: readonly string[]
+): Promise<void> => {
+  if (packageManager.name === "npm") {
+    await addEslintPeerOverrides(eslintPeerOverridesFor(specs));
+    await addTypescriptPeerOverrides(typescriptPeerOverridesFor(specs));
+  }
 };
 
 interface RootInstallOptions {

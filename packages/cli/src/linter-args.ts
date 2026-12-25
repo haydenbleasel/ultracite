@@ -37,21 +37,27 @@ export const isGlobPattern = (arg: string): boolean => GLOB_CHARS_RE.test(arg);
 
 // Never worth matching: no linter lints them, and a `**` glob would walk
 // every installed package.
+/** Asks for the fixes a linter doesn't consider safe. */
+export const UNSAFE_FLAG = "--unsafe";
+
+// The flags that make a linter write to files.
+const FIX_FLAGS = new Set([
+  UNSAFE_FLAG,
+  "--fix",
+  "--fix-dangerously",
+  "--fix-suggestions",
+]);
+
+/** `flags` for a pass that must change nothing. */
+export const withoutFixFlags = (flags: string[]): string[] =>
+  flags.filter((flag) => !FIX_FLAGS.has(flag));
+
 const GLOB_EXPANSION_IGNORES = ["**/node_modules/**", "**/.git/**"];
 
 // The longest command line Windows runs through a `.cmd` shim is 8191
 // characters; elsewhere the limit is the kernel's, far higher.
 const MAX_EXPANDED_LENGTH = process.platform === "win32" ? 7000 : 200_000;
 
-/**
- * Biome and Oxlint take a glob as a literal path: Biome then checks nothing
- * and, with --no-errors-on-unmatched, exits 0, and Oxlint exits 1 with "No
- * files found to lint". Without a shell to expand it (a quoted pattern in a
- * package.json script, any pattern on Windows) the glob has to be expanded
- * here. A target that exists on disk is a path, however glob-like its name
- * (`app/[slug]/page.tsx`), and a pattern that matches nothing is passed on
- * for the linter to report.
- */
 const matchGlob = (file: string): string[] => {
   // fast-glob reads a backslash as an escape, so Windows separators are
   // normalized for the pattern to match.
@@ -66,6 +72,15 @@ const matchGlob = (file: string): string[] => {
 const isUnexpandedGlob = (file: string): boolean =>
   isGlobPattern(file) && !existsSync(file);
 
+/**
+ * Biome and Oxlint take a glob as a literal path: Biome then checks nothing
+ * and, with --no-errors-on-unmatched, exits 0, and Oxlint exits 1 with "No
+ * files found to lint". Without a shell to expand it (a quoted pattern in a
+ * package.json script, any pattern on Windows) the glob has to be expanded
+ * here. A target that exists on disk is a path, however glob-like its name
+ * (`app/[slug]/page.tsx`), and a pattern that matches nothing is passed on
+ * for the linter to report.
+ */
 export const expandGlobTargets = (files: string[]): string[] => {
   let expandedLength = 0;
 

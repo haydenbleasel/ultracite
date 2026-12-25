@@ -14,8 +14,7 @@ import {
 } from "../agent-fix/sonarjs";
 import type { Diagnostic } from "../agent-fix/types";
 import {
-  buildUnresolvableBiomeConfigMessage,
-  findUnresolvableBiomeConfig,
+  assertBiomeConfigResolvable,
   UltraciteSetupError,
   detectToolchain,
 } from "../config-resolution";
@@ -27,6 +26,8 @@ import {
   normalizeFileArgs,
   toOxlintTargets,
   toStylelintTargets,
+  UNSAFE_FLAG,
+  withoutFixFlags,
 } from "../linter-args";
 import type { FixAgent } from "../linter-args";
 import {
@@ -44,8 +45,6 @@ import {
 } from "../run-command";
 import { spawnSync } from "../spawn-sync";
 import type { SpawnSyncOptions, SpawnSyncResult } from "../spawn-sync";
-
-const UNSAFE_FLAG = "--unsafe";
 
 // Claude Code, CodeBuddy, VS Code and Windsurf hand a post-edit hook's stderr
 // to the agent when the hook exits with 2; any other non-zero code only shows
@@ -117,13 +116,7 @@ const runBiomeFix = (
   passthrough: string[],
   io: FixIo
 ): void => {
-  const unresolvableConfig = findUnresolvableBiomeConfig();
-
-  if (unresolvableConfig) {
-    throw new UltraciteSetupError(
-      buildUnresolvableBiomeConfigMessage(unresolvableConfig)
-    );
-  }
+  assertBiomeConfigResolvable();
 
   const args = ["check", "--write", "--no-errors-on-unmatched", ...passthrough];
 
@@ -317,18 +310,6 @@ const replay = (result: SpawnSyncResult, io: FixIo): void => {
   }
 };
 
-// The flags that make a linter write to files. A pass that follows the
-// formatter must change nothing, so none of them reach it.
-const FIX_FLAGS = new Set([
-  UNSAFE_FLAG,
-  "--fix",
-  "--fix-dangerously",
-  "--fix-suggestions",
-]);
-
-const withoutFixFlags = (passthrough: string[]): string[] =>
-  passthrough.filter((arg) => !FIX_FLAGS.has(arg));
-
 /**
  * Whether a captured fixing pass is the result of the fix. One with nothing
  * to report is: its output is printed as it was. One that failed in a way no
@@ -437,7 +418,9 @@ const runOxlintCheck = (
 const runOxfmtFix = (
   files: string[],
   passthrough: string[],
-  io: FixIo
+  io: FixIo,
+  // Bun reads the oxfmt config and takes its flags, so `bun fmt` swaps in.
+  bun = false
 ): void => {
   // An explicit file oxfmt does not format (a Dockerfile, .env) is an error
   // without this; with it, oxfmt reports zero files and exits 0.
@@ -448,27 +431,13 @@ const runOxfmtFix = (
     ...(files.length > 0 ? files : ["."]),
   ];
 
-  const result = runTool("oxfmt", args, io);
-  exitOnCommandFailure("oxfmt", result);
-};
+  const options = toolOptions(io);
 
-// Bun reads the Oxlint and oxfmt configs and takes their flags, so its
-// steps are Oxlint's and oxfmt's with `bun lint` (bunLintRunner) and `bun
-// fmt` swapped in.
-const runBunFmtFix = (
-  files: string[],
-  passthrough: string[],
-  io: FixIo
-): void => {
-  const args = [
-    "--write",
-    "--no-error-on-unmatched-pattern",
-    ...passthrough,
-    ...(files.length > 0 ? files : ["."]),
-  ];
+  const result = bun
+    ? spawnBun("fmt", args, options)
+    : spawnSync("oxfmt", args, options);
 
-  const result = collectOutput(spawnBun("fmt", args, toolOptions(io)), io);
-  exitOnCommandFailure("bun fmt", result);
+  exitOnCommandFailure(bun ? "bun fmt" : "oxfmt", collectOutput(result, io));
 };
 
 /**
@@ -577,12 +546,7 @@ const hookFeedback = ({
   passthrough,
   vitePlus,
 }: HookFeedbackOptions): string | null => {
-  const names = findSonarNames(
-    linter,
-    files,
-    passthrough,
-    vitePlus ?? undefined
-  );
+  const names = findSonarNames(linter, files, passthrough, vitePlus);
 
   const reported = collected.some(
     (output) => output.linter && mentionsSonar(output.text)
@@ -592,7 +556,7 @@ const hookFeedback = ({
     return joinOutput(collected.map(({ text }) => text));
   }
 
-  const adapter = getLinterAdapter(linter, vitePlus ?? undefined);
+  const adapter = getLinterAdapter(linter, vitePlus);
   const lintFailed = collected.some((output) => output.linter && output.failed);
 
   const diagnostics = lintFailed
@@ -652,7 +616,7 @@ const runLinterFixes = (
       assertBunCanLint();
       runOxlintConfigFix(
         bunLintRunner,
-        () => runBunFmtFix(files, bunFileSelectionArgs(passthrough), io),
+        () => runOxfmtFix(files, bunFileSelectionArgs(passthrough), io, true),
         files,
         passthrough,
         io
@@ -741,9 +705,13 @@ export const fix = (
   }
 
   if (agent) {
-    const options = { agent, files: normalizedFiles, linter, passthrough };
-
-    return runAgentFix(vitePlus ? { ...options, vitePlus } : options);
+    return runAgentFix({
+      agent,
+      files: normalizedFiles,
+      linter,
+      passthrough,
+      vitePlus,
+    });
   }
 
   const runFixes = (io: FixIo): void => {

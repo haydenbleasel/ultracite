@@ -14,7 +14,7 @@ import {
   spinner,
 } from "@clack/prompts";
 import type { Option } from "@clack/prompts";
-import { addDevDependency, detectPackageManager } from "nypm";
+import { addDevDependency } from "nypm";
 import type { PackageManager, PackageManagerName } from "nypm";
 
 import packageJson from "../package.json" with { type: "json" };
@@ -32,7 +32,6 @@ import {
   buildEslintDevDependencies,
   buildOxfmtFrameworkDevDependencies,
   dependencyNamesByLinter,
-  eslintPeerOverridesFor,
   isOxlintNpmJsPlugin,
   OXLINT_TOOLCHAIN_DEV_DEPENDENCIES,
   oxlintJsPluginDevDependencies,
@@ -53,7 +52,11 @@ import { preCommit } from "./integrations/pre-commit";
 import { biome } from "./linters/biome";
 import { eslint } from "./linters/eslint";
 import { oxfmt } from "./linters/oxfmt";
-import { findOxlintPlaywrightFiles, oxlint } from "./linters/oxlint";
+import {
+  findOxlintPlaywrightFiles,
+  oxlint,
+  TYPE_AWARE_RE,
+} from "./linters/oxlint";
 import { prettier } from "./linters/prettier";
 import { stylelint } from "./linters/stylelint";
 import { planVitePlusConfig, writeVitePlusConfig } from "./linters/vite-plus";
@@ -64,8 +67,8 @@ import {
 import {
   getRootInstallOptions,
   installFailedError,
-  normalizePackageManager,
-  resolveRequestedPackageManager,
+  overridePeers,
+  resolvePackageManager,
   supportedPackageManagers,
 } from "./package-manager";
 import { readPackageJson } from "./schemas";
@@ -78,8 +81,6 @@ import { tsconfig } from "./tsconfig";
 import type { TsConfigUpdate } from "./tsconfig";
 import { projectTypescriptProblem } from "./typescript-version";
 import {
-  addEslintPeerOverrides,
-  addTypescriptPeerOverrides,
   removeEslintPeerOverrides,
   removeTypescriptPeerOverrides,
   biomeConfigNames,
@@ -630,13 +631,7 @@ export const installDependencies = async (
 
   const scripts = vitePlus ? undefined : await getScriptsToAdd();
 
-  // npm rejects packages whose peer range hasn't caught up with ESLint 10 or
-  // TypeScript 7, now and on every later install, so the project overrides
-  // their peer.
-  if (packageManager.name === "npm") {
-    await addEslintPeerOverrides(eslintPeerOverridesFor(packages));
-    await addTypescriptPeerOverrides(typescriptPeerOverridesFor(packages));
-  }
+  await overridePeers(packageManager, packages);
 
   if (install) {
     try {
@@ -1519,35 +1514,6 @@ const nonInteractiveFlags = [
   "workspace-framework",
 ] as const satisfies readonly (keyof InitializeFlags)[];
 
-const resolvePackageManager = async (
-  opts: InitializeFlags,
-  quiet: boolean
-): Promise<PackageManager> => {
-  if (opts.pm) {
-    return await resolveRequestedPackageManager(opts.pm);
-  }
-
-  const detected = await detectPackageManager(process.cwd());
-
-  if (!detected) {
-    throw new UltraciteSetupError(
-      "No package manager detected. Pass one with `--pm` (e.g. `ultracite init --pm npm`)."
-    );
-  }
-
-  if (detected.warnings) {
-    for (const warning of detected.warnings) {
-      log.warn(warning);
-    }
-  }
-
-  if (!quiet) {
-    log.info(`Using ${detected.name} (detected from the project)`);
-  }
-
-  return normalizePackageManager(detected);
-};
-
 // Whether the presets are already in the vite.config.ts of this directory.
 const usesVitePlus = (): boolean =>
   detectToolchain().vitePlus?.dir === process.cwd();
@@ -1716,8 +1682,6 @@ const selectJsPlugins = async (
   return jsPlugins;
 };
 
-const TYPE_AWARE_OPTION_RE = /typeAware["']?\s*:\s*true/u;
-
 const readFirstConfig = (names: readonly string[]): string => {
   const found = names.find((name) => exists(`./${name}`));
 
@@ -1739,7 +1703,7 @@ const hasTypeAwareSetup = async (
   vitePlus: boolean
 ): Promise<boolean> => {
   if (vitePlus) {
-    return TYPE_AWARE_OPTION_RE.test(readFirstConfig([VITE_CONFIG]));
+    return TYPE_AWARE_RE.test(readFirstConfig([VITE_CONFIG]));
   }
 
   if (linter === "biome") {
@@ -1758,7 +1722,7 @@ const hasTypeAwareSetup = async (
 
   return (
     "oxlint-tsgolint" in (packageJsonObject?.devDependencies ?? {}) ||
-    TYPE_AWARE_OPTION_RE.test(readFirstConfig(oxlintConfigNames))
+    TYPE_AWARE_RE.test(readFirstConfig(oxlintConfigNames))
   );
 };
 
@@ -2509,7 +2473,7 @@ export const initialize = async (flags?: InitializeFlags) => {
     const opts = normalizeInitializeFlags(flags ?? {});
     validateInitializeFlags(opts);
     const workspaces = parseWorkspaceFrameworks(opts["workspace-framework"]);
-    const pmInfo = await resolvePackageManager(opts, quiet);
+    const pmInfo = await resolvePackageManager(opts.pm, "init", quiet);
 
     const interactive =
       !opts.yes &&

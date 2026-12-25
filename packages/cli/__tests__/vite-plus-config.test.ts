@@ -109,7 +109,7 @@ export default { lint: { extends: [core] }, fmt };
 
       expect(detectToolchain(project)).toEqual({
         linter: "bun",
-        vitePlus: null,
+        vitePlus: undefined,
       });
     } finally {
       restoreFileSystemMock();

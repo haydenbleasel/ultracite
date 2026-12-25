@@ -6,6 +6,7 @@ import { exports as resolvePackageExports } from "resolve.exports";
 import type { Package } from "resolve.exports";
 import { z } from "zod";
 
+import { UltraciteSetupError } from "./errors";
 import { detectVitePlus } from "./linters/vite-plus-config";
 import { biomeConfigSchema, parseJsonc } from "./schemas";
 import {
@@ -323,8 +324,6 @@ export const findUnresolvableBiomeConfig = (
     : configPath;
 };
 
-export { UltraciteSetupError } from "./errors";
-
 export const buildUnresolvableBiomeConfigMessage = (
   configPath: string
 ): string =>
@@ -333,6 +332,17 @@ export const buildUnresolvableBiomeConfigMessage = (
     "Biome loads that config from your project's node_modules, so Ultracite has to be installed there — running the CLI through npx/bunx doesn't install it.",
     "Add it as a dev dependency (e.g. `npm install --save-dev ultracite`) and try again.",
   ].join(" ");
+
+/** Throws when the project's Biome config extends an Ultracite it can't find. */
+export const assertBiomeConfigResolvable = (): void => {
+  const configPath = findUnresolvableBiomeConfig();
+
+  if (configPath) {
+    throw new UltraciteSetupError(
+      buildUnresolvableBiomeConfigMessage(configPath)
+    );
+  }
+};
 
 export const detectToolchain = (startDir = process.cwd()) => {
   const vitePlus = detectVitePlus(startDir);
@@ -348,8 +358,10 @@ export const detectToolchain = (startDir = process.cwd()) => {
       return { linter: "oxlint" as const, vitePlus };
     }
 
-    return { linter: standalone.linter, vitePlus: null };
+    return { linter: standalone.linter, vitePlus: undefined };
   }
 
-  return { linter: detectLinter(startDir), vitePlus: null };
+  return { linter: detectLinter(startDir), vitePlus: undefined };
 };
+
+export { UltraciteSetupError } from "./errors";

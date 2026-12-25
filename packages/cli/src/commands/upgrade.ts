@@ -2,7 +2,7 @@ import path from "node:path";
 import process from "node:process";
 
 import { intro, log, outro, spinner } from "@clack/prompts";
-import { addDevDependency, detectPackageManager } from "nypm";
+import { addDevDependency } from "nypm";
 import type { PackageManager } from "nypm";
 import { gtr, lt, valid, validRange } from "semver";
 
@@ -22,13 +22,11 @@ import {
   biomeVersion,
   eslintCoreDevDependencies,
   eslintFrameworkDevDependencies,
-  eslintPeerOverridesFor,
   isOxlintNpmJsPlugin,
   OXLINT_TOOLCHAIN_DEV_DEPENDENCIES,
   oxfmtFrameworkDevDependencies,
   oxlintJsPluginDevDependencies,
   oxlintJsPlugins,
-  typescriptPeerOverridesFor,
 } from "../dependencies";
 import type { FixAgent } from "../linter-args";
 import { addMissingBiomeJsxRuntime } from "../linters/biome";
@@ -37,20 +35,15 @@ import type { VitePlusSetup } from "../linters/vite-plus-config";
 import {
   getRootInstallOptions,
   installFailedError,
-  normalizePackageManager,
-  resolveRequestedPackageManager,
+  overridePeers,
+  resolvePackageManager,
 } from "../package-manager";
 import { readPackageJson } from "../schemas";
 import { spawnSync } from "../spawn-sync";
 import { migrateWithAgent } from "../upgrade-agent";
 import { findPendingGuides } from "../upgrade-guides";
 import type { UpgradeGuide } from "../upgrade-guides";
-import {
-  addEslintPeerOverrides,
-  addTypescriptPeerOverrides,
-  exists,
-  findStandaloneLinterConfig,
-} from "../utils";
+import { exists, findStandaloneLinterConfig } from "../utils";
 import type { Linter } from "../utils";
 import { DOCTOR_FAILED, reportDiagnostics, runDiagnostics } from "./doctor";
 
@@ -144,30 +137,6 @@ const installPackages = async (
       "ultracite upgrade"
     );
   }
-};
-
-const resolvePackageManager = async (
-  requested?: string
-): Promise<PackageManager> => {
-  if (requested) {
-    return await resolveRequestedPackageManager(requested);
-  }
-
-  const detected = await detectPackageManager(process.cwd());
-
-  if (!detected) {
-    throw new UltraciteSetupError(
-      "No package manager detected. Pass one with `--pm` (e.g. `ultracite upgrade --pm npm`)."
-    );
-  }
-
-  for (const warning of detected.warnings ?? []) {
-    log.warn(warning);
-  }
-
-  log.info(`Using ${detected.name} (detected from the project)`);
-
-  return normalizePackageManager(detected);
 };
 
 const collectProjectDependencyNames = async (): Promise<Set<string>> => {
@@ -427,19 +396,6 @@ const handOffToInstalled = (
   return result.status ?? 1;
 };
 
-// npm rejects packages whose peer range hasn't caught up with ESLint 10 or
-// TypeScript 7, and it checks the whole tree on every install, so the project
-// overrides their peer before anything is installed.
-const overridePeers = async (
-  packageManager: PackageManager,
-  specs: Iterable<string>
-): Promise<void> => {
-  if (packageManager.name === "npm") {
-    await addEslintPeerOverrides(eslintPeerOverridesFor([...specs]));
-    await addTypescriptPeerOverrides(typescriptPeerOverridesFor([...specs]));
-  }
-};
-
 const syncToolchain = async (
   linter: Linter,
   installOptions: InstallOptions,
@@ -452,9 +408,7 @@ const syncToolchain = async (
   const projectDependencies = await collectProjectDependencyNames();
 
   if (linter === "oxlint" || linter === "bun") {
-    for (const plugin of vitePlus
-      ? getConfiguredOxlintJsPlugins(vitePlus)
-      : getConfiguredOxlintJsPlugins()) {
+    for (const plugin of getConfiguredOxlintJsPlugins(vitePlus)) {
       projectDependencies.add(plugin);
     }
   }
@@ -610,7 +564,7 @@ export const upgrade = async (
     assertAgentAvailable(agentAdapters[options.agent]);
   }
 
-  const packageManager = await resolvePackageManager(options.pm);
+  const packageManager = await resolvePackageManager(options.pm, "upgrade");
 
   const installOptions: InstallOptions = {
     corepack: false,
@@ -619,7 +573,9 @@ export const upgrade = async (
   };
 
   if (linter === "eslint") {
-    await overridePeers(packageManager, await collectProjectDependencyNames());
+    await overridePeers(packageManager, [
+      ...(await collectProjectDependencyNames()),
+    ]);
   }
 
   if (!options.skipSelf) {
@@ -640,12 +596,7 @@ export const upgrade = async (
     }
   }
 
-  await syncToolchain(
-    linter,
-    installOptions,
-    packageManager,
-    vitePlus ?? undefined
-  );
+  await syncToolchain(linter, installOptions, packageManager, vitePlus);
 
   if (!vitePlus) {
     await syncStandaloneConfig(linter);
@@ -653,9 +604,7 @@ export const upgrade = async (
 
   const configurationUpdated = await updateConfiguration(linter, options.agent);
 
-  const { failCount } = reportDiagnostics(
-    vitePlus ? runDiagnostics(linter, vitePlus) : runDiagnostics(linter)
-  );
+  const { failCount } = reportDiagnostics(runDiagnostics(linter, vitePlus));
 
   if (failCount > 0) {
     log.error("Some checks still fail. Run `ultracite doctor` for details.");

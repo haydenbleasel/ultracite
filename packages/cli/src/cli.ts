@@ -10,6 +10,7 @@ import { fix } from "./commands/fix";
 import { upgrade } from "./commands/upgrade";
 import { UltraciteSetupError } from "./config-resolution";
 import { options } from "./data/options";
+import { oxlintJsPlugins } from "./dependencies";
 import { readHook } from "./hook-input";
 import { initialize } from "./initialize";
 import {
@@ -96,7 +97,7 @@ program
   .option("--install-skill", "Install the reusable Ultracite skill after setup")
   .option(
     "--js-plugins <plugins...>",
-    "Oxlint JS plugins to enable (@interfere/landmines, @shadcn/lint, anti-slop, eslint-plugin-drizzle, eslint-plugin-github, eslint-plugin-jsdoc, eslint-plugin-playwright, eslint-plugin-sonarjs, eslint-plugin-tsdoc, oxlint-plugin-react-doctor)"
+    `Oxlint JS plugins to enable (${oxlintJsPlugins.join(", ")})`
   )
   .option(
     "--type-aware",

@@ -10,6 +10,7 @@ import { gtr, satisfies, valid } from "semver";
 import packageJson from "../../package.json" with { type: "json" };
 import {
   canResolveUltracite,
+  findEffectiveBiomeConfig,
   findInstalledPackage,
   findPackageDependency,
   isYarnPnp,
@@ -241,9 +242,7 @@ const checkPluginVersions = (
   linter: Linter,
   vitePlus?: VitePlusSetup
 ): DiagnosticCheck[] | null => {
-  const plugins = vitePlus
-    ? getConfiguredPlugins(linter, vitePlus)
-    : getConfiguredPlugins(linter);
+  const plugins = getConfiguredPlugins(linter, vitePlus);
 
   if (plugins.size === 0) {
     return null;
@@ -313,48 +312,11 @@ const checkPluginVersions = (
 // Config checks
 // ---------------------------------------------------------------------------
 
-// A nested Biome config that extends "//" inherits the root config of the
-// monorepo, which is the one that has to extend Ultracite.
-const extendsBiomeRoot = (configPath: string): boolean => {
-  try {
-    const config = biomeConfigSchema.safeParse(
-      parse(readFileSync(configPath, "utf-8"))
-    );
-
-    return config.success && [config.data.extends].flat().includes("//");
-  } catch {
-    return false;
-  }
-};
-
-const findRootBiomeConfig = (): ReturnType<typeof findNearestFile> => {
-  let found = findNearestFile(biomeConfigNames);
-
-  while (found && extendsBiomeRoot(found.path)) {
-    const parentDir = path.dirname(found.dir);
-
-    const rootConfig =
-      parentDir === found.dir
-        ? null
-        : findNearestFile(biomeConfigNames, parentDir);
-
-    if (!rootConfig) {
-      return found;
-    }
-
-    found = rootConfig;
-  }
-
-  return found;
-};
-
 const checkBiomeConfig = (): DiagnosticCheck => {
   // Walk up like detectLinter (and Biome itself) so monorepo packages that
   // inherit a root config — directly or through a nested config extending
   // "//" — don't fail the check.
-  const found = findRootBiomeConfig();
-  const configPath = found?.path ?? null;
-  const biomeConfigFile = found?.fileName ?? null;
+  const configPath = findEffectiveBiomeConfig();
 
   if (!configPath) {
     return {
@@ -363,6 +325,8 @@ const checkBiomeConfig = (): DiagnosticCheck => {
       status: "fail",
     };
   }
+
+  const biomeConfigFile = path.basename(configPath);
 
   try {
     const configContent = readFileSync(configPath, "utf-8");
@@ -433,14 +397,15 @@ const checkBiomeJsxRuntime = (): DiagnosticCheck | null => {
     }
 
     // A nested config that extends "//" inherits the root config's setting.
-    const root = findRootBiomeConfig() ?? nearest;
+    const rootPath = findEffectiveBiomeConfig() ?? nearest.path;
+    const rootName = path.basename(rootPath);
 
     const runtime =
-      readBiomeJsxRuntime(nearest.path) ?? readBiomeJsxRuntime(root.path);
+      readBiomeJsxRuntime(nearest.path) ?? readBiomeJsxRuntime(rootPath);
 
     if (runtime === "reactClassic") {
       return {
-        message: `${root.fileName} sets the classic JSX runtime the tsconfig compiles with`,
+        message: `${rootName} sets the classic JSX runtime the tsconfig compiles with`,
         name: BIOME_JSX_RUNTIME_CHECK,
         status: "pass",
       };
@@ -449,12 +414,12 @@ const checkBiomeJsxRuntime = (): DiagnosticCheck | null => {
     // upgrade and init read the tsconfig and the config in the directory
     // they run in, and leave a `jsxRuntime` the config already sets alone.
     const command =
-      runtime === undefined && root.dir === process.cwd()
+      runtime === undefined && path.dirname(rootPath) === process.cwd()
         ? ", or run `ultracite upgrade` to have it added"
         : "";
 
     return {
-      message: `The tsconfig compiles JSX with the classic runtime (\`"jsx": "react"\`), which needs React in scope, but ${root.fileName} doesn't tell Biome so. \`ultracite fix\` removes the \`import React from "react"\` that JSX needs. Set \`"javascript": { "jsxRuntime": "reactClassic" }\` in ${root.fileName}${command}`,
+      message: `The tsconfig compiles JSX with the classic runtime (\`"jsx": "react"\`), which needs React in scope, but ${rootName} doesn't tell Biome so. \`ultracite fix\` removes the \`import React from "react"\` that JSX needs. Set \`"javascript": { "jsxRuntime": "reactClassic" }\` in ${rootName}${command}`,
       name: BIOME_JSX_RUNTIME_CHECK,
       status: "warn",
     };
@@ -582,12 +547,12 @@ const checkStylelintConfig = (): DiagnosticCheck => {
   };
 };
 
-// Oxlint and oxfmt each load one config per directory and refuse to run when
-// two of their config files (JSON or TS) sit in the same directory.
 // `.oxlintrc.json`, `.oxlintrc.jsonc` and their oxfmt counterparts, which init
 // migrates into the TS config.
 const JSON_CONFIG_RE = /\.jsonc?$/u;
 
+// Oxlint and oxfmt each load one config per directory and refuse to run when
+// two of their config files (JSON or TS) sit in the same directory.
 const findConflictingConfigs = (
   dir: string,
   names: readonly string[]
@@ -1114,12 +1079,9 @@ const checkConflictingTools = (
 // Build linter-specific check list
 // ---------------------------------------------------------------------------
 
-interface CheckEntry {
-  // null means the check doesn't apply to this project and is skipped; a
-  // check covering several packages can report one result for each.
-  fn: () => DiagnosticCheck | DiagnosticCheck[] | null;
-  name: string;
-}
+// null means the check doesn't apply to this project and is skipped; a check
+// covering several packages can report one result for each.
+type Check = () => DiagnosticCheck | DiagnosticCheck[] | null;
 
 // The core preset loads typescript-eslint, so a TypeScript it can't load on
 // stops every run, whatever the rest of the setup looks like.
@@ -1131,135 +1093,47 @@ const checkEslintTypescript = (): DiagnosticCheck | null => {
     : null;
 };
 
-const getChecksForLinter = (linter: Linter): CheckEntry[] => {
-  const checks: CheckEntry[] = [];
-
-  switch (linter) {
-    case "biome": {
-      checks.push(
-        {
-          fn: () => checkToolInstallation("biome", true),
-          name: "Biome installation",
-        },
-        {
-          fn: () => checkToolVersion("@biomejs/biome", true),
-          name: "Biome version",
-        },
-        { fn: checkBiomeConfigAndJsxRuntime, name: BIOME_CHECK }
-      );
-      break;
-    }
-
-    case "eslint": {
-      checks.push(
-        {
-          fn: () => checkToolInstallation("eslint", true),
-          name: "ESLint installation",
-        },
-        {
-          fn: () => checkToolVersion("eslint", true),
-          name: "ESLint version",
-        },
-        { fn: checkEslintConfig, name: ESLINT_CHECK },
-        { fn: checkEslintTypescript, name: TYPESCRIPT_CHECK },
-        {
-          fn: () => checkToolInstallation("prettier", true),
-          name: "Prettier installation",
-        },
-        {
-          fn: () => checkToolVersion("prettier", true),
-          name: "Prettier version",
-        },
-        { fn: checkPrettierConfig, name: PRETTIER_CHECK },
-        {
-          fn: () => checkToolInstallation("stylelint", false),
-          name: "Stylelint installation",
-        },
-        {
-          fn: () => checkToolVersion("stylelint", false),
-          name: "Stylelint version",
-        },
-        { fn: checkStylelintConfig, name: STYLELINT_CHECK },
-        {
-          fn: () => checkPluginVersions(linter),
-          name: PLUGIN_VERSIONS_CHECK,
-        }
-      );
-      break;
-    }
-
-    case "oxlint": {
-      checks.push(
-        {
-          fn: () => checkToolInstallation("oxlint", true),
-          name: "Oxlint installation",
-        },
-        {
-          fn: () => checkToolVersion("oxlint", true),
-          name: "Oxlint version",
-        },
-        { fn: () => checkOxlintConfigAndEnv("Oxlint"), name: OXLINT_CHECK },
-        {
-          fn: () => checkToolInstallation("oxfmt", true),
-          name: "oxfmt installation",
-        },
-        {
-          fn: () => checkToolVersion("oxfmt", true),
-          name: "oxfmt version",
-        },
-        { fn: () => checkOxfmtConfig(null), name: OXFMT_CHECK },
-        {
-          fn: () => checkPluginVersions(linter),
-          name: PLUGIN_VERSIONS_CHECK,
-        }
-      );
-      break;
-    }
-
-    case "bun": {
-      checks.push(
-        { fn: checkBunInstallation, name: BUN_CHECK },
-        {
-          fn: () => checkOxlintConfigAndEnv("`bun lint`", "bun lint"),
-          name: OXLINT_CHECK,
-        },
-        { fn: () => checkOxfmtConfig("bun fmt"), name: OXFMT_CHECK },
-        { fn: checkBunFormatConfig, name: BUN_FORMAT_CONFIG_CHECK },
-        { fn: checkBunfig, name: BUNFIG_CHECK },
-        { fn: checkBunScripts, name: BUN_SCRIPTS_CHECK },
-        // Only installed for the editor extensions, which run them on the
-        // same configs.
-        {
-          fn: () => checkToolVersion("oxlint", false),
-          name: "Oxlint version",
-        },
-        {
-          fn: () => checkToolVersion("oxfmt", false),
-          name: "oxfmt version",
-        },
-        {
-          fn: () => checkPluginVersions(linter),
-          name: PLUGIN_VERSIONS_CHECK,
-        }
-      );
-      break;
-    }
-
-    default: {
-      break;
-    }
-  }
-
-  // Shared checks
-  checks.push(
-    { fn: () => checkUltraciteDependency(linter), name: ULTRACITE_DEP_CHECK },
-    {
-      fn: () => checkConflictingTools(linter),
-      name: CONFLICTING_TOOLS_CHECK,
-    }
-  );
-
-  return checks;
+const linterChecks: Record<Linter, readonly Check[]> = {
+  biome: [
+    () => checkToolInstallation("biome", true),
+    () => checkToolVersion("@biomejs/biome", true),
+    checkBiomeConfigAndJsxRuntime,
+  ],
+  // oxlint and oxfmt are only installed for the editor extensions, which run
+  // them on the same configs.
+  bun: [
+    checkBunInstallation,
+    () => checkOxlintConfigAndEnv("`bun lint`", "bun lint"),
+    () => checkOxfmtConfig("bun fmt"),
+    checkBunFormatConfig,
+    checkBunfig,
+    checkBunScripts,
+    () => checkToolVersion("oxlint", false),
+    () => checkToolVersion("oxfmt", false),
+    () => checkPluginVersions("bun"),
+  ],
+  eslint: [
+    () => checkToolInstallation("eslint", true),
+    () => checkToolVersion("eslint", true),
+    checkEslintConfig,
+    checkEslintTypescript,
+    () => checkToolInstallation("prettier", true),
+    () => checkToolVersion("prettier", true),
+    checkPrettierConfig,
+    () => checkToolInstallation("stylelint", false),
+    () => checkToolVersion("stylelint", false),
+    checkStylelintConfig,
+    () => checkPluginVersions("eslint"),
+  ],
+  oxlint: [
+    () => checkToolInstallation("oxlint", true),
+    () => checkToolVersion("oxlint", true),
+    () => checkOxlintConfigAndEnv("Oxlint"),
+    () => checkToolInstallation("oxfmt", true),
+    () => checkToolVersion("oxfmt", true),
+    () => checkOxfmtConfig(null),
+    () => checkPluginVersions("oxlint"),
+  ],
 };
 
 // ---------------------------------------------------------------------------
@@ -1357,17 +1231,11 @@ export const runDiagnostics = (
     return checkVitePlus(vitePlus);
   }
 
-  const checks: DiagnosticCheck[] = [];
-
-  for (const { fn } of getChecksForLinter(linter)) {
-    const check = fn();
-
-    if (check) {
-      checks.push(...[check].flat());
-    }
-  }
-
-  return checks;
+  return [
+    ...linterChecks[linter],
+    () => checkUltraciteDependency(linter),
+    () => checkConflictingTools(linter),
+  ].flatMap((check) => check() ?? []);
 };
 
 export interface DiagnosticSummary {
@@ -1419,9 +1287,7 @@ export const doctor = (): void => {
   const s = spinner();
   s.start("Running diagnostics...");
 
-  const checks = vitePlus
-    ? runDiagnostics(linter, vitePlus)
-    : runDiagnostics(linter);
+  const checks = runDiagnostics(linter, vitePlus);
 
   s.stop("Diagnostics complete.");
 

@@ -22,12 +22,12 @@ export interface FileGroup {
   issues: Diagnostic[];
 }
 
-export interface SettledIssue {
+interface SettledIssue {
   fixed: boolean;
   issue: Diagnostic;
 }
 
-export interface RendererSink {
+interface RendererSink {
   write: (text: string) => void;
 }
 

@@ -151,7 +151,9 @@ interface OxlintOptions {
 // Equivalent to passing --type-aware on every run, so `ultracite check` and
 // the editor extension run core's typed rules once oxlint-tsgolint is there.
 const typeAwareOptions = "{ typeAware: true }";
-const TYPE_AWARE_RE = /\btypeAware["']?\s*:\s*true\b/u;
+
+/** Finds `typeAware: true` in the text of an Oxlint config. */
+export const TYPE_AWARE_RE = /\btypeAware["']?\s*:\s*true\b/u;
 
 const oxlintJsPluginConfig = {
   "eslint-plugin-github": { name: "github" },

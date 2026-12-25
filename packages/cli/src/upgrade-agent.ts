@@ -2,7 +2,7 @@ import process from "node:process";
 
 import { spinner } from "@clack/prompts";
 
-import { agentAdapters, assertAgentAvailable } from "./agent-fix/agents";
+import { agentAdapters } from "./agent-fix/agents";
 import { AGENT_TIMEOUT_MS, runAgent } from "./agent-fix/run-agent";
 import type { FixAgent } from "./linter-args";
 import { findPendingGuides } from "./upgrade-guides";
@@ -59,7 +59,6 @@ export const migrateWithAgent = async (
   context: UpgradePromptContext
 ): Promise<UpgradeMigrationResult> => {
   const adapter = agentAdapters[agent];
-  assertAgentAvailable(adapter);
 
   const s = spinner();
 

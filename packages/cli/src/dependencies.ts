@@ -383,19 +383,9 @@ const eslintDevDependencyNames = new Set([
 // extensions run oxlint, oxfmt and oxlint-tsgolint on them, so switching
 // between Oxlint and Bun prunes nothing either way.
 const oxlintDependencyNames = new Set([
-  "@astrojs/compiler-rs",
-  "@interfere/landmines",
-  "@shadcn/lint",
-  "eslint-plugin-drizzle",
-  "eslint-plugin-github",
-  "eslint-plugin-jsdoc",
-  "eslint-plugin-playwright",
-  "eslint-plugin-sonarjs",
-  "eslint-plugin-tsdoc",
-  "oxfmt",
-  "oxlint",
-  "oxlint-plugin-react-doctor",
-  "oxlint-tsgolint",
+  ...Object.keys(OXLINT_TOOLCHAIN_DEV_DEPENDENCIES),
+  ...Object.keys(OXLINT_JS_PLUGIN_DEV_DEPENDENCIES),
+  ...Object.values(oxfmtFrameworkDevDependencies).flatMap(Object.keys),
 ]);
 
 export const dependencyNamesByLinter = {

@@ -16,6 +16,7 @@ import {
   lintStagedConfigFiles,
   packageYamlPaths,
 } from "./integrations/lint-staged";
+import { TYPE_AWARE_RE } from "./linters/oxlint";
 import {
   biomeConfigNames,
   eslintConfigNames,
@@ -86,7 +87,6 @@ const runsRemovedCommand = (source: string): boolean =>
 
 // The rule v7's ESLint and Stylelint presets loaded Prettier through.
 const PRETTIER_RULE_RE = /["']prettier\/prettier["']/u;
-const TYPE_AWARE_OPTION_RE = /typeAware["']?\s*:\s*true/u;
 const INIT_COMMAND_RE = /\bultracite(?:@\S+)?\s+init\b[^\n"]*/gu;
 const QUIET_FLAG_RE = /\s--quiet\b/u;
 const YES_FLAG_RE = /\s(?:--yes|-y)\b/u;
@@ -309,7 +309,7 @@ const missesOxlintTypeAware = ({
 }: ProjectState): boolean =>
   Boolean(oxlintConfig) &&
   dependencies.includes("oxlint-tsgolint") &&
-  !TYPE_AWARE_OPTION_RE.test(oxlintConfig ?? "");
+  !TYPE_AWARE_RE.test(oxlintConfig ?? "");
 
 const eslintFormatterSchema = z.object({
   language_server: z.object({ name: z.literal("eslint") }),

@@ -3,8 +3,7 @@ import path from "node:path";
 import process from "node:process";
 
 import {
-  buildUnresolvableBiomeConfigMessage,
-  findUnresolvableBiomeConfig,
+  assertBiomeConfigResolvable,
   UltraciteSetupError,
 } from "../config-resolution";
 import {
@@ -13,6 +12,7 @@ import {
   isOxlintReporterArg,
   namedLinterConfig,
   toStylelintTargets,
+  UNSAFE_FLAG,
 } from "../linter-args";
 import {
   assertBunCanLint,
@@ -466,7 +466,7 @@ const prepareOxlint = (
   passthrough: string[],
   vitePlus?: VitePlusPass
 ) => {
-  const flags = passthrough.filter((arg) => arg !== "--unsafe");
+  const flags = passthrough.filter((arg) => arg !== UNSAFE_FLAG);
   const steps = vitePlus ? vitePlusSteps(vitePlus.settings, flags) : null;
   const setup = vitePlus?.setup;
   const lintFlags = steps?.lintFlags ?? flags;
@@ -520,7 +520,7 @@ const runOxlintPass = (
   passthrough: string[],
   vitePlus?: VitePlusPass
 ): Diagnostic[] => {
-  const hasUnsafe = passthrough.includes("--unsafe");
+  const hasUnsafe = passthrough.includes(UNSAFE_FLAG);
 
   const { lint, lintFlags, report, steps, targets } = prepareOxlint(
     tools,
@@ -734,13 +734,7 @@ const parseBiomeDiagnostics = (run: PipedRun): Diagnostic[] => {
 };
 
 const runBiomePass = (files: string[], passthrough: string[]): Diagnostic[] => {
-  const unresolvableConfig = findUnresolvableBiomeConfig();
-
-  if (unresolvableConfig) {
-    throw new UltraciteSetupError(
-      buildUnresolvableBiomeConfigMessage(unresolvableConfig)
-    );
-  }
+  assertBiomeConfigResolvable();
 
   // Biome takes one reporter, and the parser needs the JSON one.
   const run = runPipedCommand("biome", [
@@ -918,7 +912,7 @@ const vitePlusAdapter = (setup: VitePlusSetup): LinterAdapter => {
     retryFormatting: (files, passthrough) => {
       const { format, formatFlags } = vitePlusSteps(
         getSettings(),
-        passthrough.filter((flag) => flag !== "--unsafe")
+        passthrough.filter((flag) => flag !== UNSAFE_FLAG)
       );
 
       if (format) {
