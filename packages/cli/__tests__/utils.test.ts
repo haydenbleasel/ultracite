@@ -2,10 +2,11 @@ import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 import type { readdirSync as nodeReaddirSync } from "node:fs";
 import nodePath from "node:path";
 
-import type { JsonValue } from "../src/data/types";
+import type { JsonObject, JsonValue } from "../src/data/types";
 import {
   assertWritableProjectPath,
   addEslintPeerOverrides,
+  addTypescriptPeerOverrides,
   detectFrameworks,
   ensureDirectory,
   exists,
@@ -13,6 +14,7 @@ import {
   updatePackageJson,
   validateFrameworkName,
   writeProjectFile,
+  removeTypescriptPeerOverrides,
 } from "../src/utils";
 import { defaultFileSystemMock, restoreFileSystemMock } from "./mock-fs";
 
@@ -482,6 +484,59 @@ describe("addEslintPeerOverrides", () => {
     await addEslintPeerOverrides([]);
 
     expect(writeFile).not.toHaveBeenCalled();
+  });
+});
+
+describe("addTypescriptPeerOverrides", () => {
+  const packages = ["@typescript-eslint/utils"];
+
+  test("points the package's typescript peer at the project's TypeScript", async () => {
+    const writeFile = mockPackageJson(
+      JSON.stringify({
+        devDependencies: { typescript: "^7.1.0" },
+        overrides: { "@typescript-eslint/utils": "8.75.0" },
+      })
+    );
+
+    await addTypescriptPeerOverrides(packages);
+
+    expect(writtenOverrides(writeFile)).toEqual({
+      "@typescript-eslint/utils": { ".": "8.75.0", typescript: "$typescript" },
+    });
+  });
+
+  // npm can't resolve "$typescript" in a project that doesn't depend on it.
+  test("leaves a project that doesn't depend on TypeScript alone", async () => {
+    const writeFile = mockPackageJson('{"name": "app"}');
+
+    await addTypescriptPeerOverrides(packages);
+
+    expect(writeFile).not.toHaveBeenCalled();
+  });
+});
+
+describe("removeTypescriptPeerOverrides", () => {
+  test("removes only the given packages' reference to the project's TypeScript", () => {
+    const manifest: JsonObject = {
+      overrides: {
+        "@typescript-eslint/parser": { typescript: "$typescript" },
+        "@typescript-eslint/utils": {
+          ".": "8.75.0",
+          typescript: "$typescript",
+        },
+        semver: "7.7.0",
+      },
+    };
+
+    expect(removeTypescriptPeerOverrides(manifest, [])).toBe(false);
+    expect(
+      removeTypescriptPeerOverrides(manifest, ["@typescript-eslint/utils"])
+    ).toBe(true);
+    expect(manifest.overrides).toEqual({
+      "@typescript-eslint/parser": { typescript: "$typescript" },
+      "@typescript-eslint/utils": "8.75.0",
+      semver: "7.7.0",
+    });
   });
 });
 

@@ -284,6 +284,12 @@ const surfaces: Surface[] = [
     only: ["playwright/"],
     oxlintConfigs: ["core", "playwright", "playwright/js-plugins"],
   },
+  {
+    eslintConfigs: ["core", "type-aware", "drizzle"],
+    file: "src/example.ts",
+    name: "drizzle (TypeScript)",
+    oxlintConfigs: ["core", "js-plugins", "drizzle", "drizzle/js-plugins"],
+  },
 ];
 
 const nativeRules = getNativeOxlintRules();
@@ -292,7 +298,13 @@ const nativeRules = getNativeOxlintRules();
 // have can run there, so a rule ESLint enables and oxlint doesn't list is a
 // gap in the preset, not a missing implementation. The exception is a rule
 // that needs type information, which the bridge doesn't provide.
-const bridgedPrefixes = ["github/", "playwright/", "sonarjs/", "react-doctor/"];
+const bridgedPrefixes = [
+  "drizzle/",
+  "github/",
+  "playwright/",
+  "sonarjs/",
+  "react-doctor/",
+];
 
 // Neither preset turns on every React Doctor rule, so its lists are compared
 // in both directions: a rule one linter lists and the other doesn't is drift.

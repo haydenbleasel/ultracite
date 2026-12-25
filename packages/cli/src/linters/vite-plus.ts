@@ -264,6 +264,7 @@ const managedPluginList = (
       defaultLocal &&
       [
         jsPluginsPreset,
+        "ultracite/oxlint/drizzle/js-plugins",
         "ultracite/oxlint/playwright/js-plugins",
         "ultracite/oxlint/shadcn",
         "ultracite/oxlint/landmines",

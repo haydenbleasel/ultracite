@@ -359,6 +359,32 @@ describe("oxlint linter", () => {
       expect(content).not.toContain("jsPluginSettings");
     });
 
+    test("adds the Drizzle JS-plugin preset after the drizzle preset and hoists its jsPlugins", async () => {
+      const mockWriteFile = mock((_path: string, _content: string) =>
+        Promise.resolve()
+      );
+
+      mock.module("node:fs/promises", () => ({
+        access: mock(() => Promise.reject(new Error("ENOENT"))),
+        readFile: mock(() => Promise.resolve("")),
+        writeFile: mockWriteFile,
+      }));
+
+      await oxlint.create({
+        frameworks: ["drizzle"],
+        jsPlugins: ["eslint-plugin-drizzle"],
+      });
+
+      const [[, content]] = mockWriteFile.mock.calls;
+
+      expect(content).toContain(
+        'import drizzleJsPlugins from "ultracite/oxlint/drizzle/js-plugins";'
+      );
+      expect(content).toContain("extends: [core, drizzle, drizzleJsPlugins],");
+      expect(content).toContain("jsPlugins: drizzleJsPlugins.jsPlugins,");
+      expect(content).not.toContain("selectJsPlugins");
+    });
+
     test("adds the landmines preset as a plain extend and hoists its jsPlugins", async () => {
       const mockWriteFile = mock((_path: string, _content: string) =>
         Promise.resolve()
@@ -3083,6 +3109,21 @@ describe("findLoadedJsPlugins", () => {
         )
       )
     ).toEqual(["oxlint-plugin-react-doctor", "@shadcn/lint"]);
+  });
+
+  test("counts the Drizzle JS-plugin preset, but not the drizzle preset", () => {
+    expect(
+      findLoadedJsPlugins(
+        coreConfigWith('import drizzle from "ultracite/oxlint/drizzle";')
+      )
+    ).toEqual([]);
+    expect(
+      findLoadedJsPlugins(
+        coreConfigWith(
+          'import drizzleJsPlugins from "ultracite/oxlint/drizzle/js-plugins";'
+        )
+      )
+    ).toEqual(["eslint-plugin-drizzle"]);
   });
 
   test("counts the landmines preset and its entry points", () => {

@@ -5,7 +5,7 @@ seo:
   title: "Optional presets: anti-slop, shadcn and TSDoc"
 ---
 
-Ultracite's core and framework presets are on when you run `init`. The presets on this page are opt-in: each adds rules that suit some projects and not others, and most run through Oxlint's JS plugin API, which is slower than Oxlint's native rules. The JS plugin, TSDoc, Playwright, anti-slop, `@shadcn/lint`, landmines and typed JavaScript presets are for Oxlint; the gdp-ts preset works with Oxlint and ESLint.
+Ultracite's core and framework presets are on when you run `init`. The presets on this page are opt-in: each adds rules that suit some projects and not others, and most run through Oxlint's JS plugin API, which is slower than Oxlint's native rules. The JS plugin, TSDoc, Playwright, Drizzle, anti-slop, `@shadcn/lint`, landmines and typed JavaScript presets are for Oxlint; the gdp-ts preset works with Oxlint and ESLint.
 
 Bun runs all of them too: `bun lint` loads the JS plugins an Oxlint config names and runs them in JavaScript. On Bun, pass `--linter bun` where the commands below say `--linter oxlint`, and import `defineConfig` from `ultracite/bun` instead of `oxlint` in the configs.
 
@@ -145,6 +145,62 @@ export default defineConfig({
 When the project has no Playwright config, or init can't read one, it extends the preset's default export, which applies to every `.test` and `.spec` file, and in the second case it says so. Once the const is written, init leaves it as it is, so update `files` yourself when your Playwright config moves its tests. Scoping also keeps the run short, since the JS plugin pass only runs on the files the preset applies to.
 
 Oxlint matches the patterns from the folder of the config it lints a file with. A workspace with an `oxlint.config.ts` of its own lints its files with that config, so the root's patterns don't reach them, even when it extends the root config. It needs a `scopePlaywright()` of its own, with patterns that start from the workspace's folder, and `init --workspace-framework` writes one when the root config loads the plugin.
+
+## Drizzle Rules
+
+Oxlint has no Drizzle rules of its own, so on Oxlint the `drizzle` preset adds none. The opt-in `drizzle/js-plugins` preset runs [`eslint-plugin-drizzle`](https://orm.drizzle.team/docs/eslint-plugin) through Oxlint's JS plugin support instead, with the rules the ESLint preset turns on:
+
+| Rule | What it reports |
+| --- | --- |
+| `drizzle/enforce-delete-with-where` | A `delete()` with no `where()`, which deletes every row in the table. |
+| `drizzle/enforce-update-with-where` | An `update()` with no `where()`, which updates every row in the table. |
+
+It appears as `eslint-plugin-drizzle` in the JS-plugins prompt, and non-interactive setup accepts it via `--js-plugins`:
+
+```package-install
+npx ultracite init --linter oxlint --frameworks drizzle --js-plugins eslint-plugin-drizzle
+```
+
+Or install the packages and extend the preset manually:
+
+```package-install
+npm install -D eslint-plugin-drizzle @typescript-eslint/utils
+```
+
+```ts title="oxlint.config.ts"
+import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+import drizzle from "ultracite/oxlint/drizzle";
+import drizzleJsPlugins from "ultracite/oxlint/drizzle/js-plugins";
+
+export default defineConfig({
+  env: core.env,
+  extends: [core, drizzle, drizzleJsPlugins],
+  ignorePatterns: core.ignorePatterns,
+  jsPlugins: drizzleJsPlugins.jsPlugins,
+});
+```
+
+The plugin needs `@typescript-eslint/utils` but doesn't list it as a dependency, and without it Oxlint stops with `Failed to load JS plugin`. That package's peer range also leaves out TypeScript 7, though the rules run there. pnpm, Yarn and Bun install it anyway, and npm refuses to, so on npm `init` adds an override to your `package.json`. Add it yourself if you set the preset up by hand:
+
+```json title="package.json"
+{
+  "overrides": {
+    "@typescript-eslint/utils": { "typescript": "$typescript" }
+  }
+}
+```
+
+The rules only look at objects named `db` or `tx`, so that `Map#delete` and other unrelated methods aren't reported. If your database has another name, list the names you use on both rules:
+
+```ts title="oxlint.config.ts"
+rules: {
+  "drizzle/enforce-delete-with-where": ["error", { drizzleObjectName: ["database", "tx"] }],
+  "drizzle/enforce-update-with-where": ["error", { drizzleObjectName: ["database", "tx"] }],
+},
+```
+
+The plugin looks for `where` by name rather than following the call, so it gets two cases wrong, on ESLint as well. It misses a `db.delete(users)` that comes straight after a call such as `query.where(filter)`, and it reports an update that calls `.from()` before `.where()`.
 
 ## Anti-Slop Rules
 

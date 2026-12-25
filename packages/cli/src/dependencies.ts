@@ -31,6 +31,7 @@ export const oxlintJsPlugins = [
   "@interfere/landmines",
   "@shadcn/lint",
   "anti-slop",
+  "eslint-plugin-drizzle",
   "eslint-plugin-github",
   "eslint-plugin-jsdoc",
   "eslint-plugin-playwright",
@@ -88,6 +89,7 @@ export const oxfmtFrameworkDevDependencies: Partial<
 export const OXLINT_JS_PLUGIN_DEV_DEPENDENCIES = {
   "@interfere/landmines": packageJson.devDependencies["@interfere/landmines"],
   "@shadcn/lint": packageJson.devDependencies["@shadcn/lint"],
+  "eslint-plugin-drizzle": packageJson.devDependencies["eslint-plugin-drizzle"],
   "eslint-plugin-github": packageJson.devDependencies["eslint-plugin-github"],
   "eslint-plugin-jsdoc": packageJson.devDependencies["eslint-plugin-jsdoc"],
   "eslint-plugin-playwright":
@@ -97,6 +99,32 @@ export const OXLINT_JS_PLUGIN_DEV_DEPENDENCIES = {
   "oxlint-plugin-react-doctor":
     packageJson.devDependencies["oxlint-plugin-react-doctor"],
 } satisfies Record<OxlintNpmJsPlugin, string>;
+
+/**
+ * What a lint plugin requires at runtime but leaves out of its own
+ * dependencies, so the linter can't load it from an install of the plugin
+ * alone. eslint-plugin-drizzle has @typescript-eslint/utils in its
+ * devDependencies (drizzle-team/drizzle-orm#1910). An ESLint setup gets that
+ * package from typescript-eslint; an Oxlint one has to install it.
+ */
+export const undeclaredPluginDependencies: ReadonlyMap<
+  string,
+  Record<string, string>
+> = new Map([
+  [
+    "eslint-plugin-drizzle",
+    {
+      "@typescript-eslint/utils":
+        packageJson.devDependencies["@typescript-eslint/utils"],
+    },
+  ],
+]);
+
+/** The packages an Oxlint JS plugin needs installed: itself first. */
+export const oxlintJsPluginDevDependencies = (jsPlugin: OxlintNpmJsPlugin) => ({
+  [jsPlugin]: OXLINT_JS_PLUGIN_DEV_DEPENDENCIES[jsPlugin],
+  ...undeclaredPluginDependencies.get(jsPlugin),
+});
 
 // The core preset sets no-unmodified-loop-condition's
 // checkConditionalExpressions option, which ESLint 10.9 added, so the peer
@@ -324,6 +352,25 @@ export const eslintPeerOverridesFor = (specs: readonly string[]): string[] =>
     specs.some((spec) => specName(spec) === name)
   );
 
+/**
+ * Packages init adds to a project directly whose `typescript` peer range
+ * stops before TypeScript 7, though the plugins that need them run on it. npm
+ * refuses to install them next to TypeScript 7, now or when the project moves
+ * to it, so npm projects get an `overrides` entry for them too. A test checks
+ * this list against the installed packages' peer ranges.
+ */
+export const typescriptPeerOverridePackages: readonly string[] = [
+  "@typescript-eslint/utils",
+];
+
+/** The packages among `name@version` specs whose TypeScript peer npm rejects. */
+export const typescriptPeerOverridesFor = (
+  specs: readonly string[]
+): string[] =>
+  typescriptPeerOverridePackages.filter((name) =>
+    specs.some((spec) => specName(spec) === name)
+  );
+
 const eslintDevDependencyNames = new Set([
   ...Object.keys(eslintCoreDevDependencies),
   ...Object.values(eslintFrameworkDevDependencies).flatMap((dependencies) =>
@@ -339,6 +386,7 @@ const oxlintDependencyNames = new Set([
   "@astrojs/compiler-rs",
   "@interfere/landmines",
   "@shadcn/lint",
+  "eslint-plugin-drizzle",
   "eslint-plugin-github",
   "eslint-plugin-jsdoc",
   "eslint-plugin-playwright",

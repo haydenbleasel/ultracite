@@ -21,6 +21,7 @@ import type { OxlintConfig, OxlintOverride } from "oxlint";
 import oxfmtPreset from "../config/oxfmt/index.mjs";
 import antiSlop from "../config/oxlint/anti-slop/index.mjs";
 import corePreset from "../config/oxlint/core/index.mjs";
+import drizzleJsPlugins from "../config/oxlint/drizzle/js-plugins/index.mjs";
 import gdp from "../config/oxlint/gdp/index.mjs";
 import jsPlugins, {
   selectJsPlugins,
@@ -603,6 +604,7 @@ describe("oxlint package exports", () => {
       ...shadcn.jsPlugins,
       ...landmines.jsPlugins,
       ...antiSlop.jsPlugins,
+      ...drizzleJsPlugins.jsPlugins,
       ...gdp.jsPlugins,
       ...nextJsPlugins.jsPlugins,
       ...tanstackJsPlugins.jsPlugins,
@@ -1974,6 +1976,48 @@ describe("oxlint Playwright JS-plugin config", () => {
         .filter((line) => line.includes("playwright("))
         .map((line) => path.basename(line.split(":")[0] ?? ""))
     ).not.toContain("sum.test.ts");
+  });
+});
+
+// The default export of a module that ships no types.
+const importUntyped = async (specifier: string) => {
+  const mod = await import(specifier);
+
+  return mod.default;
+};
+
+describe("oxlint Drizzle JS-plugin config", () => {
+  test("lists every rule eslint-plugin-drizzle registers, as the ESLint preset sets it", async () => {
+    const plugin = await importUntyped("eslint-plugin-drizzle");
+
+    const eslintRules = await importUntyped(
+      "../config/eslint/drizzle/rules/drizzle.mjs"
+    );
+
+    expect(drizzleJsPlugins.jsPlugins).toEqual([
+      { name: "drizzle", specifier: "eslint-plugin-drizzle" },
+    ]);
+    expect(Object.keys(drizzleJsPlugins.rules).toSorted()).toEqual(
+      Object.keys(plugin.rules)
+        .map((rule) => `drizzle/${rule}`)
+        .toSorted()
+    );
+    expect(drizzleJsPlugins.rules).toEqual(eslintRules);
+  });
+
+  // The fixture holds a delete and an update with no where(), next to a file
+  // that names its rows and calls Map#delete.
+  test("loads through oxlint and reports only the calls that change every row", () => {
+    const { flaggedBy, output } = lintFixture("drizzle-load");
+
+    expect(output).not.toContain("Failed to parse oxlint configuration");
+    expect(output).not.toContain("Failed to load JS plugin");
+    expect(flaggedBy("drizzle(enforce-delete-with-where)")).toEqual([
+      "unsafe.ts",
+    ]);
+    expect(flaggedBy("drizzle(enforce-update-with-where)")).toEqual([
+      "unsafe.ts",
+    ]);
   });
 });
 

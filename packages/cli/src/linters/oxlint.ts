@@ -73,6 +73,9 @@ const antiSlopPreset = "anti-slop";
 const landminesPlugin = "@interfere/landmines";
 const landminesPreset = "landmines";
 
+// eslint-plugin-drizzle has one at ultracite/oxlint/drizzle/js-plugins.
+const drizzlePlugin = "eslint-plugin-drizzle";
+
 // eslint-plugin-playwright has a preset of its own too, at
 // ultracite/oxlint/playwright/js-plugins, which init scopes to the project's
 // Playwright tests with its scopePlaywright helper.
@@ -92,6 +95,7 @@ const oxlintSelectableJsPluginNames = [
 
 const oxlintJsPluginNames = [
   antiSlopPreset,
+  drizzlePlugin,
   landminesPlugin,
   playwrightPlugin,
   shadcnPlugin,
@@ -106,6 +110,7 @@ const isSelectableJsPlugin = (
   jsPlugin: OxlintJsPlugin
 ): jsPlugin is OxlintSelectableJsPlugin =>
   jsPlugin !== antiSlopPreset &&
+  jsPlugin !== drizzlePlugin &&
   jsPlugin !== landminesPlugin &&
   jsPlugin !== playwrightPlugin &&
   jsPlugin !== shadcnPlugin;
@@ -172,6 +177,7 @@ const getOxlintConfigIdentifier = (configPath: string) => {
 
 const corePath = getOxlintConfigPath("core");
 const antiSlopPath = getOxlintConfigPath(antiSlopPreset);
+const drizzleJsPluginsPath = getOxlintConfigPath("drizzle/js-plugins");
 const jsPluginsPath = getOxlintConfigPath("js-plugins");
 const landminesPath = getOxlintConfigPath(landminesPreset);
 const playwrightJsPluginsPath = getOxlintConfigPath("playwright/js-plugins");
@@ -201,6 +207,7 @@ const presetOrder = [
   ...reactDoctorFrameworkAddOns.map((framework) =>
     getOxlintConfigPath(`${framework}/js-plugins`)
   ),
+  drizzleJsPluginsPath,
   playwrightJsPluginsPath,
   shadcnPath,
   landminesPath,
@@ -239,6 +246,10 @@ const resolvePresets = (
         resolved.add(getOxlintConfigPath(`${framework}/js-plugins`));
       }
     }
+  }
+
+  if (jsPlugins.includes(drizzlePlugin)) {
+    resolved.add(drizzleJsPluginsPath);
   }
 
   if (jsPlugins.includes(playwrightPlugin)) {
@@ -661,8 +672,9 @@ const renderOxlintConfig = (
   // extend its default export, which keeps the preset's own glob.
   playwrightFiles: string[] | null = null
 ) => {
-  // anti-slop, @shadcn/lint and landmines have their own presets, so they become plain
-  // extends instead of selectJsPlugins entries.
+  // anti-slop, eslint-plugin-drizzle, @shadcn/lint and landmines have their
+  // own presets, so they become plain extends instead of selectJsPlugins
+  // entries.
   const npmJsPlugins = jsPlugins.filter(isSelectableJsPlugin);
   const hasJsPlugins = npmJsPlugins.length > 0;
 
@@ -774,11 +786,12 @@ const renderOxlintConfig = (
   // config — they never walk `extends` — so re-declare the selected plugin
   // specifiers there or the packages are reported as unused (#784). oxlint
   // dedupes a plugin that appears in both the root and an extended config.
-  // The shadcn and landmines presets declare their own plugin packages, so
-  // they are hoisted the same way (spread together with the js-plugins
-  // selection when more than one is present).
+  // The Drizzle, shadcn and landmines presets declare their own plugin
+  // packages, so they are hoisted the same way (spread together with the
+  // js-plugins selection when more than one is present).
   const hoistedJsPluginIdentifiers = [
     jsPluginsPath,
+    drizzleJsPluginsPath,
     playwrightJsPluginsPath,
     shadcnPath,
     landminesPath,
@@ -1568,9 +1581,9 @@ const readConfigStrings = (contents: string): string[] => {
 
 /**
  * The npm JS plugins a config loads: a selectJsPlugins selection, the full
- * js-plugins preset, the React Doctor framework add-ons, the Playwright,
- * shadcn or landmines preset, or a plugin package the config names itself in
- * a string.
+ * js-plugins preset, the React Doctor framework add-ons, the Drizzle,
+ * Playwright, shadcn or landmines preset, or a plugin package the config
+ * names itself in a string.
  * A package only a comment names isn't loaded. anti-slop is vendored inside
  * Ultracite, so it never appears here.
  */
@@ -1601,6 +1614,10 @@ export const findLoadedJsPlugins = (
     )
   ) {
     loaded.add("oxlint-plugin-react-doctor");
+  }
+
+  if (presets.includes(drizzleJsPluginsPath)) {
+    loaded.add(drizzlePlugin);
   }
 
   if (presets.includes(getOxlintConfigPath(shadcnPreset))) {

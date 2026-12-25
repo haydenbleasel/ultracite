@@ -23,9 +23,12 @@ import {
   eslintCoreDevDependencies,
   eslintFrameworkDevDependencies,
   eslintPeerOverridesFor,
-  OXLINT_JS_PLUGIN_DEV_DEPENDENCIES,
+  isOxlintNpmJsPlugin,
   OXLINT_TOOLCHAIN_DEV_DEPENDENCIES,
   oxfmtFrameworkDevDependencies,
+  oxlintJsPluginDevDependencies,
+  oxlintJsPlugins,
+  typescriptPeerOverridesFor,
 } from "../dependencies";
 import type { FixAgent } from "../linter-args";
 import { addMissingBiomeJsxRuntime } from "../linters/biome";
@@ -44,6 +47,7 @@ import { findPendingGuides } from "../upgrade-guides";
 import type { UpgradeGuide } from "../upgrade-guides";
 import {
   addEslintPeerOverrides,
+  addTypescriptPeerOverrides,
   exists,
   findStandaloneLinterConfig,
 } from "../utils";
@@ -190,6 +194,22 @@ const pinInstalled = (
   }
 };
 
+/** Pins the JS plugins the project uses, with what each one requires. */
+const pinJsPlugins = (
+  packages: Map<string, string>,
+  projectDependencies: ReadonlySet<string>
+): void => {
+  for (const jsPlugin of oxlintJsPlugins.filter(isOxlintNpmJsPlugin)) {
+    if (projectDependencies.has(jsPlugin)) {
+      for (const [name, version] of Object.entries(
+        oxlintJsPluginDevDependencies(jsPlugin)
+      )) {
+        packages.set(name, version);
+      }
+    }
+  }
+};
+
 /**
  * The `name@version` specs to (re)install for a toolchain: everything the
  * preset requires — including packages newer presets added — plus the
@@ -255,14 +275,12 @@ export const getToolchainPackages = (
         }
       }
 
+      pinJsPlugins(packages, projectDependencies);
       pinInstalled(
         packages,
-        [
-          ...Object.entries(OXLINT_JS_PLUGIN_DEV_DEPENDENCIES),
-          ...Object.values(oxfmtFrameworkDevDependencies).flatMap(
-            (dependencies) => Object.entries(dependencies ?? {})
-          ),
-        ],
+        Object.values(oxfmtFrameworkDevDependencies).flatMap((dependencies) =>
+          Object.entries(dependencies ?? {})
+        ),
         projectDependencies
       );
 
@@ -276,12 +294,10 @@ export const getToolchainPackages = (
       // Bun runs.
       pinInstalled(
         packages,
-        Object.entries({
-          ...OXLINT_TOOLCHAIN_DEV_DEPENDENCIES,
-          ...OXLINT_JS_PLUGIN_DEV_DEPENDENCIES,
-        }),
+        Object.entries(OXLINT_TOOLCHAIN_DEV_DEPENDENCIES),
         projectDependencies
       );
+      pinJsPlugins(packages, projectDependencies);
 
       break;
     }
@@ -415,15 +431,16 @@ const handOffToInstalled = (
   return result.status ?? 1;
 };
 
-// npm rejects ESLint plugins whose peer range hasn't caught up with ESLint
-// 10, and it checks the whole tree on every install, so the project
+// npm rejects packages whose peer range hasn't caught up with ESLint 10 or
+// TypeScript 7, and it checks the whole tree on every install, so the project
 // overrides their peer before anything is installed.
-const overrideEslintPeers = async (
+const overridePeers = async (
   packageManager: PackageManager,
   specs: Iterable<string>
 ): Promise<void> => {
   if (packageManager.name === "npm") {
     await addEslintPeerOverrides(eslintPeerOverridesFor([...specs]));
+    await addTypescriptPeerOverrides(typescriptPeerOverridesFor([...specs]));
   }
 };
 
@@ -460,7 +477,7 @@ const syncToolchain = async (
     return;
   }
 
-  await overrideEslintPeers(packageManager, packages);
+  await overridePeers(packageManager, packages);
 
   const s = spinner();
   s.start(
@@ -616,10 +633,7 @@ export const upgrade = async (
   }
 
   if (linter === "eslint") {
-    await overrideEslintPeers(
-      packageManager,
-      await collectProjectDependencyNames()
-    );
+    await overridePeers(packageManager, await collectProjectDependencyNames());
   }
 
   if (!options.skipSelf) {

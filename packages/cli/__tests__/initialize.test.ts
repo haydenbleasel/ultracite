@@ -5,6 +5,7 @@ import process from "node:process";
 import type { PackageManager } from "nypm";
 import { minVersion } from "semver";
 
+import cliPackageJson from "../package.json" with { type: "json" };
 import { UltraciteSetupError } from "../src/config-resolution";
 import {
   OXLINT_TOOLCHAIN_DEV_DEPENDENCIES,
@@ -652,6 +653,11 @@ describe("initialize", () => {
             hint: "vendored opinionated preset, nothing to install",
             label: "anti-slop",
             value: "anti-slop",
+          },
+          {
+            hint: "report delete() and update() without where()",
+            label: "eslint-plugin-drizzle",
+            value: "eslint-plugin-drizzle",
           },
           { label: "eslint-plugin-github", value: "eslint-plugin-github" },
           {
@@ -2954,6 +2960,62 @@ describe("helper functions", () => {
       );
     });
 
+    test("installs what eslint-plugin-drizzle requires, with a typescript peer override on npm", async () => {
+      const written: string[] = [];
+      mock.module("node:fs/promises", () => ({
+        access: mock(() => Promise.resolve()),
+        mkdir: mock(() => Promise.resolve()),
+        readFile: mock(() =>
+          Promise.resolve(
+            '{"name": "test", "devDependencies": {"typescript": "^7.1.0"}}'
+          )
+        ),
+        writeFile: mock((_path: string, content: string) => {
+          written.push(content);
+
+          return Promise.resolve();
+        }),
+      }));
+
+      const install = async (packageManager: PackageManager) => {
+        written.length = 0;
+        await installDependencies(
+          packageManager,
+          "oxlint",
+          false,
+          true,
+          false,
+          ["drizzle"],
+          ["eslint-plugin-drizzle"]
+        );
+      };
+
+      await install(npmPm);
+
+      const dependencies = written.find((content) =>
+        content.includes('"eslint-plugin-drizzle"')
+      );
+
+      const overrides = written.find((content) =>
+        content.includes('"overrides"')
+      );
+
+      expect(JSON.parse(dependencies ?? "{}").devDependencies).toMatchObject({
+        "@typescript-eslint/utils":
+          cliPackageJson.devDependencies["@typescript-eslint/utils"],
+        "eslint-plugin-drizzle":
+          cliPackageJson.devDependencies["eslint-plugin-drizzle"],
+      });
+      expect(JSON.parse(overrides ?? "{}").overrides).toEqual({
+        "@typescript-eslint/utils": { typescript: "$typescript" },
+      });
+
+      await install({ command: "pnpm", name: "pnpm" });
+
+      expect(written.join("\n")).toContain('"@typescript-eslint/utils"');
+      expect(written.join("\n")).not.toContain('"overrides"');
+    });
+
     test("updates package.json with oxlint deps when install is false", async () => {
       const mockWriteFile = mock((_path: string, _content: string) =>
         Promise.resolve()
@@ -3463,6 +3525,68 @@ describe("helper functions", () => {
       expect(packageJson.peerDependencies).toEqual({ eslint: ">=9" });
       expect(packageJson.devDependencies).toEqual({ typescript: "^5.0.0" });
       expect(written).toStartWith('{\n\t"name": "plugin",');
+    });
+
+    test.each([
+      {
+        devDependencies: { "eslint-plugin-drizzle": "^0.2.3" },
+        kept: false,
+        linter: "biome" as const,
+        name: "prunes what eslint-plugin-drizzle required when moving to Biome",
+      },
+      {
+        devDependencies: {},
+        kept: true,
+        linter: "biome" as const,
+        name: "keeps @typescript-eslint/utils in a project without the plugin",
+      },
+      {
+        devDependencies: { "eslint-plugin-drizzle": "^0.2.3" },
+        kept: true,
+        linter: "eslint" as const,
+        name: "keeps @typescript-eslint/utils when moving to ESLint",
+      },
+    ])("$name", async ({ devDependencies, kept, linter }) => {
+      const mockWriteFile = mock((_path: string, _content: string) =>
+        Promise.resolve()
+      );
+
+      const utilsOverride = {
+        "@typescript-eslint/utils": { typescript: "$typescript" },
+      };
+
+      mockFileSystem({});
+      mock.module("node:fs/promises", () => ({
+        mkdir: mock(() => Promise.resolve()),
+        readFile: mock(() =>
+          Promise.resolve(
+            JSON.stringify({
+              devDependencies: {
+                "@typescript-eslint/utils": "^8.75.0",
+                oxlint: "^1.98.0",
+                typescript: "^7.1.0",
+                ...devDependencies,
+              },
+              name: "app",
+              overrides: utilsOverride,
+            })
+          )
+        ),
+        rm: mock(() => Promise.resolve()),
+        writeFile: mockWriteFile,
+      }));
+
+      try {
+        await migrateLinterConfig(linter, true);
+      } finally {
+        restoreFileSystemMock();
+      }
+
+      const pruned = JSON.parse(mockWriteFile.mock.calls.at(-1)?.[1] ?? "{}");
+
+      expect("oxlint" in pruned.devDependencies).toBe(false);
+      expect("@typescript-eslint/utils" in pruned.devDependencies).toBe(kept);
+      expect(pruned.overrides).toEqual(kept ? utilsOverride : undefined);
     });
 
     test("leaves package.json Prettier and Stylelint configs to their writers on ESLint", async () => {

@@ -34,9 +34,11 @@ import {
   dependencyNamesByLinter,
   eslintPeerOverridesFor,
   isOxlintNpmJsPlugin,
-  OXLINT_JS_PLUGIN_DEV_DEPENDENCIES,
   OXLINT_TOOLCHAIN_DEV_DEPENDENCIES,
+  oxlintJsPluginDevDependencies,
   oxlintJsPlugins,
+  typescriptPeerOverridesFor,
+  undeclaredPluginDependencies,
 } from "./dependencies";
 import type { OxlintJsPlugin } from "./dependencies";
 import { createEditorConfig } from "./editor-config";
@@ -78,7 +80,9 @@ import type { TsConfigUpdate } from "./tsconfig";
 import { projectTypescriptProblem } from "./typescript-version";
 import {
   addEslintPeerOverrides,
+  addTypescriptPeerOverrides,
   removeEslintPeerOverrides,
+  removeTypescriptPeerOverrides,
   biomeConfigNames,
   detectFrameworks,
   eslintConfigNames,
@@ -286,6 +290,7 @@ const oxlintJsPluginHints: Partial<Record<OxlintJsPlugin, string>> = {
   "@interfere/landmines": "strict rules against agent shortcuts in tests",
   "@shadcn/lint": "design-system rules for Tailwind v4 components",
   "anti-slop": "vendored opinionated preset, nothing to install",
+  "eslint-plugin-drizzle": "report delete() and update() without where()",
   "eslint-plugin-jsdoc": "require docs for public TypeScript APIs",
   "eslint-plugin-playwright": "Playwright's rules, on your Playwright tests",
   "eslint-plugin-tsdoc": "validate TSDoc syntax in TypeScript comments",
@@ -333,7 +338,7 @@ const buildInitDevDependencies = (
     // Bun loads the JS plugins from node_modules, as Oxlint does.
     for (const jsPlugin of jsPlugins) {
       if (isOxlintNpmJsPlugin(jsPlugin)) {
-        devDependencies[jsPlugin] = OXLINT_JS_PLUGIN_DEV_DEPENDENCIES[jsPlugin];
+        Object.assign(devDependencies, oxlintJsPluginDevDependencies(jsPlugin));
       }
     }
 
@@ -393,6 +398,20 @@ const otherLinterDependencyNames = (linter: Linter): Set<string> => {
   return dependencyNamesToRemove;
 };
 
+// What init installed only because an Oxlint JS plugin the project has
+// requires it, once the project moves to a linter that doesn't. Without the
+// plugin, the project has the package for a reason of its own. An ESLint
+// project keeps it, since a custom rule may be written with it.
+const staleOxlintPluginDependencies = (
+  linter: Linter,
+  devDependencyNames: readonly string[]
+): string[] =>
+  linter === "biome"
+    ? devDependencyNames.flatMap((name) =>
+        Object.keys(undeclaredPluginDependencies.get(name) ?? {})
+      )
+    : [];
+
 // The package.json config keys moving off ESLint + Prettier + Stylelint
 // removes.
 const otherLinterPackageJsonKeys = (linter: Linter): string[] =>
@@ -416,12 +435,23 @@ const prunePackageJsonForLinter = async (linter: Linter): Promise<boolean> => {
     const { devDependencies } = manifest;
 
     if (isJsonObject(devDependencies)) {
+      const pluginDependencies = staleOxlintPluginDependencies(
+        linter,
+        Object.keys(devDependencies)
+      );
+
       const kept = Object.entries(devDependencies).filter(
-        ([dependencyName]) => !dependencyNamesToRemove.has(dependencyName)
+        ([dependencyName]) =>
+          !dependencyNamesToRemove.has(dependencyName) &&
+          !pluginDependencies.includes(dependencyName)
       );
 
       if (kept.length !== Object.keys(devDependencies).length) {
         manifest.devDependencies = Object.fromEntries(kept);
+        changed = true;
+      }
+
+      if (removeTypescriptPeerOverrides(manifest, pluginDependencies)) {
         changed = true;
       }
     }
@@ -620,10 +650,12 @@ export const installDependencies = async (
 
   const scripts = vitePlus ? undefined : await getScriptsToAdd();
 
-  // npm rejects plugins whose peer range hasn't caught up with ESLint 10,
-  // now and on every later install, so the project overrides their peer.
+  // npm rejects packages whose peer range hasn't caught up with ESLint 10 or
+  // TypeScript 7, now and on every later install, so the project overrides
+  // their peer.
   if (packageManager.name === "npm") {
     await addEslintPeerOverrides(eslintPeerOverridesFor(packages));
+    await addTypescriptPeerOverrides(typescriptPeerOverridesFor(packages));
   }
 
   if (install) {

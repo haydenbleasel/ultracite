@@ -291,22 +291,67 @@ export const updatePackageJson = async ({
   });
 };
 
-const ESLINT_PEER_OVERRIDE = "$eslint";
+// The peers npm overrides point at the version the project itself depends on.
+type OverriddenPeer = "eslint" | "typescript";
 
-// One package's npm override with its `eslint` peer pointed at the project's
-// own ESLint, keeping what the project already overrides for it. A version
+// npm's reference to that version, such as "$eslint".
+const ownVersion = (peer: OverriddenPeer): string => `$${peer}`;
+
+const dependsOn = (packageJson: JsonObject, name: string): boolean =>
+  [
+    packageJson.dependencies,
+    packageJson.devDependencies,
+    packageJson.optionalDependencies,
+    packageJson.peerDependencies,
+  ].some((dependencies) => isJsonObject(dependencies) && name in dependencies);
+
+// One package's npm override with a peer pointed at the project's own
+// version, keeping what the project already overrides for it. A version
 // override moves under ".", npm's key for the package itself once the entry
 // also overrides a dependency.
-const withEslintPeer = (existing: JsonValue | undefined): JsonObject => {
+const withPeer = (
+  existing: JsonValue | undefined,
+  peer: OverriddenPeer
+): JsonObject => {
   if (isJsonObject(existing)) {
-    return { ...existing, eslint: ESLINT_PEER_OVERRIDE };
+    return { ...existing, [peer]: ownVersion(peer) };
   }
 
   const version = z.string().safeParse(existing);
 
   return version.success
-    ? { ".": version.data, eslint: ESLINT_PEER_OVERRIDE }
-    : { eslint: ESLINT_PEER_OVERRIDE };
+    ? { ".": version.data, [peer]: ownVersion(peer) }
+    : { [peer]: ownVersion(peer) };
+};
+
+// Adds each package's override to a package.json, leaving one the project
+// already has for that peer as it is. Returns whether anything changed.
+const addPeerOverrides = (
+  packageJson: JsonObject,
+  packageNames: readonly string[],
+  peer: OverriddenPeer
+): boolean => {
+  const overrides: JsonObject = isJsonObject(packageJson.overrides)
+    ? { ...packageJson.overrides }
+    : {};
+
+  const missing = packageNames.filter((name) => {
+    const existing = overrides[name];
+
+    return !(isJsonObject(existing) && peer in existing);
+  });
+
+  if (missing.length === 0) {
+    return false;
+  }
+
+  for (const name of missing) {
+    overrides[name] = withPeer(overrides[name], peer);
+  }
+
+  packageJson.overrides = overrides;
+
+  return true;
 };
 
 /**
@@ -322,47 +367,38 @@ export const addEslintPeerOverrides = async (
     return;
   }
 
-  await editPackageJson((packageJson) => {
-    const overrides: JsonObject = isJsonObject(packageJson.overrides)
-      ? { ...packageJson.overrides }
-      : {};
-
-    const missing = packageNames.filter((name) => {
-      const existing = overrides[name];
-
-      return !(isJsonObject(existing) && "eslint" in existing);
-    });
-
-    if (missing.length === 0) {
-      return false;
-    }
-
-    for (const name of missing) {
-      overrides[name] = withEslintPeer(overrides[name]);
-    }
-
-    packageJson.overrides = overrides;
-
-    return true;
-  });
+  await editPackageJson((packageJson) =>
+    addPeerOverrides(packageJson, packageNames, "eslint")
+  );
 };
 
 /**
- * Remove the overrides that point at a project's own ESLint (`"$eslint"`) once
- * it no longer has one. npm crashes on a reference to a package the project
- * doesn't depend on. Returns whether anything changed.
+ * The same for packages whose `typescript` peer range stops before
+ * TypeScript 7. A project that doesn't depend on TypeScript is left alone:
+ * npm picks a version the package takes, and can't resolve `"$typescript"`.
  */
-export const removeEslintPeerOverrides = (packageJson: JsonObject): boolean => {
-  const dependsOnEslint = [
-    packageJson.dependencies,
-    packageJson.devDependencies,
-    packageJson.optionalDependencies,
-    packageJson.peerDependencies,
-  ].some(
-    (dependencies) => isJsonObject(dependencies) && "eslint" in dependencies
-  );
+export const addTypescriptPeerOverrides = async (
+  packageNames: readonly string[]
+): Promise<void> => {
+  if (packageNames.length === 0) {
+    return;
+  }
 
-  if (dependsOnEslint || !isJsonObject(packageJson.overrides)) {
+  await editPackageJson(
+    (packageJson) =>
+      dependsOn(packageJson, "typescript") &&
+      addPeerOverrides(packageJson, packageNames, "typescript")
+  );
+};
+
+// Removes the overrides that point a peer at the project's own version, for
+// the packages given or for all of them. Returns whether anything changed.
+const removePeerOverrides = (
+  packageJson: JsonObject,
+  peer: OverriddenPeer,
+  packageNames?: readonly string[]
+): boolean => {
+  if (!isJsonObject(packageJson.overrides)) {
     return false;
   }
 
@@ -370,17 +406,21 @@ export const removeEslintPeerOverrides = (packageJson: JsonObject): boolean => {
   let changed = false;
 
   for (const [name, value] of Object.entries(packageJson.overrides)) {
-    if (!isJsonObject(value) || value.eslint !== ESLINT_PEER_OVERRIDE) {
+    if (
+      !isJsonObject(value) ||
+      value[peer] !== ownVersion(peer) ||
+      packageNames?.includes(name) === false
+    ) {
       overrides[name] = value;
       continue;
     }
 
     changed = true;
 
-    const { eslint: _eslint, ...rest } = value;
+    const { [peer]: _peer, ...rest } = value;
     const keys = Object.keys(rest);
 
-    // withEslintPeer moved a version override under ".".
+    // withPeer moved a version override under ".".
     if (keys.length === 1 && rest["."] !== undefined) {
       overrides[name] = rest["."];
     } else if (keys.length > 0) {
@@ -400,6 +440,24 @@ export const removeEslintPeerOverrides = (packageJson: JsonObject): boolean => {
 
   return true;
 };
+
+/**
+ * Remove the overrides that point at a project's own ESLint (`"$eslint"`) once
+ * it no longer has one. npm crashes on a reference to a package the project
+ * doesn't depend on. Returns whether anything changed.
+ */
+export const removeEslintPeerOverrides = (packageJson: JsonObject): boolean =>
+  !dependsOn(packageJson, "eslint") &&
+  removePeerOverrides(packageJson, "eslint");
+
+/**
+ * Remove the overrides that point the given packages at a project's own
+ * TypeScript, for packages it no longer has. Returns whether anything changed.
+ */
+export const removeTypescriptPeerOverrides = (
+  packageJson: JsonObject,
+  packageNames: readonly string[]
+): boolean => removePeerOverrides(packageJson, "typescript", packageNames);
 
 /**
  * The config writers generate ESM modules. Writing one into a JSON/YAML/TOML

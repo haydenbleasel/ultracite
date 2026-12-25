@@ -1818,6 +1818,39 @@ export default defineConfig({
     });
   });
 
+  test("fails eslint-plugin-drizzle without the package it requires undeclared", () => {
+    const config: [string, string] = [
+      "oxlint.config.ts",
+      `import core from "ultracite/oxlint/core";
+import drizzleJsPlugins from "ultracite/oxlint/drizzle/js-plugins";
+
+export default { extends: [core, drizzleJsPlugins] };
+`,
+    ];
+
+    const plugin = { "eslint-plugin-drizzle": "0.2.3" };
+
+    expect(
+      findCheck(
+        pluginChecks("oxlint", pluginProject(config, plugin)),
+        "eslint-plugin-drizzle version"
+      )
+    ).toEqual({
+      message:
+        "eslint-plugin-drizzle needs @typescript-eslint/utils, which isn't installed, so the linter can't load it — run `ultracite upgrade`",
+      name: "eslint-plugin-drizzle version",
+      status: "fail",
+    });
+
+    // Any version Node finds from the plugin will do.
+    const checks = pluginChecks(
+      "oxlint",
+      pluginProject(config, { ...plugin, "@typescript-eslint/utils": "8.0.0" })
+    );
+
+    expect(checks.filter((check) => check.status === "fail")).toEqual([]);
+  });
+
   test("only warns about plugin versions it can't read under Yarn Plug'n'Play", () => {
     const files = pluginProject(oxlintConfig("full"), {});
 

@@ -14,9 +14,15 @@ import {
   eslintPeerOverridePackages,
   eslintPeerOverridesFor,
   eslintPluginTurboPeerRange,
+  isOxlintNpmJsPlugin,
   OXLINT_JS_PLUGIN_DEV_DEPENDENCIES,
   OXLINT_TOOLCHAIN_DEV_DEPENDENCIES,
   oxfmtFrameworkDevDependencies,
+  oxlintJsPluginDevDependencies,
+  oxlintJsPlugins,
+  typescriptPeerOverridePackages,
+  typescriptPeerOverridesFor,
+  undeclaredPluginDependencies,
 } from "../src/dependencies";
 
 // The preload mocks node:fs; the real readers are stashed on globalThis.
@@ -187,6 +193,7 @@ describe("ESLint dependencies", () => {
 });
 
 const manifestSchema = z.looseObject({
+  dependencies: z.record(z.string(), z.string()).optional(),
   engines: z.looseObject({ node: z.string().optional() }).optional(),
   peerDependencies: z.record(z.string(), z.string()).optional(),
   version: z.string(),
@@ -201,6 +208,58 @@ const installedManifest = (name: string) =>
       )
     )
   );
+
+describe("undeclaredPluginDependencies", () => {
+  // Fails when a release declares the package itself. The plugin's entry can
+  // go then, along with whatever only it needed.
+  test("lists only packages the plugin still leaves out of its dependencies", () => {
+    for (const [plugin, required] of undeclaredPluginDependencies) {
+      const { dependencies, peerDependencies } = installedManifest(plugin);
+
+      for (const name of Object.keys(required)) {
+        expect(dependencies?.[name]).toBeUndefined();
+        expect(peerDependencies?.[name]).toBeUndefined();
+      }
+    }
+  });
+
+  test("are installed along with an Oxlint JS plugin that needs them", () => {
+    expect(
+      Object.keys(oxlintJsPluginDevDependencies("eslint-plugin-drizzle"))
+    ).toEqual(["eslint-plugin-drizzle", "@typescript-eslint/utils"]);
+    expect(
+      Object.keys(oxlintJsPluginDevDependencies("eslint-plugin-playwright"))
+    ).toEqual(["eslint-plugin-playwright"]);
+  });
+});
+
+describe("typescriptPeerOverridePackages", () => {
+  test("lists every package an Oxlint setup installs whose typescript peer range excludes TypeScript 7", () => {
+    const names = oxlintJsPlugins
+      .filter(isOxlintNpmJsPlugin)
+      .flatMap((jsPlugin) =>
+        Object.keys(oxlintJsPluginDevDependencies(jsPlugin))
+      );
+
+    const behind = names.filter((name) => {
+      const range = installedManifest(name).peerDependencies?.typescript;
+
+      return range !== undefined && !Bun.semver.satisfies("7.0.0", range);
+    });
+
+    expect(behind).toEqual([...typescriptPeerOverridePackages]);
+  });
+
+  test("picks the listed packages out of name@version specs", () => {
+    expect(
+      typescriptPeerOverridesFor([
+        "eslint-plugin-drizzle@^0.2.3",
+        "@typescript-eslint/utils@^8.75.0",
+        "@typescript-eslint/parser@^8.75.0",
+      ])
+    ).toEqual(["@typescript-eslint/utils"]);
+  });
+});
 
 describe("eslintPeerOverridePackages", () => {
   test("lists every ESLint plugin whose eslint peer range excludes the ESLint init installs", () => {

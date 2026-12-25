@@ -31,6 +31,9 @@ export default defineConfig({
     // Breaks a Playwright rule in a Playwright test, next to a Vitest test the
     // preset must leave alone, for the Playwright JS-plugin load test.
     "packages/cli/__tests__/fixtures/playwright-load",
+    // Deletes and updates every row, next to a file that names its rows, for
+    // the Drizzle JS-plugin load test.
+    "packages/cli/__tests__/fixtures/drizzle-load",
     // Deliberately violates the @interfere/landmines rules so the plugin load
     // test can assert their diagnostics actually fire.
     "packages/cli/__tests__/fixtures/landmines-load",

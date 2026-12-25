@@ -17,7 +17,11 @@ import {
 } from "../config-resolution";
 import type { InstalledPackage } from "../config-resolution";
 import { getConfiguredPlugins, pluginRuleSources } from "../configured-plugins";
-import { MIN_BUN_VERSION, toolchainPeerRanges } from "../dependencies";
+import {
+  MIN_BUN_VERSION,
+  toolchainPeerRanges,
+  undeclaredPluginDependencies,
+} from "../dependencies";
 import type { ToolchainPackageName } from "../dependencies";
 import { hasBunLint, isBunTooOld, readBunVersion } from "../linters/bun";
 import { readCoreEnv } from "../linters/oxlint";
@@ -205,6 +209,29 @@ const checkPluginRuleSource = (
 };
 
 /**
+ * A plugin that requires a package it doesn't declare (see
+ * undeclaredPluginDependencies) installs without a complaint and then fails to
+ * load, which stops the linter. Returns null when Node finds each one from the
+ * plugin.
+ */
+const checkUndeclaredDependencies = (
+  installed: InstalledPackage,
+  packageName: string
+): DiagnosticCheck | null => {
+  const missing = Object.keys(
+    undeclaredPluginDependencies.get(packageName) ?? {}
+  ).find((name) => !findPackageDependency(name, installed));
+
+  return missing
+    ? {
+        message: `${packageName} needs ${missing}, which isn't installed, so the linter can't load it — run \`ultracite upgrade\``,
+        name: `${packageName} version`,
+        status: "fail",
+      }
+    : null;
+};
+
+/**
  * Check every rule plugin the config loads against the range this release
  * installs it at. A missing plugin fails like an old one, since the linter
  * can't load the config without it. `ultracite upgrade` reinstalls each of
@@ -248,7 +275,8 @@ const checkPluginVersions = (
 
     const check =
       versionCheck.status === "pass"
-        ? checkPluginRuleSource(installed, packageName, version, range)
+        ? (checkPluginRuleSource(installed, packageName, version, range) ??
+          checkUndeclaredDependencies(installed, packageName))
         : versionCheck;
 
     if (check) {

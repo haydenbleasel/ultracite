@@ -441,6 +441,23 @@ export default defineConfig({});
     ).toBe(edited);
   });
 
+  test("adds the Drizzle JS-plugin preset, and keeps it on a rerun", () => {
+    const merged = mergeVitePlusConfig(
+      "export default {};",
+      { frameworks: ["drizzle"], jsPlugins: ["eslint-plugin-drizzle"] },
+      {}
+    );
+
+    if (!merged) {
+      throw new Error("expected a config with the Drizzle preset");
+    }
+
+    expect(merged).toContain("extends: [core, drizzle, drizzleJsPlugins]");
+    expect(mergeVitePlusConfig(merged, { frameworks: ["drizzle"] }, {})).toBe(
+      merged
+    );
+  });
+
   test("extends the whole Playwright preset without the tests", () => {
     const merged = mergeVitePlusConfig(
       "export default {};",

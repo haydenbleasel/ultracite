@@ -89,7 +89,8 @@ const failingCheck: DiagnosticCheck = {
 };
 
 // The running CLI's own version — the hand-off compares against it.
-const { version: runningVersion } = await import("../package.json");
+const { default: packageJson } = await import("../package.json");
+const { version: runningVersion } = packageJson;
 
 // mock.module is process-wide and survives mock.restore(), so put every
 // module this file mocks back once it's done — otherwise the doctor and
@@ -186,6 +187,14 @@ const setup = (options: SetupOptions = {}): Harness => {
     return Promise.resolve();
   });
 
+  const addTypescriptPeerOverrides = mock((names: readonly string[]) => {
+    if (names.length > 0) {
+      steps.push(`typescript overrides ${names.join(" ")}`);
+    }
+
+    return Promise.resolve();
+  });
+
   const spawnSync = mock(() => ({ status: 0 }));
   const findInstalledPackage = mock((): InstalledPackage | null => null);
 
@@ -203,6 +212,7 @@ const setup = (options: SetupOptions = {}): Harness => {
   mock.module("../src/utils", () => ({
     ...realUtils,
     addEslintPeerOverrides,
+    addTypescriptPeerOverrides,
     detectLinter: mock(() => linter),
     exists: mock(() => true),
   }));
@@ -713,6 +723,33 @@ describe("upgrade", () => {
       `oxlint-plugin-react-doctor@${OXLINT_JS_PLUGIN_DEV_DEPENDENCIES["oxlint-plugin-react-doctor"]}`,
     ]);
   });
+
+  test.each(["oxlint", "bun"] as const)(
+    "installs what eslint-plugin-drizzle requires on %s, overriding its typescript peer on npm",
+    async (linter) => {
+      const harness = setup({
+        linter,
+        projectDependencies: { "eslint-plugin-drizzle": "^0.2.3" },
+        versions: [installed(runningVersion), installed(runningVersion)],
+      });
+
+      const { upgrade } = await loadUpgrade();
+
+      await expect(upgrade({ pm: "npm" })).resolves.toBe(0);
+
+      const [, [toolchainPackages]] = harness.addDevDependency.mock.calls;
+
+      expect(toolchainPackages).toContain(
+        `eslint-plugin-drizzle@${packageJson.devDependencies["eslint-plugin-drizzle"]}`
+      );
+      expect(toolchainPackages).toContain(
+        `@typescript-eslint/utils@${packageJson.devDependencies["@typescript-eslint/utils"]}`
+      );
+      expect(harness.steps.at(-2)).toBe(
+        "typescript overrides @typescript-eslint/utils"
+      );
+    }
+  );
 
   test("leaves overrides alone on package managers that only warn about peers", async () => {
     const harness = setup({
