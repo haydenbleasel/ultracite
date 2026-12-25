@@ -22,11 +22,15 @@ const releaseHref = data.routes.some((route) => route.path === releasePath)
   : "/changelog";
 
 const engines = [
-  { logo: providerLogos.oxlint, name: "Oxlint" },
-  { logo: providerLogos.biome, name: "Biome" },
-  { logo: providerLogos.eslint, name: "ESLint" },
-  { logo: providerLogos.bun, name: "Bun" },
-  { logo: providerLogos["vite-plus"], name: "Vite+" },
+  { href: "/providers/oxlint", logo: providerLogos.oxlint, name: "Oxlint" },
+  { href: "/providers/biome", logo: providerLogos.biome, name: "Biome" },
+  { href: "/providers/eslint", logo: providerLogos.eslint, name: "ESLint" },
+  { href: "/providers/bun", logo: providerLogos.bun, name: "Bun" },
+  {
+    href: "/providers/vite-plus",
+    logo: providerLogos["vite-plus"],
+    name: "Vite+",
+  },
 ];
 ---
 
@@ -51,17 +55,23 @@ const engines = [
       </h1>
       <div class="mt-10 grid gap-8 lg:mt-12 lg:grid-cols-12 lg:items-end lg:gap-10">
         <p class="text-muted-foreground max-w-[46ch] text-lg/8 text-pretty lg:col-span-6">
-          Catch mistakes before code review. Ultracite gives your team and your
-          coding agents the same lint rules and formatting defaults. In our
+          Ultracite is a zero-config preset for Oxlint, Biome and ESLint. It
+          gives your team and your coding agents the same strict rules and
+          formatting, so mistakes are caught before code review. In our
           single-file benchmark, a check with Oxlint took about 330 ms on an
           Apple M1 Pro.
         </p>
         <div class="flex flex-col gap-3 lg:col-span-6 lg:items-end">
           <Installer />
           <p class="text-muted-foreground flex w-full max-w-[520px] flex-wrap items-center gap-x-3 gap-y-1 text-sm/6">
-            <span class="max-sm:w-full">Zero-config for</span>
+            <a class="hover:text-foreground max-sm:w-full" href="/providers">
+              Works with
+            </a>
             {engines.map((engine) => (
-              <span class="flex items-center gap-1.5">
+              <a
+                class="hover:text-foreground flex items-center gap-1.5"
+                href={engine.href}
+              >
                 <img
                   alt=""
                   class="size-4 rounded-[3px]"
@@ -70,7 +80,7 @@ const engines = [
                   width="16"
                 />
                 {engine.name}
-              </span>
+              </a>
             ))}
           </p>
         </div>

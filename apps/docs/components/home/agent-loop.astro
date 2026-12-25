@@ -93,18 +93,28 @@ const hookNames = new Intl.ListFormat("en", {
           <ul class="flex items-center" role="list">
             {featuredAgents.map((agent, index) => (
               <li class:list={["-mr-1.5", index > 5 && "max-sm:hidden"]}>
-                <img
-                  alt={agent.name}
-                  class="ring-muted size-9 rounded-lg ring-2"
-                  height="36"
-                  src={agent.logo}
+                <a
+                  class="block transition-transform hover:-translate-y-0.5"
+                  href={`/agents/${agent.id}`}
                   title={agent.name}
-                  width="36"
-                />
+                >
+                  <img
+                    alt={agent.name}
+                    class="ring-muted size-9 rounded-lg ring-2"
+                    height="36"
+                    src={agent.logo}
+                    width="36"
+                  />
+                </a>
               </li>
             ))}
             <li class="text-muted-foreground ml-4 font-mono text-xs/5">
-              {agents.length} agents
+              <a
+                class="hover:text-foreground underline underline-offset-2"
+                href="/agents"
+              >
+                All {agents.length} agents
+              </a>
             </li>
           </ul>
         </div>

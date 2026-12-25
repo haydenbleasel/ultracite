@@ -40,7 +40,7 @@ The white paper has three basic rules:
 2. Add one for each break in the linear flow of the code.
 3. Add more when flow-breaking structures are nested.
 
-Breaks in linear flow are `if`, `else if`, `else`, ternaries, `switch`, loops, `catch`, sequences of boolean operators, recursion, and jumps to labels. What doesn't count is just as deliberate: `try` and `finally`, early returns, plain `break` and `continue`, the function itself, and shorthand such as null-coalescing and optional chaining. An early return costs nothing "because an early return can often make code much clearer."
+Breaks in linear flow are `if`, `else if`, `else`, [ternaries](/research/nested-ternaries), `switch`, loops, `catch`, sequences of boolean operators, recursion, and jumps to labels. What doesn't count is just as deliberate: `try` and `finally`, early returns, plain `break` and `continue`, the function itself, and shorthand such as null-coalescing and optional chaining. An early return costs nothing "because an early return can often make code much clearer."
 
 Nesting is where the metric earns its name. A structure nested inside another adds its depth on top of the base increment, so an `if` at the top of a function costs 1 and the same `if` inside two loops costs 3. Here's a function scored by hand against the white paper:
 

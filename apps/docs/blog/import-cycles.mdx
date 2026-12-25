@@ -35,7 +35,7 @@ All of these are about packages. Go forbids cycles between directories, and Mart
 
 ## Half-built modules
 
-What a cycle does depends on the module system. In CommonJS, Node [returns "an unfinished copy"](https://nodejs.org/api/modules.html#cycles) of a module's exports to whoever asks for it during a cycle, so a missing value is silently `undefined`. ES modules were designed to allow cycles: the spec groups them into strongly connected components and links them before running anything. But only function declarations are ready at that point. A `const`, `let` or `class` that's read before its module has run throws a `ReferenceError`.
+What a cycle does depends on the module system. In CommonJS, Node [returns "an unfinished copy"](https://nodejs.org/api/modules.html#cycles) of a module's exports to whoever asks for it during a cycle, so a missing value is silently `undefined`. ES modules were designed to allow cycles: the spec groups them into strongly connected components and links them before running anything. But only [function declarations](/research/func-style) are ready at that point. A `const`, `let` or `class` that's read before its module has run throws a `ReferenceError`.
 
 Here's a cycle we wrote and checked with Node:
 

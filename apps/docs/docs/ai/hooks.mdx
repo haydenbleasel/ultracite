@@ -37,14 +37,14 @@ This will create the relevant hook configuration file in your project directory.
 
 Ultracite writes the following files:
 
-- Grok Build Desktop: `.cursor/hooks.json`
-- Devin Desktop: `.devin/hooks.v1.json`
-- CodeBuddy: `.codebuddy/settings.json`
-- Claude Code: `.claude/settings.json`
-- Codex: `.codex/hooks.json`
-- Deep Agents: `.deepagents/hooks.json`
-- GitHub Copilot: `.github/hooks/ultracite.json`
-- Grok Build: `.grok/hooks/ultracite.json`
+- [Grok Build Desktop](/editors/cursor): `.cursor/hooks.json`
+- [Devin Desktop](/editors/devin): `.devin/hooks.v1.json`
+- [CodeBuddy](/editors/codebuddy): `.codebuddy/settings.json`
+- [Claude Code](/agents/claude): `.claude/settings.json`
+- [Codex](/agents/codex): `.codex/hooks.json`
+- [Deep Agents](/agents/deepagents): `.deepagents/hooks.json`
+- [GitHub Copilot](/agents/copilot): `.github/hooks/ultracite.json`
+- [Grok Build](/agents/grok): `.grok/hooks/ultracite.json`
 
 Devin Desktop, formerly Windsurf, runs Devin Local, its only agent since 3.9.19, which reads hooks in Claude Code's format from `.devin/hooks.v1.json` (as Devin CLI does). Earlier versions wrote a `post_write_code` hook for Cascade, the agent Devin Local replaced, to `.devin/hooks.json`, and before that to `.windsurf/hooks.json` under the `windsurf` ID, which `--hooks` still accepts. Re-running `init` takes Ultracite's hook out of both and leaves your own hooks there, or removes a file left empty.
 
