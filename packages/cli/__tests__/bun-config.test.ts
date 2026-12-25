@@ -78,7 +78,8 @@ const SUBPROCESS_TIMEOUT_MS = 20_000;
 const TEST_TIMEOUT_MS = 30_000;
 
 interface BunLintRun {
-  exitCode: number;
+  // Null when a signal ended the run.
+  exitCode: number | null;
   rules: string[];
   stderr: string;
 }

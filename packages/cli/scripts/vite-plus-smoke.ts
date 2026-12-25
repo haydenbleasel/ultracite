@@ -93,7 +93,8 @@ const files = {
 };
 
 interface Run {
-  exitCode: number;
+  // Null when a signal ended the run.
+  exitCode: number | null;
   output: string;
 }
 

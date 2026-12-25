@@ -1542,6 +1542,24 @@ export default {
 `);
     });
 
+    test("keeps the tabs in an ESM config it adds its entry to", async () => {
+      const written = mockProject({
+        "./lint-staged.config.mjs": `export default {
+\t"*.md": ["prettier --write"],
+};
+`,
+      });
+
+      await lintStaged.update("npm");
+      restoreFileSystemMock();
+
+      expect(written.get("./lint-staged.config.mjs")).toBe(`export default {
+\t"*.md": ["prettier --write"],
+\t"${PATTERN}": ["npx ultracite fix"],
+};
+`);
+    });
+
     test("adds its entry to a CommonJS config without evaluating it", async () => {
       const written = mockProject({
         "./lint-staged.config.cjs": `// Keep the typecheck first.

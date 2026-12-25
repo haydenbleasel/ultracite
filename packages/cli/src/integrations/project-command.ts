@@ -16,6 +16,7 @@ const localBinRunners: Record<PackageManagerName, readonly string[]> = {
   npm: ["npx"],
   nub: ["nub", "exec"],
   pnpm: ["pnpm", "exec"],
+  upm: ["upm", "exec"],
   yarn: ["yarn"],
 };
 

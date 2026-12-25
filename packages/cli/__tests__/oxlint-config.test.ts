@@ -68,7 +68,11 @@ type OxlintRuleSeverity = "error" | "warn" | "off";
 // A rule's entry in a config: a severity, or a severity and its options.
 type OxlintRuleSetting = NonNullable<OxlintConfig["rules"]>[string];
 
-const fixtureRuns = new Map<string, { exitCode: number; output: string }>();
+// The exit code is null when a signal ended the run.
+const fixtureRuns = new Map<
+  string,
+  { exitCode: number | null; output: string }
+>();
 
 // Runs oxlint over a committed fixture using the fixture's entry config.
 // oxlint resolves any JS plugin specifiers relative to the entry config's
