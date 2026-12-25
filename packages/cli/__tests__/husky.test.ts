@@ -809,6 +809,52 @@ describe("husky", () => {
       expect(written.has("./.husky/pre-commit")).toBe(false);
     });
 
+    test.each([
+      "npm test\nnpx ultracite fix\n",
+      "pnpm exec ultracite fix --unsafe",
+      "npm test && yarn ultracite fix src\r\n",
+    ])(
+      "leaves a hook that already runs ultracite fix alone: %j",
+      async (hook) => {
+        const written = mockProject({ "./.husky/pre-commit": hook });
+
+        const updated = [
+          await husky.update("npm", "script"),
+          await husky.update("bun", "bun"),
+        ];
+
+        restoreFileSystemMock();
+
+        expect(updated).toEqual([false, false]);
+        expect(written.has("./.husky/pre-commit")).toBe(false);
+      }
+    );
+
+    test("adds the section to a hook with ultracite fix commented out", async () => {
+      const written = mockProject({
+        "./.husky/pre-commit": "  # npx ultracite fix\nnpx ultracite check\n",
+      });
+
+      const updated = await husky.update("npm", "script");
+      restoreFileSystemMock();
+
+      expect(updated).toBe(true);
+      expect(countMarkers(written.get("./.husky/pre-commit"))).toBe(1);
+    });
+
+    test("adds lint-staged to a hook that runs ultracite fix when it's selected", async () => {
+      const written = mockProject({
+        "./.husky/pre-commit": "npx ultracite fix\n",
+      });
+
+      await husky.update("npm", "lint-staged");
+      restoreFileSystemMock();
+
+      expect(written.get("./.husky/pre-commit")).toContain(
+        "\nnpx lint-staged\n"
+      );
+    });
+
     test("adds the standalone section to a hook that runs lint-staged", async () => {
       const written = mockProject({
         "./.husky/pre-commit": "npx lint-staged\n",

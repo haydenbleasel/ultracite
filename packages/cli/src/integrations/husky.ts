@@ -11,6 +11,7 @@ import {
   chainScript,
   isGeneratedUltraciteFixCommand,
   localBinCommand,
+  runsUltraciteFix,
   ultraciteFixCommand,
 } from "./project-command";
 
@@ -85,9 +86,11 @@ const LINT_STAGED_LINE_RE = /\blint-staged$/u;
 
 const RUNS_LINT_STAGED_RE = /\blint-staged\b/u;
 
+const isComment = (line: string): boolean => line.trimStart().startsWith("#");
+
 // Whether a line of a hook the user wrote invokes lint-staged.
 const runsLintStaged = (line: string): boolean =>
-  !line.trimStart().startsWith("#") && RUNS_LINT_STAGED_RE.test(line);
+  !isComment(line) && RUNS_LINT_STAGED_RE.test(line);
 
 const renderSection = (hookScript: string): string =>
   `${ULTRACITE_MARKER}\n${hookScript}${ULTRACITE_END_MARKER}`;
@@ -243,10 +246,14 @@ export const husky = {
     });
   },
   prepareScript,
+  /**
+   * Brings the hook's Ultracite section up to date, or adds one to a hook that
+   * doesn't run Ultracite yet. Returns whether the hook was written.
+   */
   update: async (
     packageManager: PackageManagerName,
     mode: HuskyHookMode = "script"
-  ) => {
+  ): Promise<boolean> => {
     const existingContents = await readFile(path, "utf-8");
 
     const section = renderSection(createHookScript(packageManager, mode));
@@ -272,13 +279,19 @@ export const husky = {
       const parts = [before, section, after].filter((part) => part !== "");
       await writeProjectFile(path, `${parts.join("\n")}\n`);
 
-      return;
+      return true;
     }
 
-    // A hook that already runs lint-staged runs Ultracite's task with it;
-    // a section of our own would run lint-staged a second time per commit.
-    if (mode === "lint-staged" && lines.some(runsLintStaged)) {
-      return;
+    // What the section would run may be in the hook already, written by hand
+    // or by an init from before the markers. A hook that runs lint-staged runs
+    // Ultracite's task with it. Either would run twice per commit.
+    const runsAlready =
+      mode === "lint-staged"
+        ? runsLintStaged
+        : (line: string) => !isComment(line) && runsUltraciteFix(line);
+
+    if (lines.some(runsAlready)) {
+      return false;
     }
 
     const trimmedContents = lines.join("\n").replace(/\n+$/u, "");
@@ -288,5 +301,7 @@ export const husky = {
         ? `${section}\n`
         : `${trimmedContents}\n${section}\n`
     );
+
+    return true;
   },
 };

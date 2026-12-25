@@ -1232,10 +1232,14 @@ export const initializePrecommitHook = async (
       s.message("Pre-commit hook found, updating...");
     }
 
-    await husky.update(packageManager.name, mode);
+    const updated = await husky.update(packageManager.name, mode);
 
     if (!quiet) {
-      s.stop("Pre-commit hook updated.");
+      s.stop(
+        updated
+          ? "Pre-commit hook updated."
+          : `Pre-commit hook left unchanged: it already runs ${mode === LINT_STAGED ? LINT_STAGED : "`ultracite fix`"}.`
+      );
     }
 
     return;

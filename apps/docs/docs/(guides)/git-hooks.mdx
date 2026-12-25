@@ -79,7 +79,7 @@ fi
 
 A file you staged only part of is fixed but not re-staged, since `git add` would also stage the changes you left out. The hook lists those files so you can review the fixes and stage them yourself; until you do, the commit takes the version you staged.
 
-Anything you've added to the hook outside the `# ultracite` markers is preserved when Ultracite updates it, and still runs when nothing is staged. If you also select lint-staged, the section runs lint-staged (`npx lint-staged`) instead of the script above.
+Anything you've added to the hook outside the `# ultracite` markers is preserved when Ultracite updates it, and still runs when nothing is staged. A hook that has no markers and already runs `ultracite fix` is left as it is. If you also select lint-staged, the section runs lint-staged (`npx lint-staged`) instead of the script above.
 
 Ultracite also adds `husky` to your `prepare` script so hooks are installed on `npm install`. An existing `prepare` script is kept, with `&& husky` appended.
 
