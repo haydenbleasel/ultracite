@@ -1,8 +1,9 @@
 ---
 import { vitePlus } from "../../../lib/benchmarks";
 import SectionHeading from "../../home/section-heading.astro";
-import RichText from "../../landing/rich-text.astro";
 import Terminal from "../../landing/terminal.astro";
+import LimitList from "../limit-list.astro";
+import type { Limit } from "../limit-list.astro";
 
 // What the Vite+ setup can't do, each with what Ultracite printed for it,
 // run for real on 2026-12-05 with Vite+ 1.9.0 and Ultracite 8.3.2 with Vite+
@@ -11,12 +12,7 @@ import Terminal from "../../landing/terminal.astro";
 // Vite+ 1.9.0 (which bundles Oxlint 1.96.0). The agent card compares `ultracite
 // check` in a Vite+ project and in a standalone Oxlint one, both run by a
 // coding agent on the benchmark fixture.
-const limits: {
-  body: string;
-  output?: string;
-  title: string;
-  topic: string;
-}[] = [
+const limits: Limit[] = [
   {
     body: "`init` edits a config that exports an object with `lint` and `fmt` written out in it. For one that exports a function, or builds those blocks from a spread or a computed key, it stops without touching the file, and you add the presets by hand.",
     output:
@@ -109,29 +105,6 @@ const limits: {
         </Terminal>
       </div>
     </div>
-    <ul
-      class="border-border bg-border grid gap-px border-t bg-clip-padding md:grid-cols-2 lg:grid-cols-3"
-      role="list"
-    >
-      {limits.map((limit) => (
-        <li class="bg-background flex min-w-0 flex-col gap-3 px-4 py-8 sm:px-6 lg:px-8">
-          <p class="text-accent font-mono text-xs/5 tracking-wider uppercase">
-            {limit.topic}
-          </p>
-          <h3 class="text-xl/7 font-medium tracking-[-0.015em]">
-            {limit.title}
-          </h3>
-          <p class="text-muted-foreground text-[15px]/6 text-pretty">
-            <RichText text={limit.body} />
-          </p>
-          {limit.output && (
-            <pre
-              class="border-border bg-code text-muted-foreground mt-auto overflow-x-auto rounded-md border px-3 py-2.5 font-mono text-[12px]/5 break-words whitespace-pre-wrap"
-              set:text={limit.output}
-            />
-          )}
-        </li>
-      ))}
-    </ul>
+    <LimitList limits={limits} />
   </div>
 </section>

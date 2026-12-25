@@ -1,7 +1,11 @@
 ---
 import { agents as cliAgents } from "../../../../packages/cli/src/data/agents";
+import DirectoryCard from "../../components/directory/card.astro";
+import FeaturedCard from "../../components/directory/featured-card.astro";
+import FileTag from "../../components/directory/file-tag.astro";
+import DirectoryGrid from "../../components/directory/grid.astro";
+import WrittenFile from "../../components/directory/written-file.astro";
 import Cta from "../../components/home/cta.astro";
-import Icon from "../../components/home/icon.astro";
 import Installer from "../../components/home/installer.astro";
 import SectionHeading from "../../components/home/section-heading.astro";
 import Faq from "../../components/landing/faq.astro";
@@ -100,7 +104,6 @@ const extraFiles = entries.flatMap((entry) =>
 );
 
 const onItsOwn = entries.filter((entry) => entry.readsOnItsOwn).length;
-const STACK_SIZE = 9;
 
 const hookNames = new Intl.ListFormat("en", {
   style: "long",
@@ -179,49 +182,18 @@ const faqs: FaqItem[] = [
             </span>
           </figcaption>
           <ul class="divide-border divide-y" role="list">
-            <li class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
-              <code class="font-mono text-[13px]/6">AGENTS.md</code>
-              <span class="flex items-center gap-3">
-                <span class="flex items-center">
-                  {agentsFileReaders.slice(0, STACK_SIZE).map((reader) => (
-                    <img
-                      alt=""
-                      class="ring-code -mr-1.5 size-6 rounded-md ring-2"
-                      height="24"
-                      loading="lazy"
-                      src={reader.logo}
-                      title={reader.name}
-                      width="24"
-                    />
-                  ))}
-                </span>
-                <span class="text-muted-foreground ml-1.5 text-sm/6">
-                  {agentsFileReaders.length} agents
-                </span>
-              </span>
-            </li>
+            <WrittenFile
+              kind="agents"
+              path="AGENTS.md"
+              readers={agentsFileReaders}
+            />
             {extraFiles.map((file) => (
-              <li class="bg-signal/7 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
-                <span class="flex items-center gap-3">
-                  <code class="font-mono text-[13px]/6">{file.path}</code>
-                  <span class="bg-foreground text-background rounded-sm px-1.5 font-mono text-[11px]/5 tracking-wider uppercase">
-                    {file.tag}
-                  </span>
-                </span>
-                <span class="flex items-center gap-3">
-                  <img
-                    alt=""
-                    class="size-6 rounded-md"
-                    height="24"
-                    loading="lazy"
-                    src={file.reader.logo}
-                    width="24"
-                  />
-                  <span class="text-muted-foreground text-sm/6">
-                    {file.reader.name}
-                  </span>
-                </span>
-              </li>
+              <WrittenFile
+                kind="agents"
+                path={file.path}
+                readers={[file.reader]}
+                tag={file.tag}
+              />
             ))}
           </ul>
         </figure>
@@ -264,68 +236,7 @@ const faqs: FaqItem[] = [
               value: `npx ultracite fix ${entry.fixFlag}`,
             },
           ];
-          return (
-            <li class="bg-background flex flex-col gap-8 px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
-              <div class="flex items-center gap-4">
-                <img
-                  alt=""
-                  class="ring-foreground/10 size-14 shrink-0 rounded-xl ring-1"
-                  height="56"
-                  src={entry.logo}
-                  width="56"
-                />
-                <p class="flex flex-col">
-                  <span class="text-3xl font-medium tracking-[-0.03em]">
-                    {entry.name}
-                  </span>
-                  {entry.maker && (
-                    <span class="text-muted-foreground text-sm/6">
-                      {entry.maker}
-                    </span>
-                  )}
-                </p>
-              </div>
-              {entry.tagline && (
-                <p class="text-muted-foreground max-w-[48ch] text-lg/8 text-pretty">
-                  <RichText text={entry.tagline} />
-                </p>
-              )}
-              <dl class="divide-border border-border flex flex-col divide-y border-y">
-                {details.map((detail) => (
-                  <div class="grid gap-x-6 gap-y-1 py-3.5 sm:grid-cols-[4rem_1fr]">
-                    <dt class="text-accent font-mono text-xs/6 tracking-wider uppercase">
-                      {detail.label}
-                    </dt>
-                    <dd class="flex min-w-0 flex-col">
-                      <code class="truncate font-mono text-[13px]/6">
-                        {detail.value}
-                      </code>
-                      <span class="text-muted-foreground text-sm/6 text-pretty">
-                        <RichText text={detail.note} />
-                      </span>
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              <p class="mt-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-                {entry.landing && (
-                  <a
-                    class="group flex items-center gap-2 text-[15px]/6 font-medium"
-                    href={`/agents/${entry.id}`}
-                  >
-                    Ultracite for {entry.name}
-                    <Icon
-                      class="size-4 transition-transform group-hover:translate-x-0.5"
-                      name="arrow-right"
-                    />
-                  </a>
-                )}
-                <span class="text-muted-foreground font-mono text-xs/5">
-                  --agents {entry.id}
-                </span>
-              </p>
-            </li>
-          );
+          return <FeaturedCard details={details} entry={entry} kind="agents" />;
         })}
       </ul>
     </div>
@@ -337,82 +248,15 @@ const faqs: FaqItem[] = [
         <SectionHeading id={`ag-${group.id}`} title={group.title}>
           <RichText text={group.description} />
         </SectionHeading>
-        <ul
-          class="border-border bg-border grid gap-px border-t bg-clip-padding sm:grid-cols-2 lg:grid-cols-3"
-          role="list"
-        >
-          {group.entries.map((entry) => {
-            const body = (
-              <>
-                <span class="flex items-center gap-3">
-                  <img
-                    alt=""
-                    class="ring-foreground/10 size-10 shrink-0 rounded-lg ring-1"
-                    height="40"
-                    loading="lazy"
-                    src={entry.logo}
-                    width="40"
-                  />
-                  <span class="flex min-w-0 flex-col">
-                    <span class="text-lg/6 font-medium tracking-[-0.01em]">
-                      {entry.name}
-                    </span>
-                    {entry.maker && (
-                      <span class="text-muted-foreground truncate text-sm/5">
-                        {entry.maker}
-                      </span>
-                    )}
-                  </span>
-                  {entry.landing && (
-                    <Icon
-                      class="text-muted-foreground group-hover:text-foreground ml-auto size-4 shrink-0 transition-transform group-hover:translate-x-0.5"
-                      name="arrow-right"
-                    />
-                  )}
-                </span>
-                {entry.tagline && (
-                  <span class="text-muted-foreground text-[15px]/6 text-pretty">
-                    <RichText text={entry.tagline} />
-                  </span>
-                )}
-                <span class="text-muted-foreground mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 font-mono text-xs/5">
-                  {entry.extras.map((extra) => (
-                    <span class="flex items-center gap-1.5">
-                      <span class="text-foreground">{extra.path}</span>
-                      <span class="bg-foreground text-background rounded-sm px-1.5 text-[11px]/5 tracking-wider uppercase">
-                        {extra.tag}
-                      </span>
-                    </span>
-                  ))}
-                  <span class="ml-auto">--agents {entry.id}</span>
-                </span>
-              </>
-            );
-            return (
-              <li class="bg-background flex">
-                {entry.landing ? (
-                  <a
-                    class="group hover:bg-muted/50 flex w-full flex-col gap-3 px-4 py-6 sm:px-6 lg:px-8"
-                    href={`/agents/${entry.id}`}
-                  >
-                    {body}
-                  </a>
-                ) : (
-                  <div class="flex w-full flex-col gap-3 px-4 py-6 sm:px-6 lg:px-8">
-                    {body}
-                  </div>
-                )}
-              </li>
-            );
-          })}
-          {group.entries.length % 3 !== 0 && (
-            <li
-              aria-hidden="true"
-              class="hatch bg-background max-lg:hidden"
-              style={{ gridColumn: `span ${3 - (group.entries.length % 3)}` }}
-            />
-          )}
-        </ul>
+        <DirectoryGrid count={group.entries.length}>
+          {group.entries.map((entry) => (
+            <DirectoryCard entry={entry} kind="agents">
+              {entry.extras.map((extra) => (
+                <FileTag path={extra.path} tag={extra.tag} />
+              ))}
+            </DirectoryCard>
+          ))}
+        </DirectoryGrid>
       </div>
     </section>
   ))}

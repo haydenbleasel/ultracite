@@ -226,6 +226,7 @@ Some rules are off, or missing, only until a linter or plugin changes. Nothing e
 - Content is `docs/**/*.mdx`; sidebar order comes from `meta.ts` in each folder. The changelog page is generated from GitHub releases at build time.
 - Redirects: declare every redirect in `blume.config.ts`, as exact paths. Blume doesn't take wildcards, and the Worker answers every page path without reading `public/_redirects`.
 - Keep the site fully static Astro. Do not introduce React or client-side component libraries.
+- The rule counts on the provider pages come from `lib/rule-counts.ts`. Change them there after a recount, along with the breakdown in the component that shows one (`coverage.astro`, `plugins.astro`, `rules.astro`).
 - Blume writes a Markdown copy of every custom page from its rendered `<main>` for `llms.txt`, `llms-full.txt` and `Accept: text/markdown`. Mark anything that means nothing as text, such as calls to action, color legends and code annotations, with `data-blume-visibility="web"`, and put `aria-hidden="true"` on decorative numbers a list already provides.
 - Deploy is `wrangler deploy --config dist/server/wrangler.json` after `blume build`; CI handles it.
 

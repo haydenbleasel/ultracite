@@ -19,6 +19,7 @@ import Speed from "../../components/providers/biome/speed.astro";
 import Videos from "../../components/providers/biome/videos.astro";
 import { formatMs, runFor } from "../../lib/benchmarks";
 import { providerLogos } from "../../lib/logos";
+import { ruleCounts } from "../../lib/rule-counts";
 
 // Facts on this page were checked against Biome 2.5.15 and Ultracite 7.12.4.
 // Rechecked for Ultracite 8.0.0: the rule counts, the type-aware preset and
@@ -51,8 +52,7 @@ const breadcrumbs: Crumb[] = [
 
 const faqs: FaqItem[] = [
   {
-    answer:
-      "Biome turns on 218 rules from its recommended set. Ultracite’s core preset turns on 349: it keeps every default except `noAutofocus` and `noImportantStyles`, sets each rule it touches to `error`, and turns on ten assist actions that sort imports, JSX attributes, interface members, CSS properties and more. The React preset adds 17 rules and Next.js 7. `init` also writes editor settings for VS Code and Zed, `AGENTS.md` for coding agents, and optional post-edit hooks.",
+    answer: `Biome turns on ${ruleCounts.biome.defaults} rules from its recommended set. Ultracite’s core preset turns on ${ruleCounts.biome.core}: it keeps every default except \`noAutofocus\` and \`noImportantStyles\`, sets each rule it touches to \`error\`, and turns on ten assist actions that sort imports, JSX attributes, interface members, CSS properties and more. The React preset adds ${ruleCounts.biome.react} rules and Next.js ${ruleCounts.biome.next}. \`init\` also writes editor settings for VS Code and Zed, \`AGENTS.md\` for coding agents, and optional post-edit hooks.`,
     question: "What does Ultracite add on top of Biome’s defaults?",
   },
   {
@@ -66,7 +66,7 @@ const faqs: FaqItem[] = [
     question: "Do I still need Prettier?",
   },
   {
-    answer: `Both are native and fast. In our benchmark, Biome checked 42 files in ${formatMs(small.ms.biome)} to Oxlint’s ${formatMs(small.ms.oxlint)}, because it lints and formats in one process; at 420 files the two were close, ${formatMs(large.ms.biome)} to Oxlint’s ${formatMs(large.ms.oxlint)}. Pick Biome for one tool and one config file with sorting built in. Pick Oxlint for more rules (478 in its core preset to Biome’s 349), ESLint’s rule names and plugins, and type-aware rules on typescript-go.`,
+    answer: `Both are native and fast. In our benchmark, Biome checked 42 files in ${formatMs(small.ms.biome)} to Oxlint’s ${formatMs(small.ms.oxlint)}, because it lints and formats in one process; at 420 files the two were close, ${formatMs(large.ms.biome)} to Oxlint’s ${formatMs(large.ms.oxlint)}. Pick Biome for one tool and one config file with sorting built in. Pick Oxlint for more rules (${ruleCounts.oxlint.core} in its core preset to Biome’s ${ruleCounts.biome.core}), ESLint’s rule names and plugins, and type-aware rules on typescript-go.`,
     question: "Should I use Biome or Oxlint?",
   },
   {
@@ -124,7 +124,7 @@ const nextSteps: NextStep[] = [
 
 <LandingLayout
   breadcrumbs={breadcrumbs}
-  description={`Ultracite turns on 349 of Biome’s 816 rules (the default is 218), sorts imports, JSX attributes and Tailwind classes, sets up VS Code, Zed and your agents, and checks 420 files in ${formatMs(large.ms.biome)}.`}
+  description={`Ultracite turns on ${ruleCounts.biome.core} of Biome’s ${ruleCounts.biome.catalog} rules (the default is ${ruleCounts.biome.defaults}), sorts imports, JSX attributes and Tailwind classes, sets up VS Code, Zed and your agents, and checks 420 files in ${formatMs(large.ms.biome)}.`}
   faqs={faqs}
   lastModified={lastModified}
   title="Ultracite for Biome — Strict biome.jsonc Config"
@@ -136,8 +136,9 @@ const nextSteps: NextStep[] = [
     name="Biome"
     title="The strict Biome config, in one line of extends"
   >
-    Biome ships 816 rules and turns on 218. Ultracite turns on 349 and adds the
-    sorting, formatting and editor settings to match, all from one{" "}
+    Biome ships {ruleCounts.biome.catalog} rules and turns on{" "}
+    {ruleCounts.biome.defaults}. Ultracite turns on {ruleCounts.biome.core} and
+    adds the sorting, formatting and editor settings to match, all from one{" "}
     <code class="text-foreground font-mono text-base">biome.jsonc</code>.
     <Fragment slot="note">
       <span>Also on</span>

@@ -78,13 +78,6 @@ export interface Post {
   updated: Date | null;
 }
 
-/** A schema.org JSON-LD node, as the blog pages emit them. */
-export interface JsonLdNode {
-  [key: string]: JsonLdValue;
-}
-
-export type JsonLdValue = string | number | JsonLdValue[] | JsonLdNode;
-
 const authors = {
   hayden: { name: "Hayden Bleasel", url: "https://x.com/haydenbleasel" },
 } satisfies Record<string, Author>;

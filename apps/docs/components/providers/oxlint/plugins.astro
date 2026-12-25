@@ -1,6 +1,7 @@
 ---
 import { NEW_TAB_HINT_ID } from "blume/core/new-tab.ts";
 
+import { ruleCounts } from "../../../lib/rule-counts";
 import SectionHeading from "../../home/section-heading.astro";
 
 // Rules set to "error" per preset (packages/cli/config/oxlint), Ultracite
@@ -8,17 +9,33 @@ import SectionHeading from "../../home/section-heading.astro";
 // plugins through Oxlint's JS plugin API.
 const native = [
   {
-    count: 478,
+    count: ruleCounts.oxlint.core,
     description: "ESLint, TypeScript, Unicorn, imports, promises",
     name: "core",
   },
-  { count: 106, description: "React, hooks and jsx-a11y", name: "react" },
-  { count: 67, description: "Vitest test files", name: "vitest" },
-  { count: 61, description: "Jest test files", name: "jest" },
-  { count: 45, description: "Vue script blocks", name: "vue" },
+  {
+    count: ruleCounts.oxlint.react,
+    description: "React, hooks and jsx-a11y",
+    name: "react",
+  },
+  {
+    count: ruleCounts.oxlint.vitest,
+    description: "Vitest test files",
+    name: "vitest",
+  },
+  {
+    count: ruleCounts.oxlint.jest,
+    description: "Jest test files",
+    name: "jest",
+  },
+  {
+    count: ruleCounts.oxlint.vue,
+    description: "Vue script blocks",
+    name: "vue",
+  },
   { count: 34, description: "jsx-a11y for Solid’s JSX", name: "solid" },
   { count: 34, description: "jsx-a11y for Qwik’s JSX", name: "qwik" },
-  { count: 21, description: "Next.js", name: "next" },
+  { count: ruleCounts.oxlint.next, description: "Next.js", name: "next" },
 ];
 
 const jsPlugins = [

@@ -7,44 +7,31 @@
 // Bun's Oxlint), recounted 2026-12-14 from main at 95ce7885.
 import { MIN_BUN_VERSION } from "../../../../../packages/cli/src/dependencies";
 import { providers } from "../../../lib/providers";
+import {
+  examplePresets,
+  exampleTotal,
+  presetNotes,
+  ruleCounts,
+} from "../../../lib/rule-counts";
 import AnnotatedCode from "../../landing/annotated-code.astro";
 
-const PRESETS = ["core", "react", "next"];
-
-const ruleCounts = new Map([
-  ["core", 455],
-  ["next", 21],
-  ["react", 106],
-]);
-
-let totalRules = 0;
-
-for (const count of ruleCounts.values()) {
-  totalRules += count;
-}
+const counts = ruleCounts.bun;
 
 const bun = providers.find((provider) => provider.id === "bun");
 const [lintFile, formatFile] = bun?.configFiles ?? [];
-const lintCode = lintFile?.code(PRESETS) ?? "";
-const formatCode = formatFile?.code(PRESETS) ?? "";
+const lintCode = lintFile?.code([...examplePresets]) ?? "";
+const formatCode = formatFile?.code([...examplePresets]) ?? "";
 
 // The import line of each preset gets its rule count, and the defineConfig
 // import what it does.
-const lintNotes = new Map(
-  lintCode.split("\n").flatMap((line, index): [number, string][] => {
-    if (line.includes('"ultracite/bun"')) {
-      return [[index, "skips rules Bun lacks"]];
-    }
-
-    const preset = PRESETS.find((name) =>
-      line.includes(`"ultracite/oxlint/${name}"`)
-    );
-
-    const count = preset ? ruleCounts.get(preset) : undefined;
-
-    return count ? [[index, `${count} rules`]] : [];
-  })
-);
+const lintNotes = new Map([
+  ...lintCode
+    .split("\n")
+    .flatMap((line, index): [number, string][] =>
+      line.includes('"ultracite/bun"') ? [[index, "skips rules Bun lacks"]] : []
+    ),
+  ...presetNotes(lintCode, "oxlint", counts),
+]);
 
 // Who reads which file, and what the project needs for it.
 const setup = [
@@ -60,7 +47,7 @@ const setup = [
     class="lp-code-fill lg:col-span-7"
     code={lintCode}
     lang={lintFile?.lang ?? "typescript"}
-    meta={`${totalRules} rules, all errors`}
+    meta={`${exampleTotal(counts)} rules, all errors`}
     notes={lintNotes}
     title={lintFile?.name ?? "oxlint.config.ts"}
   />

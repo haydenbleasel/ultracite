@@ -17,6 +17,7 @@ import Speed from "../../components/providers/vite-plus/speed.astro";
 import TypeAware from "../../components/providers/vite-plus/type-aware.astro";
 import { formatMs, vitePlus, vitePlusRunFor } from "../../lib/benchmarks";
 import { providerLogos } from "../../lib/logos";
+import { ruleCounts } from "../../lib/rule-counts";
 
 // Facts on this page were checked on 2026-12-05 against Vite+ 1.9.0 (which
 // bundles Oxlint 1.96.0 and Oxfmt 0.81.0) and Ultracite 8.3.2 with Vite+
@@ -117,7 +118,7 @@ const nextSteps: NextStep[] = [
 
 <LandingLayout
   breadcrumbs={breadcrumbs}
-  description={`Ultracite adds its Oxlint and Oxfmt presets to the vite.config.ts of a Vite+ project: 478 core rules, nothing else to install, and a 420-file check in ${formatMs(large.ms.vitePlus)}.`}
+  description={`Ultracite adds its Oxlint and Oxfmt presets to the vite.config.ts of a Vite+ project: ${ruleCounts.oxlint.core} core rules, nothing else to install, and a 420-file check in ${formatMs(large.ms.vitePlus)}.`}
   faqs={faqs}
   lastModified={lastModified}
   title="Ultracite for Vite+ — Strict Oxlint Rules in vite.config.ts"
@@ -131,9 +132,9 @@ const nextSteps: NextStep[] = [
   >
     Vite+ runs Oxlint and Oxfmt for you and reads their settings from{" "}
     <code class="text-foreground font-mono text-base">vite.config.ts</code>.
-    Ultracite adds its presets there: 478 core rules, a formatter set up to
-    match, and your editor and coding agents wired to both. Nothing else to
-    install.
+    Ultracite adds its presets there: {ruleCounts.oxlint.core} core rules, a
+    formatter set up to match, and your editor and coding agents wired to both.
+    Nothing else to install.
     <Fragment slot="note">
       <span>Also on</span>
       <a

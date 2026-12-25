@@ -1,0 +1,18 @@
+---
+// A file `init` writes for one agent or editor, with what it's for.
+interface Props {
+  path: string;
+  tag?: string;
+}
+
+const { path, tag } = Astro.props;
+---
+
+<span class="flex items-center gap-1.5">
+  <span class="text-foreground">{path}</span>
+  {tag && (
+    <span class="bg-foreground text-background rounded-sm px-1.5 text-[11px]/5 tracking-wider uppercase">
+      {tag}
+    </span>
+  )}
+</span>

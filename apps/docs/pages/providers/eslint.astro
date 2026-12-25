@@ -23,6 +23,7 @@ import {
   runFor,
 } from "../../lib/benchmarks";
 import { providerLogos } from "../../lib/logos";
+import { ruleCounts } from "../../lib/rule-counts";
 
 // Facts on this page were checked against ESLint 10.15.0, Prettier 3.10.1,
 // Stylelint 17.16.0 and Ultracite 8.3.1 (packed from main at 71744dd4, before it was published) on 2026-11-18: the rule counts and the examples. The
@@ -44,8 +45,7 @@ const breadcrumbs: Crumb[] = [
 
 const faqs: FaqItem[] = [
   {
-    answer:
-      "ESLint runs no rules until you configure it. Ultracite’s core preset turns on 913 across ESLint and ten plugins, among them typescript-eslint, Unicorn, SonarJS and import-x. Framework presets add more: 542 rules for React, 47 for Next.js and 231 for Vue. The opt-in type-aware preset adds 102 rules that read your types. `init` also writes Prettier and Stylelint configs, editor settings for VS Code and Zed, `AGENTS.md` for coding agents, and optional post-edit hooks.",
+    answer: `ESLint runs no rules until you configure it. Ultracite’s core preset turns on ${ruleCounts.eslint.core} across ESLint and ten plugins, among them typescript-eslint, Unicorn, SonarJS and import-x. Framework presets add more: ${ruleCounts.eslint.react} rules for React, ${ruleCounts.eslint.next} for Next.js and ${ruleCounts.eslint.vue} for Vue. The opt-in type-aware preset adds 102 rules that read your types. \`init\` also writes Prettier and Stylelint configs, editor settings for VS Code and Zed, \`AGENTS.md\` for coding agents, and optional post-edit hooks.`,
     question: "What does Ultracite add on top of ESLint?",
   },
   {
@@ -111,7 +111,7 @@ const nextSteps: NextStep[] = [
 
 <LandingLayout
   breadcrumbs={breadcrumbs}
-  description="Ultracite turns on 913 rules across ESLint and ten plugins, sets up Prettier and Stylelint, and adds presets for 19 frameworks."
+  description={`Ultracite turns on ${ruleCounts.eslint.core} rules across ESLint and ten plugins, sets up Prettier and Stylelint, and adds presets for 19 frameworks.`}
   faqs={faqs}
   lastModified={lastModified}
   title="Ultracite for ESLint — Strict ESLint, Prettier and Stylelint"
@@ -123,9 +123,9 @@ const nextSteps: NextStep[] = [
     name="ESLint"
     title="ESLint, Prettier and Stylelint, set up as one"
   >
-    Ultracite turns on 913 rules from ESLint and ten plugins, then sets up
-    Prettier and Stylelint to match. Three short config files extend
-    Ultracite’s, so the only rules you maintain are your own.
+    Ultracite turns on {ruleCounts.eslint.core} rules from ESLint and ten
+    plugins, then sets up Prettier and Stylelint to match. Three short config
+    files extend Ultracite’s, so the only rules you maintain are your own.
     <Fragment slot="note">
       <span>Also on</span>
       <a

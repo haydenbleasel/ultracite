@@ -19,6 +19,7 @@ import Speed from "../../components/providers/bun/speed.astro";
 import TypeAware from "../../components/providers/bun/type-aware.astro";
 import { bunParity, formatMs, runFor, typeAware } from "../../lib/benchmarks";
 import { providerLogos } from "../../lib/logos";
+import { ruleCounts } from "../../lib/rule-counts";
 
 // Facts on this page were checked on this date against Bun 1.5.0
 // (1.5.0+9749a871a), the first release with `bun lint`, with Oxlint 1.98.0,
@@ -40,7 +41,7 @@ const breadcrumbs: Crumb[] = [
 
 const faqs: FaqItem[] = [
   {
-    answer: `Almost. \`bun lint\` reimplements Oxlint’s rules under the same names and reads \`oxlint.config.ts\`, so the Bun provider extends Ultracite’s Oxlint presets as they are. Bun has no \`jsdoc\` or \`vue\` rules, and its rules follow one Oxlint release, so \`ultracite/bun\` leaves out what Bun doesn’t have. Core runs 455 of its 478 rules on Bun, without its 22 \`jsdoc\` rules and one TypeScript rule newer than that release. The Jest and Vitest presets each run without five newer rules, and the Vue preset runs none. On the benchmark project’s 420 files, Oxlint and Bun reported the same ${bunParity.lintProblems} problems.`,
+    answer: `Almost. \`bun lint\` reimplements Oxlint’s rules under the same names and reads \`oxlint.config.ts\`, so the Bun provider extends Ultracite’s Oxlint presets as they are. Bun has no \`jsdoc\` or \`vue\` rules, and its rules follow one Oxlint release, so \`ultracite/bun\` leaves out what Bun doesn’t have. Core runs ${ruleCounts.bun.core} of its ${ruleCounts.oxlint.core} rules on Bun, without its 22 \`jsdoc\` rules and one TypeScript rule newer than that release. The Jest and Vitest presets each run without five newer rules, and the Vue preset runs none. On the benchmark project’s 420 files, Oxlint and Bun reported the same ${bunParity.lintProblems} problems.`,
     question: "Does Bun run the same rules as Oxlint?",
   },
   {
@@ -117,7 +118,7 @@ const nextSteps: NextStep[] = [
 
 <LandingLayout
   breadcrumbs={breadcrumbs}
-  description={`Ultracite runs its Oxlint presets on Bun’s built-in bun lint and bun fmt: 455 rules, all errors, Oxfmt’s formatting, editor and agent setup, and a 420-file check in ${formatMs(large.ms.bun)}, with nothing to install but ultracite.`}
+  description={`Ultracite runs its Oxlint presets on Bun’s built-in bun lint and bun fmt: ${ruleCounts.bun.core} rules, all errors, Oxfmt’s formatting, editor and agent setup, and a 420-file check in ${formatMs(large.ms.bun)}, with nothing to install but ultracite.`}
   faqs={faqs}
   lastModified={lastModified}
   title="Ultracite for Bun — Strict bun lint and bun fmt Config"
@@ -131,8 +132,8 @@ const nextSteps: NextStep[] = [
   >
     From {MIN_BUN_VERSION}, Bun has a linter and a formatter that reimplement
     Oxlint and Oxfmt. Ultracite points them at its own Oxlint and Oxfmt presets,
-    so you get 455 rules, all errors, and Prettier-style formatting with nothing
-    to install but{" "}
+    so you get {ruleCounts.bun.core} rules, all errors, and Prettier-style
+    formatting with nothing to install but{" "}
     <code class="text-foreground font-mono text-base">ultracite</code>.
     <Fragment slot="note">
       <span>Also on</span>

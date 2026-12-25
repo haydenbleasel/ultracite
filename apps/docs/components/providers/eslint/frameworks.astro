@@ -1,4 +1,5 @@
 ---
+import { ruleCounts } from "../../../lib/rule-counts";
 import SectionHeading from "../../home/section-heading.astro";
 import AnnotatedCode from "../../landing/annotated-code.astro";
 import Terminal from "../../landing/terminal.astro";
@@ -21,13 +22,13 @@ const presets: {
   typeAware?: number;
 }[] = [
   {
-    count: 542,
+    count: ruleCounts.eslint.react,
     name: "react",
     plugins: "React, hooks, jsx-a11y, React Doctor",
   },
   // 210 from eslint-plugin-vue and 21 from eslint-plugin-vuejs-accessibility.
   {
-    count: 231,
+    count: ruleCounts.eslint.vue,
     name: "vue",
     plugins: "eslint-plugin-vue, vuejs-accessibility",
     templates: true,

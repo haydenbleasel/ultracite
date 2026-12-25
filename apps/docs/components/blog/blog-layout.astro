@@ -10,7 +10,8 @@ import data from "blume:data";
 import "../../styles/home.css";
 
 import { RESEARCH_FEED, RESEARCH_NAME } from "../../lib/blog";
-import type { JsonLdNode } from "../../lib/blog";
+import { jsonLdSource } from "../../lib/json-ld";
+import type { JsonLdNode } from "../../lib/json-ld";
 import Cta from "../home/cta.astro";
 import Footer from "../home/footer.astro";
 
@@ -45,9 +46,6 @@ const {
 } = Astro.props;
 
 const { config } = data;
-
-// `<` can't end the script element early once escaped.
-const jsonLdSource = JSON.stringify(jsonLd).replaceAll("<", "\\u003c");
 ---
 
 <PageLayout
@@ -82,7 +80,7 @@ const jsonLdSource = JSON.stringify(jsonLd).replaceAll("<", "\\u003c");
   />
   <script
     is:inline
-    set:html={jsonLdSource}
+    set:html={jsonLdSource(jsonLd)}
     slot="head"
     type="application/ld+json"
   />

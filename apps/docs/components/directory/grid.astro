@@ -1,0 +1,23 @@
+---
+// The three-column grid the cards sit in, with the empty cells of its last
+// row hatched.
+interface Props {
+  count: number;
+}
+
+const { count } = Astro.props;
+---
+
+<ul
+  class="border-border bg-border grid gap-px border-t bg-clip-padding sm:grid-cols-2 lg:grid-cols-3"
+  role="list"
+>
+  <slot />
+  {count % 3 !== 0 && (
+    <li
+      aria-hidden="true"
+      class="hatch bg-background max-lg:hidden"
+      style={{ gridColumn: `span ${3 - (count % 3)}` }}
+    />
+  )}
+</ul>

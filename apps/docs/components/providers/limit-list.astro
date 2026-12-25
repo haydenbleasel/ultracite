@@ -1,0 +1,41 @@
+---
+// What a toolchain can't do yet: a card each, with what it printed.
+import RichText from "../landing/rich-text.astro";
+
+export interface Limit {
+  /** Copy with `backticks` for inline code. */
+  body: string;
+  output?: string;
+  title: string;
+  topic: string;
+}
+
+interface Props {
+  limits: Limit[];
+}
+
+const { limits } = Astro.props;
+---
+
+<ul
+  class="border-border bg-border grid gap-px border-t bg-clip-padding md:grid-cols-2 lg:grid-cols-3"
+  role="list"
+>
+  {limits.map((limit) => (
+    <li class="bg-background flex min-w-0 flex-col gap-3 px-4 py-8 sm:px-6 lg:px-8">
+      <p class="text-accent font-mono text-xs/5 tracking-wider uppercase">
+        {limit.topic}
+      </p>
+      <h3 class="text-xl/7 font-medium tracking-[-0.015em]">{limit.title}</h3>
+      <p class="text-muted-foreground text-[15px]/6 text-pretty">
+        <RichText text={limit.body} />
+      </p>
+      {limit.output && (
+        <pre
+          class="border-border bg-code text-muted-foreground mt-auto overflow-x-auto rounded-md border px-3 py-2.5 font-mono text-[12px]/5 break-words whitespace-pre-wrap"
+          set:text={limit.output}
+        />
+      )}
+    </li>
+  ))}
+</ul>

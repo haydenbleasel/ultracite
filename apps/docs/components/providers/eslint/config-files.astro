@@ -5,42 +5,24 @@
 // 8.3.1 (recounted 2026-11-18 from main at 71744dd4, before it was published): core on a TypeScript file, then the rules each framework preset
 // turns on.
 import { providers } from "../../../lib/providers";
+import {
+  examplePresets,
+  exampleTotal,
+  presetNotes,
+  ruleCounts,
+} from "../../../lib/rule-counts";
 import AnnotatedCode from "../../landing/annotated-code.astro";
 
-const PRESETS = ["core", "react", "next"];
-
-const ruleCounts = new Map([
-  ["core", 913],
-  ["next", 47],
-  ["react", 542],
-]);
-
-let totalRules = 0;
-
-for (const count of ruleCounts.values()) {
-  totalRules += count;
-}
-
-const formatCount = (count: number): string => count.toLocaleString("en-US");
+const counts = ruleCounts.eslint;
 
 const eslint = providers.find((provider) => provider.id === "eslint");
 const [lintFile, prettierFile, stylelintFile] = eslint?.configFiles ?? [];
-const lintCode = lintFile?.code(PRESETS) ?? "";
-const prettierCode = prettierFile?.code(PRESETS) ?? "";
-const stylelintCode = stylelintFile?.code(PRESETS) ?? "";
+const lintCode = lintFile?.code([...examplePresets]) ?? "";
+const prettierCode = prettierFile?.code([...examplePresets]) ?? "";
+const stylelintCode = stylelintFile?.code([...examplePresets]) ?? "";
 
 // The import line of each preset gets its rule count.
-const lintNotes = new Map(
-  lintCode.split("\n").flatMap((line, index): [number, string][] => {
-    const preset = PRESETS.find((name) =>
-      line.includes(`"ultracite/eslint/${name}"`)
-    );
-
-    const count = preset ? ruleCounts.get(preset) : undefined;
-
-    return count ? [[index, `${formatCount(count)} rules`]] : [];
-  })
-);
+const lintNotes = presetNotes(lintCode, "eslint", counts);
 
 // What each line of the Prettier and Stylelint configs brings in
 // (packages/cli/config/prettier and config/stylelint).
@@ -67,7 +49,7 @@ const stylelintNotes = noteFor(stylelintCode, [
     class="lp-code-fill lg:col-span-7"
     code={lintCode}
     lang={lintFile?.lang ?? "javascript"}
-    meta={`${formatCount(totalRules)} rules`}
+    meta={`${exampleTotal(counts).toLocaleString("en-US")} rules`}
     notes={lintNotes}
     title={lintFile?.name ?? "eslint.config.mjs"}
   />

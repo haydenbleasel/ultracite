@@ -1,5 +1,6 @@
 ---
 import { bunParity } from "../../../lib/benchmarks";
+import { ruleCounts } from "../../../lib/rule-counts";
 import SectionHeading from "../../home/section-heading.astro";
 
 // Rules set to "error" per Oxlint preset (packages/cli/config/oxlint, counted
@@ -19,18 +20,28 @@ import SectionHeading from "../../home/section-heading.astro";
 // Bun exits with code 2 and names its five padding rules.
 const native = [
   {
-    bun: 455,
+    bun: ruleCounts.bun.core,
     missing: "22 jsdoc and 1 newer rule",
     name: "core",
-    oxlint: 478,
+    oxlint: ruleCounts.oxlint.core,
   },
-  { bun: 106, name: "react", oxlint: 106 },
-  { bun: 62, missing: "5 newer rules", name: "vitest", oxlint: 67 },
-  { bun: 56, missing: "5 newer rules", name: "jest", oxlint: 61 },
-  { bun: 0, missing: "all 45", name: "vue", oxlint: 45 },
+  { bun: ruleCounts.bun.react, name: "react", oxlint: ruleCounts.oxlint.react },
+  {
+    bun: 62,
+    missing: "5 newer rules",
+    name: "vitest",
+    oxlint: ruleCounts.oxlint.vitest,
+  },
+  {
+    bun: 56,
+    missing: "5 newer rules",
+    name: "jest",
+    oxlint: ruleCounts.oxlint.jest,
+  },
+  { bun: 0, missing: "all 45", name: "vue", oxlint: ruleCounts.oxlint.vue },
   { bun: 34, name: "solid", oxlint: 34 },
   { bun: 34, name: "qwik", oxlint: 34 },
-  { bun: 21, name: "next", oxlint: 21 },
+  { bun: ruleCounts.bun.next, name: "next", oxlint: ruleCounts.oxlint.next },
 ];
 
 // Presets whose rules come from JS plugins, which Bun loads from
@@ -64,7 +75,7 @@ const stats = [
   {
     accent: true,
     label: "On in Ultracite’s core preset under Bun, every one an error",
-    value: "455",
+    value: String(ruleCounts.bun.core),
   },
 ];
 
@@ -195,7 +206,7 @@ const width = (count: number): string => `${(count / scale) * 100}%`;
         <code class="font-mono text-sm">oxlint.config.ts</code>, and Oxfmt and{" "}
         <code class="font-mono text-sm">bun fmt</code> flagged the same{" "}
         {bunParity.unformattedFiles} files. 57 of the core preset’s type-aware
-        rules are among the 455, and run once{" "}
+        rules are among the {ruleCounts.bun.core}, and run once{" "}
         <code class="font-mono text-sm whitespace-nowrap">
           init --type-aware
         </code>{" "}

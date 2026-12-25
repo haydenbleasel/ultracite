@@ -9,39 +9,23 @@
 // with noJsxPropsBind turned off (#888), on Biome 2.6.8 and 2.6.9: core is
 // 349, and React and Next.js are unchanged.
 import { providers } from "../../../lib/providers";
+import {
+  examplePresets,
+  exampleTotal,
+  presetNotes,
+  ruleCounts,
+} from "../../../lib/rule-counts";
 import AnnotatedCode from "../../landing/annotated-code.astro";
 import Terminal from "../../landing/terminal.astro";
 
-const PRESETS = ["core", "react", "next"];
-
-const ruleCounts = new Map([
-  ["core", 349],
-  ["next", 7],
-  ["react", 17],
-]);
-
-let totalRules = 0;
-
-for (const count of ruleCounts.values()) {
-  totalRules += count;
-}
+const counts = ruleCounts.biome;
 
 const biome = providers.find((provider) => provider.id === "biome");
 const [configFile] = biome?.configFiles ?? [];
-const code = configFile?.code(PRESETS) ?? "";
+const code = configFile?.code([...examplePresets]) ?? "";
 
 // The line naming each preset gets its rule count.
-const notes = new Map(
-  code.split("\n").flatMap((line, index): [number, string][] => {
-    const preset = PRESETS.find((name) =>
-      line.includes(`"ultracite/biome/${name}"`)
-    );
-
-    const count = preset ? ruleCounts.get(preset) : undefined;
-
-    return count ? [[index, `${count} rules`]] : [];
-  })
-);
+const notes = presetNotes(code, "biome", counts);
 
 // Settings from packages/cli/config/biome/core beyond the rules, as option
 // and value.
@@ -60,7 +44,7 @@ const settings = [
     class="lp-code-attached lg:col-span-7"
     code={code}
     lang={configFile?.lang ?? "json"}
-    meta={`${totalRules} rules, all errors`}
+    meta={`${exampleTotal(counts)} rules, all errors`}
     notes={notes}
     title={configFile?.name ?? "biome.jsonc"}
   >

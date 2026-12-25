@@ -1,8 +1,9 @@
 ---
 import { MIN_BUN_VERSION } from "../../../../../packages/cli/src/dependencies";
 import SectionHeading from "../../home/section-heading.astro";
-import RichText from "../../landing/rich-text.astro";
 import Terminal from "../../landing/terminal.astro";
+import LimitList from "../limit-list.astro";
+import type { Limit } from "../limit-list.astro";
 
 // What the Bun provider can't do, each with what Bun or Ultracite printed
 // for it, run for real on 2026-10-14 and 15: Bun 1.4.2 for the old-Bun lines, Bun
@@ -22,12 +23,7 @@ import Terminal from "../../landing/terminal.astro";
 // --allow-unsupported to make this a warning."), left Tailwind classes alone
 // the same way, and still names Oxlint 1.87 and Oxfmt 0.72 in its migration
 // guides. Bun 1.4.5 printed the old-Bun lines that day.
-const limits: {
-  body: string;
-  output?: string;
-  title: string;
-  topic: string;
-}[] = [
+const limits: Limit[] = [
   {
     body: "Bun has no version of Oxlint’s `jsdoc` and `vue` plugins. `ultracite/bun` leaves their rules out of the presets you extend, which is core’s 22 `jsdoc` rules and all of the Vue preset. One you turn on yourself doesn’t run, and with the plugin in `plugins`, `bun lint` exits with code 2.",
     output: `error: 1 rule in oxlint.config.ts is not supported: jsdoc/require-param
@@ -112,29 +108,6 @@ error: bun lint does not support --lsp`,
         </Terminal>
       </div>
     </div>
-    <ul
-      class="border-border bg-border grid gap-px border-t bg-clip-padding md:grid-cols-2 lg:grid-cols-3"
-      role="list"
-    >
-      {limits.map((limit) => (
-        <li class="bg-background flex min-w-0 flex-col gap-3 px-4 py-8 sm:px-6 lg:px-8">
-          <p class="text-accent font-mono text-xs/5 tracking-wider uppercase">
-            {limit.topic}
-          </p>
-          <h3 class="text-xl/7 font-medium tracking-[-0.015em]">
-            {limit.title}
-          </h3>
-          <p class="text-muted-foreground text-[15px]/6 text-pretty">
-            <RichText text={limit.body} />
-          </p>
-          {limit.output && (
-            <pre
-              class="border-border bg-code text-muted-foreground mt-auto overflow-x-auto rounded-md border px-3 py-2.5 font-mono text-[12px]/5 break-words whitespace-pre-wrap"
-              set:text={limit.output}
-            />
-          )}
-        </li>
-      ))}
-    </ul>
+    <LimitList limits={limits} />
   </div>
 </section>

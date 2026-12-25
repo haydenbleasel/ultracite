@@ -22,6 +22,7 @@ import {
 } from "../../lib/benchmarks";
 import { providerLogos } from "../../lib/logos";
 import type { ToolchainId } from "../../lib/providers";
+import { ruleCounts } from "../../lib/rule-counts";
 
 const lastModified = "2026-12-14";
 
@@ -86,7 +87,7 @@ const figures = (coreRules: number, check420: number): Toolchain["facts"] => [
 const toolchains: Toolchain[] = [
   {
     cta: "Ultracite for Oxlint",
-    facts: figures(478, large.ms.oxlint),
+    facts: figures(ruleCounts.oxlint.core, large.ms.oxlint),
     featured: true,
     href: "/providers/oxlint",
     id: "oxlint",
@@ -97,7 +98,7 @@ const toolchains: Toolchain[] = [
   },
   {
     cta: "Ultracite for Bun",
-    facts: figures(455, large.ms.bun),
+    facts: figures(ruleCounts.bun.core, large.ms.bun),
     featured: true,
     href: "/providers/bun",
     id: "bun",
@@ -108,7 +109,7 @@ const toolchains: Toolchain[] = [
   },
   {
     cta: "Ultracite for ESLint",
-    facts: figures(913, large.ms.eslint),
+    facts: figures(ruleCounts.eslint.core, large.ms.eslint),
     featured: false,
     href: "/providers/eslint",
     id: "eslint",
@@ -119,7 +120,7 @@ const toolchains: Toolchain[] = [
   },
   {
     cta: "Ultracite for Biome",
-    facts: figures(349, large.ms.biome),
+    facts: figures(ruleCounts.biome.core, large.ms.biome),
     featured: false,
     href: "/providers/biome",
     id: "biome",
@@ -130,7 +131,7 @@ const toolchains: Toolchain[] = [
   },
   {
     cta: "Ultracite for Vite+",
-    facts: figures(478, vitePlusLarge.ms.vitePlus),
+    facts: figures(ruleCounts.oxlint.core, vitePlusLarge.ms.vitePlus),
     featured: false,
     href: "/providers/vite-plus",
     id: "vite-plus",
@@ -160,11 +161,11 @@ const rows: { label: string; values: Record<ToolchainId, string> }[] = [
   {
     label: "Rules on in the core preset",
     values: {
-      biome: "349",
-      bun: "455",
-      eslint: "913",
-      oxlint: "478",
-      "vite-plus": "Oxlint’s 478",
+      biome: String(ruleCounts.biome.core),
+      bun: String(ruleCounts.bun.core),
+      eslint: String(ruleCounts.eslint.core),
+      oxlint: String(ruleCounts.oxlint.core),
+      "vite-plus": `Oxlint’s ${ruleCounts.oxlint.core}`,
     },
   },
   {
@@ -254,8 +255,7 @@ const rows: { label: string; values: Record<ToolchainId, string> }[] = [
 
 const faqs: FaqItem[] = [
   {
-    answer:
-      "Start with Oxlint. It’s what `init` recommends: native speed, 478 rules in the core preset, ESLint’s rule names and type-aware rules on typescript-go. Pick Biome if you want one tool and one config file that lints, formats and sorts. Pick ESLint if you depend on an ESLint or Prettier plugin, or need Vue and Svelte templates linted. Pick Bun if your project runs on a Bun that has `bun lint` and `bun fmt` and you’d rather not install the Oxc packages: it runs the same configs as Oxlint. Pick Vite+ if your project already runs on it: you get Oxlint’s rules from the `vite.config.ts` you have, with nothing more to install.",
+    answer: `Start with Oxlint. It’s what \`init\` recommends: native speed, ${ruleCounts.oxlint.core} rules in the core preset, ESLint’s rule names and type-aware rules on typescript-go. Pick Biome if you want one tool and one config file that lints, formats and sorts. Pick ESLint if you depend on an ESLint or Prettier plugin, or need Vue and Svelte templates linted. Pick Bun if your project runs on a Bun that has \`bun lint\` and \`bun fmt\` and you’d rather not install the Oxc packages: it runs the same configs as Oxlint. Pick Vite+ if your project already runs on it: you get Oxlint’s rules from the \`vite.config.ts\` you have, with nothing more to install.`,
     question: "Which toolchain should I pick?",
   },
   {

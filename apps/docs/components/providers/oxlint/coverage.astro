@@ -1,4 +1,5 @@
 ---
+import { ruleCounts } from "../../../lib/rule-counts";
 import Coverage from "../coverage.astro";
 import type { CoverageRow } from "../coverage.astro";
 
@@ -8,9 +9,12 @@ import type { CoverageRow } from "../coverage.astro";
 // categories count rules in the eight plugins core enables (552 of the 889);
 // the other plugins (react, jsx-a11y, nextjs, vue, jest, vitest) belong to the
 // framework presets. Re-derive both when either version moves.
-const catalogSize = 889;
-const defaultCount = 111;
-const coreCount = 478;
+const {
+  catalog: catalogSize,
+  core: coreCount,
+  defaults: defaultCount,
+} = ruleCounts.oxlint;
+
 const typeAwareCount = 58;
 
 const categories: CoverageRow[] = [

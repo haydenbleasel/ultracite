@@ -11,6 +11,7 @@ import data from "blume:data";
 import "../../styles/home.css";
 
 import { plainText } from "../../lib/inline-code";
+import { jsonLdSource } from "../../lib/json-ld";
 import Footer from "../home/footer.astro";
 
 export interface Crumb {
@@ -94,14 +95,14 @@ const faqLd =
 >
   <script
     is:inline
-    set:html={JSON.stringify(breadcrumbLd)}
+    set:html={jsonLdSource(breadcrumbLd)}
     slot="head"
     type="application/ld+json"
   />
   {faqLd && (
     <script
       is:inline
-      set:html={JSON.stringify(faqLd)}
+      set:html={jsonLdSource(faqLd)}
       slot="head"
       type="application/ld+json"
     />

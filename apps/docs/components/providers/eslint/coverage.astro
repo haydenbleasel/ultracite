@@ -1,4 +1,5 @@
 ---
+import { ruleCounts } from "../../../lib/rule-counts";
 import Coverage from "../coverage.astro";
 import type { CoverageRow } from "../coverage.astro";
 
@@ -16,7 +17,7 @@ import type { CoverageRow } from "../coverage.astro";
 // some (all marked `requiresTypeChecking` by their plugins).
 const catalogSize = 1200;
 const recommendedCount = 728;
-const coreCount = 913;
+const { core: coreCount } = ruleCounts.eslint;
 const typedPresetCount = 102;
 const typedCoreCount = 32;
 

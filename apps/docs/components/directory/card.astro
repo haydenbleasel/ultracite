@@ -1,0 +1,64 @@
+---
+// One agent or editor in the grids on /agents and /editors: who makes it, what
+// it is, and the flag that sets it up. What `init` writes for it goes in the
+// slot. It links to its landing page once it has one.
+import type { DirectoryCard, DirectoryKind } from "../../lib/directory";
+import Icon from "../home/icon.astro";
+import RichText from "../landing/rich-text.astro";
+
+interface Props {
+  entry: DirectoryCard;
+  kind: DirectoryKind;
+}
+
+const { entry, kind } = Astro.props;
+const Tag = entry.landing ? "a" : "div";
+---
+
+<li class="bg-background flex">
+  <Tag
+    class:list={[
+      entry.landing && "group hover:bg-muted/50",
+      "flex w-full flex-col gap-3 px-4 py-6 sm:px-6 lg:px-8",
+    ]}
+    href={entry.landing ? `/${kind}/${entry.id}` : undefined}
+  >
+    <span class="flex items-center gap-3">
+      <img
+        alt=""
+        class="ring-foreground/10 size-10 shrink-0 rounded-lg ring-1"
+        height="40"
+        loading="lazy"
+        src={entry.logo}
+        width="40"
+      />
+      <span class="flex min-w-0 flex-col">
+        <span class="text-lg/6 font-medium tracking-[-0.01em]">
+          {entry.name}
+        </span>
+        {entry.maker && (
+          <span class="text-muted-foreground truncate text-sm/5">
+            {entry.maker}
+          </span>
+        )}
+      </span>
+      {entry.landing && (
+        <Icon
+          class="text-muted-foreground group-hover:text-foreground ml-auto size-4 shrink-0 transition-transform group-hover:translate-x-0.5"
+          name="arrow-right"
+        />
+      )}
+    </span>
+    {entry.tagline && (
+      <span class="text-muted-foreground text-[15px]/6 text-pretty">
+        <RichText text={entry.tagline} />
+      </span>
+    )}
+    <span class="text-muted-foreground mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 font-mono text-xs/5">
+      <slot />
+      <span class="ml-auto">
+        --{kind} {entry.id}
+      </span>
+    </span>
+  </Tag>
+</li>

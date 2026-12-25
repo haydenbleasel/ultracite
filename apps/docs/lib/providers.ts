@@ -1,4 +1,4 @@
-// Example config files for the homepage, written to match byte for byte what
+// Example config files for the homepage and the provider pages, written to match byte for byte what
 // `ultracite init` generates today (packages/cli/src/linters/*.ts). Keep them
 // in step when a generator's output changes.
 
