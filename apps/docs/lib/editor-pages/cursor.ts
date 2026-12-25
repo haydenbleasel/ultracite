@@ -3,7 +3,7 @@ import type { EditorPageContent } from "./types";
 export const cursor: EditorPageContent = {
   afterInit: [
     "If `init` couldn’t run `grok-build` or `cursor`, install the Oxc extension from the editor’s Extensions view (Cmd+Shift+X), or Biome’s if you picked Biome.",
-    "With `--hooks cursor`, open Customize → Hooks and check that `postToolUse` is listed.",
+    "With `--hooks cursor`, open Customize → Hooks and check that `postToolUse` is listed. The app asks you to approve the hook the first time the agent edits a file.",
     "Save a file in the editor: Oxfmt formats it and Oxlint’s safe fixes apply.",
   ],
   agent: {
@@ -74,7 +74,7 @@ export const cursor: EditorPageContent = {
     },
     {
       answer:
-        "Open Customize → Hooks, which lists the hooks files that failed to load and why. If you’ve turned on `security.workspace.trust.enabled`, which is off by default, trust the folder too: project hooks only run in a trusted workspace.",
+        "The app asks you to approve a project’s hook before it first runs, and skips the hook if you decline. Open Customize → Hooks, which lists the hooks files that failed to load and why. If you’ve turned on `security.workspace.trust.enabled`, which is off by default, trust the folder too: project hooks only run in a trusted workspace.",
       question: "Why isn’t my hook running?",
     },
   ],
