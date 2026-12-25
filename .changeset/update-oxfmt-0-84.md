@@ -14,4 +14,4 @@ Update oxfmt to 0.84.0, which formats `.astro` and `.svelte` files with formatte
 ignorePatterns: [...ultracite.ignorePatterns, "**/*.astro", "**/*.svelte"],
 ```
 
-`init` still sets `astro` and installs `@astrojs/compiler-rs` for Astro projects, which Oxfmt now needs only for `astro` code blocks in MDX files. A Vite+ project uses the Oxfmt its Vite+ bundles, so there this applies to Astro files from Vite+ 1.11 and to Svelte files from 1.12. The preset's options are unchanged and the `oxfmt` peer range stays at `>=0.71.0 <1`. See [Formatting Astro files](https://www.ultracite.ai/docs/configuration#formatting-astro-files-oxfmt).
+A Vite+ project uses the Oxfmt its Vite+ bundles, so there this applies to Astro files from Vite+ 1.11 and to Svelte files from 1.12. The preset's options are unchanged and the `oxfmt` peer range stays at `>=0.71.0 <1`. See [Formatting Astro files](https://www.ultracite.ai/docs/configuration#formatting-astro-files-oxfmt).

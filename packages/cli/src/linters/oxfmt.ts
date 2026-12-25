@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 
 import { log } from "@clack/prompts";
+import { lt } from "semver";
 
 import type { options } from "../data/options";
 import type { JsonObject } from "../data/types";
@@ -51,36 +52,61 @@ interface OxfmtOptions {
   /** Write the config for the Bun provider (see config/bun/index.mjs). */
   bun?: boolean;
   frameworks?: Framework[];
+  /** The oxfmt Vite+ runs. Unset when init installs oxfmt itself. */
+  oxfmtVersion?: string | undefined;
 }
 
 type OxfmtProperty = RenderedEntry & { key: string | null };
 
 const ASTRO_JSX_WHITESPACE_MAJOR = 7;
 
-// Options a framework needs that the preset can't set for every project.
+// The first oxfmt that formats .astro files without the `astro` option.
+const OXFMT_FORMATS_ASTRO_VERSION = "0.83.0";
+
+const skipsAstroFiles = ({ oxfmtVersion }: OxfmtOptions): boolean =>
+  Boolean(oxfmtVersion && lt(oxfmtVersion, OXFMT_FORMATS_ASTRO_VERSION));
+
+// Astro 7 drops whitespace that contains a line break, as oxfmt assumes by
+// default. Earlier versions collapse it to a space, so line breaks oxfmt adds
+// between tags would show up on the page unless it follows HTML's whitespace
+// rules. A project mixing versions gets Astro 7's.
+const astroOption = (opts: OxfmtOptions): string | null => {
+  const versions = opts.astroMajorVersions ?? [];
+
+  if (
+    versions.length > 0 &&
+    versions.every((version) => version < ASTRO_JSX_WHITESPACE_MAJOR)
+  ) {
+    return 'astro: { compressHTML: "html" }';
+  }
+
+  return skipsAstroFiles(opts) ? "astro: true" : null;
+};
+
+/**
+ * Whether init installs @astrojs/compiler-rs. With the `astro` option set,
+ * oxfmt also formats Astro code blocks in MDX files, through a bundled
+ * prettier-plugin-astro that loads the compiler from the project, and without
+ * the compiler every .mdx file fails. Init asks before it installs anything,
+ * when it can't always tell the version of Astro. Then the answer is yes.
+ */
+export const needsAstroCompiler = (opts: OxfmtOptions): boolean =>
+  (opts.frameworks ?? []).includes("astro") &&
+  (skipsAstroFiles(opts) ||
+    !(opts.astroMajorVersions ?? []).some(
+      (version) => version >= ASTRO_JSX_WHITESPACE_MAJOR
+    ));
+
+// Options a framework needs that the preset can't set for every project. Null
+// when the project's versions do without.
 const frameworkProperties: Partial<
-  Record<Framework, (opts: OxfmtOptions) => OxfmtProperty>
+  Record<Framework, (opts: OxfmtOptions) => OxfmtProperty | null>
 > = {
-  // oxfmt formats .astro files whatever `astro` is set to since 0.83. Before
-  // that, which a project on Vite+ 1.10 still gets, it needs the option. With
-  // it set, oxfmt also formats Astro code blocks in MDX files, through a
-  // bundled prettier-plugin-astro that loads @astrojs/compiler-rs from the
-  // project. init installs that alongside; without it every .mdx file fails.
-  // Astro 7 drops whitespace that contains a line break, as oxfmt assumes by
-  // default. Earlier versions collapse it to a space, so line breaks oxfmt
-  // adds between tags would show up on the page unless it follows HTML's
-  // whitespace rules. A project mixing versions gets Astro 7's.
-  astro: ({ astroMajorVersions = [] }) => ({
-    comment: null,
-    key: "astro",
-    text:
-      astroMajorVersions.length > 0 &&
-      astroMajorVersions.every(
-        (version) => version < ASTRO_JSX_WHITESPACE_MAJOR
-      )
-        ? 'astro: { compressHTML: "html" }'
-        : "astro: true",
-  }),
+  astro: (opts) => {
+    const text = astroOption(opts);
+
+    return text ? { comment: null, key: "astro", text } : null;
+  },
 };
 
 // Everything in an existing config that isn't Ultracite's: carried over into

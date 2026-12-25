@@ -30,9 +30,9 @@ import {
   asDependencyVersionMap,
   biomeVersion,
   buildEslintDevDependencies,
-  buildOxfmtFrameworkDevDependencies,
   dependencyNamesByLinter,
   isOxlintNpmJsPlugin,
+  oxfmtFrameworkDevDependencies,
   OXLINT_TOOLCHAIN_DEV_DEPENDENCIES,
   oxlintJsPluginDevDependencies,
   oxlintJsPlugins,
@@ -51,7 +51,7 @@ import { lintStaged } from "./integrations/lint-staged";
 import { preCommit } from "./integrations/pre-commit";
 import { biome } from "./linters/biome";
 import { eslint } from "./linters/eslint";
-import { oxfmt } from "./linters/oxfmt";
+import { needsAstroCompiler, oxfmt } from "./linters/oxfmt";
 import {
   findOxlintPlaywrightFiles,
   oxlint,
@@ -59,7 +59,11 @@ import {
 } from "./linters/oxlint";
 import { prettier } from "./linters/prettier";
 import { stylelint } from "./linters/stylelint";
-import { planVitePlusConfig, writeVitePlusConfig } from "./linters/vite-plus";
+import {
+  planVitePlusConfig,
+  vitePlusOxfmtVersion,
+  writeVitePlusConfig,
+} from "./linters/vite-plus";
 import {
   declaresVitePlus,
   hasVitePlusPreCommit,
@@ -367,16 +371,6 @@ const buildInitDevDependencies = (
         Object.assign(devDependencies, oxlintJsPluginDevDependencies(jsPlugin));
       }
     }
-
-    // What oxfmt needs for the frameworks it has an option for: Astro. `bun
-    // fmt` skips .astro files, so a Bun config leaves the option off (see
-    // setupLinting) and needs none of these.
-    if (linter === "oxlint") {
-      Object.assign(
-        devDependencies,
-        buildOxfmtFrameworkDevDependencies(frameworks)
-      );
-    }
   }
 
   return devDependencies;
@@ -626,6 +620,19 @@ const getScriptsToAdd = async (): Promise<
   return Object.keys(scripts).length > 0 ? scripts : undefined;
 };
 
+// The frameworks, with the versions that decide whether oxfmt needs its
+// `astro` option and the compiler that goes with it.
+const readOxfmtOptions = async (
+  frameworks: Frameworks[],
+  vitePlus = false
+) => ({
+  astroMajorVersions: frameworks.includes("astro")
+    ? await detectAstroMajorVersions()
+    : [],
+  frameworks,
+  oxfmtVersion: vitePlus ? vitePlusOxfmtVersion(process.cwd()) : undefined,
+});
+
 export const installDependencies = async (
   packageManager: PackageManager,
   linter: Linter = "biome",
@@ -651,6 +658,14 @@ export const installDependencies = async (
     vitePlus,
     withEditors
   );
+
+  // `bun fmt` skips .astro files, so a Bun project never needs the compiler.
+  if (
+    linter === "oxlint" &&
+    needsAstroCompiler(await readOxfmtOptions(frameworks, vitePlus))
+  ) {
+    Object.assign(devDependencies, oxfmtFrameworkDevDependencies.astro);
+  }
 
   const packages = Object.entries(devDependencies).map(
     ([name, version]) => `${name}@${version}`
@@ -1170,7 +1185,7 @@ export const upsertStylelintConfig = async (quiet = false) => {
 };
 
 export const upsertOxfmtConfig = async (
-  frameworks?: (typeof options.frameworks)[number][],
+  frameworks: Frameworks[] = [],
   quiet = false,
   bun = false
 ) => {
@@ -1180,16 +1195,14 @@ export const upsertOxfmtConfig = async (
     s.start("Checking for oxfmt configuration...");
   }
 
-  const astroMajorVersions = frameworks?.includes("astro")
-    ? await detectAstroMajorVersions()
-    : [];
+  const opts = { ...(await readOxfmtOptions(frameworks)), bun };
 
   if (await oxfmt.exists()) {
     if (!quiet) {
       s.message("oxfmt configuration found, updating...");
     }
 
-    const updated = await oxfmt.update({ astroMajorVersions, bun, frameworks });
+    const updated = await oxfmt.update(opts);
 
     if (!quiet) {
       s.stop(
@@ -1206,7 +1219,7 @@ export const upsertOxfmtConfig = async (
     s.message("oxfmt configuration not found, creating...");
   }
 
-  await oxfmt.create({ astroMajorVersions, bun, frameworks });
+  await oxfmt.create(opts);
 
   if (!quiet) {
     s.stop("oxfmt configuration created.");
@@ -2239,12 +2252,7 @@ const setupLinting = async ({
             : null,
           typeAware,
         },
-        {
-          astroMajorVersions: frameworks.includes("astro")
-            ? await detectAstroMajorVersions()
-            : [],
-          frameworks,
-        }
+        await readOxfmtOptions(frameworks, vitePlus)
       )
     : null;
 

@@ -74,11 +74,8 @@ export const OXLINT_TOOLCHAIN_DEV_DEPENDENCIES = {
 };
 
 /**
- * Extra devDependencies oxfmt needs for a framework, keyed by framework. With
- * the `astro` option init sets, it formats the Astro code blocks in MDX files
- * (and, before 0.83, .astro files) through a bundled prettier-plugin-astro.
- * That loads @astrojs/compiler-rs from the project, and Astro only depends on
- * the compiler from version 7.
+ * Extra devDependencies oxfmt needs for a framework, keyed by framework. Init
+ * installs Astro's only with the `astro` option (see needsAstroCompiler).
  */
 export const oxfmtFrameworkDevDependencies: Partial<
   Record<Frameworks, Record<string, string>>
@@ -310,18 +307,6 @@ export const buildEslintDevDependencies = (frameworks: Frameworks[]) => {
 
   for (const framework of frameworks) {
     Object.assign(devDependencies, eslintFrameworkDevDependencies[framework]);
-  }
-
-  return devDependencies;
-};
-
-export const buildOxfmtFrameworkDevDependencies = (
-  frameworks: Frameworks[]
-) => {
-  const devDependencies = asDependencyVersionMap({});
-
-  for (const framework of frameworks) {
-    Object.assign(devDependencies, oxfmtFrameworkDevDependencies[framework]);
   }
 
   return devDependencies;

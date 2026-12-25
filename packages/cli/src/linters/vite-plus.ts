@@ -10,6 +10,7 @@ import {
   findPackageDependency,
   UltraciteSetupError,
 } from "../config-resolution";
+import type { InstalledPackage } from "../config-resolution";
 import { toolchainPeerRanges } from "../dependencies";
 import {
   assertWritableProjectPath,
@@ -786,6 +787,30 @@ export const mergeVitePlusConfig = (
   return withoutUnusedPluginHelpers(applyTextEdits(source, edits));
 };
 
+// The oxlint or oxfmt Vite+ runs: the project's own copy if it has one, and
+// otherwise the one Vite+ bundles.
+const findVitePlusTool = (
+  tool: "oxfmt" | "oxlint",
+  dir: string,
+  vitePlus: InstalledPackage
+) => {
+  const direct = findInstalledPackage(tool, dir);
+
+  return {
+    source: direct ? "the project" : "Vite+",
+    version: (direct ?? findPackageDependency(tool, vitePlus))?.manifest
+      .version,
+  };
+};
+
+export const vitePlusOxfmtVersion = (dir: string): string | undefined => {
+  const installed = findInstalledPackage(VITE_PLUS, dir);
+
+  return installed
+    ? findVitePlusTool("oxfmt", dir, installed).version
+    : undefined;
+};
+
 export const vitePlusCompatibilityError = (dir: string): string | null => {
   const installed = findInstalledPackage(VITE_PLUS, dir);
 
@@ -794,13 +819,8 @@ export const vitePlusCompatibilityError = (dir: string): string | null => {
   }
 
   const incompatible = (["oxlint", "oxfmt"] as const).flatMap((tool) => {
-    const direct = findInstalledPackage(tool, dir);
-
-    const version = (direct ?? findPackageDependency(tool, installed))?.manifest
-      .version;
-
+    const { source, version } = findVitePlusTool(tool, dir, installed);
     const range = toolchainPeerRanges[tool];
-    const source = direct ? "the project" : "Vite+";
 
     return version && satisfies(version, range)
       ? []

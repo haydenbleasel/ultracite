@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, mock, test } from "bun:test";
 
-import { oxfmt } from "../src/linters/oxfmt";
+import {
+  getOxfmtFrameworkEntries,
+  needsAstroCompiler,
+  oxfmt,
+} from "../src/linters/oxfmt";
 
 mock.module("node:fs/promises", () => ({
   access: mock(() => Promise.resolve()),
@@ -276,15 +280,6 @@ export default defineConfig({
 });
 
 describe("oxfmt framework options", () => {
-  test("formats .astro files in an Astro project", async () => {
-    const project = mockOxfmtProject({});
-
-    await oxfmt.create({ frameworks: ["astro", "react"] });
-
-    const [[, content]] = project.writeFile.mock.calls;
-    expect(content).toContain("  ...ultracite,\n  astro: true,\n");
-  });
-
   test("follows HTML whitespace rules for Astro 6 and earlier", async () => {
     const project = mockOxfmtProject({});
 
@@ -294,19 +289,24 @@ describe("oxfmt framework options", () => {
     expect(content).toContain('  astro: { compressHTML: "html" },\n');
   });
 
-  test("uses Astro 7's whitespace rules when any workspace is on it", async () => {
-    const project = mockOxfmtProject({});
+  // oxfmt formats .astro files without the option, by Astro 7's whitespace
+  // rules.
+  test.each([[[7]], [[6, 7]], [[]]])(
+    "leaves astro unset when the project's Astro versions are %p",
+    async (astroMajorVersions) => {
+      const project = mockOxfmtProject({});
 
-    await oxfmt.create({ astroMajorVersions: [6, 7], frameworks: ["astro"] });
+      await oxfmt.create({ astroMajorVersions, frameworks: ["astro"] });
 
-    const [[, content]] = project.writeFile.mock.calls;
-    expect(content).toContain("  astro: true,\n");
-  });
+      const [[, content]] = project.writeFile.mock.calls;
+      expect(content).not.toContain("astro");
+    }
+  );
 
   test("leaves astro unset for other frameworks", async () => {
     const project = mockOxfmtProject({});
 
-    await oxfmt.create({ frameworks: ["react"] });
+    await oxfmt.create({ astroMajorVersions: [6], frameworks: ["react"] });
 
     const [[, content]] = project.writeFile.mock.calls;
     expect(content).not.toContain("astro");
@@ -324,47 +324,94 @@ export default defineConfig({
 `,
     });
 
-    await oxfmt.update({ frameworks: ["astro"] });
+    await oxfmt.update({ astroMajorVersions: [6], frameworks: ["astro"] });
     const [[, first]] = project.writeFile.mock.calls;
-    expect(first).toContain("  ...ultracite,\n  astro: true,\n  semi: false,");
+    expect(first).toContain(
+      '  ...ultracite,\n  astro: { compressHTML: "html" },\n  semi: false,'
+    );
 
     const rerun = mockOxfmtProject({ "./oxfmt.config.ts": first ?? "" });
 
-    await oxfmt.update({ frameworks: ["astro"] });
+    await oxfmt.update({ astroMajorVersions: [6], frameworks: ["astro"] });
     const [[, second]] = rerun.writeFile.mock.calls;
     expect(second).toBe(first);
   });
 
-  test("keeps the astro value the project set", async () => {
+  // `astro: true` is what init wrote for Astro 7 until oxfmt stopped needing
+  // it.
+  test.each([
+    ["astro: false", 6],
+    ["astro: true", 7],
+  ])("keeps the %s a project on Astro %d set", async (option, version) => {
     const project = mockOxfmtProject({
       "./oxfmt.config.ts": `import { defineConfig } from "oxfmt";
 import ultracite from "ultracite/oxfmt";
 
 export default defineConfig({
   ...ultracite,
-  astro: false,
+  ${option},
 });
 `,
     });
 
-    await oxfmt.update({ frameworks: ["astro"] });
+    await oxfmt.update({
+      astroMajorVersions: [version],
+      frameworks: ["astro"],
+    });
 
     const [[, content]] = project.writeFile.mock.calls;
-    expect(content).toContain("astro: false,");
-    expect(content).not.toContain("astro: true");
+    expect(content?.match(/astro:.*/gu)).toEqual([`${option},`]);
   });
 
   test("keeps the astro options an .oxfmtrc.json set", async () => {
     const project = mockOxfmtProject({
-      "./.oxfmtrc.json": '{ "astro": { "compressHTML": "html" } }',
+      "./.oxfmtrc.json": '{ "astro": { "compressHTML": "none" } }',
     });
 
-    await oxfmt.update({ frameworks: ["astro"] });
+    await oxfmt.update({ astroMajorVersions: [6], frameworks: ["astro"] });
 
     const [[, content]] = project.writeFile.mock.calls;
-    expect(content).toContain('"compressHTML": "html"');
-    expect(content).not.toContain("astro: true");
+    expect(content).toContain('"compressHTML": "none"');
+    expect(content).not.toContain('"html"');
   });
+});
+
+// Vite+ bundles oxfmt, and before 0.83 oxfmt skips .astro files unless the
+// config sets `astro`.
+test.each<{ astro: number[]; oxfmtVersion: string; text: string[] }>([
+  { astro: [7], oxfmtVersion: "0.82.0", text: ["astro: true"] },
+  { astro: [7], oxfmtVersion: "0.83.0", text: [] },
+  {
+    astro: [6],
+    oxfmtVersion: "0.82.0",
+    text: ['astro: { compressHTML: "html" }'],
+  },
+  {
+    astro: [6],
+    oxfmtVersion: "0.84.0",
+    text: ['astro: { compressHTML: "html" }'],
+  },
+])(
+  "oxfmt $oxfmtVersion with Astro $astro gets $text",
+  ({ astro, oxfmtVersion, text }) => {
+    const opts = {
+      astroMajorVersions: astro,
+      frameworks: ["astro" as const],
+      oxfmtVersion,
+    };
+
+    const entries = getOxfmtFrameworkEntries(opts, new Set());
+
+    expect(entries.map((entry) => entry.text)).toEqual(text);
+
+    // Without the compiler, the option makes every .mdx file fail.
+    expect(needsAstroCompiler(opts)).toBe(text.length > 0);
+  }
+);
+
+test("init installs the Astro compiler when it can't tell the version yet", () => {
+  expect(needsAstroCompiler({ frameworks: ["astro"] })).toBe(true);
+  expect(needsAstroCompiler({ frameworks: ["react"] })).toBe(false);
 });
 
 describe("oxfmt config for the Bun provider", () => {

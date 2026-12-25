@@ -1116,6 +1116,8 @@ export default defineConfig({ extends: [${preset}] });
           "./oxlint.config.ts": root,
           // The root config as findNearestFile looks it up.
           [nodePath.join(process.cwd(), "oxlint.config.ts")]: root,
+          "package.json":
+            '{ "name": "test", "devDependencies": { "astro": "^6.0.0" } }',
         },
         [],
         warnings
@@ -1148,7 +1150,7 @@ export default defineConfig({ extends: [${preset}] });
       expect(formatter).toContain(
         `import { defineConfig } from "${provider === "Bun" ? "ultracite/bun" : "oxfmt"}";`
       );
-      // Oxfmt's option for .astro files, which `bun fmt` skips.
+      // Oxfmt's option for Astro 6's whitespace. `bun fmt` skips .astro files.
       expect(formatter.includes("astro:")).toBe(provider === "Oxlint");
       expect(manifest.includes('"@astrojs/compiler-rs"')).toBe(
         provider === "Oxlint"
@@ -3135,7 +3137,7 @@ describe("helper functions", () => {
       );
     });
 
-    test("installs the Astro compiler oxfmt needs only for Astro projects", async () => {
+    test("installs the Astro compiler only for Astro projects on Oxlint", async () => {
       const installedPackages: string[] = [];
 
       const mockAddDep = mock((pkg: string | string[]) => {
@@ -3170,8 +3172,8 @@ describe("helper functions", () => {
       await installDependencies(npmPm, "oxlint", true, true, false, ["react"]);
       expect(installedPackages).not.toContain(compiler);
 
-      // `bun fmt` doesn't format .astro files, so a Bun project doesn't turn
-      // on Oxfmt's Astro formatting, even with editors set up.
+      // `bun fmt` doesn't format .astro files, so a Bun project never sets
+      // Oxfmt's option for them, even with editors set up.
       installedPackages.length = 0;
       await installDependencies(
         npmPm,
@@ -6132,6 +6134,36 @@ const offeredLinters = async (files: Record<string, string>) => {
   );
 };
 
+// Oxfmt formats .astro files without its `astro` option, by the whitespace
+// rules of Astro 7.
+test.each([
+  ["^6.0.0", true],
+  ["^7.0.0", false],
+])(
+  "init on Astro %s sets Oxfmt's astro option and installs the compiler: %p",
+  async (range, sets) => {
+    const manifest = `{"name":"app","devDependencies":{"astro":"${range}"}}`;
+
+    const written = await runInit(
+      {
+        "package.json": manifest,
+        [nodePath.join(process.cwd(), "package.json")]: manifest,
+      },
+      { frameworks: ["astro"], linter: "oxlint" }
+    );
+
+    expect(
+      written
+        .get("./oxfmt.config.mts")
+        ?.includes('astro: { compressHTML: "html" }')
+    ).toBe(sets);
+    expect(written.get("./oxfmt.config.mts")).not.toContain("astro: true");
+    expect(
+      written.get("package.json")?.includes('"@astrojs/compiler-rs"')
+    ).toBe(sets);
+  }
+);
+
 // `init --linter vite-plus` merges the presets into the project's
 // vite.config.ts and leaves Oxlint and oxfmt to Vite+, which bundles them.
 describe("init on a Vite+ project", () => {
@@ -6150,21 +6182,20 @@ export default defineConfig({});
 
   const vitePlusProject = (
     viteConfig: string,
-    manifest = vitePlusManifest
+    manifest = vitePlusManifest,
+    oxfmtVersion = minVersion(toolchainPeerRanges.oxfmt)?.version
   ) => ({
     "package.json": manifest,
     "vite.config.ts": viteConfig,
     [nodePath.join(cwd, "package.json")]: manifest,
     [nodePath.join(cwd, "vite.config.ts")]: viteConfig,
     [nodePath.join(vitePlusDir, "package.json")]: '{"version":"1.9.0"}',
-    ...Object.fromEntries(
-      (["oxfmt", "oxlint"] as const).map((tool) => [
-        nodePath.join(vitePlusDir, "node_modules", tool, "package.json"),
-        JSON.stringify({
-          version: minVersion(toolchainPeerRanges[tool])?.version,
-        }),
-      ])
-    ),
+    [nodePath.join(vitePlusDir, "node_modules", "oxfmt", "package.json")]:
+      JSON.stringify({ version: oxfmtVersion }),
+    [nodePath.join(vitePlusDir, "node_modules", "oxlint", "package.json")]:
+      JSON.stringify({
+        version: minVersion(toolchainPeerRanges.oxlint)?.version,
+      }),
   });
 
   test("merges the presets into vite.config.ts and writes no Oxlint or oxfmt config", async () => {
@@ -6181,6 +6212,29 @@ export default defineConfig({});
     expect(config).toContain("...ultraciteFmt,");
     expect(standaloneConfigs(written)).toEqual([]);
   });
+
+  // Before 0.83, oxfmt skips .astro files unless `astro` is set.
+  test.each([
+    ["0.82.0", true],
+    ["0.83.0", false],
+  ])(
+    "on Astro 7 with oxfmt %s bundled, sets astro: %p",
+    async (oxfmtVersion, sets) => {
+      const written = await runInit(
+        vitePlusProject(
+          emptyConfig,
+          '{"name":"app","devDependencies":{"astro":"^7.0.0","vite-plus":"1.10.0"}}',
+          oxfmtVersion
+        ),
+        { frameworks: ["astro"], linter: "vite-plus" }
+      );
+
+      expect(written.get("vite.config.ts")?.includes("astro: true")).toBe(sets);
+      expect(
+        written.get("package.json")?.includes('"@astrojs/compiler-rs"')
+      ).toBe(sets);
+    }
+  );
 
   test("leaves Oxlint, oxfmt, the type-aware engine and the scripts to Vite+", async () => {
     const written = await runInit(vitePlusProject(emptyConfig), {
