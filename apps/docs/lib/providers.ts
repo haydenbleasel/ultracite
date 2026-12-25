@@ -188,3 +188,12 @@ export default defineConfig({
 
 // The providers and Vite+: the tabs of the homepage's setup section.
 export const toolchains: Toolchain[] = [...providers, vitePlus];
+
+/** The card that leads from a provider's page to the comparison. */
+export const compareToolchains = {
+  description:
+    "Oxlint, Bun, ESLint, Biome and Vite+ side by side: rules, speed, tradeoffs.",
+  href: "/providers",
+  label: "Providers",
+  title: "Compare the toolchains",
+};

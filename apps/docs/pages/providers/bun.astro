@@ -19,6 +19,7 @@ import Speed from "../../components/providers/bun/speed.astro";
 import TypeAware from "../../components/providers/bun/type-aware.astro";
 import { bunParity, formatMs, runFor, typeAware } from "../../lib/benchmarks";
 import { providerLogos } from "../../lib/logos";
+import { compareToolchains } from "../../lib/providers";
 import { ruleCounts } from "../../lib/rule-counts";
 
 // Facts on this page were checked on this date against Bun 1.5.0
@@ -106,13 +107,7 @@ const nextSteps: NextStep[] = [
     label: "Help",
     title: "Troubleshooting",
   },
-  {
-    description:
-      "Bun, Oxlint, Biome and ESLint side by side: rules, speed, tradeoffs.",
-    href: "/providers",
-    label: "Providers",
-    title: "Compare the engines",
-  },
+  compareToolchains,
 ];
 ---
 

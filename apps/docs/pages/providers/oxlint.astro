@@ -17,6 +17,7 @@ import Plugins from "../../components/providers/oxlint/plugins.astro";
 import Speed from "../../components/providers/oxlint/speed.astro";
 import { formatMs, runFor } from "../../lib/benchmarks";
 import { providerLogos } from "../../lib/logos";
+import { compareToolchains } from "../../lib/providers";
 import { ruleCounts } from "../../lib/rule-counts";
 
 // Facts on this page were checked against Oxlint 1.87.0, Oxfmt 0.72.0 and
@@ -115,13 +116,7 @@ const nextSteps: NextStep[] = [
     label: "Guide",
     title: "Type-aware linting",
   },
-  {
-    description:
-      "Oxlint, Biome and ESLint side by side: rules, speed, tradeoffs.",
-    href: "/providers",
-    label: "Providers",
-    title: "Compare the engines",
-  },
+  compareToolchains,
 ];
 ---
 
