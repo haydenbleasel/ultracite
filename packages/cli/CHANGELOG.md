@@ -1,3 +1,116 @@
+## 8.4.2
+
+### Patch Changes
+
+- c80e05c: `ultracite fix --claude` and `--codex` now tell the agent when a comment is the right fix for an empty `catch`, and when it isn't. A comment clears the lint error, so agents added one even when the block hid real failures. The prompt now says a comment is only a fix when carrying on is right whichever step in the block fails. Otherwise the agent handles the failure it expects and lets the rest through, or leaves the issue for you and says what the block hides. In our [experiment](https://www.ultracite.ai/research/swallowed-errors), 16 of 16 runs only added a comment to such a block without this rule, and none did with it.
+  
+  Expect more empty `catch` blocks to be left for review. As with any issue left for review, the command then exits with code 1.
+- 8efea4b: The hook `ultracite init --hooks cursor` writes now tells the agent what it couldn't fix. It runs on `postToolUse` instead of `afterFileEdit`, whose output never reaches the agent, and `ultracite fix --hook` adds the problems that are left to the conversation in Grok Build Desktop (formerly Cursor), up to 4,000 characters at a time. Re-run `ultracite init --hooks cursor` to replace the old hook; until then it keeps fixing files as before. Grok Build Desktop also runs the hooks in `.claude/settings.json`, so a hook from `--hooks claude` now reports back there too.
+- f4c8361: Set up the Cursor editor under its new name, Grok Build Desktop ([Cursor is now Grok Build](https://grok.com/news/cursor-is-now-grok-build)). When `ultracite init` installs your linter's extension, it now tries the app's `grok-build` launcher before `cursor`. The IDs are still `--editors cursor` and `--hooks cursor`, and `init` writes the same files: the app still reads `.vscode/settings.json` and `.cursor/hooks.json`. `grok` is still the Grok Build terminal agent.
+- dd6ad24: `ultracite init` no longer sets `astro: true` in the Oxfmt config, or installs `@astrojs/compiler-rs`, for a project on Astro 7. Oxfmt formats `.astro` files without either since 0.83.
+  
+  Two kinds of project still get the option and the compiler. On Astro 6 or earlier, `init` sets `astro: { compressHTML: "html" }`, because Oxfmt follows Astro 7's whitespace rules by default. On Astro 7 with Vite+ 1.10, it sets `astro: true`, because the Oxfmt that Vite+ bundles skips `.astro` files otherwise.
+  
+  A config that already has `astro: true` keeps it. On Astro 7 you can delete it, unless you want Oxfmt to format `astro` code blocks in MDX files, which is all it does now. `@astrojs/compiler-rs` can go from your `package.json` too, since Astro 7 depends on it.
+- 20a0a1a: `ultracite init` leaves a Husky `pre-commit` hook alone when it already runs `ultracite fix` outside Ultracite's `# ultracite` markers. It used to add its own section below, so every commit ran the fix twice. Lefthook and pre-commit configs already worked this way.
+- ac9dc94: `ultracite init` keeps more of the files it edits as you wrote them:
+  
+  - Agent hook files, such as `.claude/settings.json`, and `.gemini/settings.json` keep their tabs or indent width, and hook files keep their line endings.
+  - `.aider.conf.yml` keeps its list style, and long commands stay on one line.
+  - Lefthook, lint-staged and pre-commit YAML files with CRLF line endings keep them.
+  - A hooks file that holds something other than an object is left alone with a warning. It was overwritten before.
+  
+  It also no longer adds a second pre-commit hook beside one of your own that runs `ultracite fix`, warns that it couldn't add Ultracite to a CommonJS `lint-staged.config.cts` that already runs it, or refuses an `AGENTS.md` that links into a folder whose name starts with two dots.
+- 6312f83: Lower the minimum Node.js version to 22.18, from 22.22.2 on Node 22 and 24.15 on Node 24. Below those versions, npm installed Ultracite 8.0.2 without a warning when you ran `npx ultracite init` or `npm install ultracite`, and Yarn 1 refused to install Ultracite at all. An ESLint setup still installs packages that ask for a newer Node.js, such as `eslint-plugin-jsdoc` and Stylelint. They run on 22.18, but npm warns about them and Yarn 1 won't install them.
+- cc07857: Add an opt-in `ultracite/oxlint/drizzle/js-plugins` preset, which runs [`eslint-plugin-drizzle`](https://orm.drizzle.team/docs/eslint-plugin) through Oxlint's JS plugin support (#907). Oxlint has no Drizzle rules of its own, so `ultracite/oxlint/drizzle` adds none. The new preset turns on the two rules the ESLint preset has, with the same options: `drizzle/enforce-delete-with-where` and `drizzle/enforce-update-with-where` report a `db.delete()` or `db.update()` with no `.where()`, which changes every row in the table.
+  
+  Pick `eslint-plugin-drizzle` in the JS plugins prompt, or pass it to `--js-plugins`:
+  
+  ```sh
+  npx ultracite init --linter oxlint --frameworks drizzle --js-plugins eslint-plugin-drizzle
+  ```
+  
+  The plugin requires `@typescript-eslint/utils` without listing it as a dependency ([drizzle-team/drizzle-orm#1910](https://github.com/drizzle-team/drizzle-orm/pull/1910)), and Oxlint can't load the plugin without it, so `init` and `upgrade` install both and `doctor` reports it when it's missing. On npm they also add an `overrides` entry that lets `@typescript-eslint/utils` install next to TypeScript 7. Bun and Vite+ run the preset too.
+- 7e1a36c: The Oxlint and ESLint core presets now turn on `preserve-caught-error`'s `requireCatchParameter` option, so a `catch` with no parameter that throws a new error is reported too. Before, `ultracite fix` deleted an unused `catch (error)` parameter, and the report that the original error was lost went away with it. To fix a new report, name the caught error and pass it on: `throw new Error("Invalid JSON", { cause: error })`. A `catch` with no parameter that doesn't throw is still allowed.
+  
+  Bun projects keep the rule without the option, because the version in `bun lint` reports every `catch` with no parameter.
+- 9dc13b6: Use `npx ultracite@latest init` as the install command in the README. Without `@latest`, npm installs an older Ultracite when your Node.js version is below the one the latest release needs.
+- 031dae5: Fix both rules in the `ultracite/eslint/remix` preset. [`eslint-plugin-remix`](https://www.npmjs.com/package/eslint-plugin-remix) was last released in 2022, and each of its rules relied on an API that ESLint 10 or typescript-eslint 8 removed:
+  
+  - `remix/node-server-imports` stopped the whole run with `context.getFilename is not a function` on any `.jsx` or `.tsx` file with an import like `import fs from "fs"`. It now reports the import.
+  - `remix/use-loader-data-types` reported every `useLoaderData()` call, including a correct `useLoaderData<typeof loader>()`. It now accepts those, and is off in `.jsx` files, where a type argument can't be written.
+- eb6d60b: Remove Void from the editors `ultracite init` sets up. The VS Code fork it supported had its last release in June 2025, and [Void](https://github.com/voideditor/void) is now a different app, for running coding agents, that reads neither `.vscode/settings.json` nor VS Code extensions.
+  
+  - `--editors void` now sets up `vscode`, with a warning. That writes the `.vscode/settings.json` the legacy Void editor reads, without the older `typescript.tsdk` setting, and installs the extension in VS Code, so install it in Void yourself.
+  - The new Void reads `AGENTS.md`, which `init --agents universal` writes.
+- c2b6d8b: Fixes for `ultracite init` and `ultracite upgrade`:
+  
+  - `init` works in a folder that has no `package.json` yet. It crashed before the package manager could create one.
+  - `upgrade` works from a subfolder of a Vite+ project. It now moves to the folder that has the `vite.config.ts` first, as it does for the other linters.
+  - `upgrade` looks for commands it has to update in every config file lint-staged and Lefthook read, such as `lint-staged.config.ts` and `lefthook.json`.
+  - When you move to Biome, the list of what `init` will remove includes the packages it installed for an Oxlint JS plugin.
+  - `package.json` and `biome.jsonc` files that start with a byte order mark can be updated.
+  - Oxlint, Oxfmt, ESLint and Prettier configs with CRLF line endings keep them. They ended up with a mix of both.
+  - `init` finds a parent Biome config in a folder whose name starts with two dots.
+- 61d6375: Agent hooks no longer hand SonarJS's reports to the agent. After an edit, `ultracite fix --hook` still formats the file, applies automatic fixes and passes on what the other rules report, but leaves out anything from `eslint-plugin-sonarjs`, which `ultracite/eslint/core` and the full `ultracite/oxlint/js-plugins` preset include. When SonarJS's reports are all that's left, the hook succeeds and says nothing. Run `ultracite check` yourself to see them. `ultracite fix --claude` and `ultracite fix --codex` still stop when SonarJS is configured.
+- 14c974f: SonarJS is now opt-in on ESLint. The `ultracite/eslint/core` and `ultracite/eslint/type-aware` presets no longer load `eslint-plugin-sonarjs`, and `init` no longer installs it. Its [license](https://github.com/SonarSource/SonarJS/blob/master/LICENSE.txt) restricts using AI on what it reports, and a coding agent that runs your linter reads those reports.
+  
+  - To keep its rules, install `eslint-plugin-sonarjs` and spread the new `ultracite/eslint/sonarjs` preset after core. If you use `ultracite/eslint/type-aware`, add `ultracite/eslint/sonarjs/type-aware` too. The rules and their settings are the same as before, except that the preset doesn't check inline scripts in HTML files.
+  - To go without, uninstall `eslint-plugin-sonarjs` and remove any `eslint-disable` comments that name a `sonarjs/` rule, since ESLint reports a rule it can't find as an error.
+  - If your ESLint config turns on or tunes a `sonarjs/` rule, ESLint stops with "could not find plugin" until you add the preset or remove the setting.
+  
+  `npx ultracite upgrade` tells you whether your project needs any of this, and `npx ultracite upgrade --claude` or `--codex` makes the changes. `ultracite fix --claude` and `--codex` now run on projects that use the ESLint core preset, and still stop when your config loads SonarJS.
+  
+  Oxlint, Bun, Vite+ and Biome projects aren't affected. Oxlint's `js-plugins` preset still includes SonarJS, and it was already opt-in.
+- 6b1e25b: Update Biome to 2.6.12. The release adds 16 nursery rules, which the Biome presets leave off, removes one, `noArrayForEach`, and promotes none, so the presets are unchanged and the `@biomejs/biome` peer range stays at `^2.6.11`.
+  
+  `ultracite fix` no longer turns an interface that holds only a call signature into a type alias, because the change breaks declaration merging. `useShorthandFunctionType` still reports it, and `ultracite fix --unsafe` still applies the fix. `noUselessEscapeInString` no longer reports `"<\/script>"`, where removing the backslash would end an inline script early.
+- 54fb5ad: Update dependencies (`@clack/prompts` 1.9, `cli-truncate`, `commander` 15.1, `execa` 10.2, `magicast` 0.6, `nypm`, `resolve.exports`, `semver`, `string-width` 9 and `zod`). With the new `magicast`, `ultracite init` keeps the tabs in a tab-indented `lint-staged.config.mjs` or `lint-staged.config.ts` when it adds the Ultracite task. It rewrote them as spaces before.
+- b7ec622: Update typescript-eslint to 8.77.0 and the ESLint plugins, and turn on the rules they add. ESLint itself stays at 10.17.0.
+  
+  New rules:
+  
+  - `ultracite/eslint/type-aware`: [`@typescript-eslint/no-unsafe-operand`](https://typescript-eslint.io/rules/no-unsafe-operand) reports a value typed `any` in arithmetic or a comparison, such as `JSON.parse(text) * 2`.
+  - `ultracite/eslint/type-aware`: [`@typescript-eslint/no-unused-destructure-type-properties`](https://typescript-eslint.io/rules/no-unused-destructure-type-properties) reports a property that an inline type declares and the destructuring next to it never reads, such as `price` in `({ name }: { name: string; price: number }) => name`.
+  - `ultracite/eslint/vue`: [`vue/no-dollar-el`](https://eslint.vuejs.org/rules/no-dollar-el.html) reports `this.$el`, which is only a placeholder node in a component with more than one root element. Use a template ref.
+  - `ultracite/eslint/cypress`: [`cypress/prefer-cypress-actions`](https://github.com/cypress-io/eslint-plugin-cypress/blob/master/docs/rules/prefer-cypress-actions.md) reports `.trigger("click")` and suggests `.click()`, which checks that a user could click the element first.
+  
+  `ultracite/eslint/angular/type-aware` sets the new `followLocalCalls` option of `@angular-eslint/reactive-context-must-read-signal`. It now reports an `effect()` whose helper, declared in the same file, reads no signal. Before, a call to any function was assumed to read one.
+  
+  typescript-eslint 8.77.0 fixes a bug we reported: the `consistent-type-definitions` fix no longer writes the opening brace into a `//` comment, which left code that doesn't parse ([typescript-eslint#13366](https://github.com/typescript-eslint/typescript-eslint/issues/13366)).
+  
+  `@tanstack/eslint-plugin-start` 0.1.1 accepts ESLint 10, so `init` and `upgrade` no longer add an npm `overrides` entry for it. One that is already in your `package.json` does no harm.
+  
+  `eslint-plugin-storybook` stays on 10.
+  
+  Requires @angular-eslint/eslint-plugin >= 22.9.0 with `ultracite/eslint/angular/type-aware`. `ultracite doctor` reports an older one and `ultracite upgrade` installs it.
+- 8ce4102: Update the opt-in `landmines` Oxlint preset to [`@interfere/landmines` 0.5.0](https://github.com/interfere-inc/landmines/releases/tag/%40interfere/landmines%400.5.0) and turn on three more of its rules:
+  
+  - `landmines/no-project-max-workers` reports `maxWorkers` on a Vitest project that shares its `sequence.groupOrder` with another project, where Vitest doesn't apply it. It was off because it reported settings that do work.
+  - `landmines/no-inline-hex-encoding` reports bytes encoded as hex by hand with `toString(16).padStart(2, "0")`. It also reports a project's one shared helper, so list that in the rule's new `allow` option: `["error", { allow: { "src/hex.ts": 1 } }]`.
+  - `landmines/test-dir-only-cross-functional` reports a unit test in a `test/` directory. It was off because `landmines/colocated-tests` told you to put tests there, and now both ask for the test to go beside the code it covers. If you keep unit tests in `test/` on purpose, turn both off.
+  
+  0.5.0 also fixes the false reports we listed in the docs. `no-cold-import-in-test` leaves a Vue Router `router.beforeEach` guard alone, `no-self-container-query` allows child variants and nested containers, and a repository checked out under a folder named `test` or `e2e` is no longer taken for test code. Several test rules now follow helpers imported from another file, so expect new reports from `no-fixed-sleep`, `no-cold-start-in-test` and `no-cold-import-in-test`.
+  
+  The preset needs `@interfere/landmines` 0.5.0 or later. `ultracite doctor` reports an older one and `ultracite upgrade` installs it.
+- 9cee851: Update oxfmt to 0.84.0, which formats `.astro` and `.svelte` files with formatters of its own.
+  
+  **Svelte:** `ultracite fix` now formats `.svelte` files, and `ultracite check` reports the ones that aren't formatted. Oxfmt skipped them before. Nothing needs installing, and Tailwind classes are sorted as they are in JSX.
+  
+  **Astro:** `.astro` files are now formatted whether or not your config sets `astro`. If your project is on Astro 6 or earlier and `oxfmt.config.ts` has no `astro` option, add `astro: { compressHTML: "html" }`, or re-run `ultracite init`, before you run `ultracite fix`. Without it, Oxfmt puts inline tags on lines of their own as Astro 7 allows, and those versions of Astro show the line breaks as spaces on the page. `init` has written the option for Astro 6 and earlier since it started setting up Astro formatting.
+  
+  `astro: false` no longer leaves `.astro` files alone. To skip either kind of file, add it to `ignorePatterns`:
+  
+  ```ts
+  ignorePatterns: [...ultracite.ignorePatterns, "**/*.astro", "**/*.svelte"],
+  ```
+  
+  A Vite+ project uses the Oxfmt its Vite+ bundles, so there this applies to Astro files from Vite+ 1.11 and to Svelte files from 1.12. The preset's options are unchanged and the `oxfmt` peer range stays at `>=0.71.0 <1`. See [Formatting Astro files](https://www.ultracite.ai/docs/configuration#formatting-astro-files-oxfmt).
+- b5ebdc7: Update Oxlint to 1.99.0 and `oxlint-tsgolint` to 7.1.2000. Neither adds or removes a rule, so the presets are unchanged, the `oxlint` peer range stays at `^1.97.0` and the oldest supported Vite+ is still 1.10.0. The type-aware rules now run on TypeScript 7.1, with fixes for wrong reports and fixes in `prefer-optional-chain`, `no-unnecessary-condition` and other rules.
+- b7ec622: Update `postcss-less`, which `init` and `upgrade` install for Stylelint, to 9.0.0. A `//` comment inside a Less selector list no longer makes Stylelint report "Cannot parse selector" and `selector-no-invalid` for a selector that is fine. The preset's rules and options are unchanged, and the `stylelint` peer range stays at `^18.0.0`.
+- c1f194a: Add support for the [upm](https://github.com/unjs/upm) package manager: `ultracite init --pm upm` is now accepted, and projects with a `upm.lock` lockfile are detected automatically. Git and agent hooks run `upm exec ultracite fix`. upm doesn't run the `prepare` script on install, so with Husky or Lefthook, run `upm run prepare` once after cloning.
+- 1f53731: Fix `ultracite init --linter eslint --frameworks vitest` failing with `ERESOLVE` on npm projects that use TypeScript 5. `@vitest/eslint-plugin` 1.6.28 raised its TypeScript peer to 6 ([vitest-dev/eslint-plugin-vitest#985](https://github.com/vitest-dev/eslint-plugin-vitest/issues/985)), but its rules work on TypeScript 5, so `init` and `upgrade` now add an npm `overrides` entry that points it at your project's TypeScript.
+
 ## 8.4.1
 
 ### Patch Changes
