@@ -904,6 +904,47 @@ export const foo: unknown = Foo;
 `,
         expect: [],
       },
+      "app/routes/files.tsx": {
+        content: `import { readFileSync } from "fs";
+
+export const loader = () => readFileSync("a.txt", "utf8");
+`,
+        expect: ["remix/node-server-imports"],
+      },
+      "app/routes/read.server.tsx": {
+        content: `import { readFileSync } from "fs";
+
+export const read = () => readFileSync("a.txt", "utf8");
+`,
+        expect: [],
+        forbid: ["remix/node-server-imports"],
+      },
+      "app/routes/typed.tsx": {
+        content: `import { useLoaderData } from "react-router";
+
+export const loader = () => ({ name: "Ada" });
+
+export const Typed = () => <p>{useLoaderData<typeof loader>().name}</p>;
+`,
+        expect: [],
+        forbid: ["remix/use-loader-data-types"],
+      },
+      "app/routes/untyped.jsx": {
+        // JavaScript has nowhere to write the type argument.
+        content: `import { useLoaderData } from "react-router";
+
+export const Untyped = () => <p>{useLoaderData().name}</p>;
+`,
+        expect: [],
+        forbid: ["remix/use-loader-data-types"],
+      },
+      "app/routes/untyped.tsx": {
+        content: `import { useLoaderData } from "react-router";
+
+export const Untyped = () => <p>{useLoaderData().name}</p>;
+`,
+        expect: ["remix/use-loader-data-types"],
+      },
     },
     presets: ["react", "remix"],
   },
