@@ -17,6 +17,8 @@ import { usesClassicJsxRuntime } from "../tsconfig";
 import {
   biomeConfigNames,
   exists,
+  findRootConfig,
+  findWorkspaceConfig,
   findNearestFile,
   isInsidePath,
   validateFrameworkName,
@@ -27,10 +29,9 @@ import type { WorkspaceFrameworks } from "../workspace-frameworks";
 
 const biomeCoreConfig = "ultracite/biome/core";
 
-const defaultConfig = {
-  $schema: "./node_modules/@biomejs/biome/configuration_schema.json",
-  extends: [biomeCoreConfig],
-};
+const SCHEMA = "./node_modules/@biomejs/biome/configuration_schema.json";
+
+type GeneratedConfig = JsonObject & { extends: string[] };
 
 // The core preset reads ignores from version control (`vcs.useIgnoreFile`),
 // and Biome looks for them only in the folder that holds its config: without
@@ -85,17 +86,8 @@ const ROOT_CONFIG_EXTENDS = "//";
 
 const LEGACY_EXTEND_RE = /^ultracite\/(?!biome\/)(?<rest>.+)$/u;
 
-const getBiomeConfigPath = (): string => {
-  // Check for Biome's supported configuration files, in resolution order.
-  for (const file of biomeConfigNames) {
-    if (exists(`./${file}`)) {
-      return `./${file}`;
-    }
-  }
-
-  // Default to biome.jsonc if none found
-  return "./biome.jsonc";
-};
+const getBiomeConfigPath = (): string =>
+  findRootConfig(biomeConfigNames) ?? "./biome.jsonc";
 
 // The core preset marks the noUnusedImports fix safe, so `ultracite fix`
 // deletes an `import React from "react"` that only JSX uses. That is right
@@ -191,7 +183,7 @@ const PRINT_WIDTH = 80;
 
 // Biome's own formatting: `extends` goes on one line when it fits, so
 // `ultracite check` passes on the file init wrote.
-const renderConfig = (config: JsonObject & { extends: string[] }): string => {
+const renderConfig = (config: GeneratedConfig): string => {
   const json = JSON.stringify(config, null, 2);
   const entries = config.extends.map((entry) => JSON.stringify(entry));
   const line = `  "extends": [${entries.join(", ")}]`;
@@ -272,20 +264,7 @@ const findParentConfig = (): ReturnType<typeof findNearestFile> => {
 export const biome = {
   create: async (opts?: BiomeOptions) => {
     const configPath = getBiomeConfigPath();
-    const extendsList = [biomeCoreConfig];
-
-    // Add type-aware config for project/scanner rules
-    if (opts?.typeAware) {
-      extendsList.push("ultracite/biome/type-aware");
-    }
-
-    // Add framework-specific configs
-    if (opts?.frameworks && opts.frameworks.length > 0) {
-      for (const framework of opts.frameworks) {
-        const name = validateFrameworkName(framework);
-        extendsList.push(`ultracite/biome/${name}`);
-      }
-    }
+    const extendsList = getUpdatedExtends([], opts);
 
     const parentConfig = findParentConfig();
 
@@ -309,13 +288,7 @@ export const biome = {
 
     const vcsRoot = findVcsRoot();
 
-    const config: typeof defaultConfig & {
-      javascript?: { jsxRuntime: string };
-      vcs?: { root: string };
-    } = {
-      ...defaultConfig,
-      extends: extendsList,
-    };
+    const config: GeneratedConfig = { $schema: SCHEMA, extends: extendsList };
 
     if (usesClassicJsxRuntime(".")) {
       config.javascript = { jsxRuntime: CLASSIC_JSX_RUNTIME };
@@ -356,9 +329,7 @@ export const biome = {
     return exists(path);
   },
   findWorkspaceConfig: (dir: string): string | null =>
-    biomeConfigNames
-      .map((name) => `${dir}/${name}`)
-      .find((configPath) => exists(`./${configPath}`)) ?? null,
+    findWorkspaceConfig(biomeConfigNames, dir),
   update: async (opts?: BiomeOptions) => {
     const path = getBiomeConfigPath();
     const fileName = path.slice(2);
@@ -405,7 +376,7 @@ export const biome = {
 
     contents = applyEdits(
       contents,
-      modify(contents, ["$schema"], defaultConfig.$schema, {
+      modify(contents, ["$schema"], SCHEMA, {
         formattingOptions,
         // A new $schema key goes first, where editors and Biome expect it.
         getInsertionIndex: () => 0,

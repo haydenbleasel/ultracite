@@ -2,13 +2,12 @@ import { readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 
-import { parse } from "jsonc-parser";
 import { exports as resolvePackageExports } from "resolve.exports";
 import type { Package } from "resolve.exports";
 import { z } from "zod";
 
 import { detectVitePlus } from "./linters/vite-plus-config";
-import { biomeConfigSchema } from "./schemas";
+import { biomeConfigSchema, parseJsonc } from "./schemas";
 import {
   biomeConfigNames,
   detectLinter,
@@ -19,7 +18,7 @@ import type { Linter } from "./utils";
 
 const PACKAGE_NAME = "ultracite";
 
-export const BIOME_EXTENDS_SPECIFIER = "ultracite/biome/core";
+const BIOME_EXTENDS_SPECIFIER = "ultracite/biome/core";
 
 // The package specifier each linter's generated config resolves at runtime.
 // Ultracite has no "." export, so resolution always goes through a subpath.
@@ -165,7 +164,7 @@ export const findPackageDependency = (
  * auto-install cache and resolves specifiers the project's own node_modules
  * can't, which is exactly the state we need to detect.
  */
-export const resolveFrom = (
+const resolveFrom = (
   specifier: string,
   dir: string,
   fs: ConfigFileSystem = nodeFileSystem
@@ -254,9 +253,9 @@ const readBiomeExtends = (
   fs: ConfigFileSystem
 ): string[] => {
   try {
-    const config = biomeConfigSchema.safeParse(parse(fs.readFile(configPath)));
+    const config = parseJsonc(fs.readFile(configPath), biomeConfigSchema);
 
-    return config.success ? [config.data.extends ?? []].flat() : [];
+    return [config?.extends ?? []].flat();
   } catch {
     return [];
   }

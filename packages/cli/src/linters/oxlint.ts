@@ -19,6 +19,7 @@ import {
 import {
   configMigrationRefusal,
   exists,
+  findWorkspaceConfig,
   isJsonObject,
   removeProjectFile,
   resolveEsmConfigPath,
@@ -32,8 +33,8 @@ import {
   applyTextEdits,
   arrayEntries,
   buildsOnUltracite,
-  identifierName,
   findConfigWrapper,
+  identifierName,
   parseConfigModule,
   readModuleImports,
   readModuleSpecifiers,
@@ -41,17 +42,18 @@ import {
   renderEntries,
   renderImport,
   renderJsonProperty,
-  renderNamespaceImport,
   renderJsonValue,
+  renderProviderImports,
+  splitProviderImport,
   withHeader,
 } from "./config-module";
 import type {
-  TextEdit,
   ConfigEntry,
   ConfigModule,
   ImportSpecifierText,
   ModuleImport,
   RenderedEntry,
+  TextEdit,
 } from "./config-module";
 
 // Written as .ts in an ES module package and .mts otherwise; an existing
@@ -117,11 +119,7 @@ type OxlintSelectableJsPlugin = (typeof oxlintSelectableJsPluginNames)[number];
 const isSelectableJsPlugin = (
   jsPlugin: OxlintJsPlugin
 ): jsPlugin is OxlintSelectableJsPlugin =>
-  jsPlugin !== antiSlopPreset &&
-  jsPlugin !== drizzlePlugin &&
-  jsPlugin !== landminesPlugin &&
-  jsPlugin !== playwrightPlugin &&
-  jsPlugin !== shadcnPlugin;
+  oxlintSelectableJsPluginNames.some((name) => name === jsPlugin);
 
 // The plugins the full js-plugins preset enables; the documentation plugins
 // are only ever selected explicitly.
@@ -186,10 +184,27 @@ const getOxlintConfigIdentifier = (configPath: string) => {
 const corePath = getOxlintConfigPath("core");
 const antiSlopPath = getOxlintConfigPath(antiSlopPreset);
 const drizzleJsPluginsPath = getOxlintConfigPath("drizzle/js-plugins");
-const jsPluginsPath = getOxlintConfigPath("js-plugins");
+export const jsPluginsPath = getOxlintConfigPath("js-plugins");
 const landminesPath = getOxlintConfigPath(landminesPreset);
 const playwrightJsPluginsPath = getOxlintConfigPath("playwright/js-plugins");
 const shadcnPath = getOxlintConfigPath(shadcnPreset);
+
+// The preset each standalone plugin is extended through, in presetOrder.
+const standalonePresets = new Map<OxlintJsPlugin, string>([
+  [drizzlePlugin, drizzleJsPluginsPath],
+  [playwrightPlugin, playwrightJsPluginsPath],
+  [shadcnPlugin, shadcnPath],
+  [landminesPlugin, landminesPath],
+  [antiSlopPreset, antiSlopPath],
+]);
+
+// anti-slop is vendored, so it has no package to hoist.
+export const hoistedPresets = [
+  jsPluginsPath,
+  ...[...standalonePresets.values()].filter(
+    (preset) => preset !== antiSlopPath
+  ),
+];
 
 // The Playwright preset's helper that applies it to given files only.
 const SCOPE_PLAYWRIGHT = "scopePlaywright";
@@ -215,11 +230,7 @@ const presetOrder = [
   ...reactDoctorFrameworkAddOns.map((framework) =>
     getOxlintConfigPath(`${framework}/js-plugins`)
   ),
-  drizzleJsPluginsPath,
-  playwrightJsPluginsPath,
-  shadcnPath,
-  landminesPath,
-  antiSlopPath,
+  ...standalonePresets.values(),
 ];
 
 const presetRank = (preset: string): number => {
@@ -256,24 +267,10 @@ const resolvePresets = (
     }
   }
 
-  if (jsPlugins.includes(drizzlePlugin)) {
-    resolved.add(drizzleJsPluginsPath);
-  }
-
-  if (jsPlugins.includes(playwrightPlugin)) {
-    resolved.add(playwrightJsPluginsPath);
-  }
-
-  if (jsPlugins.includes(shadcnPlugin)) {
-    resolved.add(shadcnPath);
-  }
-
-  if (jsPlugins.includes(landminesPlugin)) {
-    resolved.add(landminesPath);
-  }
-
-  if (jsPlugins.includes(antiSlopPreset)) {
-    resolved.add(antiSlopPath);
+  for (const [plugin, preset] of standalonePresets) {
+    if (jsPlugins.includes(plugin)) {
+      resolved.add(preset);
+    }
   }
 
   return [...resolved].toSorted(
@@ -671,14 +668,13 @@ const planPlaywrightPreset = (
 };
 
 const renderOxlintConfig = (
-  extendsList: string[],
-  jsPlugins: OxlintJsPlugin[] = [],
-  extras: OxlintExtras = emptyExtras(),
-  typeAware = false,
-  bindings: PresetBindings = bindPresets(extendsList, jsPlugins, extras),
+  bindings: PresetBindings,
+  jsPlugins: OxlintJsPlugin[],
+  extras: OxlintExtras,
+  typeAware: boolean,
   // The files to scope the Playwright JS-plugin preset to, or null to
   // extend its default export, which keeps the preset's own glob.
-  playwrightFiles: string[] | null = null
+  playwrightFiles: string[] | null
 ) => {
   // anti-slop, eslint-plugin-drizzle, @shadcn/lint and landmines have their
   // own presets, so they become plain extends instead of selectJsPlugins
@@ -797,13 +793,7 @@ const renderOxlintConfig = (
   // The Drizzle, shadcn and landmines presets declare their own plugin
   // packages, so they are hoisted the same way (spread together with the
   // js-plugins selection when more than one is present).
-  const hoistedJsPluginIdentifiers = [
-    jsPluginsPath,
-    drizzleJsPluginsPath,
-    playwrightJsPluginsPath,
-    shadcnPath,
-    landminesPath,
-  ].flatMap((preset) =>
+  const hoistedJsPluginIdentifiers = hoistedPresets.flatMap((preset) =>
     resolvedExtends.includes(preset) ? [identifierOf(preset)] : []
   );
 
@@ -877,75 +867,44 @@ ${renderEntries(properties, extras.danglingComments)}`,
 };
 
 // A Bun config imports defineConfig from ultracite/bun, so it loads (and
-// type checks) without oxlint installed. Anything else the project imports
-// from oxlint stays on its own import. `defineConfig` is the specifiers that
-// name it: `defineConfig` itself and any `defineConfig as other`. `namespaces`
-// are the names bound to the module as a whole, which defineConfig is the one
-// thing to read from.
-const renderDefineConfigImports = (
-  bun: boolean,
-  oxlintSpecifiers: string[] = [],
-  defineConfig: string[] = ["defineConfig"],
-  namespaces: string[] = []
-): string[] => {
-  const namespaceImports = namespaces.map((local) =>
-    renderNamespaceImport(bun ? BUN_CONFIG_MODULE : "oxlint", local)
-  );
-
-  if (!bun) {
-    return [
-      renderImport("oxlint", [...defineConfig, ...oxlintSpecifiers]),
-      ...namespaceImports,
-    ];
-  }
-
-  return [
-    oxlintSpecifiers.length > 0 ? renderImport("oxlint", oxlintSpecifiers) : "",
-    renderImport(BUN_CONFIG_MODULE, defineConfig),
-    ...namespaceImports,
-  ];
-};
+// type checks) without oxlint installed.
+const providerModule = (bun: boolean): string =>
+  bun ? BUN_CONFIG_MODULE : "oxlint";
 
 const generateConfigContent = (
-  extendsList: string[],
-  jsPlugins: OxlintJsPlugin[] = [],
-  extras: OxlintExtras = emptyExtras(),
-  typeAware = false,
-  bun = false,
-  bindings?: PresetBindings,
-  playwrightFiles: string[] | null = null
+  bindings: PresetBindings,
+  jsPlugins: OxlintJsPlugin[],
+  extras: OxlintExtras,
+  playwrightFiles: string[] | null,
+  { bun = false, typeAware = false }: Pick<OxlintOptions, "bun" | "typeAware">
 ) => {
   const {
     body,
     presetImports,
     statements: generatedStatements,
   } = renderOxlintConfig(
-    extendsList,
+    bindings,
     jsPlugins,
     extras,
     typeAware,
-    bindings,
     playwrightFiles
   );
 
   const imports = [
-    ...renderDefineConfigImports(
-      bun,
-      extras.oxlintSpecifiers,
-      ["defineConfig", ...extras.defineConfigAliases],
+    ...renderProviderImports(providerModule(bun), "oxlint", {
+      defineConfig: ["defineConfig", ...extras.defineConfigAliases],
       // One the config only called for its default export has nothing left
       // to read it, now that the export calls defineConfig.
-      extras.defineConfigNamespaces.filter((local) =>
+      namespaces: extras.defineConfigNamespaces.filter((local) =>
         extras.usedNames.has(local)
-      )
-    ),
+      ),
+      own: extras.oxlintSpecifiers,
+    }),
     ...presetImports.map(({ defaultLocal, named, source }) =>
       renderImport(source, named, defaultLocal)
     ),
     ...extras.imports,
-  ]
-    .filter(Boolean)
-    .join("\n");
+  ].join("\n");
 
   const statements = [
     ...generatedStatements.map(({ text }) => text),
@@ -1036,12 +995,12 @@ const generatedNamedImports = new Set([
   "selectJsPlugins",
 ]);
 
-const GENERATED_JS_PLUGINS_RE =
+export const GENERATED_JS_PLUGINS_RE =
   /^(?:\w+\.jsPlugins|\[(?:\.\.\.\w+\.jsPlugins,?)+\])$/u;
 
 const WHITESPACE_RE = /\s/gu;
 
-const compact = (text: string | null): string =>
+export const compact = (text: string | null): string =>
   (text ?? "").replaceAll(WHITESPACE_RE, "");
 
 const toRendered = (entry: ConfigEntry): RenderedEntry => ({
@@ -1205,25 +1164,13 @@ const readExistingConfig = (
       (moduleImport.source === BUN_CONFIG_MODULE ||
         moduleImport.source === "oxlint")
     ) {
-      const named = moduleImport.namedSpecifiers.filter(
-        (specifier) => specifier.local !== "defineConfig"
+      const { aliases, own } = splitProviderImport(
+        moduleImport,
+        BUN_CONFIG_MODULE
       );
 
-      // ultracite/bun exports defineConfig and nothing else.
-      const aliases = named.filter(
-        (specifier) =>
-          moduleImport.source === BUN_CONFIG_MODULE ||
-          specifier.imported === "defineConfig"
-      );
-
-      extras.defineConfigAliases.push(
-        ...aliases.map((specifier) => specifier.text)
-      );
-      extras.oxlintSpecifiers.push(
-        ...named
-          .filter((specifier) => !aliases.includes(specifier))
-          .map((specifier) => specifier.text)
-      );
+      extras.defineConfigAliases.push(...aliases.map(({ text }) => text));
+      extras.oxlintSpecifiers.push(...own.map(({ text }) => text));
 
       if (moduleImport.namespaceLocal) {
         extras.defineConfigNamespaces.push(moduleImport.namespaceLocal);
@@ -1231,7 +1178,7 @@ const readExistingConfig = (
 
       reserve(
         moduleImport.namespaceLocal,
-        ...named.map((specifier) => specifier.local)
+        ...[...aliases, ...own].map(({ local }) => local)
       );
       continue;
     }
@@ -1246,11 +1193,7 @@ const readExistingConfig = (
       continue;
     }
 
-    if (moduleImport.defaultLocal && preset) {
-      presetBindings.set(moduleImport.defaultLocal, preset);
-    }
-
-    if (moduleImport.namespaceLocal && preset) {
+    if (moduleImport.namespaceLocal) {
       presetBindings.set(`${moduleImport.namespaceLocal}.default`, preset);
     }
 
@@ -1260,7 +1203,8 @@ const readExistingConfig = (
 
     // Whether the preset is extended is up to the `extends` array; an
     // import alone keeps the import.
-    if (moduleImport.defaultLocal && preset) {
+    if (moduleImport.defaultLocal) {
+      presetBindings.set(moduleImport.defaultLocal, preset);
       presetsByIdentifier.set(moduleImport.defaultLocal, preset);
 
       if (extras.presetIdentifiers.has(preset)) {
@@ -1534,6 +1478,12 @@ const findPresetReferences = (contents: string): string[] => {
   );
 };
 
+const readConfigModule = (contents: string): ConfigModule | null => {
+  const parsed = parseConfigModule(contents);
+
+  return parsed.kind === "module" ? parsed.module : null;
+};
+
 interface LoadedPresets {
   // The plugins a js-plugins selection loads.
   jsPlugins: OxlintJsPlugin[];
@@ -1548,9 +1498,7 @@ const readLoadedPresets = (
   contents: string,
   embedded?: ConfigModule
 ): LoadedPresets => {
-  const parsed = parseConfigModule(contents);
-
-  const config = embedded ?? (parsed.kind === "module" ? parsed.module : null);
+  const config = embedded ?? readConfigModule(contents);
   const existing = config ? readExistingConfig(contents, config) : null;
 
   return {
@@ -1624,20 +1572,15 @@ export const findLoadedJsPlugins = (
     loaded.add("oxlint-plugin-react-doctor");
   }
 
-  if (presets.includes(drizzleJsPluginsPath)) {
-    loaded.add(drizzlePlugin);
+  for (const [plugin, preset] of standalonePresets) {
+    if (presets.includes(preset)) {
+      loaded.add(plugin);
+    }
   }
 
-  if (presets.includes(getOxlintConfigPath(shadcnPreset))) {
-    loaded.add(shadcnPlugin);
-  }
-
-  // The Playwright preset, extended whole or through scopePlaywright(),
-  // which an import of the preset is enough to count.
-  if (
-    presets.includes(playwrightJsPluginsPath) ||
-    strings.includes(playwrightJsPluginsPath)
-  ) {
+  // An import of the Playwright preset is enough to count: it can be extended
+  // through scopePlaywright().
+  if (strings.includes(playwrightJsPluginsPath)) {
     loaded.add(playwrightPlugin);
   }
 
@@ -1645,10 +1588,7 @@ export const findLoadedJsPlugins = (
   // loop below finds, or a path inside it: one of its configs, such as
   // "@interfere/landmines/configs/recommended.json", or a 0.1 entry point,
   // such as "@interfere/landmines/testing".
-  if (
-    presets.includes(landminesPath) ||
-    strings.some((text) => text.includes(`${landminesPlugin}/`))
-  ) {
+  if (strings.some((text) => text.includes(`${landminesPlugin}/`))) {
     loaded.add(landminesPlugin);
   }
 
@@ -1888,7 +1828,6 @@ interface UpdatePlan {
   existingOptions: RenderedEntry | undefined;
   jsPlugins: OxlintJsPlugin[];
   kind: "plan";
-  newExtends: string[];
   replaced: boolean;
   // The .oxlintrc.json extends that can't be carried over.
   unmigrated: string[];
@@ -1967,7 +1906,6 @@ const planUpdate = (
     existingOptions,
     jsPlugins,
     kind: "plan",
-    newExtends,
     replaced,
     unmigrated,
   };
@@ -2061,11 +1999,10 @@ export const renderEmbeddedOxlint = (
   }
 
   const rendered = renderOxlintConfig(
-    plan.newExtends,
+    plan.bindings,
     plan.jsPlugins,
     existing.extras,
     plan.addTypeAware,
-    plan.bindings,
     opts.playwrightFiles ?? null
   );
 
@@ -2249,15 +2186,13 @@ const generateWorkspaceConfigContent = (
   ];
 
   const imports = [
-    ...renderDefineConfigImports(bun),
+    ...renderProviderImports(providerModule(bun), "oxlint"),
     ...presetImports
       .toSorted((left, right) =>
         compareImportSources(left.source, right.source)
       )
       .map(({ text }) => text),
-  ]
-    .filter(Boolean)
-    .join("\n");
+  ].join("\n");
 
   const extendsEntries = [
     rootConfigIdentifier,
@@ -2353,7 +2288,7 @@ const retargetDefineConfigImport = (
 
   if (
     typeOnly ||
-    source !== (bun ? "oxlint" : BUN_CONFIG_MODULE) ||
+    source !== providerModule(!bun) ||
     (namespaceLocal === null && defineConfig.length === 0)
   ) {
     return null;
@@ -2366,7 +2301,7 @@ const retargetDefineConfigImport = (
     return renameSpecifier(
       contents,
       { end: moduleImport.sourceEnd, start: moduleImport.sourceStart },
-      bun ? BUN_CONFIG_MODULE : "oxlint"
+      providerModule(bun)
     );
   }
 
@@ -2375,15 +2310,12 @@ const retargetDefineConfigImport = (
   return {
     end: moduleImport.declarationEnd,
     start: moduleImport.start,
-    text: renderDefineConfigImports(
-      bun,
-      namedSpecifiers
+    text: renderProviderImports(providerModule(bun), "oxlint", {
+      defineConfig: defineConfig.map((specifier) => specifier.text),
+      own: namedSpecifiers
         .filter((specifier) => !isDefineConfig(specifier))
         .map((specifier) => specifier.text),
-      defineConfig.map((specifier) => specifier.text)
-    )
-      .filter(Boolean)
-      .join("\n"),
+    }).join("\n"),
   };
 };
 
@@ -2515,32 +2447,28 @@ export const findOxlintPlaywrightFiles = async (
 
 export const oxlint = {
   create: async (opts?: OxlintOptions) => {
-    const extendsList = [getOxlintConfigPath("core")];
-
-    // Add framework-specific configs
-    if (opts?.frameworks && opts.frameworks.length > 0) {
-      for (const framework of opts.frameworks) {
-        const name = validateFrameworkName(framework);
-        extendsList.push(getOxlintConfigPath(name));
-      }
-    }
+    // resolvePresets adds core.
+    const extendsList = (opts?.frameworks ?? []).map((framework) =>
+      getOxlintConfigPath(validateFrameworkName(framework))
+    );
 
     const { target } = resolveOxlintConfigPath();
 
-    const playwrightFiles = opts?.jsPlugins?.includes(playwrightPlugin)
+    const extras = emptyExtras();
+    const jsPlugins = opts?.jsPlugins ?? [];
+
+    const playwrightFiles = jsPlugins.includes(playwrightPlugin)
       ? await findOxlintPlaywrightFiles(".", fileName(target))
       : null;
 
     return await writeProjectFile(
       target,
       generateConfigContent(
-        extendsList,
-        opts?.jsPlugins,
-        emptyExtras(),
-        opts?.typeAware,
-        opts?.bun,
-        undefined,
-        playwrightFiles
+        bindPresets(extendsList, jsPlugins, extras),
+        jsPlugins,
+        extras,
+        playwrightFiles,
+        opts ?? {}
       )
     );
   },
@@ -2646,9 +2574,7 @@ export const oxlint = {
     }
   },
   findWorkspaceConfig: (dir: string): string | null =>
-    workspaceConfigNames
-      .map((name) => `${dir}/${name}`)
-      .find((configPath) => exists(`./${configPath}`)) ?? null,
+    findWorkspaceConfig(workspaceConfigNames, dir),
   /**
    * Bring an existing nested config's imports in line with the root config
    * init wrote, leaving the rest of the file as written. Its `defineConfig`
@@ -2734,13 +2660,11 @@ export const oxlint = {
       paths.target,
       withLineEndingsOf(
         generateConfigContent(
-          plan.newExtends,
+          bindings,
           jsPlugins,
           existing.extras,
-          addTypeAware,
-          opts?.bun,
-          bindings,
-          playwrightFiles
+          playwrightFiles,
+          { bun: opts?.bun, typeAware: addTypeAware }
         ),
         contents
       )

@@ -24,7 +24,7 @@ export const hasVitePlusPreCommit = (): boolean =>
 
 export const VITE_PLUS = "vite-plus";
 export const OXFMT_PRESET = "ultracite/oxfmt";
-export const OXLINT_CORE_PRESET = "ultracite/oxlint/core";
+const OXLINT_CORE_PRESET = "ultracite/oxlint/core";
 
 export const vitePlusWorkspaceRoot = (cwd: string): string | null => {
   const workspace = findWorkspacesRoot(cwd)?.location;

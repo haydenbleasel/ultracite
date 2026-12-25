@@ -10,7 +10,8 @@ import type { PackageJson } from "../schemas";
 import {
   canHoldEsmConfig,
   eslintConfigNames,
-  exists,
+  findRootConfig,
+  findWorkspaceConfig,
   validateFrameworkName,
   writeProjectFile,
 } from "../utils";
@@ -23,8 +24,6 @@ import type {
   ModuleImport,
   RenderedEntry,
 } from "./config-module";
-
-const eslintConfigPaths = eslintConfigNames.map((name) => `./${name}`);
 
 const defaultConfigPath = "./eslint.config.mjs";
 
@@ -145,15 +144,8 @@ const findPlaywrightFiles = async (
   return found.kind === "found" ? found.files : null;
 };
 
-const getEslintConfigPath = (): string | null => {
-  for (const path of eslintConfigPaths) {
-    if (exists(path)) {
-      return path;
-    }
-  }
-
-  return null;
-};
+const getEslintConfigPath = (): string | null =>
+  findRootConfig(eslintConfigNames);
 
 interface EslintOptions {
   frameworks?: (typeof options.frameworks)[number][];
@@ -483,7 +475,7 @@ const USES_ULTRACITE_PRESET_RE = /["']ultracite\/eslint\//u;
 // from .cts), and the stale file is removed so ESLint doesn't resolve it
 // over the new one.
 const resolveTargetPath = (existingPath: string, carried: boolean): string => {
-  if (existingPath.endsWith(".ts") && !existingPath.endsWith(".cts")) {
+  if (existingPath.endsWith(".ts")) {
     return existingPath;
   }
 
@@ -624,9 +616,7 @@ export const eslint = {
     return path !== null;
   },
   findWorkspaceConfig: (dir: string): string | null =>
-    eslintConfigNames
-      .map((name) => `${dir}/${name}`)
-      .find((configPath) => exists(`./${configPath}`)) ?? null,
+    findWorkspaceConfig(eslintConfigNames, dir),
   update: async (opts?: EslintOptions) => {
     const existingPath = getEslintConfigPath() ?? defaultConfigPath;
     const fileName = existingPath.slice(2);

@@ -6,40 +6,22 @@ import { readPackageJsonSync } from "../schemas";
 import {
   canHoldEsmConfig,
   editPackageJson,
-  exists,
+  findRootConfig,
   stylelintConfigNames,
   writeProjectFile,
 } from "../utils";
 
 const packageJsonPath = "./package.json";
 
-const stylelintConfigPaths = stylelintConfigNames.map((name) => `./${name}`);
-
 const defaultConfigPath = "./stylelint.config.mjs";
 
 const ULTRACITE_STYLELINT = "ultracite/stylelint";
 
-const hasStylelintKeyInPackageJson = (): boolean => {
-  const packageJson = readPackageJsonSync(packageJsonPath);
-
-  return packageJson?.stylelint !== undefined;
-};
-
-const getStylelintConfigPath = (): string | null => {
-  // Check for "stylelint" key in package.json first
-  if (hasStylelintKeyInPackageJson()) {
-    return packageJsonPath;
-  }
-
-  // Check for config files
-  for (const path of stylelintConfigPaths) {
-    if (exists(path)) {
-      return path;
-    }
-  }
-
-  return null;
-};
+// Stylelint reads the "stylelint" key in package.json before any config file.
+const getStylelintConfigPath = (): string | null =>
+  readPackageJsonSync(packageJsonPath)?.stylelint === undefined
+    ? findRootConfig(stylelintConfigNames)
+    : packageJsonPath;
 
 // A spread, because ESLint's core preset flags the other ways to hand on
 // Ultracite's config: `export { default } from` is a barrel file

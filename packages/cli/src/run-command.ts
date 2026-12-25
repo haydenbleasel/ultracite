@@ -67,10 +67,6 @@ export const runSteps = (steps: (() => void)[]): void => {
 
   const [firstFailure] = failures;
 
-  if (firstFailure instanceof LinterExitError) {
-    throw new LinterExitError(firstFailure.commandName, firstFailure.exitCode);
-  }
-
   if (firstFailure) {
     throw firstFailure;
   }

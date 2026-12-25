@@ -28,15 +28,19 @@ import {
   renderImport,
 } from "./config-module";
 import type {
-  TextEdit,
   ConfigEntry,
   ConfigModule,
   ConfigObject,
   ModuleImport,
+  TextEdit,
 } from "./config-module";
 import { getOxfmtFrameworkEntries } from "./oxfmt";
 import {
+  compact,
   compareImportSources,
+  GENERATED_JS_PLUGINS_RE,
+  hoistedPresets,
+  jsPluginsPath,
   oxlintSelectionStatements,
   renderEmbeddedOxlint,
 } from "./oxlint";
@@ -157,7 +161,7 @@ const spreadAhead = (
   kind: LiteralKind
 ): TextEdit[] => {
   const spread = `...${generated}`;
-  const code = entry?.valueText?.replaceAll(/\s/gu, "") ?? "";
+  const code = compact(entry?.valueText ?? null);
 
   if (!entry?.value || code === generated || code.includes(spread)) {
     return [];
@@ -209,12 +213,10 @@ const objectText = (properties: string[]): string =>
     "    "
   )}\n  }`;
 
-const jsPluginsPreset = "ultracite/oxlint/js-plugins";
-
 const importsPluginHelper = (module: ConfigModule, name: string): boolean =>
   module.imports.some(
     ({ source, namedSpecifiers, typeOnly }) =>
-      source === jsPluginsPreset &&
+      source === jsPluginsPath &&
       !typeOnly &&
       namedSpecifiers.some(
         ({ imported, local }) => imported === name && local === name
@@ -242,9 +244,9 @@ const managedPluginList = (
   entry: ConfigEntry,
   module: ConfigModule
 ): boolean => {
-  const code = entry.valueText?.replaceAll(/\s/gu, "") ?? "";
+  const code = compact(entry.valueText);
 
-  if (!/^(?:\w+\.jsPlugins|\[(?:\.\.\.\w+\.jsPlugins,?)+\])$/u.test(code)) {
+  if (!GENERATED_JS_PLUGINS_RE.test(code)) {
     return false;
   }
 
@@ -256,15 +258,7 @@ const managedPluginList = (
       initCallee === "scopePlaywright" ? declaredNames : []
     ),
     ...module.imports.flatMap(({ source, defaultLocal, typeOnly }) =>
-      !typeOnly &&
-      defaultLocal &&
-      [
-        jsPluginsPreset,
-        "ultracite/oxlint/drizzle/js-plugins",
-        "ultracite/oxlint/playwright/js-plugins",
-        "ultracite/oxlint/shadcn",
-        "ultracite/oxlint/landmines",
-      ].includes(source)
+      !typeOnly && defaultLocal && hoistedPresets.includes(source)
         ? [defaultLocal]
         : []
     ),
@@ -692,7 +686,7 @@ const withoutUnusedPluginHelpers = (source: string): string | null => {
   );
 
   for (const item of module.imports) {
-    if (item.source !== jsPluginsPreset || item.typeOnly) {
+    if (item.source !== jsPluginsPath || item.typeOnly) {
       continue;
     }
 

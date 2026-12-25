@@ -8,7 +8,7 @@ import { readPackageJsonSync } from "../schemas";
 import {
   canHoldEsmConfig,
   editPackageJson,
-  exists,
+  findRootConfig,
   prettierConfigNames,
   validateFrameworkName,
   writeProjectFile,
@@ -24,34 +24,16 @@ import type { ConfigModule, RenderedEntry } from "./config-module";
 
 const packageJsonPath = "./package.json";
 
-const prettierConfigPaths = prettierConfigNames.map((name) => `./${name}`);
-
 const defaultConfigPath = "./prettier.config.mjs";
 
 const ULTRACITE_PRETTIER = "ultracite/prettier";
 const TAILWIND_PLUGIN = "prettier-plugin-tailwindcss";
 
-const hasPrettierKeyInPackageJson = (): boolean => {
-  const packageJson = readPackageJsonSync(packageJsonPath);
-
-  return packageJson?.prettier !== undefined;
-};
-
-const getPrettierConfigPath = (): string | null => {
-  // Check for "prettier" key in package.json first
-  if (hasPrettierKeyInPackageJson()) {
-    return packageJsonPath;
-  }
-
-  // Check for config files
-  for (const path of prettierConfigPaths) {
-    if (exists(path)) {
-      return path;
-    }
-  }
-
-  return null;
-};
+// Prettier reads the "prettier" key in package.json before any config file.
+const getPrettierConfigPath = (): string | null =>
+  readPackageJsonSync(packageJsonPath)?.prettier === undefined
+    ? findRootConfig(prettierConfigNames)
+    : packageJsonPath;
 
 const frameworkPlugins = new Map<string, string>([
   ["astro", "prettier-plugin-astro"],

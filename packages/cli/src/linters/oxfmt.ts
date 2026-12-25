@@ -19,10 +19,10 @@ import {
   findConfigWrapper,
   parseConfigModule,
   renderEntries,
-  renderImport,
-  renderNamespaceImport,
   renderJsonProperty,
   renderJsonValue,
+  renderProviderImports,
+  splitProviderImport,
   withHeader,
 } from "./config-module";
 import type { ConfigModule, RenderedEntry } from "./config-module";
@@ -156,57 +156,22 @@ export const getOxfmtFrameworkEntries = (
     return property && !existingKeys.has(property.key) ? [property] : [];
   });
 
-// A Bun config imports defineConfig from ultracite/bun, so it loads (and
-// type checks) without oxfmt installed. Anything else the project imports
-// from oxfmt stays on its own import. `namespaces` are the names bound to the
-// module as a whole, which a config reads defineConfig from, and
-// `oxfmtNamespaces` the ones it reads more than that from.
-const renderDefineConfigImports = (
-  bun: boolean,
-  {
-    defineConfigAliases,
-    defineConfigNamespaces,
-    oxfmtNamespaces,
-    oxfmtSpecifiers,
-  }: OxfmtExtras
-): string[] => {
-  const defineConfig = ["defineConfig", ...defineConfigAliases];
-
-  const namespaceImports = defineConfigNamespaces.map((local) =>
-    renderNamespaceImport(bun ? BUN_CONFIG_MODULE : "oxfmt", local)
-  );
-
-  const oxfmtNamespaceImports = oxfmtNamespaces.map((local) =>
-    renderNamespaceImport("oxfmt", local)
-  );
-
-  if (!bun) {
-    return [
-      renderImport("oxfmt", [...defineConfig, ...oxfmtSpecifiers]),
-      ...oxfmtNamespaceImports,
-      ...namespaceImports,
-    ];
-  }
-
-  return [
-    oxfmtSpecifiers.length > 0 ? renderImport("oxfmt", oxfmtSpecifiers) : "",
-    ...oxfmtNamespaceImports,
-    renderImport(BUN_CONFIG_MODULE, defineConfig),
-    ...namespaceImports,
-  ];
-};
-
 const generateConfigContent = (
   extras: OxfmtExtras = emptyExtras(),
   opts: OxfmtOptions = {}
 ) => {
   const imports = [
-    ...renderDefineConfigImports(opts.bun ?? false, extras),
+    // A Bun config imports defineConfig from ultracite/bun, so it loads (and
+    // type checks) without oxfmt installed.
+    ...renderProviderImports(opts.bun ? BUN_CONFIG_MODULE : "oxfmt", "oxfmt", {
+      defineConfig: ["defineConfig", ...extras.defineConfigAliases],
+      namespaces: extras.defineConfigNamespaces,
+      own: extras.oxfmtSpecifiers,
+      ownNamespaces: extras.oxfmtNamespaces,
+    }),
     `import ${extras.ultraciteLocal} from "${ULTRACITE_OXFMT}";`,
     ...extras.imports,
-  ]
-    .filter(Boolean)
-    .join("\n");
+  ].join("\n");
 
   const statements = extras.statements.join("\n\n");
 
@@ -259,25 +224,13 @@ const readExistingConfig = (config: ConfigModule): OxfmtExtras | null => {
       (moduleImport.source === BUN_CONFIG_MODULE ||
         moduleImport.source === "oxfmt")
     ) {
-      const named = moduleImport.namedSpecifiers.filter(
-        (specifier) => specifier.local !== "defineConfig"
+      const { aliases, own } = splitProviderImport(
+        moduleImport,
+        BUN_CONFIG_MODULE
       );
 
-      // ultracite/bun exports defineConfig and nothing else.
-      const aliases = named.filter(
-        (specifier) =>
-          moduleImport.source === BUN_CONFIG_MODULE ||
-          specifier.imported === "defineConfig"
-      );
-
-      extras.defineConfigAliases.push(
-        ...aliases.map((specifier) => specifier.text)
-      );
-      extras.oxfmtSpecifiers.push(
-        ...named
-          .filter((specifier) => !aliases.includes(specifier))
-          .map((specifier) => specifier.text)
-      );
+      extras.defineConfigAliases.push(...aliases.map(({ text }) => text));
+      extras.oxfmtSpecifiers.push(...own.map(({ text }) => text));
 
       if (moduleImport.namespaceLocal) {
         (moduleImport.source === "oxfmt"

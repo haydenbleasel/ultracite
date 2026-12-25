@@ -1181,22 +1181,6 @@ export const stringArrayValues = (node: ASTNode | null): string[] | null => {
   return values;
 };
 
-// `a.b` member access as its dotted text, or null.
-export const memberPath = (node: ASTNode | null): string | null => {
-  const unwrapped = node ? unwrapExpression(node) : null;
-
-  if (
-    unwrapped?.type !== "MemberExpression" ||
-    unwrapped.computed ||
-    unwrapped.object.type !== "Identifier" ||
-    unwrapped.property.type !== "Identifier"
-  ) {
-    return null;
-  }
-
-  return `${unwrapped.object.name}.${unwrapped.property.name}`;
-};
-
 export const renderEntries = (
   entries: RenderedEntry[],
   danglingComments: string[] = [],
@@ -1223,6 +1207,64 @@ export const renderImport = (
 
 export const renderNamespaceImport = (source: string, local: string): string =>
   `import * as ${local} from "${source}";`;
+
+interface SplitProviderImport {
+  aliases: ImportSpecifierText[];
+  own: ImportSpecifierText[];
+}
+
+/**
+ * The names a config imports from its provider's module, or from
+ * ultracite/bun: the ones it gives defineConfig, which follow the provider,
+ * and the tool's own. ultracite/bun exports defineConfig and nothing else.
+ */
+export const splitProviderImport = (
+  { namedSpecifiers, source }: ModuleImport,
+  bunModule: string
+): SplitProviderImport => {
+  const named = namedSpecifiers.filter(({ local }) => local !== "defineConfig");
+
+  const isAlias = ({ imported }: ImportSpecifierText): boolean =>
+    source === bunModule || imported === "defineConfig";
+
+  return {
+    aliases: named.filter(isAlias),
+    own: named.filter((specifier) => !isAlias(specifier)),
+  };
+};
+
+interface ProviderImports {
+  // The specifiers that name defineConfig.
+  defineConfig?: string[];
+  // The names bound to the module defineConfig comes from as a whole.
+  namespaces?: string[];
+  // The tool's own names, which stay on its import.
+  own?: string[];
+  ownNamespaces?: string[];
+}
+
+/** The imports of defineConfig from `provider`, and of the rest from `tool`. */
+export const renderProviderImports = (
+  provider: string,
+  tool: string,
+  {
+    defineConfig = ["defineConfig"],
+    namespaces = [],
+    own = [],
+    ownNamespaces = [],
+  }: ProviderImports = {}
+): string[] => {
+  const shared = provider === tool;
+
+  return [
+    ...(shared || own.length > 0
+      ? [renderImport(tool, shared ? [...defineConfig, ...own] : own)]
+      : []),
+    ...ownNamespaces.map((local) => renderNamespaceImport(tool, local)),
+    ...(shared ? [] : [renderImport(provider, defineConfig)]),
+    ...namespaces.map((local) => renderNamespaceImport(provider, local)),
+  ];
+};
 
 const IDENTIFIER_KEY_RE = /^[A-Za-z_$][\w$]*$/u;
 

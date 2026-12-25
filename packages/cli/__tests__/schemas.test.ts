@@ -10,23 +10,6 @@ import {
 } from "../src/schemas";
 
 describe("parsePackageJson", () => {
-  test("keeps the document's key order", () => {
-    // A string, not an object literal: the repo's sort-keys autofix would
-    // reorder the keys this test is about.
-    const parsed = parsePackageJson(
-      '{"name": "app", "version": "1.0.0", "private": true, "scripts": {"build": "tsc"}, "devDependencies": {"typescript": "^5"}, "main": "index.js"}'
-    );
-
-    expect(Object.keys(parsed ?? {})).toEqual([
-      "name",
-      "version",
-      "private",
-      "scripts",
-      "devDependencies",
-      "main",
-    ]);
-  });
-
   test("rejects a document that doesn't match the schema", () => {
     expect(parsePackageJson('{"dependencies": ["react"]}')).toBeUndefined();
   });

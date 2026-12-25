@@ -784,6 +784,18 @@ export const detectFrameworks = async (): Promise<Framework[]> => {
   return [...detected];
 };
 
+/** The first of a tool's config files that is in the project root. */
+export const findRootConfig = (names: readonly string[]): string | null =>
+  names.map((name) => `./${name}`).find((file) => exists(file)) ?? null;
+
+/** The first of a tool's config files in the workspace at `dir`. */
+export const findWorkspaceConfig = (
+  names: readonly string[],
+  dir: string
+): string | null =>
+  names.map((name) => `${dir}/${name}`).find((file) => exists(`./${file}`)) ??
+  null;
+
 /**
  * Walk up from startDir looking for the first existing file from fileNames,
  * mirroring how the linters themselves (and detectLinter) resolve configs —
