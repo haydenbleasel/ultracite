@@ -368,8 +368,8 @@ const buildInitDevDependencies = (
       }
     }
 
-    // What oxfmt needs to format the frameworks' files, such as .astro. `bun
-    // fmt` doesn't format them, so a Bun config leaves them off (see
+    // What oxfmt needs for the frameworks it has an option for: Astro. `bun
+    // fmt` skips .astro files, so a Bun config leaves the option off (see
     // setupLinting) and needs none of these.
     if (linter === "oxlint") {
       Object.assign(
@@ -2339,8 +2339,8 @@ const setupLinting = async ({
       typeAware,
       true
     );
-    // `bun fmt` skips .astro files, so the config doesn't turn on oxfmt's
-    // Astro formatting, which the editor extension would otherwise run.
+    // `bun fmt` skips .astro files, so the config leaves out oxfmt's option
+    // for them.
     await upsertOxfmtConfig(undefined, quiet, true);
 
     if (allFrameworks.includes("vue")) {

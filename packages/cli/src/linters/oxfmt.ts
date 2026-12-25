@@ -61,10 +61,12 @@ const ASTRO_JSX_WHITESPACE_MAJOR = 7;
 const frameworkProperties: Partial<
   Record<Framework, (opts: OxfmtOptions) => OxfmtProperty>
 > = {
-  // oxfmt only formats .astro files with `astro` set, and its bundled
-  // prettier-plugin-astro then loads @astrojs/compiler-rs from the project,
-  // which init installs alongside; without it every .astro file fails. Astro
-  // 7 drops whitespace that contains a line break, as oxfmt assumes by
+  // oxfmt formats .astro files whatever `astro` is set to since 0.83. Before
+  // that, which a project on Vite+ 1.10 still gets, it needs the option. With
+  // it set, oxfmt also formats Astro code blocks in MDX files, through a
+  // bundled prettier-plugin-astro that loads @astrojs/compiler-rs from the
+  // project. init installs that alongside; without it every .mdx file fails.
+  // Astro 7 drops whitespace that contains a line break, as oxfmt assumes by
   // default. Earlier versions collapse it to a space, so line breaks oxfmt
   // adds between tags would show up on the page unless it follows HTML's
   // whitespace rules. A project mixing versions gets Astro 7's.

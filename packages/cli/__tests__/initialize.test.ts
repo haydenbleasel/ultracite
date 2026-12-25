@@ -1148,7 +1148,7 @@ export default defineConfig({ extends: [${preset}] });
       expect(formatter).toContain(
         `import { defineConfig } from "${provider === "Bun" ? "ultracite/bun" : "oxfmt"}";`
       );
-      // Oxfmt formats .astro files with this set, and `bun fmt` skips them.
+      // Oxfmt's option for .astro files, which `bun fmt` skips.
       expect(formatter.includes("astro:")).toBe(provider === "Oxlint");
       expect(manifest.includes('"@astrojs/compiler-rs"')).toBe(
         provider === "Oxlint"

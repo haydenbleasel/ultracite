@@ -406,7 +406,7 @@ If the root config is `oxfmt.config.mts`, import that file instead. In a workspa
 
 ### Formatting Astro Files (Oxfmt)
 
-Oxfmt formats `.astro` files only when its `astro` option is set, through a copy of `prettier-plugin-astro` it ships with. That plugin loads `@astrojs/compiler-rs` from your project, and without it every `.astro` file fails to format, so Ultracite's preset leaves `astro` unset. When `init` sets up Astro, for the whole project or for one workspace, it turns the option on in the root config and installs the compiler:
+Oxfmt formats `.astro` files on its own, with nothing to install. Its `astro` option does two more things: it says which whitespace your version of Astro keeps, and it formats `astro` code blocks in MDX files. When `init` sets up Astro, for the whole project or for one workspace, it sets the option in the root config:
 
 ```ts title="oxfmt.config.ts"
 import { defineConfig } from "oxfmt";
@@ -418,9 +418,23 @@ export default defineConfig({
 });
 ```
 
-To set this up by hand, add `astro: true`. Astro 7 and later depend on the compiler already; on earlier versions, also install `@astrojs/compiler-rs` as a dev dependency. Set `astro: false` to leave `.astro` files alone. `init` keeps the `astro` value you set, including an object of plugin options.
+Oxfmt formats MDX code blocks through a copy of `prettier-plugin-astro` it ships with, which loads `@astrojs/compiler-rs` from your project. With `astro` set and no compiler, every `.mdx` file fails to format, so `init` installs it. If you set the option by hand, Astro 7 and later depend on the compiler already; on earlier versions, install it as a dev dependency. `init` keeps the `astro` value you set.
 
-Oxfmt also needs to know which whitespace Astro keeps, or the line breaks it adds between tags can show up as spaces on the page. Its default matches Astro 7, which drops whitespace that contains a line break. Astro 6 and earlier collapse that whitespace to a space, as browsers do, so for them `init` writes `astro: { compressHTML: "html" }` instead. Change it to `astro: true` when you upgrade to Astro 7. If your Astro config sets `compressHTML`, match it in Oxfmt's: `true` is `"html"`, `false` is `"none"`, and `"jsx"` is the default.
+The whitespace setting matters because the line breaks Oxfmt adds between tags can show up as spaces on the page. Oxfmt's default matches Astro 7, which drops whitespace that contains a line break. Astro 6 and earlier collapse that whitespace to a space, as browsers do, so for them `init` writes `astro: { compressHTML: "html" }` instead. If your project is on Astro 6 or earlier and your config has no `astro` option, add that before you run `ultracite fix`. Change it to `astro: true` when you upgrade to Astro 7. If your Astro config sets `compressHTML`, match it in Oxfmt's: `true` is `"html"`, `false` is `"none"`, and `"jsx"` is the default.
+
+`astro: false` doesn't stop Oxfmt from formatting `.astro` files. To leave them alone, ignore them. The same goes for `.svelte` files, which Oxfmt also formats on its own:
+
+```ts title="oxfmt.config.ts"
+import { defineConfig } from "oxfmt";
+import ultracite from "ultracite/oxfmt";
+
+export default defineConfig({
+  ...ultracite,
+  ignorePatterns: [...ultracite.ignorePatterns, "**/*.astro", "**/*.svelte"],
+});
+```
+
+Oxfmt formats `.astro` files this way from 0.83, and `.svelte` files from 0.84. A [Vite+](/providers/vite-plus) project uses the Oxfmt its Vite+ bundles: 1.11 is the first with 0.83, and 1.12 the first with 0.84.
 
 ### Adding Third-Party Plugins (Oxlint)
 
