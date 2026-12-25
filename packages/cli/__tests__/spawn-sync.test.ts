@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import os from "node:os";
 import path from "node:path";
 import process from "node:process";
 
@@ -8,6 +9,51 @@ import process from "node:process";
 const spawnSync = globalThis.__realSpawnSync;
 
 const node = process.execPath;
+
+// The launchers package managers write to node_modules/.bin, each running the
+// script beside .bin with the arguments it was given. The Windows ones are the
+// lines of npm's and pnpm's that run it. cmd.exe reads the arguments again
+// where they say `%*`, and pnpm's is inside a block that a bare `)` would end.
+const binShims = (runtime: string): [name: string, lines: string[]][] =>
+  process.platform === "win32"
+    ? [
+        [
+          "npm",
+          [
+            "@ECHO off",
+            "GOTO start",
+            ":find_dp0",
+            "SET dp0=%~dp0",
+            "EXIT /b",
+            ":start",
+            "SETLOCAL",
+            "CALL :find_dp0",
+            `SET "_prog=${runtime}"`,
+            String.raw`endLocal & goto #_undefined_# 2>NUL || title %COMSPEC% & "%_prog%"  "%dp0%\..\print-args.js" %*`,
+          ],
+        ],
+        [
+          "pnpm",
+          [
+            "@SETLOCAL",
+            String.raw`@IF EXIST "%~dp0\node.exe" (`,
+            String.raw`  "%~dp0\node.exe"  "%~dp0\..\print-args.js" %*`,
+            ") ELSE (",
+            "  @SET PATHEXT=%PATHEXT:;.JS;=;%",
+            String.raw`  "${runtime}"  "%~dp0\..\print-args.js" %*`,
+            ")",
+          ],
+        ],
+      ]
+    : [
+        [
+          "shell",
+          [
+            "#!/bin/sh",
+            `exec "${runtime}" "$(dirname "$0")/../print-args.js" "$@"`,
+          ],
+        ],
+      ];
 
 describe("spawnSync", () => {
   test("maps a clean exit to status 0 with captured stdout", () => {
@@ -101,6 +147,57 @@ describe("spawnSync", () => {
     expect(result.status).toBe(0);
     expect(result.stdout?.trim()).toBe(tricky);
   });
+
+  // The linters are started through these launchers, so a file path or a flag's
+  // value has to survive one, whatever characters it has.
+  test.each(binShims(Bun.which("node") ?? node))(
+    "passes arguments through the %s launcher as they are",
+    (_name, lines) => {
+      const { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } =
+        globalThis.__realFileSystem;
+
+      const isWindows = process.platform === "win32";
+      const cwd = mkdtempSync(path.join(os.tmpdir(), "ultracite launcher "));
+      const bin = path.join(cwd, "node_modules", ".bin");
+
+      const launcher = path.join(
+        bin,
+        isWindows ? "print-args.cmd" : "print-args"
+      );
+
+      const args = [
+        "src/my page.tsx",
+        "app/[id]/(group)/@modal/page.tsx",
+        "src/a&b|c.ts",
+        "src/%PATH%/100%.ts",
+        "src/x^y!z.ts",
+        "a;b,c=d.ts",
+        '{"no-console":"error"}',
+        "my folder\\",
+        "",
+        "src/last.ts",
+      ];
+
+      try {
+        mkdirSync(bin, { recursive: true });
+        writeFileSync(
+          path.join(cwd, "node_modules", "print-args.js"),
+          "console.log(JSON.stringify(process.argv.slice(2)));"
+        );
+
+        writeFileSync(launcher, `${lines.join(isWindows ? "\r\n" : "\n")}\n`);
+        chmodSync(launcher, 0o755);
+
+        const result = spawnSync("print-args", args, { cwd });
+
+        expect(result.stderr).toBe("");
+        expect(result.status).toBe(0);
+        expect(JSON.parse(result.stdout ?? "")).toEqual(args);
+      } finally {
+        rmSync(cwd, { force: true, recursive: true });
+      }
+    }
+  );
 
   test("does not capture stdout when stdio is ignore", () => {
     const result = spawnSync(node, ["-e", "process.exit(0)"], {
