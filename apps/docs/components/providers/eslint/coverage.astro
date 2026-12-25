@@ -3,46 +3,35 @@ import { ruleCounts } from "../../../lib/rule-counts";
 import Coverage from "../coverage.astro";
 import type { CoverageRow } from "../coverage.astro";
 
-// ESLint 10.15.0 and the plugins ultracite/eslint/core loads, against
-// Ultracite 8.3.1 (recounted 2026-11-18 from main at 71744dd4, before it was published). `available` counts each one's rules that aren't
-// deprecated; `defaults` counts the rules in its own recommended config
-// (typescript-eslint's `recommended`) that core keeps on; `enabled` counts the
-// rules `eslint --print-config` reports on for a TypeScript file. Not drawn:
+// ESLint 10.17.0 and the plugins ultracite/eslint/core loads, against
+// Ultracite 8.4.2 (recounted 2026-12-24, before it was published).
+// `available` counts each one's rules that aren't deprecated; `defaults`
+// counts the rules in its own recommended config (typescript-eslint's
+// `recommended`) that core keeps on; `enabled` counts the rules
+// `eslint --print-config` reports on for a TypeScript file. Not drawn:
 // unused-imports and compat, one rule each. Re-derive when a version moves.
 //
 // Type information: ultracite/eslint/type-aware turns on 63 typescript-eslint
-// rules (replacing five of ESLint's) and the 37 SonarJS rules and two Unicorn
-// rules that register no listeners without a TypeScript program. It also gives
-// that program to the 32 SonarJS rules in core that use types when there are
-// some (all marked `requiresTypeChecking` by their plugins).
-const catalogSize = 1200;
-const recommendedCount = 728;
+// rules (replacing five of ESLint's) and three Unicorn rules.
+const catalogSize = 927;
+const recommendedCount = 504;
 const { core: coreCount } = ruleCounts.eslint;
-const typedPresetCount = 102;
-const typedCoreCount = 32;
+const typedPresetCount = 66;
 
 const plugins: CoverageRow[] = [
   {
-    available: 379,
-    defaults: 319,
+    available: 386,
+    defaults: 321,
     description: "Modern, idiomatic JavaScript",
-    enabled: 346,
+    enabled: 349,
     mono: true,
     name: "unicorn",
-  },
-  {
-    available: 282,
-    defaults: 197,
-    description: "Bugs and code smells, from SonarQube",
-    enabled: 231,
-    mono: true,
-    name: "sonarjs",
   },
   {
     available: 199,
     defaults: 59,
     description: "ESLint’s own rules",
-    enabled: 163,
+    enabled: 162,
     mono: true,
     name: "eslint",
   },
@@ -58,20 +47,20 @@ const plugins: CoverageRow[] = [
     available: 78,
     defaults: 16,
     description: "JSDoc comments",
-    enabled: 19,
+    enabled: 22,
     mono: true,
     name: "jsdoc",
   },
   {
-    available: 50,
-    defaults: 7,
+    available: 51,
+    defaults: 8,
     description: "Imports and exports",
     enabled: 27,
     mono: true,
     name: "import-x",
   },
   {
-    available: 43,
+    available: 44,
     defaults: 8,
     description: "Node.js modules and APIs",
     enabled: 33,
@@ -98,7 +87,7 @@ const plugins: CoverageRow[] = [
 ---
 
 <Coverage
-  caption="ESLint 10.15.0 and Ultracite 8.3.1, counted with `eslint --print-config` on a TypeScript file. Plugins are drawn to one scale. Not drawn: `unused-imports/no-unused-imports` and `compat/compat`, one rule each."
+  caption="ESLint 10.17.0 and Ultracite 8.4.2, counted with `eslint --print-config` on a TypeScript file. Plugins are drawn to one scale. Not drawn: `unused-imports/no-unused-imports` and `compat/compat`, one rule each."
   defaultsLabel="In the plugin’s recommended config"
   id="es-rules"
   notes={[
@@ -107,14 +96,14 @@ const plugins: CoverageRow[] = [
       title: "Errors, never warnings",
     },
     {
-      body: `Core works from the syntax alone, without a \`tsconfig.json\`. The \`type-aware\` preset adds ${typedPresetCount} typescript-eslint, SonarJS and Unicorn rules that need TypeScript’s type checker, such as \`no-floating-promises\`, and hands it to ${typedCoreCount} SonarJS rules in core that use it when it’s there. It’s opt-in, with \`init --type-aware\`.`,
-      title: `${typedPresetCount + typedCoreCount} rules that read your types`,
+      body: `Core works from the syntax alone, without a \`tsconfig.json\`. The \`type-aware\` preset adds ${typedPresetCount} typescript-eslint and Unicorn rules that need TypeScript’s type checker, such as \`no-floating-promises\`. It’s opt-in, with \`init --type-aware\`.`,
+      title: `${typedPresetCount} rules that read your types`,
     },
   ]}
   rows={plugins}
   stats={[
     {
-      label: "Rules in ESLint 10 and the eight plugins drawn here",
+      label: "Rules in ESLint 10 and the seven plugins drawn here",
       value: catalogSize.toLocaleString("en-US"),
     },
     {
@@ -131,6 +120,6 @@ const plugins: CoverageRow[] = [
 >
   ESLint runs nothing until you configure it, and every plugin’s recommended
   config is a separate thing to install and keep up. Ultracite’s core preset
-  turns on most of the rules in ten plugins, and an opt-in preset adds the
+  turns on most of the rules in nine plugins, and an opt-in preset adds the
   TypeScript rules that need your types.
 </Coverage>

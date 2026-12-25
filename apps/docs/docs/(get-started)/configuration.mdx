@@ -91,7 +91,7 @@ Rules that read type information, or scan the whole project, are slower than the
 
 ### ESLint
 
-The `type-aware` preset adds the `@typescript-eslint`, SonarJS and Unicorn rules that need a TypeScript program, such as [`no-floating-promises`](/research/floating-promises), `no-unsafe-return` and `strict-boolean-expressions`, and points the parser at your tsconfig files with the project service. `core` lints TypeScript without them, so it needs no tsconfig. Add `type-aware` straight after `core`:
+The `type-aware` preset adds the `@typescript-eslint` and Unicorn rules that need a TypeScript program, such as [`no-floating-promises`](/research/floating-promises), `no-unsafe-return` and `strict-boolean-expressions`, and points the parser at your tsconfig files with the project service. `core` lints TypeScript without them, so it needs no tsconfig. Add `type-aware` straight after `core`:
 
 ```js title="eslint.config.mjs"
 import core from "ultracite/eslint/core";
@@ -102,7 +102,7 @@ import vitestTypeAware from "ultracite/eslint/vitest/type-aware";
 export default [...core, ...typeAware, ...vitest, ...vitestTypeAware];
 ```
 
-Some framework plugins have type-aware rules of their own, which live in an add-on after the framework preset: `ultracite/eslint/<framework>/type-aware` for Angular, Jest, NestJS, Qwik, TanStack and Vitest. `init --type-aware` adds the add-ons for the frameworks you pick.
+Some framework plugins have type-aware rules of their own, which live in an add-on after the framework preset: `ultracite/eslint/<framework>/type-aware` for Angular, Jest, NestJS, Qwik, TanStack and Vitest. `init --type-aware` adds the add-ons for the frameworks you pick. The opt-in [SonarJS preset](/docs/presets#sonarjs-on-eslint) has one too.
 
 ### Biome
 
@@ -281,7 +281,7 @@ overrides: [
 
 The `angular` preset lints `.html` files and inline templates with Angular's template parser. It turns the core rules off for them, apart from `github/filenames-match-regex`, because rules written for JavaScript can't read a template's syntax tree. A whole page, such as `src/index.html`, is linted as a template too, but without the three rules that only fit a template Angular compiles: `prefer-ngsrc`, `no-inline-styles` and `prefer-self-closing-tags`.
 
-A rule you set without `files` applies to templates again. Some such rules report there: `jsdoc/require-file-overview`, for example, reports every template as missing `@file`. Others throw on Angular syntax that shares a name with JavaScript's: `github/js-class-name`, `github/unescaped-html-literal` and `sonarjs/code-eval` throw on a template literal in a template. Give such an entry, or any rule meant for your TypeScript, a `files` pattern that leaves templates out:
+A rule you set without `files` applies to templates again. Some such rules report there: `jsdoc/require-file-overview`, for example, reports every template as missing `@file`. Others throw on Angular syntax that shares a name with JavaScript's: `github/js-class-name` and `github/unescaped-html-literal` throw on a template literal in a template. Give such an entry, or any rule meant for your TypeScript, a `files` pattern that leaves templates out:
 
 ```js title="eslint.config.mjs"
 import angular from "ultracite/eslint/angular";

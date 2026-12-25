@@ -11,6 +11,7 @@ import {
   dependencyNamesByLinter,
   eslintCoreDevDependencies,
   eslintFrameworkDevDependencies,
+  eslintOptInDevDependencies,
   eslintPeerOverridePackages,
   eslintPeerOverridesFor,
   eslintPluginTurboPeerRange,
@@ -135,6 +136,21 @@ describe("ESLint dependencies", () => {
     ]);
   });
 
+  test("leaves SonarJS to the project but still prunes it", () => {
+    const installed = Object.keys(
+      buildEslintDevDependencies([...options.frameworks])
+    );
+
+    expect(installed).not.toContain("eslint-plugin-sonarjs");
+    expect(dependencyNamesByLinter.eslint.has("eslint-plugin-sonarjs")).toBe(
+      true
+    );
+
+    for (const preset of ["core", "type-aware"]) {
+      expect(presetImports(preset)).not.toContain("eslint-plugin-sonarjs");
+    }
+  });
+
   test("no longer installs the Prettier plugins but still prunes them", () => {
     const core = Object.keys(eslintCoreDevDependencies);
 
@@ -166,6 +182,9 @@ describe("ESLint dependencies", () => {
     const versions = [
       ...Object.values(eslintCoreDevDependencies),
       ...Object.values(eslintFrameworkDevDependencies).flatMap((dependencies) =>
+        Object.values(dependencies)
+      ),
+      ...Object.values(eslintOptInDevDependencies).flatMap((dependencies) =>
         Object.values(dependencies)
       ),
     ];

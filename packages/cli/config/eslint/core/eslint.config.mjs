@@ -8,7 +8,6 @@ import { importX } from "eslint-plugin-import-x";
 import jsdocPlugin from "eslint-plugin-jsdoc";
 import n from "eslint-plugin-n";
 import promise from "eslint-plugin-promise";
-import sonarjs from "eslint-plugin-sonarjs";
 import unicorn from "eslint-plugin-unicorn";
 import unusedImports from "eslint-plugin-unused-imports";
 import globals from "globals";
@@ -26,7 +25,6 @@ import importRules from "./rules/import.mjs";
 import jsdocRules from "./rules/jsdoc.mjs";
 import nRules from "./rules/n.mjs";
 import promiseRules from "./rules/promise.mjs";
-import { syntacticRules as sonarjsRules } from "./rules/sonarjs.mjs";
 import { syntacticRules as typescriptRules } from "./rules/typescript.mjs";
 import { syntacticRules as unicornRules } from "./rules/unicorn.mjs";
 import unusedImportsRules from "./rules/unused-imports.mjs";
@@ -57,7 +55,6 @@ export const scriptConfig = {
     jsdoc: jsdocPlugin,
     n,
     promise,
-    sonarjs,
     unicorn,
     "unused-imports": unusedImports,
   },
@@ -68,7 +65,6 @@ export const scriptConfig = {
     ...promiseRules,
     ...nRules,
     ...unusedImportsRules,
-    ...sonarjsRules,
     ...compatRules,
     ...unicornRules,
     ...githubRules,
@@ -164,27 +160,6 @@ const core = [
   scriptConfig,
   typescriptConfig,
   htmlConfig,
-  {
-    // Repeated string literals (test titles, expected values) are normal and
-    // idiomatic in test files. Mirrors the oxlint core test override.
-    files: [
-      "**/*.{test,spec,test-d,spec-d}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}",
-      "**/__tests__/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}",
-    ],
-    rules: {
-      "sonarjs/no-duplicate-string": "off",
-    },
-  },
-  {
-    // sonarjs 4.2.3 removed the rule's internal test-file check, so it is off
-    // globally and enabled only for the test files sonarjs 4.2.2 checked,
-    // leaving out `__tests__` helpers and `.test-d.ts` type tests. Mirrors
-    // the oxlint js-plugins preset (#885).
-    files: ["**/*.{test,spec,cy}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"],
-    rules: {
-      "sonarjs/no-empty-test-file": "error",
-    },
-  },
   ...routeFileConfigs,
 ];
 

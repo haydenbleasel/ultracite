@@ -22,6 +22,7 @@ import {
   biomeVersion,
   eslintCoreDevDependencies,
   eslintFrameworkDevDependencies,
+  eslintOptInDevDependencies,
   isOxlintNpmJsPlugin,
   OXLINT_TOOLCHAIN_DEV_DEPENDENCIES,
   oxfmtFrameworkDevDependencies,
@@ -203,10 +204,11 @@ export const getToolchainPackages = (
         packages.set(name, version);
       }
 
-      for (const [framework, dependencies] of Object.entries(
-        eslintFrameworkDevDependencies
-      )) {
-        const configured = configuredFrameworks.has(framework);
+      for (const [preset, dependencies] of Object.entries({
+        ...eslintFrameworkDevDependencies,
+        ...eslintOptInDevDependencies,
+      })) {
+        const configured = configuredFrameworks.has(preset);
 
         for (const [name, version] of Object.entries(dependencies)) {
           // storybook is here only as the peer of eslint-plugin-storybook. A

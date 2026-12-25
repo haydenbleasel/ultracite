@@ -421,6 +421,31 @@ export default [
 `);
   });
 
+  test("keeps the SonarJS preset and gives it its type-aware add-on", async () => {
+    const project = mockConfigProject({
+      "./eslint.config.mjs": `import core from "ultracite/eslint/core";
+import sonarjs from "ultracite/eslint/sonarjs";
+
+export default [
+  ...core,
+  ...sonarjs,
+];
+`,
+      "package.json": '{"type": "module"}',
+    });
+
+    await eslint.update({ typeAware: true });
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toBe(`import core from "ultracite/eslint/core";
+import typeAware from "ultracite/eslint/type-aware";
+import sonarjs from "ultracite/eslint/sonarjs";
+import sonarjsTypeAware from "ultracite/eslint/sonarjs/type-aware";
+
+export default [...core, ...typeAware, ...sonarjs, ...sonarjsTypeAware];
+`);
+  });
+
   test("makes an existing config type-aware when asked", async () => {
     const project = mockConfigProject({
       "./eslint.config.mjs": `import core from "ultracite/eslint/core";

@@ -18,7 +18,7 @@ const CENSUS = join(lib.OUT_DIR, "census");
 // Ultracite's threshold, from the presets (ESLint core's sonarjs rules and Oxlint js-plugins).
 const threshold = () => {
   const text = lib.readFileSync(
-    join(lib.CLI, "config/eslint/core/rules/sonarjs.mjs"),
+    join(lib.CLI, "config/eslint/sonarjs/rules/sonarjs.mjs"),
     "utf8"
   );
   const m = /"sonarjs\/cognitive-complexity":\s*\["error",\s*(\d+)\]/.exec(

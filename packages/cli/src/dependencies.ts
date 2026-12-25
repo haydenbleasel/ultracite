@@ -151,7 +151,6 @@ export const eslintCoreDevDependencies = {
   "eslint-plugin-jsdoc": packageJson.devDependencies["eslint-plugin-jsdoc"],
   "eslint-plugin-n": packageJson.devDependencies["eslint-plugin-n"],
   "eslint-plugin-promise": packageJson.devDependencies["eslint-plugin-promise"],
-  "eslint-plugin-sonarjs": packageJson.devDependencies["eslint-plugin-sonarjs"],
   "eslint-plugin-unicorn": packageJson.devDependencies["eslint-plugin-unicorn"],
   "eslint-plugin-unused-imports":
     packageJson.devDependencies["eslint-plugin-unused-imports"],
@@ -288,6 +287,16 @@ export const eslintFrameworkDevDependencies = {
   },
 } satisfies Record<Frameworks, Record<string, string>>;
 
+// Extra ESLint devDependencies of the presets init never adds itself, keyed by
+// preset. A project installs them when it adds the preset; doctor and upgrade
+// then hold them to these versions.
+export const eslintOptInDevDependencies = {
+  sonarjs: {
+    "eslint-plugin-sonarjs":
+      packageJson.devDependencies["eslint-plugin-sonarjs"],
+  },
+} satisfies Record<string, Record<string, string>>;
+
 // Opens a dependency→version literal into a mutable accumulator so entries can
 // be added under computed names without widening the literal's known type.
 export const asDependencyVersionMap = (map: Record<string, string>) => map;
@@ -373,9 +382,10 @@ export const typescriptPeerOverridesFor = (
 
 const eslintDevDependencyNames = new Set([
   ...Object.keys(eslintCoreDevDependencies),
-  ...Object.values(eslintFrameworkDevDependencies).flatMap((dependencies) =>
-    Object.keys(dependencies ?? {})
-  ),
+  ...Object.values({
+    ...eslintFrameworkDevDependencies,
+    ...eslintOptInDevDependencies,
+  }).flatMap((dependencies) => Object.keys(dependencies ?? {})),
 ]);
 
 // The Oxlint toolchain and the JS plugins an Oxlint config can load. Bun

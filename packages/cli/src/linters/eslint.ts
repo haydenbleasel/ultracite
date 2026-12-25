@@ -35,14 +35,15 @@ const PRESET_WORD_BREAK_RE = /[-/](?<letter>[a-z0-9])/gu;
 const TYPE_AWARE_PRESET = "type-aware";
 const TYPE_AWARE_ADD_ON_SUFFIX = `/${TYPE_AWARE_PRESET}`;
 
-// Frameworks whose plugins have rules that read type information. Those
-// rules live in an add-on preset (ultracite/eslint/<framework>/type-aware)
+// Presets whose plugins have rules that read type information. Those
+// rules live in an add-on preset (ultracite/eslint/<preset>/type-aware)
 // that goes with the type-aware preset.
-const frameworksWithTypeAwareAddOn = new Set([
+const presetsWithTypeAwareAddOn = new Set([
   "angular",
   "jest",
   "nestjs",
   "qwik",
+  "sonarjs",
   "tanstack",
   "vitest",
 ]);
@@ -64,7 +65,7 @@ const withTypeAwareAddOns = (
   typeAware: boolean
 ): string[] =>
   frameworks.flatMap((framework) =>
-    typeAware && frameworksWithTypeAwareAddOn.has(framework)
+    typeAware && presetsWithTypeAwareAddOn.has(framework)
       ? [framework, `${framework}${TYPE_AWARE_ADD_ON_SUFFIX}`]
       : [framework]
   );

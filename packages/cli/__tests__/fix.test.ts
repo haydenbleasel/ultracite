@@ -14,6 +14,7 @@ import { log } from "@clack/prompts";
 
 import type { AgentAdapter } from "../src/agent-fix/agents";
 import * as runAgentModule from "../src/agent-fix/run-agent";
+import { findSonarNames } from "../src/agent-fix/sonarjs";
 import { fix, HOOK_FEEDBACK_EXIT_CODE } from "../src/commands/fix";
 import { resetBunCapabilityCache } from "../src/linters/bun";
 import { LinterExitError, STYLELINT_MISSING_MESSAGE } from "../src/run-command";
@@ -1664,12 +1665,12 @@ describe("fix with an agent", () => {
 export default { extends: [plugins] };`;
 
   test.each(["claude", "codex"] as const)(
-    "refuses --%s before probing the agent or autofixing an ESLint core project",
+    "refuses --%s before probing the agent or autofixing an ESLint project with the SonarJS preset",
     async (agent) => {
       const { mockSpawn } = mockAgentEnvironment({
         configs: {
           [path.resolve("eslint.config.mjs")]:
-            'import core from "ultracite/eslint/core"; export default [...core];',
+            'import core from "ultracite/eslint/core"; import sonarjs from "ultracite/eslint/sonarjs"; export default [...core, ...sonarjs];',
         },
         linter: "eslint",
         oxlintOutputs: [],
@@ -1681,6 +1682,16 @@ export default { extends: [plugins] };`;
       expect(mockSpawn).not.toHaveBeenCalled();
     }
   );
+
+  // Core and its type-aware preset don't load SonarJS, so agents can run.
+  test("doesn't refuse an agent on ESLint's core and type-aware presets", () => {
+    mockFileSystem({
+      [path.resolve("eslint.config.mjs")]:
+        'import core from "ultracite/eslint/core"; import typeAware from "ultracite/eslint/type-aware"; export default [...core, ...typeAware];',
+    });
+
+    expect(findSonarNames("eslint", [], [])).toEqual([]);
+  });
 
   test.each([
     ["oxlint", "oxlint.config.ts", fullPreset],
@@ -1724,7 +1735,7 @@ export default { lint: { extends: [core, jsPlugins] } };`,
     const { mockSpawn } = mockAgentEnvironment({
       configs: {
         [path.resolve("eslint.config.mjs")]:
-          'import core from "ultracite/eslint/core"; export default [...core];',
+          'import sonarjs from "ultracite/eslint/sonarjs"; export default [...sonarjs];',
         [path.resolve("app/eslint.config.mjs")]:
           'import root from "../eslint.config.mjs"; export default [...root];',
       },
@@ -2693,9 +2704,9 @@ const sonarMessage = {
   ruleId: "sonarjs/stub",
 };
 
-const eslintCoreConfig = {
+const eslintSonarConfig = {
   [path.resolve("eslint.config.mjs")]:
-    'import core from "ultracite/eslint/core"; export default [...core];',
+    'import sonarjs from "ultracite/eslint/sonarjs"; export default [...sonarjs];',
 };
 
 describe("fix from a hook on a project with SonarJS", () => {
@@ -2712,7 +2723,7 @@ describe("fix from a hook on a project with SonarJS", () => {
         text: "3:7 no-var\n3:7 Stub message. sonarjs/stub",
       });
 
-      mockFileSystem(eslintCoreConfig);
+      mockFileSystem(eslintSonarConfig);
 
       const { error, stderr, stdout } = runHook(report);
 
@@ -2758,7 +2769,7 @@ describe("fix from a hook on a project with SonarJS", () => {
       ]),
       text: "3:7 Stub message. sonarjs/stub",
     });
-    mockFileSystem(eslintCoreConfig);
+    mockFileSystem(eslintSonarConfig);
 
     expect(runHook("stderr")).toEqual({ stderr: "", stdout: "" });
   });
@@ -2827,7 +2838,7 @@ describe("fix from a hook on a project with SonarJS", () => {
       { json: eslintJson([sonarMessage]), text: "3:7 sonarjs/stub" },
       { prettier: { status: 2, stdout: "SyntaxError: src/a.ts" } }
     );
-    mockFileSystem(eslintCoreConfig);
+    mockFileSystem(eslintSonarConfig);
 
     const { error, stderr } = runHook("stderr");
 

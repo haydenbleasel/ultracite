@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import {
   eslintCoreDevDependencies,
   eslintFrameworkDevDependencies,
+  eslintOptInDevDependencies,
   OXLINT_JS_PLUGIN_DEV_DEPENDENCIES,
 } from "./dependencies";
 import { findLoadedJsPlugins } from "./linters/oxlint";
@@ -90,9 +91,11 @@ export const getConfiguredPlugins = (
 
     const dependencies = [
       ...(presets.has("core") ? [eslintCoreDevDependencies] : []),
-      ...Object.entries(eslintFrameworkDevDependencies).flatMap(
-        ([framework, frameworkDependencies]) =>
-          presets.has(framework) ? [frameworkDependencies] : []
+      ...Object.entries({
+        ...eslintFrameworkDevDependencies,
+        ...eslintOptInDevDependencies,
+      }).flatMap(([preset, presetDependencies]) =>
+        presets.has(preset) ? [presetDependencies] : []
       ),
     ];
 

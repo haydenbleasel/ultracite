@@ -87,7 +87,7 @@ const config = Object.assign(baseRules, overrideRules);
 // `meta.docs.requiresTypeChecking`. Most of them register nothing without a
 // TypeScript program, so they run only with the type-aware preset. These
 // marked rules also check the syntax tree, using types only where there are
-// some, so core keeps them, and so does the Oxlint js-plugins preset. The
+// some, so the sonarjs preset keeps them, and so does the Oxlint js-plugins preset. The
 // ESLint smoke test checks this list against the installed plugin.
 export const worksWithoutTypes = new Set([
   "anchor-precedence",
@@ -137,10 +137,10 @@ const pickRules = (typeChecked) =>
     Object.entries(config).filter(([key]) => needsTypes(key) === typeChecked)
   );
 
-/** The rules core runs, which work without type information. */
+/** The rules the sonarjs preset runs, which work without type information. */
 export const syntacticRules = pickRules(false);
 
-/** The rules the type-aware preset adds, which need a TypeScript program. */
+/** The rules its type-aware add-on runs, which need a TypeScript program. */
 export const typeCheckedRules = pickRules(true);
 
 export default config;

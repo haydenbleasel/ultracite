@@ -80,7 +80,7 @@ npx ultracite fix --claude
 npx ultracite fix --codex
 ```
 
-**If you use SonarJS**, run `npx ultracite fix` without either flag. Ultracite disables both flags when it detects `eslint-plugin-sonarjs` in your configuration. The ESLint core preset includes it. On Oxlint, Bun and Vite+, the full `ultracite/oxlint/js-plugins` preset includes it, and `selectJsPlugins` lets you choose other plugins without it. Having the package installed alone doesn't disable the flags.
+**If you use SonarJS**, run `npx ultracite fix` without either flag. Ultracite disables both flags when it detects `eslint-plugin-sonarjs` in your configuration. Its [license](https://github.com/SonarSource/SonarJS/blob/master/LICENSE.txt) restricts using AI on what it reports. On ESLint, the opt-in `ultracite/eslint/sonarjs` preset loads it. On Oxlint, Bun and Vite+, the full `ultracite/oxlint/js-plugins` preset includes it, and `selectJsPlugins` lets you choose other plugins without it. Having the package installed alone doesn't disable the flags.
 
 Ultracite checks the config before autofix. If a nested or dynamic config first reveals SonarJS in a lint report, Ultracite stops before handing that report to the agent. Any edits already made stay in place.
 
@@ -113,7 +113,7 @@ Since the rules are baked into your Biome config, they work in both the CLI and 
 
 #### ESLint
 
-For ESLint, `--type-aware` adds `ultracite/eslint/type-aware` to `eslint.config.mjs`, plus the type-aware add-on of each framework preset that has one. It turns on the typescript-eslint, SonarJS and Unicorn rules that need type information, such as `no-floating-promises` and `no-misused-promises`, through `projectService`, which finds the `tsconfig.json` that includes each file. Without it, ESLint lints TypeScript without type information and needs no tsconfig.
+For ESLint, `--type-aware` adds `ultracite/eslint/type-aware` to `eslint.config.mjs`, plus the type-aware add-on of each framework preset that has one. It turns on the typescript-eslint and Unicorn rules that need type information, such as `no-floating-promises` and `no-misused-promises`, through `projectService`, which finds the `tsconfig.json` that includes each file. Without it, ESLint lints TypeScript without type information and needs no tsconfig.
 
 ```bash title="Terminal"
 npx ultracite init --linter eslint --type-aware

@@ -1,19 +1,19 @@
 ---
 title: Optional Presets
-description: Opt-in Ultracite presets for ESLint parity, TSDoc, anti-slop rules, shadcn design systems, landmines, gdp-ts authorization proofs and typed JavaScript, and how to set each one up.
+description: Opt-in Ultracite presets for ESLint parity, SonarJS, TSDoc, anti-slop rules, shadcn design systems, landmines, gdp-ts authorization proofs and typed JavaScript, and how to set each one up.
 seo:
   title: "Optional presets: anti-slop, shadcn and TSDoc"
 ---
 
-Ultracite's core and framework presets are on when you run `init`. The presets on this page are opt-in: each adds rules that suit some projects and not others, and most run through Oxlint's JS plugin API, which is slower than Oxlint's native rules. The JS plugin, TSDoc, Playwright, Drizzle, anti-slop, `@shadcn/lint`, landmines and typed JavaScript presets are for Oxlint; the gdp-ts preset works with Oxlint and ESLint.
+Ultracite's core and framework presets are on when you run `init`. The presets on this page are opt-in: each adds rules that suit some projects and not others, and most run through Oxlint's JS plugin API, which is slower than Oxlint's native rules. The JS plugin, TSDoc, Playwright, Drizzle, anti-slop, `@shadcn/lint`, landmines and typed JavaScript presets are for Oxlint; the SonarJS preset is for ESLint, and the gdp-ts preset works with both.
 
-Bun runs all of them too: `bun lint` loads the JS plugins an Oxlint config names and runs them in JavaScript. On Bun, pass `--linter bun` where the commands below say `--linter oxlint`, and import `defineConfig` from `ultracite/bun` instead of `oxlint` in the configs.
+Bun runs all the Oxlint ones too: `bun lint` loads the JS plugins an Oxlint config names and runs them in JavaScript. On Bun, pass `--linter bun` where the commands below say `--linter oxlint`, and import `defineConfig` from `ultracite/bun` instead of `oxlint` in the configs.
 
 [Vite+](/docs/setup#vite) runs Oxlint, so `--js-plugins` works there too. Pass `--linter vite-plus` where the commands below say `--linter oxlint`, and where a config below is `oxlint.config.ts`, put the same imports and `extends` entries in the `lint` block of `vite.config.ts`.
 
 ## ESLint Parity
 
-The core preset — and the `react`, `next`, and `tanstack` framework presets — run entirely on Oxlint's native, Rust-powered rules for maximum speed. If you want to close the remaining gap with the ESLint preset, Ultracite ships an opt-in `js-plugins` preset that runs [`eslint-plugin-github`](https://github.com/github/eslint-plugin-github), [`eslint-plugin-sonarjs`](https://github.com/SonarSource/eslint-plugin-sonarjs), and [`oxlint-plugin-react-doctor`](https://www.npmjs.com/package/oxlint-plugin-react-doctor) through Oxlint's JS plugin support. TSDoc syntax and public API documentation checks are available as separate, explicitly selected plugins below; they are not added to the full preset, so existing users do not gain new dependencies when upgrading.
+The core preset — and the `react`, `next`, and `tanstack` framework presets — run entirely on Oxlint's native, Rust-powered rules for maximum speed. If you want to close the remaining gap with the ESLint presets, Ultracite ships an opt-in `js-plugins` preset that runs [`eslint-plugin-github`](https://github.com/github/eslint-plugin-github), [`eslint-plugin-sonarjs`](https://github.com/SonarSource/eslint-plugin-sonarjs), and [`oxlint-plugin-react-doctor`](https://www.npmjs.com/package/oxlint-plugin-react-doctor) through Oxlint's JS plugin support. TSDoc syntax and public API documentation checks are available as separate, explicitly selected plugins below; they are not added to the full preset, so existing users do not gain new dependencies when upgrading.
 
 This is **off by default** because it adds dependencies and runs a slower JavaScript lint pass instead of the native Rust one. You can enable it during setup: interactive `ultracite init` lets you choose individual JS plugins when you choose Oxlint, and non-interactive setup accepts package names via `--js-plugins`.
 
@@ -113,6 +113,36 @@ export default defineConfig({
   jsPlugins: jsPlugins.jsPlugins,
 });
 ```
+
+## SonarJS on ESLint
+
+The `sonarjs` preset turns on the bug and code smell rules of [`eslint-plugin-sonarjs`](https://github.com/SonarSource/SonarJS), such as `sonarjs/cognitive-complexity`. It isn't in ESLint's core preset because of its [license](https://github.com/SonarSource/SonarJS/blob/master/LICENSE.txt), which restricts using AI on what the plugin reports. A coding agent that runs your linter reads those reports, so check that the license allows how you work before you turn it on.
+
+`init` doesn't add it. Install the plugin, then spread the preset after core:
+
+```package-install
+npm install -D eslint-plugin-sonarjs
+```
+
+```js title="eslint.config.mjs"
+import core from "ultracite/eslint/core";
+import sonarjs from "ultracite/eslint/sonarjs";
+
+export default [...core, ...sonarjs];
+```
+
+With [type-aware rules](/docs/configuration#type-aware-rules) on, add the SonarJS rules that read types too, with `ultracite/eslint/sonarjs/type-aware`:
+
+```js title="eslint.config.mjs"
+import core from "ultracite/eslint/core";
+import sonarjs from "ultracite/eslint/sonarjs";
+import sonarjsTypeAware from "ultracite/eslint/sonarjs/type-aware";
+import typeAware from "ultracite/eslint/type-aware";
+
+export default [...core, ...typeAware, ...sonarjs, ...sonarjsTypeAware];
+```
+
+While your config loads SonarJS, on any linter, `ultracite fix --claude` and `--codex` don't run, and [agent hooks](/docs/ai/hooks) leave its reports out of what they hand the agent. `ultracite check` and `ultracite fix` still print them, so an agent that runs either command itself sees them.
 
 ## Playwright Rules
 

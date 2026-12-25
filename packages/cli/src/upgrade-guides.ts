@@ -282,7 +282,7 @@ const OFF_SETTING_RE =
 
 // A config that already gives ESLint type information.
 const TYPE_INFORMATION_RE =
-  /ultracite\/eslint\/type-aware|\bprojectService\b|\bproject\s*:/u;
+  /ultracite\/eslint\/(?:sonarjs\/)?type-aware|\bprojectService\b|\bproject\s*:/u;
 
 // v7's ESLint core preset gave every TypeScript file type information, so a
 // config could turn on or tune a type-checked rule; v8 needs the type-aware
@@ -310,6 +310,34 @@ const missesOxlintTypeAware = ({
   Boolean(oxlintConfig) &&
   dependencies.includes("oxlint-tsgolint") &&
   !TYPE_AWARE_RE.test(oxlintConfig ?? "");
+
+const SONARJS_RULE_KEY_RE = /(?<quote>["'])sonarjs\/[a-z-]+\k<quote>\s*:/gu;
+const LOADS_SONARJS_RE = /ultracite\/eslint\/sonarjs|eslint-plugin-sonarjs/u;
+
+// Before 8.4.2, ESLint's core preset loaded SonarJS and `init` installed it, so a config
+// could tune its rules, and comments could name them. With an Oxlint config in
+// the project, the plugin may be installed for that, so only a tuned rule
+// counts.
+const missesSonarPreset = ({
+  dependencies = [],
+  eslintConfig,
+  oxlintConfig,
+}: ProjectState): boolean => {
+  if (
+    !eslintConfig?.includes("ultracite/eslint/") ||
+    LOADS_SONARJS_RE.test(eslintConfig)
+  ) {
+    return false;
+  }
+
+  return (
+    (dependencies.includes("eslint-plugin-sonarjs") && !oxlintConfig) ||
+    [...eslintConfig.matchAll(SONARJS_RULE_KEY_RE)].some(
+      (match) =>
+        !OFF_SETTING_RE.test(eslintConfig.slice(match.index + match[0].length))
+    )
+  );
+};
 
 const eslintFormatterSchema = z.object({
   language_server: z.object({ name: z.literal("eslint") }),
@@ -383,14 +411,16 @@ const guideChecks: GuideCheck[] = [
   },
   {
     // The Prettier rule, the Cypress and Storybook presets, a type-checked
-    // ESLint rule without the type-aware preset, Oxlint's type-aware option,
-    // Zed formatting with ESLint, or an init that relied on --quiet skipping
+    // ESLint rule without the type-aware preset, SonarJS's rules without the
+    // preset they moved to in 8.4.2, Oxlint's type-aware option, Zed
+    // formatting with ESLint, or an init that relied on --quiet skipping
     // prompts.
     applies: (project) =>
       PRETTIER_RULE_RE.test(project.eslintConfig ?? "") ||
       PRETTIER_RULE_RE.test(project.stylelintConfig ?? "") ||
       missesEslintPreset(project) ||
       tunesTypeCheckedRule(project) ||
+      missesSonarPreset(project) ||
       missesOxlintTypeAware(project) ||
       zedFormatsWithEslint(project) ||
       project.commandSources.some(runsQuietInit),

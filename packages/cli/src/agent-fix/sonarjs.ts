@@ -28,12 +28,11 @@ const SONARJS_NAMES = ["sonarjs", SONARJS];
 const SONARJS_MESSAGE =
   "`ultracite fix --claude` and `ultracite fix --codex` are disabled when the lint configuration uses SonarJS (eslint-plugin-sonarjs). Run `ultracite fix` without an agent flag to apply automatic fixes.";
 
-// ESLint core registers the plugin and type-aware enables more of its rules.
 // Reading literals also covers require() and imports under a different name.
 const eslintSources = new Set([
   SONARJS,
-  "ultracite/eslint/core",
-  "ultracite/eslint/type-aware",
+  "ultracite/eslint/sonarjs",
+  "ultracite/eslint/sonarjs/type-aware",
 ]);
 
 const usesSonar = (

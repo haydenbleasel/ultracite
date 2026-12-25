@@ -1546,12 +1546,13 @@ describe("oxlint js-plugins config", () => {
       Object.fromEntries(files.map((file) => [file, oxlintSeverity(file)]))
     ).toEqual(expected);
 
-    // The ESLint core preset loads plugins that touch node:fs at import time,
-    // which other test files mock, so ESLint resolves it in a subprocess.
+    // The ESLint presets load plugins that touch node:fs at import time, which
+    // other test files mock, so ESLint resolves them in a subprocess.
     const script = `
       const { ESLint } = await import("eslint");
       const { default: core } = await import("./config/eslint/core/eslint.config.mjs");
-      const eslint = new ESLint({ overrideConfig: core, overrideConfigFile: true });
+      const { default: sonarjs } = await import("./config/eslint/sonarjs/eslint.config.mjs");
+      const eslint = new ESLint({ overrideConfig: [...core, ...sonarjs], overrideConfigFile: true });
       const severities = {};
       for (const file of ${JSON.stringify(files)}) {
         const config = await eslint.calculateConfigForFile(file);
@@ -1575,7 +1576,10 @@ describe("oxlint js-plugins config", () => {
     // SAFETY: the ESLint preset's sonarjs module exports worksWithoutTypes as
     // a Set of unprefixed rule names.
     const { worksWithoutTypes } = (await import(
-      path.join(import.meta.dirname, "../config/eslint/core/rules/sonarjs.mjs")
+      path.join(
+        import.meta.dirname,
+        "../config/eslint/sonarjs/rules/sonarjs.mjs"
+      )
     )) as { worksWithoutTypes: Set<string> };
 
     const mod = await import("eslint-plugin-sonarjs");
@@ -2360,10 +2364,10 @@ describe("test file globs", () => {
     }
   });
 
-  test("eslint core and vitest share the same test file glob", () => {
-    // Read as text rather than importing: the core preset pulls in plugins
-    // that touch node:fs at import time, which other test files mock.
-    for (const name of ["core", "vitest"]) {
+  test("eslint sonarjs and vitest share the same test file glob", () => {
+    // Read as text rather than importing: the presets pull in plugins that
+    // touch node:fs at import time, which other test files mock.
+    for (const name of ["sonarjs", "vitest"]) {
       const configPath = path.join(
         import.meta.dirname,
         `../config/eslint/${name}/eslint.config.mjs`

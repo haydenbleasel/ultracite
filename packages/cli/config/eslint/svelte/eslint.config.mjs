@@ -29,7 +29,6 @@ const svelte = [
       // component's top-level declarations belong to the component, not the
       // global scope.
       "prefer-const": "off",
-      "sonarjs/declarations-in-global-scope": "off",
       "unicorn/no-top-level-assignment-in-function": "off",
     },
   },

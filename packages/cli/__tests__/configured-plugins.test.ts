@@ -8,6 +8,7 @@ import {
 } from "../src/configured-plugins";
 import {
   eslintFrameworkDevDependencies,
+  eslintOptInDevDependencies,
   OXLINT_JS_PLUGIN_DEV_DEPENDENCIES,
 } from "../src/dependencies";
 import { mockFileSystem, restoreFileSystemMock } from "./mock-fs";
@@ -26,6 +27,12 @@ const eslintImports = (...presets: string[]): string =>
   presets
     .map((preset) => `import ${preset} from "ultracite/eslint/${preset}";`)
     .join("\n");
+
+// The plugins of an ESLint config with these presets.
+const pluginsOf = (...presets: string[]): ReadonlyMap<string, string> =>
+  withConfig("eslint.config.mjs", eslintImports(...presets), () =>
+    getConfiguredPlugins("eslint")
+  );
 
 const configDir = path.join(import.meta.dir, "..", "config", "eslint");
 
@@ -123,6 +130,13 @@ describe("getConfiguredPlugins", () => {
     );
   });
 
+  test("checks SonarJS only when the ESLint config has its preset", () => {
+    expect(pluginsOf("core").has("eslint-plugin-sonarjs")).toBe(false);
+    expect(pluginsOf("core", "sonarjs").get("eslint-plugin-sonarjs")).toBe(
+      eslintOptInDevDependencies.sonarjs["eslint-plugin-sonarjs"]
+    );
+  });
+
   test("lists the JS plugins the Oxlint config loads", () => {
     const plugins = withConfig(
       "oxlint.config.ts",
@@ -195,24 +209,21 @@ export default { lint: { extends: [core, active] } };
 
   // Doctor fails a configured plugin that's missing, so it must only check
   // plugins the preset really loads.
-  test.each(["core", ...Object.keys(eslintFrameworkDevDependencies)])(
-    "only lists plugins the %s preset loads",
-    (preset) => {
-      const plugins = withConfig(
-        "eslint.config.mjs",
-        eslintImports(preset),
-        () => getConfiguredPlugins("eslint")
-      );
+  test.each([
+    "core",
+    ...Object.keys(eslintFrameworkDevDependencies),
+    ...Object.keys(eslintOptInDevDependencies),
+  ])("only lists plugins the %s preset loads", (preset) => {
+    const plugins = withConfig("eslint.config.mjs", eslintImports(preset), () =>
+      getConfiguredPlugins("eslint")
+    );
 
-      const loaded = new Set([
-        ...presetImports(preset),
-        ...(loadedIndirectly.get(preset) ?? []),
-      ]);
+    const loaded = new Set([
+      ...presetImports(preset),
+      ...(loadedIndirectly.get(preset) ?? []),
+    ]);
 
-      expect(plugins.size).toBeGreaterThan(0);
-      expect([...plugins.keys()].filter((name) => !loaded.has(name))).toEqual(
-        []
-      );
-    }
-  );
+    expect(plugins.size).toBeGreaterThan(0);
+    expect([...plugins.keys()].filter((name) => !loaded.has(name))).toEqual([]);
+  });
 });

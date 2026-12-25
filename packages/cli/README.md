@@ -30,7 +30,7 @@ The interactive setup guides you through choosing your formatter/linter, framewo
 
 `check` and `fix` accept an optional list of files or globs; omit them to run against the whole project. Add `-v` / `--version` or `-h` / `--help` for CLI details.
 
-`fix` also accepts `--claude` or `--codex` to hand remaining issues to the Claude Code or Codex CLI. Ultracite verifies each fix by linting the file again. Both flags are disabled when Ultracite detects SonarJS, which the ESLint core preset includes. You can still run `ultracite fix` without either flag.
+`fix` also accepts `--claude` or `--codex` to hand remaining issues to the Claude Code or Codex CLI. Ultracite verifies each fix by linting the file again. Both flags are disabled when Ultracite detects SonarJS in your config. You can still run `ultracite fix` without either flag.
 
 Common `init` flags for non-interactive / CI use:
 

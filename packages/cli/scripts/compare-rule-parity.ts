@@ -239,28 +239,30 @@ interface Surface {
 // preset, so parity is measured against core + js-plugins (the full-parity
 // opt-in set). Oxlint core lists its type-aware rules, which run only with
 // type-aware linting on, so the ESLint side adds its opt-in type-aware preset
-// to match.
+// to match, and its opt-in SonarJS presets for the js-plugins ones.
+const eslintBase = ["core", "type-aware", "sonarjs", "sonarjs/type-aware"];
+
 const surfaces: Surface[] = [
   {
-    eslintConfigs: ["core", "type-aware"],
+    eslintConfigs: eslintBase,
     file: "src/example.ts",
     name: "core (TypeScript)",
     oxlintConfigs: ["core", "js-plugins"],
   },
   {
-    eslintConfigs: ["core", "type-aware", "react"],
+    eslintConfigs: [...eslintBase, "react"],
     file: "src/component.tsx",
     name: "react (TSX)",
     oxlintConfigs: ["core", "js-plugins", "react"],
   },
   {
-    eslintConfigs: ["core", "type-aware", "react", "next"],
+    eslintConfigs: [...eslintBase, "react", "next"],
     file: "app/page.tsx",
     name: "next (TSX)",
     oxlintConfigs: ["core", "js-plugins", "react", "next", "next/js-plugins"],
   },
   {
-    eslintConfigs: ["core", "type-aware", "react", "tanstack"],
+    eslintConfigs: [...eslintBase, "react", "tanstack"],
     file: "src/component.tsx",
     name: "tanstack (TSX)",
     oxlintConfigs: [
@@ -272,7 +274,7 @@ const surfaces: Surface[] = [
     ],
   },
   {
-    eslintConfigs: ["core", "type-aware", "gdp"],
+    eslintConfigs: [...eslintBase, "gdp"],
     file: "src/example.ts",
     name: "gdp (TypeScript)",
     oxlintConfigs: ["core", "js-plugins", "gdp"],
@@ -313,7 +315,7 @@ const listedInBothPrefix = "react-doctor/";
 // SAFETY: the ESLint preset's sonarjs module exports its type-checked rules
 // as a rule map keyed by prefixed rule name.
 const { typeCheckedRules: sonarjsTypeCheckedRules } = (await import(
-  path.join(here, "../config/eslint/core/rules/sonarjs.mjs")
+  path.join(here, "../config/eslint/sonarjs/rules/sonarjs.mjs")
 )) as { typeCheckedRules: Record<string, OxlintRuleEntry> };
 
 const needsTypeInformation = new Set(Object.keys(sonarjsTypeCheckedRules));

@@ -410,38 +410,17 @@ if (title === "") {
         expect: [],
         forbid: ["github/filenames-match-regex"],
       },
-      "src/regex-pattern.ts": {
-        // sonarjs/no-regex-spaces throws on a two-space pattern held in a
-        // constant, which stops the whole run, so the rule is off. The second
-        // regex shows the other SonarJS regex rules still report.
-        content: `const twoSpaces = "a  b";
-
-export const spaced = new RegExp(twoSpaces, "u");
-export const doubled = /[aa]/u;
-`,
-        expect: ["sonarjs/duplicates-in-character-class"],
-        forbid: ["sonarjs/no-regex-spaces"],
-      },
       "src/routes/+page.ts": {
         content: "export const load = () => ({});\n",
         expect: [],
         forbid: ["github/filenames-match-regex"],
-      },
-      "src/sum.test.mts": {
-        content: `${typedModule}
-export const label = "repeated label";
-export const other = "repeated label";
-export const third = "repeated label";
-`,
-        expect: ["no-var"],
-        forbid: ["sonarjs/no-duplicate-string"],
       },
       "src/timer.ts": {
         content: `export const schedule = (callback: () => void): NodeJS.Timeout =>
   setTimeout(callback, 10);
 `,
         expect: [],
-        forbid: ["no-undef", "sonarjs/no-reference-error"],
+        forbid: ["no-undef"],
       },
       "src/typed-module.ts": {
         // Core has no tsconfig here and must not run rules that need type
@@ -906,6 +885,82 @@ export const foo: unknown = Foo;
     },
     presets: ["solid"],
   },
+  sonarjs: {
+    files: {
+      "src/component.html": {
+        // Kept off HTML, which the Angular preset lints as templates.
+        content: "<script>\n  const doubled = /[aa]/u;\n</script>\n",
+        expect: [],
+        forbid: ["sonarjs/"],
+      },
+      "src/regex-pattern.ts": {
+        // sonarjs/no-regex-spaces throws on a two-space pattern held in a
+        // constant, which stops the whole run, so the rule is off. The second
+        // regex shows the other SonarJS regex rules still report.
+        content: `const twoSpaces = "a  b";
+
+export const spaced = new RegExp(twoSpaces, "u");
+export const doubled = /[aa]/u;
+`,
+        expect: ["sonarjs/duplicates-in-character-class"],
+        forbid: ["sonarjs/no-regex-spaces"],
+      },
+      "src/sum.test.mts": {
+        content: `${typedModule}
+export const label = "repeated label";
+export const other = "repeated label";
+export const third = "repeated label";
+`,
+        expect: ["no-var"],
+        forbid: ["sonarjs/no-duplicate-string"],
+      },
+      "src/timer.ts": {
+        content: `export const schedule = (callback: () => void): NodeJS.Timeout =>
+  setTimeout(callback, 10);
+`,
+        expect: [],
+        forbid: ["sonarjs/no-reference-error"],
+      },
+    },
+    presets: ["sonarjs"],
+    typeAware: {
+      "src/typed-module.ts": {
+        content: `${typedModule}
+export const unsafe = (input: string): string => JSON.parse(input);
+`,
+        expect: ["@typescript-eslint/no-unsafe-return"],
+      },
+    },
+  },
+  "sonarjs-svelte": {
+    files: {
+      "src/counter.svelte": {
+        // The preset names no component file, so it has to reach one through
+        // the Svelte preset, and leave its top-level declarations alone.
+        content: `<script lang="ts">
+  const doubled = /[aa]/u;
+</script>
+
+<p>{doubled.source}</p>
+`,
+        expect: ["sonarjs/duplicates-in-character-class"],
+        forbid: ["sonarjs/declarations-in-global-scope"],
+      },
+    },
+    presets: ["svelte", "sonarjs"],
+  },
+  "sonarjs-user-rules": {
+    files: {
+      "src/page.html": {
+        // Core lints HTML files too, so a project's own SonarJS setting with
+        // no `files` reaches one, and needs the plugin registered there.
+        content: "<script>\n  var legacy = 1;\n</script>\n",
+        expect: ["no-var"],
+      },
+    },
+    presets: ["sonarjs"],
+    userConfig: [{ rules: { "sonarjs/cognitive-complexity": ["error", 15] } }],
+  },
   storybook: {
     files: {
       "src/button.stories.tsx": {
@@ -1129,6 +1184,26 @@ const title = "Home";
       },
     },
     presets: ["type-aware", "astro"],
+  },
+  "type-aware-astro-sonarjs": {
+    files: {
+      "src/pages/index.astro": {
+        // The SonarJS add-on comes after the Astro preset, and mustn't switch
+        // type information back on for that virtual file.
+        content: `---
+const title = "Home";
+---
+
+<h1>{title}</h1>
+<script>
+  const button = document.querySelector("button");
+  console.log(button);
+</script>
+`,
+        expect: [],
+      },
+    },
+    presets: ["type-aware", "astro", "sonarjs", "sonarjs/type-aware"],
   },
   vitest: {
     files: {
@@ -1524,9 +1599,9 @@ const reportsWithoutTypes = (rule: Rule.RuleModule, code: string): number =>
  * Plugins mark the rules that read types `meta.docs.requiresTypeChecking`.
  * Some of those also work from the syntax tree; the rest register no
  * listeners without a TypeScript program, or report nothing from the ones
- * they register, so in core they would be on but do nothing. Core must run
- * only the first kind, and the SonarJS and Unicorn rules the type-aware
- * preset adds must be the second, apart from the ones the unicorn rules keep
+ * they register, so in core they would be on but do nothing. Core and the
+ * sonarjs preset must run only the first kind, and the SonarJS and Unicorn
+ * rules the type-aware presets add must be the second, apart from the ones the unicorn rules keep
  * out of core on purpose because they are only accurate with types.
  * (typescript-eslint's split follows its own `disable-type-checked` list
  * instead.)
@@ -1538,8 +1613,17 @@ const checkTypeInformation = async (tempRoot: string): Promise<string[]> => {
     path.join(here, "../config/eslint/core/rules/unicorn.mjs")
   )) as { typeAwareOnlyRules: Set<string> };
 
-  const core = await loadPreset("core");
-  const withTypeAware = [...core, ...(await loadPreset("type-aware"))];
+  const core = [
+    ...(await loadPreset("core")),
+    ...(await loadPreset("sonarjs")),
+  ];
+
+  const withTypeAware = [
+    ...core,
+    ...(await loadPreset("type-aware")),
+    ...(await loadPreset("sonarjs/type-aware")),
+  ];
+
   const plugins = new Map<string, Rule.RuleModule>();
 
   for (const config of withTypeAware) {
@@ -1592,7 +1676,7 @@ const checkTypeInformation = async (tempRoot: string): Promise<string[]> => {
   for (const [ruleId] of coreRules) {
     if (needsTypes(ruleId) === true) {
       failures.push(
-        `core: ${ruleId} does nothing without type information; move it to eslint/type-aware`
+        `${ruleId} does nothing without type information; move it to the preset's type-aware version`
       );
     }
   }
@@ -1606,7 +1690,7 @@ const checkTypeInformation = async (tempRoot: string): Promise<string[]> => {
 
     if (added && !ownSplit && !typeAwareOnly && needsTypes(ruleId) !== true) {
       failures.push(
-        `type-aware: ${ruleId} works without type information; keep it in core`
+        `${ruleId} works without type information; keep it out of the type-aware presets`
       );
     }
   }
@@ -1696,7 +1780,7 @@ const main = async () => {
 
     const typeFailures = await checkTypeInformation(tempRoot);
     console.log(
-      `${typeFailures.length === 0 ? "✓" : "✗"} rules that need type information are only in eslint/type-aware`
+      `${typeFailures.length === 0 ? "✓" : "✗"} rules that need type information are only in the type-aware presets`
     );
     failures.push(...typeFailures);
 

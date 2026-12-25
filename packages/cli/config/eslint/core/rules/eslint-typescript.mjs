@@ -50,9 +50,6 @@ const config = {
   "padding-line-between-statements": "off",
   quotes: "off",
   semi: "off",
-  // The sonarjs equivalent of no-undef, with the same false positives on
-  // ambient type-only globals; the TypeScript compiler covers it.
-  "sonarjs/no-reference-error": "off",
   "space-before-function-paren": "off",
   "space-infix-ops": "off",
 };

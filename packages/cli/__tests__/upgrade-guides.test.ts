@@ -278,9 +278,15 @@ describe("findPendingGuides", () => {
     // types, so a config that sets one doesn't need the type-aware preset.
     const presets = [
       "type-aware",
-      ...["angular", "jest", "nestjs", "qwik", "tanstack", "vitest"].map(
-        (framework) => `${framework}/type-aware`
-      ),
+      ...[
+        "angular",
+        "jest",
+        "nestjs",
+        "qwik",
+        "sonarjs",
+        "tanstack",
+        "vitest",
+      ].map((preset) => `${preset}/type-aware`),
     ];
 
     const script = `
@@ -319,6 +325,66 @@ describe("findPendingGuides", () => {
     expect(guide?.version).toBe(8);
     expect(
       typeCheckedRuleIds.filter((id) => !guide?.content.includes(`\`${id}\``))
+    ).toEqual([]);
+  });
+
+  test("needs v8 for an ESLint project that still has SonarJS without its preset", () => {
+    const dependencies = ["eslint-plugin-sonarjs"];
+
+    expect(versionsFor({ dependencies, eslintConfig: withRules("") })).toEqual([
+      8,
+    ]);
+    // A workspace whose root package.json lists the plugin.
+    expect(
+      versionsFor({
+        eslintConfig: withRules(
+          '"sonarjs/cognitive-complexity": ["error", 15],'
+        ),
+      })
+    ).toEqual([8]);
+  });
+
+  test("leaves an ESLint project alone once SonarJS is gone or has its preset", () => {
+    const dependencies = ["eslint-plugin-sonarjs"];
+    const tuned = '"sonarjs/cognitive-complexity": ["error", 15],';
+
+    expect(
+      versionsFor({
+        eslintConfig: withRules('"sonarjs/todo-tag": "off",'),
+      })
+    ).toEqual([]);
+
+    for (const source of [
+      "ultracite/eslint/sonarjs",
+      "eslint-plugin-sonarjs",
+    ]) {
+      expect(
+        versionsFor({
+          dependencies,
+          eslintConfig: withRules(tuned, `\nimport sonarjs from "${source}";`),
+        })
+      ).toEqual([]);
+    }
+
+    // Oxlint loads the plugin too, and a project on another linter.
+    expect(
+      versionsFor({
+        dependencies,
+        eslintConfig: withRules(""),
+        oxlintConfig: "export default {};",
+      })
+    ).toEqual([]);
+    expect(versionsFor({ dependencies })).toEqual([]);
+  });
+
+  test("takes the SonarJS type-aware preset for type information", () => {
+    expect(
+      versionsFor({
+        eslintConfig: withRules(
+          '"sonarjs/deprecation": "error",',
+          '\nimport sonarjs from "ultracite/eslint/sonarjs";\nimport typed from "ultracite/eslint/sonarjs/type-aware";'
+        ),
+      })
     ).toEqual([]);
   });
 
