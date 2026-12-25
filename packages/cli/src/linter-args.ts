@@ -35,8 +35,6 @@ const GLOB_CHARS_RE = /[*?[\]{}]/u;
 
 export const isGlobPattern = (arg: string): boolean => GLOB_CHARS_RE.test(arg);
 
-// Never worth matching: no linter lints them, and a `**` glob would walk
-// every installed package.
 /** Asks for the fixes a linter doesn't consider safe. */
 export const UNSAFE_FLAG = "--unsafe";
 
@@ -52,6 +50,8 @@ const FIX_FLAGS = new Set([
 export const withoutFixFlags = (flags: string[]): string[] =>
   flags.filter((flag) => !FIX_FLAGS.has(flag));
 
+// Never worth matching: no linter lints them, and a `**` glob would walk
+// every installed package.
 const GLOB_EXPANSION_IGNORES = ["**/node_modules/**", "**/.git/**"];
 
 // The longest command line Windows runs through a `.cmd` shim is 8191

@@ -13,6 +13,10 @@ import { defaultFileSystemMock } from "./mock-fs";
 // provide nypm, a later module importing another export (e.g. hooks.ts and
 // runScriptCommand) fails to link.
 import "nypm";
+// And the real @clack/prompts. When a test file that mocks nothing is the first
+// to load it, Bun 1.5.0 doesn't apply a later file's mock to the source modules
+// that already use it, so whether those tests passed depended on file order.
+import "@clack/prompts";
 
 // Typed globals for the real implementations captured below, so consumers
 // (mock-fs.ts, spawn-sync.test.ts) can read them without type assertions.
