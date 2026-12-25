@@ -2,7 +2,6 @@
 import { agents as cliAgents } from "../../../../packages/cli/src/data/agents";
 import DirectoryCard from "../../components/directory/card.astro";
 import FeaturedCard from "../../components/directory/featured-card.astro";
-import FileTag from "../../components/directory/file-tag.astro";
 import DirectoryGrid from "../../components/directory/grid.astro";
 import WrittenFile from "../../components/directory/written-file.astro";
 import Cta from "../../components/home/cta.astro";
@@ -250,11 +249,7 @@ const faqs: FaqItem[] = [
         </SectionHeading>
         <DirectoryGrid count={group.entries.length}>
           {group.entries.map((entry) => (
-            <DirectoryCard entry={entry} kind="agents">
-              {entry.extras.map((extra) => (
-                <FileTag path={extra.path} tag={extra.tag} />
-              ))}
-            </DirectoryCard>
+            <DirectoryCard entry={entry} kind="agents" />
           ))}
         </DirectoryGrid>
       </div>

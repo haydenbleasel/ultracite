@@ -1,7 +1,7 @@
 ---
 // One agent or editor in the grids on /agents and /editors: who makes it, what
-// it is, and the flag that sets it up. What `init` writes for it goes in the
-// slot. It links to its landing page once it has one.
+// it is, and the flag that sets it up. It links to its landing page once it
+// has one.
 import type { DirectoryCard, DirectoryKind } from "../../lib/directory";
 import Icon from "../home/icon.astro";
 import RichText from "../landing/rich-text.astro";
@@ -54,11 +54,8 @@ const Tag = entry.landing ? "a" : "div";
         <RichText text={entry.tagline} />
       </span>
     )}
-    <span class="text-muted-foreground mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 font-mono text-xs/5">
-      <slot />
-      <span class="ml-auto">
-        --{kind} {entry.id}
-      </span>
+    <span class="text-muted-foreground mt-auto pt-2 text-right font-mono text-xs/5">
+      --{kind} {entry.id}
     </span>
   </Tag>
 </li>

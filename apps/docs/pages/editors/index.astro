@@ -2,7 +2,6 @@
 import { editors as cliEditors } from "../../../../packages/cli/src/data/editors";
 import DirectoryCard from "../../components/directory/card.astro";
 import FeaturedCard from "../../components/directory/featured-card.astro";
-import FileTag from "../../components/directory/file-tag.astro";
 import DirectoryGrid from "../../components/directory/grid.astro";
 import WrittenFile from "../../components/directory/written-file.astro";
 import Cta from "../../components/home/cta.astro";
@@ -286,24 +285,14 @@ const faqs: FaqItem[] = [
         These read the same{" "}
         <code class="font-mono text-base">.vscode/settings.json</code> and run
         the same extensions. {forksLauncherNote}{" "}
-        <code class="font-mono text-base">init</code> installs the extension
-        with
+        <code class="font-mono text-base">init</code>{" "}
         {forksWithLauncher === forks.length
-          ? "."
-          : "; for the rest you install it once yourself."}
+          ? "installs the extension with."
+          : "installs the extension with; for the rest you install it once yourself."}
       </SectionHeading>
       <DirectoryGrid count={forks.length}>
         {forks.map((entry) => (
-          <DirectoryCard entry={entry} kind="editors">
-            <FileTag
-              path={
-                entry.launcher
-                  ? `${entry.launcher} --install-extension`
-                  : "Extension by hand"
-              }
-            />
-            {entry.hook && <FileTag path={entry.hook} tag="Hook" />}
-          </DirectoryCard>
+          <DirectoryCard entry={entry} kind="editors" />
         ))}
       </DirectoryGrid>
     </div>
