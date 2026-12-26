@@ -9,18 +9,18 @@ import {
   toolchainNames,
   toolchainVersions,
 } from "../../lib/benchmarks";
-import type { ProviderId } from "../../lib/providers";
+import type { ToolchainId } from "../../lib/providers";
 import SpeedChart from "./speed-chart.astro";
 import type { SpeedGroup, SpeedStat } from "./speed-chart.astro";
 
 interface Props {
   /** The toolchain drawn in signal orange. */
-  highlight: ProviderId;
+  highlight: ToolchainId;
   id: string;
   stats: SpeedStat[];
   title: string;
   /** Bars in each group, top to bottom. */
-  toolchains: ProviderId[];
+  toolchains: ToolchainId[];
 }
 
 const { highlight, id, stats, title, toolchains } = Astro.props;

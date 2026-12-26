@@ -4,15 +4,16 @@ import SectionHeading from "./section-heading.astro";
 
 // Medians on an Apple M1 Pro, end to end through the ultracite CLI. The single
 // file is the component from the hero's session; the project is the repo's
-// benchmark fixture at 42 files (lib/benchmarks). The single-file figure was
-// re-measured with oxlint 1.94.0 and oxfmt 0.79.0 on 2026-11-18 (Ultracite
-// 8.3.1 from main at 09156707, before it was published): `ultracite check
-// src/components/user-list.tsx` on the component as the agent wrote it,
-// median 323 ms over 20 runs (312 to 335), so the 330 shown stands.
+// benchmark fixture at 42 files (lib/benchmarks). The single file is from the
+// same session on 2026-12-26, with Ultracite 8.4.2, oxlint 1.99.0 and oxfmt
+// 0.84.0: `ultracite check src/components/user-list.tsx` on the component as
+// the agent wrote it, median of 20 runs (324.4 to 357.8). The hero rounds it
+// to 330.
 const project = runFor(42);
+const SINGLE_FILE_MS = 332;
 
 const stats = [
-  { label: "Check the file your agent just edited", ms: 330 },
+  { label: "Check the file your agent just edited", ms: SINGLE_FILE_MS },
   { label: "Check a whole 42-file project", ms: Math.round(project.ms.oxlint) },
   { label: "The same project on Biome", ms: Math.round(project.ms.biome) },
 ];
@@ -50,7 +51,7 @@ const stats = [
         <div class="flex items-start justify-end gap-3">
           <p class="text-right text-[15px]/6">
             <span class="font-medium">ultracite check</span>{" "}
-            <span class="text-muted-foreground">· 330 ms</span>
+            <span class="text-muted-foreground">· {SINGLE_FILE_MS} ms</span>
           </p>
           <span
             aria-hidden="true"

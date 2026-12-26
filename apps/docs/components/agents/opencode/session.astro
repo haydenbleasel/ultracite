@@ -11,9 +11,10 @@ import RichText from "../../landing/rich-text.astro";
 // and the linter's own time is its median over 20 runs on an M1 Pro (21 to
 // 24ms; the 1.87.0 transcript printed 31ms). Re-run again with oxlint 1.94.0
 // and oxfmt 0.79.0 on 2026-11-18 (Ultracite 8.3.1 from main at 09156707,
-// before it was published): the diagnostic and the fixed file are unchanged,
-// and the linter's own time over 20 runs was 21 to 22ms (median 21ms), so
-// the 22ms shown stands.
+// before it was published), and with oxlint 1.99.0 and oxfmt 0.84.0 on
+// 2026-12-26 (Ultracite 8.4.2): the diagnostic and the fixed file are
+// unchanged, and the linter's own time over 20 runs was 20 to 22ms, median
+// 21ms.
 const steps = [
   {
     body: "It writes `var` and `any`, without semicolons.",
@@ -60,7 +61,7 @@ const steps = [
             </span>
           </p>
           <p class="text-panel-muted">
-            Finished in 22ms on 1 files using 10 threads.
+            Finished in 21ms on 1 files using 10 threads.
           </p>
         </div>
         <p class="mt-4">

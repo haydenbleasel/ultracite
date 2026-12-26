@@ -6,10 +6,11 @@ import RichText from "../../landing/rich-text.astro";
 
 // Exercised against OpenCode 1.18.35 with `write`, `edit` and `apply_patch`
 // edits (see session.astro); re-run that check when OpenCode's plugin API
-// changes. The "third of a second" in the notes is `ultracite fix
-// src/parse.ts` on that session's file, end to end on an M1 Pro: median 318 ms
-// over 20 runs (313 to 331) with oxlint 1.94.0 and oxfmt 0.79.0 on 2026-11-18
-// (Ultracite 8.3.1 from main at 09156707, before it was published).
+// changes. The "half a second" in the notes is `ultracite fix
+// src/parse.ts` on that session's file, which leaves a problem, end to end on
+// an M1 Pro: median 467 ms over 20 runs (456 to 471) with Ultracite 8.4.2,
+// oxlint 1.99.0 and oxfmt 0.84.0 on 2026-12-26. A file with nothing left to
+// fix takes about 330 ms.
 const plugin = `import type { Plugin } from "@opencode-ai/plugin";
 
 // The tools that write files: \`write\` and \`edit\` take a \`filePath\`; GPT
@@ -41,7 +42,7 @@ const notes = [
     title: "Drop it in",
   },
   {
-    body: "It skips reads, searches and shell commands, and runs only on the files an edit touched, so a check takes about a third of a second instead of a full-project pass.",
+    body: "It skips reads, searches and shell commands, and runs only on the files an edit touched, so a fix takes under half a second instead of a full-project pass.",
     title: "Only the edited files",
   },
   {

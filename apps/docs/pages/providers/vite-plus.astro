@@ -15,7 +15,7 @@ import Limits from "../../components/providers/vite-plus/limits.astro";
 import Merge from "../../components/providers/vite-plus/merge.astro";
 import Speed from "../../components/providers/vite-plus/speed.astro";
 import TypeAware from "../../components/providers/vite-plus/type-aware.astro";
-import { formatMs, vitePlus, vitePlusRunFor } from "../../lib/benchmarks";
+import { formatMs, runFor, vitePlus } from "../../lib/benchmarks";
 import { providerLogos } from "../../lib/logos";
 import { compareToolchains } from "../../lib/providers";
 import { ruleCounts } from "../../lib/rule-counts";
@@ -33,10 +33,11 @@ import { ruleCounts } from "../../lib/rule-counts";
 // and Oxfmt 0.82.0), with the Oxlint floor at 1.97.0, from main at 95ce7885:
 // core's count went to 478 with the two jsdoc rules that release added, and
 // init, doctor, the type-aware check and the version refusal (against Vite+
-// 1.9.0) were run again. The merge example, the hook run and the timings are
-// still the 2026-12-05 ones, on Vite+ 1.9.0.
-const lastModified = "2026-12-14";
-const large = vitePlusRunFor(420);
+// 1.9.0) were run again. The merge example and the hook run are still the
+// 2026-12-05 ones, on Vite+ 1.9.0. The timings are from 2026-12-26, on Vite+
+// 1.12.0 (lib/benchmarks).
+const lastModified = "2026-12-26";
+const large = runFor(420);
 const command = "npx ultracite@latest init --linter vite-plus";
 
 const breadcrumbs: Crumb[] = [
@@ -66,7 +67,7 @@ const faqs: FaqItem[] = [
     question: "Can I use it next to Biome or ESLint?",
   },
   {
-    answer: `Yes, by about a quarter of a second a run. A check of 420 files took ${formatMs(large.ms.vitePlus)} through Vite+ and ${formatMs(large.ms.oxlint)} with the same Oxlint and Oxfmt installed on their own, and the gap was the same at 42 files. Both setups reported the same problems. If that time matters more to you than one config file, use the Oxlint provider.`,
+    answer: `Yes, by about a fifth of a second a run. A check of 420 files took ${formatMs(large.ms["vite-plus"])} through Vite+ and ${formatMs(large.ms.oxlint)} with the same Oxlint and Oxfmt installed on their own, and the gap was about the same at 42 files. Both setups reported the same problems. If that time matters more to you than one config file, use the Oxlint provider.`,
     question: "Is it slower than Oxlint on its own?",
   },
   {
@@ -113,7 +114,7 @@ const nextSteps: NextStep[] = [
 
 <LandingLayout
   breadcrumbs={breadcrumbs}
-  description={`Ultracite adds its Oxlint and Oxfmt presets to the vite.config.ts of a Vite+ project: ${ruleCounts.oxlint.core} core rules, nothing else to install, and a 420-file check in ${formatMs(large.ms.vitePlus)}.`}
+  description={`Ultracite adds its Oxlint and Oxfmt presets to the vite.config.ts of a Vite+ project: ${ruleCounts.oxlint.core} core rules, nothing else to install, and a 420-file check in ${formatMs(large.ms["vite-plus"])}.`}
   faqs={faqs}
   lastModified={lastModified}
   title="Vite+ lint config: strict Oxlint rules | Ultracite"

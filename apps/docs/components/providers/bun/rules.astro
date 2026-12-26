@@ -1,5 +1,5 @@
 ---
-import { bunParity } from "../../../lib/benchmarks";
+import { parity } from "../../../lib/benchmarks";
 import { ruleCounts } from "../../../lib/rule-counts";
 import SectionHeading from "../../home/section-heading.astro";
 
@@ -200,12 +200,12 @@ const width = (count: number): string => `${(count / scale) * 100}%`;
         <span class="text-foreground font-medium">
           Same rules, same report.
         </span>{" "}
-        On the benchmark project’s 420 files, Oxlint 1.98 and{" "}
+        On the benchmark project’s 420 files, Oxlint 1.99 and{" "}
         <code class="font-mono text-sm">bun lint</code> reported the same{" "}
-        {bunParity.lintProblems} problems, line for line, through the same{" "}
+        {parity.lintProblems} problems, line for line, through the same{" "}
         <code class="font-mono text-sm">oxlint.config.ts</code>, and Oxfmt and{" "}
         <code class="font-mono text-sm">bun fmt</code> flagged the same{" "}
-        {bunParity.unformattedFiles} files. 57 of the core preset’s type-aware
+        {parity.unformattedFiles} files. 57 of the core preset’s type-aware
         rules are among the {ruleCounts.bun.core}, and run once{" "}
         <code class="font-mono text-sm whitespace-nowrap">
           init --type-aware

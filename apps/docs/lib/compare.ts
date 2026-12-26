@@ -96,8 +96,7 @@ export const caught = (engine: EngineId, setup: Setup): number =>
 //   `eslint src`, `prettier --check src` then `stylelint "src/**/*.css"`. Ten
 //   runs (ESLint five): 150.0 to 154.8, 120.3 to 123.1 and 7,009.1 to 7,116.3.
 // They're lower than lib/benchmarks's, which time `ultracite check` with
-// Node and the CLI around the tools, and ESLint's there still had SonarJS in
-// the preset.
+// Node and the CLI around the tools.
 export const compareTimings = {
   all: { biome: 121.8, eslint: 7045.2, oxlint: 151.9 },
   eslintThreads: 4068.3,

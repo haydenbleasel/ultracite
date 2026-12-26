@@ -3,12 +3,13 @@
 // Code's PostToolUse hook runs `ultracite fix --hook`, the 9 problems it
 // can't fix go back to the agent, and the next run is clean. The diagnostics
 // and timings are what Ultracite's Oxlint core + React presets report for this
-// component on an M1 Pro (diagnostics rechecked with oxlint 1.94.0 and oxfmt
-// 0.79.0 on 2026-11-18: unchanged; timings re-measured the same day with
-// Ultracite 8.3.1 from main at 09156707, before it was published: `ultracite
-// fix --hook` with a Write payload on stdin, medians over 20 runs of 323 ms on
-// the file as written (319 to 335), so the 333 shown stands, and 325 ms on the
-// fixed one (320 to 334), which replaced a 334 just outside that range).
+// component on an M1 Pro (rechecked on 2026-12-26 with Ultracite 8.4.2, oxlint
+// 1.99.0 and oxfmt 0.84.0: the same nine diagnostics). The timings are from
+// that day's session (lib/benchmarks): `ultracite fix --hook` with a Write
+// payload on stdin, medians over 20 runs of 479 ms on the file as written (469
+// to 499) and 330 ms on the fixed one (324 to 336). The first takes longer
+// because a fix that leaves problems runs Oxlint again: a second fixing pass,
+// then a check after Oxfmt.
 // The markup is the finished session, so the page reads complete without
 // JavaScript; the script replays it from the top.
 const hookCommand = "bunx ultracite fix --hook";
@@ -123,7 +124,7 @@ const diff = [
               ></span>
               <span class="hp-hook-result text-signal">
                 ✕ 9 problems in user-list.tsx{" "}
-                <span class="text-panel-muted whitespace-nowrap">· 333 ms</span>
+                <span class="text-panel-muted whitespace-nowrap">· 479 ms</span>
               </span>
             </p>
           </div>
@@ -183,7 +184,7 @@ const diff = [
               ></span>
               <span class="hp-hook-result text-ok">
                 ✓ No problems{" "}
-                <span class="text-panel-muted whitespace-nowrap">· 325 ms</span>
+                <span class="text-panel-muted whitespace-nowrap">· 330 ms</span>
               </span>
             </p>
           </div>

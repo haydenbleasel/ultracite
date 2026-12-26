@@ -14,12 +14,11 @@ import ToolchainCard from "../../components/providers/toolchain-card.astro";
 import type { ToolchainFact } from "../../components/providers/toolchain-card.astro";
 import {
   benchmarkMachine,
-  bunSession,
   formatMs,
+  parity,
   runFor,
   toolchainVersions,
   vitePlus,
-  vitePlusRunFor,
 } from "../../lib/benchmarks";
 import { frameworksOf } from "../../lib/framework-links";
 import { providerLogos } from "../../lib/logos";
@@ -47,26 +46,13 @@ const breadcrumbs: Crumb[] = [{ href: "/providers", name: "Providers" }];
 // that one; Biome's type-aware preset; for ESLint, the 66 rules
 // ultracite/eslint/type-aware adds. ESLint's were recounted 2026-12-24, on
 // ESLint 10.17.0, for Ultracite 8.4.2, which took SonarJS out of core.
-// Times are from lib/benchmarks, re-run on 2026-11-18 with Ultracite 8.3.1
-// packed from main at 09156707, before it was published (the versions the
-// note under the table names). At 420 files Biome came out 13 ms ahead of
-// Oxlint, where the 2026-11-11 session had them 1 ms apart, so the FAQ says
-// "close" rather than "level". Bun's times are from a session of their own
-// on 2026-12-18 (lib/benchmarks), which timed Oxlint and Oxfmt beside it, and
-// the note under the table says so.
 // Vite+ runs the Oxlint presets as they are, so its rule counts are Oxlint's
-// (recounted on 2026-12-14 from main at 95ce7885: 478 in core). Its times are
-// from a session of their own on 2026-12-05 (lib/benchmarks), which timed
-// Oxlint and Oxfmt beside it, and the note under the table says so.
+// (recounted on 2026-12-14 from main at 95ce7885: 478 in core).
+// Times are from lib/benchmarks: all five toolchains in one session on
+// 2026-12-26, with Ultracite 8.4.2 and the versions the note under the table
+// names.
 const small = runFor(42);
 const large = runFor(420);
-const vitePlusSmall = vitePlusRunFor(42);
-const vitePlusLarge = vitePlusRunFor(420);
-
-// What Oxlint took at each size in Bun's session: "335 ms and 346 ms".
-const bunSessionOxlint = bunSession.runs
-  .map((run) => formatMs(run.ms.oxlint))
-  .join(" and ");
 
 interface Toolchain {
   cta: string;
@@ -133,7 +119,7 @@ const toolchains: Toolchain[] = [
   },
   {
     cta: "Ultracite for Vite+",
-    facts: figures(ruleCounts.oxlint.core, vitePlusLarge.ms.vitePlus),
+    facts: figures(ruleCounts.oxlint.core, large.ms["vite-plus"]),
     featured: false,
     href: "/providers/vite-plus",
     id: "vite-plus",
@@ -197,7 +183,7 @@ const rows: { label: string; values: Record<ToolchainId, string> }[] = [
       bun: formatMs(small.ms.bun),
       eslint: formatMs(small.ms.eslint),
       oxlint: formatMs(small.ms.oxlint),
-      "vite-plus": formatMs(vitePlusSmall.ms.vitePlus),
+      "vite-plus": formatMs(small.ms["vite-plus"]),
     },
   },
   {
@@ -207,7 +193,7 @@ const rows: { label: string; values: Record<ToolchainId, string> }[] = [
       bun: formatMs(large.ms.bun),
       eslint: formatMs(large.ms.eslint),
       oxlint: formatMs(large.ms.oxlint),
-      "vite-plus": formatMs(vitePlusLarge.ms.vitePlus),
+      "vite-plus": formatMs(large.ms["vite-plus"]),
     },
   },
   {
@@ -295,7 +281,7 @@ const faqs: FaqItem[] = [
     question: "Is Biome faster than Oxlint?",
   },
   {
-    answer: `Not quite: it adds about a quarter of a second to a run. \`vp check\` loads your \`vite.config.ts\` and then runs the same Oxfmt and Oxlint, so a check that took ${formatMs(vitePlusLarge.ms.oxlint)} on the standalone setup took ${formatMs(vitePlusLarge.ms.vitePlus)} through Vite+ on 420 files, and ${formatMs(vitePlusSmall.ms.vitePlus)} on 42. The gap is the same at both sizes, and both setups reported the same ${vitePlus.parity.lintProblems} problems.`,
+    answer: `Not quite: it adds about a fifth of a second to a run. \`vp check\` loads your \`vite.config.ts\` and then runs the same Oxfmt and Oxlint, so a check that took ${formatMs(large.ms.oxlint)} on the standalone setup took ${formatMs(large.ms["vite-plus"])} through Vite+ on 420 files, and ${formatMs(small.ms["vite-plus"])} on 42. The gap is about the same at both sizes, and both setups reported the same ${parity.lintProblems} problems.`,
     question: "Is Vite+ as fast as Oxlint on its own?",
   },
 ];
@@ -438,19 +424,13 @@ const faqs: FaqItem[] = [
         />
       </a>
       <p class="border-border text-muted-foreground border-t px-4 py-5 text-sm/6 text-pretty sm:px-6 lg:px-10">
-        Ultracite 8.3.1. Times are medians of five runs of{" "}
+        Ultracite 8.4.2. Times are medians of five runs of{" "}
         <code class="font-mono text-[13px]">ultracite check</code> on{" "}
-        {benchmarkMachine} over the repo’s benchmark fixture, with{" "}
-        {toolchainVersions.oxlint}; {toolchainVersions.biome}; and{" "}
-        {toolchainVersions.eslint}. They include starting Node and the CLI.
-        Vite+ was timed the same way in a later session, with Ultracite’s Vite+
-        support ahead of its release and {vitePlus.versions}. The same two
-        versions installed on their own took {formatMs(vitePlusSmall.ms.oxlint)}{" "}
-        and {formatMs(vitePlusLarge.ms.oxlint)} in that session, so read Vite+’s
-        times against those. Bun was timed the same way in a session of its own,
-        with Ultracite’s Bun provider ahead of its release and{" "}
-        {toolchainVersions.bun}. {bunSession.versions.oxlint} took{" "}
-        {bunSessionOxlint} in that session, so read Bun’s times against those.
+        {benchmarkMachine} over the repo’s benchmark fixture, all in one
+        session, with {toolchainVersions.oxlint}; {toolchainVersions.biome};{" "}
+        {toolchainVersions.eslint}; {toolchainVersions.bun}; and{" "}
+        {toolchainVersions["vite-plus"]}. They include starting Node and the
+        CLI.
       </p>
     </div>
   </section>

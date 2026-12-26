@@ -1,37 +1,42 @@
 ---
 // Vite+ against Oxlint and Oxfmt installed on their own, at the versions
-// Vite+ bundles, from one session (lib/benchmarks). The figures under the
-// chart time the tools without Ultracite around them.
+// Vite+ bundles (lib/benchmarks). The figures under the chart time the tools
+// without Ultracite around them.
 import {
   benchmarkMachine,
+  benchmarkRuns,
   formatMs,
-  vitePlus,
-  vitePlusRunFor,
+  runFor,
+  toolchainNames,
+  toolchainVersions,
+  toolOnlyMs,
+  typeAware,
 } from "../../../lib/benchmarks";
 import SpeedChart from "../speed-chart.astro";
 import type { SpeedGroup } from "../speed-chart.astro";
 
-const large = vitePlusRunFor(420);
+const large = runFor(420);
 
-const bars = (ms: { oxlint: number; vitePlus: number }): SpeedGroup["bars"] => [
-  { highlight: true, ms: ms.vitePlus, name: "Vite+" },
-  { highlight: false, ms: ms.oxlint, name: "Oxlint + Oxfmt" },
+const bars = (
+  ms: Record<"oxlint" | "vite-plus", number>
+): SpeedGroup["bars"] => [
+  { highlight: true, ms: ms["vite-plus"], name: toolchainNames["vite-plus"] },
+  { highlight: false, ms: ms.oxlint, name: toolchainNames.oxlint },
 ];
 
 const groups: SpeedGroup[] = [
-  ...vitePlus.runs.map((run) => ({
+  ...benchmarkRuns.map((run) => ({
     bars: bars(run.ms),
     label: `${run.files} files`,
   })),
-  { bars: bars(vitePlus.typeAware.ms), label: "420 files, type-aware" },
+  { bars: bars(typeAware.ms), label: "420 files, type-aware" },
 ];
 
 // A difference of the rounded times shown, so the figures add up on the page.
-const overhead = Math.round(large.ms.vitePlus) - Math.round(large.ms.oxlint);
+const overhead =
+  Math.round(large.ms["vite-plus"]) - Math.round(large.ms.oxlint);
 
-const direct = Math.round(
-  vitePlus.toolOnlyMs.oxlint + vitePlus.toolOnlyMs.oxfmt
-);
+const direct = Math.round(toolOnlyMs.oxlint + toolOnlyMs.oxfmt);
 ---
 
 <SpeedChart
@@ -46,7 +51,7 @@ const direct = Math.round(
     {
       label: "For vp check alone on the 420 files, without Ultracite",
       unit: "ms",
-      value: String(Math.round(vitePlus.toolOnlyMs.vpCheck)),
+      value: String(Math.round(toolOnlyMs.vpCheck)),
     },
     {
       label: "For Oxlint and Oxfmt run directly on the same files",
@@ -59,16 +64,17 @@ const direct = Math.round(
   On Vite+, <code class="font-mono text-base">ultracite check</code> runs one{" "}
   <code class="font-mono text-base">vp check</code>, which loads your config and
   then runs the Oxfmt and Oxlint that Vite+ bundles. They report what the
-  standalone tools report. Getting to them takes about a quarter of a second
-  longer, and that cost doesn’t grow with the project.
+  standalone tools report. Getting to them takes about a fifth of a second
+  longer, and that cost barely grows with the project.
   <Fragment slot="caption">
     Medians of five runs of{" "}
     <code class="font-mono text-[13px]">ultracite check</code> on{" "}
-    {benchmarkMachine}, through the core preset: {vitePlus.versions}, against
-    the same two versions installed on their own, on the repo’s benchmark
-    fixture copied to 42 and 420 files. Times include starting Node and the CLI,
-    which took {formatMs(vitePlus.toolOnlyMs.cliStartup)} alone. The type-aware
-    runs set <code class="font-mono text-[13px]">typeAware</code>, with{" "}
+    {benchmarkMachine}, through the core preset:{" "}
+    {toolchainVersions["vite-plus"]}, against the same two versions installed on
+    their own, on the repo’s benchmark fixture copied to 42 and 420 files. Times
+    include starting Node and the CLI, which took{" "}
+    {formatMs(toolOnlyMs.cliStartup)} alone. The type-aware runs set{" "}
+    <code class="font-mono text-[13px]">typeAware</code>, with{" "}
     <code class="font-mono text-[13px]">oxlint-tsgolint</code> beside the
     standalone Oxlint. In each pair, both setups reported the same problems.{" "}
     <a

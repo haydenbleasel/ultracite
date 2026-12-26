@@ -1,37 +1,14 @@
 ---
-import {
-  benchmarkMachine,
-  bunSession,
-  formatMs,
-  runFor,
-  toolchainNames,
-  toolchainVersions,
-  toolOnlyMs,
-} from "../../../lib/benchmarks";
-import SpeedChart from "../speed-chart.astro";
-import type { SpeedGroup } from "../speed-chart.astro";
+import { formatMs, runFor, toolOnlyMs } from "../../../lib/benchmarks";
+import Speed from "../speed.astro";
 
-// Bun against the two native engines, each as it ran in Bun's session
-// (lib/benchmarks), so the bars compare one sitting. ESLint is compared on
-// /providers. The tools-only times show where a check's time goes.
+// Bun against the two native engines; ESLint is compared on /providers. The
+// tools-only times (lib/benchmarks) show where a check's time goes.
 const large = runFor(420);
-
-const groups: SpeedGroup[] = bunSession.runs.map((run) => ({
-  bars: [
-    {
-      highlight: true,
-      ms: runFor(run.files).ms.bun,
-      name: toolchainNames.bun,
-    },
-    { highlight: false, ms: run.ms.oxlint, name: toolchainNames.oxlint },
-    { highlight: false, ms: run.ms.biome, name: toolchainNames.biome },
-  ],
-  label: `${run.files} files`,
-}));
 ---
 
-<SpeedChart
-  groups={groups}
+<Speed
+  highlight="bun"
   id="bn-speed"
   stats={[
     {
@@ -52,6 +29,7 @@ const groups: SpeedGroup[] = bunSession.runs.map((run) => ({
     },
   ]}
   title="Most of a check is starting Node"
+  toolchains={["bun", "oxlint", "biome"]}
 >
   On Bun, <code class="font-mono text-base">ultracite check</code> runs{" "}
   <code class="font-mono text-base whitespace-nowrap">bun fmt --check</code> and
@@ -60,13 +38,7 @@ const groups: SpeedGroup[] = bunSession.runs.map((run) => ({
   {formatMs(large.ms.bun)} a 420-file check takes. Most of the rest is Node and
   the CLI starting up, which every engine pays.
   <Fragment slot="caption">
-    Medians of five runs of{" "}
-    <code class="font-mono text-[13px]">ultracite check</code> on{" "}
-    {benchmarkMachine}, through each toolchain’s core preset, in one session:{" "}
-    {toolchainVersions.bun}; {bunSession.versions.oxlint}; and{" "}
-    {bunSession.versions.biome}, on the repo’s benchmark fixture copied to 42
-    and 420 files. Times include starting Node and the CLI. The figures under
-    the chart time each tool on its own, in the same session.{" "}
+    The figures under the chart time each tool on its own, in the same session.{" "}
     <a
       class="hover:text-foreground underline underline-offset-2"
       href="/providers"
@@ -75,4 +47,4 @@ const groups: SpeedGroup[] = bunSession.runs.map((run) => ({
     </a>
     .
   </Fragment>
-</SpeedChart>
+</Speed>

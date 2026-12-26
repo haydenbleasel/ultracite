@@ -1,5 +1,5 @@
 ---
-import { formatMs, vitePlus } from "../../../lib/benchmarks";
+import { formatMs, typeAware } from "../../../lib/benchmarks";
 import SectionHeading from "../../home/section-heading.astro";
 import AnnotatedCode from "../../landing/annotated-code.astro";
 import RichText from "../../landing/rich-text.astro";
@@ -11,8 +11,8 @@ import Terminal from "../../landing/terminal.astro";
 // 2026-12-05 with Vite+ 1.9.0 and Ultracite 8.3.2 with Vite+ support, ahead
 // of its release, and again on 2026-12-14 with Vite+ 1.10.0, which printed
 // the same report; its `help:` line and its timings are left out.
-// The timings and the problem count are the type-aware runs of the Vite+
-// session in lib/benchmarks.
+// The timings and the problem count are the type-aware runs in
+// lib/benchmarks.
 const code = `const track = async (event: string): Promise<void> => {
   await fetch("/api/events", { body: event, method: "POST" });
 };
@@ -33,7 +33,7 @@ const frame = [
   "   `----",
 ];
 
-const problems = vitePlus.typeAware.problems.toLocaleString("en-US");
+const problems = typeAware.problems.toLocaleString("en-US");
 
 const items = [
   {
@@ -47,7 +47,7 @@ const items = [
     name: "No extra engine",
   },
   {
-    description: `On the 420-file benchmark project both engines reported the same ${problems} problems, rule for rule: Vite+ in ${formatMs(vitePlus.typeAware.ms.vitePlus)}, Oxlint with \`oxlint-tsgolint\` in ${formatMs(vitePlus.typeAware.ms.oxlint)}.`,
+    description: `On the 420-file benchmark project both engines reported the same ${problems} problems, rule for rule: Vite+ in ${formatMs(typeAware.ms["vite-plus"])}, Oxlint with \`oxlint-tsgolint\` in ${formatMs(typeAware.ms.oxlint)}.`,
     name: "Same findings",
   },
 ];

@@ -17,7 +17,7 @@ import Limits from "../../components/providers/bun/limits.astro";
 import Rules from "../../components/providers/bun/rules.astro";
 import Speed from "../../components/providers/bun/speed.astro";
 import TypeAware from "../../components/providers/bun/type-aware.astro";
-import { bunParity, formatMs, runFor, typeAware } from "../../lib/benchmarks";
+import { formatMs, parity, runFor, typeAware } from "../../lib/benchmarks";
 import { providerLogos } from "../../lib/logos";
 import { compareToolchains } from "../../lib/providers";
 import { ruleCounts } from "../../lib/rule-counts";
@@ -30,8 +30,9 @@ import { ruleCounts } from "../../lib/rule-counts";
 // type-aware and agent-output examples, and both tools against Oxlint and
 // Oxfmt on the benchmark's 420 files. The rule counts are from the presets on
 // main at 95ce7885 (Oxlint 1.98.0), as ultracite/bun passes them on. The
-// timings are from a session that day (lib/benchmarks).
-const lastModified = "2026-12-18";
+// timings, and the comparison on the 420 files, were redone on 2026-12-26
+// with Ultracite 8.4.2, Oxlint 1.99.0 and Oxfmt 0.84.0 (lib/benchmarks).
+const lastModified = "2026-12-26";
 const large = runFor(420);
 const command = "bunx ultracite@latest init --linter bun";
 
@@ -42,7 +43,7 @@ const breadcrumbs: Crumb[] = [
 
 const faqs: FaqItem[] = [
   {
-    answer: `Almost. \`bun lint\` reimplements Oxlint’s rules under the same names and reads \`oxlint.config.ts\`, so the Bun provider extends Ultracite’s Oxlint presets as they are. Bun has no \`jsdoc\` or \`vue\` rules, and its rules follow one Oxlint release, so \`ultracite/bun\` leaves out what Bun doesn’t have. Core runs ${ruleCounts.bun.core} of its ${ruleCounts.oxlint.core} rules on Bun, without its 22 \`jsdoc\` rules and one TypeScript rule newer than that release. The Jest and Vitest presets each run without five newer rules, and the Vue preset runs none. On the benchmark project’s 420 files, Oxlint and Bun reported the same ${bunParity.lintProblems} problems.`,
+    answer: `Almost. \`bun lint\` reimplements Oxlint’s rules under the same names and reads \`oxlint.config.ts\`, so the Bun provider extends Ultracite’s Oxlint presets as they are. Bun has no \`jsdoc\` or \`vue\` rules, and its rules follow one Oxlint release, so \`ultracite/bun\` leaves out what Bun doesn’t have. Core runs ${ruleCounts.bun.core} of its ${ruleCounts.oxlint.core} rules on Bun, without its 22 \`jsdoc\` rules and one TypeScript rule newer than that release. The Jest and Vitest presets each run without five newer rules, and the Vue preset runs none. On the benchmark project’s 420 files, Oxlint and Bun reported the same ${parity.lintProblems} problems.`,
     question: "Does Bun run the same rules as Oxlint?",
   },
   {
