@@ -11,7 +11,9 @@ import type { Limit } from "../limit-list.astro";
 // 2026-12-14 from main at 95ce7885, where the Oxlint floor is 1.97.0, against
 // Vite+ 1.9.0 (which bundles Oxlint 1.96.0). The agent card compares `ultracite
 // check` in a Vite+ project and in a standalone Oxlint one, both run by a
-// coding agent on the benchmark fixture.
+// coding agent on the benchmark fixture. All of it was run again on 2026-12-26
+// with Ultracite 8.4.2, on Vite+ 1.12.0, and on 1.9.0 for the version lines:
+// unchanged.
 const limits: Limit[] = [
   {
     body: "`init` edits a config that exports an object with `lint` and `fmt` written out in it. For one that exports a function, or builds those blocks from a spread or a computed key, it stops without touching the file, and you add the presets by hand.",

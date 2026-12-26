@@ -33,9 +33,11 @@ import { ruleCounts } from "../../lib/rule-counts";
 // and Oxfmt 0.82.0), with the Oxlint floor at 1.97.0, from main at 95ce7885:
 // core's count went to 478 with the two jsdoc rules that release added, and
 // init, doctor, the type-aware check and the version refusal (against Vite+
-// 1.9.0) were run again. The merge example and the hook run are still the
-// 2026-12-05 ones, on Vite+ 1.9.0. The timings are from 2026-12-26, on Vite+
-// 1.12.0 (lib/benchmarks).
+// 1.9.0) were run again. On 2026-12-26 all of it was run again with
+// Ultracite 8.4.2 on Vite+ 1.12.0 (which bundles Oxlint 1.99.0 and Oxfmt
+// 0.84.0): the merge, init, doctor, the type-aware check, the refusals and the
+// rule counts are unchanged, the hook run's lines are now in the order it
+// prints them, and the timings are new (lib/benchmarks).
 const lastModified = "2026-12-26";
 const large = runFor(420);
 const command = "npx ultracite@latest init --linter vite-plus";
@@ -152,7 +154,7 @@ const nextSteps: NextStep[] = [
         ESLint
       </a>
       <span aria-hidden="true">·</span>
-      <span>Checked against Vite+ 1.10</span>
+      <span>Checked against Vite+ 1.12</span>
     </Fragment>
     <ConfigFiles slot="visual" />
   </LandingHero>

@@ -37,7 +37,10 @@ import { ruleCounts } from "../../lib/rule-counts";
 // 2026-12-24 for Ultracite 8.4.2, which took SonarJS out of core. The timings
 // were redone on 2026-12-26, on ESLint 10.17.0, Prettier 3.10.3 and Stylelint
 // 18.3.0 (lib/benchmarks). On 2026-12-25 the frameworks section moved to the
-// counts in lib/framework-data.
+// counts in lib/framework-data. On 2026-12-26 the rule counts and the
+// examples were rechecked with the same tools and Ultracite 8.4.2: the
+// type-aware preset adds 68 rules, with the two typescript-eslint 8.77.0
+// brought, and the examples are unchanged.
 const lastModified = "2026-12-26";
 const command = "npx ultracite@latest init --linter eslint";
 const small = runFor(42);
@@ -50,7 +53,7 @@ const breadcrumbs: Crumb[] = [
 
 const faqs: FaqItem[] = [
   {
-    answer: `ESLint runs no rules until you configure it. Ultracite’s core preset turns on ${ruleCounts.eslint.core} across ESLint and nine plugins, among them typescript-eslint, Unicorn and import-x. Framework presets add more: ${ruleCounts.eslint.react} rules for React, ${ruleCounts.eslint.next} for Next.js and ${ruleCounts.eslint.vue} for Vue. The opt-in type-aware preset adds 66 rules that read your types. \`init\` also writes Prettier and Stylelint configs, editor settings for VS Code and Zed, \`AGENTS.md\` for coding agents, and optional post-edit hooks.`,
+    answer: `ESLint runs no rules until you configure it. Ultracite’s core preset turns on ${ruleCounts.eslint.core} across ESLint and nine plugins, among them typescript-eslint, Unicorn and import-x. Framework presets add more: ${ruleCounts.eslint.react} rules for React, ${ruleCounts.eslint.next} for Next.js and ${ruleCounts.eslint.vue} for Vue. The opt-in type-aware preset adds ${ruleCounts.eslint.typeAware} rules that read your types. \`init\` also writes Prettier and Stylelint configs, editor settings for VS Code and Zed, \`AGENTS.md\` for coding agents, and optional post-edit hooks.`,
     question: "What does Ultracite add on top of ESLint?",
   },
   {
@@ -140,7 +143,7 @@ const nextSteps: NextStep[] = [
         Biome
       </a>
       <span aria-hidden="true">·</span>
-      <span>Checked against ESLint 10.15</span>
+      <span>Checked against ESLint 10.17</span>
     </Fragment>
     <ConfigFiles slot="visual" />
   </LandingHero>

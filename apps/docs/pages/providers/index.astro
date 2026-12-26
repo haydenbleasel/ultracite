@@ -43,11 +43,14 @@ const breadcrumbs: Crumb[] = [{ href: "/providers", name: "Providers" }];
 // 2026-12-18). Rules that read types:
 // Oxlint's type-aware rules in core (recounted 2026-12-05 from main at
 // 4784f864, on Oxlint 1.95.0, which added one), of which Bun runs all but
-// that one; Biome's type-aware preset; for ESLint, the 66 rules
+// that one; Biome's type-aware preset; for ESLint, the 68 rules
 // ultracite/eslint/type-aware adds. ESLint's were recounted 2026-12-24, on
 // ESLint 10.17.0, for Ultracite 8.4.2, which took SonarJS out of core.
 // Vite+ runs the Oxlint presets as they are, so its rule counts are Oxlint's
 // (recounted on 2026-12-14 from main at 95ce7885: 478 in core).
+// All of them were recounted on 2026-12-26 for Ultracite 8.4.2, on Oxlint
+// 1.99.0, Biome 2.6.12, ESLint 10.17.0 and Bun 1.5.0. Only ESLint's
+// type-aware rules had moved, from 66 to 68, with typescript-eslint 8.77.0.
 // Times are from lib/benchmarks: all five toolchains in one session on
 // 2026-12-26, with Ultracite 8.4.2 and the versions the note under the table
 // names.
@@ -201,7 +204,7 @@ const rows: { label: string; values: Record<ToolchainId, string> }[] = [
     values: {
       biome: "5 project-wide rules, opt-in at setup",
       bun: "57 of Oxlint’s, opt-in at setup, with types from `bun check`",
-      eslint: "66, opt-in at setup",
+      eslint: `${ruleCounts.eslint.typeAware}, opt-in at setup`,
       oxlint: "58, opt-in at setup",
       "vite-plus": "Oxlint’s, opt-in at setup, on the engine Vite+ bundles",
     },

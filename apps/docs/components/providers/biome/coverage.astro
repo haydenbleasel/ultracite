@@ -13,7 +13,9 @@ import type { CoverageRow } from "../coverage.astro";
 // Recounted 2026-11-26 from main at 86f79644 with noJsxPropsBind turned off
 // (#888), on Biome 2.6.8 and 2.6.9: one fewer Performance rule, which has no
 // fix. That change ships in Ultracite 8.4.0, the version the caption names.
-// Re-derive when either version moves.
+// Recounted 2026-12-26 on Biome 2.6.12 and Ultracite 8.4.2: the catalog went
+// from 816 to 903 rules, all of the new ones in the nursery, and nothing else
+// moved. Re-derive when either version moves.
 const {
   catalog: catalogSize,
   core: coreCount,
@@ -73,13 +75,13 @@ const groups: CoverageRow[] = [
     name: "Security",
   },
   {
-    available: 330,
+    available: 417,
     defaults: 0,
     description: "Rules still in development",
     enabled: 1,
     name: "Nursery",
-    // More than twice the next group since Biome 2.6.5, so on the shared
-    // scale it flattened every other bar.
+    // Three times the next group, so on the shared scale it would flatten
+    // every other bar.
     offScale: true,
   },
 ];
@@ -88,17 +90,18 @@ const groups: CoverageRow[] = [
 // gives it. Ultracite makes three unsafe fixes safe (noUnusedImports,
 // useBlockStatements and useTailwindSortedClasses). Recounted 2026-12-21 for
 // Ultracite 8.4.0, which dropped the override that made the useUnicodeRegex
-// fix unsafe.
+// fix unsafe, and 2026-12-26 on Biome 2.6.12, which made the
+// useShorthandFunctionType fix unsafe.
 const fixes = [
-  { label: "safe fix, applied by fix", value: "74" },
-  { label: "unsafe fix, with --unsafe", value: "79" },
+  { label: "safe fix, applied by fix", value: "73" },
+  { label: "unsafe fix, with --unsafe", value: "80" },
   { label: "no fix, for the agent", value: "196" },
   { label: "type-aware, opt-in", value: String(typeAwareCount) },
 ];
 ---
 
 <Coverage
-  caption="Biome 2.6.8 and Ultracite 8.4.0, counted with `biome rage --linter`. Groups are drawn to one scale, except Nursery, which is more than twice the size of the next and runs off the end. Biome also turns on a framework’s recommended rules when it finds that framework in your dependencies; Ultracite’s framework presets set those rules explicitly."
+  caption="Biome 2.6.12 and Ultracite 8.4.2, counted with `biome rage --linter`. Groups are drawn to one scale, except Nursery, which is three times the size of the next and runs off the end. Biome also turns on a framework’s recommended rules when it finds that framework in your dependencies; Ultracite’s framework presets set those rules explicitly."
   id="bi-rules"
   notes={[
     {

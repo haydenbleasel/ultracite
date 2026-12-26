@@ -8,7 +8,8 @@ import type { CoverageRow } from "../coverage.astro";
 // 2026-12-14 from main at 95ce7885, before it was published). The
 // categories count rules in the eight plugins core enables (552 of the 889);
 // the other plugins (react, jsx-a11y, nextjs, vue, jest, vitest) belong to the
-// framework presets. Re-derive both when either version moves.
+// framework presets. Recounted 2026-12-26 on Oxlint 1.99.0 and Ultracite
+// 8.4.2: every figure is unchanged. Re-derive both when either version moves.
 const {
   catalog: catalogSize,
   core: coreCount,
@@ -82,7 +83,7 @@ const plugins = [
 ---
 
 <Coverage
-  caption="Oxlint 1.98.0 and Ultracite 8.4.0. Categories count the 552 rules in the eight plugins the core preset enables, drawn to one scale; the React, Next.js, Vue, Solid, Qwik, Jest and Vitest presets turn on rules from the other plugins."
+  caption="Oxlint 1.99.0 and Ultracite 8.4.2. Categories count the 552 rules in the eight plugins the core preset enables, drawn to one scale; the React, Next.js, Vue, Solid, Qwik, Jest and Vitest presets turn on rules from the other plugins."
   id="ox-rules"
   notes={[
     {
@@ -96,7 +97,7 @@ const plugins = [
   ]}
   rows={categories}
   stats={[
-    { label: "Rules in Oxlint 1.98", value: String(catalogSize) },
+    { label: "Rules in Oxlint 1.99", value: String(catalogSize) },
     {
       label: "On by default, all of them correctness rules",
       value: String(defaultCount),

@@ -9,7 +9,8 @@
 // version, is left out. Counts are rules set to "error" in
 // packages/cli/config/oxlint/<preset>, recounted on 2026-12-14 from the same
 // commit, where core has the two jsdoc rules Oxlint 1.97.0 added (Vite+
-// 1.10.0 pins that release).
+// 1.10.0 pins that release). Run again on 2026-12-26 with Vite+ 1.12.0 and
+// Ultracite 8.4.2: the same but for the Vite+ version, and the same counts.
 import { toolchains } from "../../../lib/providers";
 import {
   examplePresets,
@@ -29,7 +30,7 @@ const config = vitePlus?.configFiles[0]?.code([...examplePresets]) ?? "";
 const notes = presetNotes(config, "oxlint", counts);
 
 const checks = [
-  "vp is installed (vp v1.10.0)",
+  "vp is installed (vp v1.12.0)",
   "Vite+ resolves compatible versions of Oxlint and Oxfmt.",
   "vite.config.ts applies the Ultracite lint and fmt presets.",
   "vite.config.ts declares the environments the core preset needs",

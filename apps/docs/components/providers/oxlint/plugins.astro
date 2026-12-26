@@ -5,7 +5,8 @@ import { ruleCounts } from "../../../lib/rule-counts";
 import SectionHeading from "../../home/section-heading.astro";
 
 // Rules set to "error" per preset (packages/cli/config/oxlint), Ultracite
-// 8.4.0 (recounted 2026-12-14 from main at 95ce7885, before it was published; jest and vitest set theirs in test-file overrides, and the override in solid that turns a core rule off isn't counted). Native presets run in Oxlint's Rust engine; the rest load ESLint
+// 8.4.0 (recounted 2026-12-14 from main at 95ce7885, before it was published; jest and vitest set theirs in test-file overrides, and the override in solid that turns a core rule off isn't counted). Recounted
+// 2026-12-26 in 8.4.2: unchanged. Native presets run in Oxlint's Rust engine; the rest load ESLint
 // plugins through Oxlint's JS plugin API.
 const native = [
   {

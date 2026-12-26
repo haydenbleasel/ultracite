@@ -11,12 +11,14 @@ import type { CoverageRow } from "../coverage.astro";
 // `eslint --print-config` reports on for a TypeScript file. Not drawn:
 // unused-imports and compat, one rule each. Re-derive when a version moves.
 //
-// Type information: ultracite/eslint/type-aware turns on 63 typescript-eslint
+// Recounted 2026-12-26: typescript-eslint 8.77.0 added two rules, both in the
+// type-aware preset, and the rest is unchanged.
+//
+// Type information: ultracite/eslint/type-aware turns on 65 typescript-eslint
 // rules (replacing five of ESLint's) and three Unicorn rules.
-const catalogSize = 927;
+const catalogSize = 929;
 const recommendedCount = 504;
-const { core: coreCount } = ruleCounts.eslint;
-const typedPresetCount = 66;
+const { core: coreCount, typeAware: typedPresetCount } = ruleCounts.eslint;
 
 const plugins: CoverageRow[] = [
   {
@@ -36,9 +38,9 @@ const plugins: CoverageRow[] = [
     name: "eslint",
   },
   {
-    available: 128,
+    available: 130,
     defaults: 19,
-    description: "TypeScript, with 63 more in type-aware",
+    description: "TypeScript, with 65 more in type-aware",
     enabled: 57,
     mono: true,
     name: "@typescript-eslint",

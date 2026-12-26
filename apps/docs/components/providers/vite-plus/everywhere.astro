@@ -7,11 +7,12 @@ import Everywhere from "../everywhere.astro";
 // only Vite+, and what `ultracite fix --hook` printed for src/track.ts just
 // after an agent wrote it unformatted, called the way Claude Code calls a
 // PostToolUse hook: it formatted the file, left the one problem it can't fix
-// on stderr and exited with 2. Run for real on 2026-12-05 with Vite+ 1.9.0
-// and Ultracite 8.3.2 with Vite+ support, ahead of its release; the report's
-// code frame (it's on the page already), `help:` line and timings are left
-// out. The devDependencies are from a run on 2026-12-14 with Vite+ 1.10.0 and
-// `--pm bun`.
+// on stderr and exited with 2. Run for real on 2026-12-26 with Vite+ 1.12.0
+// and Ultracite 8.4.2, and the same on Vite+ 1.10.0; the report's code frame
+// (it's on the page already), `help:` line and timings are left out. The
+// hook's output puts what `vp` wrote to stdout ahead of its stderr, so the
+// "Lint issues found" line that opens a `check` closes it here. The
+// devDependencies are from a run the same day with `--pm bun`.
 const vscodeSettings = `{
   "[typescriptreact]": {
     "editor.defaultFormatter": "oxc.oxc-vscode"
@@ -24,8 +25,8 @@ const vscodeSettings = `{
 
 const packageJson = `{
   "devDependencies": {
-    "ultracite": "8.4.0",
-    "vite-plus": "1.10.0"
+    "ultracite": "8.4.2",
+    "vite-plus": "1.12.0"
   }
 }`;
 ---
@@ -65,9 +66,6 @@ const packageJson = `{
       <span class="text-signal">$</span> npx ultracite fix --hook
     </p>
     <p class="truncate">
-      <span class="text-signal">error:</span> Lint issues found
-    </p>
-    <p class="truncate">
       <span class="text-signal">x</span>{" "}
       <span class="text-panel-foreground">
         typescript(no-floating-promises)
@@ -79,6 +77,9 @@ const packageJson = `{
     <p class="truncate">Found 1 error and 0 warnings in 1 file</p>
     <p class="truncate">
       <span class="text-ok">pass:</span> Formatting completed for checked files
+    </p>
+    <p class="truncate">
+      <span class="text-signal">error:</span> Lint issues found
     </p>
   </Fragment>
 </Everywhere>
