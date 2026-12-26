@@ -824,37 +824,71 @@ const assertDetected = async (id: Framework): Promise<void> => {
 const isFramework = (value: string): value is Framework =>
   frameworks.some((framework) => framework === value);
 
-const requested = process.argv.slice(2);
-const ids = requested.length > 0 ? requested : [...frameworks];
+/** Writes a framework's data, from its example in a project of its own. */
+const generateInProject = async (id: Framework): Promise<void> => {
+  const project = await realpath(
+    await mkdtemp(path.join(os.tmpdir(), "framework-data-"))
+  );
 
-// One folder for every example: ESLint's import resolver caches the first
-// tsconfig.json it finds for the whole process.
-const project = await realpath(
-  await mkdtemp(path.join(os.tmpdir(), "framework-data-"))
-);
+  try {
+    await linkModules(project);
+    await run(["git", "init", "--quiet"], project);
+    process.chdir(project);
+    await generate(project, id);
+  } finally {
+    process.chdir(docsDir);
+    await rm(project, { force: true, recursive: true });
+  }
+};
 
-try {
-  await linkModules(project);
-  await run(["git", "init", "--quiet"], project);
-  process.chdir(project);
+// Each one runs several linters at once.
+const PROCESSES = 4;
 
-  for (const id of ids) {
-    if (!isFramework(id)) {
-      throw new Error(`No framework preset "${id}"`);
+/**
+ * Runs this script once per framework. ESLint's plugins cache the
+ * tsconfig.json and package.json they find for the whole process, so an
+ * example linted after another would be checked against the wrong one.
+ */
+const generateEach = async (ids: Framework[]): Promise<void> => {
+  const queue = [...ids];
+  const failed: Framework[] = [];
+
+  const work = async (): Promise<void> => {
+    const id = queue.shift();
+
+    if (!id) {
+      return;
     }
 
-    // oxlint-disable-next-line no-await-in-loop -- the examples share one folder
-    await generate(project, id);
-    // oxlint-disable-next-line no-await-in-loop -- as above
-    const files = await readdir(project);
-    // oxlint-disable-next-line no-await-in-loop -- as above
-    await Promise.all(
-      files
-        .filter((name) => name !== "node_modules" && name !== ".git")
-        .map((name) => rm(path.join(project, name), { recursive: true }))
-    );
+    const child = Bun.spawn([process.execPath, import.meta.path, id], {
+      stderr: "inherit",
+      stdout: "inherit",
+    });
+
+    if ((await child.exited) !== 0) {
+      failed.push(id);
+    }
+
+    await work();
+  };
+
+  await Promise.all(Array.from({ length: PROCESSES }, work));
+
+  if (failed.length > 0) {
+    throw new Error(`No data written for ${failed.join(", ")}`);
   }
-} finally {
-  process.chdir(docsDir);
-  await rm(project, { force: true, recursive: true });
+};
+
+const requested = process.argv.slice(2);
+const unknownIds = requested.filter((id) => !isFramework(id));
+
+if (unknownIds.length > 0) {
+  throw new Error(`No framework preset for ${unknownIds.join(", ")}`);
 }
+
+const ids = requested.length > 0 ? requested.filter(isFramework) : frameworks;
+const [first, ...others] = ids;
+
+await (first && others.length === 0
+  ? generateInProject(first)
+  : generateEach([...ids]));
