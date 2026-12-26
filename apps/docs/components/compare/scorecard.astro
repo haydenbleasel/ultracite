@@ -1,0 +1,107 @@
+---
+// One linter in the hero of /compare: the short answer, the 24 mistakes as a
+// grid, and two figures. A column of the grid is a group of the table below
+// and a square has the same place in all three cards, so the gaps line up.
+import {
+  caught,
+  compareData,
+  engineNames,
+  setups,
+  verdictOf,
+} from "../../lib/compare";
+import type { EngineId } from "../../lib/compare";
+import { mistakeGroups, mistakes } from "../../lib/compare-mistakes";
+import { providerLogos } from "../../lib/logos";
+import RichText from "../landing/rich-text.astro";
+import Mark from "./mark.astro";
+
+interface Props {
+  engine: EngineId;
+  /** Copy with `backticks` for inline code. */
+  summary: string;
+  /** The time the last figure shows, formatted. */
+  time: string;
+}
+
+const { engine, summary, time } = Astro.props;
+
+const label = setups
+  .map(({ id, label: setupLabel }) => {
+    const count = mistakes.filter(
+      (mistake) => verdictOf(engine, mistake.id)?.setup === id
+    ).length;
+
+    return count > 0 ? `${setupLabel}: ${count}.` : "";
+  })
+  .join(" ")
+  .trim();
+
+const figures = [
+  {
+    label: "with its own setup",
+    unit: `/ ${mistakes.length}`,
+    value: String(caught(engine, "default")),
+  },
+  {
+    label: "with Ultracite",
+    unit: `/ ${mistakes.length}`,
+    value: String(caught(engine, "typeAware")),
+  },
+  { label: "to lint 420 files", unit: "", value: time },
+];
+---
+
+<article class="rounded-blume border-border bg-code flex w-full flex-col gap-7 border p-6 sm:p-8">
+  <header class="flex items-center gap-3">
+    <img
+      alt=""
+      class="size-9 rounded-md"
+      height="36"
+      src={providerLogos[engine]}
+      width="36"
+    />
+    <h2 class="text-2xl font-medium tracking-[-0.02em]">
+      {engineNames[engine]}
+    </h2>
+    <span class="text-muted-foreground ml-auto font-mono text-xs/5 tabular-nums">
+      {compareData.versions[engine]}
+    </span>
+  </header>
+  <div
+    aria-label={`Of the ${mistakes.length} mistakes, ${engineNames[engine]} reports: ${label}`}
+    class="grid grid-cols-6 gap-1.5"
+    data-blume-visibility="web"
+    role="img"
+  >
+    {mistakeGroups.map((group) => (
+      <span class="flex flex-col gap-1.5">
+        {group.mistakes.map((mistake) => (
+          <Mark
+            class="aspect-square w-full"
+            setup={verdictOf(engine, mistake.id)?.setup}
+          />
+        ))}
+      </span>
+    ))}
+  </div>
+  <p class="text-muted-foreground text-[15px]/6 text-pretty">
+    <RichText text={summary} />
+  </p>
+  <dl class="border-border mt-auto grid grid-cols-3 gap-4 border-t pt-5">
+    {figures.map((figure) => (
+      <div class="flex min-w-0 flex-col gap-1">
+        <dt class="text-muted-foreground order-last text-sm/5 text-pretty">
+          {figure.label}
+        </dt>
+        <dd class="text-2xl font-medium tracking-[-0.02em] whitespace-nowrap tabular-nums">
+          {figure.value}
+          {figure.unit && (
+            <span class="text-muted-foreground ml-1 text-sm tracking-normal">
+              {figure.unit}
+            </span>
+          )}
+        </dd>
+      </div>
+    ))}
+  </dl>
+</article>

@@ -1,0 +1,173 @@
+---
+// The 24 mistakes against the three linters: the rule that reports each one,
+// and the least setup that had it on. Everything but the reasons for a miss
+// comes from lib/compare-data.json. The intro goes in the default slot, what
+// to take from the table in "lessons", as list items, and how it was made in
+// "note".
+import {
+  compareEngines,
+  engineNames,
+  setups,
+  ultraciteCatches,
+  verdictOf,
+} from "../../lib/compare";
+import type { EngineId } from "../../lib/compare";
+import { mistakeGroups } from "../../lib/compare-mistakes";
+import type { Mistake } from "../../lib/compare-mistakes";
+import { providerLogos } from "../../lib/logos";
+import SectionHeading from "../home/section-heading.astro";
+import RichText from "../landing/rich-text.astro";
+import Legend from "./legend.astro";
+import Mark from "./mark.astro";
+
+interface Props {
+  id: string;
+  title: string;
+}
+
+const { id, title } = Astro.props;
+
+// Every miss is a file the linter doesn't read, or reads in part.
+const missReasons = new Map([
+  ["astro", "Reads the script, not the template"],
+  ["css", "Doesn’t lint CSS"],
+  ["json", "Doesn’t lint JSON"],
+  ["vue", "Reads the script, not the template"],
+]);
+
+const missReason = (engine: EngineId, mistake: Mistake): string => {
+  const extension = mistake.path.split(".").at(-1) ?? "";
+  const reason = missReasons.get(extension);
+
+  if (!reason) {
+    throw new Error(`Say why ${engine} misses ${mistake.id}`);
+  }
+
+  return reason;
+};
+
+const setupLabel = (setup: string): string =>
+  setups.find((candidate) => candidate.id === setup)?.label ?? "";
+
+const cells = (mistake: Mistake) =>
+  compareEngines.map((engine) => {
+    const verdict = verdictOf(engine, mistake.id);
+
+    return {
+      engine,
+      // A rule a linter's own setup has and Ultracite's doesn't.
+      ownSetupOnly:
+        verdict?.setup === "default" && !ultraciteCatches(engine, mistake.id),
+      reason: verdict ? "" : missReason(engine, mistake),
+      verdict,
+    };
+  });
+
+// A long rule name breaks after its plugin.
+const parts = (rule: string): string[] => rule.split(/(?<=\/)/u);
+---
+
+<section aria-labelledby={id} class="border-border border-b">
+  <div class="hp-frame border-border mx-auto max-w-7xl border-x">
+    <SectionHeading id={id} title={title}>
+      <slot />
+    </SectionHeading>
+    <ul
+      class="border-border bg-border grid gap-px border-t bg-clip-padding lg:grid-cols-3"
+      role="list"
+    >
+      <slot name="lessons" />
+    </ul>
+    <Legend class="border-border text-muted-foreground border-t px-4 py-5 sm:px-6 lg:px-10" />
+    <div class="border-border overflow-x-auto border-t">
+      <table class="w-full min-w-[50rem] border-collapse text-left text-[15px]/6 lg:min-w-[60rem]">
+        <thead>
+          <tr class="border-border border-b">
+            <th
+              class="text-muted-foreground w-[27%] px-4 py-4 font-normal sm:px-6 lg:w-[37%] lg:px-10"
+              scope="col"
+            >
+              Mistake
+            </th>
+            {compareEngines.map((engine) => (
+              <th class="px-4 py-4 font-medium sm:px-6 lg:w-[21%]" scope="col">
+                <span class="flex items-center gap-2.5">
+                  <img
+                    alt=""
+                    class="size-5 rounded-[3px]"
+                    height="20"
+                    src={providerLogos[engine]}
+                    width="20"
+                  />
+                  {engineNames[engine]}
+                </span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        {mistakeGroups.map((group) => (
+          <tbody class="border-border border-b last:border-b-0">
+            <tr>
+              <th
+                class="text-accent px-4 pt-8 pb-2 font-mono text-xs/5 font-normal tracking-wider uppercase sm:px-6 lg:px-10"
+                colspan="4"
+                scope="colgroup"
+              >
+                {group.title}
+              </th>
+            </tr>
+            {group.mistakes.map((mistake) => (
+              <tr class="border-border border-t first:border-t-0">
+                <th
+                  class="px-4 py-4 align-top font-normal sm:px-6 lg:px-10"
+                  scope="row"
+                >
+                  <span class="block text-pretty">
+                    <RichText text={mistake.title} />
+                  </span>
+                  <code class="text-muted-foreground mt-1 block font-mono text-[13px]/5">
+                    {mistake.lines[0]?.trim()}
+                  </code>
+                </th>
+                {cells(mistake).map(({ ownSetupOnly, reason, verdict }) => (
+                  <td class="px-4 py-4 align-top sm:px-6">
+                    <span class="flex items-start gap-3">
+                      <Mark class="mt-1.5 size-3" setup={verdict?.setup} />
+                      {verdict ? (
+                        <span class="flex min-w-0 flex-col">
+                          <code class="font-mono text-[13px]/6">
+                            {parts(verdict.rule).map((part) => (
+                              <>
+                                {part}
+                                <wbr />
+                              </>
+                            ))}
+                          </code>
+                          <span class="sr-only">
+                            {`. ${setupLabel(verdict.setup)}`}
+                          </span>
+                          {ownSetupOnly && (
+                            <span class="text-muted-foreground text-[13px]/5">
+                              Not in Ultracite’s preset
+                            </span>
+                          )}
+                        </span>
+                      ) : (
+                        <span class="text-muted-foreground text-[13px]/6">
+                          {reason}
+                        </span>
+                      )}
+                    </span>
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        ))}
+      </table>
+    </div>
+    <p class="border-border text-muted-foreground border-t px-4 py-5 text-sm/6 text-pretty sm:px-6 lg:px-10">
+      <slot name="note" />
+    </p>
+  </div>
+</section>

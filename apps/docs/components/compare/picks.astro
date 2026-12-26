@@ -1,0 +1,81 @@
+---
+// When to pick each linter, and what it costs: one column each, with the
+// reasons for it above the reasons against.
+import { engineNames } from "../../lib/compare";
+import type { EngineId } from "../../lib/compare";
+import { providerLogos } from "../../lib/logos";
+import Icon from "../home/icon.astro";
+import SectionHeading from "../home/section-heading.astro";
+import RichText from "../landing/rich-text.astro";
+
+export interface Pick {
+  /** Copy with `backticks` for inline code. */
+  against: string[];
+  engine: EngineId;
+  reasons: string[];
+  /** Finishes the heading: "Pick Oxlint for …". */
+  title: string;
+}
+
+interface Props {
+  id: string;
+  picks: Pick[];
+  title: string;
+}
+
+const { id, picks, title } = Astro.props;
+---
+
+<section aria-labelledby={id} class="border-border border-b">
+  <div class="hp-frame border-border mx-auto max-w-7xl border-x">
+    <SectionHeading id={id} title={title}>
+      <slot />
+    </SectionHeading>
+    <ul
+      class="border-border bg-border grid gap-px border-t bg-clip-padding lg:grid-cols-3"
+      role="list"
+    >
+      {picks.map((pick) => (
+        <li class="bg-background flex min-w-0 flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+          <img
+            alt=""
+            class="size-9 rounded-md"
+            height="36"
+            src={providerLogos[pick.engine]}
+            width="36"
+          />
+          <h3 class="text-2xl/8 font-medium tracking-[-0.02em] text-balance">
+            {pick.title}
+          </h3>
+          <ul class="flex flex-col gap-3 text-[15px]/6 text-pretty" role="list">
+            {pick.reasons.map((reason) => (
+              <li>
+                <RichText text={reason} />
+              </li>
+            ))}
+          </ul>
+          <div class="border-border text-muted-foreground flex flex-col gap-3 border-t pt-6 text-[15px]/6 text-pretty">
+            <h4 class="text-foreground font-medium">What it costs you</h4>
+            <ul class="flex flex-col gap-3" role="list">
+              {pick.against.map((cost) => (
+                <li>
+                  <RichText text={cost} />
+                </li>
+              ))}
+            </ul>
+          </div>
+          <a
+            class="group mt-auto flex items-center gap-2 pt-2 text-[15px]/6 font-medium"
+            href={`/providers/${pick.engine}`}
+          >
+            Ultracite for {engineNames[pick.engine]}
+            <Icon
+              class="size-4 transition-transform group-hover:translate-x-0.5"
+              name="arrow-right"
+            />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

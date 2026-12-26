@@ -1,0 +1,30 @@
+---
+// The square that says how much setup a linter needed to report a mistake,
+// in the hero's grids, the table and its legend. The rule beside it, or the
+// grid's label, says the same in words.
+import type { Setup } from "../../lib/compare";
+
+interface Props {
+  class?: string;
+  /** Leave it out for a mistake the linter missed. */
+  setup?: Setup;
+}
+
+const { class: className, setup } = Astro.props;
+
+const looks: Record<Setup, string> = {
+  default: "bg-signal",
+  nursery: "border-foreground/60 border border-dashed",
+  preset: "bg-foreground",
+  typeAware: "bg-foreground/35",
+};
+---
+
+<span
+  aria-hidden="true"
+  class:list={[
+    "block shrink-0 rounded-[3px]",
+    setup ? looks[setup] : "border-foreground/15 border",
+    className,
+  ]}
+></span>

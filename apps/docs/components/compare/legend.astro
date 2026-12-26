@@ -1,0 +1,28 @@
+---
+// What the squares mean, under the hero's grids and over the table.
+import { setups } from "../../lib/compare";
+import Mark from "./mark.astro";
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<ul
+  class:list={["flex flex-wrap gap-x-6 gap-y-2 text-sm/5", className]}
+  data-blume-visibility="web"
+  role="list"
+>
+  {setups.map((setup) => (
+    <li class="flex items-center gap-2">
+      <Mark class="size-3" setup={setup.id} />
+      {setup.label}
+    </li>
+  ))}
+  <li class="flex items-center gap-2">
+    <Mark class="size-3" />
+    Not reported
+  </li>
+</ul>

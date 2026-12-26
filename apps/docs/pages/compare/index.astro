@@ -1,0 +1,497 @@
+---
+import Legend from "../../components/compare/legend.astro";
+import Matrix from "../../components/compare/matrix.astro";
+import Picks from "../../components/compare/picks.astro";
+import type { Pick } from "../../components/compare/picks.astro";
+import Scorecard from "../../components/compare/scorecard.astro";
+import Cta from "../../components/home/cta.astro";
+import SectionHeading from "../../components/home/section-heading.astro";
+import Faq from "../../components/landing/faq.astro";
+import LandingLayout from "../../components/landing/landing-layout.astro";
+import type {
+  Crumb,
+  Faq as FaqItem,
+} from "../../components/landing/landing-layout.astro";
+import NextSteps from "../../components/landing/next-steps.astro";
+import type { NextStep } from "../../components/landing/next-steps.astro";
+import RichText from "../../components/landing/rich-text.astro";
+import SpeedChart from "../../components/providers/speed-chart.astro";
+import type { SpeedGroup } from "../../components/providers/speed-chart.astro";
+import { benchmarkMachine, formatMs } from "../../lib/benchmarks";
+import {
+  caught,
+  compareData,
+  compareEngines,
+  compareTimings,
+  engineNames,
+} from "../../lib/compare";
+import type { EngineId } from "../../lib/compare";
+import { mistakes } from "../../lib/compare-mistakes";
+import { providerLogos } from "../../lib/logos";
+import { ruleCounts } from "../../lib/rule-counts";
+
+const lastModified = "2026-12-26";
+
+const breadcrumbs: Crumb[] = [{ href: "/compare", name: "Compare" }];
+
+// What the linters reported comes from lib/compare-data.json, and the times
+// from compareTimings in lib/compare. The rest was checked on 2026-12-26,
+// with Oxlint 1.99.0, Biome 2.6.12 and ESLint 10.17.0:
+// - Rules: `oxlint --rules --format=json` (889, of which 111 on by default
+//   and 11 in its nursery), Biome's configuration_schema.json (903, of which
+//   417 in the nursery) and `biome rage --linter` with an empty config (218),
+//   ESLint's builtinRules that aren't deprecated (199) and
+//   @eslint/js's recommended config (64).
+// - Languages: Biome reported problems in .graphql and .html files with an
+//   empty config, and none in Markdown or YAML ones. Its docs call Vue,
+//   Svelte and Astro support experimental and opt-in
+//   (biomejs.dev/internals/language-support). Oxlint's docs say it lints the
+//   scripts in those files (oxc.rs/docs/guide/usage/linter).
+// - Plugins and types: Oxlint's docs call JS plugins alpha and count 60 of
+//   typescript-eslint's 62 type-aware rules. Biome's call JavaScript plugins
+//   a developer preview, and say it infers types without TypeScript. Its
+//   noFloatingPromises, noMisusedPromises, noUnsafeTypeAssertion and
+//   useExhaustiveSwitchCases are in the nursery (`biome explain`).
+// - Formatters: Oxfmt's docs put 96% of its conformance files level with
+//   Prettier, and Biome's say 97%. ESLint deprecated its formatting rules in
+//   8.53.0.
+// - Oxlint reports 7 of the mistakes with `--react-plugin --jsx-a11y-plugin`
+//   and no config.
+// - Downloads: npm's API, for the week to 2026-12-24.
+const total = mistakes.length;
+const oxlintNursery = 11;
+const { all, eslintThreads, lint, typeAware, versions } = compareTimings;
+
+const summaries: Record<EngineId, string> = {
+  biome:
+    "Caught the most before any configuration, and the only native one that also lints CSS, JSON, HTML and GraphQL.",
+  eslint:
+    "The widest reach, with a plugin for nearly every framework and file. It’s also the slowest by a long way.",
+  oxlint:
+    "ESLint’s rules and names at native speed, type-aware ones included. It lints JavaScript and TypeScript, and nothing else.",
+};
+
+const lessons = [
+  {
+    body: `Biome’s defaults report ${caught("biome", "default")} of the ${total}, React and accessibility included. Oxlint has most of those rules too, but its default setup leaves them off, so it reports ${caught("oxlint", "default")}. If you won’t write a config, that gap is the comparison.`,
+    title: "Defaults differ more than linters",
+  },
+  {
+    body: "Five of these mistakes only show in the types, such as a promise nobody awaits or a `switch` that misses a case. Oxlint and ESLint report all five with type-aware rules on. Biome reports two, and has the rules for the other three in its nursery.",
+    title: "Types separate them",
+  },
+  {
+    body: "With Ultracite’s rules on, Oxlint reports every mistake in a `.ts` or `.tsx` file. The four it misses are in CSS, JSON, and the templates of Vue and Astro files.",
+    title: "Oxlint’s misses are other languages",
+  },
+];
+
+const chartGroup = (
+  label: string,
+  bars: { ms: number; name: string }[]
+): SpeedGroup => {
+  const fastest = Math.min(...bars.map((bar) => bar.ms));
+
+  return {
+    bars: bars.map((bar) => ({ ...bar, highlight: bar.ms === fastest })),
+    label,
+  };
+};
+
+const speedGroups: SpeedGroup[] = [
+  chartGroup("Linting", [
+    { ms: lint.oxlint, name: "Oxlint" },
+    { ms: lint.biome, name: "Biome" },
+    { ms: lint.eslint, name: "ESLint" },
+    { ms: eslintThreads, name: "ESLint --concurrency auto" },
+  ]),
+  chartGroup("Linting, with type-aware rules", [
+    { ms: typeAware.oxlint, name: "Oxlint" },
+    { ms: typeAware.biome, name: "Biome" },
+    { ms: typeAware.eslint, name: "ESLint" },
+  ]),
+  chartGroup("Linting and checking the formatting", [
+    { ms: all.oxlint, name: "Oxlint + Oxfmt" },
+    { ms: all.biome, name: "Biome" },
+    { ms: all.eslint, name: "ESLint + Prettier + Stylelint" },
+  ]),
+];
+
+const times = (slower: number, faster: number): string =>
+  String(Math.round(slower / faster));
+
+const rows: { label: string; values: Record<EngineId, string> }[] = [
+  {
+    label: "Written in",
+    values: {
+      biome: "Rust",
+      eslint: "JavaScript, on Node.js",
+      oxlint: "Rust",
+    },
+  },
+  {
+    label: "Lints",
+    values: {
+      biome: "JavaScript, TypeScript, CSS, JSON, HTML and GraphQL",
+      eslint:
+        "JavaScript. TypeScript, CSS, JSON, Markdown and more through plugins",
+      oxlint: "JavaScript and TypeScript",
+    },
+  },
+  {
+    label: "Vue, Svelte and Astro files",
+    values: {
+      biome: "Scripts and templates, experimental and opt-in",
+      eslint: "Scripts and templates, through each framework’s plugin",
+      oxlint: "The scripts, not the templates",
+    },
+  },
+  {
+    label: "Rules",
+    values: {
+      biome: "486, and 417 more in its nursery",
+      eslint: "199 of its own, and many more in plugins",
+      oxlint: `${ruleCounts.oxlint.catalog - oxlintNursery}, and ${oxlintNursery} more in its nursery. Most come from ESLint and its plugins`,
+    },
+  },
+  {
+    label: "On by default",
+    values: {
+      biome: `${ruleCounts.biome.defaults}, and more when it finds React or Next.js in your \`package.json\``,
+      eslint: "None. Its recommended config turns on 64",
+      oxlint: String(ruleCounts.oxlint.defaults),
+    },
+  },
+  {
+    label: "Type-aware rules",
+    values: {
+      biome:
+        "Its own type inference, without TypeScript. The promise rules are in the nursery",
+      eslint: "typescript-eslint’s, on TypeScript’s own checker",
+      oxlint:
+        "60 of typescript-eslint’s 62, on the Go port of TypeScript, with `oxlint-tsgolint`",
+    },
+  },
+  {
+    label: "Plugins",
+    values: {
+      biome:
+        "Written in GritQL, or JavaScript as a developer preview. Can’t run ESLint’s",
+      eslint: "The largest set there is",
+      oxlint: "Runs many ESLint plugins, as an alpha",
+    },
+  },
+  {
+    label: "Formatting",
+    values: {
+      biome: "Built in. Matches Prettier 97% of the time, by its own count",
+      eslint: "None. It’s usually paired with Prettier",
+      oxlint:
+        "A separate tool, Oxfmt. Matches Prettier on about 96% of its test files",
+    },
+  },
+  {
+    label: "Config file",
+    values: {
+      biome: "`biome.json`",
+      eslint: "`eslint.config.js`",
+      oxlint: "`.oxlintrc.json` or `oxlint.config.ts`",
+    },
+  },
+  {
+    label: "Moving from ESLint",
+    values: {
+      biome: "`npx biome migrate eslint --write`",
+      eslint: "Nothing to move",
+      oxlint: "`npx @oxlint/migrate`",
+    },
+  },
+  {
+    label: "npm downloads, week to December 24, 2026",
+    values: {
+      biome: "32.5 million",
+      eslint: "219.6 million",
+      oxlint: "59.9 million",
+    },
+  },
+];
+
+const picks: Pick[] = [
+  {
+    against: [
+      "Out of the box it checks very little. You have to turn on its plugins and categories, or use a preset.",
+      "CSS, JSON and framework templates need a second tool.",
+    ],
+    engine: "oxlint",
+    reasons: [
+      "You want ESLint’s rules without the wait. The names are the same, and it reads your `eslint-disable` comments.",
+      "Your code is async, and you want unhandled promises reported.",
+      "A coding agent runs the linter after every edit, so each second counts many times over.",
+    ],
+    title: "Pick Oxlint for a TypeScript codebase",
+  },
+  {
+    against: [
+      "Its rules have names of their own, so ESLint configs and comments need migrating.",
+      "Rules for unhandled promises and missed `switch` cases are still in the nursery, where they can change in any release.",
+    ],
+    engine: "biome",
+    reasons: [
+      "You’d rather not configure anything. Its defaults caught more here than either of the others’.",
+      "You want one binary and one file for linting, formatting and sorting imports.",
+      "Your CSS, JSON and GraphQL should be linted by the same tool as your code.",
+    ],
+    title: "Pick Biome for one tool that needs no setup",
+  },
+  {
+    against: [
+      `Time. It took ${formatMs(lint.eslint)} to lint what the other two finished in under ${Math.ceil(Math.max(lint.oxlint, lint.biome) / 100) / 10} seconds.`,
+      "Assembly. The rules, the parser and the formatter are separate packages to choose and keep in step.",
+    ],
+    engine: "eslint",
+    reasons: [
+      "You depend on a plugin that only exists for ESLint, or on rules your team wrote.",
+      "You need the templates in Vue, Svelte or Astro files linted by rules that aren’t experimental.",
+      "It already works for you, and the time it takes isn’t in anyone’s way.",
+    ],
+    title: "Pick ESLint for a plugin you can’t replace",
+  },
+];
+
+const faqs: FaqItem[] = [
+  {
+    answer: `For most TypeScript projects, yes. On these ${total} mistakes, Oxlint with Ultracite’s rules reported everything ESLint did in \`.ts\` and \`.tsx\` files. With type-aware rules on, it linted 420 files ${times(typeAware.eslint, typeAware.oxlint)} times faster. Stay on ESLint if you lint Vue, Svelte or Astro templates, or need a plugin that Oxlint can’t load.`,
+    question: "Should I switch from ESLint to Oxlint?",
+  },
+  {
+    answer: `It depends on what you run, and you won’t feel either. Oxlint was faster at linting alone, at ${formatMs(lint.oxlint)} to Biome’s ${formatMs(lint.biome)} on 420 files. Biome was faster at linting and formatting together, at ${formatMs(all.biome)} to ${formatMs(all.oxlint)}, because it does both in one process. With type-aware rules on, Biome took ${formatMs(typeAware.biome)} and Oxlint ${formatMs(typeAware.oxlint)}, but Oxlint was running many more of them.`,
+    question: "Is Biome faster than Oxlint?",
+  },
+  {
+    answer:
+      "Yes. Oxlint’s docs suggest running it first and ESLint after it, with `eslint-plugin-oxlint` turning off the ESLint rules Oxlint already covers. It’s a good way to move a large codebase over in steps. You only get the speed once ESLint is down to the few rules you can’t replace.",
+    question: "Can I use Oxlint and ESLint together?",
+  },
+  {
+    answer:
+      "Not with Biome, which formats, or with Oxlint if you add Oxfmt. Both follow Prettier’s style closely, so expect a small diff the first time you format. Keep Prettier if you rely on one of its plugins.",
+    question: "Do I still need Prettier?",
+  },
+  {
+    answer:
+      "Oxlint, for new projects: it has the most type-aware coverage at native speed. Ultracite ships presets for all three, though, with the same standard behind them, so you can start with one and run `npx ultracite init` again to change your mind.",
+    question: "Which one does Ultracite recommend?",
+  },
+  {
+    answer: `We wrote the list before running any linter on it, and kept every mistake whoever caught it. Each is a small file of its own, and a linter gets the point only if it reports the right line for the right reason. It’s still ${total} mistakes that we chose, and they lean towards React and TypeScript, so read it as a map of what each tool covers, not a score.`,
+    question: "How were the mistakes picked?",
+  },
+];
+
+const nextSteps: NextStep[] = [
+  {
+    description:
+      "What Ultracite installs, writes and turns on for each linter, plus Bun and Vite+.",
+    href: "/providers",
+    label: "Providers",
+    title: "Compare the setups",
+  },
+  {
+    description:
+      "How many rules each linter has for React, Next.js, Vue, Svelte and the rest.",
+    href: "/presets",
+    label: "Presets",
+    title: "Compare by framework",
+  },
+  {
+    description:
+      "One command picks up your framework, writes the config and wires your editor and agents.",
+    href: "/docs/setup",
+    label: "Docs",
+    title: "Set up Ultracite",
+  },
+];
+---
+
+<LandingLayout
+  breadcrumbs={breadcrumbs}
+  description={`We ran Oxlint, Biome and ESLint on the same ${total} mistakes and timed them on 420 files. See what each one catches, what it misses, and when to pick it.`}
+  faqs={faqs}
+  lastModified={lastModified}
+  schemaType="WebPage"
+  title="Oxlint vs Biome vs ESLint, tested side by side | Ultracite"
+>
+  <section class="border-border border-y">
+    <div class="hp-frame border-border mx-auto max-w-7xl border-x">
+      <div class="px-4 pt-10 pb-12 sm:px-6 sm:pt-14 lg:px-10 lg:pt-16 lg:pb-14">
+        <p class="text-muted-foreground font-mono text-xs/5">Compare</p>
+        <h1 class="mt-10 max-w-[14ch] text-5xl font-medium tracking-[-0.045em] text-balance sm:text-6xl lg:mt-12 lg:text-7xl">
+          Oxlint vs Biome vs ESLint
+        </h1>
+        <div class="mt-10 grid gap-8 lg:mt-12 lg:grid-cols-12 lg:gap-10">
+          <p class="text-muted-foreground max-w-[48ch] text-lg/8 text-pretty lg:col-span-6">
+            We gave all three the same {total} mistakes, first with each tool’s
+            own setup, then with Ultracite’s rules. Then we timed them on 420
+            files.
+          </p>
+          <p class="max-w-[48ch] text-lg/8 text-pretty lg:col-span-6">
+            The short answer: Oxlint for a TypeScript codebase, Biome for one
+            tool that needs no setup, ESLint when you rely on a plugin the
+            others can’t run.
+          </p>
+        </div>
+      </div>
+      <div class="border-border bg-signal border-t p-2 sm:p-6 lg:p-10">
+        <ul class="grid gap-2 sm:gap-4 lg:grid-cols-3" role="list">
+          {compareEngines.map((engine) => (
+            <li class="flex">
+              <Scorecard
+                engine={engine}
+                summary={summaries[engine]}
+                time={formatMs(lint[engine])}
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div
+        class="border-border text-muted-foreground flex flex-wrap justify-between gap-x-10 gap-y-3 border-t px-4 py-5 sm:px-6 lg:px-10"
+        data-blume-visibility="web"
+      >
+        <p class="text-foreground text-sm/5">
+          A square is one mistake, in the same place on every card.
+        </p>
+        <Legend />
+      </div>
+    </div>
+  </section>
+
+  <Matrix id="cp-mistakes" title="What each one catches">
+    One small file per mistake. A square shows the least setup a linter needed
+    to report it, beside the rule that did.
+    <Fragment slot="lessons">
+      {lessons.map((lesson) => (
+        <li class="bg-background flex flex-col gap-3 px-4 py-8 sm:px-6 lg:px-8">
+          <h3 class="text-xl/7 font-medium tracking-[-0.015em] text-balance">
+            {lesson.title}
+          </h3>
+          <p class="text-muted-foreground text-[15px]/6 text-pretty">
+            <RichText text={lesson.body} />
+          </p>
+        </li>
+      ))}
+    </Fragment>
+    <Fragment slot="note">
+      A linter’s own setup is what{" "}
+      <code class="font-mono text-[13px]">oxlint --init</code>,{" "}
+      <code class="font-mono text-[13px]">biome init</code> and{" "}
+      <code class="font-mono text-[13px]">npm init @eslint/config</code> write,
+      the last with TypeScript and the file’s framework or language picked.
+      Turning on Oxlint’s own <code class="font-mono text-[13px]">react</code>{" "}
+      and <code class="font-mono text-[13px]">jsx-a11y</code> plugins takes it
+      from {caught("oxlint", "default")} to 7. Ultracite’s ESLint setup checks
+      CSS with Stylelint. Run on December 26, 2026, with Oxlint{" "}
+      {compareData.versions.oxlint}, Biome {compareData.versions.biome} and
+      ESLint {compareData.versions.eslint}.{" "}
+      <a
+        class="hover:text-foreground underline underline-offset-2"
+        href="https://github.com/haydenbleasel/ultracite/blob/main/apps/docs/lib/compare-mistakes.ts"
+      >
+        The {total} files
+      </a>{" "}
+      are on GitHub.
+    </Fragment>
+  </Matrix>
+
+  <SpeedChart
+    groups={speedGroups}
+    id="cp-speed"
+    stats={[
+      {
+        label: "How many times longer ESLint took than Oxlint to lint",
+        unit: "×",
+        value: times(lint.eslint, lint.oxlint),
+      },
+      {
+        label: "How many times longer with type-aware rules on",
+        unit: "×",
+        value: times(typeAware.eslint, typeAware.oxlint),
+      },
+      {
+        label: "How many times longer with a formatter",
+        unit: "×",
+        value: times(all.eslint, all.oxlint),
+      },
+    ]}
+    title="Two finish before you notice"
+  >
+    Oxlint and Biome are native, and use every core. ESLint runs in Node, one
+    file at a time unless you ask for threads. The gap between the first two is
+    too small to choose by.
+    <Fragment slot="caption">
+      <span data-blume-visibility="web">Orange is the fastest.</span> Medians on{" "}
+      {benchmarkMachine}, over the 420 files of Ultracite’s benchmark with its
+      core preset, each tool run on its own from the command line. Biome has far
+      fewer type-aware rules to run than the other two. Timed on December 26,
+      2026, with {versions}.
+    </Fragment>
+  </SpeedChart>
+
+  <section aria-labelledby="cp-facts" class="border-border border-b">
+    <div class="hp-frame border-border mx-auto max-w-7xl border-x">
+      <SectionHeading id="cp-facts" title="The tools themselves">
+        What each one reads, runs and formats, without Ultracite.
+      </SectionHeading>
+      <div class="border-border overflow-x-auto border-t">
+        <table class="w-full min-w-[56rem] border-collapse text-left text-[15px]/6">
+          <thead>
+            <tr class="border-border border-b">
+              <th
+                class="text-muted-foreground w-[22%] px-4 py-4 font-normal sm:px-6 lg:px-10"
+                scope="col"
+              >
+                <span class="sr-only">Property</span>
+              </th>
+              {compareEngines.map((engine) => (
+                <th class="w-[26%] px-4 py-4 font-medium sm:px-6" scope="col">
+                  <span class="flex items-center gap-2.5">
+                    <img
+                      alt=""
+                      class="size-5 rounded-[3px]"
+                      height="20"
+                      src={providerLogos[engine]}
+                      width="20"
+                    />
+                    {engineNames[engine]}
+                  </span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr class="border-border border-b last:border-b-0">
+                <th
+                  class="text-muted-foreground px-4 py-4 align-top font-normal text-pretty sm:px-6 lg:px-10"
+                  scope="row"
+                >
+                  {row.label}
+                </th>
+                {compareEngines.map((engine) => (
+                  <td class="px-4 py-4 align-top text-pretty tabular-nums sm:px-6">
+                    <RichText text={row.values[engine]} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <Picks id="cp-picks" picks={picks} title="Which one should you pick?" />
+  <Faq id="cp-faq" items={faqs} title="Before you switch" />
+  <NextSteps id="cp-next" items={nextSteps} title="Go deeper" />
+  <Cta />
+</LandingLayout>
