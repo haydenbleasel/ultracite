@@ -1,0 +1,133 @@
+{
+ "how": "After the second reading, every site the two readers disagreed on was opened again. `settled` is the label the counts use. `labels-nulls.json` and `labels-others.json` keep the first reading, which is what the agreement is computed from. The first reader's other `needed` labels were rechecked to the same standard: both values have to be shown to arrive.",
+ "nulls": {
+  "n003": {
+   "arrives": "neither",
+   "role": "incidental",
+   "note": "getMod() is a generated import() that always gives a module object; the typeof beside it handles undefined"
+  },
+  "n004": {
+   "arrives": "neither",
+   "role": "incidental",
+   "note": "typeof === 'object' already drops undefined, and generated or content modules don't default-export null"
+  },
+  "n010": {
+   "arrives": "neither",
+   "role": "incidental",
+   "note": "all three callers are watcher events that pass a path string; the null default is never used"
+  },
+  "n015": {
+   "arrives": "undefined",
+   "role": "deliberate",
+   "note": "elementsMap.get(...) passes undefined; the null cases are short-circuited by callers; parameter declared T | null | undefined"
+  },
+  "n025": {
+   "arrives": "undefined",
+   "role": "deliberate",
+   "note": "onClick={undefined} is tested, null isn't shown; Props values are any and come from the caller's JSX"
+  },
+  "n029": {
+   "arrives": "undefined",
+   "role": "incidental",
+   "note": "Node's stdout has no _handle when it is a file; next's types declare _handle?: TTY"
+  },
+  "n030": {
+   "arrives": "undefined",
+   "role": "deliberate",
+   "note": "caller?.isDev is undefined without a caller or when the user sets up babel-loader; any, from Babel"
+  },
+  "n038": {
+   "arrives": "undefined",
+   "role": "incidental",
+   "note": "a test renders <Link> without href; the typeof beside it already throws for undefined"
+  },
+  "n045": {
+   "arrives": "neither",
+   "role": "incidental",
+   "note": "handleEntrypoints always sets it to an Endpoint before any key is checked; undefined is only the initial value"
+  },
+  "n046": {
+   "arrives": "undefined",
+   "role": "deliberate",
+   "note": "a page whose getStaticProps returns nothing; null would take an explicit `return null`, which no page in the clone does"
+  },
+  "n051": {
+   "arrives": "neither",
+   "role": "incidental",
+   "note": "selectionStart === 0 on the same input was just checked, so selectionEnd is a number"
+  },
+  "n054": {
+   "arrives": "null",
+   "role": "deliberate",
+   "note": "Document writes nextKey with ?? null; Node declares nextKey?: Key | null"
+  },
+  "n056": {
+   "arrives": "null",
+   "role": "deliberate",
+   "note": "a top-level item's parentKey is null and the looked-up nodes exist; Node declares parentKey?: Key | null"
+  },
+  "n061": {
+   "arrives": "neither",
+   "role": "incidental",
+   "note": "a cell always sits in a row; the next lines use cell.parentKey!"
+  },
+  "n065": {
+   "arrives": "null",
+   "role": "deliberate",
+   "note": "the target is always in the collection, so only a last item's null arrives; Node declares both"
+  },
+  "n067": {
+   "arrives": "can't tell",
+   "role": "deliberate",
+   "note": "the chart's data comes from whoever uses the component; untyped"
+  },
+  "n070": {
+   "arrives": "undefined",
+   "role": "deliberate",
+   "note": "most properties leave show out, none sets null; properties is any from another file"
+  },
+  "n071": {
+   "arrives": "null",
+   "role": "deliberate",
+   "note": "user row comes from SQL, so an unconfirmed user has null, though the API type declares only confirmed_at?: string"
+  },
+  "n074": {
+   "arrives": "undefined",
+   "role": "deliberate",
+   "note": "undefined for unfiltered publications; when it is null areColumnsVerified is false and this isn't evaluated; prop declared ?: ReadonlySet | null"
+  },
+  "n076": {
+   "arrives": "neither",
+   "role": "incidental",
+   "note": "inside hasTax, so tax exists, and the API types the rate as a required number"
+  },
+  "n078": {
+   "arrives": "undefined",
+   "role": "deliberate",
+   "note": "the load balancer edge has no data, so identifier is undefined; the comment beside it names null/undefined"
+  },
+  "n080": {
+   "arrives": "null",
+   "role": "incidental",
+   "note": "a ref that starts null (reached when an editor remounts with the parent's editorRef); undefined is ruled out just above"
+  },
+  "n081": {
+   "arrives": "undefined",
+   "role": "incidental",
+   "note": "a query with no input gives undefined, and the typeof beside it already handles null"
+  },
+  "n096": {
+   "arrives": "null",
+   "role": "deliberate",
+   "note": "datetime() and time() turn undefined into null; declared precision?: number | null, and datetimeRegex is exported"
+  }
+ },
+ "others": {
+  "o054": {
+   "types": "can differ",
+   "conversion": "relied on",
+   "strictChangesResult": "yes",
+   "note": "the query returns `(result[0]?.entity ?? null) as Entity | undefined`: null arrives when the table isn't found, and the cast hides it"
+  }
+ }
+}

@@ -1,0 +1,242 @@
+{
+  "generated": "2026-12-26",
+  "policy": {
+    "zod": {
+      "sha": "284243fb0d6532665afdc9239188773bb624f73c",
+      "file": "biome.jsonc",
+      "text": "\"recommended\": true",
+      "rule": "Biome recommended",
+      "null": "allowed",
+      "note": "noDoubleEquals comes with Biome's recommended set, which skips null",
+      "link": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/biome.jsonc#L22"
+    },
+    "hono": {
+      "sha": "f78a245abc393368583085e19c7f5b28b460bf51",
+      "file": null,
+      "rule": "none",
+      "null": "allowed",
+      "note": "Oxlint through Vite+ (vite.config.ts), without eqeqeq",
+      "link": null
+    },
+    "trpc": {
+      "sha": "796700d8653b3832409fff997e6f5789519b9ea7",
+      "file": null,
+      "rule": "none",
+      "null": "allowed",
+      "note": "typescript-eslint's presets, which leave eqeqeq out",
+      "link": null
+    },
+    "vite": {
+      "sha": "3b72997d42e7dd2b31898d0e68461e3025e836b6",
+      "file": "eslint.config.js",
+      "text": "eqeqeq: ['warn', 'always', { null: 'never' }]",
+      "rule": "eqeqeq",
+      "null": "required",
+      "note": "`null: 'never'` asks for `== null` and reports `=== null`",
+      "link": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/eslint.config.js#L74"
+    },
+    "astro": {
+      "sha": "9050e3819c51b0383cced278c278bc6f45c63468",
+      "file": "biome.jsonc",
+      "text": "\"noDoubleEquals\": \"error\"",
+      "rule": "noDoubleEquals",
+      "null": "allowed",
+      "note": "default options, which skip null",
+      "link": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/biome.jsonc#L61"
+    },
+    "excalidraw": {
+      "sha": "4c00f31ddcc20086bac1020428819fe0b9a30bce",
+      "file": ".eslintrc.json",
+      "text": "\"react-app\"",
+      "rule": "eqeqeq",
+      "null": "allowed",
+      "note": "through eslint-config-react-app, whose source has `eqeqeq: ['warn', 'smart']`; the package isn't in the clone",
+      "link": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/.eslintrc.json#L2"
+    },
+    "next.js": {
+      "sha": "d8bfc3c994670c367e6e31853b78f42e8b7fba85",
+      "file": "eslint.config.mjs",
+      "text": "eqeqeq: ['error', 'smart']",
+      "rule": "eqeqeq",
+      "null": "allowed",
+      "note": "smart leaves null, typeof and two literals alone",
+      "link": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/eslint.config.mjs#L89"
+    },
+    "vscode": {
+      "sha": "959031245ebb1fe077e0d512e1397c0ae82006e4",
+      "file": "eslint.config.js",
+      "text": "'eqeqeq': 'warn'",
+      "rule": "eqeqeq",
+      "null": "reported",
+      "note": "always, with no exception",
+      "link": "https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/eslint.config.js#L59"
+    },
+    "shadcn": {
+      "sha": "c2477f311c19982ef6e246085438e6cfec3e35ea",
+      "file": null,
+      "rule": "none",
+      "null": "allowed",
+      "note": "Next.js's config, which leaves eqeqeq out",
+      "link": null
+    },
+    "radix": {
+      "sha": "eb3a2b7091293e27df8f9ba906632d8daa3d81a3",
+      "file": null,
+      "rule": "none",
+      "null": "allowed",
+      "note": "nothing in its config names it",
+      "link": null
+    },
+    "react-aria": {
+      "sha": "8e76acfbc6aef833bfb8495a29dc93b6ac7c7b6c",
+      "file": ".oxlintrc.json",
+      "text": "\"eqeqeq\": [\"error\", \"smart\"]",
+      "rule": "eqeqeq",
+      "null": "allowed",
+      "note": "smart",
+      "link": "https://github.com/adobe/react-spectrum/blob/8e76acfbc6aef833bfb8495a29dc93b6ac7c7b6c/.oxlintrc.json#L144"
+    },
+    "supabase": {
+      "sha": "09f80f528ec47569841408a81668dff90525c48a",
+      "file": null,
+      "rule": "none",
+      "null": "allowed",
+      "note": "nothing in its config names it",
+      "link": null
+    }
+  },
+  "summary": {
+    "null": {
+      "allowed": 10,
+      "required": 1,
+      "reported": 1
+    },
+    "rule": {
+      "none": 5,
+      "eqeqeq": 5,
+      "Biome recommended": 1,
+      "noDoubleEquals": 1
+    }
+  },
+  "since": {
+    "zod": {
+      "date": "2025-05-19",
+      "sha": "85928549",
+      "what": "Biome's recommended set, with Zod 4",
+      "commitsInScope": 1062,
+      "before": 482
+    },
+    "hono": {
+      "date": null,
+      "sha": null,
+      "what": "never",
+      "commitsInScope": 1412,
+      "before": 1412
+    },
+    "trpc": {
+      "date": null,
+      "sha": null,
+      "what": "never",
+      "commitsInScope": 741,
+      "before": 741
+    },
+    "vite": {
+      "date": "2021-07-13",
+      "sha": "732d60cc99",
+      "what": "eqeqeq with null: 'never'",
+      "commitsInScope": 4614,
+      "before": 1529
+    },
+    "astro": {
+      "date": "2026-02-18",
+      "sha": "aef04b9bb3",
+      "what": "Biome's noDoubleEquals",
+      "commitsInScope": 4726,
+      "before": 4044
+    },
+    "excalidraw": {
+      "date": "2020-01-02",
+      "sha": "1383758a",
+      "what": "eslint-config-react-app (`smart`), in package.json a day after the first commit",
+      "commitsInScope": 3242,
+      "before": 18
+    },
+    "next.js": {
+      "date": "2019-11-10",
+      "sha": "18a9c7e371",
+      "what": "eqeqeq smart, with the first ESLint config",
+      "commitsInScope": 11810,
+      "before": 758
+    },
+    "vscode": {
+      "date": "2016-02-04",
+      "sha": "e5fedee06bf",
+      "what": "TSLint's triple-equals; ESLint's eqeqeq later",
+      "commitsInScope": 3334,
+      "before": 105
+    }
+  },
+  "comments": {
+    "total": 6,
+    "rows": [
+      {
+        "directive": "eslint-disable-next-line",
+        "file": "packages/vite/src/node/plugins/resolve.ts",
+        "group": "source",
+        "line": 290,
+        "repo": "vite",
+        "rule": "eqeqeq",
+        "text": "eqeqeq"
+      },
+      {
+        "directive": "eslint-disable-next-line",
+        "file": "packages/vite/src/node/server/index.ts",
+        "group": "source",
+        "line": 586,
+        "repo": "vite",
+        "rule": "eqeqeq",
+        "text": "eqeqeq"
+      },
+      {
+        "directive": "eslint-disable-next-line",
+        "file": "packages/vite/src/node/watch.ts",
+        "group": "source",
+        "line": 115,
+        "repo": "vite",
+        "rule": "eqeqeq",
+        "text": "eqeqeq"
+      },
+      {
+        "directive": "eslint-disable-next-line",
+        "file": "packages/next/src/server/lib/patch-fetch.ts",
+        "group": "source",
+        "line": 618,
+        "repo": "next.js",
+        "rule": "eqeqeq",
+        "text": "eqeqeq"
+      },
+      {
+        "directive": "eslint-disable-next-line",
+        "file": "packages/next/src/server/lib/patch-fetch.ts",
+        "group": "source",
+        "line": 620,
+        "repo": "next.js",
+        "rule": "eqeqeq",
+        "text": "eqeqeq"
+      },
+      {
+        "directive": "eslint-disable-next-line",
+        "file": "packages/next/src/server/lib/patch-fetch.ts",
+        "group": "source",
+        "line": 625,
+        "repo": "next.js",
+        "rule": "eqeqeq",
+        "text": "eqeqeq"
+      }
+    ]
+  },
+  "guides": {
+    "files": 60,
+    "naming": []
+  }
+}

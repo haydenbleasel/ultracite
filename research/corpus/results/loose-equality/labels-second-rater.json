@@ -1,0 +1,407 @@
+{
+ "by": "a helper agent given the sites and the codebook, and told not to open anyone else's labels",
+ "nulls": {
+  "n002": {
+   "arrives": "undefined",
+   "role": "deliberate",
+   "note": "defineConfig() with no argument gives undefined through magicast (a null literal also reads as undefined); any, from the user's config"
+  },
+  "n003": {
+   "arrives": "neither",
+   "role": "incidental",
+   "note": "getMod() is a generated import() that always gives a module object; the typeof beside it handles undefined"
+  },
+  "n004": {
+   "arrives": "neither",
+   "role": "incidental",
+   "note": "typeof === 'object' already drops undefined, and generated or content modules don't default-export null"
+  },
+  "n008": {
+   "arrives": "undefined",
+   "role": "incidental",
+   "note": "loadId returns a string, or nothing when the file read fails; inferred type is string | undefined"
+  },
+  "n009": {
+   "arrives": "undefined",
+   "role": "incidental",
+   "note": "getModuleById is a Map.get, declared EnvironmentModuleNode | undefined"
+  },
+  "n010": {
+   "arrives": "neither",
+   "role": "incidental",
+   "note": "all three callers are watcher events that pass a path string; the null default is never used"
+  },
+  "n013": {
+   "arrives": "undefined",
+   "role": "incidental",
+   "note": "result of Array.find, declared string | undefined"
+  },
+  "n015": {
+   "arrives": "undefined",
+   "role": "deliberate",
+   "note": "elementsMap.get(...) passes undefined; the null cases are short-circuited by callers; parameter declared T | null | undefined"
+  },
+  "n022": {
+   "arrives": "undefined",
+   "role": "incidental",
+   "note": "optional host prop, declared activeTool?: {...} with no null"
+  },
+  "n025": {
+   "arrives": "undefined",
+   "role": "deliberate",
+   "note": "onClick={undefined} is tested, null isn't shown; Props values are any and come from the caller's JSX"
+  },
+  "n027": {
+   "arrives": "null",
+   "role": "incidental",
+   "note": "header(...) ?? null on the way in; declared string | null"
+  },
+  "n029": {
+   "arrives": "undefined",
+   "role": "incidental",
+   "note": "Node's stdout has no _handle when it is a file; next's types declare _handle?: TTY"
+  },
+  "n030": {
+   "arrives": "undefined",
+   "role": "deliberate",
+   "note": "caller?.isDev is undefined without a caller or when the user sets up babel-loader; any, from Babel"
+  },
+  "n032": {
+   "arrives": "null",
+   "role": "incidental",
+   "note": "native binding declared Lockfile | null, null when the lock is held"
+  },
+  "n038": {
+   "arrives": "undefined",
+   "role": "incidental",
+   "note": "a test renders <Link> without href; the typeof beside it already throws for undefined"
+  },
+  "n041": {
+   "arrives": "null",
+   "role": "incidental",
+   "note": "React's prerender returns null when nothing postponed (getPostponedState)"
+  },
+  "n045": {
+   "arrives": "neither",
+   "role": "incidental",
+   "note": "handleEntrypoints always sets it to an Endpoint before any key is checked; undefined is only the initial value"
+  },
+  "n047": {
+   "arrives": "undefined",
+   "role": "incidental",
+   "note": "an unset process.env key is undefined"
+  },
+  "n050": {
+   "arrives": "undefined",
+   "role": "incidental",
+   "note": "optional prop declared number | undefined, left out in the tests"
+  },
+  "n051": {
+   "arrives": "neither",
+   "role": "incidental",
+   "note": "selectionStart === 0 on the same input was just checked, so selectionEnd is a number"
+  },
+  "n054": {
+   "arrives": "null",
+   "role": "deliberate",
+   "note": "Document writes nextKey with ?? null; Node declares nextKey?: Key | null"
+  },
+  "n055": {
+   "arrives": "null",
+   "role": "incidental",
+   "note": "getItem returns Node | null and the other branch is null"
+  },
+  "n056": {
+   "arrives": "null",
+   "role": "deliberate",
+   "note": "a top-level item's parentKey is null and the looked-up nodes exist; Node declares parentKey?: Key | null"
+  },
+  "n057": {
+   "arrives": "undefined",
+   "role": "incidental",
+   "note": "optional prop declared defaultOpen?: boolean"
+  },
+  "n058": {
+   "arrives": "undefined",
+   "role": "incidental",
+   "note": "optional prop declared offset?: number"
+  },
+  "n061": {
+   "arrives": "neither",
+   "role": "incidental",
+   "note": "a cell always sits in a row; the next lines use cell.parentKey!"
+  },
+  "n063": {
+   "arrives": "null",
+   "role": "incidental",
+   "note": "lastKey is Key | null, null for an empty tree"
+  },
+  "n064": {
+   "arrives": "null",
+   "role": "incidental",
+   "note": "cast to CollectionNode, whose firstChildKey is Key | null = null"
+  },
+  "n066": {
+   "arrives": "null",
+   "role": "incidental",
+   "note": "getKeyAfter is declared Key | null and returns null at the end"
+  },
+  "n068": {
+   "arrives": "undefined",
+   "role": "deliberate",
+   "note": "getCellEditor returns nothing for non-editable columns; react-data-grid declares Maybe<> (null or undefined)"
+  },
+  "n070": {
+   "arrives": "undefined",
+   "role": "deliberate",
+   "note": "most properties leave show out, none sets null; properties is any from another file"
+  },
+  "n071": {
+   "arrives": "null",
+   "role": "deliberate",
+   "note": "user row comes from SQL, so an unconfirmed user has null, though the API type declares only confirmed_at?: string"
+  },
+  "n074": {
+   "arrives": "undefined",
+   "role": "deliberate",
+   "note": "undefined for unfiltered publications; when it is null areColumnsVerified is false and this isn't evaluated; prop declared ?: ReadonlySet | null"
+  },
+  "n076": {
+   "arrives": "neither",
+   "role": "incidental",
+   "note": "inside hasTax, so tax exists, and the API types the rate as a required number"
+  },
+  "n077": {
+   "arrives": "null",
+   "role": "incidental",
+   "note": "useState<boolean | null>(null), only ever set to true or false"
+  },
+  "n078": {
+   "arrives": "undefined",
+   "role": "deliberate",
+   "note": "the load balancer edge has no data, so identifier is undefined; the comment beside it names null/undefined"
+  },
+  "n080": {
+   "arrives": "null",
+   "role": "incidental",
+   "note": "a ref that starts null (reached when an editor remounts with the parent's editorRef); undefined is ruled out just above"
+  },
+  "n087": {
+   "arrives": "undefined",
+   "role": "incidental",
+   "note": "optional build.lib.entry left out, declared entry?: InputOption"
+  },
+  "n088": {
+   "arrives": "null",
+   "role": "incidental",
+   "note": "tryListen resolves number | null, null for EADDRINUSE"
+  },
+  "n090": {
+   "arrives": "null",
+   "role": "incidental",
+   "note": "RegExp exec returns null when done"
+  },
+  "n092": {
+   "arrives": "undefined",
+   "role": "incidental",
+   "note": "triggerLazyBundling returns nothing without ids; declared {...} | undefined"
+  },
+  "n096": {
+   "arrives": "null",
+   "role": "deliberate",
+   "note": "datetime() and time() turn undefined into null; declared precision?: number | null, and datetimeRegex is exported"
+  },
+  "n097": {
+   "arrives": "null",
+   "role": "incidental",
+   "note": "local let min: number | null = null, set only to numbers"
+  },
+  "n100": {
+   "arrives": "undefined",
+   "role": "deliberate",
+   "note": "a getter called bare has undefined as this; this is any, and the comment says a nullish receiver"
+  }
+ },
+ "others": {
+  "o001": {
+   "types": "same",
+   "conversion": "none",
+   "strictChangesResult": "no",
+   "note": "typeof"
+  },
+  "o002": {
+   "types": "same",
+   "conversion": "none",
+   "strictChangesResult": "no",
+   "note": "typeof"
+  },
+  "o003": {
+   "types": "same",
+   "conversion": "none",
+   "strictChangesResult": "no",
+   "note": "typeof"
+  },
+  "o006": {
+   "types": "same",
+   "conversion": "none",
+   "strictChangesResult": "no",
+   "note": "typeof"
+  },
+  "o008": {
+   "types": "can differ",
+   "conversion": "none",
+   "strictChangesResult": "no",
+   "note": "a mode string or undefined; the segment export is only copied when it is a string or a validated enum, so null never arrives"
+  },
+  "o010": {
+   "types": "can differ",
+   "conversion": "none",
+   "strictChangesResult": "no",
+   "note": "number, false or undefined; validateRevalidate throws on null before this line"
+  },
+  "o012": {
+   "types": "same",
+   "conversion": "none",
+   "strictChangesResult": "no",
+   "note": "typeof"
+  },
+  "o015": {
+   "types": "same",
+   "conversion": "none",
+   "strictChangesResult": "no",
+   "note": "!_value has already caught undefined, so _value is a string"
+  },
+  "o017": {
+   "types": "same",
+   "conversion": "none",
+   "strictChangesResult": "no",
+   "note": "!value has already caught null, so value is a string"
+  },
+  "o025": {
+   "types": "can differ",
+   "conversion": "harmless",
+   "strictChangesResult": "no",
+   "note": "identity_generation is null for non-identity columns; null never equals the string either way"
+  },
+  "o031": {
+   "types": "same",
+   "conversion": "none",
+   "strictChangesResult": "no",
+   "note": "radio group value is a string"
+  },
+  "o032": {
+   "types": "same",
+   "conversion": "none",
+   "strictChangesResult": "no",
+   "note": "schema == null is caught just before; both are schema name strings"
+  },
+  "o035": {
+   "types": "same",
+   "conversion": "none",
+   "strictChangesResult": "no",
+   "note": "both ids are pg oids cast to int8 and declared number; sibling code compares them with ==="
+  },
+  "o036": {
+   "types": "same",
+   "conversion": "none",
+   "strictChangesResult": "no",
+   "note": "both ids are pg oids cast to int8 and declared number; sibling code compares them with ==="
+  },
+  "o041": {
+   "types": "same",
+   "conversion": "none",
+   "strictChangesResult": "no",
+   "note": "the line above returns when selected is null or undefined, so it is a string"
+  },
+  "o045": {
+   "types": "same",
+   "conversion": "none",
+   "strictChangesResult": "no",
+   "note": "state is 'js' | 'bash'"
+  },
+  "o046": {
+   "types": "can differ",
+   "conversion": "relied on",
+   "strictChangesResult": "yes",
+   "note": "installed_version is null for an extension that isn't installed; !== undefined would call it installed"
+  },
+  "o049": {
+   "types": "same",
+   "conversion": "none",
+   "strictChangesResult": "no",
+   "note": "zod-validated form string"
+  },
+  "o050": {
+   "types": "can differ",
+   "conversion": "bug",
+   "strictChangesResult": "yes",
+   "note": "member primary_email can be null and profile is undefined while it loads or fails, so null == undefined picks another member's MFA state"
+  },
+  "o052": {
+   "types": "same",
+   "conversion": "none",
+   "strictChangesResult": "no",
+   "note": "ids are string constants"
+  },
+  "o054": {
+   "types": "can differ",
+   "conversion": "relied on",
+   "strictChangesResult": "yes",
+   "note": "undefined while loading, and getTableEditor returns null when the table isn't found; !== would then read null.id"
+  },
+  "o055": {
+   "types": "same",
+   "conversion": "none",
+   "strictChangesResult": "no",
+   "note": "getColumnType returns string literals"
+  },
+  "o060": {
+   "types": "same",
+   "conversion": "none",
+   "strictChangesResult": "no",
+   "note": "both ids are pg oids declared number; the same function compares them with !== a few lines down"
+  },
+  "o062": {
+   "types": "same",
+   "conversion": "none",
+   "strictChangesResult": "no",
+   "note": "two toLocaleLowerCase() strings"
+  },
+  "o063": {
+   "types": "same",
+   "conversion": "none",
+   "strictChangesResult": "no",
+   "note": "two toLocaleLowerCase() strings"
+  },
+  "o064": {
+   "types": "same",
+   "conversion": "none",
+   "strictChangesResult": "no",
+   "note": "schema name string"
+  },
+  "o065": {
+   "types": "same",
+   "conversion": "none",
+   "strictChangesResult": "no",
+   "note": "array length and a number counter"
+  },
+  "o068": {
+   "types": "same",
+   "conversion": "none",
+   "strictChangesResult": "no",
+   "note": "schema name string"
+  },
+  "o072": {
+   "types": "same",
+   "conversion": "none",
+   "strictChangesResult": "no",
+   "note": "array length"
+  },
+  "o074": {
+   "types": "same",
+   "conversion": "none",
+   "strictChangesResult": "no",
+   "note": "Identifier name is a string and trpcImportName is checked at the top"
+  }
+ }
+}

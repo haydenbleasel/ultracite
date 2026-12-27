@@ -1,0 +1,31 @@
+--- a/src/shared/lib/router/utils/sorted-routes.ts
++++ b/src/shared/lib/router/utils/sorted-routes.ts
+@@ -1,7 +1,7 @@
+ // From vercel/next.js, packages/next/src/shared/lib/router/utils/sorted-routes.ts (MIT, see LICENSE).
+ 
+ class UrlNode {
+-  placeholder: boolean = true;
++  placeholder = true;
+   children = new Map<string, UrlNode>();
+   slugName: string | null = null;
+   restSlugName: string | null = null;
+@@ -15,8 +15,8 @@
+     return this._smoosh();
+   }
+ 
+-  private _smoosh(prefix: string = "/"): string[] {
+-    const childrenPaths = [...this.children.keys()].sort();
++  private _smoosh(prefix = "/"): string[] {
++    const childrenPaths = [...this.children.keys()].toSorted();
+     if (this.slugName !== null) {
+       childrenPaths.splice(childrenPaths.indexOf("[]"), 1);
+     }
+@@ -239,7 +239,7 @@
+   // sort the list and use the index as the key.
+   const indexes: Record<string, number> = {};
+   const pathnames: string[] = [];
+-  for (let i = 0; i < objects.length; i++) {
++  for (let i = 0; i < objects.length; i += 1) {
+     const pathname = getter(objects[i]);
+     indexes[pathname] = i;
+     pathnames[i] = pathname;

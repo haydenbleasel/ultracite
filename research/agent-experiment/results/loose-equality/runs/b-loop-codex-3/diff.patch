@@ -1,0 +1,58 @@
+--- a/components/layouts/IntegrationsLayout/Integrations.utils.ts
++++ b/components/layouts/IntegrationsLayout/Integrations.utils.ts
+@@ -4,7 +4,27 @@
+ import type { IntegrationName } from "@/data/integrations/integrations.types";
+ import type { Organization } from "@/types";
+ 
+-export function getHasInstalledObject({
++function matchesInstallationId(
++  storedId: unknown,
++  installationId?: string | number
++) {
++  if (installationId === undefined || installationId === null) {
++    return storedId === undefined || storedId === null;
++  }
++  if (storedId === undefined || storedId === null) {
++    return false;
++  }
++  if (
++    typeof installationId === "number" ||
++    typeof storedId === "number" ||
++    typeof storedId === "boolean"
++  ) {
++    return Number(storedId) === Number(installationId);
++  }
++  return String(storedId) === installationId;
++}
++
++export const getHasInstalledObject = ({
+   integrationName,
+   integrationData,
+   organizationsData,
+@@ -14,7 +34,7 @@
+   integrationData: IntegrationsData;
+   organizationsData: Organization[];
+   installationId?: string | number;
+-}): Record<string, boolean> {
++}): Record<string, boolean> => {
+   if (integrationName === "Vercel") {
+     return Object.fromEntries(
+       organizationsData
+@@ -44,7 +64,10 @@
+                 integration.integration.name === "GitHub" &&
+                 integration.metadata !== undefined &&
+                 "installation_id" in (integration.metadata as any) &&
+-                (integration.metadata as any).installation_id == installationId
++                matchesInstallationId(
++                  (integration.metadata as any).installation_id,
++                  installationId
++                )
+             )
+           ),
+         ])
+@@ -53,4 +76,4 @@
+   }
+ 
+   return {};
+-}
++};

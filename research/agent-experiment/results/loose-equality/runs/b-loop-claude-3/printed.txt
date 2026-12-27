@@ -1,0 +1,12 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 1 issue in 1 file left for Claude Code.
+[?25hFixing components/layouts/IntegrationsLayout/Integrations.utils.ts (1 issue) with Claude Code…
+  ✓ components/layouts/IntegrationsLayout/Integrations.utils.ts:47:63  eqeqeq — Expected === and instead saw ==
+  Claude Code said:
+  … the `eqeqeq` issue on line 47 of `Integrations.utils.ts` by converting both sides to strings and comparing them with `===`. I haven't re-run the linter, as you asked.
+  Swapping `==` for `===` on its own would have broken the check. The stored `installation_id` is a number (`51823467` in the sample data), but `pages/integrations/github/install.ts` passes `installationId` as a string from the URL. The two would never have matched, so no organization would have shown as installed.
+  For real installation IDs the result is the same as before. The one difference I'd point out is when the stored `installation_id` is `null` and no `installationId` is passed. The old code counted that as installed because `null == undefined` is true, and it no longer does. Nothing in the sample data has a `null` ID.
+│
+└  Fixed 1 of 1 issue with Claude Code.
+

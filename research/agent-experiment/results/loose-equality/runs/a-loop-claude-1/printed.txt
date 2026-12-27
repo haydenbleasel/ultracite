@@ -1,0 +1,21 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 8 issues in 1 file left for Claude Code.
+[?25hFixing components/ColorPicker/keyboardNavHandlers.ts (8 issues) with Claude Code…
+  ✓ components/ColorPicker/keyboardNavHandlers.ts:73:23  eqeqeq — Expected !== and instead saw !=
+  ✓ components/ColorPicker/keyboardNavHandlers.ts:73:7  no-eq-null — Do not use `null` comparisons without type-checking operators.
+  ✓ components/ColorPicker/keyboardNavHandlers.ts:107:11  eqeqeq — Expected === and instead saw ==
+  ✓ components/ColorPicker/keyboardNavHandlers.ts:107:9  no-eq-null — Do not use `null` comparisons without type-checking operators.
+  ✓ components/ColorPicker/keyboardNavHandlers.ts:180:31  eqeqeq — Expected !== and instead saw !=
+  ✓ components/ColorPicker/keyboardNavHandlers.ts:180:15  no-eq-null — Do not use `null` comparisons without type-checking operators.
+  ✓ components/ColorPicker/keyboardNavHandlers.ts:301:32  eqeqeq — Expected === and instead saw ==
+  ✓ components/ColorPicker/keyboardNavHandlers.ts:301:26  no-eq-null — Do not use `null` comparisons without type-checking operators.
+  Claude Code said:
+  … ed.
+  Each loose `== null` or `!= null` check matched both `null` and `undefined`, so I replaced it with explicit strict comparisons against both. Following the linter's hint literally (`!== null` alone) would have introduced bugs.
+  - **Issues 1–2 (line 73) and 5–6 (line 180):** `colorObj?.shade` is `undefined` when no palette color matches. With only `!== null`, the shade hotkeys would crash on a null `colorObj`, and Tab would stop at a "shades" section that shouldn't be available.
+  - **Issues 3–4 (line 107):** `r` is `undefined` when a palette entry is absent. The comment there says those hotkeys should do nothing, so that check has to stay.
+  - **Issues 7–8 (line 301):** `color` is typed `string | null`, but I kept the `undefined` check so behavior stays the same if a caller passes it anyway.
+│
+└  Fixed 8 of 8 issues with Claude Code.
+

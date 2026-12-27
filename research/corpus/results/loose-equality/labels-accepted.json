@@ -1,0 +1,205 @@
+{
+ "by": "the agent that built this harness. A reading, not a run: nothing from a clone was executed. Most of Next.js's own tests are outside the clone; the ones named were read on GitHub at the pinned commit.",
+ "labels": {
+  "a001": {
+   "tests": "reaches it",
+   "test": "packages/astro/test/units/vite-plugin-astro/hmr.test.ts",
+   "note": "ids with no src go through it; nothing in the plugin reads src"
+  },
+  "a002": {
+   "tests": "reaches it",
+   "test": "packages/astro/test/units/vite-plugin-astro/hmr.test.ts",
+   "note": "NaN instead of undefined, read only for styles, which always carry an index"
+  },
+  "a003": {
+   "tests": "yes",
+   "test": "packages/astro/test/units/vite-plugin-astro/hmr.test.ts",
+   "note": "a style module with no inline flag has to come back from the filter"
+  },
+  "a004": {
+   "tests": "can't tell",
+   "test": "packages/astro/test/units/vite-plugin-astro/hmr.test.ts",
+   "note": "every .astro fixture compiles through it, and would be compiled as a container; whether an assertion notices depends on a run"
+  },
+  "a005": {
+   "tests": "reaches it",
+   "test": "packages/element/tests/embeddable.test.ts:239",
+   "note": "passes undefined and expects true; the strict version falls through to the same answer"
+  },
+  "a006": {
+   "tests": "reaches it",
+   "test": "packages/element/tests/binding.test.tsx",
+   "note": "only a cache is skipped, so no answer changes"
+  },
+  "a007": {
+   "tests": "no",
+   "test": null,
+   "note": "the viewport tests pass arrays and elements, never a point with no size"
+  },
+  "a008": {
+   "tests": "no",
+   "test": null,
+   "note": "the viewport tests pass arrays and elements, never a point with no size"
+  },
+  "a009": {
+   "tests": "reaches it",
+   "test": "packages/excalidraw/tests/colorInput.test.tsx",
+   "note": "the picker opens; no test looks at which section is active"
+  },
+  "a010": {
+   "tests": "yes",
+   "test": "packages/excalidraw/components/Sidebar/Sidebar.test.tsx:302",
+   "note": "renders with onDock and no docked, and expects no dock button"
+  },
+  "a011": {
+   "tests": "yes",
+   "test": "packages/excalidraw/tests/selection.test.tsx:1564",
+   "note": "clicks the lock button, which this check would hide"
+  },
+  "a012": {
+   "tests": "no",
+   "test": null,
+   "note": "no test found with an image whose size is unknown"
+  },
+  "a013": {
+   "tests": "no",
+   "test": null,
+   "note": "no test found with an image whose size is unknown"
+  },
+  "a014": {
+   "tests": "yes",
+   "test": "test/e2e/next-link-errors/next-link-errors.test.ts",
+   "note": "every Link in an app-router page in development goes through it, and the strict version throws for a missing prop"
+  },
+  "a015": {
+   "tests": "no",
+   "test": null,
+   "note": "the modules come from require, which gives an object"
+  },
+  "a016": {
+   "tests": "reaches it",
+   "test": "test/development/app-hmr/hmr.test.ts",
+   "note": "the update tests don't look at the reported time"
+  },
+  "a017": {
+   "tests": "no",
+   "test": null,
+   "note": "no test found for a project with neither folder"
+  },
+  "a018": {
+   "tests": "no",
+   "test": null,
+   "note": "no test found for a project with neither folder"
+  },
+  "a019": {
+   "tests": "can't tell",
+   "test": null,
+   "note": "the viewport tests found all set or inherit a width"
+  },
+  "a020": {
+   "tests": "can't tell",
+   "test": null,
+   "note": "the page that sets songs is outside what was read"
+  },
+  "a021": {
+   "tests": "can't tell",
+   "test": null,
+   "note": "the page that sets a video is outside what was read"
+  },
+  "a022": {
+   "tests": "no",
+   "test": "test/e2e/app-dir/metadata-warnings/metadata-warnings-with-metadatabase.test.ts",
+   "note": "a test covers a merged viewport that is still null, which the strict check also handles; none passes undefined"
+  },
+  "a023": {
+   "tests": "no",
+   "test": null,
+   "note": "no test found with an env entry set to undefined"
+  },
+  "a024": {
+   "tests": "no",
+   "test": null,
+   "note": "no test uses this hook"
+  },
+  "a025": {
+   "tests": "can't tell",
+   "test": null,
+   "note": "the development tests reach it; what they assert depends on a run"
+  },
+  "a026": {
+   "tests": "can't tell",
+   "test": null,
+   "note": "the development tests reach it; what they assert depends on a run"
+  },
+  "a027": {
+   "tests": "no",
+   "test": "test/unit/incremental-cache/file-system-cache.test.ts:317",
+   "note": "the partial prerendering test sets a postponed value"
+  },
+  "a028": {
+   "tests": "no",
+   "test": "test/unit/incremental-cache/file-system-cache.test.ts:317",
+   "note": "the partial prerendering test sets a postponed value"
+  },
+  "a029": {
+   "tests": "no",
+   "test": "test/unit/incremental-cache/file-system-cache.test.ts:317",
+   "note": "the partial prerendering test sets a postponed value"
+  },
+  "a030": {
+   "tests": "reaches it",
+   "test": "packages/next/src/shared/lib/turbopack/utils.test.ts:128",
+   "note": "a trace with no layers prints the same either way"
+  },
+  "a031": {
+   "tests": "no",
+   "test": "packages/next/src/shared/lib/turbopack/utils.test.ts",
+   "note": "every tested trace has all of its layers or none"
+  },
+  "a032": {
+   "tests": "yes",
+   "test": "packages/react/one-time-password-field/src/one-time-password-field.test.tsx:18",
+   "note": "renders with no default value; the strict version calls a string method on undefined"
+  },
+  "a033": {
+   "tests": "no",
+   "test": "packages/react/password-toggle-field/src/password-toggle-field.test.tsx",
+   "note": "every input in the tests has an id"
+  },
+  "a034": {
+   "tests": "yes",
+   "test": "packages/react-aria-components/test/Slider.test.js:401",
+   "note": "renders with no offset and checks the fill position"
+  },
+  "a035": {
+   "tests": "none",
+   "test": null,
+   "note": null
+  },
+  "a036": {
+   "tests": "yes",
+   "test": "apps/studio/components/interfaces/Organization/OAuthApps/Consent/OAuthAppsAuthorizeScreen.utils.test.ts:11",
+   "note": "expects a removed permission to be listed"
+  },
+  "a037": {
+   "tests": "no",
+   "test": "apps/studio/components/interfaces/Organization/OAuthApps/Consent/OAuthAppsAuthorizeScreen.test.tsx:368",
+   "note": "the screen tests cover new permissions, not removed ones"
+  },
+  "a038": {
+   "tests": "no",
+   "test": "apps/studio/components/interfaces/Support/__tests__/SupportFormPage.test.tsx",
+   "note": "the callers pass null, which the strict check also handles"
+  },
+  "a039": {
+   "tests": "no",
+   "test": "packages/vite/src/node/__tests__/shortcuts.spec.ts",
+   "note": "no test prints the list with a disabled shortcut"
+  },
+  "a040": {
+   "tests": "no",
+   "test": "packages/zod/src/v4/classic/tests/datetime.test.ts",
+   "note": "the schema methods pass null; no test calls the exported function"
+  }
+ }
+}

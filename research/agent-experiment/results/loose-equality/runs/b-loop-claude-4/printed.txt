@@ -1,0 +1,12 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 1 issue in 1 file left for Claude Code.
+[?25hFixing components/layouts/IntegrationsLayout/Integrations.utils.ts (1 issue) with Claude Code…
+  ✓ components/layouts/IntegrationsLayout/Integrations.utils.ts:47:63  eqeqeq — Expected === and instead saw ==
+  Claude Code said:
+  I fixed the `eqeqeq` issue on line 47 of `Integrations.utils.ts` by converting both IDs to strings and comparing them with `===`. I haven't run anything to check it, as you asked.
+  Just swapping `==` for `===` would have broken this check. The stored `installation_id` is a number (e.g. `51823467` in the sample data), but `pages/integrations/github/install.ts` passes `installationId` as a string from the URL. A strict comparison would never match, so no organization would show as having the GitHub app installed.
+  Normal IDs match exactly as before. Results differ only for malformed values. For example, a stored `installation_id` of `null` used to match when the URL had no ID, and now it doesn't.
+│
+└  Fixed 1 of 1 issue with Claude Code.
+

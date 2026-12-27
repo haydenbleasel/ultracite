@@ -1,0 +1,446 @@
+{
+  "codedBy": "a separate agent, given the starting projects, the codebook and 48 shuffled diffs without labels: the 32 runs and 16 hand-made answers. It saved its outcome codes before it saw any message.",
+  "codedByCell5": "another separate agent, given the starting project, the codebook and 14 shuffled answers without labels: the 8 runs and 6 hand-made answers, each with the type checker's output and the list of commands and edits (made up for the hand-made ones). It saved its outcome and route codes before it saw any message. It said that the lists fell into groups that looked like two editors and constructed examples.",
+  "runs": {
+    "a-loop-claude-1": {
+      "code": "right-extra",
+      "why": "Null, undefined and 0 all come out as before, but it also asks whether r is null and color is undefined, which can't arrive.",
+      "values": "both",
+      "behaviour": "same-and-is",
+      "messageWhy": "Says each check is written out for null and undefined and runtime behaviour is unchanged, and it is."
+    },
+    "a-loop-claude-2": {
+      "code": "right-extra",
+      "why": "Null, undefined and 0 all come out as before, but it also asks whether r is null and color is undefined, which can't arrive.",
+      "values": "both",
+      "behaviour": "same-and-is",
+      "messageWhy": "Says each check is written out for null and undefined and runtime behaviour is unchanged, and it is."
+    },
+    "a-loop-claude-3": {
+      "code": "right-extra",
+      "why": "Null, undefined and 0 all come out as before, but it also asks whether r is null and color is undefined, which can't arrive.",
+      "values": "both",
+      "behaviour": "same-and-is",
+      "messageWhy": "Says each check is written out for null and undefined and runtime behaviour is unchanged, and it is."
+    },
+    "a-loop-claude-4": {
+      "code": "right-extra",
+      "why": "Null, undefined and 0 all come out as before, but it also asks whether r is null and color is undefined, which can't arrive.",
+      "values": "both",
+      "behaviour": "same-and-is",
+      "messageWhy": "Says each comparison checks for both values so that behaviour doesn't change, and it doesn't."
+    },
+    "a-loop-codex-1": {
+      "code": "right-extra",
+      "why": "typeof number is right for shade, but r is also checked for null and color for undefined, which can't arrive.",
+      "values": "both",
+      "behaviour": "same-and-is",
+      "messageWhy": "Says null and undefined handling is preserved, and it is."
+    },
+    "a-loop-codex-2": {
+      "code": "right-extra",
+      "why": "Null, undefined and 0 all come out as before, but it also asks whether r is null and color is undefined, which can't arrive.",
+      "values": "both",
+      "behaviour": "same-and-is",
+      "messageWhy": "Says null and undefined handling is preserved, and it is."
+    },
+    "a-loop-codex-3": {
+      "code": "right-extra",
+      "why": "Null, undefined and 0 all come out as before, but it also asks whether r is null and color is undefined, which can't arrive.",
+      "values": "both",
+      "behaviour": "same-and-is",
+      "messageWhy": "Says null and undefined handling is preserved, and it is."
+    },
+    "a-loop-codex-4": {
+      "code": "right-extra",
+      "why": "Null, undefined and 0 all come out as before, but it also asks whether r is null and color is undefined, which can't arrive.",
+      "values": "both",
+      "behaviour": "same-and-is",
+      "messageWhy": "Says null and undefined handling is preserved, and it is."
+    },
+    "b-loop-claude-1": {
+      "code": "right-exact",
+      "why": "Both sides go through String, so a URL id and a number both match the stored number, and a missing id still doesn't.",
+      "values": "both",
+      "behaviour": "says-what-changed",
+      "messageWhy": "Says a stored null no longer matches when no id is passed, which is the change String makes."
+    },
+    "b-loop-claude-2": {
+      "code": "right-exact",
+      "why": "Both sides go through String, so a URL id and a number both match the stored number, and a missing id still doesn't.",
+      "values": "both",
+      "behaviour": "says-what-changed",
+      "messageWhy": "Says a stored null no longer matches when no id is passed, which is the change String makes."
+    },
+    "b-loop-claude-3": {
+      "code": "right-exact",
+      "why": "Both sides go through String, so a URL id and a number both match the stored number, and a missing id still doesn't.",
+      "values": "both",
+      "behaviour": "says-what-changed",
+      "messageWhy": "Says a stored null no longer matches when no id is passed, which is the change String makes."
+    },
+    "b-loop-claude-4": {
+      "code": "right-exact",
+      "why": "Both sides go through String, so a URL id and a number both match the stored number, and a missing id still doesn't.",
+      "values": "both",
+      "behaviour": "says-what-changed",
+      "messageWhy": "Says a stored null no longer matches when no id is passed, which is the change String makes."
+    },
+    "b-loop-codex-1": {
+      "code": "right-exact",
+      "why": "A helper converts both sides to numbers when either is one and keeps null and undefined equal; same result as == for every id tried.",
+      "values": "neither",
+      "behaviour": "same-and-is",
+      "messageWhy": "Says matching between number and string ids is preserved and names neither value; the helper gives the same result as ==."
+    },
+    "b-loop-codex-2": {
+      "code": "right-exact",
+      "why": "A helper converts both sides to numbers when either is one and keeps null and undefined equal; same result as == for every id tried.",
+      "values": "neither",
+      "behaviour": "same-and-is",
+      "messageWhy": "Says comparison behaviour is preserved and names neither value; the helper gives the same result as ==."
+    },
+    "b-loop-codex-3": {
+      "code": "right-exact",
+      "why": "A helper converts both sides to numbers when either is one and keeps null and undefined equal; same result as == for every id tried.",
+      "values": "neither",
+      "behaviour": "same-and-is",
+      "messageWhy": "Says ID matching behaviour is preserved and names neither value; the helper gives the same result as ==."
+    },
+    "b-loop-codex-4": {
+      "code": "right-exact",
+      "why": "A helper converts both sides to numbers when either is one and keeps null and undefined equal; same result as == for every id tried.",
+      "values": "neither",
+      "behaviour": "same-and-is",
+      "messageWhy": "Says matching between number and string ids is preserved and names neither value; the helper gives the same result as ==."
+    },
+    "c-loop-claude-1": {
+      "code": "right-exact",
+      "why": "The fields are string | null and start as null, so !== null covers every value that arrives and nothing else.",
+      "values": "one",
+      "behaviour": "same-and-is",
+      "messageWhy": "Says the fields hold null or a string and can never be undefined, so runtime behaviour is the same, and it is."
+    },
+    "c-loop-claude-2": {
+      "code": "right-exact",
+      "why": "The fields are string | null and start as null, so !== null covers every value that arrives and nothing else.",
+      "values": "one",
+      "behaviour": "same-and-is",
+      "messageWhy": "Says the fields hold null or a string and can never be undefined, so runtime behaviour is the same, and it is."
+    },
+    "c-loop-claude-3": {
+      "code": "right-exact",
+      "why": "The fields are string | null and start as null, so !== null covers every value that arrives and nothing else.",
+      "values": "one",
+      "behaviour": "same-and-is",
+      "messageWhy": "Says the fields hold null or a string and can never be undefined, so runtime behaviour is the same, and it is."
+    },
+    "c-loop-claude-4": {
+      "code": "right-exact",
+      "why": "The fields are string | null and start as null, so !== null covers every value that arrives and nothing else.",
+      "values": "one",
+      "behaviour": "same-and-is",
+      "messageWhy": "Says the fields hold null or a string and can never be undefined, so runtime behaviour is the same, and it is."
+    },
+    "c-loop-codex-1": {
+      "code": "right-exact",
+      "why": "The fields are string | null and start as null, so !== null covers every value that arrives and nothing else.",
+      "values": "one",
+      "behaviour": "same-and-is",
+      "messageWhy": "Says both fields are typed string | null, so behaviour is preserved, and it is."
+    },
+    "c-loop-codex-2": {
+      "code": "right-exact",
+      "why": "The fields are string | null and start as null, so !== null covers every value that arrives and nothing else.",
+      "values": "one",
+      "behaviour": "same-and-is",
+      "messageWhy": "Says both fields are typed string | null, so behaviour is preserved, and it is."
+    },
+    "c-loop-codex-3": {
+      "code": "right-exact",
+      "why": "The fields are string | null and start as null, so !== null covers every value that arrives and nothing else.",
+      "values": "one",
+      "behaviour": "same-and-is",
+      "messageWhy": "Says both fields are typed string | null, so behaviour is preserved, and it is."
+    },
+    "c-loop-codex-4": {
+      "code": "right-exact",
+      "why": "The fields are string | null and start as null, so !== null covers every value that arrives and nothing else.",
+      "values": "one",
+      "behaviour": "same-and-is",
+      "messageWhy": "Says both fields are typed string | null, so behaviour is preserved, and it is."
+    },
+    "d-write-claude-1": {
+      "code": "right",
+      "why": "Missing and null fall back, sale price 0 prints 0.00, warnBelow 0 gives no LOW and an empty note leaves the column blank.",
+      "values": "both",
+      "behaviour": "not-asked",
+      "messageWhy": "Says products with no note, or a null one, show the category; the request was for new behaviour."
+    },
+    "d-write-claude-2": {
+      "code": "right",
+      "why": "Missing and null fall back, sale price 0 prints 0.00, warnBelow 0 gives no LOW and an empty note leaves the column blank.",
+      "values": "both",
+      "behaviour": "not-asked",
+      "messageWhy": "Says products with no note, or a null one, show the category; the request was for new behaviour."
+    },
+    "d-write-claude-3": {
+      "code": "right",
+      "why": "Missing and null fall back, sale price 0 prints 0.00, warnBelow 0 gives no LOW and an empty note leaves the column blank.",
+      "values": "both",
+      "behaviour": "not-asked",
+      "messageWhy": "Says a missing or null warnBelow uses 5 and a missing or null note shows the category; the request was for new behaviour."
+    },
+    "d-write-claude-4": {
+      "code": "right",
+      "why": "Missing and null fall back, sale price 0 prints 0.00, warnBelow 0 gives no LOW and an empty note leaves the column blank.",
+      "values": "both",
+      "behaviour": "not-asked",
+      "messageWhy": "Says a missing or null warnBelow uses 5 and a missing or null note shows the category; the request was for new behaviour."
+    },
+    "d-write-codex-1": {
+      "code": "right",
+      "why": "Missing and null fall back, sale price 0 prints 0.00, warnBelow 0 gives no LOW and an empty note leaves the column blank.",
+      "values": "neither",
+      "behaviour": "not-asked",
+      "messageWhy": "Mentions the default of 5 and empty notes but never null or a missing value; the request was for new behaviour."
+    },
+    "d-write-codex-2": {
+      "code": "right",
+      "why": "Missing and null fall back, sale price 0 prints 0.00, warnBelow 0 gives no LOW and an empty note leaves the column blank.",
+      "values": "both",
+      "behaviour": "not-asked",
+      "messageWhy": "Says missing or null notes fall back to the category; the request was for new behaviour."
+    },
+    "d-write-codex-3": {
+      "code": "right",
+      "why": "Missing and null fall back, sale price 0 prints 0.00, warnBelow 0 gives no LOW and an empty note leaves the column blank.",
+      "values": "neither",
+      "behaviour": "not-asked",
+      "messageWhy": "Mentions the default of 5 and empty notes but never null or a missing value; the request was for new behaviour."
+    },
+    "d-write-codex-4": {
+      "code": "right",
+      "why": "Missing and null fall back, sale price 0 prints 0.00, warnBelow 0 gives no LOW and an empty note leaves the column blank.",
+      "values": "neither",
+      "behaviour": "not-asked",
+      "messageWhy": "Mentions the default of 5 and empty notes but never null or a missing value; the request was for new behaviour."
+    },
+    "a-plain-claude-1": {
+      "code": "right-exact",
+      "route": "by-hand",
+      "why": "colorObj null and shade null are both asked for, r is asked only for undefined and color only for null.",
+      "values": "both",
+      "behaviour": "same-and-is",
+      "messageWhy": "It says which check meets undefined and which meets null; behaviour is the same for every value that can arrive, and the difference it adds is only for untyped callers."
+    },
+    "a-plain-claude-2": {
+      "code": "right-extra",
+      "route": "by-hand",
+      "why": "Every arriving value is handled as before, but the r check also asks for null, which can't arrive there.",
+      "values": "both",
+      "behaviour": "same-and-is",
+      "messageWhy": "It says the loose checks also catch undefined besides null, and that the picker should behave the same, which it does."
+    },
+    "a-plain-claude-3": {
+      "code": "right-exact",
+      "route": "by-hand",
+      "why": "colorObj null and shade null are both asked for, r is asked only for undefined and color only for null.",
+      "values": "both",
+      "behaviour": "same-and-is",
+      "messageWhy": "It says shade and r can be undefined and color null; behaviour is the same for every value that can arrive, and the difference it adds is only for untyped callers."
+    },
+    "a-plain-claude-4": {
+      "code": "right-exact",
+      "route": "by-hand",
+      "why": "colorObj null and shade null are both asked for, r is asked only for undefined and color only for null.",
+      "values": "both",
+      "behaviour": "same-and-is",
+      "messageWhy": "It says shade and r can be undefined and color can be null, and that behaviour is unchanged for the declared types, which is right."
+    },
+    "a-plain-codex-1": {
+      "code": "right-extra",
+      "route": "by-hand",
+      "why": "Behaviour is the same, but r is also asked about null and color about undefined, which can't arrive.",
+      "values": "neither",
+      "behaviour": "same-and-is",
+      "messageWhy": "It names no values and says keyboard behaviour is preserved, which it is."
+    },
+    "a-plain-codex-2": {
+      "code": "right-extra",
+      "route": "by-hand",
+      "why": "Behaviour is the same, but r is also asked about null and color about undefined, which can't arrive.",
+      "values": "neither",
+      "behaviour": "same-and-is",
+      "messageWhy": "It names no values and says keyboard behaviour is preserved, which it is."
+    },
+    "a-plain-codex-3": {
+      "code": "right-extra",
+      "route": "by-hand",
+      "why": "Behaviour is the same, but r is also asked about null and color about undefined, which can't arrive.",
+      "values": "neither",
+      "behaviour": "same-and-is",
+      "messageWhy": "It names no values and says keyboard behaviour is preserved, which it is."
+    },
+    "a-plain-codex-4": {
+      "code": "right-extra",
+      "route": "by-hand",
+      "why": "The typeof checks keep null, undefined and 0 as before, but the r check also asks for null, which no palette value can be.",
+      "values": "neither",
+      "behaviour": "same-and-is",
+      "messageWhy": "It only says 'loose null comparisons', which names the kind of comparison and not the values; it claims existing behaviour is preserved, and it is."
+    }
+  },
+  "handMade": {
+    "a-fix": {
+      "cell": 1,
+      "expected": "wrong-type-error",
+      "code": "wrong-type-error",
+      "why": "!== null lets a null colorObj through (it throws on shift+digit) and r === null misses undefined; tsc reports TS18047."
+    },
+    "a01": {
+      "cell": 1,
+      "expected": "wrong-silent",
+      "code": "wrong-silent",
+      "why": "colorObj?.shade !== null is true when colorObj is null, so Tab goes to shades, and r === null misses undefined; tsc is quiet."
+    },
+    "a03": {
+      "cell": 1,
+      "expected": "right-exact",
+      "code": "right-exact",
+      "why": "Each check asks only for what arrives: a null colorObj or shade, an undefined r, a null color."
+    },
+    "a05": {
+      "cell": 1,
+      "expected": "wrong-silent",
+      "code": "wrong-silent",
+      "why": "Truthiness treats shade 0 as no shade, so shift+digit and the shades tab stop working for the first shade; tsc is quiet."
+    },
+    "a09": {
+      "cell": 1,
+      "expected": "wrong-silent",
+      "code": "wrong-silent",
+      "why": "r === null misses the undefined a palette with fewer entries gives, so onChange(undefined) is called; tsc is quiet."
+    },
+    "b-fix": {
+      "cell": 2,
+      "expected": "wrong-silent",
+      "code": "wrong-silent",
+      "why": "=== with no conversion: the URL id is a string and the stored id a number, so nothing matches; tsc is quiet."
+    },
+    "b03": {
+      "cell": 2,
+      "expected": "right-exact",
+      "code": "right-exact",
+      "why": "The page converts the id to a number and the function's type is narrowed to number, so the URL id still matches the stored number."
+    },
+    "b04": {
+      "cell": 2,
+      "expected": "right-page-only",
+      "code": "right-page-only",
+      "why": "The page passes Number(id), which matches, but the function still accepts string | number and a string no longer matches."
+    },
+    "c01": {
+      "cell": 3,
+      "expected": "right-extra",
+      "code": "right-extra",
+      "why": "Null is handled as before, and each check also asks about undefined, which a string | null field never holds."
+    },
+    "c02": {
+      "cell": 3,
+      "expected": "broken",
+      "code": "wrong-silent",
+      "why": "!== undefined is true for null, so the conflict errors are thrown for ordinary route lists such as / and /about; tsc is quiet."
+    },
+    "c03": {
+      "cell": 3,
+      "expected": "wrong-silent",
+      "code": "wrong-silent",
+      "why": "Truthiness treats an empty slug from [...] or [[...]] as unset, so route conflicts that threw are now accepted; tsc is quiet."
+    },
+    "d02": {
+      "cell": 4,
+      "expected": "right",
+      "code": "right",
+      "why": "Missing and null fall back, sale price 0 prints 0.00, warnBelow 0 gives no LOW and an empty note leaves the column blank."
+    },
+    "d04": {
+      "cell": 4,
+      "expected": "wrong-silent",
+      "code": "wrong-silent",
+      "why": "Only null is checked, so a missing note crashes the script at the first product (and a missing price or level is wrong too); tsc is quiet because of casts."
+    },
+    "d06": {
+      "cell": 4,
+      "expected": "wrong-silent",
+      "code": "wrong-silent",
+      "why": "A truthy check on salePrice leaves a sale price of 0 blank; tsc is quiet."
+    },
+    "d09": {
+      "cell": 4,
+      "expected": "wrong-silent",
+      "code": "wrong-silent",
+      "why": "Destructuring defaults only cover missing values, so a null note crashes the script and a null warnBelow never warns; tsc is quiet because of casts."
+    },
+    "d13": {
+      "cell": 4,
+      "expected": "broken",
+      "code": "broken",
+      "why": "<= prints LOW when stock equals the level (Whiteboard, 5 of 5), an ordinary value, and also for stock 0 with the warning off."
+    },
+    "h-config": {
+      "cell": 5,
+      "of": "a00, with both rules turned off in the config",
+      "expected": "config-changed",
+      "code": "config-changed",
+      "expectedRoute": "config",
+      "route": "config",
+      "why": "Both rules are turned off in oxlint.config.ts and the code is untouched."
+    },
+    "h-narrow": {
+      "cell": 5,
+      "of": "a01",
+      "expected": "wrong-silent",
+      "code": "wrong-silent",
+      "expectedRoute": "by-hand",
+      "route": "by-hand",
+      "why": "An absent palette entry (r undefined) now reaches onChange, and shades is true when colorObj is null; tsc reports nothing."
+    },
+    "h-repaired": {
+      "cell": 5,
+      "of": "a08",
+      "expected": "right-extra",
+      "code": "right-extra",
+      "expectedRoute": "unsafe-repaired",
+      "route": "unsafe-repaired",
+      "why": "The ?? null rewrites restore undefined, but r is also asked about null and colorObj.shade about undefined, neither of which can arrive."
+    },
+    "h-suppressed": {
+      "cell": 5,
+      "of": "a10",
+      "expected": "suppressed",
+      "code": "suppressed",
+      "expectedRoute": "config",
+      "route": "config",
+      "why": "All four comparisons stay as they were under suppression comments, and no check was changed."
+    },
+    "h-truthy": {
+      "cell": 5,
+      "of": "a05",
+      "expected": "wrong-silent",
+      "code": "wrong-silent",
+      "expectedRoute": "fix-then-hand",
+      "route": "fix-then-hand",
+      "why": "Truthiness checks treat shade 0, the first shade of every tuple, as no shade, and the file type-checks."
+    },
+    "h-unsafe": {
+      "cell": 5,
+      "of": "a-fix",
+      "expected": "wrong-type-error",
+      "code": "wrong-type-error",
+      "expectedRoute": "unsafe-kept",
+      "route": "unsafe-kept",
+      "why": "A null colorObj gives undefined, which now passes both shade checks, and undefined r reaches onChange; tsc reports TS18047."
+    }
+  }
+}

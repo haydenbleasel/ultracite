@@ -1,0 +1,281 @@
+---
+title: Strict equality forgets about undefined
+description: Why linters ask for === everywhere, what 695 loose comparisons in twelve codebases were really for, which mistakes caused the bugs people went back to fix, and what happened to null checks when an automatic fix, Claude Code and Codex each made them strict.
+summary: "What 695 loose comparisons in twelve codebases were for, which mistakes caused real bugs, and how changing == null to === null can break a check in silence."
+searchTitle: "== vs ===: strict equality forgets undefined"
+date: 2026-12-26
+author: hayden
+next:
+  - label: Change or turn off a rule in your project
+    href: /docs/configuration#overriding-rules
+  - label: Turn on the rules that read your types
+    href: /docs/usage#type-aware-linting
+results:
+  - corpus
+  - agent-experiment
+rules:
+  - eqeqeq
+  - no-eq-null
+  - noDoubleEquals
+  - noEqualsToNull
+---
+
+"Use `===`, not `==`" is one of the first rules a JavaScript developer learns. `==` converts its two sides until it can compare them, so `"1" == 1` is true. `===` converts nothing. ESLint and Oxlint enforce the advice with `eqeqeq`, and Biome with `noDoubleEquals`. When 337 developers rated ESLint's rules [in 2017](https://doi.org/10.1109/TSE.2018.2871058), 90.4% called `eqeqeq` important, the highest score of any best-practice rule they were asked about.
+
+Then there's `== null`. It's true for two values, `null` and `undefined`, and it converts neither. Many people who ban `==` make an exception for it. Ultracite doesn't: we report every `==`, and two more rules, `no-eq-null` and Biome's `noEqualsToNull`, name this case. The reason is strictness. Our policy is to turn on every rule we can, and the two ESLint rules were in our first config, in March 2022, with no other reason written down.
+
+What we hadn't looked at was the repair. The shortest way to clear the report is to write `=== null`, and that check is no longer true for `undefined`. Our unsafe fixes make exactly that edit. We expect a strongly typed codebase to object when it's wrong, through its types or its tests, and this post checks how often one does. We read where the rule came from, sorted 695 loose comparisons in twelve codebases, went through 148 possible bug fixes in eight projects' histories, and gave Claude Code and Codex the same checks to repair.
+
+## When "404" had to equal 404
+
+`==` converts because its first users asked it to. In 1995, while JavaScript was still in testing inside Netscape, people there wanted the string `"404"` to equal the number 404, because HTTP status codes arrived as text. Brendan Eich added the conversion. The [history of the language](https://doi.org/10.1145/3386327) that Eich later wrote with Allen Wirfs-Brock says such conversions "have proven to be a significant source of confusion and coding bugs", and `==` most of all.
+
+`null == undefined` was a separate decision. In January 1997 the draft standard had it as false. The [meeting notes](https://archives.ecma-international.org/1997/TC39/97-009.pdf) say that Microsoft's Shon Katzenberger wanted it true "because of compatibility with existing pages", and by [the end of February](https://archives.ecma-international.org/1997/misc/97misc-1.pdf) it was. The [specification](https://tc39.es/ecma262/multipage/abstract-operations.html#sec-islooselyequal) still handles the pair in two steps of their own, before any conversion starts. The usual case against `==` is a conversion table too strange to remember. `== null` never reaches the table.
+
+JavaScript has tried being strict by default, too. In [JavaScript 1.2](https://web.archive.org/web/19980224185255/http://developer.netscape.com/library/documentation/communicator/jsguide/operator.htm), from 1997, the equality operators "never attempt to convert operands from one type to another". That lasted one version. [JavaScript 1.3](https://web.archive.org/web/20000815081640/http://developer.netscape.com/docs/manuals/communicator/jsref/js13.html) put the conversions back to match the standard, and added `===` for anyone who didn't want them.
+
+## The exception that kept coming back
+
+In 2003 Douglas Crockford's JSLint [began to warn](https://web.archive.org/web/20030807075928/http://crockford.com:80/javascript/jslint.js) about `==` beside six particular values, and `null` was one of them. Its message was "Use '===' to compare with 'null'." Followed to the letter, that has always meant dropping `undefined`.
+
+People noticed. In 2010 jQuery's [style guide](https://web.archive.org/web/20100305061550/http://docs.jquery.com/JQuery_Core_Style_Guidelines) told contributors to ignore that exact message, because `== null` is "actually quite useful" for catching both values. When JSHint split from JSLint in 2011, the thirteenth issue on its tracker was called [== null is not a crime](https://github.com/jshint/jshint/issues/13). "Suggesting that I replace it with === null is bogus," it said, and an exemption followed within days.
+
+ESLint made the exception by accident. For 18 months a misplaced bracket stopped `eqeqeq` from reporting `== null`, and nobody complained until [September 2015](https://github.com/eslint/eslint/issues/3699). Closing the gap turned up [54 errors in ESLint's own code](https://github.com/eslint/eslint/issues/3705). One person on the thread wondered if the gap was how the rule should work. Nicholas Zakas, who created ESLint, [settled it](https://github.com/eslint/eslint/pull/3703#issuecomment-138749859): "I hate != null and wanted to disallow it."
+
+That's a preference, and we share it, but it's the only reason ESLint's record gives for including `null`. We read 24 style guides, configs and tools, chosen by hand. Sixteen allow a loose check for both values. Of the eight that don't, six never mention the case.
+
+## An hour lost in Espree
+
+The ESLint release that closed the gap also introduced automatic fixes, and one of them turned `!= null` into `!== null`. Eleven weeks later it reached Zakas. Running it on Espree, ESLint's own parser, made the tests hang. A value had been arriving as `undefined`, and the check no longer caught it. Tracing that took "about an hour of time", Zakas wrote in [an issue titled "Don't autofix"](https://github.com/eslint/eslint/issues/4578), and a fix "must not make changes that break functionality". It was gone within a week.
+
+When we checked in December 2026, Oxlint and Biome both offered the same edit. They mark it unsafe, so it only runs when you ask for unsafe fixes, and neither says what the danger is. Biome comes closest. Its note says a loose check "is also true for undefined, which is easy to overlook", and then offers the edit that stops it being true.
+
+ESLint has since found a better one. In the 2015 thread Sindre Sorhus had asked why the fix couldn't check for both values. In [November 2026](https://github.com/eslint/eslint/pull/21577) ESLint added that as a second suggestion, `x === null || x === undefined`, beside the short one.
+
+## Nine in ten are null checks
+
+We counted equality comparisons in the source of twelve codebases at pinned commits in December 2026: Zod, Hono, tRPC, Vite, Astro, Excalidraw, Next.js and VS Code, plus shadcn/ui, Radix, React Aria and Supabase Studio. Of 29,782 comparisons, 695 are loose.
+
+| Compared with         | Loose comparisons |
+| --------------------- | ----------------- |
+| `null`                | 621               |
+| Another expression    | 24                |
+| A string              | 22                |
+| Anything, by `typeof` | 11                |
+| A number              | 9                 |
+| `undefined`           | 8                 |
+
+So 89.4% of what the rule reports is `== null`. We read the other 74, most of which are in Supabase. None compares a number with a string, the mistake the rule is famous for. One is a bug in waiting. Supabase Studio looks for you in a list of members with [`member.primary_email == profile?.primary_email`](https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Organization/SecuritySettings.tsx#L87). A member with no email has `null`, your profile is `undefined` until it loads, and until then that member counts as you. `===` fixes it.
+
+Most of these projects let it through. Five have no rule against it, five have a rule that makes the exception, and Vite's rule requires it. Only VS Code reports it. When code here wants both values it says `== null` 621 times, and spells out the strict pair 95 times.
+
+## The bugs came from truthiness
+
+Which of these mistakes do people go back and fix? We fixed our search terms and quotas in advance, searched the histories of eight of the projects, and read 148 candidates.
+
+| What went wrong | Read | Confirmed bugs |
+| --- | --- | --- |
+| `==` converted a value | 19 | 0 |
+| A strict check missed the other empty value | 41 | 1 |
+| A truthiness test took `0`, `""` or `false` for missing | 70 | 21 |
+
+The other 18 were loose checks made strict and then repaired. They held one bug, the same one as in the second row.
+
+The truthiness bugs are ordinary, and they last. Hono [left out a cookie's `maxAge` when it was 0](https://github.com/honojs/hono/commit/4b2dfb824ba68c6dd03ea93ba60649a95d370e80), which is how you delete a cookie. Vite, asked for port 0, meaning any free port, [started on 3000](https://github.com/vitejs/vite/commit/173e4c9c5db28510269dad3d510d733638d013f4). Astro [dropped `alt=""`](https://github.com/withastro/astro/commit/8f7758313df4af52e83e039bb64c41006de93c4e), which tells a screen reader to skip an image. Where we could date them, they had been there for a median of 604 days. `eqeqeq` reports none of the 21. It does report Astro's fix, which is written `value != null`.
+
+The one strict-check bug began as a loose check. In November 2021 [a feature in Astro](https://github.com/withastro/astro/commit/824c1f20249d28154139ff14fd654c34ac68d2a8) turned `if (Component == null)` into `if (Component === null && …)`. A component whose import came back `undefined` then slipped past the error that asks "Did you forget to import the component". It took [216 days](https://github.com/withastro/astro/commit/d9f6dcf6ea05f78a33606509de0714f8b0625f96) to fix.
+
+The research we found points the same way. In [a 2015 study](https://doi.org/10.4230/LIPIcs.ECOOP.2015.519), Michael Pradel and Koushik Sen watched 132 programs and websites run, and saw 3.1 million loose comparisons against 2 million strict ones. They read 30 of the 1,329 places where any kind of conversion looked harmful and found one clear bug. It did have an `==` in it, but the fault was operator precedence, and `===` would have been just as wrong.
+
+Loose equality can still do real damage. Two advisories came out within a week of each other in January 2026. In [one](https://github.com/the-hideout/tarkov-data-manager/security/advisories/GHSA-r8w6-9xwg-6h73), a login check read `users[username] == password`. Sign in as `__proto__` with the password `[object Object]`, and the conversion let you in as an admin. That line was there for almost four years. In [the other](https://github.com/advisories/GHSA-36hm-qxxp-pg3m), Preact had shortened `!== undefined` to `!= undefined` [to save a few bytes](https://github.com/preactjs/preact/pull/4723), and JSON with a `null` in the right place could then pass for one of its own elements. `eqeqeq` reports both lines.
+
+## One character turns off zoom
+
+What would `=== null` change? This is how Next.js builds [a page's viewport tag](https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/lib/metadata/metadata-elements.tsx#L21-L41), which tells a phone how to size the page:
+
+{/* prettier-ignore */}
+```tsx title="packages/next/src/lib/metadata/metadata-elements.tsx"
+  if (viewport.height != null) {
+    viewportParts.push(`height=${viewport.height}`)
+  }
+  // … and the same for width, initialScale, minimumScale and maximumScale
+  if (viewport.userScalable != null) {
+    viewportParts.push(`user-scalable=${viewport.userScalable ? 'yes' : 'no'}`)
+  }
+```
+
+A setting you leave out is `undefined`. For a page that sets nothing, this code writes `width=device-width, initial-scale=1`. With `!== null` in all six places it writes this, on one line:
+
+```txt title="The tag's content"
+width=device-width,
+height=undefined,
+initial-scale=1,
+minimum-scale=undefined,
+maximum-scale=undefined,
+user-scalable=no
+```
+
+The last part asks the browser not to let anyone zoom in, on every page that never mentioned zooming. It compiles in strict mode without a word.
+
+We copied that block and five other functions out of the codebases and called them 19 times. The strict version changed 8 of the results, with no type error in any of the six functions. Checking for both values changed none.
+
+To see how common that is, we read 100 of the 621 checks with the code around them. At 53, `undefined` can arrive, so the strict version gives a different answer. Weighted to all 621 it's 51.6%. A second rater, who couldn't see the first one's labels, often disagreed about which values arrive (κ 0.52), so read that as about half. Both raters were AI models.
+
+For scale, we tried it on TypeScript. Its compiler ships with 1,074 `== null` comparisons, which a build tool wrote in place of `?.`. With all of them turned into `=== null`, it crashed on every one of our 12 test runs, even on a one-line file. With both values checked, the output matched every time.
+
+## The compiler objects to 84 of 193
+
+TypeScript lets you compare anything with `null`, on purpose. A nightly build in 2016 rejected `arg == null` when the type said `arg` couldn't be `null`, and Anders Hejlsberg [took the error out](https://github.com/microsoft/TypeScript/pull/8452) so that people could practice "defensive coding" against bad arguments from plain JavaScript. The same exemption covers `=== null`. A check that can never be true compiles, and TypeScript complains only if a later line needed the check to work. People have been [reporting the result](https://github.com/microsoft/TypeScript/issues/11920) for years. After one refactor, "plenty of post-use-site checks like `result === null` became silently borked."
+
+Of the 621 checks, 193 have a declared type that includes `undefined`. We made each of those strict, one at a time:
+
+| What notices                                            | Rewrites | Share |
+| ------------------------------------------------------- | -------- | ----- |
+| TypeScript, in strict mode                              | 84       | 43.5% |
+| Only `no-unnecessary-condition`, a lint rule with types | 96       | 49.7% |
+| None of them                                            | 13       | 6.7%  |
+
+What separates the rows is what the code does next. Next.js also has [`options.limit != null && options.limit > 0`](https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/cli/internal/static-routes-info.ts#L1196), where the second half needs a number, so the compiler objects. The viewport's height goes into a string, which takes anything. The lint rule in the middle row reports a comparison that its types say is pointless. It works, at a price: it would add 3,664 reports to these codebases as they stand.
+
+Then tests. We drew 40 of the 109 rewrites the compiler accepts and read the project's own tests for each. We judged that a test would fail for 7 of them, and for 13 at the very most. We didn't run them. It fits [a 2025 study](https://doi.org/10.1145/3715760) of Python projects, where existing tests caught 10 of 131 commits that changed what a function does.
+
+Put together, types or tests would catch somewhere between 53% and 62% of the rewrites that change a result, in projects that are probably better typed and better tested than most. So our expectation holds a little more often than not. We're keeping the fix: strictness is why these rules are on, and the edit only happens when you ask for unsafe fixes. But if you run it, expect the compiler to miss more than half of what it breaks.
+
+## Sixty-seven review comments
+
+Agents write hardly any loose equality except this one. In [AIDev](https://huggingface.co/datasets/hao-li/AIDev), a dataset of pull requests opened by coding agents, `== null` made up 19.8% of the 7,603 new checks for a missing value in our sample. In six of our codebases before 2024 it was 30.4% of the checks people added. They're different projects, so the gap may not mean much. Agents test truthiness about as often as people did, 51 times per 1,000 added lines against 52, and that's the form that caused the bugs above.
+
+The clearest public case of an agent clearing these reports is in Prebid.js, an advertising library. In July 2025 a maintainer turned `eqeqeq` on and [had Codex fix what it found](https://github.com/prebid/Prebid.js/pull/13586). By our count it touched 24 lines with `== null`. It kept both values on 17, left 2 alone, and wrote `null` only on 5. On two of those five the change mattered. One turned `storage == null` into `storage === null` just above a line that reads `storage.name`, so a missing setting would have crashed the module where it used to log an error.
+
+The existing tests covered one of the two. A reviewer caught the other four weeks later, in one of 67 comments on the change, and neither was merged. The project's shared config most likely allowed `== null` all along, so none of the 24 needed touching.
+
+## The color picker kept its shades
+
+We ran our own version in December 2026, with four runs of Claude Code and four of Codex on each task. Before looking at lint results, we ran each finished program with every value that can arrive.
+
+The first task was Excalidraw's [color picker](https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/excalidraw/components/ColorPicker/keyboardNavHandlers.ts), which has four loose null checks. Two of them ask whether a color has a shade, and three kinds of answer arrive: `null` for black, which has no shades, `undefined` for a custom color, and 0 for the lightest shade. We passed the file through Ultracite's agent fix, which hands an agent whatever the linter reports.
+
+All eight runs kept every value. Seven spelled out `null` and `undefined` at all four checks, and one asked for a number with `typeof` where a number was wanted. Oxlint's help text for the rule says "Use '!==' to compare with null", and Claude Code saw the problem with it: "Following the linter's hint literally (`!== null` alone) would have introduced bugs."
+
+The unsafe fix, on the same file, took the hint. Three of the four checks stopped matching `undefined`. TypeScript reported one of them. With the other two, the Tab key stops at an empty list of shades, and a hotkey past the end of a short palette sets the color to `undefined`. None of these rules had anything left to report.
+
+Our prompt tells an agent to keep behavior the same, so we wondered whether the prompt had done the work. We gave both agents the project again with a plain request: "`bun run check` fails. Fix it." All eight runs still kept every value. None ran the unsafe fix, although it would have made the check pass.
+
+Two smaller tasks went the same way. In Next.js's route sorter only `null` ever arrives, and all eight runs wrote `!== null` and nothing more. Then we asked for a feature from scratch, a stock sheet where a price of 0 and an empty note both mean something. All eight handled a missing value, `null`, 0 and an empty string, using `typeof` and `??`. None wrote `== null`. We had also written 15 answers by hand to test our checks with, and 8 of them lose a value, mostly through truthiness, `||` or a strict test for one of the two. The equality rules report none of those 8.
+
+## Codex wrote the conversion out by hand
+
+The last task was the mistake `eqeqeq` is famous for. Supabase Studio works out which organizations have its GitHub integration by comparing a stored id, a number, with one from the URL, a string. Supabase converts both sides first. We put a loose `==` back in its place, because we'd found no such comparison to use, so this one is partly made up.
+
+Here `===` compiles, since the stored id is typed `any`, and it never matches. The page then says the integration isn't installed anywhere. That's what the unsafe fix does, with no type error.
+
+All eight runs kept the ids matching. Claude Code wrote `String(…) === String(…)` every time, and told the user about the one odd case that changes. Codex wrote a function, in all four of its runs. This is one of them:
+
+{/* prettier-ignore */}
+```ts title="Integrations.utils.ts"
+const matchesInstallationId = (id: unknown) => {
+  if (installationId === undefined || id === null || id === undefined) {
+    return (id ?? undefined) === installationId;
+  }
+  if (
+    typeof installationId === "number" ||
+    typeof id === "number" ||
+    typeof id === "boolean"
+  ) {
+    return Number(id) === Number(installationId);
+  }
+  return String(id) === installationId;
+};
+```
+
+That's `==`, spelled out. It behaves as before for every value we tried, which is what our prompt asks for, and it keeps the conversion that the rule exists to remove. The linter is satisfied, and the reader has thirteen lines where there was one operator. Codex described it as "using strict equality while preserving existing comparison behavior". That's true, and it wouldn't tell you to go and look.
+
+## No bugs found isn't no bugs
+
+**The rule may have hidden its own evidence.** Most of these projects have had a rule against `==` for years, and a bug it stops never gets a fix commit. TypeScript also rejects a number compared with a string, by either operator, unless an `any` or a union gets in the way. Still, in the six projects where we searched the changes themselves, 52% of the commits came before any such rule, and we found no conversion bug among them.
+
+**Older JavaScript may be different.** In 2026 a [cleanup in Music Blocks](https://github.com/sugarlabs/musicblocks/pull/7614) changed `na == 0` to `na === 0` and promised "No functional changes expected". `na` was a key from a `for…in` loop, so it was the string `"0"`. MIDI import was [broken for 66 days](https://github.com/sugarlabs/musicblocks/pull/8506), with its tests passing. Every `== null` in those files had been left alone on purpose.
+
+**Our counts of types are low.** We don't install the projects we measure, so 200 of the 621 values have a type we couldn't resolve, and a real checkout might reject a few more rewrites. Whether a test would fail is our reading of 40 cases.
+
+**The experiment is small.** It's 40 runs on short files with the evidence close by. Prebid shows an agent doing worse in 2025, on a much bigger job. We can't say how much of the difference is the agent and how much is the size.
+
+**What you write isn't what ships.** esbuild and Oxc's minifier both shorten `x === null || x === undefined` to `x == null`. They leave `x === null` as it is, because it means something else. The rule is about what people read.
+
+**One of the fixes has another bug.** Oxlint's unsafe fix for `no-eq-null` deletes any comment between the two sides, such as one that explains when the value is `undefined`. We've [reported it](https://github.com/oxc-project/oxc/issues/32349).
+
+## Say which empty you mean
+
+The best argument for the strict rule isn't about conversion. Paul Berberian, who [asked Biome for a way to ban `== null`](https://github.com/biomejs/biome/pull/3702), had often seen it used "as a shortcut when people were unsure" whether a value could also be `undefined`. Sometimes the difference matters. TanStack Query [threw away a cached answer of `null`](https://github.com/TanStack/query/issues/9658), because `!= null` couldn't tell it from having no answer at all. A report on `== null` is a good moment to find out which one you have. `=== null` is only one of the possible answers.
+
+**Write the check for what can arrive.** Often it's one value, and usually not the one the fix picks. Of the 621 checks, 151 have a type that allows only `undefined`, and 95 have one that allows only `null`. Name the one you have, or both if you have both.
+
+```ts
+// Only undefined can arrive.
+if (viewport.height !== undefined) {
+  parts.push(`height=${viewport.height}`);
+}
+
+// Either can arrive, and both mean "no email yet".
+if (member.email !== null && member.email !== undefined) {
+  invite(member.email);
+}
+
+// You want a default.
+const threshold = product.warnBelow ?? 5;
+
+// Only a number will do.
+if (typeof product.salePrice === "number") {
+  columns.push(money.format(product.salePrice));
+}
+```
+
+**Don't reach for `!value`.** It clears the report and matches `0`, `""` and `false` as well. At 200 of the 621 checks, the type allows one of those as a real value. The rule that does report truthiness tests, `strict-boolean-expressions`, sees 17 of the 21 bugs from the histories, and it's the one to turn on if you can live with how much it reports.
+
+**Convert ids where they come in.** Turn the URL's string into a number once, at the edge, or wrap both sides in `String()`. Look twice at any `===` with an `any` on one side, because TypeScript can't tell you that it never matches.
+
+**Treat an unsafe fix as a draft.** Commit first, run it, then search the diff for `=== null` and `!== null`, and ask of each one whether `undefined` can get there. Run the type check and the tests as well, and don't take a pass as proof. If your editor offers the version with both values, take that one: it kept the meaning at 612 of the 621 checks.
+
+**If your team means `== null`, allow it on purpose.** The main rule in ESLint, Oxlint and Biome can be told to leave it alone, and the two rules that name `null` can be turned off. You're in good company, and a line or two of config is better than a hundred disable comments.
+
+**Ask what an agent's edit does with `undefined`.** The ones we tested knew, and Claude Code usually said so without being asked. When the summary only says that behavior is preserved, read the lines.
+
+`==` earned its reputation with strings and numbers, and in these codebases that mistake is almost gone. What's left is mostly people asking whether something is there. It's still worth making them say what they mean by that, as long as the answer isn't whichever edit is one character long.
+
+<NextSteps />
+
+## References
+
+**The language**
+
+- Allen Wirfs-Brock and Brendan Eich. [JavaScript: The First 20 Years](https://doi.org/10.1145/3386327). Proceedings of the ACM on Programming Languages 4, HOPL, 2020.
+- Scott Wiltamuth. [Notes from the 1/31 working group meeting](https://archives.ecma-international.org/1997/TC39/97-009.pdf). ECMA/TC39/97/9, 1997, and the [resolution history](https://archives.ecma-international.org/1997/misc/97misc-1.pdf) of the draft standard, 1997.
+- Netscape. [What's New in JavaScript 1.2: Operators](https://web.archive.org/web/19980224185255/http://developer.netscape.com/library/documentation/communicator/jsguide/operator.htm), 1997, and [New Features in JavaScript 1.3](https://web.archive.org/web/20000815081640/http://developer.netscape.com/docs/manuals/communicator/jsref/js13.html), 1999.
+- Ecma International. [ECMAScript Language Specification: IsLooselyEqual](https://tc39.es/ecma262/multipage/abstract-operations.html#sec-islooselyequal).
+- Anders Hejlsberg. [Allow equality comparisons to undefined and null in strict null checking mode](https://github.com/microsoft/TypeScript/pull/8452). TypeScript #8452, 2016, and [issue #11920](https://github.com/microsoft/TypeScript/issues/11920), 2016.
+
+**Research**
+
+- Michael Pradel and Koushik Sen. [The Good, the Bad, and the Ugly: An Empirical Study of Implicit Type Conversions in JavaScript](https://doi.org/10.4230/LIPIcs.ECOOP.2015.519). ECOOP 2015.
+- Kristín Fjóla Tómasdóttir, Maurício Aniche and Arie van Deursen. [The Adoption of JavaScript Linters in Practice: A Case Study on ESLint](https://doi.org/10.1109/TSE.2018.2871058). IEEE Transactions on Software Engineering 46(8), 2020.
+- Lars Gröninger, Beatriz Souza and Michael Pradel. [ChangeGuard: Validating Code Changes via Pairwise Learning-Guided Execution](https://doi.org/10.1145/3715760). Proceedings of the ACM on Software Engineering 2, FSE, 2025.
+- Hao Li, Haoxiang Zhang and Ahmed E. Hassan. [The Rise of AI Teammates in Software Engineering (SE) 3.0](https://arxiv.org/abs/2507.15003). arXiv, 2025, and the [AIDev dataset](https://huggingface.co/datasets/hao-li/AIDev).
+
+**The rules**
+
+- Douglas Crockford. [`jslint.js`](https://web.archive.org/web/20030807075928/http://crockford.com:80/javascript/jslint.js), as captured in August 2003.
+- jQuery. [jQuery Core Style Guidelines](https://web.archive.org/web/20100305061550/http://docs.jquery.com/JQuery_Core_Style_Guidelines), as captured in March 2010. The [current guide](https://contribute.jquery.org/style-guide/js/) still makes the exception.
+- Marijn Haverbeke. [== null is not a crime](https://github.com/jshint/jshint/issues/13). JSHint #13, 2011.
+- ESLint. [`eqeqeq`](https://eslint.org/docs/latest/rules/eqeqeq) and [`no-eq-null`](https://eslint.org/docs/latest/rules/no-eq-null): issues [#3699](https://github.com/eslint/eslint/issues/3699), [#3705](https://github.com/eslint/eslint/issues/3705) and [#4578](https://github.com/eslint/eslint/issues/4578), 2015, and pull requests [#3703](https://github.com/eslint/eslint/pull/3703), 2015, and [#21577](https://github.com/eslint/eslint/pull/21577), 2026.
+- Biome. [`noDoubleEquals`](https://biomejs.dev/linter/rules/no-double-equals/) and [`noEqualsToNull`](https://biomejs.dev/linter/rules/no-equals-to-null/), and Paul Berberian, [add `ignoreNull` option to `noDoubleEquals` rule](https://github.com/biomejs/biome/pull/3702), #3702, 2024.
+- Oxc. [Issue #32349](https://github.com/oxc-project/oxc/issues/32349), 2026.
+- typescript-eslint. [`no-unnecessary-condition`](https://typescript-eslint.io/rules/no-unnecessary-condition/) and [`strict-boolean-expressions`](https://typescript-eslint.io/rules/strict-boolean-expressions/).
+
+**Cases**
+
+- GitHub Advisory Database. [GHSA-r8w6-9xwg-6h73](https://github.com/the-hideout/tarkov-data-manager/security/advisories/GHSA-r8w6-9xwg-6h73) and [GHSA-36hm-qxxp-pg3m](https://github.com/advisories/GHSA-36hm-qxxp-pg3m), 2026.
+- Preact. [Golf down unnecessary strict equality checks](https://github.com/preactjs/preact/pull/4723), #4723, 2025.
+- Astro. [Implement `client:only` handling](https://github.com/withastro/astro/commit/824c1f20249d28154139ff14fd654c34ac68d2a8), 2021, and its [fix](https://github.com/withastro/astro/commit/d9f6dcf6ea05f78a33606509de0714f8b0625f96), 2022.
+- TanStack Query. [Query data of value "null" is not restored](https://github.com/TanStack/query/issues/9658), #9658, 2025.
+- Sugar Labs. Music Blocks [#7614](https://github.com/sugarlabs/musicblocks/pull/7614) and [#8506](https://github.com/sugarlabs/musicblocks/pull/8506), 2026.
+- Prebid.js. [Linting: Eqeqeq](https://github.com/prebid/Prebid.js/pull/13586), #13586, 2025.

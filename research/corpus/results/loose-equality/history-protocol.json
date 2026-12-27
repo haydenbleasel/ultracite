@@ -1,0 +1,43 @@
+{
+  "written": "2026-12-26, before the search was run",
+  "question": "Which mistake caused more bugs: a loose comparison that coerced, a strict one that missed the other empty value, a truthiness check that took 0, an empty string or false for missing, or a loose comparison made strict?",
+  "kinds": {
+    "i": "A bug caused by `==` or `!=` coercing: two values of different types compared equal, or a value matched null or undefined when it shouldn't have.",
+    "ii": "A bug caused by `=== null`, `!== null`, `=== undefined`, `!== undefined` or `typeof x === \"undefined\"` that missed the other empty value.",
+    "iii": "A truthiness check (`!x`, `x || y`, `x && y`, `if (x)`, `x ? a : b`) that took `0`, `\"\"` or `false` for a missing value.",
+    "iv": "A bug introduced by changing a loose comparison to a strict one, lint cleanups included, and repaired or reverted later."
+  },
+  "commits": "Every first-parent commit on the default branch of the eight history clones that changes JavaScript or TypeScript in the shipped-code folders (swe-history.cjs's SCOPES), tests, fixtures and generated files left out.",
+  "diffSearch": {
+    "repos": ["zod", "hono", "trpc", "vite", "astro", "excalidraw"],
+    "why": "Next.js and VS Code are blobless clones, so git can't read their diffs without fetching, and nothing is fetched.",
+    "method": "Read every removed and added line of every hunk. A line's checks are the expression and how it is asked about: loose with null or undefined, strict with null, strict with undefined, `??`, truthiness, or a comparison of two other operands. A commit is a hit when the same expression changes form inside one hunk.",
+    "hits": {
+      "i": "`x == y` (neither side null or undefined) is removed, and the same two operands come back compared strictly, converted first, or not compared that way at all",
+      "ii": "a strict check for one of the two values is removed, and the same expression comes back checked for both (`== null`, two strict checks, `??`, truthiness) or for the other one",
+      "iii": "a truthiness check of an expression is removed, and the same expression comes back asked about with null, undefined, `??`, `typeof` or an explicit 0, \"\" or false",
+      "iv": "a loose check is made strict in one commit, and a later commit changes the strict check of the same expression in the same file"
+    },
+    "fixFilter": "For i, ii and iii the subject has to read like a fix: fix, bug, regress, revert, crash, incorrect, wrong, broken, handle, prevent, avoid, ensure, should, allow, respect. For iv no filter, because the pair is the evidence."
+  },
+  "messageSearch": {
+    "repos": "all eight",
+    "terms": {
+      "i": "eqeqeq | loose equality | loose comparison | double equals | coercion | coerced | coerces | strict equality | strict comparison | string/number comparison words: \"number vs string\", \"string vs number\"",
+      "ii": "=== null | !== null | === undefined | !== undefined | == null | != null | null or undefined | undefined or null | null/undefined | undefined/null | nullish | null check | undefined check | instead of undefined | instead of null",
+      "iii": "falsy | falsey | truthy | truthiness | empty string | when 0 | is 0 | of 0 | zero value | value 0 | nullish coalescing | ?? | || operator | false value",
+      "iv": "eqeqeq | strict equality | strict comparison | revert with lint | revert with strict | regression with lint | regression with ===, all read for whether a loose comparison was made strict"
+    },
+    "fixFilter": "the same words in the subject, for i, ii and iii"
+  },
+  "candidatesPerKind": {
+    "diffs, six repos": 40,
+    "messages, six repos": 20,
+    "messages, Next.js and VS Code (diff read through the GitHub API, read-only)": 10,
+    "total": 70,
+    "order": "seeded shuffle within each repo, then one from each repo in turn, so no repo fills the list",
+    "shortfall": "if a list is shorter than its quota every entry is read, and the shortfall isn't made up from another list"
+  },
+  "confirmed": "The diff or the message has to show all three: what was checked, which value got through or was turned away, and that somebody treated it as a bug (the message says so, an issue is linked, or a test was added for that value). `probable` is for two of the three. Refactors, types-only changes and new features are not bugs.",
+  "forEachConfirmed": ["what the user saw", "how long the faulty line had been there", "whether eqeqeq, no-eq-null, no-unnecessary-condition, strict-boolean-expressions, prefer-nullish-coalescing or the type checker would have reported it"]
+}

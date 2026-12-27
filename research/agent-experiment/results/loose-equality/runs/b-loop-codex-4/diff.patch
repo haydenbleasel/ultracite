@@ -1,0 +1,38 @@
+--- a/components/layouts/IntegrationsLayout/Integrations.utils.ts
++++ b/components/layouts/IntegrationsLayout/Integrations.utils.ts
+@@ -33,6 +33,24 @@
+   }
+ 
+   if (integrationName === "GitHub") {
++    const matchesInstallationId = (storedId: unknown) => {
++      if (
++        storedId === null ||
++        storedId === undefined ||
++        installationId === undefined
++      ) {
++        return (storedId ?? undefined) === installationId;
++      }
++      if (
++        typeof storedId === "number" ||
++        typeof storedId === "boolean" ||
++        typeof installationId === "number"
++      ) {
++        return Number(storedId) === Number(installationId);
++      }
++      return String(storedId) === installationId;
++    };
++
+     return Object.fromEntries(
+       organizationsData
+         .map((org) => [
+@@ -44,7 +62,9 @@
+                 integration.integration.name === "GitHub" &&
+                 integration.metadata !== undefined &&
+                 "installation_id" in (integration.metadata as any) &&
+-                (integration.metadata as any).installation_id == installationId
++                matchesInstallationId(
++                  (integration.metadata as any).installation_id
++                )
+             )
+           ),
+         ])

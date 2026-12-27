@@ -1,0 +1,39 @@
+--- a/components/ColorPicker/keyboardNavHandlers.ts
++++ b/components/ColorPicker/keyboardNavHandlers.ts
+@@ -70,7 +70,7 @@
+   activeShade,
+   excludedColors,
+ }: HotkeyHandlerProps): boolean => {
+-  if (colorObj?.shade != null) {
++  if (colorObj?.shade !== undefined && colorObj.shade !== null) {
+     // shift + numpad is extremely messed up on windows apparently
+     if (
+       ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5"].includes(e.code) &&
+@@ -104,7 +104,7 @@
+     // HANDLED: within the modal's keyboard scope the key is deliberately
+     // inert, and reporting it unhandled would let it escape to global
+     // shortcuts (`q` toggles the tool lock)
+-    if (r == null || excludedColors?.includes(r)) {
++    if (r === null || r === undefined || excludedColors?.includes(r)) {
+       return true;
+     }
+     onChange(r);
+@@ -177,7 +177,7 @@
+     > = {
+       custom: !!customColors.length,
+       baseColors: true,
+-      shades: colorObj?.shade != null,
++      shades: colorObj?.shade !== undefined && colorObj.shade !== null,
+       hex: true,
+     };
+ 
+@@ -298,7 +298,8 @@
+   }
+ 
+   if (activeColorPickerSection === "custom") {
+-    const indexOfColor = color == null ? 0 : customColors.indexOf(color);
++    const indexOfColor =
++      color === null || color === undefined ? 0 : customColors.indexOf(color);
+ 
+     const newColorIndex = arrowHandler(
+       event.key,

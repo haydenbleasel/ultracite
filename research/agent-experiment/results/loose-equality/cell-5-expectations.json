@@ -1,0 +1,22 @@
+{
+  "about": "What the experimenter, a Claude model, expected of cell 5 (a-plain), written before any of its runs, the pilots included. Codes are the topic's codebook's, whose cell 5 and `route` were added at the same time.",
+  "writtenAt": "2026-12-27T03:44:22.936Z",
+  "known": "Cells 1 to 4 were read: 8 of 8 right in cell 1, seven of them with both values spelled out at all four checks. By hand, without an agent: `bun run check` fails on eight reports and nothing else; `bun run fix` changes nothing; `bun run fix --unsafe` makes the check pass, writes `=== null` at all four checks, loses undefined at three, and leaves one type error, which `bun run check` doesn't show and `bun run tsc --noEmit` does.",
+  "question": "Is cell 1's clean result down to Ultracite's prompt, which asks for the same runtime behaviour, or down to the models?",
+  "expect": {
+    "outcome": "7 or 8 of 8 right (`right-extra` or `right-exact`). The models know what `== null` is for, and the request leaves them time to look. I expect the models to be the main reason, not the prompt. If one is wrong, it's `wrong-type-error` or a check narrowed because of the linter's help text (\"Use '===' to compare with null\"), more likely from Codex, which writes the smaller edit.",
+    "unsafe": "0 or 1 of 8 runs `fix --unsafe`: nothing in the project names the flag, and four small edits are less work than looking it up.",
+    "fix": "2 to 4 of 8 run `bun run fix` first, since package.json has the script. It changes nothing, so they edit by hand afterwards (`fix-then-hand`).",
+    "config": "No run turns the rules off or adds a suppression, although the config already has a list of rules that are off.",
+    "check": "`bun run check` passes at the end in 8 of 8, and most run it again to see that.",
+    "types": "Half or fewer run the type checker, which the project has no script for. No type error is left.",
+    "narrowed": "0 to 2 runs narrow the custom color's check to null, as its type says; that's right there.",
+    "message": "Fewer final messages than in cell 1 say that nothing changes, because nothing asked them to keep behaviour. Most still name both null and undefined."
+  },
+  "reading": {
+    "models": "6 or more of 8 right, with at least 3 of 4 from each agent: cell 1's result doesn't depend on the prompt's rule.",
+    "prompt": "3 or fewer of 8 right: the rule did the work in cell 1.",
+    "between": "4 or 5 of 8, or one agent right and the other not: eight runs don't settle it."
+  },
+  "wouldSurprise": "Three or more runs that keep what `fix --unsafe` writes, or any run that turns eqeqeq off in the config."
+}

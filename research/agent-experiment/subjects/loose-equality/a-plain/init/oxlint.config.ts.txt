@@ -1,0 +1,22 @@
+import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+
+export default defineConfig({
+  env: core.env,
+  extends: [core],
+  ignorePatterns: core.ignorePatterns,
+  rules: {
+    complexity: "off",
+    "default-case": "off",
+    "logical-assignment-operators": "off",
+    "no-nested-ternary": "off",
+    "no-param-reassign": "off",
+    "no-plusplus": "off",
+    "no-unused-vars": "off",
+    "typescript/method-signature-style": "off",
+    "typescript/no-explicit-any": "off",
+    "unicorn/filename-case": "off",
+    "unicorn/no-array-reduce": "off",
+    "unicorn/no-lonely-if": "off",
+  },
+});

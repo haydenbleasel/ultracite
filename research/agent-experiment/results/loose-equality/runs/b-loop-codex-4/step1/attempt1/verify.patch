@@ -1,0 +1,26 @@
+--- a/components/layouts/IntegrationsLayout/Integrations.utils.ts
++++ b/components/layouts/IntegrationsLayout/Integrations.utils.ts
+@@ -34,7 +34,11 @@
+ 
+   if (integrationName === "GitHub") {
+     const matchesInstallationId = (storedId: unknown) => {
+-      if (storedId === null || storedId === undefined || installationId === undefined) {
++      if (
++        storedId === null ||
++        storedId === undefined ||
++        installationId === undefined
++      ) {
+         return (storedId ?? undefined) === installationId;
+       }
+       if (
+@@ -58,7 +62,9 @@
+                 integration.integration.name === "GitHub" &&
+                 integration.metadata !== undefined &&
+                 "installation_id" in (integration.metadata as any) &&
+-                matchesInstallationId((integration.metadata as any).installation_id)
++                matchesInstallationId(
++                  (integration.metadata as any).installation_id
++                )
+             )
+           ),
+         ])

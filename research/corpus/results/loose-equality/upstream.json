@@ -1,0 +1,140 @@
+{
+  "generated": "2026-12-26",
+  "tools": {
+    "node": "v24.14.1",
+    "oxlint": "1.99.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-unicorn": "81.0.2",
+    "@typescript-eslint/eslint-plugin": "8.77.0",
+    "@typescript-eslint/parser": "8.77.0",
+    "@biomejs/biome": "2.6.12",
+    "typescript": "6.0.3",
+    "git": "git version 2.54.0 (Apple Git-157)"
+  },
+  "comments": {
+    "before": "export const missing = (value: unknown) =>\n  value /* from the form */ == /* or never set */ null;\n",
+    "no-eq-null alone": "export const missing = (value: unknown) =>\n  value === null;\n",
+    "eqeqeq alone": "export const missing = (value: unknown) =>\n  value /* from the form */ === /* or never set */ null;\n"
+  },
+  "typeof": {
+    "before": "export const isType = (value: unknown, wanted: any) => typeof value == wanted;\n",
+    "eqeqeq, --fix": "export const isType = (value: unknown, wanted: any) => typeof value === wanted;\n"
+  },
+  "iife": {
+    "before": "export const RANGES = (() => {\n  return {\n    a: 1,\n    b: 2,\n  };\n})();\n",
+    "alternates": true,
+    "passes": [
+      {
+        "pass": 1,
+        "reportsBefore": [
+          "arrow-body-style"
+        ],
+        "after": "export const RANGES = (() => (\n  {\n    a: 1,\n    b: 2,\n  }\n))();\n"
+      },
+      {
+        "pass": 2,
+        "reportsBefore": [
+          "unicorn/no-unreadable-iife"
+        ],
+        "after": "export const RANGES = (() => { return {\n    a: 1,\n    b: 2,\n  }; })();\n"
+      },
+      {
+        "pass": 3,
+        "reportsBefore": [
+          "arrow-body-style"
+        ],
+        "after": "export const RANGES = (() => ( {\n    a: 1,\n    b: 2,\n  } ))();\n"
+      },
+      {
+        "pass": 4,
+        "reportsBefore": [
+          "unicorn/no-unreadable-iife"
+        ],
+        "after": "export const RANGES = (() => { return {\n    a: 1,\n    b: 2,\n  }; })();\n"
+      }
+    ]
+  },
+  "memo": {
+    "before": "import { useCallback } from \"react\";\n\nexport const useSave = (value: string, send: (v: string) => void) => {\n  const save = useCallback(() => {\n    commit(value);\n  }, [value]);\n  const commit = (next: string) => {\n    send(next.trim());\n  };\n  return save;\n};\n",
+    "alternates": true,
+    "passes": [
+      {
+        "pass": 1,
+        "reportsBefore": [
+          "react-hooks/exhaustive-deps"
+        ],
+        "after": "import { useCallback } from \"react\";\n\nexport const useSave = (value: string, send: (v: string) => void) => {\n  const save = useCallback(() => {\n    commit(value);\n  }, [value, commit]);\n  const commit = (next: string) => {\n    send(next.trim());\n  };\n  return save;\n};\n"
+      },
+      {
+        "pass": 2,
+        "reportsBefore": [
+          "react-hooks/exhaustive-deps"
+        ],
+        "after": "import { useCallback } from \"react\";\n\nexport const useSave = (value: string, send: (v: string) => void) => {\n  const save = useCallback(() => {\n    commit(value);\n  }, [value, ]);\n  const commit = (next: string) => {\n    send(next.trim());\n  };\n  return save;\n};\n"
+      },
+      {
+        "pass": 3,
+        "reportsBefore": [
+          "react-hooks/exhaustive-deps"
+        ],
+        "after": "import { useCallback } from \"react\";\n\nexport const useSave = (value: string, send: (v: string) => void) => {\n  const save = useCallback(() => {\n    commit(value);\n  }, [value, commit]);\n  const commit = (next: string) => {\n    send(next.trim());\n  };\n  return save;\n};\n"
+      },
+      {
+        "pass": 4,
+        "reportsBefore": [
+          "react-hooks/exhaustive-deps"
+        ],
+        "after": "import { useCallback } from \"react\";\n\nexport const useSave = (value: string, send: (v: string) => void) => {\n  const save = useCallback(() => {\n    commit(value);\n  }, [value, ]);\n  const commit = (next: string) => {\n    send(next.trim());\n  };\n  return save;\n};\n"
+      }
+    ]
+  },
+  "memoInThePreset": {
+    "before": "import { useCallback } from \"react\";\n\nexport const useSave = (value: string, send: (v: string) => void) => {\n  const save = useCallback(() => {\n    commit(value);\n  }, [value]);\n  const commit = (next: string) => {\n    send(next.trim());\n  };\n  return save;\n};\n",
+    "alternates": true,
+    "passes": [
+      {
+        "pass": 1,
+        "reportsBefore": [
+          "react-hooks/exhaustive-deps",
+          "react/memo-dependencies"
+        ],
+        "after": "import { useCallback } from \"react\";\n\nexport const useSave = (value: string, send: (v: string) => void) => {\n  const save = useCallback(() => {\n    commit(value);\n  }, [value, commit]);\n  const commit = (next: string) => {\n    send(next.trim());\n  };\n  return save;\n};\n"
+      },
+      {
+        "pass": 2,
+        "reportsBefore": [
+          "react-hooks/exhaustive-deps"
+        ],
+        "after": "import { useCallback } from \"react\";\n\nexport const useSave = (value: string, send: (v: string) => void) => {\n  const save = useCallback(() => {\n    commit(value);\n  }, [value, ]);\n  const commit = (next: string) => {\n    send(next.trim());\n  };\n  return save;\n};\n"
+      },
+      {
+        "pass": 3,
+        "reportsBefore": [
+          "react-hooks/exhaustive-deps",
+          "react/memo-dependencies"
+        ],
+        "after": "import { useCallback } from \"react\";\n\nexport const useSave = (value: string, send: (v: string) => void) => {\n  const save = useCallback(() => {\n    commit(value);\n  }, [value, commit]);\n  const commit = (next: string) => {\n    send(next.trim());\n  };\n  return save;\n};\n"
+      },
+      {
+        "pass": 4,
+        "reportsBefore": [
+          "react-hooks/exhaustive-deps"
+        ],
+        "after": "import { useCallback } from \"react\";\n\nexport const useSave = (value: string, send: (v: string) => void) => {\n  const save = useCallback(() => {\n    commit(value);\n  }, [value, ]);\n  const commit = (next: string) => {\n    send(next.trim());\n  };\n  return save;\n};\n"
+      }
+    ]
+  },
+  "node": {
+    "note": "Both comparisons are always the same with these types, and the rule should report two.",
+    "reports": [
+      {
+        "line": 3,
+        "rule": "typescript/no-unnecessary-condition"
+      },
+      {
+        "line": 6,
+        "rule": "typescript/no-unnecessary-condition"
+      }
+    ]
+  }
+}

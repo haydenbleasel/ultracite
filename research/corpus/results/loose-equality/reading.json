@@ -1,0 +1,1928 @@
+{
+  "generated": "2026-12-26",
+  "codebook": "codebook.json",
+  "agreement": {
+    "nulls": {
+      "arrives": {
+        "n": 44,
+        "agreement": 68.2,
+        "kappa": 0.52
+      },
+      "role": {
+        "n": 44,
+        "agreement": 72.7,
+        "kappa": 0.35
+      }
+    },
+    "others": {
+      "types": {
+        "n": 30,
+        "agreement": 100,
+        "kappa": 1
+      },
+      "conversion": {
+        "n": 30,
+        "agreement": 96.7,
+        "kappa": 0.85
+      },
+      "strictChangesResult": {
+        "n": 30,
+        "agreement": 96.7,
+        "kappa": 0.78
+      }
+    }
+  },
+  "others": {
+    "all": {
+      "n": 74,
+      "types": {
+        "same": 61,
+        "can differ": 13
+      },
+      "conversion": {
+        "none": 65,
+        "relied on": 4,
+        "harmless": 4,
+        "bug": 1
+      },
+      "strictChangesResult": {
+        "no": 69,
+        "yes": 5
+      },
+      "byOperand": {
+        "two expressions": 24,
+        "string literal": 22,
+        "typeof": 11,
+        "number literal": 9,
+        "undefined": 8
+      }
+    },
+    "supabase": {
+      "n": 59,
+      "types": {
+        "same": 49,
+        "can differ": 10
+      },
+      "conversion": {
+        "none": 51,
+        "harmless": 4,
+        "relied on": 3,
+        "bug": 1
+      },
+      "strictChangesResult": {
+        "no": 55,
+        "yes": 4
+      },
+      "byOperand": {
+        "two expressions": 23,
+        "string literal": 22,
+        "number literal": 7,
+        "undefined": 5,
+        "typeof": 2
+      }
+    },
+    "theRest": {
+      "n": 15,
+      "types": {
+        "same": 12,
+        "can differ": 3
+      },
+      "conversion": {
+        "none": 14,
+        "relied on": 1
+      },
+      "strictChangesResult": {
+        "no": 14,
+        "yes": 1
+      },
+      "byOperand": {
+        "typeof": 9,
+        "undefined": 3,
+        "number literal": 2,
+        "two expressions": 1
+      }
+    },
+    "notAlwaysOneType": [
+      {
+        "id": "o008",
+        "repo": "next.js",
+        "code": "pageFetchCacheMode == undefined",
+        "link": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/server/lib/patch-fetch.ts#L619",
+        "conversion": "none",
+        "strictChangesResult": "no",
+        "note": "a segment config that is a string or undefined; null never arrives"
+      },
+      {
+        "id": "o009",
+        "repo": "next.js",
+        "code": "currentFetchCacheConfig == undefined",
+        "link": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/server/lib/patch-fetch.ts#L621",
+        "conversion": "relied on",
+        "strictChangesResult": "yes",
+        "note": "getRequestMeta returns null when fetch is given a URL and no cache option, and undefined after a conflict or when a Request carries none"
+      },
+      {
+        "id": "o010",
+        "repo": "next.js",
+        "code": "currentFetchRevalidate == undefined",
+        "link": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/server/lib/patch-fetch.ts#L626",
+        "conversion": "none",
+        "strictChangesResult": "no",
+        "note": "undefined when unset; null would take a caller going against the type"
+      },
+      {
+        "id": "o025",
+        "repo": "supabase",
+        "code": "column.identity_generation == 'BY DEFAULT'",
+        "link": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/grid/SupabaseGrid.utils.ts#L99",
+        "conversion": "harmless",
+        "strictChangesResult": "no",
+        "note": "null for a column with no identity; null equals no string either way"
+      },
+      {
+        "id": "o030",
+        "repo": "supabase",
+        "code": "selectedEnumeratedType == undefined",
+        "link": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Database/EnumeratedTypes/EditEnumeratedTypeSidePanel.tsx#L155",
+        "conversion": "none",
+        "strictChangesResult": "no",
+        "note": "a find or a query result: undefined, never null"
+      },
+      {
+        "id": "o034",
+        "repo": "supabase",
+        "code": "selectedPublication.tables?.find((x) => x.id == table.id) != undefined",
+        "link": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Database/Publications/PublicationsTableItem.tsx#L28",
+        "conversion": "none",
+        "strictChangesResult": "no",
+        "note": "a find or a query result: undefined, never null"
+      },
+      {
+        "id": "o040",
+        "repo": "supabase",
+        "code": "selected == 'intro'",
+        "link": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Docs/GeneralContent.tsx#L16",
+        "conversion": "harmless",
+        "strictChangesResult": "no",
+        "note": "undefined when no page is given; the next check handles it"
+      },
+      {
+        "id": "o046",
+        "repo": "supabase",
+        "code": "pgNetExtension?.installed_version != undefined",
+        "link": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Integrations/CronJobs/CreateCronJobSheet/CreateCronJobSheet.tsx#L111",
+        "conversion": "relied on",
+        "strictChangesResult": "yes",
+        "note": "the query left-joins pg_extension, so an extension that is available and not installed has null here, and one that is missing gives undefined"
+      },
+      {
+        "id": "o047",
+        "repo": "supabase",
+        "code": "pgPartmanExtension?.installed_version != undefined",
+        "link": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Integrations/Queues/usePgPartmanStatus.ts#L14",
+        "conversion": "relied on",
+        "strictChangesResult": "yes",
+        "note": "the query left-joins pg_extension, so an extension that is available and not installed has null here, and one that is missing gives undefined"
+      },
+      {
+        "id": "o048",
+        "repo": "supabase",
+        "code": "latestAvailableVersion == schemaComment?.newVersion",
+        "link": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Integrations/templates/StripeSyncEngine/OverviewTab.tsx#L107",
+        "conversion": "harmless",
+        "strictChangesResult": "no",
+        "note": "the newest version is always a string, so a missing one never matches"
+      },
+      {
+        "id": "o050",
+        "repo": "supabase",
+        "code": "member.primary_email == profile?.primary_email",
+        "link": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Organization/SecuritySettings.tsx#L87",
+        "conversion": "bug",
+        "strictChangesResult": "yes",
+        "note": "a member with no email has null; the profile is undefined until it loads, so until then the first such member counts as you"
+      },
+      {
+        "id": "o051",
+        "repo": "supabase",
+        "code": "member.gotrue_id == profile?.gotrue_id",
+        "link": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Organization/TeamSettings/MemberActions.tsx#L46",
+        "conversion": "harmless",
+        "strictChangesResult": "no",
+        "note": "an invited member has no id and the profile is undefined until it loads: undefined on both sides, equal either way"
+      },
+      {
+        "id": "o054",
+        "repo": "supabase",
+        "code": "table != undefined",
+        "link": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/TableGridEditor/SidePanelEditor/ColumnEditor/ColumnForeignKey.tsx#L127",
+        "conversion": "relied on",
+        "strictChangesResult": "yes",
+        "note": "the query returns `(result[0]?.entity ?? null) as Entity | undefined`: null arrives when the table isn't found, and the cast hides it"
+      }
+    ]
+  },
+  "nulls": {
+    "n": 100,
+    "perRepo": {
+      "next.js": 19,
+      "react-aria": 13,
+      "supabase": 13,
+      "excalidraw": 12,
+      "astro": 10,
+      "vite": 10,
+      "hono": 6,
+      "radix": 6,
+      "trpc": 5,
+      "zod": 5,
+      "shadcn": 1
+    },
+    "arrives": {
+      "undefined": 45,
+      "null": 33,
+      "neither": 10,
+      "both": 8,
+      "can't tell": 4
+    },
+    "role": {
+      "incidental": 68,
+      "deliberate": 25,
+      "needed": 7
+    },
+    "roleByArrives": {
+      "needed": {
+        "both": 7
+      },
+      "deliberate": {
+        "undefined": 11,
+        "null": 10,
+        "can't tell": 4
+      },
+      "incidental": {
+        "undefined": 34,
+        "null": 23,
+        "neither": 10,
+        "both": 1
+      }
+    },
+    "strictNullByReading": {
+      "changes": 53,
+      "same": 43,
+      "can't tell": 4
+    },
+    "weighted": {
+      "arrives": {
+        "neither": 11,
+        "undefined": 44.8,
+        "both": 6.8,
+        "null": 34.6,
+        "can't tell": 2.8
+      },
+      "role": {
+        "incidental": 70.3,
+        "deliberate": 24,
+        "needed": 5.7
+      },
+      "strictNullByReading": {
+        "same": 45.6,
+        "changes": 51.6,
+        "can't tell": 2.8
+      }
+    },
+    "typeAgainstReading": {
+      "typeResolves": 47,
+      "readingSettled": 46,
+      "typeRulesOutAValueThatArrives": 3,
+      "typeAllowsAValueNotSeen": 9,
+      "exact": 34,
+      "ruledOut": [
+        {
+          "id": "n023",
+          "code": "value == null",
+          "link": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/helper/proxy/index.ts#L104",
+          "type": "string",
+          "arrives": "undefined",
+          "note": "declared string after Object.entries; a test passes undefined, and the comment names both"
+        },
+        {
+          "id": "n046",
+          "code": "data == null",
+          "link": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/server/render.tsx#L910",
+          "type": "Readonly<UnwrapPromise<GetStaticPropsResult<{ [key: string]: any; }> | Promise<GetStaticPropsResult<{ [key: string]: any; }>>>>",
+          "arrives": "undefined",
+          "note": "a page whose getStaticProps returns nothing; null would take an explicit `return null`, which no page in the clone does"
+        },
+        {
+          "id": "n099",
+          "code": "payload.value == null",
+          "link": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/checks.ts#L1086",
+          "type": "$ZodCheckPropertiesInput<Readonly<{ [k: string]: $ZodType<unknown, unknown, $ZodTypeInternals<unknown, unknown>>; }>>",
+          "arrives": "both",
+          "note": "any value being parsed; declared as neither"
+        }
+      ]
+    },
+    "needed": [
+      {
+        "id": "n007",
+        "code": "children == null",
+        "link": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/runtime/server/jsx.ts#L201",
+        "type": "any",
+        "note": "no children gives undefined, {null} gives null"
+      },
+      {
+        "id": "n017",
+        "code": "element != null",
+        "link": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/element/src/typeChecks.ts#L115",
+        "type": "T | null | undefined",
+        "note": "callers pass a Map lookup and a nullable state value"
+      },
+      {
+        "id": "n020",
+        "code": "colorObj?.shade != null",
+        "link": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/excalidraw/components/ColorPicker/Picker.tsx#L129",
+        "type": "number | null | undefined",
+        "note": "no matching color gives undefined, a color with no shade gives null"
+      },
+      {
+        "id": "n024",
+        "code": "res == null",
+        "link": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/jsx/base.ts#L326",
+        "type": "any",
+        "note": "what a component returns; the comment names both"
+      },
+      {
+        "id": "n026",
+        "code": "child == null",
+        "link": "https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/jsx/streaming.ts#L39",
+        "type": "number | boolean | Promise<string> | JSXNode | null | undefined",
+        "note": "a JSX child"
+      },
+      {
+        "id": "n072",
+        "code": "currentTaxId != null",
+        "link": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Billing/Payment/PaymentMethods/NewPaymentMethodElement.tsx#L150",
+        "type": "any",
+        "note": "undefined until the query settles, null when there is no tax ID"
+      },
+      {
+        "id": "n099",
+        "code": "payload.value == null",
+        "link": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/core/checks.ts#L1086",
+        "type": "$ZodCheckPropertiesInput<Readonly<{ [k: string]: $ZodType<unknown, unknown, $ZodTypeInternals<unknown, unknown>>; }>>",
+        "note": "any value being parsed; declared as neither"
+      }
+    ]
+  },
+  "accepted": {
+    "n": 40,
+    "tests": {
+      "no": 19,
+      "reaches it": 7,
+      "yes": 7,
+      "can't tell": 6,
+      "none": 1
+    },
+    "ofThoseNoRuleCatches": {
+      "no": 5,
+      "reaches it": 1
+    },
+    "rows": [
+      {
+        "id": "a001",
+        "repo": "astro",
+        "file": "packages/astro/src/vite-plugin-astro/query.ts",
+        "line": 26,
+        "code": "query.src != null",
+        "type": "boolean | undefined",
+        "rule": true,
+        "tests": "reaches it",
+        "test": "packages/astro/test/units/vite-plugin-astro/hmr.test.ts",
+        "note": "ids with no src go through it; nothing in the plugin reads src"
+      },
+      {
+        "id": "a002",
+        "repo": "astro",
+        "file": "packages/astro/src/vite-plugin-astro/query.ts",
+        "line": 29,
+        "code": "query.index != null",
+        "type": "number | undefined",
+        "rule": true,
+        "tests": "reaches it",
+        "test": "packages/astro/test/units/vite-plugin-astro/hmr.test.ts",
+        "note": "NaN instead of undefined, read only for styles, which always carry an index"
+      },
+      {
+        "id": "a003",
+        "repo": "astro",
+        "file": "packages/astro/src/vite-plugin-astro/query.ts",
+        "line": 35,
+        "code": "query.inline != null",
+        "type": "boolean | undefined",
+        "rule": true,
+        "tests": "yes",
+        "test": "packages/astro/test/units/vite-plugin-astro/hmr.test.ts",
+        "note": "a style module with no inline flag has to come back from the filter"
+      },
+      {
+        "id": "a004",
+        "repo": "astro",
+        "file": "packages/astro/src/vite-plugin-astro/query.ts",
+        "line": 38,
+        "code": "query.container != null",
+        "type": "boolean | undefined",
+        "rule": true,
+        "tests": "can't tell",
+        "test": "packages/astro/test/units/vite-plugin-astro/hmr.test.ts",
+        "note": "every .astro fixture compiles through it, and would be compiled as a container; whether an assertion notices depends on a run"
+      },
+      {
+        "id": "a005",
+        "repo": "excalidraw",
+        "file": "packages/element/src/embeddable.ts",
+        "line": 509,
+        "code": "validateEmbeddable != null",
+        "type": "boolean | RegExp | string[] | RegExp[] | ((link: string) => boolean | undefined)",
+        "rule": true,
+        "tests": "reaches it",
+        "test": "packages/element/tests/embeddable.test.ts:239",
+        "note": "passes undefined and expects true; the strict version falls through to the same answer"
+      },
+      {
+        "id": "a006",
+        "repo": "excalidraw",
+        "file": "packages/element/src/Scene.ts",
+        "line": 215,
+        "code": "opts?.elements == null",
+        "type": "ElementsMapOrArray | undefined",
+        "rule": true,
+        "tests": "reaches it",
+        "test": "packages/element/tests/binding.test.tsx",
+        "note": "only a cache is skipped, so no answer changes"
+      },
+      {
+        "id": "a007",
+        "repo": "excalidraw",
+        "file": "packages/excalidraw/components/App.viewport.ts",
+        "line": 84,
+        "code": "rect.width == null",
+        "type": "number | undefined",
+        "rule": true,
+        "tests": "no",
+        "test": null,
+        "note": "the viewport tests pass arrays and elements, never a point with no size"
+      },
+      {
+        "id": "a008",
+        "repo": "excalidraw",
+        "file": "packages/excalidraw/components/App.viewport.ts",
+        "line": 85,
+        "code": "rect.height == null",
+        "type": "number | undefined",
+        "rule": true,
+        "tests": "no",
+        "test": null,
+        "note": "the viewport tests pass arrays and elements, never a point with no size"
+      },
+      {
+        "id": "a009",
+        "repo": "excalidraw",
+        "file": "packages/excalidraw/components/ColorPicker/Picker.tsx",
+        "line": 107,
+        "code": "colorObj?.shade != null",
+        "type": "number | null | undefined",
+        "rule": false,
+        "tests": "reaches it",
+        "test": "packages/excalidraw/tests/colorInput.test.tsx",
+        "note": "the picker opens; no test looks at which section is active"
+      },
+      {
+        "id": "a010",
+        "repo": "excalidraw",
+        "file": "packages/excalidraw/components/Sidebar/Sidebar.tsx",
+        "line": 90,
+        "code": "docked != null",
+        "type": "boolean | undefined",
+        "rule": true,
+        "tests": "yes",
+        "test": "packages/excalidraw/components/Sidebar/Sidebar.test.tsx:302",
+        "note": "renders with onDock and no docked, and expects no dock button"
+      },
+      {
+        "id": "a011",
+        "repo": "excalidraw",
+        "file": "packages/excalidraw/components/Toolbar.tsx",
+        "line": 273,
+        "code": "app.props.activeTool == null",
+        "type": "{ type: \"text\" | \"ellipse\" | \"line\" | \"selection\" | \"lasso\" | \"rectangle\" | \"dia",
+        "rule": true,
+        "tests": "yes",
+        "test": "packages/excalidraw/tests/selection.test.tsx:1564",
+        "note": "clicks the lock button, which this check would hide"
+      },
+      {
+        "id": "a012",
+        "repo": "next.js",
+        "file": "packages/next/src/build/webpack/loaders/next-metadata-image-loader.ts",
+        "line": 147,
+        "code": "imageSize.width != null",
+        "type": "number | undefined",
+        "rule": true,
+        "tests": "no",
+        "test": null,
+        "note": "no test found with an image whose size is unknown"
+      },
+      {
+        "id": "a013",
+        "repo": "next.js",
+        "file": "packages/next/src/build/webpack/loaders/next-metadata-image-loader.ts",
+        "line": 155,
+        "code": "imageSize.width != null",
+        "type": "number | undefined",
+        "rule": true,
+        "tests": "no",
+        "test": null,
+        "note": "no test found with an image whose size is unknown"
+      },
+      {
+        "id": "a014",
+        "repo": "next.js",
+        "file": "packages/next/src/client/app-dir/link.tsx",
+        "line": 501,
+        "code": "props[key] != null",
+        "type": "string[] | undefined",
+        "rule": true,
+        "tests": "yes",
+        "test": "test/e2e/next-link-errors/next-link-errors.test.ts",
+        "note": "every Link in an app-router page in development goes through it, and the strict version throws for a missing prop"
+      },
+      {
+        "id": "a015",
+        "repo": "next.js",
+        "file": "packages/next/src/client/components/router-transition.ts",
+        "line": 25,
+        "code": "module != null",
+        "type": "ClientInstrumentationModule",
+        "rule": false,
+        "tests": "no",
+        "test": null,
+        "note": "the modules come from require, which gives an object"
+      },
+      {
+        "id": "a016",
+        "repo": "next.js",
+        "file": "packages/next/src/client/dev/hot-reloader/turbopack-hot-reloader-common.ts",
+        "line": 101,
+        "code": "this.#lastUpdateMsSinceEpoch != null",
+        "type": "number | undefined",
+        "rule": true,
+        "tests": "reaches it",
+        "test": "test/development/app-hmr/hmr.test.ts",
+        "note": "the update tests don't look at the reported time"
+      },
+      {
+        "id": "a017",
+        "repo": "next.js",
+        "file": "packages/next/src/lib/find-pages-dir.ts",
+        "line": 22,
+        "code": "appDir == null",
+        "type": "string | undefined",
+        "rule": true,
+        "tests": "no",
+        "test": null,
+        "note": "no test found for a project with neither folder"
+      },
+      {
+        "id": "a018",
+        "repo": "next.js",
+        "file": "packages/next/src/lib/find-pages-dir.ts",
+        "line": 22,
+        "code": "pagesDir == null",
+        "type": "string | undefined",
+        "rule": true,
+        "tests": "no",
+        "test": null,
+        "note": "no test found for a project with neither folder"
+      },
+      {
+        "id": "a019",
+        "repo": "next.js",
+        "file": "packages/next/src/lib/metadata/metadata-elements.tsx",
+        "line": 21,
+        "code": "viewport.width != null",
+        "type": "string | number | undefined",
+        "rule": true,
+        "tests": "can't tell",
+        "test": null,
+        "note": "the viewport tests found all set or inherit a width"
+      },
+      {
+        "id": "a020",
+        "repo": "next.js",
+        "file": "packages/next/src/lib/metadata/metadata-elements.tsx",
+        "line": 929,
+        "code": "song.disc != null",
+        "type": "number | undefined",
+        "rule": true,
+        "tests": "can't tell",
+        "test": null,
+        "note": "the page that sets songs is outside what was read"
+      },
+      {
+        "id": "a021",
+        "repo": "next.js",
+        "file": "packages/next/src/lib/metadata/metadata-elements.tsx",
+        "line": 1032,
+        "code": "og.duration != null",
+        "type": "number | undefined",
+        "rule": true,
+        "tests": "can't tell",
+        "test": null,
+        "note": "the page that sets a video is outside what was read"
+      },
+      {
+        "id": "a022",
+        "repo": "next.js",
+        "file": "packages/next/src/lib/metadata/metadata-resolution-primitives.ts",
+        "line": 430,
+        "code": "metadata[key] != null",
+        "type": "string | ViewportLayout | ThemeColorDescriptor | ThemeColorDescriptor[] | null |",
+        "rule": false,
+        "tests": "no",
+        "test": "test/e2e/app-dir/metadata-warnings/metadata-warnings-with-metadatabase.test.ts",
+        "note": "a test covers a merged viewport that is still null, which the strict check also handles; none passes undefined"
+      },
+      {
+        "id": "a023",
+        "repo": "next.js",
+        "file": "packages/next/src/lib/static-env.ts",
+        "line": 48,
+        "code": "value != null",
+        "type": "string | undefined",
+        "rule": true,
+        "tests": "no",
+        "test": null,
+        "note": "no test found with an env entry set to undefined"
+      },
+      {
+        "id": "a024",
+        "repo": "next.js",
+        "file": "packages/next/src/next-devtools/dev-overlay/utils/use-open-in-editor.ts",
+        "line": 13,
+        "code": "column1 == null",
+        "type": "number | null | undefined",
+        "rule": false,
+        "tests": "no",
+        "test": null,
+        "note": "no test uses this hook"
+      },
+      {
+        "id": "a025",
+        "repo": "next.js",
+        "file": "packages/next/src/server/dev/turbopack-utils.ts",
+        "line": 541,
+        "code": "entrypoints.global.app != null",
+        "type": "Endpoint | undefined",
+        "rule": true,
+        "tests": "can't tell",
+        "test": null,
+        "note": "the development tests reach it; what they assert depends on a run"
+      },
+      {
+        "id": "a026",
+        "repo": "next.js",
+        "file": "packages/next/src/server/dev/turbopack-utils.ts",
+        "line": 552,
+        "code": "entrypoints.global.middleware != null",
+        "type": "Middleware | undefined",
+        "rule": true,
+        "tests": "can't tell",
+        "test": null,
+        "note": "the development tests reach it; what they assert depends on a run"
+      },
+      {
+        "id": "a027",
+        "repo": "next.js",
+        "file": "packages/next/src/server/lib/incremental-cache/file-system-cache.ts",
+        "line": 196,
+        "code": "meta.postponed != null",
+        "type": "string | undefined",
+        "rule": true,
+        "tests": "no",
+        "test": "test/unit/incremental-cache/file-system-cache.test.ts:317",
+        "note": "the partial prerendering test sets a postponed value"
+      },
+      {
+        "id": "a028",
+        "repo": "next.js",
+        "file": "packages/next/src/server/lib/incremental-cache/file-system-cache.ts",
+        "line": 324,
+        "code": "meta?.postponed == null",
+        "type": "string | undefined",
+        "rule": true,
+        "tests": "no",
+        "test": "test/unit/incremental-cache/file-system-cache.test.ts:317",
+        "note": "the partial prerendering test sets a postponed value"
+      },
+      {
+        "id": "a029",
+        "repo": "next.js",
+        "file": "packages/next/src/server/lib/incremental-cache/file-system-cache.ts",
+        "line": 543,
+        "code": "meta.postponed == null",
+        "type": "string | undefined",
+        "rule": true,
+        "tests": "no",
+        "test": "test/unit/incremental-cache/file-system-cache.test.ts:317",
+        "note": "the partial prerendering test sets a postponed value"
+      },
+      {
+        "id": "a030",
+        "repo": "next.js",
+        "file": "packages/next/src/shared/lib/turbopack/utils.ts",
+        "line": 238,
+        "code": "t.layer != null",
+        "type": "string | undefined",
+        "rule": true,
+        "tests": "reaches it",
+        "test": "packages/next/src/shared/lib/turbopack/utils.test.ts:128",
+        "note": "a trace with no layers prints the same either way"
+      },
+      {
+        "id": "a031",
+        "repo": "next.js",
+        "file": "packages/next/src/shared/lib/turbopack/utils.ts",
+        "line": 243,
+        "code": "itemLayer == null",
+        "type": "string | undefined",
+        "rule": true,
+        "tests": "no",
+        "test": "packages/next/src/shared/lib/turbopack/utils.test.ts",
+        "note": "every tested trace has all of its layers or none"
+      },
+      {
+        "id": "a032",
+        "repo": "radix",
+        "file": "packages/react/one-time-password-field/src/one-time-password-field.tsx",
+        "line": 284,
+        "code": "defaultValue != null",
+        "type": "string | undefined",
+        "rule": true,
+        "tests": "yes",
+        "test": "packages/react/one-time-password-field/src/one-time-password-field.test.tsx:18",
+        "note": "renders with no default value; the strict version calls a string method on undefined"
+      },
+      {
+        "id": "a033",
+        "repo": "radix",
+        "file": "packages/react/password-toggle-field/src/password-toggle-field.tsx",
+        "line": 76,
+        "code": "providedId != null",
+        "type": "string | number | undefined",
+        "rule": true,
+        "tests": "no",
+        "test": "packages/react/password-toggle-field/src/password-toggle-field.test.tsx",
+        "note": "every input in the tests has an id"
+      },
+      {
+        "id": "a034",
+        "repo": "react-aria",
+        "file": "packages/react-aria-components/src/Slider.tsx",
+        "line": 416,
+        "code": "props.offset != null",
+        "type": "number | undefined",
+        "rule": true,
+        "tests": "yes",
+        "test": "packages/react-aria-components/test/Slider.test.js:401",
+        "note": "renders with no offset and checks the fill position"
+      },
+      {
+        "id": "a035",
+        "repo": "supabase",
+        "file": "apps/studio/components/interfaces/Docs/GeneralContent.tsx",
+        "line": 16,
+        "code": "selected == null",
+        "type": "string | undefined",
+        "rule": true,
+        "tests": "none",
+        "test": null,
+        "note": null
+      },
+      {
+        "id": "a036",
+        "repo": "supabase",
+        "file": "apps/studio/components/interfaces/Organization/OAuthApps/Consent/OAuthAppsAuthorizeScreen.utils.ts",
+        "line": 135,
+        "code": "permissionsWithLevel[permission] == null",
+        "type": "ScopeGroupLevel | undefined",
+        "rule": true,
+        "tests": "yes",
+        "test": "apps/studio/components/interfaces/Organization/OAuthApps/Consent/OAuthAppsAuthorizeScreen.utils.test.ts:11",
+        "note": "expects a removed permission to be listed"
+      },
+      {
+        "id": "a037",
+        "repo": "supabase",
+        "file": "apps/studio/components/interfaces/Organization/OAuthApps/Consent/ScopeGroupCardWithDiff.tsx",
+        "line": 109,
+        "code": "level == null",
+        "type": "ScopeGroupLevel | undefined",
+        "rule": true,
+        "tests": "no",
+        "test": "apps/studio/components/interfaces/Organization/OAuthApps/Consent/OAuthAppsAuthorizeScreen.test.tsx:368",
+        "note": "the screen tests cover new permissions, not removed ones"
+      },
+      {
+        "id": "a038",
+        "repo": "supabase",
+        "file": "apps/studio/components/interfaces/Support/SupportForm.utils.tsx",
+        "line": 56,
+        "code": "error != null",
+        "type": "string | null | undefined",
+        "rule": false,
+        "tests": "no",
+        "test": "apps/studio/components/interfaces/Support/__tests__/SupportFormPage.test.tsx",
+        "note": "the callers pass null, which the strict check also handles"
+      },
+      {
+        "id": "a039",
+        "repo": "vite",
+        "file": "packages/vite/src/node/shortcuts.ts",
+        "line": 90,
+        "code": "shortcut.action == null",
+        "type": "((server: ViteDevServer | PreviewServer) => void | Promise<void>) | undefined",
+        "rule": true,
+        "tests": "no",
+        "test": "packages/vite/src/node/__tests__/shortcuts.spec.ts",
+        "note": "no test prints the list with a disabled shortcut"
+      },
+      {
+        "id": "a040",
+        "repo": "zod",
+        "file": "packages/zod/src/v3/types.ts",
+        "line": 656,
+        "code": "args.precision == null",
+        "type": "number | null | undefined",
+        "rule": false,
+        "tests": "no",
+        "test": "packages/zod/src/v4/classic/tests/datetime.test.ts",
+        "note": "the schema methods pass null; no test calls the exported function"
+      }
+    ]
+  },
+  "sample": [
+    {
+      "id": "n001",
+      "repo": "astro",
+      "file": "packages/astro/src/assets/utils/metadata.ts",
+      "line": 26,
+      "code": "result.height == null",
+      "typeCls": "neither",
+      "arrives": "neither",
+      "role": "incidental",
+      "note": "the parser returns numbers or throws"
+    },
+    {
+      "id": "n002",
+      "repo": "astro",
+      "file": "packages/astro/src/cli/add/index.ts",
+      "line": 340,
+      "code": "mod.exports.default.$args[0] == null",
+      "typeCls": "unresolved",
+      "arrives": "undefined",
+      "role": "deliberate",
+      "note": "the first argument of a call in the user's config file"
+    },
+    {
+      "id": "n003",
+      "repo": "astro",
+      "file": "packages/astro/src/content/runtime.ts",
+      "line": 688,
+      "code": "propagationMod == null",
+      "typeCls": "any",
+      "arrives": "neither",
+      "role": "incidental",
+      "note": "getMod() is a generated import() that always gives a module object; the typeof beside it handles undefined"
+    },
+    {
+      "id": "n004",
+      "repo": "astro",
+      "file": "packages/astro/src/content/runtime.ts",
+      "line": 806,
+      "code": "module != null",
+      "typeCls": "any",
+      "arrives": "neither",
+      "role": "incidental",
+      "note": "typeof === 'object' already drops undefined, and generated or content modules don't default-export null"
+    },
+    {
+      "id": "n005",
+      "repo": "astro",
+      "file": "packages/astro/src/core/config/settings.ts",
+      "line": 69,
+      "code": "data == null",
+      "typeCls": "any",
+      "arrives": "both",
+      "role": "incidental",
+      "note": "a parsed JSON, YAML or TOML file; the typeof beside it catches undefined"
+    },
+    {
+      "id": "n006",
+      "repo": "astro",
+      "file": "packages/astro/src/core/render/slots.ts",
+      "line": 81,
+      "code": "res != null",
+      "typeCls": "any",
+      "arrives": "neither",
+      "role": "incidental"
+    },
+    {
+      "id": "n007",
+      "repo": "astro",
+      "file": "packages/astro/src/runtime/server/jsx.ts",
+      "line": 201,
+      "code": "children == null",
+      "typeCls": "any",
+      "arrives": "both",
+      "role": "needed",
+      "note": "no children gives undefined, {null} gives null"
+    },
+    {
+      "id": "n008",
+      "repo": "astro",
+      "file": "packages/astro/src/vite-plugin-astro/index.ts",
+      "line": 155,
+      "code": "code != null",
+      "typeCls": "unresolved",
+      "arrives": "undefined",
+      "role": "incidental"
+    },
+    {
+      "id": "n009",
+      "repo": "astro",
+      "file": "packages/astro/src/vite-plugin-hmr-reload/index.ts",
+      "line": 102,
+      "code": "clientModule != null",
+      "typeCls": "any",
+      "arrives": "undefined",
+      "role": "incidental"
+    },
+    {
+      "id": "n010",
+      "repo": "astro",
+      "file": "packages/astro/src/vite-plugin-routes/index.ts",
+      "line": 111,
+      "code": "path != null",
+      "typeCls": "null only",
+      "arrives": "neither",
+      "role": "incidental",
+      "note": "all three callers are watcher events that pass a path string; the null default is never used"
+    },
+    {
+      "id": "n011",
+      "repo": "excalidraw",
+      "file": "packages/element/src/binding.ts",
+      "line": 1981,
+      "code": "binding == null",
+      "typeCls": "both",
+      "arrives": "null",
+      "role": "deliberate",
+      "note": "every caller found passes null or a value; the declaration allows undefined"
+    },
+    {
+      "id": "n012",
+      "repo": "excalidraw",
+      "file": "packages/element/src/elbowArrow.ts",
+      "line": 965,
+      "code": "updates.fixedSegments?.find( (segment) => segment.index === (updates.points ?? arrow.points).length - 1 && pointsEqual( segment.end, (updates.points ?? arrow.points)[ (updates.points ?? arrow.points).length - 1 ], ), ) == null",
+      "typeCls": "undefined only",
+      "arrives": "undefined",
+      "role": "incidental"
+    },
+    {
+      "id": "n013",
+      "repo": "excalidraw",
+      "file": "packages/element/src/groups.ts",
+      "line": 221,
+      "code": "getSelectedGroupForElement(appState, element) != null",
+      "typeCls": "undefined only",
+      "arrives": "undefined",
+      "role": "incidental"
+    },
+    {
+      "id": "n014",
+      "repo": "excalidraw",
+      "file": "packages/element/src/linearElementEditor.ts",
+      "line": 2107,
+      "code": "boundTextElement.labelPosition != null",
+      "typeCls": "both",
+      "arrives": "null",
+      "role": "deliberate",
+      "note": "every caller found passes null or a value; the declaration allows undefined"
+    },
+    {
+      "id": "n015",
+      "repo": "excalidraw",
+      "file": "packages/element/src/typeChecks.ts",
+      "line": 76,
+      "code": "element != null",
+      "typeCls": "both",
+      "arrives": "undefined",
+      "role": "deliberate",
+      "note": "elementsMap.get(...) passes undefined; the null cases are short-circuited by callers; parameter declared T | null | undefined"
+    },
+    {
+      "id": "n016",
+      "repo": "excalidraw",
+      "file": "packages/element/src/typeChecks.ts",
+      "line": 95,
+      "code": "element != null",
+      "typeCls": "null only",
+      "arrives": "null",
+      "role": "incidental"
+    },
+    {
+      "id": "n017",
+      "repo": "excalidraw",
+      "file": "packages/element/src/typeChecks.ts",
+      "line": 115,
+      "code": "element != null",
+      "typeCls": "both",
+      "arrives": "both",
+      "role": "needed",
+      "note": "callers pass a Map lookup and a nullable state value"
+    },
+    {
+      "id": "n018",
+      "repo": "excalidraw",
+      "file": "packages/excalidraw/actions/actionFinalize.tsx",
+      "line": 432,
+      "code": "appState.multiElement != null",
+      "typeCls": "any",
+      "arrives": "null",
+      "role": "incidental"
+    },
+    {
+      "id": "n019",
+      "repo": "excalidraw",
+      "file": "packages/excalidraw/components/App.viewport.ts",
+      "line": 179,
+      "code": "overscroll == null",
+      "typeCls": "undefined only",
+      "arrives": "undefined",
+      "role": "incidental",
+      "note": "a host app's prop, declared optional and not nullable"
+    },
+    {
+      "id": "n020",
+      "repo": "excalidraw",
+      "file": "packages/excalidraw/components/ColorPicker/Picker.tsx",
+      "line": 129,
+      "code": "colorObj?.shade != null",
+      "typeCls": "both",
+      "arrives": "both",
+      "role": "needed",
+      "note": "no matching color gives undefined, a color with no shade gives null"
+    },
+    {
+      "id": "n021",
+      "repo": "excalidraw",
+      "file": "packages/excalidraw/components/DefaultSidebar.tsx",
+      "line": 91,
+      "code": "docked != null",
+      "typeCls": "undefined only",
+      "arrives": "undefined",
+      "role": "incidental",
+      "note": "a host app's prop, declared optional and not nullable"
+    },
+    {
+      "id": "n022",
+      "repo": "excalidraw",
+      "file": "packages/excalidraw/components/Tools.tsx",
+      "line": 231,
+      "code": "app.props.activeTool != null",
+      "typeCls": "undefined only",
+      "arrives": "undefined",
+      "role": "incidental",
+      "note": "a host app's prop, declared optional and not nullable"
+    },
+    {
+      "id": "n023",
+      "repo": "hono",
+      "file": "src/helper/proxy/index.ts",
+      "line": 104,
+      "code": "value == null",
+      "typeCls": "neither",
+      "arrives": "undefined",
+      "role": "deliberate",
+      "note": "declared string after Object.entries; a test passes undefined, and the comment names both"
+    },
+    {
+      "id": "n024",
+      "repo": "hono",
+      "file": "src/jsx/base.ts",
+      "line": 326,
+      "code": "res == null",
+      "typeCls": "any",
+      "arrives": "both",
+      "role": "needed",
+      "note": "what a component returns; the comment names both"
+    },
+    {
+      "id": "n025",
+      "repo": "hono",
+      "file": "src/jsx/dom/render.ts",
+      "line": 180,
+      "code": "value != null",
+      "typeCls": "any",
+      "arrives": "undefined",
+      "role": "deliberate",
+      "note": "onClick={undefined} is tested, null isn't shown; Props values are any and come from the caller's JSX"
+    },
+    {
+      "id": "n026",
+      "repo": "hono",
+      "file": "src/jsx/streaming.ts",
+      "line": 39,
+      "code": "child == null",
+      "typeCls": "both",
+      "arrives": "both",
+      "role": "needed",
+      "note": "a JSX child"
+    },
+    {
+      "id": "n027",
+      "repo": "hono",
+      "file": "src/middleware/etag/index.ts",
+      "line": 34,
+      "code": "ifNoneMatch != null",
+      "typeCls": "null only",
+      "arrives": "null",
+      "role": "incidental"
+    },
+    {
+      "id": "n028",
+      "repo": "hono",
+      "file": "src/middleware/secure-headers/secure-headers.ts",
+      "line": 141,
+      "code": "init == null",
+      "typeCls": "undefined only",
+      "arrives": "undefined",
+      "role": "incidental"
+    },
+    {
+      "id": "n029",
+      "repo": "next.js",
+      "file": "packages/next/src/build/analyze/graph-dump.ts",
+      "line": 332,
+      "code": "process.stdout._handle != null",
+      "typeCls": "unresolved",
+      "arrives": "undefined",
+      "role": "incidental",
+      "note": "Node's stdout has no _handle when it is a file; next's types declare _handle?: TTY"
+    },
+    {
+      "id": "n030",
+      "repo": "next.js",
+      "file": "packages/next/src/build/babel/preset.ts",
+      "line": 192,
+      "code": "isCallerDevelopment == null",
+      "typeCls": "any",
+      "arrives": "undefined",
+      "role": "deliberate",
+      "note": "caller?.isDev is undefined without a caller or when the user sets up babel-loader; any, from Babel"
+    },
+    {
+      "id": "n031",
+      "repo": "next.js",
+      "file": "packages/next/src/build/index.ts",
+      "line": 740,
+      "code": "srcRoute == null",
+      "typeCls": "null only",
+      "arrives": "null",
+      "role": "incidental"
+    },
+    {
+      "id": "n032",
+      "repo": "next.js",
+      "file": "packages/next/src/build/lockfile.ts",
+      "line": 127,
+      "code": "nativeLockfile != null",
+      "typeCls": "null only",
+      "arrives": "null",
+      "role": "incidental"
+    },
+    {
+      "id": "n033",
+      "repo": "next.js",
+      "file": "packages/next/src/build/swc/index.ts",
+      "line": 482,
+      "code": "value != null",
+      "typeCls": "neither",
+      "arrives": "neither",
+      "role": "incidental",
+      "note": "entries of process.env are always strings"
+    },
+    {
+      "id": "n034",
+      "repo": "next.js",
+      "file": "packages/next/src/build/swc/index.ts",
+      "line": 1104,
+      "code": "cond.path == null",
+      "typeCls": "undefined only",
+      "arrives": "undefined",
+      "role": "incidental"
+    },
+    {
+      "id": "n035",
+      "repo": "next.js",
+      "file": "packages/next/src/build/templates/app-page-runtime.ts",
+      "line": 626,
+      "code": "value == null",
+      "typeCls": "undefined only",
+      "arrives": "undefined",
+      "role": "incidental"
+    },
+    {
+      "id": "n036",
+      "repo": "next.js",
+      "file": "packages/next/src/build/utils.ts",
+      "line": 1352,
+      "code": "additionalGeneratedSSGPaths.get(page) == null",
+      "typeCls": "undefined only",
+      "arrives": "undefined",
+      "role": "incidental"
+    },
+    {
+      "id": "n037",
+      "repo": "next.js",
+      "file": "packages/next/src/cli/internal/static-routes-info.ts",
+      "line": 895,
+      "code": "size != null",
+      "typeCls": "both",
+      "arrives": "null",
+      "role": "deliberate",
+      "note": "the map holds null for a missing file; a lookup could also miss"
+    },
+    {
+      "id": "n038",
+      "repo": "next.js",
+      "file": "packages/next/src/client/link.tsx",
+      "line": 369,
+      "code": "props[key] == null",
+      "typeCls": "any",
+      "arrives": "undefined",
+      "role": "incidental",
+      "note": "a test renders <Link> without href; the typeof beside it already throws for undefined"
+    },
+    {
+      "id": "n039",
+      "repo": "next.js",
+      "file": "packages/next/src/export/worker.ts",
+      "line": 257,
+      "code": "fallbackRouteParams != null",
+      "typeCls": "null only",
+      "arrives": "null",
+      "role": "incidental"
+    },
+    {
+      "id": "n040",
+      "repo": "next.js",
+      "file": "packages/next/src/lib/find-pages-dir.ts",
+      "line": 22,
+      "code": "appDir == null",
+      "typeCls": "undefined only",
+      "arrives": "undefined",
+      "role": "incidental"
+    },
+    {
+      "id": "n041",
+      "repo": "next.js",
+      "file": "packages/next/src/server/app-render/app-render.tsx",
+      "line": 10098,
+      "code": "postponed != null",
+      "typeCls": "unresolved",
+      "arrives": "null",
+      "role": "incidental"
+    },
+    {
+      "id": "n042",
+      "repo": "next.js",
+      "file": "packages/next/src/server/config.ts",
+      "line": 1234,
+      "code": "result.experimental.runtimeServerDeploymentId == null",
+      "typeCls": "undefined only",
+      "arrives": "undefined",
+      "role": "incidental"
+    },
+    {
+      "id": "n043",
+      "repo": "next.js",
+      "file": "packages/next/src/server/dev/middleware-webpack.ts",
+      "line": 164,
+      "code": "sourcePosition.source == null",
+      "typeCls": "unresolved",
+      "arrives": "null",
+      "role": "incidental"
+    },
+    {
+      "id": "n044",
+      "repo": "next.js",
+      "file": "packages/next/src/server/dev/turbopack-utils.ts",
+      "line": 543,
+      "code": "entrypoints.global.document != null",
+      "typeCls": "undefined only",
+      "arrives": "undefined",
+      "role": "incidental"
+    },
+    {
+      "id": "n045",
+      "repo": "next.js",
+      "file": "packages/next/src/server/dev/turbopack-utils.ts",
+      "line": 545,
+      "code": "entrypoints.global.error != null",
+      "typeCls": "undefined only",
+      "arrives": "neither",
+      "role": "incidental",
+      "note": "handleEntrypoints always sets it to an Endpoint before any key is checked; undefined is only the initial value"
+    },
+    {
+      "id": "n046",
+      "repo": "next.js",
+      "file": "packages/next/src/server/render.tsx",
+      "line": 910,
+      "code": "data == null",
+      "typeCls": "neither",
+      "arrives": "undefined",
+      "role": "deliberate",
+      "note": "a page whose getStaticProps returns nothing; null would take an explicit `return null`, which no page in the clone does"
+    },
+    {
+      "id": "n047",
+      "repo": "next.js",
+      "file": "packages/next/src/server/use-cache/use-cache-wrapper.ts",
+      "line": 3895,
+      "code": "process.env[k] != null",
+      "typeCls": "undefined only",
+      "arrives": "undefined",
+      "role": "incidental"
+    },
+    {
+      "id": "n048",
+      "repo": "radix",
+      "file": "packages/react/collection/src/collection.tsx",
+      "line": 352,
+      "code": "a == null",
+      "typeCls": "any",
+      "arrives": "null",
+      "role": "incidental",
+      "note": "the typeof before it already excludes undefined"
+    },
+    {
+      "id": "n049",
+      "repo": "radix",
+      "file": "packages/react/one-time-password-field/src/one-time-password-field.tsx",
+      "line": 284,
+      "code": "defaultValue != null",
+      "typeCls": "undefined only",
+      "arrives": "undefined",
+      "role": "incidental"
+    },
+    {
+      "id": "n050",
+      "repo": "radix",
+      "file": "packages/react/one-time-password-field/src/one-time-password-field.tsx",
+      "line": 634,
+      "code": "indexProp != null",
+      "typeCls": "undefined only",
+      "arrives": "undefined",
+      "role": "incidental"
+    },
+    {
+      "id": "n051",
+      "repo": "radix",
+      "file": "packages/react/one-time-password-field/src/one-time-password-field.tsx",
+      "line": 865,
+      "code": "event.currentTarget.selectionEnd != null",
+      "typeCls": "any",
+      "arrives": "neither",
+      "role": "incidental",
+      "note": "selectionStart === 0 on the same input was just checked, so selectionEnd is a number"
+    },
+    {
+      "id": "n052",
+      "repo": "radix",
+      "file": "packages/react/password-toggle-field/src/password-toggle-field.tsx",
+      "line": 76,
+      "code": "providedId != null",
+      "typeCls": "undefined only",
+      "arrives": "undefined",
+      "role": "incidental"
+    },
+    {
+      "id": "n053",
+      "repo": "radix",
+      "file": "packages/react/progress/src/progress.tsx",
+      "line": 111,
+      "code": "value == null",
+      "typeCls": "both",
+      "arrives": "null",
+      "role": "deliberate",
+      "note": "the component defaults the prop to null; the parameter allows undefined"
+    },
+    {
+      "id": "n054",
+      "repo": "react-aria",
+      "file": "packages/react-aria-components/src/Collection.tsx",
+      "line": 254,
+      "code": "node.nextKey != null",
+      "typeCls": "unresolved",
+      "arrives": "null",
+      "role": "deliberate",
+      "note": "Document writes nextKey with ?? null; Node declares nextKey?: Key | null"
+    },
+    {
+      "id": "n055",
+      "repo": "react-aria",
+      "file": "packages/react-aria-components/src/Collection.tsx",
+      "line": 255,
+      "code": "nextItemInSameLevel != null",
+      "typeCls": "unresolved",
+      "arrives": "null",
+      "role": "incidental"
+    },
+    {
+      "id": "n056",
+      "repo": "react-aria",
+      "file": "packages/react-aria-components/src/NavigationTree.tsx",
+      "line": 332,
+      "code": "node?.parentKey != null",
+      "typeCls": "unresolved",
+      "arrives": "null",
+      "role": "deliberate",
+      "note": "a top-level item's parentKey is null and the looked-up nodes exist; Node declares parentKey?: Key | null"
+    },
+    {
+      "id": "n057",
+      "repo": "react-aria",
+      "file": "packages/react-aria-components/src/Sheet.tsx",
+      "line": 242,
+      "code": "props.defaultOpen != null",
+      "typeCls": "unresolved",
+      "arrives": "undefined",
+      "role": "incidental"
+    },
+    {
+      "id": "n058",
+      "repo": "react-aria",
+      "file": "packages/react-aria-components/src/Slider.tsx",
+      "line": 416,
+      "code": "props.offset != null",
+      "typeCls": "undefined only",
+      "arrives": "undefined",
+      "role": "incidental"
+    },
+    {
+      "id": "n059",
+      "repo": "react-aria",
+      "file": "packages/react-aria-components/src/Table.tsx",
+      "line": 279,
+      "code": "key == null",
+      "typeCls": "unresolved",
+      "arrives": "null",
+      "role": "incidental"
+    },
+    {
+      "id": "n060",
+      "repo": "react-aria",
+      "file": "packages/react-aria-components/src/Table.tsx",
+      "line": 397,
+      "code": "node.nextKey != null",
+      "typeCls": "unresolved",
+      "arrives": "null",
+      "role": "incidental"
+    },
+    {
+      "id": "n061",
+      "repo": "react-aria",
+      "file": "packages/react-aria-components/src/Table.tsx",
+      "line": 2147,
+      "code": "cell.parentKey != null",
+      "typeCls": "unresolved",
+      "arrives": "neither",
+      "role": "incidental",
+      "note": "a cell always sits in a row; the next lines use cell.parentKey!"
+    },
+    {
+      "id": "n062",
+      "repo": "react-aria",
+      "file": "packages/react-aria-components/src/Tabs.tsx",
+      "line": 574,
+      "code": "state.selectedKey != null",
+      "typeCls": "unresolved",
+      "arrives": "null",
+      "role": "incidental"
+    },
+    {
+      "id": "n063",
+      "repo": "react-aria",
+      "file": "packages/react-aria-components/src/Tree.tsx",
+      "line": 183,
+      "code": "key == null",
+      "typeCls": "unresolved",
+      "arrives": "null",
+      "role": "incidental"
+    },
+    {
+      "id": "n064",
+      "repo": "react-aria",
+      "file": "packages/react-aria-components/src/Tree.tsx",
+      "line": 205,
+      "code": "node.firstChildKey != null",
+      "typeCls": "unresolved",
+      "arrives": "null",
+      "role": "incidental"
+    },
+    {
+      "id": "n065",
+      "repo": "react-aria",
+      "file": "packages/react-aria-components/src/TreeDropTargetDelegate.ts",
+      "line": 198,
+      "code": "currentItem?.nextKey != null",
+      "typeCls": "unresolved",
+      "arrives": "null",
+      "role": "deliberate",
+      "note": "the target is always in the collection, so only a last item's null arrives; Node declares both"
+    },
+    {
+      "id": "n066",
+      "repo": "react-aria",
+      "file": "packages/react-aria-components/src/TreeDropTargetDelegate.ts",
+      "line": 243,
+      "code": "nextKey != null",
+      "typeCls": "unresolved",
+      "arrives": "null",
+      "role": "incidental"
+    },
+    {
+      "id": "n067",
+      "repo": "shadcn",
+      "file": "apps/v4/registry/new-york-v4/ui/chart.tsx",
+      "line": 254,
+      "code": "item.value != null",
+      "typeCls": "any",
+      "arrives": "can't tell",
+      "role": "deliberate",
+      "note": "the chart's data comes from whoever uses the component; untyped"
+    },
+    {
+      "id": "n068",
+      "repo": "supabase",
+      "file": "apps/studio/components/grid/SupabaseGrid.utils.ts",
+      "line": 345,
+      "code": "column.renderEditCell == null",
+      "typeCls": "unresolved",
+      "arrives": "undefined",
+      "role": "deliberate",
+      "note": "the grid library's own column type"
+    },
+    {
+      "id": "n069",
+      "repo": "supabase",
+      "file": "apps/studio/components/grid/utils/common.ts",
+      "line": 2,
+      "code": "value == null",
+      "typeCls": "unknown",
+      "arrives": "null",
+      "role": "deliberate",
+      "note": "a database cell, typed unknown"
+    },
+    {
+      "id": "n070",
+      "repo": "supabase",
+      "file": "apps/studio/components/interfaces/Auth/AuthProvidersForm/FormField.tsx",
+      "line": 81,
+      "code": "properties.show == null",
+      "typeCls": "any",
+      "arrives": "undefined",
+      "role": "deliberate",
+      "note": "most properties leave show out, none sets null; properties is any from another file"
+    },
+    {
+      "id": "n071",
+      "repo": "supabase",
+      "file": "apps/studio/components/interfaces/Auth/Users/UserOverview.tsx",
+      "line": 56,
+      "code": "user.confirmed_at != null",
+      "typeCls": "unresolved",
+      "arrives": "null",
+      "role": "deliberate",
+      "note": "user row comes from SQL, so an unconfirmed user has null, though the API type declares only confirmed_at?: string"
+    },
+    {
+      "id": "n072",
+      "repo": "supabase",
+      "file": "apps/studio/components/interfaces/Billing/Payment/PaymentMethods/NewPaymentMethodElement.tsx",
+      "line": 150,
+      "code": "currentTaxId != null",
+      "typeCls": "unresolved",
+      "arrives": "both",
+      "role": "needed",
+      "note": "undefined until the query settles, null when there is no tax ID"
+    },
+    {
+      "id": "n073",
+      "repo": "supabase",
+      "file": "apps/studio/components/interfaces/Billing/Payment/PaymentMethods/NewPaymentMethodElement.tsx",
+      "line": 235,
+      "code": "setupIntent == null",
+      "typeCls": "unresolved",
+      "arrives": "undefined",
+      "role": "incidental"
+    },
+    {
+      "id": "n074",
+      "repo": "supabase",
+      "file": "apps/studio/components/interfaces/Database/Replication/DestinationPanel/DestinationForm/BigQuery/TableOptionRow.tsx",
+      "line": 110,
+      "code": "publishedColumnNames != null",
+      "typeCls": "both",
+      "arrives": "undefined",
+      "role": "deliberate",
+      "note": "undefined for unfiltered publications; when it is null areColumnsVerified is false and this isn't evaluated; prop declared ?: ReadonlySet | null"
+    },
+    {
+      "id": "n075",
+      "repo": "supabase",
+      "file": "apps/studio/components/interfaces/Database/Replication/ReplicationPipelineStatus/TableReplicationRow.tsx",
+      "line": 55,
+      "code": "syncLag == null",
+      "typeCls": "both",
+      "arrives": "can't tell",
+      "role": "deliberate",
+      "note": "an API field declared optional and nullable"
+    },
+    {
+      "id": "n076",
+      "repo": "supabase",
+      "file": "apps/studio/components/interfaces/Organization/BillingSettings/BillingBreakdown/UpcomingInvoice.tsx",
+      "line": 355,
+      "code": "upcomingInvoice.tax?.tax_rate_percentage != null",
+      "typeCls": "unresolved",
+      "arrives": "neither",
+      "role": "incidental",
+      "note": "inside hasTax, so tax exists, and the API types the rate as a required number"
+    },
+    {
+      "id": "n077",
+      "repo": "supabase",
+      "file": "apps/studio/components/interfaces/Organization/BillingSettings/Subscription/PaymentMethodSelection.tsx",
+      "line": 124,
+      "code": "setupNewPaymentMethod == null",
+      "typeCls": "unresolved",
+      "arrives": "null",
+      "role": "incidental"
+    },
+    {
+      "id": "n078",
+      "repo": "supabase",
+      "file": "apps/studio/components/interfaces/Settings/Infrastructure/InfrastructureConfiguration/Edge.tsx",
+      "line": 47,
+      "code": "identifier != null",
+      "typeCls": "unresolved",
+      "arrives": "undefined",
+      "role": "deliberate",
+      "note": "the load balancer edge has no data, so identifier is undefined; the comment beside it names null/undefined"
+    },
+    {
+      "id": "n079",
+      "repo": "supabase",
+      "file": "apps/studio/components/ui/AIAssistantPanel/MessagePartQueryLogs.utils.ts",
+      "line": 84,
+      "code": "record.structuredContent != null",
+      "typeCls": "unresolved",
+      "arrives": "can't tell",
+      "role": "deliberate",
+      "note": "an untyped tool result"
+    },
+    {
+      "id": "n080",
+      "repo": "supabase",
+      "file": "apps/studio/components/ui/CodeEditor/CodeEditor.tsx",
+      "line": 215,
+      "code": "monaco == null",
+      "typeCls": "unresolved",
+      "arrives": "null",
+      "role": "incidental",
+      "note": "a ref that starts null (reached when an editor remounts with the parent's editorRef); undefined is ruled out just above"
+    },
+    {
+      "id": "n081",
+      "repo": "trpc",
+      "file": "packages/client/src/internals/inputWithTrackedEventId.ts",
+      "line": 8,
+      "code": "input != null",
+      "typeCls": "unknown",
+      "arrives": "undefined",
+      "role": "incidental",
+      "note": "a query with no input gives undefined, and the typeof beside it already handles null"
+    },
+    {
+      "id": "n082",
+      "repo": "trpc",
+      "file": "packages/openapi/src/schemaExtraction.ts",
+      "line": 51,
+      "code": "zod != null",
+      "typeCls": "unknown",
+      "arrives": "undefined",
+      "role": "incidental",
+      "note": "the typeof beside it already excludes undefined"
+    },
+    {
+      "id": "n083",
+      "repo": "trpc",
+      "file": "packages/openapi/src/schemaExtraction.ts",
+      "line": 209,
+      "code": "value == null",
+      "typeCls": "unknown",
+      "arrives": "can't tell",
+      "role": "deliberate",
+      "note": "an export of the user's module; the next line would throw on either"
+    },
+    {
+      "id": "n084",
+      "repo": "trpc",
+      "file": "packages/openapi/src/schemaExtraction.ts",
+      "line": 214,
+      "code": "def != null",
+      "typeCls": "unknown",
+      "arrives": "undefined",
+      "role": "incidental",
+      "note": "the typeof beside it already excludes undefined"
+    },
+    {
+      "id": "n085",
+      "repo": "trpc",
+      "file": "packages/openapi/src/schemaExtraction.ts",
+      "line": 216,
+      "code": "(def as Record<string, unknown>)['record'] != null",
+      "typeCls": "unknown",
+      "arrives": "undefined",
+      "role": "incidental",
+      "note": "the typeof beside it already excludes undefined"
+    },
+    {
+      "id": "n086",
+      "repo": "vite",
+      "file": "packages/vite/src/node/build.ts",
+      "line": 479,
+      "code": "merged.lib.entry == null",
+      "typeCls": "unresolved",
+      "arrives": "undefined",
+      "role": "incidental"
+    },
+    {
+      "id": "n087",
+      "repo": "vite",
+      "file": "packages/vite/src/node/build.ts",
+      "line": 611,
+      "code": "libOptions.entry == null",
+      "typeCls": "unresolved",
+      "arrives": "undefined",
+      "role": "incidental"
+    },
+    {
+      "id": "n088",
+      "repo": "vite",
+      "file": "packages/vite/src/node/http.ts",
+      "line": 181,
+      "code": "availablePort == null",
+      "typeCls": "null only",
+      "arrives": "null",
+      "role": "incidental"
+    },
+    {
+      "id": "n089",
+      "repo": "vite",
+      "file": "packages/vite/src/node/http.ts",
+      "line": 262,
+      "code": "port == null",
+      "typeCls": "null only",
+      "arrives": "null",
+      "role": "incidental"
+    },
+    {
+      "id": "n090",
+      "repo": "vite",
+      "file": "packages/vite/src/node/optimizer/scan.ts",
+      "line": 775,
+      "code": "(m = importsRE.exec(code)) != null",
+      "typeCls": "null only",
+      "arrives": "null",
+      "role": "incidental"
+    },
+    {
+      "id": "n091",
+      "repo": "vite",
+      "file": "packages/vite/src/node/plugins/css.ts",
+      "line": 2388,
+      "code": "options.minifyWhitespace != null",
+      "typeCls": "unresolved",
+      "arrives": "undefined",
+      "role": "incidental"
+    },
+    {
+      "id": "n092",
+      "repo": "vite",
+      "file": "packages/vite/src/node/server/middlewares/triggerLazyBundling.ts",
+      "line": 40,
+      "code": "result == null",
+      "typeCls": "undefined only",
+      "arrives": "undefined",
+      "role": "incidental"
+    },
+    {
+      "id": "n093",
+      "repo": "vite",
+      "file": "packages/vite/src/node/ssr/runtime/serverModuleRunner.ts",
+      "line": 72,
+      "code": "options.sourcemapInterceptor != null",
+      "typeCls": "undefined only",
+      "arrives": "undefined",
+      "role": "incidental"
+    },
+    {
+      "id": "n094",
+      "repo": "vite",
+      "file": "packages/vite/src/node/utils.ts",
+      "line": 1388,
+      "code": "opt != null",
+      "typeCls": "any",
+      "arrives": "undefined",
+      "role": "incidental"
+    },
+    {
+      "id": "n095",
+      "repo": "vite",
+      "file": "packages/vite/src/node/utils.ts",
+      "line": 1389,
+      "code": "opt.rollupOptions != null",
+      "typeCls": "any",
+      "arrives": "undefined",
+      "role": "incidental"
+    },
+    {
+      "id": "n096",
+      "repo": "zod",
+      "file": "packages/zod/src/v3/types.ts",
+      "line": 656,
+      "code": "args.precision == null",
+      "typeCls": "both",
+      "arrives": "null",
+      "role": "deliberate",
+      "note": "datetime() and time() turn undefined into null; declared precision?: number | null, and datetimeRegex is exported"
+    },
+    {
+      "id": "n097",
+      "repo": "zod",
+      "file": "packages/zod/src/v3/types.ts",
+      "line": 1974,
+      "code": "min != null",
+      "typeCls": "null only",
+      "arrives": "null",
+      "role": "incidental"
+    },
+    {
+      "id": "n098",
+      "repo": "zod",
+      "file": "packages/zod/src/v3/types.ts",
+      "line": 1985,
+      "code": "max != null",
+      "typeCls": "null only",
+      "arrives": "null",
+      "role": "incidental"
+    },
+    {
+      "id": "n099",
+      "repo": "zod",
+      "file": "packages/zod/src/v4/core/checks.ts",
+      "line": 1086,
+      "code": "payload.value == null",
+      "typeCls": "neither",
+      "arrives": "both",
+      "role": "needed",
+      "note": "any value being parsed; declared as neither"
+    },
+    {
+      "id": "n100",
+      "repo": "zod",
+      "file": "packages/zod/src/v4/core/util.ts",
+      "line": 1181,
+      "code": "this == null",
+      "typeCls": "any",
+      "arrives": "undefined",
+      "role": "deliberate",
+      "note": "the comment says a nullish receiver"
+    }
+  ]
+}

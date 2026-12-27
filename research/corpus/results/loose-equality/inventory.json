@@ -1,0 +1,3983 @@
+{
+  "generated": "2026-12-26",
+  "tools": {
+    "node": "v24.14.1",
+    "oxlint": "1.99.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-unicorn": "81.0.2",
+    "@typescript-eslint/eslint-plugin": "8.77.0",
+    "@typescript-eslint/parser": "8.77.0",
+    "@biomejs/biome": "2.6.12",
+    "typescript": "6.0.3",
+    "git": "git version 2.54.0 (Apple Git-157)"
+  },
+  "ultraciteSha": "6f78b36d96d42c144ee9425ab7e89edc4a03a077",
+  "note": "Pooled over the twelve external repos; Ultracite's CLI is apart. `ways` counts questions, so a two-sided strict check is one. Truthiness tests are counted by syntax here; leq-types.cjs says which could be missing.",
+  "pooled": {
+    "source": {
+      "files": 6488,
+      "lines": 1136868,
+      "parseErrors": 0,
+      "operators": {
+        "==": 309,
+        "!=": 386,
+        "===": 21955,
+        "!==": 7132
+      },
+      "looseShare": 2.3,
+      "looseByClass": {
+        "null": 621,
+        "undefined": 8,
+        "typeof": 11,
+        "two literals": 0,
+        "string literal": 22,
+        "number literal": 9,
+        "boolean literal": 0,
+        "two expressions": 24
+      },
+      "looseNullShare": 89.4,
+      "looseNullByForm": {
+        "guard": 186,
+        "if": 169,
+        "ternary": 102,
+        "loop condition": 15,
+        "JSX": 20,
+        "filter callback": 23,
+        "returned": 49,
+        "assigned": 45,
+        "argument": 8,
+        "other": 4
+      },
+      "looseNullYoda": 0,
+      "strictNullByForm": {
+        "guard": 457,
+        "if": 515,
+        "ternary": 152,
+        "loop condition": 23,
+        "JSX": 80,
+        "filter callback": 40,
+        "returned": 83,
+        "assigned": 122,
+        "argument": 9,
+        "other": 1
+      },
+      "strictUndefinedByForm": {
+        "guard": 606,
+        "if": 728,
+        "ternary": 279,
+        "loop condition": 2,
+        "JSX": 279,
+        "filter callback": 71,
+        "returned": 68,
+        "assigned": 244,
+        "argument": 9,
+        "other": 24
+      },
+      "pairByForm": {
+        "guard": 34,
+        "if": 25,
+        "ternary": 17,
+        "returned": 5,
+        "filter callback": 5,
+        "assigned": 5,
+        "JSX": 3,
+        "loop condition": 1
+      },
+      "ways": {
+        "== null": 621,
+        "== undefined": 8,
+        "=== null || === undefined": 95,
+        "=== null alone": 1482,
+        "=== undefined alone": 2310,
+        "typeof x === \"undefined\"": 423,
+        "helper": 26
+      },
+      "waysShare": {
+        "== null": 12.5,
+        "== undefined": 0.2,
+        "=== null || === undefined": 1.9,
+        "=== null alone": 29.8,
+        "=== undefined alone": 46.5,
+        "typeof x === \"undefined\"": 8.5,
+        "helper": 0.5
+      },
+      "asked": 4965,
+      "helpers": {
+        "nonNullable": 11,
+        "isUndefined": 9,
+        "isDefined": 4,
+        "isNotNull": 1,
+        "isNil": 1
+      },
+      "nullishOperators": {
+        "??": 6329,
+        "??=": 304,
+        "?.": 13698
+      },
+      "truthinessTests": {
+        "if (x)": 15620,
+        "!x": 15411,
+        "x ? a : b": 9333,
+        "x && y": 8022,
+        "x || y": 5437,
+        "!!x": 1422,
+        "Boolean(x)": 340
+      }
+    },
+    "test": {
+      "files": 2144,
+      "lines": 514776,
+      "parseErrors": 0,
+      "operators": {
+        "==": 13,
+        "!=": 11,
+        "===": 2746,
+        "!==": 368
+      },
+      "looseShare": 0.8,
+      "looseByClass": {
+        "null": 16,
+        "undefined": 0,
+        "typeof": 0,
+        "two literals": 0,
+        "string literal": 8,
+        "number literal": 0,
+        "boolean literal": 0,
+        "two expressions": 0
+      },
+      "looseNullShare": 66.7,
+      "looseNullByForm": {
+        "guard": 6,
+        "if": 2,
+        "ternary": 2,
+        "loop condition": 0,
+        "JSX": 3,
+        "filter callback": 3,
+        "returned": 0,
+        "assigned": 0,
+        "argument": 0,
+        "other": 0
+      },
+      "looseNullYoda": 0,
+      "strictNullByForm": {
+        "guard": 38,
+        "if": 15,
+        "ternary": 5,
+        "loop condition": 3,
+        "JSX": 0,
+        "filter callback": 4,
+        "returned": 14,
+        "assigned": 2,
+        "argument": 42,
+        "other": 0
+      },
+      "strictUndefinedByForm": {
+        "guard": 62,
+        "if": 77,
+        "ternary": 14,
+        "loop condition": 0,
+        "JSX": 1,
+        "filter callback": 6,
+        "returned": 2,
+        "assigned": 25,
+        "argument": 12,
+        "other": 1
+      },
+      "pairByForm": {
+        "guard": 55,
+        "ternary": 1
+      },
+      "ways": {
+        "== null": 16,
+        "== undefined": 0,
+        "=== null || === undefined": 56,
+        "=== null alone": 123,
+        "=== undefined alone": 200,
+        "typeof x === \"undefined\"": 21,
+        "helper": 0
+      },
+      "waysShare": {
+        "== null": 3.8,
+        "== undefined": 0,
+        "=== null || === undefined": 13.5,
+        "=== null alone": 29.6,
+        "=== undefined alone": 48.1,
+        "typeof x === \"undefined\"": 5,
+        "helper": 0
+      },
+      "asked": 416,
+      "helpers": {},
+      "nullishOperators": {
+        "??": 805,
+        "??=": 21,
+        "?.": 2096
+      },
+      "truthinessTests": {
+        "if (x)": 1212,
+        "!x": 1091,
+        "x ? a : b": 684,
+        "x || y": 211,
+        "x && y": 184,
+        "!!x": 53,
+        "Boolean(x)": 17
+      }
+    },
+    "script": {
+      "files": 119,
+      "lines": 15602,
+      "parseErrors": 0,
+      "operators": {
+        "==": 1,
+        "!=": 2,
+        "===": 183,
+        "!==": 85
+      },
+      "looseShare": 1.1,
+      "looseByClass": {
+        "null": 3,
+        "undefined": 0,
+        "typeof": 0,
+        "two literals": 0,
+        "string literal": 0,
+        "number literal": 0,
+        "boolean literal": 0,
+        "two expressions": 0
+      },
+      "looseNullShare": 100,
+      "looseNullByForm": {
+        "guard": 0,
+        "if": 2,
+        "ternary": 1,
+        "loop condition": 0,
+        "JSX": 0,
+        "filter callback": 0,
+        "returned": 0,
+        "assigned": 0,
+        "argument": 0,
+        "other": 0
+      },
+      "looseNullYoda": 0,
+      "strictNullByForm": {
+        "guard": 2,
+        "if": 0,
+        "ternary": 0,
+        "loop condition": 0,
+        "JSX": 0,
+        "filter callback": 1,
+        "returned": 0,
+        "assigned": 0,
+        "argument": 0,
+        "other": 0
+      },
+      "strictUndefinedByForm": {
+        "guard": 1,
+        "if": 5,
+        "ternary": 0,
+        "loop condition": 0,
+        "JSX": 0,
+        "filter callback": 0,
+        "returned": 0,
+        "assigned": 2,
+        "argument": 0,
+        "other": 0
+      },
+      "pairByForm": {
+        "if": 1
+      },
+      "ways": {
+        "== null": 3,
+        "== undefined": 0,
+        "=== null || === undefined": 1,
+        "=== null alone": 3,
+        "=== undefined alone": 8,
+        "typeof x === \"undefined\"": 0,
+        "helper": 0
+      },
+      "waysShare": {
+        "== null": 20,
+        "== undefined": 0,
+        "=== null || === undefined": 6.7,
+        "=== null alone": 20,
+        "=== undefined alone": 53.3,
+        "typeof x === \"undefined\"": 0,
+        "helper": 0
+      },
+      "asked": 15,
+      "helpers": {},
+      "nullishOperators": {
+        "??": 60,
+        "??=": 11,
+        "?.": 64
+      },
+      "truthinessTests": {
+        "if (x)": 201,
+        "!x": 188,
+        "x ? a : b": 80,
+        "x || y": 38,
+        "x && y": 32,
+        "!!x": 12
+      }
+    }
+  },
+  "withoutSupabase": {
+    "files": 3729,
+    "lines": 757054,
+    "parseErrors": 0,
+    "operators": {
+      "==": 208,
+      "!=": 332,
+      "===": 14905,
+      "!==": 5150
+    },
+    "looseShare": 2.6,
+    "looseByClass": {
+      "null": 525,
+      "undefined": 3,
+      "typeof": 9,
+      "two literals": 0,
+      "string literal": 0,
+      "number literal": 2,
+      "boolean literal": 0,
+      "two expressions": 1
+    },
+    "looseNullShare": 97.2,
+    "looseNullByForm": {
+      "guard": 162,
+      "if": 159,
+      "ternary": 87,
+      "loop condition": 15,
+      "JSX": 7,
+      "filter callback": 14,
+      "returned": 48,
+      "assigned": 23,
+      "argument": 7,
+      "other": 3
+    },
+    "looseNullYoda": 0,
+    "strictNullByForm": {
+      "guard": 396,
+      "if": 471,
+      "ternary": 122,
+      "loop condition": 22,
+      "JSX": 10,
+      "filter callback": 18,
+      "returned": 65,
+      "assigned": 58,
+      "argument": 8,
+      "other": 1
+    },
+    "strictUndefinedByForm": {
+      "guard": 369,
+      "if": 541,
+      "ternary": 153,
+      "loop condition": 2,
+      "JSX": 2,
+      "filter callback": 39,
+      "returned": 47,
+      "assigned": 58,
+      "argument": 7,
+      "other": 12
+    },
+    "pairByForm": {
+      "guard": 18,
+      "if": 16,
+      "ternary": 5,
+      "returned": 3,
+      "filter callback": 2
+    },
+    "ways": {
+      "== null": 525,
+      "== undefined": 3,
+      "=== null || === undefined": 44,
+      "=== null alone": 1171,
+      "=== undefined alone": 1230,
+      "typeof x === \"undefined\"": 408,
+      "helper": 20
+    },
+    "waysShare": {
+      "== null": 15.4,
+      "== undefined": 0.1,
+      "=== null || === undefined": 1.3,
+      "=== null alone": 34.4,
+      "=== undefined alone": 36.2,
+      "typeof x === \"undefined\"": 12,
+      "helper": 0.6
+    },
+    "asked": 3401,
+    "helpers": {
+      "nonNullable": 11,
+      "isDefined": 4,
+      "isUndefined": 4,
+      "isNotNull": 1
+    },
+    "nullishOperators": {
+      "??": 3140,
+      "??=": 303,
+      "?.": 6552
+    },
+    "truthinessTests": {
+      "if (x)": 13070,
+      "!x": 9707,
+      "x ? a : b": 5197,
+      "x && y": 4372,
+      "x || y": 3718,
+      "!!x": 664,
+      "Boolean(x)": 250
+    }
+  },
+  "perRepo": {
+    "zod": {
+      "sha": "284243fb0d6532665afdc9239188773bb624f73c",
+      "source": {
+        "files": 125,
+        "lines": 37778,
+        "parseErrors": 0,
+        "operators": {
+          "==": 3,
+          "!=": 2,
+          "===": 1099,
+          "!==": 223
+        },
+        "looseShare": 0.4,
+        "looseByClass": {
+          "null": 5,
+          "undefined": 0,
+          "typeof": 0,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": 100,
+        "looseNullByForm": {
+          "guard": 1,
+          "if": 1,
+          "ternary": 3,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 20,
+          "if": 22,
+          "ternary": 2,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 2,
+          "returned": 2,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 37,
+          "if": 46,
+          "ternary": 9,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 3,
+          "returned": 4,
+          "assigned": 6,
+          "argument": 0,
+          "other": 5
+        },
+        "pairByForm": {
+          "guard": 2,
+          "returned": 1
+        },
+        "ways": {
+          "== null": 5,
+          "== undefined": 0,
+          "=== null || === undefined": 3,
+          "=== null alone": 48,
+          "=== undefined alone": 110,
+          "typeof x === \"undefined\"": 19,
+          "helper": 0
+        },
+        "waysShare": {
+          "== null": 2.7,
+          "== undefined": 0,
+          "=== null || === undefined": 1.6,
+          "=== null alone": 25.9,
+          "=== undefined alone": 59.5,
+          "typeof x === \"undefined\"": 10.3,
+          "helper": 0
+        },
+        "asked": 185,
+        "helpers": {},
+        "nullishOperators": {
+          "??": 602,
+          "??=": 76,
+          "?.": 226
+        },
+        "truthinessTests": {
+          "if (x)": 566,
+          "x ? a : b": 320,
+          "!x": 299,
+          "x && y": 91,
+          "x || y": 46,
+          "!!x": 32,
+          "Boolean(x)": 2
+        }
+      },
+      "test": {
+        "files": 198,
+        "lines": 50266,
+        "parseErrors": 0,
+        "operators": {
+          "==": 0,
+          "!=": 0,
+          "===": 181,
+          "!==": 49
+        },
+        "looseShare": 0,
+        "looseByClass": {
+          "null": 0,
+          "undefined": 0,
+          "typeof": 0,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": null,
+        "looseNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 9,
+          "if": 3,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 1,
+          "if": 5,
+          "ternary": 4,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 1,
+          "returned": 2,
+          "assigned": 2,
+          "argument": 2,
+          "other": 0
+        },
+        "pairByForm": {
+          "ternary": 1
+        },
+        "ways": {
+          "== null": 0,
+          "== undefined": 0,
+          "=== null || === undefined": 1,
+          "=== null alone": 12,
+          "=== undefined alone": 17,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "waysShare": {
+          "== null": 0,
+          "== undefined": 0,
+          "=== null || === undefined": 3.3,
+          "=== null alone": 40,
+          "=== undefined alone": 56.7,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "asked": 30,
+        "helpers": {},
+        "nullishOperators": {
+          "??": 32,
+          "??=": 0,
+          "?.": 164
+        },
+        "truthinessTests": {
+          "!x": 305,
+          "if (x)": 104,
+          "x ? a : b": 26,
+          "x && y": 20,
+          "x || y": 5,
+          "!!x": 3
+        }
+      },
+      "script": {
+        "files": 13,
+        "lines": 1766,
+        "parseErrors": 0,
+        "operators": {
+          "==": 0,
+          "!=": 0,
+          "===": 43,
+          "!==": 28
+        },
+        "looseShare": 0,
+        "looseByClass": {
+          "null": 0,
+          "undefined": 0,
+          "typeof": 0,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": null,
+        "looseNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 2,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 1,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 0,
+          "if": 1,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "pairByForm": {},
+        "ways": {
+          "== null": 0,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 3,
+          "=== undefined alone": 1,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "waysShare": {
+          "== null": 0,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 75,
+          "=== undefined alone": 25,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "asked": 4,
+        "helpers": {},
+        "nullishOperators": {
+          "??": 29,
+          "??=": 1,
+          "?.": 30
+        },
+        "truthinessTests": {
+          "if (x)": 53,
+          "!x": 34,
+          "x ? a : b": 22,
+          "x || y": 8,
+          "x && y": 5,
+          "!!x": 1
+        }
+      }
+    },
+    "hono": {
+      "sha": "f78a245abc393368583085e19c7f5b28b460bf51",
+      "source": {
+        "files": 187,
+        "lines": 25353,
+        "parseErrors": 0,
+        "operators": {
+          "==": 13,
+          "!=": 7,
+          "===": 640,
+          "!==": 179
+        },
+        "looseShare": 2.4,
+        "looseByClass": {
+          "null": 16,
+          "undefined": 0,
+          "typeof": 3,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 1,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": 80,
+        "looseNullByForm": {
+          "guard": 5,
+          "if": 9,
+          "ternary": 1,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 1,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 4,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 3,
+          "assigned": 1,
+          "argument": 0,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 23,
+          "if": 17,
+          "ternary": 8,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 3,
+          "returned": 0,
+          "assigned": 1,
+          "argument": 1,
+          "other": 2
+        },
+        "pairByForm": {
+          "if": 6,
+          "guard": 3,
+          "ternary": 1
+        },
+        "ways": {
+          "== null": 16,
+          "== undefined": 0,
+          "=== null || === undefined": 10,
+          "=== null alone": 8,
+          "=== undefined alone": 55,
+          "typeof x === \"undefined\"": 2,
+          "helper": 0
+        },
+        "waysShare": {
+          "== null": 17.6,
+          "== undefined": 0,
+          "=== null || === undefined": 11,
+          "=== null alone": 8.8,
+          "=== undefined alone": 60.4,
+          "typeof x === \"undefined\"": 2.2,
+          "helper": 0
+        },
+        "asked": 91,
+        "helpers": {},
+        "nullishOperators": {
+          "??": 66,
+          "??=": 19,
+          "?.": 205
+        },
+        "truthinessTests": {
+          "if (x)": 447,
+          "!x": 334,
+          "x ? a : b": 166,
+          "x || y": 122,
+          "x && y": 99,
+          "!!x": 8
+        }
+      },
+      "test": {
+        "files": 124,
+        "lines": 55364,
+        "parseErrors": 0,
+        "operators": {
+          "==": 2,
+          "!=": 0,
+          "===": 319,
+          "!==": 17
+        },
+        "looseShare": 0.6,
+        "looseByClass": {
+          "null": 0,
+          "undefined": 0,
+          "typeof": 0,
+          "two literals": 0,
+          "string literal": 2,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": 0,
+        "looseNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 1,
+          "if": 1,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "pairByForm": {},
+        "ways": {
+          "== null": 0,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 0,
+          "=== undefined alone": 2,
+          "typeof x === \"undefined\"": 3,
+          "helper": 0
+        },
+        "waysShare": {
+          "== null": 0,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 0,
+          "=== undefined alone": 40,
+          "typeof x === \"undefined\"": 60,
+          "helper": 0
+        },
+        "asked": 5,
+        "helpers": {},
+        "nullishOperators": {
+          "??": 56,
+          "??=": 0,
+          "?.": 200
+        },
+        "truthinessTests": {
+          "!x": 72,
+          "if (x)": 52,
+          "x ? a : b": 33,
+          "x || y": 30,
+          "x && y": 24,
+          "!!x": 8,
+          "Boolean(x)": 2
+        }
+      },
+      "script": {
+        "files": 8,
+        "lines": 695,
+        "parseErrors": 0,
+        "operators": {
+          "==": 0,
+          "!=": 0,
+          "===": 7,
+          "!==": 1
+        },
+        "looseShare": 0,
+        "looseByClass": {
+          "null": 0,
+          "undefined": 0,
+          "typeof": 0,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": null,
+        "looseNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "pairByForm": {},
+        "ways": {
+          "== null": 0,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 0,
+          "=== undefined alone": 0,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "waysShare": {
+          "== null": null,
+          "== undefined": null,
+          "=== null || === undefined": null,
+          "=== null alone": null,
+          "=== undefined alone": null,
+          "typeof x === \"undefined\"": null,
+          "helper": null
+        },
+        "asked": 0,
+        "helpers": {},
+        "nullishOperators": {
+          "??": 1,
+          "??=": 0,
+          "?.": 6
+        },
+        "truthinessTests": {
+          "!x": 9,
+          "if (x)": 8,
+          "x && y": 3,
+          "x ? a : b": 1,
+          "x || y": 1
+        }
+      }
+    },
+    "trpc": {
+      "sha": "796700d8653b3832409fff997e6f5789519b9ea7",
+      "source": {
+        "files": 176,
+        "lines": 25772,
+        "parseErrors": 0,
+        "operators": {
+          "==": 4,
+          "!=": 5,
+          "===": 293,
+          "!==": 113
+        },
+        "looseShare": 2.2,
+        "looseByClass": {
+          "null": 8,
+          "undefined": 0,
+          "typeof": 0,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 1
+        },
+        "looseNullShare": 88.9,
+        "looseNullByForm": {
+          "guard": 4,
+          "if": 1,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 3,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 11,
+          "if": 0,
+          "ternary": 1,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 1,
+          "assigned": 2,
+          "argument": 0,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 8,
+          "if": 13,
+          "ternary": 2,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 2,
+          "returned": 1,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "pairByForm": {},
+        "ways": {
+          "== null": 8,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 15,
+          "=== undefined alone": 26,
+          "typeof x === \"undefined\"": 16,
+          "helper": 0
+        },
+        "waysShare": {
+          "== null": 12.3,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 23.1,
+          "=== undefined alone": 40,
+          "typeof x === \"undefined\"": 24.6,
+          "helper": 0
+        },
+        "asked": 65,
+        "helpers": {},
+        "nullishOperators": {
+          "??": 166,
+          "??=": 10,
+          "?.": 332
+        },
+        "truthinessTests": {
+          "if (x)": 282,
+          "!x": 225,
+          "x ? a : b": 115,
+          "x && y": 75,
+          "x || y": 16,
+          "!!x": 16,
+          "Boolean(x)": 1
+        }
+      },
+      "test": {
+        "files": 314,
+        "lines": 56914,
+        "parseErrors": 0,
+        "operators": {
+          "==": 2,
+          "!=": 3,
+          "===": 808,
+          "!==": 134
+        },
+        "looseShare": 0.5,
+        "looseByClass": {
+          "null": 5,
+          "undefined": 0,
+          "typeof": 0,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": 100,
+        "looseNullByForm": {
+          "guard": 5,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 26,
+          "if": 11,
+          "ternary": 0,
+          "loop condition": 3,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 11,
+          "assigned": 2,
+          "argument": 0,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 56,
+          "if": 55,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 22,
+          "argument": 0,
+          "other": 0
+        },
+        "pairByForm": {
+          "guard": 55
+        },
+        "ways": {
+          "== null": 5,
+          "== undefined": 0,
+          "=== null || === undefined": 55,
+          "=== null alone": 53,
+          "=== undefined alone": 133,
+          "typeof x === \"undefined\"": 17,
+          "helper": 0
+        },
+        "waysShare": {
+          "== null": 1.9,
+          "== undefined": 0,
+          "=== null || === undefined": 20.9,
+          "=== null alone": 20.2,
+          "=== undefined alone": 50.6,
+          "typeof x === \"undefined\"": 6.5,
+          "helper": 0
+        },
+        "asked": 263,
+        "helpers": {},
+        "nullishOperators": {
+          "??": 455,
+          "??=": 15,
+          "?.": 463
+        },
+        "truthinessTests": {
+          "if (x)": 730,
+          "!x": 299,
+          "x ? a : b": 174,
+          "x || y": 74,
+          "x && y": 44,
+          "Boolean(x)": 11,
+          "!!x": 3
+        }
+      },
+      "script": {
+        "files": 21,
+        "lines": 1012,
+        "parseErrors": 0,
+        "operators": {
+          "==": 0,
+          "!=": 0,
+          "===": 13,
+          "!==": 7
+        },
+        "looseShare": 0,
+        "looseByClass": {
+          "null": 0,
+          "undefined": 0,
+          "typeof": 0,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": null,
+        "looseNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "pairByForm": {},
+        "ways": {
+          "== null": 0,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 0,
+          "=== undefined alone": 0,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "waysShare": {
+          "== null": null,
+          "== undefined": null,
+          "=== null || === undefined": null,
+          "=== null alone": null,
+          "=== undefined alone": null,
+          "typeof x === \"undefined\"": null,
+          "helper": null
+        },
+        "asked": 0,
+        "helpers": {},
+        "nullishOperators": {
+          "??": 7,
+          "??=": 2,
+          "?.": 7
+        },
+        "truthinessTests": {
+          "!x": 9,
+          "if (x)": 9,
+          "x || y": 2,
+          "x && y": 2
+        }
+      }
+    },
+    "vite": {
+      "sha": "3b72997d42e7dd2b31898d0e68461e3025e836b6",
+      "source": {
+        "files": 124,
+        "lines": 45761,
+        "parseErrors": 0,
+        "operators": {
+          "==": 34,
+          "!=": 25,
+          "===": 1163,
+          "!==": 291
+        },
+        "looseShare": 3.9,
+        "looseByClass": {
+          "null": 59,
+          "undefined": 0,
+          "typeof": 0,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": 100,
+        "looseNullByForm": {
+          "guard": 34,
+          "if": 18,
+          "ternary": 3,
+          "loop condition": 1,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 2,
+          "assigned": 0,
+          "argument": 1,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 1,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 2,
+          "argument": 0,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 23,
+          "if": 51,
+          "ternary": 13,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 2,
+          "returned": 3,
+          "assigned": 3,
+          "argument": 0,
+          "other": 0
+        },
+        "pairByForm": {},
+        "ways": {
+          "== null": 59,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 3,
+          "=== undefined alone": 95,
+          "typeof x === \"undefined\"": 18,
+          "helper": 2
+        },
+        "waysShare": {
+          "== null": 33.3,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 1.7,
+          "=== undefined alone": 53.7,
+          "typeof x === \"undefined\"": 10.2,
+          "helper": 1.1
+        },
+        "asked": 177,
+        "helpers": {
+          "isDefined": 2
+        },
+        "nullishOperators": {
+          "??": 201,
+          "??=": 75,
+          "?.": 575
+        },
+        "truthinessTests": {
+          "if (x)": 1300,
+          "!x": 818,
+          "x ? a : b": 324,
+          "x && y": 305,
+          "x || y": 241,
+          "!!x": 38
+        }
+      },
+      "test": {
+        "files": 89,
+        "lines": 19524,
+        "parseErrors": 0,
+        "operators": {
+          "==": 1,
+          "!=": 0,
+          "===": 168,
+          "!==": 13
+        },
+        "looseShare": 0.5,
+        "looseByClass": {
+          "null": 1,
+          "undefined": 0,
+          "typeof": 0,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": 100,
+        "looseNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 1,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 1,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "pairByForm": {},
+        "ways": {
+          "== null": 1,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 0,
+          "=== undefined alone": 1,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "waysShare": {
+          "== null": 50,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 0,
+          "=== undefined alone": 50,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "asked": 2,
+        "helpers": {},
+        "nullishOperators": {
+          "??": 15,
+          "??=": 1,
+          "?.": 127
+        },
+        "truthinessTests": {
+          "if (x)": 23,
+          "!x": 14,
+          "x ? a : b": 13,
+          "x || y": 8,
+          "x && y": 4,
+          "!!x": 2
+        }
+      },
+      "script": {
+        "files": 13,
+        "lines": 1888,
+        "parseErrors": 0,
+        "operators": {
+          "==": 0,
+          "!=": 0,
+          "===": 20,
+          "!==": 4
+        },
+        "looseShare": 0,
+        "looseByClass": {
+          "null": 0,
+          "undefined": 0,
+          "typeof": 0,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": null,
+        "looseNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "pairByForm": {},
+        "ways": {
+          "== null": 0,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 0,
+          "=== undefined alone": 0,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "waysShare": {
+          "== null": null,
+          "== undefined": null,
+          "=== null || === undefined": null,
+          "=== null alone": null,
+          "=== undefined alone": null,
+          "typeof x === \"undefined\"": null,
+          "helper": null
+        },
+        "asked": 0,
+        "helpers": {},
+        "nullishOperators": {
+          "??": 2,
+          "??=": 0,
+          "?.": 1
+        },
+        "truthinessTests": {
+          "!x": 48,
+          "if (x)": 25,
+          "x ? a : b": 11,
+          "x && y": 5,
+          "!!x": 3,
+          "x || y": 2
+        }
+      }
+    },
+    "astro": {
+      "sha": "9050e3819c51b0383cced278c278bc6f45c63468",
+      "source": {
+        "files": 635,
+        "lines": 82334,
+        "parseErrors": 0,
+        "operators": {
+          "==": 34,
+          "!=": 33,
+          "===": 1667,
+          "!==": 400
+        },
+        "looseShare": 3.1,
+        "looseByClass": {
+          "null": 67,
+          "undefined": 0,
+          "typeof": 0,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": 100,
+        "looseNullByForm": {
+          "guard": 28,
+          "if": 22,
+          "ternary": 6,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 2,
+          "returned": 8,
+          "assigned": 1,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 24,
+          "if": 7,
+          "ternary": 5,
+          "loop condition": 1,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 8,
+          "assigned": 4,
+          "argument": 1,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 43,
+          "if": 50,
+          "ternary": 12,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 7,
+          "returned": 7,
+          "assigned": 8,
+          "argument": 0,
+          "other": 1
+        },
+        "pairByForm": {
+          "guard": 1
+        },
+        "ways": {
+          "== null": 67,
+          "== undefined": 0,
+          "=== null || === undefined": 1,
+          "=== null alone": 50,
+          "=== undefined alone": 128,
+          "typeof x === \"undefined\"": 24,
+          "helper": 0
+        },
+        "waysShare": {
+          "== null": 24.8,
+          "== undefined": 0,
+          "=== null || === undefined": 0.4,
+          "=== null alone": 18.5,
+          "=== undefined alone": 47.4,
+          "typeof x === \"undefined\"": 8.9,
+          "helper": 0
+        },
+        "asked": 270,
+        "helpers": {},
+        "nullishOperators": {
+          "??": 426,
+          "??=": 57,
+          "?.": 882
+        },
+        "truthinessTests": {
+          "if (x)": 1562,
+          "!x": 1156,
+          "x ? a : b": 455,
+          "x && y": 353,
+          "x || y": 191,
+          "!!x": 31,
+          "Boolean(x)": 15
+        }
+      },
+      "test": {
+        "files": 568,
+        "lines": 94134,
+        "parseErrors": 0,
+        "operators": {
+          "==": 0,
+          "!=": 1,
+          "===": 352,
+          "!==": 75
+        },
+        "looseShare": 0.2,
+        "looseByClass": {
+          "null": 1,
+          "undefined": 0,
+          "typeof": 0,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": 100,
+        "looseNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 1,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 1,
+          "if": 1,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 2,
+          "returned": 1,
+          "assigned": 0,
+          "argument": 36,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 2,
+          "if": 3,
+          "ternary": 2,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 1,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 8,
+          "other": 0
+        },
+        "pairByForm": {},
+        "ways": {
+          "== null": 1,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 41,
+          "=== undefined alone": 16,
+          "typeof x === \"undefined\"": 1,
+          "helper": 0
+        },
+        "waysShare": {
+          "== null": 1.7,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 69.5,
+          "=== undefined alone": 27.1,
+          "typeof x === \"undefined\"": 1.7,
+          "helper": 0
+        },
+        "asked": 59,
+        "helpers": {},
+        "nullishOperators": {
+          "??": 133,
+          "??=": 4,
+          "?.": 281
+        },
+        "truthinessTests": {
+          "!x": 225,
+          "if (x)": 158,
+          "x || y": 53,
+          "x ? a : b": 53,
+          "x && y": 43,
+          "!!x": 27,
+          "Boolean(x)": 1
+        }
+      },
+      "script": {
+        "files": 21,
+        "lines": 1945,
+        "parseErrors": 0,
+        "operators": {
+          "==": 0,
+          "!=": 0,
+          "===": 44,
+          "!==": 10
+        },
+        "looseShare": 0,
+        "looseByClass": {
+          "null": 0,
+          "undefined": 0,
+          "typeof": 0,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": null,
+        "looseNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 0,
+          "if": 1,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 1,
+          "argument": 0,
+          "other": 0
+        },
+        "pairByForm": {
+          "if": 1
+        },
+        "ways": {
+          "== null": 0,
+          "== undefined": 0,
+          "=== null || === undefined": 1,
+          "=== null alone": 0,
+          "=== undefined alone": 2,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "waysShare": {
+          "== null": 0,
+          "== undefined": 0,
+          "=== null || === undefined": 33.3,
+          "=== null alone": 0,
+          "=== undefined alone": 66.7,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "asked": 3,
+        "helpers": {},
+        "nullishOperators": {
+          "??": 12,
+          "??=": 6,
+          "?.": 4
+        },
+        "truthinessTests": {
+          "if (x)": 38,
+          "!x": 27,
+          "x ? a : b": 26,
+          "x || y": 14,
+          "x && y": 4,
+          "!!x": 4
+        }
+      }
+    },
+    "excalidraw": {
+      "sha": "4c00f31ddcc20086bac1020428819fe0b9a30bce",
+      "source": {
+        "files": 444,
+        "lines": 127683,
+        "parseErrors": 0,
+        "operators": {
+          "==": 29,
+          "!=": 61,
+          "===": 2514,
+          "!==": 752
+        },
+        "looseShare": 2.7,
+        "looseByClass": {
+          "null": 89,
+          "undefined": 0,
+          "typeof": 1,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": 98.9,
+        "looseNullByForm": {
+          "guard": 20,
+          "if": 20,
+          "ternary": 9,
+          "loop condition": 0,
+          "JSX": 4,
+          "filter callback": 1,
+          "returned": 24,
+          "assigned": 5,
+          "argument": 6,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 45,
+          "if": 33,
+          "ternary": 9,
+          "loop condition": 2,
+          "JSX": 3,
+          "filter callback": 10,
+          "returned": 16,
+          "assigned": 16,
+          "argument": 2,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 30,
+          "if": 18,
+          "ternary": 19,
+          "loop condition": 1,
+          "JSX": 0,
+          "filter callback": 5,
+          "returned": 5,
+          "assigned": 0,
+          "argument": 0,
+          "other": 1
+        },
+        "pairByForm": {},
+        "ways": {
+          "== null": 89,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 136,
+          "=== undefined alone": 79,
+          "typeof x === \"undefined\"": 40,
+          "helper": 0
+        },
+        "waysShare": {
+          "== null": 25.9,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 39.5,
+          "=== undefined alone": 23,
+          "typeof x === \"undefined\"": 11.6,
+          "helper": 0
+        },
+        "asked": 344,
+        "helpers": {},
+        "nullishOperators": {
+          "??": 482,
+          "??=": 0,
+          "?.": 1318
+        },
+        "truthinessTests": {
+          "if (x)": 2086,
+          "!x": 1945,
+          "x ? a : b": 1112,
+          "x && y": 1109,
+          "x || y": 673,
+          "!!x": 181,
+          "Boolean(x)": 3
+        }
+      },
+      "test": {
+        "files": 107,
+        "lines": 49514,
+        "parseErrors": 0,
+        "operators": {
+          "==": 0,
+          "!=": 1,
+          "===": 286,
+          "!==": 34
+        },
+        "looseShare": 0.3,
+        "looseByClass": {
+          "null": 1,
+          "undefined": 0,
+          "typeof": 0,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": 100,
+        "looseNullByForm": {
+          "guard": 1,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 0,
+          "if": 1,
+          "ternary": 5,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "pairByForm": {},
+        "ways": {
+          "== null": 1,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 0,
+          "=== undefined alone": 6,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "waysShare": {
+          "== null": 14.3,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 0,
+          "=== undefined alone": 85.7,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "asked": 7,
+        "helpers": {},
+        "nullishOperators": {
+          "??": 55,
+          "??=": 0,
+          "?.": 363
+        },
+        "truthinessTests": {
+          "!x": 76,
+          "if (x)": 28,
+          "x ? a : b": 23,
+          "x || y": 20,
+          "x && y": 7,
+          "!!x": 5
+        }
+      },
+      "script": {
+        "files": 15,
+        "lines": 1527,
+        "parseErrors": 0,
+        "operators": {
+          "==": 0,
+          "!=": 0,
+          "===": 8,
+          "!==": 8
+        },
+        "looseShare": 0,
+        "looseByClass": {
+          "null": 0,
+          "undefined": 0,
+          "typeof": 0,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": null,
+        "looseNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "pairByForm": {},
+        "ways": {
+          "== null": 0,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 0,
+          "=== undefined alone": 0,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "waysShare": {
+          "== null": null,
+          "== undefined": null,
+          "=== null || === undefined": null,
+          "=== null alone": null,
+          "=== undefined alone": null,
+          "typeof x === \"undefined\"": null,
+          "helper": null
+        },
+        "asked": 0,
+        "helpers": {},
+        "nullishOperators": {
+          "??": 0,
+          "??=": 0,
+          "?.": 0
+        },
+        "truthinessTests": {
+          "if (x)": 22,
+          "!x": 15,
+          "x || y": 4,
+          "x ? a : b": 3
+        }
+      }
+    },
+    "next.js": {
+      "sha": "d8bfc3c994670c367e6e31853b78f42e8b7fba85",
+      "source": {
+        "files": 1416,
+        "lines": 274712,
+        "parseErrors": 0,
+        "operators": {
+          "==": 67,
+          "!=": 112,
+          "===": 5063,
+          "!==": 2400
+        },
+        "looseShare": 2.3,
+        "looseByClass": {
+          "null": 173,
+          "undefined": 3,
+          "typeof": 3,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": 96.6,
+        "looseNullByForm": {
+          "guard": 53,
+          "if": 65,
+          "ternary": 20,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 10,
+          "returned": 9,
+          "assigned": 13,
+          "argument": 0,
+          "other": 3
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 254,
+          "if": 338,
+          "ternary": 101,
+          "loop condition": 15,
+          "JSX": 7,
+          "filter callback": 6,
+          "returned": 31,
+          "assigned": 24,
+          "argument": 4,
+          "other": 1
+        },
+        "strictUndefinedByForm": {
+          "guard": 165,
+          "if": 315,
+          "ternary": 76,
+          "loop condition": 1,
+          "JSX": 0,
+          "filter callback": 14,
+          "returned": 23,
+          "assigned": 32,
+          "argument": 2,
+          "other": 3
+        },
+        "pairByForm": {
+          "guard": 9,
+          "if": 7,
+          "ternary": 4,
+          "returned": 2,
+          "filter callback": 1
+        },
+        "ways": {
+          "== null": 173,
+          "== undefined": 3,
+          "=== null || === undefined": 23,
+          "=== null alone": 781,
+          "=== undefined alone": 631,
+          "typeof x === \"undefined\"": 244,
+          "helper": 11
+        },
+        "waysShare": {
+          "== null": 9.3,
+          "== undefined": 0.2,
+          "=== null || === undefined": 1.2,
+          "=== null alone": 41.9,
+          "=== undefined alone": 33.8,
+          "typeof x === \"undefined\"": 13.1,
+          "helper": 0.6
+        },
+        "asked": 1866,
+        "helpers": {
+          "nonNullable": 11
+        },
+        "nullishOperators": {
+          "??": 949,
+          "??=": 61,
+          "?.": 2489
+        },
+        "truthinessTests": {
+          "if (x)": 5330,
+          "!x": 3642,
+          "x ? a : b": 2048,
+          "x && y": 1735,
+          "x || y": 1584,
+          "!!x": 259,
+          "Boolean(x)": 207
+        }
+      },
+      "test": {
+        "files": 154,
+        "lines": 37607,
+        "parseErrors": 0,
+        "operators": {
+          "==": 0,
+          "!=": 0,
+          "===": 77,
+          "!==": 9
+        },
+        "looseShare": 0,
+        "looseByClass": {
+          "null": 0,
+          "undefined": 0,
+          "typeof": 0,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": null,
+        "looseNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 2,
+          "if": 0,
+          "ternary": 1,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 2,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 0,
+          "if": 12,
+          "ternary": 2,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 2,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 2,
+          "other": 0
+        },
+        "pairByForm": {},
+        "ways": {
+          "== null": 0,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 5,
+          "=== undefined alone": 18,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "waysShare": {
+          "== null": 0,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 21.7,
+          "=== undefined alone": 78.3,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "asked": 23,
+        "helpers": {},
+        "nullishOperators": {
+          "??": 3,
+          "??=": 1,
+          "?.": 86
+        },
+        "truthinessTests": {
+          "x ? a : b": 31,
+          "if (x)": 21,
+          "!x": 10,
+          "x || y": 3
+        }
+      },
+      "script": {
+        "files": 6,
+        "lines": 807,
+        "parseErrors": 0,
+        "operators": {
+          "==": 0,
+          "!=": 0,
+          "===": 0,
+          "!==": 0
+        },
+        "looseShare": null,
+        "looseByClass": {
+          "null": 0,
+          "undefined": 0,
+          "typeof": 0,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": null,
+        "looseNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "pairByForm": {},
+        "ways": {
+          "== null": 0,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 0,
+          "=== undefined alone": 0,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "waysShare": {
+          "== null": null,
+          "== undefined": null,
+          "=== null || === undefined": null,
+          "=== null alone": null,
+          "=== undefined alone": null,
+          "typeof x === \"undefined\"": null,
+          "helper": null
+        },
+        "asked": 0,
+        "helpers": {},
+        "nullishOperators": {
+          "??": 1,
+          "??=": 0,
+          "?.": 0
+        },
+        "truthinessTests": {
+          "if (x)": 3,
+          "x ? a : b": 1,
+          "!!x": 1,
+          "!x": 1
+        }
+      }
+    },
+    "vscode": {
+      "sha": "959031245ebb1fe077e0d512e1397c0ae82006e4",
+      "source": {
+        "files": 226,
+        "lines": 71583,
+        "parseErrors": 0,
+        "operators": {
+          "==": 0,
+          "!=": 0,
+          "===": 1823,
+          "!==": 543
+        },
+        "looseShare": 0,
+        "looseByClass": {
+          "null": 0,
+          "undefined": 0,
+          "typeof": 0,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": null,
+        "looseNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 34,
+          "if": 64,
+          "ternary": 3,
+          "loop condition": 4,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 2,
+          "assigned": 4,
+          "argument": 1,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 33,
+          "if": 24,
+          "ternary": 4,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 3,
+          "returned": 2,
+          "assigned": 2,
+          "argument": 1,
+          "other": 0
+        },
+        "pairByForm": {
+          "guard": 3,
+          "if": 1,
+          "filter callback": 1
+        },
+        "ways": {
+          "== null": 0,
+          "== undefined": 0,
+          "=== null || === undefined": 5,
+          "=== null alone": 112,
+          "=== undefined alone": 69,
+          "typeof x === \"undefined\"": 40,
+          "helper": 6
+        },
+        "waysShare": {
+          "== null": 0,
+          "== undefined": 0,
+          "=== null || === undefined": 2.2,
+          "=== null alone": 48.3,
+          "=== undefined alone": 29.7,
+          "typeof x === \"undefined\"": 17.2,
+          "helper": 2.6
+        },
+        "asked": 232,
+        "helpers": {
+          "isUndefined": 4,
+          "isDefined": 2
+        },
+        "nullishOperators": {
+          "??": 48,
+          "??=": 0,
+          "?.": 107
+        },
+        "truthinessTests": {
+          "if (x)": 1017,
+          "!x": 811,
+          "x && y": 331,
+          "x ? a : b": 231,
+          "x || y": 174,
+          "!!x": 42,
+          "Boolean(x)": 14
+        }
+      },
+      "script": {
+        "files": 1,
+        "lines": 3101,
+        "parseErrors": 0,
+        "operators": {
+          "==": 0,
+          "!=": 0,
+          "===": 0,
+          "!==": 0
+        },
+        "looseShare": null,
+        "looseByClass": {
+          "null": 0,
+          "undefined": 0,
+          "typeof": 0,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": null,
+        "looseNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "pairByForm": {},
+        "ways": {
+          "== null": 0,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 0,
+          "=== undefined alone": 0,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "waysShare": {
+          "== null": null,
+          "== undefined": null,
+          "=== null || === undefined": null,
+          "=== null alone": null,
+          "=== undefined alone": null,
+          "typeof x === \"undefined\"": null,
+          "helper": null
+        },
+        "asked": 0,
+        "helpers": {},
+        "nullishOperators": {
+          "??": 0,
+          "??=": 0,
+          "?.": 0
+        },
+        "truthinessTests": {
+          "x && y": 3,
+          "!x": 3
+        }
+      }
+    },
+    "shadcn": {
+      "sha": "c2477f311c19982ef6e246085438e6cfec3e35ea",
+      "source": {
+        "files": 165,
+        "lines": 18308,
+        "parseErrors": 0,
+        "operators": {
+          "==": 1,
+          "!=": 1,
+          "===": 58,
+          "!==": 10
+        },
+        "looseShare": 2.9,
+        "looseByClass": {
+          "null": 1,
+          "undefined": 0,
+          "typeof": 0,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 1,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": 50,
+        "looseNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 1,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 1,
+          "if": 0,
+          "ternary": 1,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 1,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "pairByForm": {},
+        "ways": {
+          "== null": 1,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 2,
+          "=== undefined alone": 1,
+          "typeof x === \"undefined\"": 1,
+          "helper": 0
+        },
+        "waysShare": {
+          "== null": 20,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 40,
+          "=== undefined alone": 20,
+          "typeof x === \"undefined\"": 20,
+          "helper": 0
+        },
+        "asked": 5,
+        "helpers": {},
+        "nullishOperators": {
+          "??": 24,
+          "??=": 0,
+          "?.": 43
+        },
+        "truthinessTests": {
+          "x ? a : b": 60,
+          "!x": 39,
+          "x && y": 25,
+          "x || y": 10,
+          "if (x)": 9,
+          "!!x": 7
+        }
+      },
+      "script": {
+        "files": 2,
+        "lines": 61,
+        "parseErrors": 0,
+        "operators": {
+          "==": 0,
+          "!=": 0,
+          "===": 0,
+          "!==": 0
+        },
+        "looseShare": null,
+        "looseByClass": {
+          "null": 0,
+          "undefined": 0,
+          "typeof": 0,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": null,
+        "looseNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "pairByForm": {},
+        "ways": {
+          "== null": 0,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 0,
+          "=== undefined alone": 0,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "waysShare": {
+          "== null": null,
+          "== undefined": null,
+          "=== null || === undefined": null,
+          "=== null alone": null,
+          "=== undefined alone": null,
+          "typeof x === \"undefined\"": null,
+          "helper": null
+        },
+        "asked": 0,
+        "helpers": {},
+        "nullishOperators": {
+          "??": 0,
+          "??=": 0,
+          "?.": 0
+        },
+        "truthinessTests": {}
+      }
+    },
+    "radix": {
+      "sha": "eb3a2b7091293e27df8f9ba906632d8daa3d81a3",
+      "source": {
+        "files": 160,
+        "lines": 25434,
+        "parseErrors": 0,
+        "operators": {
+          "==": 5,
+          "!=": 7,
+          "===": 346,
+          "!==": 154
+        },
+        "looseShare": 2.3,
+        "looseByClass": {
+          "null": 10,
+          "undefined": 0,
+          "typeof": 2,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": 83.3,
+        "looseNullByForm": {
+          "guard": 2,
+          "if": 1,
+          "ternary": 4,
+          "loop condition": 0,
+          "JSX": 1,
+          "filter callback": 0,
+          "returned": 1,
+          "assigned": 1,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 1,
+          "if": 7,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 2,
+          "assigned": 5,
+          "argument": 0,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 7,
+          "if": 3,
+          "ternary": 3,
+          "loop condition": 0,
+          "JSX": 1,
+          "filter callback": 0,
+          "returned": 1,
+          "assigned": 6,
+          "argument": 3,
+          "other": 0
+        },
+        "pairByForm": {
+          "if": 2
+        },
+        "ways": {
+          "== null": 10,
+          "== undefined": 0,
+          "=== null || === undefined": 2,
+          "=== null alone": 15,
+          "=== undefined alone": 24,
+          "typeof x === \"undefined\"": 1,
+          "helper": 1
+        },
+        "waysShare": {
+          "== null": 18.9,
+          "== undefined": 0,
+          "=== null || === undefined": 3.8,
+          "=== null alone": 28.3,
+          "=== undefined alone": 45.3,
+          "typeof x === \"undefined\"": 1.9,
+          "helper": 1.9
+        },
+        "asked": 53,
+        "helpers": {
+          "isNotNull": 1
+        },
+        "nullishOperators": {
+          "??": 80,
+          "??=": 3,
+          "?.": 214
+        },
+        "truthinessTests": {
+          "if (x)": 334,
+          "x ? a : b": 280,
+          "!x": 260,
+          "x || y": 121,
+          "x && y": 115,
+          "!!x": 11,
+          "Boolean(x)": 8
+        }
+      },
+      "test": {
+        "files": 46,
+        "lines": 27608,
+        "parseErrors": 0,
+        "operators": {
+          "==": 0,
+          "!=": 0,
+          "===": 52,
+          "!==": 3
+        },
+        "looseShare": 0,
+        "looseByClass": {
+          "null": 0,
+          "undefined": 0,
+          "typeof": 0,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": null,
+        "looseNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 2,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "pairByForm": {},
+        "ways": {
+          "== null": 0,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 2,
+          "=== undefined alone": 0,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "waysShare": {
+          "== null": 0,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 100,
+          "=== undefined alone": 0,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "asked": 2,
+        "helpers": {},
+        "nullishOperators": {
+          "??": 5,
+          "??=": 0,
+          "?.": 25
+        },
+        "truthinessTests": {
+          "x ? a : b": 26,
+          "!x": 13,
+          "if (x)": 9,
+          "x && y": 3
+        }
+      },
+      "script": {
+        "files": 2,
+        "lines": 88,
+        "parseErrors": 0,
+        "operators": {
+          "==": 0,
+          "!=": 0,
+          "===": 0,
+          "!==": 0
+        },
+        "looseShare": null,
+        "looseByClass": {
+          "null": 0,
+          "undefined": 0,
+          "typeof": 0,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": null,
+        "looseNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "pairByForm": {},
+        "ways": {
+          "== null": 0,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 0,
+          "=== undefined alone": 0,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "waysShare": {
+          "== null": null,
+          "== undefined": null,
+          "=== null || === undefined": null,
+          "=== null alone": null,
+          "=== undefined alone": null,
+          "typeof x === \"undefined\"": null,
+          "helper": null
+        },
+        "asked": 0,
+        "helpers": {},
+        "nullishOperators": {
+          "??": 0,
+          "??=": 0,
+          "?.": 0
+        },
+        "truthinessTests": {
+          "x ? a : b": 3,
+          "!!x": 1,
+          "!x": 1
+        }
+      }
+    },
+    "react-aria": {
+      "sha": "8e76acfbc6aef833bfb8495a29dc93b6ac7c7b6c",
+      "source": {
+        "files": 71,
+        "lines": 22336,
+        "parseErrors": 0,
+        "operators": {
+          "==": 18,
+          "!=": 79,
+          "===": 239,
+          "!==": 85
+        },
+        "looseShare": 23,
+        "looseByClass": {
+          "null": 97,
+          "undefined": 0,
+          "typeof": 0,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": 100,
+        "looseNullByForm": {
+          "guard": 15,
+          "if": 22,
+          "ternary": 41,
+          "loop condition": 14,
+          "JSX": 1,
+          "filter callback": 1,
+          "returned": 0,
+          "assigned": 3,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 1,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 0,
+          "if": 4,
+          "ternary": 7,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 1,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "pairByForm": {},
+        "ways": {
+          "== null": 97,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 1,
+          "=== undefined alone": 12,
+          "typeof x === \"undefined\"": 3,
+          "helper": 0
+        },
+        "waysShare": {
+          "== null": 85.8,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 0.9,
+          "=== undefined alone": 10.6,
+          "typeof x === \"undefined\"": 2.7,
+          "helper": 0
+        },
+        "asked": 113,
+        "helpers": {},
+        "nullishOperators": {
+          "??": 96,
+          "??=": 2,
+          "?.": 161
+        },
+        "truthinessTests": {
+          "x || y": 540,
+          "!x": 178,
+          "if (x)": 137,
+          "x && y": 134,
+          "x ? a : b": 86,
+          "!!x": 39
+        }
+      },
+      "test": {
+        "files": 86,
+        "lines": 44745,
+        "parseErrors": 0,
+        "operators": {
+          "==": 2,
+          "!=": 6,
+          "===": 170,
+          "!==": 10
+        },
+        "looseShare": 4.3,
+        "looseByClass": {
+          "null": 8,
+          "undefined": 0,
+          "typeof": 0,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": 100,
+        "looseNullByForm": {
+          "guard": 0,
+          "if": 2,
+          "ternary": 1,
+          "loop condition": 0,
+          "JSX": 3,
+          "filter callback": 2,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "pairByForm": {},
+        "ways": {
+          "== null": 8,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 0,
+          "=== undefined alone": 0,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "waysShare": {
+          "== null": 100,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 0,
+          "=== undefined alone": 0,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "asked": 8,
+        "helpers": {},
+        "nullishOperators": {
+          "??": 4,
+          "??=": 0,
+          "?.": 47
+        },
+        "truthinessTests": {
+          "x ? a : b": 255,
+          "if (x)": 49,
+          "!x": 30,
+          "x && y": 27,
+          "x || y": 14
+        }
+      },
+      "script": {
+        "files": 5,
+        "lines": 981,
+        "parseErrors": 0,
+        "operators": {
+          "==": 1,
+          "!=": 2,
+          "===": 14,
+          "!==": 13
+        },
+        "looseShare": 10,
+        "looseByClass": {
+          "null": 3,
+          "undefined": 0,
+          "typeof": 0,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": 100,
+        "looseNullByForm": {
+          "guard": 0,
+          "if": 2,
+          "ternary": 1,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "pairByForm": {},
+        "ways": {
+          "== null": 3,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 0,
+          "=== undefined alone": 0,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "waysShare": {
+          "== null": 100,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 0,
+          "=== undefined alone": 0,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "asked": 3,
+        "helpers": {},
+        "nullishOperators": {
+          "??": 0,
+          "??=": 0,
+          "?.": 7
+        },
+        "truthinessTests": {
+          "if (x)": 21,
+          "!x": 21,
+          "x && y": 5,
+          "x || y": 3,
+          "x ? a : b": 1
+        }
+      }
+    },
+    "supabase": {
+      "sha": "09f80f528ec47569841408a81668dff90525c48a",
+      "source": {
+        "files": 2759,
+        "lines": 379814,
+        "parseErrors": 0,
+        "operators": {
+          "==": 101,
+          "!=": 54,
+          "===": 7050,
+          "!==": 1982
+        },
+        "looseShare": 1.7,
+        "looseByClass": {
+          "null": 96,
+          "undefined": 5,
+          "typeof": 2,
+          "two literals": 0,
+          "string literal": 22,
+          "number literal": 7,
+          "boolean literal": 0,
+          "two expressions": 23
+        },
+        "looseNullShare": 61.9,
+        "looseNullByForm": {
+          "guard": 24,
+          "if": 10,
+          "ternary": 15,
+          "loop condition": 0,
+          "JSX": 13,
+          "filter callback": 9,
+          "returned": 1,
+          "assigned": 22,
+          "argument": 1,
+          "other": 1
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 61,
+          "if": 44,
+          "ternary": 30,
+          "loop condition": 1,
+          "JSX": 70,
+          "filter callback": 22,
+          "returned": 18,
+          "assigned": 64,
+          "argument": 1,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 237,
+          "if": 187,
+          "ternary": 126,
+          "loop condition": 0,
+          "JSX": 277,
+          "filter callback": 32,
+          "returned": 21,
+          "assigned": 186,
+          "argument": 2,
+          "other": 12
+        },
+        "pairByForm": {
+          "guard": 16,
+          "ternary": 12,
+          "if": 9,
+          "assigned": 5,
+          "JSX": 3,
+          "filter callback": 3,
+          "returned": 2,
+          "loop condition": 1
+        },
+        "ways": {
+          "== null": 96,
+          "== undefined": 5,
+          "=== null || === undefined": 51,
+          "=== null alone": 311,
+          "=== undefined alone": 1080,
+          "typeof x === \"undefined\"": 15,
+          "helper": 6
+        },
+        "waysShare": {
+          "== null": 6.1,
+          "== undefined": 0.3,
+          "=== null || === undefined": 3.3,
+          "=== null alone": 19.9,
+          "=== undefined alone": 69.1,
+          "typeof x === \"undefined\"": 1,
+          "helper": 0.4
+        },
+        "asked": 1564,
+        "helpers": {
+          "isUndefined": 5,
+          "isNil": 1
+        },
+        "nullishOperators": {
+          "??": 3189,
+          "??=": 1,
+          "?.": 7146
+        },
+        "truthinessTests": {
+          "!x": 5704,
+          "x ? a : b": 4136,
+          "x && y": 3650,
+          "if (x)": 2550,
+          "x || y": 1719,
+          "!!x": 758,
+          "Boolean(x)": 90
+        }
+      },
+      "test": {
+        "files": 458,
+        "lines": 79100,
+        "parseErrors": 0,
+        "operators": {
+          "==": 6,
+          "!=": 0,
+          "===": 333,
+          "!==": 24
+        },
+        "looseShare": 1.7,
+        "looseByClass": {
+          "null": 0,
+          "undefined": 0,
+          "typeof": 0,
+          "two literals": 0,
+          "string literal": 6,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": 0,
+        "looseNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 2,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 2,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 6,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 1,
+          "if": 0,
+          "ternary": 1,
+          "loop condition": 0,
+          "JSX": 1,
+          "filter callback": 2,
+          "returned": 0,
+          "assigned": 1,
+          "argument": 0,
+          "other": 1
+        },
+        "pairByForm": {},
+        "ways": {
+          "== null": 0,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 10,
+          "=== undefined alone": 7,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "waysShare": {
+          "== null": 0,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 58.8,
+          "=== undefined alone": 41.2,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "asked": 17,
+        "helpers": {},
+        "nullishOperators": {
+          "??": 47,
+          "??=": 0,
+          "?.": 340
+        },
+        "truthinessTests": {
+          "x ? a : b": 50,
+          "!x": 47,
+          "if (x)": 38,
+          "x && y": 12,
+          "!!x": 5,
+          "x || y": 4,
+          "Boolean(x)": 3
+        }
+      },
+      "script": {
+        "files": 12,
+        "lines": 1731,
+        "parseErrors": 0,
+        "operators": {
+          "==": 0,
+          "!=": 0,
+          "===": 34,
+          "!==": 14
+        },
+        "looseShare": 0,
+        "looseByClass": {
+          "null": 0,
+          "undefined": 0,
+          "typeof": 0,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": null,
+        "looseNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 1,
+          "if": 3,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 1,
+          "argument": 0,
+          "other": 0
+        },
+        "pairByForm": {},
+        "ways": {
+          "== null": 0,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 0,
+          "=== undefined alone": 5,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "waysShare": {
+          "== null": 0,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 0,
+          "=== undefined alone": 100,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "asked": 5,
+        "helpers": {},
+        "nullishOperators": {
+          "??": 8,
+          "??=": 2,
+          "?.": 9
+        },
+        "truthinessTests": {
+          "if (x)": 22,
+          "!x": 20,
+          "x ? a : b": 12,
+          "x && y": 5,
+          "x || y": 4,
+          "!!x": 2
+        }
+      }
+    },
+    "ultracite": {
+      "sha": "6f78b36d96d42c144ee9425ab7e89edc4a03a077",
+      "source": {
+        "files": 68,
+        "lines": 26494,
+        "parseErrors": 0,
+        "operators": {
+          "==": 0,
+          "!=": 0,
+          "===": 686,
+          "!==": 233
+        },
+        "looseShare": 0,
+        "looseByClass": {
+          "null": 0,
+          "undefined": 0,
+          "typeof": 0,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": null,
+        "looseNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 29,
+          "if": 8,
+          "ternary": 5,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 17,
+          "returned": 16,
+          "assigned": 6,
+          "argument": 1,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 37,
+          "if": 12,
+          "ternary": 17,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 9,
+          "returned": 10,
+          "assigned": 7,
+          "argument": 2,
+          "other": 0
+        },
+        "pairByForm": {
+          "ternary": 2,
+          "guard": 1
+        },
+        "ways": {
+          "== null": 0,
+          "== undefined": 0,
+          "=== null || === undefined": 3,
+          "=== null alone": 82,
+          "=== undefined alone": 94,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "waysShare": {
+          "== null": 0,
+          "== undefined": 0,
+          "=== null || === undefined": 1.7,
+          "=== null alone": 45.8,
+          "=== undefined alone": 52.5,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "asked": 179,
+        "helpers": {},
+        "nullishOperators": {
+          "??": 351,
+          "??=": 4,
+          "?.": 357
+        },
+        "truthinessTests": {
+          "!x": 468,
+          "if (x)": 381,
+          "x ? a : b": 373,
+          "x && y": 163,
+          "x || y": 70,
+          "Boolean(x)": 5,
+          "!!x": 2
+        }
+      },
+      "test": {
+        "files": 65,
+        "lines": 43867,
+        "parseErrors": 0,
+        "operators": {
+          "==": 0,
+          "!=": 0,
+          "===": 363,
+          "!==": 29
+        },
+        "looseShare": 0,
+        "looseByClass": {
+          "null": 0,
+          "undefined": 0,
+          "typeof": 0,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": null,
+        "looseNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 2,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 1,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 7,
+          "if": 3,
+          "ternary": 6,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 2,
+          "returned": 3,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "pairByForm": {},
+        "ways": {
+          "== null": 0,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 3,
+          "=== undefined alone": 21,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "waysShare": {
+          "== null": 0,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 12.5,
+          "=== undefined alone": 87.5,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "asked": 24,
+        "helpers": {},
+        "nullishOperators": {
+          "??": 184,
+          "??=": 1,
+          "?.": 322
+        },
+        "truthinessTests": {
+          "if (x)": 84,
+          "x ? a : b": 57,
+          "!x": 50,
+          "x || y": 23,
+          "x && y": 11,
+          "Boolean(x)": 1
+        }
+      },
+      "script": {
+        "files": 14,
+        "lines": 4838,
+        "parseErrors": 0,
+        "operators": {
+          "==": 0,
+          "!=": 0,
+          "===": 36,
+          "!==": 22
+        },
+        "looseShare": 0,
+        "looseByClass": {
+          "null": 0,
+          "undefined": 0,
+          "typeof": 0,
+          "two literals": 0,
+          "string literal": 0,
+          "number literal": 0,
+          "boolean literal": 0,
+          "two expressions": 0
+        },
+        "looseNullShare": null,
+        "looseNullByForm": {
+          "guard": 0,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 0,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "looseNullYoda": 0,
+        "strictNullByForm": {
+          "guard": 2,
+          "if": 0,
+          "ternary": 0,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 0,
+          "returned": 3,
+          "assigned": 0,
+          "argument": 0,
+          "other": 0
+        },
+        "strictUndefinedByForm": {
+          "guard": 1,
+          "if": 0,
+          "ternary": 1,
+          "loop condition": 0,
+          "JSX": 0,
+          "filter callback": 1,
+          "returned": 2,
+          "assigned": 2,
+          "argument": 0,
+          "other": 0
+        },
+        "pairByForm": {},
+        "ways": {
+          "== null": 0,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 5,
+          "=== undefined alone": 7,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "waysShare": {
+          "== null": 0,
+          "== undefined": 0,
+          "=== null || === undefined": 0,
+          "=== null alone": 41.7,
+          "=== undefined alone": 58.3,
+          "typeof x === \"undefined\"": 0,
+          "helper": 0
+        },
+        "asked": 12,
+        "helpers": {},
+        "nullishOperators": {
+          "??": 19,
+          "??=": 0,
+          "?.": 23
+        },
+        "truthinessTests": {
+          "!x": 36,
+          "if (x)": 22,
+          "x && y": 21,
+          "x ? a : b": 17,
+          "x || y": 5
+        }
+      }
+    }
+  }
+}

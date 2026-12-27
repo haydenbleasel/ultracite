@@ -1,0 +1,12 @@
+--- a/components/layouts/IntegrationsLayout/Integrations.utils.ts
++++ b/components/layouts/IntegrationsLayout/Integrations.utils.ts
+@@ -44,7 +44,8 @@
+                 integration.integration.name === "GitHub" &&
+                 integration.metadata !== undefined &&
+                 "installation_id" in (integration.metadata as any) &&
+-                (integration.metadata as any).installation_id == installationId
++                String((integration.metadata as any).installation_id) ===
++                  String(installationId)
+             )
+           ),
+         ])

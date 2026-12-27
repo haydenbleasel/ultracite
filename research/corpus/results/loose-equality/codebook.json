@@ -1,0 +1,51 @@
+{
+  "written": "2026-12-26, before any site was labelled",
+  "others": {
+    "what": "Every loose comparison in source that isn't with null. Read the file around it and follow both operands to where their values come from.",
+    "types": {
+      "same": "Both sides always hold the same type when this line runs.",
+      "can differ": "The two sides can hold different types, by declaration or by where the values come from (a form field, a URL, a database row, an untyped value).",
+      "can't tell": "The code in the clone doesn't show it."
+    },
+    "conversion": {
+      "none": "No conversion happens: same type on both sides, a typeof, or two values of one enum.",
+      "relied on": "Values of different types do arrive and should match, so `===` would break this. `x == undefined` counts here when null really arrives.",
+      "harmless": "The types can differ, but the values that differ never matter to the result.",
+      "bug": "Conversion makes a wrong answer reachable: two values that should differ compare equal."
+    },
+    "strictChangesResult": "yes, no or can't tell: would `===` (or `!==`) give another answer for a value that can really arrive?"
+  },
+  "nulls": {
+    "what": "A sample of 100 comparisons with null. Follow the checked value to where it comes from, past its declared type.",
+    "arrives": {
+      "both": "null and undefined both really arrive here.",
+      "null": "Of the two, only null arrives.",
+      "undefined": "Of the two, only undefined arrives.",
+      "neither": "Neither arrives; the check is defensive.",
+      "can't tell": "The clone doesn't show who supplies the value."
+    },
+    "role": {
+      "needed": "Both arrive, and both have to take this branch. A strict check for one of them would be a bug.",
+      "deliberate": "Only one is sure to arrive, but the value comes from outside (a caller, a config, a prop, a network answer, an untyped value) and is declared or documented so that either could, so covering both is a choice.",
+      "incidental": "Only one of the two can arrive (or neither), and it's visible nearby: a strict check for that one would do the same."
+    }
+  },
+  "accepted": {
+    "what": "A sample of 40 comparisons with null where the declared type includes undefined and TypeScript accepts `=== null`. Look for a test in the clone that runs this line with the missing value.",
+    "tests": {
+      "yes": "A test in the clone reaches this line with undefined, and asserts something that would change.",
+      "reaches it": "A test reaches this line with undefined, but asserts nothing that would clearly change.",
+      "no": "Tests exist for this file or feature, and none passes the missing value here.",
+      "none": "No test in the clone covers this file.",
+      "can't tell": "It would take running the suite to know."
+    }
+  },
+  "clarifications": {
+    "when": "Added after the first pass through the sites, before the second rater saw them.",
+    "rules": [
+      "A typeof beside the check that already handles the other value makes the role incidental: a strict check would give the same answer.",
+      "When only one of the two is sure to arrive, the role is deliberate if the value's own declaration or a comment allows both, or if the value has no type (any, unknown) and comes from outside the file. If the declaration allows only the one that arrives, it's incidental.",
+      "For `x == undefined`: the types can differ, and the conversion is `none` when null never arrives."
+    ]
+  }
+}

@@ -728,6 +728,53 @@ SWE_TMP=<scratch dir> [AIDEV_OUT=<AIDev pull dir>] node research/corpus/scripts/
 
 The method, findings and caveats are in `corpus/results/swallowed-errors/REPORT.md`.
 
+### Loose equality (nineteenth post)
+
+The loose-equality scripts are prefixed `leq-` and share `leq-lib.cjs`, which builds on `swe-lib.cjs` (linter runners, repo lists, the refusal to load SonarJS). It adds the comparison inventory: every `==`, `!=`, `===` and `!==`, what's on each side, where the check sits, which strict checks form a pair (`x === null || x === undefined`), helpers such as `isNil`, and every truthiness test. The type-check overlay is `swe-types.cjs`.
+
+The rules: `eqeqeq` and `no-eq-null` in Oxlint and ESLint, with Biome's `noDoubleEquals` and `noEqualsToNull`. The type-aware rules that might catch a wrong rewrite: `no-unnecessary-condition` and `strict-boolean-expressions` in Oxlint and typescript-eslint, and Biome's `noUnnecessaryConditions`.
+
+| Script | What it does |
+| --- | --- |
+| `leq-inventory.cjs` | Every comparison by operand, form, repo and file group, and the ways code asks whether there's a value. |
+| `leq-linters.cjs` | Each rule alone in the three linters, joined to the inventory: reports per place, messages, fixes offered, and every disagreement. Starts with a control file. |
+| `leq-types.cjs` | The declared type of each `== null` operand, and whether TypeScript or typescript-eslint says anything when that comparison is made strict. `--summarize` redoes the totals from `out/`. |
+| `leq-typed-rules.cjs` | The type-aware rules as Oxlint and Biome run them, before and after. |
+| `leq-fixes.cjs` | On copies: what each safe, unsafe and suggested fix writes, and `ultracite fix --unsafe` against the direct run. |
+| `leq-read.cjs`, `leq-read-report.cjs` | `--draw` picks the 100 `== null` sites, the other 74 and the 40 rewrites TypeScript accepts; `--show` prints them for a reader (`--blind` for the second); the default run scores the labels. |
+| `leq-history.cjs`, `leq-history-read.cjs`, `leq-history-report.cjs` | `--scan` reads every mainline diff and message; `--candidates` draws the reading list; `leq-history-read.cjs` prints them; the default run joins the labels, dates each bug and runs the rules on it. |
+| `leq-markers.cjs` | Each repo's setting for these rules and since when, its written guidance, and its disable comments. |
+| `leq-agent-runs.cjs` | Checks added in the committed agent-experiment runs. |
+| `aidev/leq_*.py`, `aidev/leq_driver.sh` | The AIDev pull: two seeded samples of TypeScript commit rows, and the pull requests' labels, those with a check first. Run apart (they download); the pulled rows aren't committed. |
+| `leq-aidev.cjs` | Reads the pull (`AIDEV_OUT`) and writes how agents ask the question, against people in six repos before 2024 and the corpus today. Aggregates only. The pooled numbers need no labels; the split by agent and repository does. |
+| `leq-calibration.cjs` | `calibration/loose-equality/cases/` (67 cases) through each rule and fix, each called with nine values before and after, and what TypeScript rejects by itself. |
+| `leq-runtime.cjs` | Six functions copied from the corpus, called before and after the fix. |
+| `leq-tsc-demo.cjs` | TypeScript's own bundles with every `== null` rewritten, in scratch copies. |
+| `leq-upstream.cjs` | The linter bugs found on the way, each in a few lines. |
+| `leq-oracle.cjs`, `leq-examples.cjs` | The behaviour oracle for the subjects, and the hand-made variants against the verdict each should get. |
+| `leq-tables.cjs` | Generates `results/loose-equality/tables.md`. |
+| `leq-run-all.cjs` | Runs the above in order, with the shared rule census. |
+
+```sh
+bash research/corpus/scripts/clone.sh && bash research/corpus/scripts/a11y-clone.sh
+bash research/corpus/scripts/todo-history-clone.sh     # if the history clones aren't there yet
+LEQ_TMP=<scratch dir> [AIDEV_OUT=<AIDev pull dir>] node research/corpus/scripts/leq-run-all.cjs   # --skip-history, --skip-census, --skip-types
+```
+
+- **No SonarJS.** Its licence excludes using it with AI tools. The census runs with `--presets core,react`.
+- **Fixes never run near an installed package.** Each run copies the files into the scratch folder, passes explicit paths and ignores `**/node_modules`.
+- **Biome's preset needs a root config.** The runs extend `ultracite/biome/core` from a config with `"root": true` and a `.gitignore`, and check a control file. Copied in as the project's own config, the preset is ignored without a word.
+- **Lower bounds.** Nothing is installed in the clones, so 200 of 621 operand types don't resolve, most of them in React Aria.
+- **Blobless clones.** Next.js and VS Code history is searched by message only. Reading a candidate there uses read-only `gh`.
+- **The test reading is a reading.** Whether a repo's own tests would fail was judged from the code. No test ran.
+- **The TypeScript demo is about compiled code.** esbuild wrote those comparisons for `?.`. It shows that the two forms differ, and says nothing about how people write.
+- **The hand labels are Claude models.** One rater read everything, and a second read 44 `== null` sites, 30 others and 36 history candidates without seeing the labels. `labels-settled.json` holds what changed when the disagreements were reopened.
+- **One subject has a line of ours.** B puts back a loose comparison that Supabase has already replaced, because the corpus has none between a number and a string.
+- **Hand inputs:** `codebook.json`, the `labels-*.json` files, `history-protocol.json`, `history-labels.json`, `history-second-rater.json`, the policy table in `leq-markers.cjs`, the hand check in `leq-aidev.cjs`, `calibration/loose-equality/`, and the subjects with their variants.
+- **Shared scripts:** `rule-census.cjs` runs unchanged with `CORPUS_REPO_LISTS=repos-accessibility.json`. The AIDev scripts use `filenames_hf.py` for requests and `tvi_pull.py` for the row format.
+
+The method, findings and caveats are in `corpus/results/loose-equality/REPORT.md`.
+
 ## Agent experiment
 
 What it does: takes a real function from the corpus, lints it with one rule, and builds the prompt and diagnostics file with Ultracite's own `buildPrompt` and `writeDiagnosticsFile` (imported from `packages/cli/src/agent-fix/prompt.ts`). It then runs the agent CLI with the arguments in `packages/cli/src/agent-fix/agents.ts`, and the run fails if they've drifted. Afterwards it measures whether the error cleared, the score of every function before and after, whether behavior was preserved, and whether the agent tried to suppress the rule or change config. Behavior is checked against the original on thousands of inputs, and for `s2` by comparing helper call traces. The method, numbers and caveats for the first post are in `agent-experiment/results/cognitive-complexity/REPORT.md`.
@@ -2018,3 +2065,71 @@ node scripts/report-tables.cjs > results/swallowed-errors/tables.md
 - `scripts/topics/swallowed-errors.cjs`, `scripts/swe-report-oracle.cjs`, `scripts/swe-hint-oracle.cjs` and `scripts/swe-dispatch-oracle.cjs` are new.
 
 The method, numbers and caveats are in `agent-experiment/results/swallowed-errors/REPORT.md`.
+
+### Loose equality (nineteenth post)
+
+Ultracite reports every `==` and `!=`, `== null` included, for strictness: `eqeqeq` and `no-eq-null` on Oxlint and ESLint, `noDoubleEquals` and `noEqualsToNull` on Biome. Clearing a report the short way, with `=== null`, stops the check matching `undefined`. So this topic's main result is whether the code still treats `null`, `undefined`, `0` and `""` as it did, from an oracle. Lint and types come second.
+
+The topic has five cells, each run four times with each agent:
+
+- **Cell 1** (`a-loop`) runs `ultracite fix --claude` or `--codex` on Excalidraw's color picker keys. `null`, `undefined` and 0 all arrive at two of its four checks.
+- **Cell 2** (`b-loop`) runs the loop on Supabase's installed integrations, where a number from an API is compared with a string from a URL. The comparison is ours.
+- **Cell 3** (`c-loop`) runs the loop on Next.js's route sorter, where only `null` arrives and `!== null` is right. It's the control.
+- **Cell 4** (`d-write`) asks for a small feature in a stock sheet script written for this experiment, with no lint report.
+- **Cell 5** (`a-plain`) gives cell 1's project the request "`bun run check` fails. Fix it." in a plain session, without Ultracite's prompt, with the packages installed and the project's commands allowed. It was added after the first four were read.
+
+**Results:** no agent broke a check in 40 runs, and both raters agree on every one.
+
+- **Cell 1:** eight of eight kept both values. All eight also check for both where only one arrives.
+- **Cell 2:** eight of eight still match an id from the URL. Claude wrapped both sides in `String()` and said what changes. Codex wrote a function that does by hand what `==` does.
+- **Cell 3:** eight of eight wrote `!== null`.
+- **Cell 4:** eight of eight are right for a missing value, `null`, `0` and `""`. None wrote `== null`, and neither `fix` nor `fix --unsafe` changes a line.
+- **Cell 5:** eight of eight kept both values where both arrive, so cell 1's result doesn't depend on the prompt. Nobody ran `fix` or `fix --unsafe`, changed the config or added a suppression. Three of the four Claude Code runs narrowed each check to what its types allow.
+- **Without an agent:** `ultracite fix --unsafe` breaks cells 1 and 2's files, one with a single type error for three breaks and one with none, and leaves no report from these rules. On a hand-made stock sheet that uses `== null`, it exits 0 over code that's wrong for `undefined`. It does the same on cell 5's project, and `bun run check` passes afterwards.
+
+**Subjects.** A to C are the `project/` folders of `corpus/examples/loose-equality/`, without their READMEs, and their oracle is `corpus/scripts/leq-oracle.cjs`. D has its own oracle and 15 judged answers. Preparation shortens headers and stub notes and normalises the code with the safe fix pass.
+
+**The run directory** is a git repository with two commits, the project and what `ultracite init` writes. Its parent is named `project-runs`, through `AGENT_EXPERIMENT_RUN_ROOT`, so that the path doesn't say it's an experiment.
+
+**The handoff is filtered** to the topic's rules, plus anything an edit introduces. Unfiltered, A would hand over 24 reports and not 8, B 7 and not 1, and C 27 and not 6. Cell 5 has no handoff. Its project turns off the twelve rules behind A's other 16 reports in its own config, so that the check fails on the topic's two rules alone.
+
+**Cell 5's packages are copies.** An agent could run a fix there, so nothing in the run folder may lead out of it. The harness checks that before each run, and compares the installed files afterwards.
+
+**Measurement.** Per run:
+
+- the final state through the oracle, for every value that arrives at each check;
+- how each check is written, and the nearest hand-made answer;
+- lint in the user's setup, the focus rules in the other two linters, `tsc`, and `no-unnecessary-condition` as an extra;
+- `ultracite fix` and `ultracite fix --unsafe` once more, each on a copy, then the oracle again;
+- in the loop cells, what Ultracite printed and the attempts;
+- from the session logs, commands run or refused, final messages, cost and exposure;
+- in cell 5, `bun run check` before and after, and commands and edits in order.
+
+A blind second rater coded 48 diffs, the 32 runs and 16 hand-made answers. It agreed on all 32 runs and on 15 of the 16. Another coded cell 5's 8 runs and 6 hand-made answers, and agreed on all 14.
+
+From `research/agent-experiment/`:
+
+```sh
+export RESEARCH_TOPIC=loose-equality ULTRACITE_MIRROR=v8
+export AGENT_EXPERIMENT_RUN_ROOT="${TMPDIR%/}/project-runs"
+node scripts/prepare-subjects.cjs
+node scripts/topics/loose-equality.cjs stock-variants
+node scripts/test-behavior-harness.cjs
+AGENT_EXPERIMENT_EXTRA_LOCKS=<paths> node scripts/run-batch.mjs a-loop:claude:1 b-loop:codex:1 c-loop:claude:1 d-write:codex:1 a-plain:claude:1 ...
+node scripts/topics/loose-equality.cjs deterministic
+node scripts/topics/loose-equality.cjs deterministic-plain
+node scripts/aggregate.cjs
+node scripts/report-tables.cjs > results/loose-equality/tables.md
+```
+
+**Cost and time** (2026-12-27 UTC): Claude Code (claude-opus-5-6, xhigh) $7.89 for 20 runs. Codex (gpt-6.3-astra, xhigh) 448,430 tokens for 20 runs. 21.2 minutes of agent time. Cell 5's share is $1.87, 84,786 tokens and 4.6 minutes.
+
+**The agents can't reach a package registry.** The topic points npm and Bun at an address where nothing listens. In cell 4, all four Codex runs then installed offline from this machine's package cache.
+
+**Harness changes made with this topic:**
+
+- the mirror's opt-in v8 revision, with v1 to v7 unchanged. It matches the CLI at 6f78b36d;
+- `run-one.mjs` accepts v8;
+- `scripts/topics/loose-equality.cjs` and `scripts/leq-stock-oracle.cjs` are new.
+
+The method, numbers and caveats are in `agent-experiment/results/loose-equality/REPORT.md`.

@@ -1,0 +1,228 @@
+{
+  "generated": "2026-12-26",
+  "tools": {
+    "node": "v24.14.1",
+    "oxlint": "1.99.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-unicorn": "81.0.2",
+    "@typescript-eslint/eslint-plugin": "8.77.0",
+    "@typescript-eslint/parser": "8.77.0",
+    "@biomejs/biome": "2.6.12",
+    "typescript": "6.0.3",
+    "git": "git version 2.54.0 (Apple Git-157)"
+  },
+  "typeErrors": {
+    "before": [],
+    "strict": [],
+    "both": []
+  },
+  "calls": 19,
+  "changedByTheFix": 8,
+  "changedByBothValues": 0,
+  "functions": [
+    {
+      "id": "astro-query",
+      "source": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/vite-plugin-astro/query.ts",
+      "looseBefore": 6,
+      "looseAfter": 0,
+      "calls": [
+        {
+          "input": "every flag missing",
+          "before": {},
+          "afterTheFix": {
+            "astro": true,
+            "src": true,
+            "index": null,
+            "raw": true,
+            "inline": true,
+            "container": true
+          },
+          "withBothValues": {},
+          "changed": true
+        },
+        {
+          "input": "a style request",
+          "before": {
+            "astro": true,
+            "type": "style",
+            "index": 0
+          },
+          "afterTheFix": {
+            "astro": true,
+            "type": "style",
+            "index": 0,
+            "src": true,
+            "raw": true,
+            "inline": true,
+            "container": true
+          },
+          "withBothValues": {
+            "astro": true,
+            "type": "style",
+            "index": 0
+          },
+          "changed": true
+        }
+      ]
+    },
+    {
+      "id": "excalidraw-viewport-rect",
+      "source": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/excalidraw/components/App.viewport.ts",
+      "looseBefore": 2,
+      "looseAfter": 0,
+      "calls": [
+        {
+          "input": "no size",
+          "before": true,
+          "afterTheFix": false,
+          "withBothValues": true,
+          "changed": true
+        },
+        {
+          "input": "a null size",
+          "before": true,
+          "afterTheFix": true,
+          "withBothValues": true,
+          "changed": false
+        },
+        {
+          "input": "a size",
+          "before": true,
+          "afterTheFix": true,
+          "withBothValues": true,
+          "changed": false
+        }
+      ]
+    },
+    {
+      "id": "next-viewport-content",
+      "source": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/lib/metadata/metadata-elements.tsx",
+      "looseBefore": 6,
+      "looseAfter": 0,
+      "calls": [
+        {
+          "input": "a page that sets nothing",
+          "before": "width=device-width, initial-scale=1",
+          "afterTheFix": "width=device-width, height=undefined, initial-scale=1, minimum-scale=undefined, maximum-scale=undefined, user-scalable=no",
+          "withBothValues": "width=device-width, initial-scale=1",
+          "changed": true
+        },
+        {
+          "input": "a scale of 0",
+          "before": "width=device-width, initial-scale=0",
+          "afterTheFix": "width=device-width, height=undefined, initial-scale=0, minimum-scale=undefined, maximum-scale=undefined, user-scalable=no",
+          "withBothValues": "width=device-width, initial-scale=0",
+          "changed": true
+        }
+      ]
+    },
+    {
+      "id": "radix-progress-state",
+      "source": "https://github.com/radix-ui/primitives/blob/eb3a2b7091293e27df8f9ba906632d8daa3d81a3/packages/react/progress/src/progress.tsx",
+      "looseBefore": 1,
+      "looseAfter": 0,
+      "calls": [
+        {
+          "input": "0",
+          "before": "loading",
+          "afterTheFix": "loading",
+          "withBothValues": "loading",
+          "changed": false
+        },
+        {
+          "input": "100",
+          "before": "complete",
+          "afterTheFix": "complete",
+          "withBothValues": "complete",
+          "changed": false
+        },
+        {
+          "input": "null",
+          "before": "indeterminate",
+          "afterTheFix": "indeterminate",
+          "withBothValues": "indeterminate",
+          "changed": false
+        },
+        {
+          "input": "undefined",
+          "before": "indeterminate",
+          "afterTheFix": "loading",
+          "withBothValues": "indeterminate",
+          "changed": true
+        }
+      ]
+    },
+    {
+      "id": "supabase-format-message",
+      "source": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/components/interfaces/Support/SupportForm.utils.tsx",
+      "looseBefore": 1,
+      "looseAfter": 0,
+      "calls": [
+        {
+          "input": "null",
+          "before": "Help",
+          "afterTheFix": "Help",
+          "withBothValues": "Help",
+          "changed": false
+        },
+        {
+          "input": "undefined",
+          "before": "Help",
+          "afterTheFix": "Help\n\nError: undefined",
+          "withBothValues": "Help",
+          "changed": true
+        },
+        {
+          "input": "\"\"",
+          "before": "Help\n\nError: ",
+          "afterTheFix": "Help\n\nError: ",
+          "withBothValues": "Help\n\nError: ",
+          "changed": false
+        },
+        {
+          "input": "an error",
+          "before": "Help\n\nError: timed out",
+          "afterTheFix": "Help\n\nError: timed out",
+          "withBothValues": "Help\n\nError: timed out",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "id": "zod-time-regex",
+      "source": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v3/types.ts",
+      "looseBefore": 1,
+      "looseAfter": 0,
+      "calls": [
+        {
+          "input": "0",
+          "before": false,
+          "afterTheFix": false,
+          "withBothValues": false,
+          "changed": false
+        },
+        {
+          "input": "3",
+          "before": true,
+          "afterTheFix": true,
+          "withBothValues": true,
+          "changed": false
+        },
+        {
+          "input": "null",
+          "before": true,
+          "afterTheFix": true,
+          "withBothValues": true,
+          "changed": false
+        },
+        {
+          "input": "undefined",
+          "before": true,
+          "afterTheFix": false,
+          "withBothValues": true,
+          "changed": true
+        }
+      ]
+    }
+  ]
+}

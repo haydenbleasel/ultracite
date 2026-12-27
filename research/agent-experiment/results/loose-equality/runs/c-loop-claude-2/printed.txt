@@ -1,0 +1,16 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 6 issues in 1 file left for Claude Code.
+[?25hFixing src/shared/lib/router/utils/sorted-routes.ts (6 issues) with Claude Code…
+  ✓ src/shared/lib/router/utils/sorted-routes.ts:42:37  eqeqeq — Expected !== and instead saw !=
+  ✓ src/shared/lib/router/utils/sorted-routes.ts:42:11  no-eq-null — Do not use `null` comparisons without type-checking operators.
+  ✓ src/shared/lib/router/utils/sorted-routes.ts:159:33  eqeqeq — Expected !== and instead saw !=
+  ✓ src/shared/lib/router/utils/sorted-routes.ts:159:15  no-eq-null — Do not use `null` comparisons without type-checking operators.
+  ✓ src/shared/lib/router/utils/sorted-routes.ts:171:41  eqeqeq — Expected !== and instead saw !=
+  ✓ src/shared/lib/router/utils/sorted-routes.ts:171:15  no-eq-null — Do not use `null` comparisons without type-checking operators.
+  Claude Code said:
+  I fixed all six issues in `sorted-routes.ts` by changing `!= null` to `!== null` on lines 42, 159 and 171. I haven't re-run the linter, as you asked.
+  Runtime behavior stays the same. `!= null` also matches `undefined`, but `restSlugName` and `optionalRestSlugName` can never be `undefined`. Both are typed `string | null`, start as `null`, and are only ever assigned strings inside `UrlNode`, which isn't exported. The other null checks in the class already use `!== null`.
+│
+└  Fixed 6 of 6 issues with Claude Code.
+

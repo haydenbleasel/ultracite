@@ -1,0 +1,72 @@
+Finished in <time> on 10 files on <n> threads.
+
+  x eslint(no-inline-comments): Unexpected comment inline with code
+   ,-[data/integrations/integrations.types.ts:3:52]
+ 2 | 
+ 3 | export type IntegrationName = "Vercel" | "GitHub"; // | 'Netlify'
+   :                                                    ^^^^^^^^^^^^^^
+   `----
+  help: Move the comment to a separate line
+
+  x eslint(func-style): Expected a function expression.
+    ,-[pages/integrations/github/install.ts:7:8]
+  6 |     /** The organizations that already have the installation GitHub sent the user back from. */
+  7 | ,-> export function getInstalledOrganizations(
+  8 | |     url: string,
+  9 | |     integrationData: IntegrationsData,
+ 10 | |     organizationsData: Organization[]
+ 11 | |   ) {
+... : |   
+ 16 | |       integrationData,
+ 17 | |       organizationsData,
+ 18 | |       installationId: params.get("installation_id") ?? undefined,
+ 19 | |     });
+ 20 | `-> }
+    `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+  x unicorn(filename-case): Filename should be in kebab-case
+   ,-[components/layouts/IntegrationsLayout/Integrations.utils.ts:1:1]
+ 1 | // Adapted from supabase/supabase, apps/studio/components/layouts/IntegrationsLayout/Integrations.utils.ts (Apache-2.0, see LICENSE).
+   : ^
+ 2 | 
+   `----
+  help: Rename the file to 'integrations.utils.ts'
+
+  x eslint(func-style): Expected a function expression.
+    ,-[components/layouts/IntegrationsLayout/Integrations.utils.ts:7:8]
+  6 |     
+  7 | ,-> export function getHasInstalledObject({
+  8 | |     integrationName,
+  9 | |     integrationData,
+ 10 | |     organizationsData,
+ 11 | |     installationId,
+... : |   
+ 72 | |       );
+ 73 | |     }
+ 74 | |   
+ 75 | |     return {};
+ 76 | `-> }
+    `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[components/layouts/IntegrationsLayout/Integrations.utils.ts:64:63]
+ 63 |                 integration.metadata !== undefined &&
+ 64 |                 "installation_id" in (integration.metadata as any) &&
+    :                                                               ^^^
+ 65 |                 matchesInstallationId(
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[components/layouts/IntegrationsLayout/Integrations.utils.ts:66:44]
+ 65 |                 matchesInstallationId(
+ 66 |                   (integration.metadata as any).installation_id
+    :                                            ^^^
+ 67 |                 )
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+Found 0 warnings and 6 errors.
+Finished in <time> on 7 files with 421 rules on <n> threads.

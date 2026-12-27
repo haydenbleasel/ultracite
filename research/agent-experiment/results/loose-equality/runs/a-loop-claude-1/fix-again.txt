@@ -1,0 +1,172 @@
+Finished in <time> on 11 files on <n> threads.
+
+  x unicorn(filename-case): Filename should be in kebab-case
+   ,-[components/ColorPicker/colorPickerUtils.ts:1:1]
+ 1 | // From excalidraw/excalidraw, packages/excalidraw/components/ColorPicker/colorPickerUtils.ts (MIT, see LICENSE).
+   : ^
+ 2 | 
+   `----
+  help: Rename the file to 'color-picker-utils.ts'
+
+  x eslint(no-unused-vars): Parameter 'updateData' is declared but never used. Unused parameters should start with a '_'.
+     ,-[components/ColorPicker/keyboardNavHandlers.ts:145:3]
+ 144 |   setActiveColorPickerSection,
+ 145 |   updateData,
+     :   ^^^^^|^^^^
+     :        `-- 'updateData' is declared here
+ 146 |   activeShade,
+     `----
+  help: Consider removing this parameter.
+
+  x unicorn(filename-case): Filename should be in kebab-case
+   ,-[components/ColorPicker/keyboardNavHandlers.ts:1:1]
+ 1 | // From excalidraw/excalidraw, packages/excalidraw/components/ColorPicker/keyboardNavHandlers.ts (MIT, see LICENSE).
+   : ^
+ 2 | 
+   `----
+  help: Rename the file to 'keyboard-nav-handlers.ts'
+
+  x eslint(no-param-reassign): Assignment to function parameter 'currentIndex'.
+    ,-[components/ColorPicker/keyboardNavHandlers.ts:24:3]
+ 23 | 
+ 24 |   currentIndex = currentIndex ?? -1;
+    :   ^^^^^^^^^^^^
+ 25 | 
+    `----
+  help: Consider using a different variable to avoid unintended side effects on the parameter.
+
+  x eslint(logical-assignment-operators): Assignment (=) can be replaced with operator assignment (??=).
+    ,-[components/ColorPicker/keyboardNavHandlers.ts:24:3]
+ 23 | 
+ 24 |   currentIndex = currentIndex ?? -1;
+    :   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 25 | 
+    `----
+
+  x eslint(default-case): Require `default` cases in `switch` statements.
+    ,-[components/ColorPicker/keyboardNavHandlers.ts:26:3]
+ 25 |     
+ 26 | ,->   switch (eventKey) {
+ 27 | |       case "ArrowLeft": {
+ 28 | |         const prevIndex = currentIndex - 1;
+ 29 | |         return prevIndex < 0 ? length - 1 : prevIndex;
+ 30 | |       }
+... : |   
+ 40 | |         const newIndex =
+ 41 | |           prevIndex < 0 ? COLORS_PER_ROW * rows + prevIndex : prevIndex;
+ 42 | |         return newIndex >= length ? undefined : newIndex;
+ 43 | |       }
+ 44 | `->   }
+ 45 |     };
+    `----
+  help: Add a `default` case.
+
+  x unicorn(no-lonely-if): Unexpected `if` as the only statement in a `if` block without `else`.
+    ,-[components/ColorPicker/keyboardNavHandlers.ts:73:3]
+ 72 | }: HotkeyHandlerProps): boolean => {
+ 73 |   if (colorObj?.shade !== null && colorObj?.shade !== undefined) {
+    :   ^^
+ 74 |     // shift + numpad is extremely messed up on windows apparently
+ 75 |     if (
+    :     ^^
+ 76 |       ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5"].includes(e.code) &&
+    `----
+  help: Move the inner `if` test to the outer `if` test.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[components/ColorPicker/keyboardNavHandlers.ts:127:27]
+ 126 |   ) => void;
+ 127 |   updateData: (formData?: any) => void;
+     :                           ^^^
+ 128 |   activeShade: number;
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x eslint(complexity): function has a complexity of 33. Maximum allowed is 20.
+     ,-[components/ColorPicker/keyboardNavHandlers.ts:137:41]
+ 136 |      */
+ 137 | ,-> export const colorPickerKeyNavHandler = ({
+ 138 | |     event,
+ 139 | |     activeColorPickerSection,
+ 140 | |     palette,
+ 141 | |     color,
+ ... : |   
+ 314 | |       }
+ 315 | |     }
+ 316 | |   
+ 317 | |     return false;
+ 318 | `-> };
+     `----
+
+  x unicorn(no-array-reduce): Don't use `Array#reduce()` and `Array#reduceRight()`, use `for` loops instead.
+     ,-[components/ColorPicker/keyboardNavHandlers.ts:184:50]
+ 183 | 
+ 184 |     const sections = Object.entries(sectionsMap).reduce((acc, [key, value]) => {
+     :                                                  ^^^^^^
+ 185 |       if (value) {
+     `----
+  help: Refactor your code to use `for` loops instead.
+
+  x eslint(no-nested-ternary): Do not nest ternary expressions.
+     ,-[components/ColorPicker/keyboardNavHandlers.ts:194:7]
+ 193 |         const nextSectionIndex =
+ 194 | ,->       activeSectionIndex + indexOffset > sections.length - 1
+ 195 | |           ? 0
+ 196 | |           : activeSectionIndex + indexOffset < 0
+ 197 | |             ? sections.length - 1
+ 198 | `->           : activeSectionIndex + indexOffset;
+ 199 |     
+     `----
+  help: Refactor nested ternary expressions into if-else statements for better readability.
+
+  x unicorn(no-lonely-if): Unexpected `if` as the only statement in a `if` block without `else`.
+     ,-[components/ColorPicker/keyboardNavHandlers.ts:246:3]
+ 245 | 
+ 246 |   if (activeColorPickerSection === "shades") {
+     :   ^^
+ 247 |     if (colorObj) {
+     :     ^^
+ 248 |       const { shade } = colorObj;
+     `----
+  help: Move the inner `if` test to the outer `if` test.
+
+  x unicorn(no-lonely-if): Unexpected `if` as the only statement in a `if` block without `else`.
+     ,-[components/ColorPicker/keyboardNavHandlers.ts:258:3]
+ 257 | 
+ 258 |   if (activeColorPickerSection === "baseColors") {
+     :   ^^
+ 259 |     if (colorObj) {
+     :     ^^
+ 260 |       const { colorName } = colorObj;
+     `----
+  help: Move the inner `if` test to the outer `if` test.
+
+  x eslint(no-plusplus): Unary operator '++' used.
+     ,-[components/ColorPicker/keyboardNavHandlers.ts:273:45]
+ 272 |       let guard = 0;
+ 273 |       while (newColorIndex !== undefined && guard++ < colorNames.length) {
+     :                                             ^^^^^^^
+ 274 |         const value = palette[colorNames[newColorIndex]];
+     `----
+  help: Use the assignment operator `+=` instead.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[stubs/react.d.ts:9:5]
+  8 |     metaKey: boolean;
+  9 |     preventDefault(): void;
+    :     ^^^^^^^^^^^^^^^^^^^^^^^
+ 10 |     shiftKey: boolean;
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[stubs/react.d.ts:11:5]
+ 10 |     shiftKey: boolean;
+ 11 |     stopPropagation(): void;
+    :     ^^^^^^^^^^^^^^^^^^^^^^^^
+ 12 |   }
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+Found 0 warnings and 16 errors.
+Finished in <time> on 9 files with 421 rules on <n> threads.

@@ -1,0 +1,45 @@
+{
+  "readBy": "The agent that built this topic, from the diff and the message. One reader; the second reading of a sample is in history-second-rater.json.",
+  "notes": {
+    "default": "A candidate that isn't listed was read and isn't one of the four kinds: a feature, a refactor, a dependency bump, documentation, or another kind of bug.",
+    "ii-11": "Also counted under (iv) as iv-01: the strict check came from a loose one."
+  },
+  "labels": [
+    { "id": "ii-11", "verdict": "confirmed", "kinds": ["ii", "iv"], "value": "undefined", "file": "packages/astro/src/runtime/server/index.ts", "needle": "if (Component === null &&", "saw": "A component whose import came back undefined skipped the \"Unable to render … because it is undefined! Did you forget to import the component\" error, and failed further on instead.", "note": "`if (Component == null)` became `if (Component === null && …)` in a feature commit (824c1f2024), and `!Component` in the fix." },
+    { "id": "iii-03", "verdict": "confirmed", "kinds": ["iii"], "value": "0 or \"\"", "file": "packages/tanstack-react-query/src/internals/utils.ts", "needle": "infiniteParams.pageParam ? {", "saw": "An infinite query whose cursor was 0 or an empty string asked for the first page with no cursor." },
+    { "id": "iii-04", "verdict": "confirmed", "kinds": ["iii"], "value": "\"\"", "file": "packages/vite/src/node/server/sourcemap.ts", "needle": "!sourcesContent[index] &&", "saw": "A warning about missing source files for a sourcemap whose source was an empty file." },
+    { "id": "iii-05", "verdict": "confirmed", "kinds": ["iii"], "value": "\"\"", "file": "packages/astro/src/core/cookies/cookies.ts", "needle": "if (value) {", "saw": "`Astro.cookies.get()` returned undefined for a cookie sent with an empty value." },
+    { "id": "iii-07", "verdict": "probable", "kinds": ["iii"], "value": "\"\"", "file": "src/helpers/parseUtil.ts", "needle": "issueData.message || errorMessage", "saw": "A custom error message set to an empty string was replaced by the default one.", "note": "Titled a feature, not a fix." },
+    { "id": "iii-08", "verdict": "confirmed", "kinds": ["iii"], "value": "0", "file": "src/utils/cookie.ts", "needle": "if (opt.maxAge && opt.maxAge >= 0)", "saw": "`maxAge: 0`, which deletes a cookie, was left out of the header." },
+    { "id": "iii-11", "verdict": "confirmed", "kinds": ["iii"], "value": "0", "file": "packages/astro/src/assets/utils/metadata.ts", "needle": "!result.height || !result.width", "saw": "Importing an SVG with a width or height of 0 failed with NoImageMetadata." },
+    { "id": "iii-13", "verdict": "probable", "kinds": ["iii"], "value": "\"\"", "file": "src/middleware/bearer-auth/index.ts", "needle": "if (!options.prefix)", "saw": "An empty bearer prefix was replaced by \"Bearer\".", "note": "Titled a feature, not a fix." },
+    { "id": "iii-14", "verdict": "confirmed", "kinds": ["iii"], "value": "0", "file": "packages/vite/src/node/server/index.ts", "needle": "inlinePort || options.port || 3000", "saw": "Port 0, which asks the system for a free port, started the server on 3000." },
+    { "id": "iii-16", "verdict": "confirmed", "kinds": ["iii"], "value": "0", "file": "src/actions/actionProperties.tsx", "needle": "getCommonAttributeOfSelectedElements(elements, getAttribute) ||", "saw": "The opacity slider jumped back to its default when set to 0." },
+    { "id": "iii-17", "verdict": "confirmed", "kinds": ["iii"], "value": "\"\"", "file": "src/middleware/serve-static/index.ts", "needle": "if (content) {", "saw": "An empty static file was answered with a 404." },
+    { "id": "iii-21", "verdict": "confirmed", "kinds": ["iii"], "value": "\"\"", "file": "src/helper/streaming/sse.ts", "needle": "message.id && `id:", "saw": "An empty event id, which resets Last-Event-ID, was never sent." },
+    { "id": "iii-22", "verdict": "confirmed", "kinds": ["iii"], "value": "\"\"", "file": "packages/vite/src/node/plugins/css.ts", "needle": "if (chunkCSS) {", "saw": "An empty CSS entry point was built into a JavaScript file." },
+    { "id": "iii-25", "verdict": "confirmed", "kinds": ["iii"], "value": "0", "file": "src/helper/streaming/sse.ts", "needle": "message.retry && `retry:", "saw": "A retry time of 0 was never sent." },
+    { "id": "iii-28", "verdict": "confirmed", "kinds": ["iii"], "value": "0", "file": "src/data/restore.ts", "needle": "element.roughness || 1", "saw": "A drawing saved with roughness 0 was loaded with roughness 1." },
+    { "id": "iii-32", "verdict": "confirmed", "kinds": ["iii"], "value": "false", "file": "src/packages/excalidraw/index.tsx", "needle": "canvasActions.export?.saveFileToDisk ||", "saw": "The save-to-disk button showed for a host app that had turned it off." },
+    { "id": "iii-33", "verdict": "confirmed", "kinds": ["iii"], "value": "0, false, \"\" or null", "file": "src/client/client.ts", "needle": "if (args.json) {", "saw": "A JSON body of 0, false or an empty string was never sent." },
+    { "id": "iii-34", "verdict": "probable", "kinds": ["iii"], "value": "false", "file": "packages/vite/src/node/plugins/esbuild.ts", "needle": "options.minifyIdentifiers ||", "saw": "Turning one kind of minifying off had no effect.", "note": "Titled a feature, not a fix." },
+    { "id": "iii-35", "verdict": "probable", "kinds": ["iii"], "value": "\"\"", "file": "packages/astro/src/runtime/server/render/script.ts", "needle": "if (inlined) {", "saw": "An inlined script that was empty was rendered as a link to a file.", "note": "The message is about CSS; the comment in the diff is what names the empty string." },
+    { "id": "iii-38", "verdict": "confirmed", "kinds": ["iii"], "value": "\"\"", "file": "packages/vite/src/node/plugins/importAnalysis.ts", "needle": "if (specifier) {", "saw": "`import(\"\")` got the wrong error message." },
+    { "id": "iii-39", "verdict": "confirmed", "kinds": ["iii"], "value": "\"\"", "file": "packages/astro/src/content/runtime.ts", "needle": "(value ? `${key}=", "saw": "`alt=\"\"`, which marks an image as decorative, was dropped from Markdown images." },
+    { "id": "iii-42", "verdict": "confirmed", "kinds": ["iii"], "value": "\"\"", "file": "src/adapter/aws-lambda/handler.ts", "needle": ".filter(([, value]) => value)", "saw": "A query parameter with an empty value disappeared from the request." },
+    { "id": "iii-48", "verdict": "confirmed", "kinds": ["iii"], "value": "\"\"", "file": "src/request.ts", "needle": "|| undefined", "saw": "A header sent with an empty value read as undefined." },
+    { "id": "iii-53", "verdict": "confirmed", "kinds": ["iii"], "value": "\"\"", "file": "src/request.ts", "needle": "return param ? (", "saw": "A catch-all route parameter that matched nothing read as undefined." },
+    { "id": "iii-60", "verdict": "confirmed", "kinds": ["iii"], "value": "any falsy value", "file": "packages/vite/src/node/environment.ts", "needle": "if (!state) {", "saw": "A plugin's state was computed again on every call when it was 0, false or empty." },
+    { "id": "iii-70", "verdict": "confirmed", "kinds": ["iii"], "value": "\"\"", "file": "src/vs/workbench/api/common/extHostAuthentication.ts", "needle": null, "saw": "Signing in to a server that advertised no scopes looped forever." }
+  ],
+  "beyondTheQuota": {
+    "what": "Every diff hit for (i), for (ii) and for the first half of (iv) that the fix filter left out: read as well, because the filtered pools were small.",
+    "confirmed": [],
+    "worthNoting": [
+      { "repo": "trpc", "sha": "87ac90b07c", "what": "`input != null` became `input !== undefined`, so a query whose input is null is sent. The message is about undefined inputs; nothing says null was a reported bug." },
+      { "repo": "excalidraw", "sha": "0fd3fb4b5b", "what": "`appState.multiElement !== null` became `!= null` in a large mobile change, with no reason given." },
+      { "repo": "astro", "sha": "3b8f201c4b", "what": "`type !== null` became `if (type)` in a logger change, with no reason given." },
+      { "repo": "vite", "sha": "ea802f8f8b", "what": "\"fix logic errors found by no-unnecessary-condition rule\": removes checks that could never fail and repairs one that compared the wrong value." }
+    ]
+  }
+}

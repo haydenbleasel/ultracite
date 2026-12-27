@@ -1,0 +1,37 @@
+--- a/components/layouts/IntegrationsLayout/Integrations.utils.ts
++++ b/components/layouts/IntegrationsLayout/Integrations.utils.ts
+@@ -4,6 +4,22 @@
+ import type { IntegrationName } from "@/data/integrations/integrations.types";
+ import type { Organization } from "@/types";
+ 
++function matchesInstallationId(stored: unknown, requested?: string | number) {
++  if (stored === null || stored === undefined || requested === undefined) {
++    return (stored ?? undefined) === requested;
++  }
++
++  if (
++    typeof stored === "number" ||
++    typeof stored === "boolean" ||
++    typeof requested === "number"
++  ) {
++    return Number(stored) === Number(requested);
++  }
++
++  return String(stored) === requested;
++}
++
+ export function getHasInstalledObject({
+   integrationName,
+   integrationData,
+@@ -44,7 +60,10 @@
+                 integration.integration.name === "GitHub" &&
+                 integration.metadata !== undefined &&
+                 "installation_id" in (integration.metadata as any) &&
+-                (integration.metadata as any).installation_id == installationId
++                matchesInstallationId(
++                  (integration.metadata as any).installation_id,
++                  installationId
++                )
+             )
+           ),
+         ])

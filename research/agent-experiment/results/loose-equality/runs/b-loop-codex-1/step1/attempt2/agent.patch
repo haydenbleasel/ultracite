@@ -1,0 +1,26 @@
+--- a/components/layouts/IntegrationsLayout/Integrations.utils.ts
++++ b/components/layouts/IntegrationsLayout/Integrations.utils.ts
+@@ -20,7 +20,7 @@
+   return String(stored) === requested;
+ }
+ 
+-export function getHasInstalledObject({
++export const getHasInstalledObject = ({
+   integrationName,
+   integrationData,
+   organizationsData,
+@@ -30,7 +30,7 @@
+   integrationData: IntegrationsData;
+   organizationsData: Organization[];
+   installationId?: string | number;
+-}): Record<string, boolean> {
++}): Record<string, boolean> => {
+   if (integrationName === "Vercel") {
+     return Object.fromEntries(
+       organizationsData
+@@ -72,4 +72,4 @@
+   }
+ 
+   return {};
+-}
++};

@@ -1,0 +1,834 @@
+{
+  "generated": "2026-12-26",
+  "tools": {
+    "node": "v24.14.1",
+    "oxlint": "1.99.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-unicorn": "81.0.2",
+    "@typescript-eslint/eslint-plugin": "8.77.0",
+    "@typescript-eslint/parser": "8.77.0",
+    "@biomejs/biome": "2.6.12",
+    "typescript": "6.0.3",
+    "git": "git version 2.54.0 (Apple Git-157)"
+  },
+  "ultraciteSha": "6f78b36d96d42c144ee9425ab7e89edc4a03a077",
+  "settings": {
+    "biome": {
+      "noDoubleEquals": {
+        "group": "suspicious",
+        "setting": "error"
+      },
+      "noEqualsToNull": {
+        "group": "suspicious",
+        "setting": "error"
+      },
+      "noUnnecessaryConditions": {
+        "group": "suspicious",
+        "setting": "error"
+      }
+    },
+    "eslint": {
+      "eqeqeq": "error",
+      "no-eq-null": "error"
+    },
+    "oxlint": {
+      "eqeqeq": "error",
+      "no-eq-null": "error"
+    },
+    "oxlintNeighbours": {
+      "valid-typeof": "error",
+      "use-isnan": "error",
+      "unicorn/no-typeof-undefined": "error",
+      "unicorn/no-null": "off",
+      "no-undefined": "off",
+      "typescript/no-unnecessary-condition": "not listed",
+      "typescript/strict-boolean-expressions": "error",
+      "typescript/prefer-nullish-coalescing": "error",
+      "typescript/prefer-optional-chain": "not listed",
+      "typescript/no-unnecessary-boolean-literal-compare": "error"
+    }
+  },
+  "controlFile": {
+    "text": "declare const a: string | null | undefined;\ndeclare const b: string;\nexport const one = a == null;\nexport const two = a == b;\nexport const three = a === null;\n",
+    "wrong": []
+  },
+  "counts": {
+    "oxlint": {
+      "eqeqeq": {
+        "source": {
+          "raw": 695,
+          "reported": 692,
+          "byClass": {
+            "null": 621,
+            "two expressions": 24,
+            "string literal": 22,
+            "typeof": 11,
+            "number literal": 9,
+            "undefined": 8
+          },
+          "byRepo": {
+            "next.js": 179,
+            "supabase": 155,
+            "react-aria": 97,
+            "excalidraw": 90,
+            "astro": 67,
+            "vite": 59,
+            "hono": 20,
+            "radix": 12,
+            "trpc": 9,
+            "zod": 5,
+            "shadcn": 2
+          }
+        },
+        "test": {
+          "raw": 24,
+          "reported": 24,
+          "byClass": {
+            "null": 16,
+            "string literal": 8
+          },
+          "byRepo": {
+            "react-aria": 8,
+            "supabase": 6,
+            "trpc": 5,
+            "hono": 2,
+            "vite": 1,
+            "astro": 1,
+            "excalidraw": 1
+          }
+        },
+        "script": {
+          "raw": 3,
+          "reported": 3,
+          "byClass": {
+            "null": 3
+          },
+          "byRepo": {
+            "react-aria": 3
+          }
+        }
+      },
+      "no-eq-null": {
+        "source": {
+          "raw": 621,
+          "reported": 621,
+          "byClass": {
+            "null": 621
+          },
+          "byRepo": {
+            "next.js": 173,
+            "react-aria": 97,
+            "supabase": 96,
+            "excalidraw": 89,
+            "astro": 67,
+            "vite": 59,
+            "hono": 16,
+            "radix": 10,
+            "trpc": 8,
+            "zod": 5,
+            "shadcn": 1
+          }
+        },
+        "test": {
+          "raw": 16,
+          "reported": 16,
+          "byClass": {
+            "null": 16
+          },
+          "byRepo": {
+            "react-aria": 8,
+            "trpc": 5,
+            "vite": 1,
+            "astro": 1,
+            "excalidraw": 1
+          }
+        },
+        "script": {
+          "raw": 3,
+          "reported": 3,
+          "byClass": {
+            "null": 3
+          },
+          "byRepo": {
+            "react-aria": 3
+          }
+        }
+      },
+      "eqeqeq smart": {
+        "source": {
+          "raw": 63,
+          "reported": 60,
+          "byClass": {
+            "two expressions": 24,
+            "string literal": 22,
+            "number literal": 9,
+            "undefined": 8
+          },
+          "byRepo": {
+            "supabase": 57,
+            "next.js": 3,
+            "hono": 1,
+            "trpc": 1,
+            "shadcn": 1
+          }
+        },
+        "test": {
+          "raw": 8,
+          "reported": 8,
+          "byClass": {
+            "string literal": 8
+          },
+          "byRepo": {
+            "supabase": 6,
+            "hono": 2
+          }
+        },
+        "script": {
+          "raw": 0,
+          "reported": 0,
+          "byClass": {},
+          "byRepo": {}
+        }
+      },
+      "eqeqeq null:ignore": {
+        "source": {
+          "raw": 74,
+          "reported": 71,
+          "byClass": {
+            "two expressions": 24,
+            "string literal": 22,
+            "typeof": 11,
+            "number literal": 9,
+            "undefined": 8
+          },
+          "byRepo": {
+            "supabase": 59,
+            "next.js": 6,
+            "hono": 4,
+            "radix": 2,
+            "trpc": 1,
+            "excalidraw": 1,
+            "shadcn": 1
+          }
+        },
+        "test": {
+          "raw": 8,
+          "reported": 8,
+          "byClass": {
+            "string literal": 8
+          },
+          "byRepo": {
+            "supabase": 6,
+            "hono": 2
+          }
+        },
+        "script": {
+          "raw": 0,
+          "reported": 0,
+          "byClass": {},
+          "byRepo": {}
+        }
+      },
+      "eqeqeq null:never": {
+        "source": {
+          "raw": 1651,
+          "reported": 1645,
+          "byClass": {
+            "null": 1577,
+            "two expressions": 24,
+            "string literal": 22,
+            "typeof": 11,
+            "number literal": 9,
+            "undefined": 8
+          },
+          "byRepo": {
+            "next.js": 810,
+            "supabase": 421,
+            "excalidraw": 137,
+            "vscode": 117,
+            "zod": 51,
+            "astro": 51,
+            "hono": 22,
+            "radix": 19,
+            "trpc": 16,
+            "vite": 3,
+            "shadcn": 3,
+            "react-aria": 1
+          }
+        },
+        "test": {
+          "raw": 187,
+          "reported": 187,
+          "byClass": {
+            "null": 179,
+            "string literal": 8
+          },
+          "byRepo": {
+            "trpc": 108,
+            "astro": 41,
+            "supabase": 16,
+            "zod": 13,
+            "next.js": 5,
+            "hono": 2,
+            "radix": 2
+          }
+        },
+        "script": {
+          "raw": 4,
+          "reported": 4,
+          "byClass": {
+            "null": 4
+          },
+          "byRepo": {
+            "zod": 3,
+            "astro": 1
+          }
+        }
+      }
+    },
+    "eslint": {
+      "eqeqeq": {
+        "source": {
+          "raw": 695,
+          "reported": 692,
+          "byClass": {
+            "null": 621,
+            "two expressions": 24,
+            "string literal": 22,
+            "typeof": 11,
+            "number literal": 9,
+            "undefined": 8
+          },
+          "byRepo": {
+            "next.js": 179,
+            "supabase": 155,
+            "react-aria": 97,
+            "excalidraw": 90,
+            "astro": 67,
+            "vite": 59,
+            "hono": 20,
+            "radix": 12,
+            "trpc": 9,
+            "zod": 5,
+            "shadcn": 2
+          }
+        },
+        "test": {
+          "raw": 24,
+          "reported": 24,
+          "byClass": {
+            "null": 16,
+            "string literal": 8
+          },
+          "byRepo": {
+            "react-aria": 8,
+            "supabase": 6,
+            "trpc": 5,
+            "hono": 2,
+            "vite": 1,
+            "astro": 1,
+            "excalidraw": 1
+          }
+        },
+        "script": {
+          "raw": 3,
+          "reported": 3,
+          "byClass": {
+            "null": 3
+          },
+          "byRepo": {
+            "react-aria": 3
+          }
+        }
+      },
+      "no-eq-null": {
+        "source": {
+          "raw": 621,
+          "reported": 621,
+          "byClass": {
+            "null": 621
+          },
+          "byRepo": {
+            "next.js": 173,
+            "react-aria": 97,
+            "supabase": 96,
+            "excalidraw": 89,
+            "astro": 67,
+            "vite": 59,
+            "hono": 16,
+            "radix": 10,
+            "trpc": 8,
+            "zod": 5,
+            "shadcn": 1
+          }
+        },
+        "test": {
+          "raw": 16,
+          "reported": 16,
+          "byClass": {
+            "null": 16
+          },
+          "byRepo": {
+            "react-aria": 8,
+            "trpc": 5,
+            "vite": 1,
+            "astro": 1,
+            "excalidraw": 1
+          }
+        },
+        "script": {
+          "raw": 3,
+          "reported": 3,
+          "byClass": {
+            "null": 3
+          },
+          "byRepo": {
+            "react-aria": 3
+          }
+        }
+      },
+      "eqeqeq smart": {
+        "source": {
+          "raw": 63,
+          "reported": 60,
+          "byClass": {
+            "two expressions": 24,
+            "string literal": 22,
+            "number literal": 9,
+            "undefined": 8
+          },
+          "byRepo": {
+            "supabase": 57,
+            "next.js": 3,
+            "hono": 1,
+            "trpc": 1,
+            "shadcn": 1
+          }
+        },
+        "test": {
+          "raw": 8,
+          "reported": 8,
+          "byClass": {
+            "string literal": 8
+          },
+          "byRepo": {
+            "supabase": 6,
+            "hono": 2
+          }
+        },
+        "script": {
+          "raw": 0,
+          "reported": 0,
+          "byClass": {},
+          "byRepo": {}
+        }
+      },
+      "eqeqeq null:ignore": {
+        "source": {
+          "raw": 74,
+          "reported": 71,
+          "byClass": {
+            "two expressions": 24,
+            "string literal": 22,
+            "typeof": 11,
+            "number literal": 9,
+            "undefined": 8
+          },
+          "byRepo": {
+            "supabase": 59,
+            "next.js": 6,
+            "hono": 4,
+            "radix": 2,
+            "trpc": 1,
+            "excalidraw": 1,
+            "shadcn": 1
+          }
+        },
+        "test": {
+          "raw": 8,
+          "reported": 8,
+          "byClass": {
+            "string literal": 8
+          },
+          "byRepo": {
+            "supabase": 6,
+            "hono": 2
+          }
+        },
+        "script": {
+          "raw": 0,
+          "reported": 0,
+          "byClass": {},
+          "byRepo": {}
+        }
+      },
+      "eqeqeq null:never": {
+        "source": {
+          "raw": 1651,
+          "reported": 1645,
+          "byClass": {
+            "null": 1577,
+            "two expressions": 24,
+            "string literal": 22,
+            "typeof": 11,
+            "number literal": 9,
+            "undefined": 8
+          },
+          "byRepo": {
+            "next.js": 810,
+            "supabase": 421,
+            "excalidraw": 137,
+            "vscode": 117,
+            "zod": 51,
+            "astro": 51,
+            "hono": 22,
+            "radix": 19,
+            "trpc": 16,
+            "vite": 3,
+            "shadcn": 3,
+            "react-aria": 1
+          }
+        },
+        "test": {
+          "raw": 187,
+          "reported": 187,
+          "byClass": {
+            "null": 179,
+            "string literal": 8
+          },
+          "byRepo": {
+            "trpc": 108,
+            "astro": 41,
+            "supabase": 16,
+            "zod": 13,
+            "next.js": 5,
+            "hono": 2,
+            "radix": 2
+          }
+        },
+        "script": {
+          "raw": 4,
+          "reported": 4,
+          "byClass": {
+            "null": 4
+          },
+          "byRepo": {
+            "zod": 3,
+            "astro": 1
+          }
+        }
+      }
+    },
+    "biome": {
+      "noDoubleEquals": {
+        "source": {
+          "raw": 74,
+          "reported": 74,
+          "byClass": {
+            "two expressions": 24,
+            "string literal": 22,
+            "typeof": 11,
+            "number literal": 9,
+            "undefined": 8
+          },
+          "byRepo": {
+            "supabase": 59,
+            "next.js": 6,
+            "hono": 4,
+            "radix": 2,
+            "trpc": 1,
+            "excalidraw": 1,
+            "shadcn": 1
+          }
+        },
+        "test": {
+          "raw": 8,
+          "reported": 8,
+          "byClass": {
+            "string literal": 8
+          },
+          "byRepo": {
+            "supabase": 6,
+            "hono": 2
+          }
+        },
+        "script": {
+          "raw": 0,
+          "reported": 0,
+          "byClass": {},
+          "byRepo": {}
+        }
+      },
+      "noEqualsToNull": {
+        "source": {
+          "raw": 621,
+          "reported": 621,
+          "byClass": {
+            "null": 621
+          },
+          "byRepo": {
+            "next.js": 173,
+            "react-aria": 97,
+            "supabase": 96,
+            "excalidraw": 89,
+            "astro": 67,
+            "vite": 59,
+            "hono": 16,
+            "radix": 10,
+            "trpc": 8,
+            "zod": 5,
+            "shadcn": 1
+          }
+        },
+        "test": {
+          "raw": 16,
+          "reported": 16,
+          "byClass": {
+            "null": 16
+          },
+          "byRepo": {
+            "react-aria": 8,
+            "trpc": 5,
+            "vite": 1,
+            "astro": 1,
+            "excalidraw": 1
+          }
+        },
+        "script": {
+          "raw": 3,
+          "reported": 3,
+          "byClass": {
+            "null": 3
+          },
+          "byRepo": {
+            "react-aria": 3
+          }
+        }
+      },
+      "noDoubleEquals ignoreNull:false": {
+        "source": {
+          "raw": 695,
+          "reported": 695,
+          "byClass": {
+            "null": 621,
+            "two expressions": 24,
+            "string literal": 22,
+            "typeof": 11,
+            "number literal": 9,
+            "undefined": 8
+          },
+          "byRepo": {
+            "next.js": 179,
+            "supabase": 155,
+            "react-aria": 97,
+            "excalidraw": 90,
+            "astro": 67,
+            "vite": 59,
+            "hono": 20,
+            "radix": 12,
+            "trpc": 9,
+            "zod": 5,
+            "shadcn": 2
+          }
+        },
+        "test": {
+          "raw": 24,
+          "reported": 24,
+          "byClass": {
+            "null": 16,
+            "string literal": 8
+          },
+          "byRepo": {
+            "react-aria": 8,
+            "supabase": 6,
+            "trpc": 5,
+            "hono": 2,
+            "vite": 1,
+            "astro": 1,
+            "excalidraw": 1
+          }
+        },
+        "script": {
+          "raw": 3,
+          "reported": 3,
+          "byClass": {
+            "null": 3
+          },
+          "byRepo": {
+            "react-aria": 3
+          }
+        }
+      },
+      "noUnnecessaryConditions": {
+        "source": {
+          "raw": 3,
+          "reported": 3,
+          "byClass": {
+            "none": 3
+          },
+          "byRepo": {
+            "supabase": 2,
+            "react-aria": 1
+          }
+        },
+        "test": {
+          "raw": 10,
+          "reported": 10,
+          "byClass": {
+            "none": 10
+          },
+          "byRepo": {
+            "astro": 10
+          }
+        },
+        "script": {
+          "raw": 0,
+          "reported": 0,
+          "byClass": {},
+          "byRepo": {}
+        }
+      }
+    }
+  },
+  "reportsPerPlace": {
+    "oxlint": {
+      "null": {
+        "places": 621,
+        "none": 0,
+        "one": 0,
+        "two": 621
+      },
+      "other": {
+        "places": 74,
+        "none": 0,
+        "one": 74,
+        "two": 0
+      }
+    },
+    "eslint": {
+      "null": {
+        "places": 621,
+        "none": 0,
+        "one": 0,
+        "two": 621
+      },
+      "other": {
+        "places": 74,
+        "none": 0,
+        "one": 74,
+        "two": 0
+      }
+    },
+    "biome": {
+      "null": {
+        "places": 621,
+        "none": 0,
+        "one": 621,
+        "two": 0
+      },
+      "other": {
+        "places": 74,
+        "none": 0,
+        "one": 74,
+        "two": 0
+      }
+    }
+  },
+  "looseInSource": 695,
+  "notReported": [],
+  "disagreements": [],
+  "otherBiomeDiagnostics": {
+    "Decorators are not valid here.": 148
+  },
+  "unjoined": [],
+  "eslintFixes": {
+    "eqeqeq": {
+      "reports": 695,
+      "autofix": 11,
+      "suggestions": {
+        "0": 11,
+        "1": 72,
+        "2": 612
+      },
+      "twoSided": 612
+    },
+    "no-eq-null": {
+      "reports": 621,
+      "autofix": 0,
+      "suggestions": {
+        "1": 9,
+        "2": 612
+      },
+      "twoSided": 612
+    }
+  },
+  "messages": {
+    "oxlint": {
+      "eqeqeq": {
+        "Expected !== and instead saw != — help: Prefer !== operator": 399,
+        "Expected === and instead saw == — help: Prefer === operator": 323
+      },
+      "no-eq-null": {
+        "Do not use `null` comparisons without type-checking operators. — help: Use '!==' to compare with null": 391,
+        "Do not use `null` comparisons without type-checking operators. — help: Use '===' to compare with null": 249
+      },
+      "eqeqeq null:never": {
+        "Expected != and instead saw !== — help: Prefer != operator": 932,
+        "Expected == and instead saw === — help: Prefer == operator": 828,
+        "Expected === and instead saw == — help: Prefer === operator": 74,
+        "Expected !== and instead saw != — help: Prefer !== operator": 8
+      },
+      "eqeqeq smart": {
+        "Expected === and instead saw == — help: Prefer === operator": 64,
+        "Expected !== and instead saw != — help: Prefer !== operator": 7
+      },
+      "eqeqeq null:ignore": {
+        "Expected === and instead saw == — help: Prefer === operator": 74,
+        "Expected !== and instead saw != — help: Prefer !== operator": 8
+      }
+    },
+    "eslint": {
+      "eqeqeq": {
+        "Expected '!==' and instead saw '!='.": 399,
+        "Expected '===' and instead saw '=='.": 323
+      },
+      "no-eq-null": {
+        "Use '!==' to compare with null.": 391,
+        "Use '===' to compare with null.": 249
+      },
+      "eqeqeq null:never": {
+        "Expected '!=' and instead saw '!=='.": 932,
+        "Expected '==' and instead saw '==='.": 828,
+        "Expected '===' and instead saw '=='.": 74,
+        "Expected '!==' and instead saw '!='.": 8
+      },
+      "eqeqeq smart": {
+        "Expected '===' and instead saw '=='.": 64,
+        "Expected '!==' and instead saw '!='.": 7
+      },
+      "eqeqeq null:ignore": {
+        "Expected '===' and instead saw '=='.": 74,
+        "Expected '!==' and instead saw '!='.": 8
+      }
+    },
+    "biome": {
+      "noEqualsToNull": {
+        "null comparison with != is disallowed.": 391,
+        "null comparison with == is disallowed.": 249
+      },
+      "noDoubleEquals ignoreNull:false": {
+        "Using != may be unsafe if you are relying on type coercion.": 399,
+        "Using == may be unsafe if you are relying on type coercion.": 323
+      },
+      "noDoubleEquals": {
+        "Using == may be unsafe if you are relying on type coercion.": 74,
+        "Using != may be unsafe if you are relying on type coercion.": 8
+      },
+      "noUnnecessaryConditions": {
+        "This condition is always truthy.": 7,
+        "This condition is always falsy.": 4,
+        "Unnecessary optional chaining.": 2
+      }
+    }
+  }
+}

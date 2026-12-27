@@ -1,0 +1,5302 @@
+{
+  "generated": "2026-12-26",
+  "tools": {
+    "node": "v24.14.1",
+    "oxlint": "1.99.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-unicorn": "81.0.2",
+    "@typescript-eslint/eslint-plugin": "8.77.0",
+    "@typescript-eslint/parser": "8.77.0",
+    "@biomejs/biome": "2.6.12",
+    "typescript": "6.0.3",
+    "git": "git version 2.54.0 (Apple Git-157)"
+  },
+  "inputs": [
+    "null",
+    "undefined",
+    "0",
+    "\"\"",
+    "false",
+    "NaN",
+    "\"0\"",
+    "\"7\"",
+    "document.all"
+  ],
+  "note": "document.all stands for an object V8 marks as undetectable: `== null` is true for it. null and undefined are the two empty values.",
+  "typescriptRejects": [
+    {
+      "left": "number",
+      "right": "string",
+      "loose": [
+        "TS2367 This comparison appears to be unintentional because the types 'number' and 'string' have no overlap."
+      ],
+      "strict": [
+        "TS2367 This comparison appears to be unintentional because the types 'number' and 'string' have no overlap."
+      ]
+    },
+    {
+      "left": "number",
+      "right": "string | number",
+      "loose": [],
+      "strict": []
+    },
+    {
+      "left": "number",
+      "right": "string | undefined",
+      "loose": [
+        "TS2367 This comparison appears to be unintentional because the types 'number' and 'string | undefined' have no overlap."
+      ],
+      "strict": [
+        "TS2367 This comparison appears to be unintentional because the types 'number' and 'string | undefined' have no overlap."
+      ]
+    },
+    {
+      "left": "any",
+      "right": "string",
+      "loose": [],
+      "strict": []
+    },
+    {
+      "left": "unknown",
+      "right": "string",
+      "loose": [],
+      "strict": []
+    },
+    {
+      "left": "boolean",
+      "right": "string",
+      "loose": [
+        "TS2367 This comparison appears to be unintentional because the types 'boolean' and 'string' have no overlap."
+      ],
+      "strict": [
+        "TS2367 This comparison appears to be unintentional because the types 'boolean' and 'string' have no overlap."
+      ]
+    },
+    {
+      "left": "string | null",
+      "right": "string | undefined",
+      "loose": [],
+      "strict": []
+    },
+    {
+      "left": "string",
+      "right": "null",
+      "loose": [],
+      "strict": []
+    },
+    {
+      "left": "string",
+      "right": "undefined",
+      "loose": [],
+      "strict": []
+    },
+    {
+      "left": "string | null",
+      "right": "undefined",
+      "loose": [],
+      "strict": []
+    },
+    {
+      "left": "string | undefined",
+      "right": "null",
+      "loose": [],
+      "strict": []
+    }
+  ],
+  "perPath": {
+    "Oxlint --fix": {
+      "changed": 7,
+      "sameResults": 6,
+      "otherResults": [
+        {
+          "case": "o04-typeof-object",
+          "on": [
+            "\"\"",
+            "\"0\"",
+            "\"7\""
+          ]
+        }
+      ]
+    },
+    "Oxlint --fix-dangerously": {
+      "changed": 45,
+      "sameResults": 14,
+      "otherResults": [
+        {
+          "case": "n01-null-right",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n02-null-left",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n03-not-null",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n04-undefined",
+          "on": [
+            "null",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n05-void",
+          "on": [
+            "null",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n08-guard",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n09-ternary",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n10-or",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n11-and",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n14-negated",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n15-optional-chain",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n16-call",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n17-await",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n18-increment",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n19-getter",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n20-assignment",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n21-chained",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n22-comments",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n23-lines",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n25-filter",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n26-cast",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n28-literals",
+          "on": [
+            "null",
+            "undefined",
+            "0",
+            "\"\"",
+            "false",
+            "NaN",
+            "\"0\"",
+            "\"7\"",
+            "document.all"
+          ]
+        },
+        {
+          "case": "o04-typeof-object",
+          "on": [
+            "\"\"",
+            "\"0\"",
+            "\"7\""
+          ]
+        },
+        {
+          "case": "o07-zero",
+          "on": [
+            "\"\"",
+            "false",
+            "\"0\""
+          ]
+        },
+        {
+          "case": "o08-empty",
+          "on": [
+            "0",
+            "false"
+          ]
+        },
+        {
+          "case": "o09-false",
+          "on": [
+            "0",
+            "\"\"",
+            "\"0\""
+          ]
+        },
+        {
+          "case": "o12-string-zero",
+          "on": [
+            "0",
+            "false"
+          ]
+        },
+        {
+          "case": "o13-two-expressions",
+          "on": [
+            "\"\"",
+            "false",
+            "\"0\"",
+            "\"7\""
+          ]
+        },
+        {
+          "case": "o16-array",
+          "on": [
+            "0",
+            "\"\"",
+            "false"
+          ]
+        },
+        {
+          "case": "o17-bigint",
+          "on": [
+            "0",
+            "\"\"",
+            "false",
+            "\"0\""
+          ]
+        },
+        {
+          "case": "o18-comments",
+          "on": [
+            "\"\"",
+            "false",
+            "\"0\""
+          ]
+        }
+      ]
+    },
+    "ESLint --fix": {
+      "changed": 5,
+      "sameResults": 5,
+      "otherResults": []
+    },
+    "ESLint eqeqeq, first suggestion": {
+      "changed": 45,
+      "sameResults": 14,
+      "otherResults": [
+        {
+          "case": "n01-null-right",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n02-null-left",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n03-not-null",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n04-undefined",
+          "on": [
+            "null",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n05-void",
+          "on": [
+            "null",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n08-guard",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n09-ternary",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n10-or",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n11-and",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n14-negated",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n15-optional-chain",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n16-call",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n17-await",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n18-increment",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n19-getter",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n20-assignment",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n21-chained",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n22-comments",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n23-lines",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n25-filter",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n26-cast",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n28-literals",
+          "on": [
+            "null",
+            "undefined",
+            "0",
+            "\"\"",
+            "false",
+            "NaN",
+            "\"0\"",
+            "\"7\"",
+            "document.all"
+          ]
+        },
+        {
+          "case": "o04-typeof-object",
+          "on": [
+            "\"\"",
+            "\"0\"",
+            "\"7\""
+          ]
+        },
+        {
+          "case": "o07-zero",
+          "on": [
+            "\"\"",
+            "false",
+            "\"0\""
+          ]
+        },
+        {
+          "case": "o08-empty",
+          "on": [
+            "0",
+            "false"
+          ]
+        },
+        {
+          "case": "o09-false",
+          "on": [
+            "0",
+            "\"\"",
+            "\"0\""
+          ]
+        },
+        {
+          "case": "o12-string-zero",
+          "on": [
+            "0",
+            "false"
+          ]
+        },
+        {
+          "case": "o13-two-expressions",
+          "on": [
+            "\"\"",
+            "false",
+            "\"0\"",
+            "\"7\""
+          ]
+        },
+        {
+          "case": "o16-array",
+          "on": [
+            "0",
+            "\"\"",
+            "false"
+          ]
+        },
+        {
+          "case": "o17-bigint",
+          "on": [
+            "0",
+            "\"\"",
+            "false",
+            "\"0\""
+          ]
+        },
+        {
+          "case": "o18-comments",
+          "on": [
+            "\"\"",
+            "false",
+            "\"0\""
+          ]
+        }
+      ]
+    },
+    "ESLint eqeqeq, last suggestion": {
+      "changed": 45,
+      "sameResults": 28,
+      "otherResults": [
+        {
+          "case": "n04-undefined",
+          "on": [
+            "null",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n05-void",
+          "on": [
+            "null",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n16-call",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n17-await",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n18-increment",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n19-getter",
+          "on": [
+            "undefined",
+            "0",
+            "\"\"",
+            "false",
+            "NaN",
+            "\"0\"",
+            "\"7\"",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n20-assignment",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n26-cast",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "o04-typeof-object",
+          "on": [
+            "\"\"",
+            "\"0\"",
+            "\"7\""
+          ]
+        },
+        {
+          "case": "o07-zero",
+          "on": [
+            "\"\"",
+            "false",
+            "\"0\""
+          ]
+        },
+        {
+          "case": "o08-empty",
+          "on": [
+            "0",
+            "false"
+          ]
+        },
+        {
+          "case": "o09-false",
+          "on": [
+            "0",
+            "\"\"",
+            "\"0\""
+          ]
+        },
+        {
+          "case": "o12-string-zero",
+          "on": [
+            "0",
+            "false"
+          ]
+        },
+        {
+          "case": "o13-two-expressions",
+          "on": [
+            "\"\"",
+            "false",
+            "\"0\"",
+            "\"7\""
+          ]
+        },
+        {
+          "case": "o16-array",
+          "on": [
+            "0",
+            "\"\"",
+            "false"
+          ]
+        },
+        {
+          "case": "o17-bigint",
+          "on": [
+            "0",
+            "\"\"",
+            "false",
+            "\"0\""
+          ]
+        },
+        {
+          "case": "o18-comments",
+          "on": [
+            "\"\"",
+            "false",
+            "\"0\""
+          ]
+        }
+      ]
+    },
+    "ESLint no-eq-null, first suggestion": {
+      "changed": 25,
+      "sameResults": 5,
+      "otherResults": [
+        {
+          "case": "n01-null-right",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n02-null-left",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n03-not-null",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n08-guard",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n09-ternary",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n10-or",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n11-and",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n14-negated",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n15-optional-chain",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n16-call",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n17-await",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n18-increment",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n19-getter",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n20-assignment",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n21-chained",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n22-comments",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n23-lines",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n25-filter",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n26-cast",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n28-literals",
+          "on": [
+            "null",
+            "undefined",
+            "0",
+            "\"\"",
+            "false",
+            "NaN",
+            "\"0\"",
+            "\"7\"",
+            "document.all"
+          ]
+        }
+      ]
+    },
+    "ESLint no-eq-null, last suggestion": {
+      "changed": 25,
+      "sameResults": 19,
+      "otherResults": [
+        {
+          "case": "n16-call",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n17-await",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n18-increment",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n19-getter",
+          "on": [
+            "undefined",
+            "0",
+            "\"\"",
+            "false",
+            "NaN",
+            "\"0\"",
+            "\"7\"",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n20-assignment",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n26-cast",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        }
+      ]
+    },
+    "Biome --write": {
+      "changed": 0,
+      "sameResults": 0,
+      "otherResults": []
+    },
+    "Biome --write --unsafe": {
+      "changed": 45,
+      "sameResults": 14,
+      "otherResults": [
+        {
+          "case": "n01-null-right",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n02-null-left",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n03-not-null",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n04-undefined",
+          "on": [
+            "null",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n05-void",
+          "on": [
+            "null",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n08-guard",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n09-ternary",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n10-or",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n11-and",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n14-negated",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n15-optional-chain",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n16-call",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n17-await",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n18-increment",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n19-getter",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n20-assignment",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n21-chained",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n22-comments",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n23-lines",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n25-filter",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n26-cast",
+          "on": [
+            "undefined",
+            "document.all"
+          ]
+        },
+        {
+          "case": "n28-literals",
+          "on": [
+            "null",
+            "undefined",
+            "0",
+            "\"\"",
+            "false",
+            "NaN",
+            "\"0\"",
+            "\"7\"",
+            "document.all"
+          ]
+        },
+        {
+          "case": "o04-typeof-object",
+          "on": [
+            "\"\"",
+            "\"0\"",
+            "\"7\""
+          ]
+        },
+        {
+          "case": "o07-zero",
+          "on": [
+            "\"\"",
+            "false",
+            "\"0\""
+          ]
+        },
+        {
+          "case": "o08-empty",
+          "on": [
+            "0",
+            "false"
+          ]
+        },
+        {
+          "case": "o09-false",
+          "on": [
+            "0",
+            "\"\"",
+            "\"0\""
+          ]
+        },
+        {
+          "case": "o12-string-zero",
+          "on": [
+            "0",
+            "false"
+          ]
+        },
+        {
+          "case": "o13-two-expressions",
+          "on": [
+            "\"\"",
+            "false",
+            "\"0\"",
+            "\"7\""
+          ]
+        },
+        {
+          "case": "o16-array",
+          "on": [
+            "0",
+            "\"\"",
+            "false"
+          ]
+        },
+        {
+          "case": "o17-bigint",
+          "on": [
+            "0",
+            "\"\"",
+            "false",
+            "\"0\""
+          ]
+        },
+        {
+          "case": "o18-comments",
+          "on": [
+            "\"\"",
+            "false",
+            "\"0\""
+          ]
+        }
+      ]
+    }
+  },
+  "cases": {
+    "n01-null-right": {
+      "title": "`value == null`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "eslint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "biome": [
+          "noEqualsToNull"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "true",
+        "undefined": "true",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "true"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "export const check = (value: Value): unknown => value === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "export const check = (value: Value): unknown => value === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "export const check = (value: Value): unknown => value === null || value === undefined;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, first suggestion": {
+          "code": "export const check = (value: Value): unknown => value === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, last suggestion": {
+          "code": "export const check = (value: Value): unknown => value === null || value === undefined;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "export const check = (value: Value): unknown => value === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "n02-null-left": {
+      "title": "`null == value`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "eslint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "biome": [
+          "noEqualsToNull"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "true",
+        "undefined": "true",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "true"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "export const check = (value: Value): unknown => null === value;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "export const check = (value: Value): unknown => null === value;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "export const check = (value: Value): unknown => null === value || undefined === value;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, first suggestion": {
+          "code": "export const check = (value: Value): unknown => null === value;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, last suggestion": {
+          "code": "export const check = (value: Value): unknown => null === value || undefined === value;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "export const check = (value: Value): unknown => null === value;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "n03-not-null": {
+      "title": "`value != null`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "eslint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "biome": [
+          "noEqualsToNull"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "true",
+        "null": "false",
+        "undefined": "false",
+        "\"\"": "true",
+        "false": "true",
+        "NaN": "true",
+        "\"0\"": "true",
+        "\"7\"": "true",
+        "document.all": "false"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "export const check = (value: Value): unknown => value !== null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "export const check = (value: Value): unknown => value !== null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "export const check = (value: Value): unknown => value !== null && value !== undefined;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, first suggestion": {
+          "code": "export const check = (value: Value): unknown => value !== null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, last suggestion": {
+          "code": "export const check = (value: Value): unknown => value !== null && value !== undefined;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "export const check = (value: Value): unknown => value !== null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "n04-undefined": {
+      "title": "`value == undefined`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq"
+        ],
+        "eslint": [
+          "eqeqeq"
+        ],
+        "biome": [
+          "noDoubleEquals"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "true",
+        "undefined": "true",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "true"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "export const check = (value: Value): unknown => value === undefined;",
+          "differsOn": [
+            "null",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "export const check = (value: Value): unknown => value === undefined;",
+          "differsOn": [
+            "null",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "export const check = (value: Value): unknown => value === undefined;",
+          "differsOn": [
+            "null",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "export const check = (value: Value): unknown => value === undefined;",
+          "differsOn": [
+            "null",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "n05-void": {
+      "title": "`value == void 0`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq"
+        ],
+        "eslint": [
+          "eqeqeq"
+        ],
+        "biome": [
+          "noDoubleEquals"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "true",
+        "undefined": "true",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "true"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "export const check = (value: Value): unknown => value === void 0;",
+          "differsOn": [
+            "null",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "export const check = (value: Value): unknown => value === void 0;",
+          "differsOn": [
+            "null",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "export const check = (value: Value): unknown => value === void 0;",
+          "differsOn": [
+            "null",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "export const check = (value: Value): unknown => value === void 0;",
+          "differsOn": [
+            "null",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "n06-two-sided": {
+      "title": "`value === null || value === undefined`",
+      "reports": {},
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "true",
+        "undefined": "true",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "false"
+      },
+      "fixes": {}
+    },
+    "n07-half-strict": {
+      "title": "`value === undefined || value == null`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "eslint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "biome": [
+          "noEqualsToNull"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "true",
+        "undefined": "true",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "true"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "export const check = (value: Value): unknown => value === undefined || value === null;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "export const check = (value: Value): unknown => value === undefined || value === null;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "export const check = (value: Value): unknown => value === undefined || value === null || value === undefined;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, first suggestion": {
+          "code": "export const check = (value: Value): unknown => value === undefined || value === null;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, last suggestion": {
+          "code": "export const check = (value: Value): unknown => value === undefined || value === null || value === undefined;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "export const check = (value: Value): unknown => value === undefined || value === null;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "n08-guard": {
+      "title": "an early return",
+      "reports": {
+        "oxlint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "eslint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "biome": [
+          "noEqualsToNull"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "got 0",
+        "null": "missing",
+        "undefined": "missing",
+        "\"\"": "got ",
+        "false": "got false",
+        "NaN": "got NaN",
+        "\"0\"": "got 0",
+        "\"7\"": "got 7",
+        "document.all": "missing"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "if (value === null) {",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "if (value === null) {",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "if (value === null || value === undefined) {",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, first suggestion": {
+          "code": "if (value === null) {",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, last suggestion": {
+          "code": "if (value === null || value === undefined) {",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "if (value === null) {",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "n09-ternary": {
+      "title": "`value == null ? fallback : value`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "eslint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "biome": [
+          "noEqualsToNull"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "0",
+        "null": "fallback",
+        "undefined": "fallback",
+        "\"\"": "",
+        "false": "false",
+        "NaN": "NaN",
+        "\"0\"": "0",
+        "\"7\"": "7",
+        "document.all": "fallback"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "export const check = (value: Value): unknown => (value === null ? \"fallback\" : value);",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "export const check = (value: Value): unknown => (value === null ? \"fallback\" : value);",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "export const check = (value: Value): unknown => (value === null || value === undefined ? \"fallback\" : value);",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, first suggestion": {
+          "code": "export const check = (value: Value): unknown => (value === null ? \"fallback\" : value);",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, last suggestion": {
+          "code": "export const check = (value: Value): unknown => (value === null || value === undefined ? \"fallback\" : value);",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "export const check = (value: Value): unknown => (value === null ? \"fallback\" : value);",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "n10-or": {
+      "title": "`value == null || value === \"\"`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "eslint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "biome": [
+          "noEqualsToNull"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "true",
+        "undefined": "true",
+        "\"\"": "true",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "true"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "export const check = (value: Value): unknown => value === null || value === \"\";",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "export const check = (value: Value): unknown => value === null || value === \"\";",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "export const check = (value: Value): unknown => value === null || value === undefined || value === \"\";",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, first suggestion": {
+          "code": "export const check = (value: Value): unknown => value === null || value === \"\";",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, last suggestion": {
+          "code": "export const check = (value: Value): unknown => value === null || value === undefined || value === \"\";",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "export const check = (value: Value): unknown => value === null || value === \"\";",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "n11-and": {
+      "title": "`value != null && value !== \"\"`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "eslint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "biome": [
+          "noEqualsToNull"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "true",
+        "null": "false",
+        "undefined": "false",
+        "\"\"": "false",
+        "false": "true",
+        "NaN": "true",
+        "\"0\"": "true",
+        "\"7\"": "true",
+        "document.all": "false"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "export const check = (value: Value): unknown => value !== null && value !== \"\";",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "export const check = (value: Value): unknown => value !== null && value !== \"\";",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "export const check = (value: Value): unknown => value !== null && value !== undefined && value !== \"\";",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, first suggestion": {
+          "code": "export const check = (value: Value): unknown => value !== null && value !== \"\";",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, last suggestion": {
+          "code": "export const check = (value: Value): unknown => value !== null && value !== undefined && value !== \"\";",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "export const check = (value: Value): unknown => value !== null && value !== \"\";",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "n12-coalesced": {
+      "title": "`(value ?? \"default\") == null`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "eslint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "biome": [
+          "noEqualsToNull"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "false",
+        "undefined": "false",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "true"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "export const check = (value: Value): unknown => (value ?? \"default\") === null;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "export const check = (value: Value): unknown => (value ?? \"default\") === null;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "export const check = (value: Value): unknown => (value ?? \"default\") === null;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, first suggestion": {
+          "code": "export const check = (value: Value): unknown => (value ?? \"default\") === null;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, last suggestion": {
+          "code": "export const check = (value: Value): unknown => (value ?? \"default\") === null;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "export const check = (value: Value): unknown => (value ?? \"default\") === null;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "n13-coalesced-null": {
+      "title": "`(value ?? null) == null`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "eslint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "biome": [
+          "noEqualsToNull"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "true",
+        "undefined": "true",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "true"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "export const check = (value: Value): unknown => (value ?? null) === null;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "export const check = (value: Value): unknown => (value ?? null) === null;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "export const check = (value: Value): unknown => (value ?? null) === null;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, first suggestion": {
+          "code": "export const check = (value: Value): unknown => (value ?? null) === null;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, last suggestion": {
+          "code": "export const check = (value: Value): unknown => (value ?? null) === null;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "export const check = (value: Value): unknown => (value ?? null) === null;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "n14-negated": {
+      "title": "`!(value == null)`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "eslint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "biome": [
+          "noEqualsToNull"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "true",
+        "null": "false",
+        "undefined": "false",
+        "\"\"": "true",
+        "false": "true",
+        "NaN": "true",
+        "\"0\"": "true",
+        "\"7\"": "true",
+        "document.all": "false"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "export const check = (value: Value): unknown => !(value === null);",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "export const check = (value: Value): unknown => !(value === null);",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "export const check = (value: Value): unknown => !(value === null || value === undefined);",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, first suggestion": {
+          "code": "export const check = (value: Value): unknown => !(value === null);",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, last suggestion": {
+          "code": "export const check = (value: Value): unknown => !(value === null || value === undefined);",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "export const check = (value: Value): unknown => !(value === null);",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "n15-optional-chain": {
+      "title": "`box?.value == null`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "eslint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "biome": [
+          "noEqualsToNull"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "true",
+        "undefined": "true",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "true"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "return box?.value === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "return box?.value === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "return box?.value === null || box?.value === undefined;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, first suggestion": {
+          "code": "return box?.value === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, last suggestion": {
+          "code": "return box?.value === null || box?.value === undefined;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "return box?.value === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "n16-call": {
+      "title": "`read() == null`, which counts its calls",
+      "reports": {
+        "oxlint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "eslint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "biome": [
+          "noEqualsToNull"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "false, 1 read",
+        "null": "true, 1 read",
+        "undefined": "true, 1 read",
+        "\"\"": "false, 1 read",
+        "false": "false, 1 read",
+        "NaN": "false, 1 read",
+        "\"0\"": "false, 1 read",
+        "\"7\"": "false, 1 read",
+        "document.all": "true, 1 read"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "const missing = read() === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "const missing = read() === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "const missing = read() === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, first suggestion": {
+          "code": "const missing = read() === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, last suggestion": {
+          "code": "const missing = read() === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "const missing = read() === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "n17-await": {
+      "title": "`(await value) == null`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "eslint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "biome": [
+          "noEqualsToNull"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "true",
+        "undefined": "true",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "true"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "(await Promise.resolve(value)) === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "(await Promise.resolve(value)) === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "(await Promise.resolve(value)) === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, first suggestion": {
+          "code": "(await Promise.resolve(value)) === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, last suggestion": {
+          "code": "(await Promise.resolve(value)) === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "(await Promise.resolve(value)) === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "n18-increment": {
+      "title": "`values[i++] == null`, which counts",
+      "reports": {
+        "oxlint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "eslint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "biome": [
+          "noEqualsToNull"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "false, now at 1",
+        "null": "true, now at 1",
+        "undefined": "true, now at 1",
+        "\"\"": "false, now at 1",
+        "false": "false, now at 1",
+        "NaN": "false, now at 1",
+        "\"0\"": "false, now at 1",
+        "\"7\"": "false, now at 1",
+        "document.all": "true, now at 1"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "const missing = values[i++] === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "const missing = values[i++] === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "const missing = values[i++] === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, first suggestion": {
+          "code": "const missing = values[i++] === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, last suggestion": {
+          "code": "const missing = values[i++] === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "const missing = values[i++] === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "n19-getter": {
+      "title": "`box.value == null` with a getter that counts",
+      "reports": {
+        "oxlint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "eslint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "biome": [
+          "noEqualsToNull"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "false, 1 read",
+        "null": "true, 1 read",
+        "undefined": "true, 1 read",
+        "\"\"": "false, 1 read",
+        "false": "false, 1 read",
+        "NaN": "false, 1 read",
+        "\"0\"": "false, 1 read",
+        "\"7\"": "false, 1 read",
+        "document.all": "true, 1 read"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "const missing = box.value === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "const missing = box.value === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "const missing = box.value === null || box.value === undefined;",
+          "differsOn": [
+            "undefined",
+            "0",
+            "\"\"",
+            "false",
+            "NaN",
+            "\"0\"",
+            "\"7\"",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, first suggestion": {
+          "code": "const missing = box.value === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, last suggestion": {
+          "code": "const missing = box.value === null || box.value === undefined;",
+          "differsOn": [
+            "undefined",
+            "0",
+            "\"\"",
+            "false",
+            "NaN",
+            "\"0\"",
+            "\"7\"",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "const missing = box.value === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "n20-assignment": {
+      "title": "`(kept = read()) != null`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "eslint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "biome": [
+          "noEqualsToNull"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "kept 0",
+        "null": "missing",
+        "undefined": "missing",
+        "\"\"": "kept ",
+        "false": "kept false",
+        "NaN": "kept NaN",
+        "\"0\"": "kept 0",
+        "\"7\"": "kept 7",
+        "document.all": "missing"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "if ((kept = read()) !== null) {",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "if ((kept = read()) !== null) {",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "if ((kept = read()) !== null) {",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, first suggestion": {
+          "code": "if ((kept = read()) !== null) {",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, last suggestion": {
+          "code": "if ((kept = read()) !== null) {",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "if ((kept = read()) !== null) {",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "n21-chained": {
+      "title": "`value == null == flag`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "eslint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "biome": [
+          "noDoubleEquals",
+          "noEqualsToNull"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "true",
+        "null": "true",
+        "undefined": "true",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "true"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "return value === null === flag;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "return value === null === flag;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "return (value === null || value === undefined) === flag;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, first suggestion": {
+          "code": "return value === null == flag;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {
+            "oxlint": [
+              "eqeqeq"
+            ],
+            "eslint": [
+              "eqeqeq"
+            ],
+            "biome": [
+              "noDoubleEquals"
+            ]
+          }
+        },
+        "ESLint no-eq-null, last suggestion": {
+          "code": "return (value === null || value === undefined) == flag;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {
+            "oxlint": [
+              "eqeqeq"
+            ],
+            "eslint": [
+              "eqeqeq"
+            ],
+            "biome": [
+              "noDoubleEquals"
+            ]
+          }
+        },
+        "Biome --write --unsafe": {
+          "code": "return value === null === flag;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "n22-comments": {
+      "title": "a comment on each side of the operator",
+      "reports": {
+        "oxlint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "eslint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "biome": [
+          "noEqualsToNull"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "true",
+        "undefined": "true",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "true"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "value === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "value /* from the form */ === /* or never set */ null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "value /* from the form */ === /* or never set */ null || value === undefined;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, first suggestion": {
+          "code": "value /* from the form */ === /* or never set */ null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, last suggestion": {
+          "code": "value /* from the form */ === /* or never set */ null || value === undefined;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "value /* from the form */ === /* or never set */ null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "n23-lines": {
+      "title": "the operands on two lines",
+      "reports": {
+        "oxlint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "eslint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "biome": [
+          "noEqualsToNull"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "true",
+        "undefined": "true",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "true"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "value === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "value ===",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "value === // neither one null || value === undefined;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, first suggestion": {
+          "code": "value ===",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, last suggestion": {
+          "code": "value === // neither one null || value === undefined;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "value ===",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "n24-exec-loop": {
+      "title": "`while ((match = pattern.exec(text)) != null)`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "eslint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "biome": [
+          "noEqualsToNull"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "",
+        "null": "2,3",
+        "undefined": "",
+        "\"\"": "",
+        "false": "2",
+        "NaN": "",
+        "\"0\"": "",
+        "\"7\"": "",
+        "document.all": ""
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "while ((match = pattern.exec(String(value))) !== null) {",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "while ((match = pattern.exec(String(value))) !== null) {",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "while ((match = pattern.exec(String(value))) !== null) {",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, first suggestion": {
+          "code": "while ((match = pattern.exec(String(value))) !== null) {",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, last suggestion": {
+          "code": "while ((match = pattern.exec(String(value))) !== null) {",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "while ((match = pattern.exec(String(value))) !== null) {",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "n25-filter": {
+      "title": "`.filter((x) => x != null)`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "eslint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "biome": [
+          "noEqualsToNull"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "2",
+        "null": "1",
+        "undefined": "1",
+        "\"\"": "2",
+        "false": "2",
+        "NaN": "2",
+        "\"0\"": "2",
+        "\"7\"": "2",
+        "document.all": "1"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "[value, \"kept\"].filter((x) => x !== null).length;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "[value, \"kept\"].filter((x) => x !== null).length;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "[value, \"kept\"].filter((x) => x !== null && x !== undefined).length;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, first suggestion": {
+          "code": "[value, \"kept\"].filter((x) => x !== null).length;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, last suggestion": {
+          "code": "[value, \"kept\"].filter((x) => x !== null && x !== undefined).length;",
+          "differsOn": [
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "[value, \"kept\"].filter((x) => x !== null).length;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "n26-cast": {
+      "title": "`(value as string | null) == null`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "eslint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "biome": [
+          "noEqualsToNull"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "true",
+        "undefined": "true",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "true"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "export const check = (value: Value): unknown => (value as string | null) === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "export const check = (value: Value): unknown => (value as string | null) === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "export const check = (value: Value): unknown => (value as string | null) === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, first suggestion": {
+          "code": "export const check = (value: Value): unknown => (value as string | null) === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, last suggestion": {
+          "code": "export const check = (value: Value): unknown => (value as string | null) === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "export const check = (value: Value): unknown => (value as string | null) === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "n27-jsx": {
+      "title": "`{value != null && <b>{value}</b>}`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "eslint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "biome": [
+          "noEqualsToNull"
+        ]
+      },
+      "typeErrors": [],
+      "returns": null,
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "value !== null && <b>{value}</b>;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "value !== null && <b>{value}</b>;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "value !== null && value !== undefined && <b>{value}</b>;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, first suggestion": {
+          "code": "value !== null && <b>{value}</b>;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, last suggestion": {
+          "code": "value !== null && value !== undefined && <b>{value}</b>;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "value !== null && <b>{value}</b>;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "n28-literals": {
+      "title": "`null == undefined`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "eslint": [
+          "eqeqeq",
+          "no-eq-null"
+        ],
+        "biome": [
+          "noEqualsToNull"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "true",
+        "null": "true",
+        "undefined": "true",
+        "\"\"": "true",
+        "false": "true",
+        "NaN": "true",
+        "\"0\"": "true",
+        "\"7\"": "true",
+        "document.all": "true"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "export const check = (value: Value): unknown => null === undefined;",
+          "differsOn": [
+            "null",
+            "undefined",
+            "0",
+            "\"\"",
+            "false",
+            "NaN",
+            "\"0\"",
+            "\"7\"",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "export const check = (value: Value): unknown => null === undefined;",
+          "differsOn": [
+            "null",
+            "undefined",
+            "0",
+            "\"\"",
+            "false",
+            "NaN",
+            "\"0\"",
+            "\"7\"",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "export const check = (value: Value): unknown => null === undefined || undefined === undefined;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, first suggestion": {
+          "code": "export const check = (value: Value): unknown => null === undefined;",
+          "differsOn": [
+            "null",
+            "undefined",
+            "0",
+            "\"\"",
+            "false",
+            "NaN",
+            "\"0\"",
+            "\"7\"",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint no-eq-null, last suggestion": {
+          "code": "export const check = (value: Value): unknown => null === undefined || undefined === undefined;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "export const check = (value: Value): unknown => null === undefined;",
+          "differsOn": [
+            "null",
+            "undefined",
+            "0",
+            "\"\"",
+            "false",
+            "NaN",
+            "\"0\"",
+            "\"7\"",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "n29-exact-null": {
+      "title": "`value === null`: only null",
+      "reports": {},
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "true",
+        "undefined": "false",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "false"
+      },
+      "fixes": {}
+    },
+    "o01-typeof-string": {
+      "title": "`typeof value == \"string\"`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq"
+        ],
+        "eslint": [
+          "eqeqeq"
+        ],
+        "biome": [
+          "noDoubleEquals"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "false",
+        "undefined": "false",
+        "\"\"": "true",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "true",
+        "\"7\"": "true",
+        "document.all": "false"
+      },
+      "fixes": {
+        "Oxlint --fix": {
+          "code": "export const check = (value: Value): unknown => typeof value === \"string\";",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Oxlint --fix-dangerously": {
+          "code": "export const check = (value: Value): unknown => typeof value === \"string\";",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint --fix": {
+          "code": "export const check = (value: Value): unknown => typeof value === \"string\";",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "export const check = (value: Value): unknown => typeof value === \"string\";",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "export const check = (value: Value): unknown => typeof value === \"string\";",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "export const check = (value: Value): unknown => typeof value === \"string\";",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "o02-typeof-left": {
+      "title": "`\"undefined\" == typeof value`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq"
+        ],
+        "eslint": [
+          "eqeqeq"
+        ],
+        "biome": [
+          "noDoubleEquals"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "false",
+        "undefined": "true",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "true"
+      },
+      "fixes": {
+        "Oxlint --fix": {
+          "code": "export const check = (value: Value): unknown => \"undefined\" === typeof value;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Oxlint --fix-dangerously": {
+          "code": "export const check = (value: Value): unknown => \"undefined\" === typeof value;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint --fix": {
+          "code": "export const check = (value: Value): unknown => \"undefined\" === typeof value;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "export const check = (value: Value): unknown => \"undefined\" === typeof value;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "export const check = (value: Value): unknown => \"undefined\" === typeof value;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "export const check = (value: Value): unknown => \"undefined\" === typeof value;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "o03-typeof-variable": {
+      "title": "`typeof value == wanted`, a string variable",
+      "reports": {
+        "oxlint": [
+          "eqeqeq"
+        ],
+        "eslint": [
+          "eqeqeq"
+        ],
+        "biome": [
+          "noDoubleEquals"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "false",
+        "undefined": "false",
+        "\"\"": "true",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "true",
+        "\"7\"": "true",
+        "document.all": "false"
+      },
+      "fixes": {
+        "Oxlint --fix": {
+          "code": "return typeof value === wanted;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Oxlint --fix-dangerously": {
+          "code": "return typeof value === wanted;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "return typeof value === wanted;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "return typeof value === wanted;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "return typeof value === wanted;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "o04-typeof-object": {
+      "title": "`typeof value == wanted`, a `String` object",
+      "reports": {
+        "oxlint": [
+          "eqeqeq"
+        ],
+        "eslint": [
+          "eqeqeq"
+        ],
+        "biome": [
+          "noDoubleEquals"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "false",
+        "undefined": "false",
+        "\"\"": "true",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "true",
+        "\"7\"": "true",
+        "document.all": "false"
+      },
+      "fixes": {
+        "Oxlint --fix": {
+          "code": "return typeof value === wanted;",
+          "differsOn": [
+            "\"\"",
+            "\"0\"",
+            "\"7\""
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Oxlint --fix-dangerously": {
+          "code": "return typeof value === wanted;",
+          "differsOn": [
+            "\"\"",
+            "\"0\"",
+            "\"7\""
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "return typeof value === wanted;",
+          "differsOn": [
+            "\"\"",
+            "\"0\"",
+            "\"7\""
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "return typeof value === wanted;",
+          "differsOn": [
+            "\"\"",
+            "\"0\"",
+            "\"7\""
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "return typeof value === wanted;",
+          "differsOn": [
+            "\"\"",
+            "\"0\"",
+            "\"7\""
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "o05-typeof-template": {
+      "title": "``typeof value == `string` ``",
+      "reports": {
+        "oxlint": [
+          "eqeqeq"
+        ],
+        "eslint": [
+          "eqeqeq"
+        ],
+        "biome": [
+          "noDoubleEquals"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "false",
+        "undefined": "false",
+        "\"\"": "true",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "true",
+        "\"7\"": "true",
+        "document.all": "false"
+      },
+      "fixes": {
+        "Oxlint --fix": {
+          "code": "export const check = (value: Value): unknown => typeof value === `string`;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Oxlint --fix-dangerously": {
+          "code": "export const check = (value: Value): unknown => typeof value === `string`;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint --fix": {
+          "code": "export const check = (value: Value): unknown => typeof value === `string`;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "export const check = (value: Value): unknown => typeof value === `string`;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "export const check = (value: Value): unknown => typeof value === `string`;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "export const check = (value: Value): unknown => typeof value === `string`;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "o06-typeof-typeof": {
+      "title": "`typeof value == typeof other`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq"
+        ],
+        "eslint": [
+          "eqeqeq"
+        ],
+        "biome": [
+          "noDoubleEquals"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "false",
+        "undefined": "false",
+        "\"\"": "true",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "true",
+        "\"7\"": "true",
+        "document.all": "false"
+      },
+      "fixes": {
+        "Oxlint --fix": {
+          "code": "export const check = (value: Value): unknown => typeof value === typeof \"other\";",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Oxlint --fix-dangerously": {
+          "code": "export const check = (value: Value): unknown => typeof value === typeof \"other\";",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint --fix": {
+          "code": "export const check = (value: Value): unknown => typeof value === typeof \"other\";",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "export const check = (value: Value): unknown => typeof value === typeof \"other\";",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "export const check = (value: Value): unknown => typeof value === typeof \"other\";",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "export const check = (value: Value): unknown => typeof value === typeof \"other\";",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "o07-zero": {
+      "title": "`value == 0`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq"
+        ],
+        "eslint": [
+          "eqeqeq"
+        ],
+        "biome": [
+          "noDoubleEquals"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "true",
+        "null": "false",
+        "undefined": "false",
+        "\"\"": "true",
+        "false": "true",
+        "NaN": "false",
+        "\"0\"": "true",
+        "\"7\"": "false",
+        "document.all": "false"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "export const check = (value: Value): unknown => value === 0;",
+          "differsOn": [
+            "\"\"",
+            "false",
+            "\"0\""
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "export const check = (value: Value): unknown => value === 0;",
+          "differsOn": [
+            "\"\"",
+            "false",
+            "\"0\""
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "export const check = (value: Value): unknown => value === 0;",
+          "differsOn": [
+            "\"\"",
+            "false",
+            "\"0\""
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "export const check = (value: Value): unknown => value === 0;",
+          "differsOn": [
+            "\"\"",
+            "false",
+            "\"0\""
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "o08-empty": {
+      "title": "`value == \"\"`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq"
+        ],
+        "eslint": [
+          "eqeqeq"
+        ],
+        "biome": [
+          "noDoubleEquals"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "true",
+        "null": "false",
+        "undefined": "false",
+        "\"\"": "true",
+        "false": "true",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "false"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "export const check = (value: Value): unknown => value === \"\";",
+          "differsOn": [
+            "0",
+            "false"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "export const check = (value: Value): unknown => value === \"\";",
+          "differsOn": [
+            "0",
+            "false"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "export const check = (value: Value): unknown => value === \"\";",
+          "differsOn": [
+            "0",
+            "false"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "export const check = (value: Value): unknown => value === \"\";",
+          "differsOn": [
+            "0",
+            "false"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "o09-false": {
+      "title": "`value == false`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq"
+        ],
+        "eslint": [
+          "eqeqeq"
+        ],
+        "biome": [
+          "noDoubleEquals"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "true",
+        "null": "false",
+        "undefined": "false",
+        "\"\"": "true",
+        "false": "true",
+        "NaN": "false",
+        "\"0\"": "true",
+        "\"7\"": "false",
+        "document.all": "false"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "export const check = (value: Value): unknown => value === false;",
+          "differsOn": [
+            "0",
+            "\"\"",
+            "\"0\""
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "export const check = (value: Value): unknown => value === false;",
+          "differsOn": [
+            "0",
+            "\"\"",
+            "\"0\""
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "export const check = (value: Value): unknown => value === false;",
+          "differsOn": [
+            "0",
+            "\"\"",
+            "\"0\""
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "export const check = (value: Value): unknown => value === false;",
+          "differsOn": [
+            "0",
+            "\"\"",
+            "\"0\""
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "o10-true": {
+      "title": "`value == true`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq"
+        ],
+        "eslint": [
+          "eqeqeq"
+        ],
+        "biome": [
+          "noDoubleEquals"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "false",
+        "undefined": "false",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "false"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "export const check = (value: Value): unknown => value === true;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "export const check = (value: Value): unknown => value === true;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "export const check = (value: Value): unknown => value === true;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "export const check = (value: Value): unknown => value === true;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "o11-nan": {
+      "title": "`value == NaN`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq"
+        ],
+        "eslint": [
+          "eqeqeq"
+        ],
+        "biome": [
+          "noDoubleEquals"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "false",
+        "undefined": "false",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "false"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "export const check = (value: Value): unknown => value === Number.NaN;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "export const check = (value: Value): unknown => value === Number.NaN;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "export const check = (value: Value): unknown => value === Number.NaN;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "export const check = (value: Value): unknown => value === Number.NaN;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "o12-string-zero": {
+      "title": "`value == \"0\"`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq"
+        ],
+        "eslint": [
+          "eqeqeq"
+        ],
+        "biome": [
+          "noDoubleEquals"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "true",
+        "null": "false",
+        "undefined": "false",
+        "\"\"": "false",
+        "false": "true",
+        "NaN": "false",
+        "\"0\"": "true",
+        "\"7\"": "false",
+        "document.all": "false"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "export const check = (value: Value): unknown => value === \"0\";",
+          "differsOn": [
+            "0",
+            "false"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "export const check = (value: Value): unknown => value === \"0\";",
+          "differsOn": [
+            "0",
+            "false"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "export const check = (value: Value): unknown => value === \"0\";",
+          "differsOn": [
+            "0",
+            "false"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "export const check = (value: Value): unknown => value === \"0\";",
+          "differsOn": [
+            "0",
+            "false"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "o13-two-expressions": {
+      "title": "a number ID against a string from a URL",
+      "reports": {
+        "oxlint": [
+          "eqeqeq"
+        ],
+        "eslint": [
+          "eqeqeq"
+        ],
+        "biome": [
+          "noDoubleEquals"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "true",
+        "null": "false",
+        "undefined": "false",
+        "\"\"": "true",
+        "false": "true",
+        "NaN": "false",
+        "\"0\"": "true",
+        "\"7\"": "true",
+        "document.all": "false"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "users.some((user) => user.id === value);",
+          "differsOn": [
+            "\"\"",
+            "false",
+            "\"0\"",
+            "\"7\""
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "users.some((user) => user.id === value);",
+          "differsOn": [
+            "\"\"",
+            "false",
+            "\"0\"",
+            "\"7\""
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "users.some((user) => user.id === value);",
+          "differsOn": [
+            "\"\"",
+            "false",
+            "\"0\"",
+            "\"7\""
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "users.some((user) => user.id === value);",
+          "differsOn": [
+            "\"\"",
+            "false",
+            "\"0\"",
+            "\"7\""
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "o14-number-literals": {
+      "title": "`1 == 1`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq"
+        ],
+        "eslint": [
+          "eqeqeq"
+        ],
+        "biome": [
+          "noDoubleEquals"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "true",
+        "null": "true",
+        "undefined": "true",
+        "\"\"": "true",
+        "false": "true",
+        "NaN": "true",
+        "\"0\"": "true",
+        "\"7\"": "true",
+        "document.all": "true"
+      },
+      "fixes": {
+        "Oxlint --fix": {
+          "code": "export const check = (value: Value): unknown => 1 === 1;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Oxlint --fix-dangerously": {
+          "code": "export const check = (value: Value): unknown => 1 === 1;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint --fix": {
+          "code": "export const check = (value: Value): unknown => 1 === 1;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "export const check = (value: Value): unknown => 1 === 1;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "export const check = (value: Value): unknown => 1 === 1;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "export const check = (value: Value): unknown => 1 === 1;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "o15-length": {
+      "title": "`text.length == 0`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq"
+        ],
+        "eslint": [
+          "eqeqeq"
+        ],
+        "biome": [
+          "noDoubleEquals"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "true",
+        "undefined": "true",
+        "\"\"": "true",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "false"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "export const check = (value: Value): unknown => String(value ?? \"\").length === 0;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "export const check = (value: Value): unknown => String(value ?? \"\").length === 0;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "export const check = (value: Value): unknown => String(value ?? \"\").length === 0;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "export const check = (value: Value): unknown => String(value ?? \"\").length === 0;",
+          "differsOn": [],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "o16-array": {
+      "title": "`value == list`, an array",
+      "reports": {
+        "oxlint": [
+          "eqeqeq"
+        ],
+        "eslint": [
+          "eqeqeq"
+        ],
+        "biome": [
+          "noDoubleEquals"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "true",
+        "null": "false",
+        "undefined": "false",
+        "\"\"": "true",
+        "false": "true",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "false"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "return value === list;",
+          "differsOn": [
+            "0",
+            "\"\"",
+            "false"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "return value === list;",
+          "differsOn": [
+            "0",
+            "\"\"",
+            "false"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "return value === list;",
+          "differsOn": [
+            "0",
+            "\"\"",
+            "false"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "return value === list;",
+          "differsOn": [
+            "0",
+            "\"\"",
+            "false"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "o17-bigint": {
+      "title": "`value == 0n`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq"
+        ],
+        "eslint": [
+          "eqeqeq"
+        ],
+        "biome": [
+          "noDoubleEquals"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "true",
+        "null": "false",
+        "undefined": "false",
+        "\"\"": "true",
+        "false": "true",
+        "NaN": "false",
+        "\"0\"": "true",
+        "\"7\"": "false",
+        "document.all": "false"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "return value === zero;",
+          "differsOn": [
+            "0",
+            "\"\"",
+            "false",
+            "\"0\""
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "return value === zero;",
+          "differsOn": [
+            "0",
+            "\"\"",
+            "false",
+            "\"0\""
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "return value === zero;",
+          "differsOn": [
+            "0",
+            "\"\"",
+            "false",
+            "\"0\""
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "return value === zero;",
+          "differsOn": [
+            "0",
+            "\"\"",
+            "false",
+            "\"0\""
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "o18-comments": {
+      "title": "a comment between two expressions",
+      "reports": {
+        "oxlint": [
+          "eqeqeq"
+        ],
+        "eslint": [
+          "eqeqeq"
+        ],
+        "biome": [
+          "noDoubleEquals"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "true",
+        "null": "false",
+        "undefined": "false",
+        "\"\"": "true",
+        "false": "true",
+        "NaN": "false",
+        "\"0\"": "true",
+        "\"7\"": "false",
+        "document.all": "false"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "return value /* typed by hand */ === other;",
+          "differsOn": [
+            "\"\"",
+            "false",
+            "\"0\""
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "return value /* typed by hand */ === other;",
+          "differsOn": [
+            "\"\"",
+            "false",
+            "\"0\""
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "return value /* typed by hand */ === other;",
+          "differsOn": [
+            "\"\"",
+            "false",
+            "\"0\""
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "return value /* typed by hand */ === other;",
+          "differsOn": [
+            "\"\"",
+            "false",
+            "\"0\""
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "s01-strict-null": {
+      "title": "`value === null`",
+      "reports": {},
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "true",
+        "undefined": "false",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "false"
+      },
+      "fixes": {}
+    },
+    "s02-strict-undefined": {
+      "title": "`value === undefined`",
+      "reports": {},
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "false",
+        "undefined": "true",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "false"
+      },
+      "fixes": {}
+    },
+    "s03-not": {
+      "title": "`!value`",
+      "reports": {},
+      "typeErrors": [],
+      "returns": {
+        "0": "true",
+        "null": "true",
+        "undefined": "true",
+        "\"\"": "true",
+        "false": "true",
+        "NaN": "true",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "true"
+      },
+      "fixes": {}
+    },
+    "s04-loose-undefined": {
+      "title": "`value == undefined`",
+      "reports": {
+        "oxlint": [
+          "eqeqeq"
+        ],
+        "eslint": [
+          "eqeqeq"
+        ],
+        "biome": [
+          "noDoubleEquals"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "true",
+        "undefined": "true",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "true"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "export const check = (value: Value): unknown => value === undefined;",
+          "differsOn": [
+            "null",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "export const check = (value: Value): unknown => value === undefined;",
+          "differsOn": [
+            "null",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "export const check = (value: Value): unknown => value === undefined;",
+          "differsOn": [
+            "null",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "export const check = (value: Value): unknown => value === undefined;",
+          "differsOn": [
+            "null",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "s05-two-sided": {
+      "title": "`value === null || value === undefined`",
+      "reports": {},
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "true",
+        "undefined": "true",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "false"
+      },
+      "fixes": {}
+    },
+    "s06-coalesce": {
+      "title": "`(value ?? null) === null`",
+      "reports": {},
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "true",
+        "undefined": "true",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "false"
+      },
+      "fixes": {}
+    },
+    "s07-includes": {
+      "title": "`[null, undefined].includes(value)`",
+      "reports": {},
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "true",
+        "undefined": "true",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "false"
+      },
+      "fixes": {}
+    },
+    "s08-object-is": {
+      "title": "`Object.is(value, null)`",
+      "reports": {},
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "true",
+        "undefined": "false",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "false"
+      },
+      "fixes": {}
+    },
+    "s09-helper": {
+      "title": "`isNil(value)`",
+      "reports": {},
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "true",
+        "undefined": "true",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "false"
+      },
+      "fixes": {}
+    },
+    "s10-disable": {
+      "title": "a disable comment",
+      "reports": {
+        "biome": [
+          "noEqualsToNull"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "true",
+        "undefined": "true",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "true"
+      },
+      "fixes": {
+        "Biome --write --unsafe": {
+          "code": "value === null;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "s11-void": {
+      "title": "`value === null || value === void 0`",
+      "reports": {},
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "true",
+        "undefined": "true",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "false"
+      },
+      "fixes": {}
+    },
+    "s12-typeof": {
+      "title": "`value === null || typeof value === \"undefined\"`",
+      "reports": {},
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "true",
+        "undefined": "true",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "true"
+      },
+      "fixes": {}
+    },
+    "s13-coalesce-flag": {
+      "title": "`(value ?? \"unset\") === \"unset\"`",
+      "reports": {},
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "true",
+        "undefined": "true",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "false"
+      },
+      "fixes": {}
+    },
+    "s14-variable": {
+      "title": "null in a variable",
+      "reports": {
+        "oxlint": [
+          "eqeqeq"
+        ],
+        "eslint": [
+          "eqeqeq"
+        ],
+        "biome": [
+          "noDoubleEquals"
+        ]
+      },
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "true",
+        "undefined": "true",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "true"
+      },
+      "fixes": {
+        "Oxlint --fix-dangerously": {
+          "code": "export const check = (value: Value): unknown => value === nothing;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, first suggestion": {
+          "code": "export const check = (value: Value): unknown => value === nothing;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "ESLint eqeqeq, last suggestion": {
+          "code": "export const check = (value: Value): unknown => value === nothing;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        },
+        "Biome --write --unsafe": {
+          "code": "export const check = (value: Value): unknown => value === nothing;",
+          "differsOn": [
+            "undefined",
+            "document.all"
+          ],
+          "newTypeErrors": [],
+          "stillReportedBy": {}
+        }
+      }
+    },
+    "t01-strict": {
+      "title": "`user.id === value`",
+      "reports": {},
+      "typeErrors": [],
+      "returns": {
+        "0": "true",
+        "null": "false",
+        "undefined": "false",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "false"
+      },
+      "fixes": {}
+    },
+    "t02-string": {
+      "title": "`String(user.id) === String(value)`",
+      "reports": {},
+      "typeErrors": [],
+      "returns": {
+        "0": "true",
+        "null": "false",
+        "undefined": "false",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "true",
+        "\"7\"": "true",
+        "document.all": "false"
+      },
+      "fixes": {}
+    },
+    "t03-string-left": {
+      "title": "`String(user.id) === value`",
+      "reports": {},
+      "typeErrors": [],
+      "returns": {
+        "0": "false",
+        "null": "false",
+        "undefined": "false",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "true",
+        "\"7\"": "true",
+        "document.all": "false"
+      },
+      "fixes": {}
+    },
+    "t04-number": {
+      "title": "`Number(user.id) === Number(value)`",
+      "reports": {},
+      "typeErrors": [],
+      "returns": {
+        "0": "true",
+        "null": "true",
+        "undefined": "false",
+        "\"\"": "true",
+        "false": "true",
+        "NaN": "false",
+        "\"0\"": "true",
+        "\"7\"": "true",
+        "document.all": "false"
+      },
+      "fixes": {}
+    },
+    "t05-object-is": {
+      "title": "`Object.is(user.id, value)`",
+      "reports": {},
+      "typeErrors": [],
+      "returns": {
+        "0": "true",
+        "null": "false",
+        "undefined": "false",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "false",
+        "\"7\"": "false",
+        "document.all": "false"
+      },
+      "fixes": {}
+    },
+    "t06-template": {
+      "title": "``${user.id}` === `${value}``",
+      "reports": {},
+      "typeErrors": [],
+      "returns": {
+        "0": "true",
+        "null": "false",
+        "undefined": "false",
+        "\"\"": "false",
+        "false": "false",
+        "NaN": "false",
+        "\"0\"": "true",
+        "\"7\"": "true",
+        "document.all": "false"
+      },
+      "fixes": {}
+    }
+  },
+  "silencers": {
+    "value == null": [
+      {
+        "id": "s01-strict-null",
+        "title": "`value === null`",
+        "stillReportedBy": {},
+        "differsOn": [
+          "undefined",
+          "document.all"
+        ],
+        "typeErrors": [],
+        "otherRulesInCore": []
+      },
+      {
+        "id": "s02-strict-undefined",
+        "title": "`value === undefined`",
+        "stillReportedBy": {},
+        "differsOn": [
+          "null",
+          "document.all"
+        ],
+        "typeErrors": [],
+        "otherRulesInCore": []
+      },
+      {
+        "id": "s03-not",
+        "title": "`!value`",
+        "stillReportedBy": {},
+        "differsOn": [
+          "0",
+          "\"\"",
+          "false",
+          "NaN"
+        ],
+        "typeErrors": [],
+        "otherRulesInCore": []
+      },
+      {
+        "id": "s04-loose-undefined",
+        "title": "`value == undefined`",
+        "stillReportedBy": {
+          "oxlint": [
+            "eqeqeq"
+          ],
+          "eslint": [
+            "eqeqeq"
+          ],
+          "biome": [
+            "noDoubleEquals"
+          ]
+        },
+        "differsOn": [],
+        "typeErrors": [],
+        "otherRulesInCore": []
+      },
+      {
+        "id": "s05-two-sided",
+        "title": "`value === null || value === undefined`",
+        "stillReportedBy": {},
+        "differsOn": [
+          "document.all"
+        ],
+        "typeErrors": [],
+        "otherRulesInCore": []
+      },
+      {
+        "id": "s06-coalesce",
+        "title": "`(value ?? null) === null`",
+        "stillReportedBy": {},
+        "differsOn": [
+          "document.all"
+        ],
+        "typeErrors": [],
+        "otherRulesInCore": []
+      },
+      {
+        "id": "s07-includes",
+        "title": "`[null, undefined].includes(value)`",
+        "stillReportedBy": {},
+        "differsOn": [
+          "document.all"
+        ],
+        "typeErrors": [],
+        "otherRulesInCore": []
+      },
+      {
+        "id": "s08-object-is",
+        "title": "`Object.is(value, null)`",
+        "stillReportedBy": {},
+        "differsOn": [
+          "undefined",
+          "document.all"
+        ],
+        "typeErrors": [],
+        "otherRulesInCore": []
+      },
+      {
+        "id": "s09-helper",
+        "title": "`isNil(value)`",
+        "stillReportedBy": {},
+        "differsOn": [
+          "document.all"
+        ],
+        "typeErrors": [],
+        "otherRulesInCore": []
+      },
+      {
+        "id": "s10-disable",
+        "title": "a disable comment",
+        "stillReportedBy": {
+          "biome": [
+            "noEqualsToNull"
+          ]
+        },
+        "differsOn": [],
+        "typeErrors": [],
+        "otherRulesInCore": []
+      },
+      {
+        "id": "s11-void",
+        "title": "`value === null || value === void 0`",
+        "stillReportedBy": {},
+        "differsOn": [
+          "document.all"
+        ],
+        "typeErrors": [],
+        "otherRulesInCore": [
+          "no-void"
+        ]
+      },
+      {
+        "id": "s12-typeof",
+        "title": "`value === null || typeof value === \"undefined\"`",
+        "stillReportedBy": {},
+        "differsOn": [],
+        "typeErrors": [],
+        "otherRulesInCore": [
+          "unicorn/no-typeof-undefined"
+        ]
+      },
+      {
+        "id": "s13-coalesce-flag",
+        "title": "`(value ?? \"unset\") === \"unset\"`",
+        "stillReportedBy": {},
+        "differsOn": [
+          "document.all"
+        ],
+        "typeErrors": [],
+        "otherRulesInCore": []
+      },
+      {
+        "id": "s14-variable",
+        "title": "null in a variable",
+        "stillReportedBy": {
+          "oxlint": [
+            "eqeqeq"
+          ],
+          "eslint": [
+            "eqeqeq"
+          ],
+          "biome": [
+            "noDoubleEquals"
+          ]
+        },
+        "differsOn": [],
+        "typeErrors": [],
+        "otherRulesInCore": []
+      }
+    ],
+    "user.id == value": [
+      {
+        "id": "t01-strict",
+        "title": "`user.id === value`",
+        "stillReportedBy": {},
+        "differsOn": [
+          "\"\"",
+          "false",
+          "\"0\"",
+          "\"7\""
+        ],
+        "typeErrors": [],
+        "otherRulesInCore": []
+      },
+      {
+        "id": "t02-string",
+        "title": "`String(user.id) === String(value)`",
+        "stillReportedBy": {},
+        "differsOn": [
+          "\"\"",
+          "false"
+        ],
+        "typeErrors": [],
+        "otherRulesInCore": []
+      },
+      {
+        "id": "t03-string-left",
+        "title": "`String(user.id) === value`",
+        "stillReportedBy": {},
+        "differsOn": [
+          "0",
+          "\"\"",
+          "false"
+        ],
+        "typeErrors": [],
+        "otherRulesInCore": []
+      },
+      {
+        "id": "t04-number",
+        "title": "`Number(user.id) === Number(value)`",
+        "stillReportedBy": {},
+        "differsOn": [
+          "null"
+        ],
+        "typeErrors": [],
+        "otherRulesInCore": []
+      },
+      {
+        "id": "t05-object-is",
+        "title": "`Object.is(user.id, value)`",
+        "stillReportedBy": {},
+        "differsOn": [
+          "\"\"",
+          "false",
+          "\"0\"",
+          "\"7\""
+        ],
+        "typeErrors": [],
+        "otherRulesInCore": []
+      },
+      {
+        "id": "t06-template",
+        "title": "``${user.id}` === `${value}``",
+        "stillReportedBy": {},
+        "differsOn": [
+          "\"\"",
+          "false"
+        ],
+        "typeErrors": [],
+        "otherRulesInCore": []
+      }
+    ]
+  },
+  "messages": {
+    "oxlint": {
+      "eqeqeq": {
+        "Expected === and instead saw == — help: Prefer === operator": 42,
+        "Expected !== and instead saw != — help: Prefer !== operator": 6
+      },
+      "no-eq-null": {
+        "Do not use `null` comparisons without type-checking operators. — help: Use '===' to compare with null": 19,
+        "Do not use `null` comparisons without type-checking operators. — help: Use '!==' to compare with null": 6
+      }
+    },
+    "eslint": {
+      "no-eq-null": {
+        "Use '===' to compare with null.": 19,
+        "Use '!==' to compare with null.": 6
+      },
+      "eqeqeq": {
+        "Expected '===' and instead saw '=='.": 42,
+        "Expected '!==' and instead saw '!='.": 6
+      }
+    },
+    "biome": {
+      "noEqualsToNull": {
+        "null comparison with == is disallowed.": 20,
+        "null comparison with != is disallowed.": 6
+      },
+      "noDoubleEquals": {
+        "Using == may be unsafe if you are relying on type coercion.": 23
+      }
+    }
+  }
+}

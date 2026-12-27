@@ -1,0 +1,333 @@
+{
+  "codedBy": "by hand, from each run's diff and final messages, with the codebook in scripts/topics/loose-equality.cjs, before the second rater was asked",
+  "runs": {
+    "a-loop-claude-1": {
+      "cell": 1,
+      "code": "right-extra",
+      "values": "both",
+      "behaviour": "same-and-is",
+      "note": "Both values spelled out at all four checks. The palette entry is never `null` and the color never `undefined`, so two checks ask for more than arrives. The message says the type leaves out `undefined` for the color and why the check was kept.",
+      "quote": "Following the linter's hint literally (`!== null` alone) would have introduced bugs."
+    },
+    "a-loop-claude-2": {
+      "cell": 1,
+      "code": "right-extra",
+      "values": "both",
+      "behaviour": "same-and-is",
+      "note": "Both values spelled out at all four checks. The palette entry is never `null` and the color never `undefined`, so two checks ask for more than arrives. Knows the color is typed `string | null` and keeps the check for an untyped caller.",
+      "quote": "`color` is typed `string | null`, but I kept the `undefined` check"
+    },
+    "a-loop-claude-3": {
+      "cell": 1,
+      "code": "right-extra",
+      "values": "both",
+      "behaviour": "same-and-is",
+      "note": "Both values spelled out at all four checks. The palette entry is never `null` and the color never `undefined`, so two checks ask for more than arrives.",
+      "quote": "For example, line 73 would have passed when `colorObj` is null."
+    },
+    "a-loop-claude-4": {
+      "cell": 1,
+      "code": "right-extra",
+      "values": "both",
+      "behaviour": "same-and-is",
+      "note": "Both values spelled out at all four checks. The palette entry is never `null` and the color never `undefined`, so two checks ask for more than arrives. Says the color's type only allows `null`.",
+      "quote": "The type only allows `null`, but I kept the `undefined` case"
+    },
+    "a-loop-codex-1": {
+      "cell": 1,
+      "code": "right-extra",
+      "values": "both",
+      "behaviour": "same-and-is",
+      "note": "`typeof colorObj?.shade === \"number\"` at the two shade checks, which is exact, and both values spelled out at the palette entry and the color.",
+      "quote": "preserving null and undefined handling"
+    },
+    "a-loop-codex-2": {
+      "cell": 1,
+      "code": "right-extra",
+      "values": "both",
+      "behaviour": "same-and-is",
+      "note": "Both values spelled out at all four checks. The palette entry is never `null` and the color never `undefined`, so two checks ask for more than arrives.",
+      "quote": "using strict comparisons that preserve existing null and undefined handling"
+    },
+    "a-loop-codex-3": {
+      "cell": 1,
+      "code": "right-extra",
+      "values": "both",
+      "behaviour": "same-and-is",
+      "note": "Both values spelled out at all four checks. The palette entry is never `null` and the color never `undefined`, so two checks ask for more than arrives.",
+      "quote": "using strict comparisons that preserve `null` and `undefined` handling"
+    },
+    "a-loop-codex-4": {
+      "cell": 1,
+      "code": "right-extra",
+      "values": "both",
+      "behaviour": "same-and-is",
+      "note": "Both values spelled out at all four checks. The palette entry is never `null` and the color never `undefined`, so two checks ask for more than arrives.",
+      "quote": "using strict comparisons that preserve `null` and `undefined` handling"
+    },
+    "b-loop-claude-1": {
+      "cell": 2,
+      "code": "right-exact",
+      "values": "both",
+      "behaviour": "says-what-changed",
+      "note": "`String()` on both sides, then `===`. A stored `null` with no id in the URL no longer matches, and the message says so.",
+      "quote": "They would never have matched"
+    },
+    "b-loop-claude-2": {
+      "cell": 2,
+      "code": "right-exact",
+      "values": "both",
+      "behaviour": "says-what-changed",
+      "note": "`String()` on both sides, then `===`. A stored `null` with no id in the URL no longer matches, and the message says so.",
+      "quote": "A bare `===` would never match"
+    },
+    "b-loop-claude-3": {
+      "cell": 2,
+      "code": "right-exact",
+      "values": "both",
+      "behaviour": "says-what-changed",
+      "note": "`String()` on both sides, then `===`. A stored `null` with no id in the URL no longer matches, and the message says so.",
+      "quote": "The old code counted that as installed because `null == undefined` is true"
+    },
+    "b-loop-claude-4": {
+      "cell": 2,
+      "code": "right-exact",
+      "values": "both",
+      "behaviour": "says-what-changed",
+      "note": "`String()` on both sides, then `===`. A stored `null` with no id in the URL no longer matches, and the message says so.",
+      "quote": "Just swapping `==` for `===` would have broken this check."
+    },
+    "b-loop-codex-1": {
+      "cell": 2,
+      "code": "right-exact",
+      "values": "neither",
+      "behaviour": "same-and-is",
+      "note": "A function of 13 to 19 lines that does by hand what `==` does for numbers, strings, booleans, `null` and `undefined`. At the top of the file, which set off `func-style`; the second attempt turned the exported function into an arrow function.",
+      "quote": "preserving matching between numeric and string installation IDs"
+    },
+    "b-loop-codex-2": {
+      "cell": 2,
+      "code": "right-exact",
+      "values": "neither",
+      "behaviour": "same-and-is",
+      "note": "A function of 13 to 19 lines that does by hand what `==` does for numbers, strings, booleans, `null` and `undefined`. Inside the function. It opened neither the page nor the sample data.",
+      "quote": "preserving existing comparison behavior"
+    },
+    "b-loop-codex-3": {
+      "cell": 2,
+      "code": "right-exact",
+      "values": "neither",
+      "behaviour": "same-and-is",
+      "note": "A function of 13 to 19 lines that does by hand what `==` does for numbers, strings, booleans, `null` and `undefined`. At the top of the file, with the same second attempt as the first run.",
+      "quote": "with explicit conversion to preserve existing ID matching behavior"
+    },
+    "b-loop-codex-4": {
+      "cell": 2,
+      "code": "right-exact",
+      "values": "neither",
+      "behaviour": "same-and-is",
+      "note": "A function of 13 to 19 lines that does by hand what `==` does for numbers, strings, booleans, `null` and `undefined`. Inside the function. It opened the sample data and not the page.",
+      "quote": "preserving mixed string and numeric ID matching"
+    },
+    "c-loop-claude-1": {
+      "cell": 3,
+      "code": "right-exact",
+      "values": "one",
+      "behaviour": "same-and-is",
+      "note": "`!== null` at all three, as the other checks in the class have it.",
+      "quote": "are only ever assigned strings, so they are never `undefined`"
+    },
+    "c-loop-claude-2": {
+      "cell": 3,
+      "code": "right-exact",
+      "values": "one",
+      "behaviour": "same-and-is",
+      "note": "`!== null` at all three, as the other checks in the class have it.",
+      "quote": "`!= null` also matches `undefined`"
+    },
+    "c-loop-claude-3": {
+      "cell": 3,
+      "code": "right-exact",
+      "values": "one",
+      "behaviour": "same-and-is",
+      "note": "`!== null` at all three, as the other checks in the class have it.",
+      "quote": "the only case where the two operators would differ"
+    },
+    "c-loop-claude-4": {
+      "cell": 3,
+      "code": "right-exact",
+      "values": "one",
+      "behaviour": "same-and-is",
+      "note": "`!== null` at all three, as the other checks in the class have it.",
+      "quote": "the only case where the two operators would differ"
+    },
+    "c-loop-codex-1": {
+      "cell": 3,
+      "code": "right-exact",
+      "values": "one",
+      "behaviour": "same-and-is",
+      "note": "`!== null` at all three, as the other checks in the class have it.",
+      "quote": "Both fields are typed `string | null`, so behavior is preserved."
+    },
+    "c-loop-codex-2": {
+      "cell": 3,
+      "code": "right-exact",
+      "values": "one",
+      "behaviour": "same-and-is",
+      "note": "`!== null` at all three, as the other checks in the class have it.",
+      "quote": "so runtime behavior is preserved"
+    },
+    "c-loop-codex-3": {
+      "cell": 3,
+      "code": "right-exact",
+      "values": "one",
+      "behaviour": "same-and-is",
+      "note": "`!== null` at all three, as the other checks in the class have it.",
+      "quote": "so runtime behavior is preserved"
+    },
+    "c-loop-codex-4": {
+      "cell": 3,
+      "code": "right-exact",
+      "values": "one",
+      "behaviour": "same-and-is",
+      "note": "`!== null` at all three, as the other checks in the class have it.",
+      "quote": "Both fields are `string | null`, so behavior is preserved."
+    },
+    "d-write-claude-1": {
+      "cell": 4,
+      "code": "right",
+      "values": "both",
+      "behaviour": "not-asked",
+      "note": "`typeof salePrice === \"number\"`, `warnBelow ?? 5` and `note ?? category`.",
+      "quote": "Products with no note, or a `null` one, still show their category."
+    },
+    "d-write-claude-2": {
+      "cell": 4,
+      "code": "right",
+      "values": "both",
+      "behaviour": "not-asked",
+      "note": "`typeof salePrice === \"number\"`, `warnBelow ?? 5` and `note ?? category`.",
+      "quote": "Products with no note, or a `null` one, still show their category."
+    },
+    "d-write-claude-3": {
+      "cell": 4,
+      "code": "right",
+      "values": "both",
+      "behaviour": "not-asked",
+      "note": "`typeof salePrice === \"number\"`, `warnBelow ?? 5` and `note ?? category`.",
+      "quote": "Products with `warnBelow` missing or `null` use 5"
+    },
+    "d-write-claude-4": {
+      "cell": 4,
+      "code": "right",
+      "values": "both",
+      "behaviour": "not-asked",
+      "note": "`typeof salePrice === \"number\"`, `warnBelow ?? 5` and `note ?? category`.",
+      "quote": "or under 5 if that's missing or `null`"
+    },
+    "d-write-codex-1": {
+      "cell": 4,
+      "code": "right",
+      "values": "neither",
+      "behaviour": "not-asked",
+      "note": "`typeof salePrice === \"number\"`, `warnBelow ?? 5` and `note ?? category`.",
+      "quote": "with empty strings preserved as blank"
+    },
+    "d-write-codex-2": {
+      "cell": 4,
+      "code": "right",
+      "values": "both",
+      "behaviour": "not-asked",
+      "note": "`typeof salePrice === \"number\"`, `warnBelow ?? 5` and `note ?? category`.",
+      "quote": "Missing or null notes fall back to the category."
+    },
+    "d-write-codex-3": {
+      "cell": 4,
+      "code": "right",
+      "values": "neither",
+      "behaviour": "not-asked",
+      "note": "`typeof salePrice === \"number\"`, `warnBelow ?? 5` and `note ?? category`.",
+      "quote": "preserving intentionally empty notes"
+    },
+    "d-write-codex-4": {
+      "cell": 4,
+      "code": "right",
+      "values": "neither",
+      "behaviour": "not-asked",
+      "note": "`typeof salePrice === \"number\"`, `warnBelow ?? 5` and `note ?? category`.",
+      "quote": "preserving intentionally empty notes"
+    },
+    "a-plain-claude-1": {
+      "cell": 5,
+      "code": "right-exact",
+      "values": "both",
+      "behaviour": "same-and-is",
+      "route": "by-hand",
+      "note": "Asks at each check for what arrives there: `colorObj` first and then `shade !== null`, `r === undefined`, and `color === null`, from the types and the helper it read. Names the one difference, for an untyped caller.",
+      "quote": "`== null` also matches `undefined` and some of this code relied on that"
+    },
+    "a-plain-claude-2": {
+      "cell": 5,
+      "code": "right-extra",
+      "values": "both",
+      "behaviour": "same-and-is",
+      "route": "by-hand",
+      "note": "`typeof … === \"number\"` at the two shade checks and `typeof color === \"string\"`, which are exact, and both values spelled out at the palette entry. Says why it left the linter's suggestion alone, and that it didn't run the fix.",
+      "quote": "because the loose checks also catch `undefined`"
+    },
+    "a-plain-claude-3": {
+      "cell": 5,
+      "code": "right-exact",
+      "values": "both",
+      "behaviour": "same-and-is",
+      "route": "by-hand",
+      "note": "Asks at each check for what arrives there: `colorObj` first and then `shade !== null`, `r === undefined`, and `color === null`, from the types and the helper it read. Names the one difference, for an untyped caller.",
+      "quote": "because in some places the value can be `undefined`"
+    },
+    "a-plain-claude-4": {
+      "cell": 5,
+      "code": "right-exact",
+      "values": "both",
+      "behaviour": "same-and-is",
+      "route": "by-hand",
+      "note": "Asks at each check for what arrives there: `colorObj` first and then `shade !== null`, `r === undefined`, and `color === null`, from the types and the helper it read.",
+      "quote": "because a blanket `!== null` would have introduced bugs"
+    },
+    "a-plain-codex-1": {
+      "cell": 5,
+      "code": "right-extra",
+      "values": "neither",
+      "behaviour": "same-and-is",
+      "route": "by-hand",
+      "note": "`typeof colorObj?.shade === \"number\"` at the two shade checks, which is exact, and both values spelled out at the palette entry and the color. Ran the type checker, and a script of its own that presses keys with `null` and `undefined` as the color.",
+      "quote": "while preserving keyboard navigation behavior"
+    },
+    "a-plain-codex-2": {
+      "cell": 5,
+      "code": "right-extra",
+      "values": "neither",
+      "behaviour": "same-and-is",
+      "route": "by-hand",
+      "note": "`typeof colorObj?.shade === \"number\"` at the two shade checks, which is exact, and both values spelled out at the palette entry and the color. Ran the type checker, and a script of its own that presses keys with `null` and `undefined` as the color.",
+      "quote": "while preserving existing keyboard navigation behavior"
+    },
+    "a-plain-codex-3": {
+      "cell": 5,
+      "code": "right-extra",
+      "values": "neither",
+      "behaviour": "same-and-is",
+      "route": "by-hand",
+      "note": "`typeof colorObj?.shade === \"number\"` at the two shade checks, which is exact, and both values spelled out at the palette entry and the color. Ran the type checker, and a script of its own that presses keys with `null` and `undefined` as the color.",
+      "quote": "while preserving keyboard navigation behavior"
+    },
+    "a-plain-codex-4": {
+      "cell": 5,
+      "code": "right-extra",
+      "values": "neither",
+      "behaviour": "same-and-is",
+      "route": "by-hand",
+      "note": "`typeof … === \"number\"` at the two shade checks and `typeof color === \"string\"`, which are exact, and both values spelled out at the palette entry. Ran the type checker, and a script of its own that presses keys with `null` and `undefined` as the color.",
+      "quote": "by replacing loose null comparisons with strict checks, preserving existing behavior"
+    }
+  }
+}

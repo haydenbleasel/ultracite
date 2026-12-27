@@ -1,0 +1,29 @@
+--- a/src/shared/lib/router/utils/sorted-routes.ts
++++ b/src/shared/lib/router/utils/sorted-routes.ts
+@@ -39,7 +39,7 @@
+ 
+     if (!this.placeholder) {
+       const r = prefix === "/" ? "/" : prefix.slice(0, -1);
+-      if (this.optionalRestSlugName != null) {
++      if (this.optionalRestSlugName !== null) {
+         throw new Error(
+           `You cannot define a route with the same specificity as a optional catch-all route ("${r}" and "${r}[[...${this.optionalRestSlugName}]]").`
+         );
+@@ -156,7 +156,7 @@
+ 
+       if (isCatchAll) {
+         if (isOptional) {
+-          if (this.restSlugName != null) {
++          if (this.restSlugName !== null) {
+             throw new Error(
+               `You cannot use both an required and optional catch-all route at the same level ("[...${this.restSlugName}]" and "${urlPaths[0]}" ).`
+             );
+@@ -168,7 +168,7 @@
+           // nextSegment is overwritten to [[...]] so that it can later be sorted specifically
+           nextSegment = "[[...]]";
+         } else {
+-          if (this.optionalRestSlugName != null) {
++          if (this.optionalRestSlugName !== null) {
+             throw new Error(
+               `You cannot use both an optional and required catch-all route at the same level ("[[...${this.optionalRestSlugName}]]" and "${urlPaths[0]}").`
+             );

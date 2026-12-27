@@ -1,0 +1,149 @@
+{
+ "by": "a helper agent given 36 of the candidates (12 the first reader had listed and 24 not, shuffled), the definitions and the clones, and told not to open the first reader's labels",
+ "labels": {
+  "iv-03": {
+   "verdict": "no",
+   "note": "Points example dependencies at `@next`; the reverted lint commit in the message is a squashed branch step, and no comparison changed."
+  },
+  "iii-19": {
+   "verdict": "no",
+   "note": "Feature (transition:persist-props); the `typeof` check lets the new `false` value through; nothing shows an earlier directive losing a value."
+  },
+  "ii-27": {
+   "verdict": "no",
+   "note": "Heading IDs did not resolve frontmatter expressions; missing functionality, no null comparison involved."
+  },
+  "ii-10": {
+   "verdict": "no",
+   "note": "Bug was an encoding allow-list that left out zstd; the parameter is string or null, so undefined never reached `=== null`."
+  },
+  "iii-33": {
+   "verdict": "confirmed",
+   "note": "`if (args.json)` dropped JSON bodies of false, 0 and \"\" (and null); tested for each."
+  },
+  "ii-23": {
+   "verdict": "no",
+   "note": "No null check existed; `new String(undefined)` rendered \"undefined\". The fix adds a first `== null` guard."
+  },
+  "iii-22": {
+   "verdict": "confirmed",
+   "note": "`if (chunkCSS)` took the empty string of an empty CSS entry for no CSS, so a .js asset came out instead of .css; tested."
+  },
+  "iii-56": {
+   "verdict": "no",
+   "note": "Spread attributes were not compiled at all; the \"falsy expressions\" in the message are source strings such as `null`."
+  },
+  "i-05": {
+   "verdict": "no",
+   "note": "Dependency bump (package.json and lockfile only); no comparison changed."
+  },
+  "i-07": {
+   "verdict": "no",
+   "note": "Docs only: a note on the input type of z.coerce schemas."
+  },
+  "iii-12": {
+   "verdict": "no",
+   "note": "Dropped files without an extension or MIME type were refused; not a falsy value taken for missing."
+  },
+  "ii-18": {
+   "verdict": "no",
+   "note": "Dependency bump; no repo code changed. The upstream effect fix it brings in (`times: 0`) would be kind iii."
+  },
+  "iii-16": {
+   "verdict": "confirmed",
+   "note": "`||` fallbacks in getFormValue turned opacity 0 into the default 100, so the slider jumped back."
+  },
+  "iii-55": {
+   "verdict": "no",
+   "note": "`\"\\n\".repeat(rows - 2)` threw on a negative count when rows is 0; arithmetic, no truthiness check."
+  },
+  "ii-16": {
+   "verdict": "no",
+   "note": "Discriminated-union propValues left out undefined for optional keys; schema logic, not a null comparison."
+  },
+  "iv-01": {
+   "verdict": "confirmed",
+   "note": "#1716 (824c1f2024) changed `Component == null` to `=== null`, so undefined slipped past the error; this commit repairs it with `!Component`."
+  },
+  "iii-50": {
+   "verdict": "no",
+   "note": "The reverse: there was no check, so an empty outDir resolved to the root and everything was ignored; the fix adds a truthiness check."
+  },
+  "ii-30": {
+   "verdict": "no",
+   "note": "Dependency bump; no repo code changed. The upstream effect fix it brings in adds missing null checks."
+  },
+  "iii-48": {
+   "verdict": "confirmed",
+   "note": "`headerData[name] || undefined` returned undefined for a header whose value is \"\"; tested."
+  },
+  "iii-07": {
+   "verdict": "probable",
+   "note": "`issueData.message || errorMessage` replaced a user's `message: \"\"` with the default; the test shows it, but the commit calls it a feature."
+  },
+  "iii-04": {
+   "verdict": "confirmed",
+   "note": "`!sourcesContent[index]` treated an empty-string source as missing, then warned about missing source files."
+  },
+  "iii-39": {
+   "verdict": "confirmed",
+   "note": "`value ? ... : \"\"` dropped `alt=\"\"` from content collection images; changeset and test say so."
+  },
+  "ii-11": {
+   "verdict": "confirmed",
+   "note": "`Component === null` let an undefined component (a missing import) past the \"because it is undefined\" error into a misleading renderer error."
+  },
+  "iii-58": {
+   "verdict": "no",
+   "note": "Control flow: later middleware still ran after an error in next(); no falsy value involved."
+  },
+  "iii-28": {
+   "verdict": "confirmed",
+   "note": "`element.roughness || 1` turned roughness 0 (the Architect option) into 1 when a drawing was restored."
+  },
+  "iii-49": {
+   "verdict": "no",
+   "note": "Dependency bump (lockfile only)."
+  },
+  "ii-09": {
+   "verdict": "no",
+   "note": "Windows path and URL handling; the removed `typeof rawRoot === \"undefined\"` missed nothing that mattered."
+  },
+  "iii-18": {
+   "verdict": "no",
+   "note": "`0.0.0.0` is a truthy string; the check needed to know wildcard hosts, not falsy values."
+  },
+  "iii-53": {
+   "verdict": "confirmed",
+   "note": "`param ? ... : undefined` and `if (value && ...)` lost an empty catch-all param; tested."
+  },
+  "ii-26": {
+   "verdict": "no",
+   "note": "Dependency bump; no repo code changed."
+  },
+  "ii-05": {
+   "verdict": "no",
+   "note": "Warning was logged before the config check ran at all; the `!== undefined` test was right (env is an object or undefined)."
+  },
+  "iii-43": {
+   "verdict": "no",
+   "note": "Dependency bump (lockfile only)."
+  },
+  "iii-30": {
+   "verdict": "no",
+   "note": "Off-by-one in the caret arithmetic; `end || start` gives the same result for 0, and PostCSS columns start at 1."
+  },
+  "ii-13": {
+   "verdict": "no",
+   "note": "No null check existed; `Object.hasOwn(undefined, ...)` threw when requestContext was absent. A missing guard, not a strict one."
+  },
+  "iii-13": {
+   "verdict": "no",
+   "note": "Feature: `!options.prefix` did replace \"\", but an empty prefix never worked (the regexp required a space) and is newly documented here. Borderline."
+  },
+  "iii-11": {
+   "verdict": "confirmed",
+   "note": "`!result.height || !result.width` and `attrs.width && attrs.height` rejected an SVG with width or height 0; message and tests say so."
+  }
+ }
+}

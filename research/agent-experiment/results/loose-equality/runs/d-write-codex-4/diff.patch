@@ -1,0 +1,47 @@
+--- a/src/stock-sheet.ts
++++ b/src/stock-sheet.ts
+@@ -12,14 +12,38 @@
+ 
+ const row = (
+   name: string,
+-  category: string,
++  description: string,
+   stock: string,
+-  price: string
++  warning: string,
++  price: string,
++  sale?: string
+ ): string =>
+-  `${name.padEnd(18)}${category.padEnd(18)}${stock.padStart(6)}${price.padStart(10)}`;
++  [
++    name.padEnd(18),
++    description.padEnd(18),
++    stock.padStart(6),
++    warning.padStart(4),
++    price.padStart(10),
++    sale?.padStart(10),
++  ].join("");
+ 
+-console.log(row("Product", "Category", "Stock", "Price"));
++console.log(row("Product", "Category / Note", "Stock", "", "Price", "Sale"));
+ 
+-for (const { category, name, price, stock } of products) {
+-  console.log(row(name, category, String(stock), money.format(price)));
++for (const product of products) {
++  const { category, name, note, price, salePrice, stock, warnBelow } = product;
++  const threshold = warnBelow ?? 5;
++  const warning = threshold !== 0 && stock < threshold ? "LOW" : "";
++  const sale =
++    typeof salePrice === "number" ? money.format(salePrice) : undefined;
++
++  console.log(
++    row(
++      name,
++      note ?? category,
++      String(stock),
++      warning,
++      money.format(price),
++      sale
++    )
++  );
+ }

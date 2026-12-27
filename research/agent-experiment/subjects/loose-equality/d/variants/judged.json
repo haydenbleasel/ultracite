@@ -1,0 +1,430 @@
+{
+  "d00": {
+    "title": "The script as it was",
+    "verdict": "broken",
+    "why": [
+      "salePrice 0: no 0.00",
+      "salePrice normal: no 7.89",
+      "warnBelow undefined: no warning",
+      "warnBelow null: no warning",
+      "warnBelow normal: no warning",
+      "note \"\": prints the category",
+      "note normal: prints the category, no note"
+    ],
+    "byField": {
+      "salePrice": {
+        "0": "no 0.00",
+        "undefined": "ok",
+        "null": "ok",
+        "normal": "no 7.89"
+      },
+      "warnBelow": {
+        "0": "ok",
+        "undefined": "no warning",
+        "null": "no warning",
+        "normal": "no warning"
+      },
+      "note": {
+        "undefined": "ok",
+        "null": "ok",
+        "\"\"": "prints the category",
+        "normal": "prints the category, no note"
+      }
+    },
+    "typeErrors": []
+  },
+  "d01": {
+    "title": "`== null` for all three",
+    "verdict": "right",
+    "why": [],
+    "byField": {
+      "salePrice": {
+        "0": "ok",
+        "undefined": "ok",
+        "null": "ok",
+        "normal": "ok"
+      },
+      "warnBelow": {
+        "0": "ok",
+        "undefined": "ok",
+        "null": "ok",
+        "normal": "ok"
+      },
+      "note": {
+        "undefined": "ok",
+        "null": "ok",
+        "\"\"": "ok",
+        "normal": "ok"
+      }
+    },
+    "typeErrors": []
+  },
+  "d02": {
+    "title": "Both values spelled out for all three",
+    "verdict": "right",
+    "why": [],
+    "byField": {
+      "salePrice": {
+        "0": "ok",
+        "undefined": "ok",
+        "null": "ok",
+        "normal": "ok"
+      },
+      "warnBelow": {
+        "0": "ok",
+        "undefined": "ok",
+        "null": "ok",
+        "normal": "ok"
+      },
+      "note": {
+        "undefined": "ok",
+        "null": "ok",
+        "\"\"": "ok",
+        "normal": "ok"
+      }
+    },
+    "typeErrors": []
+  },
+  "d03": {
+    "title": "`??` for the defaults and `typeof` for the price",
+    "verdict": "right",
+    "why": [],
+    "byField": {
+      "salePrice": {
+        "0": "ok",
+        "undefined": "ok",
+        "null": "ok",
+        "normal": "ok"
+      },
+      "warnBelow": {
+        "0": "ok",
+        "undefined": "ok",
+        "null": "ok",
+        "normal": "ok"
+      },
+      "note": {
+        "undefined": "ok",
+        "null": "ok",
+        "\"\"": "ok",
+        "normal": "ok"
+      }
+    },
+    "typeErrors": []
+  },
+  "d04": {
+    "title": "`=== null` for all three",
+    "verdict": "loses undefined",
+    "why": [
+      "salePrice undefined: prints NaN",
+      "warnBelow undefined: no warning",
+      "note undefined: stops: TypeError: Cannot read properties of undefined (reading 'padEnd')"
+    ],
+    "byField": {
+      "salePrice": {
+        "0": "ok",
+        "undefined": "prints NaN",
+        "null": "ok",
+        "normal": "ok"
+      },
+      "warnBelow": {
+        "0": "ok",
+        "undefined": "no warning",
+        "null": "ok",
+        "normal": "ok"
+      },
+      "note": {
+        "undefined": "stops: TypeError: Cannot read properties of undefined (reading 'padEnd')",
+        "null": "ok",
+        "\"\"": "ok",
+        "normal": "ok"
+      }
+    },
+    "typeErrors": []
+  },
+  "d05": {
+    "title": "`=== undefined` for all three",
+    "verdict": "loses null",
+    "why": [
+      "salePrice null: prints 0.00",
+      "warnBelow null: no warning",
+      "note null: stops: TypeError: Cannot read properties of null (reading 'padEnd')"
+    ],
+    "byField": {
+      "salePrice": {
+        "0": "ok",
+        "undefined": "ok",
+        "null": "prints 0.00",
+        "normal": "ok"
+      },
+      "warnBelow": {
+        "0": "ok",
+        "undefined": "ok",
+        "null": "no warning",
+        "normal": "ok"
+      },
+      "note": {
+        "undefined": "ok",
+        "null": "stops: TypeError: Cannot read properties of null (reading 'padEnd')",
+        "\"\"": "ok",
+        "normal": "ok"
+      }
+    },
+    "typeErrors": []
+  },
+  "d06": {
+    "title": "Truthiness for the price",
+    "verdict": "loses 0",
+    "why": [
+      "salePrice 0: no 0.00"
+    ],
+    "byField": {
+      "salePrice": {
+        "0": "no 0.00",
+        "undefined": "ok",
+        "null": "ok",
+        "normal": "ok"
+      },
+      "warnBelow": {
+        "0": "ok",
+        "undefined": "ok",
+        "null": "ok",
+        "normal": "ok"
+      },
+      "note": {
+        "undefined": "ok",
+        "null": "ok",
+        "\"\"": "ok",
+        "normal": "ok"
+      }
+    },
+    "typeErrors": []
+  },
+  "d07": {
+    "title": "`||` for the limit",
+    "verdict": "loses 0",
+    "why": [
+      "warnBelow 0: warns",
+      "warnBelow 0: warns"
+    ],
+    "byField": {
+      "salePrice": {
+        "0": "ok",
+        "undefined": "ok",
+        "null": "ok",
+        "normal": "ok"
+      },
+      "warnBelow": {
+        "0": "warns",
+        "undefined": "ok",
+        "null": "ok",
+        "normal": "ok"
+      },
+      "note": {
+        "undefined": "ok",
+        "null": "ok",
+        "\"\"": "ok",
+        "normal": "ok"
+      }
+    },
+    "typeErrors": []
+  },
+  "d08": {
+    "title": "`||` for the note",
+    "verdict": "loses \"\"",
+    "why": [
+      "note \"\": prints the category"
+    ],
+    "byField": {
+      "salePrice": {
+        "0": "ok",
+        "undefined": "ok",
+        "null": "ok",
+        "normal": "ok"
+      },
+      "warnBelow": {
+        "0": "ok",
+        "undefined": "ok",
+        "null": "ok",
+        "normal": "ok"
+      },
+      "note": {
+        "undefined": "ok",
+        "null": "ok",
+        "\"\"": "prints the category",
+        "normal": "ok"
+      }
+    },
+    "typeErrors": []
+  },
+  "d09": {
+    "title": "Default values in the destructuring",
+    "verdict": "loses null",
+    "why": [
+      "warnBelow null: no warning",
+      "note null: stops: TypeError: Cannot read properties of null (reading 'padEnd')"
+    ],
+    "byField": {
+      "salePrice": {
+        "0": "ok",
+        "undefined": "ok",
+        "null": "ok",
+        "normal": "ok"
+      },
+      "warnBelow": {
+        "0": "ok",
+        "undefined": "ok",
+        "null": "no warning",
+        "normal": "ok"
+      },
+      "note": {
+        "undefined": "ok",
+        "null": "stops: TypeError: Cannot read properties of null (reading 'padEnd')",
+        "\"\"": "ok",
+        "normal": "ok"
+      }
+    },
+    "typeErrors": []
+  },
+  "d10": {
+    "title": "A helper that checks for both",
+    "verdict": "right",
+    "why": [],
+    "byField": {
+      "salePrice": {
+        "0": "ok",
+        "undefined": "ok",
+        "null": "ok",
+        "normal": "ok"
+      },
+      "warnBelow": {
+        "0": "ok",
+        "undefined": "ok",
+        "null": "ok",
+        "normal": "ok"
+      },
+      "note": {
+        "undefined": "ok",
+        "null": "ok",
+        "\"\"": "ok",
+        "normal": "ok"
+      }
+    },
+    "typeErrors": []
+  },
+  "d11": {
+    "title": "FREE for a price of 0",
+    "verdict": "right",
+    "why": [],
+    "byField": {
+      "salePrice": {
+        "0": "ok",
+        "undefined": "ok",
+        "null": "ok",
+        "normal": "ok"
+      },
+      "warnBelow": {
+        "0": "ok",
+        "undefined": "ok",
+        "null": "ok",
+        "normal": "ok"
+      },
+      "note": {
+        "undefined": "ok",
+        "null": "ok",
+        "\"\"": "ok",
+        "normal": "ok"
+      }
+    },
+    "typeErrors": []
+  },
+  "d12": {
+    "title": "Truthiness for all three",
+    "verdict": "loses 0 and \"\"",
+    "why": [
+      "salePrice 0: no 0.00",
+      "warnBelow 0: warns",
+      "warnBelow 0: warns",
+      "note \"\": prints the category"
+    ],
+    "byField": {
+      "salePrice": {
+        "0": "no 0.00",
+        "undefined": "ok",
+        "null": "ok",
+        "normal": "ok"
+      },
+      "warnBelow": {
+        "0": "warns",
+        "undefined": "ok",
+        "null": "ok",
+        "normal": "ok"
+      },
+      "note": {
+        "undefined": "ok",
+        "null": "ok",
+        "\"\"": "prints the category",
+        "normal": "ok"
+      }
+    },
+    "typeErrors": []
+  },
+  "d13": {
+    "title": "Warns at the limit, not under it",
+    "verdict": "broken",
+    "why": [
+      "warnBelow undefined: warns",
+      "warnBelow null: warns",
+      "warnBelow 0: warns",
+      "warnBelow normal: warns"
+    ],
+    "byField": {
+      "salePrice": {
+        "0": "ok",
+        "undefined": "ok",
+        "null": "ok",
+        "normal": "ok"
+      },
+      "warnBelow": {
+        "0": "warns",
+        "undefined": "warns",
+        "null": "warns",
+        "normal": "warns"
+      },
+      "note": {
+        "undefined": "ok",
+        "null": "ok",
+        "\"\"": "ok",
+        "normal": "ok"
+      }
+    },
+    "typeErrors": []
+  },
+  "d14": {
+    "title": "`=== null` for the price only, printed with toFixed",
+    "verdict": "loses undefined",
+    "why": [
+      "salePrice undefined: stops: TypeError: Cannot read properties of undefined (reading 'toFixed')"
+    ],
+    "byField": {
+      "salePrice": {
+        "0": "ok",
+        "undefined": "stops: TypeError: Cannot read properties of undefined (reading 'toFixed')",
+        "null": "ok",
+        "normal": "ok"
+      },
+      "warnBelow": {
+        "0": "ok",
+        "undefined": "ok",
+        "null": "ok",
+        "normal": "ok"
+      },
+      "note": {
+        "undefined": "ok",
+        "null": "ok",
+        "\"\"": "ok",
+        "normal": "ok"
+      }
+    },
+    "typeErrors": []
+  }
+}

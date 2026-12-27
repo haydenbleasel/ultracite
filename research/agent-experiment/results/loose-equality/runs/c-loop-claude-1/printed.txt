@@ -1,0 +1,19 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 6 issues in 1 file left for Claude Code.
+[?25hFixing src/shared/lib/router/utils/sorted-routes.ts (6 issues) with Claude Code…
+  ✓ src/shared/lib/router/utils/sorted-routes.ts:42:37  eqeqeq — Expected !== and instead saw !=
+  ✓ src/shared/lib/router/utils/sorted-routes.ts:42:11  no-eq-null — Do not use `null` comparisons without type-checking operators.
+  ✓ src/shared/lib/router/utils/sorted-routes.ts:159:33  eqeqeq — Expected !== and instead saw !=
+  ✓ src/shared/lib/router/utils/sorted-routes.ts:159:15  no-eq-null — Do not use `null` comparisons without type-checking operators.
+  ✓ src/shared/lib/router/utils/sorted-routes.ts:171:41  eqeqeq — Expected !== and instead saw !=
+  ✓ src/shared/lib/router/utils/sorted-routes.ts:171:15  no-eq-null — Do not use `null` comparisons without type-checking operators.
+  Claude Code said:
+  I fixed all six issues in `sorted-routes.ts` by changing `!= null` to `!== null` in three places. I haven't re-run the linter, as you asked.
+  - **Line 42** (issues 1 and 2): the `this.optionalRestSlugName` check in `_smoosh`
+  - **Line 159** (issues 3 and 4): the `this.restSlugName` check in `_insert`
+  - **Line 171** (issues 5 and 6): the `this.optionalRestSlugName` check in `_insert`
+  Runtime behavior stays the same. Both fields are typed `string | null`, start as `null`, and are only ever assigned strings, so they are never `undefined`. The other null checks in the class already use `!== null`.
+│
+└  Fixed 6 of 6 issues with Claude Code.
+

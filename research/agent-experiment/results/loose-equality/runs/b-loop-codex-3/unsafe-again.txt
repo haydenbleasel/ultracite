@@ -1,0 +1,73 @@
+Finished in <time> on 10 files on <n> threads.
+
+  x unicorn(filename-case): Filename should be in kebab-case
+   ,-[components/layouts/IntegrationsLayout/Integrations.utils.ts:1:1]
+ 1 | // Adapted from supabase/supabase, apps/studio/components/layouts/IntegrationsLayout/Integrations.utils.ts (Apache-2.0, see LICENSE).
+   : ^
+ 2 | 
+   `----
+  help: Rename the file to 'integrations.utils.ts'
+
+  x eslint(func-style): Expected a function expression.
+    ,-[components/layouts/IntegrationsLayout/Integrations.utils.ts:7:1]
+  6 |     
+  7 | ,-> function matchesInstallationId(
+  8 | |     storedId: unknown,
+  9 | |     installationId?: string | number
+ 10 | |   ) {
+ 11 | |     if (installationId === undefined || installationId === null) {
+... : |   
+ 21 | |     ) {
+ 22 | |       return Number(storedId) === Number(installationId);
+ 23 | |     }
+ 24 | |     return String(storedId) === installationId;
+ 25 | `-> }
+ 26 |     
+    `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[components/layouts/IntegrationsLayout/Integrations.utils.ts:66:63]
+ 65 |                 integration.metadata !== undefined &&
+ 66 |                 "installation_id" in (integration.metadata as any) &&
+    :                                                               ^^^
+ 67 |                 matchesInstallationId(
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[components/layouts/IntegrationsLayout/Integrations.utils.ts:68:44]
+ 67 |                 matchesInstallationId(
+ 68 |                   (integration.metadata as any).installation_id,
+    :                                            ^^^
+ 69 |                   installationId
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x eslint(no-inline-comments): Unexpected comment inline with code
+   ,-[data/integrations/integrations.types.ts:3:52]
+ 2 | 
+ 3 | export type IntegrationName = "Vercel" | "GitHub"; // | 'Netlify'
+   :                                                    ^^^^^^^^^^^^^^
+   `----
+  help: Move the comment to a separate line
+
+  x eslint(func-style): Expected a function expression.
+    ,-[pages/integrations/github/install.ts:7:8]
+  6 |     /** The organizations that already have the installation GitHub sent the user back from. */
+  7 | ,-> export function getInstalledOrganizations(
+  8 | |     url: string,
+  9 | |     integrationData: IntegrationsData,
+ 10 | |     organizationsData: Organization[]
+ 11 | |   ) {
+... : |   
+ 16 | |       integrationData,
+ 17 | |       organizationsData,
+ 18 | |       installationId: params.get("installation_id") ?? undefined,
+ 19 | |     });
+ 20 | `-> }
+    `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+Found 0 warnings and 6 errors.
+Finished in <time> on 7 files with 421 rules on <n> threads.

@@ -1,0 +1,4919 @@
+{
+  "generated": "2026-12-26",
+  "tools": {
+    "node": "v24.14.1",
+    "oxlint": "1.99.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-unicorn": "81.0.2",
+    "@typescript-eslint/eslint-plugin": "8.77.0",
+    "@typescript-eslint/parser": "8.77.0",
+    "@biomejs/biome": "2.6.12",
+    "typescript": "6.0.3",
+    "git": "git version 2.54.0 (Apple Git-157)"
+  },
+  "ultraciteSha": "6f78b36d96d42c144ee9425ab7e89edc4a03a077",
+  "note": "Source files only. `changesByDeclaredType` holds the sites whose type includes undefined, so `=== null` would give another answer. tscRejects: the compiler gives the file a new error with that one comparison made strict. ruleCatches: it doesn't, and typescript-eslint's no-unnecessary-condition reports something new. nothing: neither.",
+  "pooled": {
+    "sites": 621,
+    "byType": {
+      "both": 42,
+      "null only": 95,
+      "undefined only": 151,
+      "neither": 43,
+      "any": 63,
+      "unknown": 23,
+      "unresolved": 200,
+      "generic": 4
+    },
+    "result": {
+      "same": 95,
+      "misses undefined": 42,
+      "never true": 151,
+      "no empty value in the type": 43,
+      "unknown": 290
+    },
+    "resultShare": {
+      "same": 15.3,
+      "misses undefined": 6.8,
+      "never true": 24.3,
+      "no empty value in the type": 6.9,
+      "unknown": 46.7
+    },
+    "changesByDeclaredType": {
+      "sites": 193,
+      "tscRejects": 84,
+      "tscShare": 43.5,
+      "ruleCatches": 96,
+      "ruleShare": 49.7,
+      "nothing": 13,
+      "nothingShare": 6.7,
+      "strictBooleanAmongAccepted": 3,
+      "ruleAmongAll": 150
+    },
+    "missesUndefined": {
+      "sites": 42,
+      "tscRejects": 30,
+      "tscShare": 71.4,
+      "ruleCatches": 0,
+      "ruleShare": 0,
+      "nothing": 12,
+      "nothingShare": 28.6,
+      "strictBooleanAmongAccepted": 0,
+      "ruleAmongAll": 0
+    },
+    "neverTrue": {
+      "sites": 151,
+      "tscRejects": 54,
+      "tscShare": 35.8,
+      "ruleCatches": 96,
+      "ruleShare": 63.6,
+      "nothing": 1,
+      "nothingShare": 0.7,
+      "strictBooleanAmongAccepted": 3,
+      "ruleAmongAll": 150
+    },
+    "otherSites": {
+      "sites": 428,
+      "tscRejects": 1,
+      "tscShare": 0.2,
+      "ruleCatches": 0,
+      "ruleShare": 0,
+      "nothing": 427,
+      "nothingShare": 99.8,
+      "strictBooleanAmongAccepted": 0,
+      "ruleAmongAll": 0
+    },
+    "acceptedByForm": {
+      "guard": {
+        "sites": 44,
+        "accepted": 24
+      },
+      "if": {
+        "sites": 65,
+        "accepted": 39
+      },
+      "ternary": {
+        "sites": 30,
+        "accepted": 17
+      },
+      "loop condition": {
+        "sites": 0,
+        "accepted": 0
+      },
+      "JSX": {
+        "sites": 5,
+        "accepted": 5
+      },
+      "filter callback": {
+        "sites": 7,
+        "accepted": 4
+      },
+      "returned": {
+        "sites": 21,
+        "accepted": 10
+      },
+      "assigned": {
+        "sites": 16,
+        "accepted": 8
+      },
+      "argument": {
+        "sites": 5,
+        "accepted": 2
+      },
+      "other": {
+        "sites": 0,
+        "accepted": 0
+      }
+    },
+    "falsyValueToo": {
+      "changes": 200,
+      "byValue": {
+        "0": 88,
+        "\"\"": 109,
+        "false": 22
+      }
+    }
+  },
+  "changing": [
+    {
+      "repo": "zod",
+      "file": "packages/zod/src/v3/types.ts",
+      "line": 656,
+      "code": "args.precision == null",
+      "type": "number | null | undefined",
+      "caughtBy": null,
+      "errors": []
+    },
+    {
+      "repo": "hono",
+      "file": "src/jsx/components.ts",
+      "line": 31,
+      "code": "child == null",
+      "type": "Child",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048
+      ]
+    },
+    {
+      "repo": "hono",
+      "file": "src/jsx/streaming.ts",
+      "line": 39,
+      "code": "child == null",
+      "type": "number | boolean | Promise<string> | JSXNode | null | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048
+      ]
+    },
+    {
+      "repo": "hono",
+      "file": "src/middleware/cache/index.ts",
+      "line": 43,
+      "code": "vary == null",
+      "type": "string | string[] | null | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048
+      ]
+    },
+    {
+      "repo": "hono",
+      "file": "src/middleware/cors/index.ts",
+      "line": 123,
+      "code": "opts.maxAge != null",
+      "type": "number | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048
+      ]
+    },
+    {
+      "repo": "hono",
+      "file": "src/middleware/secure-headers/secure-headers.ts",
+      "line": 141,
+      "code": "init == null",
+      "type": "string | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "trpc",
+      "file": "packages/openapi/src/schemaExtraction.ts",
+      "line": 380,
+      "code": "items == null",
+      "type": "false | SchemaObject | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2322
+      ]
+    },
+    {
+      "repo": "trpc",
+      "file": "packages/server/src/adapters/node-http/incomingMessageToRequest.ts",
+      "line": 110,
+      "code": "value != null",
+      "type": "string | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2345
+      ]
+    },
+    {
+      "repo": "vite",
+      "file": "packages/vite/src/node/plugins/asset.ts",
+      "line": 788,
+      "code": "userShouldInline != null",
+      "type": "boolean | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2322
+      ]
+    },
+    {
+      "repo": "vite",
+      "file": "packages/vite/src/node/plugins/css.ts",
+      "line": 575,
+      "code": "index == null",
+      "type": "string | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2345
+      ]
+    },
+    {
+      "repo": "vite",
+      "file": "packages/vite/src/node/plugins/resolve.ts",
+      "line": 890,
+      "code": "idPkgDir == null",
+      "type": "string | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2345
+      ]
+    },
+    {
+      "repo": "vite",
+      "file": "packages/vite/src/node/plugins/resolve.ts",
+      "line": 901,
+      "code": "idPkgDir == null",
+      "type": "string | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2345
+      ]
+    },
+    {
+      "repo": "vite",
+      "file": "packages/vite/src/node/server/middlewares/triggerLazyBundling.ts",
+      "line": 40,
+      "code": "result == null",
+      "type": "{ code: string; filename: string; } | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048
+      ]
+    },
+    {
+      "repo": "vite",
+      "file": "packages/vite/src/node/server/mixedModuleGraph.ts",
+      "line": 113,
+      "code": "_clientValue == null",
+      "type": "Record<string, any> | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "vite",
+      "file": "packages/vite/src/node/server/mixedModuleGraph.ts",
+      "line": 113,
+      "code": "_ssrValue == null",
+      "type": "Record<string, any> | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "vite",
+      "file": "packages/vite/src/node/shortcuts.ts",
+      "line": 90,
+      "code": "shortcut.action == null",
+      "type": "((server: ViteDevServer | PreviewServer) => void | Promise<void>) | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "vite",
+      "file": "packages/vite/src/node/shortcuts.ts",
+      "line": 103,
+      "code": "shortcut.action == null",
+      "type": "((server: ViteDevServer | PreviewServer) => void | Promise<void>) | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2722
+      ]
+    },
+    {
+      "repo": "vite",
+      "file": "packages/vite/src/node/ssr/runtime/serverModuleRunner.ts",
+      "line": 72,
+      "code": "options.sourcemapInterceptor != null",
+      "type": "false | InterceptorOptions | \"node\" | \"prepareStackTrace\" | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "astro",
+      "file": "packages/astro/src/core/app/node.ts",
+      "line": 473,
+      "code": "bodySizeLimit != null",
+      "type": "number | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2345
+      ]
+    },
+    {
+      "repo": "astro",
+      "file": "packages/astro/src/core/build/plugins/plugin-chunk-imports.ts",
+      "line": 71,
+      "code": "name != null",
+      "type": "string | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2345,
+        2345
+      ]
+    },
+    {
+      "repo": "astro",
+      "file": "packages/astro/src/core/build/plugins/plugin-incremental.ts",
+      "line": 106,
+      "code": "code != null",
+      "type": "string | null | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048,
+        2345
+      ]
+    },
+    {
+      "repo": "astro",
+      "file": "packages/astro/src/core/build/plugins/plugin-incremental.ts",
+      "line": 115,
+      "code": "compiled != null",
+      "type": "string | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2345
+      ]
+    },
+    {
+      "repo": "astro",
+      "file": "packages/astro/src/prefetch/index.ts",
+      "line": 293,
+      "code": "attrValue != null",
+      "type": "string | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "astro",
+      "file": "packages/astro/src/prefetch/index.ts",
+      "line": 299,
+      "code": "attrValue == null",
+      "type": "string | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "astro",
+      "file": "packages/astro/src/runtime/server/render/script.ts",
+      "line": 11,
+      "code": "inlined != null",
+      "type": "string | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "astro",
+      "file": "packages/astro/src/transitions/swap-functions.ts",
+      "line": 345,
+      "code": "persistProps == null",
+      "type": "string | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "astro",
+      "file": "packages/astro/src/vite-plugin-astro/hmr.ts",
+      "line": 39,
+      "code": "oldCode == null",
+      "type": "string | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2345
+      ]
+    },
+    {
+      "repo": "astro",
+      "file": "packages/astro/src/vite-plugin-astro/index.ts",
+      "line": 71,
+      "code": "parsedId.query.index != null",
+      "type": "number | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2538,
+        7006
+      ]
+    },
+    {
+      "repo": "astro",
+      "file": "packages/astro/src/vite-plugin-astro/query.ts",
+      "line": 23,
+      "code": "query.astro != null",
+      "type": "boolean | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "astro",
+      "file": "packages/astro/src/vite-plugin-astro/query.ts",
+      "line": 26,
+      "code": "query.src != null",
+      "type": "boolean | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "astro",
+      "file": "packages/astro/src/vite-plugin-astro/query.ts",
+      "line": 29,
+      "code": "query.index != null",
+      "type": "number | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "astro",
+      "file": "packages/astro/src/vite-plugin-astro/query.ts",
+      "line": 32,
+      "code": "query.raw != null",
+      "type": "boolean | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "astro",
+      "file": "packages/astro/src/vite-plugin-astro/query.ts",
+      "line": 35,
+      "code": "query.inline != null",
+      "type": "boolean | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "astro",
+      "file": "packages/astro/src/vite-plugin-astro/query.ts",
+      "line": 38,
+      "code": "query.container != null",
+      "type": "boolean | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "astro",
+      "file": "packages/astro/src/vite-plugin-hmr-reload/index.ts",
+      "line": 43,
+      "code": "moduleGraph.getModulesByFile == null",
+      "type": "((file: string) => Set<EnvironmentModuleNode> | undefined) | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2722,
+        18048
+      ]
+    },
+    {
+      "repo": "astro",
+      "file": "packages/astro/src/vite-plugin-hmr-reload/index.ts",
+      "line": 46,
+      "code": "fileModules == null",
+      "type": "Set<EnvironmentModuleNode> | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048
+      ]
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/element/src/Scene.ts",
+      "line": 202,
+      "code": "opts?.elements == null",
+      "type": "ElementsMapOrArray | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/element/src/Scene.ts",
+      "line": 215,
+      "code": "opts?.elements == null",
+      "type": "ElementsMapOrArray | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/element/src/binding.ts",
+      "line": 1981,
+      "code": "binding == null",
+      "type": "FixedPointBinding | null | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048,
+        18048,
+        18048
+      ]
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/element/src/bounds.ts",
+      "line": 640,
+      "code": "p != null",
+      "type": "GlobalPoint | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2322
+      ]
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/element/src/bounds.ts",
+      "line": 784,
+      "code": "p != null",
+      "type": "LocalPoint | GlobalPoint | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2322
+      ]
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/element/src/elbowArrow.ts",
+      "line": 493,
+      "code": "activelyModifiedSegmentIdx == null",
+      "type": "number | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2538,
+        2538,
+        2538,
+        2538,
+        2538,
+        2538,
+        2538,
+        2538,
+        2538,
+        2538,
+        2538,
+        2538,
+        2538,
+        2538
+      ]
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/element/src/elbowArrow.ts",
+      "line": 960,
+      "code": "updates.fixedSegments?.find( (segment) => segment.index === 1 && pointsEqual(segment.start, (updates.points ?? arrow.points)[0]), ) == null",
+      "type": "FixedSegment | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/element/src/elbowArrow.ts",
+      "line": 965,
+      "code": "updates.fixedSegments?.find( (segment) => segment.index === (updates.points ?? arrow.points).length - 1 && pointsEqual( segment.end, (updates.points ?? arrow.po == null",
+      "type": "FixedSegment | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/element/src/embeddable.ts",
+      "line": 509,
+      "code": "validateEmbeddable != null",
+      "type": "boolean | RegExp | string[] | RegExp[] | ((link: string) => boolean | undefined) | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/element/src/groups.ts",
+      "line": 221,
+      "code": "getSelectedGroupForElement(appState, element) != null",
+      "type": "string | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/element/src/linearElementEditor.ts",
+      "line": 2107,
+      "code": "boundTextElement.labelPosition != null",
+      "type": "number | null | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2345
+      ]
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/element/src/renderElement.ts",
+      "line": 527,
+      "code": "img != null",
+      "type": "HTMLImageElement | Promise<HTMLImageElement> | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048,
+        18048,
+        2345,
+        2345
+      ]
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/element/src/typeChecks.ts",
+      "line": 76,
+      "code": "element != null",
+      "type": "T | null | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048
+      ]
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/element/src/typeChecks.ts",
+      "line": 103,
+      "code": "element != null",
+      "type": "T | null | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048
+      ]
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/element/src/typeChecks.ts",
+      "line": 115,
+      "code": "element != null",
+      "type": "T | null | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048
+      ]
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/element/src/typeChecks.ts",
+      "line": 121,
+      "code": "element != null",
+      "type": "T | null | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048
+      ]
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/element/src/typeChecks.ts",
+      "line": 127,
+      "code": "element != null",
+      "type": "T | null | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048
+      ]
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/element/src/typeChecks.ts",
+      "line": 172,
+      "code": "element != null",
+      "type": "T | null | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048,
+        18048
+      ]
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/element/src/typeChecks.ts",
+      "line": 189,
+      "code": "element != null",
+      "type": "T | null | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048,
+        18048,
+        18048,
+        18048,
+        18048,
+        18048,
+        18048,
+        18048,
+        18048,
+        18048,
+        18048,
+        18048,
+        2339
+      ]
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/element/src/typeChecks.ts",
+      "line": 208,
+      "code": "element != null",
+      "type": "T | null | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048,
+        18048,
+        18048,
+        18048,
+        18048,
+        18048,
+        18048,
+        18048,
+        18048,
+        18048,
+        2339
+      ]
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/element/src/typeChecks.ts",
+      "line": 227,
+      "code": "element != null",
+      "type": "T | null | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048,
+        18048,
+        18048,
+        18048,
+        18048,
+        18048,
+        18048,
+        18048,
+        18048
+      ]
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/excalidraw/actions/actionExport.tsx",
+      "line": 133,
+      "code": "progress.progress != null",
+      "type": "number | null | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2322
+      ]
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/excalidraw/actions/actionExport.tsx",
+      "line": 160,
+      "code": "onExportResult != null",
+      "type": "MaybePromise<void> | AsyncGenerator<OnExportProgress, void, any>",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/excalidraw/components/App.tsx",
+      "line": 8674,
+      "code": "start?.mode != null",
+      "type": "BindMode | null | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048,
+        18048
+      ]
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/excalidraw/components/App.tsx",
+      "line": 8675,
+      "code": "end.mode != null",
+      "type": "BindMode | null | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048,
+        2345
+      ]
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/excalidraw/components/App.viewport.ts",
+      "line": 84,
+      "code": "rect.width == null",
+      "type": "number | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/excalidraw/components/App.viewport.ts",
+      "line": 85,
+      "code": "rect.height == null",
+      "type": "number | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/excalidraw/components/App.viewport.ts",
+      "line": 179,
+      "code": "overscroll == null",
+      "type": "number | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2345
+      ]
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/excalidraw/components/App.viewport.ts",
+      "line": 315,
+      "code": "animation == null",
+      "type": "AnimationOptions | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048
+      ]
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/excalidraw/components/ColorPicker/Picker.tsx",
+      "line": 107,
+      "code": "colorObj?.shade != null",
+      "type": "number | null | undefined",
+      "caughtBy": null,
+      "errors": []
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/excalidraw/components/ColorPicker/Picker.tsx",
+      "line": 129,
+      "code": "colorObj?.shade != null",
+      "type": "number | null | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18047
+      ]
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/excalidraw/components/ColorPicker/keyboardNavHandlers.ts",
+      "line": 74,
+      "code": "colorObj?.shade != null",
+      "type": "number | null | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18047
+      ]
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/excalidraw/components/ColorPicker/keyboardNavHandlers.ts",
+      "line": 181,
+      "code": "colorObj?.shade != null",
+      "type": "number | null | undefined",
+      "caughtBy": null,
+      "errors": []
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/excalidraw/components/DefaultSidebar.tsx",
+      "line": 91,
+      "code": "docked != null",
+      "type": "boolean | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/excalidraw/components/FontPicker/fontTopPicksDnD.ts",
+      "line": 23,
+      "code": "sourceEl.dataset.topPickIndex != null",
+      "type": "string | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/excalidraw/components/Popover.tsx",
+      "line": 94,
+      "code": "top != null",
+      "type": "number | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2345
+      ]
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/excalidraw/components/Popover.tsx",
+      "line": 94,
+      "code": "left != null",
+      "type": "number | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2345
+      ]
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/excalidraw/components/Sidebar/Sidebar.tsx",
+      "line": 60,
+      "code": "docked == null",
+      "type": "boolean | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/excalidraw/components/Sidebar/Sidebar.tsx",
+      "line": 90,
+      "code": "docked != null",
+      "type": "boolean | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/excalidraw/components/Toolbar.tsx",
+      "line": 273,
+      "code": "app.props.activeTool == null",
+      "type": "{ type: \"text\" | \"ellipse\" | \"line\" | \"selection\" | \"lasso\" | \"rectangle\" | \"diamond\" | \"arrow\" | \"freedraw\" | \"eraser\" | \"hand\" | \"frame\" | \"magicframe\" | \"sti",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/excalidraw/components/Toolbar.tsx",
+      "line": 280,
+      "code": "app.props.activeTool != null",
+      "type": "undefined",
+      "caughtBy": null,
+      "errors": []
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/excalidraw/components/Tools.tsx",
+      "line": 187,
+      "code": "numericKey != null",
+      "type": "string | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/excalidraw/components/Tools.tsx",
+      "line": 209,
+      "code": "numericKey != null",
+      "type": "string | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/excalidraw/components/Tools.tsx",
+      "line": 231,
+      "code": "app.props.activeTool != null",
+      "type": "{ type: \"text\" | \"ellipse\" | \"line\" | \"selection\" | \"lasso\" | \"rectangle\" | \"diamond\" | \"arrow\" | \"freedraw\" | \"eraser\" | \"hand\" | \"frame\" | \"magicframe\" | \"sti",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048
+      ]
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/excalidraw/components/TopPicksDnD/topPicksDnD.tsx",
+      "line": 411,
+      "code": "session?.activationTimer != null",
+      "type": "number | null | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18047
+      ]
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/excalidraw/data/encode.ts",
+      "line": 195,
+      "code": "value != null",
+      "type": "number | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048,
+        2769
+      ]
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/excalidraw/index.tsx",
+      "line": 144,
+      "code": "theme == null",
+      "type": "Theme | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "excalidraw",
+      "file": "packages/utils/src/shape.ts",
+      "line": 234,
+      "code": "p != null",
+      "type": "Point | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2345
+      ]
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/build/babel/loader/get-config.ts",
+      "line": 75,
+      "code": "configFilePath == null",
+      "type": "string | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/build/babel/loader/get-config.ts",
+      "line": 102,
+      "code": "pagesDir != null",
+      "type": "string | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2345
+      ]
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/build/babel/loader/get-config.ts",
+      "line": 120,
+      "code": "reactCompilerPlugins != null",
+      "type": "JSONValue[] | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048
+      ]
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/build/babel/loader/get-config.ts",
+      "line": 542,
+      "code": "cachedConfig == null",
+      "type": "ResolvedBabelConfig | null | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2322,
+        18048
+      ]
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/build/route-discovery.ts",
+      "line": 336,
+      "code": "entry != null",
+      "type": "[string, string] | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2769
+      ]
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/build/swc/index.ts",
+      "line": 1024,
+      "code": "rule.title != null",
+      "type": "string | RegExp | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2345
+      ]
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/build/swc/index.ts",
+      "line": 1028,
+      "code": "rule.description != null",
+      "type": "string | RegExp | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2345
+      ]
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/build/swc/index.ts",
+      "line": 1104,
+      "code": "cond.path == null",
+      "type": "string | RegExp | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2322
+      ]
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/build/swc/index.ts",
+      "line": 1114,
+      "code": "cond.query == null",
+      "type": "string | RegExp | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2322
+      ]
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/build/swc/index.ts",
+      "line": 1123,
+      "code": "cond.contentType == null",
+      "type": "string | RegExp | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2322
+      ]
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/build/swc/index.ts",
+      "line": 1172,
+      "code": "rule.condition != null",
+      "type": "TurbopackRuleCondition | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2345
+      ]
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/build/templates/app-page-runtime.ts",
+      "line": 626,
+      "code": "value == null",
+      "type": "string | string[] | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/build/utils.ts",
+      "line": 1352,
+      "code": "additionalGeneratedSSGPaths.get(page) == null",
+      "type": "string[] | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/build/webpack/config/blocks/css/plugins.ts",
+      "line": 155,
+      "code": "plugins == null",
+      "type": "RecursivePartial<CssPluginCollection> | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/build/webpack/config/blocks/css/plugins.ts",
+      "line": 179,
+      "code": "plugin == null",
+      "type": "RecursivePartial<string | [string, boolean | object]> | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/build/webpack/loaders/next-metadata-image-loader.ts",
+      "line": 147,
+      "code": "imageSize.width != null",
+      "type": "number | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/build/webpack/loaders/next-metadata-image-loader.ts",
+      "line": 147,
+      "code": "imageSize.height != null",
+      "type": "number | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/build/webpack/loaders/next-metadata-image-loader.ts",
+      "line": 155,
+      "code": "imageSize.width != null",
+      "type": "number | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/build/webpack/loaders/next-metadata-image-loader.ts",
+      "line": 156,
+      "code": "imageSize.height != null",
+      "type": "number | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/cli/internal/static-routes-info.ts",
+      "line": 840,
+      "code": "size != null",
+      "type": "number | null | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048
+      ]
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/cli/internal/static-routes-info.ts",
+      "line": 895,
+      "code": "size != null",
+      "type": "number | null | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048
+      ]
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/cli/internal/static-routes-info.ts",
+      "line": 998,
+      "code": "sizeCache.get(p) != null",
+      "type": "number | null | undefined",
+      "caughtBy": null,
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/cli/internal/static-routes-info.ts",
+      "line": 1196,
+      "code": "options.limit != null",
+      "type": "number | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048
+      ]
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/client/app-dir/link.tsx",
+      "line": 481,
+      "code": "props[key] != null",
+      "type": "boolean | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/client/app-dir/link.tsx",
+      "line": 490,
+      "code": "props[key] != null",
+      "type": "boolean | \"auto\" | null | undefined",
+      "caughtBy": null,
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/client/app-dir/link.tsx",
+      "line": 501,
+      "code": "props[key] != null",
+      "type": "string[] | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/client/components/app-router.tsx",
+      "line": 71,
+      "code": "activationEntry != null",
+      "type": "NavigationHistoryEntry | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048
+      ]
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/client/components/router-reducer/create-initial-router-state.ts",
+      "line": 136,
+      "code": "initialFlightStreamForCache != null",
+      "type": "ReadableStream<Uint8Array<ArrayBufferLike>> | null | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048,
+        2345
+      ]
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/client/components/router-reducer/create-initial-router-state.ts",
+      "line": 209,
+      "code": "initialRuntimePrefetchStream != null",
+      "type": "ReadableStream<Uint8Array<ArrayBufferLike>> | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2345
+      ]
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/client/components/router-transition.ts",
+      "line": 25,
+      "code": "module != null",
+      "type": "ClientInstrumentationModule",
+      "caughtBy": null,
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/client/components/segment-cache/scheduler.ts",
+      "line": 669,
+      "code": "task._navigationLockPrefetch != null",
+      "type": "NavigationLockPrefetch | null | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2345
+      ]
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/client/dev/hot-reloader/turbopack-hot-reloader-common.ts",
+      "line": 101,
+      "code": "this.#lastUpdateMsSinceEpoch != null",
+      "type": "number | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/client/dev/hot-reloader/turbopack-hot-reloader-common.ts",
+      "line": 101,
+      "code": "this.#startMsSinceEpoch != null",
+      "type": "number | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/lib/find-pages-dir.ts",
+      "line": 22,
+      "code": "appDir == null",
+      "type": "string | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/lib/find-pages-dir.ts",
+      "line": 22,
+      "code": "pagesDir == null",
+      "type": "string | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/lib/metadata/metadata-elements.tsx",
+      "line": 21,
+      "code": "viewport.width != null",
+      "type": "string | number | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/lib/metadata/metadata-elements.tsx",
+      "line": 24,
+      "code": "viewport.height != null",
+      "type": "string | number | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/lib/metadata/metadata-elements.tsx",
+      "line": 27,
+      "code": "viewport.initialScale != null",
+      "type": "number | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/lib/metadata/metadata-elements.tsx",
+      "line": 30,
+      "code": "viewport.minimumScale != null",
+      "type": "number | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/lib/metadata/metadata-elements.tsx",
+      "line": 33,
+      "code": "viewport.maximumScale != null",
+      "type": "number | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/lib/metadata/metadata-elements.tsx",
+      "line": 36,
+      "code": "viewport.userScalable != null",
+      "type": "boolean | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/lib/metadata/metadata-elements.tsx",
+      "line": 501,
+      "code": "og.ttl != null",
+      "type": "number | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048
+      ]
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/lib/metadata/metadata-elements.tsx",
+      "line": 789,
+      "code": "og.duration != null",
+      "type": "number | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048
+      ]
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/lib/metadata/metadata-elements.tsx",
+      "line": 814,
+      "code": "album.disc != null",
+      "type": "number | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/lib/metadata/metadata-elements.tsx",
+      "line": 823,
+      "code": "album.track != null",
+      "type": "number | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/lib/metadata/metadata-elements.tsx",
+      "line": 866,
+      "code": "song.disc != null",
+      "type": "number | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/lib/metadata/metadata-elements.tsx",
+      "line": 875,
+      "code": "song.track != null",
+      "type": "number | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/lib/metadata/metadata-elements.tsx",
+      "line": 929,
+      "code": "song.disc != null",
+      "type": "number | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/lib/metadata/metadata-elements.tsx",
+      "line": 938,
+      "code": "song.track != null",
+      "type": "number | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/lib/metadata/metadata-elements.tsx",
+      "line": 1032,
+      "code": "og.duration != null",
+      "type": "number | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/lib/metadata/metadata-elements.tsx",
+      "line": 1111,
+      "code": "og.duration != null",
+      "type": "number | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/lib/metadata/metadata-elements.tsx",
+      "line": 1554,
+      "code": "item.should_fallback != null",
+      "type": "boolean | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/lib/metadata/metadata-resolution-primitives.ts",
+      "line": 430,
+      "code": "metadata[key] != null",
+      "type": "string | ViewportLayout | ThemeColorDescriptor | ThemeColorDescriptor[] | null | undefined",
+      "caughtBy": null,
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/lib/static-env.ts",
+      "line": 28,
+      "code": "value != null",
+      "type": "string | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/lib/static-env.ts",
+      "line": 48,
+      "code": "value != null",
+      "type": "string | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/next-devtools/dev-overlay/hooks/use-on-click-outside.ts",
+      "line": 11,
+      "code": "handler == null",
+      "type": "((e: MouseEvent | TouchEvent) => void) | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2722
+      ]
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/next-devtools/dev-overlay/utils/use-open-in-editor.ts",
+      "line": 13,
+      "code": "file == null",
+      "type": "string | null | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2345
+      ]
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/next-devtools/dev-overlay/utils/use-open-in-editor.ts",
+      "line": 13,
+      "code": "line1 == null",
+      "type": "number | null | undefined",
+      "caughtBy": null,
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/next-devtools/dev-overlay/utils/use-open-in-editor.ts",
+      "line": 13,
+      "code": "column1 == null",
+      "type": "number | null | undefined",
+      "caughtBy": null,
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/next-devtools/server/restart-dev-server-middleware.ts",
+      "line": 44,
+      "code": "webpackCacheDirectories != null",
+      "type": "Set<string> | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2769
+      ]
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/next-devtools/server/restart-dev-server-middleware.ts",
+      "line": 51,
+      "code": "turbopackProject != null",
+      "type": "Project | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048
+      ]
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/server/config.ts",
+      "line": 1234,
+      "code": "result.experimental.runtimeServerDeploymentId == null",
+      "type": "boolean | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/server/config.ts",
+      "line": 1240,
+      "code": "result.deploymentId != null",
+      "type": "string | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/server/dev/hot-reloader-turbopack.ts",
+      "line": 1318,
+      "code": "routeSpecifier != null",
+      "type": "string | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2322
+      ]
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/server/dev/hot-reloader-turbopack.ts",
+      "line": 1320,
+      "code": "path != null",
+      "type": "string | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2345
+      ]
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/server/dev/hot-reloader-webpack.ts",
+      "line": 1698,
+      "code": "this.activeWebpackConfigs != null",
+      "type": "webpack.Configuration[] | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2345
+      ]
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/server/dev/turbopack-utils.ts",
+      "line": 541,
+      "code": "entrypoints.global.app != null",
+      "type": "Endpoint | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/server/dev/turbopack-utils.ts",
+      "line": 543,
+      "code": "entrypoints.global.document != null",
+      "type": "Endpoint | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/server/dev/turbopack-utils.ts",
+      "line": 545,
+      "code": "entrypoints.global.error != null",
+      "type": "Endpoint | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/server/dev/turbopack-utils.ts",
+      "line": 552,
+      "code": "entrypoints.global.middleware != null",
+      "type": "Middleware | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/server/dev/turbopack-utils.ts",
+      "line": 554,
+      "code": "entrypoints.global.instrumentation != null",
+      "type": "Instrumentation | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/server/lib/incremental-cache/file-system-cache.ts",
+      "line": 196,
+      "code": "meta.postponed != null",
+      "type": "string | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/server/lib/incremental-cache/file-system-cache.ts",
+      "line": 324,
+      "code": "meta?.postponed == null",
+      "type": "string | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/server/lib/incremental-cache/file-system-cache.ts",
+      "line": 543,
+      "code": "meta.postponed == null",
+      "type": "string | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/server/use-cache/use-cache-wrapper.ts",
+      "line": 3895,
+      "code": "process.env[k] != null",
+      "type": "string | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/server/use-cache/use-cache-wrapper.ts",
+      "line": 3899,
+      "code": "value == null",
+      "type": "string | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/shared/lib/router/utils/querystring.ts",
+      "line": 9,
+      "code": "value == null",
+      "type": "string | string[] | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/shared/lib/turbopack/utils.ts",
+      "line": 191,
+      "code": "l != null",
+      "type": "string | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/shared/lib/turbopack/utils.ts",
+      "line": 228,
+      "code": "layer != null",
+      "type": "string | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/shared/lib/turbopack/utils.ts",
+      "line": 238,
+      "code": "t.layer != null",
+      "type": "string | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "next.js",
+      "file": "packages/next/src/shared/lib/turbopack/utils.ts",
+      "line": 243,
+      "code": "itemLayer == null",
+      "type": "string | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "radix",
+      "file": "packages/react/one-time-password-field/src/one-time-password-field.tsx",
+      "line": 278,
+      "code": "valueProp != null",
+      "type": "string | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "radix",
+      "file": "packages/react/one-time-password-field/src/one-time-password-field.tsx",
+      "line": 284,
+      "code": "defaultValue != null",
+      "type": "string | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "radix",
+      "file": "packages/react/one-time-password-field/src/one-time-password-field.tsx",
+      "line": 634,
+      "code": "indexProp != null",
+      "type": "number | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "radix",
+      "file": "packages/react/password-toggle-field/src/password-toggle-field.tsx",
+      "line": 76,
+      "code": "providedId != null",
+      "type": "string | number | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "radix",
+      "file": "packages/react/progress/src/progress.tsx",
+      "line": 111,
+      "code": "value == null",
+      "type": "number | null | undefined",
+      "caughtBy": null,
+      "errors": []
+    },
+    {
+      "repo": "react-aria",
+      "file": "packages/react-aria-components/src/NavigationTree.tsx",
+      "line": 394,
+      "code": "selectedRoute == null",
+      "type": "string | null | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2345
+      ]
+    },
+    {
+      "repo": "react-aria",
+      "file": "packages/react-aria-components/src/NavigationTree.tsx",
+      "line": 444,
+      "code": "linkProps.href == null",
+      "type": "string | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "react-aria",
+      "file": "packages/react-aria-components/src/Sheet.tsx",
+      "line": 1021,
+      "code": "props.swipeAnimationRange?.start != null",
+      "type": "number | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048
+      ]
+    },
+    {
+      "repo": "react-aria",
+      "file": "packages/react-aria-components/src/Sheet.tsx",
+      "line": 1025,
+      "code": "props.swipeAnimationRange?.end != null",
+      "type": "number | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048
+      ]
+    },
+    {
+      "repo": "react-aria",
+      "file": "packages/react-aria-components/src/Slider.tsx",
+      "line": 416,
+      "code": "props.offset != null",
+      "type": "number | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "supabase",
+      "file": "apps/studio/components/interfaces/Account/AccessTokens/Scoped/ResourceAccessPills.tsx",
+      "line": 21,
+      "code": "organization == null",
+      "type": "Organization | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "supabase",
+      "file": "apps/studio/components/interfaces/Database/Functions/FunctionsList/FunctionList.utils.ts",
+      "line": 28,
+      "code": "returnTypeFilter == null",
+      "type": "string[] | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048,
+        18048
+      ]
+    },
+    {
+      "repo": "supabase",
+      "file": "apps/studio/components/interfaces/Database/Functions/FunctionsList/FunctionList.utils.ts",
+      "line": 32,
+      "code": "securityFilter == null",
+      "type": "string[] | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048,
+        18048,
+        18048
+      ]
+    },
+    {
+      "repo": "supabase",
+      "file": "apps/studio/components/interfaces/Database/Functions/FunctionsList/FunctionList.utils.ts",
+      "line": 36,
+      "code": "schema == null",
+      "type": "string | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "supabase",
+      "file": "apps/studio/components/interfaces/Database/Replication/DestinationPanel/DestinationForm/BigQuery/TableOptionRow.tsx",
+      "line": 110,
+      "code": "publishedColumnNames != null",
+      "type": "ReadonlySet<string> | null | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048
+      ]
+    },
+    {
+      "repo": "supabase",
+      "file": "apps/studio/components/interfaces/Database/Replication/ReplicationPipelineStatus/SlotLagMetrics.tsx",
+      "line": 57,
+      "code": "value == null",
+      "type": "number | null | undefined",
+      "caughtBy": null,
+      "errors": []
+    },
+    {
+      "repo": "supabase",
+      "file": "apps/studio/components/interfaces/Database/Replication/ReplicationPipelineStatus/TableReplicationRow.tsx",
+      "line": 55,
+      "code": "syncLag == null",
+      "type": "SlotLagMetrics | null | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2345
+      ]
+    },
+    {
+      "repo": "supabase",
+      "file": "apps/studio/components/interfaces/Docs/GeneralContent.tsx",
+      "line": 16,
+      "code": "selected == null",
+      "type": "string | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "supabase",
+      "file": "apps/studio/components/interfaces/Integrations/Wrappers/WrapperTableEditor.tsx",
+      "line": 441,
+      "code": "table.availableColumns != null",
+      "type": "AvailableColumn[] | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "supabase",
+      "file": "apps/studio/components/interfaces/Organization/BillingSettings/BillingBreakdown/UpcomingInvoice.tsx",
+      "line": 279,
+      "code": "usageBillingDocsLink[usageMetric] != null",
+      "type": "string | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "supabase",
+      "file": "apps/studio/components/interfaces/Organization/OAuthApps/Consent/OAuthAppsAuthorizeScreen.utils.ts",
+      "line": 135,
+      "code": "permissionsWithLevel[permission] == null",
+      "type": "ScopeGroupLevel | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "supabase",
+      "file": "apps/studio/components/interfaces/Organization/OAuthApps/Consent/ScopeGroupCardWithDiff.tsx",
+      "line": 109,
+      "code": "level == null",
+      "type": "ScopeGroupLevel | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "supabase",
+      "file": "apps/studio/components/interfaces/Organization/OAuthApps/Consent/ScopeGroupCardWithDiff.tsx",
+      "line": 112,
+      "code": "previousLevel == null",
+      "type": "ScopeGroupLevel | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        2345
+      ]
+    },
+    {
+      "repo": "supabase",
+      "file": "apps/studio/components/interfaces/Organization/OAuthApps/Consent/useMemberOrganization.ts",
+      "line": 77,
+      "code": "organizationSlug != null",
+      "type": "string | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "supabase",
+      "file": "apps/studio/components/interfaces/QueryPerformance/QueryDetail.tsx",
+      "line": 157,
+      "code": "rawValue != null",
+      "type": "string | number | undefined",
+      "caughtBy": "no-unnecessary-condition",
+      "errors": []
+    },
+    {
+      "repo": "supabase",
+      "file": "apps/studio/components/interfaces/QueryPerformance/useQueryPerformanceQuery.ts",
+      "line": 59,
+      "code": "orderBy != null",
+      "type": "QueryPerformanceSort | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048,
+        18048,
+        18048
+      ]
+    },
+    {
+      "repo": "supabase",
+      "file": "apps/studio/components/interfaces/Settings/Database/NetworkRestrictions/AddRestrictionModal.tsx",
+      "line": 147,
+      "code": "addressRange != null",
+      "type": "{ start: any; end: any; } | undefined",
+      "caughtBy": "TypeScript",
+      "errors": [
+        18048,
+        18048
+      ]
+    },
+    {
+      "repo": "supabase",
+      "file": "apps/studio/components/interfaces/Support/SupportForm.utils.tsx",
+      "line": 56,
+      "code": "error != null",
+      "type": "string | null | undefined",
+      "caughtBy": null,
+      "errors": []
+    }
+  ],
+  "strictReposOnly": {
+    "sites": 621,
+    "byType": {
+      "both": 42,
+      "null only": 95,
+      "undefined only": 151,
+      "neither": 43,
+      "any": 63,
+      "unknown": 23,
+      "unresolved": 200,
+      "generic": 4
+    },
+    "result": {
+      "same": 95,
+      "misses undefined": 42,
+      "never true": 151,
+      "no empty value in the type": 43,
+      "unknown": 290
+    },
+    "resultShare": {
+      "same": 15.3,
+      "misses undefined": 6.8,
+      "never true": 24.3,
+      "no empty value in the type": 6.9,
+      "unknown": 46.7
+    },
+    "changesByDeclaredType": {
+      "sites": 193,
+      "tscRejects": 84,
+      "tscShare": 43.5,
+      "ruleCatches": 96,
+      "ruleShare": 49.7,
+      "nothing": 13,
+      "nothingShare": 6.7,
+      "strictBooleanAmongAccepted": 3,
+      "ruleAmongAll": 150
+    },
+    "missesUndefined": {
+      "sites": 42,
+      "tscRejects": 30,
+      "tscShare": 71.4,
+      "ruleCatches": 0,
+      "ruleShare": 0,
+      "nothing": 12,
+      "nothingShare": 28.6,
+      "strictBooleanAmongAccepted": 0,
+      "ruleAmongAll": 0
+    },
+    "neverTrue": {
+      "sites": 151,
+      "tscRejects": 54,
+      "tscShare": 35.8,
+      "ruleCatches": 96,
+      "ruleShare": 63.6,
+      "nothing": 1,
+      "nothingShare": 0.7,
+      "strictBooleanAmongAccepted": 3,
+      "ruleAmongAll": 150
+    },
+    "otherSites": {
+      "sites": 428,
+      "tscRejects": 1,
+      "tscShare": 0.2,
+      "ruleCatches": 0,
+      "ruleShare": 0,
+      "nothing": 427,
+      "nothingShare": 99.8,
+      "strictBooleanAmongAccepted": 0,
+      "ruleAmongAll": 0
+    },
+    "acceptedByForm": {
+      "guard": {
+        "sites": 44,
+        "accepted": 24
+      },
+      "if": {
+        "sites": 65,
+        "accepted": 39
+      },
+      "ternary": {
+        "sites": 30,
+        "accepted": 17
+      },
+      "loop condition": {
+        "sites": 0,
+        "accepted": 0
+      },
+      "JSX": {
+        "sites": 5,
+        "accepted": 5
+      },
+      "filter callback": {
+        "sites": 7,
+        "accepted": 4
+      },
+      "returned": {
+        "sites": 21,
+        "accepted": 10
+      },
+      "assigned": {
+        "sites": 16,
+        "accepted": 8
+      },
+      "argument": {
+        "sites": 5,
+        "accepted": 2
+      },
+      "other": {
+        "sites": 0,
+        "accepted": 0
+      }
+    },
+    "falsyValueToo": {
+      "changes": 200,
+      "byValue": {
+        "0": 88,
+        "\"\"": 109,
+        "false": 22
+      }
+    }
+  },
+  "perRepo": {
+    "zod": {
+      "sha": "284243fb0d6532665afdc9239188773bb624f73c",
+      "config": "tsconfig.json",
+      "missingBase": [],
+      "flags": {
+        "noUncheckedIndexedAccess": false,
+        "strict": true,
+        "strictNullChecks": true
+      },
+      "resolution": {
+        "resolved": 772,
+        "unresolved": 224
+      },
+      "together": {
+        "newErrors": 0,
+        "byCode": {},
+        "inFilesNotChanged": []
+      },
+      "lintTotals": {
+        "strict-boolean-expressions|conditionErrorAny": 65,
+        "strict-boolean-expressions|conditionErrorNullableBoolean": 247,
+        "no-unnecessary-condition|alwaysTruthy": 26,
+        "strict-boolean-expressions|conditionErrorObject": 40,
+        "fatal|'// eslint-disable-next-line ban/ban' has no effect because you have 'noInlineCo": 2,
+        "fatal|'// eslint-disable-line ban/ban' has no effect because you have 'noInlineConfig'": 3,
+        "strict-boolean-expressions|conditionErrorNullableString": 47,
+        "no-unnecessary-condition|neverOptionalChain": 58,
+        "fatal|'// eslint-disable-next-line' has no effect because you have 'noInlineConfig' se": 1,
+        "strict-boolean-expressions|conditionErrorNullableNumber": 14,
+        "no-unnecessary-condition|alwaysFalsy": 18,
+        "no-unnecessary-condition|comparisonBetweenLiteralTypes": 6,
+        "fatal|'// eslint-disable-next-line @typescript-eslint/no-this-alias' has no effect bec": 2,
+        "no-unnecessary-condition|noOverlapBooleanExpression": 12,
+        "strict-boolean-expressions|conditionErrorOther": 11,
+        "no-unnecessary-condition|neverNullish": 212
+      },
+      "sites": 5,
+      "byType": {
+        "both": 1,
+        "null only": 2,
+        "undefined only": 0,
+        "neither": 1,
+        "any": 1,
+        "unknown": 0,
+        "unresolved": 0,
+        "generic": 0
+      },
+      "result": {
+        "same": 2,
+        "misses undefined": 1,
+        "never true": 0,
+        "no empty value in the type": 1,
+        "unknown": 1
+      },
+      "resultShare": {
+        "same": 40,
+        "misses undefined": 20,
+        "never true": 0,
+        "no empty value in the type": 20,
+        "unknown": 20
+      },
+      "changesByDeclaredType": {
+        "sites": 1,
+        "tscRejects": 0,
+        "tscShare": 0,
+        "ruleCatches": 0,
+        "ruleShare": 0,
+        "nothing": 1,
+        "nothingShare": 100,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "missesUndefined": {
+        "sites": 1,
+        "tscRejects": 0,
+        "tscShare": 0,
+        "ruleCatches": 0,
+        "ruleShare": 0,
+        "nothing": 1,
+        "nothingShare": 100,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "neverTrue": {
+        "sites": 0,
+        "tscRejects": 0,
+        "tscShare": null,
+        "ruleCatches": 0,
+        "ruleShare": null,
+        "nothing": 0,
+        "nothingShare": null,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "otherSites": {
+        "sites": 4,
+        "tscRejects": 0,
+        "tscShare": 0,
+        "ruleCatches": 0,
+        "ruleShare": 0,
+        "nothing": 4,
+        "nothingShare": 100,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "acceptedByForm": {
+        "guard": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "if": {
+          "sites": 1,
+          "accepted": 1
+        },
+        "ternary": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "loop condition": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "JSX": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "filter callback": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "returned": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "assigned": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "argument": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "other": {
+          "sites": 0,
+          "accepted": 0
+        }
+      },
+      "falsyValueToo": {
+        "changes": 3,
+        "byValue": {
+          "0": 3
+        }
+      }
+    },
+    "hono": {
+      "sha": "f78a245abc393368583085e19c7f5b28b460bf51",
+      "config": "tsconfig.build.json",
+      "missingBase": [],
+      "flags": {
+        "noUncheckedIndexedAccess": false,
+        "strict": true,
+        "strictNullChecks": true
+      },
+      "resolution": {
+        "resolved": 749,
+        "unresolved": 304
+      },
+      "together": {
+        "newErrors": 4,
+        "byCode": {
+          "18048": 4
+        },
+        "inFilesNotChanged": []
+      },
+      "lintTotals": {
+        "no-unnecessary-condition|neverOptionalChain": 38,
+        "strict-boolean-expressions|conditionErrorNullableString": 120,
+        "fatal|'// eslint-disable-next-line no-control-regex' has no effect because you have 'n": 5,
+        "strict-boolean-expressions|conditionErrorObject": 82,
+        "no-unnecessary-condition|alwaysTruthy": 58,
+        "no-unnecessary-condition|neverNullish": 6,
+        "fatal|'/* eslint-disable @typescript-eslint/no-explicit-any */' has no effect because ": 12,
+        "fatal|'/* eslint-disable @typescript-eslint/ban-ts-comment */' has no effect because y": 2,
+        "strict-boolean-expressions|conditionErrorAny": 52,
+        "fatal|'// eslint-disable-next-line @typescript-eslint/no-explicit-any' has no effect b": 98,
+        "fatal|'// eslint-disable-next-line @typescript-eslint/ban-ts-comment' has no effect be": 5,
+        "strict-boolean-expressions|conditionErrorOther": 61,
+        "strict-boolean-expressions|conditionErrorNullableBoolean": 51,
+        "no-unnecessary-condition|alwaysFalsy": 48,
+        "strict-boolean-expressions|conditionErrorNullish": 4,
+        "no-unnecessary-condition|noOverlapBooleanExpression": 11,
+        "fatal|'// eslint-disable-line @typescript-eslint/no-explicit-any' has no effect becaus": 3,
+        "strict-boolean-expressions|conditionErrorNullableNumber": 8,
+        "fatal|'// eslint-disable-next-line no-async-promise-executor' has no effect because yo": 2,
+        "fatal|'// eslint-disable-next-line @typescript-eslint/no-namespace' has no effect beca": 1,
+        "fatal|'/* eslint-enable @typescript-eslint/no-explicit-any */' has no effect because y": 1,
+        "no-unnecessary-condition|comparisonBetweenLiteralTypes": 1,
+        "fatal|'// eslint-disable-next-line @typescript-eslint/no-this-alias' has no effect bec": 3,
+        "fatal|'// eslint-disable-next-line no-unsafe-optional-chaining' has no effect because ": 1
+      },
+      "sites": 16,
+      "byType": {
+        "both": 3,
+        "null only": 6,
+        "undefined only": 2,
+        "neither": 1,
+        "any": 3,
+        "unknown": 1,
+        "unresolved": 0,
+        "generic": 0
+      },
+      "result": {
+        "same": 6,
+        "misses undefined": 3,
+        "never true": 2,
+        "no empty value in the type": 1,
+        "unknown": 4
+      },
+      "resultShare": {
+        "same": 37.5,
+        "misses undefined": 18.8,
+        "never true": 12.5,
+        "no empty value in the type": 6.3,
+        "unknown": 25
+      },
+      "changesByDeclaredType": {
+        "sites": 5,
+        "tscRejects": 4,
+        "tscShare": 80,
+        "ruleCatches": 1,
+        "ruleShare": 20,
+        "nothing": 0,
+        "nothingShare": 0,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 2
+      },
+      "missesUndefined": {
+        "sites": 3,
+        "tscRejects": 3,
+        "tscShare": 100,
+        "ruleCatches": 0,
+        "ruleShare": 0,
+        "nothing": 0,
+        "nothingShare": 0,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "neverTrue": {
+        "sites": 2,
+        "tscRejects": 1,
+        "tscShare": 50,
+        "ruleCatches": 1,
+        "ruleShare": 50,
+        "nothing": 0,
+        "nothingShare": 0,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 2
+      },
+      "otherSites": {
+        "sites": 11,
+        "tscRejects": 0,
+        "tscShare": 0,
+        "ruleCatches": 0,
+        "ruleShare": 0,
+        "nothing": 11,
+        "nothingShare": 100,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "acceptedByForm": {
+        "guard": {
+          "sites": 1,
+          "accepted": 0
+        },
+        "if": {
+          "sites": 3,
+          "accepted": 1
+        },
+        "ternary": {
+          "sites": 1,
+          "accepted": 0
+        },
+        "loop condition": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "JSX": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "filter callback": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "returned": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "assigned": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "argument": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "other": {
+          "sites": 0,
+          "accepted": 0
+        }
+      },
+      "falsyValueToo": {
+        "changes": 12,
+        "byValue": {
+          "0": 3,
+          "\"\"": 10,
+          "false": 2
+        }
+      }
+    },
+    "trpc": {
+      "sha": "796700d8653b3832409fff997e6f5789519b9ea7",
+      "config": "tsconfig.json",
+      "missingBase": [],
+      "flags": {
+        "noUncheckedIndexedAccess": true,
+        "strict": true,
+        "strictNullChecks": true
+      },
+      "resolution": {
+        "resolved": 1036,
+        "unresolved": 436
+      },
+      "together": {
+        "newErrors": 2,
+        "byCode": {
+          "2322": 1,
+          "2345": 1
+        },
+        "inFilesNotChanged": []
+      },
+      "lintTotals": {
+        "fatal|'// eslint-disable-next-line @typescript-eslint/ban-ts-comment' has no effect be": 4,
+        "fatal|'/* eslint-disable @typescript-eslint/no-non-null-assertion */' has no effect be": 6,
+        "fatal|'// eslint-disable-next-line @typescript-eslint/unbound-method' has no effect be": 1,
+        "no-unnecessary-condition|alwaysTruthy": 19,
+        "strict-boolean-expressions|conditionErrorNullableString": 49,
+        "strict-boolean-expressions|conditionErrorNullableBoolean": 37,
+        "fatal|'// eslint-disable-next-line @typescript-eslint/no-non-null-assertion' has no ef": 17,
+        "no-unnecessary-condition|neverOptionalChain": 33,
+        "strict-boolean-expressions|conditionErrorObject": 9,
+        "no-unnecessary-condition|comparisonBetweenLiteralTypes": 1,
+        "no-unnecessary-condition|alwaysFalsy": 10,
+        "strict-boolean-expressions|conditionErrorAny": 120,
+        "strict-boolean-expressions|conditionErrorNullableNumber": 10,
+        "strict-boolean-expressions|conditionErrorOther": 4,
+        "fatal|'/* eslint-disable no-console */' has no effect because you have 'noInlineConfig": 2,
+        "no-unnecessary-condition|neverNullish": 6,
+        "fatal|'// eslint-disable-next-line max-params -- mirrors TanStack Query's own signatur": 1,
+        "fatal|'// eslint-disable-next-line react-hooks/exhaustive-deps' has no effect because ": 2,
+        "fatal|'// eslint-disable-next-line max-params' has no effect because you have 'noInlin": 1,
+        "fatal|'// eslint-disable-next-line no-restricted-imports' has no effect because you ha": 13,
+        "fatal|'// eslint-disable-next-line @typescript-eslint/no-base-to-string' has no effect": 2,
+        "fatal|'/* eslint-disable @typescript-eslint/naming-convention */' has no effect becaus": 1,
+        "fatal|'// eslint-disable-next-line @typescript-eslint/no-unsafe-function-type' has no ": 1,
+        "strict-boolean-expressions|conditionErrorNullish": 1,
+        "fatal|'// eslint-disable-next-line @typescript-eslint/dot-notation' has no effect beca": 2,
+        "fatal|'/* eslint-disable @typescript-eslint/no-namespace */' has no effect because you": 2,
+        "fatal|'// eslint-disable-next-line no-restricted-syntax' has no effect because you hav": 7,
+        "fatal|'// eslint-disable-next-line @typescript-eslint/no-empty-function' has no effect": 1,
+        "no-unnecessary-condition|alwaysFalsyFunc": 1
+      },
+      "sites": 8,
+      "byType": {
+        "both": 0,
+        "null only": 0,
+        "undefined only": 2,
+        "neither": 0,
+        "any": 0,
+        "unknown": 6,
+        "unresolved": 0,
+        "generic": 0
+      },
+      "result": {
+        "same": 0,
+        "misses undefined": 0,
+        "never true": 2,
+        "no empty value in the type": 0,
+        "unknown": 6
+      },
+      "resultShare": {
+        "same": 0,
+        "misses undefined": 0,
+        "never true": 25,
+        "no empty value in the type": 0,
+        "unknown": 75
+      },
+      "changesByDeclaredType": {
+        "sites": 2,
+        "tscRejects": 2,
+        "tscShare": 100,
+        "ruleCatches": 0,
+        "ruleShare": 0,
+        "nothing": 0,
+        "nothingShare": 0,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 2
+      },
+      "missesUndefined": {
+        "sites": 0,
+        "tscRejects": 0,
+        "tscShare": null,
+        "ruleCatches": 0,
+        "ruleShare": null,
+        "nothing": 0,
+        "nothingShare": null,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "neverTrue": {
+        "sites": 2,
+        "tscRejects": 2,
+        "tscShare": 100,
+        "ruleCatches": 0,
+        "ruleShare": 0,
+        "nothing": 0,
+        "nothingShare": 0,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 2
+      },
+      "otherSites": {
+        "sites": 6,
+        "tscRejects": 0,
+        "tscShare": 0,
+        "ruleCatches": 0,
+        "ruleShare": 0,
+        "nothing": 6,
+        "nothingShare": 100,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "acceptedByForm": {
+        "guard": {
+          "sites": 1,
+          "accepted": 0
+        },
+        "if": {
+          "sites": 1,
+          "accepted": 0
+        },
+        "ternary": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "loop condition": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "JSX": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "filter callback": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "returned": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "assigned": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "argument": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "other": {
+          "sites": 0,
+          "accepted": 0
+        }
+      },
+      "falsyValueToo": {
+        "changes": 2,
+        "byValue": {
+          "false": 1,
+          "\"\"": 1
+        }
+      }
+    },
+    "vite": {
+      "sha": "3b72997d42e7dd2b31898d0e68461e3025e836b6",
+      "config": "packages/vite/src/node/tsconfig.json",
+      "missingBase": [],
+      "flags": {
+        "noUncheckedIndexedAccess": false,
+        "strict": null,
+        "strictNullChecks": true
+      },
+      "resolution": {
+        "resolved": 1069,
+        "unresolved": 776
+      },
+      "together": {
+        "newErrors": 6,
+        "byCode": {
+          "2322": 1,
+          "2345": 3,
+          "2722": 1,
+          "18048": 1
+        },
+        "inFilesNotChanged": []
+      },
+      "lintTotals": {
+        "strict-boolean-expressions|conditionErrorNullableString": 288,
+        "strict-boolean-expressions|conditionErrorNullableNumber": 18,
+        "no-unnecessary-condition|neverOptionalChain": 21,
+        "strict-boolean-expressions|conditionErrorNullableBoolean": 156,
+        "strict-boolean-expressions|conditionErrorAny": 554,
+        "no-unnecessary-condition|alwaysTruthy": 21,
+        "strict-boolean-expressions|conditionErrorObject": 38,
+        "strict-boolean-expressions|conditionErrorOther": 136,
+        "fatal|'// eslint-disable-next-line n/no-unsupported-features/node-builtins -- we check": 4,
+        "no-unnecessary-condition|alwaysFalsy": 37,
+        "no-unnecessary-condition|noOverlapBooleanExpression": 6,
+        "fatal|'/* eslint-disable n/no-unsupported-features/node-builtins -- process.setSourceM": 1,
+        "no-unnecessary-condition|neverNullish": 15,
+        "fatal|'/* eslint-enable n/no-unsupported-features/node-builtins */' has no effect beca": 1,
+        "fatal|'// eslint-disable-next-line no-console' has no effect because you have 'noInlin": 4,
+        "no-unnecessary-condition|comparisonBetweenLiteralTypes": 8,
+        "fatal|'// eslint-disable-next-line n/no-unsupported-features/node-builtins -- our supp": 1,
+        "fatal|'/* eslint no-console: 0 */' has no effect because you have 'noInlineConfig' set": 1,
+        "fatal|'// eslint-disable-next-line @typescript-eslint/no-empty-function' has no effect": 3,
+        "fatal|'// eslint-disable-next-line @typescript-eslint/no-unused-vars -- bug in typescr": 1,
+        "fatal|'// eslint-disable-next-line regexp/no-unused-capturing-group -- doesn't detect ": 1,
+        "fatal|'// eslint-disable-next-line no-console -- logger cannot be used here' has no ef": 1,
+        "fatal|'// eslint-disable-next-line eqeqeq' has no effect because you have 'noInlineCon": 3,
+        "fatal|'// eslint-disable-next-line no-control-regex' has no effect because you have 'n": 1,
+        "fatal|'// eslint-disable-next-line n/no-unsupported-features/node-builtins' has no eff": 2
+      },
+      "sites": 59,
+      "byType": {
+        "both": 0,
+        "null only": 13,
+        "undefined only": 10,
+        "neither": 4,
+        "any": 6,
+        "unknown": 1,
+        "unresolved": 24,
+        "generic": 1
+      },
+      "result": {
+        "same": 13,
+        "misses undefined": 0,
+        "never true": 10,
+        "no empty value in the type": 4,
+        "unknown": 32
+      },
+      "resultShare": {
+        "same": 22,
+        "misses undefined": 0,
+        "never true": 16.9,
+        "no empty value in the type": 6.8,
+        "unknown": 54.2
+      },
+      "changesByDeclaredType": {
+        "sites": 10,
+        "tscRejects": 6,
+        "tscShare": 60,
+        "ruleCatches": 4,
+        "ruleShare": 40,
+        "nothing": 0,
+        "nothingShare": 0,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 10
+      },
+      "missesUndefined": {
+        "sites": 0,
+        "tscRejects": 0,
+        "tscShare": null,
+        "ruleCatches": 0,
+        "ruleShare": null,
+        "nothing": 0,
+        "nothingShare": null,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "neverTrue": {
+        "sites": 10,
+        "tscRejects": 6,
+        "tscShare": 60,
+        "ruleCatches": 4,
+        "ruleShare": 40,
+        "nothing": 0,
+        "nothingShare": 0,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 10
+      },
+      "otherSites": {
+        "sites": 49,
+        "tscRejects": 0,
+        "tscShare": 0,
+        "ruleCatches": 0,
+        "ruleShare": 0,
+        "nothing": 49,
+        "nothingShare": 100,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "acceptedByForm": {
+        "guard": {
+          "sites": 9,
+          "accepted": 4
+        },
+        "if": {
+          "sites": 1,
+          "accepted": 0
+        },
+        "ternary": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "loop condition": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "JSX": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "filter callback": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "returned": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "assigned": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "argument": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "other": {
+          "sites": 0,
+          "accepted": 0
+        }
+      },
+      "falsyValueToo": {
+        "changes": 16,
+        "byValue": {
+          "0": 4,
+          "\"\"": 9,
+          "false": 3
+        }
+      }
+    },
+    "astro": {
+      "sha": "9050e3819c51b0383cced278c278bc6f45c63468",
+      "config": "packages/astro/tsconfig.build.json",
+      "missingBase": [],
+      "flags": {
+        "noUncheckedIndexedAccess": false,
+        "strict": true,
+        "strictNullChecks": true
+      },
+      "resolution": {
+        "resolved": 3157,
+        "unresolved": 1040
+      },
+      "together": {
+        "newErrors": 12,
+        "byCode": {
+          "2345": 6,
+          "2538": 1,
+          "2722": 1,
+          "7006": 1,
+          "18048": 3
+        },
+        "inFilesNotChanged": []
+      },
+      "lintTotals": {
+        "strict-boolean-expressions|conditionErrorAny": 723,
+        "no-unnecessary-condition|alwaysFalsy": 42,
+        "strict-boolean-expressions|conditionErrorObject": 87,
+        "strict-boolean-expressions|conditionErrorNullableString": 335,
+        "no-unnecessary-condition|neverOptionalChain": 129,
+        "strict-boolean-expressions|conditionErrorOther": 64,
+        "strict-boolean-expressions|conditionErrorNullableBoolean": 77,
+        "no-unnecessary-condition|alwaysTruthy": 61,
+        "strict-boolean-expressions|conditionErrorNullableNumber": 60,
+        "strict-boolean-expressions|conditionErrorNullish": 3,
+        "fatal|'// eslint-disable-next-line no-control-regex' has no effect because you have 'n": 1,
+        "no-unnecessary-condition|neverNullish": 43,
+        "no-unnecessary-condition|noOverlapBooleanExpression": 23,
+        "no-unnecessary-condition|comparisonBetweenLiteralTypes": 5,
+        "fatal|'// eslint-disable-next-line regexp/no-unused-capturing-group' has no effect bec": 1,
+        "fatal|'// eslint-disable-next-line @typescript-eslint/no-empty-object-type' has no eff": 2,
+        "fatal|'// eslint-disable-next-line regexp/no-super-linear-backtracking' has no effect ": 4,
+        "fatal|'// eslint-disable-next-line @typescript-eslint/no-unsafe-function-type' has no ": 1,
+        "fatal|'// eslint-disable-next-line @typescript-eslint/prefer-for-of -- We need a for l": 1,
+        "fatal|'// eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check' has": 4,
+        "fatal|'/* eslint-disable @typescript-eslint/no-namespace */' has no effect because you": 1,
+        "fatal|'/* eslint-disable @typescript-eslint/no-empty-object-type */' has no effect bec": 1
+      },
+      "sites": 67,
+      "byType": {
+        "both": 1,
+        "null only": 6,
+        "undefined only": 17,
+        "neither": 7,
+        "any": 20,
+        "unknown": 5,
+        "unresolved": 11,
+        "generic": 0
+      },
+      "result": {
+        "same": 6,
+        "misses undefined": 1,
+        "never true": 17,
+        "no empty value in the type": 7,
+        "unknown": 36
+      },
+      "resultShare": {
+        "same": 9,
+        "misses undefined": 1.5,
+        "never true": 25.4,
+        "no empty value in the type": 10.4,
+        "unknown": 53.7
+      },
+      "changesByDeclaredType": {
+        "sites": 18,
+        "tscRejects": 8,
+        "tscShare": 44.4,
+        "ruleCatches": 10,
+        "ruleShare": 55.6,
+        "nothing": 0,
+        "nothingShare": 0,
+        "strictBooleanAmongAccepted": 1,
+        "ruleAmongAll": 17
+      },
+      "missesUndefined": {
+        "sites": 1,
+        "tscRejects": 1,
+        "tscShare": 100,
+        "ruleCatches": 0,
+        "ruleShare": 0,
+        "nothing": 0,
+        "nothingShare": 0,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "neverTrue": {
+        "sites": 17,
+        "tscRejects": 7,
+        "tscShare": 41.2,
+        "ruleCatches": 10,
+        "ruleShare": 58.8,
+        "nothing": 0,
+        "nothingShare": 0,
+        "strictBooleanAmongAccepted": 1,
+        "ruleAmongAll": 17
+      },
+      "otherSites": {
+        "sites": 49,
+        "tscRejects": 0,
+        "tscShare": 0,
+        "ruleCatches": 0,
+        "ruleShare": 0,
+        "nothing": 49,
+        "nothingShare": 100,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "acceptedByForm": {
+        "guard": {
+          "sites": 5,
+          "accepted": 2
+        },
+        "if": {
+          "sites": 10,
+          "accepted": 7
+        },
+        "ternary": {
+          "sites": 1,
+          "accepted": 0
+        },
+        "loop condition": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "JSX": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "filter callback": {
+          "sites": 1,
+          "accepted": 0
+        },
+        "returned": {
+          "sites": 1,
+          "accepted": 1
+        },
+        "assigned": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "argument": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "other": {
+          "sites": 0,
+          "accepted": 0
+        }
+      },
+      "falsyValueToo": {
+        "changes": 23,
+        "byValue": {
+          "0": 5,
+          "\"\"": 13,
+          "false": 5
+        }
+      }
+    },
+    "excalidraw": {
+      "sha": "4c00f31ddcc20086bac1020428819fe0b9a30bce",
+      "config": "tsconfig.json",
+      "missingBase": [],
+      "flags": {
+        "noUncheckedIndexedAccess": false,
+        "strict": true,
+        "strictNullChecks": true
+      },
+      "resolution": {
+        "resolved": 3558,
+        "unresolved": 1346
+      },
+      "together": {
+        "newErrors": 80,
+        "byCode": {
+          "2322": 3,
+          "2339": 2,
+          "2345": 8,
+          "2538": 14,
+          "2769": 1,
+          "18047": 3,
+          "18048": 49
+        },
+        "inFilesNotChanged": []
+      },
+      "lintTotals": {
+        "no-unnecessary-condition|alwaysTruthy": 162,
+        "strict-boolean-expressions|conditionErrorNullableString": 378,
+        "strict-boolean-expressions|conditionErrorAny": 1064,
+        "no-unnecessary-condition|neverOptionalChain": 198,
+        "no-unnecessary-condition|neverNullish": 56,
+        "no-unnecessary-condition|comparisonBetweenLiteralTypes": 19,
+        "strict-boolean-expressions|conditionErrorObject": 182,
+        "strict-boolean-expressions|conditionErrorNullableBoolean": 324,
+        "strict-boolean-expressions|conditionErrorOther": 88,
+        "fatal|'// eslint-disable-next-line @typescript-eslint/no-unused-vars' has no effect be": 3,
+        "no-unnecessary-condition|alwaysFalsy": 60,
+        "fatal|'// eslint-disable-next-line no-else-return' has no effect because you have 'noI": 2,
+        "strict-boolean-expressions|conditionErrorNullableNumber": 112,
+        "no-unnecessary-condition|noOverlapBooleanExpression": 32,
+        "strict-boolean-expressions|conditionErrorNullish": 4,
+        "fatal|'// eslint-disable-next-line prettier/prettier' has no effect because you have '": 1,
+        "fatal|'// eslint-disable-next-line react-hooks/exhaustive-deps' has no effect because ": 8,
+        "fatal|'/* eslint-disable react-hooks/rules-of-hooks -- called from function\n     compo": 1,
+        "fatal|'/* eslint-enable react-hooks/rules-of-hooks */' has no effect because you have ": 1,
+        "no-unnecessary-condition|alwaysFalsyFunc": 1,
+        "fatal|'// eslint-disable-next-line no-lonely-if' has no effect because you have 'noInl": 1,
+        "fatal|'// eslint-disable-line react-hooks/exhaustive-deps' has no effect because you h": 1,
+        "strict-boolean-expressions|conditionErrorNullableEnum": 1,
+        "fatal|'// eslint-disable-next-line react/jsx-no-target-blank' has no effect because yo": 1,
+        "fatal|'// eslint-disable-next-line no-loop-func' has no effect because you have 'noInl": 1,
+        "fatal|'// eslint-disable-next-line @typescript-eslint/no-restricted-imports' has no ef": 1,
+        "fatal|'// eslint-disable-next-line no-fallthrough' has no effect because you have 'noI": 1,
+        "fatal|'// eslint-disable-next-line no-restricted-imports' has no effect because you ha": 1,
+        "fatal|'/* eslint-disable */' has no effect because you have 'noInlineConfig' setting i": 1,
+        "fatal|'// eslint-disable-next-line no-console' has no effect because you have 'noInlin": 2
+      },
+      "sites": 89,
+      "byType": {
+        "both": 19,
+        "null only": 26,
+        "undefined only": 29,
+        "neither": 3,
+        "any": 4,
+        "unknown": 0,
+        "unresolved": 5,
+        "generic": 3
+      },
+      "result": {
+        "same": 26,
+        "misses undefined": 19,
+        "never true": 29,
+        "no empty value in the type": 3,
+        "unknown": 12
+      },
+      "resultShare": {
+        "same": 29.2,
+        "misses undefined": 21.3,
+        "never true": 32.6,
+        "no empty value in the type": 3.4,
+        "unknown": 13.5
+      },
+      "changesByDeclaredType": {
+        "sites": 48,
+        "tscRejects": 28,
+        "tscShare": 58.3,
+        "ruleCatches": 17,
+        "ruleShare": 35.4,
+        "nothing": 3,
+        "nothingShare": 6.3,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 28
+      },
+      "missesUndefined": {
+        "sites": 19,
+        "tscRejects": 17,
+        "tscShare": 89.5,
+        "ruleCatches": 0,
+        "ruleShare": 0,
+        "nothing": 2,
+        "nothingShare": 10.5,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "neverTrue": {
+        "sites": 29,
+        "tscRejects": 11,
+        "tscShare": 37.9,
+        "ruleCatches": 17,
+        "ruleShare": 58.6,
+        "nothing": 1,
+        "nothingShare": 3.4,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 28
+      },
+      "otherSites": {
+        "sites": 41,
+        "tscRejects": 0,
+        "tscShare": 0,
+        "ruleCatches": 0,
+        "ruleShare": 0,
+        "nothing": 41,
+        "nothingShare": 100,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "acceptedByForm": {
+        "guard": {
+          "sites": 7,
+          "accepted": 2
+        },
+        "if": {
+          "sites": 12,
+          "accepted": 5
+        },
+        "ternary": {
+          "sites": 3,
+          "accepted": 2
+        },
+        "loop condition": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "JSX": {
+          "sites": 3,
+          "accepted": 3
+        },
+        "filter callback": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "returned": {
+          "sites": 13,
+          "accepted": 3
+        },
+        "assigned": {
+          "sites": 5,
+          "accepted": 3
+        },
+        "argument": {
+          "sites": 5,
+          "accepted": 2
+        },
+        "other": {
+          "sites": 0,
+          "accepted": 0
+        }
+      },
+      "falsyValueToo": {
+        "changes": 30,
+        "byValue": {
+          "0": 20,
+          "false": 5,
+          "\"\"": 5
+        }
+      }
+    },
+    "next.js": {
+      "sha": "d8bfc3c994670c367e6e31853b78f42e8b7fba85",
+      "config": "packages/next/tsconfig.json",
+      "missingBase": [],
+      "flags": {
+        "noUncheckedIndexedAccess": false,
+        "strict": true,
+        "strictNullChecks": true
+      },
+      "resolution": {
+        "resolved": 6976,
+        "unresolved": 3653
+      },
+      "together": {
+        "newErrors": 28,
+        "byCode": {
+          "2322": 5,
+          "2345": 10,
+          "2722": 1,
+          "2769": 2,
+          "18048": 10
+        },
+        "inFilesNotChanged": []
+      },
+      "lintTotals": {
+        "strict-boolean-expressions|conditionErrorNullableString": 1976,
+        "strict-boolean-expressions|conditionErrorAny": 1616,
+        "strict-boolean-expressions|conditionErrorNullableBoolean": 889,
+        "strict-boolean-expressions|conditionErrorOther": 304,
+        "no-unnecessary-condition|alwaysTruthy": 313,
+        "strict-boolean-expressions|conditionErrorObject": 334,
+        "no-unnecessary-condition|neverOptionalChain": 399,
+        "no-unnecessary-condition|alwaysTruthyFunc": 3,
+        "no-unnecessary-condition|alwaysFalsy": 137,
+        "strict-boolean-expressions|conditionErrorNullableNumber": 152,
+        "no-unnecessary-condition|neverNullish": 63,
+        "fatal|'// eslint-disable-next-line @next/internal/typechecked-require' has no effect b": 6,
+        "no-unnecessary-condition|comparisonBetweenLiteralTypes": 37,
+        "fatal|'// eslint-disable-next-line no-loop-func' has no effect because you have 'noInl": 4,
+        "no-unnecessary-condition|noOverlapBooleanExpression": 89,
+        "fatal|'// eslint-disable-next-line @typescript-eslint/no-shadow' has no effect because": 4,
+        "strict-boolean-expressions|conditionErrorNullableEnum": 4,
+        "strict-boolean-expressions|conditionErrorNullish": 11,
+        "fatal|'// eslint-disable-next-line' has no effect because you have 'noInlineConfig' se": 3,
+        "fatal|'// eslint-disable-next-line import/no-extraneous-dependencies' has no effect be": 23,
+        "fatal|'/* eslint-disable import/no-extraneous-dependencies */' has no effect because y": 8,
+        "fatal|'// eslint-disable-next-line @next/internal/typechecked-require -- Not a module.": 4,
+        "fatal|'// eslint-disable-next-line @typescript-eslint/no-unused-vars' has no effect be": 6,
+        "fatal|'// eslint-disable-next-line react-hooks/rules-of-hooks -- build time variables'": 1,
+        "fatal|'// eslint-disable-next-line react-hooks/rules-of-hooks' has no effect because y": 10,
+        "fatal|'// eslint-disable-next-line @next/internal/typechecked-require -- not a module'": 1,
+        "fatal|'// eslint-disable-next-line @next/internal/typechecked-require -- Why not relat": 4,
+        "fatal|'/* globals __webpack_hash__ */' has no effect because you have 'noInlineConfig'": 1,
+        "fatal|'// eslint-disable-next-line no-self-assign' has no effect because you have 'noI": 1,
+        "fatal|'/* global location */' has no effect because you have 'noInlineConfig' setting ": 1,
+        "fatal|'// eslint-disable-next-line no-control-regex' has no effect because you have 'n": 4,
+        "fatal|'/* global window */' has no effect because you have 'noInlineConfig' setting in": 1,
+        "fatal|'// eslint-disable-next-line react-hooks/exhaustive-deps' has no effect because ": 1,
+        "fatal|'// eslint-disable-next-line no-empty-pattern' has no effect because you have 'n": 1,
+        "fatal|'// eslint-disable-next-line react-hooks/rules-of-hooks -- not React.use()' has ": 2,
+        "fatal|'// eslint-disable-next-line react-hooks/set-state-in-effect -- TODO' has no eff": 1,
+        "fatal|'// eslint-disable-next-line react-hooks/refs -- TODO' has no effect because you": 2,
+        "fatal|'// eslint-disable-next-line react-hooks/immutability -- Bug in react-hooks/reac": 1,
+        "fatal|'// eslint-disable-next-line react-hooks/set-state-in-effect -- TODO: fetch-whil": 1,
+        "fatal|'// eslint-disable-next-line react-hooks/set-state-in-effect -- intentional casc": 1,
+        "fatal|'/* eslint-disable @next/internal/no-ambiguous-jsx -- React Client */' has no ef": 4,
+        "fatal|'/* eslint-enable @next/internal/no-ambiguous-jsx -- React Client */' has no eff": 2,
+        "fatal|'/* eslint-enable @next/internal/no-ambiguous-jsx */' has no effect because you ": 1,
+        "fatal|'// eslint-disable-next-line @next/internal/no-ambiguous-jsx -- React Client' ha": 3,
+        "fatal|'// eslint-disable-next-line @next/internal/no-ambiguous-jsx' has no effect beca": 7,
+        "fatal|'/* eslint-disable @next/internal/no-ambiguous-jsx -- Bundled in entry-base so i": 1,
+        "fatal|'/* eslint-enable import/no-extraneous-dependencies */' has no effect because yo": 2,
+        "fatal|'// eslint-disable-next-line @next/internal/no-ambiguous-jsx -- bundled in the s": 2,
+        "fatal|'/* eslint-disable @next/internal/no-ambiguous-jsx -- whole module is used in Re": 2,
+        "fatal|'// eslint-disable-next-line @typescript-eslint/no-unused-vars -- cache key' has": 1,
+        "fatal|'// eslint-disable-next-line eqeqeq' has no effect because you have 'noInlineCon": 3,
+        "fatal|'// eslint-disable-next-line no-fallthrough' has no effect because you have 'noI": 2,
+        "fatal|'// eslint-disable-next-line @next/internal/typechecked-require -- experimental/": 4,
+        "fatal|'// eslint-disable-next-line @typescript-eslint/no-unused-vars -- we may use lat": 1,
+        "fatal|'// eslint-disable-next-line no-native-reassign' has no effect because you have ": 1,
+        "fatal|'// eslint-disable-next-line no-extra-bind' has no effect because you have 'noIn": 1,
+        "fatal|'/* eslint-disable @next/internal/no-ambiguous-jsx -- Pages router doesn't use r": 1,
+        "fatal|'// eslint-disable-next-line array-callback-return' has no effect because you ha": 1,
+        "fatal|'// eslint-disable-next-line @typescript-eslint/no-unused-vars -- It's actually ": 1
+      },
+      "sites": 173,
+      "byType": {
+        "both": 12,
+        "null only": 36,
+        "undefined only": 69,
+        "neither": 22,
+        "any": 13,
+        "unknown": 3,
+        "unresolved": 18,
+        "generic": 0
+      },
+      "result": {
+        "same": 36,
+        "misses undefined": 12,
+        "never true": 69,
+        "no empty value in the type": 22,
+        "unknown": 34
+      },
+      "resultShare": {
+        "same": 20.8,
+        "misses undefined": 6.9,
+        "never true": 39.9,
+        "no empty value in the type": 12.7,
+        "unknown": 19.7
+      },
+      "changesByDeclaredType": {
+        "sites": 81,
+        "tscRejects": 26,
+        "tscShare": 32.1,
+        "ruleCatches": 49,
+        "ruleShare": 60.5,
+        "nothing": 6,
+        "nothingShare": 7.4,
+        "strictBooleanAmongAccepted": 2,
+        "ruleAmongAll": 69
+      },
+      "missesUndefined": {
+        "sites": 12,
+        "tscRejects": 6,
+        "tscShare": 50,
+        "ruleCatches": 0,
+        "ruleShare": 0,
+        "nothing": 6,
+        "nothingShare": 50,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "neverTrue": {
+        "sites": 69,
+        "tscRejects": 20,
+        "tscShare": 29,
+        "ruleCatches": 49,
+        "ruleShare": 71,
+        "nothing": 0,
+        "nothingShare": 0,
+        "strictBooleanAmongAccepted": 2,
+        "ruleAmongAll": 69
+      },
+      "otherSites": {
+        "sites": 92,
+        "tscRejects": 0,
+        "tscShare": 0,
+        "ruleCatches": 0,
+        "ruleShare": 0,
+        "nothing": 92,
+        "nothingShare": 100,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "acceptedByForm": {
+        "guard": {
+          "sites": 15,
+          "accepted": 12
+        },
+        "if": {
+          "sites": 36,
+          "accepted": 24
+        },
+        "ternary": {
+          "sites": 14,
+          "accepted": 7
+        },
+        "loop condition": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "JSX": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "filter callback": {
+          "sites": 5,
+          "accepted": 4
+        },
+        "returned": {
+          "sites": 7,
+          "accepted": 6
+        },
+        "assigned": {
+          "sites": 4,
+          "accepted": 2
+        },
+        "argument": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "other": {
+          "sites": 0,
+          "accepted": 0
+        }
+      },
+      "falsyValueToo": {
+        "changes": 90,
+        "byValue": {
+          "0": 41,
+          "\"\"": 54,
+          "false": 5
+        }
+      }
+    },
+    "vscode": {
+      "sha": "959031245ebb1fe077e0d512e1397c0ae82006e4",
+      "config": "src/tsconfig.base.json",
+      "missingBase": [],
+      "flags": {
+        "noUncheckedIndexedAccess": false,
+        "strict": true,
+        "strictNullChecks": true
+      },
+      "resolution": {
+        "resolved": 1008,
+        "unresolved": 452
+      },
+      "together": null,
+      "lintTotals": {
+        "no-unnecessary-condition|alwaysFalsy": 61,
+        "strict-boolean-expressions|conditionErrorObject": 110,
+        "strict-boolean-expressions|conditionErrorAny": 329,
+        "strict-boolean-expressions|conditionErrorNullableBoolean": 45,
+        "no-unnecessary-condition|alwaysTruthy": 95,
+        "fatal|'// eslint-disable-next-line @typescript-eslint/no-explicit-any' has no effect b": 8,
+        "strict-boolean-expressions|conditionErrorNullableNumber": 24,
+        "fatal|'// eslint-disable-next-line local/code-no-any-casts, @typescript-eslint/no-expl": 20,
+        "strict-boolean-expressions|conditionErrorNullableString": 105,
+        "no-unnecessary-condition|comparisonBetweenLiteralTypes": 8,
+        "strict-boolean-expressions|conditionErrorNullableEnum": 5,
+        "no-unnecessary-condition|noOverlapBooleanExpression": 9,
+        "strict-boolean-expressions|conditionErrorOther": 9,
+        "no-unnecessary-condition|neverOptionalChain": 6,
+        "no-unnecessary-condition|neverNullish": 1
+      },
+      "sites": 0,
+      "byType": {
+        "both": 0,
+        "null only": 0,
+        "undefined only": 0,
+        "neither": 0,
+        "any": 0,
+        "unknown": 0,
+        "unresolved": 0,
+        "generic": 0
+      },
+      "result": {
+        "same": 0,
+        "misses undefined": 0,
+        "never true": 0,
+        "no empty value in the type": 0,
+        "unknown": 0
+      },
+      "resultShare": {
+        "same": null,
+        "misses undefined": null,
+        "never true": null,
+        "no empty value in the type": null,
+        "unknown": null
+      },
+      "changesByDeclaredType": {
+        "sites": 0,
+        "tscRejects": 0,
+        "tscShare": null,
+        "ruleCatches": 0,
+        "ruleShare": null,
+        "nothing": 0,
+        "nothingShare": null,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "missesUndefined": {
+        "sites": 0,
+        "tscRejects": 0,
+        "tscShare": null,
+        "ruleCatches": 0,
+        "ruleShare": null,
+        "nothing": 0,
+        "nothingShare": null,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "neverTrue": {
+        "sites": 0,
+        "tscRejects": 0,
+        "tscShare": null,
+        "ruleCatches": 0,
+        "ruleShare": null,
+        "nothing": 0,
+        "nothingShare": null,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "otherSites": {
+        "sites": 0,
+        "tscRejects": 0,
+        "tscShare": null,
+        "ruleCatches": 0,
+        "ruleShare": null,
+        "nothing": 0,
+        "nothingShare": null,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "acceptedByForm": {
+        "guard": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "if": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "ternary": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "loop condition": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "JSX": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "filter callback": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "returned": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "assigned": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "argument": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "other": {
+          "sites": 0,
+          "accepted": 0
+        }
+      },
+      "falsyValueToo": {
+        "changes": 0,
+        "byValue": {}
+      }
+    },
+    "shadcn": {
+      "sha": "c2477f311c19982ef6e246085438e6cfec3e35ea",
+      "config": "apps/v4/tsconfig.json",
+      "missingBase": [],
+      "flags": {
+        "noUncheckedIndexedAccess": false,
+        "strict": true,
+        "strictNullChecks": true
+      },
+      "resolution": {
+        "resolved": 320,
+        "unresolved": 484
+      },
+      "together": {
+        "newErrors": 0,
+        "byCode": {},
+        "inFilesNotChanged": []
+      },
+      "lintTotals": {
+        "strict-boolean-expressions|conditionErrorAny": 125,
+        "no-unnecessary-condition|neverOptionalChain": 7,
+        "strict-boolean-expressions|conditionErrorNullableNumber": 3,
+        "strict-boolean-expressions|conditionErrorOther": 1,
+        "strict-boolean-expressions|conditionErrorNullableString": 1
+      },
+      "sites": 1,
+      "byType": {
+        "both": 0,
+        "null only": 0,
+        "undefined only": 0,
+        "neither": 0,
+        "any": 1,
+        "unknown": 0,
+        "unresolved": 0,
+        "generic": 0
+      },
+      "result": {
+        "same": 0,
+        "misses undefined": 0,
+        "never true": 0,
+        "no empty value in the type": 0,
+        "unknown": 1
+      },
+      "resultShare": {
+        "same": 0,
+        "misses undefined": 0,
+        "never true": 0,
+        "no empty value in the type": 0,
+        "unknown": 100
+      },
+      "changesByDeclaredType": {
+        "sites": 0,
+        "tscRejects": 0,
+        "tscShare": null,
+        "ruleCatches": 0,
+        "ruleShare": null,
+        "nothing": 0,
+        "nothingShare": null,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "missesUndefined": {
+        "sites": 0,
+        "tscRejects": 0,
+        "tscShare": null,
+        "ruleCatches": 0,
+        "ruleShare": null,
+        "nothing": 0,
+        "nothingShare": null,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "neverTrue": {
+        "sites": 0,
+        "tscRejects": 0,
+        "tscShare": null,
+        "ruleCatches": 0,
+        "ruleShare": null,
+        "nothing": 0,
+        "nothingShare": null,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "otherSites": {
+        "sites": 1,
+        "tscRejects": 0,
+        "tscShare": 0,
+        "ruleCatches": 0,
+        "ruleShare": 0,
+        "nothing": 1,
+        "nothingShare": 100,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "acceptedByForm": {
+        "guard": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "if": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "ternary": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "loop condition": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "JSX": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "filter callback": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "returned": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "assigned": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "argument": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "other": {
+          "sites": 0,
+          "accepted": 0
+        }
+      },
+      "falsyValueToo": {
+        "changes": 0,
+        "byValue": {}
+      }
+    },
+    "radix": {
+      "sha": "eb3a2b7091293e27df8f9ba906632d8daa3d81a3",
+      "config": "packages/react/primitive/tsconfig.json",
+      "missingBase": [
+        "File '@repo/typescript-config/react-library.json' not found."
+      ],
+      "flags": {
+        "noUncheckedIndexedAccess": true,
+        "strict": true,
+        "strictNullChecks": true
+      },
+      "resolution": {
+        "resolved": 529,
+        "unresolved": 291
+      },
+      "together": {
+        "newErrors": 0,
+        "byCode": {},
+        "inFilesNotChanged": []
+      },
+      "lintTotals": {
+        "strict-boolean-expressions|conditionErrorAny": 479,
+        "strict-boolean-expressions|conditionErrorNullableBoolean": 39,
+        "no-unnecessary-condition|alwaysTruthy": 6,
+        "strict-boolean-expressions|conditionErrorObject": 7,
+        "strict-boolean-expressions|conditionErrorNullableNumber": 3,
+        "strict-boolean-expressions|conditionErrorNullableString": 40,
+        "strict-boolean-expressions|conditionErrorOther": 4,
+        "no-unnecessary-condition|alwaysFalsy": 5,
+        "fatal|'// eslint-disable-next-line no-self-compare' has no effect because you have 'no": 1,
+        "fatal|'// eslint-disable-next-line react-hooks/exhaustive-deps' has no effect because ": 3,
+        "fatal|'/* eslint-disable react-hooks/rules-of-hooks */' has no effect because you have": 5,
+        "fatal|'/* eslint-enable react-hooks/rules-of-hooks */' has no effect because you have ": 3,
+        "fatal|'// eslint-disable-next-line react-hooks/rules-of-hooks' has no effect because y": 1,
+        "no-unnecessary-condition|neverOptionalChain": 11,
+        "no-unnecessary-condition|comparisonBetweenLiteralTypes": 3
+      },
+      "sites": 10,
+      "byType": {
+        "both": 1,
+        "null only": 1,
+        "undefined only": 4,
+        "neither": 0,
+        "any": 3,
+        "unknown": 0,
+        "unresolved": 1,
+        "generic": 0
+      },
+      "result": {
+        "same": 1,
+        "misses undefined": 1,
+        "never true": 4,
+        "no empty value in the type": 0,
+        "unknown": 4
+      },
+      "resultShare": {
+        "same": 10,
+        "misses undefined": 10,
+        "never true": 40,
+        "no empty value in the type": 0,
+        "unknown": 40
+      },
+      "changesByDeclaredType": {
+        "sites": 5,
+        "tscRejects": 0,
+        "tscShare": 0,
+        "ruleCatches": 4,
+        "ruleShare": 80,
+        "nothing": 1,
+        "nothingShare": 20,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 4
+      },
+      "missesUndefined": {
+        "sites": 1,
+        "tscRejects": 0,
+        "tscShare": 0,
+        "ruleCatches": 0,
+        "ruleShare": 0,
+        "nothing": 1,
+        "nothingShare": 100,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "neverTrue": {
+        "sites": 4,
+        "tscRejects": 0,
+        "tscShare": 0,
+        "ruleCatches": 4,
+        "ruleShare": 100,
+        "nothing": 0,
+        "nothingShare": 0,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 4
+      },
+      "otherSites": {
+        "sites": 5,
+        "tscRejects": 0,
+        "tscShare": 0,
+        "ruleCatches": 0,
+        "ruleShare": 0,
+        "nothing": 5,
+        "nothingShare": 100,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "acceptedByForm": {
+        "guard": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "if": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "ternary": {
+          "sites": 4,
+          "accepted": 4
+        },
+        "loop condition": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "JSX": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "filter callback": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "returned": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "assigned": {
+          "sites": 1,
+          "accepted": 1
+        },
+        "argument": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "other": {
+          "sites": 0,
+          "accepted": 0
+        }
+      },
+      "falsyValueToo": {
+        "changes": 6,
+        "byValue": {
+          "0": 3,
+          "\"\"": 4
+        }
+      }
+    },
+    "react-aria": {
+      "sha": "8e76acfbc6aef833bfb8495a29dc93b6ac7c7b6c",
+      "config": "tsconfig.json",
+      "missingBase": [],
+      "flags": {
+        "noUncheckedIndexedAccess": false,
+        "strict": true,
+        "strictNullChecks": true
+      },
+      "resolution": {
+        "resolved": 260,
+        "unresolved": 652
+      },
+      "together": {
+        "newErrors": 4,
+        "byCode": {
+          "2345": 1,
+          "18048": 3
+        },
+        "inFilesNotChanged": []
+      },
+      "lintTotals": {
+        "strict-boolean-expressions|conditionErrorNullableString": 57,
+        "strict-boolean-expressions|conditionErrorAny": 861,
+        "strict-boolean-expressions|conditionErrorNullableBoolean": 37,
+        "no-unnecessary-condition|neverOptionalChain": 7,
+        "strict-boolean-expressions|conditionErrorOther": 3,
+        "fatal|'// eslint-disable-next-line @typescript-eslint/no-unused-vars' has no effect be": 10,
+        "fatal|'// eslint-disable-next-line react-hooks/exhaustive-deps' has no effect because ": 1,
+        "fatal|'// eslint-disable-next-line max-depth' has no effect because you have 'noInline": 5,
+        "fatal|'// eslint-disable-next-line' has no effect because you have 'noInlineConfig' se": 5,
+        "no-unnecessary-condition|alwaysFalsy": 1,
+        "strict-boolean-expressions|conditionErrorObject": 1,
+        "fatal|'// eslint-disable-next-line react/react-compiler' has no effect because you hav": 1,
+        "fatal|'// eslint-disable-next-line rsp-rules/no-non-composing-event-listener' has no e": 2,
+        "fatal|'// eslint-disable-next-line rsp-rules/pure-render' has no effect because you ha": 3,
+        "strict-boolean-expressions|conditionErrorNullableNumber": 3,
+        "no-unnecessary-condition|comparisonBetweenLiteralTypes": 1
+      },
+      "sites": 97,
+      "byType": {
+        "both": 1,
+        "null only": 2,
+        "undefined only": 4,
+        "neither": 0,
+        "any": 1,
+        "unknown": 1,
+        "unresolved": 88,
+        "generic": 0
+      },
+      "result": {
+        "same": 2,
+        "misses undefined": 1,
+        "never true": 4,
+        "no empty value in the type": 0,
+        "unknown": 90
+      },
+      "resultShare": {
+        "same": 2.1,
+        "misses undefined": 1,
+        "never true": 4.1,
+        "no empty value in the type": 0,
+        "unknown": 92.8
+      },
+      "changesByDeclaredType": {
+        "sites": 5,
+        "tscRejects": 3,
+        "tscShare": 60,
+        "ruleCatches": 2,
+        "ruleShare": 40,
+        "nothing": 0,
+        "nothingShare": 0,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 4
+      },
+      "missesUndefined": {
+        "sites": 1,
+        "tscRejects": 1,
+        "tscShare": 100,
+        "ruleCatches": 0,
+        "ruleShare": 0,
+        "nothing": 0,
+        "nothingShare": 0,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "neverTrue": {
+        "sites": 4,
+        "tscRejects": 2,
+        "tscShare": 50,
+        "ruleCatches": 2,
+        "ruleShare": 50,
+        "nothing": 0,
+        "nothingShare": 0,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 4
+      },
+      "otherSites": {
+        "sites": 92,
+        "tscRejects": 1,
+        "tscShare": 1.1,
+        "ruleCatches": 0,
+        "ruleShare": 0,
+        "nothing": 91,
+        "nothingShare": 98.9,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "acceptedByForm": {
+        "guard": {
+          "sites": 1,
+          "accepted": 0
+        },
+        "if": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "ternary": {
+          "sites": 4,
+          "accepted": 2
+        },
+        "loop condition": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "JSX": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "filter callback": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "returned": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "assigned": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "argument": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "other": {
+          "sites": 0,
+          "accepted": 0
+        }
+      },
+      "falsyValueToo": {
+        "changes": 7,
+        "byValue": {
+          "0": 4,
+          "\"\"": 3
+        }
+      }
+    },
+    "supabase": {
+      "sha": "09f80f528ec47569841408a81668dff90525c48a",
+      "config": "apps/studio/tsconfig.json",
+      "missingBase": [
+        "File 'tsconfig/nextjs.json' not found."
+      ],
+      "flags": {
+        "noUncheckedIndexedAccess": false,
+        "strict": true,
+        "strictNullChecks": true
+      },
+      "resolution": {
+        "resolved": 22430,
+        "unresolved": 13813
+      },
+      "together": {
+        "newErrors": 13,
+        "byCode": {
+          "2345": 2,
+          "18048": 11
+        },
+        "inFilesNotChanged": []
+      },
+      "lintTotals": {
+        "strict-boolean-expressions|conditionErrorNullableString": 1421,
+        "strict-boolean-expressions|conditionErrorAny": 9744,
+        "strict-boolean-expressions|conditionErrorNullableBoolean": 346,
+        "no-unnecessary-condition|neverOptionalChain": 548,
+        "no-unnecessary-condition|alwaysFalsy": 75,
+        "strict-boolean-expressions|conditionErrorObject": 130,
+        "no-unnecessary-condition|noOverlapBooleanExpression": 65,
+        "no-unnecessary-condition|comparisonBetweenLiteralTypes": 34,
+        "fatal|'// eslint-disable-next-line react/display-name' has no effect because you have ": 7,
+        "no-unnecessary-condition|neverNullish": 186,
+        "fatal|'// eslint-disable-next-line react-hooks/exhaustive-deps' has no effect because ": 79,
+        "no-unnecessary-condition|alwaysTruthy": 121,
+        "strict-boolean-expressions|conditionErrorNullableNumber": 54,
+        "fatal|'// eslint-disable-next-line react-hooks/rules-of-hooks' has no effect because y": 5,
+        "strict-boolean-expressions|conditionErrorOther": 83,
+        "fatal|'/* eslint-disable-next-line jsx-a11y/label-has-associated-control */' has no ef": 1,
+        "fatal|'// eslint-disable-next-line shadcn/no-arbitrary-values -- Dynamic theme preview": 1,
+        "strict-boolean-expressions|conditionErrorNullish": 3,
+        "fatal|'// eslint-disable-next-line react-hooks/exhaustive-deps -- useEffectEvent fn in": 2,
+        "fatal|'// eslint-disable-next-line @tanstack/query/exhaustive-deps -- formattedSql/app": 1,
+        "fatal|'// eslint-disable-next-line react/no-unstable-nested-components' has no effect ": 1,
+        "fatal|'// eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches Servi": 6,
+        "fatal|'// eslint-disable-next-line @tanstack/query/exhaustive-deps' has no effect beca": 2,
+        "fatal|'// eslint-disable-next-line react-hooks/exhaustive-deps -- hydrate once when lo": 1,
+        "fatal|'// eslint-disable-next-line react-hooks/exhaustive-deps -- setStoredFeedback is": 1,
+        "strict-boolean-expressions|conditionErrorNullableEnum": 2,
+        "fatal|'// eslint-disable-next-line @typescript-eslint/no-explicit-any' has no effect b": 1,
+        "fatal|'// eslint-disable-next-line import/no-anonymous-default-export' has no effect b": 4
+      },
+      "sites": 96,
+      "byType": {
+        "both": 4,
+        "null only": 3,
+        "undefined only": 14,
+        "neither": 5,
+        "any": 11,
+        "unknown": 6,
+        "unresolved": 53,
+        "generic": 0
+      },
+      "result": {
+        "same": 3,
+        "misses undefined": 4,
+        "never true": 14,
+        "no empty value in the type": 5,
+        "unknown": 70
+      },
+      "resultShare": {
+        "same": 3.1,
+        "misses undefined": 4.2,
+        "never true": 14.6,
+        "no empty value in the type": 5.2,
+        "unknown": 72.9
+      },
+      "changesByDeclaredType": {
+        "sites": 18,
+        "tscRejects": 7,
+        "tscShare": 38.9,
+        "ruleCatches": 9,
+        "ruleShare": 50,
+        "nothing": 2,
+        "nothingShare": 11.1,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 14
+      },
+      "missesUndefined": {
+        "sites": 4,
+        "tscRejects": 2,
+        "tscShare": 50,
+        "ruleCatches": 0,
+        "ruleShare": 0,
+        "nothing": 2,
+        "nothingShare": 50,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "neverTrue": {
+        "sites": 14,
+        "tscRejects": 5,
+        "tscShare": 35.7,
+        "ruleCatches": 9,
+        "ruleShare": 64.3,
+        "nothing": 0,
+        "nothingShare": 0,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 14
+      },
+      "otherSites": {
+        "sites": 78,
+        "tscRejects": 0,
+        "tscShare": 0,
+        "ruleCatches": 0,
+        "ruleShare": 0,
+        "nothing": 78,
+        "nothingShare": 100,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "acceptedByForm": {
+        "guard": {
+          "sites": 5,
+          "accepted": 4
+        },
+        "if": {
+          "sites": 1,
+          "accepted": 1
+        },
+        "ternary": {
+          "sites": 3,
+          "accepted": 2
+        },
+        "loop condition": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "JSX": {
+          "sites": 2,
+          "accepted": 2
+        },
+        "filter callback": {
+          "sites": 1,
+          "accepted": 0
+        },
+        "returned": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "assigned": {
+          "sites": 6,
+          "accepted": 2
+        },
+        "argument": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "other": {
+          "sites": 0,
+          "accepted": 0
+        }
+      },
+      "falsyValueToo": {
+        "changes": 11,
+        "byValue": {
+          "0": 5,
+          "\"\"": 10,
+          "false": 1
+        }
+      }
+    },
+    "ultracite": {
+      "sha": "6f78b36d96d42c144ee9425ab7e89edc4a03a077",
+      "config": "packages/cli/tsconfig.json",
+      "missingBase": [],
+      "flags": {
+        "noUncheckedIndexedAccess": false,
+        "strict": true,
+        "strictNullChecks": true
+      },
+      "resolution": {
+        "resolved": 1392,
+        "unresolved": 481
+      },
+      "together": null,
+      "lintTotals": {
+        "strict-boolean-expressions|conditionErrorNullableString": 180,
+        "no-unnecessary-condition|alwaysTruthy": 10,
+        "strict-boolean-expressions|conditionErrorObject": 9,
+        "no-unnecessary-condition|alwaysFalsy": 3,
+        "strict-boolean-expressions|conditionErrorOther": 2,
+        "strict-boolean-expressions|conditionErrorNullableBoolean": 28,
+        "no-unnecessary-condition|neverNullish": 4,
+        "no-unnecessary-condition|neverOptionalChain": 5,
+        "strict-boolean-expressions|conditionErrorAny": 2,
+        "no-unnecessary-condition|noOverlapBooleanExpression": 9,
+        "strict-boolean-expressions|conditionErrorNullableNumber": 6,
+        "no-unnecessary-condition|comparisonBetweenLiteralTypes": 1
+      },
+      "sites": 0,
+      "byType": {
+        "both": 0,
+        "null only": 0,
+        "undefined only": 0,
+        "neither": 0,
+        "any": 0,
+        "unknown": 0,
+        "unresolved": 0,
+        "generic": 0
+      },
+      "result": {
+        "same": 0,
+        "misses undefined": 0,
+        "never true": 0,
+        "no empty value in the type": 0,
+        "unknown": 0
+      },
+      "resultShare": {
+        "same": null,
+        "misses undefined": null,
+        "never true": null,
+        "no empty value in the type": null,
+        "unknown": null
+      },
+      "changesByDeclaredType": {
+        "sites": 0,
+        "tscRejects": 0,
+        "tscShare": null,
+        "ruleCatches": 0,
+        "ruleShare": null,
+        "nothing": 0,
+        "nothingShare": null,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "missesUndefined": {
+        "sites": 0,
+        "tscRejects": 0,
+        "tscShare": null,
+        "ruleCatches": 0,
+        "ruleShare": null,
+        "nothing": 0,
+        "nothingShare": null,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "neverTrue": {
+        "sites": 0,
+        "tscRejects": 0,
+        "tscShare": null,
+        "ruleCatches": 0,
+        "ruleShare": null,
+        "nothing": 0,
+        "nothingShare": null,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "otherSites": {
+        "sites": 0,
+        "tscRejects": 0,
+        "tscShare": null,
+        "ruleCatches": 0,
+        "ruleShare": null,
+        "nothing": 0,
+        "nothingShare": null,
+        "strictBooleanAmongAccepted": 0,
+        "ruleAmongAll": 0
+      },
+      "acceptedByForm": {
+        "guard": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "if": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "ternary": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "loop condition": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "JSX": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "filter callback": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "returned": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "assigned": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "argument": {
+          "sites": 0,
+          "accepted": 0
+        },
+        "other": {
+          "sites": 0,
+          "accepted": 0
+        }
+      },
+      "falsyValueToo": {
+        "changes": 0,
+        "byValue": {}
+      }
+    }
+  },
+  "notStrict": [],
+  "strictChecksThatMissTheOther": {
+    "note": "`=== null` and `=== undefined` on their own, by whether the declared type also holds the other empty value",
+    "null": {
+      "null only": 1072,
+      "unresolved": 218,
+      "any": 76,
+      "neither": 43,
+      "unknown": 33,
+      "both": 31,
+      "generic": 6,
+      "undefined only": 3
+    },
+    "undefined": {
+      "undefined only": 1295,
+      "unresolved": 639,
+      "any": 132,
+      "neither": 130,
+      "unknown": 51,
+      "both": 41,
+      "generic": 16,
+      "null only": 6
+    },
+    "rows": [
+      {
+        "repo": "zod",
+        "file": "packages/zod/src/v4/core/schemas.ts",
+        "line": 2691,
+        "code": "option === null",
+        "type": "$ZodType<unknown, unknown, $ZodTypeInternals<unknown, unknown>> | null | undefined"
+      },
+      {
+        "repo": "zod",
+        "file": "packages/zod/src/v4/core/schemas.ts",
+        "line": 2793,
+        "code": "disc.value.get(value) !== null",
+        "type": "$ZodType<unknown, unknown, $ZodTypeInternals<unknown, unknown>> | null | undefined"
+      },
+      {
+        "repo": "zod",
+        "file": "packages/zod/src/v4/core/schemas.ts",
+        "line": 4793,
+        "code": "part === null",
+        "type": "string | number | bigint | boolean | null | undefined"
+      },
+      {
+        "repo": "zod",
+        "file": "packages/zod/src/v4/core/to-json-schema.ts",
+        "line": 580,
+        "code": "seen.ref === null",
+        "type": "$ZodType<unknown, unknown, $ZodTypeInternals<unknown, unknown>> | null | undefined"
+      },
+      {
+        "repo": "hono",
+        "file": "src/jsx/dom/client.ts",
+        "line": 39,
+        "code": "setJsxNode === null",
+        "type": "((jsxNode: unknown) => void) | null | undefined"
+      },
+      {
+        "repo": "trpc",
+        "file": "packages/server/src/observable/observable.ts",
+        "line": 31,
+        "code": "teardownRef === null",
+        "type": "TeardownLogic | null"
+      },
+      {
+        "repo": "vite",
+        "file": "packages/vite/src/node/plugins/resolve.ts",
+        "line": 291,
+        "code": "partialEnv.config.server.watch === null",
+        "type": "ServerWatchOptions | null | undefined"
+      },
+      {
+        "repo": "vite",
+        "file": "packages/vite/src/node/server/index.ts",
+        "line": 587,
+        "code": "serverConfig.watch !== null",
+        "type": "ServerWatchOptions | null | undefined"
+      },
+      {
+        "repo": "vite",
+        "file": "packages/vite/src/node/watch.ts",
+        "line": 116,
+        "code": "options === null",
+        "type": "ServerWatchOptions | null | undefined"
+      },
+      {
+        "repo": "excalidraw",
+        "file": "packages/element/src/binding.ts",
+        "line": 249,
+        "code": "mode === null",
+        "type": "BindMode | null | undefined"
+      },
+      {
+        "repo": "excalidraw",
+        "file": "packages/element/src/linearElementEditor.ts",
+        "line": 2537,
+        "code": "start.mode === null",
+        "type": "BindMode | null | undefined"
+      },
+      {
+        "repo": "excalidraw",
+        "file": "packages/element/src/linearElementEditor.ts",
+        "line": 2577,
+        "code": "end.mode === null",
+        "type": "BindMode | null | undefined"
+      },
+      {
+        "repo": "next.js",
+        "file": "packages/next/src/build/templates/app-page-runtime.ts",
+        "line": 629,
+        "code": "prerenderInfo?.fallback === null",
+        "type": "Fallback | undefined"
+      },
+      {
+        "repo": "next.js",
+        "file": "packages/next/src/build/templates/app-page-runtime.ts",
+        "line": 1206,
+        "code": "prerenderInfo?.fallback === null",
+        "type": "Fallback | undefined"
+      },
+      {
+        "repo": "next.js",
+        "file": "packages/next/src/client/app-dir/form.tsx",
+        "line": 66,
+        "code": "prefetchProp === null",
+        "type": "null | undefined"
+      },
+      {
+        "repo": "next.js",
+        "file": "packages/next/src/client/components/segment-cache/cache.ts",
+        "line": 4044,
+        "code": "shellByteLength === null",
+        "type": "number | null | undefined"
+      },
+      {
+        "repo": "next.js",
+        "file": "packages/next/src/lib/fallback.ts",
+        "line": 42,
+        "code": "fallbackField === null",
+        "type": "boolean | null | undefined"
+      },
+      {
+        "repo": "next.js",
+        "file": "packages/next/src/lib/upgrade/harness.ts",
+        "line": 401,
+        "code": "modelId === null",
+        "type": "string | null | undefined"
+      },
+      {
+        "repo": "next.js",
+        "file": "packages/next/src/lib/upgrade/harness.ts",
+        "line": 430,
+        "code": "selectedEffort === null",
+        "type": "string | null | undefined"
+      },
+      {
+        "repo": "next.js",
+        "file": "packages/next/src/lib/upgrade/harness.ts",
+        "line": 472,
+        "code": "permissionChoice === null",
+        "type": "string | null | undefined"
+      },
+      {
+        "repo": "next.js",
+        "file": "packages/next/src/lib/upgrade/harness.ts",
+        "line": 484,
+        "code": "choice === null",
+        "type": "boolean | null | undefined"
+      },
+      {
+        "repo": "next.js",
+        "file": "packages/next/src/server/app-render/collect-segment-data.tsx",
+        "line": 251,
+        "code": "pageShellByteLength === null",
+        "type": "null | undefined"
+      },
+      {
+        "repo": "next.js",
+        "file": "packages/next/src/server/lib/router-utils/proxy-request.ts",
+        "line": 37,
+        "code": "proxyTimeout === null",
+        "type": "number | null | undefined"
+      },
+      {
+        "repo": "react-aria",
+        "file": "packages/react-aria-components/src/utils.tsx",
+        "line": 311,
+        "code": "slot === null",
+        "type": "string | null | undefined"
+      },
+      {
+        "repo": "supabase",
+        "file": "apps/studio/components/interfaces/Database/Replication/DestinationPanel/DestinationForm/BigQuery/TableOptions.tsx",
+        "line": 202,
+        "code": "publishedColumnNames === null",
+        "type": "Set<string> | null | undefined"
+      },
+      {
+        "repo": "supabase",
+        "file": "apps/studio/components/interfaces/Database/Replication/ReplicationPipelineStatus/ReplicationPipelineStatus.utils.tsx",
+        "line": 280,
+        "code": "safeWalSizeBytes === null",
+        "type": "number | null | undefined"
+      },
+      {
+        "repo": "supabase",
+        "file": "apps/studio/components/interfaces/Support/AIAssistantOption.tsx",
+        "line": 31,
+        "code": "projectRef === null",
+        "type": "string | null | undefined"
+      },
+      {
+        "repo": "supabase",
+        "file": "apps/studio/components/interfaces/Support/AIAssistantOption.tsx",
+        "line": 33,
+        "code": "organizationSlug === null",
+        "type": "string | null | undefined"
+      },
+      {
+        "repo": "supabase",
+        "file": "apps/studio/components/interfaces/TableGridEditor/SidePanelEditor/RowEditor/InputField.tsx",
+        "line": 205,
+        "code": "field.value === null",
+        "type": "string | null | undefined"
+      },
+      {
+        "repo": "supabase",
+        "file": "apps/studio/components/interfaces/TableGridEditor/SidePanelEditor/RowEditor/InputField.tsx",
+        "line": 317,
+        "code": "field.value === null",
+        "type": "string | null | undefined"
+      },
+      {
+        "repo": "supabase",
+        "file": "apps/studio/components/interfaces/TableGridEditor/SidePanelEditor/RowEditor/RowEditor.utils.ts",
+        "line": 220,
+        "code": "value !== null",
+        "type": "string | null | undefined"
+      },
+      {
+        "repo": "zod",
+        "file": "packages/zod/src/v4/classic/from-json-schema.ts",
+        "line": 474,
+        "code": "schema.const !== undefined",
+        "type": "string | number | boolean | null | undefined"
+      },
+      {
+        "repo": "zod",
+        "file": "packages/zod/src/v4/classic/from-json-schema.ts",
+        "line": 815,
+        "code": "schema.const !== undefined",
+        "type": "string | number | boolean | null | undefined"
+      },
+      {
+        "repo": "zod",
+        "file": "packages/zod/src/v4/core/json-schema-processors.ts",
+        "line": 622,
+        "code": "json.const !== undefined",
+        "type": "string | number | boolean | null | undefined"
+      },
+      {
+        "repo": "zod",
+        "file": "packages/zod/src/v4/core/schemas.ts",
+        "line": 2703,
+        "code": "value !== undefined",
+        "type": "Primitive"
+      },
+      {
+        "repo": "zod",
+        "file": "packages/zod/src/v4/core/schemas.ts",
+        "line": 4202,
+        "code": "x !== undefined",
+        "type": "Primitive"
+      },
+      {
+        "repo": "trpc",
+        "file": "packages/openapi/src/generate.ts",
+        "line": 561,
+        "code": "propSchema?.const !== undefined",
+        "type": "string | number | boolean | null | undefined"
+      },
+      {
+        "repo": "vite",
+        "file": "packages/vite/src/node/plugins/css.ts",
+        "line": 2024,
+        "code": "result !== undefined",
+        "type": "PostCSSConfigResult | Promise<PostCSSConfigResult | null> | null | undefined"
+      },
+      {
+        "repo": "excalidraw",
+        "file": "packages/common/src/utils.ts",
+        "line": 299,
+        "code": "data.lastActiveTool === undefined",
+        "type": "ActiveTool | null | undefined"
+      },
+      {
+        "repo": "excalidraw",
+        "file": "packages/element/src/frame.ts",
+        "line": 511,
+        "code": "commonFrameId === undefined",
+        "type": "string | null | undefined"
+      },
+      {
+        "repo": "excalidraw",
+        "file": "packages/element/src/linearElementEditor.ts",
+        "line": 1856,
+        "code": "otherUpdates?.startBinding !== undefined",
+        "type": "FixedPointBinding | null | undefined"
+      },
+      {
+        "repo": "excalidraw",
+        "file": "packages/element/src/linearElementEditor.ts",
+        "line": 1859,
+        "code": "otherUpdates?.endBinding !== undefined",
+        "type": "FixedPointBinding | null | undefined"
+      },
+      {
+        "repo": "excalidraw",
+        "file": "packages/element/src/linearElementEditor.ts",
+        "line": 2638,
+        "code": "updates.startBinding === undefined",
+        "type": "FixedPointBinding | null | undefined"
+      },
+      {
+        "repo": "excalidraw",
+        "file": "packages/element/src/linearElementEditor.ts",
+        "line": 2644,
+        "code": "updates.endBinding === undefined",
+        "type": "FixedPointBinding | null | undefined"
+      },
+      {
+        "repo": "excalidraw",
+        "file": "packages/element/src/newElement.ts",
+        "line": 166,
+        "code": "rest.created === undefined",
+        "type": "number | null | undefined"
+      },
+      {
+        "repo": "excalidraw",
+        "file": "packages/element/src/stickyNote.ts",
+        "line": 849,
+        "code": "text === undefined",
+        "type": "ExcalidrawTextElement | null | undefined"
+      },
+      {
+        "repo": "excalidraw",
+        "file": "packages/excalidraw/components/App.text.ts",
+        "line": 690,
+        "code": "textElement !== undefined",
+        "type": "NonDeleted<ExcalidrawTextElement> | null | undefined"
+      },
+      {
+        "repo": "next.js",
+        "file": "packages/next/src/build/babel/loader/get-config.ts",
+        "line": 411,
+        "code": "loaderOptions.sourceMaps === undefined",
+        "type": "boolean | \"inline\" | \"both\" | null | undefined"
+      },
+      {
+        "repo": "next.js",
+        "file": "packages/next/src/build/babel/loader/get-config.ts",
+        "line": 594,
+        "code": "cachedConfig !== undefined",
+        "type": "ResolvedBabelConfig | null | undefined"
+      },
+      {
+        "repo": "next.js",
+        "file": "packages/next/src/cli/internal/static-routes-info.ts",
+        "line": 661,
+        "code": "mapFromUrl === undefined",
+        "type": "string | null | undefined"
+      },
+      {
+        "repo": "next.js",
+        "file": "packages/next/src/client/app-dir/form.tsx",
+        "line": 57,
+        "code": "prefetchProp !== undefined",
+        "type": "false | null | undefined"
+      },
+      {
+        "repo": "next.js",
+        "file": "packages/next/src/client/components/app-router-state.ts",
+        "line": 289,
+        "code": "ownerStack === undefined",
+        "type": "string | null | undefined"
+      },
+      {
+        "repo": "next.js",
+        "file": "packages/next/src/client/flight-data-helpers.ts",
+        "line": 200,
+        "code": "prefetchHints !== undefined",
+        "type": "number | null | undefined"
+      },
+      {
+        "repo": "next.js",
+        "file": "packages/next/src/experimental/testmode/playwright/report.ts",
+        "line": 80,
+        "code": "res === undefined",
+        "type": "FetchHandlerResult"
+      },
+      {
+        "repo": "next.js",
+        "file": "packages/next/src/lib/metadata/metadata-resolution-primitives.ts",
+        "line": 243,
+        "code": "metadata?.metadataBase !== undefined",
+        "type": "string | URL | null | undefined"
+      },
+      {
+        "repo": "next.js",
+        "file": "packages/next/src/next-devtools/dev-overlay/shared.ts",
+        "line": 680,
+        "code": "hideShortcut !== undefined",
+        "type": "string | null | undefined"
+      },
+      {
+        "repo": "next.js",
+        "file": "packages/next/src/server/app-render/app-render.tsx",
+        "line": 2968,
+        "code": "postponedState?.stagedFallbackParams !== undefined",
+        "type": "ReadonlySet<string> | null | undefined"
+      },
+      {
+        "repo": "next.js",
+        "file": "packages/next/src/server/app-render/app-render.tsx",
+        "line": 7732,
+        "code": "holeKind === undefined",
+        "type": "InstantValidationHoleKind | null | undefined"
+      },
+      {
+        "repo": "next.js",
+        "file": "packages/next/src/server/app-render/postponed-state.ts",
+        "line": 174,
+        "code": "fallbackRouteParams !== undefined",
+        "type": "OpaqueFallbackRouteParams | null | undefined"
+      },
+      {
+        "repo": "next.js",
+        "file": "packages/next/src/server/dev/middleware-turbopack.ts",
+        "line": 346,
+        "code": "originalCodeFrame === undefined",
+        "type": "string | null | undefined"
+      },
+      {
+        "repo": "next.js",
+        "file": "packages/next/src/server/dev/middleware-webpack.ts",
+        "line": 277,
+        "code": "originalCodeFrame === undefined",
+        "type": "string | null | undefined"
+      },
+      {
+        "repo": "next.js",
+        "file": "packages/next/src/server/patch-error-inspect.ts",
+        "line": 294,
+        "code": "sourceMapCacheEntry === undefined",
+        "type": "{ map: SyncSourceMapConsumer; payload: ModernSourceMapPayload; } | null | undefined"
+      },
+      {
+        "repo": "next.js",
+        "file": "packages/next/src/server/patch-error-inspect.ts",
+        "line": 463,
+        "code": "codeFrame === undefined",
+        "type": "string | null | undefined"
+      },
+      {
+        "repo": "radix",
+        "file": "packages/react/context/src/create-context.tsx",
+        "line": 56,
+        "code": "defaultContext !== undefined",
+        "type": "ContextValueType | undefined"
+      },
+      {
+        "repo": "radix",
+        "file": "packages/react/context/src/create-context.tsx",
+        "line": 155,
+        "code": "defaultContext !== undefined",
+        "type": "ContextValueType | undefined"
+      },
+      {
+        "repo": "supabase",
+        "file": "apps/studio/components/grid/utils/gridColumns.tsx",
+        "line": 206,
+        "code": "columnDef.defaultValue !== undefined",
+        "type": "string | null | undefined"
+      },
+      {
+        "repo": "supabase",
+        "file": "apps/studio/components/interfaces/Database/Replication/DestinationPanel/DestinationForm/BigQuery/TableOptionRow.tsx",
+        "line": 93,
+        "code": "publishedColumnNames === undefined",
+        "type": "ReadonlySet<string> | null | undefined"
+      },
+      {
+        "repo": "supabase",
+        "file": "apps/studio/components/interfaces/Organization/BillingSettings/helpers.ts",
+        "line": 84,
+        "code": "originalPlan === undefined",
+        "type": "string | null | undefined"
+      },
+      {
+        "repo": "supabase",
+        "file": "apps/studio/components/interfaces/Organization/Usage/UsageSection/AttributeUsage.tsx",
+        "line": 65,
+        "code": "projectRef === undefined",
+        "type": "string | null | undefined"
+      },
+      {
+        "repo": "supabase",
+        "file": "apps/studio/components/interfaces/Storage/FilesBuckets/BucketVersioningFields/BucketVersioningFields.utils.ts",
+        "line": 19,
+        "code": "initial !== undefined",
+        "type": "number | null | undefined"
+      },
+      {
+        "repo": "supabase",
+        "file": "apps/studio/components/interfaces/Support/SupportFormV3.tsx",
+        "line": 242,
+        "code": "selectedProjectRef !== undefined",
+        "type": "string | null | undefined"
+      },
+      {
+        "repo": "supabase",
+        "file": "apps/studio/components/ui/ResourceExhaustionWarningBanner/ResourceExhaustionWarningBanner.utils.ts",
+        "line": 74,
+        "code": "metric === undefined",
+        "type": "string | null | undefined"
+      }
+    ]
+  },
+  "truthiness": {
+    "tests": 55552,
+    "typeKnown": 40814,
+    "canBeMissing": 15486,
+    "canBeMissingOrZeroOrEmpty": 5509,
+    "canBeMissingOrFalse": 2394,
+    "canBeMissingByForm": {
+      "if (x)": 5004,
+      "x ? a : b": 2202,
+      "!x": 3709,
+      "x && y": 1993,
+      "!!x": 640,
+      "x || y": 1746,
+      "Boolean(x)": 192
+    }
+  },
+  "errorCodes": {
+    "2322": 10,
+    "2339": 2,
+    "2345": 29,
+    "2538": 2,
+    "2722": 3,
+    "2769": 3,
+    "7006": 1,
+    "18047": 3,
+    "18048": 41
+  }
+}

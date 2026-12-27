@@ -1,0 +1,21 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 8 issues in 1 file left for Claude Code.
+[?25hFixing components/ColorPicker/keyboardNavHandlers.ts (8 issues) with Claude Code…
+  ✓ components/ColorPicker/keyboardNavHandlers.ts:73:23  eqeqeq — Expected !== and instead saw !=
+  ✓ components/ColorPicker/keyboardNavHandlers.ts:73:7  no-eq-null — Do not use `null` comparisons without type-checking operators.
+  ✓ components/ColorPicker/keyboardNavHandlers.ts:107:11  eqeqeq — Expected === and instead saw ==
+  ✓ components/ColorPicker/keyboardNavHandlers.ts:107:9  no-eq-null — Do not use `null` comparisons without type-checking operators.
+  ✓ components/ColorPicker/keyboardNavHandlers.ts:180:31  eqeqeq — Expected !== and instead saw !=
+  ✓ components/ColorPicker/keyboardNavHandlers.ts:180:15  no-eq-null — Do not use `null` comparisons without type-checking operators.
+  ✓ components/ColorPicker/keyboardNavHandlers.ts:301:32  eqeqeq — Expected === and instead saw ==
+  ✓ components/ColorPicker/keyboardNavHandlers.ts:301:26  no-eq-null — Do not use `null` comparisons without type-checking operators.
+  Claude Code said:
+  … or `!== null` would have changed behavior. Each comparison now checks for both values explicitly:
+  - **Line 73 (issues 1, 2):** `colorObj?.shade !== null && colorObj?.shade !== undefined`. The `undefined` check matters because `colorObj` can be `null`, which makes `colorObj?.shade` `undefined`.
+  - **Line 107 (issues 3, 4):** `r === null || r === undefined || …`. Palette entries that don't exist come back as `undefined`, and their hotkeys still do nothing, as the comment there describes.
+  - **Line 180 (issues 5, 6):** the same check as line 73, so the "shades" section is still skipped when no color matches.
+  - **Line 301 (issues 7, 8):** `color === null || color === undefined ? 0 : …`. The type only allows `null`, but I kept the `undefined` case so the result is the same if a caller passes it.
+│
+└  Fixed 8 of 8 issues with Claude Code.
+

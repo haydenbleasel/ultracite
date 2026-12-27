@@ -1,0 +1,584 @@
+{
+  "generated": "2026-12-26",
+  "tools": {
+    "node": "v24.14.1",
+    "oxlint": "1.99.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-unicorn": "81.0.2",
+    "@typescript-eslint/eslint-plugin": "8.77.0",
+    "@typescript-eslint/parser": "8.77.0",
+    "@biomejs/biome": "2.6.12",
+    "typescript": "6.0.3",
+    "git": "git version 2.54.0 (Apple Git-157)"
+  },
+  "ultraciteSha": "6f78b36d96d42c144ee9425ab7e89edc4a03a077",
+  "typescript": "6.0.3",
+  "note": "Compiled code, not code a person wrote: every comparison with null in both bundles is what the bundler writes for `?.`. Scratch copies; the installed package is only read.",
+  "passes": {
+    "fixed": 2,
+    "not null": 1
+  },
+  "bundles": {
+    "lib/_tsc.js": {
+      "bytes": 6239091,
+      "looseComparisons": 1074,
+      "withNull": 1074,
+      "followedByVoid0": 1074,
+      "withBundlerTemporary": 602,
+      "notFollowedByVoid0": [],
+      "changed": {
+        "fixed": {
+          "looseLeft": 0,
+          "comparisonsChanged": 1074,
+          "linesChanged": 931
+        },
+        "not null": {
+          "looseLeft": 1074,
+          "comparisonsChanged": 0,
+          "linesChanged": 0
+        },
+        "both values": {
+          "looseLeft": 0,
+          "comparisonsChanged": 1074,
+          "linesChanged": 935
+        }
+      }
+    },
+    "lib/typescript.js": {
+      "bytes": 9144216,
+      "looseComparisons": 1653,
+      "withNull": 1653,
+      "followedByVoid0": 1653,
+      "withBundlerTemporary": 969,
+      "notFollowedByVoid0": [],
+      "changed": {
+        "fixed": {
+          "looseLeft": 0,
+          "comparisonsChanged": 1653,
+          "linesChanged": 1435
+        },
+        "not null": {
+          "looseLeft": 1653,
+          "comparisonsChanged": 0,
+          "linesChanged": 0
+        },
+        "both values": {
+          "looseLeft": 0,
+          "comparisonsChanged": 1653,
+          "linesChanged": 1444
+        }
+      }
+    }
+  },
+  "against": {
+    "fixed": {
+      "runs": 12,
+      "sameAsUntouched": 0,
+      "crashed": 12
+    },
+    "not null": {
+      "runs": 12,
+      "sameAsUntouched": 12,
+      "crashed": 0
+    },
+    "both values": {
+      "runs": 12,
+      "sameAsUntouched": 12,
+      "crashed": 0
+    }
+  },
+  "runs": [
+    {
+      "project": "one correct file",
+      "copy": "untouched",
+      "how": "lib/_tsc.js -p <project>",
+      "exit": 0,
+      "crash": null,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "one correct file",
+      "copy": "untouched",
+      "how": "lib/typescript.js through its API",
+      "exit": 0,
+      "crash": null,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "one correct file",
+      "copy": "fixed",
+      "how": "lib/_tsc.js -p <project>",
+      "exit": 1,
+      "crash": {
+        "error": "TypeError: Cannot read properties of undefined (reading 'call')",
+        "file": "lib/_tsc.js",
+        "line": 39588,
+        "source": "const d = (_a = opt.extraValidation) === null ? void 0 : _a.call(opt, value);"
+      },
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "one correct file",
+      "copy": "fixed",
+      "how": "lib/typescript.js through its API",
+      "exit": 1,
+      "crash": {
+        "error": "TypeError: Cannot read properties of undefined (reading 'push')",
+        "file": "lib/typescript.js",
+        "line": 43283,
+        "source": "(_a = tracing) === null ? void 0 : _a.push(tracing.Phase.Parse, \"parseJsonSourceFileConfigFileContent\", { path: sourceFile.fileName });"
+      },
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "one correct file",
+      "copy": "not null",
+      "how": "lib/_tsc.js -p <project>",
+      "exit": 0,
+      "crash": null,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "one correct file",
+      "copy": "not null",
+      "how": "lib/typescript.js through its API",
+      "exit": 0,
+      "crash": null,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "one correct file",
+      "copy": "both values",
+      "how": "lib/_tsc.js -p <project>",
+      "exit": 0,
+      "crash": null,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "one correct file",
+      "copy": "both values",
+      "how": "lib/typescript.js through its API",
+      "exit": 0,
+      "crash": null,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "one file with a type error",
+      "copy": "untouched",
+      "how": "lib/_tsc.js -p <project>",
+      "exit": 2,
+      "crash": null,
+      "output": "index.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+      "stderr": ""
+    },
+    {
+      "project": "one file with a type error",
+      "copy": "untouched",
+      "how": "lib/typescript.js through its API",
+      "exit": 1,
+      "crash": null,
+      "output": "TS2322 Type 'string' is not assignable to type 'number'.",
+      "stderr": ""
+    },
+    {
+      "project": "one file with a type error",
+      "copy": "fixed",
+      "how": "lib/_tsc.js -p <project>",
+      "exit": 1,
+      "crash": {
+        "error": "TypeError: Cannot read properties of undefined (reading 'call')",
+        "file": "lib/_tsc.js",
+        "line": 39588,
+        "source": "const d = (_a = opt.extraValidation) === null ? void 0 : _a.call(opt, value);"
+      },
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "one file with a type error",
+      "copy": "fixed",
+      "how": "lib/typescript.js through its API",
+      "exit": 1,
+      "crash": {
+        "error": "TypeError: Cannot read properties of undefined (reading 'push')",
+        "file": "lib/typescript.js",
+        "line": 43283,
+        "source": "(_a = tracing) === null ? void 0 : _a.push(tracing.Phase.Parse, \"parseJsonSourceFileConfigFileContent\", { path: sourceFile.fileName });"
+      },
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "one file with a type error",
+      "copy": "not null",
+      "how": "lib/_tsc.js -p <project>",
+      "exit": 2,
+      "crash": null,
+      "output": "index.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+      "stderr": ""
+    },
+    {
+      "project": "one file with a type error",
+      "copy": "not null",
+      "how": "lib/typescript.js through its API",
+      "exit": 1,
+      "crash": null,
+      "output": "TS2322 Type 'string' is not assignable to type 'number'.",
+      "stderr": ""
+    },
+    {
+      "project": "one file with a type error",
+      "copy": "both values",
+      "how": "lib/_tsc.js -p <project>",
+      "exit": 2,
+      "crash": null,
+      "output": "index.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.",
+      "stderr": ""
+    },
+    {
+      "project": "one file with a type error",
+      "copy": "both values",
+      "how": "lib/typescript.js through its API",
+      "exit": 1,
+      "crash": null,
+      "output": "TS2322 Type 'string' is not assignable to type 'number'.",
+      "stderr": ""
+    },
+    {
+      "project": "two files, one importing the other",
+      "copy": "untouched",
+      "how": "lib/_tsc.js -p <project>",
+      "exit": 0,
+      "crash": null,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "two files, one importing the other",
+      "copy": "untouched",
+      "how": "lib/typescript.js through its API",
+      "exit": 0,
+      "crash": null,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "two files, one importing the other",
+      "copy": "fixed",
+      "how": "lib/_tsc.js -p <project>",
+      "exit": 1,
+      "crash": {
+        "error": "TypeError: Cannot read properties of undefined (reading 'call')",
+        "file": "lib/_tsc.js",
+        "line": 39588,
+        "source": "const d = (_a = opt.extraValidation) === null ? void 0 : _a.call(opt, value);"
+      },
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "two files, one importing the other",
+      "copy": "fixed",
+      "how": "lib/typescript.js through its API",
+      "exit": 1,
+      "crash": {
+        "error": "TypeError: Cannot read properties of undefined (reading 'push')",
+        "file": "lib/typescript.js",
+        "line": 43283,
+        "source": "(_a = tracing) === null ? void 0 : _a.push(tracing.Phase.Parse, \"parseJsonSourceFileConfigFileContent\", { path: sourceFile.fileName });"
+      },
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "two files, one importing the other",
+      "copy": "not null",
+      "how": "lib/_tsc.js -p <project>",
+      "exit": 0,
+      "crash": null,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "two files, one importing the other",
+      "copy": "not null",
+      "how": "lib/typescript.js through its API",
+      "exit": 0,
+      "crash": null,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "two files, one importing the other",
+      "copy": "both values",
+      "how": "lib/_tsc.js -p <project>",
+      "exit": 0,
+      "crash": null,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "two files, one importing the other",
+      "copy": "both values",
+      "how": "lib/typescript.js through its API",
+      "exit": 0,
+      "crash": null,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "experiment subject a-excalidraw-color-keys",
+      "copy": "untouched",
+      "how": "lib/_tsc.js -p <project>",
+      "exit": 0,
+      "crash": null,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "experiment subject a-excalidraw-color-keys",
+      "copy": "untouched",
+      "how": "lib/typescript.js through its API",
+      "exit": 0,
+      "crash": null,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "experiment subject a-excalidraw-color-keys",
+      "copy": "fixed",
+      "how": "lib/_tsc.js -p <project>",
+      "exit": 1,
+      "crash": {
+        "error": "TypeError: Cannot read properties of undefined (reading 'call')",
+        "file": "lib/_tsc.js",
+        "line": 39588,
+        "source": "const d = (_a = opt.extraValidation) === null ? void 0 : _a.call(opt, value);"
+      },
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "experiment subject a-excalidraw-color-keys",
+      "copy": "fixed",
+      "how": "lib/typescript.js through its API",
+      "exit": 1,
+      "crash": {
+        "error": "TypeError: Cannot read properties of undefined (reading 'push')",
+        "file": "lib/typescript.js",
+        "line": 43283,
+        "source": "(_a = tracing) === null ? void 0 : _a.push(tracing.Phase.Parse, \"parseJsonSourceFileConfigFileContent\", { path: sourceFile.fileName });"
+      },
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "experiment subject a-excalidraw-color-keys",
+      "copy": "not null",
+      "how": "lib/_tsc.js -p <project>",
+      "exit": 0,
+      "crash": null,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "experiment subject a-excalidraw-color-keys",
+      "copy": "not null",
+      "how": "lib/typescript.js through its API",
+      "exit": 0,
+      "crash": null,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "experiment subject a-excalidraw-color-keys",
+      "copy": "both values",
+      "how": "lib/_tsc.js -p <project>",
+      "exit": 0,
+      "crash": null,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "experiment subject a-excalidraw-color-keys",
+      "copy": "both values",
+      "how": "lib/typescript.js through its API",
+      "exit": 0,
+      "crash": null,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "experiment subject b-supabase-installed-integrations",
+      "copy": "untouched",
+      "how": "lib/_tsc.js -p <project>",
+      "exit": 0,
+      "crash": null,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "experiment subject b-supabase-installed-integrations",
+      "copy": "untouched",
+      "how": "lib/typescript.js through its API",
+      "exit": 0,
+      "crash": null,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "experiment subject b-supabase-installed-integrations",
+      "copy": "fixed",
+      "how": "lib/_tsc.js -p <project>",
+      "exit": 1,
+      "crash": {
+        "error": "TypeError: Cannot read properties of undefined (reading 'call')",
+        "file": "lib/_tsc.js",
+        "line": 39588,
+        "source": "const d = (_a = opt.extraValidation) === null ? void 0 : _a.call(opt, value);"
+      },
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "experiment subject b-supabase-installed-integrations",
+      "copy": "fixed",
+      "how": "lib/typescript.js through its API",
+      "exit": 1,
+      "crash": {
+        "error": "TypeError: Cannot read properties of undefined (reading 'push')",
+        "file": "lib/typescript.js",
+        "line": 43283,
+        "source": "(_a = tracing) === null ? void 0 : _a.push(tracing.Phase.Parse, \"parseJsonSourceFileConfigFileContent\", { path: sourceFile.fileName });"
+      },
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "experiment subject b-supabase-installed-integrations",
+      "copy": "not null",
+      "how": "lib/_tsc.js -p <project>",
+      "exit": 0,
+      "crash": null,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "experiment subject b-supabase-installed-integrations",
+      "copy": "not null",
+      "how": "lib/typescript.js through its API",
+      "exit": 0,
+      "crash": null,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "experiment subject b-supabase-installed-integrations",
+      "copy": "both values",
+      "how": "lib/_tsc.js -p <project>",
+      "exit": 0,
+      "crash": null,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "experiment subject b-supabase-installed-integrations",
+      "copy": "both values",
+      "how": "lib/typescript.js through its API",
+      "exit": 0,
+      "crash": null,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "experiment subject c-next-sorted-routes",
+      "copy": "untouched",
+      "how": "lib/_tsc.js -p <project>",
+      "exit": 0,
+      "crash": null,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "experiment subject c-next-sorted-routes",
+      "copy": "untouched",
+      "how": "lib/typescript.js through its API",
+      "exit": 0,
+      "crash": null,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "experiment subject c-next-sorted-routes",
+      "copy": "fixed",
+      "how": "lib/_tsc.js -p <project>",
+      "exit": 1,
+      "crash": {
+        "error": "TypeError: Cannot read properties of undefined (reading 'call')",
+        "file": "lib/_tsc.js",
+        "line": 39588,
+        "source": "const d = (_a = opt.extraValidation) === null ? void 0 : _a.call(opt, value);"
+      },
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "experiment subject c-next-sorted-routes",
+      "copy": "fixed",
+      "how": "lib/typescript.js through its API",
+      "exit": 1,
+      "crash": {
+        "error": "TypeError: Cannot read properties of undefined (reading 'push')",
+        "file": "lib/typescript.js",
+        "line": 43283,
+        "source": "(_a = tracing) === null ? void 0 : _a.push(tracing.Phase.Parse, \"parseJsonSourceFileConfigFileContent\", { path: sourceFile.fileName });"
+      },
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "experiment subject c-next-sorted-routes",
+      "copy": "not null",
+      "how": "lib/_tsc.js -p <project>",
+      "exit": 0,
+      "crash": null,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "experiment subject c-next-sorted-routes",
+      "copy": "not null",
+      "how": "lib/typescript.js through its API",
+      "exit": 0,
+      "crash": null,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "experiment subject c-next-sorted-routes",
+      "copy": "both values",
+      "how": "lib/_tsc.js -p <project>",
+      "exit": 0,
+      "crash": null,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "project": "experiment subject c-next-sorted-routes",
+      "copy": "both values",
+      "how": "lib/typescript.js through its API",
+      "exit": 0,
+      "crash": null,
+      "output": "",
+      "stderr": ""
+    }
+  ]
+}

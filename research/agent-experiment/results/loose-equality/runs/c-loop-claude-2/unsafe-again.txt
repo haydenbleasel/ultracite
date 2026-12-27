@@ -1,0 +1,197 @@
+Finished in <time> on 5 files on <n> threads.
+
+  x eslint(no-warning-comments): Unexpected 'todo' comment: TODO: This error seems to be confusing...
+     ,-[src/shared/lib/router/utils/sorted-routes.ts:131:13]
+ 130 |           if (previousSlug !== nextSlug) {
+ 131 |             // TODO: This error seems to be confusing for users, needs an error link, the description can be based on above comment.
+     :             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 132 |             throw new Error(
+     `----
+  help: Remove or rephrase this comment
+
+  x typescript(no-non-null-assertion): Forbidden non-null assertion.
+    ,-[src/shared/lib/router/utils/sorted-routes.ts:31:7]
+ 30 |     const routes = childrenPaths.flatMap((c) =>
+ 31 |       this.children.get(c)!._smoosh(`${prefix}${c}/`)
+    :       ^^^^^^^^^^^^^^^^^^^^^
+ 32 |     );
+    `----
+  help: Consider using the optional chain operator `?.` instead. `x!.y` is equivalent to `x.y` at runtime and will throw if `x` is `null` or `undefined`, but `x?.y` will return `undefined`.
+  note: The non-null assertion operator (`!`) removes `null` and `undefined` from the type. For example, it changes `number | undefined` to `number`.
+
+  x typescript(no-non-null-assertion): Forbidden non-null assertion.
+    ,-[src/shared/lib/router/utils/sorted-routes.ts:36:12]
+ 35 |       routes.push(
+ 36 |         ...this.children.get("[]")!._smoosh(`${prefix}[${this.slugName}]/`)
+    :            ^^^^^^^^^^^^^^^^^^^^^^^^
+ 37 |       );
+    `----
+  help: Consider using the optional chain operator `?.` instead. `x!.y` is equivalent to `x.y` at runtime and will throw if `x` is `null` or `undefined`, but `x?.y` will return `undefined`.
+  note: The non-null assertion operator (`!`) removes `null` and `undefined` from the type. For example, it changes `number | undefined` to `number`.
+
+  x typescript(no-non-null-assertion): Forbidden non-null assertion.
+    ,-[src/shared/lib/router/utils/sorted-routes.ts:53:12]
+ 52 |           routes.push(
+ 53 | ,->         ...this.children
+ 54 | `->           .get("[...]")!
+ 55 |               ._smoosh(`${prefix}[...${this.restSlugName}]/`)
+    `----
+  help: Consider using the optional chain operator `?.` instead. `x!.y` is equivalent to `x.y` at runtime and will throw if `x` is `null` or `undefined`, but `x?.y` will return `undefined`.
+  note: The non-null assertion operator (`!`) removes `null` and `undefined` from the type. For example, it changes `number | undefined` to `number`.
+
+  x typescript(no-non-null-assertion): Forbidden non-null assertion.
+    ,-[src/shared/lib/router/utils/sorted-routes.ts:61:12]
+ 60 |           routes.push(
+ 61 | ,->         ...this.children
+ 62 | `->           .get("[[...]]")!
+ 63 |               ._smoosh(`${prefix}[[...${this.optionalRestSlugName}]]/`)
+    `----
+  help: Consider using the optional chain operator `?.` instead. `x!.y` is equivalent to `x.y` at runtime and will throw if `x` is `null` or `undefined`, but `x?.y` will return `undefined`.
+  note: The non-null assertion operator (`!`) removes `null` and `undefined` from the type. For example, it changes `number | undefined` to `number`.
+
+  x eslint(no-param-reassign): Assignment to function parameter 'isCatchAll'.
+     ,-[src/shared/lib/router/utils/sorted-routes.ts:108:9]
+ 107 |         segmentName = segmentName.slice(3);
+ 108 |         isCatchAll = true;
+     :         ^^^^^^^^^^
+ 109 |       }
+     `----
+  help: Consider using a different variable to avoid unintended side effects on the parameter.
+
+  x eslint(prefer-destructuring): Use Array destructuring.
+    ,-[src/shared/lib/router/utils/sorted-routes.ts:85:23]
+ 84 |     // The next segment in the urlPaths list
+ 85 |     let nextSegment = urlPaths[0];
+    :                       ^^^^^^^^^^^
+ 86 | 
+    `----
+  help: Use array destructuring rather than direct member access.
+
+  x eslint(func-style): Expected a function expression.
+     ,-[src/shared/lib/router/utils/sorted-routes.ts:123:7]
+ 122 |     
+ 123 | ,->       function handleSlug(previousSlug: string | null, nextSlug: string) {
+ 124 | |           if (previousSlug !== null) {
+ 125 | |             // If the specific segment already has a slug but the slug is not `something`
+ 126 | |             // This prevents collisions like:
+ 127 | |             // pages/[post]/index.js
+ ... : |   
+ 151 | |             }
+ 152 | |           });
+ 153 | |   
+ 154 | |           slugNames.push(nextSlug);
+ 155 | `->       }
+ 156 |     
+     `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+  x eslint(no-inner-declarations): Variable or `function` declarations are not allowed in nested blocks
+     ,-[src/shared/lib/router/utils/sorted-routes.ts:123:7]
+ 122 | 
+ 123 |       function handleSlug(previousSlug: string | null, nextSlug: string) {
+     :       ^^^^^^^^
+ 124 |         if (previousSlug !== null) {
+     `----
+  help: Move function declaration to function body root
+
+  x unicorn(no-lonely-if): Unexpected `if` as the only statement in a `if` block without `else`.
+     ,-[src/shared/lib/router/utils/sorted-routes.ts:124:9]
+ 123 |       function handleSlug(previousSlug: string | null, nextSlug: string) {
+ 124 |         if (previousSlug !== null) {
+     :         ^^
+ 125 |           // If the specific segment already has a slug but the slug is not `something`
+ 126 |           // This prevents collisions like:
+ 127 |           // pages/[post]/index.js
+ 128 |           // pages/[id]/index.js
+ 129 |           // Because currently multiple dynamic params on the same segment level are not supported
+ 130 |           if (previousSlug !== nextSlug) {
+     :           ^^
+ 131 |             // TODO: This error seems to be confusing for users, needs an error link, the description can be based on above comment.
+     `----
+  help: Move the inner `if` test to the outer `if` test.
+
+  x unicorn(no-array-for-each): Do not use `Array#forEach`
+     ,-[src/shared/lib/router/utils/sorted-routes.ts:138:19]
+ 137 | 
+ 138 |         slugNames.forEach((slug) => {
+     :                   ^^^^^^^
+ 139 |           if (slug === nextSlug) {
+     `----
+  help: Replace it with a `for…of` loop. It is faster, more readable, and allows early exits with `break` or `return`.
+
+  x eslint(require-unicode-regexp): Use the 'u' flag.
+     ,-[src/shared/lib/router/utils/sorted-routes.ts:146:29]
+ 145 |           if (
+ 146 |             slug.replaceAll(/\W/g, "") === nextSegment.replaceAll(/\W/g, "")
+     :                             ^^^^^
+ 147 |           ) {
+     `----
+  help: Add the 'u' flag.
+  note: The 'u' and 'v' flags enable Unicode-aware regular expression behavior and stricter pattern parsing.
+
+  x eslint(require-unicode-regexp): Use the 'u' flag.
+     ,-[src/shared/lib/router/utils/sorted-routes.ts:146:67]
+ 145 |           if (
+ 146 |             slug.replaceAll(/\W/g, "") === nextSegment.replaceAll(/\W/g, "")
+     :                                                                   ^^^^^
+ 147 |           ) {
+     `----
+  help: Add the 'u' flag.
+  note: The 'u' and 'v' flags enable Unicode-aware regular expression behavior and stricter pattern parsing.
+
+  x typescript(no-non-null-assertion): Forbidden non-null assertion.
+     ,-[src/shared/lib/router/utils/sorted-routes.ts:202:5]
+ 201 |     
+ 202 | ,->     this.children
+ 203 | `->       .get(nextSegment)!
+ 204 |           ._insert(urlPaths.slice(1), slugNames, isCatchAll);
+     `----
+  help: Consider using the optional chain operator `?.` instead. `x!.y` is equivalent to `x.y` at runtime and will throw if `x` is `null` or `undefined`, but `x?.y` will return `undefined`.
+  note: The non-null assertion operator (`!`) removes `null` and `undefined` from the type. For example, it changes `number | undefined` to `number`.
+
+  x eslint(func-style): Expected a function expression.
+     ,-[src/shared/lib/router/utils/sorted-routes.ts:211:8]
+ 210 |      */
+ 211 | ,-> export function getSortedRoutes(normalizedPages: readonly string[]): string[] {
+ 212 | |     // First the UrlNode is created, and every UrlNode can have only 1 dynamic segment
+ 213 | |     // Eg you can't have pages/[post]/abc.js and pages/[hello]/something-else.js
+ 214 | |     // Only 1 dynamic segment per nesting level
+ 215 | |   
+ ... : |   
+ 225 | |     // Here the `root` gets injected multiple paths, and insert will break them up into sublevels
+ 226 | |     normalizedPages.forEach((pagePath) => root.insert(pagePath));
+ 227 | |     // Smoosh will then sort those sublevels up to the point where you get the correct route definition priority
+ 228 | |     return root.smoosh();
+ 229 | `-> }
+ 230 |     
+     `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+  x unicorn(no-array-for-each): Do not use `Array#forEach`
+     ,-[src/shared/lib/router/utils/sorted-routes.ts:226:19]
+ 225 |   // Here the `root` gets injected multiple paths, and insert will break them up into sublevels
+ 226 |   normalizedPages.forEach((pagePath) => root.insert(pagePath));
+     :                   ^^^^^^^
+ 227 |   // Smoosh will then sort those sublevels up to the point where you get the correct route definition priority
+     `----
+  help: Replace it with a `for…of` loop. It is faster, more readable, and allows early exits with `break` or `return`.
+
+  x eslint(func-style): Expected a function expression.
+     ,-[src/shared/lib/router/utils/sorted-routes.ts:234:8]
+ 233 |      */
+ 234 | ,-> export function getSortedRouteObjects<T>(
+ 235 | |     objects: T[],
+ 236 | |     getter: (obj: T) => string
+ 237 | |   ): T[] {
+ 238 | |     // We're assuming here that all the pathnames are unique, that way we can
+ ... : |   
+ 250 | |   
+ 251 | |     // Map the sorted pathnames back to the original objects using the new sorted
+ 252 | |     // index.
+ 253 | |     return sorted.map((pathname) => objects[indexes[pathname]]);
+ 254 | `-> }
+     `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+Found 0 warnings and 17 errors.
+Finished in <time> on 3 files with 421 rules on <n> threads.

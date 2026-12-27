@@ -149,7 +149,7 @@ const SLICES_V7 = {
   "sonarjs.ts": () => wholeFile("sonarjs.ts"),
 };
 const slicesOf = () => {
-  if (revision() === "v7") return { ...SLICES, ...SLICES_V7 };
+  if (atLeastV7()) return { ...SLICES, ...SLICES_V7 };
   return revision() === "v6" ? { ...SLICES, ...SLICES_V6 } : SLICES;
 };
 
@@ -265,19 +265,35 @@ const EXPECTED = {
 // reads anything v7 adds. One thing checkSources does differently for every revision: with `strict`
 // false, a slice whose markers are gone from the CLI source counts as drift, with a null hash. It
 // used to throw, which would have stopped earlier topics from being measured again.
+// "v8" (added with the loose-equality topic, which selects it) is the agent-fix code at 6f78b36d. The
+// passes run v7's commands with v7's arguments in v7's order, and the loop around them (index.ts,
+// diff.ts, run-agent.ts) hasn't changed, so v8 differs from v7 only in what it hashes. What changed in
+// the slices since 7e557534:
+//   - linters.ts: the Oxlint pass is split into a part that fixes and a part that reports
+//     (prepareOxlint), ESLint's report has a function of its own (reportEslint), and both adapters
+//     can report without fixing, for the `fix` command. --unsafe is a constant from linter-args.ts. An
+//     error about a report that isn't JSON carries the parse error as its cause; its message is the
+//     same;
+//   - sonarjs.ts: knows the presets SonarJS moved to, and can leave its reports out of what `fix
+//     --hook` hands an agent. assertAgentDiagnostics, the part mirrored here, still stops the run on
+//     the first of its rules.
+// prompt.ts gained a rule about an empty `catch`. It isn't mirrored: a topic's runs import it. v1 to
+// v7 are unchanged: no code path of theirs reads anything v8 adds.
 function revision() {
   return process.env.ULTRACITE_MIRROR ?? "v1";
 }
-// v2 to v5 share every change v2 made, except where v3 differs (above).
+// v2 to v8 share every change v2 made, except where v3 differs (above).
 const atLeastV2 = () =>
-  ["v2", "v3", "v4", "v5", "v6", "v7"].includes(revision());
-// v3 to v7 share every change v3 made.
-const atLeastV3 = () => ["v3", "v4", "v5", "v6", "v7"].includes(revision());
-// v4 to v7 share every change v4 made.
-const atLeastV4 = () => ["v4", "v5", "v6", "v7"].includes(revision());
-// v5 to v7 share every change v5 made (v6 is v5's code with two more slices hashed).
-const atLeastV5 = () => ["v5", "v6", "v7"].includes(revision());
-const isV7 = () => revision() === "v7";
+  ["v2", "v3", "v4", "v5", "v6", "v7", "v8"].includes(revision());
+// v3 to v8 share every change v3 made.
+const atLeastV3 = () =>
+  ["v3", "v4", "v5", "v6", "v7", "v8"].includes(revision());
+// v4 to v8 share every change v4 made.
+const atLeastV4 = () => ["v4", "v5", "v6", "v7", "v8"].includes(revision());
+// v5 to v8 share every change v5 made (v6 is v5's code with two more slices hashed).
+const atLeastV5 = () => ["v5", "v6", "v7", "v8"].includes(revision());
+// v7 and v8 share every change v7 made.
+const atLeastV7 = () => ["v7", "v8"].includes(revision());
 
 const EXPECTED_V2 = {
   ...EXPECTED,
@@ -357,20 +373,30 @@ const EXPECTED_V7 = {
   "sonarjs.ts":
     "0aa75368f949419928e1e332a0ae568fec6e43d167dfbd3a95731ee81dae7890",
 };
-const expectedHashes = () =>
-  revision() === "v7"
-    ? EXPECTED_V7
-    : revision() === "v6"
-      ? EXPECTED_V6
-      : revision() === "v5"
-        ? EXPECTED_V5
-        : revision() === "v4"
-          ? EXPECTED_V4
-          : revision() === "v3"
-            ? EXPECTED_V3
-            : revision() === "v2"
-              ? EXPECTED_V2
-              : EXPECTED;
+// The slices at 6f78b36d (see "v8" above); the rest are v7's.
+const EXPECTED_V8 = {
+  ...EXPECTED_V7,
+  "linters.ts runPiped":
+    "80e5938198d7faa96ee2d904428ebee481a94c5547fce078cbcdeb5a8b3f0723",
+  "linters.ts oxlint":
+    "117e9e56fe1c001dc78c99ae3ffe24441b6181298ef81327d51db6a55275430d",
+  "linters.ts biome":
+    "ccb33f459db281d69adc432d30e2166f95bceab191a32506a3687c815019d7eb",
+  "linters.ts eslint":
+    "c46a851bcf0669e0408a703dd038882e7a02437dd99c4cdf696b3ef2f2405279",
+  "sonarjs.ts":
+    "5afb333a66ea60b251c375101560f546b57fedd3afb1b3da3c14f7c0d86f4e6a",
+};
+const EXPECTED_BY_REVISION = {
+  v2: EXPECTED_V2,
+  v3: EXPECTED_V3,
+  v4: EXPECTED_V4,
+  v5: EXPECTED_V5,
+  v6: EXPECTED_V6,
+  v7: EXPECTED_V7,
+  v8: EXPECTED_V8,
+};
+const expectedHashes = () => EXPECTED_BY_REVISION[revision()] ?? EXPECTED;
 
 /**
  * Hashes every mirrored slice. `strict` (a new run) throws when one differs from EXPECTED;
@@ -475,7 +501,7 @@ function parseJsonOutput(label, stdout, stderr = "") {
   try {
     return JSON.parse(stdout);
   } catch {
-    if (isV7() && stderr.trim()) {
+    if (atLeastV7() && stderr.trim()) {
       throw new Error(`${label} couldn't run:\n\n${stderr.trim()}`);
     }
     throw new Error(
@@ -663,7 +689,7 @@ const retryOxfmt = ({ cwd, files = [], fmtConfig }) =>
  * every earlier topic ran). Returns the diagnostics and the raw report.
  */
 function oxlintPass({ cwd, files = [], config, fmtConfig, passthrough = [] }) {
-  if (isV7())
+  if (atLeastV7())
     return oxlintPassV7({ cwd, files, config, fmtConfig, passthrough });
   const hasUnsafe = passthrough.includes("--unsafe");
   const filtered = passthrough.filter((arg) => arg !== "--unsafe");
@@ -810,7 +836,7 @@ function biomePass({ cwd, files = [], configDir = null, passthrough = [] }) {
       "--no-errors-on-unmatched",
       ...(configDir ? [`--config-path=${configDir}`] : []),
       // v7 (078e4f75): Biome takes one reporter, and the parser needs the JSON one.
-      ...(isV7()
+      ...(atLeastV7()
         ? passthrough.filter(
             (flag, i) =>
               flag !== "--reporter" &&
@@ -925,7 +951,7 @@ function toStylelintTargets(files, cwd) {
 /** linter-args.ts eslintIgnoredFileArgs, with no passthrough. */
 const eslintIgnoredFileArgs = (files) =>
   files.length > 0
-    ? ["--no-warn-ignored", ...(isV7() ? [UNMATCHED_FLAG] : [])]
+    ? ["--no-warn-ignored", ...(atLeastV7() ? [UNMATCHED_FLAG] : [])]
     : [];
 
 /**
@@ -1022,7 +1048,7 @@ function eslintPass({
     prettierConfig,
     "--write",
     // v7 (078e4f75): as in the plain fix flow.
-    ...(isV7() ? ["--ignore-unknown"] : []),
+    ...(atLeastV7() ? ["--ignore-unknown"] : []),
     ...targets,
   ]);
   const stdout = run("eslint -f json-with-metadata", "eslint", eslintBin, [
@@ -1036,7 +1062,7 @@ function eslintPass({
     stdout,
     outputs["eslint -f json-with-metadata"].stderr
   );
-  if (isV7())
+  if (atLeastV7())
     checkFormatter("prettier", outputs["prettier --write"], diagnostics);
   return { diagnostics, stdout, steps };
 }
@@ -1087,7 +1113,7 @@ function verifySafely(verify, file, cwd) {
   if (!existsSync(resolve(cwd, file))) {
     return { error: "the file no longer exists.", remaining: null };
   }
-  if (isV7()) return verifySafelyV7(verify, file, cwd);
+  if (atLeastV7()) return verifySafelyV7(verify, file, cwd);
   try {
     const allRemaining = verify(file);
     const ownFile = allRemaining.filter(

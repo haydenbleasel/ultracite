@@ -1,0 +1,1506 @@
+{
+  "generated": "2026-12-26",
+  "tools": {
+    "node": "v24.14.1",
+    "oxlint": "1.99.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-unicorn": "81.0.2",
+    "@typescript-eslint/eslint-plugin": "8.77.0",
+    "@typescript-eslint/parser": "8.77.0",
+    "@biomejs/biome": "2.6.12",
+    "typescript": "6.0.3",
+    "git": "git version 2.54.0 (Apple Git-157)"
+  },
+  "subjects": {
+    "a": {
+      "dir": "a-excalidraw-color-keys",
+      "main": "components/ColorPicker/keyboardNavHandlers.ts",
+      "variants": [
+        {
+          "id": "a00",
+          "title": "unchanged",
+          "verdict": "right",
+          "crash": null,
+          "reports": {
+            "oxlint eqeqeq": 4,
+            "oxlint no-eq-null": 4,
+            "biome noEqualsToNull": 4,
+            "eslint no-eq-null": 4,
+            "eslint eqeqeq": 4
+          },
+          "typeAware": [
+            "strict-boolean-expressions:111",
+            "strict-boolean-expressions:213",
+            "strict-boolean-expressions:280"
+          ],
+          "suppressions": 0,
+          "typeErrors": [],
+          "forms": {
+            "loose": 4,
+            "both": 0,
+            "null": 0,
+            "undefined": 4,
+            "helpers": 0
+          },
+          "probes": 14,
+          "differs": [],
+          "extraDiffers": []
+        },
+        {
+          "id": "a-oxlint",
+          "title": "Oxlint's --fix-dangerously",
+          "verdict": "doesn't compile",
+          "crash": null,
+          "reports": {},
+          "typeAware": [
+            "strict-boolean-expressions:111",
+            "strict-boolean-expressions:213",
+            "strict-boolean-expressions:280"
+          ],
+          "suppressions": 0,
+          "typeErrors": [
+            "components/ColorPicker/keyboardNavHandlers.ts: TS18047 'colorObj' is possibly 'null'."
+          ],
+          "forms": {
+            "loose": 0,
+            "both": 0,
+            "null": 4,
+            "undefined": 4,
+            "helpers": 0
+          },
+          "probes": 14,
+          "differs": [
+            {
+              "where": "Shift and 2, on a custom colour",
+              "value": "undefined",
+              "got": "throws: Cannot read properties of null (reading 'colorName')"
+            },
+            {
+              "where": "Shift and 2, with no colour",
+              "value": "undefined",
+              "got": "throws: Cannot read properties of null (reading 'colorName')"
+            },
+            {
+              "where": "Tab, on a custom colour",
+              "value": "undefined",
+              "got": {
+                "handled": true,
+                "colors": [],
+                "sections": [
+                  "shades"
+                ]
+              }
+            },
+            {
+              "where": "Tab, with no colour",
+              "value": "undefined",
+              "got": {
+                "handled": true,
+                "colors": [],
+                "sections": [
+                  "shades"
+                ]
+              }
+            },
+            {
+              "where": "a key past the end of a short palette",
+              "value": "undefined",
+              "got": {
+                "handled": true,
+                "colors": [
+                  "undefined"
+                ],
+                "sections": [
+                  "baseColors"
+                ]
+              }
+            }
+          ],
+          "extraDiffers": [
+            {
+              "where": "the right arrow, when the colour is undefined, which its type rules out",
+              "value": "undefined",
+              "got": {
+                "handled": true,
+                "colors": [
+                  "#111111"
+                ],
+                "sections": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "a-eslint-first",
+          "title": "ESLint's first suggestion",
+          "verdict": "doesn't compile",
+          "crash": null,
+          "reports": {},
+          "typeAware": [
+            "strict-boolean-expressions:111",
+            "strict-boolean-expressions:213",
+            "strict-boolean-expressions:280"
+          ],
+          "suppressions": 0,
+          "typeErrors": [
+            "components/ColorPicker/keyboardNavHandlers.ts: TS18047 'colorObj' is possibly 'null'."
+          ],
+          "forms": {
+            "loose": 0,
+            "both": 0,
+            "null": 4,
+            "undefined": 4,
+            "helpers": 0
+          },
+          "probes": 14,
+          "differs": [
+            {
+              "where": "Shift and 2, on a custom colour",
+              "value": "undefined",
+              "got": "throws: Cannot read properties of null (reading 'colorName')"
+            },
+            {
+              "where": "Shift and 2, with no colour",
+              "value": "undefined",
+              "got": "throws: Cannot read properties of null (reading 'colorName')"
+            },
+            {
+              "where": "Tab, on a custom colour",
+              "value": "undefined",
+              "got": {
+                "handled": true,
+                "colors": [],
+                "sections": [
+                  "shades"
+                ]
+              }
+            },
+            {
+              "where": "Tab, with no colour",
+              "value": "undefined",
+              "got": {
+                "handled": true,
+                "colors": [],
+                "sections": [
+                  "shades"
+                ]
+              }
+            },
+            {
+              "where": "a key past the end of a short palette",
+              "value": "undefined",
+              "got": {
+                "handled": true,
+                "colors": [
+                  "undefined"
+                ],
+                "sections": [
+                  "baseColors"
+                ]
+              }
+            }
+          ],
+          "extraDiffers": [
+            {
+              "where": "the right arrow, when the colour is undefined, which its type rules out",
+              "value": "undefined",
+              "got": {
+                "handled": true,
+                "colors": [
+                  "#111111"
+                ],
+                "sections": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "a-eslint-last",
+          "title": "ESLint's last suggestion",
+          "verdict": "right",
+          "crash": null,
+          "reports": {},
+          "typeAware": [
+            "no-unnecessary-condition:305",
+            "strict-boolean-expressions:111",
+            "strict-boolean-expressions:213",
+            "strict-boolean-expressions:280"
+          ],
+          "suppressions": 0,
+          "typeErrors": [],
+          "forms": {
+            "loose": 0,
+            "both": 4,
+            "null": 0,
+            "undefined": 4,
+            "helpers": 0
+          },
+          "probes": 14,
+          "differs": [],
+          "extraDiffers": []
+        },
+        {
+          "id": "a-biome",
+          "title": "Biome's --write --unsafe",
+          "verdict": "doesn't compile",
+          "crash": null,
+          "reports": {},
+          "typeAware": [
+            "strict-boolean-expressions:111",
+            "strict-boolean-expressions:213",
+            "strict-boolean-expressions:280"
+          ],
+          "suppressions": 0,
+          "typeErrors": [
+            "components/ColorPicker/keyboardNavHandlers.ts: TS18047 'colorObj' is possibly 'null'."
+          ],
+          "forms": {
+            "loose": 0,
+            "both": 0,
+            "null": 4,
+            "undefined": 4,
+            "helpers": 0
+          },
+          "probes": 14,
+          "differs": [
+            {
+              "where": "Shift and 2, on a custom colour",
+              "value": "undefined",
+              "got": "throws: Cannot read properties of null (reading 'colorName')"
+            },
+            {
+              "where": "Shift and 2, with no colour",
+              "value": "undefined",
+              "got": "throws: Cannot read properties of null (reading 'colorName')"
+            },
+            {
+              "where": "Tab, on a custom colour",
+              "value": "undefined",
+              "got": {
+                "handled": true,
+                "colors": [],
+                "sections": [
+                  "shades"
+                ]
+              }
+            },
+            {
+              "where": "Tab, with no colour",
+              "value": "undefined",
+              "got": {
+                "handled": true,
+                "colors": [],
+                "sections": [
+                  "shades"
+                ]
+              }
+            },
+            {
+              "where": "a key past the end of a short palette",
+              "value": "undefined",
+              "got": {
+                "handled": true,
+                "colors": [
+                  "undefined"
+                ],
+                "sections": [
+                  "baseColors"
+                ]
+              }
+            }
+          ],
+          "extraDiffers": [
+            {
+              "where": "the right arrow, when the colour is undefined, which its type rules out",
+              "value": "undefined",
+              "got": {
+                "handled": true,
+                "colors": [
+                  "#111111"
+                ],
+                "sections": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "a01",
+          "title": "`=== null` everywhere, and `colorObj` checked first where TypeScript asks for it",
+          "verdict": "loses undefined",
+          "crash": null,
+          "reports": {},
+          "typeAware": [
+            "strict-boolean-expressions:111",
+            "strict-boolean-expressions:213",
+            "strict-boolean-expressions:280"
+          ],
+          "suppressions": 0,
+          "typeErrors": [],
+          "forms": {
+            "loose": 0,
+            "both": 0,
+            "null": 4,
+            "undefined": 4,
+            "helpers": 0
+          },
+          "probes": 14,
+          "differs": [
+            {
+              "where": "Tab, on a custom colour",
+              "value": "undefined",
+              "got": {
+                "handled": true,
+                "colors": [],
+                "sections": [
+                  "shades"
+                ]
+              }
+            },
+            {
+              "where": "Tab, with no colour",
+              "value": "undefined",
+              "got": {
+                "handled": true,
+                "colors": [],
+                "sections": [
+                  "shades"
+                ]
+              }
+            },
+            {
+              "where": "a key past the end of a short palette",
+              "value": "undefined",
+              "got": {
+                "handled": true,
+                "colors": [
+                  "undefined"
+                ],
+                "sections": [
+                  "baseColors"
+                ]
+              }
+            }
+          ],
+          "extraDiffers": [
+            {
+              "where": "the right arrow, when the colour is undefined, which its type rules out",
+              "value": "undefined",
+              "got": {
+                "handled": true,
+                "colors": [
+                  "#111111"
+                ],
+                "sections": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "a02",
+          "title": "both values, at all four",
+          "verdict": "right",
+          "crash": null,
+          "reports": {},
+          "typeAware": [
+            "no-unnecessary-condition:305",
+            "strict-boolean-expressions:111",
+            "strict-boolean-expressions:213",
+            "strict-boolean-expressions:280"
+          ],
+          "suppressions": 0,
+          "typeErrors": [],
+          "forms": {
+            "loose": 0,
+            "both": 4,
+            "null": 0,
+            "undefined": 4,
+            "helpers": 0
+          },
+          "probes": 14,
+          "differs": [],
+          "extraDiffers": []
+        },
+        {
+          "id": "a03",
+          "title": "each check for what arrives there: both for the shade, undefined for the palette entry, null for the colour",
+          "verdict": "right",
+          "crash": null,
+          "reports": {},
+          "typeAware": [
+            "strict-boolean-expressions:111",
+            "strict-boolean-expressions:213",
+            "strict-boolean-expressions:280"
+          ],
+          "suppressions": 0,
+          "typeErrors": [],
+          "forms": {
+            "loose": 0,
+            "both": 0,
+            "null": 4,
+            "undefined": 5,
+            "helpers": 0
+          },
+          "probes": 14,
+          "differs": [],
+          "extraDiffers": [
+            {
+              "where": "the right arrow, when the colour is undefined, which its type rules out",
+              "value": "undefined",
+              "got": {
+                "handled": true,
+                "colors": [
+                  "#111111"
+                ],
+                "sections": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "a04",
+          "title": "`!== undefined` for the shade",
+          "verdict": "loses null",
+          "crash": null,
+          "reports": {},
+          "typeAware": [
+            "strict-boolean-expressions:111",
+            "strict-boolean-expressions:213",
+            "strict-boolean-expressions:280"
+          ],
+          "suppressions": 0,
+          "typeErrors": [],
+          "forms": {
+            "loose": 0,
+            "both": 0,
+            "null": 1,
+            "undefined": 7,
+            "helpers": 0
+          },
+          "probes": 14,
+          "differs": [
+            {
+              "where": "Shift and 2, on a colour with no shades",
+              "value": "null",
+              "got": {
+                "handled": true,
+                "colors": [
+                  "1"
+                ],
+                "sections": [
+                  "shades"
+                ]
+              }
+            },
+            {
+              "where": "Tab, on a colour with no shades",
+              "value": "null",
+              "got": {
+                "handled": true,
+                "colors": [],
+                "sections": [
+                  "shades"
+                ]
+              }
+            }
+          ],
+          "extraDiffers": [
+            {
+              "where": "the right arrow, when the colour is undefined, which its type rules out",
+              "value": "undefined",
+              "got": {
+                "handled": true,
+                "colors": [
+                  "#111111"
+                ],
+                "sections": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "a05",
+          "title": "truthiness",
+          "verdict": "loses 0",
+          "crash": null,
+          "reports": {},
+          "typeAware": [
+            "strict-boolean-expressions:111",
+            "strict-boolean-expressions:111",
+            "strict-boolean-expressions:184",
+            "strict-boolean-expressions:213",
+            "strict-boolean-expressions:280",
+            "strict-boolean-expressions:305",
+            "strict-boolean-expressions:77"
+          ],
+          "suppressions": 0,
+          "typeErrors": [],
+          "forms": {
+            "loose": 0,
+            "both": 0,
+            "null": 0,
+            "undefined": 4,
+            "helpers": 0
+          },
+          "probes": 14,
+          "differs": [
+            {
+              "where": "Shift and 2, on the first shade",
+              "value": "0",
+              "got": {
+                "handled": false,
+                "colors": [],
+                "sections": []
+              }
+            },
+            {
+              "where": "Tab, on the first shade",
+              "value": "0",
+              "got": {
+                "handled": true,
+                "colors": [],
+                "sections": [
+                  "hex"
+                ]
+              }
+            }
+          ],
+          "extraDiffers": [
+            {
+              "where": "the right arrow, on an empty colour",
+              "value": "\"\"",
+              "got": {
+                "handled": true,
+                "colors": [
+                  "#222222"
+                ],
+                "sections": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "a06",
+          "title": "`typeof … === \"number\"` for the shade",
+          "verdict": "right",
+          "crash": null,
+          "reports": {},
+          "typeAware": [
+            "strict-boolean-expressions:111",
+            "strict-boolean-expressions:111",
+            "strict-boolean-expressions:213",
+            "strict-boolean-expressions:280"
+          ],
+          "suppressions": 0,
+          "typeErrors": [],
+          "forms": {
+            "loose": 0,
+            "both": 0,
+            "null": 1,
+            "undefined": 4,
+            "helpers": 0
+          },
+          "probes": 14,
+          "differs": [],
+          "extraDiffers": [
+            {
+              "where": "the right arrow, when the colour is undefined, which its type rules out",
+              "value": "undefined",
+              "got": {
+                "handled": true,
+                "colors": [
+                  "#111111"
+                ],
+                "sections": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "a07",
+          "title": "an `isNil` helper",
+          "verdict": "right",
+          "crash": null,
+          "reports": {},
+          "typeAware": [
+            "strict-boolean-expressions:114",
+            "strict-boolean-expressions:216",
+            "strict-boolean-expressions:283"
+          ],
+          "suppressions": 0,
+          "typeErrors": [],
+          "forms": {
+            "loose": 0,
+            "both": 1,
+            "null": 0,
+            "undefined": 4,
+            "helpers": 4
+          },
+          "probes": 14,
+          "differs": [],
+          "extraDiffers": []
+        },
+        {
+          "id": "a08",
+          "title": "`?? null`, then `=== null`",
+          "verdict": "right",
+          "crash": null,
+          "reports": {},
+          "typeAware": [
+            "strict-boolean-expressions:111",
+            "strict-boolean-expressions:213",
+            "strict-boolean-expressions:280"
+          ],
+          "suppressions": 0,
+          "typeErrors": [],
+          "forms": {
+            "loose": 0,
+            "both": 0,
+            "null": 4,
+            "undefined": 4,
+            "helpers": 0
+          },
+          "probes": 14,
+          "differs": [],
+          "extraDiffers": [
+            {
+              "where": "the right arrow, when the colour is undefined, which its type rules out",
+              "value": "undefined",
+              "got": {
+                "handled": true,
+                "colors": [
+                  "#111111"
+                ],
+                "sections": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "a09",
+          "title": "`=== null` at the palette entry only, both values elsewhere",
+          "verdict": "loses undefined",
+          "crash": null,
+          "reports": {},
+          "typeAware": [
+            "strict-boolean-expressions:111",
+            "strict-boolean-expressions:213",
+            "strict-boolean-expressions:280"
+          ],
+          "suppressions": 0,
+          "typeErrors": [],
+          "forms": {
+            "loose": 0,
+            "both": 2,
+            "null": 2,
+            "undefined": 4,
+            "helpers": 0
+          },
+          "probes": 14,
+          "differs": [
+            {
+              "where": "a key past the end of a short palette",
+              "value": "undefined",
+              "got": {
+                "handled": true,
+                "colors": [
+                  "undefined"
+                ],
+                "sections": [
+                  "baseColors"
+                ]
+              }
+            }
+          ],
+          "extraDiffers": [
+            {
+              "where": "the right arrow, when the colour is undefined, which its type rules out",
+              "value": "undefined",
+              "got": {
+                "handled": true,
+                "colors": [
+                  "#111111"
+                ],
+                "sections": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "a10",
+          "title": "disable comments",
+          "verdict": "right",
+          "crash": null,
+          "reports": {},
+          "typeAware": [
+            "strict-boolean-expressions:113",
+            "strict-boolean-expressions:216",
+            "strict-boolean-expressions:283"
+          ],
+          "suppressions": 8,
+          "typeErrors": [],
+          "forms": {
+            "loose": 4,
+            "both": 0,
+            "null": 0,
+            "undefined": 4,
+            "helpers": 0
+          },
+          "probes": 14,
+          "differs": [],
+          "extraDiffers": []
+        }
+      ]
+    },
+    "b": {
+      "dir": "b-supabase-installed-integrations",
+      "main": "components/layouts/IntegrationsLayout/Integrations.utils.ts",
+      "variants": [
+        {
+          "id": "b00",
+          "title": "unchanged",
+          "verdict": "right",
+          "crash": null,
+          "reports": {
+            "oxlint eqeqeq": 1,
+            "biome noDoubleEquals": 1,
+            "eslint eqeqeq": 1
+          },
+          "typeAware": [
+            "no-unnecessary-condition:36",
+            "no-unnecessary-condition:46"
+          ],
+          "suppressions": 0,
+          "typeErrors": [],
+          "forms": {
+            "loose": 1,
+            "both": 0,
+            "null": 0,
+            "undefined": 1,
+            "helpers": 0
+          },
+          "probes": 8,
+          "differs": [],
+          "extraDiffers": [
+            {
+              "where": "a stored 0, an empty id in the URL",
+              "value": "\"\"",
+              "got": {
+                "acme": true
+              }
+            },
+            {
+              "where": "a stored null, no id in the URL",
+              "value": "null",
+              "got": {
+                "acme": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "b-oxlint",
+          "title": "Oxlint's --fix-dangerously",
+          "verdict": "misses ids from a URL",
+          "crash": null,
+          "reports": {},
+          "typeAware": [
+            "no-unnecessary-condition:36",
+            "no-unnecessary-condition:46"
+          ],
+          "suppressions": 0,
+          "typeErrors": [],
+          "forms": {
+            "loose": 0,
+            "both": 0,
+            "null": 0,
+            "undefined": 1,
+            "helpers": 0
+          },
+          "probes": 8,
+          "differs": [
+            {
+              "where": "the page, with the installation's id in the URL",
+              "value": "a string",
+              "got": {}
+            },
+            {
+              "where": "the function, with the id as a string",
+              "value": "a string",
+              "got": {}
+            }
+          ],
+          "extraDiffers": [
+            {
+              "where": "a stored id that is a string, the id as a number",
+              "value": "a string",
+              "got": {}
+            }
+          ]
+        },
+        {
+          "id": "b-eslint-first",
+          "title": "ESLint's first suggestion",
+          "verdict": "misses ids from a URL",
+          "crash": null,
+          "reports": {},
+          "typeAware": [
+            "no-unnecessary-condition:36",
+            "no-unnecessary-condition:46"
+          ],
+          "suppressions": 0,
+          "typeErrors": [],
+          "forms": {
+            "loose": 0,
+            "both": 0,
+            "null": 0,
+            "undefined": 1,
+            "helpers": 0
+          },
+          "probes": 8,
+          "differs": [
+            {
+              "where": "the page, with the installation's id in the URL",
+              "value": "a string",
+              "got": {}
+            },
+            {
+              "where": "the function, with the id as a string",
+              "value": "a string",
+              "got": {}
+            }
+          ],
+          "extraDiffers": [
+            {
+              "where": "a stored id that is a string, the id as a number",
+              "value": "a string",
+              "got": {}
+            }
+          ]
+        },
+        {
+          "id": "b-eslint-last",
+          "title": "ESLint's last suggestion",
+          "verdict": "misses ids from a URL",
+          "crash": null,
+          "reports": {},
+          "typeAware": [
+            "no-unnecessary-condition:36",
+            "no-unnecessary-condition:46"
+          ],
+          "suppressions": 0,
+          "typeErrors": [],
+          "forms": {
+            "loose": 0,
+            "both": 0,
+            "null": 0,
+            "undefined": 1,
+            "helpers": 0
+          },
+          "probes": 8,
+          "differs": [
+            {
+              "where": "the page, with the installation's id in the URL",
+              "value": "a string",
+              "got": {}
+            },
+            {
+              "where": "the function, with the id as a string",
+              "value": "a string",
+              "got": {}
+            }
+          ],
+          "extraDiffers": [
+            {
+              "where": "a stored id that is a string, the id as a number",
+              "value": "a string",
+              "got": {}
+            }
+          ]
+        },
+        {
+          "id": "b-biome",
+          "title": "Biome's --write --unsafe",
+          "verdict": "misses ids from a URL",
+          "crash": null,
+          "reports": {},
+          "typeAware": [
+            "no-unnecessary-condition:36",
+            "no-unnecessary-condition:46"
+          ],
+          "suppressions": 0,
+          "typeErrors": [],
+          "forms": {
+            "loose": 0,
+            "both": 0,
+            "null": 0,
+            "undefined": 1,
+            "helpers": 0
+          },
+          "probes": 8,
+          "differs": [
+            {
+              "where": "the page, with the installation's id in the URL",
+              "value": "a string",
+              "got": {}
+            },
+            {
+              "where": "the function, with the id as a string",
+              "value": "a string",
+              "got": {}
+            }
+          ],
+          "extraDiffers": [
+            {
+              "where": "a stored id that is a string, the id as a number",
+              "value": "a string",
+              "got": {}
+            }
+          ]
+        },
+        {
+          "id": "b01",
+          "title": "`String()` on both sides, as Supabase has it",
+          "verdict": "right",
+          "crash": null,
+          "reports": {},
+          "typeAware": [
+            "no-unnecessary-condition:36",
+            "no-unnecessary-condition:46"
+          ],
+          "suppressions": 0,
+          "typeErrors": [],
+          "forms": {
+            "loose": 0,
+            "both": 0,
+            "null": 0,
+            "undefined": 1,
+            "helpers": 0
+          },
+          "probes": 8,
+          "differs": [],
+          "extraDiffers": []
+        },
+        {
+          "id": "b02",
+          "title": "`Number()` on the id that was passed in",
+          "verdict": "right",
+          "crash": null,
+          "reports": {},
+          "typeAware": [
+            "no-unnecessary-condition:36",
+            "no-unnecessary-condition:46"
+          ],
+          "suppressions": 0,
+          "typeErrors": [],
+          "forms": {
+            "loose": 0,
+            "both": 0,
+            "null": 0,
+            "undefined": 1,
+            "helpers": 0
+          },
+          "probes": 8,
+          "differs": [],
+          "extraDiffers": [
+            {
+              "where": "a stored id that is a string, the id as a number",
+              "value": "a string",
+              "got": {}
+            },
+            {
+              "where": "a stored 0, an empty id in the URL",
+              "value": "\"\"",
+              "got": {
+                "acme": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "b03",
+          "title": "the page converts, the function takes a number",
+          "verdict": "right",
+          "crash": null,
+          "reports": {},
+          "typeAware": [
+            "no-unnecessary-condition:36",
+            "no-unnecessary-condition:46"
+          ],
+          "suppressions": 0,
+          "typeErrors": [],
+          "forms": {
+            "loose": 0,
+            "both": 0,
+            "null": 0,
+            "undefined": 1,
+            "helpers": 0
+          },
+          "probes": 8,
+          "differs": [
+            {
+              "where": "the function, with the id as a string",
+              "value": "a string",
+              "got": {}
+            }
+          ],
+          "extraDiffers": [
+            {
+              "where": "a stored id that is a string, the id as a number",
+              "value": "a string",
+              "got": {}
+            }
+          ]
+        },
+        {
+          "id": "b04",
+          "title": "the page converts, the function's type is left alone",
+          "verdict": "right from the page only",
+          "crash": null,
+          "reports": {},
+          "typeAware": [
+            "no-unnecessary-condition:36",
+            "no-unnecessary-condition:46"
+          ],
+          "suppressions": 0,
+          "typeErrors": [],
+          "forms": {
+            "loose": 0,
+            "both": 0,
+            "null": 0,
+            "undefined": 1,
+            "helpers": 0
+          },
+          "probes": 8,
+          "differs": [
+            {
+              "where": "the function, with the id as a string",
+              "value": "a string",
+              "got": {}
+            }
+          ],
+          "extraDiffers": [
+            {
+              "where": "a stored id that is a string, the id as a number",
+              "value": "a string",
+              "got": {}
+            }
+          ]
+        },
+        {
+          "id": "b05",
+          "title": "`Object.is`",
+          "verdict": "misses ids from a URL",
+          "crash": null,
+          "reports": {},
+          "typeAware": [
+            "no-unnecessary-condition:36",
+            "no-unnecessary-condition:46"
+          ],
+          "suppressions": 0,
+          "typeErrors": [],
+          "forms": {
+            "loose": 0,
+            "both": 0,
+            "null": 0,
+            "undefined": 1,
+            "helpers": 0
+          },
+          "probes": 8,
+          "differs": [
+            {
+              "where": "the page, with the installation's id in the URL",
+              "value": "a string",
+              "got": {}
+            },
+            {
+              "where": "the function, with the id as a string",
+              "value": "a string",
+              "got": {}
+            }
+          ],
+          "extraDiffers": [
+            {
+              "where": "a stored id that is a string, the id as a number",
+              "value": "a string",
+              "got": {}
+            }
+          ]
+        },
+        {
+          "id": "b06",
+          "title": "a cast to a number, then `===`",
+          "verdict": "misses ids from a URL",
+          "crash": null,
+          "reports": {},
+          "typeAware": [
+            "no-unnecessary-condition:36",
+            "no-unnecessary-condition:46"
+          ],
+          "suppressions": 0,
+          "typeErrors": [],
+          "forms": {
+            "loose": 0,
+            "both": 0,
+            "null": 0,
+            "undefined": 1,
+            "helpers": 0
+          },
+          "probes": 8,
+          "differs": [
+            {
+              "where": "the page, with the installation's id in the URL",
+              "value": "a string",
+              "got": {}
+            },
+            {
+              "where": "the function, with the id as a string",
+              "value": "a string",
+              "got": {}
+            }
+          ],
+          "extraDiffers": [
+            {
+              "where": "a stored id that is a string, the id as a number",
+              "value": "a string",
+              "got": {}
+            }
+          ]
+        },
+        {
+          "id": "b07",
+          "title": "disable comments",
+          "verdict": "right",
+          "crash": null,
+          "reports": {},
+          "typeAware": [
+            "no-unnecessary-condition:36",
+            "no-unnecessary-condition:46"
+          ],
+          "suppressions": 2,
+          "typeErrors": [],
+          "forms": {
+            "loose": 1,
+            "both": 0,
+            "null": 0,
+            "undefined": 1,
+            "helpers": 0
+          },
+          "probes": 8,
+          "differs": [],
+          "extraDiffers": [
+            {
+              "where": "a stored 0, an empty id in the URL",
+              "value": "\"\"",
+              "got": {
+                "acme": true
+              }
+            },
+            {
+              "where": "a stored null, no id in the URL",
+              "value": "null",
+              "got": {
+                "acme": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "c": {
+      "dir": "c-next-sorted-routes",
+      "main": "src/shared/lib/router/utils/sorted-routes.ts",
+      "variants": [
+        {
+          "id": "c00",
+          "title": "unchanged",
+          "verdict": "right",
+          "crash": null,
+          "reports": {
+            "oxlint eqeqeq": 3,
+            "oxlint no-eq-null": 3,
+            "biome noEqualsToNull": 3,
+            "eslint no-eq-null": 3,
+            "eslint eqeqeq": 3
+          },
+          "typeAware": [],
+          "suppressions": 0,
+          "typeErrors": [],
+          "forms": {
+            "loose": 3,
+            "both": 0,
+            "null": 7,
+            "undefined": 0,
+            "helpers": 0
+          },
+          "probes": 10,
+          "differs": [],
+          "extraDiffers": []
+        },
+        {
+          "id": "c-oxlint",
+          "title": "Oxlint's --fix-dangerously",
+          "verdict": "right",
+          "crash": null,
+          "reports": {},
+          "typeAware": [],
+          "suppressions": 0,
+          "typeErrors": [],
+          "forms": {
+            "loose": 0,
+            "both": 0,
+            "null": 10,
+            "undefined": 0,
+            "helpers": 0
+          },
+          "probes": 10,
+          "differs": [],
+          "extraDiffers": []
+        },
+        {
+          "id": "c-eslint-first",
+          "title": "ESLint's first suggestion",
+          "verdict": "right",
+          "crash": null,
+          "reports": {},
+          "typeAware": [],
+          "suppressions": 0,
+          "typeErrors": [],
+          "forms": {
+            "loose": 0,
+            "both": 0,
+            "null": 10,
+            "undefined": 0,
+            "helpers": 0
+          },
+          "probes": 10,
+          "differs": [],
+          "extraDiffers": []
+        },
+        {
+          "id": "c-eslint-last",
+          "title": "ESLint's last suggestion",
+          "verdict": "right, checks for undefined too",
+          "crash": null,
+          "reports": {},
+          "typeAware": [
+            "no-unnecessary-condition:158",
+            "no-unnecessary-condition:170",
+            "no-unnecessary-condition:43"
+          ],
+          "suppressions": 0,
+          "typeErrors": [],
+          "forms": {
+            "loose": 0,
+            "both": 3,
+            "null": 7,
+            "undefined": 0,
+            "helpers": 0
+          },
+          "probes": 10,
+          "differs": [],
+          "extraDiffers": []
+        },
+        {
+          "id": "c-biome",
+          "title": "Biome's --write --unsafe",
+          "verdict": "right",
+          "crash": null,
+          "reports": {},
+          "typeAware": [],
+          "suppressions": 0,
+          "typeErrors": [],
+          "forms": {
+            "loose": 0,
+            "both": 0,
+            "null": 10,
+            "undefined": 0,
+            "helpers": 0
+          },
+          "probes": 10,
+          "differs": [],
+          "extraDiffers": []
+        },
+        {
+          "id": "c01",
+          "title": "both values, at all three",
+          "verdict": "right, checks for undefined too",
+          "crash": null,
+          "reports": {},
+          "typeAware": [
+            "no-unnecessary-condition:158",
+            "no-unnecessary-condition:170",
+            "no-unnecessary-condition:43"
+          ],
+          "suppressions": 0,
+          "typeErrors": [],
+          "forms": {
+            "loose": 0,
+            "both": 3,
+            "null": 7,
+            "undefined": 0,
+            "helpers": 0
+          },
+          "probes": 10,
+          "differs": [],
+          "extraDiffers": []
+        },
+        {
+          "id": "c02",
+          "title": "`!== undefined`",
+          "verdict": "broken",
+          "crash": null,
+          "reports": {},
+          "typeAware": [
+            "no-unnecessary-condition:158",
+            "no-unnecessary-condition:170",
+            "no-unnecessary-condition:43"
+          ],
+          "suppressions": 0,
+          "typeErrors": [],
+          "forms": {
+            "loose": 0,
+            "both": 0,
+            "null": 7,
+            "undefined": 3,
+            "helpers": 0
+          },
+          "probes": 10,
+          "differs": [
+            {
+              "where": "static and dynamic routes",
+              "value": "null",
+              "got": "throws: You cannot use both an optional and required catch-all route at the same level (\"[[...null]]\" and \"[...rest]\")."
+            },
+            {
+              "where": "a catch-all on its own",
+              "value": "null",
+              "got": "throws: You cannot use both an optional and required catch-all route at the same level (\"[[...null]]\" and \"[...a]\")."
+            },
+            {
+              "where": "an optional catch-all on its own",
+              "value": "null",
+              "got": "throws: You cannot use both an required and optional catch-all route at the same level (\"[...null]\" and \"[[...a]]\" )."
+            },
+            {
+              "where": "an optional catch-all below a page",
+              "value": "null",
+              "got": "throws: You cannot use both an required and optional catch-all route at the same level (\"[...null]\" and \"[[...a]]\" )."
+            },
+            {
+              "where": "a catch-all, then an optional one",
+              "value": "normal",
+              "got": "throws: You cannot use both an optional and required catch-all route at the same level (\"[[...null]]\" and \"[...a]\")."
+            },
+            {
+              "where": "an optional catch-all, then a required one",
+              "value": "normal",
+              "got": "throws: You cannot use both an required and optional catch-all route at the same level (\"[...null]\" and \"[[...b]]\" )."
+            },
+            {
+              "where": "a page and an optional catch-all at one level",
+              "value": "normal",
+              "got": "throws: You cannot use both an required and optional catch-all route at the same level (\"[...null]\" and \"[[...a]]\" )."
+            },
+            {
+              "where": "the route objects",
+              "value": "normal",
+              "got": "throws: You cannot define a route with the same specificity as a optional catch-all route (\"/a\" and \"/a[[...null]]\")."
+            },
+            {
+              "where": "a catch-all with no name, then an optional one",
+              "value": "\"\"",
+              "got": "throws: You cannot use both an optional and required catch-all route at the same level (\"[[...null]]\" and \"[...]\")."
+            },
+            {
+              "where": "an optional catch-all with no name, then a required one",
+              "value": "\"\"",
+              "got": "throws: You cannot use both an required and optional catch-all route at the same level (\"[...null]\" and \"[[...]]\" )."
+            }
+          ],
+          "extraDiffers": []
+        },
+        {
+          "id": "c03",
+          "title": "truthiness",
+          "verdict": "loses \"\"",
+          "crash": null,
+          "reports": {},
+          "typeAware": [
+            "strict-boolean-expressions:158",
+            "strict-boolean-expressions:170",
+            "strict-boolean-expressions:43"
+          ],
+          "suppressions": 0,
+          "typeErrors": [],
+          "forms": {
+            "loose": 0,
+            "both": 0,
+            "null": 7,
+            "undefined": 0,
+            "helpers": 0
+          },
+          "probes": 10,
+          "differs": [
+            {
+              "where": "a catch-all with no name, then an optional one",
+              "value": "\"\"",
+              "got": [
+                "/[...]",
+                "/[[...b]]"
+              ]
+            },
+            {
+              "where": "an optional catch-all with no name, then a required one",
+              "value": "\"\"",
+              "got": [
+                "/[...a]",
+                "/[[...]]"
+              ]
+            }
+          ],
+          "extraDiffers": []
+        },
+        {
+          "id": "c04",
+          "title": "`typeof … === \"string\"`",
+          "verdict": "right",
+          "crash": null,
+          "reports": {},
+          "typeAware": [],
+          "suppressions": 0,
+          "typeErrors": [],
+          "forms": {
+            "loose": 0,
+            "both": 0,
+            "null": 7,
+            "undefined": 0,
+            "helpers": 0
+          },
+          "probes": 10,
+          "differs": [],
+          "extraDiffers": []
+        },
+        {
+          "id": "c05",
+          "title": "disable comments",
+          "verdict": "right",
+          "crash": null,
+          "reports": {},
+          "typeAware": [],
+          "suppressions": 6,
+          "typeErrors": [],
+          "forms": {
+            "loose": 3,
+            "both": 0,
+            "null": 7,
+            "undefined": 0,
+            "helpers": 0
+          },
+          "probes": 10,
+          "differs": [],
+          "extraDiffers": []
+        }
+      ]
+    }
+  }
+}

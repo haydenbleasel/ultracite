@@ -1,0 +1,1078 @@
+{
+  "generated": "2026-12-26",
+  "dataset": {
+    "name": "hao-li/AIDev",
+    "design": {
+      "seed": 20261226,
+      "unit": "commit, by sha window",
+      "windowsPlanned": 300,
+      "allWindows": 45,
+      "pattern": [
+        "% == %",
+        "% != %",
+        "%== null%",
+        "%== undefined%",
+        "%== void 0%"
+      ],
+      "whereAll": "(\"filename\" ILIKE '%.ts' OR \"filename\" ILIKE '%.tsx' OR \"filename\" ILIKE '%.mts' OR \"filename\" ILIKE '%.cts') AND \"sha\" >= 'a3f' AND \"sha\" < 'a40'",
+      "whereCompare": "(\"filename\" ILIKE '%.ts' OR \"filename\" ILIKE '%.tsx' OR \"filename\" ILIKE '%.mts' OR \"filename\" ILIKE '%.cts') AND (\"patch\" LIKE '% == %' OR \"patch\" LIKE '% != %' OR \"patch\" LIKE '%== null%' OR \"patch\" LIKE '%== undefined%' OR \"patch\" LIKE '%== void 0%') AND \"sha\" >= 'a3f' AND \"sha\" < 'a40'"
+    }
+  },
+  "pulled": {
+    "windows": {
+      "compare": 255,
+      "all": 45
+    },
+    "rows": 37366,
+    "commits": 7106,
+    "pullRequests": 6869,
+    "pullRequestRows": 400,
+    "filesRead": 18998,
+    "aside": {
+      "merge commit": 12982,
+      "vendored, built, generated or declaration file": 708,
+      "same commit and file in another pull request": 2565,
+      "patch missing or cut": 2113
+    },
+    "carriedOver": 7303,
+    "months": {
+      "first": "2025-03",
+      "last": "2026-03"
+    }
+  },
+  "agentsAllSample": {
+    "asks": 1304,
+    "repositories": 15,
+    "repositoriesWithEnough": 7,
+    "counts": {
+      "== null": 264,
+      "== undefined": 0,
+      "both, strictly": 53,
+      "=== null": 309,
+      "=== undefined": 555,
+      "typeof undefined": 92,
+      "helper": 31
+    },
+    "raw": {
+      "== null": 20.2,
+      "== undefined": 0,
+      "both, strictly": 4.1,
+      "=== null": 23.7,
+      "=== undefined": 42.6,
+      "typeof undefined": 7.1,
+      "helper": 2.4
+    },
+    "byRepository": {
+      "== null": {
+        "share": 0
+      },
+      "== undefined": {
+        "share": 0
+      },
+      "both, strictly": {
+        "share": 9.5
+      },
+      "=== null": {
+        "share": 37.6
+      },
+      "=== undefined": {
+        "share": 46.1
+      },
+      "typeof undefined": {
+        "share": 6.8
+      },
+      "helper": {
+        "share": 0
+      }
+    },
+    "pullRequestsWithACheck": 320,
+    "byPullRequest": {
+      "== null": {
+        "share": 16.9,
+        "interval95": [
+          13.4,
+          20.7
+        ]
+      },
+      "== undefined": {
+        "share": 0,
+        "interval95": [
+          0,
+          0
+        ]
+      },
+      "both, strictly": {
+        "share": 4.5,
+        "interval95": [
+          2.6,
+          6.6
+        ]
+      },
+      "=== null": {
+        "share": 32.6,
+        "interval95": [
+          28.2,
+          37.3
+        ]
+      },
+      "=== undefined": {
+        "share": 35.6,
+        "interval95": [
+          30.9,
+          40
+        ]
+      },
+      "typeof undefined": {
+        "share": 9.5,
+        "interval95": [
+          6.6,
+          12.6
+        ]
+      },
+      "helper": {
+        "share": 0.9,
+        "interval95": [
+          0,
+          2.1
+        ]
+      }
+    },
+    "otherLoose": 10,
+    "repositoriesWithLooseNull": 1
+  },
+  "agents": {
+    "all": {
+      "pullRequests": 3237,
+      "asks": 7603,
+      "repositories": 90,
+      "repositoriesWithEnough": 38,
+      "counts": {
+        "== null": 1504,
+        "== undefined": 10,
+        "both, strictly": 336,
+        "=== null": 2102,
+        "=== undefined": 3355,
+        "typeof undefined": 244,
+        "helper": 52
+      },
+      "raw": {
+        "== null": 19.8,
+        "== undefined": 0.1,
+        "both, strictly": 4.4,
+        "=== null": 27.6,
+        "=== undefined": 44.1,
+        "typeof undefined": 3.2,
+        "helper": 0.7
+      },
+      "byRepository": {
+        "== null": {
+          "share": 10.9,
+          "interval95": [
+            2.6,
+            19.4
+          ]
+        },
+        "== undefined": {
+          "share": 1.8,
+          "interval95": [
+            0,
+            5.3
+          ]
+        },
+        "both, strictly": {
+          "share": 8.5,
+          "interval95": [
+            3.1,
+            15.8
+          ]
+        },
+        "=== null": {
+          "share": 26.5,
+          "interval95": [
+            17,
+            38.2
+          ]
+        },
+        "=== undefined": {
+          "share": 50.8,
+          "interval95": [
+            38.2,
+            62.9
+          ]
+        },
+        "typeof undefined": {
+          "share": 1.5,
+          "interval95": [
+            0,
+            3.6
+          ]
+        },
+        "helper": {
+          "share": 0,
+          "interval95": [
+            0,
+            0
+          ]
+        }
+      },
+      "pullRequestsWithACheck": 1884,
+      "byPullRequest": {
+        "== null": {
+          "share": 15.7,
+          "interval95": [
+            14.1,
+            17.4
+          ]
+        },
+        "== undefined": {
+          "share": 0.2,
+          "interval95": [
+            0,
+            0.3
+          ]
+        },
+        "both, strictly": {
+          "share": 4.9,
+          "interval95": [
+            4.1,
+            5.8
+          ]
+        },
+        "=== null": {
+          "share": 34.5,
+          "interval95": [
+            32.6,
+            36.5
+          ]
+        },
+        "=== undefined": {
+          "share": 41.5,
+          "interval95": [
+            39.6,
+            43.4
+          ]
+        },
+        "typeof undefined": {
+          "share": 2.8,
+          "interval95": [
+            2.2,
+            3.6
+          ]
+        },
+        "helper": {
+          "share": 0.3,
+          "interval95": [
+            0.1,
+            0.6
+          ]
+        }
+      },
+      "otherLoose": 121,
+      "repositoriesWithLooseNull": 12
+    },
+    "Claude_Code": {
+      "pullRequests": 121,
+      "asks": 262,
+      "repositories": 56,
+      "repositoriesWithEnough": 25,
+      "counts": {
+        "== null": 39,
+        "== undefined": 0,
+        "both, strictly": 18,
+        "=== null": 91,
+        "=== undefined": 111,
+        "typeof undefined": 3,
+        "helper": 0
+      },
+      "raw": {
+        "== null": 14.9,
+        "== undefined": 0,
+        "both, strictly": 6.9,
+        "=== null": 34.7,
+        "=== undefined": 42.4,
+        "typeof undefined": 1.1,
+        "helper": 0
+      },
+      "byRepository": {
+        "== null": {
+          "share": 8.6,
+          "interval95": [
+            1.3,
+            18.2
+          ]
+        },
+        "== undefined": {
+          "share": 0,
+          "interval95": [
+            0,
+            0
+          ]
+        },
+        "both, strictly": {
+          "share": 7.8,
+          "interval95": [
+            2.6,
+            14.2
+          ]
+        },
+        "=== null": {
+          "share": 29,
+          "interval95": [
+            16.9,
+            41.5
+          ]
+        },
+        "=== undefined": {
+          "share": 52.3,
+          "interval95": [
+            37.1,
+            67.1
+          ]
+        },
+        "typeof undefined": {
+          "share": 2.3,
+          "interval95": [
+            0,
+            5.5
+          ]
+        },
+        "helper": {
+          "share": 0,
+          "interval95": [
+            0,
+            0
+          ]
+        }
+      },
+      "pullRequestsWithACheck": 63,
+      "byPullRequest": {
+        "== null": {
+          "share": 12,
+          "interval95": [
+            5.1,
+            20
+          ]
+        },
+        "== undefined": {
+          "share": 0,
+          "interval95": [
+            0,
+            0
+          ]
+        },
+        "both, strictly": {
+          "share": 6,
+          "interval95": [
+            1.6,
+            11.8
+          ]
+        },
+        "=== null": {
+          "share": 33.7,
+          "interval95": [
+            22.9,
+            44.8
+          ]
+        },
+        "=== undefined": {
+          "share": 47.5,
+          "interval95": [
+            36.2,
+            58.8
+          ]
+        },
+        "typeof undefined": {
+          "share": 0.9,
+          "interval95": [
+            0,
+            2.2
+          ]
+        },
+        "helper": {
+          "share": 0,
+          "interval95": [
+            0,
+            0
+          ]
+        }
+      },
+      "otherLoose": 1,
+      "repositoriesWithLooseNull": 7
+    },
+    "Copilot": {
+      "pullRequests": 24,
+      "asks": 43,
+      "repositories": 15,
+      "repositoriesWithEnough": 6,
+      "counts": {
+        "== null": 3,
+        "== undefined": 2,
+        "both, strictly": 2,
+        "=== null": 11,
+        "=== undefined": 23,
+        "typeof undefined": 2,
+        "helper": 0
+      },
+      "raw": {
+        "== null": 7,
+        "== undefined": 4.7,
+        "both, strictly": 4.7,
+        "=== null": 25.6,
+        "=== undefined": 53.5,
+        "typeof undefined": 4.7,
+        "helper": 0
+      },
+      "byRepository": {
+        "== null": {
+          "share": 11.1
+        },
+        "== undefined": {
+          "share": 11.1
+        },
+        "both, strictly": {
+          "share": 1.3
+        },
+        "=== null": {
+          "share": 34.6
+        },
+        "=== undefined": {
+          "share": 41.9
+        },
+        "typeof undefined": {
+          "share": 0
+        },
+        "helper": {
+          "share": 0
+        }
+      },
+      "pullRequestsWithACheck": 17,
+      "byPullRequest": {
+        "== null": {
+          "share": 11.8
+        },
+        "== undefined": {
+          "share": 5.9
+        },
+        "both, strictly": {
+          "share": 6.3
+        },
+        "=== null": {
+          "share": 15.2
+        },
+        "=== undefined": {
+          "share": 55
+        },
+        "typeof undefined": {
+          "share": 5.9
+        },
+        "helper": {
+          "share": 0
+        }
+      },
+      "otherLoose": 0,
+      "repositoriesWithLooseNull": 2
+    },
+    "Cursor": {
+      "pullRequests": 15,
+      "asks": 16,
+      "repositories": 7,
+      "repositoriesWithEnough": 2,
+      "counts": {
+        "== null": 1,
+        "== undefined": 0,
+        "both, strictly": 3,
+        "=== null": 3,
+        "=== undefined": 9,
+        "typeof undefined": 0,
+        "helper": 0
+      },
+      "raw": {
+        "== null": 6.3,
+        "== undefined": 0,
+        "both, strictly": 18.8,
+        "=== null": 18.8,
+        "=== undefined": 56.3,
+        "typeof undefined": 0,
+        "helper": 0
+      },
+      "byRepository": {
+        "== null": {
+          "share": 0
+        },
+        "== undefined": {
+          "share": 0
+        },
+        "both, strictly": {
+          "share": 50
+        },
+        "=== null": {
+          "share": 0
+        },
+        "=== undefined": {
+          "share": 50
+        },
+        "typeof undefined": {
+          "share": 0
+        },
+        "helper": {
+          "share": 0
+        }
+      },
+      "pullRequestsWithACheck": 8,
+      "byPullRequest": {
+        "== null": {
+          "share": 6.3
+        },
+        "== undefined": {
+          "share": 0
+        },
+        "both, strictly": {
+          "share": 12.5
+        },
+        "=== null": {
+          "share": 25
+        },
+        "=== undefined": {
+          "share": 56.3
+        },
+        "typeof undefined": {
+          "share": 0
+        },
+        "helper": {
+          "share": 0
+        }
+      },
+      "otherLoose": 0,
+      "repositoriesWithLooseNull": 1
+    },
+    "Devin": {
+      "pullRequests": 6,
+      "asks": 1,
+      "repositories": 1,
+      "repositoriesWithEnough": 0,
+      "counts": {
+        "== null": 1,
+        "== undefined": 0,
+        "both, strictly": 0,
+        "=== null": 0,
+        "=== undefined": 0,
+        "typeof undefined": 0,
+        "helper": 0
+      },
+      "raw": {
+        "== null": 100,
+        "== undefined": 0,
+        "both, strictly": 0,
+        "=== null": 0,
+        "=== undefined": 0,
+        "typeof undefined": 0,
+        "helper": 0
+      },
+      "byRepository": {
+        "== null": {
+          "share": null
+        },
+        "== undefined": {
+          "share": null
+        },
+        "both, strictly": {
+          "share": null
+        },
+        "=== null": {
+          "share": null
+        },
+        "=== undefined": {
+          "share": null
+        },
+        "typeof undefined": {
+          "share": null
+        },
+        "helper": {
+          "share": null
+        }
+      },
+      "pullRequestsWithACheck": 1,
+      "byPullRequest": {
+        "== null": {
+          "share": 100
+        },
+        "== undefined": {
+          "share": 0
+        },
+        "both, strictly": {
+          "share": 0
+        },
+        "=== null": {
+          "share": 0
+        },
+        "=== undefined": {
+          "share": 0
+        },
+        "typeof undefined": {
+          "share": 0
+        },
+        "helper": {
+          "share": 0
+        }
+      },
+      "otherLoose": 0,
+      "repositoriesWithLooseNull": 1
+    },
+    "OpenAI_Codex": {
+      "pullRequests": 25,
+      "asks": 37,
+      "repositories": 14,
+      "repositoriesWithEnough": 6,
+      "counts": {
+        "== null": 8,
+        "== undefined": 0,
+        "both, strictly": 1,
+        "=== null": 10,
+        "=== undefined": 18,
+        "typeof undefined": 0,
+        "helper": 0
+      },
+      "raw": {
+        "== null": 21.6,
+        "== undefined": 0,
+        "both, strictly": 2.7,
+        "=== null": 27,
+        "=== undefined": 48.6,
+        "typeof undefined": 0,
+        "helper": 0
+      },
+      "byRepository": {
+        "== null": {
+          "share": 28.6
+        },
+        "== undefined": {
+          "share": 0
+        },
+        "both, strictly": {
+          "share": 5.6
+        },
+        "=== null": {
+          "share": 18.5
+        },
+        "=== undefined": {
+          "share": 47.4
+        },
+        "typeof undefined": {
+          "share": 0
+        },
+        "helper": {
+          "share": 0
+        }
+      },
+      "pullRequestsWithACheck": 16,
+      "byPullRequest": {
+        "== null": {
+          "share": 17.5
+        },
+        "== undefined": {
+          "share": 0
+        },
+        "both, strictly": {
+          "share": 2.1
+        },
+        "=== null": {
+          "share": 32.3
+        },
+        "=== undefined": {
+          "share": 48.1
+        },
+        "typeof undefined": {
+          "share": 0
+        },
+        "helper": {
+          "share": 0
+        }
+      },
+      "otherLoose": 0,
+      "repositoriesWithLooseNull": 2
+    }
+  },
+  "inTests": {
+    "asks": 699,
+    "repositories": 16,
+    "repositoriesWithEnough": 4,
+    "counts": {
+      "== null": 56,
+      "== undefined": 0,
+      "both, strictly": 13,
+      "=== null": 231,
+      "=== undefined": 369,
+      "typeof undefined": 27,
+      "helper": 3
+    },
+    "raw": {
+      "== null": 8,
+      "== undefined": 0,
+      "both, strictly": 1.9,
+      "=== null": 33,
+      "=== undefined": 52.8,
+      "typeof undefined": 3.9,
+      "helper": 0.4
+    },
+    "byRepository": {
+      "== null": {
+        "share": 16.7
+      },
+      "== undefined": {
+        "share": 0
+      },
+      "both, strictly": {
+        "share": 6.3
+      },
+      "=== null": {
+        "share": 53.8
+      },
+      "=== undefined": {
+        "share": 23.3
+      },
+      "typeof undefined": {
+        "share": 0
+      },
+      "helper": {
+        "share": 0
+      }
+    },
+    "pullRequestsWithACheck": 254,
+    "byPullRequest": {
+      "== null": {
+        "share": 8.1,
+        "interval95": [
+          5,
+          11.6
+        ]
+      },
+      "== undefined": {
+        "share": 0,
+        "interval95": [
+          0,
+          0
+        ]
+      },
+      "both, strictly": {
+        "share": 2.4,
+        "interval95": [
+          0.9,
+          4.3
+        ]
+      },
+      "=== null": {
+        "share": 28.5,
+        "interval95": [
+          23.2,
+          33.9
+        ]
+      },
+      "=== undefined": {
+        "share": 58,
+        "interval95": [
+          51.9,
+          63.8
+        ]
+      },
+      "typeof undefined": {
+        "share": 2.8,
+        "interval95": [
+          1,
+          4.9
+        ]
+      },
+      "helper": {
+        "share": 0.2,
+        "interval95": [
+          0,
+          0.6
+        ]
+      }
+    },
+    "otherLoose": 80,
+    "repositoriesWithLooseNull": 1
+  },
+  "merged": {
+    "merged": {
+      "== null": 16.5,
+      "== undefined": 0.8,
+      "both, strictly": 5.4,
+      "=== null": 30.2,
+      "=== undefined": 46.3,
+      "typeof undefined": 0.8,
+      "helper": 0
+    },
+    "notMerged": {
+      "== null": 10.3,
+      "== undefined": 0,
+      "both, strictly": 9.4,
+      "=== null": 35.9,
+      "=== undefined": 41.9,
+      "typeof undefined": 2.6,
+      "helper": 0
+    }
+  },
+  "otherLoose": {
+    "total": 121,
+    "pullRequests": 41
+  },
+  "looseNullInTheLargestPullRequest": 110,
+  "handCheck": {
+    "n": 60,
+    "formRight": 60,
+    "alsoOnARemovedLineElsewhere": 4,
+    "note": "Those four may be moved code, not new code. One of the 60 was read from a hunk that starts in the middle of a statement, so its left side is wrong and its form is right."
+  },
+  "per1000AddedLines": {
+    "agents": {
+      "addedLines": 358373,
+      "== null": 0.74,
+      "== undefined": 0,
+      "both, strictly": 0.15,
+      "=== null": 0.86,
+      "=== undefined": 1.55,
+      "typeof undefined": 0.26,
+      "helper": 0.09,
+      "other loose": 0.03,
+      "truthiness": 50.68
+    },
+    "byAgent": {
+      "Claude_Code": {
+        "addedLines": 16165,
+        "== null": 0.06,
+        "== undefined": 0,
+        "both, strictly": 0.06,
+        "=== null": 0.93,
+        "=== undefined": 1.86,
+        "typeof undefined": 0.12,
+        "helper": 0,
+        "other loose": 0.06,
+        "truthiness": 43.67
+      },
+      "Copilot": {
+        "addedLines": 330,
+        "== null": 0,
+        "== undefined": 0,
+        "both, strictly": 0,
+        "=== null": 0,
+        "=== undefined": 3.03,
+        "typeof undefined": 0,
+        "helper": 0,
+        "other loose": 0,
+        "truthiness": 48.48
+      },
+      "Cursor": {
+        "addedLines": 630,
+        "== null": 0,
+        "== undefined": 0,
+        "both, strictly": 0,
+        "=== null": 0,
+        "=== undefined": 0,
+        "typeof undefined": 0,
+        "helper": 0,
+        "other loose": 0,
+        "truthiness": 92.06
+      },
+      "Devin": {
+        "addedLines": 275,
+        "== null": 0,
+        "== undefined": 0,
+        "both, strictly": 0,
+        "=== null": 0,
+        "=== undefined": 0,
+        "typeof undefined": 0,
+        "helper": 0,
+        "other loose": 0,
+        "truthiness": 32.73
+      },
+      "OpenAI_Codex": {
+        "addedLines": 1246,
+        "== null": 0,
+        "== undefined": 0,
+        "both, strictly": 0.8,
+        "=== null": 0,
+        "=== undefined": 3.21,
+        "typeof undefined": 0,
+        "helper": 0,
+        "other loose": 0,
+        "truthiness": 40.93
+      }
+    },
+    "peopleBefore2024": {
+      "addedLines": 502226,
+      "== null": 0.8,
+      "== undefined": 0,
+      "both, strictly": 0.05,
+      "=== null": 0.68,
+      "=== undefined": 0.64,
+      "typeof undefined": 0.44,
+      "helper": 0.01,
+      "other loose": 0.18,
+      "truthiness": 52.49
+    }
+  },
+  "peopleBefore2024": {
+    "asks": 1315,
+    "repositories": 6,
+    "repositoriesWithEnough": 6,
+    "counts": {
+      "== null": 400,
+      "== undefined": 0,
+      "both, strictly": 23,
+      "=== null": 343,
+      "=== undefined": 322,
+      "typeof undefined": 223,
+      "helper": 4
+    },
+    "raw": {
+      "== null": 30.4,
+      "== undefined": 0,
+      "both, strictly": 1.7,
+      "=== null": 26.1,
+      "=== undefined": 24.5,
+      "typeof undefined": 17,
+      "helper": 0.3
+    },
+    "byRepository": {
+      "== null": {
+        "share": 22.4
+      },
+      "== undefined": {
+        "share": 0
+      },
+      "both, strictly": {
+        "share": 2.6
+      },
+      "=== null": {
+        "share": 26
+      },
+      "=== undefined": {
+        "share": 27.1
+      },
+      "typeof undefined": {
+        "share": 21.6
+      },
+      "helper": {
+        "share": 0.3
+      }
+    },
+    "otherLoose": 91,
+    "repositoriesWithLooseNull": 6,
+    "perRepo": {
+      "zod": {
+        "addedLines": 21344,
+        "carriedOver": 109,
+        "== null": 2.1,
+        "== undefined": 0,
+        "both, strictly": 0,
+        "=== null": 67,
+        "=== undefined": 9.6,
+        "typeof undefined": 21.3,
+        "helper": 0
+      },
+      "hono": {
+        "addedLines": 21103,
+        "carriedOver": 300,
+        "== null": 9.1,
+        "== undefined": 0,
+        "both, strictly": 9.1,
+        "=== null": 10.1,
+        "=== undefined": 56.6,
+        "typeof undefined": 15.2,
+        "helper": 0
+      },
+      "trpc": {
+        "addedLines": 39214,
+        "carriedOver": 169,
+        "== null": 8.6,
+        "== undefined": 0,
+        "both, strictly": 2.9,
+        "=== null": 16.2,
+        "=== undefined": 16.2,
+        "typeof undefined": 56.2,
+        "helper": 0
+      },
+      "vite": {
+        "addedLines": 87060,
+        "carriedOver": 2151,
+        "== null": 50,
+        "== undefined": 0,
+        "both, strictly": 0.5,
+        "=== null": 5.1,
+        "=== undefined": 36.4,
+        "typeof undefined": 6.1,
+        "helper": 1.9
+      },
+      "astro": {
+        "addedLines": 141910,
+        "carriedOver": 3483,
+        "== null": 25.8,
+        "== undefined": 0,
+        "both, strictly": 2.3,
+        "=== null": 23.8,
+        "=== undefined": 29.2,
+        "typeof undefined": 18.8,
+        "helper": 0
+      },
+      "excalidraw": {
+        "addedLines": 191595,
+        "carriedOver": 1737,
+        "== null": 38.8,
+        "== undefined": 0,
+        "both, strictly": 0.6,
+        "=== null": 33.9,
+        "=== undefined": 14.9,
+        "typeof undefined": 11.9,
+        "helper": 0
+      }
+    }
+  },
+  "corpusToday": {
+    "asks": 4939,
+    "repositories": 12,
+    "repositoriesWithEnough": 12,
+    "counts": {
+      "== null": 621,
+      "== undefined": 8,
+      "both, strictly": 95,
+      "=== null": 1482,
+      "=== undefined": 2310,
+      "typeof undefined": 423,
+      "helper": 0
+    },
+    "raw": {
+      "== null": 12.6,
+      "== undefined": 0.2,
+      "both, strictly": 1.9,
+      "=== null": 30,
+      "=== undefined": 46.8,
+      "typeof undefined": 8.6,
+      "helper": 0
+    },
+    "byRepository": {
+      "== null": {
+        "share": 21.5
+      },
+      "== undefined": {
+        "share": 0
+      },
+      "both, strictly": {
+        "share": 2
+      },
+      "=== null": {
+        "share": 24.9
+      },
+      "=== undefined": {
+        "share": 41.3
+      },
+      "typeof undefined": {
+        "share": 10.4
+      },
+      "helper": {
+        "share": 0
+      }
+    },
+    "otherLoose": 66,
+    "repositoriesWithLooseNull": 11
+  }
+}

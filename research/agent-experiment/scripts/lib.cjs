@@ -78,7 +78,9 @@ const redact = (value) => {
     .replace(
       /(\/private)?\/var\/folders\/[^/"\s\\]+(\/[^/"\s\\]+)?/g,
       "<os-tmp-root>"
-    );
+    )
+    // A subagent's transcript is named after its id.
+    .replace(/\bagent-a[0-9a-f]{16}\.jsonl/g, "<agent-log>.jsonl");
   // Emails are replaced in the parsed strings, not the JSON text, so an escape such as `\n`
   // right before an address can't be mangled.
   const scrub = (v) => {

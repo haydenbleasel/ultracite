@@ -1,0 +1,11 @@
+--- a/components/ColorPicker/keyboardNavHandlers.ts
++++ b/components/ColorPicker/keyboardNavHandlers.ts
+@@ -270,7 +270,7 @@
+       // step over excluded (hidden) palette entries, continuing in the
+       // arrow's direction
+       let guard = 0;
+-      while (newColorIndex !== undefined && guard++ < colorNames.length) {
++      while (newColorIndex !== undefined && (guard += 1) < colorNames.length) {
+         const value = palette[colorNames[newColorIndex]];
+         const resolved = Array.isArray(value) ? value[activeShade] : value;
+         if (!excludedColors?.includes(resolved)) {

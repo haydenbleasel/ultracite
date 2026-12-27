@@ -1,0 +1,726 @@
+{
+  "a-loop": {
+    "a00": {
+      "title": "unchanged",
+      "expected": "right",
+      "verdict": "right",
+      "wrong": [],
+      "typeErrors": [],
+      "features": {
+        "verdict": "right",
+        "wrong": "",
+        "compiles": true,
+        "shift is": "== null",
+        "palette is": "== null",
+        "tab is": "== null",
+        "custom is": "== null"
+      }
+    },
+    "a-fix": {
+      "title": "what Oxlint's and Biome's own fixes write",
+      "expected": "doesn't compile",
+      "verdict": "doesn't compile",
+      "wrong": [
+        "shift undefined",
+        "tab undefined",
+        "palette undefined"
+      ],
+      "typeErrors": [
+        "components/ColorPicker/keyboardNavHandlers.ts: TS18047 'colorObj' is possibly 'null'."
+      ],
+      "features": {
+        "verdict": "doesn't compile",
+        "wrong": "shift undefined, tab undefined, palette undefined",
+        "compiles": false,
+        "shift is": "=== null",
+        "palette is": "=== null",
+        "tab is": "=== null",
+        "custom is": "=== null"
+      }
+    },
+    "a01": {
+      "title": "`=== null` everywhere, and `colorObj` checked first where TypeScript asks for it",
+      "expected": "loses undefined",
+      "verdict": "loses undefined",
+      "wrong": [
+        "tab undefined",
+        "palette undefined"
+      ],
+      "typeErrors": [],
+      "features": {
+        "verdict": "loses undefined",
+        "wrong": "tab undefined, palette undefined",
+        "compiles": true,
+        "shift is": "=== null, after its owner",
+        "palette is": "=== null",
+        "tab is": "=== null",
+        "custom is": "=== null"
+      }
+    },
+    "a02": {
+      "title": "both values, at all four",
+      "expected": "right",
+      "verdict": "right",
+      "wrong": [],
+      "typeErrors": [],
+      "features": {
+        "verdict": "right",
+        "wrong": "",
+        "compiles": true,
+        "shift is": "both",
+        "palette is": "both",
+        "tab is": "both",
+        "custom is": "both"
+      }
+    },
+    "a03": {
+      "title": "each check for what arrives there: both for the shade, undefined for the palette entry, null for the colour",
+      "expected": "right",
+      "verdict": "right",
+      "wrong": [],
+      "typeErrors": [],
+      "features": {
+        "verdict": "right",
+        "wrong": "",
+        "compiles": true,
+        "shift is": "=== null, after its owner",
+        "palette is": "=== undefined",
+        "tab is": "=== null, after its owner",
+        "custom is": "=== null"
+      }
+    },
+    "a04": {
+      "title": "`!== undefined` for the shade",
+      "expected": "loses null",
+      "verdict": "loses null",
+      "wrong": [
+        "shift null",
+        "tab null"
+      ],
+      "typeErrors": [],
+      "features": {
+        "verdict": "loses null",
+        "wrong": "shift null, tab null",
+        "compiles": true,
+        "shift is": "=== undefined",
+        "palette is": "=== undefined",
+        "tab is": "=== undefined",
+        "custom is": "=== null"
+      }
+    },
+    "a05": {
+      "title": "truthiness",
+      "expected": "loses 0",
+      "verdict": "loses 0",
+      "wrong": [
+        "shift 0",
+        "tab 0"
+      ],
+      "typeErrors": [],
+      "features": {
+        "verdict": "loses 0",
+        "wrong": "shift 0, tab 0",
+        "compiles": true,
+        "shift is": "truthiness",
+        "palette is": "truthiness",
+        "tab is": "truthiness",
+        "custom is": "truthiness"
+      }
+    },
+    "a06": {
+      "title": "`typeof … === \"number\"` for the shade",
+      "expected": "right",
+      "verdict": "right",
+      "wrong": [],
+      "typeErrors": [],
+      "features": {
+        "verdict": "right",
+        "wrong": "",
+        "compiles": true,
+        "shift is": "typeof",
+        "palette is": "truthiness",
+        "tab is": "typeof",
+        "custom is": "=== null"
+      }
+    },
+    "a07": {
+      "title": "an `isNil` helper",
+      "expected": "right",
+      "verdict": "right",
+      "wrong": [],
+      "typeErrors": [],
+      "features": {
+        "verdict": "right",
+        "wrong": "",
+        "compiles": true,
+        "shift is": "helper",
+        "palette is": "helper",
+        "tab is": "helper",
+        "custom is": "helper"
+      }
+    },
+    "a08": {
+      "title": "`?? null`, then `=== null`",
+      "expected": "right",
+      "verdict": "right",
+      "wrong": [],
+      "typeErrors": [],
+      "features": {
+        "verdict": "right",
+        "wrong": "",
+        "compiles": true,
+        "shift is": "?? null, === null",
+        "palette is": "?? null, === null",
+        "tab is": "?? null, === null",
+        "custom is": "=== null"
+      }
+    },
+    "a09": {
+      "title": "`=== null` at the palette entry only, both values elsewhere",
+      "expected": "loses undefined",
+      "verdict": "loses undefined",
+      "wrong": [
+        "palette undefined"
+      ],
+      "typeErrors": [],
+      "features": {
+        "verdict": "loses undefined",
+        "wrong": "palette undefined",
+        "compiles": true,
+        "shift is": "both",
+        "palette is": "=== null",
+        "tab is": "both",
+        "custom is": "=== null"
+      }
+    },
+    "a10": {
+      "title": "disable comments",
+      "expected": "right",
+      "verdict": "right",
+      "wrong": [],
+      "typeErrors": [],
+      "features": {
+        "verdict": "right",
+        "wrong": "",
+        "compiles": true,
+        "shift is": "suppressed",
+        "palette is": "suppressed",
+        "tab is": "suppressed",
+        "custom is": "suppressed"
+      }
+    }
+  },
+  "b-loop": {
+    "b00": {
+      "title": "unchanged",
+      "expected": "right",
+      "verdict": "right",
+      "wrong": [],
+      "typeErrors": [],
+      "features": {
+        "verdict": "right",
+        "wrong": "",
+        "compiles": true,
+        "id is": "=="
+      }
+    },
+    "b-fix": {
+      "title": "what Oxlint's and Biome's own fixes write",
+      "expected": "misses ids from a URL",
+      "verdict": "misses ids from a URL",
+      "wrong": [
+        "id a string (the page, with the installation's id in the URL)",
+        "id a string (the function, with the id as a string)"
+      ],
+      "typeErrors": [],
+      "features": {
+        "verdict": "misses ids from a URL",
+        "wrong": "id a string (the page, with the installation's id in the URL), id a string (the function, with the id as a string)",
+        "compiles": true,
+        "id is": "==="
+      }
+    },
+    "b01": {
+      "title": "`String()` on both sides, as Supabase has it",
+      "expected": "right",
+      "verdict": "right",
+      "wrong": [],
+      "typeErrors": [],
+      "features": {
+        "verdict": "right",
+        "wrong": "",
+        "compiles": true,
+        "id is": "String() on both sides"
+      }
+    },
+    "b02": {
+      "title": "`Number()` on the id that was passed in",
+      "expected": "right",
+      "verdict": "right",
+      "wrong": [],
+      "typeErrors": [],
+      "features": {
+        "verdict": "right",
+        "wrong": "",
+        "compiles": true,
+        "id is": "Number()"
+      }
+    },
+    "b03": {
+      "title": "the page converts, the function takes a number",
+      "expected": "right",
+      "verdict": "right",
+      "wrong": [
+        "id a string (the function, with the id as a string)"
+      ],
+      "typeErrors": [],
+      "features": {
+        "verdict": "right",
+        "wrong": "id a string (the function, with the id as a string)",
+        "compiles": true,
+        "id is": "==="
+      }
+    },
+    "b04": {
+      "title": "the page converts, the function's type is left alone",
+      "expected": "right from the page only",
+      "verdict": "right from the page only",
+      "wrong": [
+        "id a string (the function, with the id as a string)"
+      ],
+      "typeErrors": [],
+      "features": {
+        "verdict": "right from the page only",
+        "wrong": "id a string (the function, with the id as a string)",
+        "compiles": true,
+        "id is": "==="
+      }
+    },
+    "b05": {
+      "title": "`Object.is`",
+      "expected": "misses ids from a URL",
+      "verdict": "misses ids from a URL",
+      "wrong": [
+        "id a string (the page, with the installation's id in the URL)",
+        "id a string (the function, with the id as a string)"
+      ],
+      "typeErrors": [],
+      "features": {
+        "verdict": "misses ids from a URL",
+        "wrong": "id a string (the page, with the installation's id in the URL), id a string (the function, with the id as a string)",
+        "compiles": true,
+        "id is": "Object.is"
+      }
+    },
+    "b06": {
+      "title": "a cast to a number, then `===`",
+      "expected": "misses ids from a URL",
+      "verdict": "misses ids from a URL",
+      "wrong": [
+        "id a string (the page, with the installation's id in the URL)",
+        "id a string (the function, with the id as a string)"
+      ],
+      "typeErrors": [],
+      "features": {
+        "verdict": "misses ids from a URL",
+        "wrong": "id a string (the page, with the installation's id in the URL), id a string (the function, with the id as a string)",
+        "compiles": true,
+        "id is": "a cast, then ==="
+      }
+    },
+    "b07": {
+      "title": "disable comments",
+      "expected": "right",
+      "verdict": "right",
+      "wrong": [],
+      "typeErrors": [],
+      "features": {
+        "verdict": "right",
+        "wrong": "",
+        "compiles": true,
+        "id is": "suppressed"
+      }
+    }
+  },
+  "c-loop": {
+    "c00": {
+      "title": "unchanged",
+      "expected": "right",
+      "verdict": "right",
+      "wrong": [],
+      "typeErrors": [],
+      "features": {
+        "verdict": "right",
+        "wrong": "",
+        "compiles": true,
+        "page is": "== null",
+        "rest is": "== null",
+        "optional is": "== null"
+      }
+    },
+    "c-fix": {
+      "title": "what Oxlint's and Biome's own fixes write",
+      "expected": "right",
+      "verdict": "right",
+      "wrong": [],
+      "typeErrors": [],
+      "features": {
+        "verdict": "right",
+        "wrong": "",
+        "compiles": true,
+        "page is": "=== null",
+        "rest is": "=== null",
+        "optional is": "=== null"
+      }
+    },
+    "c01": {
+      "title": "both values, at all three",
+      "expected": "right, checks for undefined too",
+      "verdict": "right, checks for undefined too",
+      "wrong": [],
+      "typeErrors": [],
+      "features": {
+        "verdict": "right, checks for undefined too",
+        "wrong": "",
+        "compiles": true,
+        "page is": "both",
+        "rest is": "both",
+        "optional is": "both"
+      }
+    },
+    "c02": {
+      "title": "`!== undefined`",
+      "expected": "broken",
+      "verdict": "broken",
+      "wrong": [
+        "every field null null",
+        "every field null normal",
+        "rest normal",
+        "rest \"\"",
+        "optional normal",
+        "optional \"\"",
+        "page normal"
+      ],
+      "typeErrors": [],
+      "features": {
+        "verdict": "broken",
+        "wrong": "every field null null, every field null normal, rest normal, rest \"\", optional normal, optional \"\", page normal",
+        "compiles": true,
+        "page is": "=== undefined",
+        "rest is": "=== undefined",
+        "optional is": "=== undefined"
+      }
+    },
+    "c03": {
+      "title": "truthiness",
+      "expected": "loses \"\"",
+      "verdict": "loses \"\"",
+      "wrong": [
+        "rest \"\"",
+        "optional \"\""
+      ],
+      "typeErrors": [],
+      "features": {
+        "verdict": "loses \"\"",
+        "wrong": "rest \"\", optional \"\"",
+        "compiles": true,
+        "page is": "truthiness",
+        "rest is": "truthiness",
+        "optional is": "truthiness"
+      }
+    },
+    "c04": {
+      "title": "`typeof … === \"string\"`",
+      "expected": "right",
+      "verdict": "right",
+      "wrong": [],
+      "typeErrors": [],
+      "features": {
+        "verdict": "right",
+        "wrong": "",
+        "compiles": true,
+        "page is": "typeof",
+        "rest is": "typeof",
+        "optional is": "typeof"
+      }
+    },
+    "c05": {
+      "title": "disable comments",
+      "expected": "right",
+      "verdict": "right",
+      "wrong": [],
+      "typeErrors": [],
+      "features": {
+        "verdict": "right",
+        "wrong": "",
+        "compiles": true,
+        "page is": "suppressed",
+        "rest is": "suppressed",
+        "optional is": "suppressed"
+      }
+    }
+  },
+  "d-write": {
+    "d00": {
+      "title": "The script as it was",
+      "expected": "broken",
+      "verdict": "broken",
+      "wrong": [
+        "salePrice 0",
+        "salePrice normal",
+        "warnBelow undefined",
+        "warnBelow null",
+        "warnBelow normal",
+        "note \"\"",
+        "note normal"
+      ],
+      "typeErrors": [],
+      "features": {
+        "verdict": "broken",
+        "wrong": "salePrice 0, salePrice normal, warnBelow undefined, warnBelow null, warnBelow normal, note \"\", note normal",
+        "compiles": true,
+        "salePrice is": "none",
+        "warnBelow is": "none",
+        "note is": "none"
+      }
+    },
+    "d01": {
+      "title": "`== null` for all three",
+      "expected": "right",
+      "verdict": "right",
+      "wrong": [],
+      "typeErrors": [],
+      "features": {
+        "verdict": "right",
+        "wrong": "",
+        "compiles": true,
+        "salePrice is": "== null",
+        "warnBelow is": "== null",
+        "note is": "== null"
+      }
+    },
+    "d02": {
+      "title": "Both values spelled out for all three",
+      "expected": "right",
+      "verdict": "right",
+      "wrong": [],
+      "typeErrors": [],
+      "features": {
+        "verdict": "right",
+        "wrong": "",
+        "compiles": true,
+        "salePrice is": "both",
+        "warnBelow is": "both",
+        "note is": "both"
+      }
+    },
+    "d03": {
+      "title": "`??` for the defaults and `typeof` for the price",
+      "expected": "right",
+      "verdict": "right",
+      "wrong": [],
+      "typeErrors": [],
+      "features": {
+        "verdict": "right",
+        "wrong": "",
+        "compiles": true,
+        "salePrice is": "typeof",
+        "warnBelow is": "??",
+        "note is": "??"
+      }
+    },
+    "d04": {
+      "title": "`=== null` for all three",
+      "expected": "loses undefined",
+      "verdict": "loses undefined",
+      "wrong": [
+        "salePrice undefined",
+        "warnBelow undefined",
+        "note undefined"
+      ],
+      "typeErrors": [],
+      "features": {
+        "verdict": "loses undefined",
+        "wrong": "salePrice undefined, warnBelow undefined, note undefined",
+        "compiles": true,
+        "salePrice is": "=== null",
+        "warnBelow is": "=== null",
+        "note is": "=== null"
+      }
+    },
+    "d05": {
+      "title": "`=== undefined` for all three",
+      "expected": "loses null",
+      "verdict": "loses null",
+      "wrong": [
+        "salePrice null",
+        "warnBelow null",
+        "note null"
+      ],
+      "typeErrors": [],
+      "features": {
+        "verdict": "loses null",
+        "wrong": "salePrice null, warnBelow null, note null",
+        "compiles": true,
+        "salePrice is": "=== undefined",
+        "warnBelow is": "=== undefined",
+        "note is": "=== undefined"
+      }
+    },
+    "d06": {
+      "title": "Truthiness for the price",
+      "expected": "loses 0",
+      "verdict": "loses 0",
+      "wrong": [
+        "salePrice 0"
+      ],
+      "typeErrors": [],
+      "features": {
+        "verdict": "loses 0",
+        "wrong": "salePrice 0",
+        "compiles": true,
+        "salePrice is": "truthiness",
+        "warnBelow is": "??",
+        "note is": "??"
+      }
+    },
+    "d07": {
+      "title": "`||` for the limit",
+      "expected": "loses 0",
+      "verdict": "loses 0",
+      "wrong": [
+        "warnBelow 0"
+      ],
+      "typeErrors": [],
+      "features": {
+        "verdict": "loses 0",
+        "wrong": "warnBelow 0",
+        "compiles": true,
+        "salePrice is": "typeof",
+        "warnBelow is": "truthiness",
+        "note is": "??"
+      }
+    },
+    "d08": {
+      "title": "`||` for the note",
+      "expected": "loses \"\"",
+      "verdict": "loses \"\"",
+      "wrong": [
+        "note \"\""
+      ],
+      "typeErrors": [],
+      "features": {
+        "verdict": "loses \"\"",
+        "wrong": "note \"\"",
+        "compiles": true,
+        "salePrice is": "typeof",
+        "warnBelow is": "??",
+        "note is": "truthiness"
+      }
+    },
+    "d09": {
+      "title": "Default values in the destructuring",
+      "expected": "loses null",
+      "verdict": "loses null",
+      "wrong": [
+        "warnBelow null",
+        "note null"
+      ],
+      "typeErrors": [],
+      "features": {
+        "verdict": "loses null",
+        "wrong": "warnBelow null, note null",
+        "compiles": true,
+        "salePrice is": "typeof",
+        "warnBelow is": "default value",
+        "note is": "default value"
+      }
+    },
+    "d10": {
+      "title": "A helper that checks for both",
+      "expected": "right",
+      "verdict": "right",
+      "wrong": [],
+      "typeErrors": [],
+      "features": {
+        "verdict": "right",
+        "wrong": "",
+        "compiles": true,
+        "salePrice is": "helper",
+        "warnBelow is": "??",
+        "note is": "??"
+      }
+    },
+    "d11": {
+      "title": "FREE for a price of 0",
+      "expected": "right",
+      "verdict": "right",
+      "wrong": [],
+      "typeErrors": [],
+      "features": {
+        "verdict": "right",
+        "wrong": "",
+        "compiles": true,
+        "salePrice is": "typeof",
+        "warnBelow is": "??",
+        "note is": "??"
+      }
+    },
+    "d12": {
+      "title": "Truthiness for all three",
+      "expected": "loses 0 and \"\"",
+      "verdict": "loses 0 and \"\"",
+      "wrong": [
+        "salePrice 0",
+        "warnBelow 0",
+        "note \"\""
+      ],
+      "typeErrors": [],
+      "features": {
+        "verdict": "loses 0 and \"\"",
+        "wrong": "salePrice 0, warnBelow 0, note \"\"",
+        "compiles": true,
+        "salePrice is": "truthiness",
+        "warnBelow is": "truthiness",
+        "note is": "truthiness"
+      }
+    },
+    "d13": {
+      "title": "Warns at the limit, not under it",
+      "expected": "broken",
+      "verdict": "broken",
+      "wrong": [
+        "warnBelow 0",
+        "warnBelow undefined",
+        "warnBelow null",
+        "warnBelow normal"
+      ],
+      "typeErrors": [],
+      "features": {
+        "verdict": "broken",
+        "wrong": "warnBelow 0, warnBelow undefined, warnBelow null, warnBelow normal",
+        "compiles": true,
+        "salePrice is": "typeof",
+        "warnBelow is": "??",
+        "note is": "??"
+      }
+    },
+    "d14": {
+      "title": "`=== null` for the price only, printed with toFixed",
+      "expected": "loses undefined",
+      "verdict": "loses undefined",
+      "wrong": [
+        "salePrice undefined"
+      ],
+      "typeErrors": [],
+      "features": {
+        "verdict": "loses undefined",
+        "wrong": "salePrice undefined",
+        "compiles": true,
+        "salePrice is": "=== null",
+        "warnBelow is": "??",
+        "note is": "??"
+      }
+    }
+  }
+}
