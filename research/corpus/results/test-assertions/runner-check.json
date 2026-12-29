@@ -1,0 +1,127 @@
+{
+  "generated": "2026-12-29",
+  "versions": {
+    "@vitest/expect": "3.2.4",
+    "@vitest/spy": "3.2.4",
+    "bun": "1.5.0"
+  },
+  "matchers": [
+    {
+      "name": "toBe on a wrong value",
+      "expression": "expect(4).toBe(3)",
+      "bun": "fails",
+      "vitest": "fails"
+    },
+    {
+      "name": "toBeDefined on a wrong value",
+      "expression": "expect(4).toBeDefined()",
+      "bun": "passes",
+      "vitest": "passes"
+    },
+    {
+      "name": "toBeDefined on null",
+      "expression": "expect(null).toBeDefined()",
+      "bun": "passes",
+      "vitest": "passes"
+    },
+    {
+      "name": "toBeDefined on undefined",
+      "expression": "expect(undefined).toBeDefined()",
+      "bun": "fails",
+      "vitest": "fails"
+    },
+    {
+      "name": "not.toBeNull on undefined",
+      "expression": "expect(undefined).not.toBeNull()",
+      "bun": "passes",
+      "vitest": "passes"
+    },
+    {
+      "name": "toBeTruthy on a wrong value",
+      "expression": "expect(4).toBeTruthy()",
+      "bun": "passes",
+      "vitest": "passes"
+    },
+    {
+      "name": "toBeTruthy on a promise of false",
+      "expression": "expect(Promise.resolve(false)).toBeTruthy()",
+      "bun": "passes",
+      "vitest": "passes"
+    },
+    {
+      "name": "toBe(true) on a promise of true",
+      "expression": "expect(Promise.resolve(true)).toBe(true)",
+      "bun": "fails",
+      "vitest": "fails"
+    },
+    {
+      "name": "toBe(true) on an object",
+      "expression": "expect({}).toBe(true)",
+      "bun": "fails",
+      "vitest": "fails"
+    },
+    {
+      "name": "toEqual(expect.anything()) on a wrong value",
+      "expression": "expect(4).toEqual(expect.anything())",
+      "bun": "passes",
+      "vitest": "passes"
+    },
+    {
+      "name": "toThrow() on the wrong error",
+      "expression": "expect(() => { throw new TypeError('other'); }).toThrow()",
+      "bun": "passes",
+      "vitest": "passes"
+    },
+    {
+      "name": "not.toThrow() on a wrong value",
+      "expression": "expect(() => 4).not.toThrow()",
+      "bun": "passes",
+      "vitest": "passes"
+    },
+    {
+      "name": "not.toThrow() on an async function that rejects",
+      "expression": "expect(async () => { throw new Error('x'); }).not.toThrow()",
+      "bun": "fails",
+      "vitest": "passes"
+    },
+    {
+      "name": "toHaveBeenCalled() after a call with the wrong argument",
+      "expression": "const f = fn(); f(4); expect(f).toHaveBeenCalled()",
+      "bun": "passes",
+      "vitest": "passes"
+    },
+    {
+      "name": "toHaveBeenCalledWith() after a call with an argument",
+      "expression": "const f = fn(); f(4); expect(f).toHaveBeenCalledWith()",
+      "bun": "fails",
+      "vitest": "fails"
+    },
+    {
+      "name": "toHaveBeenCalledExactlyOnceWith() after a call with an argument",
+      "expression": "const f = fn(); f(4); expect(f).toHaveBeenCalledExactlyOnceWith()",
+      "bun": "fails",
+      "vitest": "fails"
+    },
+    {
+      "name": "toHaveBeenCalledWith(expect.anything()) after a call with the wrong argument",
+      "expression": "const f = fn(); f(4); expect(f).toHaveBeenCalledWith(expect.anything())",
+      "bun": "passes",
+      "vitest": "passes"
+    },
+    {
+      "name": "toEqual on an extra undefined key",
+      "expression": "expect({ a: 1, b: undefined }).toEqual({ a: 1 })",
+      "bun": "passes",
+      "vitest": "passes"
+    },
+    {
+      "name": "toStrictEqual on an extra undefined key",
+      "expression": "expect({ a: 1, b: undefined }).toStrictEqual({ a: 1 })",
+      "bun": "fails",
+      "vitest": "fails"
+    }
+  ],
+  "different": [
+    "not.toThrow() on an async function that rejects"
+  ]
+}

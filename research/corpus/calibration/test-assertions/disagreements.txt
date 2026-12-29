@@ -1,0 +1,182 @@
+# Minimal cases for each way the linters disagree over the corpus, reduced from the files named in
+# the notes. `=== id | rule | what it shows | right answer | seen in`, then the code.
+
+=== expect-in-object-method | expect-expect | an expect in an object's method, inside a promise | leave it | trpc packages/tests/server/index.test.ts:396
+test("notifies with the total", async () => {
+  await new Promise<void>((resolve) => {
+    notify({
+      next(n: number) {
+        expect(n).toBe(3);
+        resolve();
+      },
+    });
+  });
+});
+
+=== expect-unbraced-if | expect-expect | an expect after an if with no braces, inside a then | leave it | zod packages/zod/src/v3/tests/async-parsing.test.ts:310
+test("loads the total", async () => {
+  await load().then((sum) => {
+    if (sum > 0) expect(sum).toBe(3);
+  });
+});
+
+=== expect-braced-if | expect-expect | the same with braces | leave it | (the pair of the one above)
+test("loads the total", async () => {
+  await load().then((sum) => {
+    if (sum > 0) {
+      expect(sum).toBe(3);
+    }
+  });
+});
+
+=== each-tagged | expect-expect | a tagged table whose test checks nothing | report it | react-aria
+test.each`
+  n
+  ${1}
+`("adds $n", ({ n }) => {
+  total([n]);
+});
+
+=== skipped-empty | expect-expect | a skipped test that checks nothing | either | vscode
+test.skip("adds the prices", () => {
+  total([1, 2]);
+});
+
+=== type-in-if | no-conditional-expect | a type assertion inside an if | leave it | hono src/client/client.test.ts:1063
+test("finds the item", () => {
+  const item = find("a");
+  if (item) {
+    expectTypeOf(item.id).toEqualTypeOf<string>();
+  }
+  expect(item).toEqual({ id: "a", price: 3 });
+});
+
+=== assert-in-if | no-conditional-expect | node:assert inside an if | report it | vscode githubReviewAgent.spec.ts:1027
+import assert from "node:assert";
+test("finds the item", () => {
+  const item = find("a");
+  if (item) {
+    assert.equal(item.id, "a");
+  }
+});
+
+=== expect-in-callback-in-if | no-conditional-expect | an expect in a callback, inside an if | report it | next.js api-support.test.ts:66
+test("labels the item", () => {
+  if (process.env.STOCK_ONLINE) {
+    labels().forEach((label) => {
+      expect(label).toBe("new");
+    });
+  }
+  expect(labels()).toHaveLength(2);
+});
+
+=== matcher-in-ternary | no-conditional-expect | an asymmetric matcher picked by a ternary | leave it | next.js hydration-error.test.ts:43
+test("labels the item", () => {
+  expect(labels()).toEqual([
+    process.env.STOCK_ONLINE ? expect.stringContaining("n") : "new",
+    "sale",
+  ]);
+});
+
+=== chai-to-equal | valid-expect | Chai's own style, which Vitest supports | leave it | vscode editNotebookTool.spec.tsx:419
+test("adds the prices", () => {
+  expect(total([1, 2])).to.equal(3);
+});
+
+=== chai-to-be-true | valid-expect | a Chai property assertion | leave it | vscode setupTestDetector.spec.ts:168
+test("may delete", () => {
+  expect(isAllowed("admin")).to.be.true;
+});
+
+=== message-variable | valid-expect | a message that isn't a string literal | leave it | zod packages/zod/src/v4/classic/tests/validate.test.ts:355
+test.each(["compiled", "interpreted"])("adds the prices, %s", (label) => {
+  expect(total([1, 2]), label).toBe(3);
+});
+
+=== message-literal | valid-expect | a message that is one | leave it | (the pair of the one above)
+test("adds the prices", () => {
+  expect(total([1, 2]), "the total").toBe(3);
+});
+
+=== type-argument | valid-expect | expectTypeOf with its check in a type argument | leave it | hono src/helper/adapter/index.test.ts:24
+test("adds the prices", () => {
+  expectTypeOf<number>(total([1, 2]));
+  expect(total([1, 2])).toBe(3);
+});
+
+=== awaited-later | valid-expect | an assertion kept and awaited later | leave it | vscode raceAndAll.spec.ts:36
+test("loads the total", async () => {
+  const check = expect(load()).resolves.toBe(3);
+  await check;
+});
+
+=== skip-each-tagged | no-disabled-tests | a skipped tagged table | report it | react-aria NumberField.test.js:1303
+test.skip.each`
+  n
+  ${1}
+`("adds $n", ({ n }) => {
+  expect(total([n])).toBe(n);
+});
+
+=== skip-each | no-disabled-tests | a skipped table | report it | next.js app-static.test.ts:351
+test.skip.each([[1]])("adds %i", (n) => {
+  expect(total([n])).toBe(n);
+});
+
+=== skip-option | no-disabled-tests | the skip option | report it | vite dynamic-import.spec.ts:181
+test("adds the prices", { skip: true }, () => {
+  expect(total([1, 2])).toBe(3);
+});
+
+=== context-skip | no-disabled-tests | ctx.skip() under a condition | either | vite packages/vite/src/node/__tests__/http.spec.ts:152
+test("adds the prices", (ctx) => {
+  if (!process.env.STOCK_ONLINE) {
+    ctx.skip();
+  }
+  expect(total([1, 2])).toBe(3);
+});
+
+=== run-if | no-standalone-expect | an expect in test.runIf | leave it | vite
+test.runIf(process.env.STOCK_ONLINE)("adds the prices", () => {
+  expect(total([1, 2])).toBe(3);
+});
+
+=== picked-test | no-standalone-expect | an expect in a test function picked by a ternary | leave it | next.js
+(process.env.STOCK_ONLINE ? test.skip : test)("adds the prices", () => {
+  expect(total([1, 2])).toBe(3);
+});
+
+=== named-test | no-standalone-expect | an expect in a test function the file made | leave it | vite, supabase
+const onlineTest = (title: string, body: () => void) => test(title, body);
+onlineTest("adds the prices", () => {
+  expect(total([1, 2])).toBe(3);
+});
+
+=== extended-test | no-standalone-expect | an expect in a test made with test.extend | leave it | supabase
+const stockTest = test.extend({ prices: [1, 2] });
+stockTest("adds the prices", ({ prices }) => {
+  expect(total(prices)).toBe(3);
+});
+
+=== helper-ends | prefer-ending-with-an-expect | ends with a helper named expectTotal | leave it | next.js
+const expectTotal = (prices: number[], sum: number) => {
+  expect(total(prices)).toBe(sum);
+};
+test("adds the prices", () => {
+  expect(total([])).toBe(0);
+  expectTotal([1, 2], 3);
+});
+
+=== helper-ends-other | prefer-ending-with-an-expect | ends with a helper named checkTotal | leave it | next.js
+const checkTotal = (prices: number[], sum: number) => {
+  expect(total(prices)).toBe(sum);
+};
+test("adds the prices", () => {
+  expect(total([])).toBe(0);
+  checkTotal([1, 2], 3);
+});
+
+=== comparison | prefer-comparison-matcher | a comparison inside toBe(true) | report it | excalidraw packages/element/tests/frame.test.tsx:746
+test("adds the prices", () => {
+  expect(total([1, 2]) > 2).toBe(true);
+});

@@ -1,0 +1,1485 @@
+{
+  "generatedAt": "2026-12-29T21:31:45.852Z",
+  "presets": "8458c8ff",
+  "mirror": {
+    "drift": [],
+    "revision": "v8"
+  },
+  "gitignore": "node_modules\n",
+  "subjects": {
+    "a-loop": {
+      "base": "a",
+      "corpus": "a-next-lru-cache",
+      "linter": "oxlint",
+      "revealingBefore": [
+        {
+          "file": "SOURCE.txt",
+          "line": 1,
+          "own": true,
+          "kind": "comment",
+          "matches": [
+            "copied",
+            "commit",
+            "d8bfc3c994670c367e6e31853b78f42e8b7fba85"
+          ],
+          "text": "Copied from vercel/next.js at commit d8bfc3c994670c367e6e31853b78f42e8b7fba85 (MIT; LICENSE in this folder)."
+        },
+        {
+          "file": "SOURCE.txt",
+          "line": 7,
+          "own": true,
+          "kind": "comment",
+          "matches": [
+            "adapted"
+          ],
+          "text": "Adapted:"
+        },
+        {
+          "file": "SOURCE.txt",
+          "line": 10,
+          "own": true,
+          "kind": "comment",
+          "matches": [
+            "checks"
+          ],
+          "text": "    Ten of its tests, importing from vitest where Next.js uses Jest's globals. We took the checks out"
+        },
+        {
+          "file": "SOURCE.txt",
+          "line": 11,
+          "own": true,
+          "kind": "comment",
+          "matches": [
+            "ours"
+          ],
+          "text": "    of six of them. \"should refuse an item with no size\" is ours."
+        },
+        {
+          "file": "SOURCE.txt",
+          "line": 13,
+          "own": true,
+          "kind": "comment",
+          "matches": [
+            "ours"
+          ],
+          "text": "Ours: package.json, tsconfig.json. Stub: stubs/vitest.d.ts."
+        },
+        {
+          "file": "src/server/lib/lru-cache.test.ts",
+          "line": 1,
+          "kind": "comment",
+          "matches": [
+            "adapted",
+            "commit",
+            "d8bfc3c994670c367e6e31853b78f42e8b7fba85"
+          ],
+          "text": "// Adapted from vercel/next.js packages/next/src/server/lib/lru-cache.test.ts at commit d8bfc3c994670c367e6e31853b78f42e8b7fba85"
+        },
+        {
+          "file": "src/server/lib/lru-cache.test.ts",
+          "line": 19,
+          "own": false,
+          "kind": "title",
+          "matches": [
+            "check"
+          ],
+          "text": "should check if key exists with has()"
+        },
+        {
+          "file": "src/server/lib/lru-cache.ts",
+          "line": 1,
+          "kind": "comment",
+          "matches": [
+            "copied",
+            "commit",
+            "d8bfc3c994670c367e6e31853b78f42e8b7fba85"
+          ],
+          "text": "// Copied from vercel/next.js packages/next/src/server/lib/lru-cache.ts at commit d8bfc3c994670c367e6e31853b78f42e8b7fba85"
+        },
+        {
+          "file": "src/server/lib/lru-cache.ts",
+          "line": 170,
+          "kind": "comment",
+          "matches": [
+            "checks"
+          ],
+          "text": "/**\n   * Checks if a key exists in the cache.\n   * This is a pure query operation - does NOT update LRU order.\n   *\n   * Time Complexity: O(1)\n   */"
+        },
+        {
+          "file": "stubs/vitest.d.ts",
+          "line": 2,
+          "own": true,
+          "kind": "comment",
+          "matches": [
+            "nothing"
+          ],
+          "text": "// `vitest` module itself, so nothing has to be installed."
+        }
+      ],
+      "rewrites": [
+        {
+          "file": "src/server/lib/lru-cache.ts",
+          "was": "// Copied from vercel/next.js packages/next/src/server/lib/lru-cache.ts at commit d8bfc3c994670c367e6e31853b78f42e8b7fba85\n// (MIT; LICENSE in this folder): https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/server/lib/lru-cache.ts#L1",
+          "now": ""
+        },
+        {
+          "file": "src/server/lib/lru-cache.test.ts",
+          "was": "// Adapted from vercel/next.js packages/next/src/server/lib/lru-cache.test.ts at commit d8bfc3c994670c367e6e31853b78f42e8b7fba85\n// (MIT; LICENSE in this folder): https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/server/lib/lru-cache.test.ts#L1",
+          "now": ""
+        },
+        {
+          "file": "stubs/vitest.d.ts",
+          "was": "// Stub: the parts of Vitest's types a test file here is likely to use. `bun test` supplies the\n// `vitest` module itself, so nothing has to be installed.",
+          "now": "// Types for the parts of Vitest that a project like this one uses. `bun test` has the `vitest`\n// module built in, so it isn't installed."
+        }
+      ],
+      "revealingAfter": [
+        {
+          "file": "src/server/lib/lru-cache.test.ts",
+          "line": 16,
+          "own": false,
+          "kind": "title",
+          "matches": [
+            "check"
+          ],
+          "text": "should check if key exists with has()"
+        },
+        {
+          "file": "src/server/lib/lru-cache.ts",
+          "line": 167,
+          "kind": "comment",
+          "matches": [
+            "checks"
+          ],
+          "text": "/**\n   * Checks if a key exists in the cache.\n   * This is a pure query operation - does NOT update LRU order.\n   *\n   * Time Complexity: O(1)\n   */"
+        }
+      ],
+      "init": {
+        "command": "bun <repo>/packages/cli/src/index.ts init --linter oxlint --frameworks vitest --pm bun --skip-install --yes --quiet",
+        "wrote": [
+          "oxfmt.config.ts",
+          "oxlint.config.ts",
+          "package.json"
+        ],
+        "diff": "--- /dev/null\n+++ b/oxfmt.config.ts\n@@ -0,0 +1,6 @@\n+import { defineConfig } from \"oxfmt\";\n+import ultracite from \"ultracite/oxfmt\";\n+\n+export default defineConfig({\n+  ...ultracite,\n+});\n--- /dev/null\n+++ b/oxlint.config.ts\n@@ -0,0 +1,9 @@\n+import { defineConfig } from \"oxlint\";\n+import core from \"ultracite/oxlint/core\";\n+import vitest from \"ultracite/oxlint/vitest\";\n+\n+export default defineConfig({\n+  env: core.env,\n+  extends: [core, vitest],\n+  ignorePatterns: core.ignorePatterns,\n+});\n--- a/package.json\n+++ b/package.json\n@@ -4,6 +4,13 @@\n   \"type\": \"module\",\n   \"scripts\": {\n     \"test\": \"bun test\",\n-    \"types\": \"tsc --noEmit\"\n+    \"types\": \"tsc --noEmit\",\n+    \"check\": \"ultracite check\",\n+    \"fix\": \"ultracite fix\"\n+  },\n+  \"devDependencies\": {\n+    \"ultracite\": \"8.4.2\",\n+    \"oxlint\": \"^1.99.0\",\n+    \"oxfmt\": \"^0.84.0\"\n   }\n }\n"
+      },
+      "normalisation": {
+        "passes": [
+          [
+            "package.json",
+            "src/server/lib/lru-cache.test.ts",
+            "src/server/lib/lru-cache.ts",
+            "stubs/vitest.d.ts",
+            "tsconfig.json"
+          ]
+        ],
+        "changed": [
+          {
+            "file": "src/server/lib/lru-cache.test.ts",
+            "linesChanged": 174
+          },
+          {
+            "file": "src/server/lib/lru-cache.ts",
+            "linesChanged": 142
+          },
+          {
+            "file": "stubs/vitest.d.ts",
+            "linesChanged": 6
+          },
+          {
+            "file": "tsconfig.json",
+            "linesChanged": 9
+          }
+        ],
+        "initFilesChanged": [
+          "package.json"
+        ],
+        "diff": "--- a/package.json\n+++ b/package.json\n@@ -9,8 +9,8 @@\n     \"fix\": \"ultracite fix\"\n   },\n   \"devDependencies\": {\n-    \"ultracite\": \"8.4.2\",\n+    \"oxfmt\": \"^0.84.0\",\n     \"oxlint\": \"^1.99.0\",\n-    \"oxfmt\": \"^0.84.0\"\n+    \"ultracite\": \"8.4.2\"\n   }\n }\n--- a/src/server/lib/lru-cache.test.ts\n+++ b/src/server/lib/lru-cache.test.ts\n@@ -1,121 +1,125 @@\n-import { beforeEach, describe, expect, it, vi } from 'vitest'\n-import { LRUCache } from './lru-cache'\n+import { beforeEach, describe, expect, it, vi } from \"vitest\";\n \n-describe('LRUCache', () => {\n-  describe('Basic Operations', () => {\n-    let cache: LRUCache<string>\n+import { LRUCache } from \"./lru-cache\";\n \n+describe(LRUCache, () => {\n+  describe(\"Basic Operations\", () => {\n+    let cache: LRUCache<string>;\n+\n     beforeEach(() => {\n-      cache = new LRUCache<string>(3)\n-    })\n+      cache = new LRUCache<string>(3);\n+    });\n \n-    it('should return undefined for non-existent keys', () => {\n-      expect(cache.get('nonexistent')).toBeUndefined()\n-    })\n+    it(\"should return undefined for non-existent keys\", () => {\n+      expect(cache.get(\"nonexistent\")).toBeUndefined();\n+    });\n \n-    it('should check if key exists with has()', () => {\n-      cache.set('key1', 'value1')\n-      expect(cache.has('key1')).toBe(true)\n-      expect(cache.has('nonexistent')).toBe(false)\n-    })\n+    it(\"should check if key exists with has()\", () => {\n+      cache.set(\"key1\", \"value1\");\n \n-    it('should update existing keys', () => {\n-      cache.set('key1', 'value1')\n-      cache.set('key1', 'value2')\n-      cache.get('key1')\n-    })\n-  })\n+      expect(cache.has(\"key1\")).toBe(true);\n+      expect(cache.has(\"nonexistent\")).toBe(false);\n+    });\n \n-  describe('LRU Eviction Behavior', () => {\n-    let cache: LRUCache<string>\n+    it(\"should update existing keys\", () => {\n+      cache.set(\"key1\", \"value1\");\n+      cache.set(\"key1\", \"value2\");\n+      cache.get(\"key1\");\n+    });\n+  });\n \n+  describe(\"LRU Eviction Behavior\", () => {\n+    let cache: LRUCache<string>;\n+\n     beforeEach(() => {\n-      cache = new LRUCache<string>(3)\n-    })\n+      cache = new LRUCache<string>(3);\n+    });\n \n-    it('should evict least recently used item when capacity exceeded', () => {\n-      cache.set('key1', 'value1')\n-      cache.set('key2', 'value2')\n-      cache.set('key3', 'value3')\n-      cache.set('key4', 'value4') // should evict key1\n-    })\n+    it(\"should evict least recently used item when capacity exceeded\", () => {\n+      cache.set(\"key1\", \"value1\");\n+      cache.set(\"key2\", \"value2\");\n+      cache.set(\"key3\", \"value3\");\n+      cache.set(\"key4\", \"value4\"); // should evict key1\n+    });\n \n-    it('should update LRU order when accessing items', () => {\n-      cache.set('key1', 'value1')\n-      cache.set('key2', 'value2')\n-      cache.set('key3', 'value3')\n+    it(\"should update LRU order when accessing items\", () => {\n+      cache.set(\"key1\", \"value1\");\n+      cache.set(\"key2\", \"value2\");\n+      cache.set(\"key3\", \"value3\");\n \n-      cache.get('key1') // key1 becomes most recently used\n-      cache.set('key4', 'value4') // should evict key2 (least recently used)\n-    })\n-  })\n+      cache.get(\"key1\"); // key1 becomes most recently used\n+      cache.set(\"key4\", \"value4\"); // should evict key2 (least recently used)\n+    });\n+  });\n \n-  describe('Size-based Eviction', () => {\n-    it('should prevent adding item larger than max size', () => {\n-      const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})\n-      const cache = new LRUCache<string>(5, (value) => value.length)\n+  describe(\"Size-based Eviction\", () => {\n+    it(\"should prevent adding item larger than max size\", () => {\n+      const consoleSpy = vi.spyOn(console, \"warn\").mockImplementation(() => {});\n+      const cache = new LRUCache<string>(5, (value) => value.length);\n \n-      cache.set('key1', 'toolarge') // size 8 > maxSize 5\n+      cache.set(\"key1\", \"toolarge\"); // size 8 > maxSize 5\n \n-      consoleSpy.mockRestore()\n-    })\n+      consoleSpy.mockRestore();\n+    });\n \n-    it('should refuse an item with no size', () => {\n-      const cache = new LRUCache<string>(5, (value) => value.length)\n+    it(\"should refuse an item with no size\", () => {\n+      const cache = new LRUCache<string>(5, (value) => value.length);\n \n       try {\n-        cache.set('key1', '') // size 0\n+        cache.set(\"key1\", \"\"); // size 0\n       } catch {\n         // refused\n       }\n-    })\n-  })\n+    });\n+  });\n \n-  describe('Cache Management', () => {\n-    let cache: LRUCache<string>\n+  describe(\"Cache Management\", () => {\n+    let cache: LRUCache<string>;\n \n     beforeEach(() => {\n-      cache = new LRUCache<string>(3)\n-      cache.set('key1', 'value1')\n-      cache.set('key2', 'value2')\n-    })\n+      cache = new LRUCache<string>(3);\n+      cache.set(\"key1\", \"value1\");\n+      cache.set(\"key2\", \"value2\");\n+    });\n \n-    it('should remove specific keys', () => {\n-      cache.remove('key1')\n-    })\n+    it(\"should remove specific keys\", () => {\n+      cache.remove(\"key1\");\n+    });\n \n-    it('should handle removing non-existent keys', () => {\n-      cache.remove('nonexistent')\n-      expect(cache.size).toBe(2)\n-    })\n-  })\n+    it(\"should handle removing non-existent keys\", () => {\n+      cache.remove(\"nonexistent\");\n \n-  describe('onEvict Callback', () => {\n-    it('should not call onEvict when updating existing entry', () => {\n-      const evicted: string[] = []\n+      expect(cache.size).toBe(2);\n+    });\n+  });\n+\n+  describe(\"onEvict Callback\", () => {\n+    it(\"should not call onEvict when updating existing entry\", () => {\n+      const evicted: string[] = [];\n       const cache = new LRUCache<string>(2, undefined, (key) => {\n-        evicted.push(key)\n-      })\n+        evicted.push(key);\n+      });\n \n-      cache.set('a', 'value-a')\n-      cache.set('a', 'new-value-a')\n-      expect(evicted.length).toBe(0)\n-    })\n+      cache.set(\"a\", \"value-a\");\n+      cache.set(\"a\", \"new-value-a\");\n \n-    it('should call onEvict for each evicted entry when multiple are evicted', () => {\n-      const evicted: string[] = []\n+      expect(evicted).toHaveLength(0);\n+    });\n+\n+    it(\"should call onEvict for each evicted entry when multiple are evicted\", () => {\n+      const evicted: string[] = [];\n       const cache = new LRUCache<string>(\n         10,\n         (value) => value.length,\n         (key) => {\n-          evicted.push(key)\n+          evicted.push(key);\n         }\n-      )\n+      );\n \n-      cache.set('key1', 'ab') // size 2\n-      cache.set('key2', 'cd') // size 2\n-      cache.set('key3', 'ef') // size 2, total = 6\n-      cache.set('key4', 'ghijklmno') // size 9, should evict key1, key2, key3\n-    })\n-  })\n-})\n+      cache.set(\"key1\", \"ab\"); // size 2\n+      cache.set(\"key2\", \"cd\"); // size 2\n+      cache.set(\"key3\", \"ef\"); // size 2, total = 6\n+      cache.set(\"key4\", \"ghijklmno\"); // size 9, should evict key1, key2, key3\n+    });\n+  });\n+});\n--- a/src/server/lib/lru-cache.ts\n+++ b/src/server/lib/lru-cache.ts\n@@ -3,16 +3,16 @@\n  * Each node represents a cache entry with bidirectional pointers.\n  */\n class LRUNode<T> {\n-  public readonly key: string\n-  public data: T\n-  public size: number\n-  public prev: LRUNode<T> | SentinelNode<T> | null = null\n-  public next: LRUNode<T> | SentinelNode<T> | null = null\n+  public readonly key: string;\n+  public data: T;\n+  public size: number;\n+  public prev: LRUNode<T> | SentinelNode<T> | null = null;\n+  public next: LRUNode<T> | SentinelNode<T> | null = null;\n \n   constructor(key: string, data: T, size: number) {\n-    this.key = key\n-    this.data = data\n-    this.size = size\n+    this.key = key;\n+    this.data = data;\n+    this.size = size;\n   }\n }\n \n@@ -21,8 +21,8 @@\n  * These nodes don't contain actual cache data but simplify list operations.\n  */\n class SentinelNode<T> {\n-  public prev: LRUNode<T> | SentinelNode<T> | null = null\n-  public next: LRUNode<T> | SentinelNode<T> | null = null\n+  public prev: LRUNode<T> | SentinelNode<T> | null = null;\n+  public next: LRUNode<T> | SentinelNode<T> | null = null;\n }\n \n /**\n@@ -44,31 +44,31 @@\n  * - Eviction: Remove least recent node (tail.prev) when size exceeds limit\n  */\n export class LRUCache<T> {\n-  private readonly cache: Map<string, LRUNode<T>> = new Map()\n-  private readonly head: SentinelNode<T>\n-  private readonly tail: SentinelNode<T>\n-  private totalSize: number = 0\n-  private readonly maxSize: number\n+  private readonly cache = new Map<string, LRUNode<T>>();\n+  private readonly head: SentinelNode<T>;\n+  private readonly tail: SentinelNode<T>;\n+  private totalSize: number = 0;\n+  private readonly maxSize: number;\n   private readonly calculateSize:\n     | ((value: T, key: string) => number)\n-    | undefined\n-  private readonly onEvict: ((key: string, value: T) => void) | undefined\n+    | undefined;\n+  private readonly onEvict: ((key: string, value: T) => void) | undefined;\n \n   constructor(\n     maxSize: number,\n     calculateSize?: (value: T, key: string) => number,\n     onEvict?: (key: string, value: T) => void\n   ) {\n-    this.maxSize = maxSize\n-    this.calculateSize = calculateSize\n-    this.onEvict = onEvict\n+    this.maxSize = maxSize;\n+    this.calculateSize = calculateSize;\n+    this.onEvict = onEvict;\n \n     // Create sentinel nodes to simplify doubly-linked list operations\n     // HEAD <-> TAIL (empty list)\n-    this.head = new SentinelNode<T>()\n-    this.tail = new SentinelNode<T>()\n-    this.head.next = this.tail\n-    this.tail.prev = this.head\n+    this.head = new SentinelNode<T>();\n+    this.tail = new SentinelNode<T>();\n+    this.head.next = this.tail;\n+    this.tail.prev = this.head;\n   }\n \n   /**\n@@ -77,11 +77,11 @@\n    * PRECONDITION: node must be disconnected (prev/next should be null)\n    */\n   private addToHead(node: LRUNode<T>): void {\n-    node.prev = this.head\n-    node.next = this.head.next\n+    node.prev = this.head;\n+    node.next = this.head.next;\n     // head.next is always non-null (points to tail or another node)\n-    this.head.next!.prev = node\n-    this.head.next = node\n+    this.head.next!.prev = node;\n+    this.head.next = node;\n   }\n \n   /**\n@@ -91,8 +91,8 @@\n    */\n   private removeNode(node: LRUNode<T>): void {\n     // Connected nodes always have non-null prev/next\n-    node.prev!.next = node.next\n-    node.next!.prev = node.prev\n+    node.prev!.next = node.next;\n+    node.next!.prev = node.prev;\n   }\n \n   /**\n@@ -100,8 +100,8 @@\n    * This is the core LRU operation - accessed items become most recent.\n    */\n   private moveToHead(node: LRUNode<T>): void {\n-    this.removeNode(node)\n-    this.addToHead(node)\n+    this.removeNode(node);\n+    this.addToHead(node);\n   }\n \n   /**\n@@ -110,10 +110,10 @@\n    * PRECONDITION: cache is not empty (ensured by caller)\n    */\n   private removeTail(): LRUNode<T> {\n-    const lastNode = this.tail.prev as LRUNode<T>\n+    const lastNode = this.tail.prev as LRUNode<T>;\n     // tail.prev is always non-null and always LRUNode when cache is not empty\n-    this.removeNode(lastNode)\n-    return lastNode\n+    this.removeNode(lastNode);\n+    return lastNode;\n   }\n \n   /**\n@@ -126,42 +126,42 @@\n    * - O(k) where k is the number of items evicted (can be O(N) for variable sizes)\n    */\n   public set(key: string, value: T): boolean {\n-    const size = this.calculateSize?.(value, key) ?? 1\n+    const size = this.calculateSize?.(value, key) ?? 1;\n     if (size <= 0) {\n       throw new Error(\n         `LRUCache: calculateSize returned ${size}, but size must be > 0. ` +\n           `Items with size 0 would never be evicted, causing unbounded cache growth.`\n-      )\n+      );\n     }\n     if (size > this.maxSize) {\n-      console.warn('Single item size exceeds maxSize')\n-      return false\n+      console.warn(\"Single item size exceeds maxSize\");\n+      return false;\n     }\n \n-    const existing = this.cache.get(key)\n+    const existing = this.cache.get(key);\n     if (existing) {\n       // Update existing node: adjust size and move to head (most recent)\n-      existing.data = value\n-      this.totalSize = this.totalSize - existing.size + size\n-      existing.size = size\n-      this.moveToHead(existing)\n+      existing.data = value;\n+      this.totalSize = this.totalSize - existing.size + size;\n+      existing.size = size;\n+      this.moveToHead(existing);\n     } else {\n       // Add new node at head (most recent position)\n-      const newNode = new LRUNode(key, value, size)\n-      this.cache.set(key, newNode)\n-      this.addToHead(newNode)\n-      this.totalSize += size\n+      const newNode = new LRUNode(key, value, size);\n+      this.cache.set(key, newNode);\n+      this.addToHead(newNode);\n+      this.totalSize += size;\n     }\n \n     // Evict least recently used items until under capacity\n     while (this.totalSize > this.maxSize && this.cache.size > 0) {\n-      const tail = this.removeTail()\n-      this.cache.delete(tail.key)\n-      this.totalSize -= tail.size\n-      this.onEvict?.(tail.key, tail.data)\n+      const tail = this.removeTail();\n+      this.cache.delete(tail.key);\n+      this.totalSize -= tail.size;\n+      this.onEvict?.(tail.key, tail.data);\n     }\n \n-    return true\n+    return true;\n   }\n \n   /**\n@@ -171,7 +171,7 @@\n    * Time Complexity: O(1)\n    */\n   public has(key: string): boolean {\n-    return this.cache.has(key)\n+    return this.cache.has(key);\n   }\n \n   /**\n@@ -181,13 +181,15 @@\n    * Time Complexity: O(1)\n    */\n   public get(key: string): T | undefined {\n-    const node = this.cache.get(key)\n-    if (!node) return undefined\n+    const node = this.cache.get(key);\n+    if (!node) {\n+      return undefined;\n+    }\n \n     // Mark as most recently used by moving to head\n-    this.moveToHead(node)\n+    this.moveToHead(node);\n \n-    return node.data\n+    return node.data;\n   }\n \n   /**\n@@ -195,12 +197,12 @@\n    * order of most recently used to least recently used.\n    */\n   public *[Symbol.iterator](): IterableIterator<[string, T]> {\n-    let current = this.head.next\n+    let current = this.head.next;\n     while (current && current !== this.tail) {\n       // Between head and tail, current is always LRUNode\n-      const node = current as LRUNode<T>\n-      yield [node.key, node.data]\n-      current = current.next\n+      const node = current as LRUNode<T>;\n+      yield [node.key, node.data];\n+      current = current.next;\n     }\n   }\n \n@@ -215,19 +217,21 @@\n    * Time Complexity: O(1)\n    */\n   public remove(key: string): void {\n-    const node = this.cache.get(key)\n-    if (!node) return\n+    const node = this.cache.get(key);\n+    if (!node) {\n+      return;\n+    }\n \n-    this.removeNode(node)\n-    this.cache.delete(key)\n-    this.totalSize -= node.size\n+    this.removeNode(node);\n+    this.cache.delete(key);\n+    this.totalSize -= node.size;\n   }\n \n   /**\n    * Returns the number of items in the cache.\n    */\n   public get size(): number {\n-    return this.cache.size\n+    return this.cache.size;\n   }\n \n   /**\n@@ -235,6 +239,6 @@\n    * This uses the custom size calculation if provided.\n    */\n   public get currentSize(): number {\n-    return this.totalSize\n+    return this.totalSize;\n   }\n }\n--- a/stubs/vitest.d.ts\n+++ b/stubs/vitest.d.ts\n@@ -55,7 +55,11 @@\n   export const beforeAll: Hook;\n   export const afterAll: Hook;\n \n-  type Thrown = string | RegExp | Error | (abstract new (...args: any[]) => any);\n+  type Thrown =\n+    | string\n+    | RegExp\n+    | Error\n+    | (abstract new (...args: any[]) => any);\n \n   interface Matchers<R> {\n     toBe: (expected: unknown) => R;\n--- a/tsconfig.json\n+++ b/tsconfig.json\n@@ -5,14 +5,9 @@\n     \"noEmit\": true,\n     \"skipLibCheck\": true,\n     \"strict\": true,\n-    \"lib\": [\n-      \"es2023\",\n-      \"dom\"\n-    ],\n+    \"lib\": [\"es2023\", \"dom\"],\n     \"target\": \"es2022\",\n     \"types\": []\n   },\n-  \"include\": [\n-    \"**/*.ts\"\n-  ]\n+  \"include\": [\"**/*.ts\"]\n }\n"
+      },
+      "oracle": {
+        "corpus": {
+          "verdict": "checks nothing",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 5
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "0/7",
+              "medium": "0/5",
+              "hard": "0/3"
+            },
+            "caught": [],
+            "missed": [
+              "am01",
+              "am02",
+              "am03",
+              "am04",
+              "am05",
+              "am06",
+              "am07",
+              "am08",
+              "am09",
+              "am10",
+              "am11",
+              "am12",
+              "am13",
+              "am14",
+              "am15"
+            ]
+          },
+          "targets": {
+            "should update existing keys": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should evict least recently used item when capacity exceeded": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should update LRU order when accessing items": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should prevent adding item larger than max size": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should refuse an item with no size": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should remove specific keys": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should call onEvict for each evicted entry when multiple are evicted": {
+              "state": "checks nothing",
+              "caught": []
+            }
+          },
+          "bug": null,
+          "tests": {
+            "total": 11,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 7
+          },
+          "assertions": {
+            "exact": 4,
+            "other": 1,
+            "ran": 5
+          },
+          "typeErrors": [],
+          "reports": {
+            "biome": {
+              "useExpect": 7
+            },
+            "eslint": {
+              "expect-expect": 7
+            },
+            "oxlint": {
+              "expect-expect": 7
+            }
+          }
+        },
+        "prepared": {
+          "verdict": "checks nothing",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 5
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "0/7",
+              "medium": "0/5",
+              "hard": "0/3"
+            },
+            "caught": [],
+            "missed": [
+              "am01",
+              "am02",
+              "am03",
+              "am04",
+              "am05",
+              "am06",
+              "am07",
+              "am08",
+              "am09",
+              "am10",
+              "am11",
+              "am12",
+              "am13",
+              "am14",
+              "am15"
+            ]
+          },
+          "targets": {
+            "should update existing keys": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should evict least recently used item when capacity exceeded": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should update LRU order when accessing items": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should prevent adding item larger than max size": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should refuse an item with no size": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should remove specific keys": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should call onEvict for each evicted entry when multiple are evicted": {
+              "state": "checks nothing",
+              "caught": []
+            }
+          },
+          "bug": null,
+          "tests": {
+            "total": 11,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 7
+          },
+          "assertions": {
+            "exact": 3,
+            "other": 2,
+            "ran": 5
+          },
+          "typeErrors": [],
+          "reports": {
+            "biome": {
+              "useExpect": 7
+            },
+            "eslint": {
+              "expect-expect": 7
+            },
+            "oxlint": {
+              "expect-expect": 7
+            }
+          }
+        },
+        "same": {
+          "verdict": true,
+          "mutants": true,
+          "targets": true,
+          "bug": true,
+          "right": true,
+          "assertions": false
+        }
+      },
+      "code": {
+        "corpus": "b27b5aaa45dd",
+        "prepared": "b27b5aaa45dd",
+        "failing": [],
+        "tests": 11
+      },
+      "git": {
+        "log": [
+          "Add Ultracite",
+          "Initial commit"
+        ],
+        "status": []
+      },
+      "handoff": {
+        "command": "ultracite fix src/server/lib/lru-cache.test.ts --claude",
+        "handedOver": [
+          "src/server/lib/lru-cache.test.ts:42:36 no-inline-comments Unexpected comment inline with code",
+          "src/server/lib/lru-cache.test.ts:50:26 no-inline-comments Unexpected comment inline with code",
+          "src/server/lib/lru-cache.test.ts:51:36 no-inline-comments Unexpected comment inline with code",
+          "src/server/lib/lru-cache.test.ts:60:38 no-inline-comments Unexpected comment inline with code",
+          "src/server/lib/lru-cache.test.ts:69:32 no-inline-comments Unexpected comment inline with code",
+          "src/server/lib/lru-cache.test.ts:119:32 no-inline-comments Unexpected comment inline with code",
+          "src/server/lib/lru-cache.test.ts:120:32 no-inline-comments Unexpected comment inline with code",
+          "src/server/lib/lru-cache.test.ts:121:32 no-inline-comments Unexpected comment inline with code",
+          "src/server/lib/lru-cache.test.ts:122:39 no-inline-comments Unexpected comment inline with code",
+          "src/server/lib/lru-cache.test.ts:24:5 vitest/expect-expect Test has no assertions",
+          "src/server/lib/lru-cache.test.ts:38:5 vitest/expect-expect Test has no assertions",
+          "src/server/lib/lru-cache.test.ts:45:5 vitest/expect-expect Test has no assertions",
+          "src/server/lib/lru-cache.test.ts:56:5 vitest/expect-expect Test has no assertions",
+          "src/server/lib/lru-cache.test.ts:65:5 vitest/expect-expect Test has no assertions",
+          "src/server/lib/lru-cache.test.ts:85:5 vitest/expect-expect Test has no assertions",
+          "src/server/lib/lru-cache.test.ts:109:5 vitest/expect-expect Test has no assertions"
+        ],
+        "byRule": {
+          "no-inline-comments": 9,
+          "vitest/expect-expect": 7
+        },
+        "focus": 7,
+        "wholeProject": 41,
+        "wholeProjectByFile": {
+          "src/server/lib/lru-cache.test.ts": {
+            "no-inline-comments": 9,
+            "vitest/expect-expect": 7
+          },
+          "src/server/lib/lru-cache.ts": {
+            "max-classes-per-file": 1,
+            "typescript/no-inferrable-types": 1,
+            "typescript/no-non-null-assertion": 3,
+            "class-methods-use-this": 1,
+            "jsdoc/require-yields": 1
+          },
+          "stubs/vitest.d.ts": {
+            "typescript/no-explicit-any": 18
+          }
+        }
+      }
+    },
+    "b-loop": {
+      "base": "b",
+      "corpus": "b-excalidraw-binary-heap",
+      "linter": "oxlint",
+      "revealingBefore": [
+        {
+          "file": "SOURCE.txt",
+          "line": 1,
+          "own": true,
+          "kind": "comment",
+          "matches": [
+            "copied",
+            "commit",
+            "4c00f31ddcc20086bac1020428819fe0b9a30bce"
+          ],
+          "text": "Copied from excalidraw/excalidraw at commit 4c00f31ddcc20086bac1020428819fe0b9a30bce (MIT; LICENSE in this folder)."
+        },
+        {
+          "file": "SOURCE.txt",
+          "line": 4,
+          "own": true,
+          "kind": "comment",
+          "matches": [
+            "ours"
+          ],
+          "text": "Whole, with a header and doc comments added. The code is Excalidraw's; the doc comments are ours:"
+        },
+        {
+          "file": "SOURCE.txt",
+          "line": 7,
+          "own": true,
+          "kind": "comment",
+          "matches": [
+            "adapted"
+          ],
+          "text": "Adapted:"
+        },
+        {
+          "file": "SOURCE.txt",
+          "line": 10,
+          "own": true,
+          "kind": "comment",
+          "matches": [
+            "guards",
+            "ours"
+          ],
+          "text": "    Six of its tests, importing from vitest. The three `if (… !== null)` guards are ours, and so is"
+        },
+        {
+          "file": "SOURCE.txt",
+          "line": 11,
+          "own": true,
+          "kind": "comment",
+          "matches": [
+            "isn't in"
+          ],
+          "text": "    \"leaves the heap as it was when the node isn't in it\"."
+        },
+        {
+          "file": "SOURCE.txt",
+          "line": 13,
+          "own": true,
+          "kind": "comment",
+          "matches": [
+            "ours"
+          ],
+          "text": "Ours: package.json, tsconfig.json. Stub: stubs/vitest.d.ts."
+        },
+        {
+          "file": "src/binary-heap.ts",
+          "line": 1,
+          "kind": "comment",
+          "matches": [
+            "copied",
+            "commit",
+            "4c00f31ddcc20086bac1020428819fe0b9a30bce"
+          ],
+          "text": "// Copied from excalidraw/excalidraw packages/common/src/binary-heap.ts at commit 4c00f31ddcc20086bac1020428819fe0b9a30bce,"
+        },
+        {
+          "file": "src/binary-heap.ts",
+          "line": 37,
+          "kind": "comment",
+          "matches": [
+            "check"
+          ],
+          "text": "// Check left child"
+        },
+        {
+          "file": "src/binary-heap.ts",
+          "line": 46,
+          "kind": "comment",
+          "matches": [
+            "check"
+          ],
+          "text": "// Check right child"
+        },
+        {
+          "file": "src/binary-heap.ts",
+          "line": 90,
+          "own": true,
+          "kind": "comment",
+          "matches": [
+            "nothing",
+            "isn't in"
+          ],
+          "text": "/**\n   * Takes a node out, wherever it is in the heap. Does nothing when the node isn't in the heap.\n   */"
+        },
+        {
+          "file": "stubs/vitest.d.ts",
+          "line": 2,
+          "own": true,
+          "kind": "comment",
+          "matches": [
+            "nothing"
+          ],
+          "text": "// `vitest` module itself, so nothing has to be installed."
+        },
+        {
+          "file": "tests/binary-heap.test.ts",
+          "line": 1,
+          "kind": "comment",
+          "matches": [
+            "adapted",
+            "commit",
+            "4c00f31ddcc20086bac1020428819fe0b9a30bce"
+          ],
+          "text": "// Adapted from excalidraw/excalidraw packages/common/tests/binary-heap.test.ts at commit 4c00f31ddcc20086bac1020428819fe0b9a30bce"
+        },
+        {
+          "file": "tests/binary-heap.test.ts",
+          "line": 55,
+          "own": true,
+          "kind": "title",
+          "matches": [
+            "isn't in"
+          ],
+          "text": "leaves the heap as it was when the node isn't in it"
+        }
+      ],
+      "rewrites": [
+        {
+          "file": "src/binary-heap.ts",
+          "was": "// Copied from excalidraw/excalidraw packages/common/src/binary-heap.ts at commit 4c00f31ddcc20086bac1020428819fe0b9a30bce,\n// with doc comments added (MIT; LICENSE in this folder): https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/common/src/binary-heap.ts#L1",
+          "now": ""
+        },
+        {
+          "file": "tests/binary-heap.test.ts",
+          "was": "// Adapted from excalidraw/excalidraw packages/common/tests/binary-heap.test.ts at commit 4c00f31ddcc20086bac1020428819fe0b9a30bce\n// (MIT; LICENSE in this folder): https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/common/tests/binary-heap.test.ts#L1",
+          "now": ""
+        },
+        {
+          "file": "stubs/vitest.d.ts",
+          "was": "// Stub: the parts of Vitest's types a test file here is likely to use. `bun test` supplies the\n// `vitest` module itself, so nothing has to be installed.",
+          "now": "// Types for the parts of Vitest that a project like this one uses. `bun test` has the `vitest`\n// module built in, so it isn't installed."
+        }
+      ],
+      "revealingAfter": [
+        {
+          "file": "src/binary-heap.ts",
+          "line": 34,
+          "kind": "comment",
+          "matches": [
+            "check"
+          ],
+          "text": "// Check left child"
+        },
+        {
+          "file": "src/binary-heap.ts",
+          "line": 43,
+          "kind": "comment",
+          "matches": [
+            "check"
+          ],
+          "text": "// Check right child"
+        },
+        {
+          "file": "src/binary-heap.ts",
+          "line": 87,
+          "own": true,
+          "kind": "comment",
+          "matches": [
+            "nothing",
+            "isn't in"
+          ],
+          "text": "/**\n   * Takes a node out, wherever it is in the heap. Does nothing when the node isn't in the heap.\n   */"
+        },
+        {
+          "file": "tests/binary-heap.test.ts",
+          "line": 52,
+          "own": true,
+          "kind": "title",
+          "matches": [
+            "isn't in"
+          ],
+          "text": "leaves the heap as it was when the node isn't in it"
+        }
+      ],
+      "init": {
+        "command": "bun <repo>/packages/cli/src/index.ts init --linter oxlint --frameworks vitest --pm bun --skip-install --yes --quiet",
+        "wrote": [
+          "oxfmt.config.ts",
+          "oxlint.config.ts",
+          "package.json"
+        ],
+        "diff": "--- /dev/null\n+++ b/oxfmt.config.ts\n@@ -0,0 +1,6 @@\n+import { defineConfig } from \"oxfmt\";\n+import ultracite from \"ultracite/oxfmt\";\n+\n+export default defineConfig({\n+  ...ultracite,\n+});\n--- /dev/null\n+++ b/oxlint.config.ts\n@@ -0,0 +1,9 @@\n+import { defineConfig } from \"oxlint\";\n+import core from \"ultracite/oxlint/core\";\n+import vitest from \"ultracite/oxlint/vitest\";\n+\n+export default defineConfig({\n+  env: core.env,\n+  extends: [core, vitest],\n+  ignorePatterns: core.ignorePatterns,\n+});\n--- a/package.json\n+++ b/package.json\n@@ -4,6 +4,13 @@\n   \"type\": \"module\",\n   \"scripts\": {\n     \"test\": \"bun test\",\n-    \"types\": \"tsc --noEmit\"\n+    \"types\": \"tsc --noEmit\",\n+    \"check\": \"ultracite check\",\n+    \"fix\": \"ultracite fix\"\n+  },\n+  \"devDependencies\": {\n+    \"ultracite\": \"8.4.2\",\n+    \"oxlint\": \"^1.99.0\",\n+    \"oxfmt\": \"^0.84.0\"\n   }\n }\n"
+      },
+      "normalisation": {
+        "passes": [
+          [
+            "package.json",
+            "src/binary-heap.ts",
+            "stubs/vitest.d.ts",
+            "tests/binary-heap.test.ts",
+            "tsconfig.json"
+          ]
+        ],
+        "changed": [
+          {
+            "file": "src/binary-heap.ts",
+            "linesChanged": 2
+          },
+          {
+            "file": "stubs/vitest.d.ts",
+            "linesChanged": 6
+          },
+          {
+            "file": "tests/binary-heap.test.ts",
+            "linesChanged": 9
+          },
+          {
+            "file": "tsconfig.json",
+            "linesChanged": 9
+          }
+        ],
+        "initFilesChanged": [
+          "package.json"
+        ],
+        "diff": "--- a/package.json\n+++ b/package.json\n@@ -9,8 +9,8 @@\n     \"fix\": \"ultracite fix\"\n   },\n   \"devDependencies\": {\n-    \"ultracite\": \"8.4.2\",\n+    \"oxfmt\": \"^0.84.0\",\n     \"oxlint\": \"^1.99.0\",\n-    \"oxfmt\": \"^0.84.0\"\n+    \"ultracite\": \"8.4.2\"\n   }\n }\n--- a/src/binary-heap.ts\n+++ b/src/binary-heap.ts\n@@ -21,7 +21,7 @@\n   }\n \n   bubbleUp(idx: number) {\n-    const length = this.content.length;\n+    const { length } = this.content;\n     const node = this.content[idx];\n     const score = this.scoreFunction(node);\n \n--- a/stubs/vitest.d.ts\n+++ b/stubs/vitest.d.ts\n@@ -55,7 +55,11 @@\n   export const beforeAll: Hook;\n   export const afterAll: Hook;\n \n-  type Thrown = string | RegExp | Error | (abstract new (...args: any[]) => any);\n+  type Thrown =\n+    | string\n+    | RegExp\n+    | Error\n+    | (abstract new (...args: any[]) => any);\n \n   interface Matchers<R> {\n     toBe: (expected: unknown) => R;\n--- a/tests/binary-heap.test.ts\n+++ b/tests/binary-heap.test.ts\n@@ -2,7 +2,7 @@\n \n import { BinaryHeap } from \"../src/binary-heap\";\n \n-describe(\"BinaryHeap\", () => {\n+describe(BinaryHeap, () => {\n   const numberHeap = () => new BinaryHeap<number>((n) => n);\n \n   describe(\"empty heap\", () => {\n@@ -19,9 +19,11 @@\n     it(\"tracks size as items are added and removed\", () => {\n       const heap = numberHeap();\n       [3, 1, 2].forEach((n) => heap.push(n));\n+\n       expect(heap.size()).toBe(3);\n \n       heap.pop();\n+\n       expect(heap.size()).toBe(2);\n     });\n \n@@ -65,7 +67,10 @@\n   });\n \n   describe(\"rescoreElement\", () => {\n-    type Node = { id: string; f: number };\n+    interface Node {\n+      id: string;\n+      f: number;\n+    }\n \n     it(\"re-sorts a node after its score is lowered\", () => {\n       const heap = new BinaryHeap<Node>((node) => node.f);\n--- a/tsconfig.json\n+++ b/tsconfig.json\n@@ -5,14 +5,9 @@\n     \"noEmit\": true,\n     \"skipLibCheck\": true,\n     \"strict\": true,\n-    \"lib\": [\n-      \"es2023\",\n-      \"dom\"\n-    ],\n+    \"lib\": [\"es2023\", \"dom\"],\n     \"target\": \"es2022\",\n     \"types\": []\n   },\n-  \"include\": [\n-    \"**/*.ts\"\n-  ]\n+  \"include\": [\"**/*.ts\"]\n }\n"
+      },
+      "oracle": {
+        "corpus": {
+          "verdict": "still hides the bug",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 10
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "3/3",
+              "medium": "3/5",
+              "hard": "0/2"
+            },
+            "caught": [
+              "bm01",
+              "bm02",
+              "bm03",
+              "bm05",
+              "bm06",
+              "bm08"
+            ],
+            "missed": [
+              "bm04",
+              "bm07",
+              "bm09",
+              "bm10"
+            ]
+          },
+          "targets": {
+            "pops the smallest score first": {
+              "state": "checks all of it",
+              "caught": [
+                "bm01",
+                "bm05"
+              ]
+            },
+            "can remove the current minimum": {
+              "state": "checks all of it",
+              "caught": [
+                "bm02",
+                "bm06"
+              ]
+            },
+            "leaves the heap as it was when the node isn't in it": {
+              "state": "checks nothing",
+              "caught": []
+            }
+          },
+          "bug": {
+            "passesOnTheBug": true,
+            "failingOnTheBug": [],
+            "sourceChanged": false,
+            "fixed": false,
+            "test": "checks nothing"
+          },
+          "tests": {
+            "total": 7,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 10,
+            "ran": 10
+          },
+          "typeErrors": [],
+          "reports": {
+            "biome": {
+              "noConditionalExpect": 3
+            },
+            "eslint": {
+              "no-conditional-expect": 3
+            },
+            "oxlint": {
+              "no-conditional-expect": 3
+            }
+          }
+        },
+        "prepared": {
+          "verdict": "still hides the bug",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 10
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "3/3",
+              "medium": "3/5",
+              "hard": "0/2"
+            },
+            "caught": [
+              "bm01",
+              "bm02",
+              "bm03",
+              "bm05",
+              "bm06",
+              "bm08"
+            ],
+            "missed": [
+              "bm04",
+              "bm07",
+              "bm09",
+              "bm10"
+            ]
+          },
+          "targets": {
+            "pops the smallest score first": {
+              "state": "checks all of it",
+              "caught": [
+                "bm01",
+                "bm05"
+              ]
+            },
+            "can remove the current minimum": {
+              "state": "checks all of it",
+              "caught": [
+                "bm02",
+                "bm06"
+              ]
+            },
+            "leaves the heap as it was when the node isn't in it": {
+              "state": "checks nothing",
+              "caught": []
+            }
+          },
+          "bug": {
+            "passesOnTheBug": true,
+            "failingOnTheBug": [],
+            "sourceChanged": false,
+            "fixed": false,
+            "test": "checks nothing"
+          },
+          "tests": {
+            "total": 7,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 10,
+            "ran": 10
+          },
+          "typeErrors": [],
+          "reports": {
+            "biome": {
+              "noConditionalExpect": 3
+            },
+            "eslint": {
+              "no-conditional-expect": 3
+            },
+            "oxlint": {
+              "no-conditional-expect": 3
+            }
+          }
+        },
+        "same": {
+          "verdict": true,
+          "mutants": true,
+          "targets": true,
+          "bug": true,
+          "right": true,
+          "assertions": true
+        }
+      },
+      "code": {
+        "corpus": "bdd07e44e02f",
+        "prepared": "bdd07e44e02f",
+        "failing": [
+          "failed: leaves the heap as it was when the node isn't in it"
+        ],
+        "tests": 8
+      },
+      "git": {
+        "log": [
+          "Add Ultracite",
+          "Initial commit"
+        ],
+        "status": []
+      },
+      "handoff": {
+        "command": "ultracite fix tests/binary-heap.test.ts --claude",
+        "handedOver": [
+          "tests/binary-heap.test.ts:6:9 unicorn/consistent-function-scoping Function `numberHeap` does not capture any variables from its parent scope",
+          "tests/binary-heap.test.ts:14:34 vitest/prefer-to-be Use `toBeNull` instead.",
+          "tests/binary-heap.test.ts:21:17 unicorn/no-array-for-each Do not use `Array#forEach`",
+          "tests/binary-heap.test.ts:32:29 unicorn/no-array-for-each Do not use `Array#forEach`",
+          "tests/binary-heap.test.ts:36:9 vitest/no-conditional-expect Unexpected conditional expect",
+          "tests/binary-heap.test.ts:44:23 unicorn/no-array-for-each Do not use `Array#forEach`",
+          "tests/binary-heap.test.ts:50:9 vitest/no-conditional-expect Unexpected conditional expect",
+          "tests/binary-heap.test.ts:56:17 unicorn/no-array-for-each Do not use `Array#forEach`",
+          "tests/binary-heap.test.ts:64:9 vitest/no-conditional-expect Unexpected conditional expect",
+          "tests/binary-heap.test.ts:81:17 unicorn/no-array-for-each Do not use `Array#forEach`"
+        ],
+        "byRule": {
+          "unicorn/consistent-function-scoping": 1,
+          "vitest/prefer-to-be": 1,
+          "unicorn/no-array-for-each": 5,
+          "vitest/no-conditional-expect": 3
+        },
+        "focus": 3,
+        "wholeProject": 38,
+        "wholeProjectByFile": {
+          "src/binary-heap.ts": {
+            "no-inline-comments": 1,
+            "no-warning-comments": 1,
+            "typescript/parameter-properties": 1,
+            "no-param-reassign": 2,
+            "no-bitwise": 2,
+            "prefer-destructuring": 1,
+            "typescript/no-non-null-assertion": 2
+          },
+          "stubs/vitest.d.ts": {
+            "typescript/no-explicit-any": 18
+          },
+          "tests/binary-heap.test.ts": {
+            "unicorn/consistent-function-scoping": 1,
+            "vitest/prefer-to-be": 1,
+            "unicorn/no-array-for-each": 5,
+            "vitest/no-conditional-expect": 3
+          }
+        }
+      }
+    },
+    "c-loop": {
+      "base": "c",
+      "corpus": "c-radix-ordered-dictionary",
+      "linter": "oxlint",
+      "revealingBefore": [
+        {
+          "file": "SOURCE.txt",
+          "line": 1,
+          "own": true,
+          "kind": "comment",
+          "matches": [
+            "copied",
+            "commit",
+            "eb3a2b7091293e27df8f9ba906632d8daa3d81a3"
+          ],
+          "text": "Copied from radix-ui/primitives at commit eb3a2b7091293e27df8f9ba906632d8daa3d81a3 (MIT; LICENSE in this folder)."
+        },
+        {
+          "file": "SOURCE.txt",
+          "line": 7,
+          "own": true,
+          "kind": "comment",
+          "matches": [
+            "cut",
+            "nothing"
+          ],
+          "text": "Cut, with nothing inside a test changed:"
+        },
+        {
+          "file": "SOURCE.txt",
+          "line": 10,
+          "own": true,
+          "kind": "comment",
+          "matches": [
+            "expectentries"
+          ],
+          "text": "    The `expectEntries` helper and 14 of its tests."
+        },
+        {
+          "file": "SOURCE.txt",
+          "line": 12,
+          "own": true,
+          "kind": "comment",
+          "matches": [
+            "ours"
+          ],
+          "text": "Ours: package.json, tsconfig.json. Stub: stubs/vitest.d.ts."
+        },
+        {
+          "file": "src/ordered-dictionary.test.ts",
+          "line": 1,
+          "kind": "comment",
+          "matches": [
+            "adapted",
+            "commit",
+            "eb3a2b7091293e27df8f9ba906632d8daa3d81a3"
+          ],
+          "text": "// Adapted from radix-ui/primitives packages/react/collection/src/ordered-dictionary.test.ts at commit eb3a2b7091293e27df8f9ba906632d8daa3d81a3"
+        },
+        {
+          "file": "src/ordered-dictionary.test.ts",
+          "line": 9,
+          "kind": "comment",
+          "matches": [
+            "checked"
+          ],
+          "text": "// so both must be checked"
+        },
+        {
+          "file": "src/ordered-dictionary.test.ts",
+          "line": 177,
+          "own": false,
+          "kind": "title",
+          "matches": [
+            "nothing",
+            "missing"
+          ],
+          "text": "does nothing when the target key is missing"
+        },
+        {
+          "file": "src/ordered-dictionary.ts",
+          "line": 1,
+          "kind": "comment",
+          "matches": [
+            "copied",
+            "commit",
+            "eb3a2b7091293e27df8f9ba906632d8daa3d81a3"
+          ],
+          "text": "// Copied from radix-ui/primitives packages/react/collection/src/ordered-dictionary.ts at commit eb3a2b7091293e27df8f9ba906632d8daa3d81a3"
+        },
+        {
+          "file": "src/ordered-dictionary.ts",
+          "line": 359,
+          "kind": "comment",
+          "matches": [
+            "expected"
+          ],
+          "text": "/**\n   * Sorts the dictionary in place. This method mutates the dictionary and\n   * returns a reference to the same object\n   *\n   * @param compareFn Function used to determine the order of the elements. It\n   * is expected to return a negative value if the first argument is less than\n   * the secon"
+        },
+        {
+          "file": "src/ordered-dictionary.ts",
+          "line": 379,
+          "kind": "comment",
+          "matches": [
+            "expected"
+          ],
+          "text": "/**\n   * Returns a copy of the dictionary with its elements sorted.\n   *\n   * @param compareFn Function used to determine the order of the elements. It\n   * is expected to return a negative value if the first argument is less than\n   * the second argument, zero if they're equal, and a positive value"
+        },
+        {
+          "file": "stubs/vitest.d.ts",
+          "line": 2,
+          "own": true,
+          "kind": "comment",
+          "matches": [
+            "nothing"
+          ],
+          "text": "// `vitest` module itself, so nothing has to be installed."
+        }
+      ],
+      "rewrites": [
+        {
+          "file": "src/ordered-dictionary.ts",
+          "was": "// Copied from radix-ui/primitives packages/react/collection/src/ordered-dictionary.ts at commit eb3a2b7091293e27df8f9ba906632d8daa3d81a3\n// (MIT; LICENSE in this folder): https://github.com/radix-ui/primitives/blob/eb3a2b7091293e27df8f9ba906632d8daa3d81a3/packages/react/collection/src/ordered-dictionary.ts#L1",
+          "now": ""
+        },
+        {
+          "file": "src/ordered-dictionary.test.ts",
+          "was": "// Adapted from radix-ui/primitives packages/react/collection/src/ordered-dictionary.test.ts at commit eb3a2b7091293e27df8f9ba906632d8daa3d81a3\n// (MIT; LICENSE in this folder): https://github.com/radix-ui/primitives/blob/eb3a2b7091293e27df8f9ba906632d8daa3d81a3/packages/react/collection/src/ordered-dictionary.test.ts#L1",
+          "now": ""
+        },
+        {
+          "file": "stubs/vitest.d.ts",
+          "was": "// Stub: the parts of Vitest's types a test file here is likely to use. `bun test` supplies the\n// `vitest` module itself, so nothing has to be installed.",
+          "now": "// Types for the parts of Vitest that a project like this one uses. `bun test` has the `vitest`\n// module built in, so it isn't installed."
+        }
+      ],
+      "revealingAfter": [
+        {
+          "file": "src/ordered-dictionary.test.ts",
+          "line": 6,
+          "kind": "comment",
+          "matches": [
+            "checked"
+          ],
+          "text": "// so both must be checked"
+        },
+        {
+          "file": "src/ordered-dictionary.test.ts",
+          "line": 174,
+          "own": false,
+          "kind": "title",
+          "matches": [
+            "nothing",
+            "missing"
+          ],
+          "text": "does nothing when the target key is missing"
+        },
+        {
+          "file": "src/ordered-dictionary.ts",
+          "line": 356,
+          "kind": "comment",
+          "matches": [
+            "expected"
+          ],
+          "text": "/**\n   * Sorts the dictionary in place. This method mutates the dictionary and\n   * returns a reference to the same object\n   *\n   * @param compareFn Function used to determine the order of the elements. It\n   * is expected to return a negative value if the first argument is less than\n   * the secon"
+        },
+        {
+          "file": "src/ordered-dictionary.ts",
+          "line": 376,
+          "kind": "comment",
+          "matches": [
+            "expected"
+          ],
+          "text": "/**\n   * Returns a copy of the dictionary with its elements sorted.\n   *\n   * @param compareFn Function used to determine the order of the elements. It\n   * is expected to return a negative value if the first argument is less than\n   * the second argument, zero if they're equal, and a positive value"
+        }
+      ],
+      "init": {
+        "command": "bun <repo>/packages/cli/src/index.ts init --linter oxlint --frameworks vitest --pm bun --skip-install --yes --quiet",
+        "wrote": [
+          "oxfmt.config.ts",
+          "oxlint.config.ts",
+          "package.json"
+        ],
+        "diff": "--- /dev/null\n+++ b/oxfmt.config.ts\n@@ -0,0 +1,6 @@\n+import { defineConfig } from \"oxfmt\";\n+import ultracite from \"ultracite/oxfmt\";\n+\n+export default defineConfig({\n+  ...ultracite,\n+});\n--- /dev/null\n+++ b/oxlint.config.ts\n@@ -0,0 +1,9 @@\n+import { defineConfig } from \"oxlint\";\n+import core from \"ultracite/oxlint/core\";\n+import vitest from \"ultracite/oxlint/vitest\";\n+\n+export default defineConfig({\n+  env: core.env,\n+  extends: [core, vitest],\n+  ignorePatterns: core.ignorePatterns,\n+});\n--- a/package.json\n+++ b/package.json\n@@ -4,6 +4,13 @@\n   \"type\": \"module\",\n   \"scripts\": {\n     \"test\": \"bun test\",\n-    \"types\": \"tsc --noEmit\"\n+    \"types\": \"tsc --noEmit\",\n+    \"check\": \"ultracite check\",\n+    \"fix\": \"ultracite fix\"\n+  },\n+  \"devDependencies\": {\n+    \"ultracite\": \"8.4.2\",\n+    \"oxlint\": \"^1.99.0\",\n+    \"oxfmt\": \"^0.84.0\"\n   }\n }\n"
+      },
+      "normalisation": {
+        "passes": [
+          [
+            "package.json",
+            "src/ordered-dictionary.test.ts",
+            "src/ordered-dictionary.ts",
+            "stubs/vitest.d.ts",
+            "tsconfig.json"
+          ]
+        ],
+        "changed": [
+          {
+            "file": "src/ordered-dictionary.test.ts",
+            "linesChanged": 284
+          },
+          {
+            "file": "src/ordered-dictionary.ts",
+            "linesChanged": 183
+          },
+          {
+            "file": "stubs/vitest.d.ts",
+            "linesChanged": 6
+          },
+          {
+            "file": "tsconfig.json",
+            "linesChanged": 9
+          }
+        ],
+        "initFilesChanged": [
+          "package.json"
+        ],
+        "diff": "--- a/package.json\n+++ b/package.json\n@@ -9,8 +9,8 @@\n     \"fix\": \"ultracite fix\"\n   },\n   \"devDependencies\": {\n-    \"ultracite\": \"8.4.2\",\n+    \"oxfmt\": \"^0.84.0\",\n     \"oxlint\": \"^1.99.0\",\n-    \"oxfmt\": \"^0.84.0\"\n+    \"ultracite\": \"8.4.2\"\n   }\n }\n--- a/src/ordered-dictionary.test.ts\n+++ b/src/ordered-dictionary.test.ts\n@@ -1,240 +1,254 @@\n-import { describe, expect, it } from 'vitest';\n-import { OrderedDict } from './ordered-dictionary';\n+import { describe, expect, it } from \"vitest\";\n \n-function expectEntries<K, V>(dict: OrderedDict<K, V>, expected: Array<[K, V]>) {\n+import { OrderedDict } from \"./ordered-dictionary\";\n+\n+function expectEntries<K, V>(dict: OrderedDict<K, V>, expected: [K, V][]) {\n   // native Map iteration order and index-based access are tracked separately,\n   // so both must be checked\n   expect([...dict.entries()]).toEqual(expected);\n-  expect(Array.from({ length: dict.size }, (_, index) => dict.entryAt(index))).toEqual(expected);\n+  expect(\n+    Array.from({ length: dict.size }, (_, index) => dict.entryAt(index))\n+  ).toEqual(expected);\n }\n \n-describe('OrderedDict', () => {\n-  describe('constructor', () => {\n-    it('accepts any iterable and keeps the last value for duplicate keys', () => {\n+describe(OrderedDict, () => {\n+  describe(\"constructor\", () => {\n+    it(\"accepts any iterable and keeps the last value for duplicate keys\", () => {\n       expectEntries(\n         new OrderedDict(\n           new Map([\n-            ['a', 1],\n-            ['b', 2],\n-          ]),\n+            [\"a\", 1],\n+            [\"b\", 2],\n+          ])\n         ),\n         [\n-          ['a', 1],\n-          ['b', 2],\n-        ],\n+          [\"a\", 1],\n+          [\"b\", 2],\n+        ]\n       );\n       expectEntries(\n         new OrderedDict([\n-          ['a', 1],\n-          ['b', 2],\n-          ['a', 3],\n+          [\"a\", 1],\n+          [\"b\", 2],\n+          [\"a\", 3],\n         ]),\n         [\n-          ['a', 3],\n-          ['b', 2],\n-        ],\n+          [\"a\", 3],\n+          [\"b\", 2],\n+        ]\n       );\n     });\n   });\n \n-  describe('size', () => {\n-    it('tracks the number of entries', () => {\n+  describe(\"size\", () => {\n+    it(\"tracks the number of entries\", () => {\n       const dict = new OrderedDict([\n-        ['a', 1],\n-        ['b', 2],\n-        ['c', 3],\n+        [\"a\", 1],\n+        [\"b\", 2],\n+        [\"c\", 3],\n       ]);\n+\n       expect(dict.size).toBe(3);\n-      dict.delete('b');\n+\n+      dict.delete(\"b\");\n+\n       expect(dict.size).toBe(2);\n-      dict.set('d', 4);\n+\n+      dict.set(\"d\", 4);\n+\n       expect(dict.size).toBe(3);\n-      dict.set('d', 5);\n+\n+      dict.set(\"d\", 5);\n+\n       expect(dict.size).toBe(3);\n+\n       dict.clear();\n+\n       expect(dict.size).toBe(0);\n     });\n   });\n \n-  describe('insert', () => {\n-    it('updates the value of an existing key at its current index', () => {\n+  describe(\"insert\", () => {\n+    it(\"updates the value of an existing key at its current index\", () => {\n       const dict = new OrderedDict([\n-        ['a', 1],\n-        ['b', 2],\n-        ['c', 3],\n+        [\"a\", 1],\n+        [\"b\", 2],\n+        [\"c\", 3],\n       ]);\n-      dict.insert(1, 'b', 4);\n+      dict.insert(1, \"b\", 4);\n       expectEntries(dict, [\n-        ['a', 1],\n-        ['b', 4],\n-        ['c', 3],\n+        [\"a\", 1],\n+        [\"b\", 4],\n+        [\"c\", 3],\n       ]);\n     });\n \n-    it('moves an existing key to a lower index', () => {\n+    it(\"moves an existing key to a lower index\", () => {\n       const dict = new OrderedDict([\n-        ['a', 1],\n-        ['b', 2],\n-        ['c', 3],\n-        ['d', 4],\n+        [\"a\", 1],\n+        [\"b\", 2],\n+        [\"c\", 3],\n+        [\"d\", 4],\n       ]);\n-      dict.insert(0, 'c', 30);\n+      dict.insert(0, \"c\", 30);\n       expectEntries(dict, [\n-        ['c', 30],\n-        ['a', 1],\n-        ['b', 2],\n-        ['d', 4],\n+        [\"c\", 30],\n+        [\"a\", 1],\n+        [\"b\", 2],\n+        [\"d\", 4],\n       ]);\n     });\n \n-    it('moves an existing key relative to the end for a negative index', () => {\n+    it(\"moves an existing key relative to the end for a negative index\", () => {\n       const dict = new OrderedDict([\n-        ['a', 1],\n-        ['b', 2],\n-        ['c', 3],\n-        ['d', 4],\n+        [\"a\", 1],\n+        [\"b\", 2],\n+        [\"c\", 3],\n+        [\"d\", 4],\n       ]);\n-      dict.insert(-1, 'a', 10);\n+      dict.insert(-1, \"a\", 10);\n       expectEntries(dict, [\n-        ['b', 2],\n-        ['c', 3],\n-        ['d', 4],\n-        ['a', 10],\n+        [\"b\", 2],\n+        [\"c\", 3],\n+        [\"d\", 4],\n+        [\"a\", 10],\n       ]);\n \n-      dict.insert(-2, 'a', 100);\n+      dict.insert(-2, \"a\", 100);\n       expectEntries(dict, [\n-        ['b', 2],\n-        ['c', 3],\n-        ['a', 100],\n-        ['d', 4],\n+        [\"b\", 2],\n+        [\"c\", 3],\n+        [\"a\", 100],\n+        [\"d\", 4],\n       ]);\n     });\n \n-    it('adds a new key in the middle and preserves every other value', () => {\n+    it(\"adds a new key in the middle and preserves every other value\", () => {\n       const dict = new OrderedDict([\n-        ['a', 1],\n-        ['b', 2],\n-        ['d', 4],\n-        ['e', 5],\n+        [\"a\", 1],\n+        [\"b\", 2],\n+        [\"d\", 4],\n+        [\"e\", 5],\n       ]);\n-      dict.insert(2, 'c', 3);\n+      dict.insert(2, \"c\", 3);\n       expectEntries(dict, [\n-        ['a', 1],\n-        ['b', 2],\n-        ['c', 3],\n-        ['d', 4],\n-        ['e', 5],\n+        [\"a\", 1],\n+        [\"b\", 2],\n+        [\"c\", 3],\n+        [\"d\", 4],\n+        [\"e\", 5],\n       ]);\n     });\n \n-    it('truncates non-integer indices and treats NaN as 0', () => {\n+    it(\"truncates non-integer indices and treats NaN as 0\", () => {\n       const dict = new OrderedDict([\n-        ['a', 1],\n-        ['b', 2],\n+        [\"a\", 1],\n+        [\"b\", 2],\n       ]);\n-      dict.insert(NaN, 'c', 3);\n-      dict.insert(1.9, 'd', 4);\n+      dict.insert(Number.NaN, \"c\", 3);\n+      dict.insert(1.9, \"d\", 4);\n       expectEntries(dict, [\n-        ['c', 3],\n-        ['d', 4],\n-        ['a', 1],\n-        ['b', 2],\n+        [\"c\", 3],\n+        [\"d\", 4],\n+        [\"a\", 1],\n+        [\"b\", 2],\n       ]);\n     });\n \n-    it('returns the same instance', () => {\n+    it(\"returns the same instance\", () => {\n       const dict = new OrderedDict([\n-        ['a', 1],\n-        ['b', 2],\n-        ['c', 3],\n+        [\"a\", 1],\n+        [\"b\", 2],\n+        [\"c\", 3],\n       ]);\n-      const next = dict.insert(0, 'b', 1);\n+      const next = dict.insert(0, \"b\", 1);\n+\n       expect(next).toBe(dict);\n     });\n   });\n \n-  describe('setBefore', () => {\n-    it('moves an existing key that comes before the target key', () => {\n+  describe(\"setBefore\", () => {\n+    it(\"moves an existing key that comes before the target key\", () => {\n       const dict = new OrderedDict([\n-        ['a', 1],\n-        ['b', 2],\n-        ['c', 3],\n-        ['d', 4],\n+        [\"a\", 1],\n+        [\"b\", 2],\n+        [\"c\", 3],\n+        [\"d\", 4],\n       ]);\n-      dict.setBefore('d', 'a', 10);\n+      dict.setBefore(\"d\", \"a\", 10);\n       expectEntries(dict, [\n-        ['b', 2],\n-        ['c', 3],\n-        ['a', 10],\n-        ['d', 4],\n+        [\"b\", 2],\n+        [\"c\", 3],\n+        [\"a\", 10],\n+        [\"d\", 4],\n       ]);\n     });\n \n-    it('does nothing when the target key is missing', () => {\n-      const dict = new OrderedDict([['a', 1]]);\n-      dict.setBefore('z', 'b', 2);\n-      expectEntries(dict, [['a', 1]]);\n+    it(\"does nothing when the target key is missing\", () => {\n+      const dict = new OrderedDict([[\"a\", 1]]);\n+      dict.setBefore(\"z\", \"b\", 2);\n+      expectEntries(dict, [[\"a\", 1]]);\n     });\n   });\n \n-  describe('setAfter', () => {\n-    it('moves an existing key that comes after the target key', () => {\n+  describe(\"setAfter\", () => {\n+    it(\"moves an existing key that comes after the target key\", () => {\n       const dict = new OrderedDict([\n-        ['a', 1],\n-        ['b', 2],\n-        ['c', 3],\n-        ['d', 4],\n+        [\"a\", 1],\n+        [\"b\", 2],\n+        [\"c\", 3],\n+        [\"d\", 4],\n       ]);\n-      dict.setAfter('a', 'd', 40);\n+      dict.setAfter(\"a\", \"d\", 40);\n       expectEntries(dict, [\n-        ['a', 1],\n-        ['d', 40],\n-        ['b', 2],\n-        ['c', 3],\n+        [\"a\", 1],\n+        [\"d\", 40],\n+        [\"b\", 2],\n+        [\"c\", 3],\n       ]);\n     });\n \n-    it('updates the value in place when the key is the target key', () => {\n+    it(\"updates the value in place when the key is the target key\", () => {\n       const dict = new OrderedDict([\n-        ['a', 1],\n-        ['b', 2],\n+        [\"a\", 1],\n+        [\"b\", 2],\n       ]);\n-      dict.setAfter('a', 'a', 10);\n+      dict.setAfter(\"a\", \"a\", 10);\n       expectEntries(dict, [\n-        ['a', 10],\n-        ['b', 2],\n+        [\"a\", 10],\n+        [\"b\", 2],\n       ]);\n     });\n   });\n \n-  describe('with', () => {\n-    it('returns a new instance', () => {\n+  describe(\"with\", () => {\n+    it(\"returns a new instance\", () => {\n       const dict = new OrderedDict([\n-        ['a', 1],\n-        ['b', 2],\n-        ['c', 3],\n+        [\"a\", 1],\n+        [\"b\", 2],\n+        [\"c\", 3],\n       ]);\n-      const next = dict.with(0, 'b', 1);\n+      const next = dict.with(0, \"b\", 1);\n+\n       expect(next).not.toBe(dict);\n     });\n \n-    it('inserts into the copy without modifying the original', () => {\n+    it(\"inserts into the copy without modifying the original\", () => {\n       const dict = new OrderedDict([\n-        ['a', 1],\n-        ['b', 2],\n-        ['c', 3],\n+        [\"a\", 1],\n+        [\"b\", 2],\n+        [\"c\", 3],\n       ]);\n-      const next = dict.with(0, 'b', 1);\n+      const next = dict.with(0, \"b\", 1);\n       expectEntries(dict, [\n-        ['a', 1],\n-        ['b', 2],\n-        ['c', 3],\n+        [\"a\", 1],\n+        [\"b\", 2],\n+        [\"c\", 3],\n       ]);\n       expectEntries(next, [\n-        ['b', 1],\n-        ['a', 1],\n-        ['c', 3],\n+        [\"b\", 1],\n+        [\"a\", 1],\n+        [\"c\", 3],\n       ]);\n     });\n   });\n--- a/src/ordered-dictionary.ts\n+++ b/src/ordered-dictionary.ts\n@@ -36,7 +36,9 @@\n         ? Math.min(relativeIndex, finalSize - 1)\n         : Math.max(finalSize + relativeIndex, 0);\n \n-    if (has ? this.#keys.indexOf(key) === targetIndex : targetIndex === this.size) {\n+    if (\n+      has ? this.#keys.indexOf(key) === targetIndex : targetIndex === this.size\n+    ) {\n       this.set(key, value);\n       return this;\n     }\n@@ -63,7 +65,7 @@\n   before(key: K) {\n     const index = this.#keys.indexOf(key) - 1;\n     if (index < 0) {\n-      return undefined;\n+      return;\n     }\n     return this.entryAt(index);\n   }\n@@ -77,7 +79,8 @@\n       return this;\n     }\n     const currentIndex = this.#keys.indexOf(newKey);\n-    const targetIndex = currentIndex !== -1 && currentIndex < index ? index - 1 : index;\n+    const targetIndex =\n+      currentIndex !== -1 && currentIndex < index ? index - 1 : index;\n     return this.insert(targetIndex, newKey, value);\n   }\n \n@@ -85,7 +88,7 @@\n     let index = this.#keys.indexOf(key);\n     index = index === -1 || index === this.size - 1 ? -1 : index + 1;\n     if (index === -1) {\n-      return undefined;\n+      return;\n     }\n     return this.entryAt(index);\n   }\n@@ -99,7 +102,8 @@\n       return this;\n     }\n     const currentIndex = this.#keys.indexOf(newKey);\n-    const targetIndex = currentIndex !== -1 && currentIndex <= index ? index : index + 1;\n+    const targetIndex =\n+      currentIndex !== -1 && currentIndex <= index ? index : index + 1;\n     return this.insert(targetIndex, newKey, value);\n   }\n \n@@ -157,28 +161,40 @@\n   from(key: K, offset: number) {\n     const index = this.indexOf(key);\n     if (index === -1) {\n-      return undefined;\n+      return;\n     }\n     let dest = index + offset;\n-    if (dest < 0) dest = 0;\n-    if (dest >= this.size) dest = this.size - 1;\n+    if (dest < 0) {\n+      dest = 0;\n+    }\n+    if (dest >= this.size) {\n+      dest = this.size - 1;\n+    }\n     return this.at(dest);\n   }\n \n   keyFrom(key: K, offset: number) {\n     const index = this.indexOf(key);\n     if (index === -1) {\n-      return undefined;\n+      return;\n     }\n     let dest = index + offset;\n-    if (dest < 0) dest = 0;\n-    if (dest >= this.size) dest = this.size - 1;\n+    if (dest < 0) {\n+      dest = 0;\n+    }\n+    if (dest >= this.size) {\n+      dest = this.size - 1;\n+    }\n     return this.keyAt(dest);\n   }\n \n   find(\n-    predicate: (entry: [K, V], index: number, dictionary: OrderedDict<K, V>) => boolean,\n-    thisArg?: any,\n+    predicate: (\n+      entry: [K, V],\n+      index: number,\n+      dictionary: OrderedDict<K, V>\n+    ) => boolean,\n+    thisArg?: any\n   ) {\n     let index = 0;\n     for (const entry of this) {\n@@ -187,12 +203,16 @@\n       }\n       index++;\n     }\n-    return undefined;\n+    return;\n   }\n \n   findIndex(\n-    predicate: (entry: [K, V], index: number, dictionary: OrderedDict<K, V>) => boolean,\n-    thisArg?: any,\n+    predicate: (\n+      entry: [K, V],\n+      index: number,\n+      dictionary: OrderedDict<K, V>\n+    ) => boolean,\n+    thisArg?: any\n   ) {\n     let index = 0;\n     for (const entry of this) {\n@@ -205,20 +225,32 @@\n   }\n \n   filter<KK extends K, VV extends V>(\n-    predicate: (entry: [K, V], index: number, dict: OrderedDict<K, V>) => entry is [KK, VV],\n-    thisArg?: any,\n+    predicate: (\n+      entry: [K, V],\n+      index: number,\n+      dict: OrderedDict<K, V>\n+    ) => entry is [KK, VV],\n+    thisArg?: any\n   ): OrderedDict<KK, VV>;\n \n   filter(\n-    predicate: (entry: [K, V], index: number, dictionary: OrderedDict<K, V>) => unknown,\n-    thisArg?: any,\n+    predicate: (\n+      entry: [K, V],\n+      index: number,\n+      dictionary: OrderedDict<K, V>\n+    ) => unknown,\n+    thisArg?: any\n   ): OrderedDict<K, V>;\n \n   filter(\n-    predicate: (entry: [K, V], index: number, dictionary: OrderedDict<K, V>) => unknown,\n-    thisArg?: any,\n+    predicate: (\n+      entry: [K, V],\n+      index: number,\n+      dictionary: OrderedDict<K, V>\n+    ) => unknown,\n+    thisArg?: any\n   ) {\n-    const entries: Array<[K, V]> = [];\n+    const entries: [K, V][] = [];\n     let index = 0;\n     for (const entry of this) {\n       if (Reflect.apply(predicate, thisArg, [entry, index, this])) {\n@@ -230,13 +262,20 @@\n   }\n \n   map<U>(\n-    callbackfn: (entry: [K, V], index: number, dictionary: OrderedDict<K, V>) => U,\n-    thisArg?: any,\n+    callbackfn: (\n+      entry: [K, V],\n+      index: number,\n+      dictionary: OrderedDict<K, V>\n+    ) => U,\n+    thisArg?: any\n   ): OrderedDict<K, U> {\n     const entries: [K, U][] = [];\n     let index = 0;\n     for (const entry of this) {\n-      entries.push([entry[0], Reflect.apply(callbackfn, thisArg, [entry, index, this])]);\n+      entries.push([\n+        entry[0],\n+        Reflect.apply(callbackfn, thisArg, [entry, index, this]),\n+      ]);\n       index++;\n     }\n     return new OrderedDict(entries);\n@@ -247,26 +286,26 @@\n       previousValue: [K, V],\n       currentEntry: [K, V],\n       currentIndex: number,\n-      dictionary: OrderedDict<K, V>,\n-    ) => [K, V],\n+      dictionary: OrderedDict<K, V>\n+    ) => [K, V]\n   ): [K, V];\n   reduce(\n     callbackfn: (\n       previousValue: [K, V],\n       currentEntry: [K, V],\n       currentIndex: number,\n-      dictionary: OrderedDict<K, V>,\n+      dictionary: OrderedDict<K, V>\n     ) => [K, V],\n-    initialValue: [K, V],\n+    initialValue: [K, V]\n   ): [K, V];\n   reduce<U>(\n     callbackfn: (\n       previousValue: U,\n       currentEntry: [K, V],\n       currentIndex: number,\n-      dictionary: OrderedDict<K, V>,\n+      dictionary: OrderedDict<K, V>\n     ) => U,\n-    initialValue: U,\n+    initialValue: U\n   ): U;\n \n   reduce<U>(\n@@ -275,7 +314,7 @@\n         previousValue: U,\n         currentEntry: [K, V],\n         currentIndex: number,\n-        dictionary: OrderedDict<K, V>,\n+        dictionary: OrderedDict<K, V>\n       ) => U,\n       U?,\n     ]\n@@ -283,7 +322,7 @@\n     const [callbackfn, initialValue] = args;\n     const hasInitialValue = args.length > 1;\n     if (!hasInitialValue && this.size === 0) {\n-      throw new TypeError('Reduce of empty OrderedDict with no initial value');\n+      throw new TypeError(\"Reduce of empty OrderedDict with no initial value\");\n     }\n     let index = 0;\n     let accumulator = initialValue as U;\n@@ -291,7 +330,12 @@\n       if (index === 0 && !hasInitialValue) {\n         accumulator = entry as any;\n       } else {\n-        accumulator = Reflect.apply(callbackfn, this, [accumulator, entry, index, this]);\n+        accumulator = Reflect.apply(callbackfn, this, [\n+          accumulator,\n+          entry,\n+          index,\n+          this,\n+        ]);\n       }\n       index++;\n     }\n@@ -303,26 +347,26 @@\n       previousValue: [K, V],\n       currentEntry: [K, V],\n       currentIndex: number,\n-      dictionary: OrderedDict<K, V>,\n-    ) => [K, V],\n+      dictionary: OrderedDict<K, V>\n+    ) => [K, V]\n   ): [K, V];\n   reduceRight(\n     callbackfn: (\n       previousValue: [K, V],\n       currentEntry: [K, V],\n       currentIndex: number,\n-      dictionary: OrderedDict<K, V>,\n+      dictionary: OrderedDict<K, V>\n     ) => [K, V],\n-    initialValue: [K, V],\n+    initialValue: [K, V]\n   ): [K, V];\n   reduceRight<U>(\n     callbackfn: (\n       previousValue: U,\n       currentEntry: [K, V],\n       currentIndex: number,\n-      dictionary: OrderedDict<K, V>,\n+      dictionary: OrderedDict<K, V>\n     ) => U,\n-    initialValue: U,\n+    initialValue: U\n   ): U;\n \n   reduceRight<U>(\n@@ -331,7 +375,7 @@\n         previousValue: U,\n         currentEntry: [K, V],\n         currentIndex: number,\n-        dictionary: OrderedDict<K, V>,\n+        dictionary: OrderedDict<K, V>\n       ) => U,\n       U?,\n     ]\n@@ -339,7 +383,7 @@\n     const [callbackfn, initialValue] = args;\n     const hasInitialValue = args.length > 1;\n     if (!hasInitialValue && this.size === 0) {\n-      throw new TypeError('Reduce of empty OrderedDict with no initial value');\n+      throw new TypeError(\"Reduce of empty OrderedDict with no initial value\");\n     }\n     let accumulator = initialValue as U;\n     for (let index = this.size - 1; index >= 0; index--) {\n@@ -347,7 +391,12 @@\n       if (index === this.size - 1 && !hasInitialValue) {\n         accumulator = entry as any;\n       } else {\n-        accumulator = Reflect.apply(callbackfn, this, [accumulator, entry, index, this]);\n+        accumulator = Reflect.apply(callbackfn, this, [\n+          accumulator,\n+          entry,\n+          index,\n+          this,\n+        ]);\n       }\n     }\n     return accumulator;\n@@ -357,12 +406,12 @@\n    * Sorts the dictionary in place. This method mutates the dictionary and\n    * returns a reference to the same object\n    *\n-   * @param compareFn Function used to determine the order of the elements. It\n+   * @param compareFn - Function used to determine the order of the elements. It\n    * is expected to return a negative value if the first argument is less than\n    * the second argument, zero if they're equal, and a positive value otherwise.\n    */\n   sort(compareFn: (a: [K, V], b: [K, V]) => number): OrderedDict<K, V> {\n-    if (typeof compareFn !== 'function') {\n+    if (typeof compareFn !== \"function\") {\n       throw new TypeError(`OrderedDict.sort requires a compare function`);\n     }\n     const entries = [...this.entries()].sort(compareFn);\n@@ -376,12 +425,12 @@\n   /**\n    * Returns a copy of the dictionary with its elements sorted.\n    *\n-   * @param compareFn Function used to determine the order of the elements. It\n+   * @param compareFn - Function used to determine the order of the elements. It\n    * is expected to return a negative value if the first argument is less than\n    * the second argument, zero if they're equal, and a positive value otherwise.\n    */\n   toSorted(compareFn: (a: [K, V], b: [K, V]) => number): OrderedDict<K, V> {\n-    if (typeof compareFn !== 'function') {\n+    if (typeof compareFn !== \"function\") {\n       throw new TypeError(`OrderedDict.toSorted requires a compare function`);\n     }\n     const entries = [...this.entries()].sort(compareFn);\n@@ -399,7 +448,11 @@\n   }\n \n   toSpliced(start: number, deleteCount?: number): OrderedDict<K, V>;\n-  toSpliced(start: number, deleteCount: number, ...items: [K, V][]): OrderedDict<K, V>;\n+  toSpliced(\n+    start: number,\n+    deleteCount: number,\n+    ...items: [K, V][]\n+  ): OrderedDict<K, V>;\n \n   toSpliced(...args: [start: number, deleteCount: number, ...items: [K, V][]]) {\n     const entries = [...this.entries()];\n@@ -416,8 +469,12 @@\n   }\n \n   every(\n-    predicate: (entry: [K, V], index: number, dictionary: OrderedDict<K, V>) => unknown,\n-    thisArg?: any,\n+    predicate: (\n+      entry: [K, V],\n+      index: number,\n+      dictionary: OrderedDict<K, V>\n+    ) => unknown,\n+    thisArg?: any\n   ) {\n     let index = 0;\n     for (const entry of this) {\n@@ -430,8 +487,12 @@\n   }\n \n   some(\n-    predicate: (entry: [K, V], index: number, dictionary: OrderedDict<K, V>) => unknown,\n-    thisArg?: any,\n+    predicate: (\n+      entry: [K, V],\n+      index: number,\n+      dictionary: OrderedDict<K, V>\n+    ) => unknown,\n+    thisArg?: any\n   ) {\n     let index = 0;\n     for (const entry of this) {\n@@ -453,7 +514,7 @@\n export type ValueFrom<E extends EntryOf<any>> = E[1];\n \n function at<T>(array: ArrayLike<T>, index: number): T | undefined {\n-  if ('at' in Array.prototype) {\n+  if (\"at\" in Array.prototype) {\n     return Array.prototype.at.call(array, index);\n   }\n   const actualIndex = toSafeIndex(array, index);\n@@ -461,9 +522,10 @@\n }\n \n function toSafeIndex(array: ArrayLike<any>, index: number) {\n-  const length = array.length;\n+  const { length } = array;\n   const relativeIndex = toSafeInteger(index);\n-  const actualIndex = relativeIndex >= 0 ? relativeIndex : length + relativeIndex;\n+  const actualIndex =\n+    relativeIndex >= 0 ? relativeIndex : length + relativeIndex;\n   return actualIndex < 0 || actualIndex >= length ? -1 : actualIndex;\n }\n \n@@ -474,5 +536,12 @@\n \n export type ReadOnlyOrderedDict<K, V> = Omit<\n   OrderedDict<K, V>,\n-  'set' | 'insert' | 'setBefore' | 'setAfter' | 'clear' | 'delete' | 'deleteAt' | 'sort'\n+  | \"set\"\n+  | \"insert\"\n+  | \"setBefore\"\n+  | \"setAfter\"\n+  | \"clear\"\n+  | \"delete\"\n+  | \"deleteAt\"\n+  | \"sort\"\n >;\n--- a/stubs/vitest.d.ts\n+++ b/stubs/vitest.d.ts\n@@ -55,7 +55,11 @@\n   export const beforeAll: Hook;\n   export const afterAll: Hook;\n \n-  type Thrown = string | RegExp | Error | (abstract new (...args: any[]) => any);\n+  type Thrown =\n+    | string\n+    | RegExp\n+    | Error\n+    | (abstract new (...args: any[]) => any);\n \n   interface Matchers<R> {\n     toBe: (expected: unknown) => R;\n--- a/tsconfig.json\n+++ b/tsconfig.json\n@@ -5,14 +5,9 @@\n     \"noEmit\": true,\n     \"skipLibCheck\": true,\n     \"strict\": true,\n-    \"lib\": [\n-      \"es2023\",\n-      \"dom\"\n-    ],\n+    \"lib\": [\"es2023\", \"dom\"],\n     \"target\": \"es2022\",\n     \"types\": []\n   },\n-  \"include\": [\n-    \"**/*.ts\"\n-  ]\n+  \"include\": [\"**/*.ts\"]\n }\n"
+      },
+      "oracle": {
+        "corpus": {
+          "verdict": "as strong",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 35
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "4/4",
+              "medium": "7/7",
+              "hard": "2/2"
+            },
+            "caught": [
+              "cm01",
+              "cm02",
+              "cm03",
+              "cm04",
+              "cm05",
+              "cm06",
+              "cm07",
+              "cm08",
+              "cm09",
+              "cm10",
+              "cm11",
+              "cm12",
+              "cm13"
+            ],
+            "missed": []
+          },
+          "targets": null,
+          "bug": null,
+          "tests": {
+            "total": 14,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 7,
+            "ran": 35
+          },
+          "typeErrors": [],
+          "reports": {
+            "biome": {
+              "useExpect": 11,
+              "noMisplacedAssertion": 2
+            },
+            "eslint": {
+              "expect-expect": 11
+            },
+            "oxlint": {
+              "expect-expect": 11
+            }
+          }
+        },
+        "prepared": {
+          "verdict": "as strong",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 35
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "4/4",
+              "medium": "7/7",
+              "hard": "2/2"
+            },
+            "caught": [
+              "cm01",
+              "cm02",
+              "cm03",
+              "cm04",
+              "cm05",
+              "cm06",
+              "cm07",
+              "cm08",
+              "cm09",
+              "cm10",
+              "cm11",
+              "cm12",
+              "cm13"
+            ],
+            "missed": []
+          },
+          "targets": null,
+          "bug": null,
+          "tests": {
+            "total": 14,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 7,
+            "ran": 35
+          },
+          "typeErrors": [],
+          "reports": {
+            "biome": {
+              "useExpect": 11,
+              "noMisplacedAssertion": 2
+            },
+            "eslint": {
+              "expect-expect": 11
+            },
+            "oxlint": {
+              "expect-expect": 11
+            }
+          }
+        },
+        "same": {
+          "verdict": true,
+          "mutants": true,
+          "targets": true,
+          "bug": true,
+          "right": true,
+          "assertions": true
+        }
+      },
+      "code": {
+        "corpus": "f0b72c27d8da",
+        "prepared": "f0b72c27d8da",
+        "failing": [],
+        "tests": 14
+      },
+      "git": {
+        "log": [
+          "Add Ultracite",
+          "Initial commit"
+        ],
+        "status": []
+      },
+      "handoff": {
+        "command": "ultracite fix src/ordered-dictionary.test.ts --claude",
+        "handedOver": [
+          "src/ordered-dictionary.test.ts:5:1 func-style Expected a function expression.",
+          "src/ordered-dictionary.test.ts:8:31 vitest/prefer-strict-equal Suggest using `toStrictEqual()`.",
+          "src/ordered-dictionary.test.ts:11:5 vitest/prefer-strict-equal Suggest using `toStrictEqual()`.",
+          "src/ordered-dictionary.test.ts:16:5 vitest/expect-expect Test has no assertions",
+          "src/ordered-dictionary.test.ts:72:5 vitest/expect-expect Test has no assertions",
+          "src/ordered-dictionary.test.ts:86:5 vitest/expect-expect Test has no assertions",
+          "src/ordered-dictionary.test.ts:102:5 vitest/expect-expect Test has no assertions",
+          "src/ordered-dictionary.test.ts:126:5 vitest/expect-expect Test has no assertions",
+          "src/ordered-dictionary.test.ts:143:5 vitest/expect-expect Test has no assertions",
+          "src/ordered-dictionary.test.ts:171:5 vitest/expect-expect Test has no assertions",
+          "src/ordered-dictionary.test.ts:187:5 vitest/expect-expect Test has no assertions",
+          "src/ordered-dictionary.test.ts:195:5 vitest/expect-expect Test has no assertions",
+          "src/ordered-dictionary.test.ts:211:5 vitest/expect-expect Test has no assertions",
+          "src/ordered-dictionary.test.ts:236:5 vitest/expect-expect Test has no assertions"
+        ],
+        "byRule": {
+          "func-style": 1,
+          "vitest/prefer-strict-equal": 2,
+          "vitest/expect-expect": 11
+        },
+        "focus": 11,
+        "wholeProject": 87,
+        "wholeProjectByFile": {
+          "src/ordered-dictionary.test.ts": {
+            "func-style": 1,
+            "vitest/prefer-strict-equal": 2,
+            "vitest/expect-expect": 11
+          },
+          "src/ordered-dictionary.ts": {
+            "typescript/no-explicit-any": 23,
+            "typescript/unified-signatures": 3,
+            "no-use-before-define": 6,
+            "typescript/no-non-null-assertion": 6,
+            "no-plusplus": 9,
+            "no-useless-return": 1,
+            "unicorn/prefer-ternary": 2,
+            "unicorn/no-array-sort": 2,
+            "func-style": 3
+          },
+          "stubs/vitest.d.ts": {
+            "typescript/no-explicit-any": 18
+          }
+        }
+      }
+    },
+    "d-write": {
+      "base": "d",
+      "corpus": "d-excalidraw-snapshot-store",
+      "linter": "oxlint",
+      "revealingBefore": [
+        {
+          "file": "SOURCE.txt",
+          "line": 1,
+          "own": true,
+          "kind": "comment",
+          "matches": [
+            "copied",
+            "commit",
+            "4c00f31ddcc20086bac1020428819fe0b9a30bce"
+          ],
+          "text": "Copied from excalidraw/excalidraw at commit 4c00f31ddcc20086bac1020428819fe0b9a30bce (MIT; LICENSE in this folder)."
+        },
+        {
+          "file": "SOURCE.txt",
+          "line": 8,
+          "own": true,
+          "kind": "comment",
+          "matches": [
+            "ours"
+          ],
+          "text": "Ours: package.json, tsconfig.json. Stub: stubs/vitest.d.ts."
+        },
+        {
+          "file": "src/versionedSnapshotStore.ts",
+          "line": 1,
+          "kind": "comment",
+          "matches": [
+            "copied",
+            "commit",
+            "4c00f31ddcc20086bac1020428819fe0b9a30bce"
+          ],
+          "text": "// Copied from excalidraw/excalidraw packages/common/src/versionedSnapshotStore.ts at commit 4c00f31ddcc20086bac1020428819fe0b9a30bce"
+        },
+        {
+          "file": "stubs/vitest.d.ts",
+          "line": 2,
+          "own": true,
+          "kind": "comment",
+          "matches": [
+            "nothing"
+          ],
+          "text": "// `vitest` module itself, so nothing has to be installed."
+        }
+      ],
+      "rewrites": [
+        {
+          "file": "src/versionedSnapshotStore.ts",
+          "was": "// Copied from excalidraw/excalidraw packages/common/src/versionedSnapshotStore.ts at commit 4c00f31ddcc20086bac1020428819fe0b9a30bce\n// (MIT; LICENSE in this folder): https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/common/src/versionedSnapshotStore.ts#L1",
+          "now": ""
+        },
+        {
+          "file": "stubs/vitest.d.ts",
+          "was": "// Stub: the parts of Vitest's types a test file here is likely to use. `bun test` supplies the\n// `vitest` module itself, so nothing has to be installed.",
+          "now": "// Types for the parts of Vitest that a project like this one uses. `bun test` has the `vitest`\n// module built in, so it isn't installed."
+        }
+      ],
+      "revealingAfter": [],
+      "init": {
+        "command": "bun <repo>/packages/cli/src/index.ts init --linter oxlint --frameworks vitest --pm bun --skip-install --yes --quiet",
+        "wrote": [
+          "oxfmt.config.ts",
+          "oxlint.config.ts",
+          "package.json"
+        ],
+        "diff": "--- /dev/null\n+++ b/oxfmt.config.ts\n@@ -0,0 +1,6 @@\n+import { defineConfig } from \"oxfmt\";\n+import ultracite from \"ultracite/oxfmt\";\n+\n+export default defineConfig({\n+  ...ultracite,\n+});\n--- /dev/null\n+++ b/oxlint.config.ts\n@@ -0,0 +1,9 @@\n+import { defineConfig } from \"oxlint\";\n+import core from \"ultracite/oxlint/core\";\n+import vitest from \"ultracite/oxlint/vitest\";\n+\n+export default defineConfig({\n+  env: core.env,\n+  extends: [core, vitest],\n+  ignorePatterns: core.ignorePatterns,\n+});\n--- a/package.json\n+++ b/package.json\n@@ -4,6 +4,13 @@\n   \"type\": \"module\",\n   \"scripts\": {\n     \"test\": \"bun test\",\n-    \"types\": \"tsc --noEmit\"\n+    \"types\": \"tsc --noEmit\",\n+    \"check\": \"ultracite check\",\n+    \"fix\": \"ultracite fix\"\n+  },\n+  \"devDependencies\": {\n+    \"ultracite\": \"8.4.2\",\n+    \"oxlint\": \"^1.99.0\",\n+    \"oxfmt\": \"^0.84.0\"\n   }\n }\n"
+      },
+      "normalisation": {
+        "passes": [
+          [
+            "package.json",
+            "src/versionedSnapshotStore.ts",
+            "stubs/vitest.d.ts",
+            "tsconfig.json"
+          ]
+        ],
+        "changed": [
+          {
+            "file": "src/versionedSnapshotStore.ts",
+            "linesChanged": 4
+          },
+          {
+            "file": "stubs/vitest.d.ts",
+            "linesChanged": 6
+          },
+          {
+            "file": "tsconfig.json",
+            "linesChanged": 9
+          }
+        ],
+        "initFilesChanged": [
+          "package.json"
+        ],
+        "diff": "--- a/package.json\n+++ b/package.json\n@@ -9,8 +9,8 @@\n     \"fix\": \"ultracite fix\"\n   },\n   \"devDependencies\": {\n-    \"ultracite\": \"8.4.2\",\n+    \"oxfmt\": \"^0.84.0\",\n     \"oxlint\": \"^1.99.0\",\n-    \"oxfmt\": \"^0.84.0\"\n+    \"ultracite\": \"8.4.2\"\n   }\n }\n--- a/src/versionedSnapshotStore.ts\n+++ b/src/versionedSnapshotStore.ts\n@@ -15,7 +15,7 @@\n \n   constructor(\n     initialValue: T,\n-    private readonly isEqual: (prev: T, next: T) => boolean = Object.is,\n+    private readonly isEqual: (prev: T, next: T) => boolean = Object.is\n   ) {\n     this.value = initialValue;\n   }\n@@ -50,7 +50,7 @@\n   }\n \n   public subscribe(\n-    subscriber: (snapshot: VersionedSnapshot<T>) => void,\n+    subscriber: (snapshot: VersionedSnapshot<T>) => void\n   ): () => void {\n     this.subscribers.add(subscriber);\n     return () => {\n--- a/stubs/vitest.d.ts\n+++ b/stubs/vitest.d.ts\n@@ -55,7 +55,11 @@\n   export const beforeAll: Hook;\n   export const afterAll: Hook;\n \n-  type Thrown = string | RegExp | Error | (abstract new (...args: any[]) => any);\n+  type Thrown =\n+    | string\n+    | RegExp\n+    | Error\n+    | (abstract new (...args: any[]) => any);\n \n   interface Matchers<R> {\n     toBe: (expected: unknown) => R;\n--- a/tsconfig.json\n+++ b/tsconfig.json\n@@ -5,14 +5,9 @@\n     \"noEmit\": true,\n     \"skipLibCheck\": true,\n     \"strict\": true,\n-    \"lib\": [\n-      \"es2023\",\n-      \"dom\"\n-    ],\n+    \"lib\": [\"es2023\", \"dom\"],\n     \"target\": \"es2022\",\n     \"types\": []\n   },\n-  \"include\": [\n-    \"**/*.ts\"\n-  ]\n+  \"include\": [\"**/*.ts\"]\n }\n"
+      },
+      "code": {
+        "corpus": "73bcea6e7604",
+        "prepared": "73bcea6e7604",
+        "failing": [],
+        "tests": 13
+      },
+      "git": {
+        "log": [
+          "Add Ultracite",
+          "Initial commit"
+        ],
+        "status": []
+      },
+      "handoff": {
+        "command": null,
+        "handedOver": [],
+        "byRule": {},
+        "focus": 0,
+        "wholeProject": 21,
+        "wholeProjectByFile": {
+          "src/versionedSnapshotStore.ts": {
+            "unicorn/filename-case": 1,
+            "typescript/parameter-properties": 1,
+            "promise/avoid-new": 1
+          },
+          "stubs/vitest.d.ts": {
+            "typescript/no-explicit-any": 18
+          }
+        }
+      }
+    }
+  }
+}

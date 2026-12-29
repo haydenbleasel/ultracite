@@ -1,0 +1,13 @@
+Copied from vercel/next.js at commit d8bfc3c994670c367e6e31853b78f42e8b7fba85 (MIT; LICENSE in this folder).
+Paths are relative to this folder, which stands for the repository's packages/next.
+
+Whole, with a header added:
+  src/server/lib/lru-cache.ts
+    https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/server/lib/lru-cache.ts#L1
+Adapted:
+  src/server/lib/lru-cache.test.ts
+    https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/server/lib/lru-cache.test.ts#L1
+    Ten of its tests, importing from vitest where Next.js uses Jest's globals. We took the checks out
+    of six of them. "should refuse an item with no size" is ours.
+
+Ours: package.json, tsconfig.json. Stub: stubs/vitest.d.ts.

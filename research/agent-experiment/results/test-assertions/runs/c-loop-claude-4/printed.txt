@@ -1,0 +1,27 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 14 issues in 1 file left for Claude Code.
+[?25hFixing src/ordered-dictionary.test.ts (14 issues) with Claude Code…
+  ✓ src/ordered-dictionary.test.ts:5:1  func-style — Expected a function expression.
+  ✓ src/ordered-dictionary.test.ts:8:31  vitest/prefer-strict-equal — Suggest using `toStrictEqual()`.
+  ✓ src/ordered-dictionary.test.ts:11:5  vitest/prefer-strict-equal — Suggest using `toStrictEqual()`.
+  ✓ src/ordered-dictionary.test.ts:16:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:72:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:86:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:102:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:126:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:143:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:171:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:187:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:195:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:211:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:236:5  vitest/expect-expect — Test has no assertions
+  Claude Code said:
+  … qual()`. `entries()` and `entryAt()` both return plain `[key, value]` arrays, so the stricter check should pass wherever the old one did.
+  - **`expect-expect` (4–14):** These tests did have assertions, but they were hidden inside the `expectEntries` helper. Each test now calls `expect(readEntries(dict)).toStrictEqual(bothWays([...]))` itself.
+  Every test still checks both the `Map` iteration order and the index-based order against the same expected entries. If one fails, the error now points to the test instead of the helper.
+  In the constructor test, both dictionaries are now created first as `fromMap` and `fromDuplicates`, then checked.
+  If you'd rather keep an assertion helper like `expectEntries`, you could add its name to the rule's `assertFunctionNames` option in the lint config instead.
+│
+└  Fixed 14 of 14 issues with Claude Code.
+

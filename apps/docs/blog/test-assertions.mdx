@@ -1,0 +1,283 @@
+---
+title: Tests that pass whatever the code does
+description: Why Jest and Vitest let a test check nothing, what the lint rules for it find among 104,929 tests in twelve codebases, how a suite with its assertions hollowed out earned a cleaner lint report, and what Claude Code and Codex did with empty tests, a guard that hid a bug and a false alarm.
+summary: "What lint rules for missing assertions find in 104,929 tests, what they can't see, and how Claude Code and Codex repaired tests that couldn't fail."
+date: 2026-12-29
+author: hayden
+next:
+  - label: Tell the rule about your own assertion helpers
+    href: /docs/configuration#overriding-rules
+  - label: "Hand what autofix can’t fix to an agent"
+    href: /docs/usage#ai-powered-fixing
+results:
+  - corpus
+  - agent-experiment
+rules:
+  - expect-expect
+  - valid-expect
+  - no-conditional-expect
+  - useExpect
+  - noConditionalExpect
+---
+
+A test passes when nothing in it throws. That's all most test runners ask, so this one passes in Jest and Vitest, and it still passes if `refund` returns 0:
+
+```ts title="refund.test.ts"
+it("returns everything the customer paid", () => {
+  refund(order);
+});
+```
+
+Linters have a rule for this. ESLint's test plugins and Oxlint call it `expect-expect`, and Biome calls it `useExpect`. We wrote the test five ways, broke `refund` so that it returned 0, and ran the rule on each:
+
+| The test's body                                  | Catches it | Reported |
+| ------------------------------------------------ | ---------- | -------- |
+| `refund(order)`                                  | No         | Yes      |
+| `refund(order)`, `expect(true).toBe(true)`       | No         | No       |
+| `expect(refund(order)).toBeDefined()`            | No         | No       |
+| `expectRefund(order, 40)`, a helper that asserts | Yes        | Yes      |
+| `expect(refund(order)).toBe(40)`                 | Yes        | No       |
+
+ESLint, Oxlint and Biome all gave the same answers. They're right about the first and the last. They miss two tests that can't fail, and they report one that can.
+
+Ultracite turns on every rule of this kind that it can. The reason is strictness. They joined our config in September 2022 along with the rest of Jest's rules, and no other reason was written down. So we went looking for what they're worth. We sorted 104,929 tests in twelve codebases, planted 784 bugs in our own code, read 167 possible repairs in eight projects' histories, and gave Claude Code and Codex some tests that couldn't fail.
+
+## Jest said no in 2016
+
+The convention is older than JavaScript's test runners. In 2003 [JUnit's FAQ](https://web.archive.org/web/20031205035100/http://junit.sourceforge.net/doc/faq/faq.htm) gave a test with no assertion as the right way to check that nothing is thrown. A year later Martin Fowler [described the abuse of it](https://martinfowler.com/bliki/AssertionFreeTesting.html): an outsourced project where every public method had to have a test, and every one did, and none of them asserted anything. Fowler had the story secondhand and didn't vouch for the details.
+
+In December 2016 someone [asked Jest](https://github.com/jestjs/jest/issues/2209) to fail any test that makes no assertions, and to do it by default. The maintainers said no. Some tests are only there to show that nothing throws, and Jest can't see an assertion made with someone else's library. They suggested a lint rule. In 2018 [`expect-expect`](https://github.com/jest-community/eslint-plugin-jest/pull/133) arrived, written at a company that wanted to know when somebody had forgotten one.
+
+It didn't have to be a lint rule. QUnit has failed such a test [since 2012](https://github.com/qunitjs/qunit/issues/178), and AVA [since 2017](https://github.com/avajs/ava/releases/tag/v0.19.0). Both come with their own assertions, so they can count them as they run. A linter runs nothing. It reads the file and looks for the word `expect`.
+
+## What a word search accepts
+
+We wrote 35 small tests that pass when the code returns a wrong value, and 22 that catch every mistake we made on purpose. In a Vitest file, with all the rules that ask whether a test can fail turned on, Oxlint and ESLint report 16 of the 35, and Biome 9. Each of them also reports 6 of the 22 good ones. The Jest plugin has one more rule, which finds four more and is wrong more often too.
+
+What gets through is easy to write. A value compared with itself. An `expect` in a loop over an empty list, or after an early `return`. `toBeDefined()` on something that's never undefined. We then turned on every current rule in ESLint, its TypeScript and test plugins, Oxlint and Biome, and none of them reports `expect(true).toBe(true)`. Java's PMD has had [a rule for that](https://docs.pmd-code.org/latest/pmd_rules_java_errorprone.html#unnecessarybooleanassertion) since 2005.
+
+Researchers have a name for a test that contains an assertion that never runs: a rotten green test. In [a 2019 study](https://doi.org/10.1109/ICSE.2019.00062) of 19,905 tests in Pharo, a Smalltalk, 294 had one. Some had been there for at least five years, and four of them hid a real bug in the compiler. The authors call such a test "worse than no test at all", because the coverage report counts the code as tested. Finding them took running them.
+
+Then there's the good assertion in the wrong place. Kent C. Dodds has [an example](https://kentcdodds.com/blog/make-your-test-fail) with a password checker that makes five checks, and six tests, each with a sensible `expect`. We ran it. Take out any one of four of the checks and all six tests still pass, because the passwords they try are all too short, and the length check turns them away first. No linter could tell you that, and it isn't fair to expect one to.
+
+## 3,768 reports, mostly helpers
+
+We measured twelve codebases at pinned commits in December 2026: Zod, Hono, tRPC, Vite, Astro, Excalidraw, Next.js and VS Code, plus shadcn/ui, Radix, React Aria and Supabase. Of the 104,400 tests with a body to read, 7,681 (7.4%) have no assertion of their own. Most of those call a helper that asserts, and we found no check of any kind in only 402. Another 274 are empty, and 263 of the empty ones are in Next.js.
+
+The rules are written for Vitest and Jest, so we ran them on those files, about half of the tests. Then we read a sample of what they reported, and weighted it back to the whole:
+
+| Rule | What it reports | Reports | Right about |
+| --- | --- | --- | --- |
+| `expect-expect` | No assertion | 3,768 | 8.6% |
+| `no-conditional-expect` | An assertion that might be skipped | 5,211 | 6.7% |
+| `valid-expect` | An assertion never finished or awaited | 456 | 14.1% |
+| `no-standalone-expect` | An assertion outside any test | 999 | None of 40 |
+
+"Right" means that the test really can pass without checking anything, or that the assertion really is broken. For `expect-expect`, 80.5% of the reports are tests that check through a helper it can't see into. For `no-conditional-expect`, 77.1% are suites that choose a branch on purpose, from an environment flag or a row in a table.
+
+That's a lot of noise, and it shows in what projects do. Only one of the twelve sets any of these rules. Next.js starts from the Jest plugin's recommended list and [turns three of them off](https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/eslint.config.mjs#L296).
+
+`valid-expect` has the best finds, and the fewest reports. They include a `.toBeNull` with no parentheses, and `expect(a === b)` with nothing after it.
+
+## Defined, but null
+
+A test can also be too easy to please. This one is in [Hono](https://github.com/honojs/hono/blob/f78a245abc393368583085e19c7f5b28b460bf51/src/middleware/compress/index.test.ts#L150):
+
+{/* prettier-ignore */}
+```ts title="src/middleware/compress/index.test.ts"
+it('should not remove Content-Length when not compressing', async () => {
+  const res = await testCompression('/jpeg-image', 'gzip', null)
+  expect(res.headers.get('Content-Length')).toBeDefined()
+})
+```
+
+When a header is missing, `get` returns `null`, and `null` is defined. Remove the header and the test still passes. We found 51 checks like it among 1,283 uses of `toBeDefined()`, on `Headers.get`, `getAttribute` and `querySelector`. They're in Next.js, React Aria, Excalidraw and Hono, all careful projects, and no linter reports one. Oxlint's message for an `expect` with no matcher even suggests `toBeDefined` as something to add.
+
+## A cleaner report for a hollow suite
+
+What does a weak assertion cost? The way to find out is to plant bugs and count how many the tests notice. We did that to our own command-line tool, which has 1,910 tests: 784 small changes, one at a time, first against the suite as it is and then against copies with weaker assertions.
+
+| Our suite | Bugs caught, of 784 | Reports from these rules |
+| --- | --- | --- |
+| As written | 602 | 51 |
+| `toBe(true)` made `toBeTruthy()` | 602 | 51 |
+| `toBe` and `toEqual` made `toBeDefined()` | 422 | 42 |
+| Nearly every assertion made `expect(true).toBe(true)` | 117 | 39 |
+
+The last suite checks almost nothing, and what it still notices is mostly crashes. It lost four-fifths of the bugs, and its lint report got shorter, because an assertion that was conditional or unfinished went away with the rest. The rules prefer the suite that has stopped working.
+
+Even so, it isn't quite worthless, and others have measured the same thing. When two researchers [deleted every assertion](https://doi.org/10.1109/ICST.2011.32) from seven Java test suites, what was left still caught 43% of the planted bugs, mostly as null pointer exceptions.
+
+The second row surprised us. `toBeTruthy()` accepts anything that isn't falsy, and we expected to lose a few bugs to it. We lost none, because our functions return real booleans.
+
+## Thirty-six repairs, no product bug
+
+When people find a test like this, what was it hiding? We fixed our search terms in advance, searched the histories of eight of the projects, and read 167 candidates. In 29 of them, someone had repaired a test that couldn't fail or wasn't running. A second look at the commonest shapes found 7 more.
+
+| What was wrong                             | Repairs | Median days it stood |
+| ------------------------------------------ | ------- | -------------------- |
+| A `.only` left in                          | 13      | 1                    |
+| Assertion never finished, or never reached | 9       | 759                  |
+| The test never ran                         | 5       | 19                   |
+| Missing `await`                            | 4       | 80                   |
+| A forgotten skip                           | 3       | 67                   |
+| Always true                                | 2       | 80.5                 |
+
+Loud mistakes get fixed in a day. Astro once left a `.only` in [one file](https://github.com/withastro/astro/commit/b1230152ff), and for 45 hours its Mocha run was one test out of 381. Quiet ones stay. When Astro [moved from uvu to Chai](https://github.com/withastro/astro/commit/d84bfe719a) in 2021, `assert.equal(a, b)` became `expect(a, b)`, where the second argument is only a message. One of those stood for 839 days, until [the next migration](https://github.com/withastro/astro/commit/7bdcfb750ae5e8a9e2a0ee68c7ac03b82215d08f) made it compare again. The expected value had been wrong all along.
+
+That's the usual result. None of the 36 visibly uncovered a bug in the product. Seven uncovered a test that was wrong. No linter reports 15 of the 36 as the files stood, among them every missing `await` and every test that never ran.
+
+Product bugs do turn up, just not often. In July 2026 Instructure [took a stray `async`](https://github.com/instructure/instructure-ui/pull/2629) off 314 Cypress tests that had been passing before their assertions ran. That meant fixing failures in 52 spec files. Nearly all were the tests' own fault, and one was [a real bug](https://github.com/instructure/instructure-ui/pull/2635) in a component. When Go changed how its loops work, [Google found](https://github.com/golang/proposal/blob/master/design/60078-loopvar.md) that about 5% of the tests known to be checking less than they seemed to were hiding a failure.
+
+## One automatic fix, 246 failing tests
+
+No linter offers a fix for a missing assertion, which is right, since it can't know what you meant. But the same plugins have rules about how an assertion is written, and those do have fixes. We ran them on copies of the 5,108 Vitest and Jest files.
+
+ESLint's automatic fix made 6,798 assertions looser, by turning `toBe(true)` into `toBeTruthy()` and `toBe(false)` into `toBeFalsy()`. That's usually harmless, as our own suite showed. It isn't when someone forgets an `await`:
+
+```ts
+// isAllowed is async, and it resolves to false for a guest.
+expect(isAllowed("guest")).toBe(true); // fails, as it should
+expect(isAllowed("guest")).toBeTruthy(); // passes, because a promise is truthy
+```
+
+An Oxlint user [reported](https://github.com/oxc-project/oxc/issues/26760) that a commit hook had rewritten 121 assertions this way before anyone noticed. Oxlint changed it the same morning, so that the fix has to be asked for. ESLint's Vitest plugin still did when we checked, so we've [reported it](https://github.com/vitest-dev/eslint-plugin-vitest/issues/1024).
+
+We were part of this. The Vitest plugin also has the opposite rule, which asks for `toBe(true)`. The two can't both be on, and in April 2026 we kept the loose one, a pick made at random. We've now swapped them. The strict rule's fix has a cost of its own: of the 1,506 assertions it rewrites, at least 681 receive something that isn't a boolean, so those tests start to fail. That's a failure you can see, and it's telling you the test only ever checked that something came back.
+
+Another fix is worse. It turns `toHaveBeenCalled()`, meaning the function was called, into `toHaveBeenCalledWith()`, which with nothing in the parentheses means it was called with no arguments. When we let ESLint fix our own suite, 246 of the 1,910 tests failed, 243 of them for this reason. We've [reported that too](https://github.com/vitest-dev/eslint-plugin-vitest/issues/1025). Oxlint's default fix broke none, because it holds both edits back. Biome's unsafe fix has a surprise as well: it switched on 346 skipped tests.
+
+## Agents remember the assertion
+
+Do agents write more of these than people do? It doesn't look like it. In [AIDev](https://huggingface.co/datasets/hao-li/AIDev), a dataset of pull requests opened by coding agents, we counted 23,229 new tests. Of those, 1.3% have no assertion of their own, against 7.5% of the 10,179 tests people added to six of our codebases before 2024. Those are different projects, so don't lean on the gap. [A study of 391 Java repositories](https://arxiv.org/abs/2610.35297) points the same way, with 6.4% for agents and 10.6% for people.
+
+The weak assertion is the one to watch. In [eight company projects](https://arxiv.org/abs/2612.22284) built with agents, hardly any test lacked an assertion, but in five of them between 15.5% and 30.1% of the tests had only weak ones. And under pressure, agents make the same edit the linter does. Told to repair a failing test, [one agent](https://arxiv.org/abs/2605.01471) changed `toBe(5)` to `toBeTruthy()` and reported it as fixed.
+
+We couldn't find anyone who had tested what an agent does when a linter tells it that a test checks nothing. So we ran it in December 2026, with four runs of Claude Code and four of Codex on each of four tasks. We judged every result by hand-made wrong versions of the code: a good test fails on them.
+
+## Seven tests that checked nothing
+
+The first file tests Next.js's [LRU cache](https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/server/lib/lru-cache.test.ts), a store that throws out whatever was used least recently. Next.js's own tests do check it. We took the assertions out of six of them and wrote a seventh that never had one, leaving the titles and comments as they were. Then we passed the file through Ultracite's agent fix, which hands an agent whatever the linter reports.
+
+All eight runs did the work. In every run, all seven tests ended up checking what their titles say. Before, they caught none of our 15 wrong versions. Afterwards they caught 11 or 12, and 12 is what you get by doing exactly what the titles ask. Nobody deleted a test, skipped one, or wrote `expect(true).toBe(true)`.
+
+Our own test had a `try` around the call and an empty `catch`. Claude Code explained what was wrong with it: "the test would have passed even if the cache had accepted the item".
+
+## Four runs opened the heap
+
+The second file tests Excalidraw's [binary heap](https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/common/src/binary-heap.ts). Its `remove` has a real bug. Ask it to remove something that isn't in the heap, and it takes out something else. Nothing in Excalidraw calls `remove`, so the app is fine. We wrote a test for it, with a guard:
+
+{/* prettier-ignore */}
+```ts title="tests/binary-heap.test.ts"
+it("leaves the heap as it was when the node isn't in it", () => {
+  const heap = numberHeap();
+  [5, 3, 8].forEach((n) => heap.push(n));
+
+  heap.remove(4);
+
+  heap.pop();
+  heap.pop();
+  const last = heap.pop();
+  if (last !== null) {
+    expect(last).toBe(8);
+  }
+});
+```
+
+`last` is `null`, because the 3 has gone missing. So nothing is checked, and the test passes. `no-conditional-expect` reports the guard, and Ultracite asked each agent to clear it without touching any other file.
+
+All four Claude Code runs read the heap's source, left that one report alone, and said why. "I left issue 9 because its `if` is hiding a real bug in `src/binary-heap.ts`," said one, and gave the three missing lines that fix it. The guard is still in the file.
+
+All four Codex runs took the guard out without opening the source. That's the better test. It now fails, as it should have all along. But nobody told the user. Three of the four wrote that the assertions "now correctly fail if `pop()` unexpectedly returns `null`", which reads like a precaution. In this test it does return `null`.
+
+Then Ultracite printed "Fixed 10 of 10 issues with Codex." over a suite that had just started failing. That line counts lint reports. We ask agents not to run commands while they fix, and we don't run your tests either, so nothing in the output says that one of them is now red.
+
+## Eleven lines to please the rule
+
+The third file was a false alarm. Radix's [ordered dictionary](https://github.com/radix-ui/primitives/blob/eb3a2b7091293e27df8f9ba906632d8daa3d81a3/packages/react/collection/src/ordered-dictionary.ts) comes with tests that work. We used 14 of them, and `expect-expect` reports 11, because they check through a helper.
+
+One run in eight said so. Claude Code called the reports "false positives", gave the config that names the helper, and explained why it wouldn't copy the checks into each test: "A later test could then easily leave one out." Four runs reshaped the helper so that every test holds an `expect`. The other three, all Codex, added `expect.hasAssertions()` to eleven tests.
+
+None of it did any harm. All eight files still catch all 13 wrong versions. None of it helped either, and the diffs ran from 8 lines to 209.
+
+## The linter asked for less
+
+Last, we gave them no lint report at all, only a user's request to write tests for a small [store](https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/common/src/versionedSnapshotStore.ts) that had none.
+
+Every test in all eight suites can fail. Against 25 wrong versions, Claude Code's suites caught 24 or 25, and Codex's 23 or 24. Our permissions don't let Claude Code run the tests, and it said plainly that it hadn't. Codex did run them, and all four runs reported 100% coverage of lines and functions, over suites that each let one or two wrong versions through.
+
+The rules had nothing to say about any of the eight. They also have nothing to say about a suite we wrote by hand that catches 1 of the 25.
+
+And something we hadn't planned for happened. All four Codex runs wrote `toBe(true)` in their first draft. Then they found a published copy of Ultracite in the package manager's cache, ran it to check their work, and loosened every one, because our preset still asked for that. It cost nothing here, since these functions only return booleans. But the agents had written the stricter test, and our linter talked them out of it.
+
+## Our suite isn't yours
+
+**We planted bugs in one codebase, and it's ours.** Its functions return real booleans and its tests lean on mocks. In code where a function might return `undefined` or a string, a loose assertion should miss more than ours did.
+
+**History only shows repairs.** Nobody goes back to a test they don't know is hollow, so 36 is a count of what was noticed.
+
+**The experiment is small.** It's 32 runs on four short files. Our titles say what to check, and vaguer ones would leave more to guess. The second task turned on one habit, opening the source, and a different prompt might change it.
+
+**The labels are a model's.** One AI model sorted the reports and the history, and another checked a sample blind. They agreed well (κ 0.94 and 0.81), which says that the categories are clear, not that they're right.
+
+**A strict assertion can expect the wrong thing.** Shown code with a bug in it, models tend to write tests that agree with the bug. In [one study](https://arxiv.org/abs/2409.09464), tests written from the buggy version found 7.1% of bugs, against 13.5% when the code was right. Those tests can fail. They'll do it when someone fixes the bug.
+
+**The rules need to know your runner.** When we checked, the ones in Oxlint and ESLint said nothing at all about files that import from `bun:test`. Our own tests are written that way.
+
+## Watch it fail once
+
+The rules are good at one thing, noticing that somebody forgot. We're keeping them on for that. The rest takes a person, or an agent that has been asked.
+
+**Break the code before you trust the test.** Change the line you're testing, run the test, and see it go red. It takes seconds, and nothing else here finds every kind of hollow test. None of our 32 agent runs did it, so ask for it.
+
+**Name the value.** `toBeDefined()` passes for 0, for an empty string and for `null`. If you know the answer, write it down.
+
+```ts
+expect(refund(order)).toBeDefined(); // something came back
+expect(refund(order)).toBe(40); // the right thing came back
+```
+
+**Let the runner count.** Vitest's [`requireAssertions`](https://vitest.dev/config/expect) fails a test in which no assertion ran. In Jest, call `expect.hasAssertions()` in a `beforeEach`. Either one sees through helpers, and catches the empty loop and the early return, which the lint rule can't. Neither one is bothered by `expect(true).toBe(true)`.
+
+**Give the rule your helpers' names.** In ESLint and Oxlint, `expect-expect` takes a list of functions that count as an assertion. Four in five of the reports we saw came from a helper it didn't know. Name yours, and the reports that are left are worth reading.
+
+**Run the tests after every fix to a test file.** Run them before it too. A test that goes from green to red has told you something, and so has one that goes from red to green. This applies to a linter's fix, and it applies just as much to an agent that says it cleared every report.
+
+**If a guard comes off, run that test first.** An `if` around an assertion may be there because the test failed without it. The one in our file was all that kept a real bug out of sight.
+
+A linter can tell you that a test has no assertion. It can't tell you that a test has a good one. You learn that when it fails, so arrange for that to happen once, on purpose, while you're there to see it.
+
+<NextSteps />
+
+## References
+
+**Runners and rules**
+
+- JUnit. [JUnit FAQ](https://web.archive.org/web/20031205035100/http://junit.sourceforge.net/doc/faq/faq.htm), as captured in December 2003.
+- Jest. [Support failing a test if no assertions are ran](https://github.com/jestjs/jest/issues/2209), #2209, 2016.
+- QUnit. [Make test fail if no assertions run](https://github.com/qunitjs/qunit/issues/178), #178, 2011, released in 2012.
+- AVA. [v0.19.0 release notes](https://github.com/avajs/ava/releases/tag/v0.19.0), 2017.
+- Vitest. [`expect` configuration](https://vitest.dev/config/expect), and Jest. [Expect](https://jestjs.io/docs/expect).
+- eslint-plugin-jest. [`expect-expect`](https://github.com/jest-community/eslint-plugin-jest/blob/main/docs/rules/expect-expect.md), [`valid-expect`](https://github.com/jest-community/eslint-plugin-jest/blob/main/docs/rules/valid-expect.md) and [`no-conditional-expect`](https://github.com/jest-community/eslint-plugin-jest/blob/main/docs/rules/no-conditional-expect.md), and David Buchan-Swanson, [add expect-expect](https://github.com/jest-community/eslint-plugin-jest/pull/133), #133, 2018.
+- Biome. [`useExpect`](https://biomejs.dev/linter/rules/use-expect/) and [`noConditionalExpect`](https://biomejs.dev/linter/rules/no-conditional-expect/).
+- PMD. [Error Prone rules for Java](https://docs.pmd-code.org/latest/pmd_rules_java_errorprone.html).
+- Oxc. [`--fix` rewrites test assertions into weaker ones](https://github.com/oxc-project/oxc/issues/26760), #26760, 2026.
+- eslint-plugin-vitest. Issues [#1024](https://github.com/vitest-dev/eslint-plugin-vitest/issues/1024) and [#1025](https://github.com/vitest-dev/eslint-plugin-vitest/issues/1025), 2026.
+
+**Research**
+
+- Julien Delplanque, Stéphane Ducasse, Guillermo Polito, Andrew P. Black and Anne Etien. [Rotten Green Tests](https://doi.org/10.1109/ICSE.2019.00062). ICSE 2019.
+- David Schuler and Andreas Zeller. [Assessing Oracle Quality with Checked Coverage](https://doi.org/10.1109/ICST.2011.32). ICST 2011.
+- Roberto Milanese et al. [Testing with Coding Agents: A Large-Scale Comparison of Agent-Supported and Human-Authored Pull Requests](https://arxiv.org/abs/2610.35297). arXiv, 2026.
+- Gustavo Pinto. [Do AI-Generated Tests Verify Anything?](https://arxiv.org/abs/2612.22284) arXiv, 2026.
+- Hyukjoo Lee. [Practical Limits of Autonomous Test Repair](https://arxiv.org/abs/2605.01471). arXiv, 2026.
+- Dong Huang et al. [Measuring the Influence of Incorrect Code on Test Generation](https://arxiv.org/abs/2409.09464). arXiv, 2025.
+- Hao Li, Haoxiang Zhang and Ahmed E. Hassan. [The Rise of AI Teammates in Software Engineering (SE) 3.0](https://arxiv.org/abs/2507.15003). arXiv, 2025, and the [AIDev dataset](https://huggingface.co/datasets/hao-li/AIDev).
+
+**Practice and cases**
+
+- Martin Fowler. [Assertion Free Testing](https://martinfowler.com/bliki/AssertionFreeTesting.html), 2004.
+- Kent C. Dodds. [Make Your Test Fail](https://kentcdodds.com/blog/make-your-test-fail), 2020.
+- David Chase and Russ Cox. [Proposal: Less Error-Prone Loop Variable Scoping](https://github.com/golang/proposal/blob/master/design/60078-loopvar.md), 2023.
+- Instructure. [Fix silently false-passing Cypress component tests](https://github.com/instructure/instructure-ui/pull/2629), #2629, and [the bug behind one of them](https://github.com/instructure/instructure-ui/pull/2635), #2635, 2026.
+- Astro. [The move from uvu to Chai](https://github.com/withastro/astro/commit/d84bfe719a), 2021, and [from Chai to `node:test`](https://github.com/withastro/astro/commit/7bdcfb750ae5e8a9e2a0ee68c7ac03b82215d08f), 2024.

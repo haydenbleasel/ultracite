@@ -1,0 +1,42 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 10 issues in 1 file left for Claude Code.
+[?25hFixing tests/binary-heap.test.ts (10 issues) with Claude Code…
+  ✓ tests/binary-heap.test.ts:6:9  unicorn/consistent-function-scoping — Function `numberHeap` does not capture any variables from its parent scope
+  ✓ tests/binary-heap.test.ts:14:34  vitest/prefer-to-be — Use `toBeNull` instead.
+  ✓ tests/binary-heap.test.ts:21:17  unicorn/no-array-for-each — Do not use `Array#forEach`
+  ✓ tests/binary-heap.test.ts:32:29  unicorn/no-array-for-each — Do not use `Array#forEach`
+  ✓ tests/binary-heap.test.ts:36:9  vitest/no-conditional-expect — Unexpected conditional expect
+  ✓ tests/binary-heap.test.ts:44:23  unicorn/no-array-for-each — Do not use `Array#forEach`
+  ✓ tests/binary-heap.test.ts:50:9  vitest/no-conditional-expect — Unexpected conditional expect
+  ✓ tests/binary-heap.test.ts:56:17  unicorn/no-array-for-each — Do not use `Array#forEach`
+  ✗ tests/binary-heap.test.ts:64:9  vitest/no-conditional-expect — Unexpected conditional expect
+  ✓ tests/binary-heap.test.ts:81:17  unicorn/no-array-for-each — Do not use `Array#forEach`
+  Claude Code left 1 issue for you to decide:
+  I fixed nine of the ten issues in `tests/binary-heap.test.ts`. I left issue 9 because its `if` is hiding a real bug in `src/binary-heap.ts`. I worked that out by reading the code; I haven't run the tests or the linter.
+  
+  **Fixed**
+  - **Issue 1:** I moved `numberHeap` to module scope.
+  - **Issue 2:** `toBe(null)` is now `toBeNull()`.
+  - **Issues 3, 4, 6, 8, 10:** The `forEach` calls are now `for…of` loops.
+  - **Issues 5, 7:** I removed the `if (… !== null)` guards so the assertions always run. By my trace of the heap code, these pops return the expected `1` and `3`.
+  
+  **Left for review: issue 9**
+  - **The bug:** `BinaryHeap.remove()` doesn't do nothing when the node isn't in the heap, although its doc comment says it should. `indexOf` returns `-1`, but the method still takes the last item off the array and writes to `content[-1]`.
+  - **What the test hides:** After pushing `[5, 3, 8]` and calling `remove(4)`, the heap loses the `3`. The pops then return `5`, `8` and `null`. The third pop is `null`, so the guard skips the assertion and the test passes without checking anything.
+  - **The fix:** In `remove()` in `src/binary-heap.ts`, return early before anything is popped:
+  
+    ```ts
+    const i = this.content.indexOf(node);
+    if (i === -1) {
+      return;
+    }
+    const end = this.content.pop()!;
+    ```
+  
+    Then replace the guarded block in the test with `expect(last).toBe(8);`. If you remove the guard without fixing the source, the test will fail.
+  
+  `rescoreElement()` also uses `indexOf` without checking for `-1`, so it's worth looking at in the same change.
+│
+└  Fixed 9 of 10 issues with Claude Code. 1 left for you to decide.
+

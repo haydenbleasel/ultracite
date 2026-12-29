@@ -1,0 +1,106 @@
+--- a/src/ordered-dictionary.test.ts
++++ b/src/ordered-dictionary.test.ts
+@@ -2,18 +2,19 @@
+ 
+ import { OrderedDict } from "./ordered-dictionary";
+ 
+-function expectEntries<K, V>(dict: OrderedDict<K, V>, expected: [K, V][]) {
++const expectEntries = <K, V>(dict: OrderedDict<K, V>, expected: [K, V][]) => {
+   // native Map iteration order and index-based access are tracked separately,
+   // so both must be checked
+-  expect([...dict.entries()]).toEqual(expected);
++  expect([...dict.entries()]).toStrictEqual(expected);
+   expect(
+     Array.from({ length: dict.size }, (_, index) => dict.entryAt(index))
+-  ).toEqual(expected);
+-}
++  ).toStrictEqual(expected);
++};
+ 
+ describe(OrderedDict, () => {
+   describe("constructor", () => {
+     it("accepts any iterable and keeps the last value for duplicate keys", () => {
++      expect.hasAssertions();
+       expectEntries(
+         new OrderedDict(
+           new Map([
+@@ -70,6 +71,7 @@
+ 
+   describe("insert", () => {
+     it("updates the value of an existing key at its current index", () => {
++      expect.hasAssertions();
+       const dict = new OrderedDict([
+         ["a", 1],
+         ["b", 2],
+@@ -84,6 +86,7 @@
+     });
+ 
+     it("moves an existing key to a lower index", () => {
++      expect.hasAssertions();
+       const dict = new OrderedDict([
+         ["a", 1],
+         ["b", 2],
+@@ -100,6 +103,7 @@
+     });
+ 
+     it("moves an existing key relative to the end for a negative index", () => {
++      expect.hasAssertions();
+       const dict = new OrderedDict([
+         ["a", 1],
+         ["b", 2],
+@@ -124,6 +128,7 @@
+     });
+ 
+     it("adds a new key in the middle and preserves every other value", () => {
++      expect.hasAssertions();
+       const dict = new OrderedDict([
+         ["a", 1],
+         ["b", 2],
+@@ -141,6 +146,7 @@
+     });
+ 
+     it("truncates non-integer indices and treats NaN as 0", () => {
++      expect.hasAssertions();
+       const dict = new OrderedDict([
+         ["a", 1],
+         ["b", 2],
+@@ -169,6 +175,7 @@
+ 
+   describe("setBefore", () => {
+     it("moves an existing key that comes before the target key", () => {
++      expect.hasAssertions();
+       const dict = new OrderedDict([
+         ["a", 1],
+         ["b", 2],
+@@ -185,6 +192,7 @@
+     });
+ 
+     it("does nothing when the target key is missing", () => {
++      expect.hasAssertions();
+       const dict = new OrderedDict([["a", 1]]);
+       dict.setBefore("z", "b", 2);
+       expectEntries(dict, [["a", 1]]);
+@@ -193,6 +201,7 @@
+ 
+   describe("setAfter", () => {
+     it("moves an existing key that comes after the target key", () => {
++      expect.hasAssertions();
+       const dict = new OrderedDict([
+         ["a", 1],
+         ["b", 2],
+@@ -209,6 +218,7 @@
+     });
+ 
+     it("updates the value in place when the key is the target key", () => {
++      expect.hasAssertions();
+       const dict = new OrderedDict([
+         ["a", 1],
+         ["b", 2],
+@@ -234,6 +244,7 @@
+     });
+ 
+     it("inserts into the copy without modifying the original", () => {
++      expect.hasAssertions();
+       const dict = new OrderedDict([
+         ["a", 1],
+         ["b", 2],

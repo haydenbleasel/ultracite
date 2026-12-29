@@ -1,0 +1,45 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 14 issues in 1 file left for Claude Code.
+[?25hFixing src/ordered-dictionary.test.ts (14 issues) with Claude Code…
+  ✓ src/ordered-dictionary.test.ts:5:1  func-style — Expected a function expression.
+  ✓ src/ordered-dictionary.test.ts:8:31  vitest/prefer-strict-equal — Suggest using `toStrictEqual()`.
+  ✓ src/ordered-dictionary.test.ts:11:5  vitest/prefer-strict-equal — Suggest using `toStrictEqual()`.
+  ✗ src/ordered-dictionary.test.ts:16:5  vitest/expect-expect — Test has no assertions
+  ✗ src/ordered-dictionary.test.ts:72:5  vitest/expect-expect — Test has no assertions
+  ✗ src/ordered-dictionary.test.ts:86:5  vitest/expect-expect — Test has no assertions
+  ✗ src/ordered-dictionary.test.ts:102:5  vitest/expect-expect — Test has no assertions
+  ✗ src/ordered-dictionary.test.ts:126:5  vitest/expect-expect — Test has no assertions
+  ✗ src/ordered-dictionary.test.ts:143:5  vitest/expect-expect — Test has no assertions
+  ✗ src/ordered-dictionary.test.ts:171:5  vitest/expect-expect — Test has no assertions
+  ✗ src/ordered-dictionary.test.ts:187:5  vitest/expect-expect — Test has no assertions
+  ✗ src/ordered-dictionary.test.ts:195:5  vitest/expect-expect — Test has no assertions
+  ✗ src/ordered-dictionary.test.ts:211:5  vitest/expect-expect — Test has no assertions
+  ✗ src/ordered-dictionary.test.ts:236:5  vitest/expect-expect — Test has no assertions
+  Claude Code left 11 issues for you to decide:
+  I fixed issues 1–3 in `src/ordered-dictionary.test.ts` and left 4–14 for review, because their fix belongs in the lint config. I haven't run the tests or the linter.
+  
+  **Fixed**
+  - **Issue 1 (`func-style`)**: `expectEntries` is now a `const` arrow function. It's still defined before the `describe` block that uses it.
+  - **Issues 2 and 3 (`vitest/prefer-strict-equal`)**: both assertions in `expectEntries` now use `toStrictEqual()`. This check is stricter, but `entries()` and `entryAt()` both return plain `[key, value]` arrays, so the results should be the same.
+  
+  **Left for review**
+  - **Issues 4–14 (`vitest/expect-expect`)**: these are false positives. Each of these tests does assert, through `expectEntries`, which makes two `expect` calls. The rule doesn't recognise that helper by name.
+  
+  The fix is to register the helper in `oxlint.config.ts`:
+  
+  ```ts
+  rules: {
+    "vitest/expect-expect": [
+      "error",
+      { assertFunctionNames: ["expect", "expectEntries"] },
+    ],
+  },
+  ```
+  
+  Setting `assertFunctionNames` replaces the rule's default list, so add any other assertion functions you use, such as `expectTypeOf` or `assert`.
+  
+  I didn't move the `expect` calls into each test. The helper makes sure Map iteration order and index-based access are always checked together, and inlining it would repeat that pair at all 12 call sites. A later test could then easily leave one out.
+│
+└  Fixed 3 of 14 issues with Claude Code. 11 left for you to decide.
+

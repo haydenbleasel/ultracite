@@ -1,0 +1,200 @@
+import { describe, expect, it, vi } from "vitest";
+
+import { VersionedSnapshotStore } from "../src/versionedSnapshotStore";
+import type { VersionedSnapshot } from "../src/versionedSnapshotStore";
+
+const createSubscriber = () =>
+  vi.fn<(snapshot: VersionedSnapshot<string>) => void>();
+
+describe(VersionedSnapshotStore, () => {
+  describe("getSnapshot", () => {
+    it("starts at version 0 with the initial value", () => {
+      const store = new VersionedSnapshotStore("a");
+
+      expect(store.getSnapshot()).toStrictEqual({ value: "a", version: 0 });
+    });
+
+    it("leaves earlier snapshots untouched when the value changes", () => {
+      const store = new VersionedSnapshotStore("a");
+      const before = store.getSnapshot();
+
+      store.set("b");
+
+      expect(before).toStrictEqual({ value: "a", version: 0 });
+    });
+  });
+
+  describe("set", () => {
+    it("stores the new value and increments the version", () => {
+      const store = new VersionedSnapshotStore("a");
+
+      expect(store.set("b")).toBe(true);
+      expect(store.getSnapshot()).toStrictEqual({ value: "b", version: 1 });
+
+      expect(store.set("a")).toBe(true);
+      expect(store.getSnapshot()).toStrictEqual({ value: "a", version: 2 });
+    });
+
+    it("ignores an equal value", () => {
+      const store = new VersionedSnapshotStore("a");
+      const subscriber = createSubscriber();
+      store.subscribe(subscriber);
+
+      expect(store.set("a")).toBe(false);
+      expect(store.getSnapshot()).toStrictEqual({ value: "a", version: 0 });
+      expect(subscriber).not.toHaveBeenCalled();
+    });
+
+    it("compares with Object.is by default", () => {
+      const numbers = new VersionedSnapshotStore(Number.NaN);
+      expect(numbers.set(Number.NaN)).toBe(false);
+
+      const objects = new VersionedSnapshotStore({ id: 1 });
+      expect(objects.set({ id: 1 })).toBe(true);
+    });
+
+    it("keeps the previous value when a custom isEqual matches", () => {
+      const initial = { id: 1, label: "first" };
+      const store = new VersionedSnapshotStore(
+        initial,
+        (prev, next) => prev.id === next.id
+      );
+
+      expect(store.set({ id: 1, label: "second" })).toBe(false);
+      expect(store.getSnapshot().value).toBe(initial);
+
+      expect(store.set({ id: 2, label: "second" })).toBe(true);
+    });
+
+    it("passes the previous value to isEqual first, then the next", () => {
+      const increasingOnly = new VersionedSnapshotStore(
+        5,
+        (prev, next) => next <= prev
+      );
+
+      expect(increasingOnly.set(4)).toBe(false);
+      expect(increasingOnly.set(6)).toBe(true);
+    });
+  });
+
+  describe("update", () => {
+    it("sets the value the updater derives from the current one", () => {
+      const store = new VersionedSnapshotStore(1);
+
+      expect(store.update((prev) => prev + 1)).toBe(true);
+      expect(store.update((prev) => prev * 10)).toBe(true);
+      expect(store.getSnapshot()).toStrictEqual({ value: 20, version: 2 });
+    });
+
+    it("ignores an updater that returns an equal value", () => {
+      const store = new VersionedSnapshotStore(1);
+
+      expect(store.update((prev) => prev)).toBe(false);
+      expect(store.getSnapshot()).toStrictEqual({ value: 1, version: 0 });
+    });
+  });
+
+  describe("subscribe", () => {
+    it("reports each change, but not the value at subscription", () => {
+      const store = new VersionedSnapshotStore("a");
+      const subscriber = createSubscriber();
+      store.subscribe(subscriber);
+
+      store.set("b");
+      store.set("c");
+
+      expect(subscriber.mock.calls).toStrictEqual([
+        [{ value: "b", version: 1 }],
+        [{ value: "c", version: 2 }],
+      ]);
+    });
+
+    it("stops notifying only the subscriber that unsubscribed", () => {
+      const store = new VersionedSnapshotStore("a");
+      const removed = createSubscriber();
+      const kept = createSubscriber();
+      const unsubscribe = store.subscribe(removed);
+      store.subscribe(kept);
+
+      store.set("b");
+      unsubscribe();
+      store.set("c");
+
+      expect(removed).toHaveBeenCalledTimes(1);
+      expect(kept).toHaveBeenCalledTimes(2);
+    });
+
+    it("still notifies the rest when a subscriber removes itself", () => {
+      const store = new VersionedSnapshotStore("a");
+      const once = createSubscriber();
+      const other = createSubscriber();
+      const unsubscribe = store.subscribe(once);
+      once.mockImplementation(() => unsubscribe());
+      store.subscribe(other);
+
+      store.set("b");
+      store.set("c");
+
+      expect(once).toHaveBeenCalledTimes(1);
+      expect(other).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  // Each test changes the store after calling pull, so the version it resolves
+  // with shows whether pull answered straight away or waited.
+  describe("pull", () => {
+    it("resolves with the current snapshot when given no version", async () => {
+      const store = new VersionedSnapshotStore("a");
+
+      const pulled = store.pull();
+      store.set("b");
+
+      await expect(pulled).resolves.toStrictEqual({ value: "a", version: 0 });
+    });
+
+    it.each([0, 2])(
+      "resolves with the current snapshot at version 1 when given %d",
+      async (sinceVersion) => {
+        const store = new VersionedSnapshotStore("a");
+        store.set("b");
+
+        const pulled = store.pull(sinceVersion);
+        store.set("c");
+
+        await expect(pulled).resolves.toStrictEqual({ value: "b", version: 1 });
+      }
+    );
+
+    it("waits for the next change when given the current version", async () => {
+      const store = new VersionedSnapshotStore("a");
+
+      const pulled = store.pull(0);
+      store.set("b");
+      store.set("c");
+
+      await expect(pulled).resolves.toStrictEqual({ value: "b", version: 1 });
+    });
+
+    it("keeps waiting when set is given an equal value", async () => {
+      const store = new VersionedSnapshotStore("a");
+
+      const pulled = store.pull(0);
+      store.set("a");
+      store.set("b");
+
+      await expect(pulled).resolves.toStrictEqual({ value: "b", version: 1 });
+    });
+
+    it("resolves every waiting pull with the same change", async () => {
+      const store = new VersionedSnapshotStore("a");
+
+      const pulls = Promise.all([store.pull(0), store.pull(0)]);
+      store.set("b");
+
+      await expect(pulls).resolves.toStrictEqual([
+        { value: "b", version: 1 },
+        { value: "b", version: 1 },
+      ]);
+    });
+  });
+});

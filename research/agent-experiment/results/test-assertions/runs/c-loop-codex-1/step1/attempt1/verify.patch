@@ -1,0 +1,121 @@
+--- a/src/ordered-dictionary.test.ts
++++ b/src/ordered-dictionary.test.ts
+@@ -6,9 +6,11 @@
+   // native Map iteration order and index-based access are tracked separately,
+   // so both must be checked
+   const entries = [...dict.entries()];
++
+   expect(
+     Array.from({ length: dict.size }, (_, index) => dict.entryAt(index))
+   ).toStrictEqual(entries);
++
+   return entries;
+ };
+ 
+@@ -21,15 +23,18 @@
+           ["b", 2],
+         ])
+       );
++
+       expect(checkedEntries(fromMap)).toStrictEqual([
+         ["a", 1],
+         ["b", 2],
+       ]);
++
+       const withDuplicates = new OrderedDict([
+         ["a", 1],
+         ["b", 2],
+         ["a", 3],
+       ]);
++
+       expect(checkedEntries(withDuplicates)).toStrictEqual([
+         ["a", 3],
+         ["b", 2],
+@@ -73,6 +78,7 @@
+         ["c", 3],
+       ]);
+       dict.insert(1, "b", 4);
++
+       expect(checkedEntries(dict)).toStrictEqual([
+         ["a", 1],
+         ["b", 4],
+@@ -88,6 +94,7 @@
+         ["d", 4],
+       ]);
+       dict.insert(0, "c", 30);
++
+       expect(checkedEntries(dict)).toStrictEqual([
+         ["c", 30],
+         ["a", 1],
+@@ -104,6 +111,7 @@
+         ["d", 4],
+       ]);
+       dict.insert(-1, "a", 10);
++
+       expect(checkedEntries(dict)).toStrictEqual([
+         ["b", 2],
+         ["c", 3],
+@@ -112,6 +120,7 @@
+       ]);
+ 
+       dict.insert(-2, "a", 100);
++
+       expect(checkedEntries(dict)).toStrictEqual([
+         ["b", 2],
+         ["c", 3],
+@@ -128,6 +137,7 @@
+         ["e", 5],
+       ]);
+       dict.insert(2, "c", 3);
++
+       expect(checkedEntries(dict)).toStrictEqual([
+         ["a", 1],
+         ["b", 2],
+@@ -144,6 +154,7 @@
+       ]);
+       dict.insert(Number.NaN, "c", 3);
+       dict.insert(1.9, "d", 4);
++
+       expect(checkedEntries(dict)).toStrictEqual([
+         ["c", 3],
+         ["d", 4],
+@@ -173,6 +184,7 @@
+         ["d", 4],
+       ]);
+       dict.setBefore("d", "a", 10);
++
+       expect(checkedEntries(dict)).toStrictEqual([
+         ["b", 2],
+         ["c", 3],
+@@ -184,6 +196,7 @@
+     it("does nothing when the target key is missing", () => {
+       const dict = new OrderedDict([["a", 1]]);
+       dict.setBefore("z", "b", 2);
++
+       expect(checkedEntries(dict)).toStrictEqual([["a", 1]]);
+     });
+   });
+@@ -197,6 +210,7 @@
+         ["d", 4],
+       ]);
+       dict.setAfter("a", "d", 40);
++
+       expect(checkedEntries(dict)).toStrictEqual([
+         ["a", 1],
+         ["d", 40],
+@@ -211,6 +225,7 @@
+         ["b", 2],
+       ]);
+       dict.setAfter("a", "a", 10);
++
+       expect(checkedEntries(dict)).toStrictEqual([
+         ["a", 10],
+         ["b", 2],
+@@ -237,6 +252,7 @@
+         ["c", 3],
+       ]);
+       const next = dict.with(0, "b", 1);
++
+       expect(checkedEntries(dict)).toStrictEqual([
+         ["a", 1],
+         ["b", 2],

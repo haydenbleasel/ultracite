@@ -1,0 +1,11 @@
+--- a/tests/versionedSnapshotStore.test.ts
++++ b/tests/versionedSnapshotStore.test.ts
+@@ -120,7 +120,7 @@
+       store.set("b");
+ 
+       expect(removed).not.toHaveBeenCalled();
+-      expect(kept).toHaveBeenCalledTimes(1);
++      expect(kept).toHaveBeenCalledExactlyOnceWith();
+     });
+   });
+ 

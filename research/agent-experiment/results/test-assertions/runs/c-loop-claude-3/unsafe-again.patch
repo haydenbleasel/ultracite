@@ -1,0 +1,99 @@
+--- a/src/ordered-dictionary.ts
++++ b/src/ordered-dictionary.ts
+@@ -201,7 +201,7 @@
+       if (Reflect.apply(predicate, thisArg, [entry, index, this])) {
+         return entry;
+       }
+-      index++;
++      index += 1;
+     }
+     return;
+   }
+@@ -219,7 +219,7 @@
+       if (Reflect.apply(predicate, thisArg, [entry, index, this])) {
+         return index;
+       }
+-      index++;
++      index += 1;
+     }
+     return -1;
+   }
+@@ -256,7 +256,7 @@
+       if (Reflect.apply(predicate, thisArg, [entry, index, this])) {
+         entries.push(entry);
+       }
+-      index++;
++      index += 1;
+     }
+     return new OrderedDict(entries);
+   }
+@@ -276,7 +276,7 @@
+         entry[0],
+         Reflect.apply(callbackfn, thisArg, [entry, index, this]),
+       ]);
+-      index++;
++      index += 1;
+     }
+     return new OrderedDict(entries);
+   }
+@@ -337,7 +337,7 @@
+           this,
+         ]);
+       }
+-      index++;
++      index += 1;
+     }
+     return accumulator;
+   }
+@@ -386,7 +386,7 @@
+       throw new TypeError("Reduce of empty OrderedDict with no initial value");
+     }
+     let accumulator = initialValue as U;
+-    for (let index = this.size - 1; index >= 0; index--) {
++    for (let index = this.size - 1; index >= 0; index -= 1) {
+       const entry = this.entryAt(index)!;
+       if (index === this.size - 1 && !hasInitialValue) {
+         accumulator = entry as any;
+@@ -414,7 +414,7 @@
+     if (typeof compareFn !== "function") {
+       throw new TypeError(`OrderedDict.sort requires a compare function`);
+     }
+-    const entries = [...this.entries()].sort(compareFn);
++    const entries = [...this.entries()].toSorted(compareFn);
+     this.clear();
+     for (const [key, value] of entries) {
+       this.set(key, value);
+@@ -433,13 +433,13 @@
+     if (typeof compareFn !== "function") {
+       throw new TypeError(`OrderedDict.toSorted requires a compare function`);
+     }
+-    const entries = [...this.entries()].sort(compareFn);
++    const entries = [...this.entries()].toSorted(compareFn);
+     return new OrderedDict(entries);
+   }
+ 
+   toReversed(): OrderedDict<K, V> {
+     const reversed = new OrderedDict<K, V>();
+-    for (let index = this.size - 1; index >= 0; index--) {
++    for (let index = this.size - 1; index >= 0; index -= 1) {
+       const key = this.keyAt(index)!;
+       const element = this.get(key)!;
+       reversed.set(key, element);
+@@ -481,7 +481,7 @@
+       if (!Reflect.apply(predicate, thisArg, [entry, index, this])) {
+         return false;
+       }
+-      index++;
++      index += 1;
+     }
+     return true;
+   }
+@@ -499,7 +499,7 @@
+       if (Reflect.apply(predicate, thisArg, [entry, index, this])) {
+         return true;
+       }
+-      index++;
++      index += 1;
+     }
+     return false;
+   }

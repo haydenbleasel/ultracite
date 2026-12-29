@@ -1,0 +1,773 @@
+Finished in <time> on 8 files on <n> threads.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+   ,-[src/ordered-dictionary.ts:4:48]
+ 3 | // private member.
+ 4 | const __instanciated = new WeakMap<OrderedDict<any, any>, boolean>();
+   :                                                ^^^
+ 5 | export class OrderedDict<K, V> extends Map<K, V> {
+   `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+   ,-[src/ordered-dictionary.ts:4:53]
+ 3 | // private member.
+ 4 | const __instanciated = new WeakMap<OrderedDict<any, any>, boolean>();
+   :                                                     ^^^
+ 5 | export class OrderedDict<K, V> extends Map<K, V> {
+   `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(unified-signatures): This overload can be combined with another overload into one signature with an optional parameter.
+     ,-[src/ordered-dictionary.ts:299:5]
+ 284 |       reduce(
+ 285 | ,->     callbackfn: (
+ 286 | |         previousValue: [K, V],
+ 287 | |         currentEntry: [K, V],
+ 288 | |         currentIndex: number,
+ 289 | |         dictionary: OrderedDict<K, V>
+ 290 | |->     ) => [K, V]
+     : `---- matching overload ends here
+ 291 |       ): [K, V];
+ 292 |       reduce(
+ 293 |         callbackfn: (
+ 294 |           previousValue: [K, V],
+ 295 |           currentEntry: [K, V],
+ 296 |           currentIndex: number,
+ 297 |           dictionary: OrderedDict<K, V>
+ 298 |         ) => [K, V],
+ 299 |         initialValue: [K, V]
+     :         ^^^^^^^^^^|^^^^^^^^^
+     :                   `-- this parameter only appears in one overload
+ 300 |       ): [K, V];
+     `----
+
+  x typescript(unified-signatures): These overloads can be combined into one signature with a rest parameter.
+     ,-[src/ordered-dictionary.ts:454:5]
+ 449 | 
+ 450 |   toSpliced(start: number, deleteCount?: number): OrderedDict<K, V>;
+     :                            ^^^^^^^^^^|^^^^^^^^^
+     :                                      `-- matching overload ends here
+ 451 |   toSpliced(
+ 452 |     start: number,
+ 453 |     deleteCount: number,
+ 454 |     ...items: [K, V][]
+     :     ^^^^^^^^^|^^^^^^^^
+     :              `-- this parameter only appears in one overload
+ 455 |   ): OrderedDict<K, V>;
+     `----
+
+  x typescript(unified-signatures): This overload can be combined with another overload into one signature with an optional parameter.
+     ,-[src/ordered-dictionary.ts:360:5]
+ 345 |       reduceRight(
+ 346 | ,->     callbackfn: (
+ 347 | |         previousValue: [K, V],
+ 348 | |         currentEntry: [K, V],
+ 349 | |         currentIndex: number,
+ 350 | |         dictionary: OrderedDict<K, V>
+ 351 | |->     ) => [K, V]
+     : `---- matching overload ends here
+ 352 |       ): [K, V];
+ 353 |       reduceRight(
+ 354 |         callbackfn: (
+ 355 |           previousValue: [K, V],
+ 356 |           currentEntry: [K, V],
+ 357 |           currentIndex: number,
+ 358 |           dictionary: OrderedDict<K, V>
+ 359 |         ) => [K, V],
+ 360 |         initialValue: [K, V]
+     :         ^^^^^^^^^^|^^^^^^^^^
+     :                   `-- this parameter only appears in one overload
+ 361 |       ): [K, V];
+     `----
+
+  x eslint(no-use-before-define): 'toSafeInteger' was used before it was defined.
+    ,-[src/ordered-dictionary.ts:33:27]
+ 32 |     const finalSize = has ? this.size : this.size + 1;
+ 33 |     const relativeIndex = toSafeInteger(index);
+    :                           ^^^^^^|^^^^^^
+    :                                 `-- used here
+ 34 |     const targetIndex =
+    `----
+     ,-[src/ordered-dictionary.ts:532:10]
+ 531 | 
+ 532 | function toSafeInteger(number: number) {
+     :          ^^^^^^|^^^^^^
+     :                `-- defined here
+ 533 |   // eslint-disable-next-line no-self-compare
+     `----
+  help: Move the declaration before any references to it, or remove the reference if it is not needed.
+
+  x typescript(no-non-null-assertion): Forbidden non-null assertion.
+    ,-[src/ordered-dictionary.ts:50:34]
+ 49 |       entryKey,
+ 50 |       entryKey === key ? value : this.get(entryKey)!,
+    :                                  ^^^^^^^^^^^^^^^^^^^
+ 51 |     ]);
+    `----
+  note: The non-null assertion operator (`!`) removes `null` and `undefined` from the type. For example, it changes `number | undefined` to `number`.
+
+  x eslint(no-use-before-define): 'at' was used before it was defined.
+     ,-[src/ordered-dictionary.ts:140:17]
+ 139 |   at(index: number) {
+ 140 |     const key = at(this.#keys, index);
+     :                 ^|
+     :                  `-- used here
+ 141 |     if (key !== undefined) {
+     `----
+     ,-[src/ordered-dictionary.ts:516:10]
+ 515 | 
+ 516 | function at<T>(array: ArrayLike<T>, index: number): T | undefined {
+     :          ^|
+     :           `-- defined here
+ 517 |   if ("at" in Array.prototype) {
+     `----
+  help: Move the declaration before any references to it, or remove the reference if it is not needed.
+
+  x eslint(no-use-before-define): 'at' was used before it was defined.
+     ,-[src/ordered-dictionary.ts:147:17]
+ 146 |   entryAt(index: number): [K, V] | undefined {
+ 147 |     const key = at(this.#keys, index);
+     :                 ^|
+     :                  `-- used here
+ 148 |     if (key !== undefined) {
+     `----
+     ,-[src/ordered-dictionary.ts:516:10]
+ 515 | 
+ 516 | function at<T>(array: ArrayLike<T>, index: number): T | undefined {
+     :          ^|
+     :           `-- defined here
+ 517 |   if ("at" in Array.prototype) {
+     `----
+  help: Move the declaration before any references to it, or remove the reference if it is not needed.
+
+  x typescript(no-non-null-assertion): Forbidden non-null assertion.
+     ,-[src/ordered-dictionary.ts:149:20]
+ 148 |     if (key !== undefined) {
+ 149 |       return [key, this.get(key)!];
+     :                    ^^^^^^^^^^^^^^
+ 150 |     }
+     `----
+  note: The non-null assertion operator (`!`) removes `null` and `undefined` from the type. For example, it changes `number | undefined` to `number`.
+
+  x eslint(no-use-before-define): 'at' was used before it was defined.
+     ,-[src/ordered-dictionary.ts:158:12]
+ 157 |   keyAt(index: number) {
+ 158 |     return at(this.#keys, index);
+     :            ^|
+     :             `-- used here
+ 159 |   }
+     `----
+     ,-[src/ordered-dictionary.ts:516:10]
+ 515 | 
+ 516 | function at<T>(array: ArrayLike<T>, index: number): T | undefined {
+     :          ^|
+     :           `-- defined here
+ 517 |   if ("at" in Array.prototype) {
+     `----
+  help: Move the declaration before any references to it, or remove the reference if it is not needed.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[src/ordered-dictionary.ts:197:15]
+ 196 |     ) => boolean,
+ 197 |     thisArg?: any
+     :               ^^^
+ 198 |   ) {
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x eslint(no-plusplus): Unary operator '++' used.
+     ,-[src/ordered-dictionary.ts:204:7]
+ 203 |       }
+ 204 |       index++;
+     :       ^^^^^^^
+ 205 |     }
+     `----
+  help: Use the assignment operator `+=` instead.
+
+  x eslint(no-useless-return): Unnecessary return statement.
+     ,-[src/ordered-dictionary.ts:206:5]
+ 205 |     }
+ 206 |     return;
+     :     ^^^^^^^
+ 207 |   }
+     `----
+  help: Remove this redundant `return` statement.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[src/ordered-dictionary.ts:215:15]
+ 214 |     ) => boolean,
+ 215 |     thisArg?: any
+     :               ^^^
+ 216 |   ) {
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x eslint(no-plusplus): Unary operator '++' used.
+     ,-[src/ordered-dictionary.ts:222:7]
+ 221 |       }
+ 222 |       index++;
+     :       ^^^^^^^
+ 223 |     }
+     `----
+  help: Use the assignment operator `+=` instead.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[src/ordered-dictionary.ts:233:15]
+ 232 |     ) => entry is [KK, VV],
+ 233 |     thisArg?: any
+     :               ^^^
+ 234 |   ): OrderedDict<KK, VV>;
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[src/ordered-dictionary.ts:242:15]
+ 241 |     ) => unknown,
+ 242 |     thisArg?: any
+     :               ^^^
+ 243 |   ): OrderedDict<K, V>;
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[src/ordered-dictionary.ts:251:15]
+ 250 |     ) => unknown,
+ 251 |     thisArg?: any
+     :               ^^^
+ 252 |   ) {
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x eslint(no-plusplus): Unary operator '++' used.
+     ,-[src/ordered-dictionary.ts:259:7]
+ 258 |       }
+ 259 |       index++;
+     :       ^^^^^^^
+ 260 |     }
+     `----
+  help: Use the assignment operator `+=` instead.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[src/ordered-dictionary.ts:270:15]
+ 269 |     ) => U,
+ 270 |     thisArg?: any
+     :               ^^^
+ 271 |   ): OrderedDict<K, U> {
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x eslint(no-plusplus): Unary operator '++' used.
+     ,-[src/ordered-dictionary.ts:279:7]
+ 278 |       ]);
+ 279 |       index++;
+     :       ^^^^^^^
+ 280 |     }
+     `----
+  help: Use the assignment operator `+=` instead.
+
+  x unicorn(prefer-ternary): Prefer ternary expressions over simple `if-else` statements.
+     ,-[src/ordered-dictionary.ts:330:7]
+ 329 |         for (const entry of this) {
+ 330 | ,->       if (index === 0 && !hasInitialValue) {
+ 331 | |           accumulator = entry as any;
+ 332 | |         } else {
+ 333 | |           accumulator = Reflect.apply(callbackfn, this, [
+ 334 | |             accumulator,
+ 335 | |             entry,
+ 336 | |             index,
+ 337 | |             this,
+ 338 | |           ]);
+ 339 | `->       }
+ 340 |           index++;
+     `----
+  help: Rewrite this `if`/`else` as a ternary expression.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[src/ordered-dictionary.ts:331:32]
+ 330 |       if (index === 0 && !hasInitialValue) {
+ 331 |         accumulator = entry as any;
+     :                                ^^^
+ 332 |       } else {
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x eslint(no-plusplus): Unary operator '++' used.
+     ,-[src/ordered-dictionary.ts:340:7]
+ 339 |       }
+ 340 |       index++;
+     :       ^^^^^^^
+ 341 |     }
+     `----
+  help: Use the assignment operator `+=` instead.
+
+  x eslint(no-plusplus): Unary operator '--' used.
+     ,-[src/ordered-dictionary.ts:389:49]
+ 388 |     let accumulator = initialValue as U;
+ 389 |     for (let index = this.size - 1; index >= 0; index--) {
+     :                                                 ^^^^^^^
+ 390 |       const entry = this.entryAt(index)!;
+     `----
+  help: Use the assignment operator `-=` instead.
+
+  x typescript(no-non-null-assertion): Forbidden non-null assertion.
+     ,-[src/ordered-dictionary.ts:390:21]
+ 389 |     for (let index = this.size - 1; index >= 0; index--) {
+ 390 |       const entry = this.entryAt(index)!;
+     :                     ^^^^^^^^^^^^^^^^^^^^
+ 391 |       if (index === this.size - 1 && !hasInitialValue) {
+     `----
+  note: The non-null assertion operator (`!`) removes `null` and `undefined` from the type. For example, it changes `number | undefined` to `number`.
+
+  x unicorn(prefer-ternary): Prefer ternary expressions over simple `if-else` statements.
+     ,-[src/ordered-dictionary.ts:391:7]
+ 390 |           const entry = this.entryAt(index)!;
+ 391 | ,->       if (index === this.size - 1 && !hasInitialValue) {
+ 392 | |           accumulator = entry as any;
+ 393 | |         } else {
+ 394 | |           accumulator = Reflect.apply(callbackfn, this, [
+ 395 | |             accumulator,
+ 396 | |             entry,
+ 397 | |             index,
+ 398 | |             this,
+ 399 | |           ]);
+ 400 | `->       }
+ 401 |         }
+     `----
+  help: Rewrite this `if`/`else` as a ternary expression.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[src/ordered-dictionary.ts:392:32]
+ 391 |       if (index === this.size - 1 && !hasInitialValue) {
+ 392 |         accumulator = entry as any;
+     :                                ^^^
+ 393 |       } else {
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x unicorn(no-array-sort): Use `Array#toSorted()` instead of `Array#sort()`.
+     ,-[src/ordered-dictionary.ts:417:41]
+ 416 |     }
+ 417 |     const entries = [...this.entries()].sort(compareFn);
+     :                                         ^^^^
+ 418 |     this.clear();
+     `----
+  help: `Array#sort()` mutates the original array. Use `Array#toSorted()` to return a new sorted array without modifying the original.
+
+  x unicorn(no-array-sort): Use `Array#toSorted()` instead of `Array#sort()`.
+     ,-[src/ordered-dictionary.ts:436:41]
+ 435 |     }
+ 436 |     const entries = [...this.entries()].sort(compareFn);
+     :                                         ^^^^
+ 437 |     return new OrderedDict(entries);
+     `----
+  help: `Array#sort()` mutates the original array. Use `Array#toSorted()` to return a new sorted array without modifying the original.
+
+  x eslint(no-plusplus): Unary operator '--' used.
+     ,-[src/ordered-dictionary.ts:442:49]
+ 441 |     const reversed = new OrderedDict<K, V>();
+ 442 |     for (let index = this.size - 1; index >= 0; index--) {
+     :                                                 ^^^^^^^
+ 443 |       const key = this.keyAt(index)!;
+     `----
+  help: Use the assignment operator `-=` instead.
+
+  x typescript(no-non-null-assertion): Forbidden non-null assertion.
+     ,-[src/ordered-dictionary.ts:443:19]
+ 442 |     for (let index = this.size - 1; index >= 0; index--) {
+ 443 |       const key = this.keyAt(index)!;
+     :                   ^^^^^^^^^^^^^^^^^^
+ 444 |       const element = this.get(key)!;
+     `----
+  note: The non-null assertion operator (`!`) removes `null` and `undefined` from the type. For example, it changes `number | undefined` to `number`.
+
+  x typescript(no-non-null-assertion): Forbidden non-null assertion.
+     ,-[src/ordered-dictionary.ts:444:23]
+ 443 |       const key = this.keyAt(index)!;
+ 444 |       const element = this.get(key)!;
+     :                       ^^^^^^^^^^^^^^
+ 445 |       reversed.set(key, element);
+     `----
+  note: The non-null assertion operator (`!`) removes `null` and `undefined` from the type. For example, it changes `number | undefined` to `number`.
+
+  x typescript(no-non-null-assertion): Forbidden non-null assertion.
+     ,-[src/ordered-dictionary.ts:466:23]
+ 465 |     for (const key of this.#keys.slice(start, end)) {
+ 466 |       result.set(key, this.get(key)!);
+     :                       ^^^^^^^^^^^^^^
+ 467 |     }
+     `----
+  note: The non-null assertion operator (`!`) removes `null` and `undefined` from the type. For example, it changes `number | undefined` to `number`.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[src/ordered-dictionary.ts:477:15]
+ 476 |     ) => unknown,
+ 477 |     thisArg?: any
+     :               ^^^
+ 478 |   ) {
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x eslint(no-plusplus): Unary operator '++' used.
+     ,-[src/ordered-dictionary.ts:484:7]
+ 483 |       }
+ 484 |       index++;
+     :       ^^^^^^^
+ 485 |     }
+     `----
+  help: Use the assignment operator `+=` instead.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[src/ordered-dictionary.ts:495:15]
+ 494 |     ) => unknown,
+ 495 |     thisArg?: any
+     :               ^^^
+ 496 |   ) {
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x eslint(no-plusplus): Unary operator '++' used.
+     ,-[src/ordered-dictionary.ts:502:7]
+ 501 |       }
+ 502 |       index++;
+     :       ^^^^^^^
+ 503 |     }
+     `----
+  help: Use the assignment operator `+=` instead.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[src/ordered-dictionary.ts:508:41]
+ 507 | 
+ 508 | export type KeyOf<D extends OrderedDict<any, any>> =
+     :                                         ^^^
+ 509 |   D extends OrderedDict<infer K, any> ? K : never;
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[src/ordered-dictionary.ts:508:46]
+ 507 | 
+ 508 | export type KeyOf<D extends OrderedDict<any, any>> =
+     :                                              ^^^
+ 509 |   D extends OrderedDict<infer K, any> ? K : never;
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[src/ordered-dictionary.ts:509:34]
+ 508 | export type KeyOf<D extends OrderedDict<any, any>> =
+ 509 |   D extends OrderedDict<infer K, any> ? K : never;
+     :                                  ^^^
+ 510 | export type ValueOf<D extends OrderedDict<any, any>> =
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[src/ordered-dictionary.ts:510:43]
+ 509 |   D extends OrderedDict<infer K, any> ? K : never;
+ 510 | export type ValueOf<D extends OrderedDict<any, any>> =
+     :                                           ^^^
+ 511 |   D extends OrderedDict<any, infer V> ? V : never;
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[src/ordered-dictionary.ts:510:48]
+ 509 |   D extends OrderedDict<infer K, any> ? K : never;
+ 510 | export type ValueOf<D extends OrderedDict<any, any>> =
+     :                                                ^^^
+ 511 |   D extends OrderedDict<any, infer V> ? V : never;
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[src/ordered-dictionary.ts:511:25]
+ 510 | export type ValueOf<D extends OrderedDict<any, any>> =
+ 511 |   D extends OrderedDict<any, infer V> ? V : never;
+     :                         ^^^
+ 512 | export type EntryOf<D extends OrderedDict<any, any>> = [KeyOf<D>, ValueOf<D>];
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[src/ordered-dictionary.ts:512:43]
+ 511 |   D extends OrderedDict<any, infer V> ? V : never;
+ 512 | export type EntryOf<D extends OrderedDict<any, any>> = [KeyOf<D>, ValueOf<D>];
+     :                                           ^^^
+ 513 | export type KeyFrom<E extends EntryOf<any>> = E[0];
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[src/ordered-dictionary.ts:512:48]
+ 511 |   D extends OrderedDict<any, infer V> ? V : never;
+ 512 | export type EntryOf<D extends OrderedDict<any, any>> = [KeyOf<D>, ValueOf<D>];
+     :                                                ^^^
+ 513 | export type KeyFrom<E extends EntryOf<any>> = E[0];
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[src/ordered-dictionary.ts:513:39]
+ 512 | export type EntryOf<D extends OrderedDict<any, any>> = [KeyOf<D>, ValueOf<D>];
+ 513 | export type KeyFrom<E extends EntryOf<any>> = E[0];
+     :                                       ^^^
+ 514 | export type ValueFrom<E extends EntryOf<any>> = E[1];
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[src/ordered-dictionary.ts:514:41]
+ 513 | export type KeyFrom<E extends EntryOf<any>> = E[0];
+ 514 | export type ValueFrom<E extends EntryOf<any>> = E[1];
+     :                                         ^^^
+ 515 | 
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x eslint(func-style): Expected a function expression.
+     ,-[src/ordered-dictionary.ts:516:1]
+ 515 |     
+ 516 | ,-> function at<T>(array: ArrayLike<T>, index: number): T | undefined {
+ 517 | |     if ("at" in Array.prototype) {
+ 518 | |       return Array.prototype.at.call(array, index);
+ 519 | |     }
+ 520 | |     const actualIndex = toSafeIndex(array, index);
+ 521 | |     return actualIndex === -1 ? undefined : array[actualIndex];
+ 522 | `-> }
+ 523 |     
+     `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+  x eslint(no-use-before-define): 'toSafeIndex' was used before it was defined.
+     ,-[src/ordered-dictionary.ts:520:23]
+ 519 |   }
+ 520 |   const actualIndex = toSafeIndex(array, index);
+     :                       ^^^^^|^^^^^
+     :                            `-- used here
+ 521 |   return actualIndex === -1 ? undefined : array[actualIndex];
+ 522 | }
+ 523 | 
+ 524 | function toSafeIndex(array: ArrayLike<any>, index: number) {
+     :          ^^^^^|^^^^^
+     :               `-- defined here
+ 525 |   const { length } = array;
+     `----
+  help: Move the declaration before any references to it, or remove the reference if it is not needed.
+
+  x eslint(func-style): Expected a function expression.
+     ,-[src/ordered-dictionary.ts:524:1]
+ 523 |     
+ 524 | ,-> function toSafeIndex(array: ArrayLike<any>, index: number) {
+ 525 | |     const { length } = array;
+ 526 | |     const relativeIndex = toSafeInteger(index);
+ 527 | |     const actualIndex =
+ 528 | |       relativeIndex >= 0 ? relativeIndex : length + relativeIndex;
+ 529 | |     return actualIndex < 0 || actualIndex >= length ? -1 : actualIndex;
+ 530 | `-> }
+ 531 |     
+     `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[src/ordered-dictionary.ts:524:39]
+ 523 | 
+ 524 | function toSafeIndex(array: ArrayLike<any>, index: number) {
+     :                                       ^^^
+ 525 |   const { length } = array;
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x eslint(no-use-before-define): 'toSafeInteger' was used before it was defined.
+     ,-[src/ordered-dictionary.ts:526:25]
+ 525 |   const { length } = array;
+ 526 |   const relativeIndex = toSafeInteger(index);
+     :                         ^^^^^^|^^^^^^
+     :                               `-- used here
+ 527 |   const actualIndex =
+ 528 |     relativeIndex >= 0 ? relativeIndex : length + relativeIndex;
+ 529 |   return actualIndex < 0 || actualIndex >= length ? -1 : actualIndex;
+ 530 | }
+ 531 | 
+ 532 | function toSafeInteger(number: number) {
+     :          ^^^^^^|^^^^^^
+     :                `-- defined here
+ 533 |   // eslint-disable-next-line no-self-compare
+     `----
+  help: Move the declaration before any references to it, or remove the reference if it is not needed.
+
+  x eslint(func-style): Expected a function expression.
+     ,-[src/ordered-dictionary.ts:532:1]
+ 531 |     
+ 532 | ,-> function toSafeInteger(number: number) {
+ 533 | |     // eslint-disable-next-line no-self-compare
+ 534 | |     return number !== number || number === 0 ? 0 : Math.trunc(number);
+ 535 | `-> }
+ 536 |     
+     `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+   ,-[stubs/vitest.d.ts:5:26]
+ 4 |   type Awaitable<T> = T | PromiseLike<T>;
+ 5 |   type AnyFn = (...args: any[]) => any;
+   :                          ^^^
+ 6 |   type Body = () => Awaitable<unknown>;
+   `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+   ,-[stubs/vitest.d.ts:5:36]
+ 4 |   type Awaitable<T> = T | PromiseLike<T>;
+ 5 |   type AnyFn = (...args: any[]) => any;
+   :                                    ^^^
+ 6 |   type Body = () => Awaitable<unknown>;
+   `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+   ,-[stubs/vitest.d.ts:7:56]
+ 6 |   type Body = () => Awaitable<unknown>;
+ 7 |   type Name = string | AnyFn | (abstract new (...args: any[]) => any);
+   :                                                        ^^^
+ 8 |   type Row<T> = T extends readonly unknown[] ? [...T] : [T];
+   `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+   ,-[stubs/vitest.d.ts:7:66]
+ 6 |   type Body = () => Awaitable<unknown>;
+ 7 |   type Name = string | AnyFn | (abstract new (...args: any[]) => any);
+   :                                                                  ^^^
+ 8 |   type Row<T> = T extends readonly unknown[] ? [...T] : [T];
+   `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/vitest.d.ts:23:17]
+ 22 |       name: string,
+ 23 |       fn: (row: any) => Awaitable<unknown>,
+    :                 ^^^
+ 24 |       timeout?: number
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/vitest.d.ts:62:31]
+ 61 |     | Error
+ 62 |     | (abstract new (...args: any[]) => any);
+    :                               ^^^
+ 63 | 
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/vitest.d.ts:62:41]
+ 61 |     | Error
+ 62 |     | (abstract new (...args: any[]) => any);
+    :                                         ^^^
+ 63 | 
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/vitest.d.ts:71:55]
+ 70 |     toBeGreaterThanOrEqual: (expected: number | bigint) => R;
+ 71 |     toBeInstanceOf: (expected: abstract new (...args: any[]) => any) => R;
+    :                                                       ^^^
+ 72 |     toBeLessThan: (expected: number | bigint) => R;
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/vitest.d.ts:71:65]
+ 70 |     toBeGreaterThanOrEqual: (expected: number | bigint) => R;
+ 71 |     toBeInstanceOf: (expected: abstract new (...args: any[]) => any) => R;
+    :                                                                 ^^^
+ 72 |     toBeLessThan: (expected: number | bigint) => R;
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/vitest.d.ts:95:36]
+ 94 |     toMatchSnapshot: (hint?: string) => R;
+ 95 |     toSatisfy: (predicate: (value: any) => boolean) => R;
+    :                                    ^^^
+ 96 |     toStrictEqual: (expected: unknown) => R;
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[stubs/vitest.d.ts:107:36]
+ 106 |     (actual: unknown, message?: string): Assertion;
+ 107 |     any: (constructor: unknown) => any;
+     :                                    ^^^
+ 108 |     anything: () => any;
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[stubs/vitest.d.ts:108:21]
+ 107 |     any: (constructor: unknown) => any;
+ 108 |     anything: () => any;
+     :                     ^^^
+ 109 |     arrayContaining: (expected: readonly unknown[]) => any;
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[stubs/vitest.d.ts:109:56]
+ 108 |     anything: () => any;
+ 109 |     arrayContaining: (expected: readonly unknown[]) => any;
+     :                                                        ^^^
+ 110 |     assertions: (count: number) => void;
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[stubs/vitest.d.ts:111:53]
+ 110 |     assertions: (count: number) => void;
+ 111 |     closeTo: (expected: number, digits?: number) => any;
+     :                                                     ^^^
+ 112 |     hasAssertions: () => void;
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[stubs/vitest.d.ts:113:45]
+ 112 |     hasAssertions: () => void;
+ 113 |     objectContaining: (expected: object) => any;
+     :                                             ^^^
+ 114 |     stringContaining: (expected: string) => any;
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[stubs/vitest.d.ts:114:45]
+ 113 |     objectContaining: (expected: object) => any;
+ 114 |     stringContaining: (expected: string) => any;
+     :                                             ^^^
+ 115 |     stringMatching: (expected: string | RegExp) => any;
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[stubs/vitest.d.ts:115:52]
+ 114 |     stringContaining: (expected: string) => any;
+ 115 |     stringMatching: (expected: string | RegExp) => any;
+     :                                                    ^^^
+ 116 |     unreachable: (message?: string) => never;
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+     ,-[stubs/vitest.d.ts:126:66]
+ 125 |       lastCall: Parameters<T> | undefined;
+ 126 |       results: { type: "return" | "throw" | "incomplete"; value: any }[];
+     :                                                                  ^^^
+ 127 |     };
+     `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+Found 0 warnings and 73 errors.
+Finished in <time> on 5 files with 487 rules on <n> threads.

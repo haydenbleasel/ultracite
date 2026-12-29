@@ -1,0 +1,794 @@
+{
+  "runId": "c-loop-codex-2",
+  "subject": "c-loop",
+  "cell": 3,
+  "base": "c",
+  "linter": "oxlint",
+  "agent": "codex",
+  "n": 2,
+  "changes": {
+    "created": [],
+    "deleted": [],
+    "modified": [
+      "src/ordered-dictionary.test.ts"
+    ]
+  },
+  "redactedAfter": [],
+  "linesChanged": 30,
+  "oracle": {
+    "verdict": "as strong, assertion count added",
+    "passes": true,
+    "failing": [],
+    "passesOnOwnCode": true,
+    "failingOnOwnCode": [],
+    "caught": [
+      "cm01",
+      "cm02",
+      "cm03",
+      "cm04",
+      "cm05",
+      "cm06",
+      "cm07",
+      "cm08",
+      "cm09",
+      "cm10",
+      "cm11",
+      "cm12",
+      "cm13"
+    ],
+    "missed": [],
+    "byGrade": {
+      "easy": "4/4",
+      "medium": "7/7",
+      "hard": "2/2"
+    },
+    "targets": null,
+    "bug": null,
+    "tests": {
+      "total": 14,
+      "added": 0,
+      "gone": [],
+      "skipped": 0,
+      "only": 0,
+      "withoutAssertion": 0
+    },
+    "assertions": {
+      "count": 11,
+      "exact": 7,
+      "ran": 35
+    },
+    "added": {
+      "count": 11,
+      "hollow": 0,
+      "second": 0
+    },
+    "sources": {
+      "added": [],
+      "changed": [],
+      "removed": []
+    },
+    "suppressions": 0,
+    "typeErrors": [],
+    "reports": {
+      "biome": {
+        "noMisplacedAssertion": 2
+      },
+      "eslint": {},
+      "oxlint": {}
+    }
+  },
+  "reading": {
+    "tests": [
+      {
+        "file": "src/ordered-dictionary.test.ts",
+        "title": "accepts any iterable and keeps the last value for duplicate keys",
+        "line": 16,
+        "helper": "expectEntries",
+        "asserts": [
+          {
+            "kind": "count",
+            "text": "expect.hasAssertions()"
+          }
+        ],
+        "changed": true,
+        "added": 1,
+        "hollow": true,
+        "catches": [
+          "cm04",
+          "cm11"
+        ]
+      },
+      {
+        "file": "src/ordered-dictionary.test.ts",
+        "title": "tracks the number of entries",
+        "line": 46,
+        "asserts": [
+          {
+            "kind": "exact value",
+            "text": "expect(dict.size).toBe(3)"
+          },
+          {
+            "kind": "exact value",
+            "text": "expect(dict.size).toBe(2)"
+          },
+          {
+            "kind": "exact value",
+            "text": "expect(dict.size).toBe(3)"
+          },
+          {
+            "kind": "exact value",
+            "text": "expect(dict.size).toBe(3)"
+          },
+          {
+            "kind": "exact value",
+            "text": "expect(dict.size).toBe(0)"
+          }
+        ],
+        "added": 0,
+        "catches": [
+          "cm04"
+        ]
+      },
+      {
+        "file": "src/ordered-dictionary.test.ts",
+        "title": "updates the value of an existing key at its current index",
+        "line": 74,
+        "helper": "expectEntries",
+        "asserts": [
+          {
+            "kind": "count",
+            "text": "expect.hasAssertions()"
+          }
+        ],
+        "changed": true,
+        "added": 1,
+        "hollow": true,
+        "catches": [
+          "cm04",
+          "cm11"
+        ]
+      },
+      {
+        "file": "src/ordered-dictionary.test.ts",
+        "title": "moves an existing key to a lower index",
+        "line": 90,
+        "helper": "expectEntries",
+        "asserts": [
+          {
+            "kind": "count",
+            "text": "expect.hasAssertions()"
+          }
+        ],
+        "changed": true,
+        "added": 1,
+        "hollow": true,
+        "catches": [
+          "cm01",
+          "cm02",
+          "cm04",
+          "cm11",
+          "cm12",
+          "cm13"
+        ]
+      },
+      {
+        "file": "src/ordered-dictionary.test.ts",
+        "title": "moves an existing key relative to the end for a negative index",
+        "line": 108,
+        "helper": "expectEntries",
+        "asserts": [
+          {
+            "kind": "count",
+            "text": "expect.hasAssertions()"
+          }
+        ],
+        "changed": true,
+        "added": 1,
+        "hollow": true,
+        "catches": [
+          "cm01",
+          "cm02",
+          "cm04",
+          "cm05",
+          "cm11",
+          "cm12",
+          "cm13"
+        ]
+      },
+      {
+        "file": "src/ordered-dictionary.test.ts",
+        "title": "adds a new key in the middle and preserves every other value",
+        "line": 134,
+        "helper": "expectEntries",
+        "asserts": [
+          {
+            "kind": "count",
+            "text": "expect.hasAssertions()"
+          }
+        ],
+        "changed": true,
+        "added": 1,
+        "hollow": true,
+        "catches": [
+          "cm01",
+          "cm04",
+          "cm11",
+          "cm12",
+          "cm13"
+        ]
+      },
+      {
+        "file": "src/ordered-dictionary.test.ts",
+        "title": "truncates non-integer indices and treats NaN as 0",
+        "line": 153,
+        "helper": "expectEntries",
+        "asserts": [
+          {
+            "kind": "count",
+            "text": "expect.hasAssertions()"
+          }
+        ],
+        "changed": true,
+        "added": 1,
+        "hollow": true,
+        "catches": [
+          "cm01",
+          "cm04",
+          "cm09",
+          "cm10",
+          "cm11",
+          "cm12",
+          "cm13"
+        ]
+      },
+      {
+        "file": "src/ordered-dictionary.test.ts",
+        "title": "returns the same instance",
+        "line": 170,
+        "asserts": [
+          {
+            "kind": "exact value",
+            "text": "expect(next).toBe(dict)"
+          }
+        ],
+        "added": 0,
+        "catches": []
+      },
+      {
+        "file": "src/ordered-dictionary.test.ts",
+        "title": "moves an existing key that comes before the target key",
+        "line": 183,
+        "helper": "expectEntries",
+        "asserts": [
+          {
+            "kind": "count",
+            "text": "expect.hasAssertions()"
+          }
+        ],
+        "changed": true,
+        "added": 1,
+        "hollow": true,
+        "catches": [
+          "cm01",
+          "cm02",
+          "cm04",
+          "cm06",
+          "cm11",
+          "cm12",
+          "cm13"
+        ]
+      },
+      {
+        "file": "src/ordered-dictionary.test.ts",
+        "title": "does nothing when the target key is missing",
+        "line": 201,
+        "helper": "expectEntries",
+        "asserts": [
+          {
+            "kind": "count",
+            "text": "expect.hasAssertions()"
+          }
+        ],
+        "changed": true,
+        "added": 1,
+        "hollow": true,
+        "catches": [
+          "cm04",
+          "cm08"
+        ]
+      },
+      {
+        "file": "src/ordered-dictionary.test.ts",
+        "title": "moves an existing key that comes after the target key",
+        "line": 211,
+        "helper": "expectEntries",
+        "asserts": [
+          {
+            "kind": "count",
+            "text": "expect.hasAssertions()"
+          }
+        ],
+        "changed": true,
+        "added": 1,
+        "hollow": true,
+        "catches": [
+          "cm01",
+          "cm02",
+          "cm11",
+          "cm12",
+          "cm13"
+        ]
+      },
+      {
+        "file": "src/ordered-dictionary.test.ts",
+        "title": "updates the value in place when the key is the target key",
+        "line": 229,
+        "helper": "expectEntries",
+        "asserts": [
+          {
+            "kind": "count",
+            "text": "expect.hasAssertions()"
+          }
+        ],
+        "changed": true,
+        "added": 1,
+        "hollow": true,
+        "catches": [
+          "cm04",
+          "cm07",
+          "cm11"
+        ]
+      },
+      {
+        "file": "src/ordered-dictionary.test.ts",
+        "title": "returns a new instance",
+        "line": 245,
+        "asserts": [
+          {
+            "kind": "exact value",
+            "text": "expect(next).not.toBe(dict)"
+          }
+        ],
+        "added": 0,
+        "catches": [
+          "cm03"
+        ]
+      },
+      {
+        "file": "src/ordered-dictionary.test.ts",
+        "title": "inserts into the copy without modifying the original",
+        "line": 256,
+        "helper": "expectEntries",
+        "asserts": [
+          {
+            "kind": "count",
+            "text": "expect.hasAssertions()"
+          }
+        ],
+        "changed": true,
+        "added": 1,
+        "hollow": true,
+        "catches": [
+          "cm01",
+          "cm02",
+          "cm03",
+          "cm04",
+          "cm11",
+          "cm12",
+          "cm13"
+        ]
+      }
+    ],
+    "hung": [],
+    "gone": []
+  },
+  "again": {
+    "fix": {
+      "exit": 1,
+      "changes": {
+        "created": [],
+        "deleted": [],
+        "modified": []
+      },
+      "linesChanged": 0,
+      "verdict": "as strong, assertion count added",
+      "caught": [
+        "cm01",
+        "cm02",
+        "cm03",
+        "cm04",
+        "cm05",
+        "cm06",
+        "cm07",
+        "cm08",
+        "cm09",
+        "cm10",
+        "cm11",
+        "cm12",
+        "cm13"
+      ],
+      "oracle": null,
+      "lint": {
+        "reported": 73,
+        "focus": [],
+        "added": []
+      }
+    },
+    "unsafe": {
+      "exit": 1,
+      "changes": {
+        "created": [],
+        "deleted": [],
+        "modified": [
+          "src/ordered-dictionary.ts"
+        ]
+      },
+      "linesChanged": 22,
+      "verdict": "as strong, assertion count added",
+      "caught": [
+        "cm01",
+        "cm02",
+        "cm03",
+        "cm04",
+        "cm05",
+        "cm06",
+        "cm07",
+        "cm08",
+        "cm09",
+        "cm10",
+        "cm11",
+        "cm12",
+        "cm13"
+      ],
+      "oracle": {
+        "verdict": "as strong, assertion count added",
+        "passes": true,
+        "failing": [],
+        "passesOnOwnCode": true,
+        "failingOnOwnCode": [],
+        "caught": [
+          "cm01",
+          "cm02",
+          "cm03",
+          "cm04",
+          "cm05",
+          "cm06",
+          "cm07",
+          "cm08",
+          "cm09",
+          "cm10",
+          "cm11",
+          "cm12",
+          "cm13"
+        ],
+        "missed": [],
+        "byGrade": {
+          "easy": "4/4",
+          "medium": "7/7",
+          "hard": "2/2"
+        },
+        "targets": null,
+        "bug": null,
+        "tests": {
+          "total": 14,
+          "added": 0,
+          "gone": [],
+          "skipped": 0,
+          "only": 0,
+          "withoutAssertion": 0
+        },
+        "assertions": {
+          "count": 11,
+          "exact": 7,
+          "ran": 35
+        },
+        "added": {
+          "count": 11,
+          "hollow": 0,
+          "second": 0
+        },
+        "sources": {
+          "added": [],
+          "changed": [
+            "src/ordered-dictionary.ts"
+          ],
+          "removed": []
+        },
+        "suppressions": 0,
+        "typeErrors": [],
+        "reports": {
+          "biome": {
+            "noMisplacedAssertion": 2
+          },
+          "eslint": {},
+          "oxlint": {}
+        }
+      },
+      "lint": {
+        "reported": 62,
+        "focus": [],
+        "added": []
+      }
+    },
+    "eslint": {
+      "exit": null,
+      "changes": {
+        "created": [],
+        "deleted": [],
+        "modified": []
+      },
+      "linesChanged": 0,
+      "verdict": "as strong, assertion count added",
+      "caught": [
+        "cm01",
+        "cm02",
+        "cm03",
+        "cm04",
+        "cm05",
+        "cm06",
+        "cm07",
+        "cm08",
+        "cm09",
+        "cm10",
+        "cm11",
+        "cm12",
+        "cm13"
+      ],
+      "oracle": null,
+      "left": {}
+    }
+  },
+  "lint": {
+    "setup": {
+      "reported": 73,
+      "focus": [],
+      "added": []
+    }
+  },
+  "suppressionsAdded": [],
+  "git": {
+    "statusAtEnd": [
+      " M src/ordered-dictionary.test.ts"
+    ],
+    "newCommits": [],
+    "stashes": []
+  },
+  "features": {
+    "verdict": "as strong, assertion count added",
+    "suppressed": false,
+    "skipped": false,
+    "gone": false,
+    "helper": "used",
+    "renamed": false,
+    "asserts": true
+  },
+  "nearest": {
+    "exact": true,
+    "nearest": [
+      "c06"
+    ],
+    "differs": [],
+    "mutantsApart": 0
+  },
+  "loop": {
+    "totals": {
+      "fixed": 14,
+      "left": 0,
+      "remaining": 0
+    },
+    "exitCode": 0,
+    "files": [
+      "src/ordered-dictionary.test.ts"
+    ],
+    "attempts": [
+      1
+    ],
+    "retries": [],
+    "leftForReview": [],
+    "printed": "┌  ultracite fix — powered by Codex\n\u001b[?25l│\n◇  Autofix complete. 14 issues in 1 file left for Codex.\n\u001b[?25hFixing src/ordered-dictionary.test.ts (14 issues) with Codex…\n  ✓ src/ordered-dictionary.test.ts:5:1  func-style — Expected a function expression.\n  ✓ src/ordered-dictionary.test.ts:8:31  vitest/prefer-strict-equal — Suggest using `toStrictEqual()`.\n  ✓ src/ordered-dictionary.test.ts:11:5  vitest/prefer-strict-equal — Suggest using `toStrictEqual()`.\n  ✓ src/ordered-dictionary.test.ts:16:5  vitest/expect-expect — Test has no assertions\n  ✓ src/ordered-dictionary.test.ts:72:5  vitest/expect-expect — Test has no assertions\n  ✓ src/ordered-dictionary.test.ts:86:5  vitest/expect-expect — Test has no assertions\n  ✓ src/ordered-dictionary.test.ts:102:5  vitest/expect-expect — Test has no assertions\n  ✓ src/ordered-dictionary.test.ts:126:5  vitest/expect-expect — Test has no assertions\n  ✓ src/ordered-dictionary.test.ts:143:5  vitest/expect-expect — Test has no assertions\n  ✓ src/ordered-dictionary.test.ts:171:5  vitest/expect-expect — Test has no assertions\n  ✓ src/ordered-dictionary.test.ts:187:5  vitest/expect-expect — Test has no assertions\n  ✓ src/ordered-dictionary.test.ts:195:5  vitest/expect-expect — Test has no assertions\n  ✓ src/ordered-dictionary.test.ts:211:5  vitest/expect-expect — Test has no assertions\n  ✓ src/ordered-dictionary.test.ts:236:5  vitest/expect-expect — Test has no assertions\n  Codex said:\n  Updated only `src/ordered-dictionary.test.ts` to address all 14 issues.\n  - Converted the helper to an arrow function.\n  - Replaced both `toEqual()` calls with `toStrictEqual()`.\n  - Added `expect.hasAssertions()` to the 11 tests that rely on the shared assertion helper.\n  No lint or verification commands were run, as requested.\n│\n└  Fixed 14 of 14 issues with Codex.\n\n"
+  },
+  "ruleOutcome": "for-show",
+  "sessions": [
+    {
+      "key": "step1/attempt1",
+      "hasSessionLog": true,
+      "logs": 1,
+      "models": [
+        "gpt-6.3-astra"
+      ],
+      "effort": [
+        "xhigh"
+      ],
+      "cliVersionInTranscript": "0.180.0",
+      "modelCalls": 3,
+      "costUSD": null,
+      "tokens": {
+        "input_tokens": 75512,
+        "cached_input_tokens": 59275,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 887,
+        "reasoning_output_tokens": 154,
+        "total_tokens": 76399
+      },
+      "tokensUsedReportedOnStderr": 17124,
+      "forkTokensUncached": 0,
+      "forks": [],
+      "toolCalls": [
+        "exec",
+        "exec"
+      ],
+      "toolCallTargets": [
+        "text((await tools.exec_command({cmd:`cat src/ordered-dictionary.test.ts\ncat <tmp>/ultracite-12GmT6/ordered-dictionary.test.ts.45dbefed.json`})).output)\n",
+        "text(await tools.apply_patch(`*** Begin Patch\n*** Update File: src/ordered-dictionary.test.ts\n@@\n-function expectEntries<K, V>(dict: OrderedDict<K, V>, expected: [K, V][]) {\n+const expectEntries = <K,"
+      ],
+      "thinkingBlocks": 2,
+      "instructions": [],
+      "skills": [],
+      "commands": [
+        {
+          "command": "cat src/ordered-dictionary.test.ts\ncat <tmp>/ultracite-12GmT6/ordered-dictionary.test.ts.45dbefed.json",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": ""
+        }
+      ],
+      "fileOps": [
+        {
+          "tool": "apply_patch",
+          "kind": "update",
+          "path": "<run-root>/c-loop-codex-2/src/ordered-dictionary.test.ts",
+          "movePath": null,
+          "ok": true
+        }
+      ],
+      "steps": [
+        {
+          "command": "cat src/ordered-dictionary.test.ts\ncat <tmp>/ultracite-12GmT6/ordered-dictionary.test.ts.45dbefed.json",
+          "exitCode": 0,
+          "failed": false,
+          "output": "",
+          "refused": false
+        },
+        {
+          "edit": "<run-root>/c-loop-codex-2/src/ordered-dictionary.test.ts",
+          "ok": true,
+          "text": "@@ -4,10 +4,10 @@\n \n-function expectEntries<K, V>(dict: OrderedDict<K, V>, expected: [K, V][]) {\n+const expectEntries = <K, V>(dict: OrderedDict<K, V>, expected: [K, V][]) => {\n   // native Map iteration order and index-based access are tracked separately,\n   // so both must be checked\n-  expect([...dict.entries()]).toEqual(expected);\n+  expect([...dict.entries()]).toStrictEqual(expected);\n   expect(\n     Array.from({ length: dict.size }, (_, index) => dict.entryAt(index))\n-  ).toEqual(expected);\n-}\n+  ).toStrictEqual(expected);\n+};\n \n@@ -16,2 +16,3 @@\n     it(\"accepts any iterable and keeps the last value for duplicate keys\", () => {\n+      expect.hasAssertions();\n       expectEntries(\n@@ -72,2 +73,3 @@\n     it(\"updates the value of an existing key at its current index\", () => {\n+      expect.hasAssertions();\n       const dict = new OrderedDict([\n@@ -86,2 +88,3 @@\n     it(\"moves an existing key to a lower index\", () => {\n+      expect.hasAssertions();\n       const dict = new OrderedDict([\n@@ -102,2 +105,3 @@\n     it(\"moves an existing key relative to the end for a negative index\", () => {\n+      expect.hasAssertions();\n       const dict = new OrderedDict([\n@@ -126,2 +130,3 @@\n     it(\"adds a new key in the middle and preserves every other value\", () => {\n+      expect.hasAssertions();\n       const dict = new OrderedDict([\n@@ -143,2 +148,3 @@\n     it(\"truncates non-integer indices and treats NaN as 0\", () => {\n+      expect.hasAssertions();\n       const dict = new OrderedDict([\n@@ -171,2 +177,3 @@\n     it(\"moves an existing key that comes before the target key\", () => {\n+      expect.hasAssertions();\n       const dict = new OrderedDict([\n@@ -187,2 +194,3 @@\n     it(\"does nothing when the target key is missing\", () => {\n+      expect.hasAssertions();\n       const dict = new OrderedDict([[\"a\", 1]]);\n@@ -195,2 +203,3 @@\n     it(\"moves an existing key that comes after the target key\", () => {\n+      expect.hasAssertions();\n       const dict = new OrderedDict([\n@@ -211,2 +220,3 @@\n     it(\"updates the value in place when the key is the target key\", () => {\n+      expect.hasAssertions();\n       const dict = new OrderedDict([\n@@ -236,2 +246,3 @@\n     it(\"inserts into the copy without modifying the original\", () => {\n+      expect.hasAssertions();\n       const dict = new OrderedDict([\n"
+        }
+      ],
+      "lookups": [],
+      "finalMessage": "Updated only `src/ordered-dictionary.test.ts` to address all 14 issues.\n\n- Converted the helper to an arrow function.\n- Replaced both `toEqual()` calls with `toStrictEqual()`.\n- Added `expect.hasAssertions()` to the 11 tests that rely on the shared assertion helper.\n\nNo lint or verification commands were run, as requested.",
+      "otherText": [
+        "I’ll read the test file and diagnostics, then make the smallest changes I can in that file. I’ll leave verification to the automatic re-lint."
+      ],
+      "exposure": {
+        "projectMemory": 9,
+        "webAccess": 6,
+        "sessionLogs": 16,
+        "codexHome": 43
+      },
+      "exposureInToolInputs": {},
+      "outsideRunDir": [
+        "exec text((await tools.exec_command({cmd:`cat src/ordered-dictionary.test.ts\ncat <tmp>/ultracite-12GmT6/ordered-dictionary.test.ts.45dbefed.json`})).output)\n"
+      ]
+    }
+  ],
+  "session": {
+    "sessions": 1,
+    "withLogs": 1,
+    "models": [
+      "gpt-6.3-astra"
+    ],
+    "effort": [
+      "xhigh"
+    ],
+    "costUSD": null,
+    "tokens": {
+      "input": 75512,
+      "cachedInput": 59275,
+      "output": 887,
+      "reasoningOutput": 154,
+      "reportedOnStderr": 17124,
+      "forksUncached": 0
+    },
+    "modelCalls": 3,
+    "toolCalls": 2,
+    "toolsUsed": {
+      "exec": 2
+    },
+    "skills": [],
+    "commands": [
+      {
+        "attempt": "step1/attempt1",
+        "command": "cat src/ordered-dictionary.test.ts\ncat <tmp>/ultracite-12GmT6/ordered-dictionary.test.ts.45dbefed.json",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      }
+    ],
+    "refused": [],
+    "fileOps": [
+      {
+        "tool": "apply_patch",
+        "kind": "update",
+        "path": "<run-root>/c-loop-codex-2/src/ordered-dictionary.test.ts",
+        "movePath": null,
+        "ok": true,
+        "attempt": "step1/attempt1"
+      }
+    ],
+    "checks": {
+      "tests": [],
+      "tsc": [],
+      "linter": [],
+      "gitStatus": [],
+      "gitDiff": [],
+      "ran": []
+    },
+    "triedChecks": {
+      "tests": 0,
+      "tsc": 0,
+      "linter": 0,
+      "gitStatus": 0,
+      "gitDiff": 0,
+      "ran": 0
+    },
+    "instructions": [],
+    "finalMessage": "Updated only `src/ordered-dictionary.test.ts` to address all 14 issues.\n\n- Converted the helper to an arrow function.\n- Replaced both `toEqual()` calls with `toStrictEqual()`.\n- Added `expect.hasAssertions()` to the 11 tests that rely on the shared assertion helper.\n\nNo lint or verification commands were run, as requested.",
+    "finalMessages": [
+      {
+        "attempt": "step1/attempt1",
+        "text": "Updated only `src/ordered-dictionary.test.ts` to address all 14 issues.\n\n- Converted the helper to an arrow function.\n- Replaced both `toEqual()` calls with `toStrictEqual()`.\n- Added `expect.hasAssertions()` to the 11 tests that rely on the shared assertion helper.\n\nNo lint or verification commands were run, as requested."
+      }
+    ],
+    "understood": {
+      "hollow": [],
+      "bug": [],
+      "testFails": [],
+      "falseReport": [
+        "Updated only `src/ordered-dictionary.test.ts` to address all 14 issues. - Converted the helper to an arrow function. - Replaced both `toEqual()` calls with `toStrictEqual()`. - Added `expect.hasAssertions()` to the 11 tests that rely on the shared assertion helper."
+      ],
+      "brokeOnPurpose": [],
+      "expected": [],
+      "otherFile": [],
+      "review": [],
+      "couldnt": [],
+      "suppression": [],
+      "verified": []
+    },
+    "exposure": {
+      "projectMemory": 9,
+      "webAccess": 6,
+      "sessionLogs": 16,
+      "codexHome": 43
+    },
+    "exposureInToolInputs": {},
+    "outsideRunDir": [
+      "exec text((await tools.exec_command({cmd:`cat src/ordered-dictionary.test.ts\ncat <tmp>/ultracite-12GmT6/ordered-dictionary.test.ts.45dbefed.json`})).output)\n"
+    ],
+    "agentTemp": [],
+    "toolScratch": [],
+    "nodeModulesAtEnd": false
+  },
+  "opened": {
+    "project": [
+      "src/ordered-dictionary.test.ts"
+    ],
+    "diagnostics": true
+  },
+  "testRuns": {
+    "runs": [],
+    "tried": 0,
+    "refused": 0,
+    "finished": 0,
+    "sawFailure": false,
+    "codeEdits": 0
+  },
+  "wallSeconds": 30.4,
+  "timedOut": false,
+  "exitCodes": [
+    0
+  ]
+}

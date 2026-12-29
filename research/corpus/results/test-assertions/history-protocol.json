@@ -1,0 +1,78 @@
+{
+  "written": "2026-12-29, before the search was run or any candidate was drawn or read",
+  "question": "Which tests had been passing, or silently not running, for the wrong reason; for how long; and would a lint rule have said so?",
+  "kinds": {
+    "await": "An assertion on a promise that nobody awaited or returned, so its failure couldn't fail the test.",
+    "never-asserted": "The test ran, but its assertion never did: expect() with no matcher or an uncalled one, an assertion in a branch, catch, callback or loop that wasn't entered, or after an early return.",
+    "never-ran": "A test that never ran at all: a file name or glob the runner didn't pick up, a suite nobody registered, a test nested where the runner ignores it.",
+    "only": "A committed .only, which stops the rest of its file (or its run) from running.",
+    "skip": "A skip that was forgotten: it outlived its reason, or was never meant to be committed.",
+    "always-true": "The assertion ran and couldn't fail: a constant, a value compared with itself, a promise or function checked for being truthy, a matcher every value passes.",
+    "mock": "A mock that tested itself: the assertion checked what the test's own mock returned, or the mock stood in for the code under test."
+  },
+  "commits": "Every first-parent commit on the default branch of the eight history clones.",
+  "testFiles": "(^|/)(__tests__|tests?|e2e|specs?)/ or .test. or .spec. in the path, with a JavaScript or TypeScript extension",
+  "diffSearch": {
+    "repos": [
+      "zod",
+      "hono",
+      "trpc",
+      "vite",
+      "astro",
+      "excalidraw"
+    ],
+    "why": "Next.js and VS Code are blobless clones, so git can't read their diffs without fetching, and nothing is fetched.",
+    "method": "One pass over `git log --first-parent -p -U0 -M`, reading the removed and added lines of every hunk in a modified test file (new and deleted files are left out). A line search over the patch, the same thing `git log -G` does, but able to compare the two sides.",
+    "hits": {
+      "await": "a removed line that starts with expect, assert or a promise chain with an assertion comes back in the same hunk with `await ` or `return ` in front and nothing else changed",
+      "never-asserted": "(a) a removed `expect(…)` with no matcher, or a matcher named and not called; (b) expect.assertions, expect.hasAssertions, expect.fail, expect.unreachable, assert.fail, fail( or `throw new Error(… should / expected / unreachable …)` added to a hunk that also removes lines; (c) an `if (` and an assertion removed, and the same assertion added back without the `if (`",
+      "never-ran": "(a) a rename from a name without .test. or .spec. to one with it; (b) a changed line with include, exclude, testMatch, testRegex, testPathIgnorePatterns, testDir or a *.test / *.spec glob in a vitest, jest or playwright config or a package.json",
+      "only": "a removed line with (it|test|describe|suite|context|bench).only( , fit( or fdescribe(",
+      "skip": "a removed line with (it|test|describe|suite|context).skip( , .todo( , xit( , xtest( or xdescribe( whose title comes back in the same hunk without it",
+      "always-true": "(a) a removed assertion on a literal, or on one expression compared with itself; (b) a removed `expect(X)` with toBeTruthy, toBeDefined or a .not matcher, or an assert(X) / assert.ok(X), that comes back with `await` inside the parentheses",
+      "mock": "a modified test file that loses lines with vi.mock, jest.mock, doMock, mockImplementation, mockReturnValue, mockResolvedValue or a sinon stub, gains none, and changes an assertion in the same commit"
+    }
+  },
+  "messageSearch": {
+    "repos": "all eight; in the six above, only commits the diff search didn't already hit for that kind",
+    "filter": "the commit touches a test file, or for never-ran a runner config or package.json (read from the trees, which all eight clones hold)",
+    "terms": {
+      "await": "missing await | add(ed) (missing) await | un-awaited | not awaited | forgot(ten) (to) await | await expect | await assert | floating promise | missing return",
+      "never-asserted": "assertion(s) … never / not / n't | never asserted | not / n't (actually) assert(ing) / check(ing) / verify(ing) / testing | silently pass | pass … silently / vacuously / regardless / without | vacuous | expect.assertions | hasAssertions | false positive with test | missing assertion | missing expect",
+      "never-ran": "test(s) … not / never / n't (being) run / ran / running / executed / picked up / included | never ran | not running … test(s) | actually run … test(s) | missing .test / .spec",
+      "only": ".only | it.only | test.only | describe.only | stray / leftover / accidental / forgotten … only | remove … only with test",
+      "skip": "unskip | un-skip | re-enable … test(s) | reenable … test(s) | enable … skipped | remove … skip with test | stale skip | forgotten skip",
+      "always-true": "always pass / passes / passed / passing / true / succeed | tautolog | can't / cannot / never fail | wrong reason | trivially | no-op test | meaningless | useless assertion / test",
+      "mock": "mock(s|ed|ing) itself | testing (the / its own) mock | over-mock | instead of mock(ing) / a mock / the mock | real … instead of … mock | mock … hid / hides / hiding / mask | wrong / incorrect mock | remove … mock with test"
+    }
+  },
+  "candidatesPerKind": {
+    "diffs, six repos": 14,
+    "messages, six repos": 8,
+    "messages, Next.js and VS Code (diff read through the GitHub API, read-only)": 8,
+    "total per kind": 30,
+    "total": 210,
+    "order": "seeded shuffle within each repo, then one from each repo in turn, so no repo fills the list",
+    "seed": 20261229,
+    "shortfall": "if a list is shorter than its quota every entry is read, and the shortfall isn't made up from another list"
+  },
+  "codebook": {
+    "confirmed": "The diff, the version before it or the message shows both: before the commit the test (or the assertion the commit repaired) couldn't fail, or didn't run, whatever the code did; and the commit made it able to. The repair doesn't have to be the commit's purpose; whether the author said so is recorded as `stated`.",
+    "probable": "One of the two is shown and the other is likely but can't be shown from what is visible.",
+    "not": "Anything else: an API that became async in the same commit, a test that asserted enough before, a feature, a refactor, a flaky-test change, a skip lifted by the change it was waiting for.",
+    "skip, in particular": "Confirmed when the message says the skip was stale, forgotten or accidental, or when it stood 30 days or more and was lifted with nothing but test files changed. Probable when it stood 30 days or more and was lifted by a commit that changes source for another reason. Not when the commit that lifts it carries the fix it was waiting for.",
+    "kind": "A label may name another kind than the list a candidate was drawn for. It is then counted under the kind it is, once."
+  },
+  "forEachConfirmed": [
+    "when the hollow state arrived and when it was repaired, in days (git log -S and blame; for the blobless clones, a bisection over the file's versions through the GitHub API)",
+    "whether the repair uncovered a real bug, needed the source changed or changed only tests, and how that is known",
+    "what Oxlint, ESLint and Biome report on the file as it was, at Ultracite's Vitest or Jest preset settings, and for Mocha or node:test files also with the import made Vitest's"
+  ],
+  "secondRater": "30 candidates, seeded: 15 from those labelled confirmed or probable and 15 from the rest, printed without labels",
+  "addedAfterTheSample": {
+    "written": "2026-12-29, after the 167 drawn candidates had been read",
+    "why": "Four of the diff search's forms are exact enough to read in full, and the draw had taken 14 or fewer from each kind's pool.",
+    "secondReading": "Every commit in the pools with one of these forms that the draw left out: expect() with no matcher, a matcher not called, a constant or itself, and a file renamed to a test name. Labelled by the same codebook, counted apart from the sample and never added to its rates. The other forms had already been read in full (.only removed, await put in front, await put inside, mock lines lost).",
+    "vitest": "An unawaited .resolves or .rejects is labelled `not` in a Vitest file: since 0.30 at the latest (checked in the source at v0.30.0, v0.34.0, v1.0.0, v1.6.0, v2.0.0, v3.0.0 and v5.0.1) the runner keeps the promise and waits for it before the test ends, so the assertion could fail the test."
+  }
+}

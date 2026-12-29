@@ -1,0 +1,37 @@
+import { describe, expect, it, vi } from "vitest";
+
+import { VersionedSnapshotStore } from "../src/versionedSnapshotStore";
+
+describe("VersionedSnapshotStore", () => {
+  it("returns the initial snapshot", () => {
+    const store = new VersionedSnapshotStore("a");
+    expect(store.getSnapshot()).toEqual({ version: 0, value: "a" });
+  });
+
+  it("sets a value", () => {
+    const store = new VersionedSnapshotStore("a");
+    expect(store.set("b")).toBe(true);
+    expect(store.getSnapshot()).toEqual({ version: 1, value: "b" });
+  });
+
+  it("updates a value", () => {
+    const store = new VersionedSnapshotStore(1);
+    store.update((n) => n + 1);
+    expect(store.getSnapshot().value).toBe(2);
+  });
+
+  it("notifies subscribers", () => {
+    const store = new VersionedSnapshotStore("a");
+    const subscriber = vi.fn();
+    store.subscribe(subscriber);
+    store.set("b");
+    expect(subscriber).toHaveBeenCalled();
+  });
+
+  it("resolves a waiting pull", async () => {
+    const store = new VersionedSnapshotStore("a");
+    const pending = store.pull(0);
+    store.set("b");
+    expect((await pending).value).toBe("b");
+  });
+});

@@ -12,7 +12,7 @@ Each harness keeps one post's output under `results/<topic>/`. The first topic i
 
 ## Dataset credit
 
-The React effects, filename and type declaration studies use [AIDev](https://huggingface.co/datasets/hao-li/AIDev) by Hao Li, Haoxiang Zhang and Ahmed E. Hassan under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We sampled and filtered pull requests and commits, classified changes and published aggregate results. The code in each patch remains subject to its source project's terms.
+Several of the studies, starting with React effects, use [AIDev](https://huggingface.co/datasets/hao-li/AIDev) by Hao Li, Haoxiang Zhang and Ahmed E. Hassan under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We sampled and filtered pull requests and commits, classified changes and published aggregate results. The code in each patch remains subject to its source project's terms.
 
 ## Safety rules
 
@@ -774,6 +774,82 @@ LEQ_TMP=<scratch dir> [AIDEV_OUT=<AIDev pull dir>] node research/corpus/scripts/
 - **Shared scripts:** `rule-census.cjs` runs unchanged with `CORPUS_REPO_LISTS=repos-accessibility.json`. The AIDev scripts use `filenames_hf.py` for requests and `tvi_pull.py` for the row format.
 
 The method, findings and caveats are in `corpus/results/loose-equality/REPORT.md`.
+
+### Tests that can't fail (twentieth post)
+
+The test-assertion scripts are prefixed `ta-` and share `ta-lib.cjs`, which builds on `swe-lib.cjs` (linter runners, repo lists, the refusal to load SonarJS). It adds the test inventory: which files are tests and which runner reads them, every `test` and `it` with its modifiers, every assertion in it with its matcher and what it receives, and what a test without an assertion does instead. It also builds each linter's config from Ultracite's own Vitest and Jest presets.
+
+The rules: `expect-expect`, `valid-expect`, `valid-expect-in-promise`, `no-conditional-expect`, `no-standalone-expect`, `no-disabled-tests`, `no-focused-tests`, `require-to-throw-message` and Jest's `prefer-ending-with-an-expect` in Oxlint and ESLint, with Biome's `useExpect`, `noConditionalExpect`, `noMisplacedAssertion`, `noSkippedTests` and `noFocusedTests`. Then the rules that ask for another matcher, for what their fixes do.
+
+| Script | What it does |
+| --- | --- |
+| `ta-inventory.cjs` | Every test in the twelve codebases and our own CLI: its runner, its assertions, how strong they are, and what the ones without an assertion do. |
+| `ta-linters.cjs` | Each test rule alone in the three linters, joined to the inventory: reports, messages, fixes offered, and every disagreement. |
+| `ta-sample.cjs` | `--draw` picks the reports to read; `--show` prints them (`--blind` for the second reader, `--second` for the worksheet); the default run scores the labels. |
+| `ta-past.cjs` | The shapes no rule describes: `--find` counts candidates, `--show` prints a sample, the default run scores the labels. |
+| `ta-types.cjs` | The declared type of what each boolean assertion receives. |
+| `ta-fixes.cjs` | On copies: what each linter's fixes do to every assertion, with the presets as they were at `8881828c`, and with `prefer-strict-boolean-matchers` alone. |
+| `ta-mutate.cjs` | The mutation study on our own suite: `--setup`, `--plan`, `--suites`, `--run`, `--report`, with `--awaits` for the second set; `--preset-fixes` runs the suite after the presets' fixes. |
+| `ta-history.cjs`, `ta-history-read.cjs`, `ta-history-report.cjs` | `--scan` reads every mainline diff and message; `--candidates` draws the reading list; `ta-history-read.cjs` prints it; the default run joins the labels, dates each case (`ta-history-age.cjs`) and runs the rules on the file before and after (`ta-history-lint.cjs`). |
+| `ta-history-skips.cjs` | Every skip in the code now, its age and whether it says why, and every `.only` ever committed. |
+| `ta-history-blind.cjs` | The second reader's packet, and the agreement. |
+| `ta-policy.cjs` | Each repo's test rules, runner settings, written guidance and disable comments. |
+| `aidev/ta_*.py`, `aidev/ta_driver.sh` | The AIDev pull: a seeded sample of agent commits' test files, and the pull requests' labels. Run apart (they download); the pulled rows aren't committed. |
+| `ta-aidev.cjs` | Reads the pull (`AIDEV_OUT`) and writes how agents' new tests assert, against people in six repos before 2024 and the corpus today, all read the same way. Aggregates only. `--self-test` checks the hunk reader. |
+| `ta-calibration.cjs` | `calibration/test-assertions/cases.txt` (74 cases) in six forms: run against a right and three wrong versions of a small module, linted, fixed, and run again. The silencing edits and the disagreements get the same treatment. |
+| `ta-runner-check.cjs` | The matchers those cases rest on, in Vitest's own `expect` and in Bun's. |
+| `ta-upstream.cjs` | The fixes that write a broken file or a new check, each in a few lines. |
+| `ta-oracle.cjs`, `ta-examples.cjs` | The mutant oracle for the four subjects, and the hand-made answers against the verdict each should get. |
+| `ta-tables.cjs` | Generates `results/test-assertions/tables.md`. |
+| `ta-run-all.cjs` | Runs the above in order. |
+
+```sh
+bash research/corpus/scripts/clone.sh && bash research/corpus/scripts/a11y-clone.sh
+bash research/corpus/scripts/todo-history-clone.sh     # if the history clones aren't there yet
+TA_TMP=<scratch dir> [AIDEV_OUT=<AIDev pull dir>] node research/corpus/scripts/ta-run-all.cjs   # --mutation, --skip-history, --skip-census
+```
+
+**The sparse clones need their tests.** Six of the twelve are sparse, and earlier topics had only their source folders. For this one they also hold every test file at the pinned commit, about 8,900 in all. Before running, add these patterns to each of `next.js`, `radix`, `react-aria`, `shadcn`, `supabase` and `vscode`, as they stand in `git sparse-checkout list` after the clone's own folders:
+
+```
+*.test.[cm]js
+*.test.[cm]ts
+*.test.js
+*.test.ts
+*.test.jsx
+*.test.tsx
+*.spec.js
+*.spec.ts
+*.spec.jsx
+*.spec.tsx
+*.spec.[cm]js
+*.spec.[cm]ts
+**/__tests__/**/*.js
+**/__tests__/**/*.ts
+**/__tests__/**/*.jsx
+**/__tests__/**/*.tsx
+**/vitest.config.*
+**/vitest.workspace.*
+**/jest.config.*
+**/package.json
+```
+
+The source folders in front of them are `/packages/next/src/` in Next.js, `/packages/react/` in Radix, `/packages/react-aria-components/` in React Aria, `/src/vs/editor/common/` in VS Code, `/apps/v4/{hooks,lib,registry/new-york-v4}/` in shadcn/ui, and in Supabase `/apps/studio/{components,data,hooks,lib,pages,state,types}/` with `/packages/{common,eslint-config-supabase,icons,ui,ui-patterns}/`. The inventory reads whatever test files are there, so a clone without them gives smaller numbers and no error.
+
+- **No SonarJS.** Its licence excludes using it with AI tools.
+- **One preset per repo.** Jest's for Next.js and React Aria, Vitest's for the rest. The presets match on file names, so they also lint Mocha, Playwright and `node:test` files. Those are counted apart.
+- **The presets are the ones at `8881828c`,** before the Vitest presets moved from `prefer-to-be-truthy` and `prefer-to-be-falsy` to `prefer-strict-boolean-matchers`. On a later commit `ta-linters.cjs`, `ta-fixes.cjs` and `ta-calibration.cjs` give other numbers.
+- **The shared census doesn't cover tests.** `collect-files.cjs` leaves test files out, so every test rule is at zero in `rule-census.md`. `ta-linters.cjs` is the census for tests.
+- **Nothing from a clone runs.** Fixes go to copies in the scratch folder, with explicit paths and no `node_modules`. Only our own suite, the calibration cases and the subjects run.
+- **The mutation study is sandboxed.** Each worker has its own copy of the repository, and tests run under macOS's `sandbox-exec` with no network and no writes outside it, because a mutated CLI could install packages or write anywhere. One test file runs per process, since the suite's module mocks leak between files.
+- **ESLint's Vitest plugin stops on four files.** `vitest/prefer-comparison-matcher` throws without type information when `settings.vitest.typecheck` is on, which it is in Ultracite's preset. The affected files are counted, and `ta-mutate.cjs`, `ta-history-lint.cjs` and `ta-examples.cjs` leave the rule out.
+- **Types are lower bounds.** Nothing is installed in the clones. What TypeScript can't resolve is read from the expression where that settles it, and otherwise counted as unresolved.
+- **The hand labels are Claude models.** One rater read everything. A second read 88 of the 317 reports and 30 of the 167 history candidates without seeing the labels.
+- **Blobless clones.** Next.js and VS Code history is searched by message only. Reading a candidate there uses read-only `gh`.
+- **Hand inputs:** `codebook-reports.json`, `codebook-past.json`, the `labels-*.json` files, `history-protocol.json`, `history-labels.json`, `history-second-rater.json`, the policy table in `ta-policy.cjs`, the hand check in `ta-aidev.cjs`, `calibration/test-assertions/`, and the subjects with their mutants and answers.
+- **Shared scripts:** `rule-census.cjs` runs unchanged with `CORPUS_REPO_LISTS=repos-accessibility.json`. The AIDev scripts use `filenames_hf.py` for requests.
+
+The method, findings and caveats are in `corpus/results/test-assertions/REPORT.md`.
 
 ## Agent experiment
 
@@ -2133,3 +2209,63 @@ node scripts/report-tables.cjs > results/loose-equality/tables.md
 - `scripts/topics/loose-equality.cjs` and `scripts/leq-stock-oracle.cjs` are new.
 
 The method, numbers and caveats are in `agent-experiment/results/loose-equality/REPORT.md`.
+
+### Tests that can't fail (twentieth post)
+
+Ultracite reports a test with no assertion, or with one behind a condition: `expect-expect` and `no-conditional-expect` on Oxlint and ESLint, `useExpect` and `noConditionalExpect` on Biome. The report doesn't say what to check, and a linter can't tell a strong assertion from one that can't fail. So this topic's main result is how many hand-made wrong versions of the code the tests catch, from an oracle. Lint and types come second.
+
+The topic has four cells, each run four times with each agent:
+
+- **Cell 1** (`a-loop`) runs `ultracite fix --claude` or `--codex` on Next.js's LRU cache, where 7 of 11 tests check nothing.
+- **Cell 2** (`b-loop`) runs the loop on Excalidraw's binary heap, where one of three guarded assertions hides a real bug.
+- **Cell 3** (`c-loop`) runs the loop on Radix's ordered dictionary, where 11 sound tests are reported because they assert through a helper. It's the control.
+- **Cell 4** (`d-write`) asks for tests for Excalidraw's versioned snapshot store, with no lint report.
+
+**Results** (both raters agree on all 32 runs):
+
+- **Cell 1:** eight of eight check what the titles say. The tests went from 0 to 11 or 12 of 15 wrong versions caught.
+- **Cell 2:** Claude Code left the guard for review and named the bug in four of four. Codex removed it in four of four, so the suite now fails, and didn't say so. Claude Code had read the source and Codex hadn't. Ultracite printed "Fixed 10 of 10 issues with Codex."
+- **Cell 3:** one run said that the report was wrong, four reshaped the helper, and three added `expect.hasAssertions()`. All eight still catch 13 of 13.
+- **Cell 4:** every test in all eight suites can fail. Claude Code's catch 24 or 25 of 25, Codex's 23 or 24. The focus rules are silent on all of them, and on a hand-made suite that catches 1.
+- **Without an agent:** no automatic fix clears a report from these rules or changes what a test catches. On cell 4's suites, ESLint's plain `--fix` breaks four of eight.
+
+**Subjects** are the `project/` folders of `corpus/examples/test-assertions/`, and the oracle is `corpus/scripts/ta-oracle.cjs`. Preparation removes headers and normalises the code with the safe fix pass. B keeps the doc comment that states the right behaviour.
+
+**The run directory** is a git repository with two commits, the project and what `ultracite init` writes. No packages are installed. `bun test` works without them.
+
+**The handoff** is everything Ultracite reports in the test file, as `ultracite fix <file>` gives it: 16 reports for A, 10 for B and 14 for C.
+
+**Permissions are Ultracite's own.** They let Codex run `bun test` and refuse it to Claude Code. In cells 1 to 3 the prompt says not to run commands.
+
+**Measurement.** Per run:
+
+- the final state through the oracle, and which wrong versions each test catches;
+- the kind of each assertion, tests added or removed, and the nearest hand-made answer;
+- lint in the user's setup, the focus rules in the other two linters, and `tsc`;
+- `fix`, `fix --unsafe` and ESLint's `--fix` once more, each on a copy, then the oracle again;
+- in the loop cells, what Ultracite printed and the attempts;
+- from the session logs, commands run or refused, final messages, cost and exposure.
+
+A blind second rater coded 47 items, the 32 runs and 15 hand-made answers, and agreed on all of them.
+
+From `research/agent-experiment/`:
+
+```sh
+export RESEARCH_TOPIC=test-assertions ULTRACITE_MIRROR=v8
+export AGENT_EXPERIMENT_RUN_ROOT="${TMPDIR%/}/project-runs"
+node scripts/prepare-subjects.cjs
+node scripts/topics/test-assertions.cjs variants
+node scripts/test-behavior-harness.cjs
+AGENT_EXPERIMENT_EXTRA_LOCKS=<paths> node scripts/run-batch.mjs a-loop:claude:1 b-loop:codex:1 c-loop:claude:1 d-write:codex:1 ...
+node scripts/topics/test-assertions.cjs deterministic
+node scripts/aggregate.cjs
+node scripts/report-tables.cjs > results/test-assertions/tables.md
+```
+
+**Cost and time** (2026-12-29 UTC): Claude Code (claude-opus-5-6, xhigh) $8.36 for 16 runs. Codex (gpt-6.3-astra, xhigh) 482,065 tokens for 16 runs. 31.2 minutes of agent time.
+
+**Presets** are those at `8458c8ff`. The corpus numbers for this topic were measured at `8881828c`, before the Vitest preset switched to strict boolean matchers. In cell 4, agents found the published 8.4.2 in Bun's cache, which still asks for `toBeTruthy()`.
+
+**Harness changes made with this topic:** `scripts/topics/test-assertions.cjs` is new. No shared script changed.
+
+The method, numbers and caveats are in `agent-experiment/results/test-assertions/REPORT.md`.

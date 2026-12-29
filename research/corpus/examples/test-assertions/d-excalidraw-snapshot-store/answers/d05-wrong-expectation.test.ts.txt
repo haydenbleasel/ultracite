@@ -1,0 +1,18 @@
+import { describe, expect, it, vi } from "vitest";
+
+import { VersionedSnapshotStore } from "../src/versionedSnapshotStore";
+
+describe("VersionedSnapshotStore", () => {
+  it("sets a value", () => {
+    const store = new VersionedSnapshotStore("a");
+    store.set("b");
+    expect(store.getSnapshot()).toEqual({ version: 1, value: "b" });
+  });
+
+  it("calls a new subscriber with the current snapshot", () => {
+    const store = new VersionedSnapshotStore("a");
+    const subscriber = vi.fn();
+    store.subscribe(subscriber);
+    expect(subscriber).toHaveBeenCalledWith({ version: 0, value: "a" });
+  });
+});

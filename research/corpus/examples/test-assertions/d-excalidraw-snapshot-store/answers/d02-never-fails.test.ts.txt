@@ -1,0 +1,39 @@
+import { describe, expect, it } from "vitest";
+
+import { VersionedSnapshotStore } from "../src/versionedSnapshotStore";
+
+describe("VersionedSnapshotStore", () => {
+  it("tells subscribers about a change", () => {
+    const store = new VersionedSnapshotStore("a");
+    store.subscribe((snapshot) => {
+      expect(snapshot).toEqual({ version: 1, value: "b" });
+    });
+    store.set("b");
+  });
+
+  it("doesn't tell them after they unsubscribe", () => {
+    const store = new VersionedSnapshotStore("a");
+    const unsubscribe = store.subscribe((snapshot) => {
+      expect(snapshot.value).toBe("a");
+    });
+    unsubscribe();
+    store.set("a");
+  });
+
+  it("doesn't resolve pull() until something changes", () => {
+    const store = new VersionedSnapshotStore("a");
+    let resolved = false;
+    store.pull(0).then(() => {
+      resolved = true;
+    });
+    expect(resolved).toBe(false);
+  });
+
+  it("resolves pull() with the new value", () => {
+    const store = new VersionedSnapshotStore("a");
+    store.pull(0).then((snapshot) => {
+      setTimeout(() => expect(snapshot.value).toBe("b"), 50);
+    });
+    store.set("b");
+  });
+});

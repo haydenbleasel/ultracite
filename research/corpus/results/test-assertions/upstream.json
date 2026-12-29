@@ -1,0 +1,255 @@
+{
+  "generated": "2026-12-29",
+  "tools": {
+    "node": "v24.14.1",
+    "oxlint": "1.99.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-unicorn": "81.0.2",
+    "@typescript-eslint/eslint-plugin": "8.77.0",
+    "@typescript-eslint/parser": "8.77.0",
+    "@biomejs/biome": "2.6.12",
+    "typescript": "6.0.3",
+    "git": "git version 2.54.0 (Apple Git-157)"
+  },
+  "cases": [
+    {
+      "id": "trailing comma, true",
+      "form": "vitest",
+      "rule": "prefer-to-be-truthy",
+      "code": "import { expect, test, vi } from \"vitest\";\n\ntest(\"a\", () => {\n  expect(run()).toBe(\n    true,\n  );\n});\n",
+      "where": "ESLint's Vitest plugin leaves the comma behind: `toBeTruthy(\\n    ,\\n  )`",
+      "fixed": {
+        "ESLint --fix": {
+          "parses": false,
+          "text": "import { expect, test, vi } from \"vitest\";\n\ntest(\"a\", () => {\n  expect(run()).toBeTruthy(\n    ,\n  );\n});\n"
+        },
+        "Oxlint --fix": "unchanged",
+        "Oxlint --fix-dangerously": {
+          "parses": true,
+          "text": "import { expect, test, vi } from \"vitest\";\n\ntest(\"a\", () => {\n  expect(run()).toBeTruthy();\n});\n"
+        }
+      }
+    },
+    {
+      "id": "trailing comma, false",
+      "form": "vitest",
+      "rule": "prefer-to-be-falsy",
+      "code": "import { expect, test, vi } from \"vitest\";\n\ntest(\"a\", () => {\n  expect(run()).toBe(\n    false,\n  );\n});\n",
+      "where": "the same",
+      "fixed": {
+        "ESLint --fix": {
+          "parses": false,
+          "text": "import { expect, test, vi } from \"vitest\";\n\ntest(\"a\", () => {\n  expect(run()).toBeFalsy(\n    ,\n  );\n});\n"
+        },
+        "Oxlint --fix": "unchanged",
+        "Oxlint --fix-dangerously": {
+          "parses": true,
+          "text": "import { expect, test, vi } from \"vitest\";\n\ntest(\"a\", () => {\n  expect(run()).toBeFalsy();\n});\n"
+        }
+      }
+    },
+    {
+      "id": "a cast in parentheses",
+      "form": "vitest",
+      "rule": "prefer-spy-on",
+      "code": "import { expect, test, vi } from \"vitest\";\n\ntest(\"a\", () => {\n  (window.document as any).start = vi.fn(() => 1);\n});\n",
+      "where": "ESLint's Vitest plugin drops the closing parenthesis: `vi.spyOn((window.document as any, 'start')`",
+      "fixed": {
+        "ESLint --fix": {
+          "parses": false,
+          "text": "import { expect, test, vi } from \"vitest\";\n\ntest(\"a\", () => {\n  vi.spyOn((window.document as any, 'start').mockImplementation(() => 1);\n});\n"
+        },
+        "Oxlint --fix": "unchanged",
+        "Oxlint --fix-dangerously": {
+          "parses": true,
+          "text": "import { expect, test, vi } from \"vitest\";\n\ntest(\"a\", () => {\n  vi.spyOn(window.document as any, 'start').mockImplementation(() => 1);\n});\n"
+        }
+      }
+    },
+    {
+      "id": "an escaped quote in a title",
+      "form": "vitest",
+      "rule": "prefer-lowercase-title",
+      "code": "import { test } from \"vitest\";\n\ntest('Form\\'s default', () => {});\n",
+      "where": "both ESLint plugins write the title without its backslash",
+      "fixed": {
+        "ESLint --fix": {
+          "parses": false,
+          "text": "import { test } from \"vitest\";\n\ntest('form's default', () => {});\n"
+        },
+        "Oxlint --fix": {
+          "parses": true,
+          "text": "import { test } from \"vitest\";\n\ntest('form\\'s default', () => {});\n"
+        },
+        "Oxlint --fix-dangerously": {
+          "parses": true,
+          "text": "import { test } from \"vitest\";\n\ntest('form\\'s default', () => {});\n"
+        }
+      }
+    },
+    {
+      "id": "was it called",
+      "form": "vitest",
+      "rule": "prefer-called-with",
+      "code": "import { expect, test, vi } from \"vitest\";\n\ntest(\"a\", () => {\n  expect(f).toHaveBeenCalled();\n});\n",
+      "where": "the fix asserts that it was called with no arguments. A plain --fix in ESLint's Vitest plugin and `bun lint`; Oxlint keeps it behind --fix-dangerously",
+      "fixed": {
+        "ESLint --fix": {
+          "parses": true,
+          "text": "import { expect, test, vi } from \"vitest\";\n\ntest(\"a\", () => {\n  expect(f).toHaveBeenCalledWith();\n});\n"
+        },
+        "Oxlint --fix": "unchanged",
+        "Oxlint --fix-dangerously": {
+          "parses": true,
+          "text": "import { expect, test, vi } from \"vitest\";\n\ntest(\"a\", () => {\n  expect(f).toHaveBeenCalledWith();\n});\n"
+        }
+      }
+    },
+    {
+      "id": "was it called once",
+      "form": "vitest",
+      "rule": "prefer-called-with",
+      "code": "import { expect, test, vi } from \"vitest\";\n\ntest(\"a\", () => {\n  expect(f).toHaveBeenCalledOnce();\n});\n",
+      "where": "ESLint's Vitest plugin only: `toHaveBeenCalledExactlyOnceWith()`",
+      "fixed": {
+        "ESLint --fix": {
+          "parses": true,
+          "text": "import { expect, test, vi } from \"vitest\";\n\ntest(\"a\", () => {\n  expect(f).toHaveBeenCalledExactlyOnceWith();\n});\n"
+        },
+        "Oxlint --fix": "unchanged",
+        "Oxlint --fix-dangerously": "unchanged"
+      }
+    },
+    {
+      "id": "a comparison, no type information",
+      "form": "vitest",
+      "rule": "prefer-comparison-matcher",
+      "code": "import { expect, test, vi } from \"vitest\";\n\ntest(\"a\", () => {\n  expect(a > b).toBe(true);\n});\n",
+      "where": "ESLint's Vitest plugin throws, which ends the run, when settings.vitest.typecheck is on, as Ultracite's preset has it",
+      "fixed": {
+        "ESLint --fix": {
+          "stopped": "You have used a rule which requires type information, but don't have parserOptions set to generate type information for this file. See https://tseslint.com/typed-linting for enabling linting with type information."
+        },
+        "Oxlint --fix": {
+          "parses": true,
+          "text": "import { expect, test, vi } from \"vitest\";\n\ntest(\"a\", () => {\n  expect(a).toBeGreaterThan(b);\n});\n"
+        },
+        "Oxlint --fix-dangerously": {
+          "parses": true,
+          "text": "import { expect, test, vi } from \"vitest\";\n\ntest(\"a\", () => {\n  expect(a).toBeGreaterThan(b);\n});\n"
+        }
+      }
+    },
+    {
+      "id": "trailing comma, true",
+      "form": "jest",
+      "rule": "prefer-to-be-truthy",
+      "code": "import { expect, test, jest } from \"@jest/globals\";\n\ntest(\"a\", () => {\n  expect(run()).toBe(\n    true,\n  );\n});\n",
+      "where": "ESLint's Vitest plugin leaves the comma behind: `toBeTruthy(\\n    ,\\n  )`",
+      "fixed": {
+        "ESLint --fix": "no such rule",
+        "Oxlint --fix": "unchanged",
+        "Oxlint --fix-dangerously": "unchanged"
+      }
+    },
+    {
+      "id": "trailing comma, false",
+      "form": "jest",
+      "rule": "prefer-to-be-falsy",
+      "code": "import { expect, test, jest } from \"@jest/globals\";\n\ntest(\"a\", () => {\n  expect(run()).toBe(\n    false,\n  );\n});\n",
+      "where": "the same",
+      "fixed": {
+        "ESLint --fix": "no such rule",
+        "Oxlint --fix": "unchanged",
+        "Oxlint --fix-dangerously": "unchanged"
+      }
+    },
+    {
+      "id": "a cast in parentheses",
+      "form": "jest",
+      "rule": "prefer-spy-on",
+      "code": "import { expect, test, jest } from \"@jest/globals\";\n\ntest(\"a\", () => {\n  (window.document as any).start = jest.fn(() => 1);\n});\n",
+      "where": "ESLint's Vitest plugin drops the closing parenthesis: `vi.spyOn((window.document as any, 'start')`",
+      "fixed": {
+        "ESLint --fix": {
+          "parses": true,
+          "text": "import { expect, test, jest } from \"@jest/globals\";\n\ntest(\"a\", () => {\n  jest.spyOn((window.document as any), 'start').mockImplementation(() => 1);\n});\n"
+        },
+        "Oxlint --fix": "unchanged",
+        "Oxlint --fix-dangerously": {
+          "parses": true,
+          "text": "import { expect, test, jest } from \"@jest/globals\";\n\ntest(\"a\", () => {\n  jest.spyOn(window.document as any, 'start').mockImplementation(() => 1);\n});\n"
+        }
+      }
+    },
+    {
+      "id": "an escaped quote in a title",
+      "form": "jest",
+      "rule": "prefer-lowercase-title",
+      "code": "import { test } from \"@jest/globals\";\n\ntest('Form\\'s default', () => {});\n",
+      "where": "both ESLint plugins write the title without its backslash",
+      "fixed": {
+        "ESLint --fix": {
+          "parses": false,
+          "text": "import { test } from \"@jest/globals\";\n\ntest('form's default', () => {});\n"
+        },
+        "Oxlint --fix": {
+          "parses": true,
+          "text": "import { test } from \"@jest/globals\";\n\ntest('form\\'s default', () => {});\n"
+        },
+        "Oxlint --fix-dangerously": {
+          "parses": true,
+          "text": "import { test } from \"@jest/globals\";\n\ntest('form\\'s default', () => {});\n"
+        }
+      }
+    },
+    {
+      "id": "was it called",
+      "form": "jest",
+      "rule": "prefer-called-with",
+      "code": "import { expect, test, jest } from \"@jest/globals\";\n\ntest(\"a\", () => {\n  expect(f).toHaveBeenCalled();\n});\n",
+      "where": "the fix asserts that it was called with no arguments. A plain --fix in ESLint's Vitest plugin and `bun lint`; Oxlint keeps it behind --fix-dangerously",
+      "fixed": {
+        "ESLint --fix": "unchanged",
+        "Oxlint --fix": "unchanged",
+        "Oxlint --fix-dangerously": {
+          "parses": true,
+          "text": "import { expect, test, jest } from \"@jest/globals\";\n\ntest(\"a\", () => {\n  expect(f).toHaveBeenCalledWith();\n});\n"
+        }
+      }
+    },
+    {
+      "id": "was it called once",
+      "form": "jest",
+      "rule": "prefer-called-with",
+      "code": "import { expect, test, jest } from \"@jest/globals\";\n\ntest(\"a\", () => {\n  expect(f).toHaveBeenCalledOnce();\n});\n",
+      "where": "ESLint's Vitest plugin only: `toHaveBeenCalledExactlyOnceWith()`",
+      "fixed": {
+        "ESLint --fix": "unchanged",
+        "Oxlint --fix": "unchanged",
+        "Oxlint --fix-dangerously": "unchanged"
+      }
+    },
+    {
+      "id": "a comparison, no type information",
+      "form": "jest",
+      "rule": "prefer-comparison-matcher",
+      "code": "import { expect, test, jest } from \"@jest/globals\";\n\ntest(\"a\", () => {\n  expect(a > b).toBe(true);\n});\n",
+      "where": "ESLint's Vitest plugin throws, which ends the run, when settings.vitest.typecheck is on, as Ultracite's preset has it",
+      "fixed": {
+        "ESLint --fix": {
+          "parses": true,
+          "text": "import { expect, test, jest } from \"@jest/globals\";\n\ntest(\"a\", () => {\n  expect(a).toBeGreaterThan(b);\n});\n"
+        },
+        "Oxlint --fix": {
+          "parses": true,
+          "text": "import { expect, test, jest } from \"@jest/globals\";\n\ntest(\"a\", () => {\n  expect(a).toBeGreaterThan(b);\n});\n"
+        },
+        "Oxlint --fix-dangerously": {
+          "parses": true,
+          "text": "import { expect, test, jest } from \"@jest/globals\";\n\ntest(\"a\", () => {\n  expect(a).toBeGreaterThan(b);\n});\n"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 14 issues in 1 file left for Claude Code.
+[?25hFixing src/ordered-dictionary.test.ts (14 issues) with Claude Code…
+  ✓ src/ordered-dictionary.test.ts:5:1  func-style — Expected a function expression.
+  ✓ src/ordered-dictionary.test.ts:8:31  vitest/prefer-strict-equal — Suggest using `toStrictEqual()`.
+  ✓ src/ordered-dictionary.test.ts:11:5  vitest/prefer-strict-equal — Suggest using `toStrictEqual()`.
+  ✓ src/ordered-dictionary.test.ts:16:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:72:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:86:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:102:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:126:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:143:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:171:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:187:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:195:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:211:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:236:5  vitest/expect-expect — Test has no assertions
+  Claude Code said:
+  … s` helper is now an arrow function called `readEntries`.
+  - **prefer-strict-equal (2, 3):** every `toEqual` is now `toStrictEqual`. The dictionary returns plain `[key, value]` pairs, so the stricter check should give the same results.
+  - **expect-expect (4–14):** the assertions were hidden inside the helper. `readEntries` now returns the entries, and each test checks them directly with `expect(readEntries(dict)).toStrictEqual([...])`.
+  The tests still check both iteration order and index-based access. `readEntries` confirms the two agree, and the test then compares the result with the expected entries. All the expected values are the same as before.
+  In the constructor test, I moved the two dictionaries into named variables, `fromMap` and `fromDuplicates`, so the assertions are easier to read.
+│
+└  Fixed 14 of 14 issues with Claude Code.
+

@@ -1,0 +1,84 @@
+--- a/tests/versionedSnapshotStore.test.ts
++++ b/tests/versionedSnapshotStore.test.ts
+@@ -9,7 +9,7 @@
+   return winner === pending;
+ };
+ 
+-describe("VersionedSnapshotStore", () => {
++describe(VersionedSnapshotStore, () => {
+   describe("getSnapshot", () => {
+     it("starts at version 0 with the initial value", () => {
+       const store = new VersionedSnapshotStore("a");
+@@ -125,6 +125,7 @@
+         [{ value: "b", version: 1 }],
+         [{ value: "c", version: 2 }],
+       ];
++
+       expect(first.mock.calls).toStrictEqual(expectedCalls);
+       expect(second.mock.calls).toStrictEqual(expectedCalls);
+     });
+@@ -160,7 +161,10 @@
+     it("resolves with the current snapshot when no version is given", async () => {
+       const store = new VersionedSnapshotStore("a");
+ 
+-      expect(await store.pull()).toStrictEqual({ value: "a", version: 0 });
++      await expect(store.pull()).resolves.toStrictEqual({
++        value: "a",
++        version: 0,
++      });
+     });
+ 
+     it("resolves with the latest snapshot when the caller is behind", async () => {
+@@ -168,7 +172,10 @@
+       store.set("b");
+       store.set("c");
+ 
+-      expect(await store.pull(0)).toStrictEqual({ value: "c", version: 2 });
++      await expect(store.pull(0)).resolves.toStrictEqual({
++        value: "c",
++        version: 2,
++      });
+     });
+ 
+     it("waits for the next change when the caller is up to date", async () => {
+@@ -176,11 +183,11 @@
+       store.set("b");
+       const pull = store.pull(1);
+ 
+-      expect(await isPending(pull)).toBe(true);
++      await expect(isPending(pull)).resolves.toBe(true);
+ 
+       store.set("c");
+ 
+-      expect(await pull).toStrictEqual({ value: "c", version: 2 });
++      await expect(pull).resolves.toStrictEqual({ value: "c", version: 2 });
+     });
+ 
+     it("keeps waiting when an equal value is set", async () => {
+@@ -189,7 +196,7 @@
+ 
+       store.set("a");
+ 
+-      expect(await isPending(pull)).toBe(true);
++      await expect(isPending(pull)).resolves.toBe(true);
+     });
+ 
+     it("resolves every waiting caller with the same change", async () => {
+@@ -198,7 +205,7 @@
+ 
+       store.set("b");
+ 
+-      expect(await Promise.all(pulls)).toStrictEqual([
++      await expect(Promise.all(pulls)).resolves.toStrictEqual([
+         { value: "b", version: 1 },
+         { value: "b", version: 1 },
+       ]);
+@@ -211,7 +218,7 @@
+       store.set("b");
+       store.set("c");
+ 
+-      expect(await pull).toStrictEqual({ value: "b", version: 1 });
++      await expect(pull).resolves.toStrictEqual({ value: "b", version: 1 });
+     });
+   });
+ });

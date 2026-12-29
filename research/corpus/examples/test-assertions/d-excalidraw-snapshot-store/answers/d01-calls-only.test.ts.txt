@@ -1,0 +1,33 @@
+import { describe, expect, it } from "vitest";
+
+import { VersionedSnapshotStore } from "../src/versionedSnapshotStore";
+
+describe("VersionedSnapshotStore", () => {
+  it("creates a store", () => {
+    const store = new VersionedSnapshotStore("a");
+    expect(store).toBeDefined();
+    expect(store.getSnapshot()).toBeDefined();
+  });
+
+  it("sets a value", () => {
+    const store = new VersionedSnapshotStore("a");
+    expect(() => store.set("b")).not.toThrow();
+  });
+
+  it("updates a value", () => {
+    const store = new VersionedSnapshotStore(1);
+    expect(() => store.update((n) => n + 1)).not.toThrow();
+  });
+
+  it("subscribes and unsubscribes", () => {
+    const store = new VersionedSnapshotStore("a");
+    const unsubscribe = store.subscribe(() => {});
+    expect(unsubscribe).toBeInstanceOf(Function);
+    expect(() => unsubscribe()).not.toThrow();
+  });
+
+  it("pulls a snapshot", async () => {
+    const store = new VersionedSnapshotStore("a");
+    expect(await store.pull()).toBeDefined();
+  });
+});

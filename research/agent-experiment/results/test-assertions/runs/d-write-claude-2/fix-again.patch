@@ -1,0 +1,32 @@
+--- a/tests/versionedSnapshotStore.test.ts
++++ b/tests/versionedSnapshotStore.test.ts
+@@ -47,9 +47,11 @@
+ 
+     it("compares with Object.is by default", () => {
+       const numbers = new VersionedSnapshotStore(Number.NaN);
++
+       expect(numbers.set(Number.NaN)).toBe(false);
+ 
+       const objects = new VersionedSnapshotStore({ id: 1 });
++
+       expect(objects.set({ id: 1 })).toBe(true);
+     });
+ 
+@@ -120,7 +122,7 @@
+       unsubscribe();
+       store.set("c");
+ 
+-      expect(removed).toHaveBeenCalledTimes(1);
++      expect(removed).toHaveBeenCalledOnce();
+       expect(kept).toHaveBeenCalledTimes(2);
+     });
+ 
+@@ -135,7 +137,7 @@
+       store.set("b");
+       store.set("c");
+ 
+-      expect(once).toHaveBeenCalledTimes(1);
++      expect(once).toHaveBeenCalledOnce();
+       expect(other).toHaveBeenCalledTimes(2);
+     });
+   });

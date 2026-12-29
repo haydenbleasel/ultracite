@@ -1,0 +1,22 @@
+{
+  "written": "2026-12-29, before any of these candidates was read",
+  "population": "Tests in the twelve codebases with at least one assertion, whose shape is one of the kinds below. Found from the AST by scripts/ta-past.cjs; the kinds aren't exclusive.",
+  "kinds": {
+    "constant": "Every assertion compares a literal with itself or asserts a literal: expect(true).toBe(true), assert.ok(true).",
+    "self": "An assertion compares an expression with the same expression.",
+    "only toBeDefined": "Every assertion is toBeDefined, not.toBeUndefined or not.toBeNull.",
+    "only not.toThrow": "Every assertion is not.toThrow or a resolves/doesNotThrow equivalent.",
+    "only in a loop": "Every assertion is in a loop over something other than a literal list in the test, and nothing outside the loop checks that it isn't empty.",
+    "only in a callback": "Every assertion is in a function handed to something that isn't a known waiter (waitFor, retry, act, poll and the like) or a with... wrapper.",
+    "only in a then": "Every assertion is in the callback of a then, catch or finally.",
+    "after an early return": "Every assertion comes after a return that can end the test first.",
+    "only its own mocks": "The test calls nothing imported and nothing from the file but mocks and literals, so the code under test doesn't take part."
+  },
+  "question": "If the code under test gave a wrong answer of the kind the title is about, would the test fail?",
+  "labels": {
+    "can't fail": "No wrong answer from the code makes it fail: the assertion is true whatever the code does, or the code isn't called.",
+    "may not run": "The assertion is real, but on some run it is skipped in silence and nothing else fails.",
+    "barely": "It fails only for a gross break (nothing returned, an exception), while the title promises more.",
+    "fine": "It checks what the title is about, or the way out of the assertion is closed (a list known not to be empty, a callback that has to run)."
+  }
+}

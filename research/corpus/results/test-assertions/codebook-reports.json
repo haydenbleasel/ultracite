@@ -1,0 +1,62 @@
+{
+  "written": "2026-12-29, before any sampled report was read",
+  "population": "Oxlint 1.99.0's reports in Vitest and Jest test files of the twelve codebases, with Ultracite's Vitest or Jest preset at 8881828c",
+  "sample": "results/test-assertions/sample.json, drawn by scripts/ta-sample.cjs --draw (seed 20261229), stratified so that rare kinds are read; shares are weighted back to the population",
+  "generalRules": [
+    "Judge the test as the file has it. Open the file for a helper the worksheet doesn't show.",
+    "One label a report: the first in the list that fits.",
+    "A label says what the test does, not whether its author was right to write it."
+  ],
+  "expect-expect": {
+    "question": "What makes this test fail, if anything does?",
+    "labels": {
+      "helper": "A function the test calls, in this file or another, holds an assertion or throws on a mismatch on purpose, whatever its name (expectX, assertX, check, waitForX, retry around an expect, a tester's run method).",
+      "other assertion": "The test asserts with something the rule doesn't count: node:assert, a chai should or assert, a library's own assertion, or a query that throws when nothing is found and is there for that (getByText, waitFor, findBy).",
+      "type": "The check is one the type checker makes: expectTypeOf, assertType, Expect<Equal<...>>, @ts-expect-error, a satisfies.",
+      "runs without throwing": "No assertion anywhere. The test calls the code under test and can only fail if it throws or times out, and that is a check worth the name: parsing that throws on bad input, a render, a compile, a regression test for a crash, or a title that says it shouldn't throw.",
+      "checks nothing": "The body is empty or a placeholder, or it runs code whose result is computed and dropped, or printed, so that a wrong answer passes. Use this over 'runs without throwing' when the title promises an outcome that nothing checks.",
+      "has an assertion": "The test does hold an assertion the rule should have seen. A false report."
+    },
+    "rightWhen": "The report is right for 'checks nothing', arguable for 'runs without throwing', and wrong for the rest."
+  },
+  "no-conditional-expect": {
+    "question": "Can the test pass without running the reported assertion?",
+    "labels": {
+      "can pass without it": "On some run the condition is false, or the catch isn't entered, or the callback isn't called, and no other assertion in the test would fail because of that.",
+      "guarded": "The other way through also fails: an assertion or a throw on the condition itself, expect.assertions(n), a fail() in the try, or an else branch that asserts too.",
+      "chosen by the suite": "The condition is fixed for the run or the case (an environment flag, a build mode, a row of an each table), and each branch asserts what is right for it.",
+      "always runs": "The condition can't be false where it stands, or the construct isn't conditional. A false report."
+    },
+    "rightWhen": "'can pass without it' is what the rule warns about."
+  },
+  "valid-expect": {
+    "question": "Is the assertion broken?",
+    "labels": {
+      "broken": "The assertion never checks anything or its result is dropped: no matcher, a matcher that isn't called, a promise that isn't awaited or returned.",
+      "works": "The assertion works as written: a chai chain or property assertion, a custom matcher, expect(value, message) in Vitest, a promise awaited later.",
+      "type only": "The expect call is there for its type or as a value, not to assert."
+    },
+    "rightWhen": "'broken'"
+  },
+  "no-standalone-expect": {
+    "question": "Does the reported assertion run as part of a test?",
+    "labels": {
+      "in a test the rule can't see": "A wrapper, a fixture-extended test, a conditional alias or a locally built it.",
+      "in a hook or helper": "A beforeEach, afterEach or a function that tests call, so a failure still fails a test or the file.",
+      "runs at collection": "In the body of a describe or at the top of the file, so it runs while the file loads.",
+      "never runs": "Nothing calls it."
+    },
+    "rightWhen": "'runs at collection' or 'never runs'"
+  },
+  "no-disabled-tests": {
+    "question": "Why is the test off?",
+    "labels": {
+      "reason or link": "A comment or the title beside it gives a reason or an issue.",
+      "condition": "It is off only on some platform, version or mode.",
+      "placeholder": "The skip is there so that the file holds a test.",
+      "no reason": "Off everywhere, and nothing says why.",
+      "not disabled": "The test does run. A false report."
+    },
+    "rightWhen": "Every label but 'not disabled' is a report that is right about the fact; the labels say what it is worth."
+  }
+}

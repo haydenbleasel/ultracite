@@ -1,0 +1,186 @@
+--- a/src/ordered-dictionary.test.ts
++++ b/src/ordered-dictionary.test.ts
+@@ -2,41 +2,43 @@
+ 
+ import { OrderedDict } from "./ordered-dictionary";
+ 
+-function expectEntries<K, V>(dict: OrderedDict<K, V>, expected: [K, V][]) {
++const readEntries = <K, V>(dict: OrderedDict<K, V>) => {
++  const entries = [...dict.entries()];
++
+   // native Map iteration order and index-based access are tracked separately,
+   // so both must be checked
+-  expect([...dict.entries()]).toEqual(expected);
+   expect(
+     Array.from({ length: dict.size }, (_, index) => dict.entryAt(index))
+-  ).toEqual(expected);
+-}
++  ).toStrictEqual(entries);
+ 
++  return entries;
++};
++
+ describe(OrderedDict, () => {
+   describe("constructor", () => {
+     it("accepts any iterable and keeps the last value for duplicate keys", () => {
+-      expectEntries(
+-        new OrderedDict(
+-          new Map([
+-            ["a", 1],
+-            ["b", 2],
+-          ])
+-        ),
+-        [
++      const fromMap = new OrderedDict(
++        new Map([
+           ["a", 1],
+           ["b", 2],
+-        ]
++        ])
+       );
+-      expectEntries(
+-        new OrderedDict([
+-          ["a", 1],
+-          ["b", 2],
+-          ["a", 3],
+-        ]),
+-        [
+-          ["a", 3],
+-          ["b", 2],
+-        ]
+-      );
++
++      expect(readEntries(fromMap)).toStrictEqual([
++        ["a", 1],
++        ["b", 2],
++      ]);
++
++      const fromDuplicates = new OrderedDict([
++        ["a", 1],
++        ["b", 2],
++        ["a", 3],
++      ]);
++
++      expect(readEntries(fromDuplicates)).toStrictEqual([
++        ["a", 3],
++        ["b", 2],
++      ]);
+     });
+   });
+ 
+@@ -76,7 +78,8 @@
+         ["c", 3],
+       ]);
+       dict.insert(1, "b", 4);
+-      expectEntries(dict, [
++
++      expect(readEntries(dict)).toStrictEqual([
+         ["a", 1],
+         ["b", 4],
+         ["c", 3],
+@@ -91,7 +94,8 @@
+         ["d", 4],
+       ]);
+       dict.insert(0, "c", 30);
+-      expectEntries(dict, [
++
++      expect(readEntries(dict)).toStrictEqual([
+         ["c", 30],
+         ["a", 1],
+         ["b", 2],
+@@ -107,7 +111,8 @@
+         ["d", 4],
+       ]);
+       dict.insert(-1, "a", 10);
+-      expectEntries(dict, [
++
++      expect(readEntries(dict)).toStrictEqual([
+         ["b", 2],
+         ["c", 3],
+         ["d", 4],
+@@ -115,7 +120,8 @@
+       ]);
+ 
+       dict.insert(-2, "a", 100);
+-      expectEntries(dict, [
++
++      expect(readEntries(dict)).toStrictEqual([
+         ["b", 2],
+         ["c", 3],
+         ["a", 100],
+@@ -131,7 +137,8 @@
+         ["e", 5],
+       ]);
+       dict.insert(2, "c", 3);
+-      expectEntries(dict, [
++
++      expect(readEntries(dict)).toStrictEqual([
+         ["a", 1],
+         ["b", 2],
+         ["c", 3],
+@@ -147,7 +154,8 @@
+       ]);
+       dict.insert(Number.NaN, "c", 3);
+       dict.insert(1.9, "d", 4);
+-      expectEntries(dict, [
++
++      expect(readEntries(dict)).toStrictEqual([
+         ["c", 3],
+         ["d", 4],
+         ["a", 1],
+@@ -176,7 +184,8 @@
+         ["d", 4],
+       ]);
+       dict.setBefore("d", "a", 10);
+-      expectEntries(dict, [
++
++      expect(readEntries(dict)).toStrictEqual([
+         ["b", 2],
+         ["c", 3],
+         ["a", 10],
+@@ -187,7 +196,8 @@
+     it("does nothing when the target key is missing", () => {
+       const dict = new OrderedDict([["a", 1]]);
+       dict.setBefore("z", "b", 2);
+-      expectEntries(dict, [["a", 1]]);
++
++      expect(readEntries(dict)).toStrictEqual([["a", 1]]);
+     });
+   });
+ 
+@@ -200,7 +210,8 @@
+         ["d", 4],
+       ]);
+       dict.setAfter("a", "d", 40);
+-      expectEntries(dict, [
++
++      expect(readEntries(dict)).toStrictEqual([
+         ["a", 1],
+         ["d", 40],
+         ["b", 2],
+@@ -214,7 +225,8 @@
+         ["b", 2],
+       ]);
+       dict.setAfter("a", "a", 10);
+-      expectEntries(dict, [
++
++      expect(readEntries(dict)).toStrictEqual([
+         ["a", 10],
+         ["b", 2],
+       ]);
+@@ -240,12 +252,13 @@
+         ["c", 3],
+       ]);
+       const next = dict.with(0, "b", 1);
+-      expectEntries(dict, [
++
++      expect(readEntries(dict)).toStrictEqual([
+         ["a", 1],
+         ["b", 2],
+         ["c", 3],
+       ]);
+-      expectEntries(next, [
++      expect(readEntries(next)).toStrictEqual([
+         ["b", 1],
+         ["a", 1],
+         ["c", 3],

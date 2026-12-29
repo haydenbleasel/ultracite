@@ -1,0 +1,3936 @@
+{
+  "generated": "2026-12-29",
+  "commit": "8881828c",
+  "rule": "Every `await` in a module under packages/cli/src that at least one test file imports directly, dropped one at a time.",
+  "total": 341,
+  "modules": {
+    "packages/cli/src/agent-fix/run-agent.ts": {
+      "chosen": 1,
+      "tests": [
+        "agent-fix-run-agent.test.ts",
+        "fix.test.ts"
+      ]
+    },
+    "packages/cli/src/agents.ts": {
+      "chosen": 21,
+      "tests": [
+        "agents.test.ts"
+      ]
+    },
+    "packages/cli/src/astro-version.ts": {
+      "chosen": 1,
+      "tests": [
+        "astro-version.test.ts"
+      ]
+    },
+    "packages/cli/src/commands/upgrade.ts": {
+      "chosen": 16,
+      "tests": [
+        "upgrade.test.ts"
+      ]
+    },
+    "packages/cli/src/editor-config.ts": {
+      "chosen": 4,
+      "tests": [
+        "editor-config.test.ts",
+        "vscode.test.ts",
+        "zed.test.ts"
+      ]
+    },
+    "packages/cli/src/hook-input.ts": {
+      "chosen": 2,
+      "tests": [
+        "hook-input.test.ts"
+      ]
+    },
+    "packages/cli/src/hooks.ts": {
+      "chosen": 9,
+      "tests": [
+        "editor-config.test.ts",
+        "hooks.test.ts"
+      ]
+    },
+    "packages/cli/src/initialize.ts": {
+      "chosen": 137,
+      "tests": [
+        "initialize.test.ts"
+      ]
+    },
+    "packages/cli/src/integrations/husky.ts": {
+      "chosen": 9,
+      "tests": [
+        "husky.test.ts"
+      ]
+    },
+    "packages/cli/src/integrations/lefthook.ts": {
+      "chosen": 7,
+      "tests": [
+        "lefthook.test.ts"
+      ]
+    },
+    "packages/cli/src/integrations/lint-staged.ts": {
+      "chosen": 32,
+      "tests": [
+        "lint-staged.test.ts"
+      ]
+    },
+    "packages/cli/src/integrations/pre-commit.ts": {
+      "chosen": 4,
+      "tests": [
+        "pre-commit.test.ts"
+      ]
+    },
+    "packages/cli/src/linters/biome.ts": {
+      "chosen": 13,
+      "tests": [
+        "biome.test.ts",
+        "upgrade.test.ts",
+        "workspace-frameworks.test.ts"
+      ]
+    },
+    "packages/cli/src/linters/eslint.ts": {
+      "chosen": 11,
+      "tests": [
+        "eslint.test.ts",
+        "line-endings.test.ts",
+        "workspace-frameworks.test.ts"
+      ]
+    },
+    "packages/cli/src/linters/oxfmt.ts": {
+      "chosen": 6,
+      "tests": [
+        "line-endings.test.ts",
+        "oxfmt.test.ts"
+      ]
+    },
+    "packages/cli/src/linters/oxlint.ts": {
+      "chosen": 22,
+      "tests": [
+        "line-endings.test.ts",
+        "oxlint.test.ts",
+        "upgrade.test.ts",
+        "workspace-frameworks.test.ts"
+      ]
+    },
+    "packages/cli/src/linters/prettier.ts": {
+      "chosen": 6,
+      "tests": [
+        "line-endings.test.ts",
+        "prettier.test.ts"
+      ]
+    },
+    "packages/cli/src/linters/stylelint.ts": {
+      "chosen": 7,
+      "tests": [
+        "stylelint.test.ts"
+      ]
+    },
+    "packages/cli/src/linters/vite-plus.ts": {
+      "chosen": 1,
+      "tests": [
+        "vite-plus.test.ts"
+      ]
+    },
+    "packages/cli/src/package-manager.ts": {
+      "chosen": 5,
+      "tests": [
+        "package-manager.test.ts"
+      ]
+    },
+    "packages/cli/src/playwright-test-files.ts": {
+      "chosen": 3,
+      "tests": [
+        "playwright-test-files.test.ts"
+      ]
+    },
+    "packages/cli/src/schemas.ts": {
+      "chosen": 1,
+      "tests": [
+        "schemas.test.ts",
+        "upgrade.test.ts"
+      ]
+    },
+    "packages/cli/src/tsconfig.ts": {
+      "chosen": 13,
+      "tests": [
+        "tsconfig.test.ts"
+      ]
+    },
+    "packages/cli/src/typescript-version.ts": {
+      "chosen": 1,
+      "tests": [
+        "typescript-version.test.ts"
+      ]
+    },
+    "packages/cli/src/upgrade-agent.ts": {
+      "chosen": 1,
+      "tests": [
+        "upgrade-guides.test.ts",
+        "upgrade.test.ts"
+      ]
+    },
+    "packages/cli/src/utils.ts": {
+      "chosen": 8,
+      "tests": [
+        "detect-linter.test.ts",
+        "fix.test.ts",
+        "initialize.test.ts",
+        "upgrade.test.ts",
+        "utils.test.ts"
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "from": 1313,
+      "id": 1,
+      "line": 45,
+      "module": "packages/cli/src/agent-fix/run-agent.ts",
+      "operator": "drop an await",
+      "to": 1319,
+      "used": true,
+      "was": "await execaFn(adapter.command, [...adapter.args], {\n    cwd,\n    forceKillAfterDelay: killGraceMs,\n    // The prompt goe",
+      "write": ""
+    },
+    {
+      "from": 5412,
+      "id": 2,
+      "line": 178,
+      "module": "packages/cli/src/agents.ts",
+      "operator": "drop an await",
+      "to": 5418,
+      "used": false,
+      "was": "await writeProjectFile(filePath, rules)",
+      "write": ""
+    },
+    {
+      "from": 5495,
+      "id": 3,
+      "line": 183,
+      "module": "packages/cli/src/agents.ts",
+      "operator": "drop an await",
+      "to": 5501,
+      "used": true,
+      "was": "await readFile(filePath, \"utf-8\")",
+      "write": ""
+    },
+    {
+      "from": 5652,
+      "id": 4,
+      "line": 188,
+      "module": "packages/cli/src/agents.ts",
+      "operator": "drop an await",
+      "to": 5658,
+      "used": false,
+      "was": "await writeProjectFile(filePath, replaced)",
+      "write": ""
+    },
+    {
+      "from": 5763,
+      "id": 5,
+      "line": 195,
+      "module": "packages/cli/src/agents.ts",
+      "operator": "drop an await",
+      "to": 5769,
+      "used": false,
+      "was": "await writeProjectFile(\n    filePath,\n    withLineEndingsOf(kept === \"\" ? rules : `${kept}\\n\\n${rules}`, existing)\n  )",
+      "write": ""
+    },
+    {
+      "from": 7366,
+      "id": 6,
+      "line": 256,
+      "module": "packages/cli/src/agents.ts",
+      "operator": "drop an await",
+      "to": 7372,
+      "used": true,
+      "was": "await readFile(filePath, \"utf-8\")",
+      "write": ""
+    },
+    {
+      "from": 7593,
+      "id": 7,
+      "line": 267,
+      "module": "packages/cli/src/agents.ts",
+      "operator": "drop an await",
+      "to": 7599,
+      "used": true,
+      "was": "await readInstructions(filePath, warnings)",
+      "write": ""
+    },
+    {
+      "from": 8034,
+      "id": 8,
+      "line": 282,
+      "module": "packages/cli/src/agents.ts",
+      "operator": "drop an await",
+      "to": 8040,
+      "used": true,
+      "was": "await readInstructions(filePath, warnings)",
+      "write": ""
+    },
+    {
+      "from": 8564,
+      "id": 9,
+      "line": 304,
+      "module": "packages/cli/src/agents.ts",
+      "operator": "drop an await",
+      "to": 8570,
+      "used": false,
+      "was": "await (rest === \"\"\n    ? removeProjectFile(filePath)\n    : writeProjectFile(filePath, `${rest}${eolOf(existing)}`))",
+      "write": ""
+    },
+    {
+      "from": 9423,
+      "id": 10,
+      "line": 333,
+      "module": "packages/cli/src/agents.ts",
+      "operator": "drop an await",
+      "to": 9429,
+      "used": true,
+      "was": "await readInstructions(filePath, warnings)",
+      "write": ""
+    },
+    {
+      "from": 10103,
+      "id": 11,
+      "line": 361,
+      "module": "packages/cli/src/agents.ts",
+      "operator": "drop an await",
+      "to": 10109,
+      "used": false,
+      "was": "await writeProjectFile(\n    filePath,\n    kept === \"\" ? `${line}${eol}` : `${kept}${eol}${eol}${line}${eol}`\n  )",
+      "write": ""
+    },
+    {
+      "from": 10785,
+      "id": 12,
+      "line": 389,
+      "module": "packages/cli/src/agents.ts",
+      "operator": "drop an await",
+      "to": 10791,
+      "used": false,
+      "was": "await upsertRulesBlock(filePath, rules)",
+      "write": ""
+    },
+    {
+      "from": 11576,
+      "id": 13,
+      "line": 415,
+      "module": "packages/cli/src/agents.ts",
+      "operator": "drop an await",
+      "to": 11582,
+      "used": true,
+      "was": "await readFile(settings.path, \"utf-8\")",
+      "write": ""
+    },
+    {
+      "from": 12128,
+      "id": 14,
+      "line": 436,
+      "module": "packages/cli/src/agents.ts",
+      "operator": "drop an await",
+      "to": 12134,
+      "used": false,
+      "was": "await writeProjectFile(settings.path, merged)",
+      "write": ""
+    },
+    {
+      "from": 12601,
+      "id": 15,
+      "line": 456,
+      "module": "packages/cli/src/agents.ts",
+      "operator": "drop an await",
+      "to": 12607,
+      "used": true,
+      "was": "await Promise.all(\n    legacy.map((file) => removeLegacyRules(file, warnings))\n  )",
+      "write": ""
+    },
+    {
+      "from": 12783,
+      "id": 16,
+      "line": 464,
+      "module": "packages/cli/src/agents.ts",
+      "operator": "drop an await",
+      "to": 12789,
+      "used": true,
+      "was": "await copyRules(agent, agent.rulesCopy, rules, warnings)",
+      "write": ""
+    },
+    {
+      "from": 12919,
+      "id": 17,
+      "line": 471,
+      "module": "packages/cli/src/agents.ts",
+      "operator": "drop an await",
+      "to": 12925,
+      "used": true,
+      "was": "await updateSettings(agent, agent.settings, fixCommand, warnings)",
+      "write": ""
+    },
+    {
+      "from": 13053,
+      "id": 18,
+      "line": 476,
+      "module": "packages/cli/src/agents.ts",
+      "operator": "drop an await",
+      "to": 13059,
+      "used": true,
+      "was": "await importAgentsFile(agent, warnings)",
+      "write": ""
+    },
+    {
+      "from": 14709,
+      "id": 19,
+      "line": 523,
+      "module": "packages/cli/src/agents.ts",
+      "operator": "drop an await",
+      "to": 14715,
+      "used": true,
+      "was": "await upsertRulesBlock(target, rules)",
+      "write": ""
+    },
+    {
+      "from": 15008,
+      "id": 20,
+      "line": 531,
+      "module": "packages/cli/src/agents.ts",
+      "operator": "drop an await",
+      "to": 15014,
+      "used": true,
+      "was": "await Promise.all(\n    agents.map(async (agent) => {\n      const found = await Promise.all(\n        (agent.legacyRules ?",
+      "write": ""
+    },
+    {
+      "from": 15081,
+      "id": 21,
+      "line": 533,
+      "module": "packages/cli/src/agents.ts",
+      "operator": "drop an await",
+      "to": 15087,
+      "used": true,
+      "was": "await Promise.all(\n        (agent.legacyRules ?? []).map((file) => holdsRules(file, warnings))\n      )",
+      "write": ""
+    },
+    {
+      "from": 15431,
+      "id": 22,
+      "line": 546,
+      "module": "packages/cli/src/agents.ts",
+      "operator": "drop an await",
+      "to": 15437,
+      "used": true,
+      "was": "await Promise.all(\n    toSetUp.map((agent) => setUpAgent(agent, rules, `${ultracite} fix`))\n  )",
+      "write": ""
+    },
+    {
+      "from": 1350,
+      "id": 23,
+      "line": 38,
+      "module": "packages/cli/src/astro-version.ts",
+      "operator": "drop an await",
+      "to": 1356,
+      "used": true,
+      "was": "await readPackageJson()",
+      "write": ""
+    },
+    {
+      "from": 4896,
+      "id": 24,
+      "line": 132,
+      "module": "packages/cli/src/commands/upgrade.ts",
+      "operator": "drop an await",
+      "to": 4902,
+      "used": false,
+      "was": "await addDevDependency(packages, installOptions)",
+      "write": ""
+    },
+    {
+      "from": 5241,
+      "id": 25,
+      "line": 144,
+      "module": "packages/cli/src/commands/upgrade.ts",
+      "operator": "drop an await",
+      "to": 5247,
+      "used": true,
+      "was": "await readPackageJson()",
+      "write": ""
+    },
+    {
+      "from": 10263,
+      "id": 26,
+      "line": 315,
+      "module": "packages/cli/src/commands/upgrade.ts",
+      "operator": "drop an await",
+      "to": 10269,
+      "used": false,
+      "was": "await installPackages(\n    [`${PACKAGE_NAME}@${version}`],\n    installOptions,\n    packageManager,\n    s\n  )",
+      "write": ""
+    },
+    {
+      "from": 12996,
+      "id": 27,
+      "line": 410,
+      "module": "packages/cli/src/commands/upgrade.ts",
+      "operator": "drop an await",
+      "to": 13002,
+      "used": true,
+      "was": "await collectProjectDependencyNames()",
+      "write": ""
+    },
+    {
+      "from": 13496,
+      "id": 28,
+      "line": 430,
+      "module": "packages/cli/src/commands/upgrade.ts",
+      "operator": "drop an await",
+      "to": 13502,
+      "used": false,
+      "was": "await overridePeers(packageManager, packages)",
+      "write": ""
+    },
+    {
+      "from": 13664,
+      "id": 29,
+      "line": 436,
+      "module": "packages/cli/src/commands/upgrade.ts",
+      "operator": "drop an await",
+      "to": 13670,
+      "used": false,
+      "was": "await installPackages(packages, installOptions, packageManager, s)",
+      "write": ""
+    },
+    {
+      "from": 15235,
+      "id": 30,
+      "line": 482,
+      "module": "packages/cli/src/commands/upgrade.ts",
+      "operator": "drop an await",
+      "to": 15241,
+      "used": true,
+      "was": "await migrateWithAgent(agent, {\n    guides: pending,\n    linter,\n    version: packageJson.version,\n  })",
+      "write": ""
+    },
+    {
+      "from": 15897,
+      "id": 31,
+      "line": 505,
+      "module": "packages/cli/src/commands/upgrade.ts",
+      "operator": "drop an await",
+      "to": 15903,
+      "used": true,
+      "was": "await addMissingOxlintEnv({ bun: linter === \"bun\" })",
+      "write": ""
+    },
+    {
+      "from": 16425,
+      "id": 32,
+      "line": 517,
+      "module": "packages/cli/src/commands/upgrade.ts",
+      "operator": "drop an await",
+      "to": 16431,
+      "used": true,
+      "was": "await addMissingBiomeJsxRuntime()",
+      "write": ""
+    },
+    {
+      "from": 18147,
+      "id": 33,
+      "line": 569,
+      "module": "packages/cli/src/commands/upgrade.ts",
+      "operator": "drop an await",
+      "to": 18153,
+      "used": true,
+      "was": "await resolvePackageManager(options.pm, \"upgrade\")",
+      "write": ""
+    },
+    {
+      "from": 18367,
+      "id": 34,
+      "line": 578,
+      "module": "packages/cli/src/commands/upgrade.ts",
+      "operator": "drop an await",
+      "to": 18373,
+      "used": false,
+      "was": "await overridePeers(packageManager, [\n      ...(await collectProjectDependencyNames()),\n    ])",
+      "write": ""
+    },
+    {
+      "from": 18415,
+      "id": 35,
+      "line": 579,
+      "module": "packages/cli/src/commands/upgrade.ts",
+      "operator": "drop an await",
+      "to": 18421,
+      "used": true,
+      "was": "await collectProjectDependencyNames()",
+      "write": ""
+    },
+    {
+      "from": 18513,
+      "id": 36,
+      "line": 584,
+      "module": "packages/cli/src/commands/upgrade.ts",
+      "operator": "drop an await",
+      "to": 18519,
+      "used": true,
+      "was": "await updateSelf(installOptions, packageManager, version)",
+      "write": ""
+    },
+    {
+      "from": 18960,
+      "id": 37,
+      "line": 601,
+      "module": "packages/cli/src/commands/upgrade.ts",
+      "operator": "drop an await",
+      "to": 18966,
+      "used": false,
+      "was": "await syncToolchain(linter, installOptions, packageManager, vitePlus)",
+      "write": ""
+    },
+    {
+      "from": 19055,
+      "id": 38,
+      "line": 604,
+      "module": "packages/cli/src/commands/upgrade.ts",
+      "operator": "drop an await",
+      "to": 19061,
+      "used": false,
+      "was": "await syncStandaloneConfig(linter)",
+      "write": ""
+    },
+    {
+      "from": 19127,
+      "id": 39,
+      "line": 607,
+      "module": "packages/cli/src/commands/upgrade.ts",
+      "operator": "drop an await",
+      "to": 19133,
+      "used": true,
+      "was": "await updateConfiguration(linter, options.agent)",
+      "write": ""
+    },
+    {
+      "from": 4270,
+      "id": 40,
+      "line": 138,
+      "module": "packages/cli/src/editor-config.ts",
+      "operator": "drop an await",
+      "to": 4276,
+      "used": false,
+      "was": "await writeProjectFile(\n        editor.config.path,\n        `${JSON.stringify(content, null, 2)}\\n`\n      )",
+      "write": ""
+    },
+    {
+      "from": 4690,
+      "id": 41,
+      "line": 154,
+      "module": "packages/cli/src/editor-config.ts",
+      "operator": "drop an await",
+      "to": 4696,
+      "used": false,
+      "was": "await writeProjectFile(\n          editor.config.path,\n          `${JSON.stringify(content, null, 2)}\\n`\n        )",
+      "write": ""
+    },
+    {
+      "from": 4863,
+      "id": 42,
+      "line": 162,
+      "module": "packages/cli/src/editor-config.ts",
+      "operator": "drop an await",
+      "to": 4869,
+      "used": true,
+      "was": "await readFile(editor.config.path, \"utf-8\")",
+      "write": ""
+    },
+    {
+      "from": 6370,
+      "id": 43,
+      "line": 209,
+      "module": "packages/cli/src/editor-config.ts",
+      "operator": "drop an await",
+      "to": 6376,
+      "used": false,
+      "was": "await writeProjectFile(editor.config.path, contents)",
+      "write": ""
+    },
+    {
+      "from": 10306,
+      "id": 44,
+      "line": 303,
+      "module": "packages/cli/src/hook-input.ts",
+      "operator": "drop an await",
+      "to": 10312,
+      "used": false,
+      "was": "await once(stdin, \"end\", { signal: settled.signal })",
+      "write": ""
+    },
+    {
+      "from": 13830,
+      "id": 45,
+      "line": 413,
+      "module": "packages/cli/src/hook-input.ts",
+      "operator": "drop an await",
+      "to": 13836,
+      "used": true,
+      "was": "await read()",
+      "write": ""
+    },
+    {
+      "from": 6953,
+      "id": 46,
+      "line": 222,
+      "module": "packages/cli/src/hooks.ts",
+      "operator": "drop an await",
+      "to": 6959,
+      "used": true,
+      "was": "await readFile(filePath, \"utf-8\")",
+      "write": ""
+    },
+    {
+      "from": 9245,
+      "id": 47,
+      "line": 298,
+      "module": "packages/cli/src/hooks.ts",
+      "operator": "drop an await",
+      "to": 9251,
+      "used": true,
+      "was": "await readSettings(filePath)",
+      "write": ""
+    },
+    {
+      "from": 9539,
+      "id": 48,
+      "line": 315,
+      "module": "packages/cli/src/hooks.ts",
+      "operator": "drop an await",
+      "to": 9545,
+      "used": false,
+      "was": "await (isJsonObject(pruned) && Object.keys(pruned).length === 0\n      ? removeProjectFile(filePath)\n      : writeProject",
+      "write": ""
+    },
+    {
+      "from": 9844,
+      "id": 49,
+      "line": 323,
+      "module": "packages/cli/src/hooks.ts",
+      "operator": "drop an await",
+      "to": 9850,
+      "used": false,
+      "was": "await Promise.all(\n      retiredFiles.map((retired) =>\n        pruneFile(retired.path, retired.getContent(command))\n    ",
+      "write": ""
+    },
+    {
+      "from": 10109,
+      "id": 50,
+      "line": 334,
+      "module": "packages/cli/src/hooks.ts",
+      "operator": "drop an await",
+      "to": 10115,
+      "used": false,
+      "was": "await writeProjectFile(path, `${JSON.stringify(content, null, 2)}\\n`)",
+      "write": ""
+    },
+    {
+      "from": 10186,
+      "id": 51,
+      "line": 335,
+      "module": "packages/cli/src/hooks.ts",
+      "operator": "drop an await",
+      "to": 10192,
+      "used": false,
+      "was": "await pruneRetiredFiles()",
+      "write": ""
+    },
+    {
+      "from": 10256,
+      "id": 52,
+      "line": 340,
+      "module": "packages/cli/src/hooks.ts",
+      "operator": "drop an await",
+      "to": 10262,
+      "used": true,
+      "was": "await readSettings(path)",
+      "write": ""
+    },
+    {
+      "from": 10880,
+      "id": 53,
+      "line": 368,
+      "module": "packages/cli/src/hooks.ts",
+      "operator": "drop an await",
+      "to": 10886,
+      "used": false,
+      "was": "await writeProjectFile(path, renderJsonLike(next, existing.contents))",
+      "write": ""
+    },
+    {
+      "from": 10962,
+      "id": 54,
+      "line": 371,
+      "module": "packages/cli/src/hooks.ts",
+      "operator": "drop an await",
+      "to": 10968,
+      "used": false,
+      "was": "await pruneRetiredFiles()",
+      "write": ""
+    },
+    {
+      "from": 13989,
+      "id": 55,
+      "line": 430,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 13995,
+      "used": true,
+      "was": "await readPackageJson()",
+      "write": ""
+    },
+    {
+      "from": 14049,
+      "id": 56,
+      "line": 434,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 14055,
+      "used": true,
+      "was": "await editPackageJson((manifest) => {\n    let changed = false;\n\n    // Only devDependencies are pruned: a package in dep",
+      "write": ""
+    },
+    {
+      "from": 15665,
+      "id": 57,
+      "line": 490,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 15671,
+      "used": true,
+      "was": "await readFile(\"package.json\", \"utf-8\").catch(() => null)",
+      "write": ""
+    },
+    {
+      "from": 15763,
+      "id": 58,
+      "line": 493,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 15769,
+      "used": true,
+      "was": "await prunePackageJsonForLinter(linter)",
+      "write": ""
+    },
+    {
+      "from": 15818,
+      "id": 59,
+      "line": 496,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 15824,
+      "used": false,
+      "was": "await installPackages()",
+      "write": ""
+    },
+    {
+      "from": 15906,
+      "id": 60,
+      "line": 499,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 15912,
+      "used": false,
+      "was": "await writeProjectFile(\"package.json\", before)",
+      "write": ""
+    },
+    {
+      "from": 17133,
+      "id": 61,
+      "line": 543,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 17139,
+      "used": true,
+      "was": "await readPackageJson()",
+      "write": ""
+    },
+    {
+      "from": 18108,
+      "id": 62,
+      "line": 575,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 18114,
+      "used": true,
+      "was": "await Promise.all([\n    prunePackageJsonForLinter(linter),\n    ...staleFiles.map((file) => rm(`./${file}`, { force: true",
+      "write": ""
+    },
+    {
+      "from": 18877,
+      "id": 63,
+      "line": 604,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 18883,
+      "used": true,
+      "was": "await readPackageJson()",
+      "write": ""
+    },
+    {
+      "from": 19768,
+      "id": 64,
+      "line": 630,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 19774,
+      "used": true,
+      "was": "await detectAstroMajorVersions()",
+      "write": ""
+    },
+    {
+      "from": 20561,
+      "id": 65,
+      "line": 665,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 20567,
+      "used": true,
+      "was": "await readOxfmtOptions(frameworks, vitePlus)",
+      "write": ""
+    },
+    {
+      "from": 20840,
+      "id": 66,
+      "line": 674,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 20846,
+      "used": true,
+      "was": "await getScriptsToAdd()",
+      "write": ""
+    },
+    {
+      "from": 20868,
+      "id": 67,
+      "line": 676,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 20874,
+      "used": false,
+      "was": "await overridePeers(packageManager, packages)",
+      "write": ""
+    },
+    {
+      "from": 20949,
+      "id": 68,
+      "line": 680,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 20955,
+      "used": false,
+      "was": "await addDevDependency(packages, {\n        corepack: false,\n        silent: true,\n        ...getRootInstallOptions(packa",
+      "write": ""
+    },
+    {
+      "from": 21409,
+      "id": 69,
+      "line": 699,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 21415,
+      "used": false,
+      "was": "await updatePackageJson({ scripts })",
+      "write": ""
+    },
+    {
+      "from": 21534,
+      "id": 70,
+      "line": 703,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 21540,
+      "used": false,
+      "was": "await updatePackageJson({ devDependencies, scripts })",
+      "write": ""
+    },
+    {
+      "from": 22025,
+      "id": 71,
+      "line": 723,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 22031,
+      "used": true,
+      "was": "await tsconfig.plan()",
+      "write": ""
+    },
+    {
+      "from": 22214,
+      "id": 72,
+      "line": 735,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 22220,
+      "used": false,
+      "was": "await tsconfig.apply(planned)",
+      "write": ""
+    },
+    {
+      "from": 23732,
+      "id": 73,
+      "line": 779,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 23738,
+      "used": true,
+      "was": "await editorConfig.exists()",
+      "write": ""
+    },
+    {
+      "from": 23915,
+      "id": 74,
+      "line": 786,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 23921,
+      "used": true,
+      "was": "await editorConfig.update()",
+      "write": ""
+    },
+    {
+      "from": 24218,
+      "id": 75,
+      "line": 801,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 24224,
+      "used": false,
+      "was": "await editorConfig.update()",
+      "write": ""
+    },
+    {
+      "from": 24457,
+      "id": 76,
+      "line": 808,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 24463,
+      "used": false,
+      "was": "await editorConfig.create()",
+      "write": ""
+    },
+    {
+      "from": 26147,
+      "id": 77,
+      "line": 876,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 26153,
+      "used": true,
+      "was": "await biome.exists()",
+      "write": ""
+    },
+    {
+      "from": 26259,
+      "id": 78,
+      "line": 881,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 26265,
+      "used": false,
+      "was": "await biome.update({ frameworks, typeAware })",
+      "write": ""
+    },
+    {
+      "from": 26479,
+      "id": 79,
+      "line": 894,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 26485,
+      "used": false,
+      "was": "await biome.create({ frameworks, typeAware })",
+      "write": ""
+    },
+    {
+      "from": 26839,
+      "id": 80,
+      "line": 912,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 26845,
+      "used": true,
+      "was": "await eslint.exists()",
+      "write": ""
+    },
+    {
+      "from": 26953,
+      "id": 81,
+      "line": 917,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 26959,
+      "used": false,
+      "was": "await eslint.update({ frameworks, typeAware })",
+      "write": ""
+    },
+    {
+      "from": 27176,
+      "id": 82,
+      "line": 930,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 27182,
+      "used": false,
+      "was": "await eslint.create({ frameworks, typeAware })",
+      "write": ""
+    },
+    {
+      "from": 27708,
+      "id": 83,
+      "line": 952,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 27714,
+      "used": true,
+      "was": "await oxlint.exists()",
+      "write": ""
+    },
+    {
+      "from": 27899,
+      "id": 84,
+      "line": 958,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 27905,
+      "used": true,
+      "was": "await oxlint.update({\n      bun,\n      frameworks,\n      jsPlugins,\n      typeAware,\n    })",
+      "write": ""
+    },
+    {
+      "from": 28262,
+      "id": 85,
+      "line": 980,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 28268,
+      "used": false,
+      "was": "await oxlint.create({ bun, frameworks, jsPlugins, typeAware })",
+      "write": ""
+    },
+    {
+      "from": 28639,
+      "id": 86,
+      "line": 999,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 28645,
+      "used": true,
+      "was": "await prettier.exists()",
+      "write": ""
+    },
+    {
+      "from": 28757,
+      "id": 87,
+      "line": 1004,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 28763,
+      "used": false,
+      "was": "await prettier.update({ frameworks })",
+      "write": ""
+    },
+    {
+      "from": 28975,
+      "id": 88,
+      "line": 1017,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 28981,
+      "used": false,
+      "was": "await prettier.create({ frameworks })",
+      "write": ""
+    },
+    {
+      "from": 30666,
+      "id": 89,
+      "line": 1067,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 30672,
+      "used": true,
+      "was": "await oxlint.findNestedConfigs()",
+      "write": ""
+    },
+    {
+      "from": 30825,
+      "id": 90,
+      "line": 1073,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 30831,
+      "used": true,
+      "was": "await Promise.all(\n    configs.map((configPath) =>\n      oxlint.retargetWorkspaceConfig(configPath, { bun: linter === \"b",
+      "write": ""
+    },
+    {
+      "from": 32170,
+      "id": 91,
+      "line": 1112,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 32176,
+      "used": false,
+      "was": "await Promise.all(\n    workspaces.map(async (workspace) => {\n      const existing = writer.findWorkspaceConfig(workspace",
+      "write": ""
+    },
+    {
+      "from": 32534,
+      "id": 92,
+      "line": 1121,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 32540,
+      "used": true,
+      "was": "await oxlint.retargetWorkspaceConfig(existing, {\n            bun: linter === \"bun\",\n          })",
+      "write": ""
+    },
+    {
+      "from": 33159,
+      "id": 93,
+      "line": 1142,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 33165,
+      "used": true,
+      "was": "await writer.createWorkspace(workspace)",
+      "write": ""
+    },
+    {
+      "from": 33307,
+      "id": 94,
+      "line": 1151,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 33313,
+      "used": false,
+      "was": "await retargetOtherNestedConfigs(linter, workspaces, quiet)",
+      "write": ""
+    },
+    {
+      "from": 33547,
+      "id": 95,
+      "line": 1162,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 33553,
+      "used": true,
+      "was": "await stylelint.exists()",
+      "write": ""
+    },
+    {
+      "from": 33667,
+      "id": 96,
+      "line": 1167,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 33673,
+      "used": false,
+      "was": "await stylelint.update()",
+      "write": ""
+    },
+    {
+      "from": 33874,
+      "id": 97,
+      "line": 1180,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 33880,
+      "used": false,
+      "was": "await stylelint.create()",
+      "write": ""
+    },
+    {
+      "from": 34203,
+      "id": 98,
+      "line": 1198,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 34209,
+      "used": true,
+      "was": "await readOxfmtOptions(frameworks)",
+      "write": ""
+    },
+    {
+      "from": 34254,
+      "id": 99,
+      "line": 1200,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 34260,
+      "used": true,
+      "was": "await oxfmt.exists()",
+      "write": ""
+    },
+    {
+      "from": 34382,
+      "id": 100,
+      "line": 1205,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 34388,
+      "used": true,
+      "was": "await oxfmt.update(opts)",
+      "write": ""
+    },
+    {
+      "from": 34667,
+      "id": 101,
+      "line": 1222,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 34673,
+      "used": false,
+      "was": "await oxfmt.create(opts)",
+      "write": ""
+    },
+    {
+      "from": 35467,
+      "id": 102,
+      "line": 1253,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 35473,
+      "used": false,
+      "was": "await husky.install(packageManager)",
+      "write": ""
+    },
+    {
+      "from": 35656,
+      "id": 103,
+      "line": 1257,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 35662,
+      "used": true,
+      "was": "await readPackageJson()",
+      "write": ""
+    },
+    {
+      "from": 35685,
+      "id": 104,
+      "line": 1258,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 35691,
+      "used": false,
+      "was": "await updatePackageJson({\n      devDependencies: missingHookTool(existingPackageJson, \"husky\"),\n      scripts: husky.pre",
+      "write": ""
+    },
+    {
+      "from": 35972,
+      "id": 105,
+      "line": 1270,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 35978,
+      "used": true,
+      "was": "await husky.exists()",
+      "write": ""
+    },
+    {
+      "from": 36096,
+      "id": 106,
+      "line": 1275,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 36102,
+      "used": true,
+      "was": "await husky.update(packageManager.name, mode)",
+      "write": ""
+    },
+    {
+      "from": 36465,
+      "id": 107,
+      "line": 1292,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 36471,
+      "used": false,
+      "was": "await husky.create(packageManager.name, mode)",
+      "write": ""
+    },
+    {
+      "from": 36953,
+      "id": 108,
+      "line": 1313,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 36959,
+      "used": false,
+      "was": "await lefthook.install(packageManager)",
+      "write": ""
+    },
+    {
+      "from": 37036,
+      "id": 109,
+      "line": 1315,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 37042,
+      "used": true,
+      "was": "await readPackageJson()",
+      "write": ""
+    },
+    {
+      "from": 37065,
+      "id": 110,
+      "line": 1316,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 37071,
+      "used": false,
+      "was": "await updatePackageJson({\n      devDependencies: missingHookTool(existingPackageJson, \"lefthook\"),\n      scripts: leftho",
+      "write": ""
+    },
+    {
+      "from": 37446,
+      "id": 111,
+      "line": 1326,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 37452,
+      "used": true,
+      "was": "await lefthook.exists()",
+      "write": ""
+    },
+    {
+      "from": 37648,
+      "id": 112,
+      "line": 1332,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 37654,
+      "used": true,
+      "was": "await lefthook.update(packageManager.name)",
+      "write": ""
+    },
+    {
+      "from": 37913,
+      "id": 113,
+      "line": 1347,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 37919,
+      "used": false,
+      "was": "await lefthook.create(packageManager.name)",
+      "write": ""
+    },
+    {
+      "from": 38385,
+      "id": 114,
+      "line": 1367,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 38391,
+      "used": false,
+      "was": "await (install\n    ? lintStaged.install(packageManager)\n    : updatePackageJson({\n        devDependencies: missingHookTo",
+      "write": ""
+    },
+    {
+      "from": 38519,
+      "id": 115,
+      "line": 1371,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 38525,
+      "used": true,
+      "was": "await readPackageJson()",
+      "write": ""
+    },
+    {
+      "from": 38597,
+      "id": 116,
+      "line": 1376,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 38603,
+      "used": true,
+      "was": "await lintStaged.exists()",
+      "write": ""
+    },
+    {
+      "from": 38706,
+      "id": 117,
+      "line": 1381,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 38712,
+      "used": false,
+      "was": "await lintStaged.update(packageManager.name)",
+      "write": ""
+    },
+    {
+      "from": 38909,
+      "id": 118,
+      "line": 1394,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 38915,
+      "used": false,
+      "was": "await lintStaged.create(packageManager.name)",
+      "write": ""
+    },
+    {
+      "from": 39214,
+      "id": 119,
+      "line": 1411,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 39220,
+      "used": true,
+      "was": "await preCommit.exists()",
+      "write": ""
+    },
+    {
+      "from": 39334,
+      "id": 120,
+      "line": 1416,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 39340,
+      "used": false,
+      "was": "await preCommit.update(packageManager)",
+      "write": ""
+    },
+    {
+      "from": 39555,
+      "id": 121,
+      "line": 1429,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 39561,
+      "used": false,
+      "was": "await preCommit.create(packageManager)",
+      "write": ""
+    },
+    {
+      "from": 39975,
+      "id": 122,
+      "line": 1448,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 39981,
+      "used": true,
+      "was": "await writeAgentFiles(\n    selection,\n    packageManager,\n    linter\n  )",
+      "write": ""
+    },
+    {
+      "from": 40812,
+      "id": 123,
+      "line": 1483,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 40818,
+      "used": true,
+      "was": "await hooks.exists()",
+      "write": ""
+    },
+    {
+      "from": 40925,
+      "id": 124,
+      "line": 1488,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 40931,
+      "used": false,
+      "was": "await hooks.update()",
+      "write": ""
+    },
+    {
+      "from": 41122,
+      "id": 125,
+      "line": 1501,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 41128,
+      "used": false,
+      "was": "await hooks.create()",
+      "write": ""
+    },
+    {
+      "from": 45205,
+      "id": 126,
+      "line": 1633,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 45211,
+      "used": true,
+      "was": "await select<InitLinter>({\n    initialValue: defaultLinter,\n    message: \"Which linter do you want to use?\",\n    options",
+      "write": ""
+    },
+    {
+      "from": 45672,
+      "id": 127,
+      "line": 1658,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 45678,
+      "used": true,
+      "was": "await detectFrameworks()",
+      "write": ""
+    },
+    {
+      "from": 45720,
+      "id": 128,
+      "line": 1660,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 45726,
+      "used": true,
+      "was": "await multiselect<Frameworks>({\n    initialValues: detected,\n    message: \"Which frameworks are you using (optional)?\",\n",
+      "write": ""
+    },
+    {
+      "from": 47351,
+      "id": 129,
+      "line": 1712,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 47357,
+      "used": true,
+      "was": "await multiselect<OxlintJsPlugin>({\n    message: \"Which JS plugins would you like to add (optional)?\",\n    options: oxli",
+      "write": ""
+    },
+    {
+      "from": 48552,
+      "id": 130,
+      "line": 1765,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 48558,
+      "used": true,
+      "was": "await readPackageJson()",
+      "write": ""
+    },
+    {
+      "from": 49094,
+      "id": 131,
+      "line": 1785,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 49100,
+      "used": true,
+      "was": "await hasTypeAwareSetup(linter, vitePlus)",
+      "write": ""
+    },
+    {
+      "from": 49236,
+      "id": 132,
+      "line": 1790,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 49242,
+      "used": true,
+      "was": "await tsconfig.exists()",
+      "write": ""
+    },
+    {
+      "from": 49307,
+      "id": 133,
+      "line": 1794,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 49313,
+      "used": true,
+      "was": "await confirm({\n    initialValue: false,\n    message:\n      \"Turn on type-aware linting? It adds rules that need type in",
+      "write": ""
+    },
+    {
+      "from": 50538,
+      "id": 134,
+      "line": 1839,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 50544,
+      "used": true,
+      "was": "await multiselect({\n    message,\n    options: targets.map((target) => ({\n      label: target.promptLabel,\n      value: t",
+      "write": ""
+    },
+    {
+      "from": 51341,
+      "id": 135,
+      "line": 1877,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 51347,
+      "used": true,
+      "was": "await promptForTargets(\n          \"Which editors do you want to configure (recommended)?\",\n          targets\n        )",
+      "write": ""
+    },
+    {
+      "from": 51740,
+      "id": 136,
+      "line": 1897,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 51746,
+      "used": true,
+      "was": "await promptForTargets(\n    \"Which agents do you use (optional)?\",\n    getAgentChoices()\n  )",
+      "write": ""
+    },
+    {
+      "from": 52143,
+      "id": 137,
+      "line": 1917,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 52149,
+      "used": true,
+      "was": "await multiselect({\n    message: \"Which agent hooks do you want to enable (optional)?\",\n    options: hookIntegrations.ma",
+      "write": ""
+    },
+    {
+      "from": 52804,
+      "id": 138,
+      "line": 1947,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 52810,
+      "used": true,
+      "was": "await multiselect({\n    message: \"Would you like any of the following (optional)?\",\n    options: [\n      { label: \"Husky",
+      "write": ""
+    },
+    {
+      "from": 53669,
+      "id": 139,
+      "line": 1977,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 53675,
+      "used": true,
+      "was": "await selectLinter(opts, interactive)",
+      "write": ""
+    },
+    {
+      "from": 54171,
+      "id": 140,
+      "line": 1988,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 54177,
+      "used": true,
+      "was": "await selectFrameworks(opts, interactive)",
+      "write": ""
+    },
+    {
+      "from": 54234,
+      "id": 141,
+      "line": 1989,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 54240,
+      "used": true,
+      "was": "await selectJsPlugins(opts, linter, interactive)",
+      "write": ""
+    },
+    {
+      "from": 54304,
+      "id": 142,
+      "line": 1990,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 54310,
+      "used": true,
+      "was": "await selectTypeAware(opts, linter, interactive, vitePlus)",
+      "write": ""
+    },
+    {
+      "from": 54391,
+      "id": 143,
+      "line": 1991,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 54397,
+      "used": true,
+      "was": "await selectEditors(opts, interactive)",
+      "write": ""
+    },
+    {
+      "from": 54457,
+      "id": 144,
+      "line": 1992,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 54463,
+      "used": true,
+      "was": "await selectAgents(opts, interactive)",
+      "write": ""
+    },
+    {
+      "from": 54512,
+      "id": 145,
+      "line": 1993,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 54518,
+      "used": true,
+      "was": "await selectHooks(opts, interactive)",
+      "write": ""
+    },
+    {
+      "from": 54574,
+      "id": 146,
+      "line": 1995,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 54580,
+      "used": true,
+      "was": "await selectIntegrations(\n    opts,\n    interactive,\n    linter,\n    vitePlus\n  )",
+      "write": ""
+    },
+    {
+      "from": 55123,
+      "id": 147,
+      "line": 2025,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 55129,
+      "used": true,
+      "was": "await findStaleLinterSetup(linter)",
+      "write": ""
+    },
+    {
+      "from": 55426,
+      "id": 148,
+      "line": 2038,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 55432,
+      "used": true,
+      "was": "await confirm({\n    initialValue: true,\n    message: `Remove it, now that the project uses ${name}?`,\n  })",
+      "write": ""
+    },
+    {
+      "from": 55918,
+      "id": 149,
+      "line": 2060,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 55924,
+      "used": true,
+      "was": "await tsconfig.plan()",
+      "write": ""
+    },
+    {
+      "from": 56033,
+      "id": 150,
+      "line": 2066,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 56039,
+      "used": true,
+      "was": "await confirm({\n    initialValue: true,\n    message: `Type-aware rules need strictNullChecks. Turn it on in ${updates.ma",
+      "write": ""
+    },
+    {
+      "from": 56686,
+      "id": 151,
+      "line": 2091,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 56692,
+      "used": true,
+      "was": "await confirmStaleSetupRemoval(linter, interactive)",
+      "write": ""
+    },
+    {
+      "from": 56759,
+      "id": 152,
+      "line": 2092,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 56765,
+      "used": true,
+      "was": "await confirmTsConfigUpdates(typeAware, interactive)",
+      "write": ""
+    },
+    {
+      "from": 57632,
+      "id": 153,
+      "line": 2124,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 57638,
+      "used": true,
+      "was": "await select<\"install\" | \"skip\">({\n    message: \"Do you want to install the Ultracite skill?\",\n    options: [\n      { la",
+      "write": ""
+    },
+    {
+      "from": 58876,
+      "id": 154,
+      "line": 2162,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 58882,
+      "used": true,
+      "was": "await oxlint.exists()",
+      "write": ""
+    },
+    {
+      "from": 59073,
+      "id": 155,
+      "line": 2171,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 59079,
+      "used": true,
+      "was": "await oxlint.leavesRootConfig({\n      bun: asked === \"bun\",\n      frameworks,\n      jsPlugins,\n      typeAware,\n    })",
+      "write": ""
+    },
+    {
+      "from": 60553,
+      "id": 156,
+      "line": 2218,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 60559,
+      "used": true,
+      "was": "await projectTypescriptProblem()",
+      "write": ""
+    },
+    {
+      "from": 61590,
+      "id": 157,
+      "line": 2251,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 61596,
+      "used": true,
+      "was": "await findOxlintPlaywrightFiles(\".\", \"vite.config.ts\")",
+      "write": ""
+    },
+    {
+      "from": 61705,
+      "id": 158,
+      "line": 2255,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 61711,
+      "used": true,
+      "was": "await readOxfmtOptions(frameworks, vitePlus)",
+      "write": ""
+    },
+    {
+      "from": 62422,
+      "id": 159,
+      "line": 2275,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 62428,
+      "used": true,
+      "was": "await installWithoutStalePackages(\n    linter,\n    install && changes.removeStaleSetup,\n    async () => {\n      await in",
+      "write": ""
+    },
+    {
+      "from": 62534,
+      "id": 160,
+      "line": 2279,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 62540,
+      "used": false,
+      "was": "await installDependencies(\n        pmInfo,\n        linter,\n        install,\n        quiet,\n        typeAware,\n        al",
+      "write": ""
+    },
+    {
+      "from": 62856,
+      "id": 161,
+      "line": 2295,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 62862,
+      "used": false,
+      "was": "await warnAboutTypescript()",
+      "write": ""
+    },
+    {
+      "from": 62892,
+      "id": 162,
+      "line": 2298,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 62898,
+      "used": false,
+      "was": "await upsertTsConfig(changes.tsconfigUpdates, quiet)",
+      "write": ""
+    },
+    {
+      "from": 62985,
+      "id": 163,
+      "line": 2301,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 62991,
+      "used": false,
+      "was": "await migrateLinterConfig(linter, quiet, pruned)",
+      "write": ""
+    },
+    {
+      "from": 63111,
+      "id": 164,
+      "line": 2306,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 63117,
+      "used": false,
+      "was": "await upsertBiomeConfig(frameworks, quiet, typeAware)",
+      "write": ""
+    },
+    {
+      "from": 63204,
+      "id": 165,
+      "line": 2310,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 63210,
+      "used": false,
+      "was": "await upsertEslintConfig(frameworks, quiet, typeAware)",
+      "write": ""
+    },
+    {
+      "from": 63353,
+      "id": 166,
+      "line": 2312,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 63359,
+      "used": false,
+      "was": "await upsertPrettierConfig(allFrameworks, quiet)",
+      "write": ""
+    },
+    {
+      "from": 63407,
+      "id": 167,
+      "line": 2313,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 63413,
+      "used": false,
+      "was": "await upsertStylelintConfig(quiet)",
+      "write": ""
+    },
+    {
+      "from": 63593,
+      "id": 168,
+      "line": 2320,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 63599,
+      "used": true,
+      "was": "await writeVitePlusConfig(viteConfig)",
+      "write": ""
+    },
+    {
+      "from": 64086,
+      "id": 169,
+      "line": 2330,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 64092,
+      "used": true,
+      "was": "await upsertOxlintConfig(\n      frameworks,\n      quiet,\n      jsPlugins,\n      typeAware\n    )",
+      "write": ""
+    },
+    {
+      "from": 64251,
+      "id": 170,
+      "line": 2337,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 64257,
+      "used": false,
+      "was": "await upsertOxfmtConfig(allFrameworks, quiet)",
+      "write": ""
+    },
+    {
+      "from": 64486,
+      "id": 171,
+      "line": 2343,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 64492,
+      "used": true,
+      "was": "await upsertOxlintConfig(\n      frameworks,\n      quiet,\n      jsPlugins,\n      typeAware,\n      true\n    )",
+      "write": ""
+    },
+    {
+      "from": 64693,
+      "id": 172,
+      "line": 2352,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 64699,
+      "used": false,
+      "was": "await upsertOxfmtConfig(undefined, quiet, true)",
+      "write": ""
+    },
+    {
+      "from": 64908,
+      "id": 173,
+      "line": 2361,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 64914,
+      "used": false,
+      "was": "await upsertWorkspaceConfigs(linter, workspaces, quiet, rootConfigWritten)",
+      "write": ""
+    },
+    {
+      "from": 66149,
+      "id": 174,
+      "line": 2399,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 66155,
+      "used": false,
+      "was": "await upsertEditorConfig(\n      editorId,\n      linter,\n      quiet,\n      settingsPath !== undefined && existingSetting",
+      "write": ""
+    },
+    {
+      "from": 66337,
+      "id": 175,
+      "line": 2408,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 66343,
+      "used": false,
+      "was": "await upsertAgents(agents, pmInfo.name, linter, quiet)",
+      "write": ""
+    },
+    {
+      "from": 66400,
+      "id": 176,
+      "line": 2411,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 66406,
+      "used": false,
+      "was": "await Promise.all(\n    hooks.map((hookName) => upsertHooks(hookName, pmInfo.name, linter, quiet))\n  )",
+      "write": ""
+    },
+    {
+      "from": 67279,
+      "id": 177,
+      "line": 2438,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 67285,
+      "used": false,
+      "was": "await initializePrecommitHook(\n      pmInfo,\n      install,\n      quiet,\n      huskyHookMode(integrations, linter)\n    )",
+      "write": ""
+    },
+    {
+      "from": 67435,
+      "id": 178,
+      "line": 2444,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 67441,
+      "used": true,
+      "was": "await husky.hasBunStagedSection()",
+      "write": ""
+    },
+    {
+      "from": 67748,
+      "id": 179,
+      "line": 2449,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 67754,
+      "used": false,
+      "was": "await husky.update(pmInfo.name, mode)",
+      "write": ""
+    },
+    {
+      "from": 68135,
+      "id": 180,
+      "line": 2459,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 68141,
+      "used": false,
+      "was": "await initializeLefthook(pmInfo, install, quiet)",
+      "write": ""
+    },
+    {
+      "from": 68238,
+      "id": 181,
+      "line": 2463,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 68244,
+      "used": false,
+      "was": "await initializeLintStaged(pmInfo, install, quiet)",
+      "write": ""
+    },
+    {
+      "from": 68344,
+      "id": 182,
+      "line": 2467,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 68350,
+      "used": false,
+      "was": "await initializePreCommit(pmInfo.name, quiet)",
+      "write": ""
+    },
+    {
+      "from": 68493,
+      "id": 183,
+      "line": 2472,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 68499,
+      "used": true,
+      "was": "await settleProvider(context)",
+      "write": ""
+    },
+    {
+      "from": 68541,
+      "id": 184,
+      "line": 2473,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 68547,
+      "used": true,
+      "was": "await setupLinting(settled)",
+      "write": ""
+    },
+    {
+      "from": 68572,
+      "id": 185,
+      "line": 2474,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 68578,
+      "used": false,
+      "was": "await setupSelectedFiles(settled)",
+      "write": ""
+    },
+    {
+      "from": 68609,
+      "id": 186,
+      "line": 2475,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 68615,
+      "used": false,
+      "was": "await setupIntegrations(settled, active)",
+      "write": ""
+    },
+    {
+      "from": 69631,
+      "id": 187,
+      "line": 2515,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 69637,
+      "used": true,
+      "was": "await resolvePackageManager(opts.pm, \"init\", quiet)",
+      "write": ""
+    },
+    {
+      "from": 69821,
+      "id": 188,
+      "line": 2521,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 69827,
+      "used": true,
+      "was": "await selectInitializeOptions(opts, interactive)",
+      "write": ""
+    },
+    {
+      "from": 69897,
+      "id": 189,
+      "line": 2523,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 69903,
+      "used": true,
+      "was": "await selectSkillInstall(\n      opts,\n      pmInfo.name,\n      interactive,\n      quiet\n    )",
+      "write": ""
+    },
+    {
+      "from": 70013,
+      "id": 190,
+      "line": 2530,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 70019,
+      "used": true,
+      "was": "await confirmProjectChanges(selections, interactive)",
+      "write": ""
+    },
+    {
+      "from": 70253,
+      "id": 191,
+      "line": 2542,
+      "module": "packages/cli/src/initialize.ts",
+      "operator": "drop an await",
+      "to": 70259,
+      "used": false,
+      "was": "await setupProject(context)",
+      "write": ""
+    },
+    {
+      "from": 6661,
+      "id": 192,
+      "line": 190,
+      "module": "packages/cli/src/integrations/husky.ts",
+      "operator": "drop an await",
+      "to": 6667,
+      "used": false,
+      "was": "await mkdir(\".husky\", { recursive: true })",
+      "write": ""
+    },
+    {
+      "from": 6710,
+      "id": 193,
+      "line": 192,
+      "module": "packages/cli/src/integrations/husky.ts",
+      "operator": "drop an await",
+      "to": 6716,
+      "used": false,
+      "was": "await writeProjectFile(\n      path,\n      `${renderSection(createHookScript(packageManager, mode))}\\n`\n    )",
+      "write": ""
+    },
+    {
+      "from": 7367,
+      "id": 194,
+      "line": 210,
+      "module": "packages/cli/src/integrations/husky.ts",
+      "operator": "drop an await",
+      "to": 7373,
+      "used": true,
+      "was": "await readFile(path, \"utf-8\")",
+      "write": ""
+    },
+    {
+      "from": 8292,
+      "id": 195,
+      "line": 235,
+      "module": "packages/cli/src/integrations/husky.ts",
+      "operator": "drop an await",
+      "to": 8298,
+      "used": false,
+      "was": "await addDevDependency(\"husky\", {\n      corepack: false,\n      silent: true,\n      ...getRootInstallOptions(packageManag",
+      "write": ""
+    },
+    {
+      "from": 8585,
+      "id": 196,
+      "line": 243,
+      "module": "packages/cli/src/integrations/husky.ts",
+      "operator": "drop an await",
+      "to": 8591,
+      "used": true,
+      "was": "await readPackageJson()",
+      "write": ""
+    },
+    {
+      "from": 8614,
+      "id": 197,
+      "line": 244,
+      "module": "packages/cli/src/integrations/husky.ts",
+      "operator": "drop an await",
+      "to": 8620,
+      "used": false,
+      "was": "await updatePackageJson({\n      scripts: prepareScript(packageJson?.scripts?.prepare),\n    })",
+      "write": ""
+    },
+    {
+      "from": 9042,
+      "id": 198,
+      "line": 257,
+      "module": "packages/cli/src/integrations/husky.ts",
+      "operator": "drop an await",
+      "to": 9048,
+      "used": true,
+      "was": "await readFile(path, \"utf-8\")",
+      "write": ""
+    },
+    {
+      "from": 9959,
+      "id": 199,
+      "line": 280,
+      "module": "packages/cli/src/integrations/husky.ts",
+      "operator": "drop an await",
+      "to": 9965,
+      "used": false,
+      "was": "await writeProjectFile(path, `${parts.join(\"\\n\")}\\n`)",
+      "write": ""
+    },
+    {
+      "from": 10551,
+      "id": 200,
+      "line": 298,
+      "module": "packages/cli/src/integrations/husky.ts",
+      "operator": "drop an await",
+      "to": 10557,
+      "used": false,
+      "was": "await writeProjectFile(\n      path,\n      trimmedContents === \"\"\n        ? `${section}\\n`\n        : `${trimmedContents}\\",
+      "write": ""
+    },
+    {
+      "from": 22594,
+      "id": 201,
+      "line": 723,
+      "module": "packages/cli/src/integrations/lefthook.ts",
+      "operator": "drop an await",
+      "to": 22600,
+      "used": false,
+      "was": "await writeProjectFile(defaultPath, config)",
+      "write": ""
+    },
+    {
+      "from": 22768,
+      "id": 202,
+      "line": 728,
+      "module": "packages/cli/src/integrations/lefthook.ts",
+      "operator": "drop an await",
+      "to": 22774,
+      "used": false,
+      "was": "await addDevDependency(\"lefthook\", {\n      corepack: false,\n      silent: true,\n      ...getRootInstallOptions(packageMa",
+      "write": ""
+    },
+    {
+      "from": 23061,
+      "id": 203,
+      "line": 736,
+      "module": "packages/cli/src/integrations/lefthook.ts",
+      "operator": "drop an await",
+      "to": 23067,
+      "used": true,
+      "was": "await readPackageJson()",
+      "write": ""
+    },
+    {
+      "from": 23090,
+      "id": 204,
+      "line": 737,
+      "module": "packages/cli/src/integrations/lefthook.ts",
+      "operator": "drop an await",
+      "to": 23096,
+      "used": false,
+      "was": "await updatePackageJson({\n      scripts: prepareScript(packageJson?.scripts?.prepare),\n    })",
+      "write": ""
+    },
+    {
+      "from": 24186,
+      "id": 205,
+      "line": 763,
+      "module": "packages/cli/src/integrations/lefthook.ts",
+      "operator": "drop an await",
+      "to": 24192,
+      "used": true,
+      "was": "await readFile(file, \"utf-8\")",
+      "write": ""
+    },
+    {
+      "from": 24573,
+      "id": 206,
+      "line": 775,
+      "module": "packages/cli/src/integrations/lefthook.ts",
+      "operator": "drop an await",
+      "to": 24579,
+      "used": false,
+      "was": "await writeProjectFile(file, createLefthookConfig(packageManager))",
+      "write": ""
+    },
+    {
+      "from": 25243,
+      "id": 207,
+      "line": 802,
+      "module": "packages/cli/src/integrations/lefthook.ts",
+      "operator": "drop an await",
+      "to": 25249,
+      "used": false,
+      "was": "await writeProjectFile(file, renderYamlDocument(doc, existingContents))",
+      "write": ""
+    },
+    {
+      "from": 6204,
+      "id": 208,
+      "line": 176,
+      "module": "packages/cli/src/integrations/lint-staged.ts",
+      "operator": "drop an await",
+      "to": 6210,
+      "used": true,
+      "was": "await readPackageJson(packageJsonPath)",
+      "write": ""
+    },
+    {
+      "from": 6491,
+      "id": 209,
+      "line": 184,
+      "module": "packages/cli/src/integrations/lint-staged.ts",
+      "operator": "drop an await",
+      "to": 6497,
+      "used": true,
+      "was": "await readFile(file, \"utf-8\")",
+      "write": ""
+    },
+    {
+      "from": 6874,
+      "id": 210,
+      "line": 195,
+      "module": "packages/cli/src/integrations/lint-staged.ts",
+      "operator": "drop an await",
+      "to": 6880,
+      "used": true,
+      "was": "await Promise.all(candidates.map(hasYamlLintStagedKey))",
+      "write": ""
+    },
+    {
+      "from": 7099,
+      "id": 211,
+      "line": 202,
+      "module": "packages/cli/src/integrations/lint-staged.ts",
+      "operator": "drop an await",
+      "to": 7105,
+      "used": true,
+      "was": "await readPackageJson(packageJsonPath)",
+      "write": ""
+    },
+    {
+      "from": 7268,
+      "id": 212,
+      "line": 208,
+      "module": "packages/cli/src/integrations/lint-staged.ts",
+      "operator": "drop an await",
+      "to": 7274,
+      "used": false,
+      "was": "await writeProjectFile(filename, `${JSON.stringify(value, null, 2)}\\n`)",
+      "write": ""
+    },
+    {
+      "from": 7524,
+      "id": 213,
+      "line": 216,
+      "module": "packages/cli/src/integrations/lint-staged.ts",
+      "operator": "drop an await",
+      "to": 7530,
+      "used": true,
+      "was": "await readFile(packageJsonPath, \"utf-8\")",
+      "write": ""
+    },
+    {
+      "from": 8072,
+      "id": 214,
+      "line": 239,
+      "module": "packages/cli/src/integrations/lint-staged.ts",
+      "operator": "drop an await",
+      "to": 8078,
+      "used": false,
+      "was": "await editPackageJson((document) => {\n      document[LINT_STAGED_KEY] = merged;\n\n      return true;\n    })",
+      "write": ""
+    },
+    {
+      "from": 8776,
+      "id": 215,
+      "line": 273,
+      "module": "packages/cli/src/integrations/lint-staged.ts",
+      "operator": "drop an await",
+      "to": 8782,
+      "used": false,
+      "was": "await writeJson(filename, merged)",
+      "write": ""
+    },
+    {
+      "from": 11883,
+      "id": 216,
+      "line": 396,
+      "module": "packages/cli/src/integrations/lint-staged.ts",
+      "operator": "drop an await",
+      "to": 11889,
+      "used": false,
+      "was": "await writeProjectFile(filename, renderYamlDocument(doc, content))",
+      "write": ""
+    },
+    {
+      "from": 14512,
+      "id": 217,
+      "line": 473,
+      "module": "packages/cli/src/integrations/lint-staged.ts",
+      "operator": "drop an await",
+      "to": 14518,
+      "used": false,
+      "was": "await writeProjectFile(filename, code.endsWith(\"\\n\") ? code : `${code}\\n`)",
+      "write": ""
+    },
+    {
+      "from": 18049,
+      "id": 218,
+      "line": 586,
+      "module": "packages/cli/src/integrations/lint-staged.ts",
+      "operator": "drop an await",
+      "to": 18055,
+      "used": false,
+      "was": "await writeProjectFile(filename, updated)",
+      "write": ""
+    },
+    {
+      "from": 18225,
+      "id": 219,
+      "line": 593,
+      "module": "packages/cli/src/integrations/lint-staged.ts",
+      "operator": "drop an await",
+      "to": 18231,
+      "used": false,
+      "was": "await writeJson(\".lintstagedrc.json\", createLintStagedConfig(packageManager))",
+      "write": ""
+    },
+    {
+      "from": 18787,
+      "id": 220,
+      "line": 609,
+      "module": "packages/cli/src/integrations/lint-staged.ts",
+      "operator": "drop an await",
+      "to": 18793,
+      "used": true,
+      "was": "await readFile(filename, \"utf-8\")",
+      "write": ""
+    },
+    {
+      "from": 18863,
+      "id": 221,
+      "line": 612,
+      "module": "packages/cli/src/integrations/lint-staged.ts",
+      "operator": "drop an await",
+      "to": 18869,
+      "used": false,
+      "was": "await updateJsonConfig(filename, content, packageManager)",
+      "write": ""
+    },
+    {
+      "from": 19134,
+      "id": 222,
+      "line": 620,
+      "module": "packages/cli/src/integrations/lint-staged.ts",
+      "operator": "drop an await",
+      "to": 19140,
+      "used": false,
+      "was": "await (parseJsoncStrict(content, jsonObjectSchema)\n      ? updateJsonConfig(filename, content, packageManager)\n      : u",
+      "write": ""
+    },
+    {
+      "from": 19359,
+      "id": 223,
+      "line": 628,
+      "module": "packages/cli/src/integrations/lint-staged.ts",
+      "operator": "drop an await",
+      "to": 19365,
+      "used": false,
+      "was": "await updateYamlConfig(filename, content, packageManager)",
+      "write": ""
+    },
+    {
+      "from": 19790,
+      "id": 224,
+      "line": 643,
+      "module": "packages/cli/src/integrations/lint-staged.ts",
+      "operator": "drop an await",
+      "to": 19796,
+      "used": false,
+      "was": "await writeProjectFile(filename, upgraded)",
+      "write": ""
+    },
+    {
+      "from": 20116,
+      "id": 225,
+      "line": 658,
+      "module": "packages/cli/src/integrations/lint-staged.ts",
+      "operator": "drop an await",
+      "to": 20122,
+      "used": false,
+      "was": "await updateEsmConfig(filename, content, packageManager)",
+      "write": ""
+    },
+    {
+      "from": 20208,
+      "id": 226,
+      "line": 663,
+      "module": "packages/cli/src/integrations/lint-staged.ts",
+      "operator": "drop an await",
+      "to": 20214,
+      "used": true,
+      "was": "await isProjectEsm()",
+      "write": ""
+    },
+    {
+      "from": 20309,
+      "id": 227,
+      "line": 666,
+      "module": "packages/cli/src/integrations/lint-staged.ts",
+      "operator": "drop an await",
+      "to": 20315,
+      "used": false,
+      "was": "await updateEsmConfig(filename, content, packageManager)",
+      "write": ""
+    },
+    {
+      "from": 20387,
+      "id": 228,
+      "line": 671,
+      "module": "packages/cli/src/integrations/lint-staged.ts",
+      "operator": "drop an await",
+      "to": 20393,
+      "used": false,
+      "was": "await updateCjsConfig(filename, content, packageManager)",
+      "write": ""
+    },
+    {
+      "from": 20539,
+      "id": 229,
+      "line": 676,
+      "module": "packages/cli/src/integrations/lint-staged.ts",
+      "operator": "drop an await",
+      "to": 20545,
+      "used": false,
+      "was": "await createFallbackConfig(packageManager)",
+      "write": ""
+    },
+    {
+      "from": 20708,
+      "id": 230,
+      "line": 683,
+      "module": "packages/cli/src/integrations/lint-staged.ts",
+      "operator": "drop an await",
+      "to": 20714,
+      "used": true,
+      "was": "await hasPackageJsonLintStaged()",
+      "write": ""
+    },
+    {
+      "from": 20782,
+      "id": 231,
+      "line": 687,
+      "module": "packages/cli/src/integrations/lint-staged.ts",
+      "operator": "drop an await",
+      "to": 20788,
+      "used": true,
+      "was": "await findPackageYamlWithLintStaged()",
+      "write": ""
+    },
+    {
+      "from": 20900,
+      "id": 232,
+      "line": 690,
+      "module": "packages/cli/src/integrations/lint-staged.ts",
+      "operator": "drop an await",
+      "to": 20906,
+      "used": false,
+      "was": "await addDevDependency(\"lint-staged\", {\n      corepack: false,\n      silent: true,\n      ...getRootInstallOptions(packag",
+      "write": ""
+    },
+    {
+      "from": 21363,
+      "id": 233,
+      "line": 704,
+      "module": "packages/cli/src/integrations/lint-staged.ts",
+      "operator": "drop an await",
+      "to": 21369,
+      "used": false,
+      "was": "await handleConfigFileUpdate(existingConfigFile, packageManager)",
+      "write": ""
+    },
+    {
+      "from": 21459,
+      "id": 234,
+      "line": 709,
+      "module": "packages/cli/src/integrations/lint-staged.ts",
+      "operator": "drop an await",
+      "to": 21465,
+      "used": true,
+      "was": "await hasPackageJsonLintStaged()",
+      "write": ""
+    },
+    {
+      "from": 21501,
+      "id": 235,
+      "line": 710,
+      "module": "packages/cli/src/integrations/lint-staged.ts",
+      "operator": "drop an await",
+      "to": 21507,
+      "used": false,
+      "was": "await updatePackageJson(packageManager)",
+      "write": ""
+    },
+    {
+      "from": 21588,
+      "id": 236,
+      "line": 715,
+      "module": "packages/cli/src/integrations/lint-staged.ts",
+      "operator": "drop an await",
+      "to": 21594,
+      "used": true,
+      "was": "await findPackageYamlWithLintStaged()",
+      "write": ""
+    },
+    {
+      "from": 21657,
+      "id": 237,
+      "line": 718,
+      "module": "packages/cli/src/integrations/lint-staged.ts",
+      "operator": "drop an await",
+      "to": 21663,
+      "used": false,
+      "was": "await updateYamlConfig(\n        packageYaml,\n        await readFile(packageYaml, \"utf-8\"),\n        packageManager,\n     ",
+      "write": ""
+    },
+    {
+      "from": 21710,
+      "id": 238,
+      "line": 720,
+      "module": "packages/cli/src/integrations/lint-staged.ts",
+      "operator": "drop an await",
+      "to": 21716,
+      "used": true,
+      "was": "await readFile(packageYaml, \"utf-8\")",
+      "write": ""
+    },
+    {
+      "from": 21831,
+      "id": 239,
+      "line": 728,
+      "module": "packages/cli/src/integrations/lint-staged.ts",
+      "operator": "drop an await",
+      "to": 21837,
+      "used": false,
+      "was": "await createFallbackConfig(packageManager)",
+      "write": ""
+    },
+    {
+      "from": 4428,
+      "id": 240,
+      "line": 147,
+      "module": "packages/cli/src/integrations/pre-commit.ts",
+      "operator": "drop an await",
+      "to": 4434,
+      "used": false,
+      "was": "await writeProjectFile(path, renderYamlDocument(doc, \"\"))",
+      "write": ""
+    },
+    {
+      "from": 4600,
+      "id": 241,
+      "line": 151,
+      "module": "packages/cli/src/integrations/pre-commit.ts",
+      "operator": "drop an await",
+      "to": 4606,
+      "used": true,
+      "was": "await readFile(path, \"utf-8\")",
+      "write": ""
+    },
+    {
+      "from": 5421,
+      "id": 242,
+      "line": 183,
+      "module": "packages/cli/src/integrations/pre-commit.ts",
+      "operator": "drop an await",
+      "to": 5427,
+      "used": false,
+      "was": "await writeProjectFile(path, renderYamlDocument(doc, content))",
+      "write": ""
+    },
+    {
+      "from": 6036,
+      "id": 243,
+      "line": 209,
+      "module": "packages/cli/src/integrations/pre-commit.ts",
+      "operator": "drop an await",
+      "to": 6042,
+      "used": false,
+      "was": "await writeProjectFile(path, renderYamlDocument(doc, content))",
+      "write": ""
+    },
+    {
+      "from": 2436,
+      "id": 244,
+      "line": 79,
+      "module": "packages/cli/src/linters/biome.ts",
+      "operator": "drop an await",
+      "to": 2442,
+      "used": false,
+      "was": "await writeProjectFile(\".gitignore\", DEFAULT_GITIGNORE)",
+      "write": ""
+    },
+    {
+      "from": 6971,
+      "id": 245,
+      "line": 220,
+      "module": "packages/cli/src/linters/biome.ts",
+      "operator": "drop an await",
+      "to": 6977,
+      "used": true,
+      "was": "await readFile(rootConfigPath, \"utf-8\")",
+      "write": ""
+    },
+    {
+      "from": 8671,
+      "id": 246,
+      "line": 272,
+      "module": "packages/cli/src/linters/biome.ts",
+      "operator": "drop an await",
+      "to": 8677,
+      "used": false,
+      "was": "await writeProjectFile(\n        configPath,\n        await renderNestedConfig({\n          dir: \".\",\n          presets: ex",
+      "write": ""
+    },
+    {
+      "from": 8723,
+      "id": 247,
+      "line": 274,
+      "module": "packages/cli/src/linters/biome.ts",
+      "operator": "drop an await",
+      "to": 8729,
+      "used": true,
+      "was": "await renderNestedConfig({\n          dir: \".\",\n          presets: extendsList,\n          rootConfigPath: parentConfig.pa",
+      "write": ""
+    },
+    {
+      "from": 9367,
+      "id": 248,
+      "line": 301,
+      "module": "packages/cli/src/linters/biome.ts",
+      "operator": "drop an await",
+      "to": 9373,
+      "used": false,
+      "was": "await writeProjectFile(configPath, renderConfig(config))",
+      "write": ""
+    },
+    {
+      "from": 9429,
+      "id": 249,
+      "line": 302,
+      "module": "packages/cli/src/linters/biome.ts",
+      "operator": "drop an await",
+      "to": 9435,
+      "used": false,
+      "was": "await ensureIgnoreFile(vcsRoot)",
+      "write": ""
+    },
+    {
+      "from": 9667,
+      "id": 250,
+      "line": 311,
+      "module": "packages/cli/src/linters/biome.ts",
+      "operator": "drop an await",
+      "to": 9673,
+      "used": false,
+      "was": "await writeProjectFile(\n      `./${configPath}`,\n      await renderNestedConfig({\n        dir,\n        presets: framewor",
+      "write": ""
+    },
+    {
+      "from": 9722,
+      "id": 251,
+      "line": 313,
+      "module": "packages/cli/src/linters/biome.ts",
+      "operator": "drop an await",
+      "to": 9728,
+      "used": true,
+      "was": "await renderNestedConfig({\n        dir,\n        presets: frameworks.map(\n          (framework) => `ultracite/biome/${val",
+      "write": ""
+    },
+    {
+      "from": 10420,
+      "id": 252,
+      "line": 336,
+      "module": "packages/cli/src/linters/biome.ts",
+      "operator": "drop an await",
+      "to": 10426,
+      "used": true,
+      "was": "await readFile(path, \"utf-8\")",
+      "write": ""
+    },
+    {
+      "from": 12500,
+      "id": 253,
+      "line": 402,
+      "module": "packages/cli/src/linters/biome.ts",
+      "operator": "drop an await",
+      "to": 12506,
+      "used": false,
+      "was": "await writeProjectFile(path, contents)",
+      "write": ""
+    },
+    {
+      "from": 12567,
+      "id": 254,
+      "line": 405,
+      "module": "packages/cli/src/linters/biome.ts",
+      "operator": "drop an await",
+      "to": 12573,
+      "used": false,
+      "was": "await ensureIgnoreFile(vcsRoot)",
+      "write": ""
+    },
+    {
+      "from": 13216,
+      "id": 255,
+      "line": 424,
+      "module": "packages/cli/src/linters/biome.ts",
+      "operator": "drop an await",
+      "to": 13222,
+      "used": true,
+      "was": "await readFile(path, \"utf-8\")",
+      "write": ""
+    },
+    {
+      "from": 13555,
+      "id": 256,
+      "line": 437,
+      "module": "packages/cli/src/linters/biome.ts",
+      "operator": "drop an await",
+      "to": 13561,
+      "used": false,
+      "was": "await writeProjectFile(path, withClassicJsxRuntime(contents, parsed))",
+      "write": ""
+    },
+    {
+      "from": 2712,
+      "id": 257,
+      "line": 84,
+      "module": "packages/cli/src/linters/eslint.ts",
+      "operator": "drop an await",
+      "to": 2718,
+      "used": true,
+      "was": "await readFile(configPath, \"utf-8\")",
+      "write": ""
+    },
+    {
+      "from": 4674,
+      "id": 258,
+      "line": 135,
+      "module": "packages/cli/src/linters/eslint.ts",
+      "operator": "drop an await",
+      "to": 4680,
+      "used": true,
+      "was": "await findPlaywrightTestFiles(dir)",
+      "write": ""
+    },
+    {
+      "from": 19055,
+      "id": 259,
+      "line": 576,
+      "module": "packages/cli/src/linters/eslint.ts",
+      "operator": "drop an await",
+      "to": 19061,
+      "used": true,
+      "was": "await findPlaywrightFiles(\".\", defaultConfigPath.slice(2))",
+      "write": ""
+    },
+    {
+      "from": 19254,
+      "id": 260,
+      "line": 585,
+      "module": "packages/cli/src/linters/eslint.ts",
+      "operator": "drop an await",
+      "to": 19260,
+      "used": false,
+      "was": "await writeProjectFile(defaultConfigPath, config)",
+      "write": ""
+    },
+    {
+      "from": 19786,
+      "id": 261,
+      "line": 598,
+      "module": "packages/cli/src/linters/eslint.ts",
+      "operator": "drop an await",
+      "to": 19792,
+      "used": true,
+      "was": "await findPlaywrightFiles(dir, configPath)",
+      "write": ""
+    },
+    {
+      "from": 19848,
+      "id": 262,
+      "line": 601,
+      "module": "packages/cli/src/linters/eslint.ts",
+      "operator": "drop an await",
+      "to": 19854,
+      "used": false,
+      "was": "await writeProjectFile(\n      `./${configPath}`,\n      generateWorkspaceConfig(\n        `${pathToRoot(dir)}/${rootConfig",
+      "write": ""
+    },
+    {
+      "from": 20013,
+      "id": 263,
+      "line": 606,
+      "module": "packages/cli/src/linters/eslint.ts",
+      "operator": "drop an await",
+      "to": 20019,
+      "used": true,
+      "was": "await configIsTypeAware(rootConfigPath)",
+      "write": ""
+    },
+    {
+      "from": 20531,
+      "id": 264,
+      "line": 624,
+      "module": "packages/cli/src/linters/eslint.ts",
+      "operator": "drop an await",
+      "to": 20537,
+      "used": true,
+      "was": "await readFile(existingPath, \"utf-8\")",
+      "write": ""
+    },
+    {
+      "from": 22885,
+      "id": 265,
+      "line": 690,
+      "module": "packages/cli/src/linters/eslint.ts",
+      "operator": "drop an await",
+      "to": 22891,
+      "used": true,
+      "was": "await findPlaywrightFiles(\".\", targetPath.slice(2))",
+      "write": ""
+    },
+    {
+      "from": 23078,
+      "id": 266,
+      "line": 700,
+      "module": "packages/cli/src/linters/eslint.ts",
+      "operator": "drop an await",
+      "to": 23084,
+      "used": false,
+      "was": "await writeProjectFile(\n      targetPath,\n      withLineEndingsOf(\n        parsed.kind === \"module\" && extras\n          ",
+      "write": ""
+    },
+    {
+      "from": 23337,
+      "id": 267,
+      "line": 711,
+      "module": "packages/cli/src/linters/eslint.ts",
+      "operator": "drop an await",
+      "to": 23343,
+      "used": false,
+      "was": "await rm(existingPath, { force: true })",
+      "write": ""
+    },
+    {
+      "from": 12668,
+      "id": 268,
+      "line": 388,
+      "module": "packages/cli/src/linters/oxfmt.ts",
+      "operator": "drop an await",
+      "to": 12674,
+      "used": true,
+      "was": "await readFile(configPath, \"utf-8\")",
+      "write": ""
+    },
+    {
+      "from": 13618,
+      "id": 269,
+      "line": 422,
+      "module": "packages/cli/src/linters/oxfmt.ts",
+      "operator": "drop an await",
+      "to": 13624,
+      "used": true,
+      "was": "await writeProjectFile(\n      resolveOxfmtConfigPath().target,\n      generateConfigContent(emptyExtras(), opts)\n    )",
+      "write": ""
+    },
+    {
+      "from": 14483,
+      "id": 270,
+      "line": 452,
+      "module": "packages/cli/src/linters/oxfmt.ts",
+      "operator": "drop an await",
+      "to": 14489,
+      "used": true,
+      "was": "await Promise.all(\n      rcPaths.map((rcPath) => readFile(rcPath, \"utf-8\"))\n    )",
+      "write": ""
+    },
+    {
+      "from": 15239,
+      "id": 271,
+      "line": 475,
+      "module": "packages/cli/src/linters/oxfmt.ts",
+      "operator": "drop an await",
+      "to": 15245,
+      "used": true,
+      "was": "await readExistingOxfmtConfig(paths.existing)",
+      "write": ""
+    },
+    {
+      "from": 16316,
+      "id": 272,
+      "line": 505,
+      "module": "packages/cli/src/linters/oxfmt.ts",
+      "operator": "drop an await",
+      "to": 16322,
+      "used": false,
+      "was": "await writeProjectFile(\n      paths.target,\n      withLineEndingsOf(\n        generateConfigContent(current.extras, opts)",
+      "write": ""
+    },
+    {
+      "from": 16662,
+      "id": 273,
+      "line": 517,
+      "module": "packages/cli/src/linters/oxfmt.ts",
+      "operator": "drop an await",
+      "to": 16668,
+      "used": false,
+      "was": "await Promise.all(\n      [...rcPaths, ...(renamed ? [renamed] : [])].map(removeProjectFile)\n    )",
+      "write": ""
+    },
+    {
+      "from": 57679,
+      "id": 274,
+      "line": 1728,
+      "module": "packages/cli/src/linters/oxlint.ts",
+      "operator": "drop an await",
+      "to": 57685,
+      "used": true,
+      "was": "await readFile(`./${file}`, \"utf-8\")",
+      "write": ""
+    },
+    {
+      "from": 73567,
+      "id": 275,
+      "line": 2243,
+      "module": "packages/cli/src/linters/oxlint.ts",
+      "operator": "drop an await",
+      "to": 73573,
+      "used": false,
+      "was": "await removeProjectFile(`./${rc.file}`)",
+      "write": ""
+    },
+    {
+      "from": 77539,
+      "id": 276,
+      "line": 2354,
+      "module": "packages/cli/src/linters/oxlint.ts",
+      "operator": "drop an await",
+      "to": 77545,
+      "used": true,
+      "was": "await readOxlintRc()",
+      "write": ""
+    },
+    {
+      "from": 77986,
+      "id": 277,
+      "line": 2365,
+      "module": "packages/cli/src/linters/oxlint.ts",
+      "operator": "drop an await",
+      "to": 77992,
+      "used": true,
+      "was": "await readFile(paths.existing, \"utf-8\")",
+      "write": ""
+    },
+    {
+      "from": 79543,
+      "id": 278,
+      "line": 2424,
+      "module": "packages/cli/src/linters/oxlint.ts",
+      "operator": "drop an await",
+      "to": 79549,
+      "used": true,
+      "was": "await findPlaywrightTestFiles(dir)",
+      "write": ""
+    },
+    {
+      "from": 80337,
+      "id": 279,
+      "line": 2445,
+      "module": "packages/cli/src/linters/oxlint.ts",
+      "operator": "drop an await",
+      "to": 80343,
+      "used": true,
+      "was": "await readPlaywrightTests(dir, configName)",
+      "write": ""
+    },
+    {
+      "from": 80881,
+      "id": 280,
+      "line": 2463,
+      "module": "packages/cli/src/linters/oxlint.ts",
+      "operator": "drop an await",
+      "to": 80887,
+      "used": true,
+      "was": "await findOxlintPlaywrightFiles(\".\", fileName(target))",
+      "write": ""
+    },
+    {
+      "from": 80962,
+      "id": 281,
+      "line": 2466,
+      "module": "packages/cli/src/linters/oxlint.ts",
+      "operator": "drop an await",
+      "to": 80968,
+      "used": true,
+      "was": "await writeProjectFile(\n      target,\n      generateConfigContent(\n        bindPresets(extendsList, jsPlugins, extras),\n",
+      "write": ""
+    },
+    {
+      "from": 81637,
+      "id": 282,
+      "line": 2487,
+      "module": "packages/cli/src/linters/oxlint.ts",
+      "operator": "drop an await",
+      "to": 81643,
+      "used": true,
+      "was": "await readFile(rootConfigPath, \"utf-8\")",
+      "write": ""
+    },
+    {
+      "from": 83199,
+      "id": 283,
+      "line": 2523,
+      "module": "packages/cli/src/linters/oxlint.ts",
+      "operator": "drop an await",
+      "to": 83205,
+      "used": true,
+      "was": "await readPlaywrightTests(dir, configPath)",
+      "write": ""
+    },
+    {
+      "from": 83363,
+      "id": 284,
+      "line": 2530,
+      "module": "packages/cli/src/linters/oxlint.ts",
+      "operator": "drop an await",
+      "to": 83369,
+      "used": false,
+      "was": "await writeProjectFile(\n      `./${configPath}`,\n      generateWorkspaceConfigContent(\n        `${pathToRoot(dir)}/${fil",
+      "write": ""
+    },
+    {
+      "from": 84145,
+      "id": 285,
+      "line": 2553,
+      "module": "packages/cli/src/linters/oxlint.ts",
+      "operator": "drop an await",
+      "to": 84151,
+      "used": true,
+      "was": "await planRootUpdate(opts)",
+      "write": ""
+    },
+    {
+      "from": 84736,
+      "id": 286,
+      "line": 2567,
+      "module": "packages/cli/src/linters/oxlint.ts",
+      "operator": "drop an await",
+      "to": 84742,
+      "used": true,
+      "was": "await fastGlob(NESTED_CONFIG_PATTERNS, {\n        absolute: false,\n        followSymbolicLinks: false,\n        ignore: NE",
+      "write": ""
+    },
+    {
+      "from": 85973,
+      "id": 287,
+      "line": 2603,
+      "module": "packages/cli/src/linters/oxlint.ts",
+      "operator": "drop an await",
+      "to": 85979,
+      "used": true,
+      "was": "await readFile(target, \"utf-8\")",
+      "write": ""
+    },
+    {
+      "from": 86565,
+      "id": 288,
+      "line": 2625,
+      "module": "packages/cli/src/linters/oxlint.ts",
+      "operator": "drop an await",
+      "to": 86571,
+      "used": false,
+      "was": "await writeProjectFile(target, applyTextEdits(contents, edits))",
+      "write": ""
+    },
+    {
+      "from": 86809,
+      "id": 289,
+      "line": 2631,
+      "module": "packages/cli/src/linters/oxlint.ts",
+      "operator": "drop an await",
+      "to": 86815,
+      "used": true,
+      "was": "await planRootUpdate(opts)",
+      "write": ""
+    },
+    {
+      "from": 87781,
+      "id": 290,
+      "line": 2658,
+      "module": "packages/cli/src/linters/oxlint.ts",
+      "operator": "drop an await",
+      "to": 87787,
+      "used": true,
+      "was": "await findOxlintPlaywrightFiles(\".\", configFile)",
+      "write": ""
+    },
+    {
+      "from": 87849,
+      "id": 291,
+      "line": 2661,
+      "module": "packages/cli/src/linters/oxlint.ts",
+      "operator": "drop an await",
+      "to": 87855,
+      "used": false,
+      "was": "await writeProjectFile(\n      paths.target,\n      withLineEndingsOf(\n        generateConfigContent(\n          bindings,\n",
+      "write": ""
+    },
+    {
+      "from": 89440,
+      "id": 292,
+      "line": 2709,
+      "module": "packages/cli/src/linters/oxlint.ts",
+      "operator": "drop an await",
+      "to": 89446,
+      "used": false,
+      "was": "await removeProjectFile(paths.existing)",
+      "write": ""
+    },
+    {
+      "from": 89676,
+      "id": 293,
+      "line": 2715,
+      "module": "packages/cli/src/linters/oxlint.ts",
+      "operator": "drop an await",
+      "to": 89682,
+      "used": false,
+      "was": "await finishRcMigration(rc, plan.unmigrated, configFile)",
+      "write": ""
+    },
+    {
+      "from": 90721,
+      "id": 294,
+      "line": 2746,
+      "module": "packages/cli/src/linters/oxlint.ts",
+      "operator": "drop an await",
+      "to": 90727,
+      "used": true,
+      "was": "await readFile(paths.existing, \"utf-8\")",
+      "write": ""
+    },
+    {
+      "from": 90797,
+      "id": 295,
+      "line": 2750,
+      "module": "packages/cli/src/linters/oxlint.ts",
+      "operator": "drop an await",
+      "to": 90803,
+      "used": true,
+      "was": "await oxlint.update(opts)",
+      "write": ""
+    },
+    {
+      "from": 5918,
+      "id": 296,
+      "line": 196,
+      "module": "packages/cli/src/linters/prettier.ts",
+      "operator": "drop an await",
+      "to": 5924,
+      "used": false,
+      "was": "await writeProjectFile(defaultConfigPath, config)",
+      "write": ""
+    },
+    {
+      "from": 6435,
+      "id": 297,
+      "line": 210,
+      "module": "packages/cli/src/linters/prettier.ts",
+      "operator": "drop an await",
+      "to": 6441,
+      "used": false,
+      "was": "await writeProjectFile(defaultConfigPath, generatePrettierConfig(opts))",
+      "write": ""
+    },
+    {
+      "from": 6514,
+      "id": 298,
+      "line": 211,
+      "module": "packages/cli/src/linters/prettier.ts",
+      "operator": "drop an await",
+      "to": 6520,
+      "used": false,
+      "was": "await editPackageJson((manifest) => {\n        delete manifest.prettier;\n\n        return true;\n      })",
+      "write": ""
+    },
+    {
+      "from": 6819,
+      "id": 299,
+      "line": 225,
+      "module": "packages/cli/src/linters/prettier.ts",
+      "operator": "drop an await",
+      "to": 6825,
+      "used": true,
+      "was": "await readFile(existingPath, \"utf-8\")",
+      "write": ""
+    },
+    {
+      "from": 8379,
+      "id": 300,
+      "line": 268,
+      "module": "packages/cli/src/linters/prettier.ts",
+      "operator": "drop an await",
+      "to": 8385,
+      "used": false,
+      "was": "await writeProjectFile(\n      targetPath,\n      withLineEndingsOf(\n        parsed.kind === \"module\" && existing\n        ",
+      "write": ""
+    },
+    {
+      "from": 8642,
+      "id": 301,
+      "line": 279,
+      "module": "packages/cli/src/linters/prettier.ts",
+      "operator": "drop an await",
+      "to": 8648,
+      "used": false,
+      "was": "await rm(existingPath, { force: true })",
+      "write": ""
+    },
+    {
+      "from": 1850,
+      "id": 302,
+      "line": 53,
+      "module": "packages/cli/src/linters/stylelint.ts",
+      "operator": "drop an await",
+      "to": 1856,
+      "used": false,
+      "was": "await writeProjectFile(defaultConfigPath, config)",
+      "write": ""
+    },
+    {
+      "from": 2728,
+      "id": 303,
+      "line": 76,
+      "module": "packages/cli/src/linters/stylelint.ts",
+      "operator": "drop an await",
+      "to": 2734,
+      "used": false,
+      "was": "await writeProjectFile(defaultConfigPath, generateStylelintConfig())",
+      "write": ""
+    },
+    {
+      "from": 2804,
+      "id": 304,
+      "line": 77,
+      "module": "packages/cli/src/linters/stylelint.ts",
+      "operator": "drop an await",
+      "to": 2810,
+      "used": false,
+      "was": "await editPackageJson((manifest) => {\n        delete manifest.stylelint;\n\n        return true;\n      })",
+      "write": ""
+    },
+    {
+      "from": 3063,
+      "id": 305,
+      "line": 90,
+      "module": "packages/cli/src/linters/stylelint.ts",
+      "operator": "drop an await",
+      "to": 3069,
+      "used": true,
+      "was": "await readFile(existingPath, \"utf-8\")",
+      "write": ""
+    },
+    {
+      "from": 3164,
+      "id": 306,
+      "line": 93,
+      "module": "packages/cli/src/linters/stylelint.ts",
+      "operator": "drop an await",
+      "to": 3170,
+      "used": false,
+      "was": "await writeProjectFile(existingPath, generateStylelintConfig())",
+      "write": ""
+    },
+    {
+      "from": 3691,
+      "id": 307,
+      "line": 110,
+      "module": "packages/cli/src/linters/stylelint.ts",
+      "operator": "drop an await",
+      "to": 3697,
+      "used": false,
+      "was": "await writeProjectFile(targetPath, generateStylelintConfig())",
+      "write": ""
+    },
+    {
+      "from": 3800,
+      "id": 308,
+      "line": 113,
+      "module": "packages/cli/src/linters/stylelint.ts",
+      "operator": "drop an await",
+      "to": 3806,
+      "used": false,
+      "was": "await rm(existingPath, { force: true })",
+      "write": ""
+    },
+    {
+      "from": 24603,
+      "id": 309,
+      "line": 911,
+      "module": "packages/cli/src/linters/vite-plus.ts",
+      "operator": "drop an await",
+      "to": 24609,
+      "used": false,
+      "was": "await writeProjectFile(VITE_CONFIG, updated)",
+      "write": ""
+    },
+    {
+      "from": 3218,
+      "id": 310,
+      "line": 119,
+      "module": "packages/cli/src/package-manager.ts",
+      "operator": "drop an await",
+      "to": 3224,
+      "used": true,
+      "was": "await detectPackageManager(cwd)",
+      "write": ""
+    },
+    {
+      "from": 3626,
+      "id": 311,
+      "line": 134,
+      "module": "packages/cli/src/package-manager.ts",
+      "operator": "drop an await",
+      "to": 3632,
+      "used": true,
+      "was": "await resolveRequestedPackageManager(requested)",
+      "write": ""
+    },
+    {
+      "from": 3699,
+      "id": 312,
+      "line": 137,
+      "module": "packages/cli/src/package-manager.ts",
+      "operator": "drop an await",
+      "to": 3705,
+      "used": true,
+      "was": "await detectPackageManager(process.cwd())",
+      "write": ""
+    },
+    {
+      "from": 4505,
+      "id": 313,
+      "line": 166,
+      "module": "packages/cli/src/package-manager.ts",
+      "operator": "drop an await",
+      "to": 4511,
+      "used": false,
+      "was": "await addEslintPeerOverrides(eslintPeerOverridesFor(specs))",
+      "write": ""
+    },
+    {
+      "from": 4570,
+      "id": 314,
+      "line": 167,
+      "module": "packages/cli/src/package-manager.ts",
+      "operator": "drop an await",
+      "to": 4576,
+      "used": false,
+      "was": "await addTypescriptPeerOverrides(typescriptPeerOverridesFor(specs))",
+      "write": ""
+    },
+    {
+      "from": 10106,
+      "id": 315,
+      "line": 376,
+      "module": "packages/cli/src/playwright-test-files.ts",
+      "operator": "drop an await",
+      "to": 10112,
+      "used": true,
+      "was": "await fastGlob(CONFIG_PATTERNS, {\n      absolute: false,\n      cwd: dir,\n      // ESLint's globs match folders that star",
+      "write": ""
+    },
+    {
+      "from": 10537,
+      "id": 316,
+      "line": 395,
+      "module": "packages/cli/src/playwright-test-files.ts",
+      "operator": "drop an await",
+      "to": 10543,
+      "used": true,
+      "was": "await Promise.all(\n    sorted.map(async (config) => {\n      try {\n        return await readFile(path.join(dir, config), ",
+      "write": ""
+    },
+    {
+      "from": 10618,
+      "id": 317,
+      "line": 398,
+      "module": "packages/cli/src/playwright-test-files.ts",
+      "operator": "drop an await",
+      "to": 10624,
+      "used": true,
+      "was": "await readFile(path.join(dir, config), \"utf-8\")",
+      "write": ""
+    },
+    {
+      "from": 1476,
+      "id": 318,
+      "line": 50,
+      "module": "packages/cli/src/schemas.ts",
+      "operator": "drop an await",
+      "to": 1482,
+      "used": true,
+      "was": "await readFile(path, \"utf-8\")",
+      "write": ""
+    },
+    {
+      "from": 643,
+      "id": 319,
+      "line": 20,
+      "module": "packages/cli/src/tsconfig.ts",
+      "operator": "drop an await",
+      "to": 649,
+      "used": true,
+      "was": "await fastGlob(\"**/tsconfig*.json\", {\n      absolute: false,\n      ignore: [\n        \"**/node_modules/**\",\n        \"**/d",
+      "write": ""
+    },
+    {
+      "from": 2964,
+      "id": 320,
+      "line": 116,
+      "module": "packages/cli/src/tsconfig.ts",
+      "operator": "drop an await",
+      "to": 2970,
+      "used": true,
+      "was": "await Promise.all(\n    specifiers.map(async (specifier) => {\n      const basePath = resolveExtends(specifier, path.dirna",
+      "write": ""
+    },
+    {
+      "from": 3208,
+      "id": 321,
+      "line": 126,
+      "module": "packages/cli/src/tsconfig.ts",
+      "operator": "drop an await",
+      "to": 3214,
+      "used": true,
+      "was": "await readFile(basePath, \"utf-8\")",
+      "write": ""
+    },
+    {
+      "from": 3311,
+      "id": 322,
+      "line": 131,
+      "module": "packages/cli/src/tsconfig.ts",
+      "operator": "drop an await",
+      "to": 3317,
+      "used": true,
+      "was": "await inheritedStrictFlags(base, basePath, depth + 1)",
+      "write": ""
+    },
+    {
+      "from": 5769,
+      "id": 323,
+      "line": 211,
+      "module": "packages/cli/src/tsconfig.ts",
+      "operator": "drop an await",
+      "to": 5775,
+      "used": true,
+      "was": "await readFile(filePath, \"utf-8\")",
+      "write": ""
+    },
+    {
+      "from": 6343,
+      "id": 324,
+      "line": 227,
+      "module": "packages/cli/src/tsconfig.ts",
+      "operator": "drop an await",
+      "to": 6349,
+      "used": true,
+      "was": "await inheritedStrictFlags(existingConfig, filePath)",
+      "write": ""
+    },
+    {
+      "from": 7652,
+      "id": 325,
+      "line": 274,
+      "module": "packages/cli/src/tsconfig.ts",
+      "operator": "drop an await",
+      "to": 7658,
+      "used": false,
+      "was": "await writeProjectFile(filePath, contents)",
+      "write": ""
+    },
+    {
+      "from": 7971,
+      "id": 326,
+      "line": 285,
+      "module": "packages/cli/src/tsconfig.ts",
+      "operator": "drop an await",
+      "to": 7977,
+      "used": false,
+      "was": "await Promise.all(updates.map((update) => applyTsConfigUpdate(update)))",
+      "write": ""
+    },
+    {
+      "from": 8180,
+      "id": 327,
+      "line": 291,
+      "module": "packages/cli/src/tsconfig.ts",
+      "operator": "drop an await",
+      "to": 8186,
+      "used": true,
+      "was": "await findTsConfigFiles()",
+      "write": ""
+    },
+    {
+      "from": 8439,
+      "id": 328,
+      "line": 300,
+      "module": "packages/cli/src/tsconfig.ts",
+      "operator": "drop an await",
+      "to": 8445,
+      "used": true,
+      "was": "await findTsConfigFiles()",
+      "write": ""
+    },
+    {
+      "from": 8487,
+      "id": 329,
+      "line": 302,
+      "module": "packages/cli/src/tsconfig.ts",
+      "operator": "drop an await",
+      "to": 8493,
+      "used": true,
+      "was": "await Promise.all(\n      files.map((file) => planTsConfigUpdate(file))\n    )",
+      "write": ""
+    },
+    {
+      "from": 8742,
+      "id": 330,
+      "line": 312,
+      "module": "packages/cli/src/tsconfig.ts",
+      "operator": "drop an await",
+      "to": 8748,
+      "used": false,
+      "was": "await tsconfig.apply(await tsconfig.plan())",
+      "write": ""
+    },
+    {
+      "from": 8763,
+      "id": 331,
+      "line": 312,
+      "module": "packages/cli/src/tsconfig.ts",
+      "operator": "drop an await",
+      "to": 8769,
+      "used": true,
+      "was": "await tsconfig.plan()",
+      "write": ""
+    },
+    {
+      "from": 1575,
+      "id": 332,
+      "line": 40,
+      "module": "packages/cli/src/typescript-version.ts",
+      "operator": "drop an await",
+      "to": 1581,
+      "used": true,
+      "was": "await readPackageJson()",
+      "write": ""
+    },
+    {
+      "from": 2455,
+      "id": 333,
+      "line": 71,
+      "module": "packages/cli/src/upgrade-agent.ts",
+      "operator": "drop an await",
+      "to": 2461,
+      "used": true,
+      "was": "await runAgent(adapter, buildUpgradePrompt(context))",
+      "write": ""
+    },
+    {
+      "from": 5351,
+      "id": 334,
+      "line": 175,
+      "module": "packages/cli/src/utils.ts",
+      "operator": "drop an await",
+      "to": 5357,
+      "used": false,
+      "was": "await rm(filePath, { force: true })",
+      "write": ""
+    },
+    {
+      "from": 5665,
+      "id": 335,
+      "line": 186,
+      "module": "packages/cli/src/utils.ts",
+      "operator": "drop an await",
+      "to": 5671,
+      "used": false,
+      "was": "await writeFile(filePath, content)",
+      "write": ""
+    },
+    {
+      "from": 6756,
+      "id": 336,
+      "line": 219,
+      "module": "packages/cli/src/utils.ts",
+      "operator": "drop an await",
+      "to": 6762,
+      "used": true,
+      "was": "await readFile(packageJsonPath, \"utf-8\")",
+      "write": ""
+    },
+    {
+      "from": 7250,
+      "id": 337,
+      "line": 243,
+      "module": "packages/cli/src/utils.ts",
+      "operator": "drop an await",
+      "to": 7256,
+      "used": false,
+      "was": "await writeProjectFile(packageJsonPath, renderJsonLike(packageJson, content))",
+      "write": ""
+    },
+    {
+      "from": 7907,
+      "id": 338,
+      "line": 274,
+      "module": "packages/cli/src/utils.ts",
+      "operator": "drop an await",
+      "to": 7913,
+      "used": false,
+      "was": "await editPackageJson((packageJson) => {\n    if (type) {\n      packageJson.type = type;\n    }\n\n    if (devDependencies) ",
+      "write": ""
+    },
+    {
+      "from": 10645,
+      "id": 339,
+      "line": 371,
+      "module": "packages/cli/src/utils.ts",
+      "operator": "drop an await",
+      "to": 10651,
+      "used": false,
+      "was": "await editPackageJson((packageJson) =>\n    addPeerOverrides(packageJson, packageNames, \"eslint\")\n  )",
+      "write": ""
+    },
+    {
+      "from": 11147,
+      "id": 340,
+      "line": 388,
+      "module": "packages/cli/src/utils.ts",
+      "operator": "drop an await",
+      "to": 11153,
+      "used": false,
+      "was": "await editPackageJson(\n    (packageJson) =>\n      dependsOn(packageJson, \"typescript\") &&\n      addPeerOverrides(package",
+      "write": ""
+    },
+    {
+      "from": 22039,
+      "id": 341,
+      "line": 753,
+      "module": "packages/cli/src/utils.ts",
+      "operator": "drop an await",
+      "to": 22045,
+      "used": true,
+      "was": "await readPackageJson()",
+      "write": ""
+    }
+  ]
+}

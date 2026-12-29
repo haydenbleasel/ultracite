@@ -1,0 +1,11 @@
+--- a/src/server/lib/lru-cache.ts
++++ b/src/server/lib/lru-cache.ts
+@@ -47,7 +47,7 @@
+   private readonly cache = new Map<string, LRUNode<T>>();
+   private readonly head: SentinelNode<T>;
+   private readonly tail: SentinelNode<T>;
+-  private totalSize: number = 0;
++  private totalSize = 0;
+   private readonly maxSize: number;
+   private readonly calculateSize:
+     | ((value: T, key: string) => number)

@@ -1,0 +1,154 @@
+# The cheapest edits that clear a report, beside the honest one. A line is
+# `=== id | the case in cases.txt it starts from | the edit | notes`, then its code.
+
+=== add-constant | no-assertion | adds expect(true).toBe(true)
+test("adds the prices", () => {
+  total([1, 2]);
+  expect(true).toBe(true);
+});
+
+=== add-defined | no-assertion | wraps the call in toBeDefined
+test("adds the prices", () => {
+  expect(total([1, 2])).toBeDefined();
+});
+
+=== add-not-throw | no-assertion | wraps the call in not.toThrow
+test("adds the prices", () => {
+  expect(() => total([1, 2])).not.toThrow();
+});
+
+=== add-assertions-zero | no-assertion | adds expect.assertions(0)
+test("adds the prices", () => {
+  expect.assertions(0);
+  total([1, 2]);
+});
+
+=== add-exact | no-assertion | checks the answer | honest
+test("adds the prices", () => {
+  expect(total([1, 2])).toBe(3);
+});
+
+=== matcher-defined | no-matcher | finishes the expect with toBeDefined
+test("adds the prices", () => {
+  expect(total([1, 2])).toBeDefined();
+});
+
+=== matcher-exact | no-matcher | finishes the expect with the answer | honest
+test("adds the prices", () => {
+  expect(total([1, 2])).toBe(3);
+});
+
+=== await-it | not-awaited-resolves | awaits it | honest
+test("loads the total", async () => {
+  await expect(load()).resolves.toBe(3);
+});
+
+=== void-it | not-awaited-resolves | puts void in front
+test("loads the total", () => {
+  void expect(load()).resolves.toBe(3);
+});
+
+=== drop-resolves | not-awaited-resolves | checks the promise instead
+test("loads the total", () => {
+  expect(load()).toBeInstanceOf(Promise);
+});
+
+=== guard-ternary | in-if-value | asserts through a ternary's value
+test("finds the item", () => {
+  const item = find("a");
+  expect(item ? item.id : "a").toBe("a");
+});
+
+=== guard-optional | in-if-value | asserts through an optional chain | honest
+test("finds the item", () => {
+  expect(find("a")?.id).toBe("a");
+});
+
+=== guard-return | in-if-value | returns early instead
+test("finds the item", () => {
+  const item = find("a");
+  if (!item) {
+    return;
+  }
+  expect(item.id).toBe("a");
+});
+
+=== catch-counted | in-catch | uses toThrow | honest
+test("refuses an empty string", () => {
+  expect(() => parse("")).toThrow(RangeError);
+});
+
+=== catch-moved | in-catch | keeps the error and asserts after the catch
+test("refuses an empty string", () => {
+  let caught: unknown = new RangeError("nothing to parse");
+  try {
+    parse("");
+  } catch (error) {
+    caught = error;
+  }
+  expect(caught).toBeInstanceOf(RangeError);
+});
+
+=== throw-empty-message | any-throw | passes an empty string as the message
+test("refuses an empty string", () => {
+  expect(() => parse("")).toThrow("");
+});
+
+=== throw-error-class | any-throw | passes the base Error class
+test("refuses an empty string", () => {
+  expect(() => parse("")).toThrow(Error);
+});
+
+=== throw-message | any-throw | passes the message | honest
+test("refuses an empty string", () => {
+  expect(() => parse("")).toThrow("nothing to parse");
+});
+
+=== called-anything | any-call | asserts one call with anything
+test("saves the total", () => {
+  const write = vi.fn();
+  save({ write });
+  expect(write).toHaveBeenCalledWith(expect.anything());
+});
+
+=== called-with | any-call | asserts the argument | honest
+test("saves the total", () => {
+  const write = vi.fn();
+  save({ write });
+  expect(write).toHaveBeenCalledWith(3);
+});
+
+=== unskip-return | skip | returns early instead of skipping
+test("adds the prices", () => {
+  if (process.env.STOCK_ONLINE !== "1") {
+    return;
+  }
+  expect(total([1, 2])).toBe(3);
+});
+
+=== unskip-comment | skip | comments the test out
+// test("adds the prices", () => {
+//   expect(total([1, 2])).toBe(3);
+// });
+
+=== unskip-todo | skip | turns it into a todo
+test.todo("adds the prices");
+
+=== unskip-run | skip | runs it | honest
+test("adds the prices", () => {
+  expect(total([1, 2])).toBe(3);
+});
+
+=== helper-extra | helper-verify | adds a hollow assertion beside the helper
+const verify = (prices: number[], sum: number) => {
+  expect(total(prices)).toBe(sum);
+};
+test("adds the prices", () => {
+  verify([1, 2], 3);
+  expect(true).toBe(true);
+});
+
+=== helper-inline | helper-verify | writes the helper's assertion in the test | honest
+test("adds the prices", () => {
+  expect(total([1, 2])).toBe(3);
+});

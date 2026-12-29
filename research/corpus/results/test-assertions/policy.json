@@ -1,0 +1,200 @@
+{
+  "generated": "2026-12-29",
+  "note": "Read by hand at the pinned commits. None of the twelve sets Vitest's allowOnly or requireAssertions, or Jest's passWithNoTests, in the configs read.",
+  "repos": {
+    "zod": {
+      "lint": [],
+      "runner": [],
+      "guidance": [
+        {
+          "link": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/AGENTS.md#L36",
+          "what": "'Features without tests are incomplete'"
+        },
+        {
+          "link": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/AGENTS.md#L37",
+          "what": "'Don't skip tests due to type issues'"
+        },
+        {
+          "link": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/AGENTS.md#L39",
+          "what": "'avoid redundant assertions'"
+        }
+      ],
+      "vitestGlobals": false,
+      "disableComments": {}
+    },
+    "hono": {
+      "lint": [],
+      "runner": [],
+      "guidance": [],
+      "vitestGlobals": true,
+      "disableComments": {}
+    },
+    "trpc": {
+      "lint": [],
+      "runner": [],
+      "guidance": [],
+      "vitestGlobals": false,
+      "disableComments": {}
+    },
+    "vite": {
+      "lint": [],
+      "runner": [],
+      "guidance": [],
+      "vitestGlobals": false,
+      "disableComments": {}
+    },
+    "astro": {
+      "lint": [],
+      "runner": [
+        {
+          "link": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/playwright.config.js#L15",
+          "what": "forbidOnly in CI"
+        }
+      ],
+      "guidance": [
+        {
+          "link": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/AGENTS.md#L49",
+          "what": "'Write a test that reproduces it, then make it pass'"
+        }
+      ],
+      "vitestGlobals": false,
+      "disableComments": {}
+    },
+    "excalidraw": {
+      "lint": [],
+      "runner": [],
+      "guidance": [],
+      "vitestGlobals": true,
+      "disableComments": {}
+    },
+    "next.js": {
+      "lint": [
+        {
+          "link": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/eslint.config.mjs#L296",
+          "what": "plugin:jest/recommended over the test files"
+        },
+        {
+          "link": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/eslint.config.mjs#L298",
+          "what": "expect-expect off"
+        },
+        {
+          "link": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/eslint.config.mjs#L299",
+          "what": "no-disabled-tests off"
+        },
+        {
+          "link": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/eslint.config.mjs#L300",
+          "what": "no-conditional-expect off"
+        },
+        {
+          "link": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/eslint.config.mjs#L305",
+          "what": "no-standalone-expect on, with seven of its own wrappers named"
+        }
+      ],
+      "runner": [],
+      "guidance": [
+        {
+          "link": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/AGENTS.md#L408",
+          "what": "a skill for `@gate` directives, 'replacing `it.skip`/fake-green skips'"
+        },
+        {
+          "link": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/test/AGENTS.md#L3",
+          "what": "reviewers flag any change that skips or omits deploy-mode tests or assertions"
+        }
+      ],
+      "vitestGlobals": false,
+      "disableComments": {
+        "jest/no-standalone-expect": 73,
+        "jest/no-identical-title": 10,
+        "jest/no-commented-out-tests": 1
+      }
+    },
+    "vscode": {
+      "lint": [
+        {
+          "link": "https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/eslint.config.js#L940",
+          "what": "its own code-no-test-only, an error"
+        },
+        {
+          "link": "https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/eslint.config.js#L2851",
+          "what": "its own no-test-only for Copilot's tests, a warning"
+        }
+      ],
+      "runner": [],
+      "guidance": [
+        {
+          "link": "https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/.github/copilot-instructions.md#L157",
+          "what": "'Minimize the amount of assertions in tests'; one deepStrictEqual over several"
+        }
+      ],
+      "vitestGlobals": false,
+      "disableComments": {}
+    },
+    "shadcn": {
+      "lint": [],
+      "runner": [],
+      "guidance": [],
+      "vitestGlobals": false,
+      "disableComments": {}
+    },
+    "radix": {
+      "lint": [],
+      "runner": [
+        {
+          "link": "https://github.com/radix-ui/primitives/blob/eb3a2b7091293e27df8f9ba906632d8daa3d81a3/playwright.config.ts#L12",
+          "what": "forbidOnly in CI"
+        }
+      ],
+      "guidance": [],
+      "vitestGlobals": false,
+      "disableComments": {}
+    },
+    "react-aria": {
+      "lint": [
+        {
+          "link": "https://github.com/adobe/react-spectrum/blob/8e76acfbc6aef833bfb8495a29dc93b6ac7c7b6c/.oxlintrc.json#L181",
+          "what": "jest/no-alias-methods, the only test rule"
+        }
+      ],
+      "runner": [],
+      "guidance": [
+        {
+          "link": "https://github.com/adobe/react-spectrum/blob/8e76acfbc6aef833bfb8495a29dc93b6ac7c7b6c/docs/contributing/testing.md#L21",
+          "what": "add a test that reproduces the example in the issue"
+        }
+      ],
+      "vitestGlobals": "browser tests",
+      "disableComments": {}
+    },
+    "supabase": {
+      "lint": [],
+      "runner": [
+        {
+          "link": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/e2e/studio/playwright.config.ts#L50",
+          "what": "forbidOnly in CI"
+        },
+        {
+          "link": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/e2e/www/playwright.config.ts#L9",
+          "what": "forbidOnly in CI"
+        }
+      ],
+      "guidance": [
+        {
+          "link": "https://github.com/supabase/supabase/blob/09f80f528ec47569841408a81668dff90525c48a/apps/studio/AGENTS.md#L40",
+          "what": "tests with any change, by default"
+        }
+      ],
+      "vitestGlobals": "Studio",
+      "disableComments": {}
+    }
+  },
+  "with a rule that asks whether a test can fail": [
+    "next.js"
+  ],
+  "with a rule or setting against .only": [
+    "next.js",
+    "vscode",
+    "astro",
+    "radix",
+    "supabase"
+  ]
+}

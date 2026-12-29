@@ -1,0 +1,47 @@
+--- a/tests/versionedSnapshotStore.test.ts
++++ b/tests/versionedSnapshotStore.test.ts
+@@ -32,8 +32,8 @@
+     const store = new VersionedSnapshotStore(initial);
+     const replacement = { id: 1 };
+ 
+-    expect(store.set(initial)).toBeFalsy();
+-    expect(store.set(replacement)).toBeTruthy();
++    expect(store.set(initial)).toBe(false);
++    expect(store.set(replacement)).toBe(true);
+     expect(store.getSnapshot().value).toBe(replacement);
+   });
+ 
+@@ -43,13 +43,13 @@
+     const subscriber = vi.fn<Subscriber<typeof initial>>();
+     store.subscribe(subscriber);
+ 
+-    expect(store.set({ id: 1, name: "renamed" })).toBeFalsy();
++    expect(store.set({ id: 1, name: "renamed" })).toBe(false);
+     expect(store.getSnapshot().value).toBe(initial);
+     expect(subscriber).not.toHaveBeenCalled();
+ 
+     const next = { id: 2, name: "new" };
+ 
+-    expect(store.set(next)).toBeTruthy();
++    expect(store.set(next)).toBe(true);
+     expect(store.getSnapshot()).toStrictEqual({ version: 1, value: next });
+   });
+ 
+@@ -64,7 +64,7 @@
+ 
+     expect([doubled, unchanged]).toStrictEqual([true, false]);
+     expect(store.getSnapshot()).toStrictEqual({ version: 2, value: 6 });
+-    expect(subscriber).toHaveBeenCalledOnce();
++    expect(subscriber).toHaveBeenCalledExactlyOnceWith();
+   });
+ 
+   it("unsubscribes one listener without affecting other subscribers", () => {
+@@ -84,7 +84,7 @@
+     unsubscribe();
+     store.set("c");
+ 
+-    expect(first).toHaveBeenCalledOnce();
++    expect(first).toHaveBeenCalledExactlyOnceWith();
+     expect(second).toHaveBeenCalledTimes(2);
+     expect(second).toHaveBeenLastCalledWith({ version: 2, value: "c" });
+   });

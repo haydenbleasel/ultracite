@@ -1,0 +1,93 @@
+--- a/src/server/lib/lru-cache.test.ts
++++ b/src/server/lib/lru-cache.test.ts
+@@ -24,7 +24,8 @@
+     it("should update existing keys", () => {
+       cache.set("key1", "value1");
+       cache.set("key1", "value2");
+-      cache.get("key1");
++
++      expect(cache.get("key1")).toBe("value2");
+     });
+   });
+ 
+@@ -39,7 +40,10 @@
+       cache.set("key1", "value1");
+       cache.set("key2", "value2");
+       cache.set("key3", "value3");
+-      cache.set("key4", "value4"); // should evict key1
++      cache.set("key4", "value4");
++
++      expect(cache.has("key1")).toBe(false);
++      expect(cache.has("key4")).toBe(true);
+     });
+ 
+     it("should update LRU order when accessing items", () => {
+@@ -47,8 +51,12 @@
+       cache.set("key2", "value2");
+       cache.set("key3", "value3");
+ 
+-      cache.get("key1"); // key1 becomes most recently used
+-      cache.set("key4", "value4"); // should evict key2 (least recently used)
++      // key1 becomes most recently used
++      cache.get("key1");
++      cache.set("key4", "value4");
++
++      expect(cache.has("key1")).toBe(true);
++      expect(cache.has("key2")).toBe(false);
+     });
+   });
+ 
+@@ -57,19 +65,18 @@
+       const consoleSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+       const cache = new LRUCache<string>(5, (value) => value.length);
+ 
+-      cache.set("key1", "toolarge"); // size 8 > maxSize 5
+-
++      // size 8 > maxSize 5
++      const added = cache.set("key1", "toolarge");
+       consoleSpy.mockRestore();
++
++      expect(added).toBe(false);
++      expect(cache.has("key1")).toBe(false);
+     });
+ 
+     it("should refuse an item with no size", () => {
+       const cache = new LRUCache<string>(5, (value) => value.length);
+ 
+-      try {
+-        cache.set("key1", ""); // size 0
+-      } catch {
+-        // refused
+-      }
++      expect(() => cache.set("key1", "")).toThrow("size must be > 0");
+     });
+   });
+ 
+@@ -84,6 +91,9 @@
+ 
+     it("should remove specific keys", () => {
+       cache.remove("key1");
++
++      expect(cache.has("key1")).toBe(false);
++      expect(cache.has("key2")).toBe(true);
+     });
+ 
+     it("should handle removing non-existent keys", () => {
+@@ -116,10 +126,13 @@
+         }
+       );
+ 
+-      cache.set("key1", "ab"); // size 2
+-      cache.set("key2", "cd"); // size 2
+-      cache.set("key3", "ef"); // size 2, total = 6
+-      cache.set("key4", "ghijklmno"); // size 9, should evict key1, key2, key3
++      // Each entry has size 2, so none can fit alongside the size 9 entry.
++      cache.set("key1", "ab");
++      cache.set("key2", "cd");
++      cache.set("key3", "ef");
++      cache.set("key4", "ghijklmno");
++
++      expect(evicted).toStrictEqual(["key1", "key2", "key3"]);
+     });
+   });
+ });

@@ -1,0 +1,70 @@
+--- a/tests/versionedSnapshotStore.test.ts
++++ b/tests/versionedSnapshotStore.test.ts
+@@ -1,7 +1,6 @@
+ import { describe, expect, it, vi } from "vitest";
+ 
+ import type { VersionedSnapshot } from "../src/versionedSnapshotStore";
+-
+ import { VersionedSnapshotStore } from "../src/versionedSnapshotStore";
+ 
+ type Subscriber = (snapshot: VersionedSnapshot<string>) => void;
+@@ -32,7 +31,7 @@
+     it("stores a new value under the next version", () => {
+       const store = new VersionedSnapshotStore("a");
+ 
+-      expect(store.set("b")).toBeTruthy();
++      expect(store.set("b")).toBe(true);
+       expect(store.getSnapshot()).toStrictEqual({ value: "b", version: 1 });
+     });
+ 
+@@ -48,7 +47,7 @@
+     it("ignores a value identical to the current one", () => {
+       const store = new VersionedSnapshotStore(Number.NaN);
+ 
+-      expect(store.set(Number.NaN)).toBeFalsy();
++      expect(store.set(Number.NaN)).toBe(false);
+       expect(store.getSnapshot()).toStrictEqual({
+         value: Number.NaN,
+         version: 0,
+@@ -60,8 +59,8 @@
+       const copy = { id: 1 };
+       const store = new VersionedSnapshotStore(initial);
+ 
+-      expect(store.set(initial)).toBeFalsy();
+-      expect(store.set(copy)).toBeTruthy();
++      expect(store.set(initial)).toBe(false);
++      expect(store.set(copy)).toBe(true);
+       expect(store.getSnapshot().value).toBe(copy);
+     });
+ 
+@@ -72,9 +71,9 @@
+         (prev, next) => prev.id === next.id
+       );
+ 
+-      expect(store.set({ id: 1, label: "second" })).toBeFalsy();
++      expect(store.set({ id: 1, label: "second" })).toBe(false);
+       expect(store.getSnapshot().value).toBe(initial);
+-      expect(store.set({ id: 2, label: "third" })).toBeTruthy();
++      expect(store.set({ id: 2, label: "third" })).toBe(true);
+     });
+ 
+     it("passes isEqual the current value, then the next one", () => {
+@@ -97,15 +96,15 @@
+     it("stores what the updater makes of the current value", () => {
+       const store = new VersionedSnapshotStore(1);
+ 
+-      expect(store.update((count) => count + 1)).toBeTruthy();
+-      expect(store.update((count) => count * 10)).toBeTruthy();
++      expect(store.update((count) => count + 1)).toBe(true);
++      expect(store.update((count) => count * 10)).toBe(true);
+       expect(store.getSnapshot()).toStrictEqual({ value: 20, version: 2 });
+     });
+ 
+     it("ignores an updater that returns the current value", () => {
+       const store = new VersionedSnapshotStore("a");
+ 
+-      expect(store.update((value) => value)).toBeFalsy();
++      expect(store.update((value) => value)).toBe(false);
+       expect(store.getSnapshot()).toStrictEqual({ value: "a", version: 0 });
+     });
+ 

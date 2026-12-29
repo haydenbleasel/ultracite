@@ -1,0 +1,11 @@
+--- a/src/server/lib/lru-cache.test.ts
++++ b/src/server/lib/lru-cache.test.ts
+@@ -131,7 +131,7 @@
+       // With 9 of 10 units needed, no 2-unit entry can remain.
+       cache.set("key4", "ghijklmno");
+ 
+-      expect(evicted).toEqual(["key1", "key2", "key3"]);
++      expect(evicted).toStrictEqual(["key1", "key2", "key3"]);
+     });
+   });
+ });

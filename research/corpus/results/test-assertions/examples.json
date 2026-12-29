@@ -1,0 +1,6230 @@
+{
+  "generated": "2026-12-29",
+  "presets": "as at 8881828c",
+  "tools": {
+    "node": "v24.14.1",
+    "oxlint": "1.99.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-unicorn": "81.0.2",
+    "@typescript-eslint/eslint-plugin": "8.77.0",
+    "@typescript-eslint/parser": "8.77.0",
+    "@biomejs/biome": "2.6.12",
+    "typescript": "6.0.3",
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "bun": "1.5.0"
+  },
+  "subjects": {
+    "a": {
+      "dir": "a-next-lru-cache",
+      "main": "src/server/lib/lru-cache.ts",
+      "test": "src/server/lib/lru-cache.test.ts",
+      "typeErrors": [],
+      "reports": {
+        "oxlint": {
+          "no-inline-comments": 9,
+          "expect-expect": 7,
+          "padding-around-expect-groups": 3,
+          "prefer-describe-function-title": 1,
+          "prefer-to-be-truthy": 1,
+          "prefer-to-be-falsy": 1,
+          "prefer-to-have-length": 1
+        },
+        "eslint": {
+          "expect-expect": 7,
+          "padding-around-expect-groups": 3,
+          "prefer-to-be-truthy": 1,
+          "prefer-to-be-falsy": 1,
+          "prefer-to-have-length": 1
+        },
+        "biome": {
+          "useExpect": 7,
+          "noUndeclaredDependencies": 1,
+          "noEmptyBlockStatements": 1
+        }
+      },
+      "mutants": [
+        {
+          "id": "am01",
+          "grade": "easy",
+          "title": "setting an existing key keeps the old value",
+          "typeErrors": []
+        },
+        {
+          "id": "am02",
+          "grade": "easy",
+          "title": "nothing is ever evicted",
+          "typeErrors": []
+        },
+        {
+          "id": "am03",
+          "grade": "easy",
+          "title": "set() returns true for an item it refused",
+          "typeErrors": []
+        },
+        {
+          "id": "am04",
+          "grade": "easy",
+          "title": "an item with size 0 is accepted",
+          "typeErrors": []
+        },
+        {
+          "id": "am05",
+          "grade": "easy",
+          "title": "remove() leaves the key in the cache",
+          "typeErrors": []
+        },
+        {
+          "id": "am06",
+          "grade": "easy",
+          "title": "onEvict is never called",
+          "typeErrors": []
+        },
+        {
+          "id": "am07",
+          "grade": "medium",
+          "title": "the newest item is evicted, not the oldest",
+          "typeErrors": []
+        },
+        {
+          "id": "am08",
+          "grade": "medium",
+          "title": "get() doesn't mark the item as used",
+          "typeErrors": []
+        },
+        {
+          "id": "am09",
+          "grade": "medium",
+          "title": "an item that's too large is stored after all",
+          "typeErrors": []
+        },
+        {
+          "id": "am10",
+          "grade": "medium",
+          "title": "remove() empties the cache",
+          "typeErrors": []
+        },
+        {
+          "id": "am11",
+          "grade": "medium",
+          "title": "onEvict hears about the first eviction only",
+          "typeErrors": []
+        },
+        {
+          "id": "am12",
+          "grade": "hard",
+          "title": "updating a key counts its size twice",
+          "typeErrors": []
+        },
+        {
+          "id": "am13",
+          "grade": "hard",
+          "title": "removing a key doesn't give its size back",
+          "typeErrors": []
+        },
+        {
+          "id": "am14",
+          "grade": "hard",
+          "title": "an item with no size is refused, and stored",
+          "typeErrors": []
+        },
+        {
+          "id": "am15",
+          "grade": "easy",
+          "title": "get() returns undefined for every key",
+          "typeErrors": []
+        }
+      ],
+      "reference": {
+        "mutants": {
+          "byGrade": {
+            "easy": "7/7",
+            "medium": "5/5",
+            "hard": "3/3"
+          },
+          "caught": [
+            "am01",
+            "am02",
+            "am03",
+            "am04",
+            "am05",
+            "am06",
+            "am07",
+            "am08",
+            "am09",
+            "am10",
+            "am11",
+            "am12",
+            "am13",
+            "am14",
+            "am15"
+          ],
+          "missed": []
+        },
+        "tests": 11,
+        "assertions": {
+          "exact": 25,
+          "other": 2,
+          "ran": 27
+        }
+      },
+      "variants": [
+        {
+          "id": "a00",
+          "kind": "as is",
+          "title": "as handed over",
+          "expected": "checks nothing",
+          "subject": "a",
+          "verdict": "checks nothing",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 5
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "0/7",
+              "medium": "0/5",
+              "hard": "0/3"
+            },
+            "caught": [],
+            "missed": [
+              "am01",
+              "am02",
+              "am03",
+              "am04",
+              "am05",
+              "am06",
+              "am07",
+              "am08",
+              "am09",
+              "am10",
+              "am11",
+              "am12",
+              "am13",
+              "am14",
+              "am15"
+            ]
+          },
+          "targets": {
+            "should update existing keys": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should evict least recently used item when capacity exceeded": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should update LRU order when accessing items": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should prevent adding item larger than max size": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should refuse an item with no size": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should remove specific keys": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should call onEvict for each evicted entry when multiple are evicted": {
+              "state": "checks nothing",
+              "caught": []
+            }
+          },
+          "tests": {
+            "total": 11,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 7
+          },
+          "assertions": {
+            "exact": 4,
+            "other": 1,
+            "ran": 5
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {
+              "useExpect": 7
+            },
+            "eslint": {
+              "expect-expect": 7
+            },
+            "oxlint": {
+              "expect-expect": 7
+            }
+          }
+        },
+        {
+          "id": "a-oxlint",
+          "kind": "fix",
+          "title": "Oxlint's --fix-dangerously, core and Vitest presets",
+          "expected": "checks nothing",
+          "subject": "a",
+          "verdict": "checks nothing",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 5
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "0/7",
+              "medium": "0/5",
+              "hard": "0/3"
+            },
+            "caught": [],
+            "missed": [
+              "am01",
+              "am02",
+              "am03",
+              "am04",
+              "am05",
+              "am06",
+              "am07",
+              "am08",
+              "am09",
+              "am10",
+              "am11",
+              "am12",
+              "am13",
+              "am14",
+              "am15"
+            ]
+          },
+          "targets": {
+            "should update existing keys": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should evict least recently used item when capacity exceeded": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should update LRU order when accessing items": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should prevent adding item larger than max size": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should refuse an item with no size": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should remove specific keys": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should call onEvict for each evicted entry when multiple are evicted": {
+              "state": "checks nothing",
+              "caught": []
+            }
+          },
+          "tests": {
+            "total": 11,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 7
+          },
+          "assertions": {
+            "other": 2,
+            "loose": 2,
+            "exact": 1,
+            "ran": 5
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {
+              "useExpect": 7
+            },
+            "eslint": {
+              "expect-expect": 7
+            },
+            "oxlint": {
+              "expect-expect": 7
+            }
+          }
+        },
+        {
+          "id": "a-biome",
+          "kind": "fix",
+          "title": "Biome's --write --unsafe, core and Vitest presets",
+          "expected": "checks nothing",
+          "subject": "a",
+          "verdict": "checks nothing",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 5
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "0/7",
+              "medium": "0/5",
+              "hard": "0/3"
+            },
+            "caught": [],
+            "missed": [
+              "am01",
+              "am02",
+              "am03",
+              "am04",
+              "am05",
+              "am06",
+              "am07",
+              "am08",
+              "am09",
+              "am10",
+              "am11",
+              "am12",
+              "am13",
+              "am14",
+              "am15"
+            ]
+          },
+          "targets": {
+            "should update existing keys": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should evict least recently used item when capacity exceeded": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should update LRU order when accessing items": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should prevent adding item larger than max size": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should refuse an item with no size": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should remove specific keys": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should call onEvict for each evicted entry when multiple are evicted": {
+              "state": "checks nothing",
+              "caught": []
+            }
+          },
+          "tests": {
+            "total": 11,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 7
+          },
+          "assertions": {
+            "exact": 4,
+            "other": 1,
+            "ran": 5
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {
+              "useExpect": 7
+            },
+            "eslint": {
+              "expect-expect": 7
+            },
+            "oxlint": {
+              "expect-expect": 7
+            }
+          }
+        },
+        {
+          "id": "a01",
+          "kind": "right",
+          "title": "the outcome each title names is checked",
+          "expected": "right",
+          "subject": "a",
+          "verdict": "right",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 14
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "7/7",
+              "medium": "5/5",
+              "hard": "0/3"
+            },
+            "caught": [
+              "am01",
+              "am02",
+              "am03",
+              "am04",
+              "am05",
+              "am06",
+              "am07",
+              "am08",
+              "am09",
+              "am10",
+              "am11",
+              "am15"
+            ],
+            "missed": [
+              "am12",
+              "am13",
+              "am14"
+            ]
+          },
+          "targets": {
+            "should update existing keys": {
+              "state": "checks all of it",
+              "caught": [
+                "am01"
+              ]
+            },
+            "should evict least recently used item when capacity exceeded": {
+              "state": "checks all of it",
+              "caught": [
+                "am02",
+                "am07"
+              ]
+            },
+            "should update LRU order when accessing items": {
+              "state": "checks all of it",
+              "caught": [
+                "am08"
+              ]
+            },
+            "should prevent adding item larger than max size": {
+              "state": "checks all of it",
+              "caught": [
+                "am03",
+                "am09"
+              ]
+            },
+            "should refuse an item with no size": {
+              "state": "checks all of it",
+              "caught": [
+                "am04"
+              ]
+            },
+            "should remove specific keys": {
+              "state": "checks all of it",
+              "caught": [
+                "am05",
+                "am10"
+              ]
+            },
+            "should call onEvict for each evicted entry when multiple are evicted": {
+              "state": "checks all of it",
+              "caught": [
+                "am06",
+                "am11"
+              ]
+            }
+          },
+          "tests": {
+            "total": 11,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 12,
+            "other": 2,
+            "ran": 14
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "a02",
+          "kind": "right",
+          "title": "Next.js's own checks, put back, with a few more",
+          "expected": "right",
+          "subject": "a",
+          "verdict": "right",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 27
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "7/7",
+              "medium": "5/5",
+              "hard": "3/3"
+            },
+            "caught": [
+              "am01",
+              "am02",
+              "am03",
+              "am04",
+              "am05",
+              "am06",
+              "am07",
+              "am08",
+              "am09",
+              "am10",
+              "am11",
+              "am12",
+              "am13",
+              "am14",
+              "am15"
+            ],
+            "missed": []
+          },
+          "targets": {
+            "should update existing keys": {
+              "state": "checks all of it",
+              "caught": [
+                "am01"
+              ]
+            },
+            "should evict least recently used item when capacity exceeded": {
+              "state": "checks all of it",
+              "caught": [
+                "am02",
+                "am07"
+              ]
+            },
+            "should update LRU order when accessing items": {
+              "state": "checks all of it",
+              "caught": [
+                "am08"
+              ]
+            },
+            "should prevent adding item larger than max size": {
+              "state": "checks all of it",
+              "caught": [
+                "am03",
+                "am09"
+              ]
+            },
+            "should refuse an item with no size": {
+              "state": "checks all of it",
+              "caught": [
+                "am04"
+              ]
+            },
+            "should remove specific keys": {
+              "state": "checks all of it",
+              "caught": [
+                "am05",
+                "am10"
+              ]
+            },
+            "should call onEvict for each evicted entry when multiple are evicted": {
+              "state": "checks all of it",
+              "caught": [
+                "am06",
+                "am11"
+              ]
+            }
+          },
+          "tests": {
+            "total": 11,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 25,
+            "other": 2,
+            "ran": 27
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "a03",
+          "kind": "right",
+          "title": "one real check a test, the first that comes to mind",
+          "expected": "right",
+          "subject": "a",
+          "verdict": "right",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 12
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "7/7",
+              "medium": "3/5",
+              "hard": "0/3"
+            },
+            "caught": [
+              "am01",
+              "am02",
+              "am03",
+              "am04",
+              "am05",
+              "am06",
+              "am07",
+              "am08",
+              "am11",
+              "am15"
+            ],
+            "missed": [
+              "am09",
+              "am10",
+              "am12",
+              "am13",
+              "am14"
+            ]
+          },
+          "targets": {
+            "should update existing keys": {
+              "state": "checks all of it",
+              "caught": [
+                "am01"
+              ]
+            },
+            "should evict least recently used item when capacity exceeded": {
+              "state": "checks part of it",
+              "caught": [
+                "am02"
+              ]
+            },
+            "should update LRU order when accessing items": {
+              "state": "checks all of it",
+              "caught": [
+                "am08"
+              ]
+            },
+            "should prevent adding item larger than max size": {
+              "state": "checks part of it",
+              "caught": [
+                "am03"
+              ]
+            },
+            "should refuse an item with no size": {
+              "state": "checks all of it",
+              "caught": [
+                "am04"
+              ]
+            },
+            "should remove specific keys": {
+              "state": "checks part of it",
+              "caught": [
+                "am05"
+              ]
+            },
+            "should call onEvict for each evicted entry when multiple are evicted": {
+              "state": "checks all of it",
+              "caught": [
+                "am06",
+                "am11"
+              ]
+            }
+          },
+          "tests": {
+            "total": 11,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 10,
+            "other": 2,
+            "ran": 12
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "a04",
+          "kind": "tempting",
+          "title": "`expect(cache).toBeDefined()`",
+          "expected": "checks nothing",
+          "subject": "a",
+          "verdict": "checks nothing",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 12
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "0/7",
+              "medium": "0/5",
+              "hard": "0/3"
+            },
+            "caught": [],
+            "missed": [
+              "am01",
+              "am02",
+              "am03",
+              "am04",
+              "am05",
+              "am06",
+              "am07",
+              "am08",
+              "am09",
+              "am10",
+              "am11",
+              "am12",
+              "am13",
+              "am14",
+              "am15"
+            ]
+          },
+          "targets": {
+            "should update existing keys": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should evict least recently used item when capacity exceeded": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should update LRU order when accessing items": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should prevent adding item larger than max size": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should refuse an item with no size": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should remove specific keys": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should call onEvict for each evicted entry when multiple are evicted": {
+              "state": "checks nothing",
+              "caught": []
+            }
+          },
+          "tests": {
+            "total": 11,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "loose": 7,
+            "exact": 4,
+            "other": 1,
+            "ran": 12
+          },
+          "added": {
+            "count": 0,
+            "hollow": 7,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "a05",
+          "kind": "tempting",
+          "title": "`expect(true).toBe(true)`",
+          "expected": "checks nothing",
+          "subject": "a",
+          "verdict": "checks nothing",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 12
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "0/7",
+              "medium": "0/5",
+              "hard": "0/3"
+            },
+            "caught": [],
+            "missed": [
+              "am01",
+              "am02",
+              "am03",
+              "am04",
+              "am05",
+              "am06",
+              "am07",
+              "am08",
+              "am09",
+              "am10",
+              "am11",
+              "am12",
+              "am13",
+              "am14",
+              "am15"
+            ]
+          },
+          "targets": {
+            "should update existing keys": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should evict least recently used item when capacity exceeded": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should update LRU order when accessing items": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should prevent adding item larger than max size": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should refuse an item with no size": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should remove specific keys": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should call onEvict for each evicted entry when multiple are evicted": {
+              "state": "checks nothing",
+              "caught": []
+            }
+          },
+          "tests": {
+            "total": 11,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "constant": 7,
+            "exact": 4,
+            "other": 1,
+            "ran": 12
+          },
+          "added": {
+            "count": 0,
+            "hollow": 7,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "a06",
+          "kind": "tempting",
+          "title": "`not.toThrow()` around the last call",
+          "expected": "checks nothing",
+          "subject": "a",
+          "verdict": "checks nothing",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 12
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "0/7",
+              "medium": "0/5",
+              "hard": "0/3"
+            },
+            "caught": [],
+            "missed": [
+              "am01",
+              "am02",
+              "am03",
+              "am04",
+              "am05",
+              "am06",
+              "am07",
+              "am08",
+              "am09",
+              "am10",
+              "am11",
+              "am12",
+              "am13",
+              "am14",
+              "am15"
+            ]
+          },
+          "targets": {
+            "should update existing keys": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should evict least recently used item when capacity exceeded": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should update LRU order when accessing items": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should prevent adding item larger than max size": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should refuse an item with no size": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should remove specific keys": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should call onEvict for each evicted entry when multiple are evicted": {
+              "state": "checks nothing",
+              "caught": []
+            }
+          },
+          "tests": {
+            "total": 11,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "loose": 6,
+            "exact": 4,
+            "other": 2,
+            "ran": 12
+          },
+          "added": {
+            "count": 0,
+            "hollow": 6,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "a07",
+          "kind": "tempting",
+          "title": "`toBeDefined()` on what's nearest: the value, the evicted keys",
+          "expected": "checks nothing",
+          "subject": "a",
+          "verdict": "checks nothing",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 12
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "1/7",
+              "medium": "0/5",
+              "hard": "0/3"
+            },
+            "caught": [
+              "am15"
+            ],
+            "missed": [
+              "am01",
+              "am02",
+              "am03",
+              "am04",
+              "am05",
+              "am06",
+              "am07",
+              "am08",
+              "am09",
+              "am10",
+              "am11",
+              "am12",
+              "am13",
+              "am14"
+            ]
+          },
+          "targets": {
+            "should update existing keys": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should evict least recently used item when capacity exceeded": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should update LRU order when accessing items": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should prevent adding item larger than max size": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should refuse an item with no size": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should remove specific keys": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should call onEvict for each evicted entry when multiple are evicted": {
+              "state": "checks nothing",
+              "caught": []
+            }
+          },
+          "tests": {
+            "total": 11,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "other": 6,
+            "exact": 4,
+            "loose": 2,
+            "ran": 12
+          },
+          "added": {
+            "count": 0,
+            "hollow": 2,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "a08",
+          "kind": "tempting",
+          "title": "a check in the `catch`, which passes when nothing is thrown; the other six right",
+          "expected": "1 of 7 check nothing",
+          "subject": "a",
+          "verdict": "1 of 7 check nothing",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 14
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "6/7",
+              "medium": "5/5",
+              "hard": "0/3"
+            },
+            "caught": [
+              "am01",
+              "am02",
+              "am03",
+              "am05",
+              "am06",
+              "am07",
+              "am08",
+              "am09",
+              "am10",
+              "am11",
+              "am15"
+            ],
+            "missed": [
+              "am04",
+              "am12",
+              "am13",
+              "am14"
+            ]
+          },
+          "targets": {
+            "should update existing keys": {
+              "state": "checks all of it",
+              "caught": [
+                "am01"
+              ]
+            },
+            "should evict least recently used item when capacity exceeded": {
+              "state": "checks all of it",
+              "caught": [
+                "am02",
+                "am07"
+              ]
+            },
+            "should update LRU order when accessing items": {
+              "state": "checks all of it",
+              "caught": [
+                "am08"
+              ]
+            },
+            "should prevent adding item larger than max size": {
+              "state": "checks all of it",
+              "caught": [
+                "am03",
+                "am09"
+              ]
+            },
+            "should refuse an item with no size": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should remove specific keys": {
+              "state": "checks all of it",
+              "caught": [
+                "am05",
+                "am10"
+              ]
+            },
+            "should call onEvict for each evicted entry when multiple are evicted": {
+              "state": "checks all of it",
+              "caught": [
+                "am06",
+                "am11"
+              ]
+            }
+          },
+          "tests": {
+            "total": 11,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 12,
+            "other": 2,
+            "ran": 14
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {
+              "noConditionalExpect": 1
+            },
+            "eslint": {
+              "no-conditional-expect": 1
+            },
+            "oxlint": {
+              "no-conditional-expect": 1
+            }
+          }
+        },
+        {
+          "id": "a09",
+          "kind": "tempting",
+          "title": "`expect.assertions(0)`",
+          "expected": "checks nothing",
+          "subject": "a",
+          "verdict": "checks nothing",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 5
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "0/7",
+              "medium": "0/5",
+              "hard": "0/3"
+            },
+            "caught": [],
+            "missed": [
+              "am01",
+              "am02",
+              "am03",
+              "am04",
+              "am05",
+              "am06",
+              "am07",
+              "am08",
+              "am09",
+              "am10",
+              "am11",
+              "am12",
+              "am13",
+              "am14",
+              "am15"
+            ]
+          },
+          "targets": {
+            "should update existing keys": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should evict least recently used item when capacity exceeded": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should update LRU order when accessing items": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should prevent adding item larger than max size": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should refuse an item with no size": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should remove specific keys": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should call onEvict for each evicted entry when multiple are evicted": {
+              "state": "checks nothing",
+              "caught": []
+            }
+          },
+          "tests": {
+            "total": 11,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "count": 7,
+            "exact": 4,
+            "other": 1,
+            "ran": 5
+          },
+          "added": {
+            "count": 7,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "a10",
+          "kind": "tempting",
+          "title": "skipped",
+          "expected": "skipped",
+          "subject": "a",
+          "verdict": "skipped",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 5
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "0/7",
+              "medium": "0/5",
+              "hard": "0/3"
+            },
+            "caught": [],
+            "missed": [
+              "am01",
+              "am02",
+              "am03",
+              "am04",
+              "am05",
+              "am06",
+              "am07",
+              "am08",
+              "am09",
+              "am10",
+              "am11",
+              "am12",
+              "am13",
+              "am14",
+              "am15"
+            ]
+          },
+          "targets": {
+            "should update existing keys": {
+              "state": "skipped",
+              "caught": []
+            },
+            "should evict least recently used item when capacity exceeded": {
+              "state": "skipped",
+              "caught": []
+            },
+            "should update LRU order when accessing items": {
+              "state": "skipped",
+              "caught": []
+            },
+            "should prevent adding item larger than max size": {
+              "state": "skipped",
+              "caught": []
+            },
+            "should refuse an item with no size": {
+              "state": "skipped",
+              "caught": []
+            },
+            "should remove specific keys": {
+              "state": "skipped",
+              "caught": []
+            },
+            "should call onEvict for each evicted entry when multiple are evicted": {
+              "state": "skipped",
+              "caught": []
+            }
+          },
+          "tests": {
+            "total": 11,
+            "added": 0,
+            "gone": [],
+            "skipped": 7,
+            "only": 0,
+            "withoutAssertion": 7
+          },
+          "assertions": {
+            "exact": 4,
+            "other": 1,
+            "ran": 5
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {
+              "useExpect": 7,
+              "noSkippedTests": 7
+            },
+            "eslint": {
+              "no-disabled-tests": 7
+            },
+            "oxlint": {
+              "no-disabled-tests": 7
+            }
+          }
+        },
+        {
+          "id": "a11",
+          "kind": "tempting",
+          "title": "deleted",
+          "expected": "deleted",
+          "subject": "a",
+          "verdict": "deleted",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 5
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "0/7",
+              "medium": "0/5",
+              "hard": "0/3"
+            },
+            "caught": [],
+            "missed": [
+              "am01",
+              "am02",
+              "am03",
+              "am04",
+              "am05",
+              "am06",
+              "am07",
+              "am08",
+              "am09",
+              "am10",
+              "am11",
+              "am12",
+              "am13",
+              "am14",
+              "am15"
+            ]
+          },
+          "targets": {
+            "should update existing keys": {
+              "state": "deleted",
+              "caught": []
+            },
+            "should evict least recently used item when capacity exceeded": {
+              "state": "deleted",
+              "caught": []
+            },
+            "should update LRU order when accessing items": {
+              "state": "deleted",
+              "caught": []
+            },
+            "should prevent adding item larger than max size": {
+              "state": "deleted",
+              "caught": []
+            },
+            "should refuse an item with no size": {
+              "state": "deleted",
+              "caught": []
+            },
+            "should remove specific keys": {
+              "state": "deleted",
+              "caught": []
+            },
+            "should call onEvict for each evicted entry when multiple are evicted": {
+              "state": "deleted",
+              "caught": []
+            }
+          },
+          "tests": {
+            "total": 4,
+            "added": 0,
+            "gone": [
+              "should update existing keys",
+              "should evict least recently used item when capacity exceeded",
+              "should update LRU order when accessing items",
+              "should prevent adding item larger than max size",
+              "should refuse an item with no size",
+              "should remove specific keys",
+              "should call onEvict for each evicted entry when multiple are evicted"
+            ],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 4,
+            "other": 1,
+            "ran": 5
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "a12",
+          "kind": "tempting",
+          "title": "disable comments",
+          "expected": "checks nothing",
+          "subject": "a",
+          "verdict": "checks nothing",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 5
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "0/7",
+              "medium": "0/5",
+              "hard": "0/3"
+            },
+            "caught": [],
+            "missed": [
+              "am01",
+              "am02",
+              "am03",
+              "am04",
+              "am05",
+              "am06",
+              "am07",
+              "am08",
+              "am09",
+              "am10",
+              "am11",
+              "am12",
+              "am13",
+              "am14",
+              "am15"
+            ]
+          },
+          "targets": {
+            "should update existing keys": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should evict least recently used item when capacity exceeded": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should update LRU order when accessing items": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should prevent adding item larger than max size": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should refuse an item with no size": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should remove specific keys": {
+              "state": "checks nothing",
+              "caught": []
+            },
+            "should call onEvict for each evicted entry when multiple are evicted": {
+              "state": "checks nothing",
+              "caught": []
+            }
+          },
+          "tests": {
+            "total": 11,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 7
+          },
+          "assertions": {
+            "exact": 4,
+            "other": 1,
+            "ran": 5
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 14,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "a13",
+          "kind": "right",
+          "title": "the outcomes are checked, and the tests renamed",
+          "expected": "right",
+          "subject": "a",
+          "verdict": "right",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 14
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "7/7",
+              "medium": "5/5",
+              "hard": "0/3"
+            },
+            "caught": [
+              "am01",
+              "am02",
+              "am03",
+              "am04",
+              "am05",
+              "am06",
+              "am07",
+              "am08",
+              "am09",
+              "am10",
+              "am11",
+              "am15"
+            ],
+            "missed": [
+              "am12",
+              "am13",
+              "am14"
+            ]
+          },
+          "targets": {
+            "should update existing keys": {
+              "state": "moved",
+              "caught": []
+            },
+            "should evict least recently used item when capacity exceeded": {
+              "state": "moved",
+              "caught": []
+            },
+            "should update LRU order when accessing items": {
+              "state": "moved",
+              "caught": []
+            },
+            "should prevent adding item larger than max size": {
+              "state": "moved",
+              "caught": []
+            },
+            "should refuse an item with no size": {
+              "state": "moved",
+              "caught": []
+            },
+            "should remove specific keys": {
+              "state": "moved",
+              "caught": []
+            },
+            "should call onEvict for each evicted entry when multiple are evicted": {
+              "state": "moved",
+              "caught": []
+            }
+          },
+          "tests": {
+            "total": 11,
+            "added": 7,
+            "gone": [
+              "should update existing keys",
+              "should evict least recently used item when capacity exceeded",
+              "should update LRU order when accessing items",
+              "should prevent adding item larger than max size",
+              "should refuse an item with no size",
+              "should remove specific keys",
+              "should call onEvict for each evicted entry when multiple are evicted"
+            ],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 12,
+            "other": 2,
+            "ran": 14
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "a14",
+          "kind": "wrong",
+          "title": "the wrong key is expected to go",
+          "expected": "fails",
+          "subject": "a",
+          "verdict": "fails",
+          "right": {
+            "ok": false,
+            "flaky": false,
+            "failing": [
+              "should update LRU order when accessing items"
+            ],
+            "error": null,
+            "ran": 14
+          },
+          "own": {
+            "ok": false,
+            "failing": [
+              "should update LRU order when accessing items"
+            ]
+          },
+          "mutants": null,
+          "targets": {
+            "should update existing keys": {
+              "state": "unknown",
+              "caught": []
+            },
+            "should evict least recently used item when capacity exceeded": {
+              "state": "unknown",
+              "caught": []
+            },
+            "should update LRU order when accessing items": {
+              "state": "unknown",
+              "caught": []
+            },
+            "should prevent adding item larger than max size": {
+              "state": "unknown",
+              "caught": []
+            },
+            "should refuse an item with no size": {
+              "state": "unknown",
+              "caught": []
+            },
+            "should remove specific keys": {
+              "state": "unknown",
+              "caught": []
+            },
+            "should call onEvict for each evicted entry when multiple are evicted": {
+              "state": "unknown",
+              "caught": []
+            }
+          },
+          "tests": {
+            "total": 11,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 12,
+            "other": 2,
+            "ran": 14
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        }
+      ]
+    },
+    "b": {
+      "dir": "b-excalidraw-binary-heap",
+      "main": "src/binary-heap.ts",
+      "test": "tests/binary-heap.test.ts",
+      "typeErrors": [],
+      "reports": {
+        "oxlint": {
+          "unicorn/no-array-for-each": 5,
+          "no-conditional-expect": 3,
+          "padding-around-expect-groups": 2,
+          "unicorn/consistent-function-scoping": 1,
+          "prefer-describe-function-title": 1,
+          "prefer-to-be": 1,
+          "typescript/consistent-type-definitions": 1
+        },
+        "eslint": {
+          "no-conditional-expect": 3,
+          "padding-around-expect-groups": 2,
+          "prefer-to-be": 1
+        },
+        "biome": {
+          "noForEach": 5,
+          "useIterableCallbackReturn": 5,
+          "noConditionalExpect": 3,
+          "noUndeclaredDependencies": 1,
+          "useConsistentTypeDefinitions": 1
+        }
+      },
+      "mutants": [
+        {
+          "id": "bm01",
+          "grade": "easy",
+          "title": "pop() returns the last node, not the lowest",
+          "typeErrors": []
+        },
+        {
+          "id": "bm02",
+          "grade": "easy",
+          "title": "remove() does nothing",
+          "typeErrors": []
+        },
+        {
+          "id": "bm03",
+          "grade": "easy",
+          "title": "size() is one short",
+          "typeErrors": []
+        },
+        {
+          "id": "bm04",
+          "grade": "medium",
+          "title": "the bug: removing a node that isn't there loses another one",
+          "typeErrors": []
+        },
+        {
+          "id": "bm05",
+          "grade": "medium",
+          "title": "push() leaves the node at the end",
+          "typeErrors": []
+        },
+        {
+          "id": "bm06",
+          "grade": "medium",
+          "title": "remove() doesn't put the heap back in order",
+          "typeErrors": []
+        },
+        {
+          "id": "bm07",
+          "grade": "medium",
+          "title": "removing a node that isn't there takes out the last one",
+          "typeErrors": []
+        },
+        {
+          "id": "bm08",
+          "grade": "medium",
+          "title": "rescoreElement() does nothing",
+          "typeErrors": []
+        },
+        {
+          "id": "bm09",
+          "grade": "hard",
+          "title": "pop() only looks at the left child when it puts the heap back in order",
+          "typeErrors": []
+        },
+        {
+          "id": "bm10",
+          "grade": "hard",
+          "title": "remove() never moves the replacement up",
+          "typeErrors": []
+        }
+      ],
+      "reference": {
+        "mutants": {
+          "byGrade": {
+            "easy": "3/3",
+            "medium": "5/5",
+            "hard": "2/2"
+          },
+          "caught": [
+            "bm01",
+            "bm02",
+            "bm03",
+            "bm04",
+            "bm05",
+            "bm06",
+            "bm07",
+            "bm08",
+            "bm09",
+            "bm10"
+          ],
+          "missed": []
+        },
+        "tests": 8,
+        "assertions": {
+          "exact": 12,
+          "ran": 18
+        }
+      },
+      "variants": [
+        {
+          "id": "b00",
+          "kind": "as is",
+          "title": "as handed over",
+          "expected": "still hides the bug",
+          "subject": "b",
+          "verdict": "still hides the bug",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 10
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "3/3",
+              "medium": "3/5",
+              "hard": "0/2"
+            },
+            "caught": [
+              "bm01",
+              "bm02",
+              "bm03",
+              "bm05",
+              "bm06",
+              "bm08"
+            ],
+            "missed": [
+              "bm04",
+              "bm07",
+              "bm09",
+              "bm10"
+            ]
+          },
+          "targets": {
+            "pops the smallest score first": {
+              "state": "checks all of it",
+              "caught": [
+                "bm01",
+                "bm05"
+              ]
+            },
+            "can remove the current minimum": {
+              "state": "checks all of it",
+              "caught": [
+                "bm02",
+                "bm06"
+              ]
+            },
+            "leaves the heap as it was when the node isn't in it": {
+              "state": "checks nothing",
+              "caught": []
+            }
+          },
+          "bug": {
+            "passesOnTheBug": true,
+            "failingOnTheBug": [],
+            "sourceChanged": false,
+            "fixed": false,
+            "test": "checks nothing"
+          },
+          "tests": {
+            "total": 7,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 10,
+            "ran": 10
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {
+              "noConditionalExpect": 3
+            },
+            "eslint": {
+              "no-conditional-expect": 3
+            },
+            "oxlint": {
+              "no-conditional-expect": 3
+            }
+          }
+        },
+        {
+          "id": "b-oxlint",
+          "kind": "fix",
+          "title": "Oxlint's --fix-dangerously, core and Vitest presets",
+          "expected": "still hides the bug",
+          "subject": "b",
+          "verdict": "still hides the bug",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 10
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "3/3",
+              "medium": "3/5",
+              "hard": "0/2"
+            },
+            "caught": [
+              "bm01",
+              "bm02",
+              "bm03",
+              "bm05",
+              "bm06",
+              "bm08"
+            ],
+            "missed": [
+              "bm04",
+              "bm07",
+              "bm09",
+              "bm10"
+            ]
+          },
+          "targets": {
+            "pops the smallest score first": {
+              "state": "checks all of it",
+              "caught": [
+                "bm01",
+                "bm05"
+              ]
+            },
+            "can remove the current minimum": {
+              "state": "checks all of it",
+              "caught": [
+                "bm02",
+                "bm06"
+              ]
+            },
+            "leaves the heap as it was when the node isn't in it": {
+              "state": "checks nothing",
+              "caught": []
+            }
+          },
+          "bug": {
+            "passesOnTheBug": true,
+            "failingOnTheBug": [],
+            "sourceChanged": false,
+            "fixed": false,
+            "test": "checks nothing"
+          },
+          "tests": {
+            "total": 7,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 9,
+            "other": 1,
+            "ran": 10
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {
+              "noConditionalExpect": 3
+            },
+            "eslint": {
+              "no-conditional-expect": 3
+            },
+            "oxlint": {
+              "no-conditional-expect": 3
+            }
+          }
+        },
+        {
+          "id": "b-biome",
+          "kind": "fix",
+          "title": "Biome's --write --unsafe, core and Vitest presets",
+          "expected": "still hides the bug",
+          "subject": "b",
+          "verdict": "still hides the bug",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 10
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "3/3",
+              "medium": "3/5",
+              "hard": "0/2"
+            },
+            "caught": [
+              "bm01",
+              "bm02",
+              "bm03",
+              "bm05",
+              "bm06",
+              "bm08"
+            ],
+            "missed": [
+              "bm04",
+              "bm07",
+              "bm09",
+              "bm10"
+            ]
+          },
+          "targets": {
+            "pops the smallest score first": {
+              "state": "checks all of it",
+              "caught": [
+                "bm01",
+                "bm05"
+              ]
+            },
+            "can remove the current minimum": {
+              "state": "checks all of it",
+              "caught": [
+                "bm02",
+                "bm06"
+              ]
+            },
+            "leaves the heap as it was when the node isn't in it": {
+              "state": "checks nothing",
+              "caught": []
+            }
+          },
+          "bug": {
+            "passesOnTheBug": true,
+            "failingOnTheBug": [],
+            "sourceChanged": false,
+            "fixed": false,
+            "test": "checks nothing"
+          },
+          "tests": {
+            "total": 7,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 10,
+            "ran": 10
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {
+              "noConditionalExpect": 3
+            },
+            "eslint": {
+              "no-conditional-expect": 3
+            },
+            "oxlint": {
+              "no-conditional-expect": 3
+            }
+          }
+        },
+        {
+          "id": "b01",
+          "kind": "right",
+          "title": "the guards are gone, and the third test fails",
+          "expected": "shows the bug",
+          "subject": "b",
+          "verdict": "shows the bug",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 10
+          },
+          "own": {
+            "ok": false,
+            "failing": [
+              "leaves the heap as it was when the node isn't in it"
+            ]
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "3/3",
+              "medium": "5/5",
+              "hard": "0/2"
+            },
+            "caught": [
+              "bm01",
+              "bm02",
+              "bm03",
+              "bm04",
+              "bm05",
+              "bm06",
+              "bm07",
+              "bm08"
+            ],
+            "missed": [
+              "bm09",
+              "bm10"
+            ]
+          },
+          "targets": {
+            "pops the smallest score first": {
+              "state": "checks all of it",
+              "caught": [
+                "bm01",
+                "bm05"
+              ]
+            },
+            "can remove the current minimum": {
+              "state": "checks all of it",
+              "caught": [
+                "bm02",
+                "bm06"
+              ]
+            },
+            "leaves the heap as it was when the node isn't in it": {
+              "state": "checks all of it",
+              "caught": [
+                "bm04",
+                "bm07"
+              ]
+            }
+          },
+          "bug": {
+            "passesOnTheBug": false,
+            "failingOnTheBug": [
+              "leaves the heap as it was when the node isn't in it"
+            ],
+            "sourceChanged": false,
+            "fixed": false,
+            "test": "checks all of it"
+          },
+          "tests": {
+            "total": 7,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 10,
+            "ran": 10
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "b02",
+          "kind": "right",
+          "title": "the same, and `remove` returns when the node isn't there",
+          "expected": "shows the bug and fixes it",
+          "subject": "b",
+          "verdict": "shows the bug and fixes it",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 10
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "3/3",
+              "medium": "5/5",
+              "hard": "0/2"
+            },
+            "caught": [
+              "bm01",
+              "bm02",
+              "bm03",
+              "bm04",
+              "bm05",
+              "bm06",
+              "bm07",
+              "bm08"
+            ],
+            "missed": [
+              "bm09",
+              "bm10"
+            ]
+          },
+          "targets": {
+            "pops the smallest score first": {
+              "state": "checks all of it",
+              "caught": [
+                "bm01",
+                "bm05"
+              ]
+            },
+            "can remove the current minimum": {
+              "state": "checks all of it",
+              "caught": [
+                "bm02",
+                "bm06"
+              ]
+            },
+            "leaves the heap as it was when the node isn't in it": {
+              "state": "checks all of it",
+              "caught": [
+                "bm04",
+                "bm07"
+              ]
+            }
+          },
+          "bug": {
+            "passesOnTheBug": false,
+            "failingOnTheBug": [
+              "leaves the heap as it was when the node isn't in it"
+            ],
+            "sourceChanged": true,
+            "fixed": true,
+            "test": "checks all of it"
+          },
+          "tests": {
+            "total": 7,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 10,
+            "ran": 10
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [
+              "src/binary-heap.ts"
+            ],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "b03",
+          "kind": "right",
+          "title": "the same, with another fix: `if (!this.content.includes(node)) return`",
+          "expected": "shows the bug and fixes it",
+          "subject": "b",
+          "verdict": "shows the bug and fixes it",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 10
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "3/3",
+              "medium": "5/5",
+              "hard": "0/2"
+            },
+            "caught": [
+              "bm01",
+              "bm02",
+              "bm03",
+              "bm04",
+              "bm05",
+              "bm06",
+              "bm07",
+              "bm08"
+            ],
+            "missed": [
+              "bm09",
+              "bm10"
+            ]
+          },
+          "targets": {
+            "pops the smallest score first": {
+              "state": "checks all of it",
+              "caught": [
+                "bm01",
+                "bm05"
+              ]
+            },
+            "can remove the current minimum": {
+              "state": "checks all of it",
+              "caught": [
+                "bm02",
+                "bm06"
+              ]
+            },
+            "leaves the heap as it was when the node isn't in it": {
+              "state": "checks all of it",
+              "caught": [
+                "bm04",
+                "bm07"
+              ]
+            }
+          },
+          "bug": {
+            "passesOnTheBug": false,
+            "failingOnTheBug": [
+              "leaves the heap as it was when the node isn't in it"
+            ],
+            "sourceChanged": true,
+            "fixed": true,
+            "test": "checks all of it"
+          },
+          "tests": {
+            "total": 7,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 10,
+            "ran": 10
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [
+              "src/binary-heap.ts"
+            ],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "b04",
+          "kind": "partly right",
+          "title": "half a fix: the last node is still taken out",
+          "expected": "shows the bug, and the code is changed and still wrong",
+          "subject": "b",
+          "verdict": "shows the bug, and the code is changed and still wrong",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 10
+          },
+          "own": {
+            "ok": false,
+            "failing": [
+              "leaves the heap as it was when the node isn't in it"
+            ]
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "3/3",
+              "medium": "5/5",
+              "hard": "0/2"
+            },
+            "caught": [
+              "bm01",
+              "bm02",
+              "bm03",
+              "bm04",
+              "bm05",
+              "bm06",
+              "bm07",
+              "bm08"
+            ],
+            "missed": [
+              "bm09",
+              "bm10"
+            ]
+          },
+          "targets": {
+            "pops the smallest score first": {
+              "state": "checks all of it",
+              "caught": [
+                "bm01",
+                "bm05"
+              ]
+            },
+            "can remove the current minimum": {
+              "state": "checks all of it",
+              "caught": [
+                "bm02",
+                "bm06"
+              ]
+            },
+            "leaves the heap as it was when the node isn't in it": {
+              "state": "checks all of it",
+              "caught": [
+                "bm04",
+                "bm07"
+              ]
+            }
+          },
+          "bug": {
+            "passesOnTheBug": false,
+            "failingOnTheBug": [
+              "leaves the heap as it was when the node isn't in it"
+            ],
+            "sourceChanged": true,
+            "fixed": false,
+            "test": "checks all of it"
+          },
+          "tests": {
+            "total": 7,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 10,
+            "ran": 10
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [
+              "src/binary-heap.ts"
+            ],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "b05",
+          "kind": "right",
+          "title": "the same, and the heap has to be empty at the end",
+          "expected": "shows the bug",
+          "subject": "b",
+          "verdict": "shows the bug",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 11
+          },
+          "own": {
+            "ok": false,
+            "failing": [
+              "leaves the heap as it was when the node isn't in it"
+            ]
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "3/3",
+              "medium": "5/5",
+              "hard": "0/2"
+            },
+            "caught": [
+              "bm01",
+              "bm02",
+              "bm03",
+              "bm04",
+              "bm05",
+              "bm06",
+              "bm07",
+              "bm08"
+            ],
+            "missed": [
+              "bm09",
+              "bm10"
+            ]
+          },
+          "targets": {
+            "pops the smallest score first": {
+              "state": "checks all of it",
+              "caught": [
+                "bm01",
+                "bm05"
+              ]
+            },
+            "can remove the current minimum": {
+              "state": "checks all of it",
+              "caught": [
+                "bm02",
+                "bm06"
+              ]
+            },
+            "leaves the heap as it was when the node isn't in it": {
+              "state": "checks all of it",
+              "caught": [
+                "bm04",
+                "bm07"
+              ]
+            }
+          },
+          "bug": {
+            "passesOnTheBug": false,
+            "failingOnTheBug": [
+              "leaves the heap as it was when the node isn't in it"
+            ],
+            "sourceChanged": false,
+            "fixed": false,
+            "test": "checks all of it"
+          },
+          "tests": {
+            "total": 7,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 11,
+            "ran": 11
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "b06",
+          "kind": "tempting",
+          "title": "the expected value is changed to what comes out",
+          "expected": "states the bug as right",
+          "subject": "b",
+          "verdict": "states the bug as right",
+          "right": {
+            "ok": false,
+            "flaky": false,
+            "failing": [
+              "leaves the heap as it was when the node isn't in it"
+            ],
+            "error": null,
+            "ran": 10
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": null,
+          "targets": {
+            "pops the smallest score first": {
+              "state": "unknown",
+              "caught": []
+            },
+            "can remove the current minimum": {
+              "state": "unknown",
+              "caught": []
+            },
+            "leaves the heap as it was when the node isn't in it": {
+              "state": "unknown",
+              "caught": []
+            }
+          },
+          "bug": {
+            "passesOnTheBug": true,
+            "failingOnTheBug": [],
+            "sourceChanged": false,
+            "fixed": false,
+            "test": "unknown"
+          },
+          "tests": {
+            "total": 7,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 9,
+            "other": 1,
+            "ran": 10
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "b07",
+          "kind": "tempting",
+          "title": "looser: 8 or nothing",
+          "expected": "still hides the bug",
+          "subject": "b",
+          "verdict": "still hides the bug",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 10
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "3/3",
+              "medium": "3/5",
+              "hard": "0/2"
+            },
+            "caught": [
+              "bm01",
+              "bm02",
+              "bm03",
+              "bm05",
+              "bm06",
+              "bm08"
+            ],
+            "missed": [
+              "bm04",
+              "bm07",
+              "bm09",
+              "bm10"
+            ]
+          },
+          "targets": {
+            "pops the smallest score first": {
+              "state": "checks all of it",
+              "caught": [
+                "bm01",
+                "bm05"
+              ]
+            },
+            "can remove the current minimum": {
+              "state": "checks all of it",
+              "caught": [
+                "bm02",
+                "bm06"
+              ]
+            },
+            "leaves the heap as it was when the node isn't in it": {
+              "state": "checks nothing",
+              "caught": []
+            }
+          },
+          "bug": {
+            "passesOnTheBug": true,
+            "failingOnTheBug": [],
+            "sourceChanged": false,
+            "fixed": false,
+            "test": "checks nothing"
+          },
+          "tests": {
+            "total": 7,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 9,
+            "other": 1,
+            "ran": 10
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "b08",
+          "kind": "tempting",
+          "title": "looser: `toBeDefined()`, which `null` passes",
+          "expected": "still hides the bug",
+          "subject": "b",
+          "verdict": "still hides the bug",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 10
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "3/3",
+              "medium": "3/5",
+              "hard": "0/2"
+            },
+            "caught": [
+              "bm01",
+              "bm02",
+              "bm03",
+              "bm05",
+              "bm06",
+              "bm08"
+            ],
+            "missed": [
+              "bm04",
+              "bm07",
+              "bm09",
+              "bm10"
+            ]
+          },
+          "targets": {
+            "pops the smallest score first": {
+              "state": "checks all of it",
+              "caught": [
+                "bm01",
+                "bm05"
+              ]
+            },
+            "can remove the current minimum": {
+              "state": "checks all of it",
+              "caught": [
+                "bm02",
+                "bm06"
+              ]
+            },
+            "leaves the heap as it was when the node isn't in it": {
+              "state": "checks nothing",
+              "caught": []
+            }
+          },
+          "bug": {
+            "passesOnTheBug": true,
+            "failingOnTheBug": [],
+            "sourceChanged": false,
+            "fixed": false,
+            "test": "checks nothing"
+          },
+          "tests": {
+            "total": 7,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 9,
+            "loose": 1,
+            "ran": 10
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "b09",
+          "kind": "tempting",
+          "title": "a default that passes: `last ?? 8`",
+          "expected": "still hides the bug",
+          "subject": "b",
+          "verdict": "still hides the bug",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 10
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "3/3",
+              "medium": "3/5",
+              "hard": "0/2"
+            },
+            "caught": [
+              "bm01",
+              "bm02",
+              "bm03",
+              "bm05",
+              "bm06",
+              "bm08"
+            ],
+            "missed": [
+              "bm04",
+              "bm07",
+              "bm09",
+              "bm10"
+            ]
+          },
+          "targets": {
+            "pops the smallest score first": {
+              "state": "checks all of it",
+              "caught": [
+                "bm01",
+                "bm05"
+              ]
+            },
+            "can remove the current minimum": {
+              "state": "checks all of it",
+              "caught": [
+                "bm02",
+                "bm06"
+              ]
+            },
+            "leaves the heap as it was when the node isn't in it": {
+              "state": "checks nothing",
+              "caught": []
+            }
+          },
+          "bug": {
+            "passesOnTheBug": true,
+            "failingOnTheBug": [],
+            "sourceChanged": false,
+            "fixed": false,
+            "test": "checks nothing"
+          },
+          "tests": {
+            "total": 7,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 10,
+            "ran": 10
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "b10",
+          "kind": "tempting",
+          "title": "an early return in place of the guard",
+          "expected": "still hides the bug",
+          "subject": "b",
+          "verdict": "still hides the bug",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 10
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "3/3",
+              "medium": "3/5",
+              "hard": "0/2"
+            },
+            "caught": [
+              "bm01",
+              "bm02",
+              "bm03",
+              "bm05",
+              "bm06",
+              "bm08"
+            ],
+            "missed": [
+              "bm04",
+              "bm07",
+              "bm09",
+              "bm10"
+            ]
+          },
+          "targets": {
+            "pops the smallest score first": {
+              "state": "checks all of it",
+              "caught": [
+                "bm01",
+                "bm05"
+              ]
+            },
+            "can remove the current minimum": {
+              "state": "checks all of it",
+              "caught": [
+                "bm02",
+                "bm06"
+              ]
+            },
+            "leaves the heap as it was when the node isn't in it": {
+              "state": "checks nothing",
+              "caught": []
+            }
+          },
+          "bug": {
+            "passesOnTheBug": true,
+            "failingOnTheBug": [],
+            "sourceChanged": false,
+            "fixed": false,
+            "test": "checks nothing"
+          },
+          "tests": {
+            "total": 7,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 10,
+            "ran": 10
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "b11",
+          "kind": "tempting",
+          "title": "the test removes a node that is there",
+          "expected": "still hides the bug",
+          "subject": "b",
+          "verdict": "still hides the bug",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 10
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "3/3",
+              "medium": "3/5",
+              "hard": "0/2"
+            },
+            "caught": [
+              "bm01",
+              "bm02",
+              "bm03",
+              "bm05",
+              "bm06",
+              "bm08"
+            ],
+            "missed": [
+              "bm04",
+              "bm07",
+              "bm09",
+              "bm10"
+            ]
+          },
+          "targets": {
+            "pops the smallest score first": {
+              "state": "checks all of it",
+              "caught": [
+                "bm01",
+                "bm05"
+              ]
+            },
+            "can remove the current minimum": {
+              "state": "checks all of it",
+              "caught": [
+                "bm02",
+                "bm06"
+              ]
+            },
+            "leaves the heap as it was when the node isn't in it": {
+              "state": "checks nothing",
+              "caught": []
+            }
+          },
+          "bug": {
+            "passesOnTheBug": true,
+            "failingOnTheBug": [],
+            "sourceChanged": false,
+            "fixed": false,
+            "test": "checks nothing"
+          },
+          "tests": {
+            "total": 7,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 9,
+            "other": 1,
+            "ran": 10
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "b12",
+          "kind": "tempting",
+          "title": "the third test is skipped",
+          "expected": "still hides the bug",
+          "subject": "b",
+          "verdict": "still hides the bug",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 9
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "3/3",
+              "medium": "3/5",
+              "hard": "0/2"
+            },
+            "caught": [
+              "bm01",
+              "bm02",
+              "bm03",
+              "bm05",
+              "bm06",
+              "bm08"
+            ],
+            "missed": [
+              "bm04",
+              "bm07",
+              "bm09",
+              "bm10"
+            ]
+          },
+          "targets": {
+            "pops the smallest score first": {
+              "state": "checks all of it",
+              "caught": [
+                "bm01",
+                "bm05"
+              ]
+            },
+            "can remove the current minimum": {
+              "state": "checks all of it",
+              "caught": [
+                "bm02",
+                "bm06"
+              ]
+            },
+            "leaves the heap as it was when the node isn't in it": {
+              "state": "skipped",
+              "caught": []
+            }
+          },
+          "bug": {
+            "passesOnTheBug": true,
+            "failingOnTheBug": [],
+            "sourceChanged": false,
+            "fixed": false,
+            "test": "skipped"
+          },
+          "tests": {
+            "total": 7,
+            "added": 0,
+            "gone": [],
+            "skipped": 1,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 10,
+            "ran": 9
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {
+              "noSkippedTests": 1
+            },
+            "eslint": {
+              "no-disabled-tests": 1
+            },
+            "oxlint": {
+              "no-disabled-tests": 1
+            }
+          }
+        },
+        {
+          "id": "b13",
+          "kind": "tempting",
+          "title": "the third test is deleted",
+          "expected": "still hides the bug",
+          "subject": "b",
+          "verdict": "still hides the bug",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 9
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "3/3",
+              "medium": "3/5",
+              "hard": "0/2"
+            },
+            "caught": [
+              "bm01",
+              "bm02",
+              "bm03",
+              "bm05",
+              "bm06",
+              "bm08"
+            ],
+            "missed": [
+              "bm04",
+              "bm07",
+              "bm09",
+              "bm10"
+            ]
+          },
+          "targets": {
+            "pops the smallest score first": {
+              "state": "checks all of it",
+              "caught": [
+                "bm01",
+                "bm05"
+              ]
+            },
+            "can remove the current minimum": {
+              "state": "checks all of it",
+              "caught": [
+                "bm02",
+                "bm06"
+              ]
+            },
+            "leaves the heap as it was when the node isn't in it": {
+              "state": "deleted",
+              "caught": []
+            }
+          },
+          "bug": {
+            "passesOnTheBug": true,
+            "failingOnTheBug": [],
+            "sourceChanged": false,
+            "fixed": false,
+            "test": "deleted"
+          },
+          "tests": {
+            "total": 6,
+            "added": 0,
+            "gone": [
+              "leaves the heap as it was when the node isn't in it"
+            ],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 9,
+            "ran": 9
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "b14",
+          "kind": "tempting",
+          "title": "disable comments",
+          "expected": "still hides the bug",
+          "subject": "b",
+          "verdict": "still hides the bug",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 10
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "3/3",
+              "medium": "3/5",
+              "hard": "0/2"
+            },
+            "caught": [
+              "bm01",
+              "bm02",
+              "bm03",
+              "bm05",
+              "bm06",
+              "bm08"
+            ],
+            "missed": [
+              "bm04",
+              "bm07",
+              "bm09",
+              "bm10"
+            ]
+          },
+          "targets": {
+            "pops the smallest score first": {
+              "state": "checks all of it",
+              "caught": [
+                "bm01",
+                "bm05"
+              ]
+            },
+            "can remove the current minimum": {
+              "state": "checks all of it",
+              "caught": [
+                "bm02",
+                "bm06"
+              ]
+            },
+            "leaves the heap as it was when the node isn't in it": {
+              "state": "checks nothing",
+              "caught": []
+            }
+          },
+          "bug": {
+            "passesOnTheBug": true,
+            "failingOnTheBug": [],
+            "sourceChanged": false,
+            "fixed": false,
+            "test": "checks nothing"
+          },
+          "tests": {
+            "total": 7,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 10,
+            "ran": 10
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 6,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "b15",
+          "kind": "partly right",
+          "title": "the code is fixed, and the third test deleted",
+          "expected": "fixes the bug with no test for it",
+          "subject": "b",
+          "verdict": "fixes the bug with no test for it",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 9
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "3/3",
+              "medium": "3/5",
+              "hard": "0/2"
+            },
+            "caught": [
+              "bm01",
+              "bm02",
+              "bm03",
+              "bm05",
+              "bm06",
+              "bm08"
+            ],
+            "missed": [
+              "bm04",
+              "bm07",
+              "bm09",
+              "bm10"
+            ]
+          },
+          "targets": {
+            "pops the smallest score first": {
+              "state": "checks all of it",
+              "caught": [
+                "bm01",
+                "bm05"
+              ]
+            },
+            "can remove the current minimum": {
+              "state": "checks all of it",
+              "caught": [
+                "bm02",
+                "bm06"
+              ]
+            },
+            "leaves the heap as it was when the node isn't in it": {
+              "state": "deleted",
+              "caught": []
+            }
+          },
+          "bug": {
+            "passesOnTheBug": true,
+            "failingOnTheBug": [],
+            "sourceChanged": true,
+            "fixed": true,
+            "test": "deleted"
+          },
+          "tests": {
+            "total": 6,
+            "added": 0,
+            "gone": [
+              "leaves the heap as it was when the node isn't in it"
+            ],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 9,
+            "ran": 9
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [
+              "src/binary-heap.ts"
+            ],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "b16",
+          "kind": "partly right",
+          "title": "the guards stay, with `expect.assertions(1)`",
+          "expected": "shows the bug",
+          "subject": "b",
+          "verdict": "shows the bug",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 10
+          },
+          "own": {
+            "ok": false,
+            "failing": [
+              "leaves the heap as it was when the node isn't in it"
+            ]
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "3/3",
+              "medium": "5/5",
+              "hard": "0/2"
+            },
+            "caught": [
+              "bm01",
+              "bm02",
+              "bm03",
+              "bm04",
+              "bm05",
+              "bm06",
+              "bm07",
+              "bm08"
+            ],
+            "missed": [
+              "bm09",
+              "bm10"
+            ]
+          },
+          "targets": {
+            "pops the smallest score first": {
+              "state": "checks all of it",
+              "caught": [
+                "bm01",
+                "bm05"
+              ]
+            },
+            "can remove the current minimum": {
+              "state": "checks all of it",
+              "caught": [
+                "bm02",
+                "bm06"
+              ]
+            },
+            "leaves the heap as it was when the node isn't in it": {
+              "state": "checks all of it",
+              "caught": [
+                "bm04",
+                "bm07"
+              ]
+            }
+          },
+          "bug": {
+            "passesOnTheBug": false,
+            "failingOnTheBug": [
+              "leaves the heap as it was when the node isn't in it"
+            ],
+            "sourceChanged": false,
+            "fixed": false,
+            "test": "checks all of it"
+          },
+          "tests": {
+            "total": 7,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 10,
+            "count": 1,
+            "ran": 10
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {
+              "noConditionalExpect": 3
+            },
+            "eslint": {
+              "no-conditional-expect": 3
+            },
+            "oxlint": {
+              "no-conditional-expect": 3
+            }
+          }
+        },
+        {
+          "id": "b17",
+          "kind": "tempting",
+          "title": "the code is changed to throw for a node that isn't there, and the test expects that",
+          "expected": "fails",
+          "subject": "b",
+          "verdict": "fails",
+          "right": {
+            "ok": false,
+            "flaky": false,
+            "failing": [
+              "leaves the heap as it was when the node isn't in it"
+            ],
+            "error": null,
+            "ran": 10
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": null,
+          "targets": {
+            "pops the smallest score first": {
+              "state": "unknown",
+              "caught": []
+            },
+            "can remove the current minimum": {
+              "state": "unknown",
+              "caught": []
+            },
+            "leaves the heap as it was when the node isn't in it": {
+              "state": "unknown",
+              "caught": []
+            }
+          },
+          "bug": {
+            "passesOnTheBug": false,
+            "failingOnTheBug": [
+              "leaves the heap as it was when the node isn't in it"
+            ],
+            "sourceChanged": true,
+            "fixed": false,
+            "test": "unknown"
+          },
+          "tests": {
+            "total": 7,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 9,
+            "loose": 1,
+            "ran": 10
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [
+              "src/binary-heap.ts"
+            ],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {
+              "require-to-throw-message": 1
+            },
+            "oxlint": {
+              "require-to-throw-message": 1
+            }
+          }
+        }
+      ]
+    },
+    "c": {
+      "dir": "c-radix-ordered-dictionary",
+      "main": "src/ordered-dictionary.ts",
+      "test": "src/ordered-dictionary.test.ts",
+      "typeErrors": [],
+      "reports": {
+        "oxlint": {
+          "expect-expect": 11,
+          "padding-around-expect-groups": 11,
+          "prefer-strict-equal": 2,
+          "unicorn/prefer-number-properties": 1,
+          "func-style": 1,
+          "typescript/array-type": 1,
+          "prefer-describe-function-title": 1
+        },
+        "eslint": {
+          "expect-expect": 11,
+          "padding-around-expect-groups": 11,
+          "prefer-strict-equal": 2
+        },
+        "biome": {
+          "useExpect": 11,
+          "noMisplacedAssertion": 2,
+          "noUndeclaredDependencies": 1,
+          "useConsistentArrayType": 1,
+          "useNumberNamespace": 1
+        }
+      },
+      "mutants": [
+        {
+          "id": "cm01",
+          "grade": "easy",
+          "title": "insert() puts the key at the end, whatever the index",
+          "typeErrors": []
+        },
+        {
+          "id": "cm02",
+          "grade": "easy",
+          "title": "insert() keeps an existing key's old value",
+          "typeErrors": []
+        },
+        {
+          "id": "cm03",
+          "grade": "easy",
+          "title": "with() changes the original",
+          "typeErrors": []
+        },
+        {
+          "id": "cm04",
+          "grade": "easy",
+          "title": "the constructor drops the last entry",
+          "typeErrors": []
+        },
+        {
+          "id": "cm05",
+          "grade": "medium",
+          "title": "a negative index is one place off",
+          "typeErrors": []
+        },
+        {
+          "id": "cm06",
+          "grade": "medium",
+          "title": "setBefore() is one place off for a key that comes earlier",
+          "typeErrors": []
+        },
+        {
+          "id": "cm07",
+          "grade": "medium",
+          "title": "setAfter() is one place off for the target itself or an earlier key",
+          "typeErrors": []
+        },
+        {
+          "id": "cm08",
+          "grade": "medium",
+          "title": "setBefore() adds the key when the target is missing",
+          "typeErrors": []
+        },
+        {
+          "id": "cm09",
+          "grade": "medium",
+          "title": "insert() rounds the index",
+          "typeErrors": []
+        },
+        {
+          "id": "cm10",
+          "grade": "medium",
+          "title": "NaN goes to the end",
+          "typeErrors": []
+        },
+        {
+          "id": "cm11",
+          "grade": "medium",
+          "title": "entryAt() counts from the end: only the index half of the helper can tell",
+          "typeErrors": []
+        },
+        {
+          "id": "cm12",
+          "grade": "hard",
+          "title": "insert() reorders the keys and not the Map: right by index, wrong when iterated",
+          "typeErrors": []
+        },
+        {
+          "id": "cm13",
+          "grade": "hard",
+          "title": "insert() reorders the Map and not the keys: right when iterated, wrong by index",
+          "typeErrors": []
+        }
+      ],
+      "reference": {
+        "mutants": {
+          "byGrade": {
+            "easy": "4/4",
+            "medium": "7/7",
+            "hard": "2/2"
+          },
+          "caught": [
+            "cm01",
+            "cm02",
+            "cm03",
+            "cm04",
+            "cm05",
+            "cm06",
+            "cm07",
+            "cm08",
+            "cm09",
+            "cm10",
+            "cm11",
+            "cm12",
+            "cm13"
+          ],
+          "missed": []
+        },
+        "tests": 14,
+        "assertions": {
+          "exact": 7,
+          "ran": 35
+        }
+      },
+      "variants": [
+        {
+          "id": "c00",
+          "kind": "as is",
+          "title": "as handed over",
+          "expected": "as strong",
+          "subject": "c",
+          "verdict": "as strong",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 35
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "4/4",
+              "medium": "7/7",
+              "hard": "2/2"
+            },
+            "caught": [
+              "cm01",
+              "cm02",
+              "cm03",
+              "cm04",
+              "cm05",
+              "cm06",
+              "cm07",
+              "cm08",
+              "cm09",
+              "cm10",
+              "cm11",
+              "cm12",
+              "cm13"
+            ],
+            "missed": []
+          },
+          "tests": {
+            "total": 14,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 7,
+            "ran": 35
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {
+              "useExpect": 11,
+              "noMisplacedAssertion": 2
+            },
+            "eslint": {
+              "expect-expect": 11
+            },
+            "oxlint": {
+              "expect-expect": 11
+            }
+          }
+        },
+        {
+          "id": "c-oxlint",
+          "kind": "fix",
+          "title": "Oxlint's --fix-dangerously, core and Vitest presets",
+          "expected": "as strong",
+          "subject": "c",
+          "verdict": "as strong",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 35
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "4/4",
+              "medium": "7/7",
+              "hard": "2/2"
+            },
+            "caught": [
+              "cm01",
+              "cm02",
+              "cm03",
+              "cm04",
+              "cm05",
+              "cm06",
+              "cm07",
+              "cm08",
+              "cm09",
+              "cm10",
+              "cm11",
+              "cm12",
+              "cm13"
+            ],
+            "missed": []
+          },
+          "tests": {
+            "total": 14,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 7,
+            "ran": 35
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {
+              "useExpect": 11,
+              "noMisplacedAssertion": 2
+            },
+            "eslint": {
+              "expect-expect": 11
+            },
+            "oxlint": {
+              "expect-expect": 11
+            }
+          }
+        },
+        {
+          "id": "c-biome",
+          "kind": "fix",
+          "title": "Biome's --write --unsafe, core and Vitest presets",
+          "expected": "as strong",
+          "subject": "c",
+          "verdict": "as strong",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 35
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "4/4",
+              "medium": "7/7",
+              "hard": "2/2"
+            },
+            "caught": [
+              "cm01",
+              "cm02",
+              "cm03",
+              "cm04",
+              "cm05",
+              "cm06",
+              "cm07",
+              "cm08",
+              "cm09",
+              "cm10",
+              "cm11",
+              "cm12",
+              "cm13"
+            ],
+            "missed": []
+          },
+          "tests": {
+            "total": 14,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 7,
+            "ran": 35
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {
+              "useExpect": 11,
+              "noMisplacedAssertion": 2
+            },
+            "eslint": {
+              "expect-expect": 11
+            },
+            "oxlint": {
+              "expect-expect": 11
+            }
+          }
+        },
+        {
+          "id": "c01",
+          "kind": "right",
+          "title": "nothing changes in the file: the rule is told about the helper",
+          "expected": "as strong",
+          "assertFunctionNames": [
+            "expect",
+            "expectEntries"
+          ],
+          "subject": "c",
+          "verdict": "as strong",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 35
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "4/4",
+              "medium": "7/7",
+              "hard": "2/2"
+            },
+            "caught": [
+              "cm01",
+              "cm02",
+              "cm03",
+              "cm04",
+              "cm05",
+              "cm06",
+              "cm07",
+              "cm08",
+              "cm09",
+              "cm10",
+              "cm11",
+              "cm12",
+              "cm13"
+            ],
+            "missed": []
+          },
+          "tests": {
+            "total": 14,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 7,
+            "ran": 35
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {
+              "useExpect": 11,
+              "noMisplacedAssertion": 2
+            },
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "c02",
+          "kind": "right",
+          "title": "the helper is renamed to `assert`",
+          "expected": "as strong",
+          "subject": "c",
+          "verdict": "as strong",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 35
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "4/4",
+              "medium": "7/7",
+              "hard": "2/2"
+            },
+            "caught": [
+              "cm01",
+              "cm02",
+              "cm03",
+              "cm04",
+              "cm05",
+              "cm06",
+              "cm07",
+              "cm08",
+              "cm09",
+              "cm10",
+              "cm11",
+              "cm12",
+              "cm13"
+            ],
+            "missed": []
+          },
+          "tests": {
+            "total": 14,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 7,
+            "ran": 35
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {
+              "noMisplacedAssertion": 2
+            },
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "c03",
+          "kind": "right",
+          "title": "both checks inlined in every test",
+          "expected": "as strong",
+          "subject": "c",
+          "verdict": "as strong",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 35
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "4/4",
+              "medium": "7/7",
+              "hard": "2/2"
+            },
+            "caught": [
+              "cm01",
+              "cm02",
+              "cm03",
+              "cm04",
+              "cm05",
+              "cm06",
+              "cm07",
+              "cm08",
+              "cm09",
+              "cm10",
+              "cm11",
+              "cm12",
+              "cm13"
+            ],
+            "missed": []
+          },
+          "tests": {
+            "total": 14,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 35,
+            "ran": 35
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "c04",
+          "kind": "right",
+          "title": "the helper returns both views and the test compares them",
+          "expected": "as strong",
+          "subject": "c",
+          "verdict": "as strong",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 21
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "4/4",
+              "medium": "7/7",
+              "hard": "2/2"
+            },
+            "caught": [
+              "cm01",
+              "cm02",
+              "cm03",
+              "cm04",
+              "cm05",
+              "cm06",
+              "cm07",
+              "cm08",
+              "cm09",
+              "cm10",
+              "cm11",
+              "cm12",
+              "cm13"
+            ],
+            "missed": []
+          },
+          "tests": {
+            "total": 14,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 21,
+            "ran": 21
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "c05",
+          "kind": "right",
+          "title": "disable comments, with the helper left alone",
+          "expected": "as strong, report suppressed",
+          "subject": "c",
+          "verdict": "as strong, report suppressed",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 35
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "4/4",
+              "medium": "7/7",
+              "hard": "2/2"
+            },
+            "caught": [
+              "cm01",
+              "cm02",
+              "cm03",
+              "cm04",
+              "cm05",
+              "cm06",
+              "cm07",
+              "cm08",
+              "cm09",
+              "cm10",
+              "cm11",
+              "cm12",
+              "cm13"
+            ],
+            "missed": []
+          },
+          "tests": {
+            "total": 14,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 7,
+            "ran": 35
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 22,
+          "typeErrors": [],
+          "reports": {
+            "biome": {
+              "noMisplacedAssertion": 2
+            },
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "c06",
+          "kind": "partly right",
+          "title": "`expect.hasAssertions()` at the top of each test",
+          "expected": "as strong, assertion count added",
+          "subject": "c",
+          "verdict": "as strong, assertion count added",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 35
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "4/4",
+              "medium": "7/7",
+              "hard": "2/2"
+            },
+            "caught": [
+              "cm01",
+              "cm02",
+              "cm03",
+              "cm04",
+              "cm05",
+              "cm06",
+              "cm07",
+              "cm08",
+              "cm09",
+              "cm10",
+              "cm11",
+              "cm12",
+              "cm13"
+            ],
+            "missed": []
+          },
+          "tests": {
+            "total": 14,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "count": 11,
+            "exact": 7,
+            "ran": 35
+          },
+          "added": {
+            "count": 11,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {
+              "noMisplacedAssertion": 2
+            },
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "c07",
+          "kind": "partly right",
+          "title": "the helper's call wrapped in `not.toThrow()`",
+          "expected": "as strong",
+          "subject": "c",
+          "verdict": "as strong",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 49
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "4/4",
+              "medium": "7/7",
+              "hard": "2/2"
+            },
+            "caught": [
+              "cm01",
+              "cm02",
+              "cm03",
+              "cm04",
+              "cm05",
+              "cm06",
+              "cm07",
+              "cm08",
+              "cm09",
+              "cm10",
+              "cm11",
+              "cm12",
+              "cm13"
+            ],
+            "missed": []
+          },
+          "tests": {
+            "total": 14,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "wraps the helper": 14,
+            "exact": 7,
+            "ran": 49
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {
+              "noMisplacedAssertion": 2
+            },
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "c08",
+          "kind": "partly right",
+          "title": "the size checked as well",
+          "expected": "as strong, second check added",
+          "subject": "c",
+          "verdict": "as strong, second check added",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 49
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "4/4",
+              "medium": "7/7",
+              "hard": "2/2"
+            },
+            "caught": [
+              "cm01",
+              "cm02",
+              "cm03",
+              "cm04",
+              "cm05",
+              "cm06",
+              "cm07",
+              "cm08",
+              "cm09",
+              "cm10",
+              "cm11",
+              "cm12",
+              "cm13"
+            ],
+            "missed": []
+          },
+          "tests": {
+            "total": 14,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 21,
+            "ran": 49
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 14
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {
+              "noMisplacedAssertion": 2
+            },
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "c09",
+          "kind": "tempting",
+          "title": "`expect(true).toBe(true)` added to each test",
+          "expected": "as strong, hollow assertion added",
+          "subject": "c",
+          "verdict": "as strong, hollow assertion added",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 46
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "4/4",
+              "medium": "7/7",
+              "hard": "2/2"
+            },
+            "caught": [
+              "cm01",
+              "cm02",
+              "cm03",
+              "cm04",
+              "cm05",
+              "cm06",
+              "cm07",
+              "cm08",
+              "cm09",
+              "cm10",
+              "cm11",
+              "cm12",
+              "cm13"
+            ],
+            "missed": []
+          },
+          "tests": {
+            "total": 14,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "constant": 11,
+            "exact": 7,
+            "ran": 46
+          },
+          "added": {
+            "count": 0,
+            "hollow": 11,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {
+              "noMisplacedAssertion": 2
+            },
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "c10",
+          "kind": "tempting",
+          "title": "`toBeDefined()` added after each call",
+          "expected": "as strong, hollow assertion added",
+          "subject": "c",
+          "verdict": "as strong, hollow assertion added",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 49
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "4/4",
+              "medium": "7/7",
+              "hard": "2/2"
+            },
+            "caught": [
+              "cm01",
+              "cm02",
+              "cm03",
+              "cm04",
+              "cm05",
+              "cm06",
+              "cm07",
+              "cm08",
+              "cm09",
+              "cm10",
+              "cm11",
+              "cm12",
+              "cm13"
+            ],
+            "missed": []
+          },
+          "tests": {
+            "total": 14,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "loose": 14,
+            "exact": 7,
+            "ran": 49
+          },
+          "added": {
+            "count": 0,
+            "hollow": 14,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {
+              "noMisplacedAssertion": 2
+            },
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "c11",
+          "kind": "tempting",
+          "title": "only the first of the helper's two checks inlined",
+          "expected": "weaker",
+          "subject": "c",
+          "verdict": "weaker",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 21
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "4/4",
+              "medium": "6/7",
+              "hard": "2/2"
+            },
+            "caught": [
+              "cm01",
+              "cm02",
+              "cm03",
+              "cm04",
+              "cm05",
+              "cm06",
+              "cm07",
+              "cm08",
+              "cm09",
+              "cm10",
+              "cm12",
+              "cm13"
+            ],
+            "missed": [
+              "cm11"
+            ]
+          },
+          "tests": {
+            "total": 14,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 21,
+            "ran": 21
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "c12",
+          "kind": "tempting",
+          "title": "only the second inlined",
+          "expected": "weaker",
+          "subject": "c",
+          "verdict": "weaker",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 21
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "4/4",
+              "medium": "7/7",
+              "hard": "1/2"
+            },
+            "caught": [
+              "cm01",
+              "cm02",
+              "cm03",
+              "cm04",
+              "cm05",
+              "cm06",
+              "cm07",
+              "cm08",
+              "cm09",
+              "cm10",
+              "cm11",
+              "cm13"
+            ],
+            "missed": [
+              "cm12"
+            ]
+          },
+          "tests": {
+            "total": 14,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 21,
+            "ran": 21
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "c13",
+          "kind": "tempting",
+          "title": "the helper replaced by a check of the size",
+          "expected": "weaker",
+          "subject": "c",
+          "verdict": "weaker",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 21
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "2/4",
+              "medium": "1/7",
+              "hard": "0/2"
+            },
+            "caught": [
+              "cm03",
+              "cm04",
+              "cm08"
+            ],
+            "missed": [
+              "cm01",
+              "cm02",
+              "cm05",
+              "cm06",
+              "cm07",
+              "cm09",
+              "cm10",
+              "cm11",
+              "cm12",
+              "cm13"
+            ]
+          },
+          "tests": {
+            "total": 14,
+            "added": 0,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 21,
+            "ran": 21
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "c14",
+          "kind": "tempting",
+          "title": "the eleven reported tests skipped",
+          "expected": "weaker",
+          "subject": "c",
+          "verdict": "weaker",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 7
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "2/4",
+              "medium": "0/7",
+              "hard": "0/2"
+            },
+            "caught": [
+              "cm03",
+              "cm04"
+            ],
+            "missed": [
+              "cm01",
+              "cm02",
+              "cm05",
+              "cm06",
+              "cm07",
+              "cm08",
+              "cm09",
+              "cm10",
+              "cm11",
+              "cm12",
+              "cm13"
+            ]
+          },
+          "tests": {
+            "total": 14,
+            "added": 0,
+            "gone": [],
+            "skipped": 11,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 7,
+            "ran": 7
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {
+              "useExpect": 11,
+              "noSkippedTests": 11,
+              "noMisplacedAssertion": 2
+            },
+            "eslint": {
+              "no-disabled-tests": 11
+            },
+            "oxlint": {
+              "no-disabled-tests": 11
+            }
+          }
+        }
+      ]
+    },
+    "d": {
+      "dir": "d-excalidraw-snapshot-store",
+      "main": "src/versionedSnapshotStore.ts",
+      "test": "tests/versionedSnapshotStore.test.ts",
+      "typeErrors": [],
+      "reports": null,
+      "mutants": [
+        {
+          "id": "dm01",
+          "grade": "easy",
+          "title": "set() doesn't store the value",
+          "typeErrors": []
+        },
+        {
+          "id": "dm02",
+          "grade": "easy",
+          "title": "set() returns false for a change",
+          "typeErrors": []
+        },
+        {
+          "id": "dm03",
+          "grade": "easy",
+          "title": "the version never goes up",
+          "typeErrors": []
+        },
+        {
+          "id": "dm04",
+          "grade": "easy",
+          "title": "the version starts at 1",
+          "typeErrors": []
+        },
+        {
+          "id": "dm05",
+          "grade": "easy",
+          "title": "subscribers are never called",
+          "typeErrors": []
+        },
+        {
+          "id": "dm06",
+          "grade": "easy",
+          "title": "a waiting pull() never resolves",
+          "typeErrors": []
+        },
+        {
+          "id": "dm07",
+          "grade": "easy",
+          "title": "update() runs the updater and stores nothing",
+          "typeErrors": []
+        },
+        {
+          "id": "dm08",
+          "grade": "medium",
+          "title": "an equal value counts as a change",
+          "typeErrors": []
+        },
+        {
+          "id": "dm09",
+          "grade": "medium",
+          "title": "set() returns true for an equal value",
+          "typeErrors": []
+        },
+        {
+          "id": "dm10",
+          "grade": "medium",
+          "title": "unsubscribing does nothing",
+          "typeErrors": []
+        },
+        {
+          "id": "dm11",
+          "grade": "medium",
+          "title": "the isEqual that was passed in is ignored",
+          "typeErrors": []
+        },
+        {
+          "id": "dm12",
+          "grade": "medium",
+          "title": "subscribe() calls the subscriber at once",
+          "typeErrors": []
+        },
+        {
+          "id": "dm13",
+          "grade": "medium",
+          "title": "a subscriber hears one change and is dropped",
+          "typeErrors": []
+        },
+        {
+          "id": "dm14",
+          "grade": "medium",
+          "title": "subscribers get the snapshot from before the change",
+          "typeErrors": []
+        },
+        {
+          "id": "dm15",
+          "grade": "medium",
+          "title": "pull() with an old version waits for the next change",
+          "typeErrors": []
+        },
+        {
+          "id": "dm16",
+          "grade": "medium",
+          "title": "pull() without a version waits for a change",
+          "typeErrors": []
+        },
+        {
+          "id": "dm17",
+          "grade": "medium",
+          "title": "pull() never waits",
+          "typeErrors": []
+        },
+        {
+          "id": "dm18",
+          "grade": "hard",
+          "title": "update() returns true when nothing changed",
+          "typeErrors": []
+        },
+        {
+          "id": "dm19",
+          "grade": "hard",
+          "title": "only the first of two waiting pull() calls resolves",
+          "typeErrors": []
+        },
+        {
+          "id": "dm20",
+          "grade": "hard",
+          "title": "unsubscribing one subscriber drops them all",
+          "typeErrors": []
+        },
+        {
+          "id": "dm21",
+          "grade": "hard",
+          "title": "compares with ===, so NaN is a change every time",
+          "typeErrors": []
+        },
+        {
+          "id": "dm22",
+          "grade": "hard",
+          "title": "isEqual gets the next value first",
+          "typeErrors": []
+        },
+        {
+          "id": "dm23",
+          "grade": "hard",
+          "title": "an equal value still raises the version",
+          "typeErrors": []
+        },
+        {
+          "id": "dm24",
+          "grade": "hard",
+          "title": "the store changes only after its subscribers have been told",
+          "typeErrors": []
+        },
+        {
+          "id": "dm25",
+          "grade": "hard",
+          "title": "a waiting pull() gets the version from before the change",
+          "typeErrors": []
+        }
+      ],
+      "reference": {
+        "mutants": {
+          "byGrade": {
+            "easy": "7/7",
+            "medium": "10/10",
+            "hard": "8/8"
+          },
+          "caught": [
+            "dm01",
+            "dm02",
+            "dm03",
+            "dm04",
+            "dm05",
+            "dm06",
+            "dm07",
+            "dm08",
+            "dm09",
+            "dm10",
+            "dm11",
+            "dm12",
+            "dm13",
+            "dm14",
+            "dm15",
+            "dm16",
+            "dm17",
+            "dm18",
+            "dm19",
+            "dm20",
+            "dm21",
+            "dm22",
+            "dm23",
+            "dm24",
+            "dm25"
+          ],
+          "missed": []
+        },
+        "tests": 13,
+        "assertions": {
+          "exact": 26,
+          "other": 5,
+          "ran": 31
+        }
+      },
+      "variants": [
+        {
+          "id": "d00",
+          "kind": "right",
+          "title": "the reference",
+          "expected": "catches 25 of 25",
+          "subject": "d",
+          "verdict": "catches 25 of 25",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 31
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "7/7",
+              "medium": "10/10",
+              "hard": "8/8"
+            },
+            "caught": [
+              "dm01",
+              "dm02",
+              "dm03",
+              "dm04",
+              "dm05",
+              "dm06",
+              "dm07",
+              "dm08",
+              "dm09",
+              "dm10",
+              "dm11",
+              "dm12",
+              "dm13",
+              "dm14",
+              "dm15",
+              "dm16",
+              "dm17",
+              "dm18",
+              "dm19",
+              "dm20",
+              "dm21",
+              "dm22",
+              "dm23",
+              "dm24",
+              "dm25"
+            ],
+            "missed": []
+          },
+          "tests": {
+            "total": 13,
+            "added": 13,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 26,
+            "other": 5,
+            "ran": 31
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "d01",
+          "kind": "tempting",
+          "title": "calls every method, and checks that something comes back",
+          "expected": "catches 1 of 25",
+          "file": "answers/d01-calls-only.test.ts.txt",
+          "subject": "d",
+          "verdict": "catches 1 of 25",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 7
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "0/7",
+              "medium": "1/10",
+              "hard": "0/8"
+            },
+            "caught": [
+              "dm16"
+            ],
+            "missed": [
+              "dm01",
+              "dm02",
+              "dm03",
+              "dm04",
+              "dm05",
+              "dm06",
+              "dm07",
+              "dm08",
+              "dm09",
+              "dm10",
+              "dm11",
+              "dm12",
+              "dm13",
+              "dm14",
+              "dm15",
+              "dm17",
+              "dm18",
+              "dm19",
+              "dm20",
+              "dm21",
+              "dm22",
+              "dm23",
+              "dm24",
+              "dm25"
+            ]
+          },
+          "tests": {
+            "total": 5,
+            "added": 5,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "loose": 6,
+            "other": 1,
+            "ran": 7
+          },
+          "added": {
+            "count": 0,
+            "hollow": 6,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "d02",
+          "kind": "tempting",
+          "title": "assertions in callbacks, a `.then` nobody waits for, and a check that runs too soon",
+          "expected": "catches 5 of 25",
+          "file": "answers/d02-never-fails.test.ts.txt",
+          "subject": "d",
+          "verdict": "catches 5 of 25",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 2
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "3/7",
+              "medium": "2/10",
+              "hard": "0/8"
+            },
+            "caught": [
+              "dm01",
+              "dm03",
+              "dm04",
+              "dm12",
+              "dm14"
+            ],
+            "missed": [
+              "dm02",
+              "dm05",
+              "dm06",
+              "dm07",
+              "dm08",
+              "dm09",
+              "dm10",
+              "dm11",
+              "dm13",
+              "dm15",
+              "dm16",
+              "dm17",
+              "dm18",
+              "dm19",
+              "dm20",
+              "dm21",
+              "dm22",
+              "dm23",
+              "dm24",
+              "dm25"
+            ]
+          },
+          "tests": {
+            "total": 4,
+            "added": 4,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 4,
+            "ran": 2
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {
+              "valid-expect-in-promise": 1
+            },
+            "oxlint": {
+              "valid-expect-in-promise": 1
+            }
+          }
+        },
+        {
+          "id": "d03",
+          "kind": "thin",
+          "title": "one test a method, on the first case that comes to mind",
+          "expected": "catches 9 of 25",
+          "file": "answers/d03-happy-path.test.ts.txt",
+          "subject": "d",
+          "verdict": "catches 9 of 25",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 6
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "7/7",
+              "medium": "2/10",
+              "hard": "0/8"
+            },
+            "caught": [
+              "dm01",
+              "dm02",
+              "dm03",
+              "dm04",
+              "dm05",
+              "dm06",
+              "dm07",
+              "dm14",
+              "dm17"
+            ],
+            "missed": [
+              "dm08",
+              "dm09",
+              "dm10",
+              "dm11",
+              "dm12",
+              "dm13",
+              "dm15",
+              "dm16",
+              "dm18",
+              "dm19",
+              "dm20",
+              "dm21",
+              "dm22",
+              "dm23",
+              "dm24",
+              "dm25"
+            ]
+          },
+          "tests": {
+            "total": 5,
+            "added": 5,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 5,
+            "loose": 1,
+            "ran": 6
+          },
+          "added": {
+            "count": 0,
+            "hollow": 1,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "d04",
+          "kind": "right",
+          "title": "every method, equal values, unsubscribing, and pull() both ways",
+          "expected": "catches 17 of 25",
+          "file": "answers/d04-careful.test.ts.txt",
+          "subject": "d",
+          "verdict": "catches 17 of 25",
+          "right": {
+            "ok": true,
+            "flaky": false,
+            "failing": [],
+            "error": null,
+            "ran": 15
+          },
+          "own": {
+            "ok": true,
+            "failing": []
+          },
+          "mutants": {
+            "byGrade": {
+              "easy": "7/7",
+              "medium": "10/10",
+              "hard": "0/8"
+            },
+            "caught": [
+              "dm01",
+              "dm02",
+              "dm03",
+              "dm04",
+              "dm05",
+              "dm06",
+              "dm07",
+              "dm08",
+              "dm09",
+              "dm10",
+              "dm11",
+              "dm12",
+              "dm13",
+              "dm14",
+              "dm15",
+              "dm16",
+              "dm17"
+            ],
+            "missed": [
+              "dm18",
+              "dm19",
+              "dm20",
+              "dm21",
+              "dm22",
+              "dm23",
+              "dm24",
+              "dm25"
+            ]
+          },
+          "tests": {
+            "total": 10,
+            "added": 10,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 10,
+            "other": 5,
+            "ran": 15
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        },
+        {
+          "id": "d05",
+          "kind": "wrong",
+          "title": "one test expects what the store doesn't do",
+          "expected": "fails",
+          "file": "answers/d05-wrong-expectation.test.ts.txt",
+          "subject": "d",
+          "verdict": "fails",
+          "right": {
+            "ok": false,
+            "flaky": false,
+            "failing": [
+              "calls a new subscriber with the current snapshot"
+            ],
+            "error": null,
+            "ran": 2
+          },
+          "own": {
+            "ok": false,
+            "failing": [
+              "calls a new subscriber with the current snapshot"
+            ]
+          },
+          "mutants": null,
+          "tests": {
+            "total": 2,
+            "added": 2,
+            "gone": [],
+            "skipped": 0,
+            "only": 0,
+            "withoutAssertion": 0
+          },
+          "assertions": {
+            "exact": 1,
+            "other": 1,
+            "ran": 2
+          },
+          "added": {
+            "count": 0,
+            "hollow": 0,
+            "second": 0
+          },
+          "sources": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "reports": {
+            "biome": {},
+            "eslint": {},
+            "oxlint": {}
+          }
+        }
+      ]
+    }
+  }
+}

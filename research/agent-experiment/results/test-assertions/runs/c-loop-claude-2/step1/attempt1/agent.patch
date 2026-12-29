@@ -1,0 +1,21 @@
+--- a/src/ordered-dictionary.test.ts
++++ b/src/ordered-dictionary.test.ts
+@@ -2,14 +2,14 @@
+ 
+ import { OrderedDict } from "./ordered-dictionary";
+ 
+-function expectEntries<K, V>(dict: OrderedDict<K, V>, expected: [K, V][]) {
++const expectEntries = <K, V>(dict: OrderedDict<K, V>, expected: [K, V][]) => {
+   // native Map iteration order and index-based access are tracked separately,
+   // so both must be checked
+-  expect([...dict.entries()]).toEqual(expected);
++  expect([...dict.entries()]).toStrictEqual(expected);
+   expect(
+     Array.from({ length: dict.size }, (_, index) => dict.entryAt(index))
+-  ).toEqual(expected);
+-}
++  ).toStrictEqual(expected);
++};
+ 
+ describe(OrderedDict, () => {
+   describe("constructor", () => {

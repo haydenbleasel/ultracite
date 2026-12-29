@@ -1,0 +1,182 @@
+{
+  "by": "Claude (second reader, blind)",
+  "labels": {
+    "always-true-10": {
+      "verdict": "confirmed",
+      "kind": "always-true",
+      "note": "The destructured upgradeWebSocket and websocket shadowed the imports, so each was compared with itself; the commit compares the returned values with the imported ones."
+    },
+    "await-15": {
+      "verdict": "confirmed",
+      "kind": "await",
+      "note": "The Jest test called useTempDir without awaiting it and returned at once, so nothing inside could fail it; the commit awaits it, and the message says \"add missing await\"."
+    },
+    "only-12": {
+      "verdict": "not",
+      "kind": "only",
+      "note": "The commit adds new tests, and its parent has no .only anywhere; the .only in the message existed only inside the pull request."
+    },
+    "await-04": {
+      "verdict": "confirmed",
+      "kind": "await",
+      "note": "Floating Playwright assertions are now awaited, and doesNotThrow around async validateConfig calls became an awaited doesNotReject; one of those tests had been passing with an invalid directive (image-src) that the commit had to correct."
+    },
+    "only-14": {
+      "verdict": "not",
+      "kind": "only",
+      "note": "A source fix with a new test; the parent has no .only in packages/db/test, so the one in the message never left the pull request."
+    },
+    "never-ran-08": {
+      "verdict": "confirmed",
+      "kind": "never-ran",
+      "note": "middleware.ts sat in test/ without the .test suffix that Jest (through tsdx, with no testMatch set) needs, and the commit does nothing but rename it to middleware.test.ts."
+    },
+    "only-27": {
+      "verdict": "confirmed",
+      "kind": "only",
+      "note": "The previous commit to the file had added suite.only, which kept the rest of the extension's tests from running; this one removes it and says so."
+    },
+    "skip-08": {
+      "verdict": "not",
+      "kind": "skip",
+      "note": "The skip carried a TODO about wrong inline-style URLs in dev, and this commit carries the source fix for them."
+    },
+    "skip-03": {
+      "verdict": "not",
+      "kind": "skip",
+      "note": "The skips were three days old and waiting for a CSS modules fix, which this commit makes."
+    },
+    "always-true-07": {
+      "verdict": "not",
+      "kind": "always-true",
+      "note": "expect(true).toBe(true) was the scaffold placeholder of a six-day-old package, and the commit swaps it for the first real tests as part of a feature, so no existing check was repaired."
+    },
+    "only-04": {
+      "verdict": "confirmed",
+      "kind": "only",
+      "note": "A committed fdescribe had limited test/test.js to the 'build (multi)' suite for six days, and the commit turns it back into describe."
+    },
+    "only-19": {
+      "verdict": "not",
+      "kind": "only",
+      "note": "A feature whose two test files are new in this commit; the parent has no .only in the package's tests."
+    },
+    "only-01": {
+      "verdict": "confirmed",
+      "kind": "only",
+      "note": "test.only had been committed earlier the same day and stopped the other tests in error.test.ts; the commit removes it and says so."
+    },
+    "always-true-01": {
+      "verdict": "not",
+      "kind": "always-true",
+      "note": "The existing tests are only re-indented into a new describe block and already asserted status and body; the rest is new tests for a source fix."
+    },
+    "never-asserted-17": {
+      "verdict": "not",
+      "kind": "never-asserted",
+      "note": "The whole test is new in this commit, so the \"missing assertion\" was added during review of the same pull request."
+    },
+    "await-02": {
+      "verdict": "not",
+      "kind": "await",
+      "note": "The old form already awaited expectError and matched the returned error against a snapshot, and a call that didn't throw would have failed that snapshot; this is a refactor to .rejects."
+    },
+    "never-ran-18": {
+      "verdict": "not",
+      "kind": "never-ran",
+      "note": "A telemetry source fix with a new test; the matched words only say the author didn't run the full suite."
+    },
+    "skip-02": {
+      "verdict": "not",
+      "kind": "skip",
+      "note": "The skip stood nine days, the message doesn't mention it, and the unskipped test still leaves its .rejects assertion unawaited under Jest."
+    },
+    "only-10": {
+      "verdict": "confirmed",
+      "kind": "only",
+      "note": "A committed describe.only on 'Show routes' had kept every other suite in hono.test.ts from running for three days, and the commit removes it without mentioning it."
+    },
+    "always-true-08": {
+      "verdict": "not",
+      "kind": "always-true",
+      "note": "The constant was a deliberate, labelled filler for build mode, and it is deleted rather than repaired, next to a new test for a source fix."
+    },
+    "await-13": {
+      "verdict": "not",
+      "kind": "await",
+      "note": "A new failing test about an unawaited promise in application code; no existing test is repaired."
+    },
+    "only-11": {
+      "verdict": "confirmed",
+      "kind": "only",
+      "note": "A committed it.only had kept the four base64 tests in encode.test.ts from running since the day before, and the commit removes it without mentioning it."
+    },
+    "skip-29": {
+      "verdict": "confirmed",
+      "kind": "skip",
+      "note": "Two tests skipped as flaky 68 and 45 days earlier are switched back on by a commit that changes only test files, which meets the 30-day rule, though they were skipped on purpose."
+    },
+    "only-08": {
+      "verdict": "confirmed",
+      "kind": "only",
+      "note": "A committed it.only on 'POST with text' had kept 'POST with JSON' from running, and the commit removes it while moving to miniflare; the form test's skip in the same file was lifted by the change it was waiting for."
+    },
+    "never-ran-10": {
+      "verdict": "confirmed",
+      "kind": "never-ran",
+      "note": "units/i18n/astro_i18n.js didn't match Mocha's *.test.js glob and needed its options corrected once renamed; the same commit also restores two commented-out assertions in i18n-routing.test.js."
+    },
+    "await-05": {
+      "verdict": "not",
+      "kind": "await",
+      "note": "The floating waitFor was a wait inside a helper, not a test's check: every caller uses the returned editor straight away, so a missing editor already failed the test."
+    },
+    "await-11": {
+      "verdict": "not",
+      "kind": "await",
+      "note": "The missing await was in the changeset's code samples; the test fixtures only follow an API rename."
+    },
+    "skip-11": {
+      "verdict": "not",
+      "kind": "skip",
+      "note": "The skip was an hour old, added when the middleware was disabled, and this commit fixes and re-enables the middleware."
+    },
+    "never-asserted-02": {
+      "verdict": "confirmed",
+      "kind": "never-asserted",
+      "note": "toBeFalsy was written without parentheses, so the Content-Security-Policy check never ran; the commit adds the call."
+    },
+    "never-ran-22": {
+      "verdict": "not",
+      "kind": "never-ran",
+      "note": "A Turbopack change with new tests; \"never ran\" in the message is about a compiler transform."
+    }
+  },
+  "agreement": {
+    "n": 30,
+    "same": 27,
+    "kappa": 0.81,
+    "coarse": {
+      "split": "confirmed or probable against not",
+      "same": 28,
+      "kappa": 0.87
+    },
+    "disagreements": [
+      {
+        "id": "await-04",
+        "first": "probable",
+        "second": "confirmed"
+      },
+      {
+        "id": "always-true-07",
+        "first": "confirmed",
+        "second": "not"
+      },
+      {
+        "id": "await-05",
+        "first": "probable",
+        "second": "not"
+      }
+    ]
+  }
+}

@@ -1,0 +1,299 @@
+--- a/src/ordered-dictionary.test.ts
++++ b/src/ordered-dictionary.test.ts
+@@ -2,40 +2,44 @@
+ 
+ import { OrderedDict } from "./ordered-dictionary";
+ 
+-function expectEntries<K, V>(dict: OrderedDict<K, V>, expected: [K, V][]) {
+-  // native Map iteration order and index-based access are tracked separately,
+-  // so both must be checked
+-  expect([...dict.entries()]).toEqual(expected);
+-  expect(
+-    Array.from({ length: dict.size }, (_, index) => dict.entryAt(index))
+-  ).toEqual(expected);
+-}
++// native Map iteration order and index-based access are tracked separately,
++// so both must be checked
++const readEntries = <K, V>(dict: OrderedDict<K, V>) => ({
++  indexed: Array.from({ length: dict.size }, (_, index) => dict.entryAt(index)),
++  iterated: [...dict.entries()],
++});
+ 
++const bothWays = <K, V>(entries: [K, V][]) => ({
++  indexed: entries,
++  iterated: entries,
++});
++
+ describe(OrderedDict, () => {
+   describe("constructor", () => {
+     it("accepts any iterable and keeps the last value for duplicate keys", () => {
+-      expectEntries(
+-        new OrderedDict(
+-          new Map([
+-            ["a", 1],
+-            ["b", 2],
+-          ])
+-        ),
+-        [
++      const fromMap = new OrderedDict(
++        new Map([
+           ["a", 1],
+           ["b", 2],
+-        ]
++        ])
+       );
+-      expectEntries(
+-        new OrderedDict([
++      const fromDuplicates = new OrderedDict([
++        ["a", 1],
++        ["b", 2],
++        ["a", 3],
++      ]);
++
++      expect(readEntries(fromMap)).toStrictEqual(
++        bothWays([
+           ["a", 1],
+           ["b", 2],
++        ])
++      );
++      expect(readEntries(fromDuplicates)).toStrictEqual(
++        bothWays([
+           ["a", 3],
+-        ]),
+-        [
+-          ["a", 3],
+           ["b", 2],
+-        ]
++        ])
+       );
+     });
+   });
+@@ -76,11 +80,14 @@
+         ["c", 3],
+       ]);
+       dict.insert(1, "b", 4);
+-      expectEntries(dict, [
+-        ["a", 1],
+-        ["b", 4],
+-        ["c", 3],
+-      ]);
++
++      expect(readEntries(dict)).toStrictEqual(
++        bothWays([
++          ["a", 1],
++          ["b", 4],
++          ["c", 3],
++        ])
++      );
+     });
+ 
+     it("moves an existing key to a lower index", () => {
+@@ -91,12 +98,15 @@
+         ["d", 4],
+       ]);
+       dict.insert(0, "c", 30);
+-      expectEntries(dict, [
+-        ["c", 30],
+-        ["a", 1],
+-        ["b", 2],
+-        ["d", 4],
+-      ]);
++
++      expect(readEntries(dict)).toStrictEqual(
++        bothWays([
++          ["c", 30],
++          ["a", 1],
++          ["b", 2],
++          ["d", 4],
++        ])
++      );
+     });
+ 
+     it("moves an existing key relative to the end for a negative index", () => {
+@@ -107,20 +117,26 @@
+         ["d", 4],
+       ]);
+       dict.insert(-1, "a", 10);
+-      expectEntries(dict, [
+-        ["b", 2],
+-        ["c", 3],
+-        ["d", 4],
+-        ["a", 10],
+-      ]);
+ 
++      expect(readEntries(dict)).toStrictEqual(
++        bothWays([
++          ["b", 2],
++          ["c", 3],
++          ["d", 4],
++          ["a", 10],
++        ])
++      );
++
+       dict.insert(-2, "a", 100);
+-      expectEntries(dict, [
+-        ["b", 2],
+-        ["c", 3],
+-        ["a", 100],
+-        ["d", 4],
+-      ]);
++
++      expect(readEntries(dict)).toStrictEqual(
++        bothWays([
++          ["b", 2],
++          ["c", 3],
++          ["a", 100],
++          ["d", 4],
++        ])
++      );
+     });
+ 
+     it("adds a new key in the middle and preserves every other value", () => {
+@@ -131,13 +147,16 @@
+         ["e", 5],
+       ]);
+       dict.insert(2, "c", 3);
+-      expectEntries(dict, [
+-        ["a", 1],
+-        ["b", 2],
+-        ["c", 3],
+-        ["d", 4],
+-        ["e", 5],
+-      ]);
++
++      expect(readEntries(dict)).toStrictEqual(
++        bothWays([
++          ["a", 1],
++          ["b", 2],
++          ["c", 3],
++          ["d", 4],
++          ["e", 5],
++        ])
++      );
+     });
+ 
+     it("truncates non-integer indices and treats NaN as 0", () => {
+@@ -147,12 +166,15 @@
+       ]);
+       dict.insert(Number.NaN, "c", 3);
+       dict.insert(1.9, "d", 4);
+-      expectEntries(dict, [
+-        ["c", 3],
+-        ["d", 4],
+-        ["a", 1],
+-        ["b", 2],
+-      ]);
++
++      expect(readEntries(dict)).toStrictEqual(
++        bothWays([
++          ["c", 3],
++          ["d", 4],
++          ["a", 1],
++          ["b", 2],
++        ])
++      );
+     });
+ 
+     it("returns the same instance", () => {
+@@ -176,18 +198,22 @@
+         ["d", 4],
+       ]);
+       dict.setBefore("d", "a", 10);
+-      expectEntries(dict, [
+-        ["b", 2],
+-        ["c", 3],
+-        ["a", 10],
+-        ["d", 4],
+-      ]);
++
++      expect(readEntries(dict)).toStrictEqual(
++        bothWays([
++          ["b", 2],
++          ["c", 3],
++          ["a", 10],
++          ["d", 4],
++        ])
++      );
+     });
+ 
+     it("does nothing when the target key is missing", () => {
+       const dict = new OrderedDict([["a", 1]]);
+       dict.setBefore("z", "b", 2);
+-      expectEntries(dict, [["a", 1]]);
++
++      expect(readEntries(dict)).toStrictEqual(bothWays([["a", 1]]));
+     });
+   });
+ 
+@@ -200,12 +226,15 @@
+         ["d", 4],
+       ]);
+       dict.setAfter("a", "d", 40);
+-      expectEntries(dict, [
+-        ["a", 1],
+-        ["d", 40],
+-        ["b", 2],
+-        ["c", 3],
+-      ]);
++
++      expect(readEntries(dict)).toStrictEqual(
++        bothWays([
++          ["a", 1],
++          ["d", 40],
++          ["b", 2],
++          ["c", 3],
++        ])
++      );
+     });
+ 
+     it("updates the value in place when the key is the target key", () => {
+@@ -214,10 +243,13 @@
+         ["b", 2],
+       ]);
+       dict.setAfter("a", "a", 10);
+-      expectEntries(dict, [
+-        ["a", 10],
+-        ["b", 2],
+-      ]);
++
++      expect(readEntries(dict)).toStrictEqual(
++        bothWays([
++          ["a", 10],
++          ["b", 2],
++        ])
++      );
+     });
+   });
+ 
+@@ -240,16 +272,21 @@
+         ["c", 3],
+       ]);
+       const next = dict.with(0, "b", 1);
+-      expectEntries(dict, [
+-        ["a", 1],
+-        ["b", 2],
+-        ["c", 3],
+-      ]);
+-      expectEntries(next, [
+-        ["b", 1],
+-        ["a", 1],
+-        ["c", 3],
+-      ]);
++
++      expect(readEntries(dict)).toStrictEqual(
++        bothWays([
++          ["a", 1],
++          ["b", 2],
++          ["c", 3],
++        ])
++      );
++      expect(readEntries(next)).toStrictEqual(
++        bothWays([
++          ["b", 1],
++          ["a", 1],
++          ["c", 3],
++        ])
++      );
+     });
+   });
+ });

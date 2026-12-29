@@ -1,0 +1,659 @@
+{
+  "readBy": "The agent that built this topic, from the diff, the version before it and the message. One reader.",
+  "notes": {
+    "default": "A drawn candidate that isn't listed was read and is `not`: a feature, a refactor, a cleanup inside a pull request, or a message whose words are about something else.",
+    "secondReading": "The commits the draw left out of four exact forms (see addedAfterTheSample in history-protocol.json). Those not listed are finished assertions the pattern took for unfinished ones (chai's `.equal`, `.includes`, `.match`, or a matcher on the next line), constants that stand after code that can throw, and renames in a move between runners."
+  },
+  "labels": [
+    {
+      "id": "always-true-03",
+      "verdict": "not",
+      "why": "A placeholder for the mode the file isn't for, removed for runIf."
+    },
+    {
+      "id": "always-true-04",
+      "verdict": "not",
+      "why": "`expect(false).to.be.ok` is there to fail in a catch."
+    },
+    {
+      "id": "always-true-05",
+      "verdict": "not",
+      "why": "The constant sits after real assertions."
+    },
+    {
+      "id": "always-true-07",
+      "verdict": "confirmed",
+      "kind": "always-true",
+      "stated": false,
+      "placeholder": true,
+      "file": "packages/react/test/react.test.tsx",
+      "needle": "expect(true).toBe(true);",
+      "outcome": "source changed for another reason",
+      "how": "A feature commit.",
+      "why": "A placeholder, `test('works', () => { expect(true).toBe(true); })`, was the package's only test file until this commit replaced it with real ones.",
+      "runner": "jest",
+      "settled": "The second reader said not, because it's a six-day-old scaffold's placeholder replaced by real tests. Kept: the codebook asks whether the test could fail before and after, not why the commit was made."
+    },
+    {
+      "id": "always-true-08",
+      "verdict": "not",
+      "why": "A placeholder for the mode the file isn't for."
+    },
+    {
+      "id": "always-true-09",
+      "verdict": "not",
+      "why": "Kept as `assert.equal(true, true)`; importing the module is the test, and it can throw."
+    },
+    {
+      "id": "always-true-10",
+      "verdict": "confirmed",
+      "kind": "always-true",
+      "stated": false,
+      "file": "src/adapter/bun/websocket.test.ts",
+      "needle": "expect(upgradeWebSocket).toBe(upgradeWebSocket)",
+      "outcome": "tests only",
+      "how": "The source change in the commit is a typo in a deprecation message.",
+      "why": "`const { upgradeWebSocket, websocket } = createBunWebSocket()` shadowed the imports, so `expect(upgradeWebSocket).toBe(upgradeWebSocket)` compared each value with itself.",
+      "runner": "vitest",
+      "titleAfter": "Should return upgradeWebSocket and websocket"
+    },
+    {
+      "id": "always-true-11",
+      "verdict": "not",
+      "why": "Placeholders for the mode a file isn't for."
+    },
+    {
+      "id": "always-true-12",
+      "verdict": "not",
+      "why": "Kept; the build before it is the test."
+    },
+    {
+      "id": "always-true-14",
+      "verdict": "not",
+      "why": "Indentation."
+    },
+    {
+      "id": "await-01",
+      "verdict": "not",
+      "runnerWaited": true,
+      "why": "Two unawaited .rejects in Vitest files get their await. Vitest was already waiting for them, so they could fail the test."
+    },
+    {
+      "id": "await-04",
+      "verdict": "confirmed",
+      "kind": "await",
+      "stated": true,
+      "file": "packages/astro/test/units/config/config-validate.test.ts",
+      "needle": "\t\t\t\t\t\t\tdirectives: [\"image-src 'self'\"],",
+      "outcome": "tests had to change",
+      "why": "`assert.doesNotThrow(() => validateConfig(…))` around an async function can't fail: the function returns a rejected promise and throws nothing. Eight of these became an awaited `doesNotReject`, and one had been passing with a directive the validator refuses (`image-src`), which the commit corrects to `img-src`. The same commit puts the missing await in front of four Playwright assertions.",
+      "runner": "node",
+      "settled": "First read as probable, from the Playwright assertions alone. The second reader, who couldn't see that, pointed to this file.",
+      "first": "probable"
+    },
+    {
+      "id": "await-05",
+      "verdict": "not",
+      "kind": "await",
+      "stated": false,
+      "file": "src/tests/queries/dom.ts",
+      "needle": "    waitFor(() => expect(query()).not.toBe(null));",
+      "outcome": "source changed for another reason",
+      "why": "A helper waited for the text editor with an unawaited `waitFor(() => expect(query()).not.toBe(null))`. The wait couldn't fail the test, but every caller uses the editor next, so a missing one would mostly have shown.",
+      "runner": "vitest",
+      "settled": "First read as probable. The second reader called it a wait inside a helper, not a test's check, and that's right: every caller uses the editor next.",
+      "first": "probable"
+    },
+    {
+      "id": "await-06",
+      "verdict": "not",
+      "runnerWaited": true,
+      "why": "Two unawaited .rejects in Vitest files, awaited for the move to Vitest 5. Vitest was already waiting for them."
+    },
+    {
+      "id": "await-07",
+      "verdict": "not",
+      "runnerWaited": true,
+      "why": "Two unawaited .rejects in a Vitest file. Vitest was already waiting for them."
+    },
+    {
+      "id": "await-15",
+      "verdict": "confirmed",
+      "kind": "await",
+      "stated": true,
+      "file": "test/integration/create-next-app/templates.test.ts",
+      "needle": "async () => { useTempDir(async (cwd) => { const projectName = 'choose-ts-js'",
+      "mark": "    useTempDir(async (cwd) => {",
+      "outcome": "tests only",
+      "how": "The message lists it under unrelated changes, and the source change in the commit is about import aliases.",
+      "why": "The whole test body sat inside `useTempDir(async (cwd) => { … })` with no await, so Jest ended the test before any of its assertions ran.",
+      "runner": "jest"
+    },
+    {
+      "id": "await-17",
+      "verdict": "confirmed",
+      "kind": "await",
+      "stated": true,
+      "file": "test/development/acceptance-app/hydration-error.test.ts",
+      "needle": "await session.openRedbox() retry(async () => { expect(await getRedboxTotalErrorCount(browser)).toBe(4) })",
+      "mark": "    retry(async () => {",
+      "outcome": "tests only",
+      "how": "The commit changes one test file.",
+      "why": "`retry(async () => { expect(await getRedboxTotalErrorCount(browser)).toBe(4) })` with no await: the retry was still going when the test went on, and nothing read its result.",
+      "runner": "jest"
+    },
+    {
+      "id": "await-19",
+      "verdict": "confirmed",
+      "kind": "await",
+      "stated": true,
+      "file": "test/e2e/app-dir/use-cache-segment-configs/use-cache-segment-configs.test.ts",
+      "needle": "if (isTurbopack) { expect(browser).toDisplayRedbox(`",
+      "mark": "      expect(browser).toDisplayRedbox(`",
+      "outcome": "tests only",
+      "how": "The message says some Rspack tests didn't await their assertions properly, and the commit adds a separate Rspack snapshot. The source change is a reland of an earlier commit.",
+      "why": "`expect(browser).toDisplayRedbox(…)`, a custom matcher that returns a promise, was never awaited in two files.",
+      "runner": "jest"
+    },
+    {
+      "id": "never-asserted-02",
+      "verdict": "confirmed",
+      "kind": "never-asserted",
+      "stated": false,
+      "file": "src/middleware/secure-headers/index.test.ts",
+      "needle": "expect(res.headers.get('Content-Security-Policy')).toBeFalsy\n",
+      "mark": ".toBeFalsy",
+      "outcome": "tests only",
+      "how": "The commit also fixes the header's directive names in the source, which another assertion in the file had locked in wrong (`defaultSrc 'self'`); the uncalled matcher isn't about that.",
+      "why": "`expect(res.headers.get('Content-Security-Policy')).toBeFalsy` was never called.",
+      "runner": "jest"
+    },
+    {
+      "id": "never-asserted-04",
+      "verdict": "not",
+      "why": "An assertion ran in one CI mode only until the source fix it waited for."
+    },
+    {
+      "id": "never-asserted-05",
+      "verdict": "confirmed",
+      "kind": "never-asserted",
+      "stated": false,
+      "file": "packages/astro/test/static-build-code-component.test.js",
+      "needle": "expect($('pre').length, 1, 'pre tag loaded');",
+      "outcome": "tests only",
+      "how": "The commit moves the file to node:test.",
+      "why": "`expect($('pre').length, 1, 'pre tag loaded')`: the expected value was passed to expect as its message, and no matcher followed. It was the test's only assertion.",
+      "runner": "mocha"
+    },
+    {
+      "id": "never-asserted-07",
+      "verdict": "confirmed",
+      "kind": "never-asserted",
+      "stated": false,
+      "file": "packages/zod/src/v4/classic/tests/string.test.ts",
+      "needle": "expect(() => datetimeOffset.parse(\"2020-10-14T17:42:29+03\"));",
+      "anywhere": true,
+      "outcome": "tests only",
+      "how": "The repair decided the opposite of what the line looks like: a bare `datetimeOffset.parse(…)`, so the value should parse. The next commit to the source (6176dcb5, ten hours later) turned it round again and expects a throw.",
+      "why": "`expect(() => datetimeOffset.parse(\"2020-10-14T17:42:29+03\"));` had no `.toThrow()`. The line was written to test the commit it arrived in, `Disallow hour-only offsets` (35f0a3804f).",
+      "runner": "vitest",
+      "after": "packages/zod/src/v4/classic/tests/string.test.ts"
+    },
+    {
+      "id": "never-asserted-08",
+      "verdict": "confirmed",
+      "kind": "never-asserted",
+      "stated": false,
+      "file": "runtime-tests/bun/index.test.tsx",
+      "needle": "expect(result.success).toBeTruly",
+      "anywhere": true,
+      "outcome": "tests only",
+      "how": "The commit starts type checking the runtime tests, which is what reports a matcher that doesn't exist.",
+      "why": "`expect(result.success).toBeTruly`, a matcher that doesn't exist, on a line that never called it.",
+      "runner": "vitest"
+    },
+    {
+      "id": "never-asserted-12",
+      "verdict": "not",
+      "why": "`expect(assertSelectedElements(…))` has no matcher, but the helper inside it asserts."
+    },
+    {
+      "id": "never-asserted-13",
+      "verdict": "not",
+      "hollowDeleted": true,
+      "why": "`….toThrow;` was never called, but the commit deletes the test and doesn't repair it."
+    },
+    {
+      "id": "never-asserted-14",
+      "verdict": "not",
+      "why": "The matcher is on the next line."
+    },
+    {
+      "id": "never-asserted-25",
+      "verdict": "not",
+      "caughtInReview": true,
+      "why": "The message tells of mocks whose return value sent every launcher test down the wrong branch, but both the code and the mistake arrived in this pull request, so it never reached the main branch."
+    },
+    {
+      "id": "never-ran-02",
+      "verdict": "not",
+      "why": "The Bun script changed runner; the file had been running."
+    },
+    {
+      "id": "never-ran-08",
+      "verdict": "confirmed",
+      "kind": "never-ran",
+      "stated": true,
+      "file": "packages/server/test/middleware.ts",
+      "needle": "test(",
+      "wholeFile": true,
+      "outcome": "tests only",
+      "how": "The commit is the rename alone, and the tests passed as they were.",
+      "why": "`middleware.ts` held the middleware tests and Jest looks for `*.test.*` and `*.spec.*`.",
+      "runner": "jest",
+      "after": "packages/server/test/middleware.test.ts"
+    },
+    {
+      "id": "never-ran-10",
+      "verdict": "confirmed",
+      "kind": "never-ran",
+      "stated": false,
+      "file": "packages/astro/test/units/i18n/astro_i18n.js",
+      "needle": "describe('getLocaleAbsoluteUrl'",
+      "wholeFile": true,
+      "outcome": "tests had to change",
+      "how": "Six calls in the file had to be given a `site` before it passed.",
+      "why": "`astro_i18n.js` sat in a folder whose script runs `./test/units/**/*.test.js`. Three other files the commit renames were being run: Mocha's default takes every .js file in `test/`.",
+      "runner": "mocha",
+      "after": "packages/astro/test/units/i18n/astro_i18n.test.js"
+    },
+    {
+      "id": "never-ran-11",
+      "verdict": "not",
+      "why": "`record.tests.ts` became `record.test.ts`, but the Jest config's testRegex takes every file under `__tests__/`, so it had been running."
+    },
+    {
+      "id": "never-ran-23",
+      "verdict": "confirmed",
+      "kind": "never-ran",
+      "stated": true,
+      "file": "src/vs/platform/agentHost/test/node/agentHostGitStateService.test.ts",
+      "needle": "}); }); test('preserves GitHub state updated while a pull request lookup is in flight'",
+      "mark": "test('preserves GitHub state updated while a pull request lookup is in flight'",
+      "outcome": "tests only",
+      "how": "The commit changes one test file and the tests passed once registered.",
+      "why": "Two `test()` calls sat inside another test's body, and Mocha doesn't register a test while one is running.",
+      "runner": "mocha"
+    },
+    {
+      "id": "only-01",
+      "verdict": "confirmed",
+      "kind": "only",
+      "stated": true,
+      "file": "src/__tests__/error.test.ts",
+      "needle": "test.only(\"when the message is falsy",
+      "outcome": "tests only",
+      "how": "The commit is the removal alone.",
+      "why": "A committed .only.",
+      "runner": "jest"
+    },
+    {
+      "id": "only-02",
+      "verdict": "confirmed",
+      "kind": "only",
+      "stated": true,
+      "file": "src/utils/jwt/jwt.test.ts",
+      "needle": "it.only('JwtTokenNotBefore'",
+      "outcome": "tests only",
+      "how": "The commit removes this one and a describe.only in src/hono.test.ts, and nothing else had to change.",
+      "why": "A committed .only.",
+      "runner": "jest"
+    },
+    {
+      "id": "only-03",
+      "verdict": "confirmed",
+      "kind": "only",
+      "stated": false,
+      "file": "packages/tests/server/websockets.test.ts",
+      "needle": "test.only('wsClient stops reconnecting",
+      "outcome": "tests only",
+      "how": "The commit is the removal alone, under the message `fix flaky test`.",
+      "why": "A committed .only.",
+      "runner": "vitest"
+    },
+    {
+      "id": "only-04",
+      "verdict": "confirmed",
+      "kind": "only",
+      "stated": false,
+      "file": "test/test.js",
+      "needle": "fdescribe('build (multi)'",
+      "outcome": "source changed for another reason",
+      "how": "The source fix in the commit is for an absolute index path, which the message says and the focused test covers.",
+      "why": "A committed .only.",
+      "runner": "jest"
+    },
+    {
+      "id": "only-05",
+      "verdict": "confirmed",
+      "kind": "only",
+      "stated": true,
+      "file": "packages/astro/test/alias.test.js",
+      "needle": "it.only('can load client components'",
+      "outcome": "uncovered a failing test",
+      "how": "The commit has to skip `Errors recover when fixed`, in another file, and its comment points at #3376, the pull request that brought the .only. The test came back three hours later, in a run of its own with a longer timeout (#3396). Mocha's .only applies to the whole run.",
+      "why": "A committed .only.",
+      "runner": "mocha"
+    },
+    {
+      "id": "only-06",
+      "verdict": "confirmed",
+      "kind": "only",
+      "stated": false,
+      "file": "src/adapter/cloudflare-pages/handler.test.ts",
+      "needle": "describe.only('Adapter for Cloudflare Pages'",
+      "outcome": "tests only",
+      "how": "Removed in the move from Jest to Vitest.",
+      "why": "A committed .only.",
+      "runner": "jest"
+    },
+    {
+      "id": "only-07",
+      "verdict": "confirmed",
+      "kind": "only",
+      "stated": true,
+      "file": "packages/astro/test/astro-markdown.test.js",
+      "needle": "it.only('Can handle HTML comments in inline code'",
+      "outcome": "uncovered a failing test",
+      "how": "The next test in the file, added with the .only, had the wrong selector (`body > code` for `pre > code`) and couldn't have passed.",
+      "why": "A committed .only.",
+      "runner": "mocha"
+    },
+    {
+      "id": "only-08",
+      "verdict": "confirmed",
+      "kind": "only",
+      "stated": false,
+      "file": "src/middleware/body-parse/body-parse.test.ts",
+      "needle": "it.only('POST with text'",
+      "outcome": "tests only",
+      "how": "Removed in the move to Miniflare.",
+      "why": "A committed .only.",
+      "runner": "jest"
+    },
+    {
+      "id": "only-09",
+      "verdict": "confirmed",
+      "kind": "only",
+      "stated": false,
+      "file": "src/middleware/logger/logger.test.ts",
+      "needle": "it.only('Log status 404'",
+      "outcome": "uncovered a failing test",
+      "how": "`Log status 200 with empty body` asked for `/short` and expected a log line for `/empty`; it arrived with the .only and couldn't have passed. The commit points it at `/empty`.",
+      "why": "A committed .only.",
+      "runner": "jest"
+    },
+    {
+      "id": "only-10",
+      "verdict": "confirmed",
+      "kind": "only",
+      "stated": false,
+      "file": "src/hono.test.ts",
+      "needle": "describe.only('Show routes'",
+      "outcome": "source changed for another reason",
+      "how": "A feature commit.",
+      "why": "A committed .only.",
+      "runner": "jest"
+    },
+    {
+      "id": "only-11",
+      "verdict": "confirmed",
+      "kind": "only",
+      "stated": false,
+      "file": "src/utils/encode.test.ts",
+      "needle": "it.only('should be equal'",
+      "outcome": "source changed for another reason",
+      "how": "A feature commit.",
+      "why": "A committed .only.",
+      "runner": "jest"
+    },
+    {
+      "id": "only-23",
+      "verdict": "confirmed",
+      "kind": "only",
+      "stated": true,
+      "file": "src/vs/workbench/contrib/terminal/test/browser/terminalInstance.test.ts",
+      "needle": "suite.only('parseExitResult'",
+      "outcome": "tests only",
+      "how": "The commit is the removal alone.",
+      "why": "A committed suite.only.",
+      "runner": "mocha"
+    },
+    {
+      "id": "only-27",
+      "verdict": "confirmed",
+      "kind": "only",
+      "stated": true,
+      "file": "extensions/markdown-language-features/src/test/engine.test.ts",
+      "needle": "suite.only('markdown.engine'",
+      "outcome": "source changed for another reason",
+      "how": "The source fix is about opening a duplicate file.",
+      "why": "A committed suite.only.",
+      "runner": "mocha"
+    },
+    {
+      "id": "skip-02",
+      "verdict": "not",
+      "why": "Skipped for 8 days."
+    },
+    {
+      "id": "skip-07",
+      "verdict": "not",
+      "why": "Skipped for 25 days."
+    },
+    {
+      "id": "skip-10",
+      "verdict": "not",
+      "why": "Stood 62 days, but the commit that lifts it carries the change it was waiting for."
+    },
+    {
+      "id": "skip-12",
+      "verdict": "not",
+      "why": "Skipped for 28 days, and lifted with source changes."
+    },
+    {
+      "id": "skip-13",
+      "verdict": "confirmed",
+      "kind": "skip",
+      "stated": true,
+      "file": "playground/hmr-full-bundle-mode/__tests__/hmr-full-bundle-mode.spec.ts",
+      "needle": "test.skip('continuous generate hmr patch'",
+      "outcome": "tests only",
+      "how": "The commit changes one test file.",
+      "why": "Skipped for a Rolldown bug with its issue linked, and lifted with only the test file changed once that was fixed.",
+      "runner": "vitest"
+    },
+    {
+      "id": "skip-14",
+      "verdict": "not",
+      "why": "Skipped for 14 days as flaky."
+    },
+    {
+      "id": "skip-17",
+      "verdict": "not",
+      "why": "Left out on Linux for 9 days."
+    },
+    {
+      "id": "skip-23",
+      "verdict": "not",
+      "why": "Skipped for a few hours, on purpose."
+    },
+    {
+      "id": "skip-24",
+      "verdict": "not",
+      "why": "Marked as flaky for 2 days."
+    },
+    {
+      "id": "skip-25",
+      "verdict": "confirmed",
+      "kind": "skip",
+      "stated": true,
+      "file": "test/e2e/opentelemetry/instrumentation/opentelemetry.test.ts",
+      "needle": "// turbopack does not support instrumentation.js",
+      "mark": "? describe.skip",
+      "outcome": "tests only",
+      "how": "The test gains an environment variable; the source change in the commit is to a logger and isn't explained.",
+      "why": "The suite was skipped under Turbopack because it `does not support instrumentation.js`; the message says it `has supported instrumentation.js for a long time now`.",
+      "runner": "jest"
+    },
+    {
+      "id": "skip-26",
+      "verdict": "not",
+      "why": "Skipped for 3 days."
+    },
+    {
+      "id": "skip-28",
+      "verdict": "not",
+      "why": "Skipped for 25 days."
+    },
+    {
+      "id": "skip-29",
+      "verdict": "confirmed",
+      "kind": "skip",
+      "stated": true,
+      "file": "test/e2e/app-dir/app-client-cache/client-cache.test.ts",
+      "needle": "it.skip('should prefetch again after 5 mins if the link is visible again'",
+      "outcome": "tests only",
+      "how": "The commit changes two test files.",
+      "why": "Skipped as flaky, and lifted with only test files changed after a move to other CI machines.",
+      "runner": "jest"
+    },
+    {
+      "id": "skip-30",
+      "verdict": "not",
+      "why": "Skipped for 9 days."
+    }
+  ],
+  "secondReading": [
+    {
+      "id": "rest-01",
+      "repo": "vite",
+      "sha": "3dcf7bd9",
+      "verdict": "confirmed",
+      "kind": "never-asserted",
+      "stated": false,
+      "file": "playground/import-assertion/__tests__/import-assertion.spec.ts",
+      "needle": "expect(await page.textContent('.src'), 'bar')",
+      "outcome": "tests only",
+      "how": "The commit renames a playground.",
+      "why": "Both of the file's assertions passed the expected value to expect as its message: `expect(await page.textContent('.src'), 'bar')`.",
+      "runner": "vitest",
+      "after": "playground/import-attribute/__tests__/import-attribute.spec.ts"
+    },
+    {
+      "id": "rest-02",
+      "repo": "vite",
+      "sha": "d2c26ef2",
+      "verdict": "confirmed",
+      "kind": "never-asserted",
+      "stated": true,
+      "file": "playground/legacy/__tests__/legacy.spec.ts",
+      "needle": "expect(listAssets().some((filename) => filename.endsWith('.css')))",
+      "outcome": "tests only",
+      "how": "The commit is the added `.toBeTruthy()`.",
+      "why": "The test's only assertion had no matcher.",
+      "runner": "vitest"
+    },
+    {
+      "id": "rest-03",
+      "repo": "astro",
+      "sha": "7bdcfb75",
+      "verdict": "confirmed",
+      "kind": "never-asserted",
+      "stated": false,
+      "file": "packages/astro/test/astro-component-code.test.js",
+      "needle": "expect($('pre').attr('class'), 'astro-code",
+      "anywhere": true,
+      "outcome": "the expected value was wrong",
+      "how": "Two assertions of this form; once they ran, both expected values had to change (`astro-code nord` was `astro-code github-dark`, and a style string was out of date).",
+      "why": "`expect($('pre').attr('class'), 'astro-code nord')`: the expected value was passed to expect as its message.",
+      "origin": "d84bfe719a, 2021-10-29, a move from uvu to Mocha and chai: `assert.equal(a, b)` became `expect(a, b)`",
+      "runner": "mocha"
+    },
+    {
+      "id": "rest-04",
+      "repo": "astro",
+      "sha": "3007d24c",
+      "verdict": "confirmed",
+      "kind": "never-asserted",
+      "stated": false,
+      "file": "packages/create-astro/test/verify.test.js",
+      "needle": "expect(fixture.hasMessage('Template missing does not exist!'));",
+      "outcome": "the expected value was wrong",
+      "how": "The command prints `could not be found!`, so the check was false all along. The move to node:test negated it, `assert.ok(!fixture.hasMessage(…))`, and that line still passes for a message nothing in the command prints.",
+      "why": "The assertion about the error message had no matcher.",
+      "runner": "mocha"
+    },
+    {
+      "id": "rest-05",
+      "repo": "astro",
+      "sha": "43492543",
+      "verdict": "confirmed",
+      "kind": "never-asserted",
+      "stated": false,
+      "file": "packages/integrations/react/test/react-component.test.js",
+      "needle": "expect($('#component-spread-props').text(), 'Hello world!');",
+      "anywhere": true,
+      "outcome": "tests only",
+      "how": "The commit moves the file to node:test.",
+      "why": "The expected value was passed to expect as its message.",
+      "origin": "d84bfe719a, 2021-10-29, a move from uvu to Mocha and chai: `assert.equal(a, b)` became `expect(a, b)`",
+      "runner": "mocha"
+    },
+    {
+      "id": "rest-06",
+      "repo": "astro",
+      "sha": "b71bd109",
+      "verdict": "confirmed",
+      "kind": "never-ran",
+      "stated": false,
+      "file": "packages/astro/test/ssr-trailing-slash.js",
+      "needle": "describe('Redirecting trailing slashes in SSR'",
+      "wholeFile": true,
+      "outcome": "source fixed in the same commit",
+      "how": "The commit fixes how the feature collapses slashes and adds three tests for it; the 243 lines that had never run passed as they were.",
+      "why": "The script runs `test/*.test.js`.",
+      "runner": "node:test",
+      "after": "packages/astro/test/ssr-trailing-slash.test.js"
+    },
+    {
+      "id": "rest-07",
+      "repo": "astro",
+      "sha": "28e33a2f",
+      "verdict": "confirmed",
+      "kind": "never-ran",
+      "stated": false,
+      "file": "packages/integrations/node/test/trailing-slash.js",
+      "needle": "describe('Trailing slash'",
+      "wholeFile": true,
+      "outcome": "source fixed in the same commit",
+      "how": "The commit fixes the feature these tests are for and adds a case for the bug; the old cases passed as they were. The file still imported chai, which the package no longer had.",
+      "why": "The file landed on 2024-01-25, six hours before the package's script went from Mocha over `test/` to `test/**/*.test.js`.",
+      "runner": "node:test",
+      "after": "packages/integrations/node/test/trailing-slash.test.js"
+    }
+  ],
+  "skipsNotSayingWhy": {
+    "note": "Read for the 81 sites with an age: a comment beside the skip that is about something else or says nothing (sites), and a title that gives the reason with no comment (titlesThatDo).",
+    "sites": [
+      "astro packages/integrations/react/test/react-component.test.ts:173",
+      "excalidraw packages/element/tests/binding.test.tsx:584",
+      "excalidraw packages/element/tests/sortElements.test.ts:385",
+      "excalidraw packages/element/tests/sortElements.test.ts:413",
+      "excalidraw packages/excalidraw/tests/history.test.tsx:2976"
+    ],
+    "titlesThatDo": [
+      "astro packages/astro/test/config-mode.test.ts:88"
+    ]
+  }
+}

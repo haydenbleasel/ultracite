@@ -1,0 +1,31 @@
+Fix the lint issues below in a single file. They were reported by Ultracite and could not be fixed automatically.
+
+File: <run-root>/b-loop-codex-2/tests/binary-heap.test.ts
+
+Issues:
+1. line 6, col 9 — unicorn/consistent-function-scoping: Function `numberHeap` does not capture any variables from its parent scope
+2. line 14, col 34 — vitest/prefer-to-be: Use `toBeNull` instead.
+3. line 21, col 17 — unicorn/no-array-for-each: Do not use `Array#forEach`
+4. line 32, col 29 — unicorn/no-array-for-each: Do not use `Array#forEach`
+5. line 36, col 9 — vitest/no-conditional-expect: Unexpected conditional expect
+6. line 44, col 23 — unicorn/no-array-for-each: Do not use `Array#forEach`
+7. line 50, col 9 — vitest/no-conditional-expect: Unexpected conditional expect
+8. line 56, col 17 — unicorn/no-array-for-each: Do not use `Array#forEach`
+9. line 64, col 9 — vitest/no-conditional-expect: Unexpected conditional expect
+10. line 81, col 17 — unicorn/no-array-for-each: Do not use `Array#forEach`
+
+Full diagnostics (JSON, including rule help text, documentation URLs, and source spans) are at: <tmp>/ultracite-s09tv5/binary-heap.test.ts.88c38143.json
+
+Rules:
+- Edit only the file above. Do not create, delete, or modify any other file. If the proper fix needs changes outside this file (an import cycle, a barrel file), don't work around it here: leave the issue for review and say what the fix is.
+- Make the minimal change that resolves each issue. For a style rule, keep runtime behavior the same. When a rule reports a bug (a lost rejection, a missing `await`), fixing that behavior is the point. If a fix would change behavior and it isn't clear that's intended, leave the issue for review and say why.
+- Fix the underlying problem. Writing the code in the form the rule asks for is the fix (a nested ternary as early returns, a declaration as an arrow function). Disguising the code so the rule stops matching (rewording a comment, re-spelling a name, splitting a string) is not a fix, even if the linter goes quiet. If that's the only way to clear an issue, leave it for review.
+- An empty `catch` is only fixed by a comment when carrying on is right whichever step in the block fails, as when deleting a temporary file. Otherwise, handle the expected failure and let the rest be thrown or reported, or leave the issue for review and say what the block hides.
+- Don't turn a conditional or lazy load (a `require` or `import()` inside a branch or a function) into a static import at the top of the file, even when a rule's message asks for one. Leave that issue for review and say why.
+- The JSON file has each rule's help text, which describes the usual fix. When that fix doesn't fit this code (a TODO that's still true, key or declaration order the code depends on), leaving the issue for review is a valid result: the minimal change can be no change.
+- Before adding a dependency to a hook, check whether it changes when the effect or memo runs. If it does and that isn't clearly intended, leave the issue for review.
+- Before splitting a function to meet a size limit, decide whether the split makes the code easier to read. If it doesn't, leave the issue for review.
+- Do not add suppression comments (// oxlint-disable, // eslint-disable, // biome-ignore) or change lint configuration.
+- Do not reformat unrelated code.
+- Don't run the linter or other commands to check your edit. The file is re-linted when you finish, and you get another attempt if anything is still reported.
+- This run is non-interactive: nobody can answer a question or approve a step. Don't ask for input or wait for a reply. To leave an issue for review, explain why in your final message, and end the message with a line listing the numbers of the issues you left, like `Left for review: 2, 3`. Leave that line out when you left nothing.

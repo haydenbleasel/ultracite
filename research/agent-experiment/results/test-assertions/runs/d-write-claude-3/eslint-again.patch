@@ -1,0 +1,69 @@
+--- a/tests/versionedSnapshotStore.test.ts
++++ b/tests/versionedSnapshotStore.test.ts
+@@ -125,6 +125,7 @@
+         [{ value: "b", version: 1 }],
+         [{ value: "c", version: 2 }],
+       ];
++
+       expect(first.mock.calls).toStrictEqual(expectedCalls);
+       expect(second.mock.calls).toStrictEqual(expectedCalls);
+     });
+@@ -160,7 +161,7 @@
+     it("resolves with the current snapshot when no version is given", async () => {
+       const store = new VersionedSnapshotStore("a");
+ 
+-      expect(await store.pull()).toStrictEqual({ value: "a", version: 0 });
++      await expect(store.pull()).resolves.toStrictEqual({ value: "a", version: 0 });
+     });
+ 
+     it("resolves with the latest snapshot when the caller is behind", async () => {
+@@ -168,7 +169,7 @@
+       store.set("b");
+       store.set("c");
+ 
+-      expect(await store.pull(0)).toStrictEqual({ value: "c", version: 2 });
++      await expect(store.pull(0)).resolves.toStrictEqual({ value: "c", version: 2 });
+     });
+ 
+     it("waits for the next change when the caller is up to date", async () => {
+@@ -176,11 +177,11 @@
+       store.set("b");
+       const pull = store.pull(1);
+ 
+-      expect(await isPending(pull)).toBe(true);
++      await expect(isPending(pull)).resolves.toBe(true);
+ 
+       store.set("c");
+ 
+-      expect(await pull).toStrictEqual({ value: "c", version: 2 });
++      await expect(pull).resolves.toStrictEqual({ value: "c", version: 2 });
+     });
+ 
+     it("keeps waiting when an equal value is set", async () => {
+@@ -189,7 +190,7 @@
+ 
+       store.set("a");
+ 
+-      expect(await isPending(pull)).toBe(true);
++      await expect(isPending(pull)).resolves.toBe(true);
+     });
+ 
+     it("resolves every waiting caller with the same change", async () => {
+@@ -198,7 +199,7 @@
+ 
+       store.set("b");
+ 
+-      expect(await Promise.all(pulls)).toStrictEqual([
++      await expect(Promise.all(pulls)).resolves.toStrictEqual([
+         { value: "b", version: 1 },
+         { value: "b", version: 1 },
+       ]);
+@@ -211,7 +212,7 @@
+       store.set("b");
+       store.set("c");
+ 
+-      expect(await pull).toStrictEqual({ value: "b", version: 1 });
++      await expect(pull).resolves.toStrictEqual({ value: "b", version: 1 });
+     });
+   });
+ });

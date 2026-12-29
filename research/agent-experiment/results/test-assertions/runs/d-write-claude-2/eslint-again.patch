@@ -1,0 +1,39 @@
+--- a/tests/versionedSnapshotStore.test.ts
++++ b/tests/versionedSnapshotStore.test.ts
+@@ -47,9 +47,11 @@
+ 
+     it("compares with Object.is by default", () => {
+       const numbers = new VersionedSnapshotStore(Number.NaN);
++
+       expect(numbers.set(Number.NaN)).toBe(false);
+ 
+       const objects = new VersionedSnapshotStore({ id: 1 });
++
+       expect(objects.set({ id: 1 })).toBe(true);
+     });
+ 
+@@ -120,7 +122,7 @@
+       unsubscribe();
+       store.set("c");
+ 
+-      expect(removed).toHaveBeenCalledTimes(1);
++      expect(removed).toHaveBeenCalledExactlyOnceWith();
+       expect(kept).toHaveBeenCalledTimes(2);
+     });
+ 
+@@ -129,13 +131,13 @@
+       const once = createSubscriber();
+       const other = createSubscriber();
+       const unsubscribe = store.subscribe(once);
+-      once.mockImplementation(() => unsubscribe());
++      once.mockReturnValue(unsubscribe());
+       store.subscribe(other);
+ 
+       store.set("b");
+       store.set("c");
+ 
+-      expect(once).toHaveBeenCalledTimes(1);
++      expect(once).toHaveBeenCalledExactlyOnceWith();
+       expect(other).toHaveBeenCalledTimes(2);
+     });
+   });

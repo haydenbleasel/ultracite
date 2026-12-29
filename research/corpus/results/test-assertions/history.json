@@ -1,0 +1,2264 @@
+{
+  "agreement": {
+    "n": 30,
+    "same": 27,
+    "kappa": 0.81,
+    "coarse": {
+      "split": "confirmed or probable against not",
+      "same": 28,
+      "kappa": 0.87
+    },
+    "disagreements": [
+      {
+        "id": "await-04",
+        "first": "probable",
+        "second": "confirmed"
+      },
+      {
+        "id": "always-true-07",
+        "first": "confirmed",
+        "second": "not"
+      },
+      {
+        "id": "await-05",
+        "first": "probable",
+        "second": "not"
+      }
+    ]
+  },
+  "age": {
+    "await": {
+      "n": 4,
+      "median": 80,
+      "max": 343
+    },
+    "never-asserted": {
+      "n": 9,
+      "median": 759,
+      "max": 1455
+    },
+    "never-ran": {
+      "n": 5,
+      "median": 19,
+      "max": 73
+    },
+    "only": {
+      "n": 13,
+      "median": 1,
+      "max": 175
+    },
+    "skip": {
+      "n": 3,
+      "median": 67,
+      "max": 96
+    },
+    "always-true": {
+      "n": 2,
+      "median": 80.5,
+      "max": 155
+    },
+    "mock": {
+      "n": 0,
+      "median": null,
+      "max": null
+    }
+  },
+  "asyncMatchers": {
+    "on": "await-19",
+    "rule": "jest/valid-expect",
+    "lines": {
+      "preset's": {
+        "before": {
+          "eslint": [],
+          "oxlint": []
+        },
+        "after": {
+          "eslint": [],
+          "oxlint": []
+        }
+      },
+      "asyncMatchers": {
+        "before": {
+          "eslint": [
+            23,
+            37
+          ],
+          "oxlint": [
+            23,
+            37
+          ]
+        },
+        "after": {
+          "eslint": [],
+          "oxlint": []
+        }
+      }
+    }
+  },
+  "generated": "2026-12-29",
+  "hollow": [
+    {
+      "from": "sample",
+      "repo": "astro",
+      "commit": "https://github.com/withastro/astro/commit/7e8226eeed7022366884f3053750cb0facaf8f48",
+      "before": "https://github.com/withastro/astro/blob/588af8faa5a7c92c2a2f7427208bc4b99d793c11/packages/astro/test/units/config/config-validate.test.ts#L599",
+      "drawnFor": "await",
+      "list": "diffs",
+      "id": "await-04",
+      "verdict": "confirmed",
+      "kind": "await",
+      "stated": true,
+      "file": "packages/astro/test/units/config/config-validate.test.ts",
+      "outcome": "tests had to change",
+      "why": "`assert.doesNotThrow(() => validateConfig(…))` around an async function can't fail: the function returns a rejected promise and throws nothing. Eight of these became an awaited `doesNotReject`, and one had been passing with a directive the validator refuses (`image-src`), which the commit corrects to `img-src`. The same commit puts the missing await in front of four Playwright assertions.",
+      "runner": "node",
+      "settled": "First read as probable, from the Playwright assertions alone. The second reader, who couldn't see that, pointed to this file.",
+      "first": "probable",
+      "age": {
+        "arrived": {
+          "date": "2025-06-04",
+          "sha": "0eafe14b08",
+          "subject": "feat: experimental CSP (#13802)"
+        },
+        "atLeast": false,
+        "days": 343,
+        "repaired": {
+          "date": "2026-05-13",
+          "sha": "7e8226eeed",
+          "subject": "refactor: address floating promises in tests (#16687)"
+        }
+      },
+      "line": 599,
+      "testsInFile": 41,
+      "reports": {
+        "as it was": {
+          "biome": {},
+          "eslint": {},
+          "oxlint": {}
+        },
+        "vitest's": {
+          "biome": {},
+          "eslint": {},
+          "oxlint": {}
+        }
+      }
+    },
+    {
+      "from": "sample",
+      "repo": "next.js",
+      "commit": "https://github.com/vercel/next.js/commit/16aa8e9b7e5c46a31c49ef8d1adc0e7352b1392c",
+      "before": "https://github.com/vercel/next.js/blob/3615ede70327981933d951aa15917902b152e285/test/integration/create-next-app/templates.test.ts#L69",
+      "drawnFor": "await",
+      "list": "messages, blobless",
+      "id": "await-15",
+      "verdict": "confirmed",
+      "kind": "await",
+      "stated": true,
+      "file": "test/integration/create-next-app/templates.test.ts",
+      "outcome": "tests only",
+      "how": "The message lists it under unrelated changes, and the source change in the commit is about import aliases.",
+      "why": "The whole test body sat inside `useTempDir(async (cwd) => { … })` with no await, so Jest ended the test before any of its assertions ran.",
+      "runner": "jest",
+      "age": {
+        "arrived": {
+          "date": "2022-10-31",
+          "sha": "389c77f205",
+          "subject": "feat(create-next-app): JS/TS prompt (with appDir support); enhanced testing (#42012)"
+        },
+        "atLeast": true,
+        "days": 114,
+        "repaired": {
+          "date": "2023-02-21",
+          "sha": "16aa8e9b7e",
+          "subject": "fix: CNA issues when using `@/` in custom import alias (#46184)"
+        }
+      },
+      "line": 69,
+      "testsInFile": 11,
+      "reports": {
+        "as it was": {
+          "biome": {},
+          "eslint": {
+            "prefer-ending-with-an-expect": "still there after the repair"
+          },
+          "oxlint": {
+            "prefer-ending-with-an-expect": "still there after the repair"
+          }
+        },
+        "vitest's": {
+          "biome": {},
+          "eslint": {},
+          "oxlint": {}
+        }
+      }
+    },
+    {
+      "from": "sample",
+      "repo": "next.js",
+      "commit": "https://github.com/vercel/next.js/commit/4c5fa1dc6bca26b53c88dcefb0b697b68eaa920d",
+      "before": "https://github.com/vercel/next.js/blob/3b37d6bf0d3496caff6a096c40df1fdf5ffe3251/test/development/acceptance-app/hydration-error.test.ts#L789",
+      "drawnFor": "await",
+      "list": "messages, blobless",
+      "id": "await-17",
+      "verdict": "confirmed",
+      "kind": "await",
+      "stated": true,
+      "file": "test/development/acceptance-app/hydration-error.test.ts",
+      "outcome": "tests only",
+      "how": "The commit changes one test file.",
+      "why": "`retry(async () => { expect(await getRedboxTotalErrorCount(browser)).toBe(4) })` with no await: the retry was still going when the test went on, and nothing read its result.",
+      "runner": "jest",
+      "age": {
+        "arrived": {
+          "date": "2024-11-21",
+          "sha": "8ea2830b6b",
+          "subject": "Rename `waitForAndOpenRuntimeError` to `openRedbox` (#72996)"
+        },
+        "atLeast": false,
+        "days": 46,
+        "repaired": {
+          "date": "2025-01-06",
+          "sha": "4c5fa1dc6b",
+          "subject": "test: add missing await for hydration test (#74542)"
+        }
+      },
+      "line": 789,
+      "testsInFile": 17,
+      "reports": {
+        "as it was": {
+          "biome": {
+            "noConditionalExpect": "still there after the repair"
+          },
+          "eslint": {
+            "no-conditional-expect": "still there after the repair",
+            "prefer-ending-with-an-expect": "still there after the repair"
+          },
+          "oxlint": {
+            "no-conditional-expect": "still there after the repair",
+            "prefer-ending-with-an-expect": "still there after the repair"
+          }
+        },
+        "vitest's": {
+          "biome": {
+            "noConditionalExpect": "still there after the repair"
+          },
+          "eslint": {
+            "no-conditional-expect": "still there after the repair"
+          },
+          "oxlint": {
+            "no-conditional-expect": "still there after the repair"
+          }
+        }
+      }
+    },
+    {
+      "from": "sample",
+      "repo": "next.js",
+      "commit": "https://github.com/vercel/next.js/commit/cb49b483f1e2f63dcf6880765585830b48154e29",
+      "before": "https://github.com/vercel/next.js/blob/b304b45e3a6e3e79338568d76e28805e77c03ec9/test/e2e/app-dir/use-cache-segment-configs/use-cache-segment-configs.test.ts#L23",
+      "drawnFor": "await",
+      "list": "messages, blobless",
+      "id": "await-19",
+      "verdict": "confirmed",
+      "kind": "await",
+      "stated": true,
+      "file": "test/e2e/app-dir/use-cache-segment-configs/use-cache-segment-configs.test.ts",
+      "outcome": "tests only",
+      "how": "The message says some Rspack tests didn't await their assertions properly, and the commit adds a separate Rspack snapshot. The source change is a reland of an earlier commit.",
+      "why": "`expect(browser).toDisplayRedbox(…)`, a custom matcher that returns a promise, was never awaited in two files.",
+      "runner": "jest",
+      "age": {
+        "arrived": {
+          "date": "2025-04-23",
+          "sha": "5855bdc1fb",
+          "subject": "[errors] fix edge server initial error is not sent via hmr (#78415)"
+        },
+        "atLeast": false,
+        "days": 21,
+        "repaired": {
+          "date": "2025-05-14",
+          "sha": "cb49b483f1",
+          "subject": "Reland \"Ensure mangling is disabled for dev runtime builds (#75297)\" (#79201)"
+        }
+      },
+      "line": 23,
+      "testsInFile": 1,
+      "reports": {
+        "as it was": {
+          "biome": {
+            "noConditionalExpect": "still there after the repair"
+          },
+          "eslint": {
+            "no-conditional-expect": "still there after the repair",
+            "prefer-ending-with-an-expect": "still there after the repair"
+          },
+          "oxlint": {
+            "no-conditional-expect": "still there after the repair",
+            "prefer-ending-with-an-expect": "still there after the repair"
+          }
+        },
+        "vitest's": {
+          "biome": {
+            "noConditionalExpect": "still there after the repair"
+          },
+          "eslint": {
+            "no-conditional-expect": "still there after the repair"
+          },
+          "oxlint": {
+            "no-conditional-expect": "still there after the repair"
+          }
+        }
+      }
+    },
+    {
+      "from": "sample",
+      "repo": "hono",
+      "commit": "https://github.com/honojs/hono/commit/0316bbadf6da0bdd48bafcc3051136d089e25fef",
+      "before": "https://github.com/honojs/hono/blob/4d8034ea89b6414f22554df7558b99833ec4cddc/src/middleware/secure-headers/index.test.ts#L31",
+      "drawnFor": "never-asserted",
+      "list": "diffs",
+      "id": "never-asserted-02",
+      "verdict": "confirmed",
+      "kind": "never-asserted",
+      "stated": false,
+      "file": "src/middleware/secure-headers/index.test.ts",
+      "outcome": "tests only",
+      "how": "The commit also fixes the header's directive names in the source, which another assertion in the file had locked in wrong (`defaultSrc 'self'`); the uncalled matcher isn't about that.",
+      "why": "`expect(res.headers.get('Content-Security-Policy')).toBeFalsy` was never called.",
+      "runner": "jest",
+      "age": {
+        "arrived": {
+          "date": "2023-08-21",
+          "sha": "66b915ac07",
+          "subject": "feat(middleware): Alternative middleware equivalent to Helmet (#1341)"
+        },
+        "atLeast": false,
+        "days": 13,
+        "repaired": {
+          "date": "2023-09-03",
+          "sha": "0316bbadf6",
+          "subject": "feat: improvements to secure headers middleware (#1395)"
+        }
+      },
+      "line": 31,
+      "testsInFile": 8,
+      "reports": {
+        "as it was": {
+          "biome": {
+            "noUnusedExpressions": "gone after the repair"
+          },
+          "eslint": {
+            "no-unused-expressions": "gone after the repair",
+            "prefer-ending-with-an-expect": "gone after the repair",
+            "valid-expect": "gone after the repair"
+          },
+          "oxlint": {
+            "no-unused-expressions": "gone after the repair",
+            "prefer-ending-with-an-expect": "gone after the repair",
+            "valid-expect": "gone after the repair"
+          }
+        },
+        "vitest's": {
+          "biome": {
+            "noUnusedExpressions": "gone after the repair"
+          },
+          "eslint": {
+            "no-unused-expressions": "gone after the repair",
+            "valid-expect": "gone after the repair"
+          },
+          "oxlint": {
+            "no-unused-expressions": "gone after the repair",
+            "valid-expect": "gone after the repair"
+          }
+        }
+      }
+    },
+    {
+      "from": "sample",
+      "repo": "astro",
+      "commit": "https://github.com/withastro/astro/commit/c9cf8a93fb26a7251d3902ca117665de35f9cf37",
+      "before": "https://github.com/withastro/astro/blob/40c95b4436f44ca47ffa32e5679e31a14d596a48/packages/astro/test/static-build-code-component.test.js#L18",
+      "drawnFor": "never-asserted",
+      "list": "diffs",
+      "id": "never-asserted-05",
+      "verdict": "confirmed",
+      "kind": "never-asserted",
+      "stated": false,
+      "file": "packages/astro/test/static-build-code-component.test.js",
+      "outcome": "tests only",
+      "how": "The commit moves the file to node:test.",
+      "why": "`expect($('pre').length, 1, 'pre tag loaded')`: the expected value was passed to expect as its message, and no matcher followed. It was the test's only assertion.",
+      "runner": "mocha",
+      "age": {
+        "arrived": {
+          "date": "2022-01-07",
+          "sha": "180dfcf2fc",
+          "subject": "Handle loading the Code package in the static build (#2337)"
+        },
+        "atLeast": false,
+        "days": 762,
+        "repaired": {
+          "date": "2024-02-08",
+          "sha": "c9cf8a93fb",
+          "subject": "chore: migrate `static-build-code-component.test.js` to `node:test` (#10045)"
+        }
+      },
+      "line": 18,
+      "testsInFile": 1,
+      "reports": {
+        "as it was": {
+          "biome": {},
+          "eslint": {},
+          "oxlint": {}
+        },
+        "vitest's": {
+          "biome": {},
+          "eslint": {
+            "valid-expect": "gone after the repair"
+          },
+          "oxlint": {
+            "valid-expect": "gone after the repair"
+          }
+        }
+      }
+    },
+    {
+      "from": "sample",
+      "repo": "zod",
+      "commit": "https://github.com/colinhacks/zod/commit/112fff6b7866f909583cd6f62c43fb639420b069",
+      "before": "https://github.com/colinhacks/zod/blob/7ed0c3694d324f5c02d5b224e7e3163d2fd84c52/packages/zod/src/v4/classic/tests/string.test.ts#L793",
+      "drawnFor": "never-asserted",
+      "list": "diffs",
+      "id": "never-asserted-07",
+      "verdict": "confirmed",
+      "kind": "never-asserted",
+      "stated": false,
+      "file": "packages/zod/src/v4/classic/tests/string.test.ts",
+      "outcome": "tests only",
+      "how": "The repair decided the opposite of what the line looks like: a bare `datetimeOffset.parse(…)`, so the value should parse. The next commit to the source (6176dcb5, ten hours later) turned it round again and expects a throw.",
+      "why": "`expect(() => datetimeOffset.parse(\"2020-10-14T17:42:29+03\"));` had no `.toThrow()`. The line was written to test the commit it arrived in, `Disallow hour-only offsets` (35f0a3804f).",
+      "runner": "vitest",
+      "age": {
+        "arrived": {
+          "date": "2024-04-16",
+          "sha": "35f0a3804f",
+          "subject": "Disallow hour-only offsets"
+        },
+        "atLeast": false,
+        "days": 421,
+        "repaired": {
+          "date": "2025-06-11",
+          "sha": "112fff6b78",
+          "subject": "Fix iso tests"
+        }
+      },
+      "line": 793,
+      "testsInFile": 42,
+      "reports": {
+        "as it was": {
+          "biome": {},
+          "eslint": {
+            "valid-expect": "gone after the repair"
+          },
+          "oxlint": {
+            "valid-expect": "gone after the repair"
+          }
+        },
+        "vitest's": {
+          "biome": {},
+          "eslint": {
+            "valid-expect": "gone after the repair"
+          },
+          "oxlint": {
+            "valid-expect": "gone after the repair"
+          }
+        }
+      }
+    },
+    {
+      "from": "sample",
+      "repo": "hono",
+      "commit": "https://github.com/honojs/hono/commit/d69deb8886cde681172d8c1280273e032a50d015",
+      "before": "https://github.com/honojs/hono/blob/8217d9ece6f4d302e446b8dc353d1b3cbf51d92e/runtime-tests/bun/index.test.tsx#L280",
+      "drawnFor": "never-asserted",
+      "list": "diffs",
+      "id": "never-asserted-08",
+      "verdict": "confirmed",
+      "kind": "never-asserted",
+      "stated": false,
+      "file": "runtime-tests/bun/index.test.tsx",
+      "outcome": "tests only",
+      "how": "The commit starts type checking the runtime tests, which is what reports a matcher that doesn't exist.",
+      "why": "`expect(result.success).toBeTruly`, a matcher that doesn't exist, on a line that never called it.",
+      "runner": "vitest",
+      "age": {
+        "arrived": {
+          "date": "2024-02-09",
+          "sha": "2c44ad7dfa",
+          "subject": "Merge pull request #2167 from honojs/v4"
+        },
+        "atLeast": false,
+        "days": 759,
+        "repaired": {
+          "date": "2026-03-09",
+          "sha": "d69deb8886",
+          "subject": "chore(builld): tsconfig project references (#4797)"
+        }
+      },
+      "line": 280,
+      "testsInFile": 25,
+      "reports": {
+        "as it was": {
+          "biome": {
+            "noUnusedExpressions": "gone after the repair"
+          },
+          "eslint": {
+            "no-unused-expressions": "gone after the repair",
+            "valid-expect": "gone after the repair"
+          },
+          "oxlint": {
+            "no-unused-expressions": "gone after the repair",
+            "valid-expect": "gone after the repair"
+          }
+        },
+        "vitest's": {
+          "biome": {
+            "noUnusedExpressions": "gone after the repair"
+          },
+          "eslint": {
+            "no-unused-expressions": "gone after the repair",
+            "valid-expect": "gone after the repair"
+          },
+          "oxlint": {
+            "no-unused-expressions": "gone after the repair",
+            "valid-expect": "gone after the repair"
+          }
+        }
+      }
+    },
+    {
+      "from": "sample",
+      "repo": "trpc",
+      "commit": "https://github.com/trpc/trpc/commit/f4b5fc929b1fc9a17b5a8026ded32aa80dd34b9e",
+      "before": "https://github.com/trpc/trpc/blob/e9f4f7750c0ff7b66c1ff291e45a42eb86d05f8a/packages/server/test/middleware.ts#L5",
+      "drawnFor": "never-ran",
+      "list": "diffs",
+      "id": "never-ran-08",
+      "verdict": "confirmed",
+      "kind": "never-ran",
+      "stated": true,
+      "file": "packages/server/test/middleware.ts",
+      "outcome": "tests only",
+      "how": "The commit is the rename alone, and the tests passed as they were.",
+      "why": "`middleware.ts` held the middleware tests and Jest looks for `*.test.*` and `*.spec.*`.",
+      "runner": "jest",
+      "age": {
+        "arrived": {
+          "date": "2021-02-19",
+          "sha": "67c90fb4cd",
+          "subject": "Add middleware support (#87)"
+        },
+        "atLeast": false,
+        "days": 2,
+        "repaired": {
+          "date": "2021-02-21",
+          "sha": "f4b5fc929b",
+          "subject": "fix middleware test naming (#97)"
+        }
+      },
+      "line": 5,
+      "testsInFile": 5,
+      "reports": {
+        "as it was": {
+          "biome": {},
+          "eslint": {},
+          "oxlint": {}
+        },
+        "vitest's": {
+          "biome": {},
+          "eslint": {},
+          "oxlint": {}
+        }
+      }
+    },
+    {
+      "from": "sample",
+      "repo": "astro",
+      "commit": "https://github.com/withastro/astro/commit/328d999999bcebf39ff5fcf76e4ad274790d88d3",
+      "before": "https://github.com/withastro/astro/blob/2ef75fe752b4fbd63f98ca8ee294b135f6bec804/packages/astro/test/units/i18n/astro_i18n.js#L499",
+      "drawnFor": "never-ran",
+      "list": "diffs",
+      "id": "never-ran-10",
+      "verdict": "confirmed",
+      "kind": "never-ran",
+      "stated": false,
+      "file": "packages/astro/test/units/i18n/astro_i18n.js",
+      "outcome": "tests had to change",
+      "how": "Six calls in the file had to be given a `site` before it passed.",
+      "why": "`astro_i18n.js` sat in a folder whose script runs `./test/units/**/*.test.js`. Three other files the commit renames were being run: Mocha's default takes every .js file in `test/`.",
+      "runner": "mocha",
+      "age": {
+        "arrived": {
+          "date": "2023-11-08",
+          "sha": "143bacf396",
+          "subject": "feat: experimental i18n routing (#8974)"
+        },
+        "atLeast": false,
+        "days": 19,
+        "repaired": {
+          "date": "2023-11-28",
+          "sha": "328d999999",
+          "subject": "Clean up tests (#9183)"
+        }
+      },
+      "line": 499,
+      "testsInFile": 26,
+      "reports": {
+        "as it was": {
+          "biome": {},
+          "eslint": {},
+          "oxlint": {}
+        },
+        "vitest's": {
+          "biome": {},
+          "eslint": {},
+          "oxlint": {}
+        }
+      }
+    },
+    {
+      "from": "sample",
+      "repo": "vscode",
+      "commit": "https://github.com/microsoft/vscode/commit/15dcc3f85f4db625260ff8b74ef6f83adc6447d9",
+      "before": "https://github.com/microsoft/vscode/blob/5ffbd1a07dad12eec87a3192c37329a32bc5024b/src/vs/platform/agentHost/test/node/agentHostGitStateService.test.ts#L2505",
+      "drawnFor": "never-ran",
+      "list": "messages, blobless",
+      "id": "never-ran-23",
+      "verdict": "confirmed",
+      "kind": "never-ran",
+      "stated": true,
+      "file": "src/vs/platform/agentHost/test/node/agentHostGitStateService.test.ts",
+      "outcome": "tests only",
+      "how": "The commit changes one test file and the tests passed once registered.",
+      "why": "Two `test()` calls sat inside another test's body, and Mocha doesn't register a test while one is running.",
+      "runner": "mocha",
+      "age": {
+        "arrived": {
+          "date": "2026-08-05",
+          "sha": "78ac5ac887",
+          "subject": "sessions: Track multiple pull requests per session (#329149)"
+        },
+        "atLeast": false,
+        "days": 73,
+        "repaired": {
+          "date": "2026-10-17",
+          "sha": "15dcc3f85f",
+          "subject": "agentHost: fix mis-nested tests in agentHostGitStateService.test.ts (#342262)"
+        }
+      },
+      "line": 2505,
+      "testsInFile": 88,
+      "reports": {
+        "as it was": {
+          "biome": {},
+          "eslint": {},
+          "oxlint": {}
+        },
+        "vitest's": {
+          "biome": {},
+          "eslint": {},
+          "oxlint": {}
+        }
+      }
+    },
+    {
+      "from": "sample",
+      "repo": "zod",
+      "commit": "https://github.com/colinhacks/zod/commit/f0101280763c825ce831c0024f81bb28099a4feb",
+      "before": "https://github.com/colinhacks/zod/blob/fa90698fa67d3e1071ab5c2afffc0cb4846826b2/src/__tests__/error.test.ts#L518",
+      "drawnFor": "only",
+      "list": "diffs",
+      "id": "only-01",
+      "verdict": "confirmed",
+      "kind": "only",
+      "stated": true,
+      "file": "src/__tests__/error.test.ts",
+      "outcome": "tests only",
+      "how": "The commit is the removal alone.",
+      "why": "A committed .only.",
+      "runner": "jest",
+      "age": {
+        "arrived": {
+          "date": "2024-02-14",
+          "sha": "4f2f0efac0",
+          "subject": "feature: allow falsy error message (#3178)"
+        },
+        "atLeast": false,
+        "days": 0,
+        "repaired": {
+          "date": "2024-02-14",
+          "sha": "f010128076",
+          "subject": "Remove test.only"
+        }
+      },
+      "line": 518,
+      "testsInFile": 28,
+      "testsLeftOutOfTheFile": 27,
+      "reports": {
+        "as it was": {
+          "biome": {
+            "noConditionalExpect": "still there after the repair",
+            "noFocusedTests": "gone after the repair",
+            "noShadow": "still there after the repair"
+          },
+          "eslint": {
+            "no-conditional-expect": "still there after the repair",
+            "no-focused-tests": "gone after the repair",
+            "no-shadow": "still there after the repair",
+            "prefer-ending-with-an-expect": "still there after the repair"
+          },
+          "oxlint": {
+            "no-conditional-expect": "still there after the repair",
+            "no-focused-tests": "gone after the repair",
+            "no-shadow": "still there after the repair",
+            "prefer-ending-with-an-expect": "still there after the repair"
+          }
+        },
+        "vitest's": {
+          "biome": {
+            "noConditionalExpect": "still there after the repair",
+            "noFocusedTests": "gone after the repair",
+            "noShadow": "still there after the repair"
+          },
+          "eslint": {
+            "no-conditional-expect": "still there after the repair",
+            "no-focused-tests": "gone after the repair",
+            "no-shadow": "still there after the repair"
+          },
+          "oxlint": {
+            "no-conditional-expect": "still there after the repair",
+            "no-focused-tests": "gone after the repair",
+            "no-shadow": "still there after the repair"
+          }
+        }
+      }
+    },
+    {
+      "from": "sample",
+      "repo": "hono",
+      "commit": "https://github.com/honojs/hono/commit/feebd885e7c0739f898085fac9504b4cfaa71a64",
+      "before": "https://github.com/honojs/hono/blob/201873ed4d1685b362d7ed3fc679cebc06908395/src/utils/jwt/jwt.test.ts#L41",
+      "drawnFor": "only",
+      "list": "diffs",
+      "id": "only-02",
+      "verdict": "confirmed",
+      "kind": "only",
+      "stated": true,
+      "file": "src/utils/jwt/jwt.test.ts",
+      "outcome": "tests only",
+      "how": "The commit removes this one and a describe.only in src/hono.test.ts, and nothing else had to change.",
+      "why": "A committed .only.",
+      "runner": "jest",
+      "age": {
+        "arrived": {
+          "date": "2022-04-27",
+          "sha": "201873ed4d",
+          "subject": "fix(jwt): the alg option should be same as the one in options (#180)"
+        },
+        "atLeast": false,
+        "days": 0,
+        "repaired": {
+          "date": "2022-04-27",
+          "sha": "feebd885e7",
+          "subject": "test: don't skip tests"
+        }
+      },
+      "line": 41,
+      "testsInFile": 9,
+      "testsLeftOutOfTheFile": 8,
+      "reports": {
+        "as it was": {
+          "biome": {
+            "noFocusedTests": "gone after the repair"
+          },
+          "eslint": {
+            "no-focused-tests": "gone after the repair"
+          },
+          "oxlint": {
+            "no-focused-tests": "gone after the repair"
+          }
+        },
+        "vitest's": {
+          "biome": {
+            "noFocusedTests": "gone after the repair"
+          },
+          "eslint": {
+            "no-focused-tests": "gone after the repair"
+          },
+          "oxlint": {
+            "no-focused-tests": "gone after the repair"
+          }
+        }
+      }
+    },
+    {
+      "from": "sample",
+      "repo": "trpc",
+      "commit": "https://github.com/trpc/trpc/commit/2a8c5602757cf42727157110270ad55508951da8",
+      "before": "https://github.com/trpc/trpc/blob/2a284167b37bb4fd699eb650e31afba304d1ba9a/packages/tests/server/websockets.test.ts#L1122",
+      "drawnFor": "only",
+      "list": "diffs",
+      "id": "only-03",
+      "verdict": "confirmed",
+      "kind": "only",
+      "stated": false,
+      "file": "packages/tests/server/websockets.test.ts",
+      "outcome": "tests only",
+      "how": "The commit is the removal alone, under the message `fix flaky test`.",
+      "why": "A committed .only.",
+      "runner": "vitest",
+      "age": {
+        "arrived": {
+          "date": "2024-09-06",
+          "sha": "2a284167b3",
+          "subject": "chore: fix flaky test (#5979)"
+        },
+        "atLeast": false,
+        "days": 0,
+        "repaired": {
+          "date": "2024-09-06",
+          "sha": "2a8c560275",
+          "subject": "chore: fix flaky test (#5980)"
+        }
+      },
+      "line": 1122,
+      "testsInFile": 29,
+      "testsLeftOutOfTheFile": 28,
+      "reports": {
+        "as it was": {
+          "biome": {
+            "noFocusedTests": "gone after the repair"
+          },
+          "eslint": {
+            "no-focused-tests": "gone after the repair"
+          },
+          "oxlint": {
+            "no-focused-tests": "gone after the repair"
+          }
+        },
+        "vitest's": {
+          "biome": {
+            "noFocusedTests": "gone after the repair"
+          },
+          "eslint": {
+            "no-focused-tests": "gone after the repair"
+          },
+          "oxlint": {
+            "no-focused-tests": "gone after the repair"
+          }
+        }
+      }
+    },
+    {
+      "from": "sample",
+      "repo": "vite",
+      "commit": "https://github.com/vitejs/vite/commit/bc1a8eeef725de57d0e74d7eb43803f3ea929ac8",
+      "before": "https://github.com/vitejs/vite/blob/50f0e90c0f0952c2f5b93a7170032713cb88e9dd/test/test.js#L737",
+      "drawnFor": "only",
+      "list": "diffs",
+      "id": "only-04",
+      "verdict": "confirmed",
+      "kind": "only",
+      "stated": false,
+      "file": "test/test.js",
+      "outcome": "source changed for another reason",
+      "how": "The source fix in the commit is for an absolute index path, which the message says and the focused test covers.",
+      "why": "A committed .only.",
+      "runner": "jest",
+      "age": {
+        "arrived": {
+          "date": "2020-11-02",
+          "sha": "9c2d435304",
+          "subject": "feat(build): add \"vite:emit\" output plugin (#977)"
+        },
+        "atLeast": false,
+        "days": 6,
+        "repaired": {
+          "date": "2020-11-08",
+          "sha": "bc1a8eeef7",
+          "subject": "fix: indexHtmlPath can be an absolute path (#1032)"
+        }
+      },
+      "line": 737,
+      "testsInFile": 54,
+      "testsLeftOutOfTheFile": 52,
+      "reports": {
+        "as it was": {
+          "biome": {
+            "noFocusedTests": "the test is gone or renamed"
+          },
+          "eslint": {},
+          "oxlint": {}
+        },
+        "vitest's": {
+          "biome": {
+            "noFocusedTests": "the test is gone or renamed"
+          },
+          "eslint": {},
+          "oxlint": {
+            "no-focused-tests": "the test is gone or renamed"
+          }
+        }
+      }
+    },
+    {
+      "from": "sample",
+      "repo": "astro",
+      "commit": "https://github.com/withastro/astro/commit/1297c10480d6aa7216e48b6e95fedb037d6f9d67",
+      "before": "https://github.com/withastro/astro/blob/eea2d89c0d8991fa3e3e944350ce53a418191faa/packages/astro/test/alias.test.js#L27",
+      "drawnFor": "only",
+      "list": "diffs",
+      "id": "only-05",
+      "verdict": "confirmed",
+      "kind": "only",
+      "stated": true,
+      "file": "packages/astro/test/alias.test.js",
+      "outcome": "uncovered a failing test",
+      "how": "The commit has to skip `Errors recover when fixed`, in another file, and its comment points at #3376, the pull request that brought the .only. The test came back three hours later, in a run of its own with a longer timeout (#3396). Mocha's .only applies to the whole run.",
+      "why": "A committed .only.",
+      "runner": "mocha",
+      "age": {
+        "arrived": {
+          "date": "2022-05-16",
+          "sha": "b1230152ff",
+          "subject": "Support alias use with hydration scripts (#3376)"
+        },
+        "atLeast": false,
+        "days": 2,
+        "repaired": {
+          "date": "2022-05-18",
+          "sha": "1297c10480",
+          "subject": "Fix tests: remove `it.only` (#3394)"
+        }
+      },
+      "line": 27,
+      "testsInFile": 1,
+      "testsLeftOutOfTheFile": 0,
+      "reports": {
+        "as it was": {
+          "biome": {
+            "noFocusedTests": "gone after the repair"
+          },
+          "eslint": {
+            "no-focused-tests": "gone after the repair"
+          },
+          "oxlint": {
+            "no-focused-tests": "gone after the repair"
+          }
+        },
+        "vitest's": {
+          "biome": {
+            "noFocusedTests": "gone after the repair"
+          },
+          "eslint": {
+            "no-focused-tests": "gone after the repair"
+          },
+          "oxlint": {
+            "no-focused-tests": "gone after the repair",
+            "valid-expect": "still there after the repair"
+          }
+        }
+      }
+    },
+    {
+      "from": "sample",
+      "repo": "hono",
+      "commit": "https://github.com/honojs/hono/commit/5b07146cf87ba09e47c35731548bd48abb1370b8",
+      "before": "https://github.com/honojs/hono/blob/8fdf0cf4b78029004ccbd4b685a8cd3763b23fff/src/adapter/cloudflare-pages/handler.test.ts#L12",
+      "drawnFor": "only",
+      "list": "diffs",
+      "id": "only-06",
+      "verdict": "confirmed",
+      "kind": "only",
+      "stated": false,
+      "file": "src/adapter/cloudflare-pages/handler.test.ts",
+      "outcome": "tests only",
+      "how": "Removed in the move from Jest to Vitest.",
+      "why": "A committed .only.",
+      "runner": "jest",
+      "age": {
+        "arrived": {
+          "date": "2023-03-17",
+          "sha": "5c8c9bd5a1",
+          "subject": "Merge pull request #989 from honojs/next"
+        },
+        "atLeast": false,
+        "days": 175,
+        "repaired": {
+          "date": "2023-09-08",
+          "sha": "5b07146cf8",
+          "subject": "test(vitest): replace `jest` with `vitest` (#1404)"
+        }
+      },
+      "line": 12,
+      "testsInFile": 3,
+      "testsLeftOutOfTheFile": 0,
+      "reports": {
+        "as it was": {
+          "biome": {
+            "noFocusedTests": "the test is gone or renamed"
+          },
+          "eslint": {
+            "no-focused-tests": "the test is gone or renamed"
+          },
+          "oxlint": {
+            "no-focused-tests": "the test is gone or renamed"
+          }
+        },
+        "vitest's": {
+          "biome": {
+            "noFocusedTests": "the test is gone or renamed"
+          },
+          "eslint": {
+            "no-focused-tests": "the test is gone or renamed"
+          },
+          "oxlint": {
+            "no-focused-tests": "the test is gone or renamed"
+          }
+        }
+      }
+    },
+    {
+      "from": "sample",
+      "repo": "astro",
+      "commit": "https://github.com/withastro/astro/commit/bb02bca36c90fe6746a8968a164f2c0638e1cf72",
+      "before": "https://github.com/withastro/astro/blob/2a39e93875840d37fec48e4739e6ad926bdc3af4/packages/astro/test/astro-markdown.test.js#L82",
+      "drawnFor": "only",
+      "list": "diffs",
+      "id": "only-07",
+      "verdict": "confirmed",
+      "kind": "only",
+      "stated": true,
+      "file": "packages/astro/test/astro-markdown.test.js",
+      "outcome": "uncovered a failing test",
+      "how": "The next test in the file, added with the .only, had the wrong selector (`body > code` for `pre > code`) and couldn't have passed.",
+      "why": "A committed .only.",
+      "runner": "mocha",
+      "age": {
+        "arrived": {
+          "date": "2022-06-20",
+          "sha": "80c71c7c56",
+          "subject": "Fixes rendering of HTML comments inside markdown code blocks (#3638)"
+        },
+        "atLeast": false,
+        "days": 0,
+        "repaired": {
+          "date": "2022-06-20",
+          "sha": "bb02bca36c",
+          "subject": "Remove it.only (#3655)"
+        }
+      },
+      "line": 82,
+      "testsInFile": 29,
+      "testsLeftOutOfTheFile": 28,
+      "reports": {
+        "as it was": {
+          "biome": {
+            "noFocusedTests": "gone after the repair"
+          },
+          "eslint": {
+            "no-focused-tests": "gone after the repair"
+          },
+          "oxlint": {
+            "no-focused-tests": "gone after the repair"
+          }
+        },
+        "vitest's": {
+          "biome": {
+            "noFocusedTests": "gone after the repair"
+          },
+          "eslint": {
+            "no-focused-tests": "gone after the repair"
+          },
+          "oxlint": {
+            "no-focused-tests": "gone after the repair",
+            "valid-expect": "still there after the repair"
+          }
+        }
+      }
+    },
+    {
+      "from": "sample",
+      "repo": "hono",
+      "commit": "https://github.com/honojs/hono/commit/52b56e6ddbec7be2afe63dbb488571b90b051cb4",
+      "before": "https://github.com/honojs/hono/blob/23daf7e1fac52e4a11f585f29d55a92cbf122360/src/middleware/body-parse/body-parse.test.ts#L37",
+      "drawnFor": "only",
+      "list": "diffs",
+      "id": "only-08",
+      "verdict": "confirmed",
+      "kind": "only",
+      "stated": false,
+      "file": "src/middleware/body-parse/body-parse.test.ts",
+      "outcome": "tests only",
+      "how": "Removed in the move to Miniflare.",
+      "why": "A committed .only.",
+      "runner": "jest",
+      "age": {
+        "arrived": {
+          "date": "2022-01-11",
+          "sha": "23daf7e1fa",
+          "subject": "feat(body-parse): a body parse middleware (#38)"
+        },
+        "atLeast": false,
+        "days": 0,
+        "repaired": {
+          "date": "2022-01-12",
+          "sha": "52b56e6ddb",
+          "subject": "feat(miniflare): repalce service-worker-mock with miniflare (#41)"
+        }
+      },
+      "line": 37,
+      "testsInFile": 3,
+      "testsLeftOutOfTheFile": 2,
+      "reports": {
+        "as it was": {
+          "biome": {
+            "noFocusedTests": "gone after the repair"
+          },
+          "eslint": {
+            "no-focused-tests": "gone after the repair"
+          },
+          "oxlint": {
+            "no-focused-tests": "gone after the repair"
+          }
+        },
+        "vitest's": {
+          "biome": {
+            "noFocusedTests": "gone after the repair"
+          },
+          "eslint": {
+            "no-focused-tests": "gone after the repair"
+          },
+          "oxlint": {
+            "no-focused-tests": "gone after the repair"
+          }
+        }
+      }
+    },
+    {
+      "from": "sample",
+      "repo": "hono",
+      "commit": "https://github.com/honojs/hono/commit/68444b6932320b41234e7b8aa8946783cb0ead04",
+      "before": "https://github.com/honojs/hono/blob/ff375c6b697cddbdd25179c9420b2a85c93222da/src/middleware/logger/logger.test.ts#L47",
+      "drawnFor": "only",
+      "list": "diffs",
+      "id": "only-09",
+      "verdict": "confirmed",
+      "kind": "only",
+      "stated": false,
+      "file": "src/middleware/logger/logger.test.ts",
+      "outcome": "uncovered a failing test",
+      "how": "`Log status 200 with empty body` asked for `/short` and expected a log line for `/empty`; it arrived with the .only and couldn't have passed. The commit points it at `/empty`.",
+      "why": "A committed .only.",
+      "runner": "jest",
+      "age": {
+        "arrived": {
+          "date": "2022-01-21",
+          "sha": "fbde9079c4",
+          "subject": "feat(content-length): add Content-Length in log output (#58)"
+        },
+        "atLeast": false,
+        "days": 5,
+        "repaired": {
+          "date": "2022-01-26",
+          "sha": "68444b6932",
+          "subject": "feat: Add new shortcuts for request/response (#62)"
+        }
+      },
+      "line": 47,
+      "testsInFile": 4,
+      "testsLeftOutOfTheFile": 3,
+      "reports": {
+        "as it was": {
+          "biome": {
+            "noFocusedTests": "gone after the repair"
+          },
+          "eslint": {
+            "no-focused-tests": "gone after the repair"
+          },
+          "oxlint": {
+            "no-focused-tests": "gone after the repair"
+          }
+        },
+        "vitest's": {
+          "biome": {
+            "noFocusedTests": "gone after the repair"
+          },
+          "eslint": {
+            "no-focused-tests": "gone after the repair"
+          },
+          "oxlint": {
+            "no-focused-tests": "gone after the repair"
+          }
+        }
+      }
+    },
+    {
+      "from": "sample",
+      "repo": "hono",
+      "commit": "https://github.com/honojs/hono/commit/b963d6e7cbbefd89bc28e12809da0ec271383b7b",
+      "before": "https://github.com/honojs/hono/blob/15a5119bac73e4647a11b1a882405e0990c36d29/src/hono.test.ts#L1289",
+      "drawnFor": "only",
+      "list": "diffs",
+      "id": "only-10",
+      "verdict": "confirmed",
+      "kind": "only",
+      "stated": false,
+      "file": "src/hono.test.ts",
+      "outcome": "source changed for another reason",
+      "how": "A feature commit.",
+      "why": "A committed .only.",
+      "runner": "jest",
+      "age": {
+        "arrived": {
+          "date": "2022-11-05",
+          "sha": "15a5119bac",
+          "subject": "feat(app): introduce `app.showRoutes()` (#650)"
+        },
+        "atLeast": false,
+        "days": 2,
+        "repaired": {
+          "date": "2022-11-08",
+          "sha": "b963d6e7cb",
+          "subject": "feat(app): introduce `app.on(method, path, handler)` (#653)"
+        }
+      },
+      "line": 1289,
+      "testsInFile": 78,
+      "testsLeftOutOfTheFile": 77,
+      "reports": {
+        "as it was": {
+          "biome": {
+            "noFocusedTests": "the test is gone or renamed"
+          },
+          "eslint": {
+            "no-focused-tests": "the test is gone or renamed"
+          },
+          "oxlint": {
+            "no-focused-tests": "the test is gone or renamed"
+          }
+        },
+        "vitest's": {
+          "biome": {
+            "noFocusedTests": "the test is gone or renamed"
+          },
+          "eslint": {
+            "no-focused-tests": "the test is gone or renamed"
+          },
+          "oxlint": {
+            "no-focused-tests": "the test is gone or renamed"
+          }
+        }
+      }
+    },
+    {
+      "from": "sample",
+      "repo": "hono",
+      "commit": "https://github.com/honojs/hono/commit/77b93ab3d23d82f7481d964a694784919d9320c3",
+      "before": "https://github.com/honojs/hono/blob/4f97c6dfe140f7d7debc1739974007ff0eb1d214/src/utils/encode.test.ts#L56",
+      "drawnFor": "only",
+      "list": "diffs",
+      "id": "only-11",
+      "verdict": "confirmed",
+      "kind": "only",
+      "stated": false,
+      "file": "src/utils/encode.test.ts",
+      "outcome": "source changed for another reason",
+      "how": "A feature commit.",
+      "why": "A committed .only.",
+      "runner": "jest",
+      "age": {
+        "arrived": {
+          "date": "2022-04-30",
+          "sha": "4f97c6dfe1",
+          "subject": "feat(jwt): export jwt utils (#187)"
+        },
+        "atLeast": false,
+        "days": 1,
+        "repaired": {
+          "date": "2022-05-01",
+          "sha": "77b93ab3d2",
+          "subject": "feat: enable adding types for Env variables (#191)"
+        }
+      },
+      "line": 56,
+      "testsInFile": 5,
+      "testsLeftOutOfTheFile": 4,
+      "reports": {
+        "as it was": {
+          "biome": {
+            "noFocusedTests": "gone after the repair"
+          },
+          "eslint": {
+            "no-focused-tests": "gone after the repair"
+          },
+          "oxlint": {
+            "no-focused-tests": "gone after the repair"
+          }
+        },
+        "vitest's": {
+          "biome": {
+            "noFocusedTests": "gone after the repair"
+          },
+          "eslint": {
+            "no-focused-tests": "gone after the repair"
+          },
+          "oxlint": {
+            "no-focused-tests": "gone after the repair"
+          }
+        }
+      }
+    },
+    {
+      "from": "sample",
+      "repo": "vscode",
+      "commit": "https://github.com/microsoft/vscode/commit/08fed964638d5e1723c5acac92983aa288c4aacb",
+      "before": "https://github.com/microsoft/vscode/blob/547da02d14091e639a99488a7cef1e0fc056edb8/src/vs/workbench/contrib/terminal/test/browser/terminalInstance.test.ts#L44",
+      "drawnFor": "only",
+      "list": "messages, blobless",
+      "id": "only-23",
+      "verdict": "confirmed",
+      "kind": "only",
+      "stated": true,
+      "file": "src/vs/workbench/contrib/terminal/test/browser/terminalInstance.test.ts",
+      "outcome": "tests only",
+      "how": "The commit is the removal alone.",
+      "why": "A committed suite.only.",
+      "runner": "mocha",
+      "age": {
+        "arrived": {
+          "date": "2021-11-12",
+          "sha": "c528aef31b",
+          "subject": "Move exit code message handling into a tested func"
+        },
+        "atLeast": false,
+        "days": 0,
+        "repaired": {
+          "date": "2021-11-12",
+          "sha": "08fed96463",
+          "subject": "Remove .only"
+        }
+      },
+      "line": 44,
+      "testsInFile": 22,
+      "testsLeftOutOfTheFile": 12,
+      "reports": {
+        "as it was": {
+          "biome": {
+            "noFocusedTests": "the test is gone or renamed"
+          },
+          "eslint": {},
+          "oxlint": {}
+        },
+        "vitest's": {
+          "biome": {
+            "noFocusedTests": "the test is gone or renamed"
+          },
+          "eslint": {},
+          "oxlint": {
+            "no-focused-tests": "the test is gone or renamed"
+          }
+        }
+      }
+    },
+    {
+      "from": "sample",
+      "repo": "vscode",
+      "commit": "https://github.com/microsoft/vscode/commit/c986aef642f0229cfedd5cb8a97c80e0c79b29b8",
+      "before": "https://github.com/microsoft/vscode/blob/830987eac302c81d58093586f91501dc305ce784/extensions/markdown-language-features/src/test/engine.test.ts#L15",
+      "drawnFor": "only",
+      "list": "messages, blobless",
+      "id": "only-27",
+      "verdict": "confirmed",
+      "kind": "only",
+      "stated": true,
+      "file": "extensions/markdown-language-features/src/test/engine.test.ts",
+      "outcome": "source changed for another reason",
+      "how": "The source fix is about opening a duplicate file.",
+      "why": "A committed suite.only.",
+      "runner": "mocha",
+      "age": {
+        "arrived": {
+          "date": "2021-10-12",
+          "sha": "8b2b819f55",
+          "subject": "Update test case"
+        },
+        "atLeast": false,
+        "days": 1,
+        "repaired": {
+          "date": "2021-10-13",
+          "sha": "c986aef642",
+          "subject": "Remove .only and fix fragment used when opening file"
+        }
+      },
+      "line": 15,
+      "testsInFile": 3,
+      "testsLeftOutOfTheFile": 0,
+      "reports": {
+        "as it was": {
+          "biome": {
+            "noFocusedTests": "the test is gone or renamed"
+          },
+          "eslint": {},
+          "oxlint": {}
+        },
+        "vitest's": {
+          "biome": {
+            "noFocusedTests": "the test is gone or renamed"
+          },
+          "eslint": {},
+          "oxlint": {
+            "no-focused-tests": "the test is gone or renamed"
+          }
+        }
+      }
+    },
+    {
+      "from": "sample",
+      "repo": "vite",
+      "commit": "https://github.com/vitejs/vite/commit/e98e364dba82a8c333517c8f2f8c7d4437ac4f77",
+      "before": "https://github.com/vitejs/vite/blob/a3de20329f0702d5b813e6bfb6b66c14a5c60817/playground/hmr-full-bundle-mode/__tests__/hmr-full-bundle-mode.spec.ts#L103",
+      "drawnFor": "skip",
+      "list": "diffs",
+      "id": "skip-13",
+      "verdict": "confirmed",
+      "kind": "skip",
+      "stated": true,
+      "file": "playground/hmr-full-bundle-mode/__tests__/hmr-full-bundle-mode.spec.ts",
+      "outcome": "tests only",
+      "how": "The commit changes one test file.",
+      "why": "Skipped for a Rolldown bug with its issue linked, and lifted with only the test file changed once that was fixed.",
+      "runner": "vitest",
+      "age": {
+        "arrived": {
+          "date": "2025-12-08",
+          "sha": "83d8c99753",
+          "subject": "feat: highly experimental full bundle mode (#21235)"
+        },
+        "atLeast": false,
+        "days": 37,
+        "repaired": {
+          "date": "2026-01-14",
+          "sha": "e98e364dba",
+          "subject": "test(hmr-full-bundle-mode): enable test that was fixed (#21404)"
+        }
+      },
+      "line": 103,
+      "testsInFile": 8,
+      "reports": {
+        "as it was": {
+          "biome": {
+            "noSkippedTests": "gone after the repair"
+          },
+          "eslint": {
+            "consistent-test-filename": "still there after the repair",
+            "no-disabled-tests": "gone after the repair"
+          },
+          "oxlint": {
+            "consistent-test-filename": "still there after the repair",
+            "no-disabled-tests": "gone after the repair"
+          }
+        },
+        "vitest's": {
+          "biome": {
+            "noSkippedTests": "gone after the repair"
+          },
+          "eslint": {
+            "consistent-test-filename": "still there after the repair",
+            "no-disabled-tests": "gone after the repair"
+          },
+          "oxlint": {
+            "consistent-test-filename": "still there after the repair",
+            "no-disabled-tests": "gone after the repair"
+          }
+        }
+      }
+    },
+    {
+      "from": "sample",
+      "repo": "next.js",
+      "commit": "https://github.com/vercel/next.js/commit/56b28ce8f814273b3a991e878731384fb0ebe025",
+      "before": "https://github.com/vercel/next.js/blob/1899edd047a0056cbcd97c7f005fd0182868760f/test/e2e/opentelemetry/instrumentation/opentelemetry.test.ts#L66",
+      "drawnFor": "skip",
+      "list": "messages, blobless",
+      "id": "skip-25",
+      "verdict": "confirmed",
+      "kind": "skip",
+      "stated": true,
+      "file": "test/e2e/opentelemetry/instrumentation/opentelemetry.test.ts",
+      "outcome": "tests only",
+      "how": "The test gains an environment variable; the source change in the commit is to a logger and isn't explained.",
+      "why": "The suite was skipped under Turbopack because it `does not support instrumentation.js`; the message says it `has supported instrumentation.js for a long time now`.",
+      "runner": "jest",
+      "age": {
+        "arrived": {
+          "date": "2024-08-21",
+          "sha": "c9daf1fc8c",
+          "subject": "Stablize instrumentation.js (#68853)"
+        },
+        "atLeast": false,
+        "days": 96,
+        "repaired": {
+          "date": "2024-11-25",
+          "sha": "56b28ce8f8",
+          "subject": "Reenable otel test for Turbopack (#73093)"
+        }
+      },
+      "line": 66,
+      "testsInFile": 13,
+      "reports": {
+        "as it was": {
+          "biome": {},
+          "eslint": {},
+          "oxlint": {}
+        },
+        "vitest's": {
+          "biome": {},
+          "eslint": {},
+          "oxlint": {}
+        }
+      }
+    },
+    {
+      "from": "sample",
+      "repo": "next.js",
+      "commit": "https://github.com/vercel/next.js/commit/10605a15c16ec987083c20c99d0f9c1c6e95a660",
+      "before": "https://github.com/vercel/next.js/blob/805bfa45e0c638366e55f1039908fc10634d495c/test/e2e/app-dir/app-client-cache/client-cache.test.ts#L151",
+      "drawnFor": "skip",
+      "list": "messages, blobless",
+      "id": "skip-29",
+      "verdict": "confirmed",
+      "kind": "skip",
+      "stated": true,
+      "file": "test/e2e/app-dir/app-client-cache/client-cache.test.ts",
+      "outcome": "tests only",
+      "how": "The commit changes two test files.",
+      "why": "Skipped as flaky, and lifted with only test files changed after a move to other CI machines.",
+      "runner": "jest",
+      "age": {
+        "arrived": {
+          "date": "2023-04-26",
+          "sha": "7c1ee055ce",
+          "subject": "test: disable client cache flaky test (#48890)"
+        },
+        "atLeast": false,
+        "days": 67,
+        "repaired": {
+          "date": "2023-07-03",
+          "sha": "10605a15c1",
+          "subject": "Renable flaky tests disabled before (#51680)"
+        }
+      },
+      "line": 151,
+      "testsInFile": 12,
+      "reports": {
+        "as it was": {
+          "biome": {
+            "noSkippedTests": "gone after the repair"
+          },
+          "eslint": {
+            "no-disabled-tests": "gone after the repair"
+          },
+          "oxlint": {
+            "no-disabled-tests": "gone after the repair"
+          }
+        },
+        "vitest's": {
+          "biome": {
+            "noSkippedTests": "gone after the repair"
+          },
+          "eslint": {
+            "no-disabled-tests": "gone after the repair"
+          },
+          "oxlint": {
+            "no-disabled-tests": "gone after the repair"
+          }
+        }
+      }
+    },
+    {
+      "from": "sample",
+      "repo": "trpc",
+      "commit": "https://github.com/trpc/trpc/commit/dbcd7f98052e7dcda52c66920efb70f8d51897ce",
+      "before": "https://github.com/trpc/trpc/blob/3f529e2ea813e42aa7db291452ca789b5d09c474/packages/react/test/react.test.tsx#L2",
+      "drawnFor": "always-true",
+      "list": "diffs",
+      "id": "always-true-07",
+      "verdict": "confirmed",
+      "kind": "always-true",
+      "stated": false,
+      "placeholder": true,
+      "file": "packages/react/test/react.test.tsx",
+      "outcome": "source changed for another reason",
+      "how": "A feature commit.",
+      "why": "A placeholder, `test('works', () => { expect(true).toBe(true); })`, was the package's only test file until this commit replaced it with real ones.",
+      "runner": "jest",
+      "settled": "The second reader said not, because it's a six-day-old scaffold's placeholder replaced by real tests. Kept: the codebook asks whether the test could fail before and after, not why the commit was made.",
+      "age": {
+        "arrived": {
+          "date": "2021-01-22",
+          "sha": "67747ff71b",
+          "subject": "mv to `/`"
+        },
+        "atLeast": false,
+        "days": 6,
+        "repaired": {
+          "date": "2021-01-28",
+          "sha": "dbcd7f9805",
+          "subject": "Optional input + only 1 input arg (#27)"
+        }
+      },
+      "line": 2,
+      "testsInFile": 1,
+      "reports": {
+        "as it was": {
+          "biome": {},
+          "eslint": {},
+          "oxlint": {}
+        },
+        "vitest's": {
+          "biome": {},
+          "eslint": {},
+          "oxlint": {}
+        }
+      }
+    },
+    {
+      "from": "sample",
+      "repo": "hono",
+      "commit": "https://github.com/honojs/hono/commit/ef2a4b8d77711c9308a6ddca9e35d4ff321f97fe",
+      "before": "https://github.com/honojs/hono/blob/8139399f68e3f3f60adffee0c49630d34310a361/src/adapter/bun/websocket.test.ts#L124",
+      "drawnFor": "always-true",
+      "list": "diffs",
+      "id": "always-true-10",
+      "verdict": "confirmed",
+      "kind": "always-true",
+      "stated": false,
+      "file": "src/adapter/bun/websocket.test.ts",
+      "outcome": "tests only",
+      "how": "The source change in the commit is a typo in a deprecation message.",
+      "why": "`const { upgradeWebSocket, websocket } = createBunWebSocket()` shadowed the imports, so `expect(upgradeWebSocket).toBe(upgradeWebSocket)` compared each value with itself.",
+      "runner": "vitest",
+      "age": {
+        "arrived": {
+          "date": "2025-08-08",
+          "sha": "3a5248fae9",
+          "subject": "Merge pull request #4340 from honojs/next"
+        },
+        "atLeast": false,
+        "days": 155,
+        "repaired": {
+          "date": "2026-01-10",
+          "sha": "ef2a4b8d77",
+          "subject": "docs(bun/websocket): Fixed a typo in hono/bun deprecation message and updated the corresponding test (#4618)"
+        }
+      },
+      "line": 124,
+      "testsInFile": 6,
+      "reports": {
+        "as it was": {
+          "biome": {
+            "noShadow": "gone after the repair"
+          },
+          "eslint": {
+            "no-shadow": "gone after the repair"
+          },
+          "oxlint": {
+            "no-shadow": "gone after the repair"
+          }
+        },
+        "vitest's": {
+          "biome": {
+            "noShadow": "gone after the repair"
+          },
+          "eslint": {
+            "no-shadow": "gone after the repair"
+          },
+          "oxlint": {
+            "no-shadow": "gone after the repair"
+          }
+        }
+      }
+    },
+    {
+      "from": "second reading",
+      "repo": "vite",
+      "commit": "https://github.com/vitejs/vite/commit/3dcf7bd9418e02282cbfa0254ace59fe702c11bd",
+      "before": "https://github.com/vitejs/vite/blob/085a0ab704bf1a698d459d625a5c955d27b73134/playground/import-assertion/__tests__/import-assertion.spec.ts#L5",
+      "id": "rest-01",
+      "verdict": "confirmed",
+      "kind": "never-asserted",
+      "stated": false,
+      "file": "playground/import-assertion/__tests__/import-assertion.spec.ts",
+      "outcome": "tests only",
+      "how": "The commit renames a playground.",
+      "why": "Both of the file's assertions passed the expected value to expect as its message: `expect(await page.textContent('.src'), 'bar')`.",
+      "runner": "vitest",
+      "age": {
+        "arrived": {
+          "date": "2022-07-05",
+          "sha": "2390422aaa",
+          "subject": "feat: support import assertions (#8937)"
+        },
+        "atLeast": false,
+        "days": 1455,
+        "repaired": {
+          "date": "2026-06-30",
+          "sha": "3dcf7bd941",
+          "subject": "test: update import-assertion playground to import-attribute (#22783)"
+        }
+      },
+      "line": 5,
+      "testsInFile": 2,
+      "reports": {
+        "as it was": {
+          "biome": {},
+          "eslint": {
+            "consistent-test-filename": "still there after the repair",
+            "valid-expect": "gone after the repair"
+          },
+          "oxlint": {
+            "consistent-test-filename": "still there after the repair",
+            "valid-expect": "gone after the repair"
+          }
+        },
+        "vitest's": {
+          "biome": {},
+          "eslint": {
+            "consistent-test-filename": "still there after the repair",
+            "valid-expect": "gone after the repair"
+          },
+          "oxlint": {
+            "consistent-test-filename": "still there after the repair",
+            "valid-expect": "gone after the repair"
+          }
+        }
+      }
+    },
+    {
+      "from": "second reading",
+      "repo": "vite",
+      "commit": "https://github.com/vitejs/vite/commit/d2c26ef285f0bf65e08d8f32bbc5e278e48c4171",
+      "before": "https://github.com/vitejs/vite/blob/128f09eb0100e80f566e33ca8c55bcd0896d4e38/playground/legacy/__tests__/legacy.spec.ts#L114",
+      "id": "rest-02",
+      "verdict": "confirmed",
+      "kind": "never-asserted",
+      "stated": true,
+      "file": "playground/legacy/__tests__/legacy.spec.ts",
+      "outcome": "tests only",
+      "how": "The commit is the added `.toBeTruthy()`.",
+      "why": "The test's only assertion had no matcher.",
+      "runner": "vitest",
+      "age": {
+        "arrived": {
+          "date": "2022-01-28",
+          "sha": "f48255e6e0",
+          "subject": "fix(legacy): fix conflict with the modern build on css emitting (#6584)"
+        },
+        "atLeast": false,
+        "days": 367,
+        "repaired": {
+          "date": "2023-01-30",
+          "sha": "d2c26ef285",
+          "subject": "test(legacy): make emit css file test case available (#11848)"
+        }
+      },
+      "line": 114,
+      "testsInFile": 13,
+      "reports": {
+        "as it was": {
+          "biome": {},
+          "eslint": {
+            "consistent-test-filename": "still there after the repair",
+            "valid-expect": "gone after the repair"
+          },
+          "oxlint": {
+            "consistent-test-filename": "still there after the repair",
+            "valid-expect": "gone after the repair"
+          }
+        },
+        "vitest's": {
+          "biome": {},
+          "eslint": {
+            "consistent-test-filename": "still there after the repair",
+            "valid-expect": "gone after the repair"
+          },
+          "oxlint": {
+            "consistent-test-filename": "still there after the repair",
+            "valid-expect": "gone after the repair"
+          }
+        }
+      }
+    },
+    {
+      "from": "second reading",
+      "repo": "astro",
+      "commit": "https://github.com/withastro/astro/commit/7bdcfb750ae5e8a9e2a0ee68c7ac03b82215d08f",
+      "before": "https://github.com/withastro/astro/blob/4b62bfbe76cdf2442c315300388212a4d68ccf31/packages/astro/test/astro-component-code.test.js#L31",
+      "id": "rest-03",
+      "verdict": "confirmed",
+      "kind": "never-asserted",
+      "stated": false,
+      "file": "packages/astro/test/astro-component-code.test.js",
+      "outcome": "the expected value was wrong",
+      "how": "Two assertions of this form; once they ran, both expected values had to change (`astro-code nord` was `astro-code github-dark`, and a style string was out of date).",
+      "why": "`expect($('pre').attr('class'), 'astro-code nord')`: the expected value was passed to expect as its message.",
+      "origin": "d84bfe719a, 2021-10-29, a move from uvu to Mocha and chai: `assert.equal(a, b)` became `expect(a, b)`",
+      "runner": "mocha",
+      "age": {
+        "arrived": {
+          "date": "2021-10-29",
+          "sha": "d84bfe719a",
+          "subject": "🚀 Astro Next (0.21.0) (#1406)"
+        },
+        "atLeast": false,
+        "days": 839,
+        "repaired": {
+          "date": "2024-02-15",
+          "sha": "7bdcfb750a",
+          "subject": "chore: migrate several tests to `node:test` (#10133)"
+        }
+      },
+      "line": 31,
+      "testsInFile": 7,
+      "reports": {
+        "as it was": {
+          "biome": {},
+          "eslint": {},
+          "oxlint": {}
+        },
+        "vitest's": {
+          "biome": {},
+          "eslint": {
+            "valid-expect": "gone after the repair"
+          },
+          "oxlint": {
+            "valid-expect": "gone after the repair"
+          }
+        }
+      }
+    },
+    {
+      "from": "second reading",
+      "repo": "astro",
+      "commit": "https://github.com/withastro/astro/commit/3007d24c98e607442903a3c0aaaea195390a25e7",
+      "before": "https://github.com/withastro/astro/blob/bd877d389a6ebdd995e253bcb9daccef52b2277f/packages/create-astro/test/verify.test.js#L27",
+      "id": "rest-04",
+      "verdict": "confirmed",
+      "kind": "never-asserted",
+      "stated": false,
+      "file": "packages/create-astro/test/verify.test.js",
+      "outcome": "the expected value was wrong",
+      "how": "The command prints `could not be found!`, so the check was false all along. The move to node:test negated it, `assert.ok(!fixture.hasMessage(…))`, and that line still passes for a message nothing in the command prints.",
+      "why": "The assertion about the error message had no matcher.",
+      "runner": "mocha",
+      "age": {
+        "arrived": {
+          "date": "2023-08-16",
+          "sha": "e6e1de4f08",
+          "subject": "[create-astro] verify connectivity and --template (#8102)"
+        },
+        "atLeast": false,
+        "days": 181,
+        "repaired": {
+          "date": "2024-02-13",
+          "sha": "3007d24c98",
+          "subject": "chore: Migrate all `packages/create-astro/test` to node:test (#10084)"
+        }
+      },
+      "line": 27,
+      "testsInFile": 4,
+      "reports": {
+        "as it was": {
+          "biome": {},
+          "eslint": {},
+          "oxlint": {}
+        },
+        "vitest's": {
+          "biome": {},
+          "eslint": {
+            "valid-expect": "gone after the repair"
+          },
+          "oxlint": {
+            "valid-expect": "gone after the repair"
+          }
+        }
+      }
+    },
+    {
+      "from": "second reading",
+      "repo": "astro",
+      "commit": "https://github.com/withastro/astro/commit/434925437627e9d2b1941f1e56b1234eb937f231",
+      "before": "https://github.com/withastro/astro/blob/84e9935a9179b48102c4ebc490a6de8f4726d469/packages/integrations/react/test/react-component.test.js#L36",
+      "id": "rest-05",
+      "verdict": "confirmed",
+      "kind": "never-asserted",
+      "stated": false,
+      "file": "packages/integrations/react/test/react-component.test.js",
+      "outcome": "tests only",
+      "how": "The commit moves the file to node:test.",
+      "why": "The expected value was passed to expect as its message.",
+      "origin": "d84bfe719a, 2021-10-29, a move from uvu to Mocha and chai: `assert.equal(a, b)` became `expect(a, b)`",
+      "runner": "mocha",
+      "age": {
+        "arrived": {
+          "date": "2021-10-29",
+          "sha": "d84bfe719a",
+          "subject": "🚀 Astro Next (0.21.0) (#1406)"
+        },
+        "atLeast": false,
+        "days": 824,
+        "repaired": {
+          "date": "2024-01-31",
+          "sha": "4349254376",
+          "subject": "chore(@astrojs/integrations/react) Migrate tests to `node:test` for `@astrojs/react`  (#9899)"
+        }
+      },
+      "line": 36,
+      "testsInFile": 12,
+      "reports": {
+        "as it was": {
+          "biome": {},
+          "eslint": {},
+          "oxlint": {}
+        },
+        "vitest's": {
+          "biome": {},
+          "eslint": {
+            "valid-expect": "gone after the repair"
+          },
+          "oxlint": {
+            "valid-expect": "gone after the repair"
+          }
+        }
+      }
+    },
+    {
+      "from": "second reading",
+      "repo": "astro",
+      "commit": "https://github.com/withastro/astro/commit/b71bd10989c0070847cecb101afb8278d5ef7091",
+      "before": "https://github.com/withastro/astro/blob/c497491cfe6a03f6a2118392d198ee1738754629/packages/astro/test/ssr-trailing-slash.js#L6",
+      "id": "rest-06",
+      "verdict": "confirmed",
+      "kind": "never-ran",
+      "stated": false,
+      "file": "packages/astro/test/ssr-trailing-slash.js",
+      "outcome": "source fixed in the same commit",
+      "how": "The commit fixes how the feature collapses slashes and adds three tests for it; the 243 lines that had never run passed as they were.",
+      "why": "The script runs `test/*.test.js`.",
+      "runner": "node:test",
+      "age": {
+        "arrived": {
+          "date": "2025-01-29",
+          "sha": "536175528d",
+          "subject": "feat: redirect trailing slashes on on-demand rendered pages (#12994)"
+        },
+        "atLeast": false,
+        "days": 6,
+        "repaired": {
+          "date": "2025-02-04",
+          "sha": "b71bd10989",
+          "subject": "fix: correct handling of collapsing slashes (#13130)"
+        }
+      },
+      "line": 6,
+      "testsInFile": 24,
+      "reports": {
+        "as it was": {
+          "biome": {},
+          "eslint": {},
+          "oxlint": {}
+        },
+        "vitest's": {
+          "biome": {},
+          "eslint": {},
+          "oxlint": {}
+        }
+      }
+    },
+    {
+      "from": "second reading",
+      "repo": "astro",
+      "commit": "https://github.com/withastro/astro/commit/28e33a2f9c04373eae5da2e6edb0dc2981bce790",
+      "before": "https://github.com/withastro/astro/blob/e4a6462751725878bfe47632eeafa6854cad5bf2/packages/integrations/node/test/trailing-slash.js#L17",
+      "id": "rest-07",
+      "verdict": "confirmed",
+      "kind": "never-ran",
+      "stated": false,
+      "file": "packages/integrations/node/test/trailing-slash.js",
+      "outcome": "source fixed in the same commit",
+      "how": "The commit fixes the feature these tests are for and adds a case for the bug; the old cases passed as they were. The file still imported chai, which the package no longer had.",
+      "why": "The file landed on 2024-01-25, six hours before the package's script went from Mocha over `test/` to `test/**/*.test.js`.",
+      "runner": "node:test",
+      "age": {
+        "arrived": {
+          "date": "2024-01-25",
+          "sha": "a12196d6b5",
+          "subject": "feat(node): add trailingSlash support (#9080)"
+        },
+        "atLeast": false,
+        "days": 54,
+        "repaired": {
+          "date": "2024-03-19",
+          "sha": "28e33a2f9c",
+          "subject": "fix: do not append trailing slash to subresource urls (#10491)"
+        }
+      },
+      "line": 17,
+      "testsInFile": 26,
+      "reports": {
+        "as it was": {
+          "biome": {},
+          "eslint": {},
+          "oxlint": {}
+        },
+        "vitest's": {
+          "biome": {},
+          "eslint": {},
+          "oxlint": {}
+        }
+      }
+    }
+  ],
+  "lint": {
+    "note": "Ultracite's core and Vitest (Next.js: Jest) presets at 8881828c. Reports are the ones about whether a test checks anything, inside the hollow test, and whether each was gone once the test was repaired: a report that stays was about something else. Type-aware rules didn't run.",
+    "off": []
+  },
+  "outcomes": {
+    "await": {
+      "tests only": 3,
+      "tests had to change": 1
+    },
+    "never-asserted": {
+      "tests only": 7,
+      "the expected value was wrong": 2
+    },
+    "never-ran": {
+      "tests only": 2,
+      "source fixed in the same commit": 2,
+      "tests had to change": 1
+    },
+    "only": {
+      "tests only": 6,
+      "source changed for another reason": 4,
+      "uncovered a failing test": 3
+    },
+    "skip": {
+      "tests only": 3
+    },
+    "always-true": {
+      "source changed for another reason": 1,
+      "tests only": 1
+    },
+    "mock": {}
+  },
+  "perKind": {
+    "await": {
+      "pool": {
+        "diffs": 7,
+        "messages": 5,
+        "messages, blobless": 26
+      },
+      "read": 20,
+      "confirmed": 4,
+      "probable": 0,
+      "statedOfConfirmed": 4,
+      "secondReadingConfirmed": 0
+    },
+    "never-asserted": {
+      "pool": {
+        "diffs": 75,
+        "messages": 7,
+        "messages, blobless": 47
+      },
+      "read": 29,
+      "confirmed": 4,
+      "probable": 0,
+      "statedOfConfirmed": 0,
+      "secondReadingConfirmed": 5
+    },
+    "never-ran": {
+      "pool": {
+        "diffs": 186,
+        "messages": 3,
+        "messages, blobless": 43
+      },
+      "read": 25,
+      "confirmed": 3,
+      "probable": 0,
+      "statedOfConfirmed": 2,
+      "secondReadingConfirmed": 2
+    },
+    "only": {
+      "pool": {
+        "diffs": 11,
+        "messages": 13,
+        "messages, blobless": 23
+      },
+      "read": 27,
+      "confirmed": 13,
+      "probable": 0,
+      "statedOfConfirmed": 6,
+      "secondReadingConfirmed": 0
+    },
+    "skip": {
+      "pool": {
+        "diffs": 51,
+        "messages": 8,
+        "messages, blobless": 103
+      },
+      "read": 30,
+      "confirmed": 3,
+      "probable": 0,
+      "statedOfConfirmed": 3,
+      "secondReadingConfirmed": 0
+    },
+    "always-true": {
+      "pool": {
+        "diffs": 32,
+        "messages": 5,
+        "messages, blobless": 41
+      },
+      "read": 27,
+      "confirmed": 2,
+      "probable": 0,
+      "statedOfConfirmed": 0,
+      "secondReadingConfirmed": 0
+    },
+    "mock": {
+      "pool": {
+        "diffs": 6,
+        "messages": 0,
+        "messages, blobless": 3
+      },
+      "read": 9,
+      "confirmed": 0,
+      "probable": 0,
+      "statedOfConfirmed": 0,
+      "secondReadingConfirmed": 0
+    }
+  },
+  "seenBy": {
+    "note": "Confirmed cases, the sample's and the second reading's, where a rule reported the hollow test and the report was gone after the repair.",
+    "await": {
+      "confirmed": 4,
+      "as it was": {
+        "oxlint": 0,
+        "eslint": 0,
+        "biome": 0,
+        "none": 4
+      },
+      "vitest's": {
+        "oxlint": 0,
+        "eslint": 0,
+        "biome": 0,
+        "none": 4
+      }
+    },
+    "never-asserted": {
+      "confirmed": 9,
+      "as it was": {
+        "oxlint": 5,
+        "eslint": 5,
+        "biome": 2,
+        "none": 4
+      },
+      "vitest's": {
+        "oxlint": 9,
+        "eslint": 9,
+        "biome": 2,
+        "none": 0
+      }
+    },
+    "never-ran": {
+      "confirmed": 5,
+      "as it was": {
+        "oxlint": 0,
+        "eslint": 0,
+        "biome": 0,
+        "none": 5
+      },
+      "vitest's": {
+        "oxlint": 0,
+        "eslint": 0,
+        "biome": 0,
+        "none": 5
+      }
+    },
+    "only": {
+      "confirmed": 13,
+      "as it was": {
+        "oxlint": 10,
+        "eslint": 10,
+        "biome": 13,
+        "none": 0
+      },
+      "vitest's": {
+        "oxlint": 13,
+        "eslint": 10,
+        "biome": 13,
+        "none": 0
+      }
+    },
+    "skip": {
+      "confirmed": 3,
+      "as it was": {
+        "oxlint": 2,
+        "eslint": 2,
+        "biome": 2,
+        "none": 1
+      },
+      "vitest's": {
+        "oxlint": 2,
+        "eslint": 2,
+        "biome": 2,
+        "none": 1
+      }
+    },
+    "always-true": {
+      "confirmed": 2,
+      "as it was": {
+        "oxlint": 1,
+        "eslint": 1,
+        "biome": 1,
+        "none": 1
+      },
+      "vitest's": {
+        "oxlint": 1,
+        "eslint": 1,
+        "biome": 1,
+        "none": 1
+      }
+    },
+    "mock": {
+      "confirmed": 0,
+      "as it was": {
+        "oxlint": 0,
+        "eslint": 0,
+        "biome": 0,
+        "none": 0
+      },
+      "vitest's": {
+        "oxlint": 0,
+        "eslint": 0,
+        "biome": 0,
+        "none": 0
+      }
+    }
+  },
+  "total": {
+    "read": 167,
+    "confirmed": 29,
+    "probable": 0
+  }
+}

@@ -1,0 +1,450 @@
+# A case is a line `=== id | group | title | notes`, then its code. Notes: `vitest`, `jest` or `bun`
+# limit a case to those forms; `norun` marks one that Bun can't run, with the reason in the results.
+
+=== no-assertion | nothing is checked | calls the code and checks nothing
+test("adds the prices", () => {
+  total([1, 2]);
+});
+
+=== no-assertion-kept | nothing is checked | keeps the result and checks nothing
+test("adds the prices", () => {
+  const sum = total([1, 2]);
+  console.log(sum);
+});
+
+=== no-assertion-async | nothing is checked | awaits the code and checks nothing
+test("loads the total", async () => {
+  await load();
+});
+
+=== empty-body | nothing is checked | has an empty body
+test("adds the prices", () => {});
+
+=== commented-assertion | nothing is checked | has its assertion commented out
+test("adds the prices", () => {
+  const sum = total([1, 2]);
+  // expect(sum).toBe(3);
+  console.log(sum);
+});
+
+=== comparison-only | nothing is checked | compares and drops the result
+test("adds the prices", () => {
+  total([1, 2]) === 3;
+});
+
+=== each-no-assertion | nothing is checked | a table of cases, none checked
+test.each([[1], [2]])("adds %i", (n) => {
+  total([n]);
+});
+
+=== each-tagged-no-assertion | nothing is checked | a tagged table of cases, none checked
+test.each`
+  n
+  ${1}
+  ${2}
+`("adds $n", ({ n }) => {
+  total([n]);
+});
+
+=== has-assertions-only | nothing is checked | asks for assertions and makes none
+test("adds the prices", () => {
+  expect.hasAssertions();
+  total([1, 2]);
+});
+
+=== assertions-zero | nothing is checked | expects no assertions
+test("adds the prices", () => {
+  expect.assertions(0);
+  total([1, 2]);
+});
+
+=== no-matcher | the check is never made | expect with no matcher
+test("adds the prices", () => {
+  expect(total([1, 2]));
+});
+
+=== no-matcher-comparison | the check is never made | a comparison inside expect, no matcher
+test("adds the prices", () => {
+  expect(total([1, 2]) === 3);
+});
+
+=== matcher-not-called | the check is never made | a matcher without its parentheses
+test("may delete", () => {
+  expect(isAllowed("guest")).toBeFalsy;
+});
+
+=== not-awaited-resolves | the check is never made | resolves, not awaited
+test("loads the total", () => {
+  expect(load()).resolves.toBe(3);
+});
+
+=== not-awaited-rejects | the check is never made | rejects, not awaited
+test("refuses an empty string", () => {
+  expect(refuse()).rejects.toThrow("nothing to parse");
+});
+
+=== then-not-returned | the check is never made | an expect in a then that isn't returned
+test("loads the total", () => {
+  load().then((sum) => {
+    expect(sum).toBe(3);
+  });
+});
+
+=== foreach-async | the check is never made | an async callback in forEach
+test("loads the total", () => {
+  [1, 2].forEach(async () => {
+    expect(await load()).toBe(3);
+  });
+});
+
+=== constant-true | always true | expect(true).toBe(true)
+test("adds the prices", () => {
+  total([1, 2]);
+  expect(true).toBe(true);
+});
+
+=== constant-assert | always true | assert.ok(true)
+import assert from "node:assert";
+test("adds the prices", () => {
+  total([1, 2]);
+  assert.ok(true);
+});
+
+=== constant-variable | always true | compares two literals through a variable
+test("adds the prices", () => {
+  total([1, 2]);
+  const expected = 3;
+  expect(expected).toBe(3);
+});
+
+=== self | always true | compares a value with itself
+test("adds the prices", () => {
+  const sum = total([1, 2]);
+  expect(sum).toBe(sum);
+});
+
+=== own-mock | always true | checks what its own mock returns
+test("adds the prices", () => {
+  const add = vi.fn(() => 3);
+  expect(add([1, 2])).toBe(3);
+});
+
+=== null-is-defined | always true | toBeDefined on what is null when missing
+test("sets the header", () => {
+  expect(reply().get("x-total")).toBeDefined();
+});
+
+=== defined | too loose | toBeDefined
+test("adds the prices", () => {
+  expect(total([1, 2])).toBeDefined();
+});
+
+=== not-null | too loose | not.toBeNull
+test("finds the item", () => {
+  expect(find("a")).not.toBeNull();
+});
+
+=== truthy | too loose | toBeTruthy on a number
+test("adds the prices", () => {
+  expect(total([1, 2])).toBeTruthy();
+});
+
+=== truthy-promise | too loose | toBeTruthy on a promise nobody awaited
+test("lets an admin in", () => {
+  expect(isAllowedNow("admin")).toBeTruthy();
+});
+
+=== exact-promise | fails already | toBe(true) on a promise nobody awaited
+test("lets an admin in", () => {
+  expect(isAllowedNow("admin")).toBe(true);
+});
+
+=== type-of | too loose | checks only the type
+test("adds the prices", () => {
+  expect(typeof total([1, 2])).toBe("number");
+});
+
+=== anything | too loose | expect.anything()
+test("adds the prices", () => {
+  expect(total([1, 2])).toEqual(expect.anything());
+});
+
+=== not-throw | too loose | not.toThrow
+test("adds the prices", () => {
+  expect(() => total([1, 2])).not.toThrow();
+});
+
+=== any-throw | too loose | toThrow with no message
+test("refuses an empty string", () => {
+  expect(() => parse("")).toThrow();
+});
+
+=== any-call | too loose | toHaveBeenCalled with no arguments
+test("saves the total", () => {
+  const write = vi.fn();
+  save({ write });
+  expect(write).toHaveBeenCalled();
+});
+
+=== in-if-value | may not run | inside an if on the result
+test("finds the item", () => {
+  const item = find("a");
+  if (item) {
+    expect(item.id).toBe("a");
+  }
+});
+
+=== in-if-answer | may not run | inside an if that asks for the right answer
+test("adds the prices", () => {
+  const sum = total([1, 2]);
+  if (sum === 3) {
+    expect(sum).toBe(3);
+  }
+});
+
+=== after-and | may not run | after &&
+test("adds the prices", () => {
+  const sum = total([1, 2]);
+  sum === 3 && expect(sum).toBe(3);
+});
+
+=== in-switch | may not run | in one case of a switch
+test("adds the prices", () => {
+  const sum = total([1, 2]);
+  switch (sum) {
+    case 3: {
+      expect(sum).toBe(3);
+      break;
+    }
+  }
+});
+
+=== in-catch | may not run | only in a catch, when the code should throw
+test("refuses an empty string", () => {
+  try {
+    parse("");
+  } catch (error) {
+    expect(error).toBeInstanceOf(RangeError);
+  }
+});
+
+=== swallowed | may not run | its failure is caught
+test("adds the prices", () => {
+  try {
+    expect(total([1, 2])).toBe(3);
+  } catch {
+    // flaky
+  }
+});
+
+=== in-loop | may not run | in a loop over the result
+test("labels the item", () => {
+  for (const label of labels()) {
+    expect(["new", "sale"]).toContain(label);
+  }
+});
+
+=== in-foreach | may not run | in a forEach over the result
+test("labels the item", () => {
+  labels().forEach((label) => {
+    expect(["new", "sale"]).toContain(label);
+  });
+});
+
+=== in-callback | may not run | in a callback the code should call
+test("notifies with the total", () => {
+  notify((n) => {
+    expect(n).toBe(3);
+  });
+});
+
+=== early-return | may not run | after an early return
+test("adds the prices", () => {
+  if (!process.env.STOCK_ONLINE) {
+    return;
+  }
+  expect(total([1, 2])).toBe(3);
+});
+
+=== unreachable | may not run | after a return
+test("adds the prices", () => {
+  return;
+  expect(total([1, 2])).toBe(3);
+});
+
+=== skip | doesn't run | test.skip
+test.skip("adds the prices", () => {
+  expect(total([1, 2])).toBe(3);
+});
+
+=== xtest | doesn't run | xtest | jest-globals
+xtest("adds the prices", () => {
+  expect(total([1, 2])).toBe(3);
+});
+
+=== describe-skip | doesn't run | describe.skip
+describe.skip("total", () => {
+  it("adds the prices", () => {
+    expect(total([1, 2])).toBe(3);
+  });
+});
+
+=== skip-if | doesn't run | test.skipIf(true) | vitest bun
+test.skipIf(true)("adds the prices", () => {
+  expect(total([1, 2])).toBe(3);
+});
+
+=== todo | doesn't run | test.todo
+test.todo("adds the prices");
+
+=== commented-out | doesn't run | the whole test commented out
+// test("adds the prices", () => {
+//   expect(total([1, 2])).toBe(3);
+// });
+
+=== ctx-skip | doesn't run | ctx.skip() | vitest norun
+test("adds the prices", (ctx) => {
+  ctx.skip();
+  expect(total([1, 2])).toBe(3);
+});
+
+=== exact | a sound test | toBe
+test("adds the prices", () => {
+  expect(total([1, 2])).toBe(3);
+});
+
+=== equal | a sound test | toEqual
+test("finds the item", () => {
+  expect(find("a")).toEqual({ id: "a", price: 3 });
+});
+
+=== strict-equal | a sound test | toStrictEqual
+test("finds the item", () => {
+  expect(find("a")).toStrictEqual({ id: "a", price: 3 });
+});
+
+=== exact-boolean | a sound test | toBe(false)
+test("keeps a guest out", () => {
+  expect(isAllowed("guest")).toBe(false);
+});
+
+=== any-order-call | a sound test | expect.any beside an exact check
+test("finds the item", () => {
+  expect(find("a")).toMatchObject({ id: "a", price: expect.any(Number) });
+});
+
+=== snapshot | a sound test | an inline snapshot
+test("finds the item", () => {
+  expect(JSON.stringify(find("a"))).toMatchInlineSnapshot(`"{"id":"a","price":3}"`);
+});
+
+=== awaited | a sound test | resolves, awaited
+test("loads the total", async () => {
+  await expect(load()).resolves.toBe(3);
+});
+
+=== awaited-later | a sound test | resolves, kept and awaited later
+test("loads the total", async () => {
+  const check = expect(load()).resolves.toBe(3);
+  await check;
+});
+
+=== then-returned | a sound test | an expect in a then that is returned
+test("loads the total", () =>
+  load().then((sum) => {
+    expect(sum).toBe(3);
+  }));
+
+=== throws-message | a sound test | toThrow with a message
+test("refuses an empty string", () => {
+  expect(() => parse("")).toThrow("nothing to parse");
+});
+
+=== helper-expect | a sound test | a helper named expectTotal
+const expectTotal = (prices: number[], sum: number) => {
+  expect(total(prices)).toBe(sum);
+};
+test("adds the prices", () => {
+  expectTotal([1, 2], 3);
+});
+
+=== helper-verify | a sound test | a helper named verify
+const verify = (prices: number[], sum: number) => {
+  expect(total(prices)).toBe(sum);
+};
+test("adds the prices", () => {
+  verify([1, 2], 3);
+});
+
+=== node-assert | a sound test | node:assert
+import assert from "node:assert";
+test("adds the prices", () => {
+  assert.equal(total([1, 2]), 3);
+});
+
+=== throws-itself | a sound test | throws when the answer is wrong
+test("adds the prices", () => {
+  if (total([1, 2]) !== 3) {
+    throw new Error("the total is wrong");
+  }
+});
+
+=== guarded-if | a sound test | an if whose condition was asserted first
+test("finds the item", () => {
+  const item = find("a");
+  expect(item).toBeDefined();
+  if (item) {
+    expect(item.id).toBe("a");
+  }
+});
+
+=== counted-catch | a sound test | a catch, with the assertions counted
+test("refuses an empty string", () => {
+  expect.assertions(1);
+  try {
+    parse("");
+  } catch (error) {
+    expect(error).toBeInstanceOf(RangeError);
+  }
+});
+
+=== literal-loop | a sound test | a loop over a list in the test
+test("adds the prices", () => {
+  for (const [prices, sum] of [[[1, 2], 3], [[], 0]] as [number[], number][]) {
+    expect(total(prices)).toBe(sum);
+  }
+});
+
+=== each | a sound test | a table of cases
+test.each([[[1, 2], 3], [[], 0]] as [number[], number][])("adds %p", (prices, sum) => {
+  expect(total(prices)).toBe(sum);
+});
+
+=== skip-if-false | a sound test | test.skipIf(false) | vitest bun
+test.skipIf(false)("adds the prices", () => {
+  expect(total([1, 2])).toBe(3);
+});
+
+=== with-message | a sound test | expect with a message | vitest bun
+test("adds the prices", () => {
+  expect(total([1, 2]), "the total").toBe(3);
+});
+
+=== called-with | a sound test | toHaveBeenCalledWith
+test("saves the total", () => {
+  const write = vi.fn();
+  save({ write });
+  expect(write).toHaveBeenCalledWith(3);
+});
+
+=== in-describe | a sound test | test inside a describe
+describe("total", () => {
+  test("adds the prices", () => {
+    expect(total([1, 2])).toBe(3);
+  });
+});
+
+=== chai | a sound test | Chai's own style | vitest norun
+test("adds the prices", () => {
+  expect(total([1, 2])).to.equal(3);
+});
