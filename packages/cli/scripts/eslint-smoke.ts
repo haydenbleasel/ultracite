@@ -1345,6 +1345,52 @@ const title = "Home";
     },
     presets: ["type-aware", "astro", "sonarjs", "sonarjs/type-aware"],
   },
+  vessel: {
+    files: {
+      "app/components/card.tsx": {
+        content: `export function Card() {
+  return <p>card</p>;
+}
+`,
+        expect: ["func-style"],
+      },
+      "app/page.tsx": {
+        // A page's local helper is still held to core's function style.
+        content: `function Heading() {
+  return <h1>Home</h1>;
+}
+
+export default function HomePage() {
+  return <Heading />;
+}
+`,
+        expect: ["func-style"],
+      },
+      "app/posts/[postId]/page.tsx": {
+        content: `import type { ActionContext, LoadContext, PageProps } from "vessel-react";
+
+export function generateStaticParams() {
+  return [{ postId: "hello" }];
+}
+
+export function load({ params }: LoadContext<"postId">) {
+  return { postId: params.postId };
+}
+
+export function action({ headers }: ActionContext<"postId">) {
+  headers.set("location", "/");
+}
+
+export default function PostPage({ data }: PageProps<typeof load>) {
+  return <h1>{data.postId}</h1>;
+}
+`,
+        expect: [],
+        forbid: ["func-style"],
+      },
+    },
+    presets: ["react", "vessel"],
+  },
   vitest: {
     files: {
       "src/sum.test.mts": {

@@ -489,6 +489,38 @@ export const b = (): number => a() - 1;
     },
     presets: ["type-aware"],
   },
+  vessel: {
+    files: {
+      // Compiled output, which the shared ignore list skips.
+      ".vessel/dev/page.js": {
+        content: "var legacy = 1;\n",
+        expect: [],
+        forbid: ["lint/suspicious/noVar"],
+      },
+      "app/components/card.tsx": {
+        content: `export async function load() {
+  return { title: "Card" };
+}
+`,
+        expect: ["lint/suspicious/useAwait"],
+      },
+      "app/posts/[postId]/page.tsx": {
+        content: `import type { LoadContext, PageProps } from "vessel-react";
+
+export async function load({ params }: LoadContext<"postId">) {
+  return { postId: params.postId };
+}
+
+export default function PostPage({ data }: PageProps<typeof load>) {
+  return <h1>{data.postId}</h1>;
+}
+`,
+        expect: [],
+        forbid: ["lint/suspicious/useAwait"],
+      },
+    },
+    presets: ["react", "vessel"],
+  },
   vitest: {
     files: {
       "src/math.test.ts": {

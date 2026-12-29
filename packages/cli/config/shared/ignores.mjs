@@ -22,6 +22,7 @@ export const ignorePatterns = [
   "**/.nuxt",
   "**/.output",
   "**/.svelte-kit",
+  "**/.vessel",
   "**/.vitepress/cache",
   "**/.vitepress/dist",
   "**/.turbo",

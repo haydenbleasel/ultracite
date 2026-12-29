@@ -1143,6 +1143,18 @@ describe("oxlint vitest config", () => {
   });
 });
 
+describe("oxlint vessel config", () => {
+  // Vessel's docs export `load`, `action` and `generateStaticParams` as
+  // function declarations from a page. Only a page's named exports are let
+  // through: its local helpers and the app's other files still report.
+  test("allows a page's named function exports", () => {
+    const { flaggedBy, output } = lintFixture("vessel-pages", "app");
+
+    expect(flaggedBy("eslint(func-style)")).toEqual(["card.tsx", "page.tsx"]);
+    expect(output).toMatch(/app[\\/]page\.tsx:5:1: .*eslint\(func-style\)/u);
+  });
+});
+
 describe("oxlint tanstack config", () => {
   test("disables filename-case for TanStack route files", async () => {
     const config = await readOxlintConfig("tanstack");
