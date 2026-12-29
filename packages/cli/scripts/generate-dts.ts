@@ -200,14 +200,28 @@ export default config;
 // js-plugins also exports the jsPluginSettings object and the
 // selectJsPlugins helper that generated configs use to apply react-doctor's
 // settings and enable a subset of the plugins. They are declared by hand.
-const renderJsPluginsDeclaration = (
-  type: string
-) => `import type { OxlintConfig } from "oxlint";
+const renderJsPluginsDeclaration = (type: string) => `${renderDeclaration(type)}
+type JsPluginRuleSeverity = "allow" | "off" | "warn" | "error" | "deny" | number;
 
-${renderDeclaration(type)}
+type JsPluginRule =
+  | JsPluginRuleSeverity
+  | [JsPluginRuleSeverity, ...unknown[]];
+
+type JsPluginRules = Record<string, JsPluginRule>;
+
+type JsPluginOverride = {
+  files: string[];
+  rules?: JsPluginRules;
+};
+
 /** An Oxlint config whose \`jsPlugins\` is always set. */
-export type OxlintConfigWithJsPlugins = OxlintConfig & {
-  jsPlugins: NonNullable<OxlintConfig["jsPlugins"]>;
+export type OxlintConfigWithJsPlugins = Omit<
+  typeof config,
+  "overrides" | "rules"
+> & {
+  jsPlugins: NonNullable<(typeof config)["jsPlugins"]>;
+  overrides?: JsPluginOverride[];
+  rules?: JsPluginRules;
 };
 
 export type OxlintJsPluginName =
@@ -222,7 +236,9 @@ export type OxlintJsPluginName =
  * merge \`settings\` from extended configs, so apply these on the root
  * config: \`settings: jsPluginSettings\`.
  */
-export declare const jsPluginSettings: NonNullable<OxlintConfig["settings"]>;
+export declare const jsPluginSettings: NonNullable<
+  (typeof config)["settings"]
+>;
 
 /**
  * Returns a copy of the js-plugins preset narrowed to the given plugin
@@ -233,9 +249,9 @@ export declare const jsPluginSettings: NonNullable<OxlintConfig["settings"]>;
 export declare const selectJsPlugins: (
   pluginNames: readonly OxlintJsPluginName[]
 ) => OxlintConfigWithJsPlugins & {
-  overrides: NonNullable<OxlintConfig["overrides"]>;
-  rules: NonNullable<OxlintConfig["rules"]>;
-  settings: NonNullable<OxlintConfig["settings"]>;
+  overrides: JsPluginOverride[];
+  rules: JsPluginRules;
+  settings: NonNullable<(typeof config)["settings"]>;
 };
 `;
 
