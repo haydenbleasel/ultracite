@@ -82,7 +82,7 @@ Ultracite is maintained by Hayden Bleasel with help from contributors. We don't 
 - We won't ask you to prove the barrier or diagnose the cause.
 - If there's a workaround, we'll tell you.
 - Critical and serious barriers come before new features.
-- If the cause is in a tool we depend on, such as a linter, a lint plugin, Blume (the docs framework) or Clack (the CLI's prompts), we'll file or link the issue there, record it in [upstream.md](upstream.md), and keep yours open until the fix reaches Ultracite.
+- If the cause is in a tool we depend on, such as a linter, a lint plugin, Blume (the docs framework) or Clack (the CLI's prompts), we'll file or link the issue there, record it in [our list of upstream findings](https://www.ultracite.ai/research/upstream), and keep yours open until the fix reaches Ultracite.
 - When a fix ships, we'll tell you, and ask you to check it if you're willing.
 
 Fixes to the CLI and presets ship in the next npm release, and the changelog lists them. The docs site deploys after each release, so a fix to the site goes live then too.

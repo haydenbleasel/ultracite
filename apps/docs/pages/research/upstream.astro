@@ -1,0 +1,96 @@
+---
+import UpstreamList from "../../components/blog/upstream-list.astro";
+import Cta from "../../components/home/cta.astro";
+import Icon from "../../components/home/icon.astro";
+import LandingLayout from "../../components/landing/landing-layout.astro";
+import type { Crumb } from "../../components/landing/landing-layout.astro";
+import { isoDate } from "../../lib/blog";
+import {
+  settledReports,
+  trackedReports,
+  checkedDate,
+  upstreamCounts,
+} from "../../lib/upstream";
+
+// The reports are in lib/upstream-reports.ts.
+const breadcrumbs: Crumb[] = [
+  { href: "/research", name: "Research" },
+  { href: "/research/upstream", name: "Upstream findings" },
+];
+
+const { open, projects, resolved, total } = upstreamCounts;
+
+const figures = [
+  { label: "issues and pull requests", value: total },
+  { label: "projects", value: projects },
+  { label: "fixed or merged", value: resolved },
+  { label: "still open", value: open },
+];
+
+const checked = new Intl.DateTimeFormat("en-US", {
+  dateStyle: "long",
+  timeZone: "UTC",
+}).format(checkedDate);
+
+const latest = Math.max(
+  checkedDate.getTime(),
+  ...trackedReports.map((report) => report.opened.getTime()),
+  ...settledReports.map((report) => report.closed?.getTime() ?? 0)
+);
+---
+
+<LandingLayout
+  breadcrumbs={breadcrumbs}
+  description={`The bugs our research finds in Oxlint, Biome, ESLint plugins and other tools: ${total} issues and pull requests, what each one is about, and which are fixed.`}
+  lastModified={isoDate(new Date(latest))}
+  schemaType="CollectionPage"
+  title="Linter bugs we’ve reported upstream | Ultracite"
+>
+  <section class="border-border border-y">
+    <div class="hp-frame border-border mx-auto max-w-7xl border-x">
+      <div class="px-4 pt-10 pb-12 sm:px-6 sm:pt-14 lg:px-10 lg:pt-16 lg:pb-14">
+        <a
+          class="group text-muted-foreground hover:text-foreground inline-flex items-center gap-2 font-mono text-xs/5"
+          data-blume-visibility="web"
+          href="/research"
+        >
+          <Icon
+            class="size-3.5 rotate-180 transition-transform group-hover:-translate-x-0.5"
+            name="arrow-right"
+          />
+          Research
+        </a>
+        <h1 class="mt-10 max-w-[16ch] text-5xl font-medium tracking-[-0.045em] text-balance sm:text-6xl lg:mt-12 lg:text-7xl">
+          Upstream findings
+        </h1>
+        <p class="text-muted-foreground mt-10 max-w-[56ch] text-lg/8 text-pretty lg:mt-12">
+          Test a lint rule closely enough and you find bugs in the linter. We
+          report them to the project they belong to, or add what we found when
+          someone got there first. This is where each one stands.
+        </p>
+      </div>
+      <dl class="border-border bg-border grid grid-cols-2 gap-px border-t bg-clip-padding lg:grid-cols-4">
+        {figures.map((figure) => (
+          <div class="bg-background flex flex-col gap-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+            <dt class="text-muted-foreground order-last text-sm/5">
+              {figure.label}
+            </dt>
+            <dd class="text-4xl font-medium tracking-[-0.03em] tabular-nums">
+              {figure.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <UpstreamList id="tracked" reports={trackedReports} title="Still tracking">
+    Waiting on a fix, or on a release that has it. Checked against GitHub on{" "}
+    {checked}.
+  </UpstreamList>
+  <UpstreamList id="settled" reports={settledReports} title="Settled">
+    Most of these ended in a fix. A few were turned down, and one turned out to
+    be a duplicate.
+  </UpstreamList>
+  <Cta />
+</LandingLayout>

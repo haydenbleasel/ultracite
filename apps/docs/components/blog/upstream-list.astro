@@ -1,0 +1,93 @@
+---
+// One half of /research/upstream: the reports we're still tracking, or the
+// settled ones with how each ended.
+import type { Report, ReportStatus } from "../../lib/upstream";
+import SectionHeading from "../home/section-heading.astro";
+import UpstreamText from "./upstream-text.astro";
+
+interface Props {
+  id: string;
+  reports: Report[];
+  title: string;
+}
+
+const { id, reports, title } = Astro.props;
+
+const labels: Record<ReportStatus, string> = {
+  duplicate: "Duplicate",
+  fixed: "Fixed",
+  merged: "Merged",
+  notMerged: "Not merged",
+  notPlanned: "Not planned",
+  open: "Open",
+};
+
+const dots: Record<ReportStatus, string> = {
+  duplicate: "bg-muted-foreground",
+  fixed: "bg-ok",
+  merged: "bg-ok",
+  notMerged: "bg-muted-foreground",
+  notPlanned: "bg-muted-foreground",
+  open: "border-signal border-[1.5px]",
+};
+
+const formatter = new Intl.DateTimeFormat("en-US", {
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+  year: "numeric",
+});
+
+const isoDay = (date: Date): string => date.toISOString().slice(0, 10);
+---
+
+<section aria-labelledby={id} class="border-border border-b">
+  <div class="hp-frame border-border mx-auto max-w-7xl border-x">
+    <SectionHeading id={id} title={title}>
+      <slot />
+    </SectionHeading>
+    <ol class="divide-border border-border divide-y border-t" role="list">
+      {reports.map((report) => (
+        <li class="grid gap-4 px-4 py-8 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-10">
+          <h3 class="text-[15px]/7 lg:col-span-3">
+            <a class="group" href={report.url}>
+              <span class="font-medium group-hover:underline group-hover:underline-offset-4">
+                {report.project}
+              </span>{" "}
+              <span class="text-muted-foreground font-mono text-[13px] tabular-nums">
+                {report.number}
+              </span>
+            </a>
+          </h3>
+          <div class="flex max-w-[64ch] min-w-0 flex-col gap-3 text-[15px]/7 text-pretty lg:col-span-6">
+            <p>
+              <UpstreamText markdown={report.problem} />
+            </p>
+            {report.outcome && (
+              <p class="text-muted-foreground">
+                <UpstreamText markdown={report.outcome} />
+              </p>
+            )}
+          </div>
+          <div class="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 text-sm/7 lg:col-span-3 lg:flex-col lg:items-end lg:gap-x-0">
+            <p class="text-foreground inline-flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                class:list={["size-2 rounded-full", dots[report.status]]}
+              />
+              {labels[report.status]}
+            </p>
+            <p class="tabular-nums">
+              {report.closed ? "Closed" : "Opened"}{" "}
+              <time datetime={isoDay(report.closed ?? report.opened)}>
+                {formatter.format(report.closed ?? report.opened)}
+              </time>
+            </p>
+            {report.pullRequest && <p>Pull request</p>}
+            {report.joined && <p>Someone else’s report</p>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

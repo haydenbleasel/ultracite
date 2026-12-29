@@ -1,0 +1,44 @@
+---
+// A report's copy: text with inline code and links.
+import { inlineSegments } from "../../lib/upstream";
+
+interface Props {
+  markdown: string;
+}
+
+const { markdown } = Astro.props;
+
+// Short code (a rule, a flag) stays on one line. Longer code can wrap, even
+// inside a word, so a line of source fits a phone.
+const NOWRAP_MAX = 24;
+---
+
+{inlineSegments(markdown).map((segment) => {
+  if (segment.kind === "code") {
+    return (
+      <code
+        class:list={[
+          "text-foreground font-mono text-[0.875em]",
+          segment.text.length <= NOWRAP_MAX
+            ? "whitespace-nowrap"
+            : "wrap-anywhere",
+        ]}
+      >
+        {segment.text}
+      </code>
+    );
+  }
+
+  if (segment.kind === "link") {
+    return (
+      <a
+        class="hover:text-foreground underline underline-offset-2"
+        href={segment.href}
+      >
+        {segment.text}
+      </a>
+    );
+  }
+
+  return segment.text;
+})}

@@ -3,6 +3,7 @@ import data from "blume:data";
 
 import BlogLayout from "../../components/blog/blog-layout.astro";
 import RuleTags from "../../components/blog/rule-tags.astro";
+import Icon from "../../components/home/icon.astro";
 import {
   RESEARCH_DESCRIPTION,
   RESEARCH_NAME,
@@ -10,6 +11,7 @@ import {
   posts,
 } from "../../lib/blog";
 import type { JsonLdNode } from "../../lib/json-ld";
+import { upstreamCounts } from "../../lib/upstream";
 
 // Every post needs its own page to have a route (see lib/blog.ts), so a post
 // without one fails the build here rather than linking to a 404.
@@ -88,6 +90,23 @@ const jsonLd: JsonLdNode = {
           {description}
         </p>
       </div>
+      <a
+        class="group border-border hover:bg-muted/50 flex flex-wrap items-center justify-between gap-x-10 gap-y-3 border-t px-4 py-6 sm:px-6 lg:px-10"
+        href="/research/upstream"
+      >
+        <span class="text-muted-foreground text-[15px]/6 text-pretty">
+          The research finds bugs in the linters too. We’re tracking{" "}
+          {upstreamCounts.total} issues and pull requests, and{" "}
+          {upstreamCounts.resolved} are fixed or merged.
+        </span>
+        <span class="inline-flex items-center gap-2 text-[15px]/6 font-medium">
+          Track upstream findings
+          <Icon
+            class="size-4 transition-transform group-hover:translate-x-0.5"
+            name="arrow-right"
+          />
+        </span>
+      </a>
     </div>
   </section>
 

@@ -258,7 +258,7 @@ The two superseded pilots aren't counted.
 1. **A fix that turns a suite red prints as a full success** (§3): "Fixed 10 of 10 issues", exit 0. The prompt tells the agent not to run commands, and nothing tells the user that the tests haven't been run.
 2. **The prompt has no rule for tests.** It doesn't say to read the code under test, or that removing a guard can make a test fail.
 3. **The published 8.4.2 asks for looser assertions** (§5.1). Fixed on `main` at `8458c8ff`.
-4. **On ESLint, a plain fix can break passing tests** (§5.2), through two upstream rules that the preset turns on. The first is in `upstream.md`.
+4. **On ESLint, a plain fix can break passing tests** (§5.2), through two upstream rules that the preset turns on. The first is on the [upstream findings page](https://www.ultracite.ai/research/upstream).
 5. **`expect-expect` doesn't know a project's own helpers.** Seven of eight runs changed sound tests to satisfy it. The agent can't edit the config, so the option that fixes it only reaches the user if the agent mentions it. Two did.
 6. **After a retry, only the last attempt's message is printed.** In three of cell 1's Codex runs the user reads about one `toStrictEqual()` and nothing about the seven tests.
 7. **Long messages lose their beginning** when nothing is left for review. All seven such Claude Code messages in cells 1 and 3 start in the middle of a sentence, like "… ntry."
