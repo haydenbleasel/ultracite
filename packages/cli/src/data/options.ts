@@ -24,6 +24,7 @@ export const frameworks = [
   "react-native",
   "drizzle",
   "turborepo",
+  "vessel",
 ] as const;
 
 export type Framework = (typeof frameworks)[number];

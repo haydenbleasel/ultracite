@@ -851,6 +851,32 @@ describe("detectFrameworks", () => {
     expect(new Set(result)).toEqual(new Set(["react", "tanstack"]));
   });
 
+  test("detects Vessel from vessel-react", async () => {
+    mockDetectFrameworkFs({
+      "package.json": JSON.stringify({
+        dependencies: { "vessel-react": "0.2.0-alpha.27" },
+      }),
+    });
+
+    const result = await detectFrameworks();
+    expect(result).toEqual(["react", "vessel"]);
+  });
+
+  test("detects Vessel from a workspace's vessel-react", async () => {
+    mockDetectFrameworkFs(
+      {
+        "apps/web/package.json": JSON.stringify({
+          dependencies: { "vessel-react": "0.2.0-alpha.27" },
+        }),
+        "package.json": JSON.stringify({ workspaces: ["apps/*"] }),
+      },
+      ["apps/web/package.json"]
+    );
+
+    const result = await detectFrameworks();
+    expect(result).toEqual(["react", "vessel"]);
+  });
+
   test("handles peerDependencies", async () => {
     mockDetectFrameworkFs({
       "package.json": JSON.stringify({

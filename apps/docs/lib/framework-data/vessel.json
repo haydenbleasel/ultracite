@@ -1,0 +1,100 @@
+{
+  "biome": {
+    "added": [],
+    "off": ["suspicious/useAwait"],
+    "optIn": [],
+    "version": "2.6.12",
+    "config": {
+      "code": "{\n  \"$schema\": \"./node_modules/@biomejs/biome/configuration_schema.json\",\n  \"extends\": [\n    \"ultracite/biome/core\",\n    \"ultracite/biome/react\",\n    \"ultracite/biome/vessel\"\n  ]\n}",
+      "path": "biome.jsonc"
+    },
+    "findings": [
+      {
+        "column": 7,
+        "line": 18,
+        "message": "Provide a text alternative through the alt, aria-label or aria-labelledby attribute",
+        "rule": "a11y/useAltText"
+      },
+      {
+        "column": 7,
+        "line": 18,
+        "message": "Missing width or height attribute on img element.",
+        "rule": "correctness/useImageSize"
+      },
+      {
+        "column": 18,
+        "line": 20,
+        "message": "Template literals are preferred over string concatenation.",
+        "rule": "style/useTemplate"
+      },
+      {
+        "column": 39,
+        "line": 20,
+        "message": "Avoid using the index of an array as key property in an element.",
+        "rule": "suspicious/noArrayIndexKey"
+      }
+    ]
+  },
+  "bunRules": 0,
+  "eslint": {
+    "added": [],
+    "off": [],
+    "optIn": [],
+    "version": "10.17.0",
+    "config": {
+      "code": "import core from \"ultracite/eslint/core\";\nimport react from \"ultracite/eslint/react\";\nimport vessel from \"ultracite/eslint/vessel\";\n\nexport default [...core, ...react, ...vessel];",
+      "path": "eslint.config.mjs"
+    },
+    "findings": [
+      {
+        "column": 1,
+        "line": 3,
+        "message": "`@/lib/posts.server` import should occur before type import of `vessel-react`",
+        "rule": "import-x/order"
+      },
+      {
+        "column": 7,
+        "line": 18,
+        "message": "img elements must have an alt prop, either with meaningful text, or an empty string for decorative images.",
+        "rule": "jsx-a11y/alt-text"
+      },
+      {
+        "column": 18,
+        "line": 20,
+        "message": "Unexpected string concatenation.",
+        "rule": "prefer-template"
+      },
+      {
+        "column": 34,
+        "line": 20,
+        "message": "Your users can see & submit the wrong data when this list reorders or filters, so use a stable id like `key={item.id}`, not the array index \"index\".",
+        "rule": "react-doctor/no-array-index-as-key"
+      }
+    ]
+  },
+  "oxlint": {
+    "added": [],
+    "off": [],
+    "optIn": [],
+    "version": "1.99.0",
+    "config": {
+      "code": "import { defineConfig } from \"oxlint\";\nimport core from \"ultracite/oxlint/core\";\nimport react from \"ultracite/oxlint/react\";\nimport vessel from \"ultracite/oxlint/vessel\";\n\nexport default defineConfig({\n  env: core.env,\n  extends: [core, react, vessel],\n  ignorePatterns: core.ignorePatterns,\n});",
+      "path": "oxlint.config.ts"
+    },
+    "findings": [
+      {
+        "column": 7,
+        "line": 18,
+        "message": "Missing `alt` attribute.",
+        "rule": "jsx-a11y/alt-text"
+      },
+      {
+        "column": 18,
+        "line": 20,
+        "message": "Unexpected string concatenation.",
+        "rule": "prefer-template"
+      }
+    ]
+  },
+  "source": "9c256b8a1614f557"
+}

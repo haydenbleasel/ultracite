@@ -74,7 +74,7 @@ const sections = linters.map((coverage) => {
 });
 
 // Oxlint is the default where its rules are on by default. Elsewhere it's
-// ESLint, which has rules for every framework.
+// ESLint, which has a preset for every framework.
 const initial =
   linters.find((linter) => linter.engine.id === "oxlint" && !linter.optIn) ??
   linters.find((linter) => linter.engine.id === "eslint");

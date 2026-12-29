@@ -1673,6 +1673,7 @@ const selectFrameworks = async (
         value: "remix",
       },
       { label: "TanStack (Query, Router, Start)", value: "tanstack" },
+      { label: "Vessel", value: "vessel" },
       { label: "Astro", value: "astro" },
       { label: "NestJS", value: "nestjs" },
       { label: "Jest", value: "jest" },

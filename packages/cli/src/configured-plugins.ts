@@ -89,7 +89,7 @@ export const getConfiguredPlugins = (
   if (linter === "eslint") {
     const presets = getConfiguredEslintFrameworks();
 
-    const dependencies = [
+    const dependencies: Record<string, string>[] = [
       ...(presets.has("core") ? [eslintCoreDevDependencies] : []),
       ...Object.entries({
         ...eslintFrameworkDevDependencies,

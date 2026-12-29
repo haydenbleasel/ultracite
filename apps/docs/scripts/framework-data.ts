@@ -323,6 +323,7 @@ const eslintProbes: Partial<Record<Framework, string[]>> = {
   storybook: ["src/button.stories.tsx"],
   svelte: ["src/counter.svelte"],
   tanstack: ["src/routes/posts.tsx"],
+  vessel: ["app/page.tsx"],
   vitest: ["src/cart.test.ts"],
   vue: ["src/user-card.vue"],
 };

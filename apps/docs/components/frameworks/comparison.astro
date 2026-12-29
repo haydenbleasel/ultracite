@@ -38,8 +38,9 @@ const cards = engines.map((engine) => {
 <section aria-labelledby="fw-linters" class="border-border border-b">
   <div class="hp-frame border-border mx-auto max-w-7xl border-x">
     <SectionHeading id="fw-linters" title={`${name} rules, linter by linter`}>
-      Every project gets Ultracite’s core rules. The {name} preset adds more,
-      and how many depends on the linter.
+      {cards.some((card) => card.coverage)
+        ? `Every project gets Ultracite’s core rules. The ${name} preset adds more, and how many depends on the linter.`
+        : `Every project gets Ultracite’s core rules. The ${name} preset adds none, and changes core’s where the framework needs it.`}
     </SectionHeading>
     <ul
       class="border-border bg-border grid gap-px border-t bg-clip-padding lg:grid-cols-3"
