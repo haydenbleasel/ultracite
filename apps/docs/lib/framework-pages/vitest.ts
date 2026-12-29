@@ -137,7 +137,7 @@ export const load = (): Promise<number> => Promise.resolve(500);
     },
     {
       answer:
-        "Yes. Two rules need type information and are in `ultracite/eslint/vitest/type-aware`, which `init --type-aware` adds.",
+        "Yes. Three rules need type information and are in `ultracite/eslint/vitest/type-aware`, which `init --type-aware` adds.",
       question: "Does ESLint have type-aware rules for Vitest?",
     },
     {

@@ -54,15 +54,17 @@ const overrideRules = {
 };
 
 // The type-checked rules (marked `requiresTypeChecking`) run in the
-// type-aware add-on. So does prefer-describe-function-title, which isn't
-// marked: with `settings.vitest.typecheck` on, as the preset has it, the rule
-// asks the type checker whether a describe title names an imported class or
-// function, and without type information that throws and ends the run.
+// type-aware add-on. So do two that aren't marked. With
+// `settings.vitest.typecheck` on, as the preset has it, they ask the type
+// checker about a describe title that names an import
+// (prefer-describe-function-title) and about both sides of
+// `expect(a > b).toBe(true)` (prefer-comparison-matcher), and without type
+// information that throws and ends the run.
 const { syntactic, typeChecked } = splitTypeChecked(
   "vitest",
   plugin,
   Object.assign(baseRules, overrideRules),
-  ["prefer-describe-function-title"]
+  ["prefer-comparison-matcher", "prefer-describe-function-title"]
 );
 
 export const typeCheckedRules = typeChecked;

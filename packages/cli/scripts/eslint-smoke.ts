@@ -1372,6 +1372,19 @@ describe("sum", () => {
 `,
         expect: ["vitest/no-focused-tests"],
       },
+      "src/size.test.ts": {
+        // An assertion on a comparison makes prefer-comparison-matcher ask
+        // for the operands' types, which this run doesn't have either.
+        content: `import { expect, test } from "vitest";
+
+import { size } from "./size.mjs";
+
+test.only("is bigger than two", () => {
+  expect(size() > 2).toBe(true);
+});
+`,
+        expect: ["vitest/no-focused-tests"],
+      },
       "src/home.spec.ts": {
         // Another runner's test file that the preset's globs also match.
         content: `import { expect, test } from "@playwright/test";
@@ -1426,6 +1439,18 @@ test("counts", () => {
 });
 `,
         expect: ["vitest/unbound-method"],
+      },
+      "src/size.test.ts": {
+        // Not marked as type-aware by the plugin, and moved to the add-on.
+        content: `import { expect, test } from "vitest";
+
+test("is bigger than two", () => {
+  const size: number = [1, 2, 3].length;
+
+  expect(size > 2).toBe(true);
+});
+`,
+        expect: ["vitest/prefer-comparison-matcher"],
       },
     },
   },

@@ -262,7 +262,11 @@ const TYPE_CHECKED_RULES = {
     "values-not-convertible-to-numbers",
   ],
   unicorn: ["no-non-function-verb-prefix", "prefer-map-get"],
-  vitest: ["prefer-describe-function-title", "unbound-method"],
+  vitest: [
+    "prefer-comparison-matcher",
+    "prefer-describe-function-title",
+    "unbound-method",
+  ],
 } as const;
 
 /** Every rule v8 runs only with type information, as `plugin/rule` IDs. */
