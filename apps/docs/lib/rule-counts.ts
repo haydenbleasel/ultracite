@@ -14,7 +14,7 @@ export const ruleCounts = {
     jest: 61,
     next: 21,
     react: 106,
-    vitest: 67,
+    vitest: 66,
     vue: 45,
   },
 };

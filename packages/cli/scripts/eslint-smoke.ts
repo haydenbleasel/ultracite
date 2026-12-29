@@ -1385,6 +1385,24 @@ test("shows the title", async ({ page }) => {
         expect: [],
         forbid: ["vitest/prefer-importing-vitest-globals"],
       },
+      "src/valid.test.ts": {
+        // The strict matcher stays as written and the loose one is reported,
+        // not the other way round.
+        content: `import { expect, test } from "vitest";
+
+import { isValid } from "./valid.mjs";
+
+test("accepts a name", () => {
+  expect(isValid("name")).toBe(true);
+});
+
+test("rejects a blank one", () => {
+  expect(isValid("")).toBeFalsy();
+});
+`,
+        expect: ["vitest/prefer-strict-boolean-matchers"],
+        forbid: ["vitest/prefer-to-be-falsy", "vitest/prefer-to-be-truthy"],
+      },
     },
     presets: ["vitest"],
     typeAware: {

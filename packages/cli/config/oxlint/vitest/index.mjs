@@ -67,11 +67,10 @@ export default defineConfig({
         "vitest/prefer-mock-return-shorthand": "error",
         "vitest/prefer-snapshot-hint": "error",
         "vitest/prefer-spy-on": "error",
+        "vitest/prefer-strict-boolean-matchers": "error",
         "vitest/prefer-strict-equal": "error",
         "vitest/prefer-to-be": "error",
-        "vitest/prefer-to-be-falsy": "error",
         "vitest/prefer-to-be-object": "error",
-        "vitest/prefer-to-be-truthy": "error",
         "vitest/prefer-to-contain": "error",
         "vitest/prefer-to-have-been-called-times": "error",
         "vitest/prefer-to-have-length": "error",
@@ -95,8 +94,11 @@ export default defineConfig({
         // aren't lowercase strings
         "vitest/prefer-lowercase-title": "off",
 
-        // Conflicts with prefer-to-be-truthy and prefer-to-be-falsy (#645)
-        "vitest/prefer-strict-boolean-matchers": "off",
+        // Conflict with prefer-strict-boolean-matchers (#645), and loosen a test:
+        // their fix turns toBe(true) into toBeTruthy(), which also passes for a
+        // promise nobody awaited.
+        "vitest/prefer-to-be-falsy": "off",
+        "vitest/prefer-to-be-truthy": "off",
 
         // Disabled: conflicts with prefer-called-once — both rules enforce opposite styles
         "vitest/prefer-called-times": "off",

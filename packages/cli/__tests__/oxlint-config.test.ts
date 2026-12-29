@@ -1077,9 +1077,9 @@ describe("oxlint vitest config", () => {
    * - prefer-to-be-falsy: enforce toBeFalsy() over toBe(false)
    * - prefer-strict-boolean-matchers: enforce toBe(true)/toBe(false) over toBeTruthy()/toBeFalsy()
    *
-   * Enabling both causes an unfixable conflict. The ESLint vitest config resolves this by
-   * disabling prefer-strict-boolean-matchers (see packages/cli/config/eslint/vitest/rules/vitest.mjs).
-   * The oxlint vitest config must be consistent.
+   * Enabling both causes an unfixable conflict. Both vitest configs keep the strict rule,
+   * because the fix for the other two loosens a test: toBeTruthy() also passes for a promise
+   * nobody awaited (see packages/cli/config/eslint/vitest/rules/vitest.mjs).
    */
   /**
    * prefer-describe-function-title vs valid-title (#665)
@@ -1117,11 +1117,13 @@ describe("oxlint vitest config", () => {
   });
 
   describe("prefer-to-be-truthy/falsy vs prefer-strict-boolean-matchers conflict", () => {
-    test("prefer-strict-boolean-matchers is explicitly disabled to avoid conflict", async () => {
+    test("the strict rule is on and the two loose ones are explicitly disabled", async () => {
       const config = await readOxlintConfig("vitest");
       const rules = config.overrides?.[0]?.rules ?? {};
 
-      expect(rules["vitest/prefer-strict-boolean-matchers"]).toBe("off");
+      expect(rules["vitest/prefer-strict-boolean-matchers"]).toBe("error");
+      expect(rules["vitest/prefer-to-be-falsy"]).toBe("off");
+      expect(rules["vitest/prefer-to-be-truthy"]).toBe("off");
     });
 
     test("prefer-strict-boolean-matchers is not enabled alongside prefer-to-be-truthy or prefer-to-be-falsy", async () => {

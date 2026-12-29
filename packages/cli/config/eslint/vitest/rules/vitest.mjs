@@ -39,10 +39,11 @@ const overrideRules = {
   // Conflicts with prefer-describe-function-title — function names aren't lowercase strings
   "vitest/prefer-lowercase-title": "off",
 
-  // Conflicts with prefer-to-be-truthy and prefer-to-be-falsy (#645)
-  // prefer-strict-boolean-matchers: use toBe(true)/toBe(false)
-  // prefer-to-be-truthy/falsy: use toBeTruthy()/toBeFalsy()
-  "vitest/prefer-strict-boolean-matchers": "off",
+  // Conflict with prefer-strict-boolean-matchers (#645), and loosen a test:
+  // their fix turns toBe(true) into toBeTruthy(), which also passes for a
+  // promise nobody awaited
+  "vitest/prefer-to-be-falsy": "off",
+  "vitest/prefer-to-be-truthy": "off",
 
   // Too strict — matching oxlint jest disabled rules
   "vitest/require-hook": "off",
