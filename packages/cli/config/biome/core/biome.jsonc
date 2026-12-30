@@ -763,6 +763,13 @@
         "rules": {
           "complexity": {
             "noExcessiveCognitiveComplexity": "off"
+          },
+          "suspicious": {
+            // Mock callbacks are often empty, and the rule has no option to
+            // allow only functions. The oxlint and ESLint presets still report
+            // an empty catch in a test, which nothing in Biome does with this
+            // off.
+            "noEmptyBlockStatements": "off"
           }
         }
       }

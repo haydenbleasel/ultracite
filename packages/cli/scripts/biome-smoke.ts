@@ -115,6 +115,16 @@ export class AppService {
 `,
         expect: ["lint/suspicious/noDuplicateSelectors"],
       },
+      "src/callbacks.test.ts": {
+        content:
+          "var run = (callback: () => void) => callback();\nrun(() => {});\n",
+        expect: ["lint/suspicious/noVar"],
+        forbid: ["lint/suspicious/noEmptyBlockStatements"],
+      },
+      "src/callbacks.ts": {
+        content: "export const run = () => {};\n",
+        expect: ["lint/suspicious/noEmptyBlockStatements"],
+      },
       "src/keys.json": {
         content: '{ "": 1 }\n',
         expect: ["lint/suspicious/noEmptyObjectKeys"],

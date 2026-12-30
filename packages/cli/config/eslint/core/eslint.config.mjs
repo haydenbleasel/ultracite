@@ -152,6 +152,19 @@ export const routeFileConfigs = [
   },
 ];
 
+// Mock callbacks in tests are often empty. Mirrors the oxlint core preset. An
+// empty `catch` is still reported there, by no-empty.
+const testFilesConfig = {
+  files: [
+    "**/*.{test,spec,test-d,spec-d}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}",
+    "**/__tests__/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}",
+  ],
+  rules: {
+    "@typescript-eslint/no-empty-function": "off",
+    "no-empty-function": "off",
+  },
+};
+
 const core = [
   importX.flatConfigs.typescript,
   {
@@ -160,6 +173,7 @@ const core = [
   scriptConfig,
   typescriptConfig,
   htmlConfig,
+  testFilesConfig,
   ...routeFileConfigs,
 ];
 

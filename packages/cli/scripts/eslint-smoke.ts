@@ -78,6 +78,13 @@ const packageJson = JSON.stringify({
 // TypeScript flavour proves the core block reaches it.
 const legacyVar = "var legacy = 1;\n";
 
+const emptyInTest = `const run = (callback) => callback();
+run(() => {});
+try {
+  run(Date.now);
+} catch {}
+`;
+
 const typedModule = `${legacyVar}
 export const read = (input: string): unknown => JSON.parse(input);
 `;
@@ -479,6 +486,17 @@ if (title === "") {
         expect: ["no-var"],
       },
       "src/cjs-module.cts": { content: typedModule, expect: ["no-var"] },
+      // An empty callback is fine in a test, and an empty catch isn't.
+      "src/callbacks-js.test.js": {
+        content: emptyInTest,
+        expect: ["no-empty"],
+        forbid: ["no-empty-function"],
+      },
+      "src/callbacks-ts.test.ts": {
+        content: emptyInTest,
+        expect: ["no-empty"],
+        forbid: ["@typescript-eslint/no-empty-function"],
+      },
       "src/dataset.ts": {
         content: `export const open = (element: HTMLElement): void => {
   element.setAttribute("data-state", "open");
