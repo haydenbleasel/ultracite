@@ -460,6 +460,14 @@ if (title === "") {
     // Distinct basenames: TypeScript drops `a.tsx` from a program that
     // also contains `a.ts`, which would hide the file from type-aware rules.
     files: {
+      "src/blanket-disable.js": {
+        content: `/* eslint-disable */\n${legacyVar}export default legacy;\n`,
+        expect: ["unicorn/no-abusive-eslint-disable"],
+      },
+      "src/camelCase.ts": {
+        content: "export const page = 1;\n",
+        expect: ["unicorn/filename-case"],
+      },
       "src/cjs-legacy.cjs": {
         content: `${legacyVar}module.exports = legacy;\n`,
         expect: ["no-var"],

@@ -7,6 +7,7 @@ import { htmlConfig, scriptConfig } from "../core/eslint.config.mjs";
 import inlineScripts, {
   dropBlockFilenames,
   inlineScriptsFiles,
+  filenameRules,
 } from "./inline-scripts.mjs";
 import angularTemplateRules from "./rules/angular-template.mjs";
 import angularRules from "./rules/angular.mjs";
@@ -15,11 +16,11 @@ import withRanges from "./template-parser.mjs";
 // Core's rules read a JavaScript syntax tree, and some of them throw on the
 // tree Angular's template parser builds. `withRanges` gives its nodes the
 // `range` the jsdoc rules read, for when a project's config turns one back on
-// for every file. The filename rule reads no syntax tree and stays on, so an
+// for every file. The filename rules read no syntax tree and stay on, so an
 // HTML file's name is checked as it is without this preset.
 const coreRulesOff = Object.fromEntries(
   Object.keys(scriptConfig.rules)
-    .filter((rule) => rule !== "github/filenames-match-regex")
+    .filter((rule) => !filenameRules.has(rule))
     .map((rule) => [rule, "off"])
 );
 
@@ -29,7 +30,7 @@ const extractInlineHtml =
 // Hands each component's inline `template` to ESLint as an HTML file of its
 // own (`<file>.ts/1_inline-template-<file>.ts-1.component.html`), which the
 // config for HTML files lints like an external template, and reports what it
-// finds in the TypeScript file. The filename rule's reports on an inline
+// finds in the TypeScript file. The filename rules' reports on an inline
 // template are dropped, as the name is ESLint's.
 const inlineTemplates = {
   ...extractInlineHtml,

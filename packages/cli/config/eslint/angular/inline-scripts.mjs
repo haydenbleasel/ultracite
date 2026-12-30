@@ -13,20 +13,24 @@ export const inlineScriptsFiles = [`**/*.html/*_${SCRIPTS_BLOCK}`];
 
 const SCRIPT_TAG_RE = /<script/iu;
 
-const FILENAME_RULE = "github/filenames-match-regex";
+/** The core rules that check a file's name. */
+export const filenameRules = new Set([
+  "github/filenames-match-regex",
+  "unicorn/filename-case",
+]);
 
 /**
- * Drops the filename rule's reports on every block of a file but the first.
+ * Drops the filename rules' reports on every block of a file but the first.
  * The file's own name is checked there; the others are named by ESLint, such
  * as `index.html/1_inline-scripts.htm`. Done here rather than in a config
- * object, which a project's own setting for the rule, without `files`, would
+ * object, which a project's own setting for a rule, without `files`, would
  * override.
  */
 export const dropBlockFilenames = (blocks) =>
   blocks.map((messages, index) =>
     index === 0
       ? messages
-      : messages.filter((message) => message.ruleId !== FILENAME_RULE)
+      : messages.filter((message) => !filenameRules.has(message.ruleId))
   );
 
 // Template rules that only fit a template Angular compiles. On a whole page

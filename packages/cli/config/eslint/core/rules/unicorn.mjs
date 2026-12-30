@@ -2,13 +2,16 @@ import plugin from "eslint-plugin-unicorn";
 
 const { rules } = plugin;
 
+// Rules for other languages (CSS, JSON, Markdown) fail config validation when
+// configured for JS files under ESLint 10. A rule with no languages is for
+// JavaScript, and one with "*" is for every language.
+const appliesToJavaScript = ({ meta }) =>
+  !meta.languages ||
+  meta.languages.includes("js/js") ||
+  meta.languages.includes("*");
+
 const availableKeys = Object.keys(rules).filter(
-  (key) =>
-    !rules[key].meta.deprecated &&
-    // CSS-only rules (meta.languages without "js/js", e.g.
-    // prefer-explicit-viewport-units) fail config validation when
-    // configured for JS files under ESLint 10.
-    (rules[key].meta.languages?.includes("js/js") ?? true)
+  (key) => !rules[key].meta.deprecated && appliesToJavaScript(rules[key])
 );
 
 const baseRules = Object.fromEntries(
@@ -18,6 +21,9 @@ const baseRules = Object.fromEntries(
 // Overrides mirror the oxlint core config (config/oxlint/core/index.mjs),
 // which is the benchmark for rule decisions across linters.
 const overrideRules = {
+  // Rewrites the wording of comments, "application" to "app" for one, which
+  // is left to people. oxlint has no port.
+  "unicorn/comment-content": "off",
   // Conflicts with arrow-body-style: a multi-line arrow that only returns is
   // reported by this rule as a concise body and by arrow-body-style as a
   // block, and the two fixes undo each other.
@@ -48,6 +54,8 @@ const overrideRules = {
   // no ESLint version.
   "unicorn/no-barrel-files": "off",
   "unicorn/no-keyword-prefix": "off",
+  // Prettier takes these lines out.
+  "unicorn/no-leading-empty-lines": "off",
   // Reports every `\u…` and `\x…` escape that isn't a named constant of its
   // own, and has no fix. Translation strings and test expectations write
   // them inline: one of the research codebases got 1,412 reports, nearly all
@@ -88,6 +96,9 @@ const overrideRules = {
     { checkMultiStatementBodies: true },
   ],
   "unicorn/prefer-global-this": "off",
+  // Its fix changes the address code requests, and can't know whether that
+  // server answers on HTTPS. oxlint has no port.
+  "unicorn/prefer-https": "off",
   // Also merge branches that differ only in the callee or a computed member,
   // as in (test ? a : b)(value). Both options are off by default upstream,
   // and prefer-ternary takes the same two.

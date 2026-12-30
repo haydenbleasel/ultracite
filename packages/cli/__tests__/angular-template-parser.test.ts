@@ -259,7 +259,11 @@ describe("inlineScripts", () => {
     expect(
       dropBlockFilenames([
         [message("github/filenames-match-regex")],
-        [message("github/filenames-match-regex"), message("no-var")],
+        [
+          message("github/filenames-match-regex"),
+          message("unicorn/filename-case"),
+          message("no-var"),
+        ],
       ]).map(ruleIds)
     ).toEqual([["github/filenames-match-regex"], ["no-var"]]);
   });
