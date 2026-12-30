@@ -440,10 +440,21 @@ describe("readHook targets", () => {
       await hookTargets({
         cwd: repo,
         read: () => payloadFor(inRepo("src", "a.ts")),
-        resolvePath: exists,
+        resolvePath: (target) => (target.includes("*") ? null : target),
         targets: ["src/**/*.ts"],
       })
     ).toBe(null);
+  });
+
+  test("takes a target that exists for a path, however glob-like its name", async () => {
+    expect(
+      await hookTargets({
+        cwd: repo,
+        read: () => payloadFor(inRepo("src", "a.ts")),
+        resolvePath: exists,
+        targets: ["app/[slug]"],
+      })
+    ).toEqual([]);
   });
 
   test("targets nothing when the payload names no file", async () => {

@@ -367,15 +367,22 @@ const targetsFromPayload = (
     return resolved.map(relative);
   }
 
-  if (targets.some(isGlobPattern)) {
-    return null;
-  }
-
   // Targets resolve like the files did, so a symlinked directory on the
   // command line still contains the files under it.
   const resolvedTargets = targets.map((target) =>
     resolvePath(path.resolve(root, target))
   );
+
+  // What a glob matches isn't known here. A target that exists on disk is a
+  // path, however glob-like its name (`app/[slug]`).
+  if (
+    targets.some(
+      (target, index) =>
+        isGlobPattern(target) && resolvedTargets[index] === null
+    )
+  ) {
+    return null;
+  }
 
   return resolved
     .filter((file) => resolvedTargets.some((target) => covers(target, file)))
