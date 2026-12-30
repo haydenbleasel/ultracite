@@ -39,8 +39,8 @@ import { getOxfmtFrameworkEntries } from "./oxfmt";
 import {
   compact,
   compareImportSources,
-  GENERATED_JS_PLUGINS_RE,
   hoistedPresets,
+  isHoistedPluginList,
   jsPluginsPath,
   oxlintSelectionStatements,
   renderEmbeddedOxlint,
@@ -245,12 +245,6 @@ const managedPluginList = (
   entry: ConfigEntry,
   module: ConfigModule
 ): boolean => {
-  const code = compact(entry.valueText);
-
-  if (!GENERATED_JS_PLUGINS_RE.test(code)) {
-    return false;
-  }
-
   const managedNames = new Set([
     ...oxlintSelectionStatements(module).flatMap(
       ({ declaredNames }) => declaredNames
@@ -265,9 +259,7 @@ const managedPluginList = (
     ),
   ]);
 
-  return [...code.matchAll(/(?<name>\w+)\.jsPlugins/gu)].every(
-    ({ groups }) => groups?.name !== undefined && managedNames.has(groups.name)
-  );
+  return isHoistedPluginList(entry.valueText, managedNames);
 };
 
 const settingsEdits = (

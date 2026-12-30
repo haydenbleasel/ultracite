@@ -997,13 +997,34 @@ const generatedNamedImports = new Set([
   "selectJsPlugins",
 ]);
 
-export const GENERATED_JS_PLUGINS_RE =
+const HOISTED_JS_PLUGINS_RE =
   /^(?:\w+\.jsPlugins|\[(?:\.\.\.\w+\.jsPlugins,?)+\])$/u;
+
+const HOISTED_NAME_RE = /(?<name>\w+)\.jsPlugins/gu;
 
 const WHITESPACE_RE = /\s/gu;
 
 export const compact = (text: string | null): string =>
   (text ?? "").replaceAll(WHITESPACE_RE, "");
+
+/**
+ * Whether a config's `jsPlugins` is the value init writes: nothing but the
+ * plugin lists of `managed`, the presets and consts init extends. The list of
+ * any other name (`shared.jsPlugins`) is the project's own.
+ */
+export const isHoistedPluginList = (
+  value: string | null,
+  managed: ReadonlySet<string>
+): boolean => {
+  const code = compact(value);
+
+  return (
+    HOISTED_JS_PLUGINS_RE.test(code) &&
+    [...code.matchAll(HOISTED_NAME_RE)].every(({ groups }) =>
+      managed.has(groups?.name ?? "")
+    )
+  );
+};
 
 const toRendered = (entry: ConfigEntry): RenderedEntry => ({
   comment: entry.comment,
@@ -1368,7 +1389,12 @@ const readExistingConfig = (
         extras.overrides.ignorePatterns = { entry: carry(entry) };
       }
     } else if (entry.key === "jsPlugins") {
-      if (!GENERATED_JS_PLUGINS_RE.test(compact(entry.valueText))) {
+      const managed = new Set([
+        ...presetsByIdentifier.keys(),
+        ...selectionIdentifiers,
+      ]);
+
+      if (!isHoistedPluginList(entry.valueText, managed)) {
         extras.overrides.jsPlugins = { entry: carry(entry) };
       }
     } else if (entry.key === "settings") {

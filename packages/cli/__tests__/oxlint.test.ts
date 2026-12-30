@@ -1967,6 +1967,29 @@ export default defineConfig({
     expect(content).not.toContain("ultracite/oxlint/js-plugins");
   });
 
+  test("keeps a jsPlugins list that comes from the project's own config", async () => {
+    const project = mockProject({
+      "./oxlint.config.ts": `import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+
+import shared from "./oxlint.shared.ts";
+
+export default defineConfig({
+  env: core.env,
+  extends: [core],
+  ignorePatterns: core.ignorePatterns,
+  jsPlugins: shared.jsPlugins,
+  rules: { "acme/no-foo": "error" },
+});
+`,
+    });
+
+    await oxlint.update();
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toContain("  jsPlugins: shared.jsPlugins,\n");
+  });
+
   test("gives a preset another name when the project's code uses its own", async () => {
     const project = mockProject({
       "./oxlint.config.ts": `import { defineConfig } from "oxlint";
