@@ -781,7 +781,7 @@
     },
     {
       // Environment and type definition files
-      "includes": ["**/*.d.ts", "**/{env,global,types}.d.ts"],
+      "includes": ["**/*.d.ts"],
       "linter": {
         "rules": {
           "correctness": {
@@ -792,15 +792,10 @@
       }
     },
     {
-      // Files that should not be processed (build output, generated files, non-JS files)
+      // Files that should not be processed (generated files, non-JS files).
+      // Folders are left out through files.includes above: here a pattern for
+      // one matches the folder and none of the files in it.
       "includes": [
-        "**/dist",
-        "**/build",
-        "**/.next",
-        "**/.open-next",
-        "**/.nuxt",
-        "**/out",
-        "**/coverage",
         "**/*.min.js",
         "**/*.min.css",
         "**/worker-configuration.d.ts",
