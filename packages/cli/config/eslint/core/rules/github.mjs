@@ -13,7 +13,8 @@ const baseRules = Object.fromEntries(
 // Overrides mirror the oxlint js-plugins preset (config/oxlint/js-plugins),
 // which is the benchmark for rule decisions across linters.
 const overrideRules = {
-  // Conflicts with unicorn/prefer-dom-node-dataset, which is the benchmark.
+  // Conflicts with unicorn/dom-node-dataset (prefer-dom-node-dataset in
+  // oxlint), which is the benchmark.
   "github/no-dataset": "off",
   // oxlint's JS plugin bridge misreads module-scoped declarations (e.g. Astro
   // frontmatter) as implicit globals. Off in both linters to keep parity.

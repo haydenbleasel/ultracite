@@ -102,6 +102,8 @@ const prefixToOxlint: [string, string][] = [
   ["n/", "node/"],
   ["react-hooks/", "react/"],
   ["@next/next/", "nextjs/"],
+  // Renamed in eslint-plugin-unicorn 65; oxlint has the old name.
+  ["unicorn/dom-node-dataset", "unicorn/prefer-dom-node-dataset"],
 ];
 
 const toOxlintName = (name: string): string => {

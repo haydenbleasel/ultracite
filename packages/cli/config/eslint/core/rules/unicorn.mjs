@@ -33,8 +33,6 @@ const overrideRules = {
   // version of it accept, and wants the name defined on the prototype in a
   // static block.
   "unicorn/custom-error-definition": "error",
-  // Renamed from unicorn/prefer-dom-node-dataset in v65.
-  "unicorn/dom-node-dataset": "off",
   // Reports nothing at its defaults: date checking is off upstream, and
   // no-warning-comments already reports every TODO, with or without a
   // condition.

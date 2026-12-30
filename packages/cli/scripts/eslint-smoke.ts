@@ -473,6 +473,13 @@ if (title === "") {
         expect: ["no-var"],
       },
       "src/cjs-module.cts": { content: typedModule, expect: ["no-var"] },
+      "src/dataset.ts": {
+        content: `export const open = (element: HTMLElement): void => {
+  element.setAttribute("data-state", "open");
+};
+`,
+        expect: ["unicorn/dom-node-dataset"],
+      },
       "src/esm-legacy.mjs": {
         content: `${legacyVar}export default legacy;\n`,
         expect: ["no-var"],
