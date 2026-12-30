@@ -184,6 +184,26 @@ const mockOxfmtProject = (files: Record<string, string>) => {
 };
 
 describe("oxfmt update keeps user content", () => {
+  test("keeps what comes before Ultracite's options before them", async () => {
+    const config = `import { defineConfig } from "oxfmt";
+import ultracite from "ultracite/oxfmt";
+import company from "./oxfmt.company.mjs";
+
+export default defineConfig({
+  ...company,
+  ...ultracite,
+  printWidth: 100,
+});
+`;
+
+    const project = mockOxfmtProject({ "./oxfmt.config.ts": config });
+
+    await oxfmt.update();
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toBe(config);
+  });
+
   test("carries over options and imports added to oxfmt.config.ts", async () => {
     const project = mockOxfmtProject({
       "./oxfmt.config.ts": `import { defineConfig } from "oxfmt";

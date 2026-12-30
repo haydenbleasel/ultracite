@@ -132,6 +132,8 @@ interface OxfmtExtras {
   properties: OxfmtProperty[];
   // The comments on Ultracite's spread.
   spreadComments: { comment: string | null; leading: string };
+  // How many of the properties come before that spread, which overrides them.
+  spreadIndex: number;
   statements: string[];
   ultraciteLocal: string;
   valueSuffix: string;
@@ -149,6 +151,7 @@ const emptyExtras = (): OxfmtExtras => ({
   oxfmtSpecifiers: [],
   properties: [],
   spreadComments: { comment: null, leading: "" },
+  spreadIndex: 0,
   statements: [],
   ultraciteLocal: "ultracite",
   valueSuffix: "",
@@ -210,12 +213,13 @@ const generateConfigContent = (
 
   const entries = renderEntries(
     [
+      ...extras.properties.slice(0, extras.spreadIndex),
       {
         comment: extras.spreadComments.comment,
         text: `${extras.spreadComments.leading}...${extras.ultraciteLocal}`,
       },
       ...frameworkEntries,
-      ...extras.properties,
+      ...extras.properties.slice(extras.spreadIndex),
     ],
     extras.danglingComments
   );
@@ -297,6 +301,7 @@ const readExistingConfig = (config: ConfigModule): OxfmtExtras | null => {
         comment: entry.comment,
         leading: entry.leading,
       };
+      extras.spreadIndex = extras.properties.length;
     } else {
       extras.properties.push({
         comment: entry.comment,
