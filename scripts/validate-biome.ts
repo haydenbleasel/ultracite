@@ -6,22 +6,13 @@ const configDir = path.join(
   "../packages/cli/config/biome"
 );
 
-const stripJsonComments = (content: string): string =>
-  content
-    .replaceAll(/\/\*[\s\S]*?\*\//gu, "")
-    .replaceAll(/\/\/.*$/gmu, "")
-    .replaceAll(/,(?<trailing>\s*[}\]])/gu, "$<trailing>");
-
 const validateBiomeConfig = async (configPath: string): Promise<boolean> => {
   try {
     const content = await readFile(configPath, "utf-8");
-    const cleanJson = stripJsonComments(content);
-    const config = JSON.parse(cleanJson);
 
-    // oxlint-disable-next-line anti-slop/no-runtime-typeof -- this is the I/O boundary decoding untyped JSON.parse output of the config file
-    if (typeof config !== "object" || config === null) {
-      return false;
-    }
+    // SAFETY: a repo-owned Biome config, so it is an object whose `$schema`
+    // (when present) is a string.
+    const config = Bun.JSONC.parse(content) as { $schema?: string };
 
     if (!config.$schema?.includes("biome")) {
       console.error("  Missing or invalid $schema");
