@@ -154,7 +154,7 @@ Airbnb's config has had the option on since December 2015, with a list of names 
 
 ## Every run made a copy
 
-What do agents do with these reports? We gave a Next.js function called `getImgProps` to Claude Code and Codex, four times each, in a small project with Ultracite set up. It gives six of its parameters new values, in eight places. Both got the prompt that Ultracite sends them. This is how one Codex run opened the function:
+What do agents do with these reports? We gave a Next.js function called `getImgProps` to Claude Code and Codex, four times each, in a small project with Ultracite set up. It gives six of its parameters new values, in eight places. Both got the prompt that Ultracite sent them at the time. This is how one Codex run opened the function:
 
 ```ts title="get-img-props.ts, after Codex"
 let src = initialSrc;
@@ -184,7 +184,9 @@ const isUnoptimized =
   isEmptyOrInlineSrc || config.unoptimized || isSvgServedAsIs || unoptimized;
 ```
 
-All sixteen versions give the same answers as the original, on our tests and on 100,000 random inputs. It isn't a clean win, though. There's far more to review, and every Codex run needed a second attempt. We'd set a bar before the runs, and Claude Code missed it, because two of its runs chose names like `imageSrc`, which doesn't say how it differs from the `src` still sitting beside it. It's also one function, and one that suits the treatment. We haven't added the rule to Ultracite's prompt on the strength of that.
+All sixteen versions give the same answers as the original, on our tests and on 100,000 random inputs. It isn't a clean win, though. There's far more to review, and every Codex run needed a second attempt. We'd set a bar before the runs, and Claude Code missed it, because two of its runs chose names like `imageSrc`, which doesn't say how it differs from the `src` still sitting beside it. It's also one function, and one that suits the treatment.
+
+So we tried the rule where it suits less: two VS Code methods with a loop that moves the parameter along, and the two functions in the next section. In 24 more runs it did no harm. In the loops, all eight runs stopped assigning to the parameter and counted what the loop had passed in a `let` of its own, which is what we'd want. We had no runs of that code without the rule to compare with. We've since added it to Ultracite's prompt.
 
 Two lines in the same function sort lists that belong to the caller, a bug Next.js [has since fixed](https://github.com/vercel/next.js/pull/99394). No linter reports them at either setting, and in sixteen runs neither agent mentioned them.
 

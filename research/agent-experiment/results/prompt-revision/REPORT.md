@@ -340,7 +340,7 @@ The rule could make an agent too careful. So the test-assertions topic's other t
 
 Run on 2026-12-30 (09:03 to 09:15 UTC). 8 runs on one subject with one wording: Claude Code and Codex, four runs each. No run was discarded or repeated. The tables are in `parameters-rule.md` and the numbers in `parameters-rule.json`, which `scripts/topics/prompt-revision/compare-parameters.cjs` builds from the runs.
 
-**This rule isn't in Ultracite's prompt.** It was added to `prompt.ts` for these runs and taken out again afterwards.
+**This rule wasn't in Ultracite's prompt at the time.** It was added to `prompt.ts` for these runs and taken out again afterwards. It was added for good on 2026-12-30, after round eight.
 
 **The question.** In cell 1 of the param-reassign topic, `no-param-reassign` reports six parameters of Next.js's `getImgProps`, given new values in eight places. All eight runs cleared the reports by moving five or all six of the values to a `let` that still changes later, and Ultracite printed "Fixed 8 of 8 issues". Oxlint's help text asks for "a different variable", and the prompt says that the help text "describes the usual fix". Can one more rule change that?
 
@@ -442,7 +442,7 @@ A second rater, a separate agent, coded both rounds' runs and four hand-made ans
 
 Run on 2026-12-30 (09:51 to 10:15 UTC). 24 runs with one wording: three cells, Claude Code and Codex, four runs each. No run was discarded or repeated. The tables are in `cursor-rule.md` and the numbers in `cursor-rule.json`, which `scripts/topics/prompt-revision/compare-cursor.cjs` builds from the runs.
 
-**This rule isn't in Ultracite's prompt.** It was added to `prompt.ts` for these runs, word for word as in round seven, and taken out again afterwards.
+**This rule wasn't in Ultracite's prompt at the time.** It was added to `prompt.ts` for these runs, word for word as in round seven, and taken out again afterwards. It was added for good later the same day, on this round's result.
 
 **The question.** In round seven the rule did what it asks on the function it was written for. Does it do harm elsewhere?
 

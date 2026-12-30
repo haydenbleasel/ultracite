@@ -86,6 +86,10 @@ describe("agent-fix prompt", () => {
     expect(prompt).toContain(
       "Before you change what a test asserts, read the code it tests. If the test would then fail, leave the issue for review"
     );
+    // Agents clear no-param-reassign with a `let` copy that keeps the problem.
+    expect(prompt).toContain(
+      "copying it into a `let` that changes later only moves the problem. Give each new value its own `const`"
+    );
     expect(prompt).toContain("the minimal change can be no change");
     expect(prompt).toContain("needs changes outside this file");
     expect(prompt).toContain("Don't run the linter or other commands");
