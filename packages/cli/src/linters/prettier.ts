@@ -19,7 +19,7 @@ import {
   renderEntries,
   renderStringArray,
   stringArrayValues,
-  withHeader,
+  restoreComments,
 } from "./config-module";
 import type { ConfigModule, RenderedEntry } from "./config-module";
 
@@ -271,7 +271,7 @@ export const prettier = {
       targetPath,
       withLineEndingsOf(
         parsed.kind === "module" && existing
-          ? withHeader(parsed.module.header, config)
+          ? restoreComments(parsed.module, config)
           : config,
         contents
       )

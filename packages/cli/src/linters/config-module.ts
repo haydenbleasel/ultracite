@@ -23,7 +23,15 @@ export interface ImportSpecifierText {
   text: string;
 }
 
+// The comments above a statement, with the line break after them, and the
+// one at the end of its line, with the space before it.
+interface StatementComments {
+  leading: string;
+  trailing: string;
+}
+
 export interface ModuleImport {
+  comments: StatementComments;
   start: number;
   declarationEnd: number;
   end: number;
@@ -47,6 +55,7 @@ export interface ModuleSpecifier {
 }
 
 export interface ModuleStatement {
+  comments: StatementComments;
   start: number;
   end: number;
   declaredNames: string[];
@@ -93,6 +102,8 @@ export interface ConfigModule {
   valueSuffix: string;
   // The comments above the first import, with the space after them.
   header: string;
+  // The comments after the export, with the space before them.
+  footer: string;
   callee: string | null;
   danglingComments: string[];
   entries: ConfigEntry[];
@@ -745,6 +756,20 @@ const statementText = (
   );
 };
 
+const readStatementComments = (
+  source: string,
+  node: ASTNode,
+  afterLine: number,
+  next: ASTNode | undefined
+): StatementComments => {
+  const end = node.end ?? 0;
+
+  return {
+    leading: source.slice(leadingStart(node, afterLine), node.start ?? 0),
+    trailing: source.slice(end, findSameLineComment(node, next)?.end ?? end),
+  };
+};
+
 const readImport = (
   source: string,
   node: NodeOfType<"ImportDeclaration">,
@@ -773,6 +798,7 @@ const readImport = (
   }
 
   return {
+    comments: readStatementComments(source, node, afterLine, next),
     defaultLocal,
     start: node.start ?? 0,
     declarationEnd: node.end ?? 0,
@@ -803,6 +829,7 @@ const readStatement = (
   const init = first?.init ? unwrapExpression(first.init) : null;
 
   return {
+    comments: readStatementComments(source, node, afterLine, next),
     declaredNames: declaredIn([node]),
     start: node.start ?? 0,
     end: node.end ?? 0,
@@ -1040,13 +1067,6 @@ export const findConfigWrapper = ({
   return isDefineConfig ? null : callee;
 };
 
-/**
- * Puts a config's header back on top of the file regenerated from it. An
- * import that is carried over as written brings the comments above it along.
- */
-export const withHeader = (header: string, config: string): string =>
-  config.includes(header.trim()) ? config : `${header}${config}`;
-
 export const parseConfigModule = (
   source: string,
   { readCallbacks = false } = {}
@@ -1084,10 +1104,16 @@ export const parseConfigModule = (
     return { kind: "unrecognized" };
   }
 
+  const last = program.body.at(-1);
+
   return {
     kind: "module",
     module: {
       ...configExport,
+      footer:
+        last?.type === "ExportDefaultDeclaration"
+          ? source.slice(last.end ?? source.length).trimEnd()
+          : "",
       exportStart,
       exportLeading,
       header: readHeader(source, program.body[0]),
@@ -1095,6 +1121,85 @@ export const parseConfigModule = (
       statements,
     },
   };
+};
+
+/** The comments of a config outside the object or array it exports. */
+export type ConfigComments = Pick<
+  ConfigModule,
+  "footer" | "header" | "imports" | "statements"
+>;
+
+export const noComments: ConfigComments = {
+  footer: "",
+  header: "",
+  imports: [],
+  statements: [],
+};
+
+/**
+ * Puts a config's comments back in the file regenerated from it: its header
+ * on top, the ones on an import or a const the new file still has, and the
+ * ones after the export. What is carried over as written brings the comments
+ * on it along.
+ */
+export const restoreComments = (
+  { footer, header, imports, statements }: ConfigComments,
+  config: string
+): string => {
+  const parsed = parseConfigModule(config);
+  const regenerated = parsed.kind === "module" ? parsed.module : noComments;
+
+  const carried = [
+    ...imports.map((item, index) => ({
+      // The header is what's above the first import.
+      comments:
+        header !== "" && index === 0
+          ? { ...item.comments, leading: "" }
+          : item.comments,
+      target: regenerated.imports.find(
+        ({ source, typeOnly }) =>
+          source === item.source && typeOnly === item.typeOnly
+      ),
+    })),
+    ...statements.map((item) => ({
+      comments: item.comments,
+      target: regenerated.statements.find(
+        ({ declaredNames }) =>
+          declaredNames.length > 0 &&
+          declaredNames.join(",") === item.declaredNames.join(",")
+      ),
+    })),
+  ];
+
+  const edits = carried.flatMap(({ comments, target }): TextEdit[] => {
+    if (!target) {
+      return [];
+    }
+
+    const end = "declarationEnd" in target ? target.declarationEnd : target.end;
+
+    return [
+      ...(comments.leading && !target.comments.leading
+        ? [{ end: target.start, start: target.start, text: comments.leading }]
+        : []),
+      ...(comments.trailing && !target.comments.trailing
+        ? [{ end, start: end, text: comments.trailing }]
+        : []),
+    ];
+  });
+
+  // The first import takes the header along when it's carried over as
+  // written, and the new file can put another import ahead of it.
+  const movedHeader = regenerated.imports.flatMap(
+    ({ comments, start }): TextEdit[] =>
+      header !== "" && comments.leading === header.trimStart()
+        ? [{ end: start, start: start - comments.leading.length, text: "" }]
+        : []
+  );
+
+  const commented = `${header}${applyTextEdits(config, [...movedHeader, ...edits])}`;
+
+  return footer === "" ? commented : `${commented.trimEnd()}${footer}\n`;
 };
 
 const DEFAULT_EXPORT_NAME_RE = /^export\s+default\s+(?<name>[\w$]+)\s*;?\s*$/mu;
@@ -1157,6 +1262,16 @@ export const arrayEntries = (
   }
 
   return readContainer(source, unwrapped).entries;
+};
+
+// The comments below an array literal's last element.
+export const arrayDanglingComments = (
+  source: string,
+  node: ASTNode | null
+): string[] => {
+  const array = arrayExpression(node);
+
+  return array ? readContainer(source, array).danglingComments : [];
 };
 
 // String literal values of an array literal, or null when any element is not

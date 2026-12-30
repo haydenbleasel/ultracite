@@ -8,6 +8,7 @@ import {
   renderImport,
   renderJsonProperty,
   stringArrayValues,
+  restoreComments,
 } from "../src/linters/config-module";
 
 const source = `// Oxlint config
@@ -25,6 +26,76 @@ export default defineConfig({
   // plugins: [],
 } satisfies OxlintConfig);
 `;
+
+const commentsOf = (contents: string) => {
+  const parsed = parseConfigModule(contents);
+
+  if (parsed.kind !== "module") {
+    throw new Error(`expected a module, got ${parsed.kind}`);
+  }
+
+  return parsed.module;
+};
+
+describe("restoreComments", () => {
+  test("puts comments back on the imports and consts still there", () => {
+    const comments = commentsOf(`// header
+import { defineConfig } from "oxlint"; // the tool
+// the preset
+import core from "ultracite/oxlint/core"; // core
+// gone with its import
+import react from "ultracite/oxlint/react";
+
+// the plugins
+const jsPlugins = selectJsPlugins(["github"]); // slow
+
+export default defineConfig({ extends: [core, react, jsPlugins] }); // the end
+// footer
+`);
+
+    expect(
+      restoreComments(
+        comments,
+        `import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+import vue from "ultracite/oxlint/vue";
+
+const jsPlugins = selectJsPlugins(["github"]);
+
+export default defineConfig({ extends: [core, vue, jsPlugins] });
+`
+      )
+    ).toBe(`// header
+import { defineConfig } from "oxlint"; // the tool
+// the preset
+import core from "ultracite/oxlint/core"; // core
+import vue from "ultracite/oxlint/vue";
+
+// the plugins
+const jsPlugins = selectJsPlugins(["github"]); // slow
+
+export default defineConfig({ extends: [core, vue, jsPlugins] }); // the end
+// footer
+`);
+  });
+
+  test("keeps the header first when its import has moved down", () => {
+    const first = '// @ts-check\nimport { defineConfig } from "eslint/config";';
+
+    const comments = commentsOf(
+      `${first}\n\nexport default defineConfig([]);\n`
+    );
+
+    expect(
+      restoreComments(
+        comments,
+        `import core from "ultracite/eslint/core";\n${first}\n\nexport default defineConfig([...core]);\n`
+      )
+    ).toBe(
+      '// @ts-check\nimport core from "ultracite/eslint/core";\nimport { defineConfig } from "eslint/config";\n\nexport default defineConfig([...core]);\n'
+    );
+  });
+});
 
 describe("parseConfigModule", () => {
   test("splits imports, statements and the exported config", () => {
@@ -58,6 +129,7 @@ describe("parseConfigModule", () => {
       }))
     ).toEqual([
       {
+        comments: { leading: "", trailing: "" },
         declaredNames: ["jsPlugins"],
         initCallee: "selectJsPlugins",
         names: ["selectJsPlugins"],

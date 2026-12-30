@@ -1460,6 +1460,43 @@ export default defineConfig({
     expect(project.warn).not.toHaveBeenCalled();
   });
 
+  test("keeps every comment on a rerun", async () => {
+    const configPath = "./oxlint.config.ts";
+
+    const config = `// @ts-check
+import { defineConfig } from "oxlint"; // the tool
+// the preset
+import core from "ultracite/oxlint/core";
+import { jsPluginSettings, selectJsPlugins } from "ultracite/oxlint/js-plugins"; // slow
+import react from "ultracite/oxlint/react"; // the framework
+
+// only the one we need
+const jsPlugins = selectJsPlugins(["react-doctor"]); // see #12
+
+// the config
+export default defineConfig({
+  env: core.env,
+  extends: [
+    core,
+    react,
+    jsPlugins,
+    // vue,
+  ],
+  ignorePatterns: core.ignorePatterns,
+  jsPlugins: jsPlugins.jsPlugins,
+  settings: jsPluginSettings,
+});
+// the end
+`;
+
+    const project = mockProject({ [configPath]: config });
+
+    await oxlint.update();
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toBe(config);
+  });
+
   test("leaves a config it can't parse unchanged", async () => {
     const project = mockProject({
       "./oxlint.config.ts": "export default defineConfig({ extends: [core,",

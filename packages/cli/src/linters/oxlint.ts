@@ -31,11 +31,13 @@ import type { WorkspaceFrameworks } from "../workspace-frameworks";
 import { BUN_CONFIG_MODULE } from "./bun";
 import {
   applyTextEdits,
+  arrayDanglingComments,
   arrayEntries,
   buildsOnUltracite,
   compact,
   findConfigWrapper,
   identifierName,
+  noComments,
   parseConfigModule,
   readModuleImports,
   readModuleSpecifiers,
@@ -46,10 +48,11 @@ import {
   renderJsonValue,
   renderProviderImports,
   splitProviderImport,
-  withHeader,
+  restoreComments,
   withoutModuleComments,
 } from "./config-module";
 import type {
+  ConfigComments,
   ConfigEntry,
   ConfigModule,
   ModuleStatement,
@@ -336,6 +339,8 @@ type PropertyOverride =
 // last one (so they override the presets).
 interface UserExtends {
   after: Map<string, RenderedEntry[]>;
+  // The comments below the last entry.
+  danglingComments: string[];
   leading: RenderedEntry[];
   presetComments: Map<string, Pick<ConfigEntry, "comment" | "leading">>;
   trailing: RenderedEntry[];
@@ -360,7 +365,7 @@ interface OxlintExtras {
   exportLeading: string;
   extendsEntries: UserExtends;
   // The comments above the config's first import.
-  header: string;
+  comments: ConfigComments;
   imports: string[];
   overrides: Partial<Record<OverridableProperty, PropertyOverride>>;
   oxlintSpecifiers: string[];
@@ -398,11 +403,12 @@ const emptyExtras = (): OxlintExtras => ({
   exportLeading: "",
   extendsEntries: {
     after: new Map(),
+    danglingComments: [],
     leading: [],
     presetComments: new Map(),
     trailing: [],
   },
-  header: "",
+  comments: noComments,
   imports: [],
   overrides: {},
   oxlintSpecifiers: [],
@@ -824,9 +830,10 @@ const renderOxlintConfig = (
     inlineExtends.length + "  extends: ,".length <= generatedLineWidth &&
     !inlineExtends.includes("\n") &&
     allExtends.every(({ comment }) => comment === null) &&
+    userExtends.danglingComments.length === 0 &&
     userExtends.presetComments.size === 0
       ? inlineExtends
-      : `[\n${renderEntries(allExtends, [], "    ")}\n  ]`;
+      : `[\n${renderEntries(allExtends, userExtends.danglingComments, "    ")}\n  ]`;
 
   const coreIdentifier = identifierOf(corePath);
 
@@ -939,8 +946,8 @@ const generateConfigContent = (
 
   const statements = [...generated, ...ownStatements].join("\n\n");
 
-  return withHeader(
-    extras.header,
+  return restoreComments(
+    extras.comments,
     `${imports}
 ${statements ? `\n${statements}\n` : ""}
 ${extras.exportLeading}export default defineConfig({
@@ -1147,6 +1154,7 @@ const readExtends = (
 
   const userExtends: UserExtends = {
     after: new Map(),
+    danglingComments: [],
     leading: [],
     presetComments: new Map(),
     trailing: [],
@@ -1231,7 +1239,7 @@ const readExistingConfig = (
   }
 
   const extras = emptyExtras();
-  extras.header = config.header;
+  extras.comments = config;
   extras.exportLeading = config.exportLeading;
   extras.callSuffix = config.callSuffix;
   extras.valueSuffix = config.valueSuffix;
@@ -1470,7 +1478,10 @@ const readExistingConfig = (
       presets.push(...read.presets);
       selections.push(...read.selections);
       ({ order } = read);
-      extras.extendsEntries = read.userExtends;
+      extras.extendsEntries = {
+        ...read.userExtends,
+        danglingComments: arrayDanglingComments(source, entry.value),
+      };
       extendsSources = read.own.flatMap((element) => element.sources);
 
       for (const name of read.own.flatMap((element) => element.names)) {

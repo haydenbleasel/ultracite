@@ -18,15 +18,20 @@ import { BUN_CONFIG_MODULE } from "./bun";
 import {
   buildsOnUltracite,
   findConfigWrapper,
+  noComments,
   parseConfigModule,
   renderEntries,
   renderJsonProperty,
   renderJsonValue,
   renderProviderImports,
   splitProviderImport,
-  withHeader,
+  restoreComments,
 } from "./config-module";
-import type { ConfigModule, RenderedEntry } from "./config-module";
+import type {
+  ConfigComments,
+  ConfigModule,
+  RenderedEntry,
+} from "./config-module";
 import { withSpreadAhead } from "./literal-edits";
 
 // Written as .ts in an ES module package and .mts otherwise; an existing
@@ -123,7 +128,7 @@ interface OxfmtExtras {
   defineConfigNamespaces: string[];
   exportLeading: string;
   // The comments above the config's first import.
-  header: string;
+  comments: ConfigComments;
   imports: string[];
   // The names bound to oxfmt as a whole that the code carried over reads
   // something other than defineConfig from. They stay oxfmt's (see
@@ -146,7 +151,7 @@ const emptyExtras = (): OxfmtExtras => ({
   defineConfigAliases: [],
   defineConfigNamespaces: [],
   exportLeading: "",
-  header: "",
+  comments: noComments,
   imports: [],
   oxfmtNamespaces: [],
   oxfmtSpecifiers: [],
@@ -225,8 +230,8 @@ const generateConfigContent = (
     extras.danglingComments
   );
 
-  return withHeader(
-    extras.header,
+  return restoreComments(
+    extras.comments,
     `${imports}
 ${statements ? `\n${statements}\n` : ""}
 ${extras.exportLeading}export default defineConfig({
@@ -245,7 +250,7 @@ const readExistingConfig = (
   }
 
   const extras = emptyExtras();
-  extras.header = config.header;
+  extras.comments = config;
   extras.exportLeading = config.exportLeading;
   extras.callSuffix = config.callSuffix;
   extras.valueSuffix = config.valueSuffix;

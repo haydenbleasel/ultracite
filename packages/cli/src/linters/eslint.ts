@@ -22,7 +22,7 @@ import {
   PRINT_WIDTH,
   renderEntries,
   renderStringArray,
-  withHeader,
+  restoreComments,
 } from "./config-module";
 import type {
   ConfigEntry,
@@ -695,7 +695,7 @@ export const eslint = {
       targetPath,
       withLineEndingsOf(
         parsed.kind === "module" && extras
-          ? withHeader(parsed.module.header, config)
+          ? restoreComments(parsed.module, config)
           : config,
         source
       )
