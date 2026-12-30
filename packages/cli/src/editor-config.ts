@@ -5,7 +5,7 @@ import { applyEdits, modify } from "jsonc-parser";
 
 import {
   editors,
-  vscodeProviderActions,
+  providerActions,
   vscodeProviderFormatters,
 } from "./data/editors";
 import type { ProviderId } from "./data/providers";
@@ -21,6 +21,7 @@ import { exists, isJsonObject, writeProjectFile } from "./utils";
 
 const CODE_ACTIONS = "editor.codeActionsOnSave";
 const DEFAULT_FORMATTER = "editor.defaultFormatter";
+const ZED_CODE_ACTIONS = "code_actions_on_format";
 
 // The leaf settings `content` sets, as JSON paths, descending into objects the
 // existing settings already have so their other keys (and comments) survive.
@@ -51,10 +52,47 @@ const collectSettings = (
       : [[[...parentPath, key], value] satisfies [string[], JsonValue]];
   });
 
-// The settings init wrote for another linter that `content` doesn't replace, as
-// JSON paths to remove: a language's formatter would override the default one
-// this linter uses, and the other linter's fixes would still run on save.
-const findStaleSettings = (
+// The actions on save in `current` that init wrote for another linter, as JSON
+// paths to remove: that linter's fixes would still run on save.
+const findStaleActions = (
+  current: JsonValue | undefined,
+  wanted: JsonValue | undefined,
+  settingPath: string[]
+): string[][] =>
+  isJsonObject(current) && isJsonObject(wanted)
+    ? providerActions
+        .filter((action) => action in current && !(action in wanted))
+        .map((action) => [...settingPath, action])
+    : [];
+
+// The same for Zed, which sets them for each language.
+const findStaleZedActions = (
+  existing: JsonObject,
+  content: JsonObject
+): string[][] => {
+  const { languages } = existing;
+
+  if (!isJsonObject(languages) || !isJsonObject(content.languages)) {
+    return [];
+  }
+
+  return Object.entries(content.languages).flatMap(([name, wanted]) => {
+    const current = languages[name];
+
+    return isJsonObject(current) && isJsonObject(wanted)
+      ? findStaleActions(current[ZED_CODE_ACTIONS], wanted[ZED_CODE_ACTIONS], [
+          "languages",
+          name,
+          ZED_CODE_ACTIONS,
+        ])
+      : [];
+  });
+};
+
+// The VS Code settings init wrote for another linter that `content` doesn't
+// replace, as JSON paths to remove: a language's formatter would override the
+// default one this linter uses.
+const findStaleVscodeSettings = (
   existing: JsonObject,
   content: JsonObject
 ): string[][] => {
@@ -72,17 +110,12 @@ const findStaleSettings = (
     return [Object.keys(value).length === 1 ? [key] : [key, DEFAULT_FORMATTER]];
   });
 
-  const current = existing[CODE_ACTIONS];
-  const wanted = content[CODE_ACTIONS];
-
-  const actions =
-    isJsonObject(current) && isJsonObject(wanted)
-      ? vscodeProviderActions
-          .filter((action) => action in current && !(action in wanted))
-          .map((action) => [CODE_ACTIONS, action])
-      : [];
-
-  return [...languages, ...actions];
+  return [
+    ...languages,
+    ...findStaleActions(existing[CODE_ACTIONS], content[CODE_ACTIONS], [
+      CODE_ACTIONS,
+    ]),
+  ];
 };
 
 // What an editor with no launcher on PATH reports, so the caller asks the user
@@ -186,8 +219,8 @@ export const createEditorConfig = (
       let contents = existingContents;
 
       const staleSettings = isJsonObject(content[CODE_ACTIONS])
-        ? findStaleSettings(existingConfig, content)
-        : [];
+        ? findStaleVscodeSettings(existingConfig, content)
+        : findStaleZedActions(existingConfig, content);
 
       for (const settingPath of staleSettings) {
         contents = applyEdits(

@@ -43,16 +43,16 @@ const BIOME_FORMATTER = "biomejs.biome";
 const OXC_FORMATTER = "oxc.oxc-vscode";
 
 /**
- * What VS Code settings init wrote for one linter leave behind when a project
- * moves to another: a formatter for each language, which overrides the default
- * one, and the linter's actions on save.
+ * What the settings init wrote for one linter leave behind when a project
+ * moves to another: in VS Code a formatter for each language, which overrides
+ * the default one, and in VS Code and Zed the linter's actions on save.
  */
 export const vscodeProviderFormatters: readonly string[] = [
   BIOME_FORMATTER,
   OXC_FORMATTER,
 ];
 
-export const vscodeProviderActions: readonly string[] = [
+export const providerActions: readonly string[] = [
   "source.fixAll.biome",
   "source.fixAll.oxc",
   "source.organizeImports.biome",
