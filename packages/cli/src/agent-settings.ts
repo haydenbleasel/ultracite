@@ -173,13 +173,37 @@ const mergeYaml = (
   return changed ? renderYamlDocument(document, existing) : existing;
 };
 
-const editJson = (source: string, key: string[], value: Strings): string =>
-  applyEdits(
+const PRINT_WIDTH = 80;
+
+const editJson = (source: string, key: string[], value: Strings): string => {
+  const edited = applyEdits(
     source,
     modify(source, key, value, {
       formattingOptions: detectJsonFormatting(source),
     })
   );
+
+  if (!Array.isArray(value)) {
+    return edited;
+  }
+
+  const tree = parseTree(edited);
+  const node = tree && findNodeAtLocation(tree, key);
+
+  if (!node) {
+    return edited;
+  }
+
+  // jsonc-parser puts each item on its own line. The formatters put a list on
+  // one line when it fits, and `ultracite check` reads this file too.
+  const list = `[${value.map((item) => JSON.stringify(item)).join(", ")}]`;
+  const lineStart = edited.lastIndexOf("\n", node.offset) + 1;
+  const end = node.offset + node.length;
+
+  return `${edited.slice(lineStart, node.offset)}${list},`.length <= PRINT_WIDTH
+    ? `${edited.slice(0, node.offset)}${list}${edited.slice(end)}`
+    : edited;
+};
 
 const mergeJson = (
   existing: string,

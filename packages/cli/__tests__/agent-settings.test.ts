@@ -135,10 +135,28 @@ describe("mergeAgentSettings", () => {
 });
 
 describe("mergeAgentSettings with JSON", () => {
+  // On one line, as the formatters print it, so `ultracite check` passes.
   test("keeps the agent's default file when it sets the key", () => {
-    expect(JSON.parse(mergeJson(""))).toEqual({
-      context: { fileName: ["GEMINI.md", "AGENTS.md"] },
-    });
+    expect(mergeJson("")).toBe(
+      '{\n  "context": {\n    "fileName": ["GEMINI.md", "AGENTS.md"]\n  }\n}\n'
+    );
+  });
+
+  test("lists the files one per line when they don't fit on one", () => {
+    const files = [
+      "docs/architecture-overview.md",
+      "docs/contributing-guide.md",
+    ];
+
+    expect(
+      mergeJson(JSON.stringify({ context: { fileName: files } }, null, 2))
+    ).toBe(
+      JSON.stringify(
+        { context: { fileName: [...files, "AGENTS.md"] } },
+        null,
+        2
+      )
+    );
   });
 
   test("adds AGENTS.md to a file name the user set", () => {
@@ -163,7 +181,7 @@ describe("mergeAgentSettings with JSON", () => {
 
   test("indents what it adds like the rest of the file", () => {
     expect(mergeJson('{\n\t"theme": "Dracula"\n}\n')).toBe(
-      '{\n\t"theme": "Dracula",\n\t"context": {\n\t\t"fileName": [\n\t\t\t"GEMINI.md",\n\t\t\t"AGENTS.md"\n\t\t]\n\t}\n}\n'
+      '{\n\t"theme": "Dracula",\n\t"context": {\n\t\t"fileName": ["GEMINI.md", "AGENTS.md"]\n\t}\n}\n'
     );
   });
 
