@@ -103,6 +103,58 @@ const schemaFallback = `declare const schema: { catch: (value: string) => string
 export const name = (): string => schema.catch("anonymous");
 `;
 
+// A Vessel page and route handler written the way Vessel's docs write them, and
+// the same code elsewhere, where core still reports it.
+const vesselFiles = (requireAwait: string) =>
+  ({
+    "app/api/records/route.ts": {
+      content: `export function GET() {
+  return Response.json({ records: [] });
+}
+
+export async function DELETE() {
+  return Response.json({ ok: true });
+}
+`,
+      expect: [requireAwait],
+      forbid: ["func-style"],
+    },
+    "app/components/card.tsx": {
+      content: `export function Card() {
+  return <p>card</p>;
+}
+`,
+      expect: ["func-style"],
+    },
+    "app/lib/title.ts": {
+      content: `export const loadTitle = async () => ({ title: "Home" });
+`,
+      expect: [requireAwait],
+    },
+    "app/posts/[postId]/page.tsx": {
+      content: `import type { ActionContext, LoadContext, PageProps } from "vessel-react";
+
+export function generateStaticParams() {
+  return [{ postId: "hello" }];
+}
+
+export async function load({ params }: LoadContext<"postId">) {
+  return { postId: params.postId };
+}
+
+export function action({ headers }: ActionContext<"postId">) {
+  headers.set("location", "/");
+}
+
+export default function PostPage({ data }: PageProps<typeof load>) {
+  return <h1>{data.postId}</h1>;
+}
+`,
+      expect: [],
+      forbid: ["func-style", requireAwait],
+    },
+  }) satisfies Record<string, FixtureFile>;
+
 const presets = {
   angular: {
     files: {
@@ -1344,6 +1396,16 @@ const title = "Home";
       },
     },
     presets: ["type-aware", "astro", "sonarjs", "sonarjs/type-aware"],
+  },
+  "type-aware-vessel": {
+    // The type-aware preset checks async functions with typescript-eslint's
+    // version of the rule, which the Vessel preset has to turn off too.
+    files: vesselFiles("@typescript-eslint/require-await"),
+    presets: ["type-aware", "react", "vessel"],
+  },
+  vessel: {
+    files: vesselFiles("require-await"),
+    presets: ["react", "vessel"],
   },
   vitest: {
     files: {

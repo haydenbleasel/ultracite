@@ -40,8 +40,9 @@ import { ruleCounts } from "../../lib/rule-counts";
 // counts in lib/framework-data. On 2026-12-26 the rule counts and the
 // examples were rechecked with the same tools and Ultracite 8.4.2: the
 // type-aware preset adds 68 rules, with the two typescript-eslint 8.77.0
-// brought, and the examples are unchanged.
-const lastModified = "2026-12-26";
+// brought, and the examples are unchanged. On 2026-12-29 the description went
+// to twenty presets, for the Vessel one (#910).
+const lastModified = "2026-12-29";
 const command = "npx ultracite@latest init --linter eslint";
 const small = runFor(42);
 const large = runFor(420);
@@ -113,7 +114,7 @@ const nextSteps: NextStep[] = [
 
 <LandingLayout
   breadcrumbs={breadcrumbs}
-  description={`Ultracite turns on ${ruleCounts.eslint.core} rules across ESLint and nine plugins, sets up Prettier and Stylelint, and adds presets for 19 frameworks.`}
+  description={`Ultracite turns on ${ruleCounts.eslint.core} rules across ESLint and nine plugins, sets up Prettier and Stylelint, and adds presets for 20 frameworks.`}
   faqs={faqs}
   lastModified={lastModified}
   title="ESLint flat config: strict, with Prettier | Ultracite"

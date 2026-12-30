@@ -693,6 +693,7 @@ const FRAMEWORK_DEPENDENCIES = new Map<string, readonly Framework[]>([
   // framework packages (@storybook/react-vite and so on).
   ["storybook", ["storybook"]],
   ["svelte", ["svelte"]],
+  ["vessel-react", ["react", "vessel"]],
   ["vitest", ["vitest"]],
   ["vue", ["vue"]],
 ]);

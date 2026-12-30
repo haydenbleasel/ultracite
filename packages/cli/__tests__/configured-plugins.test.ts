@@ -223,7 +223,8 @@ export default { lint: { extends: [core, active] } };
       ...(loadedIndirectly.get(preset) ?? []),
     ]);
 
-    expect(plugins.size).toBeGreaterThan(0);
+    // Vessel has no ESLint plugin: its preset only changes core's rules.
+    expect(plugins.size === 0).toBe(preset === "vessel");
     expect([...plugins.keys()].filter((name) => !loaded.has(name))).toEqual([]);
   });
 });

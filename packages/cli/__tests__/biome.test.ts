@@ -255,6 +255,28 @@ describe("biome", () => {
       ]);
     });
 
+    test("creates biome config with the vessel preset", async () => {
+      const mockWriteFile = mock((_path: string, _content: string) =>
+        Promise.resolve()
+      );
+
+      mock.module("node:fs/promises", () => ({
+        access: mock(() => Promise.reject(new Error("ENOENT"))),
+        readFile: mock(() => Promise.resolve("{}")),
+        writeFile: mockWriteFile,
+      }));
+
+      await biome.create({ frameworks: ["react", "vessel"] });
+
+      const [writeCall] = mockWriteFile.mock.calls;
+      const writtenContent = JSON.parse(writeCall[1]);
+      expect(writtenContent.extends).toEqual([
+        "ultracite/biome/core",
+        "ultracite/biome/react",
+        "ultracite/biome/vessel",
+      ]);
+    });
+
     test("creates biome config with type-aware extends", async () => {
       const mockWriteFile = mock((_path: string, _content: string) =>
         Promise.resolve()

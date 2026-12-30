@@ -27,7 +27,7 @@ interface Props {
 
 const { coverage, data, jsPlugins, presets, tabbed } = Astro.props;
 const { engine, id, name, optIn, rules } = coverage;
-const { config, optIn: optInPresets } = data[engine.id];
+const { config, off, optIn: optInPresets } = data[engine.id];
 
 const copy = withCounts(Astro.props.copy, {
   core: engine.core,
@@ -55,6 +55,10 @@ const installNote = (): string => {
     return `\`init\` installs ${list} next to ESLint, at ${plugins.length === 1 ? "the version" : "versions"} tested with the preset.`;
   }
 
+  if (rules === 0) {
+    return `Nothing for ${name}. The preset only turns core rules off.`;
+  }
+
   return optInPlugin
     ? `\`init\` installs \`${optInPlugin}\` when you pass \`--js-plugins\`. Oxlint runs it as a JavaScript plugin, which is slower than its built-in rules.`
     : `Nothing beyond ${engine.id === "oxlint" ? "Oxlint and Oxfmt" : "Biome itself"}. The ${name} rules are built into the linter.`;
@@ -69,7 +73,7 @@ const bunNote =
 const notes = [
   ...copy.highlights,
   { body: installNote(), title: "What it installs" },
-  ...(engine.id === "oxlint" && !optIn
+  ...(engine.id === "oxlint" && !optIn && rules > 0
     ? [
         {
           body: `Both use this preset. Vite+ runs all of it, and ${bunNote}.`,
@@ -102,7 +106,9 @@ const notes = [
         />
         <span class="font-medium">{engine.name}</span>
         <span class="text-muted-foreground">
-          {plural(rules, optIn ? "opt-in rule" : "rule")} for {name}
+          {rules > 0
+            ? `${plural(rules, optIn ? "opt-in rule" : "rule")} for ${name}`
+            : `${plural(off.length, "core rule")} turned off for ${name}`}
         </span>
       </p>
       <h2

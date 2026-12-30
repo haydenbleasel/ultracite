@@ -565,6 +565,26 @@ describe("oxlint linter", () => {
       );
       expect(content).toContain("extends: [core, turborepo],");
     });
+
+    test("creates oxlint config with the vessel preset", async () => {
+      const mockWriteFile = mock((_path: string, _content: string) =>
+        Promise.resolve()
+      );
+
+      mock.module("node:fs/promises", () => ({
+        access: mock(() => Promise.reject(new Error("ENOENT"))),
+        readFile: mock(() => Promise.resolve("")),
+        writeFile: mockWriteFile,
+      }));
+
+      await oxlint.create({ frameworks: ["react", "vessel"] });
+
+      const [[, content]] = mockWriteFile.mock.calls;
+      expect(content).toContain(
+        'import vessel from "ultracite/oxlint/vessel";'
+      );
+      expect(content).toContain("extends: [core, react, vessel],");
+    });
   });
 
   describe("update", () => {

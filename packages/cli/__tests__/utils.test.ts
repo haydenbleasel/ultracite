@@ -16,7 +16,11 @@ import {
   writeProjectFile,
   removeTypescriptPeerOverrides,
 } from "../src/utils";
-import { defaultFileSystemMock, restoreFileSystemMock } from "./mock-fs";
+import {
+  defaultFileSystemMock,
+  mockFileSystem,
+  restoreFileSystemMock,
+} from "./mock-fs";
 
 // SAFETY: preload.ts stashes the unmocked node:fs readdirSync on globalThis
 // under this key before installing the fs mock.
@@ -51,21 +55,7 @@ const mockDetectFrameworkFs = (
     ),
     writeFile: mock(() => Promise.resolve()),
   }));
-  mock.module("node:fs", () => ({
-    accessSync: mock((path: string) => {
-      if (!(path in files)) {
-        throw new Error("ENOENT");
-      }
-    }),
-    existsSync: mock((path: string) => path in files),
-    readFileSync: mock((path: string) => {
-      if (path in files) {
-        return files[path];
-      }
-
-      throw new Error("ENOENT");
-    }),
-  }));
+  mockFileSystem(files);
   // detectFrameworks reads workspace packages through find-workspaces, so the
   // helper maps the given package.json paths onto the library's Workspace
   // shape instead of mocking the filesystem it scans.
@@ -732,6 +722,14 @@ describe("detectFrameworks", () => {
     mock.restore();
   });
 
+  afterEach(() => {
+    restoreFileSystemMock();
+    mock.module("find-workspaces", () => ({
+      findWorkspaces: mock(() => []),
+      findWorkspacesRoot: mock(() => null),
+    }));
+  });
+
   test("detects frameworks from root package.json deps", async () => {
     mockDetectFrameworkFs({
       "package.json": JSON.stringify({
@@ -849,6 +847,32 @@ describe("detectFrameworks", () => {
 
     const result = await detectFrameworks();
     expect(new Set(result)).toEqual(new Set(["react", "tanstack"]));
+  });
+
+  test("detects Vessel from vessel-react", async () => {
+    mockDetectFrameworkFs({
+      "package.json": JSON.stringify({
+        dependencies: { "vessel-react": "0.2.0-alpha.27" },
+      }),
+    });
+
+    const result = await detectFrameworks();
+    expect(result).toEqual(["react", "vessel"]);
+  });
+
+  test("detects Vessel from a workspace's vessel-react", async () => {
+    mockDetectFrameworkFs(
+      {
+        "apps/web/package.json": JSON.stringify({
+          dependencies: { "vessel-react": "0.2.0-alpha.27" },
+        }),
+        "package.json": JSON.stringify({ workspaces: ["apps/*"] }),
+      },
+      ["apps/web/package.json"]
+    );
+
+    const result = await detectFrameworks();
+    expect(result).toEqual(["react", "vessel"]);
   });
 
   test("handles peerDependencies", async () => {

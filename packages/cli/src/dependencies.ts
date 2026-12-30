@@ -274,6 +274,7 @@ export const eslintFrameworkDevDependencies = {
   turborepo: {
     "eslint-plugin-turbo": packageJson.devDependencies["eslint-plugin-turbo"],
   },
+  vessel: {},
   vitest: {
     "@vitest/eslint-plugin":
       packageJson.devDependencies["@vitest/eslint-plugin"],

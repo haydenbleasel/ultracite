@@ -1,0 +1,17 @@
+{
+	"root": false,
+	"$schema": "../../../node_modules/@biomejs/biome/configuration_schema.json",
+	"overrides": [
+		{
+			// Vessel's docs export an async `load` that may have nothing to await.
+			"includes": ["**/page.{ts,tsx}"],
+			"linter": {
+				"rules": {
+					"suspicious": {
+						"useAwait": "off"
+					}
+				}
+			}
+		}
+	]
+}

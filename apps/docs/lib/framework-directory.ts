@@ -146,6 +146,13 @@ export const frameworkDirectory = {
     tagline:
       "Environment variables your code reads and `turbo.json` doesn’t declare.",
   },
+  vessel: {
+    detectedBy: ["vessel-react"],
+    group: "app",
+    name: "Vessel",
+    tagline:
+      "Lets a page export `load` and `action` the way Vessel’s docs write them, on top of the React preset.",
+  },
   vitest: {
     detectedBy: ["vitest"],
     group: "testing",

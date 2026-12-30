@@ -80,9 +80,25 @@ export const frameworksOf = (engineId: EngineId): Coverage[] =>
     .filter((coverage) => coverage !== undefined)
     .toSorted((a, b) => a.name.localeCompare(b.name, "en"));
 
-/** Every linter with rules for a framework, in the order the site lists them. */
-export const lintersOf = (id: Framework): Coverage[] =>
-  engines.flatMap((engine) => coverageOf(engine, id) ?? []);
+/**
+ * Every linter with rules for a framework, in the order the site lists them.
+ * A preset that only turns core rules off has none to compare, so its page
+ * covers all of them.
+ */
+export const lintersOf = (id: Framework): Coverage[] => {
+  const linters = engines.flatMap((engine) => coverageOf(engine, id) ?? []);
+
+  return linters.length > 0
+    ? linters
+    : engines.map((engine) => ({
+        engine,
+        href: `${frameworkHref(id)}#${engine.id}`,
+        id,
+        name: frameworkDirectory[id].name,
+        optIn: false,
+        rules: 0,
+      }));
+};
 
 // Each page is its own file, because Blume leaves dynamic routes out of the
 // sitemap, so the build checks that none is missing.

@@ -1154,6 +1154,36 @@ describe("oxlint vitest config", () => {
   });
 });
 
+describe("oxlint vessel config", () => {
+  // Vessel's docs export function declarations from pages and route handlers,
+  // and often an async `load` with nothing to await. A route handler is still
+  // held to the second rule, and the app's other files to both.
+  test("allows the functions Vessel's docs export", () => {
+    const { flaggedBy } = lintFixture("vessel-pages", "app");
+
+    expect(flaggedBy("eslint(func-style)")).toEqual(["card.tsx"]);
+    expect(flaggedBy("eslint(require-await)")).toEqual([
+      "route.ts",
+      "title.ts",
+    ]);
+  });
+
+  // Oxlint applies a preset's overrides after a config's own `rules`, so a
+  // rule set to "error" here would report in the pages of a project that has
+  // it off.
+  test("only turns rules off", async () => {
+    const config = await readOxlintConfig("vessel");
+
+    const settings = (config.overrides ?? []).flatMap(
+      ({ rules = {} }: { rules?: Record<string, OxlintRuleSetting> }) =>
+        Object.values(rules)
+    );
+
+    expect(config.rules).toBeUndefined();
+    expect(new Set(settings)).toEqual(new Set(["off"]));
+  });
+});
+
 describe("oxlint tanstack config", () => {
   test("disables filename-case for TanStack route files", async () => {
     const config = await readOxlintConfig("tanstack");
