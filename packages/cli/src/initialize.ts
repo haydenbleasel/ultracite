@@ -2368,11 +2368,13 @@ const setupLinting = async ({
   );
 };
 
-const setupSelectedFiles = async ({
-  pmInfo,
-  quiet,
-  selections,
-}: InitializeContext): Promise<void> => {
+// `active` is the linter `check` and `fix` will run. The agent hooks and
+// AGENTS.md follow it rather than the one init was asked for: the hook passes
+// `fix` flags for that linter, and the block names what `check` runs.
+const setupSelectedFiles = async (
+  { pmInfo, quiet, selections }: InitializeContext,
+  active: Linter
+): Promise<void> => {
   const { agents, editorConfig, hooks, linter, selectedEditorFiles } =
     selections;
 
@@ -2406,11 +2408,11 @@ const setupSelectedFiles = async ({
   }
 
   if (agents.length > 0) {
-    await upsertAgents(agents, pmInfo.name, linter, quiet);
+    await upsertAgents(agents, pmInfo.name, active, quiet);
   }
 
   await Promise.all(
-    hooks.map((hookName) => upsertHooks(hookName, pmInfo.name, linter, quiet))
+    hooks.map((hookName) => upsertHooks(hookName, pmInfo.name, active, quiet))
   );
 };
 
@@ -2472,7 +2474,7 @@ const setupIntegrations = async (
 const setupProject = async (context: InitializeContext): Promise<void> => {
   const settled = await settleProvider(context);
   const active = await setupLinting(settled);
-  await setupSelectedFiles(settled);
+  await setupSelectedFiles(settled, active);
   await setupIntegrations(settled, active);
 };
 

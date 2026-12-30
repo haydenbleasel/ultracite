@@ -5603,7 +5603,9 @@ const recordingPrompts = (confirmAnswer = false, linterAnswer = "oxlint") => {
     confirm: mock((_prompt: { message: string }) =>
       Promise.resolve(confirmAnswer)
     ),
-    multiselect: mock(() => Promise.resolve([])),
+    multiselect: mock((_prompt: { message: string }) =>
+      Promise.resolve<string[]>([])
+    ),
     select: mock(
       (_prompt: {
         options?: { disabled?: boolean; hint?: string; value: string }[];
@@ -5727,6 +5729,54 @@ describe("init questions", () => {
     }
 
     expect(prompts.select).toHaveBeenCalled();
+  });
+
+  test("writes the agent hook and AGENTS.md for a Biome config that's kept", async () => {
+    const prompts = recordingPrompts();
+
+    prompts.multiselect.mockImplementation(({ message }) => {
+      if (message.startsWith("Which agents")) {
+        return Promise.resolve(["universal"]);
+      }
+
+      return Promise.resolve(
+        message.startsWith("Which agent hooks") ? ["claude"] : []
+      );
+    });
+
+    const files = mockLiveProject({
+      "./biome.json": "{}",
+      "./package.json": '{"name": "app"}',
+      "package.json": '{"name": "app"}',
+    });
+
+    mockDetectLinter.mockReturnValue("biome");
+
+    try {
+      await initialize({
+        installSkill: false,
+        linter: "oxlint",
+        skipInstall: true,
+      });
+    } finally {
+      mockDetectLinter.mockReturnValue(null);
+      restoreProject();
+    }
+
+    const written = Object.entries(files);
+
+    const settings = written.find(([file]) =>
+      file.endsWith(".claude/settings.json")
+    );
+
+    const rules = written.find(([file]) => file.endsWith("AGENTS.md"));
+
+    // Without the skip, `fix` removes an import the agent has just added.
+    expect(settings?.[1]).toContain(
+      "ultracite fix --skip=correctness/noUnusedImports --hook"
+    );
+    expect(rules?.[1]).toContain("Biome");
+    expect(rules?.[1]).not.toContain("Oxlint");
   });
 
   test("--quiet still prints warnings", async () => {
