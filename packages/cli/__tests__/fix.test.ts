@@ -1591,6 +1591,68 @@ describe("fix with an agent", () => {
     expect(output).not.toContain("MIDDLE");
   });
 
+  test("shows what the agent said on every attempt, in order", async () => {
+    const write = spyOn(process.stdout, "write").mockImplementation(() => true);
+
+    mockAgentEnvironment({
+      agentOutputs: [
+        "Gave each value its own name. The callers share this object.",
+        "",
+        "Turned the function into an arrow function. No other code changed.",
+      ],
+      oxlintOutputs: [
+        oxlintDiagnostics,
+        oxlintDiagnostics,
+        oxlintDiagnostics,
+        '{"diagnostics":[]}',
+      ],
+    });
+
+    await fix([], [], { agent: "claude" });
+
+    const output = write.mock.calls.map((call) => String(call[0])).join("");
+
+    // The second attempt said nothing, so it isn't listed.
+    expect(output).toContain(
+      [
+        "  Took 3 attempts.",
+        "  Claude Code said on attempt 1:",
+        "  Gave each value its own name. The callers share this object.",
+        "  Claude Code said on attempt 3:",
+        "  Turned the function into an arrow function. No other code changed.",
+        "",
+      ].join("\n")
+    );
+  });
+
+  test("shows an earlier attempt's message ahead of what a later one left", async () => {
+    const write = spyOn(process.stdout, "write").mockImplementation(() => true);
+
+    mockAgentEnvironment({
+      agentOutputs: [
+        "Moved the check into a helper.",
+        "The rest needs a decision from you.\n\nLeft for review: 1",
+      ],
+      oxlintOutputs: [oxlintDiagnostics],
+    });
+
+    await expect(fix([], [], { agent: "claude" })).rejects.toThrow(
+      "Oxlint exited with code 1"
+    );
+
+    const output = write.mock.calls.map((call) => String(call[0])).join("");
+    expect(output).toContain(
+      [
+        "  Took 2 attempts.",
+        "  Claude Code said on attempt 1:",
+        "  Moved the check into a helper.",
+        "  Claude Code left 1 issue for you to decide:",
+        "  The rest needs a decision from you.",
+        "",
+      ].join("\n")
+    );
+  });
+
   test("retries only the issues the agent didn't leave for a person", async () => {
     const { mockRunAgent } = mockAgentEnvironment({
       agentOutputs: ["Left for review: 2"],

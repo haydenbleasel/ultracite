@@ -122,16 +122,17 @@ interface FileFixContext {
   tempDir: string;
 }
 
+/** An attempt's final message, and the issues it left for a person, if any. */
+interface AttemptReport {
+  attempt: number;
+  left: LeftForReview | null;
+  message: string;
+}
+
 interface FileFixAttemptResult {
   agentResult: Awaited<ReturnType<typeof runAgent>>;
-  attempts: number;
-  /**
-   * The last attempt's final message, unless it left issues for a person:
-   * that one is in `leftForReview` already.
-   */
-  finalMessage: string;
-  /** What the agent left for a person, one entry per attempt that left any. */
-  leftForReview: LeftForReview[];
+  /** One for each attempt, in order. */
+  reports: AttemptReport[];
   verified: ReturnType<typeof verifySafely>;
 }
 
@@ -139,7 +140,8 @@ interface AttemptInput {
   attempt: number;
   /** The issues handed to the agent, in the order the prompt numbers them. */
   issues: Diagnostic[];
-  leftForReview: LeftForReview[];
+  /** The earlier attempts' reports. */
+  reports: AttemptReport[];
   /** How the issues relate to the previous attempt's; absent on the first. */
   retry?: RetryIssues;
 }
@@ -166,6 +168,9 @@ const toRetryIssues = (
   return { introduced, still: stillReported };
 };
 
+const issuesLeftForReview = (reports: AttemptReport[]): Diagnostic[] =>
+  reports.flatMap(({ left }) => left?.issues ?? []);
+
 /**
  * Runs the agent, re-lints, and — when diagnostics survive — retries with a
  * prompt that carries the file's fresh diagnostics and says what the previous
@@ -189,23 +194,21 @@ const attemptFileFix = async (
     : buildPrompt(group.file, issues, jsonPath);
 
   const agentResult = await runAgent(agentAdapter, prompt);
-  const left = parseLeftForReview(agentResult.output, issues);
 
-  const leftForReview = left
-    ? [...input.leftForReview, left]
-    : input.leftForReview;
+  const reports = [
+    ...input.reports,
+    {
+      attempt,
+      left: parseLeftForReview(agentResult.output, issues),
+      message: agentResult.output.trim(),
+    },
+  ];
 
   // Verify even after an agent failure — a timed-out agent may still have
   // fixed some issues, and the re-lint is what the icons must reflect.
   const verified = verifySafely(linterAdapter, group.file, passthrough);
 
-  const result = {
-    agentResult,
-    attempts: attempt,
-    finalMessage: left ? "" : agentResult.output.trim(),
-    leftForReview,
-    verified,
-  };
+  const result = { agentResult, reports, verified };
 
   if (
     verified.remaining === null ||
@@ -216,7 +219,7 @@ const attemptFileFix = async (
   }
 
   const { introduced: unresolved } = partitionByRemaining(
-    leftForReview.flatMap((entry) => entry.issues),
+    issuesLeftForReview(reports),
     verified.remaining
   );
 
@@ -229,7 +232,7 @@ const attemptFileFix = async (
   return attemptFileFix(context, group, {
     attempt: attempt + 1,
     issues: retryIssueOrder(nextRetry),
-    leftForReview,
+    reports,
     retry: nextRetry,
   });
 };
@@ -250,7 +253,7 @@ const describeLeftForReview = (
  * Agents put what matters most in the first line ("one test should now fail")
  * or last, after the account of the edit.
  */
-const describeFinalMessage = (agentLabel: string, message: string): string => {
+const describeFinalMessage = (heading: string, message: string): string => {
   const lines = message.split("\n").filter((line) => line.trim().length > 0);
   const text = lines.join("\n");
 
@@ -264,11 +267,37 @@ const describeFinalMessage = (agentLabel: string, message: string): string => {
 
   // Nothing is missing between the two.
   if (`${opening}${end}` === text || `${opening}\n${end}` === text) {
-    return `${agentLabel} said:\n${text}`;
+    return `${heading}:\n${text}`;
   }
 
-  return `${agentLabel} said:\n${opening}\n… ${end.trimStart()}`;
+  return `${heading}:\n${opening}\n… ${end.trimStart()}`;
 };
+
+/**
+ * Every attempt's message is shown. A retry's often covers only the retry
+ * ("made it an arrow function, no other code changed"), so on its own it hides
+ * what the first attempt changed and noticed.
+ */
+const describeReports = (
+  agentLabel: string,
+  reports: AttemptReport[]
+): string[] =>
+  reports.flatMap(({ attempt, left, message }) => {
+    if (left) {
+      return [describeLeftForReview(agentLabel, left)];
+    }
+
+    if (!message) {
+      return [];
+    }
+
+    const heading =
+      reports.length > 1
+        ? `${agentLabel} said on attempt ${attempt}`
+        : `${agentLabel} said`;
+
+    return [describeFinalMessage(heading, message)];
+  });
 
 interface FileFixResult {
   fixed: number;
@@ -295,12 +324,11 @@ const fixFileGroup = async (
 
   renderer.startFile(group.file);
 
-  const { agentResult, attempts, finalMessage, leftForReview, verified } =
-    await attemptFileFix(context, group, {
-      attempt: 1,
-      issues,
-      leftForReview: [],
-    });
+  const { agentResult, reports, verified } = await attemptFileFix(
+    context,
+    group,
+    { attempt: 1, issues, reports: [] }
+  );
 
   const notes: string[] = [];
 
@@ -314,20 +342,15 @@ const fixFileGroup = async (
     notes.push(buildFailureNote(context.agentAdapter.label, agentResult));
   }
 
-  if (attempts > 1) {
-    notes.push(`Took ${attempts} attempts.`);
+  if (reports.length > 1) {
+    notes.push(`Took ${reports.length} attempts.`);
   }
 
   const settle = (fixed: (issue: Diagnostic) => boolean): void => {
     // The agent's explanations go on lines of their own, after the notes.
     const note = [
       notes.join(" "),
-      ...leftForReview.map((entry) =>
-        describeLeftForReview(context.agentAdapter.label, entry)
-      ),
-      finalMessage
-        ? describeFinalMessage(context.agentAdapter.label, finalMessage)
-        : "",
+      ...describeReports(context.agentAdapter.label, reports),
     ]
       .filter((part) => part.length > 0)
       .join("\n");
@@ -384,7 +407,7 @@ const fixFileGroup = async (
   settle((issue) => cleared.includes(issue));
 
   const { stillReported: left } = partitionByRemaining(
-    leftForReview.flatMap((entry) => entry.issues),
+    issuesLeftForReview(reports),
     verified.remaining
   );
 
