@@ -377,6 +377,8 @@ interface OxlintExtras {
   // project's own references to it still resolve.
   presetIdentifiers: Map<string, string>;
   properties: OxlintProperty[];
+  // How many of them the config has ahead of `settings`.
+  propertiesAheadOfSettings: number;
   // The comments on the properties init regenerates.
   propertyComments: Map<string, Pick<ConfigEntry, "comment" | "leading">>;
   // The names the project's own imports and declarations bind, which a
@@ -417,6 +419,7 @@ const emptyExtras = (): OxlintExtras => ({
   oxlintSpecifiers: [],
   presetIdentifiers: new Map(),
   properties: [],
+  propertiesAheadOfSettings: 0,
   propertyComments: new Map(),
   reservedIdentifiers: new Set(),
   scopedPlaywright: null,
@@ -882,8 +885,9 @@ const renderOxlintConfig = (
     generatedProperty("ignorePatterns", defaults.ignorePatterns),
     generatedProperty("jsPlugins", defaults.jsPlugins),
     typeAware ? { comment: null, text: `options: ${typeAwareOptions}` } : null,
+    ...extras.properties.slice(0, extras.propertiesAheadOfSettings),
     generatedProperty("settings", defaults.settings),
-    ...extras.properties,
+    ...extras.properties.slice(extras.propertiesAheadOfSettings),
   ].filter((property) => property !== null);
 
   return {
@@ -1508,6 +1512,8 @@ const readExistingConfig = (
         extras.overrides.jsPlugins = { entry: carry(entry) };
       }
     } else if (entry.key === "settings") {
+      extras.propertiesAheadOfSettings = extras.properties.length;
+
       if (identifierName(entry.value) === "jsPluginSettings") {
         settingsEntry = entry;
       } else {

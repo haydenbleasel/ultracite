@@ -3003,6 +3003,38 @@ export default defineConfig({
     expect(project.warn).not.toHaveBeenCalled();
   });
 
+  test.each([
+    ["after the options init wrote", "  settings:", "  settings:"],
+    [
+      "after the project's rules",
+      "  settings:",
+      '  rules: { eqeqeq: "off" },\n  settings:',
+    ],
+    [
+      "ahead of the project's rules",
+      "settings: jsPluginSettings,",
+      'settings: jsPluginSettings,\n  rules: { eqeqeq: "off" },',
+    ],
+  ])("a rerun leaves settings %s", async (_where, written, edited) => {
+    const project = mockProject({});
+
+    await oxlint.create({
+      jsPlugins: ["oxlint-plugin-react-doctor"],
+      typeAware: true,
+    });
+
+    const [[, created = ""]] = project.writeFile.mock.calls;
+    expect(created).toContain("options: { typeAware: true },\n  settings:");
+
+    const config = created.replace(written, edited);
+    const rerun = mockProject({ "./oxlint.config.ts": config });
+
+    await oxlint.update({ typeAware: true });
+
+    const [[, content]] = rerun.writeFile.mock.calls;
+    expect(content).toBe(config);
+  });
+
   test("update keeps it when re-run without the flag", async () => {
     const project = mockProject({
       "./oxlint.config.ts": plainConfig.replace(
