@@ -127,7 +127,7 @@ const findPlaywrightFiles = async (
   dir: string,
   configName: string
 ): Promise<string[] | null> => {
-  const found = await findPlaywrightTestFiles(dir);
+  const found = await findPlaywrightTestFiles(dir, { extglob: true });
 
   if (found.kind === "unreadable") {
     const config = dir === "." ? found.config : `${dir}/${found.config}`;

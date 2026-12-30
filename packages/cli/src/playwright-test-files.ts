@@ -72,6 +72,34 @@ const stringValue = (node: ASTNode): string | Unreadable => {
   return UNREADABLE;
 };
 
+// The extglob groups Playwright's patterns can hold, innermost first.
+const OPTION_GROUP_RE = /(?<operator>[@?])\((?<options>[^()]*)\)/gu;
+
+/**
+ * A pattern with its `@(a|b)` and `?(a|b)` groups as braces, which mean the
+ * same. Oxlint's globs have no extglob, so it would match no file with one.
+ */
+const withoutOptionGroups = (pattern: string): string => {
+  const replaced = pattern.replaceAll(
+    OPTION_GROUP_RE,
+    (_match, operator: string, options: string) => {
+      const choices = options.split("|");
+
+      if (operator === "?") {
+        choices.unshift("");
+      }
+
+      return choices.length === 1 ? options : `{${choices.join(",")}}`;
+    }
+  );
+
+  // A group around another one is an innermost one now.
+  return replaced === pattern ? pattern : withoutOptionGroups(replaced);
+};
+
+// The groups braces can't stand for: one or more, any number, none of.
+const OTHER_GROUP_RE = /[+*!]\(/u;
+
 // A RegExp has no glob form, so a testMatch that is one stands for
 // Playwright's default pattern in its testDir.
 const testMatchPattern = (node: ASTNode): string | Unreadable =>
@@ -323,7 +351,12 @@ const scopeGlobs = (
     }
 
     for (const pattern of testMatch) {
-      const match = pattern.startsWith("**/") ? pattern : `**/${pattern}`;
+      const translated = withoutOptionGroups(pattern);
+
+      const match = translated.startsWith("**/")
+        ? translated
+        : `**/${translated}`;
+
       const glob = dir === "." ? match : `${dir}/${match}`;
 
       if (!globs.includes(glob)) {
@@ -365,10 +398,13 @@ export const readPlaywrightTestFiles = (
 
 /**
  * The Playwright test files of the project in `dir` (the project root by
- * default), from every playwright.config file under it.
+ * default), from every playwright.config file under it. Without `extglob`, for
+ * a linter whose globs don't have it, a config whose patterns need it counts
+ * as unreadable.
  */
 export const findPlaywrightTestFiles = async (
-  dir = "."
+  dir = ".",
+  { extglob = false }: { extglob?: boolean } = {}
 ): Promise<PlaywrightTestFiles> => {
   let configs: string[];
 
@@ -412,7 +448,10 @@ export const findPlaywrightTestFiles = async (
         ? null
         : readPlaywrightTestFiles(config, source);
 
-    if (!globs) {
+    if (
+      !globs ||
+      (!extglob && globs.some((glob) => OTHER_GROUP_RE.test(glob)))
+    ) {
       return { config, kind: "unreadable" };
     }
 

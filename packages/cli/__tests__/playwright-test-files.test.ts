@@ -26,6 +26,18 @@ export default defineConfig({ testDir: "./e2e", retries: 2 });
     ).toEqual(["**/e2e/*.test.ts", "**/*.e2e.ts"]);
   });
 
+  test("writes extglob options as braces, which Oxlint matches too", () => {
+    expect(
+      read(`export default {
+  testMatch: ["**/*.@(spec|test).?(c|m)[jt]s?(x)", "*.@(e2e).ts", "@(a|b?(c)).ts"],
+};`)
+    ).toEqual([
+      "**/*.{spec,test}.{,c,m}[jt]s{,x}",
+      "**/*.e2e.ts",
+      "**/{a,b{,c}}.ts",
+    ]);
+  });
+
   test("starts from the config's folder", () => {
     expect(
       read(
@@ -214,6 +226,21 @@ describe("findPlaywrightTestFiles", () => {
     expect(await findPlaywrightTestFiles()).toEqual({
       config: "apps/web/playwright.config.ts",
       kind: "unreadable",
+    });
+  });
+
+  test("reads a pattern only extglob can match for a linter that has it", async () => {
+    mockConfigs({
+      "playwright.config.ts": `export default { testMatch: "**/!(*.unit).spec.ts" };`,
+    });
+
+    expect(await findPlaywrightTestFiles()).toEqual({
+      config: "playwright.config.ts",
+      kind: "unreadable",
+    });
+    expect(await findPlaywrightTestFiles(".", { extglob: true })).toEqual({
+      files: ["**/!(*.unit).spec.ts"],
+      kind: "found",
     });
   });
 
