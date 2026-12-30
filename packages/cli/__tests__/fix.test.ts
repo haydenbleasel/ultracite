@@ -514,6 +514,26 @@ describe("fix", () => {
     expect(warn).toHaveBeenCalledWith(STYLELINT_MISSING_MESSAGE);
   });
 
+  // The agent reads a hook's stdout, as JSON in some.
+  test("prints no warnings in a hook that reports to the agent", () => {
+    const warn = spyOn(log, "warn").mockImplementation(() => {});
+    warn.mockClear();
+
+    mock.module("../src/spawn-sync", () => ({
+      spawnSync: mock((cmd: string) =>
+        cmd === "stylelint"
+          ? { errorCode: "ENOENT", status: null }
+          : { status: 0 }
+      ),
+    }));
+    mock.module("../src/utils", () => ({
+      detectLinter: mock(() => "eslint"),
+    }));
+
+    fix(["src/a.css"], ["--unsafe"], { report: "context" });
+    expect(warn).not.toHaveBeenCalled();
+  });
+
   test("fails when Stylelint exits non-zero", () => {
     const mockSpawn = mock(
       (cmd: string, _args: string[], _opts: SpawnSyncOptions) =>

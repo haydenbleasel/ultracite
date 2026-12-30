@@ -97,15 +97,27 @@ const runTool = (command: string, args: string[], io: FixIo) =>
     linter: command === "eslint",
   });
 
+// What a hook prints is its reply to the agent, in some as JSON, so a note for
+// the user stays out of it.
+const warnUser = (message: string, inReply: boolean): void => {
+  if (!inReply) {
+    log.warn(message);
+  }
+};
+
 // ESLint has no unsafe tier of fixes and rejects an unknown --unsafe flag, so
 // it's dropped rather than failing the whole run.
-const dropUnsupportedUnsafe = (passthrough: string[]): string[] => {
+const dropUnsupportedUnsafe = (
+  passthrough: string[],
+  inReply: boolean
+): string[] => {
   if (!passthrough.includes(UNSAFE_FLAG)) {
     return passthrough;
   }
 
-  log.warn(
-    "ESLint has no unsafe fixes, so --unsafe was ignored. It applies Biome's unsafe fixes and Oxlint's dangerous fixes."
+  warnUser(
+    "ESLint has no unsafe fixes, so --unsafe was ignored. It applies Biome's unsafe fixes and Oxlint's dangerous fixes.",
+    inReply
   );
 
   return passthrough.filter((arg) => arg !== UNSAFE_FLAG);
@@ -181,7 +193,7 @@ const runStylelintFix = (
   const result = runTool("stylelint", args, io);
 
   if (result.errorCode === "ENOENT") {
-    log.warn(STYLELINT_MISSING_MESSAGE);
+    warnUser(STYLELINT_MISSING_MESSAGE, io.stdio === "pipe");
 
     return;
   }
@@ -730,7 +742,10 @@ export const fix = (
 
   const passthrough =
     linter === "eslint"
-      ? eslintPassthrough(dropUnsupportedUnsafe(linterArgs), hook)
+      ? eslintPassthrough(
+          dropUnsupportedUnsafe(linterArgs, report !== "none"),
+          hook
+        )
       : linterArgs;
 
   if (linter === "eslint" || linter === "oxlint") {
