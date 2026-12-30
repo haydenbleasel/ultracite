@@ -61,7 +61,7 @@ describe("tsconfig", () => {
         writeFile: mockWriteFile,
       }));
 
-      await tsconfig.update();
+      await tsconfig.apply(await tsconfig.plan());
 
       // Should not write because strict: true already enables strictNullChecks
       expect(mockWriteFile).not.toHaveBeenCalled();
@@ -80,7 +80,7 @@ describe("tsconfig", () => {
         writeFile: mockWriteFile,
       }));
 
-      await tsconfig.update();
+      await tsconfig.apply(await tsconfig.plan());
 
       // Should not write because strictNullChecks is already true
       expect(mockWriteFile).not.toHaveBeenCalled();
@@ -102,7 +102,7 @@ describe("tsconfig", () => {
         writeFile: mockWriteFile,
       }));
 
-      await tsconfig.update();
+      await tsconfig.apply(await tsconfig.plan());
 
       expect(mockWriteFile).toHaveBeenCalled();
       const [writeCall] = mockWriteFile.mock.calls;
@@ -132,7 +132,7 @@ describe("tsconfig", () => {
         writeFile: mockWriteFile,
       }));
 
-      await tsconfig.update();
+      await tsconfig.apply(await tsconfig.plan());
 
       expect(mockWriteFile).toHaveBeenCalled();
       const [writeCall] = mockWriteFile.mock.calls;
@@ -154,7 +154,7 @@ describe("tsconfig", () => {
         writeFile: mockWriteFile,
       }));
 
-      await tsconfig.update();
+      await tsconfig.apply(await tsconfig.plan());
 
       expect(mockWriteFile).toHaveBeenCalledTimes(2);
     });
@@ -173,7 +173,7 @@ describe("tsconfig", () => {
         writeFile: mockWriteFile,
       }));
 
-      await tsconfig.update();
+      await tsconfig.apply(await tsconfig.plan());
 
       // An unparseable tsconfig must not be replaced — that would wipe the
       // user's compiler options
@@ -197,7 +197,7 @@ describe("tsconfig", () => {
       }));
 
       // Should not throw - logs warning instead
-      await tsconfig.update();
+      await tsconfig.apply(await tsconfig.plan());
     });
 
     test("does nothing when no tsconfig files found", async () => {
@@ -211,7 +211,7 @@ describe("tsconfig", () => {
         writeFile: mockWriteFile,
       }));
 
-      await tsconfig.update();
+      await tsconfig.apply(await tsconfig.plan());
 
       expect(mockWriteFile).not.toHaveBeenCalled();
     });
@@ -278,7 +278,7 @@ describe("strictNullChecks decisions", () => {
       "tsconfig.json": '{ "compilerOptions": { "strictNullChecks": false } }',
     });
 
-    await tsconfig.update();
+    await tsconfig.apply(await tsconfig.plan());
 
     expect(project.writeFile).not.toHaveBeenCalled();
     expect(project.warn.mock.calls[0]?.[0]).toContain(
@@ -295,7 +295,7 @@ describe("strictNullChecks decisions", () => {
       ["packages/app/tsconfig.json"]
     );
 
-    await tsconfig.update();
+    await tsconfig.apply(await tsconfig.plan());
 
     expect(project.writeFile).not.toHaveBeenCalled();
   });
@@ -307,7 +307,7 @@ describe("strictNullChecks decisions", () => {
       "tsconfig.json": '{ "extends": ["@tsconfig/strictest/tsconfig.json"] }',
     });
 
-    await tsconfig.update();
+    await tsconfig.apply(await tsconfig.plan());
 
     expect(project.writeFile).not.toHaveBeenCalled();
   });
@@ -318,7 +318,7 @@ describe("strictNullChecks decisions", () => {
       "tsconfig.json": '{ "extends": "./tsconfig.base.json" }',
     });
 
-    await tsconfig.update();
+    await tsconfig.apply(await tsconfig.plan());
 
     const [[writtenPath, content]] = project.writeFile.mock.calls;
     expect(writtenPath).toBe("tsconfig.json");

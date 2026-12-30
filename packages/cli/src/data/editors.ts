@@ -9,9 +9,7 @@ interface EditorSettingsConfig {
   /**
    * The command-line launchers that install an extension into this editor
    * (`<cli> --install-extension <id>`), tried in order until one is on PATH.
-   * Empty for an editor that takes VS Code extensions but has no launcher
-   * that can install them, so they're installed by hand. Undefined for an
-   * editor that doesn't use VS Code extensions at all.
+   * Undefined for an editor that doesn't use VS Code extensions.
    */
   extensionClis?: readonly string[];
   getContent: (linter?: ProviderId) => JsonObject;
@@ -127,7 +125,7 @@ const legacyTypeScriptConfig = {
   "typescript.tsdk": "node_modules/typescript/lib",
 };
 
-export const getVscodeConfig = (linter: ProviderId = "biome") => {
+const getVscodeConfig = (linter: ProviderId = "biome") => {
   switch (linter) {
     case "biome": {
       return deepmerge(vscodeBaseConfig, vscodeBiomeConfig);

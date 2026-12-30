@@ -9,13 +9,8 @@ describe("getEditorFileTargets", () => {
 
     expect(universalTarget).toEqual(
       expect.objectContaining({
-        displayName: "Universal",
-        path: ".vscode/settings.json",
         representativeEditorId: "vscode",
       })
-    );
-    expect(universalTarget?.editorIds).toEqual(
-      expect.arrayContaining(["vscode", "cursor", "codebuddy", "devin"])
     );
     expect(universalTarget?.promptLabel).toContain(
       "creates .vscode/settings.json"
@@ -38,8 +33,6 @@ describe("getEditorFileTargets", () => {
 
     expect(zedTarget).toEqual(
       expect.objectContaining({
-        displayName: "Zed",
-        path: ".zed/settings.json",
         promptLabel: "Zed (creates .zed/settings.json)",
         representativeEditorId: "zed",
       })

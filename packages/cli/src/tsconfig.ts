@@ -305,10 +305,4 @@ export const tsconfig = {
 
     return updates.filter((update) => update !== null);
   },
-  /**
-   * Find and update all tsconfig.json files in the project
-   */
-  update: async (): Promise<void> => {
-    await tsconfig.apply(await tsconfig.plan());
-  },
 };

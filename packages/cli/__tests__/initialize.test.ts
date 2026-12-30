@@ -35,6 +35,7 @@ import {
   validateInitializeFlags,
   findStaleLinterSetup,
 } from "../src/initialize";
+import { tsconfig } from "../src/tsconfig";
 import * as utils from "../src/utils";
 import { mockFileSystem, restoreFileSystemMock } from "./mock-fs";
 
@@ -3758,7 +3759,7 @@ describe("helper functions", () => {
         })),
       }));
 
-      await upsertTsConfig();
+      await upsertTsConfig(await tsconfig.plan());
       expect(mockWriteFile).toHaveBeenCalled();
     });
 
@@ -3782,7 +3783,7 @@ describe("helper functions", () => {
         })),
       }));
 
-      await upsertTsConfig();
+      await upsertTsConfig(await tsconfig.plan());
     });
   });
 

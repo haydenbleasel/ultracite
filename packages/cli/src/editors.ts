@@ -4,10 +4,7 @@ import type { options } from "./data/options";
 type EditorId = (typeof options.editorConfigs)[number];
 
 export interface EditorFileTarget {
-  displayName: string;
-  editorIds: EditorId[];
   id: EditorId | "universal";
-  path: string;
   promptLabel: string;
   representativeEditorId: EditorId;
 }
@@ -41,10 +38,7 @@ export const getEditorFileTargets = (): EditorFileTarget[] => {
       const isUniversal = groupedEditors.length > 1;
 
       return {
-        displayName: isUniversal ? "Universal" : representativeEditor.name,
-        editorIds: groupedEditors.map((editor) => editor.id),
         id: isUniversal ? "universal" : representativeEditor.id,
-        path,
         promptLabel: buildPromptLabel(path, editorNames),
         representativeEditorId: representativeEditor.id,
       } satisfies EditorFileTarget;

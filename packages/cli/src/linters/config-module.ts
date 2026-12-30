@@ -1225,7 +1225,7 @@ export const renderImport = (
   return `import ${clause} from "${source}";`;
 };
 
-export const renderNamespaceImport = (source: string, local: string): string =>
+const renderNamespaceImport = (source: string, local: string): string =>
   `import * as ${local} from "${source}";`;
 
 interface SplitProviderImport {

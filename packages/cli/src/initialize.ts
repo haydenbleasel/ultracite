@@ -718,12 +718,10 @@ export const installDependencies = async (
  * without it. Only type-aware setups get here: the type-aware rules need it.
  */
 export const upsertTsConfig = async (
-  updates?: readonly TsConfigUpdate[],
+  updates: readonly TsConfigUpdate[],
   quiet = false
 ) => {
-  const planned = updates ?? (await tsconfig.plan());
-
-  if (planned.length === 0) {
+  if (updates.length === 0) {
     return;
   }
 
@@ -733,11 +731,11 @@ export const upsertTsConfig = async (
     s.start("Turning on strictNullChecks for type-aware linting...");
   }
 
-  await tsconfig.apply(planned);
+  await tsconfig.apply(updates);
 
   if (!quiet) {
     s.stop(
-      `strictNullChecks turned on in ${planned.map((update) => update.filePath).join(", ")}.`
+      `strictNullChecks turned on in ${updates.map((update) => update.filePath).join(", ")}.`
     );
   }
 };
