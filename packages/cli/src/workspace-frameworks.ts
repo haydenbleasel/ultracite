@@ -36,8 +36,11 @@ const normalizeDir = (dir: string): string | null => {
   return segments.join("/");
 };
 
+// Widened, because `includes` on the list itself only takes a `Framework`.
+const frameworkNames: readonly string[] = options.frameworks;
+
 const isFramework = (value: string): value is Framework =>
-  options.frameworks.some((framework) => framework === value);
+  frameworkNames.includes(value);
 
 /**
  * Parse `--workspace-framework <path>=<framework>` values, grouping the

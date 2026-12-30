@@ -10,6 +10,10 @@ export const COMMANDS = ["check", "fix"] as const;
 
 export type Command = (typeof COMMANDS)[number];
 
+// Widened, because `includes` on the lists themselves only takes their names.
+const providerNames: readonly string[] = PROVIDERS;
+const commandNames: readonly string[] = COMMANDS;
+
 const intFromEnv = (name: string, fallback: number): number => {
   const raw = process.env[name];
 
@@ -71,9 +75,7 @@ export const ACTIVE_COMMANDS: readonly Command[] = (() => {
   const requested = raw
     .split(",")
     .map((value) => value.trim())
-    .filter((value): value is Command =>
-      COMMANDS.some((command) => command === value)
-    );
+    .filter((value): value is Command => commandNames.includes(value));
 
   return requested.length > 0 ? requested : COMMANDS;
 })();
@@ -89,9 +91,7 @@ export const ACTIVE_PROVIDERS: readonly Provider[] = (() => {
   const requested = raw
     .split(",")
     .map((value) => value.trim())
-    .filter((value): value is Provider =>
-      PROVIDERS.some((provider) => provider === value)
-    );
+    .filter((value): value is Provider => providerNames.includes(value));
 
   return requested.length > 0 ? requested : PROVIDERS;
 })();

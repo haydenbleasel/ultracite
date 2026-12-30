@@ -211,8 +211,11 @@ const loadBiome = async (preset: string): Promise<BiomeConfig> => {
   return Bun.JSONC.parse(await Bun.file(file).text()) as BiomeConfig;
 };
 
+// Widened, because `includes` on the list itself only takes a severity.
+const severityNames: readonly BiomeEntry[] = biomeSeverities;
+
 const isBiomeSeverity = (entry: BiomeEntry): entry is BiomeSeverity =>
-  biomeSeverities.some((severity) => severity === entry);
+  severityNames.includes(entry);
 
 const biomeEntries = (config: BiomeRules): [string, BiomeSeverity][] =>
   Object.entries(config.linter?.rules ?? {}).flatMap(([group, rules]) =>
@@ -769,8 +772,10 @@ const assertDetected = async (id: Framework): Promise<void> => {
   );
 };
 
+const frameworkNames: readonly string[] = frameworks;
+
 const isFramework = (value: string): value is Framework =>
-  frameworks.some((framework) => framework === value);
+  frameworkNames.includes(value);
 
 /** Writes a framework's data, from its example in a project of its own. */
 const generateInProject = async (id: Framework): Promise<void> => {

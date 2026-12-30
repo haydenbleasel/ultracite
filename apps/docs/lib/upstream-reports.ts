@@ -55,7 +55,7 @@ export interface SettledReport extends UpstreamReport {
 }
 
 /** When we last compared `tracked` with GitHub. */
-export const upstreamChecked = "2026-12-29";
+export const upstreamChecked = "2026-12-30";
 
 export const tracked: TrackedReport[] = [
   {
@@ -171,7 +171,7 @@ export const tracked: TrackedReport[] = [
     issue: "oxc-project/oxc#31293",
     opened: "2026-12-13",
     problem:
-      "The Oxlint side of gajus/eslint-plugin-jsdoc#2017: `jsdoc/no-bad-blocks`, new in Oxlint 1.97.0, has the same default `ignore` list and writes the same fix. The triage bot reproduced it (P3) and opened a fix ([#31294](https://github.com/oxc-project/oxc/pull/31294)), which is open. Still the case on 1.99.0, so `oxlint/core` lists the rule as off.",
+      "The Oxlint side of gajus/eslint-plugin-jsdoc#2017: `jsdoc/no-bad-blocks`, new in Oxlint 1.97.0, has the same default `ignore` list and writes the same fix. The triage bot reproduced it (P3) and opened a fix ([#31294](https://github.com/oxc-project/oxc/pull/31294)), which is open. Still the case on 1.100.0, so `oxlint/core` lists the rule as off.",
     status: "open",
     whenItLands:
       "The same row, with the `oxlint` peer range at the release that has the fix.",

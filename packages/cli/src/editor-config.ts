@@ -90,6 +90,10 @@ const findStaleZedActions = (
   });
 };
 
+// Widened, because `includes` on the list itself only takes a string.
+const providerFormatters: readonly (JsonValue | undefined)[] =
+  vscodeProviderFormatters;
+
 // The VS Code settings init wrote for another linter that `content` doesn't
 // replace, as JSON paths to remove: a language's formatter would override the
 // default one this linter uses.
@@ -104,7 +108,7 @@ const findStaleVscodeSettings = (
 
     const formatter = value[DEFAULT_FORMATTER];
 
-    if (!vscodeProviderFormatters.some((name) => name === formatter)) {
+    if (!providerFormatters.includes(formatter)) {
       return [];
     }
 

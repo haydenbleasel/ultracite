@@ -499,24 +499,24 @@ export type Linter = "biome" | "bun" | "eslint" | "oxlint";
 // of truth shared by the linter writers, the init migration step, and doctor.ts
 // so the lists can't drift apart. Ordering matters: the writers return the first
 // existing match, so entries are listed in resolution precedence.
-export const biomeConfigNames = [
+export const biomeConfigNames: readonly string[] = [
   "biome.json",
   "biome.jsonc",
   ".biome.json",
   ".biome.jsonc",
-] as const;
+];
 
 // ESLint flat config file locations, in the order ESLint looks for them
 // (FLAT_CONFIG_FILENAMES in eslint/lib/config/config-loader.js).
 // https://eslint.org/docs/latest/use/configure/configuration-files
-export const eslintConfigNames = [
+export const eslintConfigNames: readonly string[] = [
   "eslint.config.js",
   "eslint.config.mjs",
   "eslint.config.cjs",
   "eslint.config.ts",
   "eslint.config.mts",
   "eslint.config.cts",
-] as const;
+];
 
 // Legacy (pre-flat) ESLint config file locations, migrated away from on init.
 export const legacyEslintConfigNames = [
@@ -983,11 +983,11 @@ export const findStandaloneLinterConfig = (startDir = process.cwd()) => {
     return null;
   }
 
-  if (biomeConfigNames.some((name) => name === found.fileName)) {
+  if (biomeConfigNames.includes(found.fileName)) {
     return { ...found, linter: "biome" as const };
   }
 
-  if (eslintConfigNames.some((name) => name === found.fileName)) {
+  if (eslintConfigNames.includes(found.fileName)) {
     return { ...found, linter: "eslint" as const };
   }
 

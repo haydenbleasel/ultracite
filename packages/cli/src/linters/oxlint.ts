@@ -127,10 +127,14 @@ type OxlintJsPlugin = (typeof oxlintJsPluginNames)[number];
 
 type OxlintSelectableJsPlugin = (typeof oxlintSelectableJsPluginNames)[number];
 
+// Widened, because `includes` on the list itself only takes one of its names.
+const selectableJsPlugins: readonly OxlintJsPlugin[] =
+  oxlintSelectableJsPluginNames;
+
 const isSelectableJsPlugin = (
   jsPlugin: OxlintJsPlugin
 ): jsPlugin is OxlintSelectableJsPlugin =>
-  oxlintSelectableJsPluginNames.some((name) => name === jsPlugin);
+  selectableJsPlugins.includes(jsPlugin);
 
 // The plugins the full js-plugins preset enables; the documentation plugins
 // are only ever selected explicitly.
