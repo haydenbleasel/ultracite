@@ -387,6 +387,24 @@ describe("diagnostic diffing", () => {
     expect(result.introduced).toEqual([added]);
   });
 
+  test("tells apart two reports on lines that read the same", () => {
+    const [fixed, kept] = [diagnostic({ line: 2 }), diagnostic({ line: 4 })];
+
+    mockFileSystem({ "src/foo.ts": "a: {\nx: any\n}, b: {\nx: any\n}\n" });
+    recordSourceLines([fixed, kept]);
+
+    const remaining = [diagnostic({ line: 4 })];
+
+    mockFileSystem({ "src/foo.ts": "a: {\nx: string\n}, b: {\nx: any\n}\n" });
+    recordSourceLines(remaining);
+    restoreFileSystemMock();
+
+    const result = partitionByRemaining([fixed, kept], remaining);
+
+    expect(result.cleared).toEqual([fixed]);
+    expect(result.still).toEqual([kept]);
+  });
+
   test("matches a report whose number changed when it's on the same line of code", () => {
     const cycle = { rule: "import/no-cycle" };
 

@@ -407,19 +407,49 @@ type Pairing = (
 ) => Map<Diagnostic, Diagnostic>;
 
 /**
+ * Pairs a fresh report with an original only when it's on the original's
+ * line, unchanged, where the edit left it. A line that reads the same
+ * elsewhere, such as `}`, isn't the original's.
+ */
+const pairOnSameLine: Pairing = (originals, fresh) => {
+  const pairs = new Map<Diagnostic, Diagnostic>();
+
+  for (const [original, place] of placeOriginals(originals, fresh)) {
+    const text = sourceLine(original);
+
+    const report =
+      place &&
+      text !== undefined &&
+      fresh.find(
+        (candidate) =>
+          !pairs.has(candidate) &&
+          place(candidate) &&
+          sourceLine(candidate) === text
+      );
+
+    if (report) {
+      pairs.set(report, original);
+    }
+  }
+
+  return pairs;
+};
+
+/**
  * Pairs the fresh reports of one rule and message with the originals. Many
  * rules give every report the same message (`no-explicit-any`), so when an
  * edit adds reports, pairing in file order would call the agent's new ones
  * "still reported" and the untouched originals "new". Reports on a line whose
- * text hasn't changed are paired first. Then a report where an original's
+ * text hasn't changed are paired first, each with the original from the same
+ * place when several lines read alike. Then a report where an original's
  * line went is that original, rewritten. An original whose line's
  * surroundings are still there with no report among them was fixed where it
  * stood, so a report the edit added elsewhere stays new. The rest, whose
  * place can't be told, are paired in file order.
  */
 const pairGroup: Pairing = (originals, fresh) => {
-  const pairs = new Map<Diagnostic, Diagnostic>();
-  const matched = new Set<Diagnostic>();
+  const pairs = pairOnSameLine(originals, fresh);
+  const matched = new Set(pairs.values());
 
   const pair = (report: Diagnostic, original: Diagnostic) => {
     pairs.set(report, original);
@@ -427,7 +457,7 @@ const pairGroup: Pairing = (originals, fresh) => {
   };
 
   for (const report of fresh) {
-    const text = sourceLine(report);
+    const text = pairs.has(report) ? undefined : sourceLine(report);
 
     const match =
       text === undefined
@@ -471,35 +501,6 @@ const pairGroup: Pairing = (originals, fresh) => {
     }
 
     pair(report, original);
-  }
-
-  return pairs;
-};
-
-/**
- * Pairs a fresh report with an original only when it's on the original's
- * line, unchanged, where the edit left it. A line that reads the same
- * elsewhere, such as `}`, isn't the original's.
- */
-const pairOnSameLine: Pairing = (originals, fresh) => {
-  const pairs = new Map<Diagnostic, Diagnostic>();
-
-  for (const [original, place] of placeOriginals(originals, fresh)) {
-    const text = sourceLine(original);
-
-    const report =
-      place &&
-      text !== undefined &&
-      fresh.find(
-        (candidate) =>
-          !pairs.has(candidate) &&
-          place(candidate) &&
-          sourceLine(candidate) === text
-      );
-
-    if (report) {
-      pairs.set(report, original);
-    }
   }
 
   return pairs;
