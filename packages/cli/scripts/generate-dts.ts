@@ -341,6 +341,12 @@ await Promise.all(presets.map(writeDeclaration));
 // build instead of the configs that extend it.
 const checkPath = path.join(configDir, "declarations-check.mts");
 
+// Fails when `copy` lacks a field `original` has. A missing optional field is
+// still assignable, so the names are compared. Keep both types written out: with
+// a generic alias for them, TypeScript compares the arguments and reports nothing.
+const hasEveryField = (copy: string, original: string) =>
+  `({}) as Record<keyof NonNullable<${copy}>, unknown> satisfies Record<keyof NonNullable<${original}>, unknown>;`;
+
 const checkSource = [
   'import type { OxfmtConfig } from "oxfmt";',
   'import type { OxlintConfig } from "oxlint";',
@@ -361,8 +367,10 @@ const checkSource = [
   "selectJsPlugins([]) satisfies OxlintConfig;",
   "({ settings: jsPluginSettings }) satisfies OxlintConfig;",
   "({}) as Original satisfies Copy;",
-  "({}) as Record<keyof Copy, unknown> satisfies Record<keyof Original, unknown>;",
-  "({}) as Record<keyof CopyOverride, unknown> satisfies Record<keyof OxlintOverride, unknown>;",
+  hasEveryField("Copy", "OxlintConfig"),
+  hasEveryField("CopyOverride", "OxlintOverride"),
+  hasEveryField('Copy["categories"]', 'OxlintConfig["categories"]'),
+  hasEveryField('Copy["options"]', 'OxlintConfig["options"]'),
 ].join("\n");
 
 const checkOptions: ts.CompilerOptions = {
