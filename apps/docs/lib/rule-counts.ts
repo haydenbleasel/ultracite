@@ -6,7 +6,7 @@ export const ruleCounts = {
   biome: { catalog: 903, core: 349, defaults: 218, next: 7, react: 17 },
   // What `bun lint` runs of each Oxlint preset.
   bun: { core: 455, next: 21, react: 106 },
-  eslint: { core: 687, next: 47, react: 542, typeAware: 68, vue: 233 },
+  eslint: { core: 690, next: 47, react: 542, typeAware: 68, vue: 233 },
   oxlint: {
     catalog: 889,
     core: 478,

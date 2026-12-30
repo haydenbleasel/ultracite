@@ -14,6 +14,9 @@ import type { CoverageRow } from "../coverage.astro";
 // Recounted 2026-12-26: typescript-eslint 8.77.0 added two rules, both in the
 // type-aware preset, and the rest is unchanged.
 //
+// Recounted 2026-12-29 for Ultracite 8.4.3, before it was published: core
+// turns on three more Unicorn rules, all in Unicorn's recommended config.
+//
 // Type information: ultracite/eslint/type-aware turns on 65 typescript-eslint
 // rules (replacing five of ESLint's) and three Unicorn rules.
 const catalogSize = 929;
@@ -23,9 +26,9 @@ const { core: coreCount, typeAware: typedPresetCount } = ruleCounts.eslint;
 const plugins: CoverageRow[] = [
   {
     available: 386,
-    defaults: 321,
+    defaults: 324,
     description: "Modern, idiomatic JavaScript",
-    enabled: 349,
+    enabled: 352,
     mono: true,
     name: "unicorn",
   },
@@ -89,7 +92,7 @@ const plugins: CoverageRow[] = [
 ---
 
 <Coverage
-  caption="ESLint 10.17.0 and Ultracite 8.4.2, counted with `eslint --print-config` on a TypeScript file. Plugins are drawn to one scale. Not drawn: `unused-imports/no-unused-imports` and `compat/compat`, one rule each."
+  caption="ESLint 10.17.0 and Ultracite 8.4.3, counted with `eslint --print-config` on a TypeScript file. Plugins are drawn to one scale. Not drawn: `unused-imports/no-unused-imports` and `compat/compat`, one rule each."
   defaultsLabel="In the plugin’s recommended config"
   id="es-rules"
   notes={[

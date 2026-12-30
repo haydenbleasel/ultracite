@@ -121,8 +121,8 @@ function PostPage() {
     },
     {
       answer:
-        "No. TanStack Router names files with `$`, `_` and `-`, which Oxlint’s kebab-case rule would reject, so the preset turns that rule off for route files.",
-      question: "Will Oxlint complain about $postId.tsx?",
+        "No. TanStack Router names files with `$`, `_` and `-`, which the kebab-case rules in Oxlint, Biome and ESLint would reject, so the preset turns them off for route files.",
+      question: "Will the linter complain about $postId.tsx?",
     },
     {
       answer:
