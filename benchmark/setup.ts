@@ -66,12 +66,7 @@ const extraDevDependencies = (provider: Provider) => {
 
   const devDependencies = cliPackageJson.devDependencies ?? {};
 
-  const names = [
-    "storybook",
-    "stylelint-config-standard",
-    "stylelint-order",
-    "stylelint-prettier",
-  ];
+  const names = ["storybook", "stylelint-config-standard", "stylelint-order"];
 
   for (const name of names) {
     const version = devDependencies[name];
