@@ -479,6 +479,11 @@ export default defineConfig({
     ],
     ["a workspace's legacy config", "apps/legacy/.eslintrc.json", "{}\n"],
     [
+      "a config in a dot folder",
+      ".storybook/eslint.config.mjs",
+      "export default [];\n",
+    ],
+    [
       "a workspace's package.json",
       "apps/legacy/package.json",
       '{ "name": "legacy", "eslintConfig": {} }\n',
@@ -513,17 +518,23 @@ export default defineConfig({
     });
   });
 
-  test("takes ESLint's actions out when only a dependency has an ESLint config", () => {
-    write("node_modules/dependency/.eslintrc", "{}\n");
-    write(
-      ".vscode/settings.json",
-      '{ "editor.codeActionsOnSave": { "source.fixAll.eslint": "explicit" } }\n'
-    );
-    init("--linter", "oxlint", "--editors", "vscode");
-    expect(
-      JSON.parse(read(".vscode/settings.json"))["editor.codeActionsOnSave"]
-    ).toEqual({ "source.fixAll.oxc": "explicit" });
-  });
+  test.each([
+    ["a dependency", "node_modules/dependency/.eslintrc"],
+    ["another checkout", ".claude/worktrees/feature/.eslintrc"],
+  ])(
+    "takes ESLint's actions out when only %s has an ESLint config",
+    (_, file) => {
+      write(file, "{}\n");
+      write(
+        ".vscode/settings.json",
+        '{ "editor.codeActionsOnSave": { "source.fixAll.eslint": "explicit" } }\n'
+      );
+      init("--linter", "oxlint", "--editors", "vscode");
+      expect(
+        JSON.parse(read(".vscode/settings.json"))["editor.codeActionsOnSave"]
+      ).toEqual({ "source.fixAll.oxc": "explicit" });
+    }
+  );
 
   test("takes the previous linter's actions on save out of Zed's settings", () => {
     init("--linter", "biome", "--editors", "zed");

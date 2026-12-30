@@ -4,6 +4,7 @@ import path from "node:path";
 import { log } from "@clack/prompts";
 import fastGlob from "fast-glob";
 
+import { ignorePatterns } from "../../config/shared/ignores.mjs";
 import type { options } from "../data/options";
 import { withLineEndingsOf } from "../line-endings";
 import {
@@ -153,18 +154,14 @@ const getEslintConfigPath = (): string | null =>
 const allConfigNames = [...eslintConfigNames, ...legacyEslintConfigNames];
 
 // Every file in the project that can hold an ESLint config. ESLint 8 also reads
-// one from package.json. The folders left out are the ones the tsconfig scan
-// leaves out.
+// one from package.json.
 const PROJECT_CONFIG_PATTERNS = ["package.json", ...allConfigNames].map(
   (name) => `**/${name}`
 );
 
-const PROJECT_CONFIG_IGNORES = [
-  "**/node_modules/**",
-  "**/dist/**",
-  "**/build/**",
-  "**/.next/**",
-];
+// The files Ultracite never lints, and the other checkouts of the project that
+// Claude Code keeps inside it.
+const PROJECT_CONFIG_IGNORES = [...ignorePatterns, "**/.claude/worktrees"];
 
 interface EslintOptions {
   frameworks?: (typeof options.frameworks)[number][];
@@ -644,6 +641,8 @@ export const eslint = {
     try {
       const files = await fastGlob(PROJECT_CONFIG_PATTERNS, {
         absolute: false,
+        // A folder that starts with a dot, such as .storybook, can have one.
+        dot: true,
         followSymbolicLinks: false,
         ignore: PROJECT_CONFIG_IGNORES,
       });
