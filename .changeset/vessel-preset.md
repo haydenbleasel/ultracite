@@ -1,5 +1,5 @@
 ---
-"ultracite": minor
+"ultracite": patch
 ---
 
 Add a `vessel` framework preset for [Vessel](https://vesseljs.com) apps ([#910](https://github.com/haydenbleasel/ultracite/issues/910)). `ultracite init` offers it, and pre-selects it with `react` when the project or one of its workspaces depends on `vessel-react`. The preset adds no rules and installs nothing. It turns off two of core's where they report the code Vessel's docs have you write:
