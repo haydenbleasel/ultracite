@@ -1,7 +1,10 @@
 import { readFile, rm } from "node:fs/promises";
+import path from "node:path";
 
 import { log } from "@clack/prompts";
+import fastGlob from "fast-glob";
 
+import { ignorePatterns } from "../../config/shared/ignores.mjs";
 import type { options } from "../data/options";
 import { withLineEndingsOf } from "../line-endings";
 import {
@@ -15,6 +18,7 @@ import {
   eslintConfigNames,
   findRootConfig,
   findWorkspaceConfig,
+  legacyEslintConfigNames,
   validateFrameworkName,
   writeProjectFile,
 } from "../utils";
@@ -146,6 +150,18 @@ const findPlaywrightFiles = async (
 
 const getEslintConfigPath = (): string | null =>
   findRootConfig(eslintConfigNames);
+
+const allConfigNames = [...eslintConfigNames, ...legacyEslintConfigNames];
+
+// Every file in the project that can hold an ESLint config. ESLint 8 also reads
+// one from package.json.
+const PROJECT_CONFIG_PATTERNS = ["package.json", ...allConfigNames].map(
+  (name) => `**/${name}`
+);
+
+// The files Ultracite never lints, and the other checkouts of the project that
+// Claude Code keeps inside it.
+const PROJECT_CONFIG_IGNORES = [...ignorePatterns, "**/.claude/worktrees"];
 
 interface EslintOptions {
   frameworks?: (typeof options.frameworks)[number][];
@@ -608,13 +624,38 @@ export const eslint = {
 
     return configPath;
   },
-  exists: () => {
-    const path = getEslintConfigPath();
-
-    return path !== null;
-  },
+  exists: () => getEslintConfigPath() !== null,
   findWorkspaceConfig: (dir: string): string | null =>
     findWorkspaceConfig(eslintConfigNames, dir),
+  /**
+   * Whether any folder of the project has an ESLint config, in a file or under
+   * package.json's `eslintConfig` key: a workspace can still run ESLint when
+   * the root has moved to another linter. A project that can't be scanned
+   * counts as having one, so what its editor runs is left alone.
+   */
+  hasConfigInProject: async (): Promise<boolean> => {
+    if (findRootConfig(allConfigNames) !== null) {
+      return true;
+    }
+
+    try {
+      const files = await fastGlob(PROJECT_CONFIG_PATTERNS, {
+        absolute: false,
+        // A folder that starts with a dot, such as .storybook, can have one.
+        dot: true,
+        followSymbolicLinks: false,
+        ignore: PROJECT_CONFIG_IGNORES,
+      });
+
+      return files.some(
+        (file) =>
+          path.basename(file) !== "package.json" ||
+          readPackageJsonSync(file)?.eslintConfig !== undefined
+      );
+    } catch {
+      return true;
+    }
+  },
   /** Resolves to whether it wrote the config; warns when it left it alone. */
   update: async (opts?: EslintOptions): Promise<boolean> => {
     const existingPath = getEslintConfigPath() ?? defaultConfigPath;

@@ -10,6 +10,7 @@ import {
 } from "./data/editors";
 import type { ProviderId } from "./data/providers";
 import type { JsonObject, JsonValue } from "./data/types";
+import { eslint } from "./linters/eslint";
 import {
   detectJsonFormatting,
   jsonObjectSchema,
@@ -118,6 +119,18 @@ const findStaleVscodeSettings = (
   ];
 };
 
+const isEslintAction = (settingPath: string[]): boolean =>
+  settingPath.at(-1)?.endsWith(".eslint") ?? false;
+
+// ESLint's actions stay while anything in the project still has an ESLint
+// config: a setup the user chose to keep, or a workspace that runs ESLint.
+const keepUsedEslintActions = async (
+  staleSettings: string[][]
+): Promise<string[][]> =>
+  staleSettings.some(isEslintAction) && (await eslint.hasConfigInProject())
+    ? staleSettings.filter((settingPath) => !isEslintAction(settingPath))
+    : staleSettings;
+
 // What an editor with no launcher on PATH reports, so the caller asks the user
 // to install the extension by hand, as it does for a failed install.
 const NO_LAUNCHER: SpawnSyncResult = {
@@ -218,9 +231,11 @@ export const createEditorConfig = (
       const formattingOptions = detectJsonFormatting(existingContents);
       let contents = existingContents;
 
-      const staleSettings = isJsonObject(content[CODE_ACTIONS])
-        ? findStaleVscodeSettings(existingConfig, content)
-        : findStaleZedActions(existingConfig, content);
+      const staleSettings = await keepUsedEslintActions(
+        isJsonObject(content[CODE_ACTIONS])
+          ? findStaleVscodeSettings(existingConfig, content)
+          : findStaleZedActions(existingConfig, content)
+      );
 
       for (const settingPath of staleSettings) {
         contents = applyEdits(

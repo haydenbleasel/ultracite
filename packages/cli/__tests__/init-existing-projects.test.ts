@@ -455,6 +455,87 @@ export default defineConfig({
     expect(settings).toContain("source.fixAll.eslint");
   });
 
+  test("takes ESLint's actions out when moving off ESLint", () => {
+    init("--linter", "eslint", "--editors", "vscode", "zed");
+    init("--linter", "oxlint", "--editors", "vscode", "zed");
+
+    const vscode = JSON.parse(read(".vscode/settings.json"));
+    expect(vscode["editor.codeActionsOnSave"]).toEqual({
+      "source.fixAll.oxc": "explicit",
+      "source.organizeImports": "explicit",
+    });
+
+    const { languages } = JSON.parse(read(".zed/settings.json"));
+    expect(languages.TypeScript.code_actions_on_format).toEqual({
+      "source.fixAll.oxc": true,
+    });
+  });
+
+  test.each([
+    [
+      "a workspace's config",
+      "apps/legacy/eslint.config.mjs",
+      "export default [];\n",
+    ],
+    ["a workspace's legacy config", "apps/legacy/.eslintrc.json", "{}\n"],
+    [
+      "a config in a dot folder",
+      ".storybook/eslint.config.mjs",
+      "export default [];\n",
+    ],
+    [
+      "a workspace's package.json",
+      "apps/legacy/package.json",
+      '{ "name": "legacy", "eslintConfig": {} }\n',
+    ],
+    [
+      "the root package.json",
+      "package.json",
+      '{ "name": "test", "eslintConfig": {} }\n',
+    ],
+  ])("keeps ESLint's actions while %s sets ESLint up", (_, file, content) => {
+    write(file, content);
+    write(
+      ".vscode/settings.json",
+      '{ "editor.codeActionsOnSave": { "source.fixAll.eslint": "explicit" } }\n'
+    );
+    write(
+      ".zed/settings.json",
+      '{ "languages": { "TSX": { "code_actions_on_format": { "source.fixAll.eslint": true } } } }\n'
+    );
+    init("--linter", "oxlint", "--editors", "vscode", "zed");
+
+    const vscode = JSON.parse(read(".vscode/settings.json"));
+    expect(vscode["editor.codeActionsOnSave"]).toEqual({
+      "source.fixAll.eslint": "explicit",
+      "source.fixAll.oxc": "explicit",
+    });
+
+    const { languages } = JSON.parse(read(".zed/settings.json"));
+    expect(languages.TSX.code_actions_on_format).toEqual({
+      "source.fixAll.eslint": true,
+      "source.fixAll.oxc": true,
+    });
+  });
+
+  test.each([
+    ["a dependency", "node_modules/dependency/.eslintrc"],
+    ["another checkout", ".claude/worktrees/feature/.eslintrc"],
+  ])(
+    "takes ESLint's actions out when only %s has an ESLint config",
+    (_, file) => {
+      write(file, "{}\n");
+      write(
+        ".vscode/settings.json",
+        '{ "editor.codeActionsOnSave": { "source.fixAll.eslint": "explicit" } }\n'
+      );
+      init("--linter", "oxlint", "--editors", "vscode");
+      expect(
+        JSON.parse(read(".vscode/settings.json"))["editor.codeActionsOnSave"]
+      ).toEqual({ "source.fixAll.oxc": "explicit" });
+    }
+  );
+
   test("takes the previous linter's actions on save out of Zed's settings", () => {
     init("--linter", "biome", "--editors", "zed");
 

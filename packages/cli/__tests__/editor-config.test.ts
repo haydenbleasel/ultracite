@@ -273,6 +273,21 @@ describe("updating existing settings", () => {
     ).toBe(true);
   });
 
+  test("keeps ESLint's action while the project has an ESLint config", async () => {
+    // Every file exists for this mock, also eslint.config.js.
+    const settings = mockSettingsFile(
+      '{ "editor.codeActionsOnSave": { "source.fixAll.eslint": "explicit" } }'
+    );
+
+    await createEditorConfig("vscode", "oxlint").update();
+
+    const [[, written]] = settings.writeFile.mock.calls;
+    expect(JSON.parse(written)["editor.codeActionsOnSave"]).toMatchObject({
+      "source.fixAll.eslint": "explicit",
+      "source.fixAll.oxc": "explicit",
+    });
+  });
+
   test("leaves a settings file with a syntax error unchanged", async () => {
     const settings = mockSettingsFile(
       '{ "editor.tabSize": 2, "files.exclude": { "**/.git": true }, "x": '
