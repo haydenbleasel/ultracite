@@ -38,6 +38,11 @@ const overrideRules = {
   // condition.
   "unicorn/expiring-todo-comments": "off",
   "unicorn/explicit-length-check": "off",
+  // File names only, as in oxlint's version of the rule. By default it also
+  // reports every file in a folder that isn't kebab-case, and in a file-based
+  // router the folder's name is the route's: renaming `app/[postId]` renames
+  // the parameter the page reads.
+  "unicorn/filename-case": ["error", { checkDirectories: false }],
   "unicorn/max-nested-calls": "off",
   // Renamed from unicorn/prevent-abbreviations in v68. Off: its autofix
   // renames identifiers across a file (`req` to `request`, `env` to

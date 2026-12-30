@@ -468,6 +468,12 @@ if (title === "") {
         content: "export const page = 1;\n",
         expect: ["unicorn/filename-case"],
       },
+      // The rule checks the names of files, not of folders.
+      "src/[postId]/route-page.ts": {
+        content: typedModule,
+        expect: ["no-var"],
+        forbid: ["unicorn/filename-case"],
+      },
       "src/cjs-legacy.cjs": {
         content: `${legacyVar}module.exports = legacy;\n`,
         expect: ["no-var"],
