@@ -316,6 +316,19 @@ describe("readHookStdin", () => {
     expect(await pending).toBe(payload);
   });
 
+  test("keeps a character that arrives in two pieces", async () => {
+    const stdin = new PassThrough();
+    const pending = readHookStdin(stdin, 10_000);
+    const payload = payloadFor("/repo/src/é.ts");
+    const bytes = Buffer.from(payload);
+    const middle = bytes.indexOf(Buffer.from("é")) + 1;
+
+    stdin.write(bytes.subarray(0, middle));
+    stdin.write(bytes.subarray(middle));
+
+    expect(await pending).toBe(payload);
+  });
+
   test("gives up at the deadline when nothing arrives", async () => {
     const stdin = new PassThrough();
 

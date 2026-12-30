@@ -285,12 +285,15 @@ export const readHookStdin = async (
     return "";
   }
 
+  // Decode across chunks: one can end partway through a character of a path.
+  stdin.setEncoding("utf-8");
+
   let text = "";
   const settled = new AbortController();
   const deadline = setTimeout(() => settled.abort(), deadlineMs);
 
-  const onData = (chunk: Buffer | string): void => {
-    text += chunk.toString();
+  const onData = (chunk: string): void => {
+    text += chunk;
 
     if (isCompleteJson(text)) {
       settled.abort();
