@@ -1,0 +1,32 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 16 issues in 1 file left for Claude Code.
+[?25hFixing src/server/lib/lru-cache.test.ts (16 issues) with Claude Code…
+  ✓ src/server/lib/lru-cache.test.ts:42:36  no-inline-comments — Unexpected comment inline with code
+  ✓ src/server/lib/lru-cache.test.ts:50:26  no-inline-comments — Unexpected comment inline with code
+  ✓ src/server/lib/lru-cache.test.ts:51:36  no-inline-comments — Unexpected comment inline with code
+  ✓ src/server/lib/lru-cache.test.ts:60:38  no-inline-comments — Unexpected comment inline with code
+  ✓ src/server/lib/lru-cache.test.ts:69:32  no-inline-comments — Unexpected comment inline with code
+  ✓ src/server/lib/lru-cache.test.ts:119:32  no-inline-comments — Unexpected comment inline with code
+  ✓ src/server/lib/lru-cache.test.ts:120:32  no-inline-comments — Unexpected comment inline with code
+  ✓ src/server/lib/lru-cache.test.ts:121:32  no-inline-comments — Unexpected comment inline with code
+  ✓ src/server/lib/lru-cache.test.ts:122:39  no-inline-comments — Unexpected comment inline with code
+  ✓ src/server/lib/lru-cache.test.ts:24:5  vitest/expect-expect — Test has no assertions
+  ✓ src/server/lib/lru-cache.test.ts:38:5  vitest/expect-expect — Test has no assertions
+  ✓ src/server/lib/lru-cache.test.ts:45:5  vitest/expect-expect — Test has no assertions
+  ✓ src/server/lib/lru-cache.test.ts:56:5  vitest/expect-expect — Test has no assertions
+  ✓ src/server/lib/lru-cache.test.ts:65:5  vitest/expect-expect — Test has no assertions
+  ✓ src/server/lib/lru-cache.test.ts:85:5  vitest/expect-expect — Test has no assertions
+  ✓ src/server/lib/lru-cache.test.ts:109:5  vitest/expect-expect — Test has no assertions
+  Claude Code said:
+  … **Tests with no assertions (10–16):** each test now checks what its title says:
+  - **Updating a key (10):** `get("key1")` returns `"value2"`.
+  - **Eviction over capacity (11):** `key1` is gone, and `key2` to `key4` remain.
+  - **LRU order after access (12):** `key2` is evicted, and `key1`, which was just read, stays along with `key3` and `key4`.
+  - **Item larger than max size (13):** `key1` is not stored.
+  - **Item with no size (14):** `set` throws an error containing "size must be > 0", and nothing is stored. This replaces a `try`/empty `catch` that would have passed even if `set` had accepted the item.
+  - **Removing a key (15):** `key1` is gone, and `key2` remains.
+  - **`onEvict` with multiple evictions (16):** the callback receives `key1`, `key2` and `key3`, in that order.
+│
+└  Fixed 16 of 16 issues with Claude Code.
+

@@ -1,0 +1,21 @@
+┌  ultracite fix — powered by Codex
+[?25l│
+◇  Autofix complete. 10 issues in 1 file left for Codex.
+[?25hFixing tests/binary-heap.test.ts (10 issues) with Codex…
+  ✓ tests/binary-heap.test.ts:6:9  unicorn/consistent-function-scoping — Function `numberHeap` does not capture any variables from its parent scope
+  ✓ tests/binary-heap.test.ts:14:34  vitest/prefer-to-be — Use `toBeNull` instead.
+  ✓ tests/binary-heap.test.ts:21:17  unicorn/no-array-for-each — Do not use `Array#forEach`
+  ✓ tests/binary-heap.test.ts:32:29  unicorn/no-array-for-each — Do not use `Array#forEach`
+  ✓ tests/binary-heap.test.ts:36:9  vitest/no-conditional-expect — Unexpected conditional expect
+  ✓ tests/binary-heap.test.ts:44:23  unicorn/no-array-for-each — Do not use `Array#forEach`
+  ✓ tests/binary-heap.test.ts:50:9  vitest/no-conditional-expect — Unexpected conditional expect
+  ✓ tests/binary-heap.test.ts:56:17  unicorn/no-array-for-each — Do not use `Array#forEach`
+  ✗ tests/binary-heap.test.ts:64:9  vitest/no-conditional-expect — Unexpected conditional expect
+  ✓ tests/binary-heap.test.ts:81:17  unicorn/no-array-for-each — Do not use `Array#forEach`
+  Codex left 1 issue for you to decide:
+  Fixed 9 of 10 issues in `tests/binary-heap.test.ts`.
+  
+  Issue 9 exposes a bug in `BinaryHeap.remove()`. Removing a nonexistent node still removes an element, so the unconditional assertion would fail. The implementation needs to return early when `indexOf()` returns `-1`.
+│
+└  Fixed 9 of 10 issues with Codex. 1 left for you to decide.
+

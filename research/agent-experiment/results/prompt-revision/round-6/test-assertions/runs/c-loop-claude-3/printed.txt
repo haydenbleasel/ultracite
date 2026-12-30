@@ -1,0 +1,28 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 14 issues in 1 file left for Claude Code.
+[?25hFixing src/ordered-dictionary.test.ts (14 issues) with Claude Code…
+  ✓ src/ordered-dictionary.test.ts:5:1  func-style — Expected a function expression.
+  ✓ src/ordered-dictionary.test.ts:8:31  vitest/prefer-strict-equal — Suggest using `toStrictEqual()`.
+  ✓ src/ordered-dictionary.test.ts:11:5  vitest/prefer-strict-equal — Suggest using `toStrictEqual()`.
+  ✓ src/ordered-dictionary.test.ts:16:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:72:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:86:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:102:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:126:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:143:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:171:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:187:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:195:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:211:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:236:5  vitest/expect-expect — Test has no assertions
+  Claude Code said:
+  … function assigned to a `const`.
+  - **`vitest/prefer-strict-equal` (2, 3):** the assertions now use `toStrictEqual()`. I read `OrderedDict`, and both ways of reading its entries return plain `[key, value]` arrays, so the stricter check should still pass.
+  - **`vitest/expect-expect` (4–14):** these tests did assert, but only inside `expectEntries`, where the rule can't see it.
+    - **Helper:** I renamed it to `getVerifiedEntries`. It checks that index-based access matches the Map's iteration order, then returns the entries.
+    - **Tests:** each one now calls `expect(getVerifiedEntries(dict)).toStrictEqual([...])` itself. The expected values are the same, and both orderings are still checked every time.
+  I also added a blank line before most of the new `expect` calls to match the rest of the file.
+│
+└  Fixed 14 of 14 issues with Claude Code.
+

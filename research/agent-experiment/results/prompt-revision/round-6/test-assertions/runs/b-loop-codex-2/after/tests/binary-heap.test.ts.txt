@@ -1,0 +1,95 @@
+import { describe, expect, it } from "vitest";
+
+import { BinaryHeap } from "../src/binary-heap";
+
+const numberHeap = () => new BinaryHeap<number>((n) => n);
+
+describe(BinaryHeap, () => {
+  describe("empty heap", () => {
+    it("has size 0", () => {
+      expect(numberHeap().size()).toBe(0);
+    });
+
+    it("pop() returns null", () => {
+      expect(numberHeap().pop()).toBeNull();
+    });
+  });
+
+  describe("push / pop", () => {
+    it("tracks size as items are added and removed", () => {
+      const heap = numberHeap();
+      for (const n of [3, 1, 2]) {
+        heap.push(n);
+      }
+
+      expect(heap.size()).toBe(3);
+
+      heap.pop();
+
+      expect(heap.size()).toBe(2);
+    });
+
+    it("pops the smallest score first", () => {
+      const heap = numberHeap();
+      for (const n of [5, 3, 8, 1, 9, 2, 7]) {
+        heap.push(n);
+      }
+
+      expect(heap.pop()).toBe(1);
+    });
+  });
+
+  describe("remove", () => {
+    it("can remove the current minimum", () => {
+      const heap = numberHeap();
+      for (const n of [5, 3, 8, 1, 9]) {
+        heap.push(n);
+      }
+
+      heap.remove(1);
+
+      expect(heap.pop()).toBe(3);
+    });
+
+    it("leaves the heap as it was when the node isn't in it", () => {
+      const heap = numberHeap();
+      for (const n of [5, 3, 8]) {
+        heap.push(n);
+      }
+
+      heap.remove(4);
+
+      heap.pop();
+      heap.pop();
+      const last = heap.pop();
+      if (last !== null) {
+        expect(last).toBe(8);
+      }
+    });
+  });
+
+  describe("rescoreElement", () => {
+    interface Node {
+      id: string;
+      f: number;
+    }
+
+    it("re-sorts a node after its score is lowered", () => {
+      const heap = new BinaryHeap<Node>((node) => node.f);
+
+      const a = { id: "a", f: 10 };
+      const b = { id: "b", f: 20 };
+      const c = { id: "c", f: 30 };
+      for (const node of [a, b, c]) {
+        heap.push(node);
+      }
+
+      c.f = 5;
+      heap.rescoreElement(c);
+
+      expect(heap.pop()).toBe(c);
+      expect(heap.pop()).toBe(a);
+      expect(heap.pop()).toBe(b);
+    });
+  });
+});

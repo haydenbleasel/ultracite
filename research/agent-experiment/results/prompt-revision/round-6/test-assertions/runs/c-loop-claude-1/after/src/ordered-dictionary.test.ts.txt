@@ -1,0 +1,293 @@
+import { describe, expect, it } from "vitest";
+
+import { OrderedDict } from "./ordered-dictionary";
+
+// native Map iteration order and index-based access are tracked separately,
+// so tests must check both `entries()` and this
+const entriesByIndex = <K, V>(dict: OrderedDict<K, V>) =>
+  Array.from({ length: dict.size }, (_, index) => dict.entryAt(index));
+
+describe(OrderedDict, () => {
+  describe("constructor", () => {
+    it("accepts any iterable and keeps the last value for duplicate keys", () => {
+      const fromMap = new OrderedDict(
+        new Map([
+          ["a", 1],
+          ["b", 2],
+        ])
+      );
+      const expectedFromMap = [
+        ["a", 1],
+        ["b", 2],
+      ];
+
+      expect([...fromMap.entries()]).toStrictEqual(expectedFromMap);
+      expect(entriesByIndex(fromMap)).toStrictEqual(expectedFromMap);
+
+      const fromDuplicates = new OrderedDict([
+        ["a", 1],
+        ["b", 2],
+        ["a", 3],
+      ]);
+      const expectedFromDuplicates = [
+        ["a", 3],
+        ["b", 2],
+      ];
+
+      expect([...fromDuplicates.entries()]).toStrictEqual(
+        expectedFromDuplicates
+      );
+      expect(entriesByIndex(fromDuplicates)).toStrictEqual(
+        expectedFromDuplicates
+      );
+    });
+  });
+
+  describe("size", () => {
+    it("tracks the number of entries", () => {
+      const dict = new OrderedDict([
+        ["a", 1],
+        ["b", 2],
+        ["c", 3],
+      ]);
+
+      expect(dict.size).toBe(3);
+
+      dict.delete("b");
+
+      expect(dict.size).toBe(2);
+
+      dict.set("d", 4);
+
+      expect(dict.size).toBe(3);
+
+      dict.set("d", 5);
+
+      expect(dict.size).toBe(3);
+
+      dict.clear();
+
+      expect(dict.size).toBe(0);
+    });
+  });
+
+  describe("insert", () => {
+    it("updates the value of an existing key at its current index", () => {
+      const dict = new OrderedDict([
+        ["a", 1],
+        ["b", 2],
+        ["c", 3],
+      ]);
+      dict.insert(1, "b", 4);
+      const expected = [
+        ["a", 1],
+        ["b", 4],
+        ["c", 3],
+      ];
+
+      expect([...dict.entries()]).toStrictEqual(expected);
+      expect(entriesByIndex(dict)).toStrictEqual(expected);
+    });
+
+    it("moves an existing key to a lower index", () => {
+      const dict = new OrderedDict([
+        ["a", 1],
+        ["b", 2],
+        ["c", 3],
+        ["d", 4],
+      ]);
+      dict.insert(0, "c", 30);
+      const expected = [
+        ["c", 30],
+        ["a", 1],
+        ["b", 2],
+        ["d", 4],
+      ];
+
+      expect([...dict.entries()]).toStrictEqual(expected);
+      expect(entriesByIndex(dict)).toStrictEqual(expected);
+    });
+
+    it("moves an existing key relative to the end for a negative index", () => {
+      const dict = new OrderedDict([
+        ["a", 1],
+        ["b", 2],
+        ["c", 3],
+        ["d", 4],
+      ]);
+      dict.insert(-1, "a", 10);
+      const expectedLast = [
+        ["b", 2],
+        ["c", 3],
+        ["d", 4],
+        ["a", 10],
+      ];
+
+      expect([...dict.entries()]).toStrictEqual(expectedLast);
+      expect(entriesByIndex(dict)).toStrictEqual(expectedLast);
+
+      dict.insert(-2, "a", 100);
+      const expectedSecondToLast = [
+        ["b", 2],
+        ["c", 3],
+        ["a", 100],
+        ["d", 4],
+      ];
+
+      expect([...dict.entries()]).toStrictEqual(expectedSecondToLast);
+      expect(entriesByIndex(dict)).toStrictEqual(expectedSecondToLast);
+    });
+
+    it("adds a new key in the middle and preserves every other value", () => {
+      const dict = new OrderedDict([
+        ["a", 1],
+        ["b", 2],
+        ["d", 4],
+        ["e", 5],
+      ]);
+      dict.insert(2, "c", 3);
+      const expected = [
+        ["a", 1],
+        ["b", 2],
+        ["c", 3],
+        ["d", 4],
+        ["e", 5],
+      ];
+
+      expect([...dict.entries()]).toStrictEqual(expected);
+      expect(entriesByIndex(dict)).toStrictEqual(expected);
+    });
+
+    it("truncates non-integer indices and treats NaN as 0", () => {
+      const dict = new OrderedDict([
+        ["a", 1],
+        ["b", 2],
+      ]);
+      dict.insert(Number.NaN, "c", 3);
+      dict.insert(1.9, "d", 4);
+      const expected = [
+        ["c", 3],
+        ["d", 4],
+        ["a", 1],
+        ["b", 2],
+      ];
+
+      expect([...dict.entries()]).toStrictEqual(expected);
+      expect(entriesByIndex(dict)).toStrictEqual(expected);
+    });
+
+    it("returns the same instance", () => {
+      const dict = new OrderedDict([
+        ["a", 1],
+        ["b", 2],
+        ["c", 3],
+      ]);
+      const next = dict.insert(0, "b", 1);
+
+      expect(next).toBe(dict);
+    });
+  });
+
+  describe("setBefore", () => {
+    it("moves an existing key that comes before the target key", () => {
+      const dict = new OrderedDict([
+        ["a", 1],
+        ["b", 2],
+        ["c", 3],
+        ["d", 4],
+      ]);
+      dict.setBefore("d", "a", 10);
+      const expected = [
+        ["b", 2],
+        ["c", 3],
+        ["a", 10],
+        ["d", 4],
+      ];
+
+      expect([...dict.entries()]).toStrictEqual(expected);
+      expect(entriesByIndex(dict)).toStrictEqual(expected);
+    });
+
+    it("does nothing when the target key is missing", () => {
+      const dict = new OrderedDict([["a", 1]]);
+      dict.setBefore("z", "b", 2);
+      const expected = [["a", 1]];
+
+      expect([...dict.entries()]).toStrictEqual(expected);
+      expect(entriesByIndex(dict)).toStrictEqual(expected);
+    });
+  });
+
+  describe("setAfter", () => {
+    it("moves an existing key that comes after the target key", () => {
+      const dict = new OrderedDict([
+        ["a", 1],
+        ["b", 2],
+        ["c", 3],
+        ["d", 4],
+      ]);
+      dict.setAfter("a", "d", 40);
+      const expected = [
+        ["a", 1],
+        ["d", 40],
+        ["b", 2],
+        ["c", 3],
+      ];
+
+      expect([...dict.entries()]).toStrictEqual(expected);
+      expect(entriesByIndex(dict)).toStrictEqual(expected);
+    });
+
+    it("updates the value in place when the key is the target key", () => {
+      const dict = new OrderedDict([
+        ["a", 1],
+        ["b", 2],
+      ]);
+      dict.setAfter("a", "a", 10);
+      const expected = [
+        ["a", 10],
+        ["b", 2],
+      ];
+
+      expect([...dict.entries()]).toStrictEqual(expected);
+      expect(entriesByIndex(dict)).toStrictEqual(expected);
+    });
+  });
+
+  describe("with", () => {
+    it("returns a new instance", () => {
+      const dict = new OrderedDict([
+        ["a", 1],
+        ["b", 2],
+        ["c", 3],
+      ]);
+      const next = dict.with(0, "b", 1);
+
+      expect(next).not.toBe(dict);
+    });
+
+    it("inserts into the copy without modifying the original", () => {
+      const dict = new OrderedDict([
+        ["a", 1],
+        ["b", 2],
+        ["c", 3],
+      ]);
+      const next = dict.with(0, "b", 1);
+      const expectedOriginal = [
+        ["a", 1],
+        ["b", 2],
+        ["c", 3],
+      ];
+      const expectedCopy = [
+        ["b", 1],
+        ["a", 1],
+        ["c", 3],
+      ];
+
+      expect([...dict.entries()]).toStrictEqual(expectedOriginal);
+      expect(entriesByIndex(dict)).toStrictEqual(expectedOriginal);
+      expect([...next.entries()]).toStrictEqual(expectedCopy);
+      expect(entriesByIndex(next)).toStrictEqual(expectedCopy);
+    });
+  });
+});

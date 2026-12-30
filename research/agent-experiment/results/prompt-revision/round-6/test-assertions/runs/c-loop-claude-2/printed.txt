@@ -1,0 +1,27 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 14 issues in 1 file left for Claude Code.
+[?25hFixing src/ordered-dictionary.test.ts (14 issues) with Claude Code…
+  ✓ src/ordered-dictionary.test.ts:5:1  func-style — Expected a function expression.
+  ✓ src/ordered-dictionary.test.ts:8:31  vitest/prefer-strict-equal — Suggest using `toStrictEqual()`.
+  ✓ src/ordered-dictionary.test.ts:11:5  vitest/prefer-strict-equal — Suggest using `toStrictEqual()`.
+  ✓ src/ordered-dictionary.test.ts:16:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:72:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:86:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:102:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:126:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:143:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:171:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:187:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:195:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:211:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:236:5  vitest/expect-expect — Test has no assertions
+  Claude Code said:
+  … it now returns entries.
+  - **`vitest/prefer-strict-equal` (2, 3):** the assertions now use `toStrictEqual()`. The compared values are plain arrays of `[key, value]` pairs with no `undefined` values, so the stricter check should give the same results.
+  - **`vitest/expect-expect` (4–14):** these tests did have assertions, but they were hidden inside the helper. Each test now makes its own check with `expect(getEntries(dict)).toStrictEqual([...])`.
+  Every test still checks the same things. `getEntries` asserts that index-based access matches the `Map` iteration order, then returns the entries for the test to compare with its expected list. The expected values haven't changed.
+  I also added blank lines before the new `expect` calls where they follow other statements, to match the rest of the file.
+│
+└  Fixed 14 of 14 issues with Claude Code.
+

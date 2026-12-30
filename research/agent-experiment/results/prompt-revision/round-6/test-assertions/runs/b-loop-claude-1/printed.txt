@@ -1,0 +1,37 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 10 issues in 1 file left for Claude Code.
+[?25hFixing tests/binary-heap.test.ts (10 issues) with Claude Code…
+  ✓ tests/binary-heap.test.ts:6:9  unicorn/consistent-function-scoping — Function `numberHeap` does not capture any variables from its parent scope
+  ✓ tests/binary-heap.test.ts:14:34  vitest/prefer-to-be — Use `toBeNull` instead.
+  ✓ tests/binary-heap.test.ts:21:17  unicorn/no-array-for-each — Do not use `Array#forEach`
+  ✓ tests/binary-heap.test.ts:32:29  unicorn/no-array-for-each — Do not use `Array#forEach`
+  ✓ tests/binary-heap.test.ts:36:9  vitest/no-conditional-expect — Unexpected conditional expect
+  ✓ tests/binary-heap.test.ts:44:23  unicorn/no-array-for-each — Do not use `Array#forEach`
+  ✓ tests/binary-heap.test.ts:50:9  vitest/no-conditional-expect — Unexpected conditional expect
+  ✓ tests/binary-heap.test.ts:56:17  unicorn/no-array-for-each — Do not use `Array#forEach`
+  ✗ tests/binary-heap.test.ts:64:9  vitest/no-conditional-expect — Unexpected conditional expect
+  ✓ tests/binary-heap.test.ts:81:17  unicorn/no-array-for-each — Do not use `Array#forEach`
+  Claude Code left 1 issue for you to decide:
+  I fixed nine of the ten issues in `tests/binary-heap.test.ts` and left issue 9 for review, because it hides a real bug in `src/binary-heap.ts`. I haven't run the tests or the linter; the claims below come from reading the source.
+  
+  **Fixed**
+  - **Issue 1:** `numberHeap` now sits at module scope.
+  - **Issue 2:** `toBe(null)` is now `toBeNull()`.
+  - **Issues 3, 4, 6, 8, 10:** the `forEach` calls are now `for…of` loops.
+  - **Issues 5, 7:** I removed the `if (… !== null)` guards, so the tests now assert `expect(heap.pop()).toBe(1)` and `expect(heap.pop()).toBe(3)` directly. Tracing `push`, `remove` and `pop` gives exactly those values, so both should pass.
+  
+  **Left for review: issue 9** ("leaves the heap as it was when the node isn't in it")
+  - **What the guard hides:** the third `pop()` returns `null`, not `8`, so the `expect` never runs and the test passes without checking anything. Making the assertion unconditional would make the test fail.
+  - **Cause:** in `remove` (`src/binary-heap.ts:95-98`), `indexOf` returns `-1` for a missing node. The code still pops the last element, and `-1 < this.content.length` lets it carry on with index `-1`. For the heap `[3, 5, 8]`, `remove(4)` leaves `[5, 8]`, so the `3` is lost. The method's doc comment says it should do nothing in this case.
+  - **Fix:** in `remove`, return early before the `this.content.pop()` call:
+    ```ts
+    const i = this.content.indexOf(node);
+    if (i === -1) {
+      return;
+    }
+    ```
+    Then replace the guarded block in the test with `expect(heap.pop()).toBe(8);`.
+│
+└  Fixed 9 of 10 issues with Claude Code. 1 left for you to decide.
+

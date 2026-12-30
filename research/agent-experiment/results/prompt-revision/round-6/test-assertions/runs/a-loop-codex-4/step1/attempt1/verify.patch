@@ -1,0 +1,10 @@
+--- a/src/server/lib/lru-cache.test.ts
++++ b/src/server/lib/lru-cache.test.ts
+@@ -67,6 +67,7 @@
+       const added = cache.set("key1", "toolarge");
+ 
+       consoleSpy.mockRestore();
++
+       expect(added).toBe(false);
+       expect(cache.has("key1")).toBe(false);
+     });

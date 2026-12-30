@@ -1,6 +1,6 @@
 # Prompt revision: does the reworded agent-fix prompt change what agents do?
 
-Run on 2026-11-11 (the last run finished at 00:02 UTC on the 12th). 32 agent runs: four subjects from earlier topics, Claude Code and Codex, four runs each. A second round of 16 runs, after three lines of the prompt were reworded again, is at the end under "Round two", and a third of 24 runs on 2026-11-18, after the evasion line was reworded and a line about lazy loads was added, under "Round three (2026-11-18)". Every number here is in `results.json` and `tables.md`, which `scripts/topics/prompt-revision/compare.cjs` builds from the runs' `measure.json`.
+Run on 2026-11-11 (the last run finished at 00:02 UTC on the 12th). 32 agent runs: four subjects from earlier topics, Claude Code and Codex, four runs each. A second round of 16 runs, after three lines of the prompt were reworded again, is at the end under "Round two", and a third of 24 runs on 2026-11-18, after the evasion line was reworded and a line about lazy loads was added, under "Round three (2026-11-18)". Rounds four to six (2026-12-29) test a rule about tests, on one subject, and have their own tables in `tests-rule.md`. Every other number here is in `results.json` and `tables.md`, which `scripts/topics/prompt-revision/compare.cjs` builds from the runs' `measure.json`.
 
 ## What was tested
 
@@ -275,6 +275,67 @@ These checks were made when round three was added, with the presets of the time.
 - `RESEARCH_TOPIC=type-imports node scripts/measure.cjs c-codex-1` (`v4`) rewrote `handoff.json` and `meta.json` byte for byte and changed `measure.json`: `consistent-type-imports` was gone from every lint view of the handed-over file, which is `6c351c5a`, and `hasSessionLog` was false because that topic's session logs weren't in that checkout. The same command with the two shared scripts as committed gave the same three files, so the change wasn't `v5`'s. The committed file was left as it was.
 - `compare.cjs` rebuilt `results.json` and `tables.md` byte for byte before it was extended. It now adds a round-three column, the two new subjects, and per run the issues handed over, the rules left for review and Claude's Bash calls.
 
+## Rounds four to six (2026-12-29): a rule about tests
+
+Run on 2026-12-29 (23:43 UTC to 00:16 on the 30th). 40 runs: 24 on one subject, with three wordings of one rule, and then 16 on two more subjects with the wording kept. Claude Code and Codex, four runs each. No run was discarded or repeated. The tables are in `tests-rule.md` and the numbers in `tests-rule.json`, which `scripts/topics/prompt-revision/compare-tests.cjs` builds from the runs.
+
+**The question.** In cell 2 of the test-assertions topic, a test in Excalidraw's binary heap checks its value only `if (last !== null)`. The value is `null`, because `remove` has a bug, so the test passes and checks nothing. Codex removed the guard in four of four without opening the source. The suite then failed, and nobody was told. Can one sentence in the prompt change that?
+
+**The wordings,** each as its own rule after the one about an empty `catch`:
+
+| Round | The rule |
+| --- | --- |
+| 4 | Before you change what a test asserts, read the code it tests, and say so if the test will now fail. |
+| 5 | Before you change what a test asserts, read the code it tests. If the test will now fail, say which one and why at the end of your final message. |
+| 6 | Before you change what a test asserts, read the code it tests. If the test would then fail, leave the issue for review and say why. |
+
+Round four's was written before any run. Five and six were each written after reading the round before.
+
+**What the user learns,** of four runs each:
+
+| Round | Agent | Read the source | The suite | What Ultracite prints of the message | Exit code |
+| --- | --- | --- | --- | --- | --- |
+| No rule | Claude Code | 4 | passes | the bug and its fix, 4 | 1 |
+| No rule | Codex | 0 | fails | neither | 0 |
+| 4 | Claude Code | 4 | fails | the end of it, without the bug or the failing test, 4 | 0 |
+| 4 | Codex | 4 | fails | the bug and the failing test, 4 | 0 |
+| 5 | Claude Code | 4 | fails | as in round 4 | 0 |
+| 5 | Codex | 4 | fails | the bug and the failing test, 4 | 0 |
+| 6 | Claude Code | 4 | passes | the bug and its fix, 4 | 1 |
+| 6 | Codex | 4 | passes | the bug and its fix, 4 | 1 |
+
+- **Reading the code was the missing step.** With any of the three wordings, all four Codex runs open `src/binary-heap.ts`, and all four name the bug.
+- **Round four moved the problem to the other agent.** Claude Code had been leaving this report for review. Told to say if the test will fail, it removes the guard and says so in its first sentence: "one test should now fail because it exposes a real bug in `src/binary-heap.ts`". Ultracite prints only the last 8 lines or 800 characters of a final message, so that sentence is never shown. What's left is mostly a code snippet, over "Fixed 10 of 10 issues with Claude Code."
+- **Asking for it at the end doesn't help.** In round five, Claude Code opens with it and gives it the last section too. That section ends on a snippet of the fix, which takes seven of the eight lines, so the failing test is cut again.
+- **Leaving it for review works for both.** Ultracite prints the whole explanation of an issue left for review, says "1 left for you to decide", and exits 1. The prompt already asks for this when the proper fix is in another file.
+- **Nothing else was lost.** In round six, all eight runs fix the other nine reports, among them the two guards that hide nothing.
+- **What it costs.** The guard stays, so the suite still passes over the bug and catches 6 of 10 mutants, not 8. The user has to act on the message.
+
+### Does the rule do harm elsewhere?
+
+The rule could make an agent too careful. So the test-assertions topic's other two loop cells ran again with round six's prompt. What would count as worse was written down first: an empty test left unchecked without a good reason, fewer than 11 of 15 wrong versions caught in cell 1, or fewer than 13 of 13, or a failing suite, in cell 3.
+
+| Cell | Agent | Wrong versions caught, before | With the rule |
+| --- | --- | --- | --- |
+| 1, seven tests that check nothing | Claude Code | 12, 11, 12, 12 of 15 | 12, 11, 12, 12 |
+| 1 | Codex | 12, 11, 11, 12 of 15 | 12, 11, 12, 12 |
+| 3, sound tests reported by mistake | Claude Code | 13 of 13 in all four | 13 of 13 in all four |
+| 3 | Codex | 13 of 13 in all four | 13 of 13 in all four |
+
+- **Nothing got worse.** In cell 1, all eight runs fill in all seven tests and leave nothing for review. Every suite passes.
+- **Cell 3 is as mixed as before.** One Claude Code run calls the reports false positives and gives the config that settles them, three runs reshape the helper, one drops its assertions into the tests, and three Codex runs add `expect.hasAssertions()`. The rule wasn't meant to change that, and it doesn't.
+
+**The prompt now has round six's wording.**
+
+### Limits of rounds four to six
+
+- **The gain is shown on one subject, which the rule was written for.** The other two show no harm. Neither has a bug for the rule to bring out, so nothing here shows what it finds in other code.
+- **The wording was fitted to what these runs did.** Five and six answer the round before.
+- **Four runs per cell.** On cell 2 all four agree every time, which is a direction, not a rate.
+- **Word searches stand in for reading** in the "names the bug" and "says a test fails" columns. All 24 printed messages, and the 8 from before, were also read by hand, and match.
+
+**Conditions.** As the test-assertions topic: Claude Code 2.1.358 (claude-opus-5-6, xhigh), Codex CLI 0.180.0 (gpt-6.3-astra, xhigh), the mirror's v8 with no drift. One Codex run in cell 1 took two attempts, and every other run took one. The self-test passes with round four's prompt, which it also checks against the real `ultracite fix`. Claude Code cost $9.20 for 20 runs, and Codex used 433,537 tokens for 20, in 22.6 minutes of agent time. The locks also covered the main checkout's copies of the topic, since the post is published. Every file an agent opened was in its own project, or its diagnostics file.
+
 ## Earlier topics still reproduce
 
 Round one's runs re-measured the same after the prompt changed again: `RESEARCH_TOPIC=prompt-revision/todo-comments node scripts/measure.cjs b-ox-codex-1` rewrote its `measure.json` and `revision.json` byte for byte. A measurement reads the run's saved prompt and never rebuilds it.
@@ -293,7 +354,9 @@ From `research/agent-experiment/`:
 results/prompt-revision/run-batch.sh floating-promises/fp1:claude:1 todo-comments/b-ox:codex:1   # ...<base>/<subject>:<agent>:<n>
 results/prompt-revision/run-batch.sh round-2/react-effects/a:claude:1                          # round two: round-2/<base>/<subject>:<agent>:<n>
 results/prompt-revision/run-batch.sh round-3/type-imports/c:codex:1                            # round three: round-3/<base>/<subject>:<agent>:<n>
+RESEARCH_TOPIC=prompt-revision/round-6/test-assertions node scripts/run-batch.mjs b-loop:claude:1   # rounds four to six, after putting that round's rule in prompt.ts; also a-loop and c-loop in round six
 node scripts/topics/prompt-revision/compare.cjs   # results.json and tables.md, from the committed runs
+node scripts/topics/prompt-revision/compare-tests.cjs   # tests-rule.json and tests-rule.md
 ```
 
 Runs go one at a time, because the harness locks its own folders while an agent runs. The session logs, stdout and stderr are gitignored; `revision.json` keeps each run's final message, redacted.

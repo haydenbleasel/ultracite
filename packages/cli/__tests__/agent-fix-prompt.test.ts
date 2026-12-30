@@ -82,6 +82,10 @@ describe("agent-fix prompt", () => {
     expect(prompt).toContain(
       "An empty `catch` is only fixed by a comment when carrying on is right whichever step in the block fails"
     );
+    // An agent that doesn't read the code can turn a suite red and report success.
+    expect(prompt).toContain(
+      "Before you change what a test asserts, read the code it tests. If the test would then fail, leave the issue for review"
+    );
     expect(prompt).toContain("the minimal change can be no change");
     expect(prompt).toContain("needs changes outside this file");
     expect(prompt).toContain("Don't run the linter or other commands");

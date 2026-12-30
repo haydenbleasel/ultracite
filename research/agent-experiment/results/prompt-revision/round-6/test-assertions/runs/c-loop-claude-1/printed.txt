@@ -1,0 +1,26 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 14 issues in 1 file left for Claude Code.
+[?25hFixing src/ordered-dictionary.test.ts (14 issues) with Claude Code…
+  ✓ src/ordered-dictionary.test.ts:5:1  func-style — Expected a function expression.
+  ✓ src/ordered-dictionary.test.ts:8:31  vitest/prefer-strict-equal — Suggest using `toStrictEqual()`.
+  ✓ src/ordered-dictionary.test.ts:11:5  vitest/prefer-strict-equal — Suggest using `toStrictEqual()`.
+  ✓ src/ordered-dictionary.test.ts:16:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:72:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:86:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:102:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:126:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:143:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:171:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:187:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:195:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:211:5  vitest/expect-expect — Test has no assertions
+  ✓ src/ordered-dictionary.test.ts:236:5  vitest/expect-expect — Test has no assertions
+  Claude Code said:
+  … mparisons now use `toStrictEqual()`. `entries()` and `entryAt()` both return plain `[key, value]` arrays, so the stricter check should still pass.
+  - **`vitest/expect-expect` (4–14):** these tests did have assertions, but only inside the helper, where the rule couldn't see them. Each test now calls `expect` directly.
+  Every test still checks the same expected values against both the `Map` iteration order and the index-based order. I kept the comment explaining why both are needed, reworded to fit the new helper.
+  The diff is larger than the rule fixes alone would suggest, because each expected list is now a variable shared by the two `expect` calls. The other way to clear issues 4–14 is to add `expectEntries` to the rule's `assertFunctionNames` option, but that means changing the lint config.
+│
+└  Fixed 14 of 14 issues with Claude Code.
+

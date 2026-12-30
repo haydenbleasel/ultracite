@@ -256,7 +256,7 @@ The two superseded pilots aren't counted.
 ## 10. Issues in Ultracite (not fixed)
 
 1. **A fix that turns a suite red prints as a full success** (§3): "Fixed 10 of 10 issues", exit 0. The prompt tells the agent not to run commands, and nothing tells the user that the tests haven't been run.
-2. **The prompt has no rule for tests.** It doesn't say to read the code under test, or that removing a guard can make a test fail.
+2. **The prompt has no rule for tests.** It doesn't say to read the code under test, or that removing a guard can make a test fail. (Added later the same day, and tested on this cell: rounds four to six in `results/prompt-revision/REPORT.md`.)
 3. **The published 8.4.2 asks for looser assertions** (§5.1). Fixed on `main` at `8458c8ff`.
 4. **On ESLint, a plain fix can break passing tests** (§5.2), through two upstream rules that the preset turns on. The first is on the [upstream findings page](https://www.ultracite.ai/research/upstream).
 5. **`expect-expect` doesn't know a project's own helpers.** Seven of eight runs changed sound tests to satisfy it. The agent can't edit the config, so the option that fixes it only reaches the user if the agent mentions it. Two did.
