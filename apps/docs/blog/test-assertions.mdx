@@ -192,6 +192,10 @@ All four Codex runs took the guard out without opening the source. That's the be
 
 Then Ultracite printed "Fixed 10 of 10 issues with Codex." over a suite that had just started failing. That line counts lint reports. We ask agents not to run commands while they fix, and we don't run your tests either, so nothing in the output says that one of them is now red.
 
+So, in December 2026, we changed the prompt. It now tells the agent to read the code a test covers before changing what the test asserts, and to leave the report for a person if the test would then fail. We [ran this task again](https://github.com/haydenbleasel/ultracite/blob/main/research/agent-experiment/results/prompt-revision/REPORT.md), four times with each agent. All eight opened the source, left that guard alone and named the bug, and the user got to read why.
+
+The first wording we tried only asked the agent to say so if the test will now fail. Both agents then took the guard out and said so. But Claude Code said it in its opening sentence, and Ultracite printed only the end of a long message, so the warning never reached the user. It prints the opening line now too.
+
 ## Eleven lines to please the rule
 
 The third file was a false alarm. Radix's [ordered dictionary](https://github.com/radix-ui/primitives/blob/eb3a2b7091293e27df8f9ba906632d8daa3d81a3/packages/react/collection/src/ordered-dictionary.ts) comes with tests that work. We used 14 of them, and `expect-expect` reports 11, because they check through a helper.
@@ -216,7 +220,7 @@ And something we hadn't planned for happened. All four Codex runs wrote `toBe(tr
 
 **History only shows repairs.** Nobody goes back to a test they don't know is hollow, so 36 is a count of what was noticed.
 
-**The experiment is small.** It's 32 runs on four short files. Our titles say what to check, and vaguer ones would leave more to guess. The second task turned on one habit, opening the source, and a different prompt might change it.
+**The experiment is small.** It's 32 runs on four short files. Our titles say what to check, and vaguer ones would leave more to guess. The second task turned on one habit, opening the source, and one sentence in the prompt was enough to change it. We tested that sentence on the file it was written for.
 
 **The labels are a model's.** One AI model sorted the reports and the history, and another checked a sample blind. They agreed well (κ 0.94 and 0.81), which says that the categories are clear, not that they're right.
 
