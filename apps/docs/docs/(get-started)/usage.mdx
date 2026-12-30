@@ -11,13 +11,13 @@ Ultracite works best when integrated into your editor, so you get immediate feed
 
 To test it out, open a project in your IDE. As you edit files, you should see formatting take effect on save. Try introducing a small code style mistake (like an extra semicolon or a wrongly indented line) and hit Save — Ultracite will instantly reformat the file.
 
-If you introduce a lint issue (like an unused variable), you'll see a squiggly underline or a warning in the Problems panel. On save, Ultracite will attempt to fix it if it's auto-fixable (for example, removing an unused import) or otherwise leave a warning for you to address.
+If you introduce a lint issue (like an unused variable), you'll see a squiggly underline or a warning in the Problems panel. On save, Ultracite will attempt to fix it if it's auto-fixable (for example, turning a `let` that is never reassigned into a `const`) or otherwise leave a warning for you to address.
 
 ### Instant formatting
 
 Every time you save a file, your chosen linter formats the code. You don't need to run a separate formatter or worry about style — it's taken care of.
 
-Thanks to the `codeActionsOnSave` settings, VS Code will also apply "fix all" actions on save. This means any lint rule with an auto-fix (like converting `!=` to `!==`, adding missing parentheses, fixing import order, etc.) will be applied automatically.
+Thanks to the `codeActionsOnSave` settings, VS Code will also apply "fix all" actions on save. This means any lint rule with an auto-fix (like turning `let` into `const`, or dropping an `else` after a `return`) will be applied automatically.
 
 We also enable `formatOnPaste` — so if you paste code from elsewhere, it will immediately be formatted to match your style.
 

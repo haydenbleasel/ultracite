@@ -72,7 +72,7 @@ Yes, check the [Biome configs](https://github.com/haydenbleasel/ultracite/tree/m
 
 ## Can Ultracite fix all issues it finds?
 
-Not all, but many. Ultracite will auto-fix issues that are safe and deterministic to fix. These include formatting issues and many lint errors (particularly stylistic or simple code transformations like removing unused imports, adding missing parentheses, changing `==` to `===`, etc.).
+Not all, but many. Ultracite will auto-fix issues that are safe and deterministic to fix. These include formatting issues and many lint errors (particularly stylistic or simple code transformations, like turning a `let` that is never reassigned into a `const`, or dropping an `else` after a `return`). Which ones depends on your linter: Biome and ESLint remove unused imports, for example, while Oxlint reports them for you to remove.
 
 Some fixes are available but intentionally require `--unsafe` because they may change behavior. For example, Ultracite enables Biome's `noSubstr` rule, but rewriting `substring()` or `substr()` to `slice()` only happens when you run `ultracite fix --unsafe`.
 
