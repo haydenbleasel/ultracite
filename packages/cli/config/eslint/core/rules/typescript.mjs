@@ -59,6 +59,16 @@ const overrideRules = {
   // declared later in an outer scope; functions that call each other have no
   // order that satisfies the default. Matches oxlint.
   "@typescript-eslint/no-use-before-define": ["error", { variables: false }],
+  // `unicorn/prefer-at` covers it, in core and without type information. What
+  // this one adds is `array[array.length - offset]` and `get()[get().length -
+  // 1]`, where `.at()` isn't equivalent: an offset of 0 reads the first item,
+  // and `get()` runs once instead of twice.
+  "@typescript-eslint/prefer-at": "off",
+  // Also reports `if (callback) { callback(); }`, which is `callback?.()`.
+  "@typescript-eslint/prefer-optional-chain": [
+    "error",
+    { checkIfStatements: true },
+  ],
   "@typescript-eslint/prefer-readonly-parameter-types": "off",
   // Kept on even though oxlint sets typescript/require-await off. oxlint runs
   // the base require-await rule on TS files instead, and that isn't
@@ -67,6 +77,10 @@ const overrideRules = {
   // swaps the base rule for this one, so it reports fewer functions than
   // oxlint does.
   "@typescript-eslint/require-await": "error",
+  // For a library's public API, and marked experimental upstream. In an
+  // application it reports every exported component whose props type is
+  // private to the file, and every inline object type in a parameter.
+  "@typescript-eslint/require-types-exports": "off",
   "@typescript-eslint/return-await": ["error", "always"],
 };
 

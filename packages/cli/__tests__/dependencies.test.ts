@@ -293,7 +293,7 @@ describe("typescriptPeerOverridePackages", () => {
         "eslint-plugin-drizzle@^0.2.3",
         "@typescript-eslint/utils@^8.75.0",
         "@typescript-eslint/parser@^8.75.0",
-        "@vitest/eslint-plugin@^1.6.28",
+        "@vitest/eslint-plugin@^1.6.30",
       ])
     ).toEqual(["@typescript-eslint/utils", "@vitest/eslint-plugin"]);
   });
@@ -360,7 +360,6 @@ const enginesAllowlist = {
   "@darraghor/eslint-plugin-nestjs-typed": "needs Node 24",
   "@react-native/eslint-plugin": "needs Node 24.3 on that line",
   "eslint-plugin-astro": "needs Node 22.22.3 or 24.16",
-  "eslint-plugin-jsdoc": "needs Node 22.22.2 or 24.15",
   stylelint: "needs Node 22.22.2 or 24.15",
   "stylelint-config-standard": "needs Node 22.22.2 or 24.15",
 } satisfies Record<string, string>;
