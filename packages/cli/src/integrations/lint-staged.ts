@@ -27,7 +27,7 @@ import {
   isGeneratedUltraciteFixCommand,
   ultraciteFixCommand,
 } from "./project-command";
-import { stagedFileExtensions } from "./staged-files";
+import { stagedFileExtensions, v8FileExtensions } from "./staged-files";
 import { renderYamlDocument, replaceYamlStrings } from "./yaml-document";
 
 const packageJsonPath = "./package.json";
@@ -38,14 +38,18 @@ const LINT_STAGED_KEY = "lint-staged";
 // so this covers files in every directory.
 const ULTRACITE_PATTERN = `*.{${stagedFileExtensions.join(",")}}`;
 
-// The glob init wrote before v8, which missed .mjs, .cjs, .vue, .svelte,
-// .astro, .yaml and other types the linters handle.
-const LEGACY_ULTRACITE_PATTERN = "*.{js,jsx,ts,tsx,json,jsonc,css,scss,md,mdx}";
+// The globs earlier releases wrote, which miss types the linters handle: before
+// v8 .mjs, .cjs, .vue, .svelte, .astro and .yaml among others, and in v8 .toml
+// and .json5.
+const earlierUltracitePatterns: ReadonlySet<string> = new Set([
+  "*.{js,jsx,ts,tsx,json,jsonc,css,scss,md,mdx}",
+  `*.{${v8FileExtensions.join(",")}}`,
+]);
 
-// The legacy glob as a quoted key in a JS config, with its task: a list, or a
+// A brace glob as a quoted key in a JS config, with its task: a list, or a
 // single quoted command.
-const LEGACY_PATTERN_ENTRY_RE =
-  /(?<quote>["'`])\*\.\{js,jsx,ts,tsx,json,jsonc,css,scss,md,mdx\}\k<quote>(?<separator>\s*:\s*)(?<task>\[[^\]]*\]|(?<taskQuote>["'`])[^"'`\n]*\k<taskQuote>)/gu;
+const PATTERN_ENTRY_RE =
+  /(?<quote>["'`])(?<pattern>\*\.\{[\w,-]+\})\k<quote>(?<separator>\s*:\s*)(?<task>\[[^\]]*\]|(?<taskQuote>["'`])[^"'`\n]*\k<taskQuote>)/gu;
 
 // A task holding one quoted command, alone or as the only item of a list.
 const SINGLE_COMMAND_TASK_RE =
@@ -121,7 +125,7 @@ const isGeneratedTask = (task: JsonValue): boolean => {
   );
 };
 
-// The glob for a task: the legacy glob an earlier init wrote becomes the
+// The glob for a task: the glob an earlier init wrote becomes the
 // current one while its task is still only Ultracite's command. A glob or
 // task the user wrote or edited is left alone.
 const upgradePattern = (
@@ -129,7 +133,7 @@ const upgradePattern = (
   task: JsonValue,
   config: JsonObject
 ): string =>
-  pattern === LEGACY_ULTRACITE_PATTERN &&
+  earlierUltracitePatterns.has(pattern) &&
   isGeneratedTask(task) &&
   !Object.hasOwn(config, ULTRACITE_PATTERN)
     ? ULTRACITE_PATTERN
@@ -278,12 +282,13 @@ const quoteGlobKeys = (content: string): string =>
     (_match, key: string, rest: string) => `'${key}':${rest}`
   );
 
-// Renames the legacy glob in a YAML config, as upgradePattern does for JSON.
+// Renames an earlier glob in a YAML config, as upgradePattern does for JSON.
 // Returns whether it changed anything.
 const upgradeYamlPattern = (config: YAML.YAMLMap): boolean => {
   const pair = config.items.find(
     (item) =>
-      YAML.isScalar(item.key) && item.key.value === LEGACY_ULTRACITE_PATTERN
+      YAML.isScalar(item.key) &&
+      earlierUltracitePatterns.has(String(item.key.value))
   );
 
   if (
@@ -395,7 +400,7 @@ const updateYamlConfig = async (
 };
 
 // Replace generated dlx commands that appear as whole string literals, then
-// the legacy glob where its task is only a generated command.
+// an earlier glob where its task is only a generated command.
 const upgradeCommandLiterals = (content: string, command: string): string => {
   const upgraded = content.replaceAll(
     /(?<quote>["'`])(?<value>[^"'`\n]*ultracite fix)\k<quote>/gu,
@@ -410,11 +415,18 @@ const upgradeCommandLiterals = (content: string, command: string): string => {
   }
 
   return upgraded.replaceAll(
-    LEGACY_PATTERN_ENTRY_RE,
-    (match, quote: string, separator: string, task: string) => {
+    PATTERN_ENTRY_RE,
+    (
+      match,
+      quote: string,
+      pattern: string,
+      separator: string,
+      task: string
+    ) => {
       const taskCommand = SINGLE_COMMAND_TASK_RE.exec(task)?.groups?.command;
 
-      return taskCommand !== undefined &&
+      return earlierUltracitePatterns.has(pattern) &&
+        taskCommand !== undefined &&
         isGeneratedUltraciteFixCommand(taskCommand)
         ? `${quote}${ULTRACITE_PATTERN}${quote}${separator}${task}`
         : match;

@@ -1,7 +1,49 @@
-// Every file type Biome, Oxlint + Oxfmt or ESLint + Prettier + Stylelint
-// lints or formats. The pre-commit integrations hand `ultracite fix` only the
-// staged files that match, so a type missing here is never fixed on commit.
+// The file types Biome, Oxlint + Oxfmt or ESLint + Prettier + Stylelint lint or
+// format, leaving out the rarest extensions. The pre-commit integrations hand
+// `ultracite fix` only the staged files that match, so a type missing here is
+// never fixed on commit, though `ultracite check` reports it.
 export const stagedFileExtensions = [
+  "js",
+  "jsx",
+  "mjs",
+  "cjs",
+  "ts",
+  "tsx",
+  "mts",
+  "cts",
+  "json",
+  "jsonc",
+  "json5",
+  "geojson",
+  "webmanifest",
+  "code-workspace",
+  "css",
+  "scss",
+  "less",
+  "pcss",
+  "postcss",
+  "vue",
+  "svelte",
+  "astro",
+  "html",
+  "htm",
+  "hbs",
+  "handlebars",
+  "md",
+  "mdx",
+  "markdown",
+  "yaml",
+  "yml",
+  "toml",
+  "graphql",
+  "graphqls",
+  "gql",
+];
+
+// The list init wrote from v8.0 to v8.4. A snapshot, not a copy to keep in sync
+// with stagedFileExtensions: a pattern written with this list has to stay
+// recognized after that one changes, so it can still be widened.
+export const v8FileExtensions = [
   "js",
   "jsx",
   "mjs",

@@ -10,7 +10,7 @@ import {
   runsUltraciteFix,
   ultraciteFixCommand,
 } from "./project-command";
-import { stagedFileExtensions } from "./staged-files";
+import { stagedFileExtensions, v8FileExtensions } from "./staged-files";
 import {
   renderYamlDocument,
   replaceYamlStrings,
@@ -22,7 +22,14 @@ const HOOK_ID = "ultracite";
 
 // A `files` pattern rather than `types_or`, because pre-commit's file type
 // tags (from identify) have none for .jsonc, .mts, .cts or .gql.
-const FILES_PATTERN = String.raw`\.(${stagedFileExtensions.join("|")})$`;
+const filesPattern = (extensions: readonly string[]): string =>
+  String.raw`\.(${extensions.join("|")})$`;
+
+const FILES_PATTERN = filesPattern(stagedFileExtensions);
+
+// The one init wrote from v8.0 to v8.4, which missed .toml and .json5 among
+// others.
+const V8_FILES_PATTERN = filesPattern(v8FileExtensions);
 
 // The `types_or` init wrote before v8, which missed most of those types.
 const LEGACY_FILE_TYPES = ["javascript", "jsx", "ts", "tsx", "json", "css"];
@@ -72,11 +79,17 @@ const findUltraciteHook = (repos: YAML.YAMLSeq): YAML.YAMLMap | undefined => {
 };
 
 /**
- * Swaps the `types_or` an earlier init wrote for the `files` pattern, in the
- * same place in the mapping. Hand-edited types are left alone. Returns
- * whether it changed anything.
+ * Swaps the `types_or` or narrower `files` pattern an earlier init wrote for
+ * the current pattern, in the same place in the mapping. Hand-edited ones are
+ * left alone. Returns whether it changed anything.
  */
 const upgradeFileFilter = (hook: YAML.YAMLMap): boolean => {
+  if (hook.get("files") === V8_FILES_PATTERN) {
+    hook.set("files", FILES_PATTERN);
+
+    return true;
+  }
+
   const pair = hook.items.find(
     (item) => YAML.isScalar(item.key) && item.key.value === "types_or"
   );

@@ -16,7 +16,7 @@ import {
   runsUltraciteFix,
   ultraciteFixCommand,
 } from "./project-command";
-import { stagedFileExtensions } from "./staged-files";
+import { stagedFileExtensions, v8FileExtensions } from "./staged-files";
 import {
   getYamlEntry,
   renderYamlDocument,
@@ -51,41 +51,12 @@ const isYamlPath = (file: string): boolean =>
 // project and the globs only decided whether it ran.
 const legacyFileExtensions = ["js", "jsx", "ts", "tsx", "json", "jsonc", "css"];
 
-// The full list init has written since v8, first as one glob per extension
-// and then as a single brace glob. A snapshot, not a copy to keep in sync
-// with stagedFileExtensions: a glob written with this list has to stay
-// recognized after that one changes, so it can still be widened.
-const v8FileExtensions = [
-  "js",
-  "jsx",
-  "mjs",
-  "cjs",
-  "ts",
-  "tsx",
-  "mts",
-  "cts",
-  "json",
-  "jsonc",
-  "css",
-  "scss",
-  "less",
-  "vue",
-  "svelte",
-  "astro",
-  "html",
-  "md",
-  "mdx",
-  "yaml",
-  "yml",
-  "graphql",
-  "gql",
-];
-
 // Every list a release has written as a brace glob, apart from the current
-// stagedFileExtensions. Before changing that list, add a snapshot of it as it
-// was here, the way v8FileExtensions is one. A release's globs that are
-// missing here are taken for hand-written ones and never widened, and a test
-// in lefthook.test.ts fails until the snapshot is added.
+// stagedFileExtensions. Before changing that list, add a snapshot of it beside
+// v8FileExtensions, and use it here and in the lint-staged and pre-commit
+// integrations. A release's globs that are missing here are taken for
+// hand-written ones and never widened, and a test in lefthook.test.ts fails
+// until the snapshot is added.
 const earlierBraceGlobExtensions = [v8FileExtensions];
 
 // With lefthook's default (gobwas) matcher `*` crosses directories, so
@@ -114,7 +85,8 @@ const yamlGlob = (glob: string | string[]): string =>
 // Every glob an init has written, for either matcher, as JSON, with the file
 // types it covers: the legacy and v8 lists (the legacy `**` form also missed
 // root-level files under the default matcher), and the brace glob for each
-// list of extensions a release has had.
+// list of extensions a release has had. The first v8 releases wrote one glob
+// per extension.
 const generatedGlobs = new Map(
   [false, true].flatMap((doublestar) => [
     ...[legacyFileExtensions, v8FileExtensions].map(

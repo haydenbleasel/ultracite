@@ -37,7 +37,22 @@ const runUpdate = async (
   return written;
 };
 
-const FILES_PATTERN = String.raw`\.(js|jsx|mjs|cjs|ts|tsx|mts|cts|json|jsonc|css|scss|less|vue|svelte|astro|html|md|mdx|yaml|yml|graphql|gql)$`;
+const FILES_PATTERN = String.raw`\.(js|jsx|mjs|cjs|ts|tsx|mts|cts|json|jsonc|json5|geojson|webmanifest|code-workspace|css|scss|less|pcss|postcss|vue|svelte|astro|html|htm|hbs|handlebars|md|mdx|markdown|yaml|yml|toml|graphql|graphqls|gql)$`;
+
+// The pattern v8.0 to v8.4 wrote.
+const V8_FILES_PATTERN = String.raw`\.(js|jsx|mjs|cjs|ts|tsx|mts|cts|json|jsonc|css|scss|less|vue|svelte|astro|html|md|mdx|yaml|yml|graphql|gql)$`;
+
+// A config with the hook init writes, matching files by `pattern`.
+const hookConfig = (pattern: string) => `repos:
+  - repo: local
+    hooks:
+      - id: ultracite
+        name: ultracite
+        entry: npx ultracite fix
+        language: system
+        files: ${pattern}
+        require_serial: true
+`;
 
 const hookIds = (config: string): string[] =>
   YAML.parse(config).repos.flatMap((repo: { hooks: { id: string }[] }) =>
@@ -326,6 +341,12 @@ repos:
       expect(hook.files).toBe(FILES_PATTERN);
     });
 
+    test("widens the files pattern v8 wrote", async () => {
+      expect(await runUpdate(hookConfig(V8_FILES_PATTERN))).toBe(
+        hookConfig(FILES_PATTERN)
+      );
+    });
+
     test("leaves types_or a user edited alone", async () => {
       const output = await runUpdate(`repos:
   - repo: local
@@ -381,6 +402,9 @@ repos:
         "a.yml",
         "a.graphql",
         "a.gql",
+        "a.toml",
+        "a.json5",
+        "a.pcss",
       ];
 
       expect(handled.filter((file) => !pattern.test(file))).toEqual([]);

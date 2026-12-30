@@ -10,7 +10,7 @@ import { restoreFileSystemMock } from "./mock-fs";
 import { mockProject } from "./mock-project";
 
 const stagedGlob =
-  "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,json,jsonc,css,scss,less,vue,svelte,astro,html,md,mdx,yaml,yml,graphql,gql}";
+  "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,json,jsonc,json5,geojson,webmanifest,code-workspace,css,scss,less,pcss,postcss,vue,svelte,astro,html,htm,hbs,handlebars,md,mdx,markdown,yaml,yml,toml,graphql,graphqls,gql}";
 
 // The file types init has written globs for since v8, as it wrote them.
 // Configs with these must still be upgraded after a type is added.
@@ -24,7 +24,12 @@ const v8Extensions =
 // stagedFileExtensions changes, append the new list. The list it replaces
 // then needs a snapshot in lefthook.ts (earlierBraceGlobExtensions), or the
 // test that widens each of these fails.
-const releasedExtensions = [v8Extensions];
+const releasedExtensions = [
+  v8Extensions,
+  "js,jsx,mjs,cjs,ts,tsx,mts,cts,json,jsonc,json5,geojson,webmanifest,code-workspace,css,scss,less,pcss,postcss,vue,svelte,astro,html,htm,hbs,handlebars,md,mdx,markdown,yaml,yml,toml,graphql,graphqls,gql".split(
+    ","
+  ),
+];
 
 const npmPm: PackageManager = { command: "npm", name: "npm" };
 

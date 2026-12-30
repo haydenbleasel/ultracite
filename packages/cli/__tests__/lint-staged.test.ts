@@ -12,10 +12,14 @@ const npmPm = { command: "npm", name: "npm" } satisfies PackageManager;
 
 // The glob init writes: every file type the linters and formatters handle.
 const PATTERN =
-  "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,json,jsonc,css,scss,less,vue,svelte,astro,html,md,mdx,yaml,yml,graphql,gql}";
+  "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,json,jsonc,json5,geojson,webmanifest,code-workspace,css,scss,less,pcss,postcss,vue,svelte,astro,html,htm,hbs,handlebars,md,mdx,markdown,yaml,yml,toml,graphql,graphqls,gql}";
 
 // The narrower glob init wrote before v8.
 const LEGACY_PATTERN = "*.{js,jsx,ts,tsx,json,jsonc,css,scss,md,mdx}";
+
+// The glob v8.0 to v8.4 wrote.
+const V8_PATTERN =
+  "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,json,jsonc,css,scss,less,vue,svelte,astro,html,md,mdx,yaml,yml,graphql,gql}";
 
 mock.module("node:fs/promises", () => ({
   access: mock(() => Promise.reject(new Error("ENOENT"))),
@@ -1522,6 +1526,25 @@ lint-staged:
       expect(written.get("./lint-staged.config.mjs")).toBe(
         `export default {\r\n  "*.py": "ruff check",\r\n  "${PATTERN}": ["npx ultracite fix"],\r\n};\r\n`
       );
+    });
+
+    test.each([
+      [
+        "./.lintstagedrc.json",
+        `{\n  "${V8_PATTERN}": [\n    "npx ultracite fix"\n  ]\n}\n`,
+      ],
+      ["./.lintstagedrc.yml", `"${V8_PATTERN}":\n  - npx ultracite fix\n`],
+      [
+        "./lint-staged.config.mjs",
+        `export default {\n  "${V8_PATTERN}": ["npx ultracite fix"],\n};\n`,
+      ],
+    ])("widens the glob v8 wrote in %s", async (file, config) => {
+      const written = mockProject({ [file]: config });
+
+      await lintStaged.update("npm");
+      restoreFileSystemMock();
+
+      expect(written.get(file)).toBe(config.replace(V8_PATTERN, PATTERN));
     });
 
     test("keeps the legacy glob when its task runs more than ultracite", async () => {
