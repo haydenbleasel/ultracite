@@ -30,6 +30,7 @@ import type { CoreEnv, EnvBlocker } from "../linters/oxlint";
 import { vitePlusCompatibilityError } from "../linters/vite-plus";
 import { vitePlusLintConfig } from "../linters/vite-plus-config";
 import type { VitePlusSetup } from "../linters/vite-plus-config";
+import { NO_LINTER_CONFIG_MESSAGE } from "../run-command";
 import {
   biomeConfigSchema,
   BYTE_ORDER_MARK_RE,
@@ -1283,9 +1284,7 @@ export const doctor = (): void => {
   const { linter, vitePlus } = detectToolchain();
 
   if (!linter) {
-    log.error(
-      "No linter configuration found. Run `ultracite init` to set up a linter."
-    );
+    log.error(NO_LINTER_CONFIG_MESSAGE);
     outro(DOCTOR_COMPLETE);
     throw new Error(DOCTOR_FAILED);
   }

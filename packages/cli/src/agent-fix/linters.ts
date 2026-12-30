@@ -27,7 +27,7 @@ import {
   vitePlusSteps,
   vitePlusTypeCheckFlags,
 } from "../linters/vite-plus-runner";
-import { exitOnCommandFailure } from "../run-command";
+import { exitOnCommandFailure, readExitCode } from "../run-command";
 import { spawnSync } from "../spawn-sync";
 import type { SpawnSyncResult } from "../spawn-sync";
 import { findNearestFile, oxlintConfigNames } from "../utils";
@@ -62,23 +62,9 @@ const readPiped = (
     return { command, status: 0, stderr: "", stdout: "" };
   }
 
-  if (result.errorCode === "ENOENT") {
-    exitOnCommandFailure(command, result);
-  }
-
-  if (result.error) {
-    throw new Error(`Failed to run ${command}: ${result.error.message}`);
-  }
-
-  if (result.status === null) {
-    throw new Error(
-      `${command} was killed by signal ${result.signal ?? "unknown"}`
-    );
-  }
-
   return {
     command,
-    status: result.status,
+    status: readExitCode(command, result),
     stderr: String(result.stderr ?? ""),
     stdout: String(result.stdout ?? ""),
   };

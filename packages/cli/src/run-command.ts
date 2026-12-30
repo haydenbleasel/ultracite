@@ -23,10 +23,11 @@ export class LinterExitError extends Error {
   }
 }
 
-export const exitOnCommandFailure = (
+/** The exit code of a command that ran to its end; throws for any other. */
+export const readExitCode = (
   commandName: string,
   result: SpawnSyncResult
-): void => {
+): number => {
   if (result.errorCode === "ENOENT") {
     throw new UltraciteSetupError(
       `${commandName} isn't installed in this project. Install it (\`ultracite doctor\` checks the setup) and try again.`
@@ -45,8 +46,17 @@ export const exitOnCommandFailure = (
     );
   }
 
-  if (result.status !== 0) {
-    throw new LinterExitError(commandName, result.status);
+  return result.status;
+};
+
+export const exitOnCommandFailure = (
+  commandName: string,
+  result: SpawnSyncResult
+): void => {
+  const exitCode = readExitCode(commandName, result);
+
+  if (exitCode !== 0) {
+    throw new LinterExitError(commandName, exitCode);
   }
 };
 

@@ -202,6 +202,10 @@ export const editedFilesFromHookPayload = (payload: string): string[] => {
   return [...new Set(files.filter((file) => file !== ""))];
 };
 
+const postToolUsePayloadSchema = z.looseObject({
+  hook_event_name: z.literal("PostToolUse"),
+});
+
 // The hosts that hand a post-edit hook's stderr to the agent when the hook
 // exits with 2: Claude Code, CodeBuddy, Codex, VS Code, Deep Agents and Grok
 // Build send a `PostToolUse` payload, and Windsurf's Cascade a
@@ -209,7 +213,7 @@ export const editedFilesFromHookPayload = (payload: string): string[] => {
 // "block" and drops the hook's output, and the Copilot CLI only shows a hook's
 // stderr to the user, so neither is listed.
 const feedbackPayloadSchema = z.union([
-  z.looseObject({ hook_event_name: z.literal("PostToolUse") }),
+  postToolUsePayloadSchema,
   z.looseObject({ agent_action_name: z.literal("post_write_code") }),
 ]);
 
@@ -231,10 +235,6 @@ export const hookFeedsAgent = (payload: string): boolean =>
  *   Build Desktop's `afterFileEdit`, which has no way to reach the agent.
  */
 export type HookReport = "context" | "cursor-context" | "none" | "stderr";
-
-const postToolUsePayloadSchema = z.looseObject({
-  hook_event_name: z.literal("PostToolUse"),
-});
 
 // Grok Build Desktop sends its own spelling of the event to every hook it
 // runs, including the ones it reads from `.claude/settings.json`.
