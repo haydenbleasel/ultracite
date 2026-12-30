@@ -1304,6 +1304,12 @@ export const renderJsonProperty = (
   text: `${renderKey(key)}: ${renderJsonValue(value, indent)}`,
 });
 
+const WHITESPACE_RE = /\s/gu;
+
+/** Code with its whitespace out, to compare it however it's formatted. */
+export const compact = (text: string | null): string =>
+  (text ?? "").replaceAll(WHITESPACE_RE, "");
+
 /** A stretch of a file and the text to put in its place. */
 export interface TextEdit {
   end: number;

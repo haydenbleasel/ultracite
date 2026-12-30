@@ -102,12 +102,12 @@ export default {
 
     const merged = mergeVitePlusConfig(source, {}, {});
 
-    expect(merged).toContain("env: { ...core.env, ...(shared.env) }");
+    expect(merged).toContain("env: { ...core.env, ...shared.env }");
     expect(merged).toContain(
       'ignorePatterns: [\n      ...core.ignorePatterns,\n      "dist/**",\n      "coverage/**",\n    ]'
     );
     expect(merged).toContain(
-      "ignorePatterns: [...ultraciteFmt.ignorePatterns, ...(shared.ignores)]"
+      "ignorePatterns: [...ultraciteFmt.ignorePatterns, ...shared.ignores]"
     );
   });
 

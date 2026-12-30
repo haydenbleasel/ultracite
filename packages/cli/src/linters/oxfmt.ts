@@ -27,6 +27,7 @@ import {
   withHeader,
 } from "./config-module";
 import type { ConfigModule, RenderedEntry } from "./config-module";
+import { withSpreadAhead } from "./literal-edits";
 
 // Written as .ts in an ES module package and .mts otherwise; an existing
 // config keeps its name (see resolveEsmConfigPath).
@@ -235,7 +236,10 @@ ${entries}
   );
 };
 
-const readExistingConfig = (config: ConfigModule): OxfmtExtras | null => {
+const readExistingConfig = (
+  source: string,
+  config: ConfigModule
+): OxfmtExtras | null => {
   if (config.container !== "object") {
     return null;
   }
@@ -290,6 +294,10 @@ const readExistingConfig = (config: ConfigModule): OxfmtExtras | null => {
     ...config.statements.map((statement) => statement.text)
   );
 
+  const importsPreset = config.imports.some(
+    (moduleImport) => moduleImport.source === ULTRACITE_OXFMT
+  );
+
   // The names the code carried over reads.
   const usedNames = new Set(
     config.statements.flatMap((statement) => statement.names)
@@ -303,11 +311,20 @@ const readExistingConfig = (config: ConfigModule): OxfmtExtras | null => {
       };
       extras.spreadIndex = extras.properties.length;
     } else {
-      extras.properties.push({
-        comment: entry.comment,
-        key: entry.key,
-        text: entry.text,
-      });
+      // A config without Ultracite's preset wrote its list without it in
+      // mind, so the preset's goes in ahead. In one that has the preset, what
+      // is there is the project's choice.
+      const { comment, text } =
+        entry.key === "ignorePatterns" && !importsPreset
+          ? withSpreadAhead(
+              source,
+              entry,
+              `${extras.ultraciteLocal}.ignorePatterns`,
+              "array"
+            )
+          : entry;
+
+      extras.properties.push({ comment, key: entry.key, text });
 
       for (const name of entry.names) {
         usedNames.add(name);
@@ -398,7 +415,9 @@ const readExistingOxfmtConfig = async (
   }
 
   const extras =
-    parsed.kind === "module" ? readExistingConfig(parsed.module) : null;
+    parsed.kind === "module"
+      ? readExistingConfig(contents, parsed.module)
+      : null;
 
   const wrapper =
     parsed.kind === "module" && extras

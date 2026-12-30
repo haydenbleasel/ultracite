@@ -33,6 +33,7 @@ import {
   applyTextEdits,
   arrayEntries,
   buildsOnUltracite,
+  compact,
   findConfigWrapper,
   identifierName,
   parseConfigModule,
@@ -57,6 +58,7 @@ import type {
   RenderedEntry,
   TextEdit,
 } from "./config-module";
+import { withSpreadAhead } from "./literal-edits";
 
 // Written as .ts in an ES module package and .mts otherwise; an existing
 // config keeps its name (see resolveEsmConfigPath).
@@ -1080,11 +1082,6 @@ const HOISTED_JS_PLUGINS_RE =
 
 const HOISTED_NAME_RE = /(?<name>\w+)\.jsPlugins/gu;
 
-const WHITESPACE_RE = /\s/gu;
-
-export const compact = (text: string | null): string =>
-  (text ?? "").replaceAll(WHITESPACE_RE, "");
-
 /**
  * Whether a config's `jsPlugins` is the value init writes: nothing but the
  * plugin lists of `managed`, the presets and consts init extends. The list of
@@ -1213,6 +1210,12 @@ const readExtends = (
 
   return { order, own, presets, selections, userExtends };
 };
+
+// The values of core the root config has to repeat.
+const coreValues = [
+  ["env", "object"],
+  ["ignorePatterns", "array"],
+] as const;
 
 // Split an existing oxlint.config.ts into the Ultracite presets it extends
 // and everything else, which is carried over as written.
@@ -1542,6 +1545,25 @@ const readExistingConfig = (
       return preset ? [preset] : reach(ownConsts.get(name) ?? []);
     });
 
+  const reached = reach(extendsSources);
+
+  // Oxlint carries neither of these through `extends`. A config that doesn't
+  // extend core yet set them without Ultracite in mind, so core's go in ahead
+  // of them. In one that does, what is there is the project's choice. The
+  // Vite+ merge does the same with edits of its own.
+  if (!embedded && ![...presets, ...reached].includes(corePath)) {
+    for (const [key, kind] of coreValues) {
+      const entry = config.entries.find((candidate) => candidate.key === key);
+
+      if (entry) {
+        extras.overrides[key] = {
+          build: ({ coreIdentifier: local }) =>
+            withSpreadAhead(source, entry, `${local}.${key}`, kind),
+        };
+      }
+    }
+  }
+
   return {
     extras,
     jsPlugins: [
@@ -1549,7 +1571,7 @@ const readExistingConfig = (
     ],
     order,
     presets,
-    reached: reach(extendsSources),
+    reached,
   };
 };
 

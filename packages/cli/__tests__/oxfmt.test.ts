@@ -204,6 +204,49 @@ export default defineConfig({
     expect(content).toBe(config);
   });
 
+  test("adds the preset's ignorePatterns to the ones a config had before Ultracite", async () => {
+    const project = mockOxfmtProject({
+      "./oxfmt.config.ts": `import { defineConfig } from "oxfmt";
+
+export default defineConfig({
+  ignorePatterns: ["fixtures/**"],
+  semi: false,
+});
+`,
+    });
+
+    await oxfmt.update();
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toBe(`import { defineConfig } from "oxfmt";
+import ultracite from "ultracite/oxfmt";
+
+export default defineConfig({
+  ...ultracite,
+  ignorePatterns: [...ultracite.ignorePatterns, "fixtures/**"],
+  semi: false,
+});
+`);
+  });
+
+  test("leaves the ignorePatterns of a config that has the preset as written", async () => {
+    const config = `import { defineConfig } from "oxfmt";
+import ultracite from "ultracite/oxfmt";
+
+export default defineConfig({
+  ...ultracite,
+  ignorePatterns: ["fixtures/**"],
+});
+`;
+
+    const project = mockOxfmtProject({ "./oxfmt.config.ts": config });
+
+    await oxfmt.update();
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toBe(config);
+  });
+
   test("carries over options and imports added to oxfmt.config.ts", async () => {
     const project = mockOxfmtProject({
       "./oxfmt.config.ts": `import { defineConfig } from "oxfmt";

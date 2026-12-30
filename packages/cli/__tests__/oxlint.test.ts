@@ -2299,6 +2299,54 @@ export default defineConfig({
     );
   });
 
+  test("adds core's ignorePatterns and env to the ones a config had before Ultracite", async () => {
+    const project = mockProject({
+      "./oxlint.config.ts": `import { defineConfig } from "oxlint";
+
+export default defineConfig({
+  env: { node: true },
+  // Written by the API client generator
+  ignorePatterns: ["src/client/**"],
+});
+`,
+    });
+
+    await oxlint.update();
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toBe(`import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+
+export default defineConfig({
+  env: { ...core.env, node: true },
+  extends: [core],
+  // Written by the API client generator
+  ignorePatterns: [...core.ignorePatterns, "src/client/**"],
+});
+`);
+  });
+
+  test("leaves the ignorePatterns of a config that extends core as written", async () => {
+    const project = mockProject({
+      "./oxlint.config.ts": `import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+
+export default defineConfig({
+  env: core.env,
+  extends: [core],
+  ignorePatterns: ["**/node_modules", "src/client/**"],
+});
+`,
+    });
+
+    await oxlint.update();
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toContain(
+      '  ignorePatterns: ["**/node_modules", "src/client/**"],'
+    );
+  });
+
   test("keeps the env of a `core` that isn't the core preset", async () => {
     const project = mockProject({
       "./oxlint.config.ts": `import { defineConfig } from "oxlint";
@@ -2320,8 +2368,7 @@ export default defineConfig({
     expect(content).toContain(
       'import ultraciteCore from "ultracite/oxlint/core";'
     );
-    expect(content).toContain("env: core.env,");
-    expect(content).not.toContain("ultraciteCore.env");
+    expect(content).toContain("env: { ...ultraciteCore.env, ...core.env },");
   });
 
   test("keeps the js-plugins helpers the project's own code uses", async () => {
