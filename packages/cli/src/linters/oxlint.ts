@@ -776,7 +776,6 @@ const renderOxlintConfig = (
     ...playwrightPreset.statements,
   ];
 
-  const extendsEntries = resolvedExtends.map(identifierOf);
   const userExtends = extras.extendsEntries;
 
   // Entries that followed a preset init no longer extends (the js-plugins
@@ -815,11 +814,14 @@ const renderOxlintConfig = (
 
   const jsPluginsValue = renderHoistedJsPlugins(hoistedJsPluginIdentifiers);
 
-  const inlineExtends = `[${extendsEntries.join(", ")}]`;
+  const inlineExtends = `[${allExtends.map(({ text }) => text).join(", ")}]`;
 
+  // Oxfmt keeps the array on one line when it fits there and no comment or
+  // entry of the project's own takes more than one.
   const extendsValue =
     inlineExtends.length + "  extends: ,".length <= generatedLineWidth &&
-    allExtends.length === extendsEntries.length &&
+    !inlineExtends.includes("\n") &&
+    allExtends.every(({ comment }) => comment === null) &&
     userExtends.presetComments.size === 0
       ? inlineExtends
       : `[\n${renderEntries(allExtends, [], "    ")}\n  ]`;

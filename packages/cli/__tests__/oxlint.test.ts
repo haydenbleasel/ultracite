@@ -1450,8 +1450,7 @@ export default defineConfig({
       'import effect from "@effect/tsgo/oxlint"; // Effect diagnostics'
     );
     expect(content).toContain('const localRules = { "no-console": "off" };');
-    expect(content).toContain("    effect,");
-    expect(content).toContain("vitest,");
+    expect(content).toContain("  extends: [core, react, vitest, effect],");
     expect(content).toContain("// generated code lives in generated/");
     expect(content).toContain(
       'ignorePatterns: [...core.ignorePatterns, "generated/**"],'
@@ -1983,10 +1982,7 @@ const jsPlugins = selectJsPlugins(${argument});
 
 export default defineConfig({
   env: core.env,
-  extends: [
-    core,
-    jsPlugins,
-  ],
+  extends: [core, jsPlugins],
   ignorePatterns: core.ignorePatterns,
   jsPlugins: jsPlugins.jsPlugins,
   settings: jsPluginSettings,
@@ -2027,7 +2023,9 @@ export default defineConfig({
     expect(content).toContain(
       'const ultraciteJsPlugins = selectJsPlugins(["tsdoc"]);'
     );
-    expect(content).toContain("    ultraciteJsPlugins,\n    jsPlugins,\n");
+    expect(content).toContain(
+      "extends: [core, ultraciteJsPlugins, jsPlugins],"
+    );
   });
 
   test.each([
@@ -2080,7 +2078,7 @@ export default defineConfig({
       'import { selectJsPlugins } from "./oxlint.plugins.ts";'
     );
     expect(content).toContain('const jsPlugins = selectJsPlugins(["custom"]);');
-    expect(content).toContain("  extends: [\n    core,\n    jsPlugins,\n  ],");
+    expect(content).toContain("  extends: [core, jsPlugins],");
     expect(content).not.toContain("ultracite/oxlint/js-plugins");
   });
 
@@ -2129,9 +2127,7 @@ export default defineConfig({
       'import ultraciteReact from "ultracite/oxlint/react";'
     );
     expect(content).toContain('import react from "./oxlint.react.ts";');
-    expect(content).toContain(
-      "  extends: [\n    core,\n    ultraciteReact,\n    react,\n  ],"
-    );
+    expect(content).toContain("  extends: [core, ultraciteReact, react],");
 
     const rerun = mockProject({ [configPath]: content });
 
@@ -2185,9 +2181,7 @@ export default defineConfig({
     expect(content).toContain(
       'import selectedJsPlugins from "./oxlint.plugins.ts";'
     );
-    expect(content).toContain(
-      "  extends: [\n    core,\n    selectedJsPlugins,\n  ],"
-    );
+    expect(content).toContain("  extends: [core, selectedJsPlugins],");
   });
 
   test("keeps a const of the project's own named like a legacy selection", async () => {
@@ -2211,9 +2205,7 @@ export default defineConfig({
 
     const [[, content]] = project.writeFile.mock.calls;
     expect(content).toContain("const selectedJsPlugins = shared.plugins;");
-    expect(content).toContain(
-      "  extends: [\n    core,\n    selectedJsPlugins,\n  ],"
-    );
+    expect(content).toContain("  extends: [core, selectedJsPlugins],");
   });
 
   test("keeps a second import of a preset under its own name", async () => {
@@ -2267,7 +2259,7 @@ export default defineConfig({
       'import { selectJsPlugins } from "./oxlint.helpers.ts";'
     );
     expect(content).toContain('const jsPlugins = selectJsPlugins(["github"]);');
-    expect(content).toContain("  extends: [\n    core,\n    jsPlugins,\n  ],");
+    expect(content).toContain("  extends: [core, jsPlugins],");
     expect(content).not.toContain("ultracite/oxlint/js-plugins");
   });
 
@@ -2472,15 +2464,9 @@ export default defineConfig({
     const [[, content]] = project.writeFile.mock.calls;
     // base stays under the presets and local over them; effect stays right
     // after core.
-    expect(content).toContain(`  extends: [
-    base,
-    core,
-    effect,
-    react,
-    next,
-    antiSlop,
-    local,
-  ],`);
+    expect(content).toContain(
+      "  extends: [base, core, effect, react, next, antiSlop, local],"
+    );
   });
 
   test("puts the js-plugins selection ahead of anti-slop", async () => {
@@ -2691,10 +2677,7 @@ const shared = dc({ rules: { eqeqeq: "off" } });
 
 export default defineConfig({
   env: core.env,
-  extends: [
-    core,
-    shared,
-  ],
+  extends: [core, shared],
   ignorePatterns: core.ignorePatterns,
 });
 `;
@@ -2754,10 +2737,7 @@ const shared = ox.defineConfig({ rules: { eqeqeq: "off" } });
 
 export default defineConfig({
   env: core.env,
-  extends: [
-    core,
-    shared,
-  ],
+  extends: [core, shared],
   ignorePatterns: core.ignorePatterns,
 });
 `;
