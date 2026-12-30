@@ -250,24 +250,32 @@ program
     });
   });
 
+// `process.exit` drops what a pipe hasn't taken yet, which on Node.js is all
+// but the first 64 KB of a long report. An empty write calls back once
+// everything before it is out. Setting `process.exitCode` alone isn't enough:
+// a spinner an error interrupted keeps the process alive.
+const exitWith = (code: number): void => {
+  process.stdout.write("", () => {
+    process.stderr.write("", () => {
+      process.exit(code);
+    });
+  });
+};
+
 if (!process.env.ULTRACITE_TEST) {
   try {
     await program.parseAsync();
   } catch (error: unknown) {
     if (error instanceof LinterExitError) {
-      process.exit(error.exitCode);
-    }
-
-    if (error instanceof UltraciteSetupError) {
+      exitWith(error.exitCode);
+    } else if (error instanceof UltraciteSetupError) {
       log.error(error.message);
-      process.exit(1);
+      exitWith(1);
+    } else if (error instanceof Error && error.message === DOCTOR_FAILED) {
+      exitWith(1);
+    } else {
+      throw error;
     }
-
-    if (error instanceof Error && error.message === DOCTOR_FAILED) {
-      process.exit(1);
-    }
-
-    throw error;
   }
 }
 
