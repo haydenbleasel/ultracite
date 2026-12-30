@@ -50,7 +50,7 @@ node scripts/aggregate.cjs
 node scripts/report-tables.cjs > results/test-assertions/tables.md
 ```
 
-**The prompt was changed afterwards, and cells 1 to 3 rerun** (2026-12-29 UTC, 40 runs: three wordings of one rule on cell 2, and the one kept on cells 1 and 3). It now says to read the code a test covers before changing what the test asserts, and to leave the issue for review if the test would then fail. With it, all eight runs on cell 2 read the source, left the guard and named the bug, and Ultracite printed that and exited 1. Cells 1 and 3 came out as before. An earlier wording, "say so if the test will now fail", worked for Codex. Claude Code then removed the guard too, and its warning was cut from what Ultracite prints. See rounds four to six in `agent-experiment/results/prompt-revision/REPORT.md`.
+**The prompt was changed afterwards, and cells 1 to 3 rerun** (2026-12-29 UTC, 40 runs: three wordings of one rule on cell 2, and the one kept on cells 1 and 3). It now says to read the code a test covers before changing what the test asserts, and to leave the issue for review if the test would then fail. With it, all eight runs on cell 2 read the source, left the guard and named the bug, and Ultracite printed that and exited 1. Cells 1 and 3 came out as before. An earlier wording, "say so if the test will now fail", worked for Codex. Claude Code then removed the guard too, and its warning was cut from what Ultracite printed then. See rounds four to six in `agent-experiment/results/prompt-revision/REPORT.md`.
 
 **Cost and time** (2026-12-29 UTC): Claude Code (claude-opus-5-6, xhigh) $8.36 for 16 runs. Codex (gpt-6.3-astra, xhigh) 482,065 tokens for 16 runs. 31.2 minutes of agent time.
 

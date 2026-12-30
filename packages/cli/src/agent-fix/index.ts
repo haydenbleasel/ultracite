@@ -35,6 +35,7 @@ const STDERR_NOTE_LENGTH = 200;
 const MAX_AGENT_ATTEMPTS = 3;
 const AGENT_MESSAGE_MAX_LINES = 8;
 const AGENT_MESSAGE_MAX_LENGTH = 800;
+const AGENT_MESSAGE_MAX_OPENING_LENGTH = 500;
 
 export interface AgentFixOptions {
   agent: FixAgent;
@@ -244,20 +245,29 @@ const describeLeftForReview = (
 
 /**
  * The agent's final message is where it says what it changed and what it
- * noticed: a likely bug it left alone, a behavior its edit changes. Only the
- * end is shown, so a long message can't bury the results of the files around
- * it. Agents put their caveats last, after the account of the edit.
+ * noticed: a likely bug it left alone, a behavior its edit changes. A long one
+ * is cut in the middle, so it can't bury the results of the files around it.
+ * Agents put what matters most in the first line ("one test should now fail")
+ * or last, after the account of the edit.
  */
 const describeFinalMessage = (agentLabel: string, message: string): string => {
   const lines = message.split("\n").filter((line) => line.trim().length > 0);
-  const kept = lines.slice(-AGENT_MESSAGE_MAX_LINES).join("\n");
-  const capped = kept.slice(-AGENT_MESSAGE_MAX_LENGTH).trimStart();
+  const text = lines.join("\n");
 
-  const cut =
-    lines.length > AGENT_MESSAGE_MAX_LINES ||
-    kept.length > AGENT_MESSAGE_MAX_LENGTH;
+  const end = lines
+    .slice(-AGENT_MESSAGE_MAX_LINES)
+    .join("\n")
+    .slice(-AGENT_MESSAGE_MAX_LENGTH);
 
-  return `${agentLabel} said:\n${cut ? "… " : ""}${capped}`;
+  const [firstLine = ""] = text.slice(0, -end.length).split("\n");
+  const opening = firstLine.slice(0, AGENT_MESSAGE_MAX_OPENING_LENGTH);
+
+  // Nothing is missing between the two.
+  if (`${opening}${end}` === text || `${opening}\n${end}` === text) {
+    return `${agentLabel} said:\n${text}`;
+  }
+
+  return `${agentLabel} said:\n${opening}\n… ${end.trimStart()}`;
 };
 
 interface FileFixResult {

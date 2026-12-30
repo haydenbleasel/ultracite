@@ -1501,7 +1501,7 @@ describe("fix with an agent", () => {
     );
   });
 
-  test("shows the end of the agent's final message under the file", async () => {
+  test("shows how a long final message opens and ends under the file", async () => {
     const write = spyOn(process.stdout, "write").mockImplementation(() => true);
 
     const lines = Array.from(
@@ -1511,7 +1511,7 @@ describe("fix with an agent", () => {
 
     const { outro } = mockAgentEnvironment({
       agentOutputs: [
-        `Removed the eval.\n\n${lines.join("\n")}\n\nThis looks like a real bug upstream.`,
+        `Removed the eval, but one test should now fail.\n\n${lines.join("\n")}\n\nThis looks like a real bug upstream.`,
       ],
       oxlintOutputs: [oxlintDiagnostics, '{"diagnostics":[]}'],
     });
@@ -1521,10 +1521,54 @@ describe("fix with an agent", () => {
     const output = write.mock.calls.map((call) => String(call[0])).join("");
     expect(output).toContain("Claude Code said:");
     expect(output).toContain("This looks like a real bug upstream.");
+    // The middle is what's cut: a warning in the first line has to reach the user.
+    expect(output).toContain("Removed the eval, but one test should now fail.");
     expect(output).toContain("… Point 6.");
+    expect(output).not.toContain("Point 1.");
     expect(output).not.toContain("Point 5.");
-    expect(output).not.toContain("Removed the eval.");
     expect(outro).toHaveBeenCalledWith("Fixed 1 of 1 issue with Claude Code.");
+  });
+
+  test("shows a final message whole when only its first line is above the end", async () => {
+    const write = spyOn(process.stdout, "write").mockImplementation(() => true);
+
+    const lines = Array.from(
+      { length: 9 },
+      (_, index) => `Point ${index + 1}.`
+    );
+
+    mockAgentEnvironment({
+      agentOutputs: [lines.join("\n\n")],
+      oxlintOutputs: [oxlintDiagnostics, '{"diagnostics":[]}'],
+    });
+
+    await fix([], [], { agent: "claude" });
+
+    const output = write.mock.calls.map((call) => String(call[0])).join("");
+
+    for (const line of lines) {
+      expect(output).toContain(line);
+    }
+
+    expect(output).not.toContain("… Point");
+  });
+
+  test("cuts a final message that is one long line in the middle", async () => {
+    const write = spyOn(process.stdout, "write").mockImplementation(() => true);
+
+    mockAgentEnvironment({
+      agentOutputs: [
+        `START ${"a".repeat(2000)} MIDDLE ${"b".repeat(2000)} END`,
+      ],
+      oxlintOutputs: [oxlintDiagnostics, '{"diagnostics":[]}'],
+    });
+
+    await fix([], [], { agent: "claude" });
+
+    const output = write.mock.calls.map((call) => String(call[0])).join("");
+    expect(output).toContain(`START ${"a".repeat(494)}\n`);
+    expect(output).toContain(`… ${"b".repeat(796)} END`);
+    expect(output).not.toContain("MIDDLE");
   });
 
   test("retries only the issues the agent didn't leave for a person", async () => {
